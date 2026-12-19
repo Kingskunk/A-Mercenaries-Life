@@ -244,7 +244,8 @@ The designer's rules for this pass: no 3rd-level spells yet (Fireball, Hypnotic 
 **Audio, visuals and AI, checked 2026-12-19 (the designer asked):**
 
 - Every NPC spell plays a sound: a signature sound or its element family (`magic()` in combat-audio.js).
-- NPC damage spells get their visual through `CombatAudio.attack` (combat-vfx.js `magic` table). NPC condition spells get none: `npcSpell` passes no target. Hold Person, Blindness, Faerie Fire, Hideous Laughter and Sleep have no entry in the table, so the player's casts show nothing either. An NPC's Chromatic Orb is coloured by `combat_orb_element`, the player's last pick, not by `npc_orb_pick`.
+- NPC damage spells get their visual through `CombatAudio.attack` (combat-vfx.js `magic` table).
+- **Fixed (the designer: "Yes, fix those", 2026-12-19):** Hold Person, Blindness, Bane, Faerie Fire, Hideous Laughter and Sleep have visuals in the `magic` table, settling on each target. Every save-or-condition cast through `spell_effect_condition` (all NPC ones, the player's Blindness) shows it per target, and so do the player's Hold Person, Faerie Fire, Sleep, Hideous Laughter and Bane and an NPC's Bane. An NPC's Chromatic Orb is coloured by `combat_npc_orb_element` (set by `npc_orb_pick`), the player's by `combat_orb_element`. `tools/test_combat_vfx.js` checks 15 more scripts, the orb colours among them.
 - AI: allies never cast Cure Wounds or Healing Word (only enemies heal, `enemy_try_heal`); an enemy caster aims at the player unless an ally is fighting it, and an ally only at the enemy it fights; spot spells do not count how many they would catch.
 
 **Still to do in Phase 2:** Witch Bolt; then Cloud of Daggers; then Heat Metal and Command. Questions 3 to 7 above are still open.

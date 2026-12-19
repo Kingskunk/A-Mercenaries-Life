@@ -4009,6 +4009,7 @@ ${combat_player_dmg_roll_banner}
     *return
 *set {("combat_save_locked_" & sec_lock)} false
 *gosub resolve_save sec_target_prefix sec_stat sec_label sec_dc sec_lock
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, temps.sec_spell_id, temps.sec_caster_prefix, temps.sec_target_prefix, {hit:stats.check_success, save:true});
 *temp sec_tname {(sec_target_prefix & "name")}
 *temp sec_you (sec_target_prefix = "combat_player_")
 *comment A concentration spell (Cause Fear) marks the condition with its caster and spell, so ending the caster's concentration ends it (condition_end_by_source).

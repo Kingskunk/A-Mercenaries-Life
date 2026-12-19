@@ -149,6 +149,9 @@
     heat_metal:["pillar","#ffae45"], cloud_of_daggers:["knives","#ddeaff"],
     hail_of_thorns:["shards","#b8d875"], booming_blade:["wave","#9fd0ff"],
     ray_of_enfeeblement:["ray","#9a6cd0"],
+    // Conditions (2026-12-19): each settles on the target, the player's casts and NPCs' alike.
+    hold_person:["sigil","#e3c66b"], blindness:["mist","#4a3f5c"], bane:["sigil","#8a6a9c"],
+    faerie_fire:["motes","#c9a2ff"], hideous_laughter:["notes","#ffcf6b"], sleep:["mist","#aab8ff"],
     // 2B: healing, wards, movement, battlefield control and class features.
     healing_word:["motes","#9ef08a"], cure_wounds:["motes","#c4f58c"], potion:["motes","#ffd27a"],
     second_wind:["motes","#ffe08a"], false_life:["motes","#b7a3d9"],
@@ -166,9 +169,11 @@
   const norm = k => { k = String(k).replace(/^combat_/, "").replace(/_$/, ""); return k === "player" ? "player0" : k; };
   const elements = {acid:"#c5f844",cold:"#89e7ff",fire:"#ff7938",lightning:"#b6acff",poison:"#9ee36e",thunder:"#82bfff"};
   function spell(s,id,caster,victim,opt={}) {
-    const spec = id === "chromatic_orb" ? ["orb",elements[s.combat_orb_element] || "#d8a5ff"] : magic[id];
-    if (!spec || !ready(s)) return;
     caster = norm(caster); victim = norm(victim || caster);
+    // The player's orb takes the element they picked; an NPC's the one npc_orb_pick chose (combat_npc_orb_element).
+    const orb = caster === "player0" ? s.combat_orb_element : s.combat_npc_orb_element;
+    const spec = id === "chromatic_orb" ? ["orb",elements[orb] || "#d8a5ff"] : magic[id];
+    if (!spec || !ready(s)) return;
     const life = lingering[spec[0]];
     const burst = opt.burst ?? (life ? true : undefined);
     const source = slot(caster), target = slot(victim), index = opt.index || 0;

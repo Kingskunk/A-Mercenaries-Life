@@ -40,7 +40,7 @@ const source = fs.readFileSync(path.join(__dirname,"../web/mygame/combat-vfx.js"
 vm.runInNewContext(source
   .replace("draw(c,e,a,b,now);","styles.push(e.type); draw(c,e,a,b,now);")
   .replace("strikes.push({source,target,start,end,hit,blocked,index",
-    "queued.push({id,source,target,hit,blocked,index}); strikes.push({source,target,start,end,hit,blocked,index"),env);
+    "queued.push({id,source,target,hit,blocked,index,color:spec[1]}); strikes.push({source,target,start,end,hit,blocked,index"),env);
 const fx=window.CombatVFX=env.CombatVFX;
 function advance(ms) {
   now+=ms;
@@ -196,7 +196,23 @@ for (const [name,id,targets] of [
   ["npc_spell_grease_prone_player","grease","0"],
   ["ally_caster_grease","grease","1"],
   ["tactical_shift_free_step","second_wind","0"],
-  ["valor_ally_inspiration_ac","bardic_inspiration","A"]
+  ["valor_ally_inspiration_ac","bardic_inspiration","A"],
+  // Condition spells (2026-12-19): the player's casts and NPCs' both settle on the target.
+  ["hold_person_fails_dexterity_save","hold_person","1"],
+  ["blindness_bard_casts","blindness","1"],
+  ["faerie_fire_outlines_spot","faerie_fire","12"],
+  ["hideous_laughter_turn_lost","hideous_laughter","1"],
+  ["sleep_drowsy_then_asleep","sleep","12"],
+  ["bane_upcast_2nd_level","bane","1234"],
+  ["npc_spell_sleep_at_player","sleep","0"],
+  ["npc_spell_faerie_fire_at_player","faerie_fire","0"],
+  ["npc_spell_hideous_laughter_at_ally","hideous_laughter","A"],
+  ["npc_spell_ray_of_enfeeblement_at_player","ray_of_enfeeblement","0"],
+  ["ally_caster_sleep_spot","sleep","12"],
+  ["ally_caster_faerie_fire_spot","faerie_fire","12"],
+  ["ally_caster_hold_person","hold_person","1"],
+  ["npc_spell_chromatic_orb_at_player","chromatic_orb","0"],
+  ["ally_caster_chromatic_orb_vulnerable","chromatic_orb","1"]
 ]) {
   audio.resume({page_id:-1});
   queued.length=0;
@@ -205,6 +221,10 @@ for (const [name,id,targets] of [
   assert.deepEqual(r.errors,[],name);
   const hits=queued.filter(e=>e.id===id);
   assert.equal(hits.map(e=>e.target==="ally:1"?"A":e.target.split(":")[1]).join(""),targets,name);
+  // An NPC's orb takes the element it chose (cold at the player, fire at the fire-vulnerable blight), not the player's last pick.
+  if(name==="npc_spell_chromatic_orb_at_player") assert.ok(hits.every(e=>e.color==="#89e7ff"&&e.source==="enemy:1"),name);
+  if(name==="ally_caster_chromatic_orb_vulnerable") assert.ok(hits.every(e=>e.color==="#ff7938"&&e.source==="ally:1"),name);
+  if(name.startsWith("npc_spell_")&&id!=="chromatic_orb") assert.ok(hits.every(e=>e.source==="enemy:1"),name);
   if(name.includes("shield_blocks")) assert.ok(hits.every(e=>e.blocked&&!e.hit));
   if(name.includes("upcast_3rd_level_warlock")) assert.deepEqual(hits.map(e=>e.hit),[true,false,true]);
   if(name==="ally_caster_shatter_area") assert.ok(hits.every(e=>e.source==="ally:1"));

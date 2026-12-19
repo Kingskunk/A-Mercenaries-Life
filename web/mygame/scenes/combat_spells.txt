@@ -2500,6 +2500,7 @@ You reach for ${combat_enemy_epithet} with something that isn't your hand, and c
 *params hpo_slot
 *temp rhp_p (("combat_enemy" & hpo_slot) & "_")
 *gosub_scene combat_dice resolve_save rhp_p "wisdom" "Wisdom" spell_save_dc hpo_slot
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "hold_person", "player0", temps.rhp_p, {hit:stats.check_success, save:true});
 *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
 *if (check_success)
   *comment A held creature is incapacitated, so a spell it was concentrating on ends: condition_apply ends it (3.5) and writes its banner, which prints here; the player's own
@@ -2568,6 +2569,7 @@ A black beam leaps from your hand to ${combat_enemy_epithet}.
   *if ((rff_hp > 0) and (rff_here = rff_pos))
     *temp rff_name {(rff_p & "name")}
     *gosub_scene combat_dice resolve_save rff_p "dexterity" "Dexterity" spell_save_dc rff_i
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "faerie_fire", "player0", temps.rff_p, {hit:stats.check_success, save:true});
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
     *if (check_success)
       *set rff_any true
@@ -2610,6 +2612,7 @@ A hush rolls out from your fingers, soft as a held breath, and settles over ${co
       [b][🛡️ ${rsl_name} does not sleep][/b]
     *else
       *gosub_scene combat_dice resolve_save rsl_p "wisdom" "Wisdom" spell_save_dc rsl_i
+      *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "sleep", "player0", temps.rsl_p, {hit:stats.check_success, save:true});
       *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
       *if (check_success)
         *set rsl_any true
@@ -2710,6 +2713,7 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
 *params hlo_slot
 *temp rhl_p (("combat_enemy" & hlo_slot) & "_")
 *gosub_scene combat_dice resolve_save rhl_p "wisdom" "Wisdom" spell_save_dc hlo_slot
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "hideous_laughter", "player0", temps.rhl_p, {hit:stats.check_success, save:true});
 *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
 *if (check_success)
   *set rhl_any true
@@ -3601,6 +3605,7 @@ ${fsh}
 *set combat_save_quiet true
 *set combat_save_locked_7 false
 *gosub_scene combat_dice resolve_save "combat_player_" "charisma" "Charisma" rnb_dc 7
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "bane", temps.rnb_caster, "player0", {hit:stats.check_success, save:true});
 ${combat_save_banner_7}
 *line_break
 *if (check_success)
@@ -3617,6 +3622,7 @@ ${combat_save_banner_7}
     *set rnb_n + 1
     *set {("combat_save_locked_" & rnb_a)} false
     *gosub_scene combat_dice resolve_save rnb_ap "charisma" "Charisma" rnb_dc rnb_a
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "bane", temps.rnb_caster, temps.rnb_ap, {hit:stats.check_success, save:true});
     *temp rnb_banner {("combat_save_banner_" & rnb_a)}
     ${rnb_banner}
     *line_break
@@ -3707,6 +3713,8 @@ ${combat_save_banner_7}
 *if (nop_pick = "")
   *set nop_pick "acid"
 *set spell_fact_dmg_type nop_pick
+*comment For the orb's visual (combat-vfx.js), apart from the player's own pick (combat_orb_element).
+*set combat_npc_orb_element nop_pick
 *return
 
 *label load_enemy_spell_profile
@@ -3827,6 +3835,7 @@ ${combat_save_banner_7}
   *if ((rcb_hp > 0) and (rcb_range <= rcb_reach))
     *set rcb_targeted + 1
     *gosub_scene combat_dice resolve_save rcb_p "charisma" "Charisma" spell_save_dc rcb_i
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "bane", "player0", temps.rcb_p, {hit:stats.check_success, save:true});
     *if (check_success)
       *set rcb_any_baned true
       *set {(rcb_p & "bane_expires_round")} (combat_round + 9)
