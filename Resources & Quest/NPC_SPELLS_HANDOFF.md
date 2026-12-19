@@ -194,6 +194,35 @@ Report after every three or four spells.
 
 ---
 
+## Phase 2 progress (2026-12-19)
+
+The designer's rules for this pass: no 3rd-level spells yet (Fireball, Hypnotic Pattern, Stinking Cloud and Hunger of Hadar wait for new or specialized mage types), and a warlock enemy type for the warlock spells. Work is on the `npc-spells-phase2` branch.
+
+**Done, both directions, each with seeded refresh scripts in `tools/play_scripts/combat/`:**
+
+- **Acid Splash.** Marked. An enemy's is always its at-will attack, a single-target save (see the correction below). An ally's comes from a cast slot and keeps the spot pass.
+- **Toll the Dead.** A d12 against a hurt target: `enemy_toll_die` (combat_dice.txt) before the enemy's damage roll at the player or an ally, and in `resolve_ally_cast_damage` for an ally.
+- **Chromatic Orb.** `npc_orb_pick` (combat_spells.txt) picks the element from the target's defenses: a vulnerability first, then one it neither resists nor is immune to, starting at a different element each round. The prose names the element.
+- **Ice Knife.** The shard first, a spell attack for 1d10 piercing, then the cold burst at the spot. An enemy's shard is its own page (`fight_enemy_ice_knife_shard`, combat.txt), at the player or at an ally. An ally's is rolled inside `resolve_ally_cast_damage` (`racd_ice_shard`); a foe the shard drops makes no save, and the burst still reaches the others at its spot.
+
+**The warlock enemy type (the designer's go-ahead, 2026-12-19):**
+
+- `warlock` in `tools/enemy_catalog.json`: the hedge-mage's 22 HP and AC 12, a dagger, Charisma as its best score (so `compute_cast_dc` keys its spells to it), and its prose (`flavor_type_warlock`). The name (Pact-Bound), the epithet (the warlock) and how often it appears were proposed to the designer and can change.
+- Class lists for cantrips (`cantrips.<id>.lists` in spell_book.json; only the arena reads them), copied into `SPELL_FACTS` by gen_spell_book.js.
+- The arena (`arena-data.js`): each caster kind draws from its own classes (`lists`): the hedge mage wizard and bard spells, the warlock warlock spells. The warlock always has Eldritch Blast at will and Armor of Agathys up before the fight (`cantrip`, `precast`). It is drawn as a variant of the mage (a third of the casters, half as many as hedge mages), on a roll of its own, so every other draw in a seeded bracket stayed where it was. On the player's side it fights in a hedge-mage body.
+- `check_arena_tourney.js` checks both pools and both kinds' loadouts.
+
+**Corrections to the audit:**
+
+- Finding 5 was wrong about cast slots: `apply_enemy_spell_base` makes any damage cantrip an enemy holds, in a cast slot or not, its at-will attack. So an enemy's Acid Splash never splashes. Listed for the designer, not changed.
+- After a change to spell_book.json, run `gen_spell_book.js` and `gen_enemies.js` as well as `gen_spells.js`: spell-data.js and enemy-catalog.generated.js carry the mark too.
+
+**Seen along the way, not changed:** a hedge-mage engaged by an ally swings its staff, but the line says it "puts a shot into the guard" (the same on main with Poison Spray).
+
+**Still to do in Phase 2:** the shared condition piece (finding 1), then Faerie Fire, Ray of Enfeeblement, Hideous Laughter and Sleep; then Witch Bolt; then Cloud of Daggers; then Heat Metal and Command. Questions 3 to 7 above are still open.
+
+---
+
 ## Phase 3: the enemy-only routes into the data
 
 Mage Armor, False Life, Armor of Agathys, Shield and Blade Ward work for enemies but carry no mark the arena can read. Propose one data field in `spell_book.json` (for example `combat.npc_use`: `"precast"`, `"reaction"`, `"self"`) so that `arena-data.js` `spellPool()` and any later random caster can include them without a hand list, and give each its ally twin if it lacks one.

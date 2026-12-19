@@ -164,6 +164,8 @@
   *set aeb_profile "guardian"
 *if (aeb_type = "hedge_mage")
   *set aeb_profile "caster"
+*if (aeb_type = "warlock")
+  *set aeb_profile "caster"
 *if (aeb_type = "wight")
   *set aeb_profile "bruiser"
 *if (aeb_type = "draugr")
@@ -306,6 +308,8 @@
 *if (aect_type = "mire_rat")
   *set aect_value "beast"
 *if (aect_type = "hedge_mage")
+  *set aect_value "humanoid"
+*if (aect_type = "warlock")
   *set aect_value "humanoid"
 *if (aect_type = "twig_blight")
   *set aect_value "plant"
@@ -588,6 +592,8 @@
   *gosub apply_type_mire_rat
 *if (combat_apply_type = "hedge_mage")
   *gosub apply_type_hedge_mage
+*if (combat_apply_type = "warlock")
+  *gosub apply_type_warlock
 *if (combat_apply_type = "twig_blight")
   *gosub apply_type_twig_blight
 *if (combat_apply_type = "wight")
@@ -1043,6 +1049,32 @@
 *gosub apply_ability_score_range apt_p "intelligence" 15 16
 *gosub apply_ability_score_range apt_p "wisdom" 12 14
 *gosub apply_ability_score_range apt_p "charisma" 10 12
+*gosub apply_derived_combat_bonuses apt_p
+*return
+
+*label apply_type_warlock
+*comment A warlock body (Phase 2 of the NPC spells hand-off, 2026-12-19): the hedge-mage's 22 HP and AC 12, a dagger (1d4 piercing), and Charisma as its best score, so compute_cast_dc keys its spells to it.
+*comment No built-in spells on the type: a fight or the arena gives them (the arena's warlock kind draws from the warlock spell list). Caster profile. Not balance-simmed.
+*comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.
+*temp apt_p "combat_enemy_"
+*if (combat_apply_slot > 1)
+  *set apt_p (("combat_enemy" & combat_apply_slot) & "_")
+*set {(apt_p & "name")} "Pact-Bound"
+*set {(apt_p & "hp")} 22
+*set {(apt_p & "max_hp")} 22
+*set {(apt_p & "ac")} 12
+*set {(apt_p & "dmg_dice_sides")} 4
+*set {(apt_p & "epithet")} "the warlock"
+*set {(apt_p & "dmg_type")} "piercing"
+*set {(apt_p & "prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_resolve")} 0
+*gosub apply_ability_score_range apt_p "strength" 9 11
+*gosub apply_ability_score_range apt_p "dexterity" 12 14
+*gosub apply_ability_score_range apt_p "constitution" 12 14
+*gosub apply_ability_score_range apt_p "intelligence" 10 12
+*gosub apply_ability_score_range apt_p "wisdom" 11 13
+*gosub apply_ability_score_range apt_p "charisma" 15 16
 *gosub apply_derived_combat_bonuses apt_p
 *return
 

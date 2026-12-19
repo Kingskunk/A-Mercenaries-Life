@@ -274,6 +274,24 @@
       "abilities": []
     },
     {
+      "id": "warlock",
+      "name": "Pact-Bound",
+      "hp": 22,
+      "ac": 12,
+      "creature_type": "humanoid",
+      "size": "medium",
+      "morale": "normal",
+      "profile": "caster",
+      "weapon_type": "melee",
+      "dmg_dice": 4,
+      "dmg_type": "piercing",
+      "immune": "",
+      "resist": "",
+      "vulnerable": "",
+      "immune_prone": false,
+      "abilities": []
+    },
+    {
       "id": "twig_blight",
       "name": "Twig Blight",
       "hp": 7,

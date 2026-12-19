@@ -118,7 +118,13 @@ for (const [name, a] of CONFIGS) {
 // ── THE FIGHT (setFight, piece E) ──
 const POOL = AT.spellPool(), POOLIDS = new Set(POOL.cantrips.map(c => c.id).concat(POOL.leveled.map(s => s.id)));
 ok(POOL.cantrips.length > 0 && POOL.leveled.length > 0, "the spell pool is empty: spell-data.js has no spells with enemy lines");
-let mages = 0, fights = 0;
+// Each kind of caster draws only its own classes' spells (2026-12-19): the hedge mage wizard and bard ones, the warlock warlock ones, plus its
+// Armor of Agathys before the fight.
+const idsOf = P => new Set(P.cantrips.map(c => c.id).concat(P.leveled.map(s => s.id)));
+const MAGE_IDS = idsOf(AT.spellPool(["wizard", "bard"])), WARLOCK_IDS = idsOf(AT.spellPool(["warlock"]));
+ok(!MAGE_IDS.has("eldritch_blast") && !MAGE_IDS.has("arms_of_hadar"), "the hedge mage's pool holds warlock-only spells");
+ok(WARLOCK_IDS.has("eldritch_blast") && !WARLOCK_IDS.has("fire_bolt") && !WARLOCK_IDS.has("magic_missile"), "the warlock's pool is not the warlock list");
+let mages = 0, warlocks = 0, fights = 0;
 for (const [name, a] of CONFIGS) {
   const p = "t_";
   for (let seed = 1; seed <= Math.min(SEEDS, 400); seed++) {
@@ -137,7 +143,10 @@ for (const [name, a] of CONFIGS) {
       const cant = s1[q + "cantrip_override"], sp = [1, 2, 3].map(c => s1[q + "cast_spell_" + c + "_override"]).filter(Boolean);
       if (type === "hedge_mage") {
         mages++;
-        ok(cant && POOLIDS.has(cant) && sp.length >= 1 && sp.every(x => POOLIDS.has(x)) && new Set(sp).size === sp.length, `${name} seed ${seed}: mage ${k} has spells ${cant} / ${sp}`);
+        ok(cant && MAGE_IDS.has(cant) && sp.length >= 1 && sp.every(x => MAGE_IDS.has(x)) && new Set(sp).size === sp.length, `${name} seed ${seed}: mage ${k} has spells ${cant} / ${sp}`);
+      } else if (type === "warlock") {
+        warlocks++;
+        ok(cant === "eldritch_blast" && sp.length >= 2 && sp.every(x => WARLOCK_IDS.has(x) || x === "armor_of_agathys") && sp.includes("armor_of_agathys") && new Set(sp).size === sp.length, `${name} seed ${seed}: warlock ${k} has spells ${cant} / ${sp}`);
       } else ok(!cant && !sp.length, `${name} seed ${seed}: ${type} ${k} was given spells`);
       if (type === "archer") ok(r >= 2, `${name} seed ${seed}: archer ${k} starts at ${r}`);
     }
@@ -147,6 +156,7 @@ for (const [name, a] of CONFIGS) {
   }
 }
 ok(mages > 0, "no hedge mage was ever drawn into a fight");
+ok(warlocks > 0, "no warlock was ever drawn into a fight");
 
 const pct = strongWins.matches ? Math.round(100 * strongWins.stronger / strongWins.matches) : 0;
 ok(pct >= 55 && pct <= 85, `stronger teams won ${pct}% of off-screen matches; expected 55% to 85%`);

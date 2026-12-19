@@ -42,7 +42,9 @@
         { kind: "bow", type: "archer", label: "Hired bow", rating: [3, 5], weight: 14 },
         { kind: "veteran", type: "axeman", label: "Veteran sellsword", rating: [5, 8], weight: 14 },
         { kind: "mace", type: "maceman", label: "Brawler", rating: [2, 4], weight: 8 },
-        { kind: "mage", type: "hedge_mage", label: "Hedge mage", rating: [3, 6], weight: 10 }
+        { kind: "mage", type: "hedge_mage", label: "Hedge mage", rating: [3, 6], weight: 10, lists: ["wizard", "bard"], variant: { kind: "warlock", chance: 1 / 3 } },
+        // Drawn only as the mage's variant (weight 0), so adding it left every other draw where it was: a third of the casters, half as many as hedge mages.
+        { kind: "warlock", type: "warlock", label: "Warlock", rating: [3, 6], weight: 0, lists: ["warlock"], cantrip: "eldritch_blast", precast: ["armor_of_agathys"], allyType: "hedge_mage" }
       ],
       house: { kind: "house", type: "guard", label: "House fighter", rating: [2, 4] },
       rivalKind: "veteran",
@@ -90,12 +92,16 @@
     return errs;
   }
 
-  function pickKind(a, r) {
-    var total = 0, i;
+  // A kind's variant (2026-12-19): the warlock is drawn as a mage that rolls under its chance, on a roll of its own (salt 8), so the other draws
+  // stay as they were. vr is that roll; without one, no variant.
+  function pickKind(a, r, vr) {
+    var total = 0, i, k = null;
     for (i = 0; i < a.kinds.length; i++) total += a.kinds[i].weight;
     var t = r * total;
-    for (i = 0; i < a.kinds.length; i++) { t -= a.kinds[i].weight; if (t < 0) return a.kinds[i]; }
-    return a.kinds[a.kinds.length - 1];
+    for (i = 0; i < a.kinds.length && !k; i++) { t -= a.kinds[i].weight; if (t < 0) k = a.kinds[i]; }
+    if (!k) for (i = a.kinds.length - 1; i >= 0 && !k; i--) if (a.kinds[i].weight > 0) k = a.kinds[i];
+    if (k.variant && vr !== undefined && vr < k.variant.chance) k = kindByName(a, k.variant.kind);
+    return k;
   }
   function kindByName(a, name) {
     for (var i = 0; i < a.kinds.length; i++) if (a.kinds[i].kind === name) return a.kinds[i];
@@ -111,14 +117,14 @@
     // The player is fighter 0. Their rating is only used to keep the teams in their half even.
     if (opts.spectator) {
       // Watching, not fighting: slot 0 is an ordinary entrant like the rest.
-      var k0 = pickKind(a, roll(seed, 2, 0));
+      var k0 = pickKind(a, roll(seed, 2, 0), roll(seed, 8, 0));
       F.push({ id: 0, kind: k0.kind, type: k0.type, label: k0.label, name: "", rating: between(roll(seed, 3, 0), k0.rating[0], k0.rating[1]) });
     } else {
       F.push({ id: 0, player: true, kind: "player", type: "", label: "You", name: "", rating: 5 });
     }
     var entrants = between(roll(seed, 1), a.entrants[0], a.entrants[1]);
     for (i = 1; i < entrants; i++) {
-      kd = pickKind(a, roll(seed, 2, i));
+      kd = pickKind(a, roll(seed, 2, i), roll(seed, 8, i));
       F.push({ id: i, kind: kd.kind, type: kd.type, label: kd.label, name: "", rating: between(roll(seed, 3, i), kd.rating[0], kd.rating[1]) });
     }
     var info = { entrants: entrants, house: 0, qualifiers: [] };
@@ -504,7 +510,10 @@
   // comes from ENEMY_CATALOG (enemy-catalog.generated.js): weapon_type "ranged" shoots, profile "caster" casts. An arena may set, all optional:
   //   place: { melee: [lo, hi], ranged: [lo, hi] }   the opening range bands for the other side (default 1-2 and 2-3)
   //   rangeMode: "expanded6"                          a wider field (the engine's ranges 0-5 instead of 0-3)
-  //   and on a kind: allyType (the ally library type it fights as on the player's side), caster: true (casts though its body type does not).
+  //   and on a kind: allyType (the ally library type it fights as on the player's side), caster: true (casts though its body type does not),
+  //   lists (the spell classes its casters draw from, spell-data.js SPELL_FACTS lists; none: every spell with enemy lines), cantrip (its at-will
+  //   cantrip, always the same one, in place of a rolled one), and precast (spells a foe of that kind has up before the fight, one use each, each
+  //   taking one of the three cast places: combat_spells.txt enemy_precast_buffs).
   function catalogOf(type) {
     var C = root.ENEMY_CATALOG, list = (C && C.enemies) || [];
     for (var i = 0; i < list.length; i++) if (list[i].id === type) return list[i];
@@ -517,11 +526,13 @@
     return arena.house && arena.house.kind === name ? arena.house : null;
   }
   // The spells an enemy may be given, from the data: at-will attack cantrips (an attack roll, or a save for damage) and leveled spells.
-  function spellPool() {
+  // lists (optional, 2026-12-19): only spells on one of those classes' lists, so a warlock draws warlock spells and a hedge mage wizard and bard ones.
+  function spellPool(lists) {
     var S = root.SPELL_FACTS || {}, cantrips = [], leveled = [];
     Object.keys(S).sort().forEach(function (id) {
       var f = S[id], c = f && f.combat;
       if (!c || c.npc_lines !== true) return;
+      if (lists && lists.length && !(f.lists || []).some(function (l) { return lists.indexOf(l) >= 0; })) return;
       if (Number(f.level) === 0) {
         if (c.resolution === "attack" || (c.resolution === "save" && c.damage_dice)) cantrips.push({ id: id, reach: f.reach || "" });
       } else leveled.push({ id: id, level: Number(f.level) });
@@ -530,20 +541,26 @@
   }
   // A caster's spells, the same for the same seed: one cantrip to attack with at will, and one leveled spell (two from rating 5, three from 8),
   // no higher than 1st level below rating 5, 2nd below 8, 3rd above. A leveled spell has two uses at 1st level and one above.
-  // keepBack: a caster that fights from range (every ally mage does) is never given a touch cantrip.
-  function loadout(seed, salt, rating, keepBack) {
-    var P = spellPool(), out = { cantrip: "", reach: "", spells: [] };
+  // keepBack: a caster that fights from range (every ally mage does) is never given a touch cantrip. kit (optional): its kind's lists (the spell
+  // classes, spellPool), cantrip (a fixed at-will cantrip) and precast (buffs cast before the fight: each takes a cast place ahead of the rolled
+  // spells, so fewer are rolled, and has one use, which the engine spends at the start).
+  function loadout(seed, salt, rating, keepBack, kit) {
+    kit = kit || {};
+    var precast = kit.precast || [], P = spellPool(kit.lists), out = { cantrip: "", reach: "", spells: [] };
     var cants = keepBack ? P.cantrips.filter(function (c) { return c.reach !== "touch" && c.reach !== "close" && c.reach !== ""; }) : P.cantrips;
+    var fixed = kit.cantrip ? cants.filter(function (c) { return c.id === kit.cantrip; }) : [];
+    if (fixed.length) cants = fixed;
     if (cants.length) {
       var c = cants[Math.floor(roll(seed, 51, salt) * cants.length)];
       out.cantrip = c.id; out.reach = c.reach;
     }
-    var maxLv = rating >= 8 ? 3 : (rating >= 5 ? 2 : 1), n = rating >= 8 ? 3 : (rating >= 5 ? 2 : 1);
+    var maxLv = rating >= 8 ? 3 : (rating >= 5 ? 2 : 1), n = Math.min(rating >= 8 ? 3 : (rating >= 5 ? 2 : 1), 3 - precast.length);
     var pick = P.leveled.filter(function (s) { return s.level <= maxLv; });
     for (var k = 0; k < n && pick.length; k++) {
       var j = Math.floor(roll(seed, 52, salt, k) * pick.length), s = pick.splice(j, 1)[0];
       out.spells.push({ id: s.id, uses: s.level === 1 ? 2 : 1, chance: 60 + 10 * Math.floor(roll(seed, 53, salt, k) * 3) });
     }
+    precast.forEach(function (id) { if (out.spells.length < 3) out.spells.push({ id: id, uses: 1, chance: 100 }); });
     return out;
   }
   // Ranged or melee for where it starts: a shooter is ranged; a caster is ranged unless its at-will cantrip is a touch.
@@ -572,7 +589,7 @@
     m.foes.forEach(function (e, k) {
       var s = k + 1, q = (s === 1) ? "combat_enemy_" : "combat_enemy" + s + "_";
       var kd = kindOf(A, e.kind) || {}, caster = isCaster({ type: e.type, caster: kd.caster });
-      var kit = caster ? loadout(seed, salt0 + e.id, e.rating) : null;
+      var kit = caster ? loadout(seed, salt0 + e.id, e.rating, false, kd) : null;
       var b = startsBack(e, kit) ? ranged : melee;
       var r = Math.min(maxR, between(roll(seed, 54, salt0 + e.id), b[0], b[1]));
       ranges.push(r);
@@ -616,7 +633,8 @@
       stats[q + "range"] = ar;
       // An ally caster's spells: slot 1 through the engine's combat_ally_cast_* overrides, the others through their own slot's. The cantrip
       // takes the last place with 99 uses, which the ally side reads as at will (combat_types.txt apply_allytype_hedge_mage).
-      var kit = caster ? loadout(seed, salt0 + e.id, e.rating, true) : null, op = s === 1 ? "combat_ally_" : q;
+      // No precast on the player's side: an ally has no buff before the fight (enemy_precast_buffs reads the foes only).
+      var kit = caster ? loadout(seed, salt0 + e.id, e.rating, true, { lists: kd.lists, cantrip: kd.cantrip }) : null, op = s === 1 ? "combat_ally_" : q;
       var list = kit ? kit.spells.slice(0, 2).concat(kit.cantrip ? [{ id: kit.cantrip, uses: 99, chance: 100 }] : []) : [];
       for (var c2 = 1; c2 <= 3; c2++) {
         var sp2 = list[c2 - 1];

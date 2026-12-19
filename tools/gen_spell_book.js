@@ -608,6 +608,8 @@ function genJsCopy() {
     if (sp.concentration) entry.concentration = true;
     if (sp.range) entry.range = sp.range;
     if (sp.reach) entry.reach = sp.reach;
+    // The classes that may hold it (learnable.lists, cantrips.lists), for the arena's per-kind spell pools (arena-data.js spellPool).
+    if (sp.lists) entry.lists = sp.lists;
     entry.combat = c;
     allFacts[id] = entry;
   }

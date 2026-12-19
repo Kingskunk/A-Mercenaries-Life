@@ -2645,6 +2645,8 @@
   *gosub flavor_type_beast
 *if (fft_type = "hedge_mage")
   *gosub flavor_type_hedge_mage
+*if (fft_type = "warlock")
+  *gosub flavor_type_warlock
 *if (fft_type = "poison_spray")
   *gosub flavor_npc_poison_spray
 *if (fft_type = "acid_splash")
@@ -3456,6 +3458,34 @@
 *if (fft_v = 8)
   *set fft_hit "$!{combat_enemy_epithet} whips both hands through a backhand cut that stings across your wrist and numbs your fingers."
   *set fft_miss "$!{combat_enemy_epithet} snaps a backhand swing across the gap, and you pull back an inch as the wood grazes your sleeve."
+*return
+
+*label flavor_type_warlock
+*comment A dagger fighter who would rather be casting: quick, close stabs and slashes when a foe gets near. No move 2.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} darts in and stabs low, and the dagger bites into your side before you can turn."
+  *set fft_miss "$!{combat_enemy_epithet} darts in and stabs low, but you twist away and the dagger finds only air."
+*if (fft_v = 2)
+  *set fft_hit "$!{combat_enemy_epithet} slashes backhand, and the blade opens a stinging line across your forearm."
+  *set fft_miss "$!{combat_enemy_epithet} slashes backhand, and you jerk your arm back as the blade flicks past."
+*if (fft_v = 3)
+  *set fft_hit "With a hiss through their teeth, ${combat_enemy_epithet} drives the dagger into the meat of your shoulder."
+  *set fft_miss "With a hiss through their teeth, ${combat_enemy_epithet} drives the dagger at your shoulder, and you knock their wrist aside."
+*if (fft_v = 4)
+  *set fft_hit "$!{combat_enemy_epithet} feints high and cuts low, and the point catches your thigh."
+  *set fft_miss "$!{combat_enemy_epithet} feints high and cuts low, but you read it and step back out of reach."
+*if (fft_v = 5)
+  *set fft_hit "$!{combat_enemy_epithet} lunges close, and the dagger scrapes across your ribs as they slip past you."
+  *set fft_miss "$!{combat_enemy_epithet} lunges close, and you shove them off before the dagger can land."
+*if (fft_v = 6)
+  *set fft_hit "A quick jab from ${combat_enemy_epithet} sinks the blade into your upper arm and pulls it free."
+  *set fft_miss "A quick jab from ${combat_enemy_epithet} comes at your arm, and you turn so it skates off harmlessly."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} reverses the dagger and rakes it across your collarbone in a short, ugly cut."
+  *set fft_miss "$!{combat_enemy_epithet} reverses the dagger and rakes at your collarbone, but you lean back and it passes a finger away."
+*if (fft_v = 8)
+  *set fft_hit "$!{combat_enemy_epithet} hooks your arm aside and stabs, and the blade lands just under your guard."
+  *set fft_miss "$!{combat_enemy_epithet} tries to hook your arm aside for a stab, and you wrench free before the blade comes in."
 *return
 
 *label flavor_npc_poison_spray

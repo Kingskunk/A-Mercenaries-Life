@@ -43,6 +43,8 @@
     "learnable.<id>.name      the display name, used by every generated menu line and the copied-in book entry.",
     "learnable.<id>.level     the spell's level, which sets both the copying cost and which pick menus (up to `maxLevel`) offer it.",
     "learnable.<id>.lists     every class that may learn it. A class's pick menus and its copying check both read this.",
+    "cantrips.<id>.lists      the classes whose casters may hold the cantrip (2026-12-19). The player's own cantrips are hand-written, so only",
+    "                         the arena's spell pools read this, to give each kind of mage its own class's spells (arena-data.js spellPool).",
     "learnable.<id>.pitch     the short one-line pitch a pick menu shows next to the name. Required for every spell: every learnable",
     "                         spell is offered through a generated menu now, not just the copyable ones.",
     "learnable.<id>.hint      optional. The exact bracket text for a @{show_stat_hints [...]|} tag on this spell's menu option, when the",
@@ -129,6 +131,11 @@
   "cantrips": {
     "blade_ward": {
       "name": "Blade Ward",
+      "lists": [
+        "bard",
+        "warlock",
+        "wizard"
+      ],
       "concentration": true,
       "school": "Abjuration",
       "combat": {
@@ -143,6 +150,9 @@
     },
     "fire_bolt": {
       "name": "Fire Bolt",
+      "lists": [
+        "wizard"
+      ],
       "range": "ranged",
       "reach": "long",
       "school": "Evocation",
@@ -172,6 +182,9 @@
     },
     "ray_of_frost": {
       "name": "Ray of Frost",
+      "lists": [
+        "wizard"
+      ],
       "range": "ranged",
       "reach": "medium",
       "school": "Evocation",
@@ -203,6 +216,9 @@
     },
     "eldritch_blast": {
       "name": "Eldritch Blast",
+      "lists": [
+        "warlock"
+      ],
       "range": "ranged",
       "reach": "long",
       "school": "Evocation",
@@ -233,6 +249,10 @@
     },
     "chill_touch": {
       "name": "Chill Touch",
+      "lists": [
+        "warlock",
+        "wizard"
+      ],
       "range": "ranged",
       "reach": "medium",
       "school": "Necromancy",
@@ -262,6 +282,9 @@
     },
     "vicious_mockery": {
       "name": "Vicious Mockery",
+      "lists": [
+        "bard"
+      ],
       "range": "ranged",
       "reach": "medium",
       "school": "Enchantment",
@@ -293,6 +316,10 @@
     },
     "poison_spray": {
       "name": "Poison Spray",
+      "lists": [
+        "warlock",
+        "wizard"
+      ],
       "range": "ranged",
       "reach": "medium",
       "school": "Necromancy",
@@ -323,6 +350,9 @@
     },
     "shocking_grasp": {
       "name": "Shocking Grasp",
+      "lists": [
+        "wizard"
+      ],
       "range": "touch",
       "reach": "touch",
       "school": "Evocation",
@@ -353,6 +383,10 @@
     },
     "booming_blade": {
       "name": "Booming Blade",
+      "lists": [
+        "warlock",
+        "wizard"
+      ],
       "school": "Evocation",
       "combat": {
         "cost": "action",
@@ -381,6 +415,11 @@
     },
     "true_strike": {
       "name": "True Strike",
+      "lists": [
+        "bard",
+        "warlock",
+        "wizard"
+      ],
       "school": "Divination",
       "combat": {
         "cost": "action",
@@ -405,6 +444,9 @@
     },
     "control_flames": {
       "name": "Control Flames",
+      "lists": [
+        "wizard"
+      ],
       "school": "Transmutation",
       "combat": {
         "cost": "action",
@@ -416,6 +458,9 @@
     },
     "acid_splash": {
       "name": "Acid Splash",
+      "lists": [
+        "wizard"
+      ],
       "range": "ranged",
       "reach": "medium",
       "school": "Evocation",
@@ -447,6 +492,10 @@
     },
     "toll_the_dead": {
       "name": "Toll the Dead",
+      "lists": [
+        "warlock",
+        "wizard"
+      ],
       "range": "ranged",
       "reach": "medium",
       "school": "Necromancy",

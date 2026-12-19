@@ -1,0 +1,47 @@
+{
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): the warlock enemy type (Pact-Bound, the arena's warlock body). It casts Eldritch Blast at will with its Charisma (compute_cast_dc takes its best casting score), and has Armor of Agathys up before the fight (5 temp HP, enemy_precast_buffs).",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 4501,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 40,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "warlock",
+    "combat_enemy_range": 2,
+    "combat_enemy_cantrip_override": "eldritch_blast",
+    "combat_enemy_cast_spell_1_override": "armor_of_agathys",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_enemy1_temp_hp",
+    "combat_enemy1_agathys",
+    "combat_enemy1_cast_uses_1",
+    "combat_enemy1_cast_dc"
+  ],
+  "expect": {
+    "vars": {
+      "hp_current": 34,
+      "combat_enemy1_agathys": 5,
+      "combat_enemy1_cast_dc": 13
+    },
+    "text": [
+      "Pact-Bound Attack Roll: 9 +5",
+      "+5 Temp HP"
+    ]
+  }
+}
