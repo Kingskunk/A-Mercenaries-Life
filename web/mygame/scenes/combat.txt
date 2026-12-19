@@ -2046,6 +2046,7 @@
 *set combat_player_outlined_src ""
 *set combat_player_laughing 0
 *set combat_player_enfeebled 0
+*set combat_player_sapped false
 *set combat_player_drowsy 0
 *set combat_player_asleep 0
 *set combat_player_hypnotized 0
@@ -2695,6 +2696,15 @@
 *if (combat_player_poisoned > 0)
   *set disadvantage true
   *set combat_atk_poisoned true
+*comment Enfeebled (an enemy's Ray of Enfeeblement, Phase 2, 2026-12-19): a Strength attack (check_stat "str") has disadvantage.
+*if ((combat_player_enfeebled > 0) and (check_stat = "str"))
+  *set disadvantage true
+  *set combat_atk_enfeebled true
+*comment Sapped (a shrugged-off Ray of Enfeeblement): the next attack roll has disadvantage, and the Sap is spent.
+*if (combat_player_sapped)
+  *set disadvantage true
+  *set combat_atk_sapped true
+  *set combat_player_sapped false
 *comment Bane (an enemy's, 3.6 step 4): 1d4 off the attack roll, rolled in dice_engine's lock.
 *set combat_atk_baned ((combat_player_bane_expires_round > 0) and (combat_player_bane_expires_round >= combat_round))
 *gosub_scene combat_dice combat_attack_edge combat_enemy_range combat_active_target cha_tag
@@ -3254,6 +3264,15 @@
 *if (combat_player_poisoned > 0)
   *set disadvantage true
   *set combat_atk_poisoned true
+*comment Enfeebled (an enemy's Ray of Enfeeblement, Phase 2, 2026-12-19): a Strength attack (check_stat "str") has disadvantage.
+*if ((combat_player_enfeebled > 0) and (check_stat = "str"))
+  *set disadvantage true
+  *set combat_atk_enfeebled true
+*comment Sapped (a shrugged-off Ray of Enfeeblement): the next attack roll has disadvantage, and the Sap is spent.
+*if (combat_player_sapped)
+  *set disadvantage true
+  *set combat_atk_sapped true
+  *set combat_player_sapped false
 *comment Bane (an enemy's, 3.6 step 4): 1d4 off the attack roll, rolled in dice_engine's lock.
 *set combat_atk_baned ((combat_player_bane_expires_round > 0) and (combat_player_bane_expires_round >= combat_round))
 *if (combat_save_quiet)
@@ -4941,6 +4960,8 @@
 *comment The chain of enemy and ally turns starts here (see REPLAY-SAFE TURN CHAINS above).
 *gosub combat_chain_begin
 *gosub blade_ward_tick
+*comment Sapped by a shrugged-off Ray of Enfeeblement (Phase 2, 2026-12-19): it lasts until the caster's next turn, so it is gone once the player's turn ends.
+*set combat_player_sapped false
 *comment Steady Aim's advantage lasts only for the turn it was taken in (a fixed-value set, replay-safe).
 *set combat_steady_armed false
 *gosub_scene combat_dice condition_tick "combat_player_" 7

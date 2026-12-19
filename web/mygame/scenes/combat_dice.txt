@@ -83,6 +83,14 @@
 *gosub adjust_outgoing_damage_packet combat_player_dmg_dealt combat_player_dmg_type
 *set combat_player_dmg_dealt combat_packet_damage
 *set combat_outgoing_dmg_suffix combat_packet_suffix
+*comment Enfeebled (an enemy's Ray of Enfeeblement, Phase 2, 2026-12-19): the player's damage loses 1d8, never below 0, as an enfeebled enemy's does (apply_incoming_damage_resist_vuln).
+*if ((combat_player_enfeebled > 0) and (combat_player_dmg_dealt > 0))
+  *temp aodr_enf 0
+  *rand aodr_enf 1 8
+  *if (aodr_enf > combat_player_dmg_dealt)
+    *set aodr_enf combat_player_dmg_dealt
+  *set combat_player_dmg_dealt - aodr_enf
+  *set combat_outgoing_dmg_suffix "${combat_outgoing_dmg_suffix} (-${aodr_enf} Enfeebled)"
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1757,6 +1765,11 @@ ${combat_player_dmg_roll_banner}
       *set combat_enemy_disadvantage true
       *set reao_atk_sapped true
       *set {(("combat_enemy" & combat_active_target) & "_sapped")} false
+    *comment Enfeebled (Ray of Enfeeblement; at an ally too since Phase 2, 2026-12-19): a weapon attack that is not ranged has disadvantage, as at the player.
+    *temp reao_atk_enfeebled false
+    *if ((({(("combat_enemy" & combat_active_target) & "_enfeebled")} > 0) and (combat_enemy_cast_spell = "")) and (not(combat_enemy_weapon_type = "ranged")))
+      *set combat_enemy_disadvantage true
+      *set reao_atk_enfeebled true
     *comment A restrained attacker (a Web, a net, Ensnaring's vines) has disadvantage (RAW).
     *temp reao_atk_restrained false
     *if ({(("combat_enemy" & combat_active_target) & "_restrained")} > 0)
@@ -1835,6 +1848,8 @@ ${combat_player_dmg_roll_banner}
         *set reao_adv_label " (Disadvantage — Restrained)"
       *elseif (reao_atk_sapped)
         *set reao_adv_label " (Disadvantage — Sapped)"
+      *elseif (reao_atk_enfeebled)
+        *set reao_adv_label " (Disadvantage: Enfeebled)"
       *else
         *set reao_adv_label " (Disadvantage)"
     *if ((combat_enemy_advantage) and ((not(combat_enemy_disadvantage)) and (not(reao_pinned))))
@@ -1959,6 +1974,14 @@ ${combat_player_dmg_roll_banner}
     *temp reao_tag combat_packet_suffix
     *set combat_ally_blow_blocked combat_packet_blocked
     *set reao_dmg_total combat_packet_damage
+    *comment Enfeebled attacker (Phase 2, 2026-12-19): its damage loses 1d8, never below 0, as at the player.
+    *if (({(("combat_enemy" & combat_active_target) & "_enfeebled")} > 0) and (reao_dmg_total > 0))
+      *temp reao_enf 0
+      *rand reao_enf 1 8
+      *if (reao_enf > reao_dmg_total)
+        *set reao_enf reao_dmg_total
+      *set reao_dmg_total - reao_enf
+      *set reao_tag "${reao_tag} (-${reao_enf} Enfeebled)"
     *comment The banner shows the damage before the ally's temp HP took its share (the "| 🛡️ N to temp HP" tag says how much), as an enemy's banner does.
     *temp reao_dmg_shown (reao_dmg_total + combat_packet_soak)
     *temp reao_dmg (reao_dmg_pre - combat_enemy_dmg_bonus)
@@ -2375,7 +2398,9 @@ ${combat_player_dmg_roll_banner}
   *temp raa_next_name {(raa_ap & "atk_disadv_name")}
   *set {(raa_ap & "atk_disadv")} false
   *temp raa_poisoned ({(raa_ap & "poisoned")} > 0)
-  *temp raa_dis ((((((raa_ranged_pinned) or (raa_blinded)) or (raa_restrained)) or (raa_frightened)) or (raa_next_dis)) or (raa_poisoned))
+  *comment Enfeebled (an enemy's Ray of Enfeeblement, Phase 2, 2026-12-19): a blow that is not a shot (a Strength attack) has disadvantage.
+  *temp raa_enfeebled (({(raa_ap & "enfeebled")} > 0) and ((raa_knifed) or (not(raa_weapon = "ranged"))))
+  *temp raa_dis (((((((raa_ranged_pinned) or (raa_blinded)) or (raa_restrained)) or (raa_frightened)) or (raa_next_dis)) or (raa_poisoned)) or (raa_enfeebled))
   *if (raa_dis)
     *temp raa_roll_2 0
     *rand raa_roll_2 1 20
@@ -2391,6 +2416,8 @@ ${combat_player_dmg_roll_banner}
       *set raa_adv_label " (Disadvantage — Frightened)"
     *elseif (raa_poisoned)
       *set raa_adv_label " (Disadvantage — Poisoned)"
+    *elseif (raa_enfeebled)
+      *set raa_adv_label " (Disadvantage: Enfeebled)"
     *else
       *set raa_adv_label " (Disadvantage — ${raa_next_name})"
   *comment Advantage from the target (prone/stunned/restrained/greased/blinded, combat_attack_edge): it takes the better of two d20s, and cancels disadvantage above if both apply.
@@ -2543,6 +2570,14 @@ ${combat_player_dmg_roll_banner}
     *temp raa_dmg_after combat_packet_damage
     *set combat_ally_blow_blocked combat_packet_blocked
     *temp raa_dmg_tag combat_packet_suffix
+    *comment Enfeebled ally (Phase 2, 2026-12-19): its damage loses 1d8, never below 0.
+    *if (({(raa_ap & "enfeebled")} > 0) and (raa_dmg_after > 0))
+      *temp raa_enf 0
+      *rand raa_enf 1 8
+      *if (raa_enf > raa_dmg_after)
+        *set raa_enf raa_dmg_after
+      *set raa_dmg_after - raa_enf
+      *set raa_dmg_tag "${raa_dmg_tag} (-${raa_enf} Enfeebled)"
     *set {(raa_dmg_bannername)} "[b][🎲 ${raa_name} Damage${raa_crit_tag}: ${raa_dmg_str} ${raa_dmg_bonus_str}${raa_sneak_str} = ${raa_dmg_total}${raa_dmg_tag}][/b]"
     *set combat_ally_dmg_dealt raa_dmg_after
     *gosub record_last_hit "enemy" raa_e_slot "ally" raa_a_slot
@@ -3220,6 +3255,12 @@ ${combat_player_dmg_roll_banner}
     *if ((res_bleeding > 0) and (not(res_dis)))
       *set res_dis true
       *set res_cond_dis "Bleeding"
+  *comment Enfeebled (Ray of Enfeeblement, 2024; Phase 2, 2026-12-19): Strength saves with disadvantage, anyone's.
+  *if (res_stat = "strength")
+    *temp res_enfeebled {(res_cond_p & "enfeebled")}
+    *if ((res_enfeebled > 0) and (not(res_dis)))
+      *set res_dis true
+      *set res_cond_dis "Enfeebled"
   *temp res_roll 0
   *rand res_roll 1 20
   *temp res_roll_b 0
@@ -4016,6 +4057,10 @@ ${combat_player_dmg_roll_banner}
     *set combat_spell_effect_banner "[b][🥱 You are Drowsy][/b]"
   *elseif (sec_cond = "drowsy")
     *set combat_spell_effect_banner "[b][🥱 ${sec_tname} is Drowsy][/b]"
+  *elseif ((sec_cond = "enfeebled") and (sec_you))
+    *set combat_spell_effect_banner "[b][🥀 You are Enfeebled][/b]"
+  *elseif (sec_cond = "enfeebled")
+    *set combat_spell_effect_banner "[b][🥀 ${sec_tname} is Enfeebled][/b]"
 *else
   *if ((sec_cond = "blinded") and (sec_you))
     *set combat_spell_effect_banner "[b][💨 You fight off the blindness][/b]"
@@ -4045,6 +4090,19 @@ ${combat_player_dmg_roll_banner}
     *set combat_spell_effect_banner "[b][💨 You shake off the drowsiness][/b]"
   *elseif (sec_cond = "drowsy")
     *set combat_spell_effect_banner "[b][💨 ${sec_tname} shakes off the drowsiness][/b]"
+  *comment RAY OF ENFEEBLEMENT shrugged off (2024; Phase 2, 2026-12-19): the target's next attack roll before the caster's next turn has disadvantage (Sapped):
+  *comment the player's combat_player_sapped, an ally's one-shot atk_disadv, an enemy's sapped (cleared at the player's next turn).
+  *elseif (sec_cond = "enfeebled")
+    *if (sec_you)
+      *set combat_player_sapped true
+      *set combat_spell_effect_banner "[b][💨 You shrug off the ray, and your next attack falters][/b]"
+    *else
+      *if ((((sec_target_prefix = "combat_ally1_") or (sec_target_prefix = "combat_ally2_")) or (sec_target_prefix = "combat_ally3_")) or (sec_target_prefix = "combat_ally4_"))
+        *set {(sec_target_prefix & "atk_disadv")} true
+        *set {(sec_target_prefix & "atk_disadv_name")} "Sapped"
+      *else
+        *set {(sec_target_prefix & "sapped")} true
+      *set combat_spell_effect_banner "[b][💨 ${sec_tname} shrugs off the ray, and its next attack falters][/b]"
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -4410,6 +4468,8 @@ ${combat_conc_pending}
       *set crn_cond "laughing"
     *elseif (crn_spell = "sleep")
       *set crn_cond "drowsy"
+    *elseif (crn_spell = "ray_of_enfeeblement")
+      *set crn_cond "enfeebled"
     *temp crn_held false
     *comment An enemy's Web holds while its patch stands, whether or not anyone is stuck in it (3.9).
     *if (crn_spell = "web")
@@ -4469,6 +4529,8 @@ ${combat_conc_pending}
     *set cra_cond "laughing"
   *elseif (cra_spell = "sleep")
     *set cra_cond "drowsy"
+  *elseif (cra_spell = "ray_of_enfeeblement")
+    *set cra_cond "enfeebled"
   *if (not(cra_cond = ""))
     *temp cra_src (cra_p & cra_spell)
     *temp cra_held false

@@ -1321,6 +1321,20 @@
   *gosub flavor_npc_hideous_laughter
 *elseif (fncs_id = "sleep")
   *gosub flavor_npc_sleep
+*elseif (fncs_id = "ray_of_enfeeblement")
+  *gosub flavor_npc_ray_of_enfeeblement
+*return
+
+*label flavor_npc_ray_of_enfeeblement
+*comment Non-player Ray of Enfeeblement cast (Phase 2, 2026-12-19; sets fsh), read whether the player resists it or not. Second-person, the caster through ${combat_caster_epithet}.
+*temp fnre_v 1
+*rand fnre_v 1 3
+*if (fnre_v = 1)
+  *set fsh "$!{combat_caster_epithet} thrusts out a hand, and a thin black beam lances across the gap and strikes you in the chest."
+*elseif (fnre_v = 2)
+  *set fsh "$!{combat_caster_epithet} points two fingers at you and hisses a word, and a ray the colour of soot reaches for your arms."
+*else
+  *set fsh "$!{combat_caster_epithet} snaps a hand forward, and a cold black line of light leaps out to touch you, pulling at the strength in your limbs."
 *return
 
 *label flavor_npc_faerie_fire
@@ -1468,6 +1482,13 @@
     *set fsh "$!{combat_caster_epithet} waggles two fingers at ${combat_defender_epithet} with a sly grin, and a snort escapes them."
   *else
     *set fsh "$!{combat_caster_epithet} murmurs a few words toward ${combat_defender_epithet}, and their shoulders begin to shake."
+*elseif (fncsa_id = "ray_of_enfeeblement")
+  *if (fncsa_v = 1)
+    *set fsh "$!{combat_caster_epithet} thrusts out a hand, and a thin black beam lances across the gap and strikes ${combat_defender_epithet} in the chest."
+  *elseif (fncsa_v = 2)
+    *set fsh "$!{combat_caster_epithet} points two fingers at ${combat_defender_epithet} and hisses a word, and a ray the colour of soot reaches for their arms."
+  *else
+    *set fsh "$!{combat_caster_epithet} snaps a hand forward, and a cold black line of light leaps out to touch ${combat_defender_epithet}."
 *elseif (fncsa_id = "sleep")
   *if (fncsa_v = 1)
     *set fsh "$!{combat_caster_epithet} hums a slow, low note, and a soft heaviness settles over ${combat_defender_epithet}."

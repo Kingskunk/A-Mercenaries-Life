@@ -231,7 +231,23 @@ The designer's rules for this pass: no 3rd-level spells yet (Fireball, Hypnotic 
 
 - **Hideous Laughter's save on damage (the designer, 2026-12-19, fixed after the first pass):** by the 2024 rules a Laughing creature that takes damage saves again, with advantage, and a success ends it (it stays Prone). This now holds for everyone's laughter, the player's spell included, in `sleep_wake_check` (combat_dice.txt), which every damage path reaches through `concentration_damage_check`. The banner reads "(advantage, took damage)" through a new `combat_save_adv_why`.
 
-**Still to do in Phase 2:** Ray of Enfeeblement (needs Strength attacks at disadvantage and -1d8 damage on every player damage path); then Witch Bolt; then Cloud of Daggers; then Heat Metal and Command. Questions 3 to 7 above are still open.
+**Ray of Enfeeblement (the designer: "Build it next", 2026-12-19):**
+
+- Marked, through `resolve_npc_cast_condition`, with lines in both prose labels. Concentration ends when nobody is Enfeebled by it.
+- **Enfeebled, anyone:** Strength saves with disadvantage (`resolve_save`).
+- **The player Enfeebled:** a Strength attack (`check_stat` "str", at both attack-roll sites in combat.txt) and a Strength check (dice_engine) have disadvantage, labelled "Enfeebled"; every damage total through `apply_outgoing_damage_resist_vuln` loses 1d8, never below 0. A rider packet (Hex, a weapon's extra die) is not reduced. An area spell rolls the 1d8 for each target it reaches.
+- **An ally Enfeebled:** its blows that are not shots have disadvantage and its hits lose 1d8 (`resolve_ally_attack`). Its spells are not reduced.
+- **An enemy Enfeebled** (by the player or an ally): its hits on an ally now lose 1d8 and its melee attacks at an ally have disadvantage, as they already did at the player.
+- **A save shrugs it off but saps the next attack:** the player's next attack roll this turn (`combat_player_sapped`, cleared when the turn ends), an ally's next attack (`atk_disadv`, "Sapped"), an enemy's (`sapped`).
+- Not done: Strength ability checks for allies and enemies (they make none that read a condition).
+
+**Audio, visuals and AI, checked 2026-12-19 (the designer asked):**
+
+- Every NPC spell plays a sound: a signature sound or its element family (`magic()` in combat-audio.js).
+- NPC damage spells get their visual through `CombatAudio.attack` (combat-vfx.js `magic` table). NPC condition spells get none: `npcSpell` passes no target. Hold Person, Blindness, Faerie Fire, Hideous Laughter and Sleep have no entry in the table, so the player's casts show nothing either. An NPC's Chromatic Orb is coloured by `combat_orb_element`, the player's last pick, not by `npc_orb_pick`.
+- AI: allies never cast Cure Wounds or Healing Word (only enemies heal, `enemy_try_heal`); an enemy caster aims at the player unless an ally is fighting it, and an ally only at the enemy it fights; spot spells do not count how many they would catch.
+
+**Still to do in Phase 2:** Witch Bolt; then Cloud of Daggers; then Heat Metal and Command. Questions 3 to 7 above are still open.
 
 ---
 

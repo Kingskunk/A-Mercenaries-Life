@@ -1,0 +1,53 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 5202,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 0,
+    "combat_enemy_cast_spell_1_override": "ray_of_enfeeblement",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_dc_override": 25,
+    "combat_enemy_hp_override": 60
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Attack with your spear"
+    }
+  ],
+  "watch": [
+    "combat_player_enfeebled",
+    "combat_player_sapped",
+    "combat_enemy1_concentrating",
+    "combat_enemy1_hp"
+  ],
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): an enemy's Ray of Enfeeblement at the player (DC 25). The player fails the Constitution save and is Enfeebled; the hedge-mage concentrates. The player's spear thrust (a Strength attack) rolls with disadvantage, and its damage loses 1d8.",
+  "expect": {
+    "vars": {
+      "combat_player_enfeebled": 10,
+      "combat_enemy1_concentrating": "ray_of_enfeeblement",
+      "combat_enemy1_hp": 59
+    },
+    "text": [
+      "a thin black beam lances across the gap and strikes you in the chest",
+      "You are Enfeebled",
+      "(Disadvantage: Enfeebled)",
+      "(-6 Enfeebled)"
+    ]
+  }
+}

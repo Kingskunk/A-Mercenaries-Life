@@ -731,6 +731,12 @@
       "resolution": "save"
     },
     {
+      "id": "ray_of_enfeeblement",
+      "name": "Ray of Enfeeblement",
+      "level": 2,
+      "resolution": "save"
+    },
+    {
       "id": "scorching_ray",
       "name": "Scorching Ray",
       "level": 2,

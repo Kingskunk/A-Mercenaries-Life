@@ -119,6 +119,12 @@
   *if ((combat_atk_poisoned) and (adv_label = " (Disadvantage)"))
     *set adv_label " (Disadvantage — Poisoned)"
   *set combat_atk_poisoned false
+  *if ((combat_atk_enfeebled) and (adv_label = " (Disadvantage)"))
+    *set adv_label " (Disadvantage: Enfeebled)"
+  *set combat_atk_enfeebled false
+  *if ((combat_atk_sapped) and (adv_label = " (Disadvantage)"))
+    *set adv_label " (Disadvantage: Sapped)"
+  *set combat_atk_sapped false
   *if ((combat_atk_off_balance) and (adv_label = " (Disadvantage)"))
     *set adv_label " (Disadvantage — Off-Balance)"
   *set combat_atk_off_balance false
@@ -319,6 +325,8 @@
   *set combat_atk_restrained false
   *set combat_atk_frightened false
   *set combat_atk_poisoned false
+  *set combat_atk_enfeebled false
+  *set combat_atk_sapped false
   *set combat_atk_off_balance false
   *set combat_atk_long_range false
   *set combat_atk_heavy false
@@ -352,6 +360,8 @@
   *set combat_atk_restrained false
   *set combat_atk_frightened false
   *set combat_atk_poisoned false
+  *set combat_atk_enfeebled false
+  *set combat_atk_sapped false
   *set combat_atk_off_balance false
   *set combat_atk_long_range false
   *set combat_atk_heavy false
@@ -398,6 +408,8 @@
 *set combat_atk_restrained false
 *set combat_atk_frightened false
 *set combat_atk_poisoned false
+*set combat_atk_enfeebled false
+*set combat_atk_sapped false
 *set combat_atk_off_balance false
 *set combat_atk_long_range false
 *set combat_atk_heavy false
@@ -678,6 +690,10 @@
   *if (combat_player_poisoned > 0)
     *set disadvantage true
     *set combat_atk_poisoned true
+  *comment ENFEEBLED (Phase 2, 2026-12-19): disadvantage on Strength checks.
+  *if ((combat_player_enfeebled > 0) and (check_stat = "str"))
+    *set disadvantage true
+    *set combat_atk_enfeebled true
   *comment OFF-BALANCE (3.3): disadvantage on Strength and Dexterity checks.
   *if ((combat_player_off_balance > 0) and ((check_stat = "str") or (check_stat = "dex")))
     *set disadvantage true
