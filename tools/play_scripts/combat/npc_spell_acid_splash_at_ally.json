@@ -1,0 +1,39 @@
+{
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): an enemy's Acid Splash at an ally. A cantrip, whether given as the slot's cantrip or in a cast slot, becomes the enemy's at-will attack (apply_enemy_spell_base): a single-target Dexterity save against the caster's DC 25, none on a save, with no spot pass. The archer ally shoots the hedge-mage first, so the hedge-mage answers it.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 4101,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 40,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_dc_override": 25,
+    "combat_ally_lib_1": "archer",
+    "combat_ally1_range": 2,
+    "combat_enemy_cantrip_override": "acid_splash"
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_ally1_hp"
+  ],
+  "expect": {
+    "vars": {
+      "hp_current": 40,
+      "combat_ally1_hp": 5
+    }
+  }
+}

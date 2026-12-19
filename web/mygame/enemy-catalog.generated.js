@@ -551,6 +551,12 @@
   },
   "spells": [
     {
+      "id": "acid_splash",
+      "name": "Acid Splash",
+      "level": 0,
+      "resolution": "save"
+    },
+    {
       "id": "chill_touch",
       "name": "Chill Touch",
       "level": 0,
@@ -587,6 +593,12 @@
       "resolution": "attack"
     },
     {
+      "id": "toll_the_dead",
+      "name": "Toll the Dead",
+      "level": 0,
+      "resolution": "save"
+    },
+    {
       "id": "vicious_mockery",
       "name": "Vicious Mockery",
       "level": 0,
@@ -615,6 +627,12 @@
       "name": "Cause Fear",
       "level": 1,
       "resolution": "save"
+    },
+    {
+      "id": "chromatic_orb",
+      "name": "Chromatic Orb",
+      "level": 1,
+      "resolution": "attack"
     },
     {
       "id": "cure_wounds",

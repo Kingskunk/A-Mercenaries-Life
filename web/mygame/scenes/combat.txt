@@ -1190,6 +1190,10 @@
 *params feca_p
 *gosub_scene combat_spells spend_npc_spell_use feca_p combat_enemy_cast_place
 *gosub_scene combat_spells load_enemy_spell_profile feca_p combat_enemy_cast_spell
+*comment Chromatic Orb (Phase 2): the element from the player's defenses (npc_orb_pick).
+*if (combat_enemy_cast_spell = "chromatic_orb")
+  *gosub_scene combat_spells npc_orb_pick "player_"
+  *set combat_enemy_dmg_type spell_fact_dmg_type
 *temp feca_n spell_fact_projectiles
 *comment Magic Missile's darts are one packet (load_enemy_spell_profile), so one page.
 *if ((feca_n < 1) or (combat_enemy_atk_auto))
@@ -14865,6 +14869,10 @@ ${fes_banner}
     *goto feaa_tail
   *gosub_scene combat_spells spend_npc_spell_use feaa_p combat_enemy_cast_place
   *gosub_scene combat_spells load_enemy_spell_profile feaa_p combat_enemy_cast_spell
+  *comment Chromatic Orb (Phase 2): the element from the ally's defenses (npc_orb_pick).
+  *if (combat_enemy_cast_spell = "chromatic_orb")
+    *gosub_scene combat_spells npc_orb_pick (("combat_ally" & feaa_ally) & "_")
+    *set combat_enemy_dmg_type spell_fact_dmg_type
 *elseif ((combat_enemy_weapon_type = "ranged") and (combat_ranged_cornered))
   *gosub fight_enemy_quickdraw
 *comment A plain attack picks its special move here too (3.3), as at the player (combat_enemy_player_action), so a feint or a pinning thrust lands its condition on an ally.

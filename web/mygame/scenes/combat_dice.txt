@@ -1449,7 +1449,11 @@ ${combat_player_dmg_roll_banner}
     *gosub player_riposte_check
   *set {(cea_bannername)} ""
   *if (combat_enemy_hit_success)
+    *comment TOLL THE DEAD (Phase 2, 2026-12-19): a d12 instead of a d8 when the player is missing any hit points (enemy_toll_die), put back after the roll.
+    *temp cea_sides_was combat_enemy_dmg_dice_sides
+    *gosub enemy_toll_die (hp_current < hp_max)
     *gosub roll_enemy_base_dmg cea_bannername
+    *set combat_enemy_dmg_dice_sides cea_sides_was
     *temp cea_pre_resist combat_enemy_dmg_dealt
     *comment ABSORB ELEMENTS (Wizard/Ranger, 2026-11-08): armed earlier like Shield and Hellish Rebuke, free to
     *comment hold. Checks the primary type first, falling back to the elemental rider (combat_enemy_extra_dmg_type)
@@ -1916,7 +1920,11 @@ ${combat_player_dmg_roll_banner}
   *set combat_enemy_dmg_on_ally_dealt 0
   *set combat_ally_blow_blocked false
   *if (combat_enemy_atk_on_ally_hit)
+    *comment TOLL THE DEAD (Phase 2, 2026-12-19): a d12 against a hurt ally (enemy_toll_die), put back after the roll.
+    *temp reao_sides_was combat_enemy_dmg_dice_sides
+    *gosub enemy_toll_die ({(reao_ap & "hp")} < {(reao_ap & "max_hp")})
     *gosub roll_enemy_base_dmg reao_bannername
+    *set combat_enemy_dmg_dice_sides reao_sides_was
     *temp reao_dmg_pre combat_enemy_dmg_dealt
     *temp reao_dmg_total combat_enemy_dmg_dealt
     *comment An ally's own defenses (combat_allyN_resist_types, _vulnerable_types, _immune_types): the blight twig takes double fire; an ally can be resistant or immune to any number of types, through the same core the player and the enemies use.
@@ -2588,6 +2596,9 @@ ${combat_player_dmg_roll_banner}
 *if (not({racd_lockname}))
   *gosub_scene combat_spells spell_facts_load combat_ally_cast_spell
   *temp racd_dc {(racd_ap & "cast_dc")}
+  *comment Chromatic Orb (Phase 2): the element from the foe's defenses (npc_orb_pick), into spell_fact_dmg_type, which the damage below reads.
+  *if (combat_ally_cast_spell = "chromatic_orb")
+    *gosub_scene combat_spells npc_orb_pick racd_ep
   *if (racd_dc <= 0)
     *set racd_dc 10
   *temp racd_atkb {(racd_ap & "cast_atk_bonus")}
@@ -2640,9 +2651,13 @@ ${combat_player_dmg_roll_banner}
     *comment check_success is inverted for a foe's save (resolve_save: true = the foe FAILED).
     *temp racd_failed check_success
     *set {(racd_atk_bannername)} {("combat_save_banner_" & racd_e)}
+    *comment TOLL THE DEAD (Phase 2, 2026-12-19): an ally's toll is a d12 against a hurt foe, as the player's is.
+    *temp racd_sides spell_fact_dice_sides
+    *if ((combat_ally_cast_spell = "toll_the_dead") and ({(racd_ep & "hp")} < {(racd_ep & "max_hp")}))
+      *set racd_sides 12
     *if ((racd_failed) or (spell_fact_half_on_save))
       *set combat_ally_atk_hit true
-      *gosub_scene combat_spells roll_spell_dice spell_fact_dice_count spell_fact_dice_sides
+      *gosub_scene combat_spells roll_spell_dice spell_fact_dice_count racd_sides
       *set racd_dmg spell_roll_total
       *set racd_full spell_roll_total
       *set racd_dice_str spell_roll_dice_str
@@ -3225,6 +3240,22 @@ ${combat_player_dmg_roll_banner}
   *set combat_enemy_save_halved true
 *else
   *set combat_enemy_hit_success false
+*return
+
+*comment TOLL THE DEAD (Phase 2, 2026-12-19): the enemy's d8 becomes a d12 when etd_hurt (its target is missing any hit points), as the player's own toll is
+*comment against a hurt foe (resolve_spell_hit). Only when the slot is tolling: an assigned cast of it, or its at-will attack when that is the toll (not a sidearm).
+*comment The caller keeps the old die and puts it back after the roll, since the active enemy's fields are scratch.
+*label enemy_toll_die
+*params etd_hurt
+*if (not(etd_hurt))
+  *return
+*if (combat_enemy_cast_spell = "toll_the_dead")
+  *set combat_enemy_dmg_dice_sides 12
+  *return
+*if ((combat_enemy_cast_spell = "") and (not(combat_enemy_used_sidearm)))
+  *temp etd_base {(("combat_enemy" & combat_active_target) & "_spell_base_id")}
+  *if (etd_base = "toll_the_dead")
+    *set combat_enemy_dmg_dice_sides 12
 *return
 
 *comment Shared helper to roll combat_enemy_atk_dmg_dice * d{combat_enemy_dmg_dice_sides} + bonus,

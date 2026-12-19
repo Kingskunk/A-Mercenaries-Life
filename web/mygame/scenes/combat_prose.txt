@@ -2647,6 +2647,12 @@
   *gosub flavor_type_hedge_mage
 *if (fft_type = "poison_spray")
   *gosub flavor_npc_poison_spray
+*if (fft_type = "acid_splash")
+  *gosub flavor_npc_acid_splash
+*if (fft_type = "toll_the_dead")
+  *gosub flavor_npc_toll_the_dead
+*if (fft_type = "chromatic_orb")
+  *gosub flavor_npc_chromatic_orb
 *if (fft_type = "fire_bolt")
   *gosub flavor_npc_fire_bolt
 *if (fft_type = "ray_of_frost")
@@ -3478,6 +3484,101 @@
   *set fft_miss "The spray leaves ${combat_enemy_epithet}'s hand on the second word, but you have already turned a shoulder to it, and the mist falls short of you."
 *return
 
+*label flavor_npc_acid_splash
+*comment Acid Splash (keyed by spell id): a bubble of acid thrown at the target's spot, Dexterity save, none on a save. fft_hit is a failed save (the acid bursts on you), fft_miss a save (you get clear). No move 2. The lines name no cloak, staff or place, so any caster in the library can use them.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} lobs a fist-sized bubble of green acid, and it bursts against your shoulder and hisses as it eats into your skin."
+  *set fft_miss "$!{combat_enemy_epithet} lobs a fist-sized bubble of green acid, but you sidestep, and it bursts on the ground and smokes where you stood."
+*if (fft_v = 2)
+  *set fft_hit "A glob of acid swells in ${combat_enemy_epithet}'s palm and flies at you, and it splits open across your chest in a stinging spray."
+  *set fft_miss "A glob of acid swells in ${combat_enemy_epithet}'s palm and flies at you, and you drop low so it sails over and splashes behind you."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} flicks two fingers, and a bead of acid pops beside your face, spattering your cheek and neck with burning drops."
+  *set fft_miss "$!{combat_enemy_epithet} flicks two fingers, and a bead of acid pops where your head was a moment ago, the drops falling short of you."
+*if (fft_v = 4)
+  *set fft_hit "$!{combat_enemy_epithet} hurls a quivering ball of acid, and it breaks over your arm and sets the skin there blistering."
+  *set fft_miss "$!{combat_enemy_epithet} hurls a quivering ball of acid, and you twist away as it breaks, the splash missing you by a hand."
+*if (fft_v = 5)
+  *set fft_hit "A bubble of sour-smelling acid leaves ${combat_enemy_epithet}'s hand and bursts at your feet, and the spray soaks your legs and bites deep."
+  *set fft_miss "A bubble of sour-smelling acid leaves ${combat_enemy_epithet}'s hand and bursts at your feet, but you jump back before the spray reaches you."
+*if (fft_v = 6)
+  *set fft_hit "$!{combat_enemy_epithet} snaps a word and throws, and the acid bursts against your side, fizzing as it works into you."
+  *set fft_miss "$!{combat_enemy_epithet} snaps a word and throws, and you turn your body so the acid bursts against nothing and steams on the ground."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} cups a hand and flings out a wet green orb, and it smacks into you and spreads a burning sheen across your ribs."
+  *set fft_miss "$!{combat_enemy_epithet} cups a hand and flings out a wet green orb, and you duck under it as it bursts against empty air."
+*if (fft_v = 8)
+  *set fft_hit "The acid bursts the instant it reaches you, a hot spatter that clings to your hands and forearms as you throw them up."
+  *set fft_miss "The acid bursts a step short of you, and you shield your face as the spatter falls away, hissing, into the dirt."
+*return
+
+*label flavor_npc_toll_the_dead
+*comment Toll the Dead (keyed by spell id): the sound of a dolorous bell, Wisdom save, none on a save, a d12 against a hurt target. fft_hit is a failed save (the toll reaches you), fft_miss a save (you shut it out). No move 2. The lines name no cloak, staff or place, so any caster in the library can use them.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} points at you, and a deep bell tolls somewhere inside your skull, and a cold ache spreads out from your chest."
+  *set fft_miss "$!{combat_enemy_epithet} points at you, and a bell tolls once, far off, but you shake your head and the sound slides away from you."
+*if (fft_v = 2)
+  *set fft_hit "A single heavy toll rolls out from ${combat_enemy_epithet}'s open hand, and your knees weaken as something drains out of you with the echo."
+  *set fft_miss "A single heavy toll rolls out from ${combat_enemy_epithet}'s open hand, and you clench your jaw against it until the echo fades."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} mutters a word, and the slow clang of a funeral bell hammers through you, leaving your fingers numb and grey."
+  *set fft_miss "$!{combat_enemy_epithet} mutters a word, and a funeral bell clangs in the air around you, but you fix your eyes on them and refuse to hear it."
+*if (fft_v = 4)
+  *set fft_hit "The toll of a great bell breaks over you at ${combat_enemy_epithet}'s gesture, and every old hurt you carry flares at once."
+  *set fft_miss "The toll of a great bell breaks over you at ${combat_enemy_epithet}'s gesture, and you breathe through it, steady, until it passes."
+*if (fft_v = 5)
+  *set fft_hit "$!{combat_enemy_epithet} snaps their fingers, and a hollow bong sounds right beside your ear, and a chill sinks into your bones."
+  *set fft_miss "$!{combat_enemy_epithet} snaps their fingers, and a hollow bong sounds beside your ear, but you set your feet and it rings through you harmlessly."
+*if (fft_v = 6)
+  *set fft_hit "A low knell answers ${combat_enemy_epithet}'s whisper, and your breath catches as the cold of it settles in your lungs."
+  *set fft_miss "A low knell answers ${combat_enemy_epithet}'s whisper, and you force the sound out of your head before it can take hold."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} lifts a hand, and a bell rings out for you alone, and the strength runs out of your arms as it fades."
+  *set fft_miss "$!{combat_enemy_epithet} lifts a hand, and a bell rings out for you, but you grit your teeth and keep your mind on the fight."
+*if (fft_v = 8)
+  *set fft_hit "The toll comes from everywhere at once, slow and heavy, and you feel it in your teeth and your gut as the cold seeps in."
+  *set fft_miss "The toll comes from everywhere at once, slow and heavy, and you push back against it until it falls silent."
+*return
+
+*label flavor_npc_chromatic_orb
+*comment Chromatic Orb (keyed by spell id): a spell attack, 3d8 of the element the caster picked (npc_orb_pick, into combat_enemy_dmg_type), named in fnco_w. fft_hit is a hit, fft_miss a miss. No move 2. The lines name no cloak, staff or place, so any caster in the library can use them.
+*temp fnco_w "a hissing green orb of acid"
+*if (combat_enemy_dmg_type = "cold")
+  *set fnco_w "a frost-white orb of cold"
+*elseif (combat_enemy_dmg_type = "fire")
+  *set fnco_w "a roaring orb of fire"
+*elseif (combat_enemy_dmg_type = "lightning")
+  *set fnco_w "a crackling blue orb of lightning"
+*elseif (combat_enemy_dmg_type = "poison")
+  *set fnco_w "a sickly yellow orb of poison"
+*elseif (combat_enemy_dmg_type = "thunder")
+  *set fnco_w "a humming orb of thunder"
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} cups both hands, and ${fnco_w} swells between them and streaks at you, bursting full against your chest."
+  *set fft_miss "$!{combat_enemy_epithet} cups both hands, and ${fnco_w} swells between them and streaks at you, but you throw yourself aside and it bursts behind you."
+*if (fft_v = 2)
+  *set fft_hit "$!{combat_enemy_epithet} hurls ${fnco_w} overhand, and it slams into your shoulder and breaks apart over you."
+  *set fft_miss "$!{combat_enemy_epithet} hurls ${fnco_w} overhand, and you drop beneath it as it hurtles past your head."
+*if (fft_v = 3)
+  *set fft_hit "With a sharp word, ${combat_enemy_epithet} sends ${fnco_w} spinning toward you, and it catches you in the ribs before you can turn."
+  *set fft_miss "With a sharp word, ${combat_enemy_epithet} sends ${fnco_w} spinning toward you, and you twist aside as it spins wide."
+*if (fft_v = 4)
+  *set fft_hit "$!{combat_enemy_epithet} flings out an arm, and ${fnco_w} leaps from their palm and bursts against your side."
+  *set fft_miss "$!{combat_enemy_epithet} flings out an arm, and ${fnco_w} leaps from their palm, but it curves too late and misses you by a hand."
+*if (fft_v = 5)
+  *set fft_hit "$!{combat_enemy_epithet} draws back and throws ${fnco_w}, and it strikes your leg and erupts, nearly taking you off your feet."
+  *set fft_miss "$!{combat_enemy_epithet} draws back and throws ${fnco_w}, and you step out of its path as it bursts on the ground."
+*if (fft_v = 6)
+  *set fft_hit "$!{fnco_w} flies from ${combat_enemy_epithet}'s fingers, faster than you expect, and breaks against you in a blinding flash."
+  *set fft_miss "$!{fnco_w} flies from ${combat_enemy_epithet}'s fingers, and you duck low as it flashes over you and bursts beyond."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} spreads their fingers wide and pushes ${fnco_w} at you, and it hits you square and blooms across your body."
+  *set fft_miss "$!{combat_enemy_epithet} spreads their fingers wide and pushes ${fnco_w} at you, but you sidestep, and it sails past."
+*if (fft_v = 8)
+  *set fft_hit "The orb crosses the gap in a heartbeat and bursts on your arm as you raise it, ${fnco_w} spilling over you."
+  *set fft_miss "The orb crosses the gap in a heartbeat, but you are already moving, and ${fnco_w} bursts where you stood."
+*return
+
 *label flavor_npc_fire_bolt
 *comment Fire Bolt (keyed by spell id): a streak or fist of fire flung from the hand, a ranged spell attack. No move 2. Like Poison Spray's, the lines name no
 *comment worn piece or place, so any caster can use them.
@@ -3536,7 +3637,7 @@
 *comment The ally-target lines of an enemy's at-will attack cantrip (combat.txt apply_enemy_spell_base), by its id. Poison Spray's are inline in fight_narrate_ally_attack.
 *label flavor_npc_ally_spell
 *comment Keyed by fnaa_spell (fight_narrate_ally_attack). A cantrip falls through to the at-will lines (flavor_npc_ally_cantrip).
-*if ((((fnaa_spell = "fire_bolt") or (fnaa_spell = "ray_of_frost")) or ((fnaa_spell = "eldritch_blast") or (fnaa_spell = "chill_touch"))) or (((fnaa_spell = "shocking_grasp") or (fnaa_spell = "poison_spray")) or (fnaa_spell = "vicious_mockery")))
+*if (((((fnaa_spell = "fire_bolt") or (fnaa_spell = "ray_of_frost")) or ((fnaa_spell = "eldritch_blast") or (fnaa_spell = "chill_touch"))) or (((fnaa_spell = "shocking_grasp") or (fnaa_spell = "poison_spray")) or (fnaa_spell = "vicious_mockery"))) or ((fnaa_spell = "acid_splash") or (fnaa_spell = "toll_the_dead")))
   *set fnaa_base_id fnaa_spell
   *gosub flavor_npc_ally_cantrip
   *return
@@ -3556,6 +3657,8 @@
   *gosub flavor_npc_ally_dissonant_whispers
 *elseif (fnaa_spell = "magic_missile")
   *gosub flavor_npc_ally_magic_missile
+*elseif (fnaa_spell = "chromatic_orb")
+  *gosub flavor_npc_ally_chromatic_orb
 *return
 
 *label flavor_npc_ally_magic_missile
@@ -3780,9 +3883,105 @@
     *set fnaa_line "A hiss of stinging fog leaps from ${combat_attacker_epithet}'s palm, and ${combat_defender_epithet} backs out of it untouched."
 *return
 
+*label flavor_npc_ally_acid_splash
+*comment Acid Splash between an enemy and an ally, either way (1d6 acid, Dexterity save, none on a save): a hit is a failed save.
+*if (fnaa_hit)
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} lobs a bubble of green acid, and it bursts against ${combat_defender_epithet}'s shoulder in a hissing spray."
+  *if (fnaa_v = 2)
+    *set fnaa_line "A glob of acid flies from ${combat_attacker_epithet}'s palm and splits open across ${combat_defender_epithet}'s chest, and they flinch back from the sting."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} flicks two fingers, and a bead of acid pops beside ${combat_defender_epithet}, spattering them with burning drops."
+  *if (fnaa_v = 4)
+    *set fnaa_line "$!{combat_attacker_epithet} hurls a quivering ball of acid that breaks over ${combat_defender_epithet}'s arm and sets it smoking."
+  *if (fnaa_v = 5)
+    *set fnaa_line "A bubble of sour acid bursts at ${combat_defender_epithet}'s feet as ${combat_attacker_epithet} throws, and the spray soaks their legs."
+*else
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} lobs a bubble of green acid, but ${combat_defender_epithet} sidesteps, and it bursts on the ground behind them."
+  *if (fnaa_v = 2)
+    *set fnaa_line "A glob of acid flies from ${combat_attacker_epithet}'s palm, and ${combat_defender_epithet} drops low as it sails over and splashes past."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} flicks two fingers, and a bead of acid pops beside ${combat_defender_epithet}, who is already clear of the drops."
+  *if (fnaa_v = 4)
+    *set fnaa_line "$!{combat_attacker_epithet} hurls a quivering ball of acid, and ${combat_defender_epithet} twists away as it breaks against nothing."
+  *if (fnaa_v = 5)
+    *set fnaa_line "A bubble of sour acid bursts at ${combat_defender_epithet}'s feet, but they jump back before the spray can reach them."
+*return
+
+*label flavor_npc_ally_toll_the_dead
+*comment Toll the Dead between an enemy and an ally, either way (1d8 necrotic, a d12 against a hurt target, Wisdom save, none on a save): a hit is a failed save.
+*if (fnaa_hit)
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} points at ${combat_defender_epithet}, and a deep bell tolls, and they flinch as a grey chill runs through them."
+  *if (fnaa_v = 2)
+    *set fnaa_line "A heavy toll rolls out from ${combat_attacker_epithet}'s open hand, and ${combat_defender_epithet} sags as the echo drains them."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} mutters a word, and a funeral bell clangs over ${combat_defender_epithet}, who shudders and loses their footing."
+  *if (fnaa_v = 4)
+    *set fnaa_line "A low knell answers ${combat_attacker_epithet}'s whisper, and ${combat_defender_epithet} gasps as the cold of it sinks in."
+  *if (fnaa_v = 5)
+    *set fnaa_line "$!{combat_attacker_epithet} lifts a hand, and a bell rings out for ${combat_defender_epithet} alone, and they stagger as it fades."
+*else
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} points at ${combat_defender_epithet}, and a bell tolls, but they shake their head and the sound slides off them."
+  *if (fnaa_v = 2)
+    *set fnaa_line "A heavy toll rolls out from ${combat_attacker_epithet}'s open hand, and ${combat_defender_epithet} sets their jaw until it fades."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} mutters a word, and a funeral bell clangs, but ${combat_defender_epithet} keeps their eyes on the fight and ignores it."
+  *if (fnaa_v = 4)
+    *set fnaa_line "A low knell answers ${combat_attacker_epithet}'s whisper, and ${combat_defender_epithet} pushes the sound away before it takes hold."
+  *if (fnaa_v = 5)
+    *set fnaa_line "$!{combat_attacker_epithet} lifts a hand, and a bell rings out, but ${combat_defender_epithet} breathes through it, steady and unhurt."
+*return
+
+*label flavor_npc_ally_chromatic_orb
+*comment Chromatic Orb between an enemy and an ally, either way (a spell attack, 3d8 of the element npc_orb_pick chose): combat_enemy_dmg_type when an enemy throws it, spell_fact_dmg_type when an ally does.
+*temp fnaco_t combat_enemy_dmg_type
+*if (fnaa_attacker_kind = "ally")
+  *set fnaco_t spell_fact_dmg_type
+*temp fnaco_w "a hissing green orb of acid"
+*if (fnaco_t = "cold")
+  *set fnaco_w "a frost-white orb of cold"
+*elseif (fnaco_t = "fire")
+  *set fnaco_w "a roaring orb of fire"
+*elseif (fnaco_t = "lightning")
+  *set fnaco_w "a crackling blue orb of lightning"
+*elseif (fnaco_t = "poison")
+  *set fnaco_w "a sickly yellow orb of poison"
+*elseif (fnaco_t = "thunder")
+  *set fnaco_w "a humming orb of thunder"
+*if (fnaa_hit)
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} cups both hands and sends ${fnaco_w} streaking at ${combat_defender_epithet}, and it bursts full against their chest."
+  *if (fnaa_v = 2)
+    *set fnaa_line "$!{combat_attacker_epithet} hurls ${fnaco_w} overhand, and it slams into ${combat_defender_epithet}'s shoulder and breaks apart over them."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} flings ${fnaco_w} across the gap, and it catches ${combat_defender_epithet} in the ribs before they can turn."
+  *if (fnaa_v = 4)
+    *set fnaa_line "With a sharp word, ${combat_attacker_epithet} throws ${fnaco_w}, and it erupts against ${combat_defender_epithet}'s side."
+  *if (fnaa_v = 5)
+    *set fnaa_line "$!{combat_attacker_epithet} pushes ${fnaco_w} out from an open palm, and it hits ${combat_defender_epithet} square and blooms across them."
+*else
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} cups both hands and sends ${fnaco_w} streaking at ${combat_defender_epithet}, who throws themselves aside as it bursts."
+  *if (fnaa_v = 2)
+    *set fnaa_line "$!{combat_attacker_epithet} hurls ${fnaco_w} overhand, and ${combat_defender_epithet} drops beneath it as it hurtles past."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} flings ${fnaco_w} across the gap, but ${combat_defender_epithet} twists away and it spins wide."
+  *if (fnaa_v = 4)
+    *set fnaa_line "With a sharp word, ${combat_attacker_epithet} throws ${fnaco_w}, and it bursts a hand short of ${combat_defender_epithet}."
+  *if (fnaa_v = 5)
+    *set fnaa_line "$!{combat_attacker_epithet} pushes ${fnaco_w} out from an open palm, but ${combat_defender_epithet} sidesteps and it sails past."
+*return
+
 *label flavor_npc_ally_cantrip
 *if (fnaa_base_id = "poison_spray")
   *gosub flavor_npc_ally_poison_spray
+*elseif (fnaa_base_id = "acid_splash")
+  *gosub flavor_npc_ally_acid_splash
+*elseif (fnaa_base_id = "toll_the_dead")
+  *gosub flavor_npc_ally_toll_the_dead
 *elseif (fnaa_base_id = "fire_bolt")
   *gosub flavor_npc_ally_fire_bolt
 *elseif (fnaa_base_id = "ray_of_frost")

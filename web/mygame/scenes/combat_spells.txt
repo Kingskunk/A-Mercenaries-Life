@@ -377,6 +377,7 @@
   *set spell_fact_dmg_type "acid"
   *set spell_fact_target "spot"
   *set spell_fact_reach "medium"
+  *set spell_fact_npc_lines true
   *if (character_level >= 5)
     *set spell_fact_dice_count 2
   *if (character_level >= 11)
@@ -393,6 +394,7 @@
   *set spell_fact_dmg_type "necrotic"
   *set spell_fact_target "one"
   *set spell_fact_reach "medium"
+  *set spell_fact_npc_lines true
   *if (character_level >= 5)
     *set spell_fact_dice_count 2
   *if (character_level >= 11)
@@ -722,6 +724,7 @@
   *set spell_fact_upcast_dice 1
   *set spell_fact_target "one"
   *set spell_fact_reach "long"
+  *set spell_fact_npc_lines true
 *if (sfl_id = "ice_knife")
   *set spell_fact_found true
   *set spell_fact_name "Ice Knife"
@@ -3631,6 +3634,54 @@ ${combat_save_banner_7}
   *set combat_enemy_atk_save_half spell_fact_half_on_save
   *set combat_enemy_atk_dmg_dice spell_fact_dice_count
   *set combat_enemy_move2_chance 0
+*return
+
+*comment CHROMATIC ORB FROM AN NPC (Phase 2, 2026-12-19, the user's go-ahead on "a type the target does not resist"): the element an enemy or ally caster
+*comment gives its orb, from the target's defenses (combat_dice defense_flags; nop_prefix "player_", "combat_allyN_" or "combat_enemyN_"). A type the target is
+*comment vulnerable to first, then one it neither resists nor is immune to, then any it is not immune to, else acid (the data's own). The search starts at
+*comment a different element each round (combat_round), so a caster facing no defenses varies its orbs, and a replay of the page picks the same one. The
+*comment pick goes into spell_fact_dmg_type, which the caller copies where its damage reads the type.
+*label npc_orb_pick
+*params nop_prefix
+*temp nop_pick ""
+*temp nop_fallback ""
+*temp nop_pass 1
+*temp nop_i 0
+*temp nop_k 1
+*temp nop_t "acid"
+*label npc_orb_pick_pass
+*if ((nop_pass <= 2) and (nop_pick = ""))
+  *set nop_i 0
+  *label npc_orb_pick_loop
+  *if ((nop_i < 6) and (nop_pick = ""))
+    *set nop_k (((combat_round + nop_i) modulo 6) + 1)
+    *set nop_t "acid"
+    *if (nop_k = 2)
+      *set nop_t "cold"
+    *if (nop_k = 3)
+      *set nop_t "fire"
+    *if (nop_k = 4)
+      *set nop_t "lightning"
+    *if (nop_k = 5)
+      *set nop_t "poison"
+    *if (nop_k = 6)
+      *set nop_t "thunder"
+    *gosub_scene combat_dice defense_flags nop_prefix nop_t
+    *if ((nop_pass = 1) and ((combat_def_vulnerable) and (not(combat_def_immune))))
+      *set nop_pick nop_t
+    *if ((nop_pass = 2) and ((not(combat_def_immune)) and (not(combat_def_resist))))
+      *set nop_pick nop_t
+    *if ((nop_fallback = "") and (not(combat_def_immune)))
+      *set nop_fallback nop_t
+    *set nop_i + 1
+    *goto npc_orb_pick_loop
+  *set nop_pass + 1
+  *goto npc_orb_pick_pass
+*if (nop_pick = "")
+  *set nop_pick nop_fallback
+*if (nop_pick = "")
+  *set nop_pick "acid"
+*set spell_fact_dmg_type nop_pick
 *return
 
 *label load_enemy_spell_profile

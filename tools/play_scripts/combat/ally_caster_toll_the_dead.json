@@ -1,0 +1,45 @@
+{
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): an ally caster casts Toll the Dead at a hurt enemy (60 of 80 HP, DC 25): a failed Wisdom save takes a d12 instead of a d8 (resolve_ally_cast_damage).",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 4202,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_range": 2,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 2,
+    "combat_ally_cast_spell_1_override": "toll_the_dead",
+    "combat_ally_cast_uses_1_override": 3,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_dc_override": 25,
+    "combat_enemy_max_hp_override": 80
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_hp",
+    "combat_ally1_cast_uses_1"
+  ],
+  "expect": {
+    "vars": {
+      "combat_enemy1_hp": 58
+    },
+    "text": [
+      "bell rings out for the swordsman"
+    ]
+  }
+}
