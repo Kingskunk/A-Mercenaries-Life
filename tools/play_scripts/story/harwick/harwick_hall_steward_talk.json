@@ -1,0 +1,63 @@
+{
+  "scene": "harwick/harwick/harwick_hall",
+  "label": "hk_hall",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Lucius",
+    "campaign_day": 6,
+    "ow_on": false,
+    "current_district": "harwick",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "hk_hall_seen": true
+  },
+  "_why": "Steward Edwin Garside with no House Gault rank: the 40-minute wait, the back stair, his four topics; the office closes itself once all are asked and his button leaves the hall menu.",
+  "steps": [
+    {
+      "pick": "Ask a clerk to see the town steward. [~40 min]"
+    },
+    {
+      "pick": "\"What does the steward's office handle?"
+    },
+    {
+      "pick": "\"Harwick seems poorer"
+    },
+    {
+      "pick": "\"How are the villages"
+    },
+    {
+      "pick": "\"Hartwell isn't far away"
+    },
+    {
+      "absent": "Ask a clerk to see Steward Edwin Garside"
+    },
+    {
+      "pick": "Step back out into Harwick."
+    }
+  ],
+  "watch": [
+    "met_hk_steward",
+    "hk_hs_asked_duties",
+    "hk_hs_asked_money",
+    "hk_hs_asked_villages",
+    "hk_hs_asked_hartwell",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "met_hk_steward": true,
+      "hk_hs_asked_hartwell": true
+    },
+    "text": [
+      "Edwin Garside, Town Steward for House Reyner",
+      "eleven gold crowns",
+      "Their shepherds say wolves",
+      "it doesn't ask Hartwell for them"
+    ]
+  }
+}

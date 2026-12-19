@@ -1,0 +1,66 @@
+{
+  "scene": "harwick/harwick/harwick_hall",
+  "label": "hk_hall",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Lucius",
+    "campaign_day": 6,
+    "ow_on": false,
+    "current_district": "harwick",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "hk_hall_seen": true,
+    "cb_gh_asked_self": true
+  },
+  "_why": "Bailiff Mabry Hadley: the introduction, her four one-time topics (the mules topic only because Colm told the story), then her desk leaves the menu.",
+  "steps": [
+    {
+      "pick": "Speak with the bailiff"
+    },
+    {
+      "pick": "\"I'm Lucius.\""
+    },
+    {
+      "pick": "\"What does a bailiff do in Harwick?"
+    },
+    {
+      "pick": "\"What kind of trouble"
+    },
+    {
+      "pick": "\"Colm Wetherby says"
+    },
+    {
+      "pick": "Step away from the bailiff's desk."
+    },
+    {
+      "absent": "Bailiff Hadley at her desk"
+    },
+    {
+      "pick": "Step back out into Harwick."
+    }
+  ],
+  "watch": [
+    "met_hadley",
+    "hk_hb_gave_name",
+    "hk_hb_asked_job",
+    "hk_hb_asked_trouble",
+    "hk_hb_asked_mules",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "met_hadley": true,
+      "hk_hb_asked_mules": true
+    },
+    "text": [
+      "Bailiff Hadley,",
+      "The guards brought him soup.",
+      "Sergeant Cotter pays for those"
+    ]
+  }
+}

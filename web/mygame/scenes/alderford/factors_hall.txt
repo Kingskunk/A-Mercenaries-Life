@@ -33,7 +33,7 @@
 *if (hall_first)
   The Factor's Hall stands on the upper slope beside the customs yard, with iron-bound doors, a slate roof and narrow windows set above the level of a cart bed. Inside, the river damp gives way to lamp-warm air, cedar shelving and drying ink. A long oak counter divides the public floor from rows of pigeonholes, a locked strongbox and two small offices at the back. Brass balance pans and nested lead weights wait at one end; a notice board of iron-nailed oak hangs beside the door. Two Gilded Scales guards in pewter-scale badges work in view: one keeps the front door and rail, while the other stands within reach of the records door and the strongbox.
 *else
-  The hall is cool and lamp-warm, smelling of cedar, sealing wax and drying ink. Beyond the counter, the rows of pigeonholes and locked drawers remain just out of reach, with the doorkeeper watching the public floor and their partner covering the records door.
+  The hall is cool and lamp-warm, smelling of cedar, warm wax and drying ink. Beyond the counter, the rows of pigeonholes and locked drawers remain just out of reach, with the doorkeeper watching the public floor and their partner covering the records door.
 
 *if (weather_severity >= 3)
   The outer doors are pulled tight against the weather, and every lamp along the counter is lit.
@@ -51,7 +51,7 @@
 
 *if (not(met_orlov))
   *set met_orlov true
-  A narrow man in ink-stained shirtsleeves rises from the desk at the counter's far end. Spectacles sit in thinning grey hair, and a goose quill waits behind one ear. "Chief Clerk Orlov," he says. He looks from you to the door, as though counting the interruptions between here and his next finished page. "If you have an account, a sealed paper, or a contract, bring it to the rail. If you are finding your feet, start with the notices. They are less likely to send you back down the hill."
+  A narrow man in ink-stained shirtsleeves rises from the desk at the counter's far end. Spectacles sit in thinning grey hair, and a goose quill waits behind one ear. "Chief Clerk Orlov," he says. He looks from you to the door, as though counting the interruptions between here and his next finished page. "If you have an account, a signed paper, or a contract, bring it to the rail. If you are finding your feet, start with the notices. They are less likely to send you back down the hill."
 
   *choice
     # Ask what the hall handles for Alderford.
@@ -78,9 +78,9 @@
   Orlov works through a column at the counter, spectacles low on his nose. The office door behind him stays closed, with only the occasional scratch of a second quill from the room beyond.
 
 *if (hall_roll = 1)
-  A barge captain waits at the rail with a damp packet held under one hand, while a clerk compares its seal with a mark in a register.
+  A barge captain waits at the rail with a damp packet held under one hand, while a clerk compares its stamp with a mark in a register.
 *elseif (hall_roll = 2)
-  Two carters stand side by side at the counter as a junior clerk weighs their sealed purses, then writes the result in separate columns.
+  Two carters stand side by side at the counter as a junior clerk weighs their tied purses, then writes the result in separate columns.
 *else
   The public floor is nearly empty. A porter carries a bundle of tied papers through the side door, while the lower rush of the weir reaches the room only as a dull vibration.
 
@@ -96,7 +96,7 @@
       *set af_hall_asked_trade true
       You wait until Orlov finishes a line, then nod toward the lower wharves. "What does Alderford send downriver most often?"
 
-      Orlov dusts sand over the fresh ink before he answers. "Boards, mostly, when the yards are full. Cured fish while it will keep. Grain in sealed lots when the granary can spare it. The Grey is cheaper than wheels, provided the person steering knows where the current means to put them."
+      Orlov dusts sand over the fresh ink before he answers. "Boards, mostly, when the yards are full. Cured fish while it will keep. Grain in graded lots when the granary can spare it. The Grey is cheaper than wheels, provided the person steering knows where the current means to put them."
 
       *goto af_hall_floor_menu
   *if (not(af_hall_asked_river))
@@ -122,12 +122,12 @@
 *label af_hall_counter
 [b]◈ THE FACTOR'S HALL: COUNTER[/b]
 *line_break
-The guard at the rail gives the counter space to work but keeps an eye on every purse, seal and hand that crosses it.
+The guard at the rail gives the counter space to work but keeps an eye on every purse, paper and hand that crosses it.
 
 *if (has_letter_of_credit)
   *set silver_amount_to_describe letter_of_credit_value
   *gosub_scene economy describe_silver_amount
-  Orlov draws your entry from a locked drawer, checks the Gilded Scales seal in its corner, and turns it so you can read the standing balance: ${coin_amount_desc}.
+  Orlov draws your entry from a locked drawer, checks the Gilded Scales stamp in its corner, and turns it so you can read the standing balance: ${coin_amount_desc}.
 *else
   Orlov finds no entry under your name and lays a blank square of vellum on the rail. A letter opens at one Gold Crown or more.
 
@@ -171,7 +171,7 @@ You lay the coin on the rail. "Put this against my letter."
 *if (hall_was_new)
   Orlov counts the coin twice against the standard weights, fills in a stiff square of vellum and presses the Gilded Scales' wax seal into its corner. "Keep it dry," he says, sliding it over. "Paper has a longer memory than a purse, if you let it."
 *else
-  Orlov counts the coin, brings out your entry, strikes through the old sum and inks in the new total before pressing the seal beside it again. "There," he says. "Same promise. More of it."
+  Orlov counts the coin, brings out your entry, strikes through the old sum and inks in the new total before pressing the stamp beside it again. "There," he says. "Same promise. More of it."
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount (0 - (ch_credit_deposit_amount * 10))
   *gosub_scene economy currency_add
@@ -193,7 +193,7 @@ You lay the coin on the rail. "Put this against my letter."
 *goto af_hall_counter_menu
 
 *label af_hall_bank_withdraw
-You tap the sealed entry. "One crown back in coin."
+You tap the stamped entry. "One crown back in coin."
 
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set silver_amount_to_describe ch_credit_withdraw_amount
@@ -246,7 +246,7 @@ At the second grille, a junior clerk lifts a blank brass disc from its dish. "Yo
 
 You give your name.
 
-She writes it into the air over the brass with a silver stylus. The disc clouds and warms; a seal, and your name in small clear letters, work themselves into its face. She taps its rim with a silver chime-key. The metal rings once. "Open rank," she says, passing it through the grille. "It saves everyone a great many explanations."
+She writes it into the air over the brass with a silver stylus. The disc clouds and warms; a crest, and your name in small clear letters, work themselves into its face. She taps its rim with a silver chime-key. The metal rings once. "Open rank," she says, passing it through the grille. "It saves everyone a great many explanations."
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount (0 - 10)
   *gosub_scene economy currency_add
@@ -266,7 +266,7 @@ You hold the brass up to the grille. The junior clerk taps the rim with her chim
   *set af_registration_new true
 *if (af_registration_new)
   *script window.Insignia.register(stats, "scales");
-  "I can put you on our roll here," she says. She presses the Hall's brass die to the disc, and the Gilded Scales seal appears on its face. "Open. You own the disc already, so there's no charge." She slides it back.
+  "I can put you on our roll here," she says. She presses the Hall's brass die to the disc, and the Gilded Scales emblem appears on its face. "Open. You own the disc already, so there's no charge." She slides it back.
 *else
   She reads its face, nods, and slides it back. "$!{hall_insignia_rank_scales}," she says. "Still yours."
 

@@ -114,7 +114,7 @@
 *gosub_scene Langston/langston lg_walk_time
 [b]◈ LANGSTON HALL: CONTRACT BOARD[/b]
 *line_break
-The Contract Board hangs beside the oak doors under a painted Gault shield, a frame of dark boards ruled into columns. Every notice names its patron and carries two marks, the patron's own and the Hall's counterseal pressed beside it. The clerks check each patron before they seal, and only sealed notices stay up.
+The Contract Board hangs beside the oak doors under a painted Gault shield, a frame of dark boards ruled into columns. Every notice names its patron and carries two marks, the patron's own and the Hall's stamp pressed beside it. The clerks check each patron before they sign off, and only stamped notices stay up.
 
 *gosub lg_hall_forecast_slip
 *gosub lg_hall_solaine_notice
@@ -221,12 +221,12 @@ You tuck the Insignia away and ask where the work gets posted. "By the doors, wh
 The clerk touches her chime-key to the brass rim. It rings once, and your rank appears beneath House Gault's horse.
 
 *if (hall_jobs_gault = 0)
-  "${name}," she reads. "$!{hall_insignia_rank_gault}. No work closed under the Hall's seal yet."
+  "${name}," she reads. "$!{hall_insignia_rank_gault}. No work closed under the Hall's mark yet."
 *else
-  "${name}," she reads. "$!{hall_insignia_rank_gault}. ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} closed under the Hall's seal."
+  "${name}," she reads. "$!{hall_insignia_rank_gault}. ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} closed under the Hall's mark."
 
 *if (lg_hall_next = "proven")
-  "Close ${lg_hall_jobs_left} more @{(lg_hall_jobs_left = 1) job|jobs} under the Hall's seal and I'll mark you Proven," she says. "A person who finishes what the Hall posts is worth knowing."
+  "Close ${lg_hall_jobs_left} more @{(lg_hall_jobs_left = 1) job|jobs} under the Hall's mark and I'll mark you Proven," she says. "A person who finishes what the Hall posts is worth knowing."
 *elseif (lg_hall_next = "vouched")
   *if (lg_hall_jobs_left > 0)
     "Vouched is the next word, after ${lg_hall_jobs_left} more @{(lg_hall_jobs_left = 1) job|jobs}," she says. "Then the mayor or the steward has to stand up in front of the clerks and say your name. Work alone doesn't buy that."
@@ -235,10 +235,10 @@ The clerk touches her chime-key to the brass rim. It rings once, and your rank a
 *elseif (lg_hall_next = "commissioned")
   "Past Vouched there's one more word, and it isn't mine to give," she says. "The Countess grants it from Dunmow, by her own hand and seal."
 *else
-  "Commissioned," she says, and her voice drops a little. "That's the Countess's own seal on your Insignia. Show it to the Hall and they'll act on your word. Titles and posts are granted separately."
+  "Commissioned," she says, and her voice drops a little. "That's the Countess's own signet on your Insignia. Show it to the Hall and they'll act on your word. Titles and posts are granted separately."
 
 *if (hall_insignia_rank_scales != "none")
-  She taps the Gilded Scales mark with a fingernail. "Their rank carries weight in the Reach. Here, the Hall goes by what you've done under our seal."
+  She taps the Gilded Scales mark with a fingernail. "Their rank carries weight in the Reach. Here, the Hall goes by what you've done under our mark."
 
 *goto lg_hall_counters_menu
 

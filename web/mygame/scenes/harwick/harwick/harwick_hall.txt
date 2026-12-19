@@ -1,8 +1,8 @@
 *comment ====================================================================================
-*comment HARWICK HALL (Harwick): the town's civic hall under House Gault's banners. The clerks' counter (Contractor's Insignia, House Gault rank) and the Contract Board.
+*comment HARWICK HALL (Harwick): the town's civic hall under House Gault's banners. The clerks' counter (Contractor's Insignia, House Gault rank), the Contract Board,
+*comment Bailiff Mabry Hadley's desk and Steward Edwin Garside's office upstairs (piece B, 2026-12-18).
 *comment Much of the clerks' work is levy business: muster rolls and what the yards owe toward the levy.
 *comment Open Morning through Afternoon; shut at dusk, at night, in dangerous weather and on the rest day (hours helper: harwick.txt hk_hall_hours).
-*comment Planned next (HARWICK_SETTLEMENT_PLAN.md 3.1, piece B): Bailiff Mabry Hadley's desk and Steward Edwin Garside upstairs (he speaks for the player toward Vouched once they are Proven).
 *comment Backdrop: harwick_hall (its own plain, worn hall picture, Harwick_Hall.png, scenery.js SCENE_PLACES; the board keeps it via BOARD_PLACES); sound: the langston_hall loop, as Hartwell Hall.
 *comment ====================================================================================
 
@@ -35,9 +35,21 @@
   *goto hk_hall_shutting
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
+*temp hkh_bailiff ((((not(hk_hb_gave_name)) or (not(hk_hb_asked_job))) or (not(hk_hb_asked_trouble))) or ((cb_gh_asked_self) and (not(hk_hb_asked_mules))))
+*temp hkh_steward (((((not(hk_hs_asked_duties)) or (not(hk_hs_asked_money))) or (not(hk_hs_asked_villages))) or (not(hk_hs_asked_hartwell))) or ((hall_insignia_rank_gault = "proven") and (not(hall_gault_vouched))))
+*temp hkh_fast ((hall_insignia_rank_gault = "proven") or ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned")))
 *choice
   # Go to the clerks' counter.
     *goto hk_hall_counter
+  *if (hkh_bailiff)
+    # Speak with @{(met_hadley) Bailiff Hadley|the bailiff} at her desk by the cell stair.
+      *goto hk_hall_bailiff
+  *if ((hkh_steward) and (hkh_fast))
+    # Ask a clerk to see @{(met_hk_steward) Steward Edwin Garside|the town steward}. [~15 min]
+      *goto hk_hall_steward
+  *if ((hkh_steward) and (not(hkh_fast)))
+    # Ask a clerk to see @{(met_hk_steward) Steward Edwin Garside|the town steward}. [~40 min]
+      *goto hk_hall_steward
   # Read the Contract Board under House Gault's banners. [~5 min]
     *goto hk_hall_board
   # Step back out into Harwick.
@@ -80,7 +92,7 @@ The clerks close their books and start putting out the lamps. One of them walks 
 *comment ── LAYER 1: PLACE ── Fixed geography only.
 *label hk_hall_place
 *if (hkh_first)
-  Harwick Hall is a plain building of grey stone, and inside it is one long room. Heavy timber posts hold up the roof beams, with whitewashed plaster between them. On the left wall, House Gault's blue banners with their golden horse hang above a broad wooden Contract Board, ruled into columns, with plain benches in front of it. A long oak counter runs down the right side under tall leaded windows, backed by shelves of account books and a few rolled papers. A worn runner leads down the middle of the stone floor. The room smells of lamp oil, old paper and cold stone.
+  Harwick Hall is a plain building of grey stone, and inside it is one long room. Heavy timber posts hold up the roof beams, with whitewashed plaster between them. On the left wall, House Gault's blue banners with their golden horse hang above a broad wooden Contract Board, ruled into columns, with plain benches in front of it. A long oak counter runs down the right side under tall leaded windows, backed by shelves of account books and a few rolled papers. A worn runner leads down the middle of the stone floor. At the far end, a back stair climbs to the steward's office, and beside it another stair goes down to the cells, with the bailiff's desk at its head. The room smells of lamp oil, old paper and cold stone.
 *else
   Harwick Hall's long room runs between the Contract Board under House Gault's banners and the oak counter beneath the tall windows.
 *return
@@ -243,3 +255,217 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
 *set cr_origin "hk"
 *set cr_inline true
 *goto_scene port_valen/radiant/notice_board nb_read
+
+*comment ====================================================================================
+*comment THE BAILIFF'S DESK (piece B, 2026-12-18): Bailiff Mabry Hadley, a human woman in her fifties, at a desk by the stair down to the cells.
+*comment Order inside the walls, the cells, fines, the tanners' and weavers' quarrel over the river. Bounties go to the castle gate (harwick_castle.txt), not here.
+*comment She is the bailiff who let Caldby's six mules go for Colm Wetherby (caldby_gathering_hall.txt); that topic shows once Colm has told the story (cb_gh_asked_self).
+*comment ====================================================================================
+
+*label hk_hall_bailiff
+[b]◈ HARWICK HALL: THE BAILIFF'S DESK[/b]
+*line_break
+*if (not(met_hadley))
+  *set met_hadley true
+  At the far end of the room, beside a stair that leads down to the cells, a broad-shouldered human woman in her fifties sits at a plain desk. Her grey hair is cropped short, and a ring of iron keys hangs from her belt. She looks up from a list of fines.
+
+  "Bailiff Hadley," she says. "What do you need?"
+*elseif (hk_hb_gave_name)
+  Mabry Hadley looks up from her desk by the cell stair. "${name}. What is it?"
+*else
+  The bailiff looks up from her desk by the cell stair. "Back again. What is it?"
+
+*label hk_hall_bailiff_menu
+*gosub_scene harwick/harwick/harwick hk_hall_hours
+*if (not(hk_ok_hall))
+  *goto hk_hall_shutting
+*choice
+  *if (not(hk_hb_gave_name))
+    # "I'm ${name}."
+      *set hk_hb_gave_name true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_hb_name"
+      *gosub_scene calendar advance_time
+      "I'm ${name}," you tell her.
+
+      "Mabry Hadley." She nods once. "If you've come to report something, tell me. If you've come to pay a fine, the clerks take the money."
+      *goto hk_hall_bailiff_menu
+  *if (not(hk_hb_asked_job))
+    # "What does a bailiff do in Harwick? From that desk, it looks like mostly paper."
+      *set hk_hb_asked_job true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_hb_job"
+      *gosub_scene calendar advance_time
+      "What does a bailiff do in Harwick?" you ask. "From that desk, it looks like mostly paper."
+
+      "Some days it is," Hadley says. "My job is order inside the walls. Fights, theft, short measures at the market, yards that tip their waste where they shouldn't. Anyone I take goes in the cells down those stairs until the steward hears the case."
+
+      "The tanners and the weavers both need the river, and each says the other is ruining it. I spend more time on that than on thieves."
+
+      "One thing I don't do is bounties. If someone has a price on their head, take them up to the castle gate. Sergeant Cotter pays for those, not me."
+      *goto hk_hall_bailiff_menu
+  *if (not(hk_hb_asked_trouble))
+    # "What kind of trouble does Harwick see?"
+      *set hk_hb_asked_trouble true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_hb_trouble"
+      *gosub_scene calendar advance_time
+      "What kind of trouble does Harwick see?" you ask.
+
+      "Depends on the season," Hadley says. "At muster, the villages send their young men in for the levy. They've got a few coppers, nothing to do until the castle calls them, and the Grey Ram sells ale. Every night there's a fight, and the cells are full by morning."
+
+      "Out of season, it's quiet. A stolen fleece, a cheat at the market, two neighbors and a wall. I like it better that way."
+      *goto hk_hall_bailiff_menu
+  *if ((cb_gh_asked_self) and (not(hk_hb_asked_mules)))
+    # "Colm Wetherby says he sat on the gatehouse steps until you let six Caldby mules go."
+      *set hk_hb_asked_mules true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_hb_mules"
+      *gosub_scene calendar advance_time
+      "Colm Wetherby says he sat on the gatehouse steps until you let six Caldby mules go," you say. "Is that how it happened?"
+
+      Hadley almost smiles. "Two days in the sleet, and he wouldn't come inside. The guards brought him soup."
+
+      "The quartermaster had taken those mules for the levy, but he'd never had an order signed for them. Without a signed order, he was just a man holding someone else's animals. So I turned them loose and sent them home with Colm."
+
+      "The quartermaster went straight upstairs to complain. The steward told him to get his papers signed next time."
+      *goto hk_hall_bailiff_menu
+  # Step away from the bailiff's desk.
+    *goto hk_hall_front
+
+*comment ====================================================================================
+*comment THE STEWARD'S OFFICE (piece B, 2026-12-18): Steward Edwin Garside, Town Steward for House Reyner, upstairs. Same pattern as Hartwell's Harland Kemp:
+*comment ask a clerk, wait on the benches (15 minutes once Proven with House Gault, 40 otherwise), and go up the back stair; no callers once the hall shuts.
+*comment Much of his desk is levy business and the debts that come with it. Once the player is Proven he can speak for them toward Vouched: he sets
+*comment hall_gault_vouched (inventory-data.js Insignia ladder: Vouched needs 40 House Gault jobs and this flag). The first place in the game that sets it.
+*comment ====================================================================================
+
+*label hk_hall_steward
+*temp hs_proven ((hall_insignia_rank_gault = "proven") or ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned")))
+*if (hs_proven)
+  *set minutes_to_pass 15
+*else
+  *set minutes_to_pass 40
+*set time_advance_call_id "hk_hs_wait"
+*gosub_scene harwick/harwick/harwick hk_walk_time
+*gosub_scene harwick/harwick/harwick hk_hall_hours
+*if (not(hk_ok_hall))
+  You give your name at the counter and sit down on the benches, but the line moves slowly. Before you are called, the clerks are capping their inkwells. "The steward's done with callers for today," one of them tells you. "Come back in the morning and you'll be near the front."
+
+  *goto hk_hall_closed
+*if (hs_proven)
+  You ask a clerk to see @{(met_hk_steward) Steward Garside|the town steward} and give your name. He looks at the House Gault crest on your Insignia and makes a mark on his slate. "I'll put you ahead of the levy business, ${name}. Sit down for a few minutes."
+
+  A tanner comes down a quarter of an hour later, and you are waved up.
+*else
+  You ask to see @{(met_hk_steward) Steward Garside|the town steward}, and a clerk writes you at the bottom of a list without looking up. "A carter, two yard owners and a man from the castle ahead of you. Sit down."
+
+  The wait is a long one. Callers go up one at a time and come down again, and bundles of paper go up after them. At last you hear ${name} called from the counter.
+*page_break Climb the back stair…
+
+[b]◈ HARWICK HALL: THE STEWARD'S OFFICE[/b]
+*line_break
+*if (not(met_hk_steward))
+  *set met_hk_steward true
+  The steward's office is a small room at the top of the steps, with one window over the market square. House Reyner's banner hangs on the wall, faded at the edges. Every shelf is full of tied bundles of paper, and more are stacked on the floor.
+
+  Behind a plain table sits a thin human man in his forties, grey at the temples, in a brown wool coat with patched elbows. He finishes the line he is writing before he looks up.
+
+  "Edwin Garside, Town Steward for House Reyner," he says. "The clerk tells me you're ${name}. Sit down. What can I do for you?"
+*else
+  Edwin Garside looks up from the papers on his table and points his pen at the chair across from him. "${name}. Sit down. What is it this time?"
+
+*label hk_hall_steward_menu
+*temp hs_can_vouch ((hall_insignia_rank_gault = "proven") and (not(hall_gault_vouched)))
+*if ((((hk_hs_asked_duties) and (hk_hs_asked_money)) and ((hk_hs_asked_villages) and (hk_hs_asked_hartwell))) and (not(hs_can_vouch)))
+
+  Garside pulls the next bundle of papers toward him. You let yourself out and go back down the stair.
+
+  *goto hk_hall_front
+*choice
+  *if (not(hk_hs_asked_duties))
+    # "What does the steward's office handle? More than the town's roof, I'd guess."
+      *set hk_hs_asked_duties true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_hs_duties"
+      *gosub_scene calendar advance_time
+      "What does the steward's office handle?" you ask. "More than the town's roof, I'd guess."
+
+      "Everything Harwick needs from House Reyner, and everything House Reyner needs from Harwick," Garside says. "Market dues, the roads, the hall, the bailiff's cases."
+
+      He lays a hand on the stack beside him. "But most of it is the levy. The castle tells me how many men, carts and mules it wants this season, and I find them. Then I find the coin to feed them. When I can't, I write down who we owe."
+      *goto hk_hall_steward_menu
+  *if (not(hk_hs_asked_money))
+    # "Harwick seems poorer than a town this size should be. Why is money so short?"
+      *set hk_hs_asked_money true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_hs_money"
+      *gosub_scene calendar advance_time
+      "Harwick seems poorer than a town this size should be," you say. "Why is money so short?"
+
+      "Because the Viscount's soldiers don't serve the Viscount," Garside says. "Every season House Reyner raises men and trains them, and then the Crown sends them to Carrowmark and Dennholt. Dunmow is supposed to pay for their food and gear. It pays late, and it pays less than it owes."
+
+      "So House Reyner owes half the shops on the market square. Joan Prowse at the general store has been waiting on eleven gold crowns since last spring, and she isn't the only one. I tell them all the same thing. The money's coming."
+      *goto hk_hall_steward_menu
+  *if (not(hk_hs_asked_villages))
+    # "How are the villages under Harwick doing?"
+      *set hk_hs_asked_villages true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_hs_villages"
+      *gosub_scene calendar advance_time
+      "How are the villages under Harwick doing?" you ask.
+
+      "Caldby sends us its fleece and argues about every mule we ask for," Garside says.
+      *if ((cb_hf_ending = "both_saved") or (cb_hf_ending = "deterred"))
+        "They had a pack at the hill folds, and it was driven off without anyone hurt. That saved me sending men up there."
+      *elseif (cb_hf_ending = "one_lost")
+        "The pack at their hill folds was driven off, but Ewan Hurst lost a son. I've moved his family's levy back a season."
+      *elseif (cb_hf_ending = "both_lost")
+        "Ewan Hurst lost both his boys before the pack at the hill folds was put down. His family won't see a levy slip again while I'm steward."
+      *elseif (cb_hf_ending = "fold_lost")
+        "A whole fold of their sheep was killed this season. That's less wool for our looms and less coin for everyone."
+      *else
+        "Their shepherds say wolves are coming down after the flocks. I've no men to spare to go up there."
+
+      "Esthorpe gives the levy its bowmen, and does well enough out of it. Addercombe is Sir Gervase Thorne's manor. Its serious cases go to the Viscount's court, and he handles the rest himself."
+      *goto hk_hall_steward_menu
+  *if (not(hk_hs_asked_hartwell))
+    # "Hartwell isn't far away, and it seems a lot richer. What does Harwick think of it?"
+      *set hk_hs_asked_hartwell true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_hs_hartwell"
+      *gosub_scene calendar advance_time
+      "Hartwell isn't far away, and it seems a lot richer," you say. "What does Harwick think of it?"
+
+      Garside sets his pen down. "Hartwell presses oil and counts its money. We send men to the border."
+
+      "They think we're proud and poor. They're half right. But when the Crown needs soldiers, it doesn't ask Hartwell for them."
+      *goto hk_hall_steward_menu
+  *if (hs_can_vouch)
+    # "I'm Proven with House Gault. Would you speak for me toward Vouched?"
+      *set hall_gault_vouched true
+      *script if (window.Insignia) window.Insignia.refresh(stats);
+      *set minutes_to_pass 15
+      *set time_advance_call_id "hk_hs_vouch"
+      *gosub_scene calendar advance_time
+      "I'm Proven with House Gault," you say, and set your Insignia on the table. "Would you speak for me toward Vouched?"
+
+      Garside turns the token over and reads the line under the horse. "Proven. The clerks downstairs tell me your work off our board has been honest." He takes a fresh sheet, writes a few lines, signs it and presses his seal into the wax. Then he calls a clerk up the stair and hands it over. "For House Gault's roll."
+
+      *if (hall_insignia_rank_gault = "vouched")
+        "That's my word for you," he says. "You've already done the work, so it should go through today."
+
+        When the clerk comes back up, he returns your Insignia. A new word sits under the horse: Vouched.
+        *line_break
+        [b][🏷️ House Gault: Vouched][/b]
+      *else
+        "That's my word for you," he says. "Vouched still needs the work to go with it. Once you've finished enough jobs for House Gault, the rank is yours."
+        *line_break
+        [b][🏷️ House Gault: Steward Garside has spoken for you toward Vouched][/b]
+      *goto hk_hall_steward_menu
+  # Thank him and go back downstairs.
+    "Thank you for your time," you say, standing up.
+
+    Garside nods and pulls the next bundle of papers toward him. You let yourself out and go back down the stair to the main room.
+
+    *goto hk_hall_front

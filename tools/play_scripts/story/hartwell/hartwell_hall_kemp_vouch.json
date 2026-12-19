@@ -1,0 +1,57 @@
+{
+  "scene": "hartwell/hartwell/hartwell_hall",
+  "label": "ht_hall",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Lucius",
+    "current_district": "hartwell",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "campaign_day": 4,
+    "ht_hall_seen": true,
+    "met_ht_steward": true,
+    "ht_hl_gave_name": true,
+    "ht_hl_asked_duties": true,
+    "ht_hl_asked_villages": true,
+    "ht_hl_asked_langston": true,
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "proven",
+    "hall_jobs_gault": 25,
+    "ht_hl_vouch_refused": true,
+    "ml_tt_ending": "village_clean"
+  },
+  "watch": [
+    "hall_gault_vouched",
+    "hall_insignia_rank_gault",
+    "ht_hl_vouch_refused",
+    "clock_time"
+  ],
+  "_why": "Proven, turned down before, then Millstow settled: the option is back, Kemp speaks for the player toward Vouched (25 jobs, so the rank stays Proven).",
+  "steps": [
+    {
+      "pick": "Ask a clerk to see Steward Harland Kemp"
+    },
+    {
+      "pick": "\"I'm Proven with House Gault."
+    },
+    {
+      "pick": "Step back out onto Hartwell's main street."
+    }
+  ],
+  "expect": {
+    "vars": {
+      "hall_gault_vouched": true,
+      "hall_insignia_rank_gault": "proven"
+    },
+    "text": [
+      "the villages speak well of you",
+      "Steward Kemp has spoken for you toward Vouched"
+    ]
+  }
+}

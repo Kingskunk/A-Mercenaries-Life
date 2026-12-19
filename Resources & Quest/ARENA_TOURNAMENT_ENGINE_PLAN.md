@@ -1,6 +1,6 @@
 # Arena Tournament Engine (plan)
 
-**Status: APPROVED, 2026-12-18. Piece C1 built 2026-12-18: the seeded bracket and match simulator, `web/mygame/arena-data.js` (`window.ArenaTourney`), checked by `node tools/check_arena_tourney.js` (`--sample` prints one tournament). Next: C2, the tournament scene; then D, betting.** Harwick's everyday bouts and arena place are built (`harwick/harwick/harwick_arena.txt`).
+**Status: APPROVED, 2026-12-18. Piece C1 built 2026-12-18: the seeded bracket and match simulator, `web/mygame/arena-data.js` (`window.ArenaTourney`), checked by `node tools/check_arena_tourney.js` (`--sample` prints one tournament). Piece C2 built 2026-12-18: the tournament scene in `harwick/harwick/harwick_arena.txt` (section 8b). Piece D built 2026-12-18: betting (section 8c). The plan is fully built.** Harwick's everyday bouts and arena place are built (`harwick/harwick/harwick_arena.txt`).
 
 A reusable engine for arena tournaments. Harwick's old arena (`HARWICK_SETTLEMENT_PLAN.md` 3.7) is the first user. Smaller or larger arenas reuse it by passing different settings. The designer's model is the tournaments in Mount & Blade.
 
@@ -118,6 +118,23 @@ Everything else exists: library fights with allies, yielding fights, the name ge
 - Ratings run 1 to 10 by kind (Harwick: levy recruit 1-3, brawler 2-4, hired bow 3-5, sellsword 3-6, veteran sellsword 5-8, house fighter 2-4). The rival is raised to 9, a returning nemesis to 10. `fighterStats` turns a rating and the player's level into hit points, armour and attack on the everyday bouts' scale.
 - Teams are snake-drafted by rating inside each half, so matches are close; an off-screen match weighs each side's summed ratings cubed (the stronger side won 64% of uneven matches over 8000 test tournaments).
 - The player never fights a qualifier. In the round before the final the player and the rival are teammates if both are still in, so they meet in the final.
+
+## 8b. How C2 works (built 2026-12-18)
+
+- **Saved:** `hk_at_seed` (from the season), `hk_at_level` (the player's level at sign-up), `hk_at_nem_name` and `hk_at_res`. Every page calls `ArenaTourney.toStats(stats, "hk_at_", "harwick")`, which rebuilds the tournament and writes the words the page prints into `hk_at_*` variables. `setFight` fills the fight library's enemy and ally slots for the player's match; `record` adds one round's result, once (`hk_at_fought`).
+- **Pages:** sign-up (the arena menu, Morning or Midday, not winter, once a season by `hk_at_season`; the fee under the coin lock; no everyday bout that day), the call to the ring, the fight, the results page (who is left, the next teammates and foes; step in or withdraw), the hour's break before the semi-final (`do_short_rest`), withdrawing, and the end (the rest plays out, purses, the board, the rival).
+- **Allies:** teammates fight as `guard` allies, hired bows as `archer` allies (the only ally types the library has), with the same hit points, armour and attack as foes of their rating.
+- **Time:** twenty minutes a match in the round, plus the hour's break; a tournament started at noon ends around dusk.
+- **The end page** pays and records once a season (`hk_at_paid_season`): 32 silver, 1 gold crown or the fee back; the champion on the board (`hk_at_champ_name`, `hk_at_champ_season`); the player's wins (`hk_at_wins`); the first win (`hk_at_first_win`, counted in `refresh_quests_finished` by `count_finished_harwick_arena`). A rival who knocks the player out becomes `hk_at_nem_name`, the next season's top seed at rating 10; beating them or winning clears it.
+- **Tests:** `harwick_arena_tourney_champion`, `_out_first_round`, `_withdraw` (play scripts, refresh on); `harwick_arena_bout_hard_loss` checks sign-up is not offered in the afternoon. The test tools load `arena-data.js` (autotest, randomtest, refresh_fuzz_test, scripted_play).
+
+## 8c. How D works (built 2026-12-18)
+
+- **Where:** Bellamy's booth, one bet a tournament, before the first round. A fighter's sign-up page offers it before the first call; the arena menu's "Watch the tournament from the tiers" (same hours and season lock as sign-up) runs the season's tournament without the player (`hk_at_spectator`, `ArenaTourney.run` with `spectator`) and offers it too. Watching uses up the season, as entering does.
+- **The slate:** `ArenaTourney.odds` lists the named fighters, and the player if fighting, strongest first. The multiplier runs from 2 for the favourite to the rounds plus one (6 at Harwick) for the longest shot, nudged by the seed. `toStats` writes it to `hk_at_bname_N`, `hk_at_bmult_N`, `hk_at_bfid_N` (up to 9).
+- **Stakes (designer's call pending review):** fixed buttons of 5 copper, 1, 2, 4 and 8 silver, each greyed out when the player can't pay; no typed amount. The stake is paid under the coin lock.
+- **Payout:** on the end page, inside the `hk_at_paid_season` lock: if the champion is the fighter bet on (`hk_at_bet_won`), the player gets the stake times the multiplier. A self-bet pays on top of the purse.
+- **Tests:** `harwick_arena_tourney_champion_bet_self`, `_watch_bet_win` (a 6 to 1 long shot wins), `_watch_bet_lose`.
 
 ## 9. Still open
 

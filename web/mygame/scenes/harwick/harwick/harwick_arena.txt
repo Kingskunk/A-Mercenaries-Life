@@ -3,12 +3,13 @@
 *comment Built so far (2026-12-18): pieces A and B of the arena plan.
 *comment   - The place, with place, sky and activity layers; open Morning to Afternoon, shut for the night and in severe weather (harwick.txt hk_arena_hours).
 *comment   - Royce Bellamy, the Arena Master: his name, what goes on here, who built it, who fights, his own story, and bows and magic near the crowd.
-*comment   - The board by the entrance: the champions carved on it and the season's notice (no tournament posted until the tournament engine is built).
+*comment   - The board by the entrance: the champions carved on it (the last tournament the player fought in) and the season's notice.
 *comment   - Everyday bouts (engine plan section 7): 1 vs 1, easy, fair or hard, against a named levy recruit or sellsword scaled to character_level.
 *comment     No fee; a win pays 5 copper, 1 silver or 2 silver. One bout a day (hk_ar_bout_day), and it counts as the day's training session, win or lose.
 *comment     Foes yield (combat_is_nonlethal), the player yields at 1 hit point (combat_player_can_die false, fight_rescued), no fleeing (combat_no_flee).
 *comment     No companions: the fight sets no combat_ally_lib_N.
-*comment Not built yet: the seasonal tournament and betting (pieces C and D).
+*comment   - The seasonal tournament (piece C2, 2026-12-18): see THE SEASONAL TOURNAMENT below; the bracket is arena-data.js (C1).
+*comment   - Betting (piece D, 2026-12-18): see BETTING below; one bet at the booth before the first round, as a fighter or watching from the tiers.
 *comment Backdrop: harwick_arena (Harwick_Arena_Day/_Night.png, 2026-12-18); the fight uses it too (scenery_combat_place).
 *comment ====================================================================================
 
@@ -41,12 +42,20 @@
 
 *label hk_arena_menu
 *set wait_ok_page page_id
+*temp ar_season ((calendar_year * 4) + (((calendar_month_num - 1) - ((calendar_month_num - 1) modulo 3)) / 3))
+*temp ar_t_open (((not(current_season = "Winter")) and ((time_period = "Morning") or (time_period = "Midday"))) and (hk_at_season < ar_season))
 *choice
   # Speak with @{(met_bellamy) Royce Bellamy|the Arena Master} at his booth.
     *goto hk_ar_bellamy
   *if (not(hk_ar_bout_day = campaign_day))
     # Ask for a bout in the ring.
       *goto hk_ar_bout
+  *if (ar_t_open)
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 40) # Sign up for the ${current_season} tournament. [4 Silver Marks]
+      *goto hk_at_signup
+  *if (ar_t_open)
+    # Watch the ${current_season} tournament from the tiers.
+      *goto hk_at_watch
   # Read the board by the entrance arch.
     *goto hk_ar_board
   # Walk back down to Harwick's main street.
@@ -127,9 +136,19 @@
 *label hk_ar_board
 [b]◈ HARWICK'S OLD ARENA: THE BOARD[/b]
 *line_break
-The board by the arena's gate is a slab of dark oak with the names of the arena's champions cut into it, one season to a line. The oldest names at the top are worn almost smooth. Royce Bellamy's name is cut into it twice, close together, about halfway down. Below the last names, the wood is bare.
+*temp bd_season ((calendar_year * 4) + (((calendar_month_num - 1) - ((calendar_month_num - 1) modulo 3)) / 3))
+The board by the arena's gate is a slab of dark oak with the names of the arena's champions cut into it, one season to a line. The oldest names at the top are worn almost smooth. Royce Bellamy's name is cut into it twice, close together, about halfway down.
+*if (not(hk_at_champ_name = ""))
+  The newest line reads [b]${hk_at_champ_name}[/b], ${hk_at_champ_season}.
+*if (hk_at_wins > 0)
+  Your own name is cut into the oak @{(hk_at_wins = 1) once|${hk_at_wins} times}.
 
-A notice is pinned to one side of the board, for the season's tournament. Nothing is written on it yet.
+*if (current_season = "Winter")
+  A notice pinned to one side says there is no tournament until spring.
+*elseif (hk_at_season = bd_season)
+  The notice for the ${current_season} tournament has the results chalked across it. $!{hk_at_champ_name} won.
+*else
+  A notice pinned to one side calls for fighters for the ${current_season} tournament: thirty-two places, entries taken at the booth from morning to early afternoon, four silver marks to enter. The winner takes thirty-two silver marks.
 *page_break Step back from the board…
 *goto hk_arena_front
 
@@ -345,3 +364,403 @@ Bellamy calls a name toward the tiers, and ${hk_ar_foe_name}, a ${hk_ar_foe_labe
   [b][🎯 Arena Bout | Training ${training_sessions} / ${level_up_sessions_needed} | ${clock_time}][/b]
 *page_break Walk back out of the ring…
 *goto hk_arena_front
+
+*comment ====================================================================================
+*comment THE SEASONAL TOURNAMENT (ARENA_TOURNAMENT_ENGINE_PLAN.md; piece C2, 2026-12-18)
+*comment Once a season, not in winter; sign-up Morning or Midday at the menu (hk_at_season is the season lock). Four silver to enter.
+*comment The bracket lives in arena-data.js (window.ArenaTourney). Saved: hk_at_seed, hk_at_level, hk_at_nem_name and hk_at_res (one W or L per
+*comment round the player fought). Every page calls ArenaTourney.toStats first, which rebuilds the tournament from those and writes the
+*comment hk_at_* words the page prints, so a refresh changes nothing. ArenaTourney.record adds a round's result only once (hk_at_fought).
+*comment Five rounds: 4v4, 4v4, 2v2, the 2v2 semi-final, the 1 vs 1 final. Teammates are allies (combat_ally_lib_N), the other side enemies;
+*comment companions sit out. Hit points carry over; the pack is open between rounds for potions. An hour's break before the semi-final is a
+*comment normal short rest (do_short_rest). Withdrawing is a loss: out, no refund. No leaving for the town mid-tournament.
+*comment Purses: 32 silver to the champion, 1 gold crown to the runner-up, the fee back to the losing semi-finalists (hk_at_paid_season lock).
+*comment A rival who knocks the player out comes back next season as the top seed (hk_at_nem_name); beating them clears it.
+*comment The first win counts once toward the level-up pool (hk_at_first_win, count_finished_harwick_arena).
+*comment ====================================================================================
+
+*label hk_at_signup
+*temp su_season ((calendar_year * 4) + (((calendar_month_num - 1) - ((calendar_month_num - 1) modulo 3)) / 3))
+*if (not(hk_at_season = su_season))
+  *set hk_at_season su_season
+  *set hk_at_seed ((su_season * 131) + 5300)
+  *set hk_at_level character_level
+  *set hk_at_res ""
+  *set hk_at_fought 0
+  *set hk_at_spectator false
+  *set hk_at_bet_pick 0
+  *set hk_at_bet_fid 999
+  *set hk_at_bet_stake 0
+  *set hk_at_bet_mult 0
+  *set hk_at_bet_who ""
+  *set hk_ar_bout_day campaign_day
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - 40)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set minutes_to_pass 30
+*set time_advance_call_id "hk_at_signup"
+*gosub_scene calendar advance_time
+*script window.ArenaTourney.toStats(stats, "hk_at_", "harwick");
+[b]◈ HARWICK'S OLD ARENA: THE TOURNAMENT[/b]
+*line_break
+*if (not(met_bellamy))
+  *set met_bellamy true
+  The Arena Master is a heavy-set, bald human in his sixties who walks with a limp. "Royce Bellamy," he says, and drops your four silver marks into a box under his window. "You're in."
+*else
+  Royce Bellamy drops your four silver marks into a box under his window. "You're in."
+
+By the time the tiers have filled, ${hk_at_entrants_w} fighters have put their names down.
+*if (hk_at_quals > 0)
+  That's more than the thirty-two places, so the weakest of them fight short bouts on the sand first, and ${hk_at_quals_w} go home before the tournament starts.
+*elseif (hk_at_house > 0)
+  That leaves places empty, so Bellamy fills them with @{(hk_at_house = 1) a house fighter, a man|${hk_at_house_w} house fighters, men} he pays to stand in.
+*if (hk_at_rival_nem)
+  At the top of Bellamy's slate is ${hk_at_rival}, who knocked you out last season.
+*else
+  The name everyone in the tiers is talking about is ${hk_at_rival}, a veteran sellsword.
+
+"Teams of four for the first two rounds, then pairs," Bellamy says. "The winning side goes through together. When it's down to two, they fight each other for the purse. There's an hour's rest before the semi-final."
+
+For the first round, you're with ${hk_at_mates}, against ${hk_at_foes}.
+*choice
+  *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 5) # Place a bet at Bellamy's booth before the first round.
+    *goto hk_at_bet
+  # Wait for your team to be called.
+    *goto hk_at_call
+
+*comment ── BETTING (ARENA_TOURNAMENT_ENGINE_PLAN.md section 5; piece D, 2026-12-18) ── One bet a tournament, before the first round, at Bellamy's booth.
+*comment The slate (hk_at_bname_N, hk_at_bmult_N, hk_at_bfid_N) is the named fighters, and the player if they are fighting, with multipliers from
+*comment ArenaTourney.odds. A bet that names the champion pays the stake times its multiplier on the end page (hk_at_paid_season lock).
+*label hk_at_bet
+*script window.ArenaTourney.toStats(stats, "hk_at_", "harwick");
+[b]◈ HARWICK'S OLD ARENA: THE BOOTH[/b]
+*line_break
+A slate beside Bellamy's window lists the fighters he'll take bets on, each with a number chalked beside the name. "Five copper bits at the least, eight silver marks at the most," he says. "If your fighter wins, you get your stake back that many times over. Anything else, and I keep it."
+*choice
+  *if (hk_at_bet_n >= 1)
+    # $!{hk_at_bname_1}. [Pays ${hk_at_bmult_1} times the stake]
+      *set hk_at_bet_pick 1
+      *goto hk_at_bet_stake
+  *if (hk_at_bet_n >= 2)
+    # $!{hk_at_bname_2}. [Pays ${hk_at_bmult_2} times the stake]
+      *set hk_at_bet_pick 2
+      *goto hk_at_bet_stake
+  *if (hk_at_bet_n >= 3)
+    # $!{hk_at_bname_3}. [Pays ${hk_at_bmult_3} times the stake]
+      *set hk_at_bet_pick 3
+      *goto hk_at_bet_stake
+  *if (hk_at_bet_n >= 4)
+    # $!{hk_at_bname_4}. [Pays ${hk_at_bmult_4} times the stake]
+      *set hk_at_bet_pick 4
+      *goto hk_at_bet_stake
+  *if (hk_at_bet_n >= 5)
+    # $!{hk_at_bname_5}. [Pays ${hk_at_bmult_5} times the stake]
+      *set hk_at_bet_pick 5
+      *goto hk_at_bet_stake
+  *if (hk_at_bet_n >= 6)
+    # $!{hk_at_bname_6}. [Pays ${hk_at_bmult_6} times the stake]
+      *set hk_at_bet_pick 6
+      *goto hk_at_bet_stake
+  *if (hk_at_bet_n >= 7)
+    # $!{hk_at_bname_7}. [Pays ${hk_at_bmult_7} times the stake]
+      *set hk_at_bet_pick 7
+      *goto hk_at_bet_stake
+  *if (hk_at_bet_n >= 8)
+    # $!{hk_at_bname_8}. [Pays ${hk_at_bmult_8} times the stake]
+      *set hk_at_bet_pick 8
+      *goto hk_at_bet_stake
+  *if (hk_at_bet_n >= 9)
+    # $!{hk_at_bname_9}. [Pays ${hk_at_bmult_9} times the stake]
+      *set hk_at_bet_pick 9
+      *goto hk_at_bet_stake
+  # Put your money away.
+    *goto hk_at_bet_skip
+
+*label hk_at_bet_skip
+*if (hk_at_spectator)
+  *goto hk_at_end
+*goto hk_at_call
+
+*label hk_at_bet_stake
+*set hk_at_bet_who {("hk_at_bname_" & hk_at_bet_pick)}
+*set hk_at_bet_mult {("hk_at_bmult_" & hk_at_bet_pick)}
+*set hk_at_bet_fid {("hk_at_bfid_" & hk_at_bet_pick)}
+[b]◈ HARWICK'S OLD ARENA: THE BOOTH[/b]
+*line_break
+*if (hk_at_bet_who = "yourself")
+  "On yourself?" Bellamy says. "How much?"
+*else
+  "${hk_at_bet_who}," Bellamy says. "How much?"
+*choice
+  *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 5) # Bet 5 Copper Bits.
+    *set hk_at_bet_stake 5
+    *goto hk_at_bet_place
+  *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 10) # Bet 1 Silver Mark.
+    *set hk_at_bet_stake 10
+    *goto hk_at_bet_place
+  *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 20) # Bet 2 Silver Marks.
+    *set hk_at_bet_stake 20
+    *goto hk_at_bet_place
+  *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 40) # Bet 4 Silver Marks.
+    *set hk_at_bet_stake 40
+    *goto hk_at_bet_place
+  *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 80) # Bet 8 Silver Marks.
+    *set hk_at_bet_stake 80
+    *goto hk_at_bet_place
+  # Change your mind about the fighter.
+    *set hk_at_bet_stake 0
+    *goto hk_at_bet
+
+*label hk_at_bet_place
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - hk_at_bet_stake)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*script window.ArenaTourney.toStats(stats, "hk_at_", "harwick");
+[b]◈ HARWICK'S OLD ARENA: THE BOOTH[/b]
+*line_break
+*if (hk_at_bet_who = "yourself")
+  Bellamy takes your ${hk_at_bet_stake_p} and chalks the bet on the slate under your name. "If you win, you collect ${hk_at_bet_win_p}."
+*else
+  Bellamy takes your ${hk_at_bet_stake_p} and chalks the bet on the slate under ${hk_at_bet_who}. "If ${hk_at_bet_who} wins, you collect ${hk_at_bet_win_p}."
+*line_break
+[b][🎲 Bet: ${hk_at_bet_stake_w} on @{(hk_at_bet_who = "yourself") yourself|${hk_at_bet_who}} | Pays ${hk_at_bet_win_w}][/b]
+*choice
+  *if (hk_at_spectator)
+    # Find a seat in the tiers and watch.
+      *goto hk_at_end
+  *else
+    # Wait for your team to be called.
+      *goto hk_at_call
+
+*comment Watching without joining: the same season's tournament, run without the player (hk_at_spectator); the season is used up.
+*label hk_at_watch
+*temp wa_season ((calendar_year * 4) + (((calendar_month_num - 1) - ((calendar_month_num - 1) modulo 3)) / 3))
+*if (not(hk_at_season = wa_season))
+  *set hk_at_season wa_season
+  *set hk_at_seed ((wa_season * 131) + 5300)
+  *set hk_at_level character_level
+  *set hk_at_res ""
+  *set hk_at_fought 0
+  *set hk_at_spectator true
+  *set hk_at_bet_pick 0
+  *set hk_at_bet_fid 999
+  *set hk_at_bet_stake 0
+  *set hk_at_bet_mult 0
+  *set hk_at_bet_who ""
+*set minutes_to_pass 15
+*set time_advance_call_id "hk_at_watch"
+*gosub_scene calendar advance_time
+*script window.ArenaTourney.toStats(stats, "hk_at_", "harwick");
+[b]◈ HARWICK'S OLD ARENA: THE TOURNAMENT[/b]
+*line_break
+The tiers fill through the morning. By the time Bellamy closes his list, ${hk_at_entrants_w} fighters have put their names down.
+*if (hk_at_quals > 0)
+  That's more than the thirty-two places, so the weakest of them fight short bouts on the sand first, and ${hk_at_quals_w} go home before the tournament starts.
+*elseif (hk_at_house > 0)
+  That leaves places empty, so Bellamy fills them with @{(hk_at_house = 1) a house fighter, a man|${hk_at_house_w} house fighters, men} he pays to stand in.
+*if (hk_at_rival_nem)
+  At the top of Bellamy's slate is ${hk_at_rival}, who knocked you out last season.
+*else
+  The name everyone in the tiers is talking about is ${hk_at_rival}, a veteran sellsword.
+
+A queue has formed at Bellamy's booth, where he is taking bets before the first round.
+*choice
+  *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 5) # Join the queue and place a bet.
+    *goto hk_at_bet
+  # Find a seat in the tiers and watch.
+    *goto hk_at_end
+
+*comment The player's match. hk_at_fought holds the round being fought, so the page after the fight records its result once.
+*label hk_at_call
+*script window.ArenaTourney.toStats(stats, "hk_at_", "harwick");
+*set hk_at_fought hk_at_round
+[b]◈ HARWICK'S OLD ARENA: THE RING[/b]
+*line_break
+*if (hk_at_final)
+  The tiers go quiet when Bellamy calls the final. It's you against ${hk_at_foes}, alone on the sand.
+*elseif (hk_at_nmates = 1)
+  Bellamy calls ${hk_at_rname}. You walk out beside ${hk_at_mates} to face ${hk_at_foes}.
+*else
+  Bellamy calls ${hk_at_rname}. You walk out with ${hk_at_mates} to face ${hk_at_foes}.
+
+"Fight until you yield," he says. "Begin."
+*page_break Step into the ring…
+*script window.ArenaTourney.setFight(stats, "hk_at_", "harwick");
+*set scenery_combat_place "harwick_arena"
+*set combat_player_can_die false
+*set combat_is_nonlethal true
+*set combat_no_flee true
+*set combat_open_sky true
+*set combat_no_morale true
+*set combat_terrain_layout "fixed"
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*goto hk_at_after
+
+*label hk_at_after
+*script window.ArenaTourney.record(stats, "hk_at_", Number(stats.hk_at_fought), stats.combat_outcome === "victory");
+*script window.ArenaTourney.toStats(stats, "hk_at_", "harwick");
+*set minutes_to_pass hk_at_last_mins
+*set time_advance_call_id ("hk_at_round_" & hk_at_fought)
+*gosub_scene calendar advance_time
+[b]◈ HARWICK'S OLD ARENA: THE TOURNAMENT[/b]
+*line_break
+*if ((hk_at_last = "W") and (hk_at_done))
+  Your opponent raises a hand and yields. Bellamy is through the gate at once, and the tiers are on their feet.
+  *page_break Walk to the middle of the ring…
+  *goto hk_at_end
+*if (hk_at_last = "L")
+  You go down in the dirt and yield, and Bellamy stops the bout.
+  *if (hk_at_last_vs_rival)
+    ${hk_at_rival} helps you to your feet. "You made me work for it."
+  *else
+    Someone from the other side helps you up, and you limp back through the gate.
+  *page_break Watch the rest from the tiers…
+  *goto hk_at_end
+The last of your opponents yields, and Bellamy gives ${hk_at_last_rname} to your side.
+
+*if (hk_at_final)
+  It's down to two: you and ${hk_at_foes}.
+*elseif (hk_at_named = "")
+  $!{hk_at_left_w} fighters remain, and none of the names the crowd came to see is among them.
+*else
+  $!{hk_at_left_w} fighters are left, among them ${hk_at_named}.
+*if (hk_at_with_rival)
+  For ${hk_at_rname}, Bellamy puts you on the same side as ${hk_at_rival}, against ${hk_at_foes}. If you win it, the two of you meet in the final.
+*elseif (hk_at_final)
+  *comment The final's line above names the opponent.
+*elseif (hk_at_nmates = 1)
+  For ${hk_at_rname} you're paired with ${hk_at_mates}, against ${hk_at_foes}.
+*else
+  For ${hk_at_rname} you're with ${hk_at_mates}, against ${hk_at_foes}.
+*choice
+  *if (hk_at_rest_due)
+    # Rest through the hour's break before the semi-final.
+      *goto hk_at_rest
+  *else
+    # Step into the ring for ${hk_at_rname}.
+      *goto hk_at_call
+  # Withdraw from the tournament and give up your place.
+    *goto hk_at_withdraw
+
+*comment The hour's break before the semi-final: a normal short rest (do_short_rest, replay-safe by its own stamp). No free healing.
+*label hk_at_rest
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "hk_at_rest"
+*gosub_scene calendar advance_time
+*gosub_scene character_progression do_short_rest
+*script window.ArenaTourney.toStats(stats, "hk_at_", "harwick");
+[b]◈ HARWICK'S OLD ARENA: THE TOURNAMENT[/b]
+*line_break
+Bellamy calls the hour's break. You sit on a bench under the lowest tier with a cup of water while a boy rakes the sand smooth and the crowd goes off to buy pies.
+*gosub_scene character_progression short_rest_banner
+*choice
+  # Step into the ring for the semi-final.
+    *goto hk_at_call
+  # Withdraw from the tournament and give up your place.
+    *goto hk_at_withdraw
+
+*comment Withdrawing is a loss in the waiting round. The *if keeps a replay (round already 0) from changing hk_at_fought.
+*label hk_at_withdraw
+*if (hk_at_round > 0)
+  *set hk_at_fought hk_at_round
+  *script window.ArenaTourney.record(stats, "hk_at_", Number(stats.hk_at_fought), false);
+*script window.ArenaTourney.toStats(stats, "hk_at_", "harwick");
+[b]◈ HARWICK'S OLD ARENA: THE TOURNAMENT[/b]
+*line_break
+You tell Bellamy you're done. He nods and strikes your name from his slate.
+*if (hk_at_last_rname = "the final")
+  "Then ${hk_at_last_foes} wins it without a blow," he says.
+*else
+  Your side goes into ${hk_at_last_rname} a fighter short and loses.
+*page_break Watch the rest from the tiers…
+*goto hk_at_end
+
+*comment The end: the rest plays out, the purse, the board and the rival. The hk_at_paid_season lock pays and records once per season.
+*label hk_at_end
+*script window.ArenaTourney.toStats(stats, "hk_at_", "harwick");
+*set minutes_to_pass hk_at_mins_after
+*set time_advance_call_id "hk_at_end"
+*gosub_scene calendar advance_time
+*if (not(hk_at_paid_season = hk_at_season))
+  *set hk_at_paid_season hk_at_season
+  *set hk_at_champ_season "${current_season}, ${calendar_year} IR"
+  *if (hk_at_champ_player)
+    *set hk_at_champ_name name
+    *set hk_at_wins + 1
+    *set hk_at_first_win true
+    *gosub_scene character_progression refresh_quests_finished
+    *set currency_add_amount 320
+    *gosub_scene economy currency_add
+  *else
+    *set hk_at_champ_name hk_at_champ
+  *if (hk_at_place = "second")
+    *set currency_add_amount 100
+    *gosub_scene economy currency_add
+  *if (hk_at_place = "semi")
+    *set currency_add_amount 40
+    *gosub_scene economy currency_add
+  *if ((hk_at_lost_to_rival) and (not(hk_at_champ_player)))
+    *set hk_at_nem_name hk_at_rival
+  *elseif ((hk_at_beat_rival) or (hk_at_champ_player))
+    *set hk_at_nem_name ""
+  *if (hk_at_bet_won)
+    *set currency_add_amount (hk_at_bet_stake * hk_at_bet_mult)
+    *gosub_scene economy currency_add
+[b]◈ HARWICK'S OLD ARENA: THE TOURNAMENT[/b]
+*line_break
+*if (hk_at_place = "champion")
+  Bellamy takes your wrist and lifts your arm to the tiers. "Champion of the ${current_season} tournament," he shouts, "${name}!"
+
+  Back at his booth, he counts the purse into your hands. "I'll cut your name into the board tonight."
+  *if ((hk_at_beat_rival) and (hk_at_rival_nem))
+
+    ${hk_at_rival} finds you on the way out and shakes your hand. "Fair enough. You beat me."
+  *line_break
+  [b][🏆 Champion | 💰 Received: 3 Gold Crowns, 2 Silver Marks][/b]
+*elseif (hk_at_place = "second")
+  Bellamy raises ${hk_at_champ}'s hand to the tiers and hands over the purse. Afterwards he presses a gold crown into your palm. "Second of thirty-two. That's nothing to be ashamed of."
+  *line_break
+  [b][💰 Received: 1 Gold Crown][/b]
+*elseif (hk_at_place = "semi")
+  You watch the final from the bench under the tiers. $!{hk_at_champ} beats ${hk_at_runner} and takes the purse. Afterwards he hands back your four silver marks. "You got as far as the semi-final. The fee's yours again."
+  *line_break
+  [b][💰 Received: 4 Silver Marks][/b]
+*elseif (hk_at_place = "watched")
+  You find a seat on the lower benches and watch the whole afternoon: the teams of four, then the pairs, and the hour's break while the sand is raked. $!{hk_at_champ} beats ${hk_at_runner} in the last fight of the day, and the whole arena cheers the new champion.
+*else
+  You watch the rest of the tournament from the tiers. In the final, $!{hk_at_champ} beats ${hk_at_runner}, and Bellamy lifts the winner's arm to the crowd.
+*if (hk_at_bet_stake > 0)
+  *if ((hk_at_bet_won) and (hk_at_bet_who = "yourself"))
+
+    He pays out on the bet you placed on yourself as well: ${hk_at_bet_win_p}.
+    *line_break
+    [b][🎲 Bet Won | 💰 Received: ${hk_at_bet_win_w}][/b]
+  *elseif (hk_at_bet_won)
+
+    At the booth, Bellamy rubs ${hk_at_bet_who}'s name off his slate and pays out on your bet: ${hk_at_bet_win_p}.
+    *line_break
+    [b][🎲 Bet Won | 💰 Received: ${hk_at_bet_win_w}][/b]
+  *elseif (hk_at_bet_who = "yourself")
+
+    The money you put on yourself stays in Bellamy's box.
+  *else
+
+    ${hk_at_bet_who} didn't win, and the money you put on that name stays in Bellamy's box.
+*if ((hk_at_lost_to_rival) and (not(hk_at_place = "champion")))
+
+  ${hk_at_rival} stops by you on the way out. "Come back next season. I'll be here."
+*page_break Walk back out of the arena…
+*goto hk_arena_front
+
+*comment ── LEVEL-UP POOL COUNTER (called by character_progression.txt refresh_quests_finished) ── The first tournament win, once.
+*label count_finished_harwick_arena
+*comment replay-ok: refresh_quests_finished resets quests_finished to 0 before calling each counter.
+*if (hk_at_first_win)
+  *set quests_finished + 1
+*return

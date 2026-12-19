@@ -1,0 +1,59 @@
+{
+  "scene": "harwick/harwick/harwick_hall",
+  "label": "hk_hall",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Lucius",
+    "campaign_day": 6,
+    "ow_on": false,
+    "current_district": "harwick",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "hk_hall_seen": true,
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "proven",
+    "met_hk_steward": true,
+    "hk_hs_asked_duties": true,
+    "hk_hs_asked_money": true,
+    "hk_hs_asked_villages": true,
+    "hk_hs_asked_hartwell": true,
+    "hall_jobs_gault": 45
+  },
+  "_why": "Proven with the work already done (45 House Gault jobs): Garside's word makes the player Vouched at once.",
+  "steps": [
+    {
+      "pick": "Ask a clerk to see Steward Edwin Garside. [~15 min]"
+    },
+    {
+      "pick": "\"I'm Proven with House Gault."
+    },
+    {
+      "absent": "Ask a clerk to see Steward Edwin Garside"
+    },
+    {
+      "pick": "Step back out into Harwick."
+    }
+  ],
+  "watch": [
+    "hall_gault_vouched",
+    "hall_insignia_rank_gault",
+    "hall_jobs_gault",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "hall_gault_vouched": true,
+      "hall_insignia_rank_gault": "vouched"
+    },
+    "text": [
+      "A new word sits under the horse: Vouched.",
+      "House Gault: Vouched"
+    ]
+  }
+}

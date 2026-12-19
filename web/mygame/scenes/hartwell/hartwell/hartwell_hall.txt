@@ -26,6 +26,10 @@
 *temp hl_show false
 *if (((not(ht_hl_asked_duties)) or (not(ht_hl_asked_villages))) or (not(ht_hl_asked_langston)))
   *set hl_show true
+*comment The vouch (2026-12-18): Kemp speaks for a Proven contractor toward Vouched once they have settled one of Hartwell's three village troubles.
+*if ((hall_insignia_rank_gault = "proven") and (not(hall_gault_vouched)))
+  *if ((not(ht_hl_vouch_refused)) or (((pc_sw_ending = "exposed") or (pc_sw_ending = "raided")) or (((ox_hh_ending = "exposed_to_bram") or (ox_hh_daven_dead)) or ((ml_tt_ending = "village_clean") or (ml_tt_ending = "double_cross_blood")))))
+    *set hl_show true
 *temp hl_priority false
 *if ((hall_insignia_rank_gault = "proven") or ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned")))
   *set hl_priority true
@@ -82,7 +86,7 @@
 *comment ── LAYER 1: PLACE ── Fixed geography only.
 *label ht_hall_place
 *if (hl_first)
-  Hartwell Hall opens into a high-raftered timber-and-stone public chamber floored in worn grey flags laid with a long patterned runner down the center. On the left wall, beneath House Gault's deep-blue banners bearing the golden horse, hangs a broad timber Contract Board ruled neatly into columns above low waiting benches. Along the right wall stretches a long oak clerks' counter backed by pigeonholed shelves stacked with tied parchment rolls, brass weights, wax seals, and open account books beneath tall diamond-leaded windows. At the back of the chamber, a timber staircase climbs past a closed landing door toward the steward's upstairs office. The room smells of gall ink, sealing wax, dry parchment, and lamp oil.
+  Hartwell Hall opens into a high-raftered timber-and-stone public chamber floored in worn grey flags laid with a long patterned runner down the center. On the left wall, beneath House Gault's deep-blue banners bearing the golden horse, hangs a broad timber Contract Board ruled neatly into columns above low waiting benches. Along the right wall stretches a long oak clerks' counter backed by pigeonholed shelves stacked with tied parchment rolls, brass weights, wax stamps, and open account books beneath tall diamond-leaded windows. At the back of the chamber, a timber staircase climbs past a closed landing door toward the steward's upstairs office. The room smells of gall ink, warm wax, dry parchment, and lamp oil.
 *else
   Hartwell Hall stretches across its flagged chamber between the ruled Contract Board beneath House Gault's banners on the left and the long oak clerks' counter backed by parchment shelves on the right, with the back stair climbing toward the steward's office.
 *return
@@ -114,7 +118,7 @@
 *elseif (hl_vignette = 1)
   Two clerks check an oil-press weigh-roll side by side at the long desk, marking clean figures in red ink down the margin.
 *elseif (hl_vignette = 2)
-  A merchant waits at the front desk while a senior official presses House Falwick's brass seal into warm wax on a road charter.
+  A merchant waits at the front desk while a senior official presses House Falwick's brass signet into warm wax on a road charter.
 *elseif (hl_vignette = 3)
   A young assistant crosses to the Contract Board, unpins an outdated courier slip, and returns behind the rail.
 *else
@@ -168,7 +172,10 @@
 *else
   The attendant announces you at the door of the quiet, panelled office and leaves you inside. Steward Harland Kemp sets his pen aside across his blotter, folds his hands, and gestures to the chair opposite. "Welcome back, ${name}. What brings you upstairs?"
 *label ht_hall_talk_menu
-*if ((ht_hl_asked_duties) and ((ht_hl_asked_villages) and (ht_hl_asked_langston)))
+*temp hl_vouch_ask ((hall_insignia_rank_gault = "proven") and (not(hall_gault_vouched)))
+*temp hl_vouch_ok ((hl_vouch_ask) and (((pc_sw_ending = "exposed") or (pc_sw_ending = "raided")) or (((ox_hh_ending = "exposed_to_bram") or (ox_hh_daven_dead)) or ((ml_tt_ending = "village_clean") or (ml_tt_ending = "double_cross_blood")))))
+*if (((ht_hl_asked_duties) and ((ht_hl_asked_villages) and (ht_hl_asked_langston))) and ((not(hl_vouch_ask)) or ((ht_hl_vouch_refused) and (not(hl_vouch_ok)))))
+
   Harland Kemp gives a crisp nod and draws his next weigh-roll across the desk. You take your leave and head back down the stair to the main chamber.
 
   *goto ht_hall_front
@@ -216,6 +223,33 @@
       Kemp's mouth tightens by a fraction before smoothing back into polite diplomacy. "No quarrel with Countess Avelina, understand. House Falwick is sworn true to Dunmow. It is simply a matter of parchment lagging behind fact."
 
       "Langston sits on the Countess's direct demesne, so it holds the senior regional market charter by old custom. Meanwhile Hartwell presses the Vale's oil, feeds three thriving villages, and fills its square every Marketday. Viscountess Odile merely believes a town doing half the Vale's trade deserves the standing to match."
+
+      *goto ht_hall_talk_menu
+  *if ((hl_vouch_ask) and ((hl_vouch_ok) or (not(ht_hl_vouch_refused))))
+    # "I'm Proven with House Gault. Would you speak for me toward Vouched?"
+      *set minutes_to_pass 15
+      *set time_advance_call_id "ht_hl_vouch"
+      *gosub_scene calendar advance_time
+      "I'm Proven with House Gault," you say, and set your Insignia on the blotter. "Would you speak for me toward Vouched?"
+
+      *if (not((((pc_sw_ending = "exposed") or (pc_sw_ending = "raided")) or (((ox_hh_ending = "exposed_to_bram") or (ox_hh_daven_dead)) or ((ml_tt_ending = "village_clean") or (ml_tt_ending = "double_cross_blood"))))))
+        *set ht_hl_vouch_refused true
+        Kemp reads the line under the horse and hands the token back. "Proven, I see. But Vouched means my name next to yours, ${name}, and I put it beside people who have done something for this Viscounty. Palmcote, Oxworth and Millstow each have trouble that hasn't been dealt with. Settle one of them, and ask me again."
+        *goto ht_hall_talk_menu
+      *set hall_gault_vouched true
+      *script if (window.Insignia) window.Insignia.refresh(stats);
+      Kemp reads the line under the horse, then glances at the village dispatches by his inkwell. "Proven, and the villages speak well of you." He draws a fresh sheet, writes a few lines in a quick, neat hand, signs it and presses House Falwick's seal into the wax. An attendant takes it downstairs.
+
+      *if (hall_insignia_rank_gault = "vouched")
+        "That's my word for you," he says. "You've already done the work, so it should go through today."
+
+        The attendant comes back up with your Insignia. A new word sits under the horse: Vouched.
+        *line_break
+        [b][🏷️ House Gault: Vouched][/b]
+      *else
+        "That's my word for you," he says. "The rank still needs the work to go with it. Once you've finished enough jobs for House Gault, Vouched is yours."
+        *line_break
+        [b][🏷️ House Gault: Steward Kemp has spoken for you toward Vouched][/b]
 
       *goto ht_hall_talk_menu
   # Thank him and head back downstairs.
@@ -364,7 +398,7 @@ The clerk touches his silver chime-key to the rim. It rings once, and your rank 
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
 [b]◈ HARTWELL HALL: CONTRACT BOARD[/b]
 *line_break
-Beneath House Gault's golden-horse banners on the left wall, the broad ruled timber board holds wax-sealed courier dispatches and road contracts bound across the Western Vale. Every sheet carries the Hall's counterseal and names the clerk who settles the slip.
+Beneath House Gault's golden-horse banners on the left wall, the broad ruled timber board holds wax-closed courier dispatches and road contracts bound across the Western Vale. Every sheet carries the Hall's stamp and names the clerk who settles the slip.
 *set cr_origin "ht"
 *set cr_inline true
 *script stats.cr_lot_link = window.Overworld.lotShows(stats, "ht");

@@ -73,10 +73,18 @@ const RESTRICTED_WORDS = [
   { word: 'tally', maxUses: 0 },
   { word: 'tallies', maxUses: 0 },
   { word: 'tallied', maxUses: 0 },
+  // Reserve "seal" for actual wax-and-signet authority (see NARRATIVE_GUIDELINES.md §4).
+  // Use concrete words for marks (stamp, signet, crest), closures (bolted, pitched, stoppered,
+  // spiked shut), papers (folded, tied, witnessed), deals (bind, strike, close), and magic (ward, sigil).
+  { word: 'seal', maxUses: 2 },
+  { word: 'seals', maxUses: 1 },
+  { word: 'sealed', maxUses: 2 },
+  { word: 'sealing', maxUses: 1 },
 ];
 
 const WORD_GROUPS = [
   { name: 'written-record', words: ['ledger', 'tally', 'slate', 'register', 'chart', 'log', 'roster', 'tablet', 'dossier', 'manifest'] },
+  { name: 'seal-cluster', words: ['seal', 'seals', 'sealed', 'sealing'] },
 ];
 
 let target = path.resolve(__dirname, '..', 'web', 'mygame', 'scenes');

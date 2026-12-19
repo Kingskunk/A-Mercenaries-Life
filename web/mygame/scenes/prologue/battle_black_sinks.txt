@@ -482,7 +482,7 @@ Three Aruaca hold the gap in the broken gate. A woman hooks the first shield wit
         *set locked_stat_bump_page_id page_id
       *else
         *set heal_roll locked_heal_roll
-      A single, sharp syllable escapes your mouth, and soothing warmth floods through your bruised ribs, sealing torn skin and clearing your vision.
+      A single, sharp syllable escapes your mouth, and soothing warmth floods through your bruised ribs, knitting torn skin and clearing your vision.
       [b][✨ Healing Word: Recovered ${heal_roll} + ${cha_mod_str} HP | Current HP: ${hp_current}/${hp_max}][/b]
       *line_break
       *goto beat_gatehouse_fight
@@ -1225,7 +1225,7 @@ You have a little time before the second watch is posted and the camp settles in
 
 *choice
   *if (((((wizard_cantrip = "mending") or (wizard_cantrip_2 = "mending")) or (wizard_cantrip_3 = "mending")) or (bard_cantrip = "mending")) or (bard_cantrip_2 = "mending"))
-    # [b]Mending[/b]: seal the split seam in her brigandine.@{show_stat_hints  [Mending: Automatic Success, Lyra Bond +6]|}
+    # [b]Mending[/b]: close the split seam in her brigandine.@{show_stat_hints  [Mending: Automatic Success, Lyra Bond +6]|}
       *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
         *set lyra_bond +6
         *set stat_bump_locked true
@@ -1523,7 +1523,7 @@ You pick your way up the gatehouse's collapsed interior stair, boots crunching o
     *goto bivouac_search_done
   *if (((((wizard_cantrip = "mending") or (wizard_cantrip_2 = "mending")) or (wizard_cantrip_3 = "mending")) or (bard_cantrip = "mending")) or (bard_cantrip_2 = "mending"))
     # [b]Mending[/b]: restore the torn strongbox records.@{show_stat_hints  [Mending: Auto, Codex / +3 Silver]|}
-      You gather the water-soaked scraps of parchment and fragments of cracked sealing wax, murmuring the slow cadence as you smooth them across an overturned beam. Beneath your fingertips, the torn fibers rebind, the ink-smeared tears seal clean, and the three-headed hawk wax seal resets whole.
+      You gather the water-soaked scraps of parchment and fragments of cracked wax, murmuring the slow cadence as you smooth them across an overturned beam. Beneath your fingertips, the torn fibers rebind, the ink-smeared tears knit clean, and the three-headed hawk wax seal resets whole.
 
       The restored document is the Grey Waterway Toll Register from fifty years ago. Its frantic entries record an empire already crumbling from within: mutinous garrison payrolls, grain tariffs withheld by warring client kingdoms, and border conflicts dating decades before the Broken Crown War ended the Empire. When the capital cut off contact, this frontier was left to rot. Tucked inside the binding are three preserved imperial silver marks and a tarnished signet ring, its band blackened with the three-headed hawk still crisp on the face.
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
@@ -1554,8 +1554,8 @@ You pick your way up the gatehouse's collapsed interior stair, boots crunching o
       [b][💍 Found: Officer's Signet Ring][/b]
       *goto bivouac_search_done
   *if (origin = "disgraced")
-    # [b]Disgraced Scion[/b]: read the strongbox's imperial seals.@{show_stat_hints  [Noble Lore, Codex / +3 Silver]|}
-      You recognize the three-headed hawk seal stamped into the cracked wax at once: the official mark of the Meridian provincial tax office from before the Broken Crown War.
+    # [b]Disgraced Scion[/b]: read the strongbox's imperial crests.@{show_stat_hints  [Noble Lore, Codex / +3 Silver]|}
+      You recognize the three-headed hawk crest stamped into the cracked wax at once: the official mark of the Meridian provincial tax office from before the Broken Crown War.
 
       Your court education lets you read between the frantic lines of the Grey Waterway Toll Register: defaulted grain deliveries, feuding client lords, and decaying frontier garrisons. The Empire was already tearing itself apart decades before the Broken Crown War, a slow collapse that eventually cost your own family their patents when local warlords carved up the province. Tucked within the binding, you find three preserved imperial silver marks and a tarnished signet ring, its band blackened with the three-headed hawk still crisp on the face.
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
@@ -1637,7 +1637,7 @@ Odessa keeps her needle moving as your shadow crosses the crate. "If you're not 
 
 *choice
   *if (((character_class = "bard") and (held_healing_word)))
-    # [b]Healing Word[/b]: seal a punctured lung on Odessa's patient.@{show_stat_hints  [Healing Word, Odessa Respect]|}
+    # [b]Healing Word[/b]: close a punctured lung on Odessa's patient.@{show_stat_hints  [Healing Word, Odessa Respect]|}
       You step up to the bloody crate, placing two fingers over the gasping recruit's torn chest. In a low murmur beneath the camp noise, you speak the cadence of Healing Word.
 
       A soft golden glow ripples beneath the torn wool. The shredded flesh knits before Odessa's eyes; the frothing blood clears, and the boy's breathing eases into a steady rhythm.
@@ -1752,7 +1752,7 @@ A scarred crossbowman spits into the embers, shaking his head. "Four hundred sil
 
 "And glad to pay it," a grey-bearded pikeman mutters without looking up from his tin mug. "Redfort. Half the trench gangrened before the first snow thawed. She cut the rot out of my leg with a boiled nail-knife and poured the last of the spirits over it. I walked out; couldn't say the same for the rest of my file."
 
-"Better than the winter siege at Redfort," an old veteran retorts, whetting a rusted billhook. "Three months eating frozen mule-leather while the Baron's steward haggled over siege-bounties. Vane might be cold as well-water, but his coin-weights are honest. When Vane seals a parchment, nobody starves."
+"Better than the winter siege at Redfort," an old veteran retorts, whetting a rusted billhook. "Three months eating frozen mule-leather while the Baron's steward haggled over siege-bounties. Vane might be cold as well-water, but his coin-weights are honest. When Vane signs a parchment, nobody starves."
 
 *label bivouac_fire_hub
 *temp hint_fire_dice ""

@@ -567,6 +567,9 @@
         }
         if (truthy(s.hk_hall_seen)) {
           out.push("Harwick Hall is the town's plain grey stone civic hall, one long room under House Gault's banners. Its clerks sell and mark the Contractor's Insignia, read a contractor's standing with House Gault, and write up the muster rolls and what each yard owes toward the levy. The Contract Board on its left wall carries letters and road work for the villages. The hall is open from morning to the end of the afternoon, and shut on the rest day.");
+          if (truthy(s.met_hadley) || truthy(s.met_hk_steward)) {
+            out.push("At the far end of the room, " + (truthy(s.met_hadley) ? "[[mabry_hadley|Bailiff Mabry Hadley]]" : "the town bailiff") + " has her desk at the head of the stair down to the cells, and a back stair climbs to the office of " + (truthy(s.met_hk_steward) ? "[[edwin_garside|Steward Edwin Garside]]" : "the town steward") + ", who runs the town for House Reyner.");
+          }
         }
         if (truthy(s.hk_market_seen)) {
           out.push("Harwick Market fills a sloping square of grey setts below the upper wall. Plain stalls sell food and everyday goods beside Harwick Hall, and hide wagons unload at the top of the square. Its cloth hall is where the town's wool is measured, and every bolt is stamped with the Reyner seal for a fee, one of the Viscount's few steady incomes. The market is open from morning to dusk, and empty on the rest day.");
@@ -706,6 +709,49 @@
         }
         if (truthy(s.hk_ar_asked_magic)) {
           out.push("Bows and magic are allowed in his ring, but the first rows stay empty, and a fighter who shoots or casts into the crowd is out for the season.");
+        }
+        return out;
+      },
+      see: ["harwick"]
+    },
+
+    {
+      id: "mabry_hadley", category: "people", title: "Mabry Hadley",
+      sub: "Bailiff of Harwick",
+      role: "Bailiff, Harwick Hall",
+      tags: ["Harwick"],
+      aliases: ["Mabry", "Hadley", "Bailiff Hadley"],
+      link: ["Mabry Hadley", "Bailiff Hadley"],
+      unlock: "met_hadley",
+      body: function (s) {
+        var out = [
+          "A broad-shouldered human woman in her fifties, grey hair cropped short, who handles order inside [[harwick|Harwick's]] walls from a desk at Harwick Hall. Fights, theft, short measures and yard waste are hers; the cells under the hall hold whoever she takes until the steward hears the case. Bounties go to the castle gate, not to her."
+        ];
+        if (truthy(s.hk_hb_asked_mules)) {
+          out.push("She is the bailiff who turned loose six of Caldby's mules for Colm Wetherby: the quartermaster had taken them for the levy without a signed order.");
+        }
+        return out;
+      },
+      see: ["harwick"]
+    },
+
+    {
+      id: "edwin_garside", category: "people", title: "Edwin Garside",
+      sub: "Town Steward of Harwick",
+      role: "Town Steward for House Reyner, Harwick Hall",
+      tags: ["Harwick", "House Reyner"],
+      aliases: ["Edwin", "Garside", "Steward Garside"],
+      link: ["Edwin Garside", "Steward Garside"],
+      unlock: "met_hk_steward",
+      body: function (s) {
+        var out = [
+          "A thin human man in his forties, grey at the temples, in a patched brown coat, who runs [[harwick|Harwick]] for House Reyner from a small office above Harwick Hall. Most of his desk is the levy: the men, carts and mules the castle wants each season, and the money to feed them."
+        ];
+        if (truthy(s.hk_hs_asked_money)) {
+          out.push("House Reyner's soldiers garrison the Crown castles at Carrowmark and Dennholt, and Dunmow pays late and short for them, so the Viscount owes money to half the shops on the market square.");
+        }
+        if (truthy(s.hall_gault_vouched)) {
+          out.push("He can speak for a Proven contractor toward Vouched with House Gault.");
         }
         return out;
       },

@@ -185,7 +185,7 @@ You hold off before touching the frame. Your disc already carries an open summon
   You track ${wrs_who} out to the working edge of ${wrs_to_name}, where cart shafts and stacked timber line the stableyard fence. You spot ${wr_look} checking a strapped load beside the gate.
 
 *if (wrs_kind = "debt")
-  The red seal on your parchment stamps an overdue creditor's claim from ${wrs_origin_name}.
+  The red wax on your parchment stamps an overdue creditor's claim from ${wrs_origin_name}.
 *elseif (wrs_kind = "witness")
   The blue ribbon on your packet calls for sworn testimony in a pending dispute in ${wrs_origin_name}.
 *elseif (wrs_kind = "lease")
@@ -269,7 +269,7 @@ You hold off before touching the frame. Your disc already carries an open summon
     *if (check_success)
       *set wrs_bonus 2
       *set wrs_outcome "served"
-      You hold ${wr_poss} gaze without blinking and tap the embossed seal once against your palm. ${wrs_who} measures the distance to the door, thinks better of testing you, and sets a hurried name on your receipt card.
+      You hold ${wr_poss} gaze without blinking and tap the embossed crest once against your palm. ${wrs_who} measures the distance to the door, thinks better of testing you, and sets a hurried name on your receipt card.
       *goto wr_served_done
     *set wrs_bonus 0
     *set wrs_outcome "witnessed"
@@ -286,7 +286,7 @@ You hold off before touching the frame. Your disc already carries an open summon
 *if (wr_v = 0)
   Before you even untie the ribbon, ${wr_look} shakes ${wr_poss} head smoothly, claiming ${wrs_who} packed up for another parish last week and that you are speaking to a visiting cousin minding the work.
 *elseif (wr_v = 1)
-  ${wr_look} barely glances at the seal before insisting you have the wrong person, offering a different given name with practiced ease while edging a half-pace away from the bench.
+  ${wr_look} barely glances at the writ before insisting you have the wrong person, offering a different given name with practiced ease while edging a half-pace away from the bench.
 *else
   As soon as you mention ${wrs_origin_name}, ${wr_look} puts on a puzzled frown and claims ${wrs_who} left before market day, leaving only a hired helper behind to sweep up.
 
@@ -657,17 +657,17 @@ You disengage cleanly and withdraw into the open street before the scuffle draws
 *if (wr_v = 0)
   Instead of edging away, ${wrs_who} frowns at the crest, reaches inside a tin box, and pulls out a creased, wax-stamped quittance dated two weeks ago from ${wrs_origin_name}. ${wrs_who} insists the matter was settled in full and that the hall's scribe never updated the roll.
 *elseif (wr_v = 1)
-  ${wrs_who} reads the top line of your parchment and lets out a sharp breath, fetching a folded account ticket stamped with a counter-seal. According to the ticket, the balance was already cleared at the last market.
+  ${wrs_who} reads the top line of your parchment and lets out a sharp breath, fetching a folded account ticket stamped with a counter-mark. According to the ticket, the balance was already cleared at the last market.
 *else
   Rather than ducking you, ${wrs_who} points firmly to the middle initial on the summons and pulls out an older parish note showing a different house and a settled stamp. A plain clerical mix-up, if the paper is real.
 
 *choice
-  # Examine the ink, seal ridge, and hall counter-stamp closely.@{show_stat_hints  [Investigation DC 11]|}
+  # Examine the ink, wax ridge, and hall counter-stamp closely.@{show_stat_hints  [Investigation DC 11]|}
     *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "" "" "" ""
     *if (check_success)
       *set wrs_bonus 3
       *set wrs_outcome "receipt"
-      The seal ridge matches ${wrs_origin_name}'s press, and the ink has dried cleanly into the linen fibers without scraping or forgery. You copy the reference number onto your counterfoil and have ${wrs_who} countersign it so the hall can clear the error properly.
+      The wax ridge matches ${wrs_origin_name}'s press, and the ink has dried cleanly into the linen fibers without scraping or forgery. You copy the reference number onto your counterfoil and have ${wrs_who} countersign it so the hall can clear the error properly.
       *goto wr_served_done
     *set wrs_bonus 0
     *set wrs_outcome "served"

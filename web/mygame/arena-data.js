@@ -108,7 +108,13 @@
   function buildField(a, seed, opts) {
     var F = [], i, e, kd;
     // The player is fighter 0. Their rating is only used to keep the teams in their half even.
-    F.push({ id: 0, player: true, kind: "player", type: "", label: "You", name: "", rating: 5 });
+    if (opts.spectator) {
+      // Watching, not fighting: slot 0 is an ordinary entrant like the rest.
+      var k0 = pickKind(a, roll(seed, 2, 0));
+      F.push({ id: 0, kind: k0.kind, type: k0.type, label: k0.label, name: "", rating: between(roll(seed, 3, 0), k0.rating[0], k0.rating[1]) });
+    } else {
+      F.push({ id: 0, player: true, kind: "player", type: "", label: "You", name: "", rating: 5 });
+    }
     var entrants = between(roll(seed, 1), a.entrants[0], a.entrants[1]);
     for (i = 1; i < entrants; i++) {
       kd = pickKind(a, roll(seed, 2, i));
@@ -212,7 +218,7 @@
     var built = buildField(a, seed, opts), F = built.F, rival = built.rival;
     var half = splitHalves(F, built.alive, rival);
     var alive = built.alive.slice(), rounds = [], played = 0;
-    var t = { arena: a, seed: seed, field: F, info: built.info, rival: rival, half: half, rounds: rounds,
+    var t = { arena: a, seed: seed, spectator: !!opts.spectator, field: F, info: built.info, rival: rival, half: half, rounds: rounds,
       round: 0, playerOut: false, done: false, champion: null, runnerUp: null, semiLosers: [], finalists: [] };
     for (var r = 1; r <= a.teams.length; r++) {
       var k = a.teams[r - 1], matches = [];
@@ -234,7 +240,7 @@
       }
       var waiting = false;
       matches.forEach(function (m, i) {
-        var playerSide = m.a.indexOf(0) >= 0 ? "a" : (m.b.indexOf(0) >= 0 ? "b" : "");
+        var playerSide = t.spectator ? "" : (m.a.indexOf(0) >= 0 ? "a" : (m.b.indexOf(0) >= 0 ? "b" : ""));
         if (playerSide) {
           m.player = playerSide;
           if (played < results.length) {
@@ -255,7 +261,7 @@
       matches.forEach(function (m) {
         var w = m[m.winner], l = m[m.winner === "a" ? "b" : "a"];
         next = next.concat(w);
-        if (l.indexOf(0) >= 0) t.playerOut = r;
+        if (!t.spectator && l.indexOf(0) >= 0) t.playerOut = r;
         if (r === a.teams.length) { t.champion = w[0]; t.runnerUp = l[0]; }
         if (r === a.teams.length - 1) { t.semiLosers = l.slice(); t.finalists = w.slice(); }
       });
@@ -310,5 +316,226 @@
     return { named: named.map(function (id) { return label(t, id); }), others: ids.length - named.length, total: ids.length };
   }
 
-  root.ArenaTourney = { ARENAS: ARENAS, run: run, validate: validate, label: label, playerMatch: playerMatch, fighterStats: fighterStats, standing: standing, roll: roll };
-})(typeof window !== "undefined" ? window : this);
+  // ── FOR THE SCENE (piece C2) ──
+  // A scene keeps its tournament in a handful of saved variables under one prefix (Harwick: "hk_at_"):
+  //   <p>seed, <p>level (the player's level when they signed up), <p>nem_name (a returning nemesis, "" for none), <p>res (the W/L string).
+  // toStats rebuilds the tournament from those and writes what the pages print into <p>* variables (all created in startup);
+  // setFight writes the player's waiting match into the fight library's slots; record adds one result, once per round, so a refresh
+  // cannot add it twice. None of them reads anything else, so every page that calls them gives the same text on every replay.
+  var NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+    "sixteen", "seventeen", "eighteen", "nineteen"];
+  var TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+  var ORD = ["", "first", "second", "third", "fourth", "fifth", "sixth"];
+  function numWord(n) {
+    if (n < 20) return NUM[n];
+    if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? "-" + NUM[n % 10] : "");
+    return String(n);
+  }
+  function lower(s) { return String(s).charAt(0).toLowerCase() + String(s).slice(1); }
+  function article(s) { return /^[aeiou]/i.test(s) ? "an " + s : "a " + s; }
+  function joinList(parts) {
+    if (!parts.length) return "";
+    if (parts.length === 1) return parts[0];
+    return parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
+  }
+  // Named fighters by name, strongest first, then the rest grouped by label: "Bardryn Loderr, a sellsword and two levy recruits".
+  function describe(t, ids) {
+    var F = t.field, named = [], counts = {}, order = [];
+    ids.slice().sort(byRating(F)).forEach(function (id) {
+      var f = F[id];
+      if (f.player) return;
+      if (f.named) { named.push(f.name); return; }
+      var l = lower(f.label);
+      if (!counts[l]) { counts[l] = 0; order.push(l); }
+      counts[l]++;
+    });
+    return joinList(named.concat(order.map(function (l) { return counts[l] === 1 ? article(l) : numWord(counts[l]) + " " + l + "s"; })));
+  }
+  function roundName(t, r) {
+    var n = t.arena.teams.length;
+    if (r === n) return "the final";
+    if (r === n - 1) return "the semi-final";
+    return "the " + ORD[r] + " round";
+  }
+  function playerMatchOf(t, r) {
+    var R = t.rounds[r - 1], m = null;
+    if (R) R.matches.forEach(function (x) { if (x.player) m = x; });
+    return m;
+  }
+  function sides(t, m) {
+    var mine = m[m.player], theirs = m[m.player === "a" ? "b" : "a"];
+    return { mates: mine.filter(function (id) { return id !== 0; }), foes: theirs };
+  }
+
+  function toStats(stats, p, arena) {
+    var a = settingsOf(arena), nem = String(stats[p + "nem_name"] || "");
+    var res = String(stats[p + "res"] || "").replace(/[^WL]/g, "");
+    var spec = stats[p + "spectator"] === true || stats[p + "spectator"] === "true";
+    var t = run(a, Number(stats[p + "seed"]), { level: Number(stats[p + "level"]) || 1, nemesis: nem ? { name: nem } : null, spectator: spec }, res);
+    var F = t.field, n = a.teams.length, rv = t.rival, i;
+    stats[p + "rounds"] = n;
+    stats[p + "round"] = t.round;
+    stats[p + "out"] = t.playerOut || 0;
+    stats[p + "done"] = !!t.done;
+    stats[p + "entrants"] = t.info.entrants;
+    stats[p + "house"] = t.info.house;
+    stats[p + "quals"] = t.info.qualifiers.length;
+    stats[p + "entrants_w"] = numWord(t.info.entrants);
+    stats[p + "house_w"] = numWord(t.info.house);
+    stats[p + "quals_w"] = numWord(t.info.qualifiers.length);
+    stats[p + "rival"] = label(t, rv);
+    stats[p + "rival_nem"] = !!F[rv].nemesis;
+    stats[p + "rname"] = t.round ? roundName(t, t.round) : "";
+    stats[p + "final"] = t.round === n;
+    stats[p + "rest_due"] = t.round === a.restBefore;
+    // The waiting round: who is still in, and the player's side and the other side.
+    stats[p + "left"] = 0; stats[p + "left_w"] = ""; stats[p + "named"] = ""; stats[p + "others"] = 0;
+    stats[p + "mates"] = ""; stats[p + "foes"] = ""; stats[p + "nmates"] = 0; stats[p + "nfoes"] = 0;
+    stats[p + "vs_rival"] = false; stats[p + "with_rival"] = false; stats[p + "rival_in"] = false;
+    if (t.round) {
+      var R = t.rounds[t.round - 1], still = [];
+      R.matches.forEach(function (m) { still = still.concat(m.a, m.b); });
+      var nm = still.filter(function (id) { return id !== 0 && F[id].named; });
+      stats[p + "left"] = R.fighters;
+      stats[p + "left_w"] = numWord(R.fighters);
+      stats[p + "named"] = joinList(nm.sort(byRating(F)).map(function (id) { return F[id].name; }));
+      stats[p + "others"] = still.length - nm.length - 1;
+      stats[p + "rival_in"] = still.indexOf(rv) >= 0;
+      var s = sides(t, playerMatchOf(t, t.round));
+      stats[p + "mates"] = describe(t, s.mates);
+      stats[p + "foes"] = describe(t, s.foes);
+      stats[p + "nmates"] = s.mates.length;
+      stats[p + "nfoes"] = s.foes.length;
+      stats[p + "vs_rival"] = s.foes.indexOf(rv) >= 0;
+      stats[p + "with_rival"] = s.mates.indexOf(rv) >= 0;
+    }
+    // The last match the player fought.
+    var last = res.length, lm = last ? playerMatchOf(t, last) : null;
+    stats[p + "last"] = last ? res.charAt(last - 1) : "";
+    stats[p + "last_rname"] = last ? roundName(t, last) : "";
+    stats[p + "last_foes"] = lm ? describe(t, sides(t, lm).foes) : "";
+    stats[p + "last_vs_rival"] = lm ? sides(t, lm).foes.indexOf(rv) >= 0 : false;
+    // Whether the player ever beat the rival face to face, and whether the rival's side knocked them out.
+    var beat = false, lostTo = false;
+    for (i = 1; i <= last; i++) {
+      var pm = playerMatchOf(t, i), vs = sides(t, pm).foes.indexOf(rv) >= 0;
+      if (vs && res.charAt(i - 1) === "W") beat = true;
+      if (vs && res.charAt(i - 1) === "L") lostTo = true;
+    }
+    stats[p + "beat_rival"] = beat;
+    stats[p + "lost_to_rival"] = lostTo;
+    // Time: twenty minutes a match. <p>last_mins covers the round just fought; <p>mins_after the rounds left once the player is out,
+    // with the hour's break if it had not come yet.
+    stats[p + "last_mins"] = last ? t.rounds[last - 1].matches.length * 20 : 0;
+    var after = 0;
+    if (t.playerOut) {
+      for (i = t.playerOut; i < t.rounds.length; i++) after += t.rounds[i].matches.length * 20;
+      if (t.playerOut < a.restBefore) after += 60;
+    }
+    if (t.spectator) {
+      for (i = 0; i < t.rounds.length; i++) after += t.rounds[i].matches.length * 20;
+      after += 60;
+    }
+    stats[p + "mins_after"] = after;
+    // The end: the champion, the runner-up and where the player finished.
+    stats[p + "champ"] = ""; stats[p + "runner"] = ""; stats[p + "champ_player"] = false; stats[p + "place"] = "";
+    if (t.done) {
+      var champLabel = function (id) { var f = F[id]; return f.player ? "" : (f.named ? f.name : article(lower(f.label))); };
+      stats[p + "champ"] = champLabel(t.champion);
+      stats[p + "runner"] = champLabel(t.runnerUp);
+      stats[p + "champ_player"] = !t.spectator && t.champion === 0;
+      stats[p + "place"] = t.spectator ? "watched" : (t.champion === 0 ? "champion" : (t.runnerUp === 0 ? "second" : (t.semiLosers.indexOf(0) >= 0 ? "semi" : "out")));
+    }
+    // Betting (piece D): the fighters a bet can be placed on, with their multipliers, in <p>bname_N, <p>bmult_N, <p>bfid_N (N from 1),
+    // and the bet already placed (<p>bet_fid, <p>bet_stake, <p>bet_mult) in words and whether it won.
+    var B = odds(t);
+    stats[p + "bet_n"] = B.length;
+    for (i = 1; i <= 9; i++) {
+      var b = B[i - 1];
+      stats[p + "bname_" + i] = b ? b.name : "";
+      stats[p + "bmult_" + i] = b ? b.mult : 0;
+      stats[p + "bfid_" + i] = b ? b.id : 999;
+    }
+    var stake = Number(stats[p + "bet_stake"]) || 0, mult = Number(stats[p + "bet_mult"]) || 0, fid = Number(stats[p + "bet_fid"]);
+    stats[p + "bet_stake_w"] = stake ? money(stake) : "";
+    stats[p + "bet_win_w"] = stake ? money(stake * mult) : "";
+    stats[p + "bet_stake_p"] = stake ? moneyWords(stake) : "";
+    stats[p + "bet_win_p"] = stake ? moneyWords(stake * mult) : "";
+    stats[p + "bet_won"] = !!(t.done && stake > 0 && t.champion === fid);
+    return t;
+  }
+
+  // Who a bet can go on (plan section 5): the named fighters, and the player if they are fighting. The multiplier runs from 2 for the
+  // favourite to the number of rounds plus one for the longest shot, by rating, nudged by the seed so two of a rating can differ.
+  function odds(t) {
+    var F = t.field, ids = [], i;
+    for (i = 0; i < F.length; i++) if (F[i].named || F[i].player) ids.push(i);
+    ids.sort(byRating(F));
+    var top = t.arena.teams.length + 1, n = ids.length;
+    return ids.map(function (id, rank) {
+      var base = 2 + (n > 1 ? rank / (n - 1) : 0) * (top - 2);
+      var m = Math.round(base + roll(t.seed, 8, id) - 0.5);
+      return { id: id, name: F[id].player ? "yourself" : F[id].name, mult: Math.max(2, Math.min(top, m)) };
+    });
+  }
+  // An amount in copper as coins: "3 Gold Crowns, 2 Silver Marks", "5 Copper Bits".
+  function money(c) {
+    var g = Math.floor(c / 100), sv = Math.floor((c % 100) / 10), cp = c % 10, out = [];
+    if (g) out.push(g + (g === 1 ? " Gold Crown" : " Gold Crowns"));
+    if (sv) out.push(sv + (sv === 1 ? " Silver Mark" : " Silver Marks"));
+    if (cp) out.push(cp + (cp === 1 ? " Copper Bit" : " Copper Bits"));
+    return out.join(", ") || "nothing";
+  }
+  // The same amount for prose: "one gold crown and two silver marks", "five copper bits".
+  function moneyWords(c) {
+    var g = Math.floor(c / 100), sv = Math.floor((c % 100) / 10), cp = c % 10, out = [];
+    if (g) out.push(numWord(g) + (g === 1 ? " gold crown" : " gold crowns"));
+    if (sv) out.push(numWord(sv) + (sv === 1 ? " silver mark" : " silver marks"));
+    if (cp) out.push(numWord(cp) + (cp === 1 ? " copper bit" : " copper bits"));
+    return joinList(out) || "nothing";
+  }
+
+  // The player's waiting match as a fight: foes in combat_lib_1.. (slot 1's overrides are combat_enemy_*, the others combat_enemyN_*),
+  // teammates in combat_ally_lib_1.. as archers or guards (the ally types the library has). Unused slots are cleared.
+  function setFight(stats, p, arena) {
+    var t = toStats(stats, p, arena), m = playerMatch(t, Number(stats[p + "level"]) || 1), i;
+    if (!m) return;
+    var used = {};
+    function epithet(e) {
+      if (e.named) return e.name.split(" ")[0];
+      var mm = /^(.*) (\d+)$/.exec(e.name);
+      return mm ? "the " + ORD[Number(mm[2])] + " " + lower(mm[1]) : "the " + lower(e.name);
+    }
+    for (i = 1; i <= 6; i++) stats["combat_lib_" + i] = "";
+    for (i = 1; i <= 4; i++) stats["combat_ally_lib_" + i] = "";
+    m.foes.forEach(function (e, k) {
+      var s = k + 1, q = (s === 1) ? "combat_enemy_" : "combat_enemy" + s + "_";
+      stats["combat_lib_" + s] = e.type;
+      stats[q + "name_override"] = e.name;
+      stats[q + "epithet_override"] = epithet(e);
+      stats[q + "hp_override"] = e.hp;
+      stats[q + "ac_override"] = e.ac;
+      stats[q + "atk_override"] = e.atk;
+      stats[q + "range"] = (e.type === "archer") ? 2 : 1;
+    });
+    m.teammates.forEach(function (e, k) {
+      var s = k + 1, q = "combat_ally" + s + "_";
+      stats["combat_ally_lib_" + s] = (e.type === "archer") ? "archer" : "guard";
+      stats[q + "name_override"] = e.name;
+      stats[q + "epithet_override"] = epithet(e);
+      stats[q + "hp_override"] = e.hp;
+      stats[q + "ac_override"] = e.ac;
+      stats[q + "atk_override"] = e.atk;
+      stats[q + "range"] = (e.type === "archer") ? 2 : 1;
+    });
+  }
+
+  // Adds the result of round r ("W" or "L") unless that round already has one.
+  function record(stats, p, r, won) {
+    var res = String(stats[p + "res"] || "");
+    if (res.length === r - 1) stats[p + "res"] = res + (won ? "W" : "L");
+  }
+
+  root.ArenaTourney = { ARENAS: ARENAS, run: run, validate: validate, label: label, playerMatch: playerMatch, fighterStats: fighterStats, standing: standing, roll: roll,
+    toStats: toStats, setFight: setFight, record: record, describe: describe, roundName: roundName, odds: odds, money: money };
+})(typeof window !== "undefined" ? window : global);
