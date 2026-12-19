@@ -66,6 +66,118 @@ The grouping above was made from the spell data and a search, not a full read; c
 
 ---
 
+## Phase 1 audit (2026-12-19)
+
+Read from `tools/spell_book.json`, `combat_ai.txt` (`spell_worth_casting`, `spell_worth_casting_at_enemy`, `spell_worth_casting_at_ally`, `fight_pick_enemy_spell`, `fight_pick_ally_cast_spell`), `combat.txt` (`combat_enemy_player_action`, `fight_enemy_ally_attack`, `fight_enemy_cast_attack`, `fight_enemy_cast_area`, `fight_ally_cast`), `combat_spells.txt` (`load_enemy_spell_profile`, `resolve_npc_cast_condition`, `enemy_precast_buffs`, `enemy_shield_check`, `enemy_try_blade_ward`), `combat_dice.txt` (`spell_effect_condition`, `condition_apply`, `condition_tick`, `resolve_ally_cast_damage`, the damage pass) and `combat_prose.txt`. Nothing was run and no file but this one was changed.
+
+### How an NPC spell is chosen and cast today
+
+Every NPC route reads the spell's shape from the data, and only when `combat.npc_lines` is true:
+
+- **Damage** (`resolution` "attack" or "auto", or "save" with damage dice): `load_enemy_spell_profile` loads the dice into the enemy's attack fields, `resolve_enemy_attack` / `resolve_enemy_attack_on_ally` roll it, and `fight_enemy_cast_area` adds everyone else at the spot ("spot") or at the caster ("engaged"). Allies: `resolve_ally_cast_damage`, with its own area pass.
+- **Save or condition** ("save", no damage dice, a `condition`): `resolve_npc_cast_condition` -> `spell_effect_condition` -> `condition_apply`, with the caster as the source when the spell has concentration. The spot pass catches everyone else at the spot.
+- **Own labels:** Bane, Grease and Web (its `foe_web` / `ally_web` patch).
+- **Spells with `resolution` "effect"** have no NPC route at all.
+
+### What the code shows that the brief's grouping did not
+
+1. **Conditions with no effect on the player or allies.** Outlined, Laughing, Enfeebled, Drowsy, Asleep and Hypnotized exist as variables for the player and every ally slot, and `condition_tick` already runs their repeat saves for any of them. But what they do is read only for enemies: the lost turn (combat.txt, the enemy turn's condition check), advantage against an Outlined creature (`combat_dice.txt`, `cae_outlined`) and Enfeebled's penalty. The player's lost turn exists only for Paralyzed and a stun (combat.txt, the player's turn start). `spell_effect_condition` has banners only for Blinded, Frightened, Paralyzed and Restrained. One shared piece of work (the player's and an ally's side of these conditions, plus their banners) unlocks Hideous Laughter, Sleep, Hypnotic Pattern, Faerie Fire and Ray of Enfeeblement.
+2. **Absorb Elements has an enemy route** that the brief does not list: an enemy holding it resists the first acid, cold, fire, lightning or thunder that reaches it (`combat_dice.txt`, the damage pass, "An enemy's Absorb Elements (3.9a 4c)"). It belongs with Phase 3.
+3. **Allies have no heal route.** Cure Wounds and Healing Word carry the mark, but only `enemy_try_heal` casts them. An ally given either one never uses it. This is outside the 46, but it is a gap in "AI works both sides".
+4. **Prose names.** `flavor_npc_ally_<id>` is shared by both directions (an enemy casting at an ally, and an ally casting at an enemy, in the third person). A damage spell at the player uses `flavor_npc_<id>` through `fight_narrate_enemy_turn`'s list. A condition spell uses the `flavor_npc_cast_spell` and `flavor_npc_cast_spell_at_ally` lists. Each new spell needs an entry in the right lists, not only the two labels.
+5. **An at-will cantrip takes no area pass.** `apply_enemy_spell_base` turns a damage cantrip into the body's attack, so Acid Splash as an enemy's at-will attack would hit only its target. Its splash would run only from a cast slot.
+6. **Group 4 holds three combat spells.** Capture Soul (a save that sets Soul Captured) and Control Flames (spreads fire from a burning foe) are cast in fights. Charm Person has no combat code.
+
+### Group 1: damage or condition spells (Phase 2)
+
+| Spell | Player version | Enemy can cast now | Ally can cast now | NPC routine it would use | What is missing | Size |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fireball | 3rd-level Dexterity save, 8d6 fire, half on a save, at the target and every foe at its spot | No (unmarked) | No | Damage shape plus the spot pass | Prose both ways. The spot pass catches only the player's side, as the player's version catches only foes (see the questions) | Small |
+| Acid Splash | Cantrip, Dexterity save, 1d6 acid, none on a save, the target and every foe at its spot | No | No | Damage shape plus the spot pass; the arena pool would take it as an at-will cantrip | Prose. As an at-will cantrip it loses its splash (finding 5) | Small |
+| Chromatic Orb | 1st-level spell attack, 3d8 of a type the caster picks | No | No | Damage shape (attack) | The type is always acid from the data. An NPC needs a pick, such as a type the target does not resist. Prose | Small |
+| Toll the Dead | Cantrip, Wisdom save, 1d8 necrotic, a d12 against a hurt target | No | No | Damage shape | The d12 against a hurt target is read only for the player's cast (`resolve_spell_hit`). It needs the player's, an ally's and an enemy's HP. Prose | Small |
+| Ice Knife | A spell attack for 1d10 piercing on the target, then a Dexterity save burst of 2d6 cold at its spot, hit or miss | No | No | Damage shape (save) plus the spot pass | The NPC route would run only the burst. The 1d10 attack first needs its own step. Prose | Medium |
+| Faerie Fire | Dexterity save at the target and every foe at its spot, or Outlined (attacks against it have advantage), concentration | No | No | Condition shape plus the spot pass | Advantage against an Outlined player or ally. The Outlined banners. Prose | Medium |
+| Ray of Enfeeblement | Constitution save or Enfeebled (disadvantage on Strength attacks, -1d8 damage), concentration | No | No | Condition shape | Enfeebled's effect on the player's and an ally's weapon attacks. The 2024 rule that a save still gives disadvantage on its next attack. Banners. Prose | Medium |
+| Hideous Laughter | Wisdom save or Laughing (Prone and Incapacitated, a repeat save each turn), concentration | No | No | Condition shape | The player's and an ally's lost turn and the fall to Prone (the repeat save and its "You stop laughing" line already run for anyone). Banners. Prose | Medium (after the shared piece) |
+| Sleep | 2024: Wisdom save at the spot, or Drowsy (Incapacitated), then a second save or Asleep; damage wakes it; concentration | No | No | Condition shape plus the spot pass | The player's and an ally's lost turns, the second save, waking on damage, and who can shake the player awake (enemies already wake each other: `fight_enemy_wake`). Banners. Prose | Large |
+| Hypnotic Pattern | 3rd-level Wisdom save at the spot, or Hypnotized (loses its turns, damage ends it), concentration | No | No | Condition shape plus the spot pass | As Sleep: the lost turns, ending on damage, being shaken out. Banners. Prose | Medium (after Sleep) |
+| Witch Bolt | 1st-level spell attack, 2d12 lightning, concentration; later turns a bonus action deals 1d12 | No | No | Damage shape for the first hit | NPCs have no bonus action. The follow-up needs a per-caster target and round (the player's are `witch_bolt_target` and `witch_bolt_round`, player only) and a step on the caster's turn. Concentration on the NPC | Medium |
+| Cloud of Daggers | 2nd level, no roll: a "daggers" piece on the foe's spot that cuts whoever ends a turn in it; a bonus action moves it; concentration | No | No | None ("effect"). A new routine, like `foe_web_place` | An NPC-owned piece, damage to the player and allies who end a turn in it, its own owner (today `concentration_end` clears every "daggers" piece when anyone's Cloud of Daggers ends), the AI choice. The four terrain slots are shared | Large |
+| Stinking Cloud | 3rd level, a lasting cloud on a spot: a foe starting its turn in it makes a Constitution save or loses the turn; concentration | No | No | None (save with no damage and no condition). A new routine | As Cloud of Daggers, plus the player's and an ally's lost turn and the poison-immune check on their side | Large |
+| Hunger of Hadar | 3rd level, a lasting void: Blinded and difficult terrain inside, 2d6 cold at the start of a turn, a Dexterity save for 2d6 acid at the end | No | No | None ("effect"). A new routine | As Cloud of Daggers, plus Blinded while inside and both damage steps on the player's and an ally's turns | Large |
+| Heat Metal | 2nd level, 2d8 fire on a creature's metal, Constitution save or disadvantage on its next attack, a bonus action burns it again; concentration | No | No | None ("effect"). A new routine | Whether the player or an ally wears or holds metal, the save, the repeat burn on the caster's turn (the player's state is `heat_metal_target`, player only) | Large |
+| Command | 1st level, Wisdom save or obey one word on its next turn: Approach, Drop, Flee, Grovel (falls Prone) or Halt | No | No | None (save with no damage and no condition). A new routine | The AI's choice of word and the player's and an ally's forced next turn. Today only enemies can be commanded (`combat_enemyN_commanded`) | Large |
+
+### Group 2: self-buffs (Phase 3 and Phase 4)
+
+| Spell | Player version | Enemy can cast now | Ally can cast now | NPC routine | What is missing | Size |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mage Armor | AC becomes 13 + Dexterity | Yes, before the fight (`enemy_precast_buffs`) | No | Precast | An ally twin. The data mark (Phase 3) | Small |
+| False Life | Temporary HP | Yes, before the fight (2d4 + 4) | No | Precast | An ally twin. The mark | Small |
+| Armor of Agathys | Temporary HP, 5 cold to a melee attacker while it lasts | Yes, before the fight; it already bites an ally who hits it (`ally_agathys_bite`) | No | Precast | An ally twin (bite an enemy that hits the ally). The mark | Small |
+| Blade Ward | -1d4 to attack rolls against you, concentration | Yes, as its action when in melee below half HP (`enemy_try_blade_ward`) | No | Its own step | An ally twin. The mark | Small |
+| Blur | Attacks against you have disadvantage, concentration | No | No | A "cast on myself" step (Phase 4) | The step, and disadvantage on attacks against an NPC with Blur. Target choice already scores any side's Blur (`combat_ai.txt`, "warded") | Medium |
+| Mirror Image | Three duplicates that may take a hit | No | No | Cast on myself | A per-slot duplicate count and the hit check against an NPC | Medium |
+| Misty Step | Teleport one band nearer or farther with no opportunity attack | No | No | Cast on myself, inside the movement choice | A move with no opportunity attack, chosen by the movement AI | Medium |
+| Heroism | Immune to Frightened, temporary HP each turn, concentration | No | No | Cast on myself | Both effects on an NPC (`condition_apply` checks Heroism for the player only) | Medium |
+| Invisibility | Hidden until you attack, deal damage or cast, concentration | No | No | Cast on myself | An unseen NPC: how the player targets it, and when it is seen again | Large |
+
+### Group 3: weapon riders and reactions (Phase 3 and Phase 4)
+
+| Spell | Player version | Enemy can cast now | Ally can cast now | NPC routine | What is missing | Size |
+| --- | --- | --- | --- | --- | --- | --- |
+| Shield | +5 AC against a hit until its next turn, a reaction | Yes (`enemy_shield_check`, `enemy_shield_react`) | No | Reaction | An ally twin in the attack on an ally. The mark | Small |
+| Absorb Elements | Resists the triggering element, +1d6 on the next melee hit, a reaction | Yes, the resistance (finding 2); not the +1d6 | No | Reaction | The +1d6, an ally twin. The mark | Small |
+| Hellish Rebuke | When damaged, the attacker makes a Dexterity save for 2d10 fire, a reaction | No | No | Reaction | A reaction hook on an NPC taking damage from the player or an ally | Medium |
+| Hex | +1d6 necrotic on attack hits against one target, concentration | No | No | Weapon rider | Per-caster state (the player's is `hex_active` and `hex_target_slot`), the rider on NPC hits | Medium |
+| Hunter's Mark | +1d6 force on weapon hits against one target, concentration | No | No | Weapon rider | As Hex (the player's is `favored_foe_target_slot`) | Medium |
+| Ensnaring Strike | The next weapon hit: Strength save or Restrained, 1d6 piercing each turn, concentration | No | No | Weapon rider | Arming it on an NPC and the save on its hit. Restrained with a source already ends with concentration | Medium |
+| Hail of Thorns | The next ranged hit: a Dexterity save burst at the target's spot, concentration | No | No | Weapon rider | Arming it on an NPC archer and the burst on its hit | Medium |
+| Booming Blade | A melee attack that leaves thunder that bursts if the target moves | No | No | Weapon rider | The thunder on the player or an ally and the burst when they move | Medium |
+| True Strike | A weapon attack using the casting ability | No | No | Weapon rider | Little: it would change an NPC's attack bonus only | Small |
+
+### Group 4: player-only (recommend they stay player-only)
+
+| Spell | Why it stays with the player |
+| --- | --- |
+| Alarm | A ward on a camp or door: an exploration effect, nothing to do in a fight. |
+| Identify | Reads an item's properties: an inventory action. |
+| Detect Magic | Senses magic nearby: an exploration and dungeon action. |
+| Comprehend Languages | Understanding speech and writing: a conversation and exploration action. |
+| Disguise Self | A disguise for social scenes; it changes nothing in a fight. |
+| Speak with Animals | Talking with beasts, used in the stable and dungeon scenes. |
+| Unseen Servant | Simple chores out of combat. |
+| Feather Fall | Falling, which happens in exploration, not in the fight engine. |
+| Jump | Movement in dungeon scenes. |
+| Charm Person | No combat code. An NPC charming the player would be a story event, not a fight move. |
+| Capture Soul | A combat spell, but its payoff is the player's own Soul Gem, so it has no meaning for an NPC caster. |
+| Control Flames | A combat cantrip (spreads fire from a burning foe to others on its tile). An NPC version would need the burning check run the other way. It is worth little next to the damage cantrips, so I suggest it stays player-only unless you want enemies that feed fires. |
+
+### Proposed order for Phase 2
+
+1. **Fireball, Acid Splash, Chromatic Orb, Toll the Dead.** They fit the shared routines, and each needs only prose and a small rule (the orb's type, the d12).
+2. **Ice Knife.** It needs its attack step before the burst.
+3. **The shared condition piece** (finding 1): the player's and an ally's lost turn under Laughing, Drowsy, Asleep and Hypnotized, advantage against Outlined, Enfeebled's penalty, and the banners. Then **Faerie Fire, Ray of Enfeeblement, Hideous Laughter, Sleep, Hypnotic Pattern**, each mostly prose.
+4. **Witch Bolt.** It needs a follow-up on the caster's turn.
+5. **Cloud of Daggers, Stinking Cloud, Hunger of Hadar.** They need enemy- and ally-owned lasting pieces, built like `foe_web`.
+6. **Heat Metal, Command.** Last, because each needs rules decisions first.
+
+### Questions for the designer
+
+1. **Fireball and Acid Splash from an enemy:** catch only the player's side at the spot, as the player's version catches only foes, or the enemy's own side too (RAW), with the cone's weigh-up (`ai_cone_weigh`)?
+2. **Chromatic Orb:** how should an NPC pick the type? I suggest a type the target does not resist, or else at random.
+3. **Sleep and Hypnotic Pattern on the player:** the player loses turns while Drowsy, Asleep or Hypnotized. Can an ally spend its turn to wake the player, as enemies wake each other? Does an attack against a sleeping player hit automatically or crit, as for an Unconscious creature?
+4. **Witch Bolt from an NPC:** NPCs have no bonus action. Should the 1d12 come at the start of the caster's turn while it keeps concentration and range, or take its action?
+5. **Lasting zones** (Cloud of Daggers, Stinking Cloud, Hunger of Hadar): the player's and the NPCs' share four terrain slots. Is that enough, or should an NPC skip a zone when the slots are full?
+6. **Heat Metal on the player:** what counts as metal, the armor worn or the weapon held? May the player drop the weapon to end it, as RAW allows?
+7. **Command on the player:** which word should an enemy pick, and how should the forced turn look? I suggest a page that plays the word out (Grovel falls Prone, Halt loses the turn, Flee moves away, Drop sets the weapon down, Approach closes in) in place of the player's menu.
+8. **Ally heals** (finding 3): should allies get a heal step for Cure Wounds and Healing Word now, or later?
+
+STOP. Waiting on the designer's order and answers before Phase 2.
+
+---
+
 ## Phase 2: group 1, one spell at a time
 
 For each spell, in the agreed order:
