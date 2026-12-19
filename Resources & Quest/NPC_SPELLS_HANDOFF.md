@@ -219,7 +219,19 @@ The designer's rules for this pass: no 3rd-level spells yet (Fireball, Hypnotic 
 
 **Seen along the way, not changed:** a hedge-mage engaged by an ally swings its staff, but the line says it "puts a shot into the guard" (the same on main with Poison Spray).
 
-**Still to do in Phase 2:** the shared condition piece (finding 1), then Faerie Fire, Ray of Enfeeblement, Hideous Laughter and Sleep; then Witch Bolt; then Cloud of Daggers; then Heat Metal and Command. Questions 3 to 7 above are still open.
+**The shared condition piece and three condition spells (the designer: Sleep "by the book", 2026-12-19):**
+
+- **Faerie Fire, Hideous Laughter, Sleep** marked. Each goes through `resolve_npc_cast_condition`, with lines in `flavor_npc_cast_spell` (second person) and `flavor_npc_cast_spell_at_ally` (third person).
+- **Sleep, by the book, on the player's side too.** Undead and constructs do not sleep. A failed save is Drowsy (Incapacitated, the turn is lost); the second save at the end of that turn uses the caster's DC (`sleep_caster_dc`, combat_dice.txt) and a failure is Asleep (Unconscious, Prone). Any damage wakes a Drowsy or Asleep creature (`sleep_wake_check`, called from `concentration_damage_check`). An enemy's attack on a sleeper has advantage, and a melee hit is a critical. An ally on the player's tile spends its turn shaking a Drowsy or Asleep player awake (the player first), or failing that a sleeping fellow ally on its own tile (combat.txt, before HELP).
+- **Lost turns.** The player and allies lose their turns while Asleep, Drowsy or Laughing, as enemies already did. The player's lines say what is happening and what wakes them ("A blow would wake you, or a friend shaking you hard"). A player or ally who is Asleep or Laughing does not stand up from Prone until it ends; the player is told when Laughing runs out its rounds.
+- **Faerie Fire.** Outlined: an enemy's attack at an outlined player or ally has advantage (allies already had it against outlined enemies).
+- **Spot spells cast by an ally** (Faerie Fire, Sleep) take every enemy at the target's spot and no one on the player's side; an enemy's takes the player and every ally at its spot and spares its own side. Web is unchanged.
+- **Concentration.** An enemy's or ally's Faerie Fire, Hideous Laughter or Sleep ends once nobody is held by it (`concentration_reconcile`).
+- **AI.** Sleep is not cast at a target already Asleep, nor at an undead or construct.
+
+**Seen along the way, not changed:** by the 2024 rules a Laughing creature that takes damage saves again with advantage. Neither the player's Hideous Laughter nor the enemy's does this.
+
+**Still to do in Phase 2:** Ray of Enfeeblement (needs Strength attacks at disadvantage and -1d8 damage on every player damage path); then Witch Bolt; then Cloud of Daggers; then Heat Metal and Command. Questions 3 to 7 above are still open.
 
 ---
 

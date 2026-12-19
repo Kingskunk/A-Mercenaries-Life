@@ -1,0 +1,54 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 4801,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_spell_1_override": "faerie_fire",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_dc_override": 25
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_player_outlined",
+    "combat_player_outlined_src",
+    "combat_enemy1_concentrating",
+    "hp_current"
+  ],
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): an enemy's Faerie Fire at the player (DC 25). The player fails the Dexterity save and is Outlined; the hedge-mage concentrates, and its attack two rounds later has advantage.",
+  "expect": {
+    "vars": {
+      "combat_player_outlined": 10,
+      "combat_enemy1_concentrating": "faerie_fire",
+      "hp_current": 116
+    },
+    "text": [
+      "a glittering light rolls over the ground where you stand",
+      "You are Outlined",
+      "(Advantage: Outlined)"
+    ]
+  }
+}

@@ -1951,6 +1951,9 @@
 *if ((((spell_fact_resolution = "save") and (spell_fact_dice_sides <= 0)) and (not(spell_fact_condition = ""))) and (spell_fact_npc_lines))
   *if (combat_player_hidden)
     *return
+  *comment Sleep (Phase 2, 2026-12-19) is wasted on a player already Asleep (its condition is Drowsy, the first stage).
+  *if ((swc_spell_id = "sleep") and (combat_player_asleep > 0))
+    *return
   *gosub_scene combat_dice condition_has swc_caster_prefix "blinded"
   *if (condition_result)
     *return
@@ -1988,6 +1991,8 @@
     *if (((spell_fact_resolution = "save") and (spell_fact_dice_sides <= 0)) and (not(spell_fact_condition = "")))
       *gosub_scene combat_dice condition_has "combat_player_" spell_fact_condition
       *set eswt_ok (not(condition_result))
+      *if ((eswt_id = "sleep") and (combat_player_asleep > 0))
+        *set eswt_ok false
     *comment A touch spell (Burning Hands) never draws a ranged caster into melee: those wait for a foe that closes on it.
     *if (((eswt_ok) and (spell_fact_npc_lines)) and (not(spell_fact_reach = "touch")))
       *gosub_scene combat_movement combat_reach_tier spell_fact_reach
@@ -2124,6 +2129,10 @@
   *if (swce_spell_id = "grease")
     *set combat_spell_worth_it true
     *return
+*comment Sleep (Phase 2, 2026-12-19): never at undead or constructs, nor at a foe already Asleep.
+*if (swce_spell_id = "sleep")
+  *if ((({(swce_ep & "creature_type")} = "undead") or ({(swce_ep & "creature_type")} = "construct")) or ({(swce_ep & "asleep")} > 0))
+    *return
 *if ((spell_fact_resolution = "save") and (not(spell_fact_condition = "")))
   *gosub_scene combat_dice condition_has swce_ep spell_fact_condition
   *if (not(condition_result))
@@ -2178,6 +2187,10 @@
   *if (not((swca_be > 0) and (swca_be >= combat_round)))
     *set combat_spell_worth_it true
   *return
+*comment Sleep (Phase 2, 2026-12-19): never at an undead or construct ally, nor one already Asleep.
+*if (swca_spell_id = "sleep")
+  *if ((({(swca_ap & "creature_type")} = "undead") or ({(swca_ap & "creature_type")} = "construct")) or ({(swca_ap & "asleep")} > 0))
+    *return
 *if ((spell_fact_resolution = "save") and (not(spell_fact_condition = "")))
   *gosub_scene combat_dice condition_has swca_ap spell_fact_condition
   *if (not(condition_result))

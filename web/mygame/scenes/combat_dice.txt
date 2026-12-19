@@ -1086,6 +1086,16 @@ ${combat_player_dmg_roll_banner}
     *if (combat_player_paralyzed > 0)
       *set combat_enemy_advantage true
       *set cea_def_paralyzed true
+    *comment Asleep (an enemy's Sleep, Phase 2, 2026-12-19): Unconscious, so advantage, and a hit from Engaged is a critical hit (below), as on a paralyzed player.
+    *comment Outlined (an enemy's Faerie Fire): advantage from anywhere while the light clings.
+    *temp cea_def_asleep false
+    *if (combat_player_asleep > 0)
+      *set combat_enemy_advantage true
+      *set cea_def_asleep true
+    *temp cea_def_outlined false
+    *if (combat_player_outlined > 0)
+      *set combat_enemy_advantage true
+      *set cea_def_outlined true
     *comment Prone (3.9a): advantage against a prone player from Engaged.
     *temp cea_def_prone false
     *if ((combat_player_prone) and (combat_enemy_range <= 0))
@@ -1180,6 +1190,10 @@ ${combat_player_dmg_roll_banner}
         *set cea_adv_label " (Advantage — Blinded)"
       *elseif (cea_def_paralyzed)
         *set cea_adv_label " (Advantage — Paralyzed)"
+      *elseif (cea_def_asleep)
+        *set cea_adv_label " (Advantage: Asleep)"
+      *elseif (cea_def_outlined)
+        *set cea_adv_label " (Advantage: Outlined)"
       *elseif (cea_def_prone)
         *set cea_adv_label " (Advantage — Prone)"
       *elseif (cea_def_restrained)
@@ -1334,7 +1348,7 @@ ${combat_player_dmg_roll_banner}
         *set combat_enemy_hit_success false
         *set cea_mi_str " (a duplicate takes it, ${mirror_images} left)"
     *if (combat_enemy_hit_success)
-      *if ((cea_nat20) or ((combat_player_paralyzed > 0) and (combat_enemy_range <= 0)))
+      *if ((cea_nat20) or (((combat_player_paralyzed > 0) or (combat_player_asleep > 0)) and (combat_enemy_range <= 0)))
         *set combat_enemy_crit true
         *set combat_enemy_crit_tag " (Critical)"
     *comment Banner (2026-09-27): built here, now that combat_enemy_hit_success has its FINAL value. The DC
@@ -1770,6 +1784,15 @@ ${combat_player_dmg_roll_banner}
     *if ({(reao_ap & "paralyzed")} > 0)
       *set combat_enemy_advantage true
       *set reao_def_paralyzed true
+    *comment Asleep and Outlined (Phase 2, 2026-12-19), as at the player: advantage, and a melee hit on a sleeping ally is a critical hit (below).
+    *temp reao_def_asleep false
+    *if ({(reao_ap & "asleep")} > 0)
+      *set combat_enemy_advantage true
+      *set reao_def_asleep true
+    *temp reao_def_outlined false
+    *if ({(reao_ap & "outlined")} > 0)
+      *set combat_enemy_advantage true
+      *set reao_def_outlined true
     *comment Prone (3.9a): advantage against a prone ally from Engaged (the two at one lane position).
     *temp reao_def_prone false
     *if (({(reao_ap & "prone")}) and ({(reao_ap & "position")} = {(("combat_enemy" & combat_active_target) & "_position")}))
@@ -1823,6 +1846,10 @@ ${combat_player_dmg_roll_banner}
         *set reao_adv_label " (Advantage — Blinded)"
       *elseif (reao_def_paralyzed)
         *set reao_adv_label " (Advantage — Paralyzed)"
+      *elseif (reao_def_asleep)
+        *set reao_adv_label " (Advantage: Asleep)"
+      *elseif (reao_def_outlined)
+        *set reao_adv_label " (Advantage: Outlined)"
       *elseif (reao_def_prone)
         *set reao_adv_label " (Advantage — Prone)"
       *elseif (reao_def_grappled)
@@ -1897,7 +1924,7 @@ ${combat_player_dmg_roll_banner}
     *if (reao_roll = 20)
       *set combat_enemy_crit true
       *set combat_enemy_crit_tag " (Critical)"
-    *elseif (((combat_enemy_atk_on_ally_hit) and (reao_def_paralyzed)) and (not(combat_enemy_weapon_type = "ranged")))
+    *elseif (((combat_enemy_atk_on_ally_hit) and ((reao_def_paralyzed) or (reao_def_asleep))) and (not(combat_enemy_weapon_type = "ranged")))
       *set combat_enemy_crit true
       *set combat_enemy_crit_tag " (Critical)"
     *temp reao_verdict "MISS"
@@ -3524,6 +3551,49 @@ ${combat_player_dmg_roll_banner}
   *gosub condition_end "combat_player_" cebs_name
 *return
 
+*comment SLEEP, WAKING (Phase 2, 2026-12-19, the designer: by the book): damage ends Drowsy and Asleep on anyone, whoever cast the Sleep. Called from
+*comment concentration_damage_check, which every damage path calls. The line waits with the turn's other end-of-action lines (concentration_pending_add).
+*label sleep_wake_check
+*params swk_p
+*if (({(swk_p & "drowsy")} <= 0) and ({(swk_p & "asleep")} <= 0))
+  *return
+*gosub condition_end swk_p "drowsy"
+*gosub condition_end swk_p "asleep"
+*if (swk_p = "combat_player_")
+  *gosub concentration_pending_add "[b][😳 The pain jolts you awake][/b]"
+*else
+  *temp swk_name {(swk_p & "name")}
+  *gosub concentration_pending_add "[b][😳 ${swk_name} jolts awake][/b]"
+*return
+
+*comment The DC of an NPC's Sleep for the Drowsy creature's second save (condition_tick, shares its temps): the caster's cast_dc, found from the condition's
+*comment source (its prefix and "sleep"). Explicit branches, never a name built from the source. 10 when the caster has none.
+*label sleep_caster_dc
+*set ct_dr_dc 10
+*if (ct_dr_src = "combat_enemy1_sleep")
+  *set ct_dr_dc combat_enemy1_cast_dc
+*elseif (ct_dr_src = "combat_enemy2_sleep")
+  *set ct_dr_dc combat_enemy2_cast_dc
+*elseif (ct_dr_src = "combat_enemy3_sleep")
+  *set ct_dr_dc combat_enemy3_cast_dc
+*elseif (ct_dr_src = "combat_enemy4_sleep")
+  *set ct_dr_dc combat_enemy4_cast_dc
+*elseif (ct_dr_src = "combat_enemy5_sleep")
+  *set ct_dr_dc combat_enemy5_cast_dc
+*elseif (ct_dr_src = "combat_enemy6_sleep")
+  *set ct_dr_dc combat_enemy6_cast_dc
+*elseif (ct_dr_src = "combat_ally1_sleep")
+  *set ct_dr_dc combat_ally1_cast_dc
+*elseif (ct_dr_src = "combat_ally2_sleep")
+  *set ct_dr_dc combat_ally2_cast_dc
+*elseif (ct_dr_src = "combat_ally3_sleep")
+  *set ct_dr_dc combat_ally3_cast_dc
+*elseif (ct_dr_src = "combat_ally4_sleep")
+  *set ct_dr_dc combat_ally4_cast_dc
+*if (ct_dr_dc <= 0)
+  *set ct_dr_dc 10
+*return
+
 *label condition_tick
 *params ct_prefix ct_lock
 *comment FRIGHTENED (Cause Fear): first, so its save comes before Blinded's, as it always has. With a DC, the bearer repeats its Wisdom save and a success ends the fear (the banner); a failure runs it one round down, and it ends silently when the rounds run out (the spell's 10-round ceiling).
@@ -3575,15 +3645,24 @@ ${combat_player_dmg_roll_banner}
   *temp ct_dr_hp {(ct_prefix & "drowsy_dc")}
   *temp ct_dr_src {(ct_prefix & "drowsy_src")}
   *temp ct_dr_name {(ct_prefix & "name")}
+  *comment The second save is against the caster's DC: the player's spell_save_dc for the player's Sleep, an NPC caster's cast_dc for its own (sleep_caster_dc).
+  *temp ct_dr_dc spell_save_dc
+  *if (not(ct_dr_src = "combat_player_sleep"))
+    *gosub sleep_caster_dc
   *set {("combat_save_locked_" & ct_lock)} false
-  *gosub resolve_save ct_prefix "wisdom" "Wisdom" spell_save_dc ct_lock
+  *gosub resolve_save ct_prefix "wisdom" "Wisdom" ct_dr_dc ct_lock
   *temp ct_dr_fail check_success
   *gosub condition_end ct_prefix "drowsy"
   *if ((ct_dr_fail) and (ct_dr_left > 0))
     *gosub condition_apply ct_prefix "asleep" ct_dr_left ct_dr_hp ct_dr_src
     *comment Unconscious includes Prone (2024): the sleeper drops, and stands on a later turn once awake, as a laughing foe does.
     *gosub prone_apply ct_prefix
-    [b][💤 ${ct_dr_name} falls Asleep | Prone][/b]
+    *if (ct_prefix = "combat_player_")
+      [b][💤 You fall Asleep | Prone][/b]
+    *else
+      [b][💤 ${ct_dr_name} falls Asleep | Prone][/b]
+  *elseif (ct_prefix = "combat_player_")
+    [b][😳 You jerk awake][/b]
   *else
     [b][😳 ${ct_dr_name} jerks awake][/b]
   *line_break
@@ -3627,6 +3706,10 @@ ${combat_player_dmg_roll_banner}
     *temp ct_la_left (ct_la_rounds - 1)
     *if (ct_la_left <= 0)
       *gosub condition_end ct_prefix "laughing"
+      *comment The player is told when the spell runs out (Phase 2, 2026-12-19), so the stand that follows makes sense.
+      *if (ct_prefix = "combat_player_")
+        [b][😐 You stop laughing][/b]
+        *line_break
     *else
       *set {(ct_prefix & "laughing")} ct_la_left
   *else
@@ -3826,6 +3909,14 @@ ${combat_player_dmg_roll_banner}
   *set sec_label "Intelligence"
 *if (sec_stat = "wisdom")
   *set sec_label "Wisdom"
+*comment SLEEP FROM AN NPC (Phase 2, 2026-12-19): undead and constructs do not sleep, as for the player's (resolve_cast_sleep): no save, nothing lands.
+*if ((sec_cond = "drowsy") and (not(sec_target_prefix = "combat_player_")))
+  *temp sec_kind {(sec_target_prefix & "creature_type")}
+  *if ((sec_kind = "undead") or (sec_kind = "construct"))
+    *temp sec_iname {(sec_target_prefix & "name")}
+    *set {("combat_save_banner_" & sec_lock)} ""
+    *set combat_spell_effect_banner "[b][🛡️ ${sec_iname} does not sleep][/b]"
+    *return
 *set {("combat_save_locked_" & sec_lock)} false
 *gosub resolve_save sec_target_prefix sec_stat sec_label sec_dc sec_lock
 *temp sec_tname {(sec_target_prefix & "name")}
@@ -3835,8 +3926,18 @@ ${combat_player_dmg_roll_banner}
 *if (spell_fact_concentration)
   *set sec_src (sec_caster_prefix & sec_spell_id)
 *if (check_success)
-  *gosub condition_apply sec_target_prefix sec_cond 10 sec_dc sec_src
+  *comment Drowsy keeps the bearer's HP in its _dc field, as the player's Sleep does, so damage wakes it (sleep_wake_check); its second save reads the caster's DC
+  *comment from the source (condition_tick, sleep_caster_dc).
+  *temp sec_store sec_dc
+  *if ((sec_cond = "drowsy") and (sec_you))
+    *set sec_store hp_current
+  *elseif (sec_cond = "drowsy")
+    *set sec_store {(sec_target_prefix & "hp")}
+  *gosub condition_apply sec_target_prefix sec_cond 10 sec_store sec_src
   *set combat_spell_effect_applied true
+  *comment Laughing is Prone as well as Incapacitated (2024), as when the player casts it (resolve_cast_hideous_laughter).
+  *if (sec_cond = "laughing")
+    *gosub prone_apply sec_target_prefix
   *comment State only, no rules text (the user's rule for on-screen text); the hub's own condition line follows on the next page.
   *if ((sec_cond = "blinded") and (sec_you))
     *set combat_spell_effect_banner "[b][👁️ You are Blinded][/b]"
@@ -3854,6 +3955,18 @@ ${combat_player_dmg_roll_banner}
     *set combat_spell_effect_banner "[b][🕸️ You are Restrained][/b]"
   *elseif (sec_cond = "restrained")
     *set combat_spell_effect_banner "[b][🕸️ ${sec_tname} is Restrained][/b]"
+  *elseif ((sec_cond = "outlined") and (sec_you))
+    *set combat_spell_effect_banner "[b][✨ You are Outlined][/b]"
+  *elseif (sec_cond = "outlined")
+    *set combat_spell_effect_banner "[b][✨ ${sec_tname} is Outlined][/b]"
+  *elseif ((sec_cond = "laughing") and (sec_you))
+    *set combat_spell_effect_banner "[b][🤣 You are Laughing | Prone][/b]"
+  *elseif (sec_cond = "laughing")
+    *set combat_spell_effect_banner "[b][🤣 ${sec_tname} is Laughing | Prone][/b]"
+  *elseif ((sec_cond = "drowsy") and (sec_you))
+    *set combat_spell_effect_banner "[b][🥱 You are Drowsy][/b]"
+  *elseif (sec_cond = "drowsy")
+    *set combat_spell_effect_banner "[b][🥱 ${sec_tname} is Drowsy][/b]"
 *else
   *if ((sec_cond = "blinded") and (sec_you))
     *set combat_spell_effect_banner "[b][💨 You fight off the blindness][/b]"
@@ -3871,6 +3984,18 @@ ${combat_player_dmg_roll_banner}
     *set combat_spell_effect_banner "[b][💨 You twist clear of the webbing][/b]"
   *elseif (sec_cond = "restrained")
     *set combat_spell_effect_banner "[b][💨 ${sec_tname} twists clear of the webbing][/b]"
+  *elseif ((sec_cond = "outlined") and (sec_you))
+    *set combat_spell_effect_banner "[b][💨 You slip out of the glowing light][/b]"
+  *elseif (sec_cond = "outlined")
+    *set combat_spell_effect_banner "[b][💨 ${sec_tname} slips out of the glowing light][/b]"
+  *elseif ((sec_cond = "laughing") and (sec_you))
+    *set combat_spell_effect_banner "[b][💨 You keep a straight face][/b]"
+  *elseif (sec_cond = "laughing")
+    *set combat_spell_effect_banner "[b][💨 ${sec_tname} keeps a straight face][/b]"
+  *elseif ((sec_cond = "drowsy") and (sec_you))
+    *set combat_spell_effect_banner "[b][💨 You shake off the drowsiness][/b]"
+  *elseif (sec_cond = "drowsy")
+    *set combat_spell_effect_banner "[b][💨 ${sec_tname} shakes off the drowsiness][/b]"
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -4140,6 +4265,8 @@ ${combat_player_dmg_roll_banner}
 *params cdc_prefix cdc_dmg cdc_lock
 *if (cdc_dmg <= 0)
   *return
+*comment SLEEP (Phase 2, 2026-12-19): any damage wakes a Drowsy or Asleep creature, from anyone's Sleep (sleep_wake_check). Every damage path calls this label.
+*gosub sleep_wake_check cdc_prefix
 *temp cdc_spell {(cdc_prefix & "concentrating")}
 *if (cdc_spell = "none")
   *return
@@ -4228,6 +4355,12 @@ ${combat_conc_pending}
       *set crn_cond "paralyzed"
     *elseif (crn_spell = "web")
       *set crn_cond "restrained"
+    *elseif (crn_spell = "faerie_fire")
+      *set crn_cond "outlined"
+    *elseif (crn_spell = "hideous_laughter")
+      *set crn_cond "laughing"
+    *elseif (crn_spell = "sleep")
+      *set crn_cond "drowsy"
     *temp crn_held false
     *comment An enemy's Web holds while its patch stands, whether or not anyone is stuck in it (3.9).
     *if (crn_spell = "web")
@@ -4247,12 +4380,18 @@ ${combat_conc_pending}
       *temp crn_src (crn_p & crn_spell)
       *if (({("combat_player_" & crn_cond)} > 0) and ({(("combat_player_" & crn_cond) & "_src")} = crn_src))
         *set crn_held true
+      *comment Sleep holds while anyone is still Drowsy or Asleep from it (Phase 2, 2026-12-19).
+      *if (((crn_spell = "sleep") and (combat_player_asleep > 0)) and (combat_player_asleep_src = crn_src))
+        *set crn_held true
       *temp crn_a 1
       *label crn_cond_ally_loop
       *if (crn_a <= combat_ally_slot_cap)
         *temp crn_ap (("combat_ally" & crn_a) & "_")
         *if ((({(crn_ap & "hp")} > 0) and ({(crn_ap & crn_cond)} > 0)) and ({((crn_ap & crn_cond) & "_src")} = crn_src))
           *set crn_held true
+        *if (crn_spell = "sleep")
+          *if ((({(crn_ap & "hp")} > 0) and ({(crn_ap & "asleep")} > 0)) and ({(crn_ap & "asleep_src")} = crn_src))
+            *set crn_held true
         *set crn_a + 1
         *goto crn_cond_ally_loop
     *else
@@ -4275,11 +4414,21 @@ ${combat_conc_pending}
     *set cra_cond "paralyzed"
   *elseif (cra_spell = "web")
     *set cra_cond "restrained"
+  *elseif (cra_spell = "faerie_fire")
+    *set cra_cond "outlined"
+  *elseif (cra_spell = "hideous_laughter")
+    *set cra_cond "laughing"
+  *elseif (cra_spell = "sleep")
+    *set cra_cond "drowsy"
   *if (not(cra_cond = ""))
     *temp cra_src (cra_p & cra_spell)
     *temp cra_held false
     *temp cra_e 1
     *gosub cra_scan
+    *if ((cra_spell = "sleep") and (not(cra_held)))
+      *set cra_cond "asleep"
+      *set cra_e 1
+      *gosub cra_scan
     *if (not(cra_held))
       *gosub concentration_end cra_p
   *set cra_i + 1

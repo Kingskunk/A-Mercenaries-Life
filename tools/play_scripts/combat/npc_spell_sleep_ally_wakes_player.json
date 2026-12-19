@@ -1,0 +1,53 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 4628,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_spell_1_override": "sleep",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_dc_override": 14,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 2
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_player_drowsy",
+    "combat_player_asleep",
+    "combat_ally1_drowsy",
+    "combat_ally1_asleep",
+    "combat_enemy1_concentrating"
+  ],
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md), Sleep by the book: an enemy's Sleep at the guard standing on the player's tile catches the player too (a spot spell). The guard saves, the player turns Drowsy, and the guard spends its turn shaking the player awake before the player's next turn.",
+  "expect": {
+    "vars": {
+      "combat_player_drowsy": 0,
+      "combat_player_asleep": 0,
+      "combat_ally1_drowsy": 0,
+      "combat_enemy1_concentrating": "none"
+    },
+    "text": [
+      "Guard shakes off the drowsiness",
+      "You are Drowsy",
+      "The guard grabs your shoulder and shakes you hard",
+      "Guard wakes you"
+    ]
+  }
+}

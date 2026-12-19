@@ -665,6 +665,12 @@
       "resolution": "save"
     },
     {
+      "id": "faerie_fire",
+      "name": "Faerie Fire",
+      "level": 1,
+      "resolution": "save"
+    },
+    {
       "id": "grease",
       "name": "Grease",
       "level": 1,
@@ -675,6 +681,12 @@
       "name": "Healing Word",
       "level": 1,
       "resolution": "heal"
+    },
+    {
+      "id": "hideous_laughter",
+      "name": "Hideous Laughter",
+      "level": 1,
+      "resolution": "save"
     },
     {
       "id": "ice_knife",
@@ -693,6 +705,12 @@
       "name": "Ray of Sickness",
       "level": 1,
       "resolution": "attack"
+    },
+    {
+      "id": "sleep",
+      "name": "Sleep",
+      "level": 1,
+      "resolution": "save"
     },
     {
       "id": "thunderwave",

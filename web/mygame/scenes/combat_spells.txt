@@ -747,6 +747,7 @@
   *set spell_fact_target "spot"
   *set spell_fact_condition "outlined"
   *set spell_fact_reach "medium"
+  *set spell_fact_npc_lines true
   *set spell_fact_concentration true
 *if (sfl_id = "hideous_laughter")
   *set spell_fact_found true
@@ -758,6 +759,7 @@
   *set spell_fact_target "one"
   *set spell_fact_condition "laughing"
   *set spell_fact_reach "medium"
+  *set spell_fact_npc_lines true
   *set spell_fact_concentration true
 *if (sfl_id = "blindness")
   *set spell_fact_found true
@@ -884,6 +886,7 @@
   *set spell_fact_target "spot"
   *set spell_fact_condition "drowsy"
   *set spell_fact_reach "medium"
+  *set spell_fact_npc_lines true
   *set spell_fact_concentration true
 *if (sfl_id = "cloud_of_daggers")
   *set spell_fact_found true
@@ -3249,6 +3252,11 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
 *temp rncb_center combat_lane_player_position
 *if (not(rncb_target = "combat_player_"))
   *set rncb_center {(rncb_target & "position")}
+*comment A spot spell that spares the caster's side (Faerie Fire, Sleep: "every foe at its spot") cast by an ally catches only enemies: the enemy loop below.
+*temp rncb_caster_ally (((rncb_caster = "combat_ally1_") or (rncb_caster = "combat_ally2_")) or ((rncb_caster = "combat_ally3_") or (rncb_caster = "combat_ally4_")))
+*if ((rncb_caster_ally) and (not(rncb_spell = "web")))
+  *set rncb_spot false
+*temp rncb_spot_foes ((spell_fact_target = "spot") and ((rncb_caster_ally) and (not(rncb_spell = "web"))))
 *if ((rncb_spot) and ((not(rncb_target = "combat_player_")) and (combat_lane_player_position = rncb_center)))
   *set combat_save_quiet true
   *gosub_scene combat_dice spell_effect_condition rncb_caster "combat_player_" rncb_dc 7 rncb_spell
@@ -3268,6 +3276,21 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
     *set rncb_extra ((rncb_extra & "[n/]") & (({("combat_save_banner_" & rncb_i)} & "[n/]") & combat_spell_effect_banner))
   *set rncb_i + 1
   *goto rncb_spot_loop
+*comment An ally's Faerie Fire or Sleep (Phase 2, 2026-12-19) takes every other living enemy at its target's spot ("the target and every foe at its spot"), each
+*comment on its own save lock (its slot). An enemy's spares its own side, as the player's spares allies. A Web's catch is its own (below).
+*temp rncb_e 1
+*label rncb_spot_enemy_loop
+*if ((rncb_spot_foes) and (rncb_e <= combat_enemy_slot_cap))
+  *temp rncb_ep (("combat_enemy" & rncb_e) & "_")
+  *if (not(rncb_ep = rncb_target))
+    *if (({(rncb_ep & "hp")} > 0) and ({(rncb_ep & "position")} = rncb_center))
+      *set combat_save_quiet true
+      *gosub_scene combat_dice spell_effect_condition rncb_caster rncb_ep rncb_dc rncb_e rncb_spell
+      *set combat_save_quiet false
+      *set rncb_any ((rncb_any) or (combat_spell_effect_applied))
+      *set rncb_extra ((rncb_extra & "[n/]") & (({("combat_save_banner_" & rncb_e)} & "[n/]") & combat_spell_effect_banner))
+  *set rncb_e + 1
+  *goto rncb_spot_enemy_loop
 *comment A Web leaves its patch at the spot whoever saved (3.9), and the caster concentrates on it either way: an enemy's ("foe_web") or an ally's ("ally_web").
 *comment Every other living enemy at the spot saves too (3.9a 5): for an enemy's Web its own side, the caster included; for an ally's, the foes beside its target.
 *if (rncb_spell = "web")

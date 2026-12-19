@@ -1,0 +1,53 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 5101,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_lib_2": "swordsman",
+    "combat_enemy_range": 2,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 2,
+    "combat_ally_cast_spell_1_override": "faerie_fire",
+    "combat_ally_cast_uses_1_override": 1,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_dc_override": 25
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_outlined",
+    "combat_enemy2_outlined",
+    "combat_ally1_concentrating"
+  ],
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): an ally's Faerie Fire at a swordsman (DC 25) outlines both swordsmen at that spot; the guard concentrates, and its attack on an outlined swordsman has advantage.",
+  "expect": {
+    "vars": {
+      "combat_enemy1_outlined": 10,
+      "combat_enemy2_outlined": 10,
+      "combat_ally1_concentrating": "faerie_fire"
+    },
+    "text": [
+      "motes of soft blue fire drift down around the swordsman",
+      "Swordsman is Outlined",
+      "Outlined)"
+    ]
+  }
+}

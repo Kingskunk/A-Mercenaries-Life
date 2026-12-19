@@ -1,0 +1,58 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 4701,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_lib_2": "swordsman",
+    "combat_enemy_range": 2,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 2,
+    "combat_ally_cast_spell_1_override": "sleep",
+    "combat_ally_cast_uses_1_override": 1,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_dc_override": 25
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_drowsy",
+    "combat_enemy2_drowsy",
+    "combat_enemy1_asleep",
+    "combat_enemy2_asleep",
+    "combat_ally1_concentrating",
+    "combat_enemy1_position",
+    "combat_enemy2_position"
+  ],
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): an ally's Sleep at a swordsman (DC 25) takes the other swordsman at the same spot too, since it is a spot spell over every foe there. Both turn Drowsy, lose their next turns, fail the second save and fall Asleep; the guard concentrates and its attack on a sleeper has advantage.",
+  "expect": {
+    "vars": {
+      "combat_enemy1_asleep": 9,
+      "combat_enemy2_asleep": 9,
+      "combat_ally1_concentrating": "sleep"
+    },
+    "text": [
+      "The guard draws a lazy circle in the air",
+      "Swordsman is Drowsy: turn lost",
+      "Swordsman falls Asleep | Prone",
+      "Asleep)"
+    ]
+  }
+}

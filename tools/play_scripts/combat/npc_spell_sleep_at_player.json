@@ -1,0 +1,55 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 4601,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_spell_1_override": "sleep",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_dc_override": 25
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_player_drowsy",
+    "combat_player_asleep",
+    "combat_enemy1_concentrating",
+    "hp_current"
+  ],
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md), Sleep by the book: an enemy's Sleep at the player (DC 25). The player turns Drowsy and loses the turn, fails the second save and falls Asleep (Prone), loses the next turn too, and the hedge-mage's melee hit on the sleeper has advantage and is a critical; the pain wakes the player, who stands at their next turn.",
+  "expect": {
+    "vars": {
+      "combat_player_drowsy": 0,
+      "combat_player_asleep": 0,
+      "hp_current": 109
+    },
+    "text": [
+      "You are Drowsy",
+      "Drowsy: you lose this turn",
+      "You fall Asleep | Prone",
+      "You are asleep, slumped where you fell",
+      "A blow would wake you, or a friend shaking you hard",
+      "Asleep: you lose this turn",
+      "(Advantage: Asleep)",
+      "Damage (Critical)",
+      "The pain jolts you awake",
+      "You get back to your feet"
+    ]
+  }
+}

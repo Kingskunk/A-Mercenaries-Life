@@ -5187,7 +5187,8 @@
 *if (combat_player_stood_page = page_id)
   [b][🧎 You get back to your feet][/b]
   *line_break
-*elseif ((combat_player_prone) and (not(combat_player_fell_round = combat_round)))
+*comment Asleep or Laughing keeps the player down (Phase 2, 2026-12-19): they stand once it ends.
+*elseif (((combat_player_prone) and (not(combat_player_fell_round = combat_round))) and ((combat_player_asleep <= 0) and (combat_player_laughing <= 0)))
   *set combat_player_prone false
   *set combat_player_stood_round combat_round
   *set combat_player_stood_page page_id
@@ -5433,6 +5434,30 @@
   Every muscle strains against the hold, and your body stays locked rigid where it stands.
   *line_break
   [b][🧍 Paralyzed — you lose this turn][/b]
+  *line_break
+  *set combat_turn_advanced_this_page true
+  *goto fight_end_player_turn
+*comment AN ENEMY'S SLEEP AND HIDEOUS LAUGHTER (Phase 2, 2026-12-19, the designer: by the book): Asleep, Drowsy and Laughing are Incapacitated, so the whole turn is
+*comment lost, as to a hold. The end-of-turn saves (a Drowsy player's second save, a Laughing player's save) run in fight_end_player_turn (condition_tick). The
+*comment lines say what wakes a sleeper (damage, or an ally shaking them: combat_next_turn's ally branch), so a lost turn never reads as random.
+*if (combat_player_asleep > 0)
+  You are asleep, slumped where you fell, and the fight goes on without you. A blow would wake you, or a friend shaking you hard.
+  *line_break
+  [b][💤 Asleep: you lose this turn][/b]
+  *line_break
+  *set combat_turn_advanced_this_page true
+  *goto fight_end_player_turn
+*if (combat_player_drowsy > 0)
+  Your eyelids drag down and your arms hang heavy. You fight to stay awake, and if you lose that fight you will be asleep on your feet. Pain, or a friend shaking you, would clear your head.
+  *line_break
+  [b][🥱 Drowsy: you lose this turn][/b]
+  *line_break
+  *set combat_turn_advanced_this_page true
+  *goto fight_end_player_turn
+*if (combat_player_laughing > 0)
+  Laughter you cannot stop shakes you where you lie, tears running down your face. You try to master it as the turn slips away.
+  *line_break
+  [b][🤣 Laughing: you lose this turn][/b]
   *line_break
   *set combat_turn_advanced_this_page true
   *goto fight_end_player_turn
@@ -15914,7 +15939,8 @@ ${fes_banner}
       *goto cnt_ally_tail
     *comment PRONE (3.9a): a prone ally gets back up, which costs half its movement: no Dash this turn (cnt_a_stood, read by its closing step below).
     *temp cnt_a_stood false
-    *if ({(("combat_ally" & cnt_slot) & "_prone")})
+    *comment Asleep or Laughing keeps it down (Phase 2, 2026-12-19): its turn is lost below, and it stands once that ends.
+    *if (({(("combat_ally" & cnt_slot) & "_prone")}) and (({(("combat_ally" & cnt_slot) & "_asleep")} <= 0) and ({(("combat_ally" & cnt_slot) & "_laughing")} <= 0)))
       *set {(("combat_ally" & cnt_slot) & "_prone")} false
       *set cnt_a_stood true
       *temp cnt_pr_name {(("combat_ally" & cnt_slot) & "_name")}
@@ -15937,6 +15963,30 @@ ${fes_banner}
       *line_break
       *set combat_turn_advanced_this_page true
       *goto cnt_ally_tail
+    *comment AN ENEMY'S SLEEP AND HIDEOUS LAUGHTER (Phase 2, 2026-12-19): Asleep, Drowsy and Laughing take the whole turn, as for an enemy; the saves run in cnt_ally_tail.
+    *temp cnt_inc_ep {(("combat_ally" & cnt_slot) & "_epithet")}
+    *temp cnt_inc_name {(("combat_ally" & cnt_slot) & "_name")}
+    *if ({(("combat_ally" & cnt_slot) & "_asleep")} > 0)
+      $!{cnt_inc_ep} lies slumped where they fell, breathing slow and deep.
+      *line_break
+      [b][💤 ${cnt_inc_name} is Asleep: turn lost][/b]
+      *line_break
+      *set combat_turn_advanced_this_page true
+      *goto cnt_ally_tail
+    *if ({(("combat_ally" & cnt_slot) & "_drowsy")} > 0)
+      $!{cnt_inc_ep} sways on their feet, eyelids drooping, fighting to stay awake.
+      *line_break
+      [b][🥱 ${cnt_inc_name} is Drowsy: turn lost][/b]
+      *line_break
+      *set combat_turn_advanced_this_page true
+      *goto cnt_ally_tail
+    *if ({(("combat_ally" & cnt_slot) & "_laughing")} > 0)
+      $!{cnt_inc_ep} rolls on the ground, helpless with laughter.
+      *line_break
+      [b][🤣 ${cnt_inc_name} is Laughing: turn lost][/b]
+      *line_break
+      *set combat_turn_advanced_this_page true
+      *goto cnt_ally_tail
     *comment RESTRAINED (3.4): a held ally does not move. It fights from where it stands if a foe is in its reach, or spends the turn trying to break free.
     *comment PINNED (3.3): the same, but it does not try to break free: it fights from the spot or holds.
     *if (({(("combat_ally" & cnt_slot) & "_restrained")} > 0) or ({(("combat_ally" & cnt_slot) & "_pinned")} > 0))
@@ -15948,6 +15998,44 @@ ${fes_banner}
     *comment MORALE (2026-11-03): a wavering ally falls back and covers up instead of fighting (see MORALE).
     *gosub combat_morale_turn "ally" cnt_slot
     *if (combat_morale_stop)
+      *goto cnt_ally_tail
+    *comment WAKING A SLEEPER (Phase 2, 2026-12-19, the designer: by the book): an ally on the player's tile spends its turn shaking a Drowsy or Asleep player
+    *comment awake, at any HP. Failing that, one on the tile of a sleeping fellow ally wakes that ally. Either ends the condition at once.
+    *if ((hp_current > 0) and (({(("combat_ally" & cnt_slot) & "_position")} = combat_lane_player_position) and ((combat_player_asleep > 0) or (combat_player_drowsy > 0))))
+      *temp cnt_wk_ep {(("combat_ally" & cnt_slot) & "_epithet")}
+      *temp cnt_wk_name {(("combat_ally" & cnt_slot) & "_name")}
+      *gosub_scene combat_dice condition_end "combat_player_" "drowsy"
+      *gosub_scene combat_dice condition_end "combat_player_" "asleep"
+      $!{cnt_wk_ep} grabs your shoulder and shakes you hard, and you come back to the fight with a jolt.
+      *line_break
+      [b][😳 ${cnt_wk_name} wakes you][/b]
+      *line_break
+      *set combat_turn_advanced_this_page true
+      *goto cnt_ally_tail
+    *temp cnt_wk_i 1
+    *temp cnt_wk_slot 0
+    *label cnt_wk_loop
+    *if ((cnt_wk_i <= combat_ally_slot_cap) and (cnt_wk_slot = 0))
+      *temp cnt_wk_p (("combat_ally" & cnt_wk_i) & "_")
+      *if (((not(cnt_wk_i = cnt_slot)) and ({(cnt_wk_p & "hp")} > 0)) and (({(cnt_wk_p & "position")} = {(("combat_ally" & cnt_slot) & "_position")}) and (({(cnt_wk_p & "asleep")} > 0) or ({(cnt_wk_p & "drowsy")} > 0))))
+        *set cnt_wk_slot cnt_wk_i
+      *set cnt_wk_i + 1
+      *goto cnt_wk_loop
+    *if (cnt_wk_slot > 0)
+      *temp cnt_wk_sp (("combat_ally" & cnt_wk_slot) & "_")
+      *temp cnt_wk_aep {(("combat_ally" & cnt_slot) & "_epithet")}
+      *temp cnt_wk_sep {(cnt_wk_sp & "epithet")}
+      *temp cnt_wk_sname {(cnt_wk_sp & "name")}
+      *gosub_scene combat_dice condition_end cnt_wk_sp "drowsy"
+      *gosub_scene combat_dice condition_end cnt_wk_sp "asleep"
+      *if (cnt_wk_aep = cnt_wk_sep)
+        $!{cnt_wk_aep} shakes their sleeping companion hard by the shoulder until their eyes snap open.
+      *else
+        $!{cnt_wk_aep} shakes ${cnt_wk_sep} hard by the shoulder until their eyes snap open.
+      *line_break
+      [b][😳 ${cnt_wk_sname} is awake][/b]
+      *line_break
+      *set combat_turn_advanced_this_page true
       *goto cnt_ally_tail
     *comment HELP (3.3): an ally on the player's tile, above half its hit points, spends its turn on the player when they are Dazed, Off-Balance or Restrained.
     *temp cnt_h_hp {(("combat_ally" & cnt_slot) & "_hp")}

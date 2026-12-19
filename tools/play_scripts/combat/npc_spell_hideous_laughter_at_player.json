@@ -1,0 +1,51 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 4901,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_spell_1_override": "hideous_laughter",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_dc_override": 25
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_player_laughing",
+    "combat_player_prone",
+    "combat_enemy1_concentrating",
+    "hp_current"
+  ],
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): an enemy's Hideous Laughter at the player (DC 25). The player falls Prone laughing and loses every turn while it lasts, failing each end-of-turn save, and stays down (no standing up while laughing); the hedge-mage's hits on the prone player have advantage. When the spell's rounds run out the player is told and stands on the next turn.",
+  "expect": {
+    "vars": {
+      "combat_player_laughing": 0,
+      "combat_player_prone": false,
+      "hp_current": 82
+    },
+    "text": [
+      "You are Laughing | Prone",
+      "Laughter you cannot stop shakes you where you lie",
+      "Laughing: you lose this turn",
+      "(Advantage — Prone)",
+      "You stop laughing",
+      "You get back to your feet"
+    ]
+  }
+}
