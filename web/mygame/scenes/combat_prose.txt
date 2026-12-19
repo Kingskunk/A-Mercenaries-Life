@@ -2762,6 +2762,8 @@
   *gosub flavor_npc_chromatic_orb
 *if (fft_type = "ice_knife")
   *gosub flavor_npc_ice_knife
+*if (fft_type = "witch_bolt")
+  *gosub flavor_npc_witch_bolt
 *if (fft_type = "fire_bolt")
   *gosub flavor_npc_fire_bolt
 *if (fft_type = "ray_of_frost")
@@ -3649,6 +3651,35 @@
   *set fft_miss "The acid bursts a step short of you, and you shield your face as the spatter falls away, hissing, into the dirt."
 *return
 
+*label flavor_npc_witch_bolt
+*comment Witch Bolt (keyed by spell id, Phase 2, 2026-12-19): a spell attack, 2d12 lightning, and the arc holds hit or miss (npc_witch_bolt_begin). fft_hit is a hit,
+*comment fft_miss a miss; both leave the crackling line in place. No move 2. The lines name no cloak, staff or place, so any caster in the library can use them.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} thrusts out a hand, and a crackling blue arc leaps across the gap and bites into your chest, holding fast."
+  *set fft_miss "$!{combat_enemy_epithet} thrusts out a hand, and a crackling blue arc leaps at you, misses your chest by a finger, and still clings to you, humming."
+*if (fft_v = 2)
+  *set fft_hit "A jagged line of lightning snaps from ${combat_enemy_epithet}'s fingers to your shoulder, and your whole arm jerks as it burns in."
+  *set fft_miss "A jagged line of lightning snaps from ${combat_enemy_epithet}'s fingers, glances off you, and hangs in the air between you, spitting sparks."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} hisses a word, and a beam of blue-white lightning slams into you and stays there, a live wire between you."
+  *set fft_miss "$!{combat_enemy_epithet} hisses a word, and a beam of blue-white lightning lashes past you, then bends back to latch onto you without a burn."
+*if (fft_v = 4)
+  *set fft_hit "Lightning crawls from ${combat_enemy_epithet}'s palm in a single thick strand, and it strikes your side and locks on, jolting every muscle."
+  *set fft_miss "Lightning crawls from ${combat_enemy_epithet}'s palm in a single thick strand, and you twist so it only grazes you, but the strand does not let go."
+*if (fft_v = 5)
+  *set fft_hit "$!{combat_enemy_epithet} snaps their fingers, and a forked arc tears across to you, and the smell of scorched air fills your nose."
+  *set fft_miss "$!{combat_enemy_epithet} snaps their fingers, and a forked arc tears across to you, but you lean aside and it only fastens on, crackling."
+*if (fft_v = 6)
+  *set fft_hit "A buzzing tether of light leaps from ${combat_enemy_epithet} to you, and it bites deep before settling into a steady, angry hum."
+  *set fft_miss "A buzzing tether of light leaps from ${combat_enemy_epithet} to you, and you flinch clear of the worst of it, but the tether stays."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} points two fingers at you, and blue fire races down a line of air and hits you square, and the line holds."
+  *set fft_miss "$!{combat_enemy_epithet} points two fingers at you, and blue fire races down a line of air, missing you, yet the line itself holds on."
+*if (fft_v = 8)
+  *set fft_hit "The air between you and ${combat_enemy_epithet} splits with a crack, and a bolt of lightning hits you and keeps hissing through you."
+  *set fft_miss "The air between you and ${combat_enemy_epithet} splits with a crack, and the bolt goes wide, but a thin arc of it stays clinging to you."
+*return
+
 *label flavor_npc_toll_the_dead
 *comment Toll the Dead (keyed by spell id): the sound of a dolorous bell, Wisdom save, none on a save, a d12 against a hurt target. fft_hit is a failed save (the toll reaches you), fft_miss a save (you shut it out). No move 2. The lines name no cloak, staff or place, so any caster in the library can use them.
 *if (fft_v = 1)
@@ -3854,6 +3885,8 @@
   *gosub flavor_npc_ally_chromatic_orb
 *elseif (fnaa_spell = "ice_knife")
   *gosub flavor_npc_ally_ice_knife
+*elseif (fnaa_spell = "witch_bolt")
+  *gosub flavor_npc_ally_witch_bolt
 *return
 
 *label flavor_npc_ally_magic_missile
@@ -4102,6 +4135,32 @@
     *set fnaa_line "$!{combat_attacker_epithet} hurls a quivering ball of acid, and ${combat_defender_epithet} twists away as it breaks against nothing."
   *if (fnaa_v = 5)
     *set fnaa_line "A bubble of sour acid bursts at ${combat_defender_epithet}'s feet, but they jump back before the spray can reach them."
+*return
+
+*label flavor_npc_ally_witch_bolt
+*comment Witch Bolt between an enemy and an ally, either way (a spell attack, 2d12 lightning, Phase 2): the arc holds hit or miss.
+*if (fnaa_hit)
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} thrusts out a hand, and a crackling blue arc leaps across to ${combat_defender_epithet} and bites in, holding fast."
+  *if (fnaa_v = 2)
+    *set fnaa_line "A jagged line of lightning snaps from ${combat_attacker_epithet}'s fingers to ${combat_defender_epithet}, who jerks as it burns in."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} hisses a word, and a beam of lightning slams into ${combat_defender_epithet} and stays there, a live wire between them."
+  *if (fnaa_v = 4)
+    *set fnaa_line "Lightning crawls from ${combat_attacker_epithet}'s palm in one thick strand, strikes ${combat_defender_epithet} and locks on."
+  *if (fnaa_v = 5)
+    *set fnaa_line "$!{combat_attacker_epithet} snaps their fingers, and a forked arc tears into ${combat_defender_epithet}, leaving the smell of scorched air."
+*else
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} thrusts out a hand, and a crackling arc leaps at ${combat_defender_epithet}, misses, and still clings to them."
+  *if (fnaa_v = 2)
+    *set fnaa_line "A jagged line of lightning snaps from ${combat_attacker_epithet}'s fingers, glances off ${combat_defender_epithet} and hangs between them, spitting sparks."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} hisses a word, and a beam of lightning lashes past ${combat_defender_epithet}, then bends back to latch on without a burn."
+  *if (fnaa_v = 4)
+    *set fnaa_line "Lightning crawls from ${combat_attacker_epithet}'s palm, and ${combat_defender_epithet} twists so it only grazes them, but the strand does not let go."
+  *if (fnaa_v = 5)
+    *set fnaa_line "$!{combat_attacker_epithet} snaps their fingers, and a forked arc tears across, but ${combat_defender_epithet} leans aside and it only fastens on, crackling."
 *return
 
 *label flavor_npc_ally_toll_the_dead

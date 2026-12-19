@@ -1916,6 +1916,9 @@
 *if ({(swc_caster_prefix & "hp")} <= 0)
   *return
 *gosub_scene combat_spells spell_facts_load swc_spell_id
+*comment Witch Bolt (Phase 2, 2026-12-19): not cast again while its arc holds; the zap is free.
+*if ((swc_spell_id = "witch_bolt") and ({(swc_caster_prefix & "concentrating")} = "witch_bolt"))
+  *return
 *comment A patch spell is not laid where its own side stands (ai_own_side_at).
 *if ((swc_spell_id = "web") or (swc_spell_id = "grease"))
   *gosub ai_own_side_at combat_lane_player_position
@@ -2096,6 +2099,8 @@
 *gosub_scene combat_spells spell_facts_load swce_spell_id
 *if ((not(spell_fact_npc_lines)) or (swce_spell_id = "bane"))
   *return
+*if ((swce_spell_id = "witch_bolt") and ({(swce_caster_prefix & "concentrating")} = "witch_bolt"))
+  *return
 *if ((spell_fact_only_type = "humanoid") and (not({(swce_ep & "creature_type")} = "humanoid")))
   *return
 *temp swce_d ({(swce_caster_prefix & "position")} - {(swce_ep & "position")})
@@ -2151,6 +2156,8 @@
 *if (({(swca_caster_prefix & "hp")} <= 0) or ({(swca_ap & "hp")} <= 0))
   *return
 *gosub_scene combat_spells spell_facts_load swca_spell_id
+*if ((swca_spell_id = "witch_bolt") and ({(swca_caster_prefix & "concentrating")} = "witch_bolt"))
+  *return
 *comment Hold Person only at an ally of its type (humanoid, apply_ally_type) (3.9a 5).
 *if ((not(spell_fact_npc_lines)) or ((not(spell_fact_only_type = "")) and (not({(swca_ap & "creature_type")} = spell_fact_only_type))))
   *return

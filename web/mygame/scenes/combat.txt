@@ -110,6 +110,9 @@
     *set {(("combat_enemy" & fss_i) & "_drowsy")} 0
     *set {(("combat_enemy" & fss_i) & "_asleep")} 0
     *set {(("combat_enemy" & fss_i) & "_hypnotized")} 0
+    *comment Witch Bolt's mark (Phase 2, 2026-12-19): none at the start of a fight.
+    *set {(("combat_enemy" & fss_i) & "_bolt_target")} ""
+    *set {(("combat_enemy" & fss_i) & "_bolt_round")} 0
     *set {(("combat_enemy" & fss_i) & "_slowed")} 0
     *set {(("combat_enemy" & fss_i) & "_off_guard")} 0
     *set {(("combat_enemy" & fss_i) & "_off_guard_dc")} 0
@@ -186,6 +189,9 @@
     *set {(("combat_ally" & fss_i) & "_drowsy")} 0
     *set {(("combat_ally" & fss_i) & "_asleep")} 0
     *set {(("combat_ally" & fss_i) & "_hypnotized")} 0
+    *comment Witch Bolt's mark (Phase 2, 2026-12-19): none at the start of a fight.
+    *set {(("combat_ally" & fss_i) & "_bolt_target")} ""
+    *set {(("combat_ally" & fss_i) & "_bolt_round")} 0
     *set {(("combat_ally" & fss_i) & "_slowed")} 0
     *set {(("combat_ally" & fss_i) & "_off_guard")} 0
     *set {(("combat_ally" & fss_i) & "_off_guard_dc")} 0
@@ -1233,6 +1239,9 @@
   *set feca_i + 1
   *goto fight_enemy_cast_attack_loop
 *gosub fight_enemy_cast_area 0
+*comment WITCH BOLT (Phase 2, 2026-12-19): hit or miss, the caster keeps the arc on the player (npc_witch_bolt_begin).
+*if (combat_enemy_cast_spell = "witch_bolt")
+  *gosub_scene combat_spells npc_witch_bolt_begin feca_p "combat_player_"
 *set combat_enemy_atk_auto false
 *gosub fight_sync_target_in
 *return
@@ -14872,6 +14881,9 @@ ${fes_banner}
   *set combat_ally_break_deferred true
   *gosub_scene combat_prose fight_narrate_ally_attack "ally" fac_a "enemy" fac_e combat_ally_atk_hit
   *set combat_ally_break_deferred false
+  *comment WITCH BOLT (Phase 2): the arc stays on the foe, hit or miss, while it stands.
+  *if ((combat_ally_cast_spell = "witch_bolt") and ({(("combat_enemy" & fac_e) & "_hp")} > 0))
+    *gosub_scene combat_spells npc_witch_bolt_begin fac_ap (("combat_enemy" & fac_e) & "_")
   *comment The condition branch's narration (fight_narrate_npc_cast) ends on its own break; the attack lines do not.
   *line_break
 *set combat_enemy_save_halved false
@@ -14965,6 +14977,9 @@ ${fes_banner}
   *gosub fight_enemy_ally_more_rays feaa_slot feaa_ally
   *comment An area spell (3.6 step 5) catches everyone else in its area too, the player among them.
   *gosub fight_enemy_cast_area feaa_ally
+  *comment WITCH BOLT (Phase 2): the arc stays on the ally, hit or miss.
+  *if (combat_enemy_cast_spell = "witch_bolt")
+    *gosub_scene combat_spells npc_witch_bolt_begin feaa_p (("combat_ally" & feaa_ally) & "_")
   *set combat_enemy_atk_auto false
   *gosub fight_sync_target_in
 *comment An extra_attack ability (3.4a) follows the first blow at the intercepting ally too, as it does at the player (fight_enemy_extra_attack). Not after a cast.
@@ -15069,6 +15084,16 @@ ${fes_banner}
       *else
         [b][👁️ ${combat_enemy_name} is Blinded (${cnt_eb} rounds)][/b]
       *line_break
+    *comment WITCH BOLT (Phase 2, 2026-12-19): an enemy holding the arc sends its 1d12 down it as a bonus action at the start of its turn, before it picks whom to
+    *comment fight, so a mark the zap drops is not attacked again (npc_witch_bolt_zap). Not while it cannot act: stunned, held, laughing, drowsy, asleep or spellbound.
+    *temp cnt_wb_p (("combat_enemy" & cnt_slot) & "_")
+    *temp cnt_wb_ok ((({(cnt_wb_p & "stunned")} <= 0) and ({(cnt_wb_p & "paralyzed")} <= 0)) and (({(cnt_wb_p & "laughing")} <= 0) and ({(cnt_wb_p & "hypnotized")} <= 0)))
+    *if ((cnt_wb_ok) and ((({(cnt_wb_p & "drowsy")} <= 0) and ({(cnt_wb_p & "asleep")} <= 0)) and (not((combat_player_surprise) and ({("combat_turn_first_pass_" & combat_current_turn_index)})))))
+      *gosub_scene combat_spells npc_witch_bolt_zap cnt_wb_p 0
+      *if (combat_player_can_die) and (hp_current <= 0)
+        *goto fight_player_died
+      *if (not(combat_player_can_die)) and (hp_current <= 1)
+        *goto fight_rescued
     *gosub_scene combat_ai find_intercepting_ally
     *comment A melee enemy picks its NEAREST opponent instead (choose_melee_enemy_target, combat_ai.txt): it overwrites combat_intercepting_ally and sets combat_enemy_goal_ally. Ranged enemies keep the line above as it was.
     *set combat_enemy_goal_ally 0
@@ -16064,6 +16089,13 @@ ${fes_banner}
     *if (combat_ally_heal_took_action)
       *set combat_turn_advanced_this_page true
       *goto cnt_ally_tail
+    *comment WITCH BOLT (Phase 2, 2026-12-19): an ally holding the arc sends its 1d12 down it as a bonus action (none after a Healing Word), then fights on.
+    *gosub_scene combat_spells npc_witch_bolt_zap (("combat_ally" & cnt_slot) & "_") cnt_slot
+    *if (combat_npc_bolt_dropped)
+      *set combat_turn_advanced_this_page true
+      *gosub fight_check_all_dead
+      *if (combat_all_enemies_dead)
+        *goto fight_victory
     *comment HELP (3.3): an ally on the player's tile, above half its hit points, spends its turn on the player when they are Dazed, Off-Balance or Restrained.
     *temp cnt_h_hp {(("combat_ally" & cnt_slot) & "_hp")}
     *temp cnt_h_max {(("combat_ally" & cnt_slot) & "_max_hp")}

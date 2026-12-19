@@ -719,6 +719,12 @@
       "resolution": "save"
     },
     {
+      "id": "witch_bolt",
+      "name": "Witch Bolt",
+      "level": 1,
+      "resolution": "attack"
+    },
+    {
       "id": "blindness",
       "name": "Blindness",
       "level": 2,

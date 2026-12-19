@@ -1,0 +1,53 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 5602,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_spell_1_override": "witch_bolt",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Fall back"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_enemy1_concentrating",
+    "combat_enemy1_bolt_target",
+    "combat_enemy1_cast_uses_1"
+  ],
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): the hedge-mage's Witch Bolt hits and the arc holds; the player falls back to Long Range, out of the spell's reach, so at the caster's next turn the arc snaps and its concentration ends.",
+  "expect": {
+    "vars": {
+      "hp_current": 110,
+      "combat_enemy1_concentrating": "none",
+      "combat_enemy1_bolt_target": "",
+      "combat_enemy1_cast_uses_1": 0
+    },
+    "text": [
+      "arc holds | Concentration",
+      "The arc between you and Hedge-Mage snaps"
+    ]
+  }
+}

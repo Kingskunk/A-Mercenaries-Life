@@ -249,7 +249,16 @@ The designer's rules for this pass: no 3rd-level spells yet (Fireball, Hypnotic 
 - AI: an enemy caster aims at the player unless an ally is fighting it, and an ally only at the enemy it fights; spot spells do not count how many they would catch. Not changed.
 - **Ally healing (the designer: "Build it this way", 2026-12-19):** `ally_try_heal` (combat_spells.txt), the twin of `enemy_try_heal`, runs at the start of an ally's action, after the lost-turn checks and the waking of a sleeper and before HELP. An ally with Cure Wounds or Healing Word left heals the most hurt of the player's side below half HP (the player, another living ally or itself) within the spell's reach (Cure Wounds: the same lane position); the player wins a tie. The amount is the dice plus the ally's casting modifier. Healing Word leaves it the rest of its turn; Cure Wounds takes it. A downed ally is not brought back. A Chilled player regains nothing. Lines in `flavor_ally_heal_player` (you) and `flavor_npc_heal` (an ally); kept per slot per page (`combat_allyN_heal_page`). Six scripts (`ally_heal_*`), three in test_combat_vfx.js.
 
-**Still to do in Phase 2:** Witch Bolt; then Cloud of Daggers; then Heat Metal and Command. Questions 3 to 7 above are still open.
+**Witch Bolt (the designer: "witch bolt first then smarter targeting after", 2026-12-19; question 4 answered with the 2024 rule as the default):**
+
+- Marked. The first cast is the attack shape (2d12 lightning), with lines in `flavor_npc_witch_bolt` and `flavor_npc_ally_witch_bolt`. Hit or miss, the caster concentrates and keeps its mark (`npc_witch_bolt_begin`, combat_spells.txt: `combat_<side>N_bolt_target` and `_bolt_round`), and a banner says the arc holds.
+- **The zap** (`npc_witch_bolt_zap`): on each of the caster's later turns, as its bonus action, 1d12 lightning at the mark with no roll, then the rest of its turn. An enemy's runs at the start of its turn, before it picks whom to fight (so a mark it drops is not attacked again), and not while it is stunned, held, laughing, drowsy, asleep or spellbound; an ally's runs after its heal step. One bonus action a turn: a Healing Word and a zap never share a turn. Damage meets the mark's defenses, a foe's Undead Fortitude, and the concentration saves; it can drop the player (fight_player_died / fight_rescued), an ally (down) or a foe (the ally side checks for a win). Kept per caster per page.
+- **The spell ends** when the mark is down or out of the spell's medium reach at the caster's turn (the player is told "The arc between you and X snaps"), or when the caster's concentration ends.
+- **AI:** a caster holding the arc does not cast Witch Bolt again.
+- Four scripts (`npc_spell_witch_bolt_*`, `ally_caster_witch_bolt`); test_combat_vfx.js covers two.
+- Seen, not changed: an ally's damage spell shows its visual twice for one cast (`resolve_ally_cast_damage`'s own call and `CombatAudio.attack`'s).
+
+**Still to do in Phase 2:** smarter targeting (plan first, the designer's next pick); then Cloud of Daggers; then Heat Metal and Command. Questions 5 to 7 above are still open.
 
 ---
 

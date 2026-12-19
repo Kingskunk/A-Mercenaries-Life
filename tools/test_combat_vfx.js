@@ -216,7 +216,10 @@ for (const [name,id,targets] of [
   // Ally healing (2026-12-19): from the ally to the player, to another ally, and to itself.
   ["ally_heal_player_healing_word","healing_word","0"],
   ["ally_heal_other_ally","healing_word","2"],
-  ["ally_heal_cure_wounds_takes_turn","cure_wounds","0"]
+  ["ally_heal_cure_wounds_takes_turn","cure_wounds","0"],
+  // Witch Bolt from NPCs (2026-12-19): the cast, then a zap down the arc on each later turn.
+  ["npc_spell_witch_bolt_at_player","witch_bolt","000"],
+  ["ally_caster_witch_bolt","witch_bolt","111"]
 ]) {
   audio.resume({page_id:-1});
   queued.length=0;
