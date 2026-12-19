@@ -275,14 +275,47 @@
       alive = next;
     }
     t.done = true;
+    // The winner gives Bellamy a name for the oak. Keep .named as the original
+    // seeded status so a win never adds a fighter to the betting slate.
+    var winner = F[t.champion];
+    if (!winner.player && !winner.name) {
+      var identity = championIdentity(a, seed, F.map(function (f) { return f.name; }).concat(opts.playerName));
+      winner.name = identity.full;
+      winner.gender = identity.gender;
+    }
     return t;
+  }
+
+  // A separate, repeatable draw for the season, independent of the bracket rolls.
+  function championIdentity(a, seed, used) {
+    var G = root.NameGen;
+    for (var i = 0; i < 100; i++) {
+      var s = mix(seed, 2000 + i);
+      var person = G.make(G.pickRace(s, a.nameSetting), "any", "any", s);
+      if (used.indexOf(person.full) < 0) return person;
+    }
+    throw new Error("ArenaTourney: no unused champion name");
+  }
+
+  // Older saves recorded an article and a role. Only repair that exact form.
+  // Use the saved slate, since the rival can change after the purse is paid.
+  function repairChampion(stats, p, arena) {
+    var old = stats[p + "champ_name"];
+    if (!old || stats[p + "champ_player"] === true || stats[p + "champ_player"] === "true") return;
+    var a = settingsOf(arena);
+    if (!a.kinds.concat(a.house).some(function (k) { return old === article(lower(k.label)); })) return;
+    var used = [stats.name];
+    for (var i = 1; i <= 9; i++) used.push(stats[p + "bname_" + i]);
+    var full = championIdentity(a, Number(stats[p + "seed"]), used).full;
+    stats[p + "champ_name"] = full;
+    if (stats[p + "champ"] === old) stats[p + "champ"] = full;
   }
 
   // A fighter's name, or their kind's label for an unnamed one; "You" for the player.
   function label(t, id) {
     var f = t.field[id];
     if (f.player) return "You";
-    return f.named ? f.name : f.label;
+    return f.name || f.label;
   }
 
   // The player's match this round, with fight-ready entries for teammates and foes. Unnamed fighters who share a label in one match are
@@ -319,7 +352,7 @@
     var last = t.rounds[t.rounds.length - 1], ids = [];
     if (t.done) ids = [t.champion];
     else last.matches.forEach(function (m) { ids = ids.concat(m.a, m.b); });
-    var named = ids.filter(function (id) { return t.field[id].named || id === 0; }).sort(byRating(t.field));
+    var named = ids.filter(function (id) { return t.field[id].name || t.field[id].player; }).sort(byRating(t.field));
     return { named: named.map(function (id) { return label(t, id); }), others: ids.length - named.length, total: ids.length };
   }
 
@@ -353,7 +386,7 @@
     ids.slice().sort(byRating(F)).forEach(function (id) {
       var f = F[id];
       if (f.player) return;
-      if (f.named) { named.push(f.name); return; }
+      if (f.name) { named.push(f.name); return; }
       var l = lower(f.label);
       if (!counts[l]) { counts[l] = 0; order.push(l); }
       counts[l]++;
@@ -380,7 +413,7 @@
     var a = settingsOf(arena), nem = String(stats[p + "nem_name"] || "");
     var res = String(stats[p + "res"] || "").replace(/[^WL]/g, "");
     var spec = stats[p + "spectator"] === true || stats[p + "spectator"] === "true";
-    var t = run(a, Number(stats[p + "seed"]), { level: Number(stats[p + "level"]) || 1, nemesis: nem ? { name: nem } : null, spectator: spec }, res);
+    var t = run(a, Number(stats[p + "seed"]), { playerName: stats.name, level: Number(stats[p + "level"]) || 1, nemesis: nem ? { name: nem } : null, spectator: spec }, res);
     var F = t.field, n = a.teams.length, rv = t.rival, i;
     stats[p + "rounds"] = n;
     stats[p + "round"] = t.round;
@@ -449,9 +482,9 @@
     // The end: the champion, the runner-up and where the player finished.
     stats[p + "champ"] = ""; stats[p + "runner"] = ""; stats[p + "champ_player"] = false; stats[p + "place"] = "";
     if (t.done) {
-      var champLabel = function (id) { var f = F[id]; return f.player ? "" : (f.named ? f.name : article(lower(f.label))); };
-      stats[p + "champ"] = champLabel(t.champion);
-      stats[p + "runner"] = champLabel(t.runnerUp);
+      var runner = F[t.runnerUp];
+      stats[p + "champ"] = F[t.champion].name;
+      stats[p + "runner"] = runner.player ? "" : (runner.name || article(lower(runner.label)));
       stats[p + "champ_player"] = !t.spectator && t.champion === 0;
       stats[p + "place"] = t.spectator ? "watched" : (t.champion === 0 ? "champion" : (t.runnerUp === 0 ? "second" : (t.semiLosers.indexOf(0) >= 0 ? "semi" : "out")));
     }
@@ -624,6 +657,13 @@
       var s = k + 1, q = "combat_ally" + s + "_", kd = kindOf(A, e.kind) || {};
       var caster = isCaster({ type: e.type, caster: kd.caster }), shooter = isRanged(e);
       var type = kd.allyType || (caster ? "hedge_mage" : (shooter ? "archer" : "guard"));
+      // Swordsmen, spearmen and veterans share guard stats but keep their own special moves.
+      stats[q + "ability_role"] = e.type;
+      var template = catalogOf(e.type), moves = template && template.abilities || [];
+      for (var place = 1; place <= 3; place++) {
+        stats[q + "ability_" + place + "_override"] = moves[3 - place] || "none";
+        stats[q + "ability_uses_" + place + "_override"] = 0;
+      }
       stats["combat_ally_lib_" + s] = type;
       stats[q + "name_override"] = e.name;
       stats[q + "epithet_override"] = epithet(e);
@@ -652,5 +692,5 @@
   }
 
   root.ArenaTourney = { ARENAS: ARENAS, run: run, validate: validate, label: label, playerMatch: playerMatch, fighterStats: fighterStats, standing: standing, roll: roll,
-    toStats: toStats, setFight: setFight, loadout: loadout, spellPool: spellPool, record: record, describe: describe, roundName: roundName, odds: odds, money: money };
+    repairChampion: repairChampion, toStats: toStats, setFight: setFight, loadout: loadout, spellPool: spellPool, record: record, describe: describe, roundName: roundName, odds: odds, money: money };
 })(typeof window !== "undefined" ? window : global);

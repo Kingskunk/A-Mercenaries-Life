@@ -490,11 +490,12 @@ button#statSidebar .turnRow,
   white-space: nowrap;
 }
 
-#csTip:has(.enemySheet) {
+#csTip:has(.combatantSheet) {
   width: 322px; max-width: none; white-space: normal; overflow-wrap: anywhere;
   padding: 12px 14px; border-color: var(--ch-bad);
 }
-#csTip .enemySheet .tHd { font-size: 16px; line-height: 1.25; max-width: none; margin: 0; }
+#csTip:has(.allySheet) { border-color: var(--ch-good); }
+#csTip .combatantSheet .tHd { font-size: 16px; line-height: 1.25; max-width: none; margin: 0; }
 #csTip .eIdentity { margin-top: 2px; color: var(--ch-brass); font-weight: 600; }
 #csTip .eStats {
   display: flex; justify-content: space-between; gap: 8px; padding: 8px 0;
@@ -508,10 +509,10 @@ button#statSidebar .turnRow,
 #csTip .eRow b { color: var(--ch-brass); }
 #csTip .eRow.weak b { color: var(--ch-good); }
 #csTip .eRow.active { margin-top: 7px; color: var(--ch-info); }
-#csTip .enemySheet .tGrid {
+#csTip .combatantSheet .tGrid {
   grid-template-columns: repeat(3, 1fr); margin: 0; padding: 9px 0 0; border: 0; gap: 5px 8px;
 }
-#csTip .enemySheet .tAb { white-space: nowrap; }
+#csTip .combatantSheet .tAb { white-space: nowrap; }
 #csTip.on { opacity: 1; }
 #csTip .tHd {                    /* the combatant's name */
   font-weight: 700;
@@ -1258,7 +1259,7 @@ button#statSidebar .turnRow,
     var buffer = temp ? '<i style="width:' + Math.min(100, 100 * temp / Math.max(1, max)) + '%"></i>' : "";
     var friendlyOn = isTruthy(s.combat_friendly_targeting_active);
     if (linkKey === key) cls += " isLinked";
-    if (actingNextKey === key) cls += " isNext";
+    if (!o.down && actingNextKey === key) cls += " isNext";
     if (o.down) {
       cls += " isDown";
     } else if (o.kind === "enemy") {
@@ -1300,18 +1301,22 @@ button#statSidebar .turnRow,
     var m = /^(.*\S)\s*\(([^()]+)\)$/.exec(String(name || ""));
     return m ? "<b>" + esc(m[2]) + "</b> \u00b7 " + esc(m[1]) : esc(name);
   }
-  // Downed enemies stay on their tile, greyed, so a fight's shape is still readable after a kill.
+  // Add fallen combatants only to the display. Movement and targeting use laneOccupants.
   function stageOccupants(s, pos) {
-    var out = laneOccupants(s, pos), cap = Number(s.combat_enemy_slot_cap) || 0;
-    for (var i = 1; i <= cap; i++) {
-      // An unused slot carries the name "none" and no HP; only a real combatant that was knocked down is drawn.
-      var name = fmt(s["combat_enemy" + i + "_name"]);
-      // A reinforcement still on its way (combat.txt REINFORCEMENTS) is not on the field at all yet.
-      if (String(s["combat_enemy" + i + "_out"] || "") === "reserve") continue;
-      if (name && String(name).toLowerCase() !== "none" && (Number(s["combat_enemy" + i + "_max_hp"]) || 0) > 0 && (Number(s["combat_enemy" + i + "_hp"]) || 0) <= 0 && Number(s["combat_enemy" + i + "_position"]) === pos) {
-        out.push({ kind: "enemy", slot: i, chip: String(i), name: name, hp: 0, max: Number(s["combat_enemy" + i + "_max_hp"]) || 0, down: true });
+    var out = laneOccupants(s, pos);
+    function addDown(kind) {
+      var prefix = "combat_" + kind, cap = Number(s[prefix + "_slot_cap"]) || 0;
+      for (var i = 1; i <= cap; i++) {
+        var p = prefix + i + "_";
+        if (Number(s[p + "position"]) !== pos || s[p + "out"] === "reserve") continue;
+        var max = Number(s[p + "max_hp"]), name = fmt(s[p + "name"]);
+        if (!(max > 0 && Number(s[p + "hp"]) <= 0) || !name || String(name).toLowerCase() === "none") continue;
+        out.push({ kind: kind, slot: i, chip: kind === "ally" ? String.fromCharCode(64 + i) : String(i),
+          name: name, hp: 0, max: max, down: true });
       }
     }
+    addDown("enemy");
+    addDown("ally");
     return out;
   }
   function battleStageHtml(s) {
@@ -2140,7 +2145,7 @@ button#statSidebar .turnRow,
           // Temporary hit points (2026-12-11, both sides): "12/20 +10" while a combatant holds some.
           var cThp = Number(s[pfx + slot + "_temp_hp"]) || 0;
           var cHpTxt = cHp + "/" + cMax + (cThp > 0 && cHp > 0 ? " +" + cThp : "");
-          var cDead = kind === "enemy" && cHp <= 0;
+          var cDead = cHp <= 0;
           var cPicked = kind === "enemy" && !cDead && chosen === slot;
           var cPct = cMax > 0 ? Math.max(0, Math.min(100, Math.round(100 * cHp / cMax))) : 0;
           var cBar = " style=\"--hp: " + cPct + "%\"";
@@ -2153,7 +2158,7 @@ button#statSidebar .turnRow,
           var cRangeTag = cDead ? "" : " <span class=\"rangeTag\" data-tip=\"Distance from you\">(" +
             rangeTierName(cEffRange, s) + ")</span>";
           var cTerrain = cDead ? "" : combatantTerrainHtml(s, kind, slot);
-          var cSub = combatantSubLine(s, kind, slot);
+          var cSub = cDead ? "" : combatantSubLine(s, kind, slot);
           // Magic Missile dart allocation (2026-09-28): a "(N)" prefix on any enemy with darts currently
           // assigned, live while combat_mm_targeting_active -- the click handler (assignMultiTargetDart)
           // writes combat_mm_darts_<slot> directly, and this poll (renderStatSidebar runs every 400ms
@@ -2182,8 +2187,7 @@ button#statSidebar .turnRow,
             rows += "<button type=\"button\" class=\"statRow turnRow" + (cPicked ? " turnRowPicked" : "") +
               "\" data-target=\"" + slot + "\"" + cBar + combatantAttr(kind, slot) + "><span>" + cNameHtml + "</span><span>" + cHpTxt + "</span></button>";
           } else {
-            // A downed enemy still gets the card: its AC/Atk/abilities are what tell you whether the
-            // remaining target is worth finishing, and a dead row that shows nothing reads as broken.
+            // Keep the hover card available for both sides after they leave the fight.
             rows += "<div class=\"statRow turnRow" + (cDead ? " turnRowDead" : "") + "\"" + cBar + combatantAttr(kind, slot) + "><span>" + cNameHtml +
               "</span><span>" + (cDead ? outLabel(s, kind, slot) : cHpTxt) + "</span></div>";
           }
@@ -2205,7 +2209,7 @@ button#statSidebar .turnRow,
         // commit-and-chase only ever fires for someone not already engaged with their default target, so this
         // stays a true read of "currently at range 0 with you" without needing the chase-aware value here.
         var arange = Number(s[apfx + aslot + "_range"]) || 0;
-        var alive = akind === "ally" || (Number(s[apfx + aslot + "_hp"]) || 0) > 0;   // allies carry no downed state
+        var alive = (Number(s[apfx + aslot + "_hp"]) || 0) > 0;
         if (!alive) continue;
         if (akind === "enemy" && arange <= 0) engaged.push(fmt(s["combat_enemy" + aslot + "_name"]) || "Enemy");
         var aDispRange = akind === "ally" ? allyDistanceToPlayer(s, aslot) : effectiveRange(s, akind, aslot);
@@ -2732,7 +2736,8 @@ button#statSidebar .turnRow,
     if (kind === "ally" && isTruthy(s[p + "dodging"])) add("Covering up", "\u21af", "good", "Covering up: attacks on it have disadvantage");
     var cc = concentrationOf(s, p);
     if (cc) add("Concentrating", "❂", "gold", "Concentrating on " + cc);
-    if (kind !== "enemy") return out;
+    if (kind === "ally" && isTruthy(s[p + "atk_disadv"])) add("Disadvantage", "\u25bc", "cold", "Its next attack has disadvantage");
+    if (Number(s[p + "grappled"]) > 0) add("Grappled", "\u2297", "fear", "Grappled: cannot move");
     slot = Number(slot);
     if ((Number(s[p + "restrained"]) || 0) > 0) add("Restrained", "\u2297", "good", "Restrained: held fast by thorny vines");
     if ((Number(s[p + "outlined"]) || 0) > 0) add("Outlined", "✧", "good", "Outlined: attacks against it have advantage");
@@ -2743,16 +2748,13 @@ button#statSidebar .turnRow,
     if ((Number(s[p + "laughing"]) || 0) > 0) add("Laughing", "☺", "good", "Laughing: Prone, loses its turns, no reactions; repeats its Wisdom save at the end of each turn");
     var bane = Number(s[p + "bane_expires_round"]) || 0;
     if (bane > 0 && bane >= round) add("Baned", "\u2198", "fear", "Bane: -1d4 on its attacks");
+    if (kind !== "enemy") return out;
     if (isTruthy(s.hex_active) && Number(s.hex_target_slot) === slot) add("Hexed", "\u2736", "fear", "Hex: your hits deal an extra 1d6 necrotic");
     if (Number(s.favored_foe_target_slot) === slot && (Number(s.favored_foe_expires_round) || 0) >= round) add("Marked", "\u25ce", "good", "Hunter's Mark: your weapon hits deal extra damage");
     if (isTruthy(s[p + "disadvantage"])) add("Disadvantage", "\u25bc", "cold", "Its next attack has disadvantage");
     if (isTruthy(s[p + "advantage"])) add("Advantage", "\u25b2", "fire", "Its next attack has advantage");
     return out;
   }
-  // Structured read of one combatant. Returns null when there is nothing honest to show (inert slot 0,
-  // a slot with no rolled scores), which is what keeps the card off rows it would only pad with lies.
-  // Allies only ever have a DEX (startup.txt:1679 is their one ability), so they get AC/Atk/damage and
-  // that single score rather than five fabricated zeroes.
   // What the sidebar's count on a foe means while a multi-target spell is being aimed (combat_mm_spell): darts, rays, beams, or (2026-12-09) a plain
   // mark for the spells that pick foes rather than share out shots (Cause Fear, Command, Hideous Laughter). n = 0 gives the tooltip's heading.
   window.mmTargetText = function (s, n) {
@@ -2781,43 +2783,38 @@ button#statSidebar .turnRow,
       return isFinite(v) ? v : null;
     }
     var abilities = [], i;
-    if (abilitiesRolled(p, s)) {
+    if (abilitiesRolled(p, s) || (kind === "ally" && s[p + "flavor_type"])) {
       for (i = 0; i < ABILITY_KEYS.length; i++) {
         var raw = Number(s[p + ABILITY_KEYS[i][0]]);
         if (isFinite(raw)) abilities.push({ label: ABILITY_KEYS[i][1], score: raw, mod: modFromScore(raw) });
       }
-    } else if (kind !== "enemy") {
-      // Allies only ever have a DEX (startup.txt:1679), so a 10 there is simply their real score and
-      // there is no "never rolled" to detect -- show it. An ENEMY in this state has all six at their
-      // declared 10s, which is the absence of data rather than a profile, so it shows nothing instead
-      // of a lone "DEX 10 (+0)" that reads as a real measurement.
-      var dex = num("dexterity");
-      if (dex !== null) abilities.push({ label: "DEX", score: dex, mod: modFromScore(dex) });
     }
     var sides = num("dmg_dice_sides"), bonus = num("dmg_bonus");
+    var out = num("hp") !== null && num("hp") <= 0 ? outLabel(s, kind, slot) : "";
     var info = {
-      enemyPrefix: kind === "enemy" ? p : null,
+      prefix: p, ally: kind === "ally",
       name: fmt(s[p + "name"]),
-      ac: num("ac"),
+      ac: kind === "enemy" && num("dazed") > 0 ? num("ac") - Math.max(0, Math.min(2, modFromScore(num("dexterity")))) : num("ac"),
       atk: num("atk_bonus"),
       dmg: sides === null ? null : (sides > 1 ? "1d" + sides : "") + (bonus ? modStr(bonus) : ""),
       hp: num("hp"), maxHp: num("max_hp"),
       abilities: abilities,
-      conditions: statusesOf(s, kind, slot).map(function (c) { return c.label; }),
-      extra: extraLines(s, kind, slot)
+      out: out,
+      conditions: out ? [] : statusesOf(s, kind, slot).map(function (c) { return c.label; }),
+      extra: out ? [] : extraLines(s, kind, slot)
     };
     return (info.ac !== null || info.atk !== null || info.dmg !== null || abilities.length) ? info : null;
   }
   // Every value is escaped: the name and epithets come from game data, and this is innerHTML.
   // Read resolved slots, including encounter overrides and expended uses. The
   // catalogue supplies display names only. Discovery messages stay in combat.txt.
-  function enemyCard(info, grid, s) {
-    var catalog = window.ENEMY_CATALOG || {}, p = info.enemyPrefix;
+  function combatantCard(info, grid, s) {
+    var catalog = window.ENEMY_CATALOG || {}, p = info.prefix;
     function get(k) { return s[p + k]; }
     function title(id) {
       return String(id || "").replace(/_/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
     }
-    var id = get("type_id") || get("flavor_type");
+    var id = get("ability_role") || get("type_id") || get("flavor_type");
     var template = (catalog.enemies || []).find(function (e) { return e.id === id; });
     var role = template ? template.name : title(id);
     if (id === "beast" || (!id && get("creature_type") === "beast")) {
@@ -2828,8 +2825,11 @@ button#statSidebar .turnRow,
       if (info.name === "Scarred Grey Alpha") role = "Wolf";
       if (info.name === "Solaine") role = "Werewolf";
     }
+    // Tournament swordsmen and spearmen share the guard template. It is not their role.
+    if (info.ally && !get("ability_role") && id === "guard" && s.scenery_combat_place === "harwick_arena") role = "";
     var identity = [role, [title(get("size")), title(get("creature_type"))].filter(Boolean).join(" "), title(get("weapon_type"))];
     if (role === info.name) identity.shift();
+    if (info.out) identity.unshift(info.out);
     function stat(label, value) {
       return value == null ? "" : '<div><small>' + label + '</small><strong>' + esc(value) + '</strong></div>';
     }
@@ -2852,6 +2852,7 @@ button#statSidebar .turnRow,
     function remaining(name, uses) {
       return name + (Number(uses) === 0 ? " (spent)" : Number(uses) > 0 ? " \u00d7" + uses : "");
     }
+    if (info.ally && Number(get("sneak_dice")) > 0) skills.push("Sneak Attack (" + get("sneak_dice") + "d6)");
     if (base) cantrips.push((spell(base) || {}).name || title(base));
     for (var i = 1; i <= 3; i++) {
       var a = get("ability_" + i), sp = get("cast_spell_" + i);
@@ -2862,13 +2863,26 @@ button#statSidebar .turnRow,
       }
       if (sp && sp !== base) {
         var data = spell(sp);
-        (data && data.level === 0 ? cantrips : spells).push(remaining(data && data.name || title(sp), get("cast_uses_" + i)));
+        var uses = get("cast_uses_" + i), label = data && data.name || title(sp);
+        if (info.ally && ((data && data.level === 0) || Number(uses) === 99)) cantrips.push(label);
+        else (data && data.level === 0 ? cantrips : spells).push(remaining(label, uses));
       }
     }
     var actions = row("Abilities", skills) + row("Cantrip", cantrips) + row("Spells", spells);
+    if (info.ally && (cantrips.length || spells.length)) {
+      var casting = [];
+      if (Number(get("cast_dc")) > 0) casting.push("Save DC " + get("cast_dc"));
+      if (Number.isFinite(Number(get("cast_atk_bonus")))) casting.push("Atk " + modStr(Number(get("cast_atk_bonus"))));
+      actions += row("Spellcasting", casting);
+    }
+    if (info.ally && get("sidearm_weapon_type")) {
+      actions += row("Sidearm", [title(get("sidearm_weapon_type")), "Atk " + modStr(Number(get("sidearm_atk_bonus"))),
+        "1d" + get("sidearm_dmg_dice_sides") + (Number(get("sidearm_dmg_bonus")) ? modStr(Number(get("sidearm_dmg_bonus"))) : "") + " " + get("sidearm_dmg_type")]);
+    }
+    if (!info.out && Number(get("temp_hp")) > 0) defenses += row("Temp HP", [get("temp_hp")]);
     var save = base && spell(base) && spell(base).resolution === "save";
     var damage = [info.dmg, get("dmg_type")].filter(Boolean).join(" ");
-    return '<div class="enemySheet"><div class="tHd">' + esc(info.name) + '</div>' +
+    return '<div class="combatantSheet' + (info.ally ? " allySheet" : "") + '"><div class="tHd">' + esc(info.name) + '</div>' +
       '<div class="eIdentity">' + identity.filter(Boolean).map(esc).join(" &middot; ") + '</div>' +
       '<div class="eStats">' + stat("HP", info.maxHp ? info.hp + "/" + info.maxHp : info.hp) + stat("AC", info.ac) +
       (save ? stat("Save DC", get("cast_dc")) : stat("Atk", info.atk === null ? null : modStr(info.atk))) +
@@ -2879,11 +2893,6 @@ button#statSidebar .turnRow,
       row("Active", info.conditions, "active") + info.extra.join("") + '</div>';
   }
   function tipHtml(info) {
-    var meta = [];
-    if (info.hp !== null && info.maxHp) meta.push("<b>HP</b> " + esc(info.hp) + "/" + esc(info.maxHp));
-    if (info.ac !== null) meta.push("<b>AC</b> " + esc(info.ac));
-    if (info.atk !== null) meta.push("<b>Atk</b> " + esc(modStr(info.atk)));
-    if (info.dmg) meta.push("<b>DMG</b> " + esc(info.dmg));
     var grid = "";
     for (var i = 0; i < info.abilities.length; i++) {
       var a = info.abilities[i];
@@ -2891,12 +2900,7 @@ button#statSidebar .turnRow,
       grid += "<div class=\"tAb\"><b>" + esc(a.label) + "</b><s>" + esc(a.score) +
               "</s><i class=\"" + cls + "\">(" + esc(modStr(a.mod)) + ")</i></div>";
     }
-    if (info.enemyPrefix) return enemyCard(info, grid, window.stats);
-    return "<div class=\"tHd\">" + esc(info.name) + "</div>" +
-           (meta.length ? "<div class=\"tMeta\">" + meta.join("&nbsp;&nbsp;·&nbsp;&nbsp;") + "</div>" : "") +
-           (grid ? "<div class=\"tGrid\">" + grid + "</div>" : "") +
-           (info.conditions.length ? "<div class=\"tCond\">" + esc(info.conditions.join(", ")) + "</div>" : "") +
-           (info.extra && info.extra.length ? info.extra.join("") : "");
+    return combatantCard(info, grid, window.stats);
   }
   // The card is rebuilt on hover from window.stats, so the row only carries a "which combatant" pointer
   // rather than a blob of HTML in an attribute that would have to be re-escaped every 400ms.
@@ -2934,7 +2938,7 @@ button#statSidebar .turnRow,
     // Fit even a fully equipped caster on short screens. A hover card cannot scroll.
     t.style.transform = "";
     var r = t.getBoundingClientRect();
-    if (t.querySelector(".enemySheet")) {
+    if (t.querySelector(".combatantSheet")) {
       var scale = Math.min(1, (window.innerHeight - 16) / r.height, (window.innerWidth - 16) / r.width);
       if (scale < 1) {
         t.style.transformOrigin = "top left";

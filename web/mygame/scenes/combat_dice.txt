@@ -305,6 +305,11 @@
     *set {(("combat_enemy" & adp_slot) & "_temp_hp")} (adp_thp - adp_soak)
     *set combat_packet_damage - adp_soak
     *set combat_packet_suffix "${combat_packet_suffix} | 🛡️ ${adp_soak} to temp HP"
+*comment Any damage that passes an enemy's defenses consumes Off-Balance, including spells and bleed ticks.
+*if ((adp_slot > 0) and (combat_packet_damage > 0))
+  *temp adp_target (("combat_enemy" & adp_slot) & "_")
+  *if ({(adp_target & "off_balance")} > 0)
+    *gosub condition_end adp_target "off_balance"
 *comment TEMP HP on an ally (2026-12-11): the same, from combat_allyN_temp_hp (a Heroism Potion or Fortifying Tonic handed over). Every ally damage path comes through here with slot 0.
 *comment Each ally slot is named outright, not built from adp_prefix: the quicktest walks this with the player's prefix too, where no temp_hp field exists.
 *if ((adp_slot = 0) and (combat_packet_damage > 0))
@@ -1589,6 +1594,11 @@ ${combat_player_dmg_roll_banner}
       *else
         *set cea_post_ward (cea_post_ward - arcane_ward_hp)
         *set arcane_ward_hp 0
+    *comment Report absorption on the hit line only. Keep the damage roll and reaction checks unchanged.
+    *if (cea_post_ward < combat_enemy_dmg_dealt)
+      *temp cea_ward_absorbed (combat_enemy_dmg_dealt - cea_post_ward)
+      *set combat_incoming_dmg_suffix "${combat_incoming_dmg_suffix} | Arcane Ward absorbed ${cea_ward_absorbed}"
+    *temp cea_temp_before temp_hp
     *if (temp_hp > 0)
       *if (temp_hp >= cea_post_ward)
         *set temp_hp - cea_post_ward
@@ -1598,6 +1608,9 @@ ${combat_player_dmg_roll_banner}
         *set hp_current - cea_overflow
     *else
       *set hp_current - cea_post_ward
+    *if (temp_hp < cea_temp_before)
+      *temp cea_temp_absorbed (cea_temp_before - temp_hp)
+      *set combat_incoming_dmg_suffix "${combat_incoming_dmg_suffix} | Temp HP absorbed ${cea_temp_absorbed} (${temp_hp} left)"
     *comment Taking damage gives away a hidden player (combat_player_hidden, startup.txt), unless the player is invisible (the spell; only lost concentration ends that).
     *if (not(combat_player_invisible))
       *set combat_player_hidden false
@@ -1748,6 +1761,9 @@ ${combat_player_dmg_roll_banner}
     *comment A stunned ally is easy to hit (2026-11-03, RAW), the same as a stunned player.
     *if ({(reao_ap & "stunned")} > 0)
       *set combat_enemy_advantage true
+    *temp reao_poisoned ({(("combat_enemy" & combat_active_target) & "_poisoned")} > 0)
+    *if (reao_poisoned)
+      *set combat_enemy_disadvantage true
     *temp reao_atk_blinded false
     *gosub condition_has (("combat_enemy" & combat_active_target) & "_") "blinded"
     *if (condition_result)
@@ -1842,6 +1858,8 @@ ${combat_player_dmg_roll_banner}
         *set reao_roll reao_roll_2
       *if (reao_pinned)
         *set reao_adv_label " (Disadvantage — in reach)"
+      *elseif (reao_poisoned)
+        *set reao_adv_label " (Disadvantage - Poisoned)"
       *elseif (reao_atk_blinded)
         *set reao_adv_label " (Disadvantage — Blinded)"
       *elseif (reao_atk_restrained)
@@ -2241,6 +2259,12 @@ ${combat_player_dmg_roll_banner}
 *params cae_distance cae_slot cae_tag
 *set combat_edge_adv false
 *set combat_edge_label ""
+*if ({(("combat_enemy" & cae_slot) & "_off_guard")} > 0)
+  *set combat_edge_adv true
+  *set combat_edge_label "Off-Guard"
+*if ({(("combat_enemy" & cae_slot) & "_off_balance")} > 0)
+  *set combat_edge_adv true
+  *set combat_edge_label "Off-Balance"
 *comment Prone (3.9a, BG3): advantage from within 10 ft, so Engaged only (it was Close or Engaged).
 *temp cae_prone {(("combat_enemy" & cae_slot) & "_prone")}
 *if ((cae_prone) and (cae_distance <= 0))
@@ -2327,8 +2351,41 @@ ${combat_player_dmg_roll_banner}
   *goto ally_sneak_beside_loop
 *return
 
+*comment Reactions enter resolve_ally_attack for one ordinary strike. Only the
+*comment ally's weapon action can choose a variant or generate a follow-up.
 *label resolve_ally_attack
-*params raa_a_slot raa_e_slot
+*params reaction_a reaction_e
+*gosub ally_strike reaction_a reaction_e "reaction"
+*return
+
+*label ally_weapon_action
+*params awa_a awa_e
+*temp awa_p (("combat_ally" & awa_a) & "_")
+*temp awa_ep (("combat_enemy" & awa_e) & "_")
+*gosub ally_strike awa_a awa_e "primary"
+*set combat_ally_break_deferred true
+*gosub_scene combat_prose fight_narrate_ally_attack "ally" awa_a "enemy" awa_e combat_ally_atk_hit
+*set combat_ally_break_deferred false
+*set combat_ally_atk_used_sidearm false
+*if (not({(awa_p & "extra_page")} = page_id))
+  *if (({(awa_p & "hp")} <= 0) or ({(awa_ep & "hp")} <= 0))
+    *return
+  *gosub_scene combat_abilities ally_find_ability awa_p "extra_attack"
+  *if (ally_ability_place = 0)
+    *return
+  *if ((ability_fact_weapon = "offhand") and ({(awa_p & "range")} > 0))
+    *return
+  *gosub_scene combat_abilities ally_spend_ability awa_p ally_ability_place
+*line_break
+*gosub ally_strike awa_a awa_e "extra"
+*set combat_ally_break_deferred true
+*gosub_scene combat_prose fight_narrate_ally_attack "ally" awa_a "enemy" awa_e combat_ally_atk_hit
+*set combat_ally_break_deferred false
+*set combat_ally_atk_used_sidearm false
+*return
+
+*label ally_strike
+*params raa_a_slot raa_e_slot raa_mode
 *temp raa_ap (("combat_ally" & raa_a_slot) & "_")
 *temp raa_ep (("combat_enemy" & raa_e_slot) & "_")
 *temp raa_name {(raa_ap & "name")}
@@ -2342,7 +2399,28 @@ ${combat_player_dmg_roll_banner}
 *temp raa_already_locked {raa_lockname}
 *temp raa_atk_bannername (("combat_ally_atk_banner_" & raa_a_slot))
 *temp raa_dmg_bannername (("combat_ally_dmg_banner_" & raa_a_slot))
+*if (raa_mode = "extra")
+  *set raa_already_locked ({(raa_ap & "extra_page")} = page_id)
+  *set raa_atk_bannername (raa_ap & "extra_atk")
+  *set raa_dmg_bannername (raa_ap & "extra_dmg")
+  *if (raa_already_locked)
+    *set combat_ally_atk_hit {(raa_ap & "extra_hit")}
+    *set combat_ally_blow_blocked {(raa_ap & "extra_blocked")}
+    *set combat_ally_atk_used_sidearm {(raa_ap & "extra_sidearm")}
 *if (not(raa_already_locked))
+  *temp raa_move ""
+  *temp raa_condition ""
+  *temp raa_icon ""
+  *temp raa_override_sides 0
+  *temp raa_override_type ""
+  *temp raa_override_bonus 0
+  *temp raa_offhand false
+  *if (raa_mode = "extra")
+    *set raa_move ability_fact_name
+    *if (ability_fact_weapon = "offhand")
+      *set raa_offhand true
+      *set raa_override_sides ability_fact_dmg_dice_sides
+      *set raa_override_type ability_fact_dmg_type
   *temp raa_weapon {(raa_ap & "weapon_type")}
   *temp raa_range {(raa_ap & "range")}
   *comment Quick-draw (2026-09-29, Ranged-AI plan §4.4): a RANGED ally at range 0 attacks with its sidearm
@@ -2385,6 +2463,23 @@ ${combat_player_dmg_roll_banner}
     *temp raa_atk_bonus {(raa_ap & "sidearm_atk_bonus")}
   *else
     *temp raa_atk_bonus {(raa_ap & "atk_bonus")}
+  *if ((raa_mode = "primary") and (not(raa_knifed)))
+    *gosub_scene combat_abilities ally_find_ability raa_ap "attack_variant"
+    *if (ally_ability_place > 0)
+      *temp raa_chance 0
+      *rand raa_chance 1 100
+      *if (raa_chance <= ability_fact_chance)
+        *set raa_move ability_fact_name
+        *set raa_condition ability_fact_cond_name
+        *set raa_icon ability_fact_cond_icon
+        *set raa_override_sides ability_fact_dmg_dice_sides
+        *set raa_override_type ability_fact_dmg_type
+        *set raa_override_bonus ability_fact_dmg_bonus
+        *if (not(ability_fact_full_atk))
+          *set raa_atk_bonus (raa_atk_bonus - {(raa_ap & "dmg_bonus")})
+        *gosub_scene combat_abilities ally_spend_ability raa_ap ally_ability_place
+  *if (not(raa_move = ""))
+    *set raa_name "${raa_name} (${raa_move})"
   *temp raa_roll 0
   *rand raa_roll 1 20
   *temp raa_adv_label ""
@@ -2422,6 +2517,8 @@ ${combat_player_dmg_roll_banner}
       *set raa_adv_label " (Disadvantage — ${raa_next_name})"
   *comment Advantage from the target (prone/stunned/restrained/greased/blinded, combat_attack_edge): it takes the better of two d20s, and cancels disadvantage above if both apply.
   *gosub combat_attack_edge raa_range raa_e_slot ""
+  *if ({(raa_ep & "off_guard")} > 0)
+    *gosub condition_end raa_ep "off_guard"
   *comment WOLF HEART (the Wild Heart's Rage of the Wilds, 2026-11-21): while the player rages with it, an ally's attack has advantage on a foe within 5 ft of the player (Engaged with them, its range 0).
   *gosub ally_wolf_heart_edge raa_e_slot
   *if (combat_edge_adv)
@@ -2449,6 +2546,9 @@ ${combat_player_dmg_roll_banner}
     *set raa_total - raa_bane_die
     *set raa_bane_str " -${raa_bane_die} (Bane)"
   *temp raa_base_target_ac {(raa_ep & "ac")}
+  *if ({(raa_ep & "dazed")} > 0)
+    *gosub dazed_ac_penalty raa_ep
+    *set raa_base_target_ac - combat_dazed_ac_penalty
   *temp raa_target_ac raa_base_target_ac
   *set combat_cover_ranged_defense_bonus 0
   *set combat_cover_ranged_defense_label ""
@@ -2505,6 +2605,10 @@ ${combat_player_dmg_roll_banner}
     *if (raa_knifed)
       *set raa_sides {(raa_ap & "sidearm_dmg_dice_sides")}
       *set raa_dmg_bonus {(raa_ap & "sidearm_dmg_bonus")}
+    *if (raa_override_sides > 0)
+      *set raa_sides raa_override_sides
+      *if (not(raa_offhand))
+        *set raa_dmg_bonus raa_override_bonus
     *temp raa_crit_tag ""
     *temp raa_dmg_str ""
     *if (raa_crit)
@@ -2529,7 +2633,7 @@ ${combat_player_dmg_roll_banner}
     *comment on someone else's turn. A critical hit doubles the dice. Same damage type as the weapon, so it rides in the weapon's packet.
     *temp raa_sneak_n {(raa_ap & "sneak_dice")}
     *temp raa_sneak_str ""
-    *if (raa_sneak_n > 0)
+    *if ((raa_sneak_n > 0) and (not(raa_mode = "extra")))
       *temp raa_eff_adv ((combat_edge_adv) and (not(raa_dis)))
       *temp raa_eff_dis ((raa_dis) and (not(combat_edge_adv)))
       *temp raa_sneak_ok raa_eff_adv
@@ -2555,6 +2659,8 @@ ${combat_player_dmg_roll_banner}
     *if (raa_knifed)
       *set raa_type {(raa_ap & "sidearm_dmg_type")}
     *comment AN ENEMY'S ARMOR OF AGATHYS (3.9a 5): a melee hit while its temp HP lasts (read before the blow soaks them) brings the cold back on the ally.
+    *if (raa_override_sides > 0)
+      *set raa_type raa_override_type
     *temp raa_agathys 0
     *if (({(raa_ep & "temp_hp")} > 0) and ((raa_knifed) or (not({(raa_ap & "weapon_type")} = "ranged"))))
       *set raa_agathys {(raa_ep & "agathys")}
@@ -2579,8 +2685,30 @@ ${combat_player_dmg_roll_banner}
       *set raa_dmg_after - raa_enf
       *set raa_dmg_tag "${raa_dmg_tag} (-${raa_enf} Enfeebled)"
     *set {(raa_dmg_bannername)} "[b][🎲 ${raa_name} Damage${raa_crit_tag}: ${raa_dmg_str} ${raa_dmg_bonus_str}${raa_sneak_str} = ${raa_dmg_total}${raa_dmg_tag}][/b]"
-    *set combat_ally_dmg_dealt raa_dmg_after
     *gosub record_last_hit "enemy" raa_e_slot "ally" raa_a_slot
+    *comment Resolve a rider in its own damage packet so resistances apply independently.
+    *temp raa_stun false
+    *gosub_scene combat_abilities ally_find_ability raa_ap "on_hit_rider"
+    *if (ally_ability_place > 0)
+      *gosub_scene combat_abilities ally_spend_ability raa_ap ally_ability_place
+      *temp raa_rd ability_fact_dmg_dice_count
+      *temp raa_rt ability_fact_dmg_type
+      *temp raa_rb ability_fact_dmg_bonus
+      *temp raa_rn ability_fact_name
+      *if (raa_crit)
+        *set raa_rd (raa_rd * 2)
+      *gosub_scene combat_spells roll_spell_dice raa_rd ability_fact_dmg_dice_sides
+      *gosub adjust_damage_packet raa_ep (spell_roll_total + raa_rb) raa_rt raa_e_slot
+      *set raa_dmg_after + combat_packet_damage
+      *if (combat_packet_damage > 0)
+        *set combat_ally_blow_blocked false
+      *temp raa_base_banner {raa_dmg_bannername}
+      *set {raa_dmg_bannername} "${raa_base_banner} [b][${raa_rn}: +${combat_packet_damage} ${raa_rt}${combat_packet_suffix} | Total ${raa_dmg_after}][/b]"
+    *gosub_scene combat_abilities ally_find_ability raa_ap "stun"
+    *if (ally_ability_place > 0)
+      *set raa_stun true
+      *gosub_scene combat_abilities ally_spend_ability raa_ap ally_ability_place
+    *set combat_ally_dmg_dealt raa_dmg_after
     *set {(raa_ep & "hp")} - raa_dmg_after
     *if ({(raa_ep & "hp")} <= 0)
       *set {(raa_ep & "hp")} 0
@@ -2591,12 +2719,32 @@ ${combat_player_dmg_roll_banner}
       *gosub concentration_end raa_ep
       *gosub ally_kill_tag raa_ep raa_dmg_bannername
     *else
+      *temp raa_victim {(raa_ep & "name")}
+      *if (not(raa_condition = ""))
+        *gosub move_cond_apply_source raa_ep raa_condition raa_ap
+        *temp raa_status {raa_dmg_bannername}
+        *if ({(raa_ep & move_cond_id)} > 0)
+          *set {raa_dmg_bannername} "${raa_status} [b][${raa_icon} ${raa_victim} — ${raa_condition}][/b]"
+        *else
+          *set {raa_dmg_bannername} "${raa_status} [b][${raa_victim} — immune][/b]"
+      *if (raa_stun)
+        *if ({(raa_ep & "stunned")} < 1)
+          *set {(raa_ep & "stunned")} 1
+          *set {(raa_ep & "stun_kind")} "stunning_blow"
+        *gosub concentration_end raa_ep
+        *temp raa_stun_banner {raa_dmg_bannername}
+        *set {raa_dmg_bannername} "${raa_stun_banner} [b][💫 Stunning Blow — ${raa_victim} Stunned][/b]"
       *comment An enemy hit by an ally makes its concentration save (3.9), lock 8.
       *gosub concentration_damage_check raa_ep raa_dmg_after 8
     *temp raa_fort_b {(raa_dmg_bannername)}
     *set {(raa_dmg_bannername)} (raa_fort_b & raa_fort_tail)
     *if (raa_agathys > 0)
       *gosub ally_agathys_bite raa_ap raa_ep raa_agathys raa_dmg_bannername
+  *if (raa_mode = "extra")
+    *set {(raa_ap & "extra_page")} page_id
+    *set {(raa_ap & "extra_hit")} combat_ally_atk_hit
+    *set {(raa_ap & "extra_blocked")} combat_ally_blow_blocked
+    *set {(raa_ap & "extra_sidearm")} combat_ally_atk_used_sidearm
   *set {(raa_lockname)} true
   *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "ally", temps.raa_a_slot, "enemy" + temps.raa_e_slot, stats.combat_ally_atk_hit, "", temps.raa_crit, {total:temps.raa_total, dc:temps.raa_target_ac, nat1:temps.raa_roll === 1});
 *comment No trailing *line_break after the last banner here, deliberately -- fight_narrate_ally_attack (combat.txt),
@@ -2678,6 +2826,9 @@ ${combat_player_dmg_roll_banner}
   *set {(racd_dmg_bannername)} ""
   *if (spell_fact_resolution = "attack")
     *temp racd_ac {(racd_ep & "ac")}
+    *if ({(racd_ep & "dazed")} > 0)
+      *gosub dazed_ac_penalty racd_ep
+      *set racd_ac - combat_dazed_ac_penalty
     *temp racd_bonus_str "+${racd_atkb}"
     *if (racd_atkb < 0)
       *set racd_bonus_str "${racd_atkb}"
@@ -3006,6 +3157,9 @@ ${combat_player_dmg_roll_banner}
 *comment the attack banner (racd_shard_line).
 *label racd_ice_shard
 *temp racd_sac {(racd_ep & "ac")}
+*if ({(racd_ep & "dazed")} > 0)
+  *gosub dazed_ac_penalty racd_ep
+  *set racd_sac - combat_dazed_ac_penalty
 *temp racd_sbonus "+${racd_atkb}"
 *if (racd_atkb < 0)
   *set racd_sbonus "${racd_atkb}"
@@ -3478,9 +3632,24 @@ ${combat_player_dmg_roll_banner}
   *set move_cond_rounds 99
 *return
 
+*label dazed_ac_penalty
+*params dap_p
+*gosub_scene startup score_to_mod {(dap_p & "dexterity")}
+*set combat_dazed_ac_penalty sm_mod
+*if (combat_dazed_ac_penalty > 2)
+  *set combat_dazed_ac_penalty 2
+*if (combat_dazed_ac_penalty < 0)
+  *set combat_dazed_ac_penalty 0
+*return
+
 *comment Applies a condition-on-hit to the bearer mca_prefix, from enemy slot mca_slot. Sets move_cond_applied (false for a name not converted yet).
 *label move_cond_apply
-*params mca_prefix mca_name mca_slot
+*params mca_target mca_move mca_slot
+*gosub move_cond_apply_source mca_target mca_move (("combat_enemy" & mca_slot) & "_")
+*return
+
+*label move_cond_apply_source
+*params mca_prefix mca_name mca_source
 *gosub move_cond_lookup mca_name
 *set move_cond_applied (not(move_cond_id = ""))
 *if (not(move_cond_applied))
@@ -3494,7 +3663,7 @@ ${combat_player_dmg_roll_banner}
   *set mca_dc combat_enemy_move2_escape_dc
   *if (mca_dc <= 0)
     *set mca_dc 12
-*gosub condition_apply mca_prefix move_cond_id move_cond_rounds mca_dc (("combat_enemy" & mca_slot) & "_")
+*gosub condition_apply mca_prefix move_cond_id move_cond_rounds mca_dc mca_source
 *return
 
 *comment OFF-GUARD, DAZED, OFF-BALANCE end at the end of the attacker's next turn: called at the end of enemy slot mcco_slot's turn, this clears each of the three that slot
@@ -3509,6 +3678,27 @@ ${combat_player_dmg_roll_banner}
   *gosub move_cond_clear_three (("combat_ally" & mcco_i) & "_") mcco_src mcco_dead
   *set mcco_i + 1
   *goto move_cond_clear_by_attacker_loop
+*return
+
+*label clear_ally_move_conditions
+*params cam_p
+*gosub condition_end cam_p "off_guard"
+*gosub condition_end cam_p "off_balance"
+*gosub condition_end cam_p "dazed"
+*gosub condition_end cam_p "bleeding"
+*gosub condition_end cam_p "hobbled"
+*gosub condition_end cam_p "pinned"
+*gosub condition_end cam_p "poisoned"
+*return
+
+*label clear_ally_moves
+*params cam_slot cam_dead
+*temp cam_i 1
+*label cam_loop
+*if (cam_i <= combat_enemy_count)
+  *gosub move_cond_clear_three (("combat_enemy" & cam_i) & "_") (("combat_ally" & cam_slot) & "_") cam_dead
+  *set cam_i + 1
+  *goto cam_loop
 *return
 
 *label move_cond_clear_three

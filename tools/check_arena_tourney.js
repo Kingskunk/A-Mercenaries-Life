@@ -64,6 +64,12 @@ for (const [name, a] of CONFIGS) {
     const again = AT.run(a, seed, { level }, res);
     ok(JSON.stringify(again.rounds) === JSON.stringify(t.rounds) && again.champion === t.champion, `${name} seed ${seed}: a second run differs`);
     ok(t.done, `${name} seed ${seed}: tournament did not finish`);
+    const champion = t.field[t.champion];
+    if (!champion.player) {
+      ok(champion.name && champion.name === AT.label(again, t.champion), `${name} seed ${seed}: champion needs a stable name`);
+      ok(!t.field.some(f => f !== champion && f.name === champion.name), `${name} seed ${seed}: duplicate champion name`);
+      if (!champion.named) ok(!AT.odds(t).some(b => b.id === champion.id), "champion was added to the slate after winning");
+    }
     // The field.
     const r1 = t.rounds[0], ids = [];
     r1.matches.forEach(m => ids.push(...m.a, ...m.b));
@@ -152,7 +158,13 @@ for (const [name, a] of CONFIGS) {
     }
     if (ranges.length > 1) ok(new Set(ranges).size > 1, `${name} seed ${seed}: all ${ranges.length} foes start on one spot`);
     ok(s1.combat_enemy_range === ranges[0], `${name} seed ${seed}: combat_enemy_range is not slot 1's`);
-    for (let k = 1; k <= 4; k++) if (s1["combat_ally_lib_" + k]) ok(s1["combat_ally" + k + "_range"] >= 1, `${name} seed ${seed}: ally ${k} starts on a foe`);
+    for (let k = 1; k <= 4; k++) if (s1["combat_ally_lib_" + k]) {
+      const ally = "combat_ally" + k + "_";
+      ok(s1[ally + "range"] >= 1, `${name} seed ${seed}: ally ${k} starts on a foe`);
+      const type = ctx.ENEMY_CATALOG.enemies.find(e => e.id === s1[ally + "ability_role"]);
+      ok(type && s1[ally + "ability_3_override"] === (type.abilities[0] || "none"),
+        `${name} seed ${seed}: ally ${k} lost its role's special move`);
+    }
   }
 }
 ok(mages > 0, "no hedge mage was ever drawn into a fight");
@@ -171,6 +183,17 @@ if (args.includes("--sample")) {
   console.log(`  Champion: ${AT.label(t, t.champion)}; runner-up: ${AT.label(t, t.runnerUp)}`);
   const pm = AT.playerMatch(AT.run("harwick", 4242, { level: 2 }, ""), 2);
   console.log("  Round 1 for the player:", JSON.stringify(pm));
+}
+const watched = { t_seed: 1, t_spectator: true };
+const finished = AT.toStats(watched, "t_", harwick);
+ok(!finished.field[finished.champion].named && watched.t_champ === AT.label(finished, finished.champion), "generic spectator winner went unnamed");
+const legacy = { ...watched, t_champ_name: "a spearman", t_champ: "a spearman" };
+AT.repairChampion(legacy, "t_", harwick);
+ok(legacy.t_champ_name === watched.t_champ && legacy.t_champ === watched.t_champ, "saved winner differs from the final");
+for (const existing of [{ t_champ_name: "Pearl Ashfallow" }, { t_champ_name: "a swordsman", t_champ_player: true }]) {
+  const before = existing.t_champ_name;
+  AT.repairChampion(existing, "t_", harwick);
+  ok(before === existing.t_champ_name, "changed a named or player winner");
 }
 console.log(`check_arena_tourney: ${checks} checks over ${CONFIGS.length} configurations x ${SEEDS} seeds; stronger teams won ${pct}% of off-screen matches.`);
 if (fails.length) { console.log(`FAILED (${fails.length} shown):`); fails.forEach(f => console.log("  - " + f)); process.exit(1); }

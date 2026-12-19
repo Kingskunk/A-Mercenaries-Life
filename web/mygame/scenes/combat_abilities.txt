@@ -597,3 +597,76 @@
   *set aht_k + 1
   *goto ability_has_trait_loop
 *return
+
+*comment Example before fight_library: *set combat_ally_lib_2 "guard" then
+*comment *set combat_ally2_ability_1_override "multiattack" and *set combat_ally2_ability_3_override "feint".
+*comment Assign up to three places. First usable entry per kind wins. A damage rider and a stun can both apply.
+*comment A positive combat_ally2_ability_uses_1_override limits extra strikes. "none" disables a default.
+*comment Ally library loadout. Only weapon variants, additional strikes and hit riders
+*comment have ally resolvers. Never advertise enemy-only traits, grapples or actions.
+*label ally_load_abilities
+*params ala_p ala_slot ala_type
+*temp ala_k 1
+*label ala_init
+*if (ala_k <= 3)
+  *set {(ala_p & ("ability_" & ala_k))} ""
+  *set {(ala_p & ("ability_uses_" & ala_k))} 0
+  *if (ala_slot = 1)
+    *temp ala_key (("ability_" & ala_k) & "_override")
+    *temp ala_uses (("ability_uses_" & ala_k) & "_override")
+    *if (not({("combat_ally_" & ala_key)} = ""))
+      *set {(ala_p & ala_key)} {("combat_ally_" & ala_key)}
+      *set {(ala_p & ala_uses)} {("combat_ally_" & ala_uses)}
+    *set {("combat_ally_" & ala_key)} ""
+    *set {("combat_ally_" & ala_uses)} 0
+  *set ala_k + 1
+  *goto ala_init
+*if ((ala_type = "archer") or (ala_type = "slinger"))
+  *set {(ala_p & "ability_3")} "hobbling_shot"
+  *if (ala_type = "slinger")
+    *set {(ala_p & "ability_3")} "blinding_stone"
+  *set {(ala_p & "ability_uses_3")} (0 - 1)
+*gosub ability_apply_overrides ala_p
+*set ala_k 1
+*label ala_validate
+*if (ala_k <= 3)
+  *temp ala_id {(ala_p & ("ability_" & ala_k))}
+  *if (not(ala_id = ""))
+    *gosub ability_facts_load ala_id
+    *temp ala_ok ((ability_fact_kind = "extra_attack") or (ability_fact_kind = "on_hit_rider"))
+    *if ((ability_fact_kind = "attack_variant") and (not(ability_fact_cond_name = "Grappled")))
+      *temp ala_shot ((ala_id = "hobbling_shot") or (ala_id = "blinding_stone"))
+      *set ala_ok (ala_shot = ({(ala_p & "weapon_type")} = "ranged"))
+    *if (not(ala_ok))
+      *set {(ala_p & ("ability_" & ala_k))} ""
+      *set {(ala_p & ("ability_uses_" & ala_k))} 0
+  *set ala_k + 1
+  *goto ala_validate
+*return
+
+*comment Find the first usable ability of this kind. Facts stay loaded for the caller.
+*label ally_find_ability
+*params afa_p afa_kind
+*set ally_ability_place 0
+*temp afa_k 1
+*label afa_next
+*if (afa_k <= 3)
+  *temp afa_id {(afa_p & ("ability_" & afa_k))}
+  *if ((not(afa_id = "")) and (not({(afa_p & ("ability_uses_" & afa_k))} = 0)))
+    *gosub ability_facts_load afa_id
+    *temp afa_match ability_fact_kind
+    *if ((ability_fact_kind = "on_hit_rider") and (ability_fact_effect = "stun"))
+      *set afa_match "stun"
+    *if (afa_match = afa_kind)
+      *set ally_ability_place afa_k
+      *return
+  *set afa_k + 1
+  *goto afa_next
+*return
+
+*label ally_spend_ability
+*params asa_p asa_k
+*temp asa_key (asa_p & ("ability_uses_" & asa_k))
+*if ({asa_key} > 0)
+  *set {asa_key} - 1
+*return

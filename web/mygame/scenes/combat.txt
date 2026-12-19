@@ -178,6 +178,8 @@
 *label fight_setup_stale_ally_loop
 *if (fss_i <= combat_ally_slot_cap)
   *if (fss_i > fss_a)
+    *gosub_scene combat_abilities ability_clear_slot (("combat_ally" & fss_i) & "_")
+    *set {(("combat_ally" & fss_i) & "_ability_role")} ""
     *set {(("combat_ally" & fss_i) & "_hp")} 0
     *set {(("combat_ally" & fss_i) & "_max_hp")} 0
     *set {(("combat_ally" & fss_i) & "_name")} "none"
@@ -1638,6 +1640,10 @@
 *label fight_cleanup_slot_loop
 *if (fc_i <= combat_enemy_slot_cap)
   *temp fc_p (("combat_enemy" & fc_i) & "_")
+  *comment Clear conditions inflicted by allied weapon abilities between fights.
+  *set {(fc_p & "bleed_page")} ""
+  *set {(fc_p & "bleed_dealt")} 0
+  *gosub_scene combat_dice clear_ally_move_conditions fc_p
   *set {(fc_p & "sapped")} false
   *set {(fc_p & "inflicts_condition")} false
   *set {(fc_p & "condition_name")} ""
@@ -1877,6 +1883,11 @@
   *set {(("combat_ally" & fc_a_i) & "_range")} 0
   *set {(("combat_ally" & fc_a_i) & "_behavior_profile")} "guardian"
   *set {(("combat_ally" & fc_a_i) & "_target")} 0
+  *gosub_scene combat_abilities ability_clear_slot (("combat_ally" & fc_a_i) & "_")
+  *set {(("combat_ally" & fc_a_i) & "_ability_role")} ""
+  *set {(("combat_ally" & fc_a_i) & "_extra_page")} ""
+  *set {(("combat_ally" & fc_a_i) & "_extra_atk")} ""
+  *set {(("combat_ally" & fc_a_i) & "_extra_dmg")} ""
   *set {(("combat_ally" & fc_a_i) & "_flavor_type")} ""
   *set {(("combat_ally" & fc_a_i) & "_resist_types")} ""
   *set {(("combat_ally" & fc_a_i) & "_temp_hp")} 0
@@ -2270,6 +2281,9 @@
 *set combat_enemy_hp {(fti_p & "hp")}
 *set combat_enemy_max_hp {(fti_p & "max_hp")}
 *set combat_enemy_ac {(fti_p & "ac")}
+*if ({(fti_p & "dazed")} > 0)
+  *gosub_scene combat_dice dazed_ac_penalty fti_p
+  *set combat_enemy_ac - combat_dazed_ac_penalty
 *set combat_enemy_atk_bonus {(fti_p & "atk_bonus")}
 *set combat_enemy_dmg_dice_sides {(fti_p & "dmg_dice_sides")}
 *set combat_enemy_dmg_bonus {(fti_p & "dmg_bonus")}
@@ -2717,6 +2731,8 @@
 *comment Bane (an enemy's, 3.6 step 4): 1d4 off the attack roll, rolled in dice_engine's lock.
 *set combat_atk_baned ((combat_player_bane_expires_round > 0) and (combat_player_bane_expires_round >= combat_round))
 *gosub_scene combat_dice combat_attack_edge combat_enemy_range combat_active_target cha_tag
+*if ({(("combat_enemy" & combat_active_target) & "_off_guard")} > 0)
+  *gosub_scene combat_dice condition_end (("combat_enemy" & combat_active_target) & "_") "off_guard"
 *if (combat_edge_adv)
   *set advantage true
   *if (not(disadvantage))
@@ -3254,6 +3270,8 @@
   *set rrop_vexed true
 *gosub combat_apply_weapon_magic_attack
 *gosub_scene combat_dice combat_attack_edge 0 combat_active_target ""
+*if ({(("combat_enemy" & combat_active_target) & "_off_guard")} > 0)
+  *gosub_scene combat_dice condition_end (("combat_enemy" & combat_active_target) & "_") "off_guard"
 *if (combat_edge_adv)
   *set advantage true
 *gosub_scene combat_dice condition_has "combat_player_" "blinded"
@@ -4034,8 +4052,8 @@
   [b][🏃 ${combat_attacker_name} Closes on ${dacs_enemy_name}][/b]
   *line_break
   *set combat_turn_advanced_this_page true
-  *gosub_scene combat_dice resolve_ally_attack dacs_slot dacs_target
-  *gosub_scene combat_prose fight_narrate_ally_attack "ally" dacs_slot "enemy" dacs_target combat_ally_atk_hit
+  *gosub_scene combat_dice ally_weapon_action dacs_slot dacs_target
+  *line_break
   *comment Arrived and fought -- Layer 1's ordinary select_ally_attack_target takes back over from here, not
   *comment locked onto this one enemy for the rest of the fight. Unlike the enemy side's own chase (which only
   *comment ever attacks an ally, never changing the enemy count), this attack CAN kill an enemy, so the CALLERS run the
@@ -4427,6 +4445,8 @@
 *set {(fres_p & "off_balance")} 0
 *set {(fres_p & "off_balance_dc")} 0
 *set {(fres_p & "off_balance_src")} ""
+*set {(fres_p & "bleed_page")} ""
+*set {(fres_p & "bleed_dealt")} 0
 *set {(fres_p & "bleeding")} 0
 *set {(fres_p & "bleeding_dc")} 0
 *set {(fres_p & "bleeding_src")} ""
@@ -4825,6 +4845,13 @@
     *gosub_scene combat_dice move_cond_clear_by_attacker cbr_mc_i true
   *set cbr_mc_i + 1
   *goto combat_begin_round_mc_loop
+*temp cbr_ally_i 1
+*label cbr_ally_moves
+*if (cbr_ally_i <= combat_ally_count)
+  *if ({(("combat_ally" & cbr_ally_i) & "_hp")} <= 0)
+    *gosub_scene combat_dice clear_ally_moves cbr_ally_i true
+  *set cbr_ally_i + 1
+  *goto cbr_ally_moves
 *comment Opportunity attacks (2026-09-28): each enemy regains its one reaction for the new round, exactly like
 *comment the advantage/disadvantage reset below -- same per-slot loop.
 *temp cbr_oa_i 1
@@ -9744,6 +9771,10 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *params fras_slot
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.snapshot(stats);
 *temp fras_p (("combat_ally" & fras_slot) & "_")
+*gosub_scene combat_dice clear_ally_moves fras_slot true
+*gosub_scene combat_abilities ability_clear_slot fras_p
+*set {(fras_p & "ability_role")} ""
+*set {(fras_p & "extra_page")} ""
 *set {(fras_p & "range")} 0
 *set {(fras_p & "behavior_profile")} "guardian"
 *set {(fras_p & "target")} 0
@@ -13324,11 +13355,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
       *set cart_in_reach true
 *if (cart_in_reach)
   *set {(cart_p & "target")} cart_target
-  *gosub_scene combat_dice resolve_ally_attack cart_slot cart_target
-  *set combat_ally_break_deferred true
-  *gosub_scene combat_prose fight_narrate_ally_attack "ally" cart_slot "enemy" cart_target combat_ally_atk_hit
-  *set combat_ally_break_deferred false
-  *set combat_ally_atk_used_sidearm false
+  *gosub_scene combat_dice ally_weapon_action cart_slot cart_target
   *line_break
   *set combat_turn_advanced_this_page true
   *return
@@ -13828,6 +13855,30 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *line_break
     [b][💨 ${cabn_name} puts out the fire | Turn spent][/b]
   *line_break
+*set combat_turn_advanced_this_page true
+*return
+
+*label combat_enemy_bleed_tick
+*params cebt_slot
+*temp cebt_p (("combat_enemy" & cebt_slot) & "_")
+*if (not({(cebt_p & "bleed_page")} = page_id))
+  *set combat_packet_is_weapon false
+  *gosub_scene combat_dice adjust_damage_packet cebt_p 2 "slashing" cebt_slot
+  *set {(cebt_p & "bleed_dealt")} combat_packet_damage
+  *temp cebt_hp ({(cebt_p & "hp")} - combat_packet_damage)
+  *if (cebt_hp < 0)
+    *set cebt_hp 0
+  *set {(cebt_p & "hp")} cebt_hp
+  *gosub enemy_fortitude_check cebt_slot {(cebt_p & "bleed_dealt")} "slashing" false
+  *if ({(cebt_p & "hp")} <= 0)
+    *gosub_scene combat_dice concentration_end cebt_p
+  *elseif ({(cebt_p & "bleed_dealt")} > 0)
+    *gosub_scene combat_dice concentration_damage_check cebt_p {(cebt_p & "bleed_dealt")} 8
+  *set {(cebt_p & "bleed_page")} page_id
+*set combat_enemy_hp {(cebt_p & "hp")}
+*temp cebt_dealt {(cebt_p & "bleed_dealt")}
+[b][🩸 ${combat_enemy_name} bleeds: ${cebt_dealt} Slashing damage | HP: ${combat_enemy_hp} / ${combat_enemy_max_hp}][/b]
+*line_break
 *set combat_turn_advanced_this_page true
 *return
 
@@ -15119,6 +15170,10 @@ ${fes_banner}
     *comment Range costs it multiple turns too.
     *temp cnt_first_pass {("combat_turn_first_pass_" & combat_current_turn_index)}
     *temp cnt_slowed {(("combat_enemy" & cnt_slot) & "_slowed")}
+    *temp cnt_hobbled ({(("combat_enemy" & cnt_slot) & "_hobbled")} > 0)
+    *temp cnt_pinned ({(("combat_enemy" & cnt_slot) & "_pinned")} > 0)
+    *if (cnt_hobbled)
+      *set cnt_slowed 1
     *temp cnt_frightened {(("combat_enemy" & cnt_slot) & "_frightened")}
     *comment Where this enemy began its turn, for Web's "walked into the webs" save at the end of it.
     *temp cnt_web_from {(("combat_enemy" & cnt_slot) & "_position")}
@@ -15224,6 +15279,10 @@ ${fes_banner}
         *gosub combat_cornered_decide
       *elseif (combat_ai_trace)
         *gosub_scene combat_ai ai_trace combat_enemy_name "cornered: its profile does not count the attack a retreat draws → retreat_shoot"
+    *if (({(("combat_enemy" & cnt_slot) & "_bleeding")} > 0) and (not((combat_player_surprise) and (cnt_first_pass))))
+      *gosub combat_enemy_bleed_tick cnt_slot
+      *if (combat_enemy_hp <= 0)
+        *goto cnt_boom_tail
     *temp cnt_burning {(("combat_enemy" & cnt_slot) & "_burning")}
     *if ((cnt_burning > 0) and (not((combat_player_surprise) and (cnt_first_pass))))
       *gosub combat_burn_tick cnt_slot
@@ -15408,6 +15467,16 @@ ${fes_banner}
       *gosub_scene combat_ai ai_trace combat_enemy_name "turn: heals or wards itself"
       *comment Cure Wounds took its action (enemy_try_heal printed it); the turn is spent.
       *set combat_turn_advanced_this_page true
+    *elseif (cnt_pinned)
+      *comment Pinning stops movement only. Keep a legal attack against a foe in reach.
+      *if (combat_intercepting_ally > 0)
+        *gosub fight_enemy_ally_attack cnt_slot
+      *elseif ((combat_enemy_range <= 0) or (combat_enemy_weapon_type = "ranged"))
+        *goto cnt_attack_in_place
+      *else
+        [b][📌 ${combat_enemy_name} is Pinned — holds position][/b]
+        *line_break
+      *set combat_turn_advanced_this_page true
     *elseif (((((combat_enemy_weapon_type = "ranged") and (combat_ranged_cornered)) and (combat_enemy_can_retreat)) and (cnt_e_room)) and (not(combat_cornered_choice = "stay")))
       *gosub_scene combat_ai ai_trace combat_enemy_name "turn: a cornered ranged fighter backs away"
       *comment (2026-10-11) Cornered now means ANY opponent shares this enemy's lane tile (combat_ranged_cornered, choose_ranged_enemy_target), not "engaged with the player and a player's ally nearby".
@@ -15418,7 +15487,7 @@ ${fes_banner}
       *comment Phases 5-6): cross-multiplied rather than divided, to sidestep this engine's integer-only /
       *comment (GAMEPLAY_MECHANICS_RULES.md's own note on modulo/round() applies equally to a raw percentage
       *comment comparison).
-      *if (((combat_enemy_hp * 100) <= (combat_enemy_max_hp * combat_enemy_flee_hp_pct)) or (combat_cornered_choice = "disengage"))
+      *if ((not(cnt_hobbled)) and (((combat_enemy_hp * 100) <= (combat_enemy_max_hp * combat_enemy_flee_hp_pct)) or (combat_cornered_choice = "disengage")))
         *comment Row 4: Disengage (2026-09-29, plan §4.6, Phase 6). Wounded, so the extra-safe option: falls back
         *comment the same one tier as Retreat, but takes NO opportunity attack at all (RAW: Disengage suppresses
         *comment it entirely, unlike ordinary movement) and gets no shot this turn either -- the whole turn is
@@ -15782,27 +15851,8 @@ ${fes_banner}
             *goto cnt_boom_tail
           *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "toward"
           *set cnt_dashed true
-        *comment Same reasoning as the surprise-round variants above: three lines each, none epithet-first.
-        *rand cnt_rv 1 3
-        *if (combat_enemy_range <= 0)
-          *if (cnt_rv = 1)
-            A last burst of speed closes the distance, and ${combat_enemy_epithet} is suddenly right on top of you.
-          *if (cnt_rv = 2)
-            In one hard rush, ${combat_enemy_epithet} crosses what ground was left and closes to melee range.
-          *if (cnt_rv = 3)
-            The last of the gap disappears fast, and ${combat_enemy_epithet} is finally within striking distance.
-          *line_break
-          [b][🏃 ${combat_enemy_name} Closes on You — Engaged@{cnt_dashed  (Dashed the extra distance)|}][/b]
-        *else
-          *gosub_scene combat_movement combat_range_name combat_enemy_range
-          *if (cnt_rv = 1)
-            Ground vanishes underfoot as ${combat_enemy_epithet} presses in, cutting the distance between you.
-          *if (cnt_rv = 2)
-            In a burst of motion, ${combat_enemy_epithet} closes some of the gap, cutting down what's left between you.
-          *if (cnt_rv = 3)
-            Step by step, ${combat_enemy_epithet} narrows the distance, closing in fast.
-          *line_break
-          [b][🏃 ${combat_enemy_name} Closes on You — ${combat_range_display_name}@{cnt_dashed  (Dashed the extra distance)|}][/b]
+        *gosub_scene combat_movement combat_range_name combat_enemy_range
+        [b][🏃 ${combat_enemy_name} Closes on You — ${combat_range_display_name}@{cnt_dashed  (Dashed the extra distance)|}][/b]
         *line_break
         *set combat_turn_advanced_this_page true
         *gosub fight_booming_trigger
@@ -15862,6 +15912,7 @@ ${fes_banner}
         *gosub fight_booming_trigger
         *if (combat_boom_killed)
           *goto cnt_boom_tail
+      *label cnt_attack_in_place
       *comment Row-2 quick-draw (2026-09-29, Ranged-AI Position Awareness plan §3/§4.2): a cornered ranged type
       *comment (range 0) with no melee ally in the shared adjacency bucket -- guaranteed here, since the
       *comment interception *elseif above already claims that case for any enemy it applies to -- draws its
@@ -16255,11 +16306,7 @@ ${fes_banner}
           *gosub_scene combat_ai select_ally_attack_target cnt_slot
           *if ((combat_active_target > 0) and (not(combat_ally_step_fell)))
             *set {(("combat_ally" & cnt_slot) & "_target")} combat_active_target
-            *gosub_scene combat_dice resolve_ally_attack cnt_slot combat_active_target
-            *set combat_ally_break_deferred true
-            *gosub_scene combat_prose fight_narrate_ally_attack "ally" cnt_slot "enemy" combat_active_target combat_ally_atk_hit
-            *set combat_ally_break_deferred false
-            *set combat_ally_atk_used_sidearm false
+            *gosub_scene combat_dice ally_weapon_action cnt_slot combat_active_target
             *gosub fight_check_all_dead
             *if (combat_all_enemies_dead)
               *goto fight_victory
@@ -16342,17 +16389,7 @@ ${fes_banner}
           *line_break
           *set combat_turn_advanced_this_page true
         *elseif ((cnt_a_weapon = "ranged") or (cnt_a_range <= 0))
-          *gosub_scene combat_dice resolve_ally_attack cnt_slot combat_active_target
-          *set combat_ally_break_deferred true
-          *gosub_scene combat_prose fight_narrate_ally_attack "ally" cnt_slot "enemy" combat_active_target combat_ally_atk_hit
-          *set combat_ally_break_deferred false
-          *comment Clear the quick-draw flag right after the narration, mirroring the enemy side's clear of
-          *comment combat_enemy_used_sidearm in the same turn position. The turn-scoped rule is what keeps an archer from
-          *comment being left permanently knife-armed: the durable combat_ally<N>_weapon_type was never changed, only
-          *comment the flag, so next turn she reads as ranged again and the bow pool returns. Resetting it HERE rather
-          *comment than inside fight_narrate_ally_attack keeps that label purely a narrator, and matters because the
-          *comment enemy-as-attacker paths (interception/chase) reuse the label without clearing anything.
-          *set combat_ally_atk_used_sidearm false
+          *gosub_scene combat_dice ally_weapon_action cnt_slot combat_active_target
           *set combat_turn_advanced_this_page true
           *gosub fight_check_all_dead
           *if (combat_all_enemies_dead)
@@ -16405,44 +16442,15 @@ ${fes_banner}
               *set cnt_a_dashed true
             *comment The label names whom it closes on: its range is its distance to its own target, not to the player.
             *temp cnt_a_goal_name {(("combat_enemy" & combat_active_target) & "_name")}
-            *temp cnt_arv 1
-            *rand cnt_arv 1 3
-            *if (cnt_a_range <= 0)
-              *if (cnt_arv = 1)
-                A last burst of speed closes the distance, and ${combat_attacker_epithet} is suddenly right on top of the fight.
-              *if (cnt_arv = 2)
-                In one hard rush, ${combat_attacker_epithet} crosses what ground was left and closes to melee range.
-              *if (cnt_arv = 3)
-                The last of the gap disappears fast, and ${combat_attacker_epithet} is finally within striking distance.
-              *line_break
-              [b][🏃 ${combat_attacker_name} Closes on ${cnt_a_goal_name} — Engaged@{cnt_a_dashed  (Dashed the extra distance)|}][/b]
-            *else
-              *gosub_scene combat_movement combat_range_name cnt_a_range
-              *if (cnt_arv = 1)
-                Ground vanishes underfoot as ${combat_attacker_epithet} presses in, cutting down the distance to the fight.
-              *if (cnt_arv = 2)
-                In a burst of motion, ${combat_attacker_epithet} closes some of the gap, cutting down what's left.
-              *if (cnt_arv = 3)
-                Step by step, ${combat_attacker_epithet} narrows the distance, closing in fast.
-              *line_break
-              [b][🏃 ${combat_attacker_name} Closes on ${cnt_a_goal_name} — ${combat_range_display_name}@{cnt_a_dashed  (Dashed the extra distance)|}][/b]
+            *gosub_scene combat_movement combat_range_name cnt_a_range
+            [b][🏃 ${combat_attacker_name} Closes on ${cnt_a_goal_name} — ${combat_range_display_name}@{cnt_a_dashed  (Dashed the extra distance)|}][/b]
             *line_break
             *set combat_turn_advanced_this_page true
             *comment STEPPING IN (3.9a 5), as above.
             *if ((cnt_a_range <= 0) and (not(cnt_a_dashed)))
               *gosub_scene combat_spells ally_step_in_check cnt_slot
             *if (((cnt_a_range <= 0) and (not(cnt_a_dashed))) and (not(combat_ally_step_fell)))
-              *gosub_scene combat_dice resolve_ally_attack cnt_slot combat_active_target
-              *set combat_ally_break_deferred true
-              *gosub_scene combat_prose fight_narrate_ally_attack "ally" cnt_slot "enemy" combat_active_target combat_ally_atk_hit
-              *set combat_ally_break_deferred false
-              *comment Clear the quick-draw flag right after the narration, mirroring the enemy side's clear of
-              *comment combat_enemy_used_sidearm in the same turn position. The turn-scoped rule is what keeps an archer
-              *comment from being left permanently knife-armed: the durable combat_ally<N>_weapon_type was never changed,
-              *comment only the flag, so next turn she reads as ranged again and the bow pool returns. Resetting it HERE
-              *comment rather than inside fight_narrate_ally_attack keeps that label purely a narrator, and matters
-              *comment because the enemy-as-attacker paths (interception/chase) reuse the label without clearing anything.
-              *set combat_ally_atk_used_sidearm false
+              *gosub_scene combat_dice ally_weapon_action cnt_slot combat_active_target
               *gosub fight_check_all_dead
               *if (combat_all_enemies_dead)
                 *goto fight_victory
@@ -16471,6 +16479,7 @@ ${fes_banner}
       *gosub_scene combat_spells grease_end_turn cnt_ap cnt_slot
       *gosub_scene combat_spells fire_end_turn cnt_ap cnt_slot
       *gosub_scene combat_dice condition_tick cnt_ap 0
+    *gosub_scene combat_dice clear_ally_moves cnt_slot ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
     *set combat_ally_turn_from_slot 0
     *gosub_scene combat_dice concentration_reconcile
 *goto combat_next_turn

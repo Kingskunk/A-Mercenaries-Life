@@ -1,0 +1,57 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": false,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 200,
+    "hp_max": 200,
+    "combat_lib_1": "swordsman",
+    "combat_ally_lib_1": "guard",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_hp_override": 300,
+    "combat_ally1_hp_override": 100,
+    "combat_ally1_atk_override": 12,
+    "combat_ally1_ability_1_override": "multiattack",
+    "combat_ally1_ability_2_override": "venom",
+    "combat_ally1_ability_3_override": "bleeding_cut",
+    "combat_ally1_ability_uses_1_override": 1
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_hp",
+    "combat_enemy1_bleeding",
+    "combat_enemy1_bleeding_src",
+    "combat_ally1_ability_1",
+    "combat_ally1_ability_uses_1",
+    "combat_ally1_ability_3"
+  ],
+  "seed": 1,
+  "expect": {
+    "text": ["Guard (Multiattack) Attack Roll", "Guard (Bleeding Cut) Attack Roll", "Venom:", "Swordsman bleeds: 2"],
+    "vars": {
+      "combat_ally1_ability_uses_1": 0,
+      "combat_enemy1_bleeding_src": "combat_ally1_",
+      "combat_ally1_ability_1_override": ""
+    }
+  },
+  "_why": "Ally weapon attacks can inflict Bleeding and Venom. A limited Multiattack spends one charge for a separate attack."
+}
