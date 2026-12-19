@@ -1,0 +1,65 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "preset": "Cadre Battle-Abjurer",
+  "_why": "Hideous Laughter by the 2024 rules (the designer, 2026-12-19): a laughing foe that takes damage saves again with advantage. The wizard's Laughter drops the lacedon, which loses its turn; the wizard's Ray of Frost hits it, it saves with advantage and stops laughing, and the wizard's concentration ends with nothing left to hold.",
+  "seed": 4,
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Arcana"
+    },
+    {
+      "pick": "Hideous Laughter"
+    },
+    {
+      "pick": "Ice Knife"
+    },
+    {
+      "pick": "Story Fights"
+    },
+    {
+      "pick": "Silt-Lurker"
+    },
+    {
+      "pick": "[Hideous Laughter: 1st level]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Ray of Frost"
+    }
+  ],
+  "watch": [
+    "held_hideous_laughter",
+    "combat_player_concentrating",
+    "spell_slots_1",
+    "combat_enemy1_laughing",
+    "combat_enemy1_prone",
+    "combat_enemy1_hp",
+    "combat_player_concentrating"
+  ],
+  "expect": {
+    "vars": {
+      "combat_enemy1_laughing": 0,
+      "combat_player_concentrating": "none"
+    },
+    "text": [
+      "Silt-Lurker Lacedon is Laughing: turn lost",
+      "(advantage, took damage)",
+      "Silt-Lurker Lacedon stops laughing"
+    ]
+  }
+}

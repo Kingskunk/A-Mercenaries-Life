@@ -3162,6 +3162,8 @@ ${combat_player_dmg_roll_banner}
     *set res_adv_why "War Caster"
     *if (not(feat_war_caster))
       *set res_adv_why "Eldritch Mind"
+    *if (not(combat_save_adv_why = ""))
+      *set res_adv_why combat_save_adv_why
   *if (((res_prefix = "combat_player_") and (not(res_adv))) and ((lucky_armed) and (lucky_points > 0)))
     *set res_adv true
     *set res_adv_why "Lucky"
@@ -3554,7 +3556,54 @@ ${combat_player_dmg_roll_banner}
 *comment SLEEP, WAKING (Phase 2, 2026-12-19, the designer: by the book): damage ends Drowsy and Asleep on anyone, whoever cast the Sleep. Called from
 *comment concentration_damage_check, which every damage path calls. The line waits with the turn's other end-of-action lines (concentration_pending_add).
 *label sleep_wake_check
-*params swk_p
+*params swk_p swk_lock
+*comment HIDEOUS LAUGHTER (2024; the designer, 2026-12-19): each time a Laughing creature takes damage it saves again, with advantage, against the DC kept with the
+*comment condition; a success ends it (the creature stays Prone). Anyone's laughter, the player's included. The save and its line wait with the concentration lines.
+*if ({(swk_p & "laughing")} > 0)
+  *comment The bearer's hit points by explicit branches (the player's are hp_current, and there is no combat_player_hp to build a name for).
+  *temp swk_hp hp_current
+  *if (swk_p = "combat_enemy1_")
+    *set swk_hp combat_enemy1_hp
+  *elseif (swk_p = "combat_enemy2_")
+    *set swk_hp combat_enemy2_hp
+  *elseif (swk_p = "combat_enemy3_")
+    *set swk_hp combat_enemy3_hp
+  *elseif (swk_p = "combat_enemy4_")
+    *set swk_hp combat_enemy4_hp
+  *elseif (swk_p = "combat_enemy5_")
+    *set swk_hp combat_enemy5_hp
+  *elseif (swk_p = "combat_enemy6_")
+    *set swk_hp combat_enemy6_hp
+  *elseif (swk_p = "combat_ally1_")
+    *set swk_hp combat_ally1_hp
+  *elseif (swk_p = "combat_ally2_")
+    *set swk_hp combat_ally2_hp
+  *elseif (swk_p = "combat_ally3_")
+    *set swk_hp combat_ally3_hp
+  *elseif (swk_p = "combat_ally4_")
+    *set swk_hp combat_ally4_hp
+  *temp swk_alive (swk_hp > 0)
+  *temp swk_la_dc {(swk_p & "laughing_dc")}
+  *if ((swk_alive) and (swk_la_dc > 0))
+    *set {("combat_save_locked_" & swk_lock)} false
+    *temp swk_quiet combat_save_quiet
+    *set combat_save_quiet true
+    *set combat_save_adv true
+    *set combat_save_adv_why "took damage"
+    *gosub resolve_save swk_p "wisdom" "Wisdom" swk_la_dc swk_lock
+    *set combat_save_adv false
+    *set combat_save_adv_why ""
+    *set combat_save_quiet swk_quiet
+    *temp swk_la_banner {("combat_save_banner_" & swk_lock)}
+    *gosub concentration_pending_add swk_la_banner
+    *comment check_success is inverted, as in condition_tick: true = the bearer FAILED, so the laughter goes on.
+    *if (not(check_success))
+      *gosub condition_end swk_p "laughing"
+      *if (swk_p = "combat_player_")
+        *gosub concentration_pending_add "[b][😐 The pain cuts your laughter short][/b]"
+      *else
+        *temp swk_la_name {(swk_p & "name")}
+        *gosub concentration_pending_add "[b][😐 ${swk_la_name} stops laughing][/b]"
 *if (({(swk_p & "drowsy")} <= 0) and ({(swk_p & "asleep")} <= 0))
   *return
 *gosub condition_end swk_p "drowsy"
@@ -4266,7 +4315,7 @@ ${combat_player_dmg_roll_banner}
 *if (cdc_dmg <= 0)
   *return
 *comment SLEEP (Phase 2, 2026-12-19): any damage wakes a Drowsy or Asleep creature, from anyone's Sleep (sleep_wake_check). Every damage path calls this label.
-*gosub sleep_wake_check cdc_prefix
+*gosub sleep_wake_check cdc_prefix cdc_lock
 *temp cdc_spell {(cdc_prefix & "concentrating")}
 *if (cdc_spell = "none")
   *return

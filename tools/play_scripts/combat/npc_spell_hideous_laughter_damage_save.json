@@ -1,0 +1,50 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 4910,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_spell_1_override": "hideous_laughter",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_dc_override": 13
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_player_laughing",
+    "combat_player_prone",
+    "combat_enemy1_concentrating",
+    "hp_current"
+  ],
+  "_why": "Hideous Laughter by the 2024 rules (the designer, 2026-12-19): an enemy's Laughter at the player (DC 13). The player loses two turns laughing, then the hedge-mage's hit lets the player save again with advantage; the save succeeds, the line says the pain cut the laughter short, and the player stands at their next turn.",
+  "expect": {
+    "vars": {
+      "combat_player_laughing": 0,
+      "combat_player_prone": false,
+      "hp_current": 113
+    },
+    "text": [
+      "You are Laughing | Prone",
+      "Laughing: you lose this turn",
+      "(advantage, took damage)",
+      "The pain cuts your laughter short",
+      "You get back to your feet"
+    ]
+  }
+}

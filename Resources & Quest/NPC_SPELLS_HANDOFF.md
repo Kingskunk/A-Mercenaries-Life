@@ -229,7 +229,7 @@ The designer's rules for this pass: no 3rd-level spells yet (Fireball, Hypnotic 
 - **Concentration.** An enemy's or ally's Faerie Fire, Hideous Laughter or Sleep ends once nobody is held by it (`concentration_reconcile`).
 - **AI.** Sleep is not cast at a target already Asleep, nor at an undead or construct.
 
-**Seen along the way, not changed:** by the 2024 rules a Laughing creature that takes damage saves again with advantage. Neither the player's Hideous Laughter nor the enemy's does this.
+- **Hideous Laughter's save on damage (the designer, 2026-12-19, fixed after the first pass):** by the 2024 rules a Laughing creature that takes damage saves again, with advantage, and a success ends it (it stays Prone). This now holds for everyone's laughter, the player's spell included, in `sleep_wake_check` (combat_dice.txt), which every damage path reaches through `concentration_damage_check`. The banner reads "(advantage, took damage)" through a new `combat_save_adv_why`.
 
 **Still to do in Phase 2:** Ray of Enfeeblement (needs Strength attacks at disadvantage and -1d8 damage on every player damage path); then Witch Bolt; then Cloud of Daggers; then Heat Metal and Command. Questions 3 to 7 above are still open.
 
