@@ -1319,6 +1319,13 @@
   *set combat_ally1_cast_chance_2 combat_ally_cast_chance_2_override
   *set combat_ally1_cast_chance_3 combat_ally_cast_chance_3_override
   *gosub_scene combat compute_cast_dc "combat_ally1_" "" combat_ally_cast_dc_override
+*comment Slots 2-4's assigned spells (2026-12-18), from their own combat_ally<N>_cast_*_override, applied and cleared the same way (apply_ally_slot_spells).
+*if (combat_ally_count >= 2)
+  *gosub apply_ally_slot_spells 2
+*if (combat_ally_count >= 3)
+  *gosub apply_ally_slot_spells 3
+*if (combat_ally_count >= 4)
+  *gosub apply_ally_slot_spells 4
 *comment A library type's own spells (the hedge-mage) get their DC and spell attack the same way, each slot named outright; slot 1 with overrides has had its own above.
 *if ((combat_ally_count >= 1) and ((combat_ally_cast_spell_1_override = "") and (not(combat_ally1_cast_spell_1 = ""))))
   *gosub_scene combat compute_cast_dc "combat_ally1_" "" 0
@@ -1548,6 +1555,27 @@
 *set {(ahm_p & "cast_spell_3")} "fire_bolt"
 *set {(ahm_p & "cast_uses_3")} 99
 *set {(ahm_p & "cast_chance_3")} 100
+*return
+
+*label apply_ally_slot_spells
+*comment One ally slot's assigned spells (slots 2-4; slot 1 has its own block in apply_ally_roster). As for slot 1, naming any spell replaces all three
+*comment places (a blank place stays empty); naming none leaves the library type's own spells. Every override is then cleared. compute_cast_dc runs after this.
+*params aass_slot
+*temp aass_p (("combat_ally" & aass_slot) & "_")
+*temp aass_any (((not({(aass_p & "cast_spell_1_override")} = "")) or (not({(aass_p & "cast_spell_2_override")} = ""))) or (not({(aass_p & "cast_spell_3_override")} = "")))
+*temp aass_k 1
+*label apply_ally_slot_spells_loop
+*if (aass_k <= 3)
+  *temp aass_sp {(aass_p & (("cast_spell_" & aass_k) & "_override"))}
+  *if (aass_any)
+    *set {(aass_p & ("cast_spell_" & aass_k))} aass_sp
+    *set {(aass_p & ("cast_uses_" & aass_k))} {(aass_p & (("cast_uses_" & aass_k) & "_override"))}
+    *set {(aass_p & ("cast_chance_" & aass_k))} {(aass_p & (("cast_chance_" & aass_k) & "_override"))}
+  *set {(aass_p & (("cast_spell_" & aass_k) & "_override"))} ""
+  *set {(aass_p & (("cast_uses_" & aass_k) & "_override"))} 0
+  *set {(aass_p & (("cast_chance_" & aass_k) & "_override"))} 0
+  *set aass_k + 1
+  *goto apply_ally_slot_spells_loop
 *return
 
 *label apply_allytype_slinger

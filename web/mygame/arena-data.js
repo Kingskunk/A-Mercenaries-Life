@@ -41,7 +41,8 @@
         { kind: "sellsword", type: "swordsman", label: "Sellsword", rating: [3, 6], weight: 30 },
         { kind: "bow", type: "archer", label: "Hired bow", rating: [3, 5], weight: 14 },
         { kind: "veteran", type: "axeman", label: "Veteran sellsword", rating: [5, 8], weight: 14 },
-        { kind: "mace", type: "maceman", label: "Brawler", rating: [2, 4], weight: 8 }
+        { kind: "mace", type: "maceman", label: "Brawler", rating: [2, 4], weight: 8 },
+        { kind: "mage", type: "hedge_mage", label: "Hedge mage", rating: [3, 6], weight: 10 }
       ],
       house: { kind: "house", type: "guard", label: "House fighter", rating: [2, 4] },
       rivalKind: "veteran",
@@ -291,7 +292,7 @@
       var n = label(t, id), f = t.field[id];
       if (count[n] > 1) { seen[n] = (seen[n] || 0) + 1; n = n + " " + seen[n]; }
       var s = fighterStats(f, level);
-      return { id: id, name: n, named: !!f.named, rival: !!f.rival, type: f.type, label: f.label, gender: f.gender || "", rating: f.rating, hp: s.hp, ac: s.ac, atk: s.atk };
+      return { id: id, name: n, named: !!f.named, rival: !!f.rival, kind: f.kind, type: f.type, label: f.label, gender: f.gender || "", rating: f.rating, hp: s.hp, ac: s.ac, atk: s.atk };
     }
     return { round: t.round, teamSize: R.teamSize, fighters: R.fighters, rest: t.round === t.arena.restBefore, teammates: mine.map(entry), foes: theirs.map(entry) };
   }
@@ -497,10 +498,68 @@
 
   // The player's waiting match as a fight: foes in combat_lib_1.. (slot 1's overrides are combat_enemy_*, the others combat_enemyN_*),
   // teammates in combat_ally_lib_1.. as archers or guards (the ally types the library has). Unused slots are cleared.
+  // ── PIECE E: CASTERS AND STARTING PLACES (2026-12-18) ──
+  // Nothing here names a spell or an arena. The spells come from SPELL_FACTS (spell-data.js, generated from tools/spell_book.json): every spell
+  // with enemy lines (combat.npc_lines) is in the pool, so a spell given enemy lines later joins it with no change here. A fighter's kind of body
+  // comes from ENEMY_CATALOG (enemy-catalog.generated.js): weapon_type "ranged" shoots, profile "caster" casts. An arena may set, all optional:
+  //   place: { melee: [lo, hi], ranged: [lo, hi] }   the opening range bands for the other side (default 1-2 and 2-3)
+  //   rangeMode: "expanded6"                          a wider field (the engine's ranges 0-5 instead of 0-3)
+  //   and on a kind: allyType (the ally library type it fights as on the player's side), caster: true (casts though its body type does not).
+  function catalogOf(type) {
+    var C = root.ENEMY_CATALOG, list = (C && C.enemies) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === type) return list[i];
+    return null;
+  }
+  function isCaster(e) { var c = catalogOf(e.type); return !!(e.caster || (c && c.profile === "caster")); }
+  function isRanged(e) { var c = catalogOf(e.type); return !!(c ? c.weapon_type === "ranged" : /archer|slinger/.test(e.type)); }
+  function kindOf(arena, name) {
+    for (var i = 0; i < arena.kinds.length; i++) if (arena.kinds[i].kind === name) return arena.kinds[i];
+    return arena.house && arena.house.kind === name ? arena.house : null;
+  }
+  // The spells an enemy may be given, from the data: at-will attack cantrips (an attack roll, or a save for damage) and leveled spells.
+  function spellPool() {
+    var S = root.SPELL_FACTS || {}, cantrips = [], leveled = [];
+    Object.keys(S).sort().forEach(function (id) {
+      var f = S[id], c = f && f.combat;
+      if (!c || c.npc_lines !== true) return;
+      if (Number(f.level) === 0) {
+        if (c.resolution === "attack" || (c.resolution === "save" && c.damage_dice)) cantrips.push({ id: id, reach: f.reach || "" });
+      } else leveled.push({ id: id, level: Number(f.level) });
+    });
+    return { cantrips: cantrips, leveled: leveled };
+  }
+  // A caster's spells, the same for the same seed: one cantrip to attack with at will, and one leveled spell (two from rating 5, three from 8),
+  // no higher than 1st level below rating 5, 2nd below 8, 3rd above. A leveled spell has two uses at 1st level and one above.
+  // keepBack: a caster that fights from range (every ally mage does) is never given a touch cantrip.
+  function loadout(seed, salt, rating, keepBack) {
+    var P = spellPool(), out = { cantrip: "", reach: "", spells: [] };
+    var cants = keepBack ? P.cantrips.filter(function (c) { return c.reach !== "touch" && c.reach !== "close" && c.reach !== ""; }) : P.cantrips;
+    if (cants.length) {
+      var c = cants[Math.floor(roll(seed, 51, salt) * cants.length)];
+      out.cantrip = c.id; out.reach = c.reach;
+    }
+    var maxLv = rating >= 8 ? 3 : (rating >= 5 ? 2 : 1), n = rating >= 8 ? 3 : (rating >= 5 ? 2 : 1);
+    var pick = P.leveled.filter(function (s) { return s.level <= maxLv; });
+    for (var k = 0; k < n && pick.length; k++) {
+      var j = Math.floor(roll(seed, 52, salt, k) * pick.length), s = pick.splice(j, 1)[0];
+      out.spells.push({ id: s.id, uses: s.level === 1 ? 2 : 1, chance: 60 + 10 * Math.floor(roll(seed, 53, salt, k) * 3) });
+    }
+    return out;
+  }
+  // Ranged or melee for where it starts: a shooter is ranged; a caster is ranged unless its at-will cantrip is a touch.
+  function startsBack(e, kit) {
+    if (isRanged(e)) return true;
+    if (kit) return !(kit.reach === "touch" || kit.reach === "close" || kit.reach === "");
+    return false;
+  }
+
   function setFight(stats, p, arena) {
     var t = toStats(stats, p, arena), m = playerMatch(t, Number(stats[p + "level"]) || 1), i;
     if (!m) return;
-    var used = {};
+    var A = t.arena, seed = Number(stats[p + "seed"]) || 0, salt0 = 1000 * m.round;
+    var wide = A.rangeMode === "expanded6", maxR = wide ? 5 : 3;
+    var band = A.place || {}, melee = band.melee || (wide ? [1, 3] : [1, 2]), ranged = band.ranged || (wide ? [3, 5] : [2, 3]);
+    stats.combat_range_mode = wide ? "expanded6" : "legacy4";
     function epithet(e) {
       if (e.named) return e.name.split(" ")[0];
       var mm = /^(.*) (\d+)$/.exec(e.name);
@@ -508,25 +567,63 @@
     }
     for (i = 1; i <= 6; i++) stats["combat_lib_" + i] = "";
     for (i = 1; i <= 4; i++) stats["combat_ally_lib_" + i] = "";
+    // The other side: each foe's band by its body and spells, a seeded spot in it; never all on one spot when there are several.
+    var ranges = [];
     m.foes.forEach(function (e, k) {
       var s = k + 1, q = (s === 1) ? "combat_enemy_" : "combat_enemy" + s + "_";
+      var kd = kindOf(A, e.kind) || {}, caster = isCaster({ type: e.type, caster: kd.caster });
+      var kit = caster ? loadout(seed, salt0 + e.id, e.rating) : null;
+      var b = startsBack(e, kit) ? ranged : melee;
+      var r = Math.min(maxR, between(roll(seed, 54, salt0 + e.id), b[0], b[1]));
+      ranges.push(r);
       stats["combat_lib_" + s] = e.type;
       stats[q + "name_override"] = e.name;
       stats[q + "epithet_override"] = epithet(e);
       stats[q + "hp_override"] = e.hp;
       stats[q + "ac_override"] = e.ac;
       stats[q + "atk_override"] = e.atk;
-      stats[q + "range"] = (e.type === "archer") ? 2 : 1;
+      stats[q + "cantrip_override"] = kit ? kit.cantrip : "";
+      for (var c = 1; c <= 3; c++) {
+        var sp = kit && kit.spells[c - 1];
+        stats[q + "cast_spell_" + c + "_override"] = sp ? sp.id : "";
+        stats[q + "cast_uses_" + c + "_override"] = sp ? sp.uses : 0;
+        stats[q + "cast_chance_" + c + "_override"] = sp ? sp.chance : 0;
+      }
+      stats[q + "range"] = r;
     });
+    if (ranges.length > 1 && ranges.every(function (r) { return r === ranges[0]; })) {
+      var last = ranges.length, lq = last === 1 ? "combat_enemy_" : "combat_enemy" + last + "_";
+      var moved = ranges[0] < maxR ? ranges[0] + 1 : ranges[0] - 1;
+      stats[lq + "range"] = moved; ranges[last - 1] = moved;
+    }
+    // Slot 1's range is what the player starts at; the engine reads it from combat_enemy_range.
+    if (ranges.length) stats.combat_enemy_range = ranges[0];
+    // The player's side: an ally's range is counted from the first foe. A front-liner starts beside the player or a step ahead
+    // (never on a foe), a shooter or caster beside the player or a step behind.
+    var r1 = ranges.length ? ranges[0] : 1;
     m.teammates.forEach(function (e, k) {
-      var s = k + 1, q = "combat_ally" + s + "_";
-      stats["combat_ally_lib_" + s] = (e.type === "archer") ? "archer" : "guard";
+      var s = k + 1, q = "combat_ally" + s + "_", kd = kindOf(A, e.kind) || {};
+      var caster = isCaster({ type: e.type, caster: kd.caster }), shooter = isRanged(e);
+      var type = kd.allyType || (caster ? "hedge_mage" : (shooter ? "archer" : "guard"));
+      var step = Math.floor(roll(seed, 55, salt0 + e.id) * 2);
+      var ar = (caster || shooter) ? r1 + step : Math.max(1, r1 - step);
+      stats["combat_ally_lib_" + s] = type;
       stats[q + "name_override"] = e.name;
       stats[q + "epithet_override"] = epithet(e);
       stats[q + "hp_override"] = e.hp;
       stats[q + "ac_override"] = e.ac;
       stats[q + "atk_override"] = e.atk;
-      stats[q + "range"] = (e.type === "archer") ? 2 : 1;
+      stats[q + "range"] = ar;
+      // An ally caster's spells: slot 1 through the engine's combat_ally_cast_* overrides, the others through their own slot's. The cantrip
+      // takes the last place with 99 uses, which the ally side reads as at will (combat_types.txt apply_allytype_hedge_mage).
+      var kit = caster ? loadout(seed, salt0 + e.id, e.rating, true) : null, op = s === 1 ? "combat_ally_" : q;
+      var list = kit ? kit.spells.slice(0, 2).concat(kit.cantrip ? [{ id: kit.cantrip, uses: 99, chance: 100 }] : []) : [];
+      for (var c2 = 1; c2 <= 3; c2++) {
+        var sp2 = list[c2 - 1];
+        stats[op + "cast_spell_" + c2 + "_override"] = sp2 ? sp2.id : "";
+        stats[op + "cast_uses_" + c2 + "_override"] = sp2 ? sp2.uses : 0;
+        stats[op + "cast_chance_" + c2 + "_override"] = sp2 ? sp2.chance : 0;
+      }
     });
   }
 
@@ -537,5 +634,5 @@
   }
 
   root.ArenaTourney = { ARENAS: ARENAS, run: run, validate: validate, label: label, playerMatch: playerMatch, fighterStats: fighterStats, standing: standing, roll: roll,
-    toStats: toStats, setFight: setFight, record: record, describe: describe, roundName: roundName, odds: odds, money: money };
+    toStats: toStats, setFight: setFight, loadout: loadout, spellPool: spellPool, record: record, describe: describe, roundName: roundName, odds: odds, money: money };
 })(typeof window !== "undefined" ? window : global);

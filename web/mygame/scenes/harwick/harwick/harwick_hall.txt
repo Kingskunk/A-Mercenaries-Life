@@ -269,7 +269,8 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
   *set met_hadley true
   At the far end of the room, beside a stair that leads down to the cells, a broad-shouldered human woman in her fifties sits at a plain desk. Her grey hair is cropped short, and a ring of iron keys hangs from her belt. She looks up from a list of fines.
 
-  "Bailiff Hadley," she says. "What do you need?"
+  *set hk_hb_gave_name true
+  You give her your name. "${name}. Mabry Hadley, bailiff." She nods once. "If you've come to report something, tell me. If you've come to pay a fine, the counter takes the money."
 *elseif (hk_hb_gave_name)
   Mabry Hadley looks up from her desk by the cell stair. "${name}. What is it?"
 *else
@@ -280,16 +281,6 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
 *if (not(hk_ok_hall))
   *goto hk_hall_shutting
 *choice
-  *if (not(hk_hb_gave_name))
-    # "I'm ${name}."
-      *set hk_hb_gave_name true
-      *set minutes_to_pass 5
-      *set time_advance_call_id "hk_hb_name"
-      *gosub_scene calendar advance_time
-      "I'm ${name}," you tell her.
-
-      "Mabry Hadley." She nods once. "If you've come to report something, tell me. If you've come to pay a fine, the counter takes the money."
-      *goto hk_hall_bailiff_menu
   *if (not(hk_hb_asked_job))
     # "What does a bailiff do in Harwick? From that desk, it looks like mostly paper."
       *set hk_hb_asked_job true

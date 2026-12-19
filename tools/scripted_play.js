@@ -129,6 +129,8 @@ load("web/mygame/inventory-data.js");
 load("web/mygame/inventory.js");
 // web/scene.js pokes window.Scenery and window.Ambience at every page boundary (2026-10-17); a script run has no browser, so the global object stands in for window. It is made AFTER util.js loads, which takes a defined window to mean a browser.
 if (typeof global.window === "undefined") global.window = global;
+// the arena's casters and starting places (arena-data.js piece E) read the spell list and the enemy bodies from these, as the page does
+load("web/mygame/spell-data.js"); load("web/mygame/enemy-catalog.generated.js");
 load("web/mygame/city-data.generated.js");   // Port Valen district names (death.txt names the district a player dies in)
 // the economy (trade book, rumors): market_rumor_check reads them through window
 ["web/mygame/market-data.generated.js", "web/mygame/world-data.generated.js", "web/mygame/trade-data.generated.js", "web/mygame/market.js", "web/mygame/world.js", "web/mygame/tradebook.js", "web/mygame/holdings.js", "web/mygame/discard-data.generated.js", "web/mygame/discard.js"].forEach(load);

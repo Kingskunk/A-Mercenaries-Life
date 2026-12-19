@@ -1,6 +1,6 @@
 # Arena Tournament Engine (plan)
 
-**Status: APPROVED, 2026-12-18. Piece C1 built 2026-12-18: the seeded bracket and match simulator, `web/mygame/arena-data.js` (`window.ArenaTourney`), checked by `node tools/check_arena_tourney.js` (`--sample` prints one tournament). Piece C2 built 2026-12-18: the tournament scene in `harwick/harwick/harwick_arena.txt` (section 8b). Piece D built 2026-12-18: betting (section 8c). The plan is fully built.** Harwick's everyday bouts and arena place are built (`harwick/harwick/harwick_arena.txt`).
+**Status: APPROVED, 2026-12-18. Piece C1 built 2026-12-18: the seeded bracket and match simulator, `web/mygame/arena-data.js` (`window.ArenaTourney`), checked by `node tools/check_arena_tourney.js` (`--sample` prints one tournament). Piece C2 built 2026-12-18: the tournament scene in `harwick/harwick/harwick_arena.txt` (section 8b). Piece D built 2026-12-18: betting (section 8c). Piece E built 2026-12-18: hedge mages with seeded spells, and starting places by type (section 8d).** Harwick's everyday bouts and arena place are built (`harwick/harwick/harwick_arena.txt`).
 
 A reusable engine for arena tournaments. Harwick's old arena (`HARWICK_SETTLEMENT_PLAN.md` 3.7) is the first user. Smaller or larger arenas reuse it by passing different settings. The designer's model is the tournaments in Mount & Blade.
 
@@ -135,6 +135,16 @@ Everything else exists: library fights with allies, yielding fights, the name ge
 - **Stakes (designer's call pending review):** fixed buttons of 5 copper, 1, 2, 4 and 8 silver, each greyed out when the player can't pay; no typed amount. The stake is paid under the coin lock.
 - **Payout:** on the end page, inside the `hk_at_paid_season` lock: if the champion is the fighter bet on (`hk_at_bet_won`), the player gets the stake times the multiplier. A self-bet pays on top of the purse.
 - **Tests:** `harwick_arena_tourney_champion_bet_self`, `_watch_bet_win` (a 6 to 1 long shot wins), `_watch_bet_lose`.
+
+## 8d. How E works (built 2026-12-18)
+
+- **Mages.** Harwick's kinds gain `mage` (`hedge_mage`, "Hedge mage", rating 3-6, weight 10). A fighter casts when its library type's profile in `ENEMY_CATALOG` is `caster`, or its kind sets `caster: true`.
+- **Spells come from the data, not a list.** `spellPool()` reads `SPELL_FACTS` (spell-data.js, generated from tools/spell_book.json) and takes every spell with `combat.npc_lines`, the engine's own mark that an enemy can cast it. A spell given enemy lines later joins the pool with no change to the arena. Attack cantrips (an attack roll, or a save for damage) are the at-will choice; the rest are leveled spells.
+- **Loadout.** `loadout(seed, salt, rating)`: one cantrip, plus one leveled spell (two from rating 5, three from 8), no higher than 1st level below rating 5, 2nd below 8. Two uses at 1st level, one above; a 60-80% chance to cast. The same seed and round give the same spells, so a refresh changes nothing. An enemy mage uses the engine's `cantrip_override` and `cast_*_override` per slot; an ally mage takes two leveled spells and the cantrip in its last place with 99 uses, and never a touch cantrip.
+- **Ally spells per slot (engine).** Ally slots 2-4 gained `combat_ally<N>_cast_spell|uses|chance_<K>_override` (startup_parts/31), applied and cleared by `apply_ally_slot_spells` in combat_types.txt, the twin of the enemy slots' own overrides. Naming any spell replaces all three places; naming none keeps the library type's own.
+- **Starting places.** Each foe gets a seeded range in its band: melee 1-2, shooters and ranged casters 2-3 (a caster whose cantrip is a touch is melee). Several foes never all start on one spot. An ally starts beside the player or a step ahead (front-liners, never on a foe) or a step behind (shooters and casters). An arena may set `place: { melee: [lo, hi], ranged: [lo, hi] }` and `rangeMode: "expanded6"` (ranges 0-5, bands 1-3 and 3-5) for a bigger ring; a kind may set `allyType`.
+- **Checks.** check_arena_tourney.js now also sets up fights for every configuration: same stats, same fight; ranges inside their bands; no single spot for several foes; spells only for mages and only from the pool; allies never on a foe; mages appear.
+- **Gap logged:** 46 of the 69 spells have no enemy lines yet (Command, Toll the Dead, Chromatic Orb, Ice Knife, Mirror Image, Misty Step, Fireball and others), so no enemy casts them anywhere in the game. Giving one `npc_lines` and its enemy prose puts it in the arena pool automatically.
 
 ## 9. Still open
 

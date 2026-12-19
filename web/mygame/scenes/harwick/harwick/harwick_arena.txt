@@ -163,7 +163,10 @@ The board by the arena's gate is a slab of dark oak with the names of the arena'
   *set met_bellamy true
   The man in the booth is a heavy-set human in his sixties, bald, with thick forearms and a face that has taken a lot of blows. When he stands to come to the window, he favors his left knee.
 
-  "Royce Bellamy," he says. "I run this ring. Are you here to watch or to fight?"
+  *set hk_ar_gave_name true
+  "Royce Bellamy," he says. "I run this ring."
+
+  You give him your name, and he shakes your hand through the window. His grip is still hard. "Good to know you, ${name}. Are you here to watch or to fight?"
 *elseif (hk_ar_gave_name)
   Royce Bellamy leans on his window. "${name}. What can I do for you?"
 *else
@@ -172,16 +175,6 @@ The board by the arena's gate is a slab of dark oak with the names of the arena'
 
 *label hk_ar_bellamy_menu
 *choice
-  *if (not(hk_ar_gave_name))
-    # "I'm ${name}."
-      *set hk_ar_gave_name true
-      *set minutes_to_pass 5
-      *set time_advance_call_id "hk_ar_name"
-      *gosub_scene calendar advance_time
-      "I'm ${name}," you tell him.
-
-      "${name}." He shakes your hand through the window, and his grip is still hard. "Good to know you."
-      *goto hk_ar_bellamy_menu
   *if (not(hk_ar_asked_what))
     # "What goes on here? Who can enter?"
       *set hk_ar_asked_what true

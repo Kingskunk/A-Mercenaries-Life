@@ -189,7 +189,8 @@ He lowers the lantern and steps back from the bars.
   *set met_cotter true
   The man in charge of the gate is a lean human in his forties with a short brown beard going grey, a broken nose and tired eyes. He wears a padded jack with the Reyner badge sewn on the shoulder and a plain iron cap, and a short sword hangs at his hip.
 
-  "Sergeant Cotter," he says. "What do you want at the castle?"
+  *set hk_kc_gave_name true
+  You give him your name. "${name}." He nods. "Sergeant Ralf Cotter. I hold this gate for Lord Penn. What do you want at the castle?"
 *elseif (hk_kc_gave_name)
   Sergeant Cotter looks up from the gate. "${name}. What is it?"
 *else
@@ -198,16 +199,6 @@ He lowers the lantern and steps back from the bars.
 
 *label hk_kc_sergeant_menu
 *choice
-  *if (not(hk_kc_gave_name))
-    # "I'm ${name}."
-      *set hk_kc_gave_name true
-      *set minutes_to_pass 5
-      *set time_advance_call_id "hk_kc_name"
-      *gosub_scene calendar advance_time
-      "I'm ${name}," you tell him.
-
-      "${name}." He nods. "Ralf Cotter. I hold this gate for Lord Penn."
-      *goto hk_kc_sergeant_menu
   *if (not(hk_kc_asked_audience))
     # "Can I get in to see the Viscount?"
       *set hk_kc_asked_audience true

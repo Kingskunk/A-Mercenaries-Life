@@ -13,6 +13,9 @@
  *   (as teammates) or in the final; a quarter of the field (at most 8) is named, the rival always, with no name twice; the champion and
  *   runner-up come from the final, the semi-losers from the round before it; a player who loses is out and the rest still finishes;
  *   stronger teams win off-screen matches more often than weaker ones.
+ * The fight it sets up (setFight, piece E): the same stats give the same fight; every foe starts inside its band (shooters and casters
+ * further back) and several foes never all on one spot; a caster has an at-will cantrip and one to three leveled spells, all from the spells
+ * with enemy lines in spell-data.js, and nobody else has any; allies never start on a foe; and the field has hedge mages in it.
  */
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -20,7 +23,7 @@ const ROOT = path.join(__dirname, "..");
 const ctx = { console, Math, String, Number, Object, Array, JSON, Error };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["web/mygame/names-data.js", "web/mygame/arena-data.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f });
+for (const f of ["web/mygame/names-data.js", "web/mygame/spell-data.js", "web/mygame/enemy-catalog.generated.js", "web/mygame/arena-data.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f });
 const AT = ctx.ArenaTourney;
 
 const args = process.argv.slice(2);
@@ -112,6 +115,39 @@ for (const [name, a] of CONFIGS) {
     else ok(t.champion === 0 && res.length === a.teams.length, `${name} seed ${seed}: the player won every round but is not champion`);
   }
 }
+// ── THE FIGHT (setFight, piece E) ──
+const POOL = AT.spellPool(), POOLIDS = new Set(POOL.cantrips.map(c => c.id).concat(POOL.leveled.map(s => s.id)));
+ok(POOL.cantrips.length > 0 && POOL.leveled.length > 0, "the spell pool is empty: spell-data.js has no spells with enemy lines");
+let mages = 0, fights = 0;
+for (const [name, a] of CONFIGS) {
+  const p = "t_";
+  for (let seed = 1; seed <= Math.min(SEEDS, 400); seed++) {
+    const res = "WWWWWW".slice(0, seed % a.teams.length);
+    const base = { t_seed: seed, t_level: 1 + (seed % 4), t_res: res, t_spectator: false, t_nem_name: "", t_bet_stake: 0, t_bet_mult: 0, t_bet_fid: 999 };
+    const s1 = Object.assign({}, base), s2 = Object.assign({}, base);
+    AT.setFight(s1, p, a); AT.setFight(s2, p, a);
+    ok(JSON.stringify(s1) === JSON.stringify(s2), `${name} seed ${seed}: the same stats gave a different fight`);
+    fights++;
+    const ranges = [];
+    for (let k = 1; k <= 6; k++) {
+      const type = s1["combat_lib_" + k]; if (!type) continue;
+      const q = k === 1 ? "combat_enemy_" : "combat_enemy" + k + "_", r = s1[q + "range"];
+      ranges.push(r);
+      ok(r >= 1 && r <= 3, `${name} seed ${seed}: foe ${k} (${type}) starts at range ${r}`);
+      const cant = s1[q + "cantrip_override"], sp = [1, 2, 3].map(c => s1[q + "cast_spell_" + c + "_override"]).filter(Boolean);
+      if (type === "hedge_mage") {
+        mages++;
+        ok(cant && POOLIDS.has(cant) && sp.length >= 1 && sp.every(x => POOLIDS.has(x)) && new Set(sp).size === sp.length, `${name} seed ${seed}: mage ${k} has spells ${cant} / ${sp}`);
+      } else ok(!cant && !sp.length, `${name} seed ${seed}: ${type} ${k} was given spells`);
+      if (type === "archer") ok(r >= 2, `${name} seed ${seed}: archer ${k} starts at ${r}`);
+    }
+    if (ranges.length > 1) ok(new Set(ranges).size > 1, `${name} seed ${seed}: all ${ranges.length} foes start on one spot`);
+    ok(s1.combat_enemy_range === ranges[0], `${name} seed ${seed}: combat_enemy_range is not slot 1's`);
+    for (let k = 1; k <= 4; k++) if (s1["combat_ally_lib_" + k]) ok(s1["combat_ally" + k + "_range"] >= 1, `${name} seed ${seed}: ally ${k} starts on a foe`);
+  }
+}
+ok(mages > 0, "no hedge mage was ever drawn into a fight");
+
 const pct = strongWins.matches ? Math.round(100 * strongWins.stronger / strongWins.matches) : 0;
 ok(pct >= 55 && pct <= 85, `stronger teams won ${pct}% of off-screen matches; expected 55% to 85%`);
 
