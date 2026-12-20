@@ -25,9 +25,9 @@
 *gosub_scene harwick/esthorpe/esthorpe eth_lodge_hours
 *if (not(eth_ok_lodge))
   *goto eth_lg_closed
-*temp lg_first false
 *if (not(eth_lodge_seen))
-  *set lg_first true
+  *set eth_lodge_seen_page page_id
+*temp lg_first (eth_lodge_seen_page = page_id)
 *set eth_lodge_seen true
 *temp lg_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
 *temp lg_show false
@@ -130,7 +130,9 @@
 
 *comment ── LAYER 3: STREET ── Orla Finch introduces herself on first contact.
 *label eth_lg_street
-*if (lg_first)
+*if ((lg_first) and (not(met_orla)))
+  *set eth_lodge_seen_intro_page page_id
+*if (eth_lodge_seen_intro_page = page_id)
   *set met_orla true
   A wiry halfling woman in her late thirties stands on a low wooden block behind the long workbench, sighting down an unstrung ash bow stave with one sharp grey-green eye closed. Her skin is wind-tanned, her dark hair cut short well clear of a bowstring, and her fingers carry dark streaks of pine resin and feather dye. A stiff leather shooting tab hangs from a loop at her belt.
 
@@ -855,6 +857,12 @@ Orla Finch walks back from the far bank carrying the snapped shafts, checks the 
     *set eth_rv_drifted true
     *gosub eth_season_winner eth_nem_season
     *set eth_rv_old_first eth_sw_first
+    *comment The season's own archer must not share the departed nemesis's first name ("No Chloris this season" beside a new Chloris). A clash saves the
+    *comment season and the name, and eth_season_winner then builds that season's archer from another seed, the same on every later call.
+    *gosub eth_season_winner erp_season
+    *if (eth_sw_first = eth_rv_old_first)
+      *set eth_rv_shift_season erp_season
+      *set eth_rv_shift_first eth_rv_old_first
 *if (eth_rv_nem)
   *gosub eth_season_winner eth_nem_season
 *else
@@ -876,12 +884,20 @@ Orla Finch walks back from the far bank carrying the snapped shafts, checks the 
 *comment from Addercombe": the generator's look plus a home) and eth_sw_habit (what they do at the line). The two lists are ESTHORPE_ARCHERY_NEMESIS_PLAN.md section 4.
 *label eth_season_winner
 *params esw_season
-*set name_seed ((esw_season * 97) + 41)
+*temp esw_seed ((esw_season * 97) + 41)
+*temp esw_tries 0
+*label eth_season_winner_make
+*set name_seed esw_seed
 *set name_setting "town"
 *gosub_scene names name_pick_race
 *set name_gender "any"
 *set name_region "any"
 *gosub_scene names name_make
+*comment The season eth_rival_pick moved off a departed nemesis's first name: step the seed until the name differs (a few tries at most).
+*if (((esw_season = eth_rv_shift_season) and (esw_season > 0)) and ((name_first = eth_rv_shift_first) and (esw_tries < 6)))
+  *set esw_tries (esw_tries + 1)
+  *set esw_seed (esw_seed + 7919)
+  *goto eth_season_winner_make
 *set eth_sw_first name_first
 *set eth_sw_full name_full
 *set name_look_skip ""

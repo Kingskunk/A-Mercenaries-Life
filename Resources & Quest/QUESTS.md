@@ -62,6 +62,7 @@ Some write-ups describe earlier versions or planned chapters. Use the live scene
 | No Early Bird | `marlcross_early_bird` | `port_valen/marlcross/no_early_bird.txt` | Meeting Hanna Croft at The Wayfarer's Rest in Marlcross, then returning to the crossing at dusk or night | `escort_only`, `windmill_friends`, `windmill_romance`; losses `ignored`, `refused_escort`, `fled_yard`, `fled_track` | `quests/no_early_bird` |
 | A Lovely Letter | `timbermouth_lovely_letter` | `timbermouth/lovely_letter.txt` | Speaking with Loran at the bowyer's bench in Workshops' Lane or Callum Mercer at The Split Pine in Timbermouth | `loran_wins`, `callum_wins`, `loran_honest`, `callum_honest`, `exposed_both`, `won_clara`, `extorted`; loss `bluff_failed` | `quests/lovely_letter` |
 | Hold the Fold | `caldby_hold_fold` | `harwick/caldby/hold_the_fold.txt` | Ewan Hurst and his sons at The Bellwether in Caldby (Level 2+, on a later distinct-day return) | `deterred`, `both_saved`, `one_lost`, `both_lost`, `fold_lost` | `quests/hold_the_fold.md` |
+| Six Miles East | `six_miles_east` | `harwick/esthorpe/six_miles_east.txt` | Owen Yardley, a wounded Dennholt escort, at the Esthorpe well with Kellan Brook in irons (Level 2+, second visit day, three paid House Gault bounties, 7 a.m. to 4 p.m.) | `delivered`, `lost`, `freed`, `passed` | `drafts/six_miles_east.md`, `boards/six_miles_east.json` |
 
 ## Hiring Hall jobs and parcels the sidebar lists
 

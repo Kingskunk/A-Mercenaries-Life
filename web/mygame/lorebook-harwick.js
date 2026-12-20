@@ -69,6 +69,33 @@
     /* ------------------------------------------------------------------ PEOPLE */
 
     {
+      id: "owen_yardley", category: "people", title: "Owen Yardley",
+      sub: "Dennholt escort", role: "Escort under Sergeant Corbett", tags: ["Esthorpe", "Dennholt"],
+      aliases: ["Yardley"], link: ["Owen Yardley"], unlock: "met_owen_yardley",
+      body: function (s) {
+        var out = ["A broad human man in his late thirties, Owen rides escort from Dennholt in House Gault’s blue and gold. He reached [[esthorpe|Esthorpe]] on foot after an ambush killed his fellow rider."];
+        if (truthy(s.eth_sme_receipt) || s.eth_sme_ending === "delivered") out.push("The guards from Hartwell signed for his prisoner at the Old Shearing Barn.");
+        return out;
+      }
+    },
+    {
+      id: "kellan_brook", category: "people", title: "Kellan Brook",
+      sub: "Prisoner from Dennholt", role: "Smuggler", tags: ["Esthorpe", "Dennholt"],
+      aliases: ["Kellan"], link: ["Kellan Brook"], unlock: "met_kellan_brook",
+      body: function (s) {
+        var out = ["A wiry human man in his late thirties, Kellan is serving a sentence for smuggling at the Dennholt quarry. He was summoned to give evidence at Hartwell Keep."];
+        if (truthy(s.eth_sme_message)) out.push("He sent word of the journey through a limestone driver.");
+        if (truthy(s.eth_sme_knows_leak) || truthy(s.eth_sme_bargain)) out.push("Lady Hollis offered to shorten his sentence if he testified against a buyer in Hartwell.");
+        return out;
+      }
+    },
+    {
+      id: "bryn_caldwell", category: "people", title: "Bryn Caldwell",
+      sub: "Kellan’s former lieutenant", role: "Rider", tags: ["Esthorpe"],
+      aliases: ["Bryn"], link: ["Bryn Caldwell"], unlock: "met_bryn_caldwell",
+      body: function () { return ["A human woman in her early thirties with a pale scar along one cheekbone. She used to ride second to Kellan Brook. At the Old Shearing Barn she offered ten silver marks for his freedom."]; }
+    },
+    {
       id: "hugh_carver", category: "people", title: "Hugh Carver",
       sub: "Village head of Esthorpe",
       role: "Village Head, The Gathering Hall (Esthorpe)",

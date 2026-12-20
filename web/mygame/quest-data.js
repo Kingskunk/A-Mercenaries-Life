@@ -1430,6 +1430,28 @@
       }
     },
     {
+      id: "six_miles_east", title: "Six Miles East", place: "Esthorpe",
+      giver: "Owen Yardley, Dennholt escort",
+      active: function (s) { return Number(s.eth_sme_stage) >= 1 && Number(s.eth_sme_stage) <= 4; },
+      goal: function (s) {
+        var stage = Number(s.eth_sme_stage);
+        if (stage === 1) return "Make up to two stops in Esthorpe or take Kellan east now.";
+        if (stage === 2) return "Reach the Old Shearing Barn three miles east on the Oxworth road.";
+        if (truthy(s.eth_sme_receipt)) return "Bring the signed receipt to Owen at The Bent Bow for six silver marks.";
+        if (truthy(s.eth_sme_bought) || truthy(s.eth_sme_loss) || stage === 4) return "Report to Owen at The Bent Bow.";
+        return "Keep Kellan in custody until the guards from Hartwell arrive. Get a signed receipt.";
+      },
+      clues: function (s) {
+        var c = ["The guards from Hartwell are bringing a barred cart to the boundary stone. Look for a gold stag on forest green."];
+        if (truthy(s.eth_sme_prep_hugh)) c.push("Hugh expects two short horn blasts and promised another silver mark for delivery.");
+        if (truthy(s.eth_sme_prep_orla)) c.push("Orla showed you the sunken track and warned you about the west loft window.");
+        if (truthy(s.eth_sme_knows_leak)) c.push("Owen recognized the grey coat with yellow stitching worn at the sheds by Hartwell’s cart gate.");
+        if (truthy(s.eth_sme_knows_three)) c.push("Kellan expected three people on the ridge.");
+        if (truthy(s.eth_sme_knows_stash) || truthy(s.eth_sme_bargain)) c.push("Kellan offered ten marks under the fieldstones north of the barn.");
+        return c;
+      }
+    },
+    {
       id: "caldby_hold_fold",
       title: "Hold the Fold",
       place: "Caldby",

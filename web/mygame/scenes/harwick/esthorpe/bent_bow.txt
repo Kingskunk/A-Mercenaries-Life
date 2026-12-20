@@ -19,9 +19,9 @@
 *temp bb_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
 *if (bb_now >= eth_bb_bunk_until)
   *set eth_bb_bunk_active false
-*temp bb_first false
 *if (not(eth_bb_seen))
-  *set bb_first true
+  *set eth_bb_seen_page page_id
+*temp bb_first (eth_bb_seen_page = page_id)
 *set eth_bb_seen true
 *temp bb_state "day"
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
@@ -35,11 +35,15 @@
 [b]◈ THE BENT BOW[/b]
 *line_break
 *gosub eth_bb_layers
+*gosub_scene harwick/esthorpe/six_miles_east available
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The clay pitcher on the sideboard holds fresh water.
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  *if ((eth_sme_open) and (street_life = "empty"))
+    # Speak to the rider sheltering just inside the door.
+      *goto_scene harwick/esthorpe/six_miles_east approach
   *if ((((gold * 100) + (silver * 10)) + copper) >= 2)
     # [2 Copper Bits] Buy a bowl of roast chicken and barley broth. [~20 min]@{show_stat_hints  [+2 Temp HP, +1 CON for 4h]|}
       *set tavern_item_cost_copper 2
@@ -48,6 +52,9 @@
     # [1 Copper Bit] Buy a mug of downs barley ale. [~10 min]@{show_stat_hints  [+1 CHA for 4h]|}
       *set tavern_item_cost_copper 1
       *goto eth_bb_ale
+  *if ((eth_sme_meal_day > 0) and (eth_sme_meal_day = campaign_day))
+    # Take Petra up on the broth she promised for the escort. [20 min]
+      *goto_scene harwick/esthorpe/six_miles_east meal
   *if (eth_bb_free_meal)
     # [On the House] Take Petra's celebratory bowl of chicken broth and barley ale. [~20 min]
       *set eth_bb_free_meal false
@@ -125,7 +132,12 @@
 
 *comment ── LAYER 3: STREET ── Petra Larkin and the room's company.
 *label eth_bb_street
-*if (bb_first)
+*if (eth_sme_est_cool)
+  Petra sets a bowl down in front of a carter. When she reaches you, she holds out her palm. "Coin first."
+  *return
+*if ((bb_first) and (not(met_petra)))
+  *set eth_bb_seen_intro_page page_id
+*if (eth_bb_seen_intro_page = page_id)
   *set met_petra true
   A sturdy woman in her late forties stands beside the sideboard wiping a pewter mug, her ruddy face framed by thick chestnut-and-grey hair braided tight under a clean kerchief. Keen dark eyes take you in from boots to shoulders over a heavy linen apron dusted with flour, one hand resting comfortably near the worn oak cudgel hooked under the counter edge.
 
@@ -204,6 +216,9 @@
 *choice
   # Order something else.
     *goto eth_bb_hall
+  *if ((eth_sme_meal_day > 0) and (eth_sme_meal_day = campaign_day))
+    # Take Petra up on the broth she promised for the escort. [20 min]
+      *goto_scene harwick/esthorpe/six_miles_east meal
   *if (eth_bb_free_meal)
     # [On the House] Take Petra's celebratory bowl of chicken broth and barley ale. [~20 min]
       *set eth_bb_free_meal false

@@ -1,0 +1,1574 @@
+*comment Six Miles East. The hook stays in Esthorpe until the escort commits.
+*label arrival
+*if (eth_last_visit_day != campaign_day)
+  *set eth_last_visit_day campaign_day
+  *set eth_visit_days + 1
+*if (((eth_sme_stage = 0) and (not(eth_sme_ready))) and ((eth_visit_days >= 2) and (character_level >= 2)))
+  *script stats.eth_sme_qualified = window.Insignia.serviceCount(stats, "gault", "bounties") >= 3;
+  *if ((eth_sme_qualified) and (eth_sme_roll_day != campaign_day))
+    *set eth_sme_roll_day campaign_day
+    *set eth_sme_attempts + 1
+    *temp odds 40
+    *if (eth_sme_attempts = 2)
+      *set odds 75
+    *elseif (eth_sme_attempts >= 3)
+      *set odds 100
+    *temp draw 0
+    *rand draw 1 100
+    *if (draw <= odds)
+      *set eth_sme_ready true
+*return
+
+*label available
+*set eth_sme_open false
+*if ((eth_sme_stage != 0) or (not(eth_sme_ready)))
+  *return
+*if ((eth_sme_day > 0) and ((eth_sme_day != campaign_day) or (clock_hour >= 16)))
+  *set eth_sme_stage 6
+  *set eth_sme_ending "passed"
+  *return
+*if ((clock_hour >= 7) and (clock_hour < 16))
+  *script stats.eth_sme_open = Number(stats.character_level) >= 2 && Number(stats.eth_visit_days) >= 2 && window.Insignia.serviceCount(stats, "gault", "bounties") >= 3;
+*return
+
+*label approach
+*gosub available
+*if (not(eth_sme_open))
+  *goto_scene harwick/esthorpe/esthorpe eth_return
+*set eth_sme_day campaign_day
+*set eth_sme_severe (street_life = "empty")
+*if (met_owen_yardley)
+  *goto reconsider
+*if (eth_sme_severe)
+  *goto porch
+*goto well
+
+*label hint
+*gosub available
+*if (((eth_sme_open) and (not(met_owen_yardley))) and ((not(eth_sme_hint)) or (eth_sme_hint_page = page_id)))
+  *set eth_sme_day campaign_day
+  *set eth_sme_hint true
+  *set eth_sme_hint_page page_id
+  Hugh looks past you towards the inn. "A rider from Dennholt came limping up the south road with a prisoner on a chain. He's taken a beating and somebody's cut his horse."
+
+  He leans across the table for a better look. "Oh, gods. Petra's got her cudgel out."
+*return
+
+*label time
+*params sme_mins sme_call sme_outdoors
+*if (sme_outdoors)
+  *set exposure_base_mins sme_mins
+  *gosub_scene calendar calc_exposure
+*set minutes_to_pass sme_mins
+*set time_advance_call_id sme_call
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*return
+
+*label finish
+*set eth_sme_stage 5
+*set eth_sme_paper false
+*set eth_sme_key false
+*set eth_sme_receipt false
+*set eth_sme_note false
+*set wait_lock_reason ""
+*gosub_scene character_progression refresh_level_up_progress
+*return
+
+*label village
+*page_break Leave them to it…
+*if (eth_sme_severe)
+  *goto_scene harwick/esthorpe/bent_bow eth_bb_hall
+*goto_scene harwick/esthorpe/esthorpe eth_return
+
+*label return_inn
+*page_break Stay at The Bent Bow…
+*goto_scene harwick/esthorpe/bent_bow eth_bb_hall
+
+*label meal
+*set eth_sme_meal_day 0
+*set tavern_item_cost_copper 0
+*goto_scene harwick/esthorpe/bent_bow eth_bb_broth
+
+*label prepare
+*if (((eth_sme_prep_orla) and (eth_sme_prep_hugh)) or ((eth_sme_checked) and ((eth_sme_prep_orla) or (eth_sme_prep_hugh))))
+  "We’d best get you on the road," Owen says.
+  *page_break Set out with Kellan…
+  *goto road
+*goto prep
+
+*label arrive_barn
+*set scenery_subplace "esthorpe_shearing_barn"
+*set eth_sme_stage 3
+*if (eth_sme_wait_page != page_id)
+  *set eth_sme_wait_page page_id
+  *set eth_sme_wait 0
+  *if (clock_hour < 13)
+    *set eth_sme_wait ((780 - (clock_hour * 60)) - clock_minute)
+*if (eth_sme_wait > 0)
+  *gosub time eth_sme_wait "sme_wait" true
+*return
+
+*label home
+*set eth_sme_stage 4
+*set scenery_subplace "the_chalk_plains"
+*if (has_horse)
+  *gosub time 40 "sme_ride" true
+*else
+  *gosub time 75 "sme_walk" true
+*return
+
+*label combat
+*page_break Defend yourself…
+*set scenery_combat_place "esthorpe_shearing_barn"
+*set combat_open_sky true
+*set combat_player_can_die true
+*set combat_no_flee false
+*set combat_range_mode "expanded6"
+*set combat_lane_player_position 3
+*set combat_enemy_advantage ((eth_sme_bad_open) or ((eth_sme_riders_ahead) and (not(eth_sme_flushed))))
+*set combat_enemy_count 3
+*set combat_ally_count 0
+*set combat_lib_1 "swordsman"
+*set combat_enemy_name_override "Bryn Caldwell"
+*set combat_enemy_epithet_override "Bryn"
+*set combat_enemy_hp_override 22
+*set combat_enemy_ac_override 14
+*set combat_enemy_atk_override 4
+*set combat_enemy_resolve_override 14
+*set combat_enemy_range 1
+*set combat_lib_2 "archer"
+*set combat_enemy2_name_override "Half-elf Archer"
+*set combat_enemy2_epithet_override "the half-elf"
+*set combat_enemy2_hp_override 14
+*set combat_enemy2_max_hp_override 14
+*set combat_enemy2_ac_override 13
+*set combat_enemy2_atk_override 4
+*set combat_enemy2_resolve_override 11
+*set combat_enemy2_range 3
+*set combat_lib_3 "maceman"
+*set combat_enemy3_name_override "Warehouse Hand"
+*set combat_enemy3_epithet_override "the man with the club"
+*set combat_enemy3_hp_override 13
+*set combat_enemy3_ac_override 12
+*set combat_enemy3_atk_override 3
+*set combat_enemy3_resolve_override 8
+*set combat_enemy3_range 2
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_position 3
+*set combat_terrain1_type "cover"
+*set combat_terrain1_capacity 2
+*if (eth_sme_flushed)
+  *set combat_enemy2_hp_override 8
+  *set combat_enemy2_range 2
+*else
+  *set combat_terrain2_position 6
+  *set combat_terrain2_type "high_ground"
+  *set combat_terrain2_capacity 1
+*set combat_pause_on_flee true
+*gosub_scene combat fight_library
+*set combat_pause_on_flee false
+*set scenery_combat_place ""
+*set scenery_subplace "esthorpe_shearing_barn"
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "Bryn's crew"
+  *set death_location_name "The Old Shearing Barn"
+  *goto_scene death death_screen
+*if (combat_outcome = "fled")
+  *goto escape
+*goto bolt
+
+*label well
+[b]◈ ESTHORPE[/b]
+
+*if (weather_wet)
+  Rain beats on the wooden cover over the well.
+
+Steam rises off a bay gelding by the stone well. Blood runs down his left foreleg. A broad human man in his late thirties has the reins looped over one arm and his hand pressed to his ribs. A bruise runs from his ear to his chin. There's a golden horse stitched on the shoulder of his deep blue coat.
+
+An iron chain runs from his other hand to the cuffs of a wiry human man about his own age. The prisoner sits on the rim of the well in a rough linen shirt, picking a knot out of a loose thread with his teeth.
+
+*if (not(met_petra))
+  Across the green, a sturdy human woman with ruddy cheeks and a thick braid tucked under a kerchief stands in the doorway of The Bent Bow. She's got an oak cudgel in her hand.
+*if (met_petra)
+  Petra Larkin stands in the doorway of The Bent Bow with her oak cudgel.
+
+"You can have the stable for the horse," she calls. "You'll have to find somewhere else for him. I won't have a man chained to one of my benches."
+
+*choice
+  # Step over to the rider.
+    *goto job
+  # Leave them to it.
+    You leave the two men by the well.
+    *goto village
+
+*label porch
+*set scenery_subplace "village_inn_hall"
+[b]◈ THE BENT BOW[/b]
+
+Wind rattles the boards over the porch. A bay gelding stands steaming there, a long cut down his left foreleg. You squeeze past his hindquarters to get inside.
+
+Just over the threshold a human man in his late thirties braces his back against the wall. He's broad across the shoulders, with a heavy bruise along his jaw. He holds his left ribs under a deep blue coat embroidered with a golden horse.
+
+At his feet sits a wiry human man of much the same age in a damp linen shirt. He lifts his cuffed wrists to let you step over the chain between them.
+
+*if (not(met_petra))
+  A sturdy human woman with ruddy cheeks and dark eyes bars the way to the benches with an oak cudgel.
+*if (met_petra)
+  Petra Larkin bars the way to the benches with her oak cudgel.
+
+"You can both stay here till it eases," she says. "Try to bring that quarrel any farther into my house and I'll put the pair of you out."
+
+*choice
+  # Ask the bruised rider what happened.
+    *goto job
+  # Step around them and find a seat.
+    You step around the chain and find a seat.
+    *goto village
+
+*label job
+*set eth_sme_day campaign_day
+"Can you talk, tell me what happened?" you ask.
+
+The rider tries. Halfway through he doubles over and the prisoner gets up to steady him by the elbow.
+
+"Owen Yardley," the rider says when he can speak again. "I ride escort out of Dennholt for Sergeant Corbett. Two of us left the quarry with this man between us. All three mounted."
+*set met_owen_yardley true
+
+"I'm ${name}. Where's the other rider?"
+
+"Dead. Two men jumped us a couple of miles south of here. One pulled me out of the saddle. I reckon I've cracked a couple of ribs."
+
+"And the man in irons?"
+
+"Kellan Brook. He's serving time in the quarry for smuggling. He's due to give evidence at Hartwell Keep."
+*set met_kellan_brook true
+
+"I've taken bounties for House Gault," you say. "Here."
+
+You hold out your Contractor's Insignia. Owen turns the brass disc towards the light. His thumb moves down the entries under the golden horse.
+
+"Three paid out under our seal, at least." He looks up at you. "Sergeant Corbett's going to want to know who I gave my prisoner to. Mind if I put your name down?"
+
+"Depends. What are you asking me to do?"
+
+*page_break Hear Owen's offer…
+*goto terms
+
+*label terms
+"I'll pay you six silver marks if you'll get him as far as the guards coming to meet us," Owen says.
+
+"How far?" you ask.
+
+"Three miles east on the Oxworth road. There's an old shearing barn beside the boundary stone. Knight-Captain Rowland Shaw's sending two guards and a barred cart from Hartwell Keep this afternoon. I've got to get Kellan there before dusk."
+
+"Six marks to walk him three miles?"
+
+"Six to bring me the receipt. Give the guards this paper and the prisoner, get one of them to sign for him and bring it back here to The Bent Bow. Lady Perrin Hollis gave me the money for the road."
+
+*if ((clock_hour < 11) or ((clock_hour = 11) and (clock_minute < 30)))
+  "You'll have a wait at the barn if you go now," Owen adds. "I'd sooner you got off the road while you can."
+*if ((clock_hour >= 15))
+  "It's gone three," Owen adds. "You've time for a couple of quick errands if you're going."
+
+*goto questions
+
+*label questions
+*choice
+  *if (not(eth_sme_asked_ask))
+    # "Why are you meeting them at a barn?"
+      *set eth_sme_asked_ask true
+      *goto ask
+  *if (not(eth_sme_asked_attack))
+    # "How'd the two of you get away?"
+      *set eth_sme_asked_attack true
+      *goto attack
+  # Take Kellan to the barn and bring back the receipt. [6 silver marks, up to 20 min to prepare]
+    *goto commit
+  # Tell Owen you need time to get ready.
+    *goto defer
+  # Turn the job down.
+    *goto decline
+
+*label ask
+"Why stop at a barn? That cart could come right up to the inn."
+
+"That's where we usually hand prisoners over. This side of the stone you're on Viscount Reyner's land. Cross it and you're on Viscountess Falwick's. Her guards drive nine miles through Oxworth. We ride ten from Dennholt. Then we can all get home the same day."
+
+"Will they take him from me?"
+
+"Lady Hollis sent a rider to the Keep two days ago. They're expecting two blue coats." Owen turns the paper over. "I'll put your name here and sign it. Show them both sides."
+*goto questions
+
+*label attack
+"How did you get him away from two men with your ribs like that?"
+
+"Ask him." Owen points at Kellan.
+
+"One of them put a knife in the other rider," Kellan says. "Then he came for me. I kicked loose of the stirrups and went over the far side. My horse bolted with the other man's."
+
+"You could've run."
+
+"With my hands chained? I got behind the bay. Took a cut across his leg that was meant for me."
+
+"I got my feet under me by then," Owen says. "A couple of carts came round the bend and the bastards took off. I checked on my mate. He was gone. One of the carters stayed with him while we led the bay up here."
+*goto questions
+
+*label defer
+"I'll need a little time to get ready. If you find somebody else, take him."
+
+"I'll be here till I can get Brook on the road," Owen says.
+*goto village
+
+*label decline
+"Sorry, Owen. You'll have to ask somebody else."
+
+He shifts the chain to his other hand. "I'd best get on with asking, then."
+*goto village
+
+*label reconsider
+"Have you found anyone?" you ask.
+
+"Still looking. Are you willing to do it?"
+*goto questions
+
+*label commit
+*set eth_sme_stage 1
+*set eth_sme_paper true
+*set eth_sme_key true
+*set wait_lock_reason "You have a prisoner to escort."
+*if (eth_sme_intro_page != page_id)
+  *set eth_sme_intro_page page_id
+  *set eth_sme_known met_petra
+"I'll take him. Let me see how that key works."
+
+With a pen borrowed from the inn, Owen writes your name on the back of Lady Hollis's paper and signs beneath it. He shows you the catch on the cuffs and gives you the key. You leave him holding the chain until you're ready.
+
+*if (not(eth_sme_known))
+  "Petra Larkin," the woman with the cudgel says. "I run The Bent Bow. I've sent men down the road to bring his mate back. Owen can wait here for you."
+*if (eth_sme_known)
+  "I've sent men down the south road for his mate. I'll see Owen stays put till you get back," Petra says.
+*set met_petra true
+
+"You can spare twenty minutes," Owen says. "If you need to go anywhere, I'll watch him here."
+
+*goto prepare
+
+*label prep
+*if (((eth_sme_prep_orla) or (eth_sme_prep_hugh)) or (eth_sme_checked))
+  You have time for one more stop.
+*gosub_scene harwick/esthorpe/esthorpe eth_hall_hours
+*gosub_scene harwick/esthorpe/esthorpe eth_lodge_hours
+*choice
+  *if ((not(eth_sme_prep_orla)) and (eth_ok_lodge))
+    # @{met_orla Ask Orla about the road|Ask at the archery lodge about the road}. [10 min]
+      *goto orla
+  *if ((not(eth_sme_prep_hugh)) and (eth_ok_hall))
+    # Tell @{met_es_head Hugh|the village head at the gathering hall} about the attack. [10 min]
+      *goto hugh
+  *if (not(eth_sme_checked))
+    # Look over the horse and talk to Owen. [10 min]
+      *goto owen
+  # Set out for the barn. [90 min]
+    *goto road
+
+*label orla
+*set scenery_subplace "esthorpe_archery_lodge"
+*gosub time 10 "sme_orla" false
+*if (eth_sme_intro_page != page_id)
+  *set eth_sme_intro_page page_id
+  *set eth_sme_known met_orla
+[b]◈ THE ARCHERY LODGE[/b]
+*if (not(eth_sme_known))
+  A wiry halfling woman with cropped dark hair and sharp grey eyes looks up from a bench covered in goose feathers. "Orla Finch. If it's a repair, lay it out here where I can see it."
+*if (eth_sme_known)
+  Orla Finch brushes a handful of goose feathers to one end of her bench.
+*set met_orla true
+
+"I'm taking a prisoner east to the old shearing barn. His escort got ambushed on the south road. Where would you stand if you wanted a clear shot at us?"
+
+"South rise. You can see a rabbit cross the road from up there." Orla lays two arrow shafts side by side. "Here's the road. Here's a farm track north of it. Duck through the gap in the first hedge and you'll drop a good six feet out of sight."
+
+"How close does it get me?"
+
+"Right up to the sheep pens. Watch the west end of the barn. The upper window's broken. Anyone with a bow up there can shoot the length of the yard."
+*set eth_sme_prep_orla true
+*page_break Return to Owen…
+*goto back
+
+*label hugh
+*set scenery_subplace "generic_village_gathering_hall"
+*set eth_sme_note true
+*gosub time 10 "sme_hugh" false
+*if (eth_sme_intro_page != page_id)
+  *set eth_sme_intro_page page_id
+  *set eth_sme_known met_es_head
+[b]◈ THE GATHERING HALL[/b]
+*if (not(eth_sme_known))
+  A spare human man in his sixties sits beneath a long roll of names. He wears a brass hawk at the collar of a mended green vest. "Hugh Carver," he says. "I'm the village head."
+*if (eth_sme_known)
+  Hugh Carver draws up a stool beside his table for you.
+*set met_es_head true
+
+"I'm ${name}. Owen Yardley lost a man on the south road. I'm taking his prisoner, Kellan Brook, to meet the cart from Hartwell Keep."
+
+"Brook? Did he say anything about bowstrings?"
+
+*if (eth_sme_knows_leak)
+  "Owen did. And arrows. He said a buyer in Hartwell was selling them on."
+*if (not(eth_sme_knows_leak))
+  "He hasn't. What's he got to do with bowstrings?"
+
+"We sent six bundles of arrows and a bag of strings for the levy. Our boys got two bundles and an empty bag. Captain Shaw wrote from Hartwell asking if we'd ever sold any to a man called Brook." Hugh takes out a sheet of paper. "I'll give you a note for the guards. Spell your name for me."
+
+You do, and he signs beneath it. "Listen for two short blasts on a horn. Their driver gives you half a mile's warning. Get Brook to them and I'll pay you a silver mark from the village box myself."
+*set eth_sme_prep_hugh true
+*page_break Go back with Hugh's note…
+*goto back
+
+*label back
+*set scenery_subplace ""
+*if (eth_sme_severe)
+  *set scenery_subplace "village_inn_hall"
+*if (not(eth_sme_severe))
+  [b]◈ ESTHORPE[/b]
+*if (eth_sme_severe)
+  [b]◈ THE BENT BOW[/b]
+
+Owen still has the chain. Kellan turns his wrists to ease the iron off the joints.
+*goto prepare
+
+*label owen
+*set eth_sme_checked true
+You go to the bay's head. His left stirrup hangs by a strip of leather. When Owen reaches across to show you, he catches his breath.
+
+"Somebody had hold of my leg," he says. "He nearly tore the stirrup off."
+
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak With Animals" 0 "ritual"
+*set eth_sme_can_speak_with_animals dg_ss_can
+*set eth_sme_tag_speak_with_animals dg_ss_tag
+*choice
+  # Look under the torn leather.@{show_stat_hints  [Investigation DC 12]|}
+    *gosub time 10 "sme_owen" false
+    *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
+    *if (check_success)
+      *goto wool
+    *goto dirt
+  # Check Owen's ribs for a second injury.@{show_stat_hints  [Medicine DC 12]|}
+    *gosub time 10 "sme_owen" false
+    *gosub_scene dice_engine roll_skill_check 12 "medicine" "" "" "" "" ""
+    *if (check_success)
+      *goto ribs
+    *goto sore
+  # Ask Owen to go through it more slowly.@{show_stat_hints  [Insight DC 12]|}
+    *gosub time 10 "sme_owen" false
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto doubt
+    *goto blank
+  *if (eth_sme_can_speak_with_animals)
+    # Ask the bay what he heard. [${eth_sme_tag_speak_with_animals}]
+      *gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak With Animals" 0 "ritual"
+      *if (not(dg_ss_can))
+        *goto owen
+      *if (eth_sme_bay_page != page_id)
+        *set eth_sme_bay_page page_id
+        *set eth_sme_active (dg_ss_cost = "active")
+      *gosub_scene dungeon dg_spell_cast "speak_with_animals"
+      *gosub time 10 "sme_owen" false
+      *goto bay
+
+*label wool
+You peel the leather back. A strip of grey wool caught around the buckle has a double line of yellow stitching along one edge.
+
+"Did this come off the man who grabbed you?"
+
+Owen rubs the wool between his fingers. "I saw the cuff go. I'd hoped I'd got it wrong."
+*goto leak
+
+*label ribs
+"Lift your arm as far as you can." You feel along the bruising under Owen's ribs. A second bruise higher up has the narrow curve of a knuckle.
+
+"He hit you while he had you by the leg. You must've seen his arm."
+
+"All the way up to his elbow," Owen says. "Grey wool. Two lines of yellow thread at the cuff."
+*goto leak
+
+*label doubt
+Owen looks straight at you when he talks about the knife. Each time he gets to the man who grabbed his leg, his eyes go to Kellan. He knows more about that one.
+
+"You said somebody had your leg. Which side?"
+
+"Left. Got his bloody sleeve caught in the buckle. I could've put a foot through his teeth."
+
+"You remember plenty about him after all. What was he wearing?"
+
+Owen looks over at Kellan. "Grey coat. Yellow stitching round the cuffs. Two rows."
+*goto leak
+
+*label bay
+*if (not(eth_sme_active))
+  You murmur the spell by the bay's ear. His low whicker breaks into words.
+*if (eth_sme_active)
+  You lean in to hear the bay over the rattle of the bit.
+
+"Did you hear anyone coming up behind you?"
+
+"The one who brings the apples. I heard him call Kellan. I turned my head for the apple." The bay noses your palm. "Then my leg hurt."
+
+You ask Owen who feeds the bay apples.
+
+"A lad who loads carts by the gate in Hartwell. We stop there for feed when we ride into town." Owen looks down at the torn stirrup. "I saw his sleeve, grey with two rows of yellow stitching. Should've told you."
+*goto leak
+
+*label leak
+*set eth_sme_knows_leak true
+"The men at the sheds by Hartwell's cart gate wear those coats," Owen says. "A buyer there pays men to steal arrows and bowstrings meant for the levy. Kellan saw him sell a load to hill raiders in one of those sheds. He gave Lady Hollis a signed statement naming the man."
+
+"What's Kellan getting out of that?"
+
+"Less time in the quarry. Lady Hollis promised him that much if he'll tell Viscountess Odile Falwick what he saw in her town. She's hearing the case at Hartwell Keep."
+
+"And you reckon somebody warned the buyer you were coming?"
+
+"Aye. The two men on the road knew when we were coming. Somebody in Hartwell must've talked after our messenger got there. I was afraid you'd walk away if I told you."
+*if (eth_sme_prep_hugh)
+  You tell him how much of Esthorpe's last shipment went missing. Owen asks you to show Hugh's note to the guards before they take Kellan away.
+*page_break Check the time…
+*goto prepare
+
+*label dirt
+You work the buckle free. A few grey threads come apart between your fingers. The leather behind them has split clear through.
+
+"You'll need a new strap before you ride," you tell Owen.
+
+"I'll need a few days before I can get a leg over him."
+*page_break Check the time…
+*goto prepare
+
+*label sore
+You ask Owen to raise his arm. He makes it halfway before a spasm doubles him up. You ease him down and wait with him till he can draw a steady breath.
+
+"That's as much poking about as I can stand," he says.
+*page_break Check the time…
+*goto prepare
+
+*label blank
+"Take it from when you saw them," you say. "I'll wait."
+
+"I saw the ground coming up at me. After that I had a mouth full of grass and somebody was kicking me in the side." Owen spits a bit of blood. "I wish I could give you more."
+*page_break Check the time…
+*goto prepare
+
+*label road
+*set scenery_subplace "the_chalk_plains"
+*set eth_sme_stage 2
+*gosub time 45 "sme_road" true
+[b]◈ THE CHALK PLAINS[/b]
+
+*if (has_horse)
+  You take the chain from Owen and ride east at a walk. Kellan walks beside your ${mount_noun} on a short length of chain.
+*if (not(has_horse))
+  You take the chain from Owen and walk east with Kellan at your side. Every few steps a loose link taps against his cuff.
+*if (weather_wet)
+  Water trickles down the banks on either side of the road.
+
+A pair of riders come over the chalk rise to the south, well out of bowshot. When the road bends north they turn with you. A third horse follows on a lead.
+
+"How much did he say he'd pay you?" Kellan asks.
+
+"You heard him."
+
+"I heard six. Did he tell you what happens if the guards turn up without a pen?"
+
+"I expect one of them can make a mark with a bit of charcoal," you say.
+
+"Well, make sure he does. I worked six weeks once for a man who swore he'd paid me." He holds up his wrists. The left cuff has rubbed a strip of skin raw. "Could you turn this round for me?"
+
+*choice
+  # Turn the cuff and give him a little slack.
+    *goto kind
+  # Leave the cuffs alone and watch the riders.
+    *goto neutral
+  # Haul him closer by the sore wrist.
+    *goto rough
+
+*label kind
+*set eth_sme_kellan_respect true
+*set eth_sme_eased true
+"Hold still a moment." You turn the catch to the outside and let another few links slip through your hand.
+
+Kellan opens and closes his fingers. "Thanks. I asked Owen to do that about a mile out of Dennholt. He told me to ask him again in Hartwell."
+*goto watch
+
+*label neutral
+"Leave it till we stop." You look south. One rider has drawn ahead of the other.
+
+"I'll hold you to that," Kellan says.
+*goto watch
+
+*label rough
+*set eth_sme_kellan_hostile true
+You jerk him in close. "You see your friends up there? If they come down, you'll be standing right beside me."
+
+Kellan stumbles, catches himself and tucks the sore hand against his chest. "I hope you're quick with that key."
+*goto watch
+
+*label watch
+Kellan watches the two riders on the rise. "Too soon," he mutters to himself.
+
+*if (eth_sme_knows_leak)
+  Owen told you how word got out in Hartwell. Kellan was still at Dennholt then.
+
+*choice
+  # Watch Kellan's reaction to the riders.@{show_stat_hints  [Insight DC 12]|}
+    *set advantage eth_sme_knows_leak
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto probe
+    *goto evade
+  # Keep moving.
+    *goto fork
+
+*label probe
+*set eth_sme_knows_three true
+Kellan looks from the first rider to the second, then back along the ridge. A moment later he does it again.
+
+He's counting them. You take a guess at how many he expected to see.
+
+"Where's the third one?" you ask.
+
+Kellan turns sharply toward you. "How the hell did you know there were three?"
+
+*choice
+  # "You give a fair bit away. How'd they know when to come?"
+    *goto message
+  # Let him wonder and keep moving.
+    *goto fork
+
+*label message
+*set eth_sme_message true
+"You gave it away looking for him," you say. "How'd they know when to come? You were still breaking stone in Dennholt."
+
+"I sent word out with a man who hauls limestone. Told them which day I'd be coming through and that there'd be two guards riding with me."
+
+"And where did you tell them to meet you?"
+
+"At the barn. I'd have liked another mile or two to talk you round before you saw them."
+
+*if (eth_sme_knows_leak)
+  "So somebody in Hartwell talked, and you sent word yourself." You look along the ditch ahead. "Do your friends know about the ambush?"
+*if (eth_sme_knows_leak)
+  "How would I tell them? I'd need a damn good set of lungs."
+*goto fork
+
+*label evade
+Kellan catches you watching him. "Something on my face?"
+
+"You said it was too soon. Too soon for what?"
+
+"My dinner. I was going to ask you to stop." He holds your gaze until you turn back to the road.
+*goto fork
+
+*label fork
+*set eth_sme_boots ((equipped_feet_id = "hobnailed_boots") or (equipped_feet_id = "brant_iron_heel_boots"))
+*set eth_sme_slip (((weather_wet) and (not(eth_sme_boots))) and (surestep_minutes_left <= 0))
+The first hedge along the road has a gap wide enough for a cart. Through it you can see the top of a fence running a few inches above the grass. A farm track runs in a deep cut on the other side.
+
+*if (eth_sme_prep_orla)
+  It's the turning Orla marked out with the arrows.
+*if ((((weather_wet) and (not(eth_sme_prep_orla))) and (not(eth_sme_boots))) and (not((surestep_minutes_left > 0))))
+  Water runs down the steep bank into the cut. [i]Disadvantage on the track.[/i]
+*if ((weather_wet) and (eth_sme_boots))
+  The iron under your heels bites into the wet chalk.
+*if (((weather_wet) and ((surestep_minutes_left > 0))) and (not(eth_sme_boots)))
+  With the cordial still working, you can plant your feet firmly on the wet slope.
+
+"Before you decide," Kellan says, "I'd like a minute of your time. I'll pay for it."
+
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*set eth_sme_can_minor_illusion dg_ss_can
+*set eth_sme_tag_minor_illusion dg_ss_tag
+*gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+*set eth_sme_can_disguise_self dg_ss_can
+*set eth_sme_tag_disguise_self dg_ss_tag
+*choice
+  *if (eth_sme_prep_orla)
+    # Follow Orla's directions through the cut.
+      *goto track
+  *if (not(eth_sme_prep_orla))
+    # Find a firm way down into the track.@{show_stat_hints  [Survival DC 13]|}
+      *set disadvantage eth_sme_slip
+      *gosub_scene dice_engine roll_skill_check 13 "survival" "" "" "" "" ""
+      *if (check_success)
+        *goto bank
+      *goto slide
+  *if (not(eth_sme_prep_orla))
+    # Slip through the hedge unseen.@{show_stat_hints  [Stealth DC 13]|}
+      *set disadvantage eth_sme_slip
+      *gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+      *if (check_success)
+        *goto hide
+      *goto snag
+  # Push the pace on foot.@{show_stat_hints  [Athletics DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "athletics" "" "" "" "" ""
+    *if (check_success)
+      *goto pace
+    *goto winded
+  *if (has_horse)
+    # Guide your mount along the verge.@{show_stat_hints  [Animal Handling DC 11]|}
+      *gosub_scene dice_engine roll_skill_check 11 "animal_handling" "" "" "" "" ""
+      *if (check_success)
+        *goto verge
+      *goto shy
+  *if (eth_sme_can_minor_illusion)
+    # Copy a patrol horn. [${eth_sme_tag_minor_illusion}]@{show_stat_hints  [Arcana DC 11]|}
+      *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+      *if (not(dg_ss_can))
+        *goto fork
+      *gosub_scene dungeon dg_spell_cast "minor_illusion"
+      *gosub_scene dice_engine roll_skill_check 11 "arcana" "" "" "" "" ""
+      *if (check_success)
+        *goto echo
+      *goto false_note
+  *if (eth_sme_can_minor_illusion)
+    # Call up a patrol with a horn signal. [${eth_sme_tag_minor_illusion}]@{show_stat_hints  [Deception DC 11]|}
+      *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+      *if (not(dg_ss_can))
+        *goto fork
+      *gosub_scene dungeon dg_spell_cast "minor_illusion"
+      *gosub_scene dice_engine roll_skill_check 11 "deception" "" "" "" "" ""
+      *if (check_success)
+        *goto feint
+      *goto seen
+  *if (eth_sme_can_disguise_self)
+    # Take the shape of a guard from Hartwell. [${eth_sme_tag_disguise_self}]
+      *gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+      *if (not(dg_ss_can))
+        *goto fork
+      *gosub_scene dungeon dg_spell_cast "disguise_self"
+      *goto magic
+  # Stop and hear Kellan's price.
+    *goto halt
+
+*label track
+*if (has_horse)
+  You get down and lead your ${mount_noun} through the hedge.
+You take the gap Orla showed you and follow the cut east. The bank hides you clear to the sheep pens. When you come out, the riders are still on the rise, facing west.
+*goto first
+
+*label bank
+*if (has_horse)
+  You dismount and take the reins.
+You follow a line of exposed roots to a place where sheep have worn steps down the bank. Kellan goes first. A few yards in, the track turns east and the noise of hooves fades behind you.
+*goto first
+
+*label slide
+*if (has_horse)
+  You dismount to lead your ${mount_noun} down.
+What looks like a shelf of solid chalk breaks up under your heel. Kellan slides past you on his backside. By the time you get him on his feet again the riders are coming down the far slope at a gallop.
+*goto late
+
+*label hide
+*if (has_horse)
+  You slip down and lead your ${mount_noun} close under the hedge.
+You gather the loose chain in your palm and wait until a fold in the rise hides both riders. A dozen quick steps take you through the gap and down out of sight.
+*goto first
+
+*label snag
+*if (has_horse)
+  You dismount at the gap.
+Kellan catches his shirt on a long thorn. He tears free with a crack loud enough to start a whole flock of crows out of the hedge. One rider points down at the gap. Both put their heels to their horses.
+*goto late
+
+*label pace
+*if (has_horse)
+  You get down and lead your ${mount_noun} at a trot.
+"Run with me," you tell Kellan. "You fall, I'll have to drag you."
+
+He matches you stride for stride. You get across the low ground before the riders can pick a way down the steep face of the rise.
+*goto first
+
+*label winded
+*if (has_horse)
+  You dismount and take the reins.
+You break into a run. The chain pulls tight when Kellan falls a step behind and the sudden drag twists you sideways. By the time you find a pace you can both manage, the horses are ahead of you.
+*goto late
+
+*label verge
+You ease your ${mount_noun} onto the grass. That leaves Kellan room to run on the hard ground. You bring him round the bend at a steady trot while the riders are still picking their way through the chalk.
+*goto first
+
+*label shy
+A hare springs from the verge. Your ${mount_noun} shies across the road, pinning Kellan against the hedge. You give him enough chain to get clear. The riders pass while you're getting turned around.
+*goto late
+
+*label echo
+You take a breath and shape a low horn call in the air behind the hedge. A second, higher note carries across the cut. The riders pull up to look for the patrol. You hurry on under the bank.
+*goto first
+
+*label false_note
+The horn call comes out with a thin whistle at the top. Kellan winces. "Even I could do better than that."
+
+The riders break into a gallop.
+*goto late
+
+*label feint
+You raise a hand to the hedge as though you've seen someone there. A horn answers from the other side. Both riders turn uphill. By the time they come back for another look you're round the bend.
+*goto first
+
+*label seen
+You wave toward the gap and make a horn sound beyond it. The nearer rider reaches the end of the hedge with a clear view down the empty track. A moment later both riders are running hard for the barn.
+*goto late
+
+*label magic
+A forest-green coat takes shape over you, with a gold stag at the shoulder and an iron cap low over your brow. Kellan gives you a long look.
+
+"Very good. Now they'll think the cart got here early."
+
+The riders turn uphill for a better look. You take the shorter way east.
+*set eth_sme_disguised true
+*goto first
+
+*label halt
+*set eth_sme_knows_stash true
+*set eth_sme_kellan_respect true
+*set eth_sme_kellan_hostile false
+You stop. "You've got a minute."
+
+"See the one leading the spare horse? That's Bryn Caldwell. Used to be my second. She's got two more with her on this job."
+
+*if (eth_sme_knows_three)
+  "And I still only see two," you say. "Any luck finding the third?"
+*if (not(eth_sme_knows_three))
+  "I only see two riders," you say.
+
+*if (eth_sme_knows_three)
+  "I'm still looking. I'd like to settle this with you before he turns up."
+*if (not(eth_sme_knows_three))
+  "So do I. That's why I'd like to settle this with you now."
+
+"There's ten silver marks under a loose heap of stones just north of the barn," Kellan says. "Take the cuffs off there and I'll dig it out for you."
+
+"And if I take the money and turn you in anyway?"
+
+"Then I'll have made a fairly expensive mistake." Kellan lifts his hands. "Could you check that cuff while we're stopped?"
+
+@{eth_sme_eased You check that the catch is still on the outside.|You ease the catch away from the raw skin.} By the time you look up the riders are well ahead.
+*goto late
+
+*label first
+*gosub time 45 "sme_first" true
+*set eth_sme_reached_first true
+*page_break Go on to the three-mile stone…
+*gosub arrive_barn
+[b]◈ THE OLD SHEARING BARN[/b]
+
+A silver hawk and a gold stag mark opposite faces of the three-mile stone. Beyond it a low wall runs up to the west end of the barn. A wooden trough stands below a broken loft window.
+
+*if (has_horse)
+  You tie your ${mount_noun} on the far side of the wall, out of the yard.
+*if ((eth_sme_wait > 0))
+  Kellan spends the morning watching the east road. "I want to see who's driving," he says. Early in the afternoon you hear hooves behind you.
+*if (not((eth_sme_wait > 0)))
+  A loose shutter knocks against the boards above you. Then you hear horses coming up the road.
+
+You pull Kellan behind the trough. One rider gallops round the back. The other rides in leading the spare horse.
+*goto barn
+
+*label late
+*gosub time 45 "sme_late" true
+*set eth_sme_riders_ahead true
+*page_break Follow them to the three-mile stone…
+*gosub arrive_barn
+[b]◈ THE OLD SHEARING BARN[/b]
+
+Three horses stand tied beside a heap of loose stones north of the barn. The three-mile stone bears a silver hawk on the Esthorpe side and a gold stag facing Oxworth. You can see the marks of fresh hooves all around it.
+
+*if (has_horse)
+  You leave your ${mount_noun} tied outside the yard and take Kellan in on foot.
+*if ((eth_sme_wait > 0))
+  You spend the rest of the morning below the bank with Kellan, watching the broken loft window. Early in the afternoon you come up to the wooden trough by the wall. The doors swing open.
+*if (not((eth_sme_wait > 0)))
+  A bow comes up in the broken window high on the west end. You're still several steps short of the wooden trough by the wall.
+
+A woman comes out with a short sword in her hand.
+*goto barn
+
+*label barn
+*if (eth_sme_reached_first)
+  The rider dismounts, ties both horses and draws a short sword. She's a human woman in her early thirties with a pale scar along one cheekbone and a dark riding coat.
+*if (eth_sme_riders_ahead)
+  She's human, in her early thirties, with a pale scar along one cheekbone. Her dark riding coat hangs open.
+*if (eth_sme_knows_stash)
+  "Bryn," Kellan calls. "I've mentioned the money."
+*if (not(eth_sme_knows_stash))
+  "That's Bryn Caldwell," Kellan tells you. "Used to ride second to me. Let her speak."
+*set met_bryn_caldwell true
+
+*if ((eth_sme_disguised) and (not((eth_sme_wait > 0))))
+  "Where are the two men in blue?" Bryn asks. "You're a long way from your cart."
+*if ((eth_sme_disguised) and (not((eth_sme_wait > 0))))
+  "One died on the south road," you say. "The other could barely stand."
+
+A young human with a patchy beard comes round the corner with a club. Two rows of yellow stitches edge his grey cuffs. A lean half-elf in mottled wool leans out of the loft window above him, an arrow on the string.
+*if (eth_sme_knows_leak)
+  A tear runs up the left sleeve from the cuff.
+*if (eth_sme_prep_orla)
+  From the window Orla warned you about, the archer has a clear shot all the way to the road.
+
+"Put the key on the trough and step away," Bryn says. "You get ten silver marks and a clear road home."
+
+*page_break Hear what Kellan has to say…
+*goto stones
+
+*label stones
+*set eth_sme_bargain true
+*if (eth_sme_knows_stash)
+  "Ten, like I said," Kellan tells you. "Under the stones."
+*if (not(eth_sme_knows_stash))
+  "It's my money," Kellan says. "Under that heap of stones on the north side. I'll get it for you myself."
+
+"Bryn, that lad with the club loads carts at the sheds by Hartwell's gate," Kellan says. "I saw a buyer there take silver from hill raiders for a load of Esthorpe's levy arrows and bowstrings. I gave Lady Hollis his name."
+
+*if (not(eth_sme_knows_leak))
+  "What did she offer you for it?" you ask.
+
+  "Time off my sentence, if I testify against the buyer in Viscountess Falwick's court at Hartwell Keep. I signed a statement before I left Dennholt."
+*if (eth_sme_knows_leak)
+  "Owen told me about your bargain with Lady Hollis," you say. "You get time off your sentence if you testify."
+
+"So why pay me ten marks to get you out of it?"
+
+"I'd still have to go back to the quarry. I'd sooner go home today." Kellan points at the young man. "Ask him what the buyer's paying him to stop me getting to that hearing."
+
+"Shut your mouth, Brook." The young man grips the club with both hands.
+
+Bryn steps sideways to get a look at him. "You told me you worked with Kellan's brother."
+
+"I do," the lad says.
+
+"I haven't got a brother," Kellan says.
+
+You let the end of the chain fall at Kellan's feet. "You want him back alive, Bryn? Have your friend put that club down."
+
+He lowers it to his side.
+
+*page_break Watch the road for the cart…
+For the next half hour Bryn tries to get you to name a price. She offers you the spare horse twice. The second time, Kellan interrupts her.
+
+"That horse goes lame after six miles," he says.
+
+"Whose side are you on?" Bryn demands.
+
+"Mine. If he thinks you're cheating him, I go back to breaking rocks."
+
+*if (eth_sme_prep_hugh)
+  You listen for the two short blasts Hugh told you about. The loose shutter knocks against the boards above you.
+*if (not(eth_sme_prep_hugh))
+  From here you can see a long stretch of the road to Hartwell. It's empty.
+*goto yard
+
+*label yard
+*if ((not(eth_sme_offered)) or (eth_sme_offer_page = page_id))
+  *set eth_sme_offer_page page_id
+  "Last chance," Bryn says. "After that he can have a go at you with the club for all I care."
+*else
+  [i]Bryn's offer still stands.[/i]
+
+*set eth_sme_offered true
+*choice
+  # Try to turn the young man against Bryn.
+    *goto talk
+  # Look for a way to force the archer down.
+    *goto flush
+  # Hold the yard and fight.
+    *goto fight
+  *if (not(eth_sme_asked_pass))
+    # Watch Bryn's sword hand.@{show_stat_hints  [Insight DC 11]|}
+      *set eth_sme_asked_pass true
+      *gosub_scene dice_engine roll_skill_check 11 "insight" "" "" "" "" ""
+      *if (check_success)
+        *goto read
+      *goto unsure
+  # Take the ten marks and let Kellan go.
+    *goto deal
+
+*label read
+You reach toward the key. At once Bryn turns the point of her sword toward the lad with the club. She's watching him over your shoulder.
+
+"I gave you my word," she says. "I'll see you paid."
+*goto yard
+
+*label unsure
+You shift to get a better look at Bryn's hand. She shifts with you, her coat falling across her wrist.
+
+"Make up your mind," she says. "My arm's getting tired."
+*goto yard
+
+*label talk
+The young man's fingers work their way up the club until he's holding it in the middle.
+*if (eth_sme_prep_hugh)
+  You've got Hugh's signed note to show him. [i]Advantage.[/i]
+*if ((eth_sme_knows_leak) and (not(eth_sme_prep_hugh)))
+  The tear in that sleeve fits Owen's account of the ambush. [i]Advantage.[/i]
+*if ((thaumaturgy_minutes_left > 0))
+  [i]Thaumaturgy is available.[/i]
+
+*choice
+  # Offer him a way out.@{show_stat_hints  [Persuasion DC 14]|}
+    *set advantage ((eth_sme_prep_hugh) or (eth_sme_knows_leak))
+    *gosub_scene dice_engine roll_skill_check 14 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto reason
+    *goto refused
+  # Tell him the guards have his name.@{show_stat_hints  [Deception DC 14]|}
+    *set advantage ((eth_sme_prep_hugh) or (eth_sme_knows_leak))
+    *gosub_scene dice_engine roll_skill_check 14 "deception" "" "" "" "" ""
+    *if (check_success)
+      *goto bluff
+    *goto called
+  # Promise to have him picked out at work.@{show_stat_hints  [Intimidation DC 14]|}
+    *set advantage ((eth_sme_prep_hugh) or (eth_sme_knows_leak))
+    *gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
+    *if (roll_boon_used = "thaumaturgy")
+      *if (check_success)
+        *goto thunder
+      *goto shout
+    *if (check_success)
+      *goto threaten
+    *goto defy
+
+  # Look for another opening.
+    *goto yard
+
+*label reason
+"Look at what you're holding," you tell the young man. "If you go home now, the worst anybody can say is you stood here with a stick. You start swinging it and somebody's going to get hurt."
+*if (eth_sme_prep_hugh)
+  You hold up Hugh's note. "The village head put his name to this. I'll give you mine too if you want somebody to say you walked away."
+
+"Would you tell them I never touched him? Even if she says I did?"
+
+"I'll tell them exactly what I saw."
+*goto bloodless
+
+*label refused
+"There's still time to go home," you tell him. "I can tell the guards you walked away."
+
+"And tomorrow when I turn up for work? Will you be standing there to tell my master?"
+
+He swings at your knee.
+*goto combat
+
+*label bluff
+"Captain Shaw's men have your name," you call. "They'll be along to put you in the cart with him."
+*if (eth_sme_prep_hugh)
+  You show him the signature at the foot of Hugh's note. "Want to see who gave it to them?"
+*if ((eth_sme_knows_leak) and (not(eth_sme_prep_hugh)))
+  "Owen saw you on the south road."
+
+"He said nobody would know!" The lad rounds on Bryn. "You heard him say it too."
+*goto bloodless
+
+*label called
+"The guards have your name already," you say. "Turn up at the hall before they catch you here and you might get a hearing."
+
+"Go on then. Say my name."
+
+Bryn laughs. "Go for his legs."
+*goto combat
+
+*label threaten
+"You'll have to find work somewhere else," you tell him. "I'll be at the sheds when they open. I'll pick you out myself."
+*if (eth_sme_knows_leak)
+  "And I'll bring the rider you pulled down on the south road."
+
+He looks down at the yellow stitching and starts to back away.
+*goto bloodless
+
+*label defy
+"I'll come down to the sheds and point you out in front of every man you work with."
+
+"You'd have to get past her first."
+
+Bryn closes the distance with two long strides.
+*goto combat
+
+*label thunder
+
+You draw a breath. "YOU THERE IN THE GREY COAT!" Your voice booms across the yard and rolls back from the rise. A horse pulls hard against its rope.
+
+"Take that coat off before I send somebody to fetch you out of those sheds in it."
+
+The club slips in his hand as he fumbles for the buttons.
+*goto bloodless
+
+*label shout
+
+"I'LL HAVE YOU DRAGGED OUT OF THOSE SHEDS!" Your voice shakes dust from the boards above the door.
+
+The young man ducks, both hands over his ears. Bryn takes the opening and lunges at you.
+*goto combat
+
+*label bloodless
+*set eth_sme_horn true
+The club hits the ground. The lad scrambles over the wall and runs across the grass.
+
+Bryn turns to call after him. Two short blasts of a horn sound up the road.
+*if (eth_sme_prep_hugh)
+  Half a mile, Hugh said. You can already hear the wheels.
+
+"Get down here," Bryn calls to the archer. "Bring the horses round."
+
+"You're leaving me?" Kellan asks.
+
+"Next time you want a favour, Kellan, tell me who else you've invited."
+
+You watch them ride off to the south. Kellan sits on the edge of the trough and holds out his wrists for you to check.
+*page_break Bring Kellan out to the road…
+*goto cart
+
+*label flush
+The half-elf has a foot on the sill. A loose shutter hangs from a wooden peg beside the archer's head. Below the window a long ladder leans against the outside wall.
+*if (eth_sme_prep_orla)
+  Orla's warning gave you time to study the approach. [i]Advantage on Stealth and Acrobatics.[/i]
+
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*set eth_sme_can_mage_hand dg_ss_can
+*set eth_sme_tag_mage_hand dg_ss_tag
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*set eth_sme_can_minor_illusion dg_ss_can
+*set eth_sme_tag_minor_illusion dg_ss_tag
+*gosub_scene dungeon dg_spell_source "sleep" "Sleep" 0 "spell"
+*set eth_sme_can_sleep dg_ss_can
+*set eth_sme_tag_sleep dg_ss_tag
+*choice
+  # Slip under the window and shake the ladder.@{show_stat_hints  [Stealth DC 13]|}
+    *set advantage eth_sme_prep_orla
+    *gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+    *if (check_success)
+      *goto sneak
+    *goto spotted
+  # Vault the trough and kick the ladder aside.@{show_stat_hints  [Acrobatics DC 13]|}
+    *set advantage eth_sme_prep_orla
+    *gosub_scene dice_engine roll_skill_check 13 "acrobatics" "" "" "" "" ""
+    *if (check_success)
+      *goto vault
+    *goto stumble
+  *if (has_grease_flask)
+    # Throw a flask of grease across the sill.
+      *if (not(eth_sme_spent_item))
+        *set eth_sme_spent_item true
+        *gosub_scene equipment spend_consumable "grease_flask"
+      *goto grease
+  *if (has_alchemists_fire)
+    # Break a bottle of alchemist's fire against the stone by the window.
+      *if (not(eth_sme_spent_item))
+        *set eth_sme_spent_item true
+        *gosub_scene equipment spend_consumable "alchemists_fire"
+      *goto flame
+  *if (has_hemp_rope)
+    # Catch the shutter with a loop of rope.
+      *goto rope
+  *if (eth_sme_can_mage_hand)
+    # Pull the peg free. [${eth_sme_tag_mage_hand}]
+      *gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+      *if (not(dg_ss_can))
+        *goto flush
+      *gosub_scene dungeon dg_spell_cast "mage_hand"
+      *goto hand
+  *if (eth_sme_can_minor_illusion)
+    # Put a growling dog in the loft. [${eth_sme_tag_minor_illusion}]
+      *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+      *if (not(dg_ss_can))
+        *goto flush
+      *gosub_scene dungeon dg_spell_cast "minor_illusion"
+      *goto dog
+  *if (eth_sme_can_sleep)
+    # Put the archer to sleep. [${eth_sme_tag_sleep}]
+      *gosub_scene dungeon dg_spell_source "sleep" "Sleep" 0 "spell"
+      *if (not(dg_ss_can))
+        *goto flush
+      *gosub_scene dungeon dg_spell_cast "sleep"
+      *goto sleep
+  # Turn your attention back to Bryn.
+    *goto yard
+
+*label sneak
+You kick a stone against the trough. As the archer turns toward the clatter you slip along the wall and give the ladder a hard shake. The top knocks the archer's foot off the sill.
+*goto down
+
+*label spotted
+You edge toward the barn. A loose stone rolls under your foot. The archer follows you along the wall with the point of the arrow.
+
+"Now!" Bryn shouts.
+*goto exposed
+
+*label vault
+You plant a hand on the trough and swing both legs across. Your heels catch the ladder halfway up. It slews sideways and knocks both feet out from under the archer.
+*goto down
+
+*label stumble
+You clear the rim of the trough but catch a heel on the far side. You land on one knee with the ladder still a full stride away. The bow above you creaks.
+*goto exposed
+
+*label grease
+*set has_grease_flask false
+You throw the flask against the window frame. Grease spatters over the boards. The half-elf tries to step back and slips on the sill.
+*goto down
+
+*label flame
+*set has_alchemists_fire false
+You smash the bottle against the bare stone beside the archer's elbow. A sheet of flame leaps across the opening.
+*if (weather_wet)
+  Rain hisses in the burning oil.
+The half-elf jumps clear.
+*goto down
+
+*label rope
+You swing a loop of hemp rope over the loose shutter and pull with both hands. The board whips across the opening and catches the archer behind the knees.
+*goto down
+
+*label hand
+A pale hand closes round the wooden peg and works it free. The shutter drops across the half-elf's shoulder. The bow tips forward and the archer follows it out.
+*goto down
+
+*label dog
+You make a dog growl low in the loft, then bark right behind the half-elf's ear. The archer spins round and steps out into empty air.
+*goto down
+
+*label sleep
+The half-elf's eyelids droop. The bow slips from his hand. As he falls asleep he pitches forward over the sill.
+*goto down
+
+*label down
+*set eth_sme_flushed true
+The half-elf hits the ground and gasps for breath. He reaches for the bow with one arm folded tight across his belly. You get behind the trough before Bryn can cut you off.
+*goto combat
+
+*label exposed
+*set eth_sme_bad_open true
+You pull back toward Kellan. Bryn's already on you.
+*goto combat
+
+*label fight
+"Get down, Kellan." You step between him and Bryn.
+
+He crouches beside the trough as Bryn brings her sword up. The man with the club comes at you from the other side.
+*goto combat
+
+*label bolt
+*if (eth_sme_kellan_hostile)
+  Kellan's already halfway to the spare horse. The chain skips over the stones behind him as he ducks under a rail. He reaches for the reins with both hands.
+*if (eth_sme_kellan_respect)
+  Kellan is sitting beside the trough. He nudges the end of the chain toward you with his foot. "Here you go. I could've been at the wall by now, you know."
+*if ((not(eth_sme_kellan_respect)) and (not(eth_sme_kellan_hostile)))
+  You find Kellan crouched by the trough. He stands when you reach for him. You turn the catch away from his wrist.
+
+*gosub_scene dungeon dg_spell_source "ray_of_frost" "Ray of Frost" 0 "cantrip"
+*set eth_sme_can_ray_of_frost dg_ss_can
+*set eth_sme_tag_ray_of_frost dg_ss_tag
+*choice
+  *if (not(eth_sme_kellan_hostile))
+    # Lead Kellan out to the road.
+      *goto cart
+  *if (eth_sme_kellan_hostile)
+    # Run him down.@{show_stat_hints  [Athletics DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
+      *if (check_success)
+        *goto grab
+      *goto outrun
+  *if (eth_sme_kellan_hostile)
+    # Slide under the rail and grab the last few links.@{show_stat_hints  [Acrobatics DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "acrobatics" "" "" "" "" ""
+      *if (check_success)
+        *goto roll
+      *goto miss
+  *if (eth_sme_kellan_hostile)
+    # Look for a snag in the stonework.@{show_stat_hints  [Perception DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
+      *if (check_success)
+        *goto catch
+      *goto loose
+  *if ((eth_sme_kellan_hostile) and (eth_sme_can_ray_of_frost))
+    # Freeze the chain to the ground. [${eth_sme_tag_ray_of_frost}]
+      *gosub_scene dungeon dg_spell_source "ray_of_frost" "Ray of Frost" 0 "cantrip"
+      *if (not(dg_ss_can))
+        *goto bolt
+      *gosub_scene dungeon dg_spell_cast "ray_of_frost"
+      *goto frost
+  *if ((eth_sme_kellan_hostile) and ((weapon_type = "ranged")))
+    # Put a shot into the post beside his hand.
+      *goto shot
+
+*label grab
+You catch him by the back of his shirt as he lifts his foot to the stirrup. You haul him down and get a firm hold of the chain.
+*goto held
+
+*label outrun
+You get two fingers into the back of his shirt. The linen tears and he swings up into the saddle.
+*goto gone
+
+*label roll
+You duck under the rail and roll across the path of the trailing chain. You come up with a double handful of iron and pull Kellan off balance.
+*goto held
+
+*label miss
+You slide under the rail. A split in the timber snags your sleeve for a second. The last link skips over your fingertips and Kellan throws a leg over the horse.
+*goto gone
+
+*label catch
+A link slips into a crack in the low wall. You stamp on it before it can pull free. Kellan comes up short at the stirrup.
+*goto held
+
+*label loose
+You put your foot down where the chain crosses a loose stone. The stone tips and the links run out from under your sole. Kellan scrambles up into the saddle.
+*goto gone
+
+*label frost
+A line of white frost sweeps across the last few links as they scrape over the chalk. Ice binds them to the ground long enough for you to grab the chain with both hands.
+*goto held
+
+*label shot
+Your shot chips the post beside his fingers. Kellan snatches his hand back. You step on the chain before he can reach out again.
+*goto held
+
+*label held
+"Walk," you tell him, taking up the slack.
+
+"Give me half a chance to catch my breath, will you?" He bends over, gasping. You lead him back across the yard at a slow walk.
+*page_break Meet the cart…
+*goto cart
+
+*label gone
+The horse clears the low wall at a jump. You can hear the chain knocking against the stirrup till Kellan reaches the bend.
+*goto empty
+
+*label escape
+*set eth_sme_fled true
+You break away across the low wall. An arrow strikes the ground by your foot. You drop into the ditch and follow it until the bank hides you from the barn.
+
+When you risk a look back, Kellan is riding south. There's no sign of the chain.
+*goto empty
+
+*label empty
+*set eth_sme_paper false
+*gosub time 30 "sme_report" true
+*if (has_horse)
+  You circle back to the place where you left your ${mount_noun} once the yard is clear.
+Two short blasts sound from the east. You flag down a barred cart. A grey-haired human woman pulls the team up. A tall young human and a dwarf with a red beard jump down, both wearing a gold stag on forest green. You tell the guards where you last saw Kellan. The dwarf takes Lady Hollis's paper. His companion looks up at the rise.
+
+"Tell Yardley we'll ride as far as the south road. We'll send word to Dennholt ourselves."
+
+*set eth_sme_loss true
+*page_break Start back for Esthorpe…
+*goto walk
+
+*label cart
+*set eth_sme_receipt true
+*set eth_sme_key false
+*set eth_sme_paper false
+*gosub time 30 "sme_exchange" true
+*if (not(eth_sme_horn))
+  Two short blasts of a horn sound from the east.
+*if ((not(eth_sme_horn)) and (eth_sme_prep_hugh))
+  You've got half a mile's warning, if Hugh was right. You use it to get Lady Hollis's paper out.
+
+A barred cart comes up the road. The driver, a stout human woman with grey plaits, tucks a horn under her seat and pulls the team to a stop. Two guards jump down from the back. Both wear a gold stag on forest green. One's a lanky young human with big ears. The other is a dwarf with a red beard going white under his chin.
+
+"Where's Yardley?" the dwarf asks.
+
+"Back in Esthorpe with cracked ribs. He sent me in his place." You hand over Lady Hollis's paper.
+*if (eth_sme_prep_hugh)
+  "Hugh Carver will vouch for me. Here's his note."
+
+The dwarf reads what you give him. "Kellan Brook, you're coming with us to Hartwell Keep. You'll stay in the cells until the Viscountess calls you to testify. Mind your head on the way in."
+
+*if (eth_sme_kellan_respect)
+  Kellan stops on the step and leans close to you. "Tell them to look in the third shed inside the cart gate. Under the floorboards by the scales. That's where the buyer puts the arrows till he's got a load worth moving."
+*if (eth_sme_kellan_respect)
+  You pass that on to the dwarf. He makes the younger guard repeat it to him before he shuts the door.
+
+The driver lends the guard a pen. He signs for Kellan and gives you the receipt in exchange for the key.
+
+*page_break Start back for Esthorpe…
+*set eth_sme_delivered_ok true
+*goto walk
+
+*label deal
+*if (not(eth_sme_bought))
+  *set eth_sme_bought true
+  *set currency_add_amount 100
+  *gosub_scene economy currency_add
+*gosub time 30 "sme_deal" true
+"Show me where the money is." You take the key out and set it on the trough. "He digs it up himself."
+
+Bryn points with her sword. "There. First heap past the wall. Go on, take the irons off."
+
+You pick up the key and unlock Kellan's cuffs. He squats beside the stones, rolls two aside and digs with his fingers until he gets hold of a little leather bag. He shakes ten silver marks into your hand.
+
+*if (eth_sme_kellan_respect)
+  "You'd have got the ten either way," he says, rubbing his wrist. "I'm glad it was you."
+*if (not(eth_sme_kellan_respect))
+  "Count them," he says. "I'd rather do it here than have you follow me."
+
+You count all ten and slip the key away. Bryn makes the young man drop his club and sends him off toward Oxworth on foot. Kellan takes the spare horse and rides south with her and the archer. The open cuffs lie beside the trough.
+
+[b]+10 silver marks[/b]
+
+*page_break Start back for Esthorpe…
+*goto walk
+
+*label walk
+*gosub home
+*if (has_horse)
+  You collect your ${mount_noun} and ride the three miles west. It takes you about forty minutes to get back to Esthorpe.
+*if (not(has_horse))
+  The three miles west to Esthorpe take an hour and a quarter on foot.
+*if (((time_period = "Night") or (time_period = "Dusk")))
+  The last light has gone from the windows facing east. A lamp burns over the inn door.
+
+*page_break Go into The Bent Bow…
+*set scenery_subplace "village_inn_hall"
+[b]◈ THE BENT BOW[/b]
+
+Petra has found Owen a stool by the hearth. His coat hangs over the back of a chair and a strip of clean linen shows through the open neck of his shirt.
+
+*if (eth_sme_delivered_ok)
+  You lay the receipt on his knee. He smooths it flat with both hands and reads all the way down to the signature.
+*if (eth_sme_bought)
+  "What happened?" Owen asks. "Where's the receipt?"
+*if (eth_sme_loss)
+  "I lost him, Owen," you say. "I spoke to the guards. They're going to try the south road."
+
+*choice
+  *if (eth_sme_delivered_ok)
+    # Give Owen your account of the handoff.
+      *goto delivered
+  *if (eth_sme_bought)
+    # Tell Owen you took the money.
+      *goto confess
+  *if (eth_sme_bought)
+    # Claim Bryn forced you to give him up.@{show_stat_hints  [Deception DC 13]|}
+      *gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
+      *if (check_success)
+        *goto lie
+      *goto caught
+  *if (eth_sme_loss)
+    # Tell Owen how Kellan got away.
+      *goto lost
+
+*comment replay-ok: the payout sits under *if (eth_sme_stage = 4), and finish moves the stage to 5 before the page ends.
+*label delivered
+*if (eth_sme_stage = 4)
+  *set eth_sme_ending "delivered"
+  *set eth_sme_meal_day campaign_day
+  *set currency_add_amount 60
+  *if (eth_sme_prep_hugh)
+    *set currency_add_amount 70
+  *gosub_scene economy currency_add
+  *gosub finish
+"He's in the cart. Both guards saw him locked in, and they've got the paper and the key."
+*if (eth_sme_kellan_respect)
+  "He told me where the buyer hides the arrows. The guards know where to look."
+*if (eth_sme_horn)
+  "We got him into the cart without a fight."
+*if (not(eth_sme_horn))
+  "They made a fight of it at the barn."
+
+"Did they bring the other rider in?" you ask.
+
+"Aye. Petra's found a cart to take him home." Owen folds the receipt and slips it inside his shirt. "I've written to his mother. Corbett will take her the letter."
+
+He counts six silver marks out of Lady Hollis's purse and pushes them across the table to you.
+
+*if (eth_sme_prep_hugh)
+  Hugh comes over from the sideboard. "I see you've got your receipt, Owen. I've got a mark here for the escort." He adds a silver mark to the six in your hand.
+
+"Come and get your supper when you're ready," Petra says to you. "Chicken and barley broth. It's on me tonight."
+
+*if (eth_sme_prep_hugh)
+  [b]Delivered · 7 silver marks[/b]
+*if (not(eth_sme_prep_hugh))
+  [b]Delivered · 6 silver marks[/b]
+*gosub_scene dice_engine heroic_award_footer "six_miles_east"
+*choice
+  # Take Petra up on the meal. [20 min]
+    *goto meal
+  # Save the meal for later tonight.
+    *goto later
+
+*label later
+"Thanks, Petra. I'll be back for it."
+
+She sets a bowl aside for you and goes to help Owen up the stairs.
+*goto return_inn
+
+*label confess
+"I took ten silver marks to let him go. I unlocked the cuffs myself."
+
+Owen stares at you. "My mate died getting him here. You'd have had six off me. You sold us out for four?"
+
+*if (eth_sme_prep_hugh)
+  "Three," Hugh says from the next table. "I'd promised him another one."
+
+Petra puts down the mug she was bringing you. "I'll have you pay for anything you want before I fetch it."
+*set eth_sme_est_cool true
+*goto freed
+
+*label lie
+"She had an archer in the loft and a man with a club on the ground. Bryn had her sword out. I put the key down and got out of the way."
+
+"Did she say her name was Bryn?" Owen asks.
+
+"Kellan told me who she was."
+
+"Then at least I've got a name to give Sergeant Corbett." Owen rubs the side of his jaw. "I'll have to tell him I handed a prisoner over to a man I'd only just met."
+*goto freed
+
+*label caught
+"Bryn had a sword on me. I gave her the key. She took the cuffs off him herself."
+
+"You gave her the key?" Owen asks. "Then what's that in your hand?"
+
+You look down. You've been turning the little iron key between your fingers.
+
+Petra reaches across and takes it. "I think Owen's had enough of you."
+*set eth_sme_est_cool true
+*goto freed
+
+*label freed
+*set eth_sme_ending "freed"
+*gosub finish
+
+Owen asks Petra if there's room for him on the cart taking his mate back to Dennholt. "Corbett will have me back on foot patrol for this. If he'll have me at all."
+
+*if ((eth_sme_est_cool) and (eth_sme_prep_hugh))
+  Hugh folds his arms when you turn toward him. "You can leave the note here."
+*if ((eth_sme_est_cool) and (not(eth_sme_prep_hugh)))
+  "I'll tell the village head myself," Petra says. "He'll want to know who he's dealing with."
+*if (not(eth_sme_est_cool))
+  Petra pulls a chair up beside Owen's stool for you.
+
+[b]Bought off · 10 silver marks kept[/b]
+*goto return_inn
+
+*label lost
+*set eth_sme_ending "lost"
+*gosub finish
+*if (eth_sme_fled)
+  "I ran. By the time I looked back, Kellan was riding south."
+*if (not(eth_sme_fled))
+  "I got through the fight. Then he made a run for a spare horse. I couldn't catch him."
+
+Owen works the knot on the road purse loose and looks inside. "I'm sorry. I can't pay you without the receipt. I'll have to take every bit of it back to Dennholt and explain to Sergeant Corbett how I lost him."
+
+"I'll get a message to the village head," Petra says. "If they're riding this way, we've got horses in those south paddocks and one lad down there to watch them."
+
+*if (met_es_head)
+  By the time you step outside, Hugh Carver has two more men on their way down the south road.
+*if (not(met_es_head))
+  Outside, two men hurry past the well. "Village head wants us both down at the paddocks tonight," one calls back to Petra.
+
+[b]Prisoner lost · No pay[/b]
+*goto return_inn

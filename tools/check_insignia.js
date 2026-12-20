@@ -48,8 +48,9 @@ eq(s.hall_insignia_rank_scales, "named", "Gault credits must not change the Scal
 eq(I.registrations({ has_hall_insignia: true, hall_scales_registered: true, hall_jobs_scales: 1 }).length, 1, "an Insignia with one registration lists it");
 eq(I.registrations(s).length, 2, "an Insignia with both registrations lists both");
 const insigniaItem = global.INVENTORY.items.find((item) => item.id === "hall_insignia");
-eq(insigniaItem.description(d).includes("The Gilded Scales · Open · 1 job finished."), true, "inventory identifies the Scales registration and rank");
-eq(insigniaItem.description(d).includes("House Gault · Listed · 0 jobs finished."), true, "inventory identifies the House Gault registration and rank");
+const insigniaDesc = typeof insigniaItem.description === "function" ? insigniaItem.description(d) : insigniaItem.description;
+eq(insigniaDesc.includes("The signature in it is yours alone."), true, "inventory keeps the base insignia description");
+eq(insigniaDesc.includes("finished."), false, "inventory description omits per-authority job counts");
 
 // Board eligibility and wording use the authority's registration rules.
 const q = { has_hall_insignia: true, hall_scales_registered: false, hall_gault_registered: false, hall_jobs_scales: 0, hall_jobs_gault: 0 };

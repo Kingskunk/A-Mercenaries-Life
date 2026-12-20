@@ -479,10 +479,26 @@
     return null;
   }
   // The region's board on a day: the live posting of each lane, in lane order.
-  function bountyBoard(region, day) {
+  // A newer posting in a lane always starts after the previous one leaves.
+  // Keep only the highest closed sequence per lane, even when older prisoners arrive later.
+  function bountyClose(stats, prefix) {
+    var key = String(stats[prefix + "key"] || ""), split = key.lastIndexOf(":");
+    if (split < 1) return;
+    var lane = key.slice(0, split), sequence = Number(key.slice(split + 1));
+    var closed = JSON.parse(stats.bty_closed || "{}");
+    if (closed[lane] === undefined || closed[lane] < sequence) {
+      closed[lane] = sequence;
+      stats.bty_closed = JSON.stringify(closed);
+    }
+  }
+  function bountyBoard(region, day, stats) {
     var R = BOUNTY_REGIONS[region], out = [];
     if (!R) return out;
-    for (var lane = 1; lane <= R.lanes; lane++) { var p = bountyLane(region, lane, day); if (p) out.push(p); }
+    var closed = JSON.parse((stats && stats.bty_closed) || "{}");
+    for (var lane = 1; lane <= R.lanes; lane++) {
+      var p = bountyLane(region, lane, day), last = closed[region + ":" + lane];
+      if (p && (last === undefined || p.k > last)) out.push(p);
+    }
     return out;
   }
   // The region a tile's board belongs to: the one whose territory the tile is in ("" when none).
@@ -742,6 +758,6 @@
     return out.join(" ");
   }
 
-  var exportsOf = { bountyHoldLoad: bountyHoldLoad, bountyHolds: BOUNTY_HOLDS, bountyHoldTiles: bountyHoldTiles, bountyHold: bountyHold, bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm, bountyHeld: bountyHeld, bountyBoardTiles: bountyBoardTiles, bountyTowState: bountyTowState, bountyCampReturn: bountyCampReturn, bountyCampLine: bountyCampLine, bountyTiedEscapePct: BOUNTY_TIED_ESCAPE_PCT, bountyLetGo: bountyLetGo, bountyNightPlan: bountyNightPlan, bountyBribe: bountyBribe, bountyArmMates: bountyArmMates };
+  var exportsOf = { bountyClose: bountyClose, bountyHoldLoad: bountyHoldLoad, bountyHolds: BOUNTY_HOLDS, bountyHoldTiles: bountyHoldTiles, bountyHold: bountyHold, bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm, bountyHeld: bountyHeld, bountyBoardTiles: bountyBoardTiles, bountyTowState: bountyTowState, bountyCampReturn: bountyCampReturn, bountyCampLine: bountyCampLine, bountyTiedEscapePct: BOUNTY_TIED_ESCAPE_PCT, bountyLetGo: bountyLetGo, bountyNightPlan: bountyNightPlan, bountyBribe: bountyBribe, bountyArmMates: bountyArmMates };
   for (var k in exportsOf) O[k] = exportsOf[k];
 })(typeof window !== "undefined" ? window : global);

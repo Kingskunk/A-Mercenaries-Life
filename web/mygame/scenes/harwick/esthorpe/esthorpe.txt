@@ -16,9 +16,9 @@
 
 *comment Shared setup so a direct visit and a later return land in the same state. eth_first_hub is true only on the first visit.
 *label eth_enter
-*temp eth_first_hub false
 *if (not(eth_seen))
-  *set eth_first_hub true
+  *set eth_seen_page page_id
+*temp eth_first_hub (eth_seen_page = page_id)
 *set current_district "esthorpe"
 *set scenery_subplace ""
 *set eth_seen true
@@ -80,10 +80,11 @@
 *set minutes_to_pass 5
 *set time_advance_call_id "eth_arrive_1"
 *gosub eth_walk_time
-*temp eth_first_arrival false
 *if (not(eth_arrival_seen))
-  *set eth_first_arrival true
+  *set eth_arrival_seen_page page_id
+*temp eth_first_arrival (eth_arrival_seen_page = page_id)
 *set eth_arrival_seen true
+*gosub_scene harwick/esthorpe/six_miles_east arrival
 *gosub eth_enter
 *gosub eth_header
 *if (eth_first_arrival)
@@ -141,7 +142,29 @@
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The roofed stone well on the green gives fresh water at hand.
 *set wait_ok_page page_id
 *set fresh_water_page page_id
+*gosub_scene harwick/esthorpe/six_miles_east available
+*if (eth_sme_open)
+  *if (eth_sme_day = 0)
+    *set eth_sme_day campaign_day
+  *if (street_life = "empty")
+    A bay gelding shelters under the porch of The Bent Bow. Blood runs down one foreleg. A length of chain rattles just inside.
+  *elseif (met_owen_yardley)
+    Owen is still by the well with Kellan.
+  *else
+    A rider in a deep blue coat leans against the well. A man in irons sits beside him.
+*elseif ((eth_sme_ending = "lost") and ((time_period = "Night") or (time_period = "Dusk")))
+  Two lanterns move along the south paddock fence. The men on watch stop at each gate to check the latch.
 *choice
+  *if (eth_sme_open)
+    *if (street_life = "empty")
+      # Go over to the wounded horse under the porch of The Bent Bow.
+        *goto_scene harwick/esthorpe/six_miles_east approach
+    *elseif (met_owen_yardley)
+      # Go back to Owen and Kellan at the well.
+        *goto_scene harwick/esthorpe/six_miles_east approach
+    *else
+      # Approach the wounded rider and his prisoner at the well.
+        *goto_scene harwick/esthorpe/six_miles_east approach
   *if (eth_ok_hall)
     # [b]The Gathering Hall[/b]: @{(met_es_head) Hugh Carver's|the village head's} hall and the notice board. [~5 min]
       *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh

@@ -18,9 +18,9 @@
 *gosub_scene harwick/esthorpe/esthorpe eth_hall_hours
 *if (not(eth_ok_hall))
   *goto eth_gh_closed
-*temp gh_first false
 *if (not(eth_hall_seen))
-  *set gh_first true
+  *set eth_hall_seen_page page_id
+*temp gh_first (eth_hall_seen_page = page_id)
 *set eth_hall_seen true
 *temp gh_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
 *temp gh_show false
@@ -30,6 +30,7 @@
 [b]◈ THE GATHERING HALL[/b]
 *line_break
 *gosub eth_gh_layers
+*gosub_scene harwick/esthorpe/six_miles_east hint
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
@@ -96,7 +97,12 @@
 
 *comment ── LAYER 3: STREET ── Hugh Carver introduces himself on first contact.
 *label eth_gh_street
-*if (gh_first)
+*if (eth_sme_est_cool)
+  Hugh keeps his place in the roll with one finger. "If it's work you're after, the notices are over there."
+  *return
+*if ((gh_first) and (not(met_es_head)))
+  *set eth_hall_seen_intro_page page_id
+*if (eth_hall_seen_intro_page = page_id)
   *set met_es_head true
   A spare, straight-backed man in his early sixties sits behind the nearer trestle table, his sun-lined face framed by cropped iron-grey hair. He wears a mended dark-green wool vest over coarse linen, with a small brass hawk clasp at his collar, and a pale scar pulls slightly across the joint of his left thumb where his hand rests flat on an open record book.
 

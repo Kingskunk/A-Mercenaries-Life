@@ -2558,12 +2558,7 @@
       id: "hall_insignia", category: "documents", owned: "has_hall_insignia",
       weight: 0.2,
       name: "Contractor's Insignia",
-      description: function (s) {
-        var records = insignia().registrations(s);
-        if (records.length > 2) return "A brass disc bearing your signature and " + records.length + " registrations. Read the service record for your ranks and completed work.";
-        var registrations = records.map(function (record) { return record.government + " · " + record.rankName + " · " + record.jobs + (record.jobs === 1 ? " job" : " jobs") + " finished."; });
-        return "A palm-sized brass contractor's disc. The metal records your name, the terms of what you sign, and your rank with each authority that has registered you. The signature in it is yours alone." + (registrations.length ? " " + registrations.join(" ") : "");
-      },
+      description: "A palm-sized brass contractor's disc. The metal records your name, the terms of what you sign, and your rank with each authority that has registered you. The signature in it is yours alone.",
       badge: function (s) {
         var records = insignia().registrations(s);
         if (records.length > 2) return records.length + " authorities";
@@ -2692,6 +2687,13 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
       var row = JSON.parse(s.hall_incidents || "{}")[id];
       return row && typeof row[event] === "number" ? row[event] : 0;
     },
+    // Each authority contributes once when its second rank is reached.
+    progressionCount: function (s) {
+      return Object.keys(REGISTRATIONS).filter(function (id) {
+        var rank = rankOf(s, id);
+        return rank !== "none" && rank !== REGISTRATIONS[id].ladder[0].id;
+      }).length;
+    },
     serviceCount: function (s, id, kind) {
       var entry = service(s, id);
       return entry && typeof entry.totals[kind] === "number" ? entry.totals[kind] : 0;
@@ -2730,6 +2732,7 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
     line: function (s, id) { var p = registrationOf(id), n = Number(s[p.jobs]) || 0; return "Insignia · " + p.government + " · " + n + (n === 1 ? " job" : " jobs") + " finished"; },
     courierDelivered: function (s, id) {
       var p = registrationOf(id), key = Object.keys(REGISTRATIONS).filter(function (k) { return REGISTRATIONS[k] === p; })[0], c = (Number(s[p.creditVar]) || 0) + 1;
+      if (!p.registered(s)) this.register(s, key);
       if (c >= COURIER_SET) { s[p.creditVar] = 0; this.credit(s, key, "courier"); }
       else { s[p.creditVar] = c; record(s, key, "courier", false); }
     },
@@ -2746,7 +2749,9 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
     credit: function (s, id, kind) {
       if (kind) record(s, id, kind, true);
       var prev = rankOf(s, id);
-      if (!REGISTRATIONS[id].registered(s)) REGISTRATIONS[id].register(s);
+      // The wagon master also hires travellers without a disc. Keep their work on file
+      // until registration without issuing a free disc or bypassing the local hall.
+      if (!REGISTRATIONS[id].registered(s) && (kind !== "escort" || this.canTake(s, id))) REGISTRATIONS[id].register(s);
       s[REGISTRATIONS[id].jobs] = jobsOf(s, id) + 1;
       refresh(s);
       var next = rankOf(s, id), r1 = REGISTRATIONS[id].ladder[0].id;

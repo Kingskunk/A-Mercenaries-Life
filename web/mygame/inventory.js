@@ -714,6 +714,53 @@
       ' aria-label="' + esc(d.label + ": " + (v.empty ? "empty" : v.desc)) + '">' + iconImg(slotIconKey(bucket, ringSlot, s)) + "</button>";
   }
 
+  function wornWeather(s) {
+    var raw = { cold: 0, rain: 0, heat: 0 };
+    Object.keys(WORN_ID).forEach(function (bucket) {
+      var t = wornTraits(bucket, s);
+      if (!t) return;
+      var re = /(cold|rain|heat)\s*([+-]\d+)%/gi, m;
+      while ((m = re.exec(t))) raw[m[1].toLowerCase()] += Number(m[2]);
+    });
+    return {
+      cold: Math.max(-90, raw.cold), rain: Math.max(-90, raw.rain), heat: Math.max(-90, raw.heat),
+      raw: raw
+    };
+  }
+
+  function loadoutCardHtml(s) {
+    var w = wornWeather(s);
+    function fmtWear(key, label) {
+      var v = w[key], r = w.raw[key];
+      var cls = v > 0 ? " inv-wear-bad" : (v < 0 ? " inv-wear-good" : "");
+      var txt = (v > 0 ? "+" : "") + v + "%";
+      var tip = r < -90 ? ' title="Capped at -90% wear (raw: ' + r + '%)"' : "";
+      return '<span class="inv-wear-stat' + cls + '"' + tip + '>' + label + " <b>" + txt + "</b></span>";
+    }
+    var att = Number(s.attuned_count) || 0, attMax = Number(s.max_attunement_slots) || 5;
+    var pips = "";
+    if (attMax > 0 && attMax <= 8) {
+      pips = '<span class="inv-attune-pips" aria-hidden="true">';
+      for (var i = 0; i < attMax; i++) pips += '<i' + (i < att ? ' class="on"' : "") + "></i>";
+      pips += "</span>";
+    }
+    return '<div class="inv-loadout">' +
+      '<div class="inv-loadout-row" title="Total weather wear from worn clothing and armor (negative reduces wear, capped at -90%; positive adds heat wear)">' +
+        '<span class="inv-loadout-lbl">Weather</span>' +
+        '<span class="inv-loadout-vals">' + fmtWear("cold", "Cold") + fmtWear("rain", "Rain") + fmtWear("heat", "Heat") + "</span>" +
+      "</div>" +
+      '<div class="inv-loadout-row" title="Attuned magical items worn out of your attunement limit">' +
+        '<span class="inv-loadout-lbl">Attuned</span>' +
+        '<span class="inv-loadout-vals">' + pips + "<b>" + att + " / " + attMax + "</b></span>" +
+      "</div>" +
+      '<div class="inv-loadout-row inv-vitals">' +
+        '<span>AC <b>' + esc(s.armor_class) + "</b></span>" +
+        '<span>HP <b>' + esc(s.hp_current) + "/" + esc(s.hp_max) + "</b></span>" +
+        '<span>Proficiency <b>+' + esc(s.prof_bonus) + "</b></span>" +
+      "</div>" +
+    "</div>";
+  }
+
   function renderDoll(s) {
     var html = '<div class="inv-fig"><div class="inv-figart"' + dollArtStyle(s) + "></div>";
     DOLL_SLOTS.forEach(function (d) { html += slotTileHtml(d[0], d[1], d[2], d[3]); });
@@ -721,7 +768,7 @@
     html += '<div class="inv-weapons">' + slotTileHtml("weapon", "", 0, 0) + slotTileHtml("sidearm", "", 0, 0) + "</div>";
     var hasSidearm = s.equipped_sidearm_id && s.equipped_sidearm_id !== "none";
     if (hasSidearm && window.EquipmentEngine) html += '<button type="button" class="inv-swap-sidearm" data-swap-sidearm>⇄ Swap Weapon &amp; Sidearm</button>';
-    html += '<div class="inv-vitals"><span>AC <b>' + esc(s.armor_class) + '</b></span><span>HP <b>' + esc(s.hp_current) + "/" + esc(s.hp_max) + '</b></span><span>Proficiency <b>+' + esc(s.prof_bonus) + "</b></span></div>";
+    html += loadoutCardHtml(s);
     if (!truthy(s.has_horse)) html += leadLineRowHtml(s, true);
     var cs = visibleContainers(s);
     if (view.left === "you") elDoll.innerHTML = leftTabsHtml(cs) + html;
@@ -759,7 +806,7 @@
       (acts ? '<div class="inv-detail-acts">' + acts + "</div>" : "");
   }
 
-  var MIN_CELLS = 30, COLS = 6;
+  var MIN_CELLS = 35, COLS = 7;
   var C_MIN_CELLS = 30, C_COLS = 5;   // a container's grid: six rows of five, one empty row past the last item, then it scrolls
 
   // The layout string: "id:cell,id:cell" (ids are plain letters, digits and underscores), in cell order.
@@ -1723,7 +1770,8 @@
     function title(v) { return v.charAt(0).toUpperCase() + v.slice(1); }
     function button(id, text) { return '<button type="button" class="inv-use" data-record="' + esc(id) + '">' + text + '</button>'; }
     hideTip();
-    pane.innerHTML = '<div class="svc-bar">' + button("exit", "‹ Back to pack") + '<h2>Service record</h2></div>' +
+    pane.innerHTML = '<div class="svc-bar">' + button("exit", "‹ Back to pack") +
+      '<button type="button" class="inv-use" data-record="back" hidden>‹ All authorities</button><h2>Service record</h2></div>' +
       '<div class="svc-directory"><p>Recorded work · ' + total("jobs") + ' board jobs · ' + total("bounties") +
       ' bounties · ' + total("commissions") + ' commissions</p>' +
       '<div class="svc-filters"><input type="search" aria-label="Search authorities" placeholder="Search authorities or ranks">' +
@@ -1733,6 +1781,7 @@
       '<option value="tier">Rank</option><option value="credits">Rank credits</option></select></div>' +
       '<p role="status"></p><div class="svc-list"></div></div><div class="svc-detail" hidden></div>';
     var directory = pane.querySelector(".svc-directory"), detail = pane.querySelector(".svc-detail");
+    var exitBtn = pane.querySelector('[data-record="exit"]'), backBtn = pane.querySelector('[data-record="back"]');
     var search = pane.querySelector("input"), selects = pane.querySelectorAll("select");
     function list() {
       var q = search.value.trim().toLowerCase(), region = selects[0].value, sort = selects[1].value;
@@ -1753,6 +1802,8 @@
       current = r;
       directory.hidden = true;
       detail.hidden = false;
+      backBtn.hidden = false;
+      exitBtn.classList.add("inv-use-empty");
       var progress = r.next ? '<p>Next rank · ' + esc(title(r.next)) + ' · ' + r.credits + ' / ' + r.target +
         ' credits</p><progress aria-label="Rank credits" max="' + r.target + '" value="' + Math.min(r.credits, r.target) + '"></progress>' +
         (r.requirement ? '<p>' + esc(r.requirement) + '</p>' : '') : '<p>Highest rank attained</p>';
@@ -1762,7 +1813,7 @@
           return '<div class="svc-line"><span>' + esc(item.label) + '</span><b>' + item.count + '</b></div>';
         }).join("") + (!rows.length ? '<p>None recorded.</p>' : '') + '</section>';
       }
-      detail.innerHTML = button("back", "‹ All authorities") + '<h2 tabindex="-1">' + esc(r.name) + '</h2><p>' +
+      detail.innerHTML = '<h2 tabindex="-1">' + esc(r.name) + '</h2><p>' +
         esc(r.region + " · " + title(r.rank)) + ' · Rank credits · ' + r.credits + (r.day ? ' · Last service on day ' + r.day : '') + '</p>' +
         progress + (r.earlier ? '<p>Credits with no recorded job type · ' + r.earlier + '</p>' : '') +
         '<div class="svc-columns"><div>' + section("jobs", "Job board") + '<p>Courier progress · ' + r.courierProgress + ' of ' +
@@ -1774,6 +1825,8 @@
     function back() {
       detail.hidden = true;
       directory.hidden = false;
+      backBtn.hidden = true;
+      exitBtn.classList.remove("inv-use-empty");
       pane.scrollTop = lastScroll;
       pane.querySelector('[data-record="' + current.id + '"]').focus({ preventScroll: true });
     }
