@@ -63,7 +63,7 @@
     chapel: { all: "sacred_nave", indoor: true },
     village_room: { day: "generic_village", night: "generic_village_town_night", level: 0.18, indoor: true },
     woodland: { day: "woodland_village", night: "generic_village_town_night" },
-    shop: { all: "city_indoor", indoor: true },
+    shop: { all: "home_room", level: 0.45, indoor: true },
     warehouse: { all: "warehouse_room", level: 0.68, indoor: true },
     civic_indoor: { all: "city_indoor", indoor: true },
     vane_contract_office: { all: "city_indoor", level: 0.45, indoor: true },
@@ -82,6 +82,7 @@
     warcamp: { all: "military_camp_ambience", indoor: false },
     hartwell_keep: { day: "city_day", night: "hill_breeze_stone", level: 0.18,
       accentPrefix: "town_", accents: ["steps"], quietNight: true },
+    tent: { all: "interior_canvas", indoor: true, level: 0.4 },
     quiet_dwelling: { all: "home_room", indoor: true, level: 0.48 },
     bivouac: { all: "camp_fire", level: 0.36 },
     fort: { all: "fort_courtyard", level: 0.56 },
@@ -120,7 +121,7 @@
     langston_mayors_house: "city", langston_mayors_parlor: "quiet_dwelling",
     langston_bandit_camp: "forest", langston_dryads_clearing: "forest",
     rois_grove: "forest", rois_grove_shelter: "quiet_dwelling",
-    generic_camp_tent_interior: "quiet_dwelling", village_shrine: "village_room",
+    generic_camp_tent_interior: "tent", village_shrine: "village_room",
     forrest_village_stable: "village_stable_yard",
     whitefold_cut_road_collapse: "highland", whitefold_fleecefold: "warehouse",
     longshade_forest: "forest", woodroad: "open_road", forest: "forest",
@@ -740,6 +741,10 @@
     var forced = s.ambience_force_kind ? String(s.ambience_force_kind) : "";
     var p = forced ? (forced !== "none" && SOUND[forced] ? { kind: forced, spec: SOUND[forced] } : null) : place(s, names);
     function put(name, v) { if (name && has(name) && v > 0) t[name] = Math.max(t[name] || 0, v); }
+    function streetSounds(level) {
+      if (s.street_life !== "empty" && Number(s.weather_severity || 0) < 3 && !s.combat_engaged && !s.ambience_intimacy && !s.ambience_lute_active)
+        put("interior_street", level * d);
+    }
     if (p) {
       var sp = p.spec, siege = p.kind === "siege";
       var counter = !forced && counterSounds(p.kind, s.shop_open);
@@ -821,8 +826,8 @@
       else if (p.home) {
         var home = p.home;
         put("home_room", home.level);
-        if (home.fire) put("home_hearth", home.fire);
-        if (home.street) put("city_indoor", home.street * (0.5 + 0.5 * d));
+        if (home.fire) put("home_hearth", home.fire * 0.35);
+        if (home.street) streetSounds(home.street);
         if (home.manor) put(SOUND.private_supper.all, home.manor);
         if (home.fields) {
           put("farm_outdoor_day", home.fields * d);
@@ -862,11 +867,11 @@
         var placeLevel = Number(sp.level) || 1;
         if (room && room.street && has("shop_room")) {
           put("shop_room", room === watchDesk ? 0.23 : 0.36);
-          put(sp.all, room.street);
+          if (staffed) streetSounds(room.street);
         }
         else if (counter && counter.room && has("shop_room")) {
           put("shop_room", counter.room);
-          put(sp.all, counter.street);
+          streetSounds(counter.street);
         }
         else if (sp === SOUND.fort) {
           put(sp.all, 0.34 + 0.22 * d);
@@ -968,7 +973,12 @@
     return seed / 4294967296;
   }
   var campDue = 0, lastCamp = "";
+  // Short visits should still reveal the trade. Leave quiet intervals between tasks.
+  function indoorWork(profile) {
+    return profile && (profile.room || profile === accounts || profile === desk || profile === watchDesk || profile === table);
+  }
   function firstAccentDelay(state) {
+    if (indoorWork(state.profile)) return 1500 + randomUnit() * 3000;
     if (state.profile === minePick) return 1200;
     return (state.day ? 9000 : 24000) + randomUnit() * 15000;
   }
@@ -1027,6 +1037,7 @@
       } else {
         if (campDue) campDue = Math.max(campDue, now + 12000);
         if (profile === minePick) due = now + 16000 + randomUnit() * 10000;
+        else if (indoorWork(profile)) due = now + (profile === table ? 16000 : 8500) + randomUnit() * 12000;
         else if (surroundings.evening) due = now + 20000 + randomUnit() * 25000;
         else due = now + (day ? 30000 + randomUnit() * 40000 : 75000 + randomUnit() * 65000);
         previous = key;
@@ -1038,7 +1049,7 @@
       var el = new Audio();
       var gain = hall ? HALL_GAIN[key] * (day ? 1 : 0.55) : (day ? 0.19 : 0.12);
       if (campCue) gain = key === "hearth" ? 0.13 : 0.16;
-      else if (prefix === "shop_") gain = profile === counters.forge ? 0.21 : 0.15;
+      else if (prefix === "shop_") gain = profile === counters.forge ? 0.21 : 0.19;
       else if (profile === storeroom || profile === watchDesk) gain = 0.13;
       else if (prefix === "office_") gain = 0.14;
       else if (prefix === "home_") gain = profile === boards ? 0.09 : 0.12;

@@ -33,6 +33,7 @@
 *set exposure_gear_cached false
 *set ow_camp_fire_shared false
 *set current_district "overworld"
+*set scenery_subplace ""
 *gosub_scene calendar horse_rejoin
 *comment The stable's price for a horse brought in here, and whether a bond-10 horse is in whistling range (overworld-data.js horseFee, inWhistleRange). Plain sets.
 *script var O = window.Overworld, away = !(stats.has_horse === true || stats.has_horse === "true"); stats.horse_fee = (stats.horse_state === "stable" && stats.horse_at === stats.ow_pos) ? O.horseFee(stats) : 0; stats.horse_fee_text = stats.horse_fee < 0 ? O.coinText(-stats.horse_fee) + " back" : stats.horse_fee === 0 ? "paid up" : O.coinText(stats.horse_fee); stats.horse_whistle_ok = away && Number(stats.horse_bond) >= 10 && stats.horse_state === "" && !!stats.horse_at && stats.horse_at !== stats.ow_pos && O.inWhistleRange(stats.ow_pos, stats.horse_at); stats.ow_board_rate = away ? 0 : O.boardRate(stats, stats.ow_pos); stats.ow_board_left = O.boardLeft(stats); stats.ow_post_n = O.postTargets(stats, stats.ow_pos).length; stats.ow_home_name = (O.homeAt(stats, stats.ow_pos) || {}).name || ""; stats.ow_home_free = away ? 0 : O.homeFree(stats, stats.ow_pos); stats.ow_send_n = O.sendTargets(stats, stats.ow_pos).length; var MR = window.MountRoster, hi = (MR && !away && !stats.mount_led_name) ? MR.hereIndex(stats, String(stats.ow_pos)) : -1, hv = hi >= 0 ? MR.view(stats, MR.list(stats)[hi]) : null; stats.ow_lead_ok = !!hv && String(hv.horse_at) === String(stats.ow_pos) && (hv.horse_state === "" || hv.horse_state === "stable"); stats.ow_lead_stable = stats.ow_lead_ok && hv.horse_state === "stable"; stats.ow_lead_fee = stats.ow_lead_stable ? O.horseFee(hv) : 0; stats.ow_lead_fee_text = stats.ow_lead_fee < 0 ? O.coinText(-stats.ow_lead_fee) + " back" : O.coinText(stats.ow_lead_fee);
@@ -1173,6 +1174,10 @@ ${ow_here_text}
 
 *comment ── a horse at the stable here: the finder's fee and the days of board (overworld-data.js horseFee, worked out on the map page), paid once per page. ──
 *label ow_horse_collect
+*if (horse_stable_why = "home")
+  *set scenery_subplace "ow_home_stable"
+*else
+  *set scenery_subplace "ow_stable"
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount (0 - horse_fee)
   *gosub_scene economy currency_add
@@ -1212,6 +1217,7 @@ ${ow_here_text}
 *comment ── C5: board the mount ridden at the stable here (MECHANIC_IDEAS.md "Mount roster"), paid ahead at ow_board_rate a day. Once the paid days run out the stable holds it
 *comment 30 days more, then sells it (overworld-data.js horseHoldLeft, boardNotice). Taking it out is ow_horse_collect, which hands back the unused days. ──
 *label ow_mount_board
+*set scenery_subplace "ow_stable"
 *temp ob_rate ""
 *temp ob_week ""
 *temp ob_month ""
@@ -1235,6 +1241,7 @@ The ${mount_kept} hand runs a palm down ${horse_name}'s neck and looks ${horse_o
     *goto ow_here
 
 *label ow_mount_board_pay
+*set scenery_subplace "ow_stable"
 *temp ob_paid ""
 *script temps.ob_paid = window.Overworld.coinText((Number(stats.ow_board_rate) || 0) * (Number(stats.ow_board_days) || 0));
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
@@ -1263,6 +1270,7 @@ You count out the coin, and the ${mount_kept} hand leads ${mount_swap_name} off 
 *comment ── C5b: more board for a boarded mount, from the stable on this tile (overworld-data.js postTargets, postCost, postBoard). One boarded at another stable costs
 *comment a post fee on top, for the rider who carries the coin. Up to 3 mounts (the most a player owns), in the order postTargets lists them. ──
 *label ow_board_post
+*set scenery_subplace "ow_stable"
 *temp pt1 ""
 *temp pt2 ""
 *temp pt3 ""
@@ -1285,6 +1293,7 @@ The ${mount_kept} keeps a post bag for the yards along the roads. A rider carrie
     *goto ow_here
 
 *label ow_board_post_days
+*set scenery_subplace "ow_stable"
 *temp pn ""
 *temp pplace ""
 *temp pr 0
@@ -1312,6 +1321,7 @@ The ${mount_kept} keeps a post bag for the yards along the roads. A rider carrie
     *goto ow_here
 
 *label ow_board_post_pay
+*set scenery_subplace "ow_stable"
 *temp pp_paid ""
 *temp pp_name ""
 *temp pp_place ""
@@ -1335,6 +1345,7 @@ The ${mount_kept} keeps a post bag for the yards along the roads. A rider carrie
 
 *comment ── C6: stall the mount ridden at the player's home on this tile (overworld-data.js HOMES): two stalls each, never sold, bond kept. Once per page. ──
 *label ow_mount_home
+*set scenery_subplace "ow_home_stable"
 *if (ow_home_page != page_id)
   *set ow_home_page page_id
   *set mount_swap_name horse_name
@@ -1357,6 +1368,7 @@ The ${mount_kept} keeps a post bag for the yards along the roads. A rider carrie
 *comment ── C7: sending for a mount (overworld-data.js sendTargets, sendMount). Pick the mount (up to 3), then where it goes: here, or a home with a stall free. The
 *comment fee covers the groom's days on the road and settles the stable it leaves. The pay page fills ow_send_* once (the coin lock), so a refresh prints the same. ──
 *label ow_send
+*set scenery_subplace "ow_stable"
 *temp sn1 ""
 *temp sn2 ""
 *temp sn3 ""
@@ -1379,6 +1391,7 @@ The ${mount_kept} keeps a post bag for the yards along the roads. A rider carrie
     *goto ow_here
 
 *label ow_send_dest
+*set scenery_subplace "ow_stable"
 *temp sd1 ""
 *temp sd2 ""
 *temp sd3 ""
@@ -1407,6 +1420,7 @@ ${sp_name} is in ${sp_place}. The hand works out the road and the groom's days o
     *goto ow_here
 
 *label ow_send_pay
+*set scenery_subplace "ow_stable"
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *script var O = window.Overworld, p = O.sendTargets(stats, String(stats.ow_pos))[Number(stats.ow_send_pick) - 1], d = p && p.dests[Number(stats.ow_send_dest) - 1]; stats.ow_send_name = p ? p.name : ""; stats.ow_send_to = d ? (d.home ? d.name : "here") : ""; stats.ow_send_days = d ? d.days : 0; stats.ow_send_cost = d ? d.cost : 0; stats.ow_send_paid = O.coinText(Math.abs(stats.ow_send_cost));
   *set currency_add_amount (0 - ow_send_cost)
@@ -1429,6 +1443,8 @@ ${sp_name} is in ${sp_place}. The hand works out the road and the groom's days o
 *comment ── C8: leading a second mount (mount-data.js takeLead, leaveLed). The one here comes on the lead: from its tether, or out of the stable for its bill
 *comment (ow_lead_fee, worked out on the map page). Paid once per page. ──
 *label ow_mount_lead
+*if (ow_lead_stable)
+  *set scenery_subplace "ow_stable"
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount (0 - ow_lead_fee)
   *gosub_scene economy currency_add

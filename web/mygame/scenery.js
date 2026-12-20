@@ -271,6 +271,21 @@
 
   // the rules, tried in order; each gets the stats and returns the name of where the player is, or nothing
   function tile(s) { var O = window.Overworld; return (s.ow_on || ((s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_writ" || s.sceneName === "port_valen/radiant/hall_stray" || s.sceneName === "forts/bounty_hunt") && s.current_district === "overworld")) && O && O.nodes ? O.nodes[s.ow_pos] : null; }
+  // Settlements whose overworld stable uses a non-default backdrop (not <tile_name>_stable and not generic_town_stable / village_stable_yard).
+  var STABLE_PLACES = {
+    fo: "forrest_village_stable"   // Ashrun Holt's forest-clearing stable rails
+  };
+  function overworldStable(s) {
+    var n = tile(s);
+    if (!n) return undefined;
+    if (n.stableScenery) return n.stableScenery;
+    var bespoke = slug(n.name) + "_stable";
+    if ((window.SCENERY_ART || {})[bespoke]) return bespoke;
+    if (STABLE_PLACES[s.ow_pos]) return STABLE_PLACES[s.ow_pos];
+    if (n.kind === "city" || n.kind === "town") return "generic_town_stable";
+    if (n.kind === "village") return "village_stable_yard";
+    return undefined;
+  }
   function escortTile(s) { var O = window.Overworld; return s.sceneName === "port_valen/radiant/hall_escort" && (s.rj_escort_road || s.rj_escort_stage === "done") && O && O.nodes ? O.nodes[s.es_leg_to] : null; }
   var ESCORT_YARD_PLACES = { pv: "city_wagon_yard", tm: "timber_wagon_lot", af: "river_carters_lot", lg: "vale_gate_wagon_lot", ht: "vale_gate_wagon_lot" };
   var BOARD_PLACES = {
@@ -508,6 +523,8 @@
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "mw" ? "village_stable_yard" : undefined; }, // Port Valen's dealer works from the Middle Ward yard
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bm" ? "remount_yard" : undefined; }, // Broadmead's Countess's Remount Yard
     function (s) { return s.sceneName === "stable_yard" ? (Number(s.horse_rate) === 1 ? "village_stable_yard" : "generic_town_stable") : undefined; }, // shared interactive stable stall view matches village vs town stable backdrop
+    function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_stable" ? overworldStable(s) : undefined; }, // overworld stabling matches the settlement's stable automatically
+    function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_home_stable" ? (s.ow_pos === "fv" ? "pellam_farm" : "7_lantern_lane") : undefined; }, // stalling or collecting a mount at the player's own home
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bf" ? "longfold_fair_sun_pillar" : undefined; }, // Broadmead's Longfold Fair horse line
     function (s) { return s.sceneName === "Langston/tomlin_shop" ? "tomlin_herbalist_workroom" : undefined; }, // Tomlin's workroom keeps its own picture while the trade panel is open (it has a bespoke interior, so the generic open-counter picture below must not take over)
     function (s) { return counterShop(s) && s.shop_open !== "trapper" && s.shop_open !== "halda" ? "generic_trade_shop_open" : undefined; }, // unobstructed shop counters; Halda has a scoped forge rule above and the forest trapper stays outdoors

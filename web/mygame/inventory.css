@@ -94,9 +94,13 @@
 #inventory .inv-slot-buffed::before {
   content: ""; position: absolute; left: 6px; right: 6px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--inv-accent); z-index: 3;
 }
-#inventory .inv-weapons { display: flex; justify-content: center; gap: 14px; }
+#inventory .inv-weapons {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; gap: 10px; align-items: center;
+  width: 100%; max-width: 380px;
+}
 #inventory .inv-swap-sidearm {
-  background: none; border: 1px solid var(--inv-line); border-radius: 6px; padding: 0.35em 0.9em; font-size: 0.82em; color: var(--inv-text);
+  justify-self: center; background: none; border: 1px solid var(--inv-line); border-radius: 6px;
+  padding: 0.35em 0.75em; font-size: 0.82em; color: var(--inv-text); max-width: 100%;
 }
 #inventory .inv-swap-sidearm:hover { background: var(--inv-hover); }
 #inventory .inv-loadout {
@@ -232,7 +236,7 @@
 }
 #inventory .inv-cnote { font-size: 0.85em; color: var(--inv-muted); }
 #inventory .inv-cwhy { font-size: 0.85em; color: #e6b35a; font-weight: 600; }
-#inventory .inv-grid.inv-cgrid { grid-template-columns: repeat(5, 64px); overflow-x: hidden; }   /* no sideways scroll bar in a container's grid (2026-11-03, the user) */
+#inventory .inv-grid.inv-cgrid { grid-template-columns: repeat(5, 64px); gap: 8px; padding: 6px 14px 6px 4px; overflow-x: hidden; }   /* no sideways scroll bar in a container's grid (2026-11-03, the user); right gutter keeps the custom scrollbar clear of the 5th column */
 #inventory .inv-xfer { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px; border: 1px solid var(--inv-line); border-radius: 5px; background: var(--ch-bg-deep); user-select: none; -webkit-user-select: none; }
 #inventory .inv-xfer-label { font-weight: 600; }
 #inventory .inv-xfer-step, #inventory .inv-xfer-pre { display: inline-flex; align-items: center; gap: 4px; }
@@ -318,7 +322,7 @@
 
 /* ---- the hover card, inside the dialog (the dialog is in the top layer, so a card outside it would sit behind) ---- */
 #inventory .inv-tip {
-  position: absolute; z-index: 20; max-width: 300px; padding: 8px 11px; left: 0; top: 0;
+  position: absolute; z-index: 40; max-width: 300px; padding: 8px 11px; left: 0; top: 0;
   background: var(--ch-bg-deep); color: var(--ch-head-text); border: 1px solid var(--ch-crimson); border-radius: 7px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
   font-size: 13px; line-height: 1.35; pointer-events: none; opacity: 0; visibility: hidden;
 }

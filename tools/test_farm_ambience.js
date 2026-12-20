@@ -135,7 +135,10 @@ for (const [scene,shop_open,room,keys,scenery_subplace] of [
 ]) {
   const state={shop_open,scenery_subplace,weather_wet:true,weather_severity:3};
   const mix=enter(scene,12,state);
-  if(room) assert.strictEqual(mix.shop_room,room);
+  if(room) {
+    assert.strictEqual(mix.shop_room,room);
+    assert(!mix.city_indoor && !mix.interior_street, "no street traffic in a storm");
+  }
   else assert(mix.village_blacksmith_ambience && !mix.shop_room);
   const start=played.length;
   advance(25);
@@ -145,6 +148,27 @@ for (const [scene,shop_open,room,keys,scenery_subplace] of [
   assert(played.at(-1).paused);
   advance(75);
   assert.strictEqual(played.length,start+1);
+}
+{
+  const shop="Langston/cord_and_kettle", state={shop_open:"lgstore"};
+  const start=played.length, mix=enter(shop,12,state);
+  assert(mix.shop_room && mix.interior_street && !mix.city_indoor);
+  advance(5);
+  assert.strictEqual(played.length,start+1);
+  const first=played.at(-1);
+  first.ended=true;
+  advance(3);
+  assert.strictEqual(played.length,start+1);
+  advance(18);
+  assert.strictEqual(played.length,start+2);
+  assert(!played.at(-1).url.includes(first.url.includes("drawer") ? "drawer" : "parcel"));
+  assert(!enter(shop,12,{...state,street_life:"empty"}).interior_street);
+  assert(!enter(shop,23,state).interior_street);
+  assert(!enter(shop,12,{...state,combat_engaged:true}).interior_street);
+  assert(played.at(-1).paused);
+  for (const key of ["shop_room","home_room","interior_street","interior_canvas"]) {
+    assert(w.AMBIENCE_FILES.includes(key) && fs.existsSync(path.join(root,"ambience",key+".ogg")));
+  }
 }
 for(const state of [{},{shop_open:"tomlin",ambience_force_kind:"shop"},{shop_open:"tomlin",ambience_force_kind:"none"}]){
   const start=played.length;

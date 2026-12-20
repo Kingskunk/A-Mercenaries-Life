@@ -372,3 +372,16 @@ gsb-bar.gsb-x:hover gsb-thumb, gsb-bar.gsb-x.gsb-drag gsb-thumb { background: li
 html body gsb-bar { cursor: var(--art-cur_default) 1 1, default; }
 html body gsb-thumb { cursor: var(--art-cur_pan) 16 16, grab; }
 html.gsbDragging, html.gsbDragging * { cursor: var(--art-cur_panning) 16 16, grabbing !important; user-select: none !important; }
+
+/* ---------------------------------------------------------------- tooltips: themed replacement for browser title="" tips (tooltips.js) */
+gtip-box {
+  position: fixed; z-index: 9999; display: block; box-sizing: border-box;
+  max-width: min(300px, calc(100vw - 24px)); padding: 7px 10px;
+  background: var(--ch-bg-deep, #19130e); color: var(--ch-text, #e8dcc8);
+  border: 1px solid var(--ch-crimson, #7a2824); border-radius: 7px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+  font: 13px/1.35 Helvetica, Arial, sans-serif; white-space: pre-line;
+  pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity 0.1s ease;
+}
+gtip-box.on { opacity: 1; visibility: visible; }

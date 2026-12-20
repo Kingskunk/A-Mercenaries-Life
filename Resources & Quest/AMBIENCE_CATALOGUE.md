@@ -92,7 +92,7 @@ Use the active counter ID and resolved interior together. Several offices and ou
 
 | Stem | Use |
 |---|---|
-| `shop_room` | Loop of a small timber interior with muffled street noise. Mix with city_indoor for goods, herbalist and clothier counters. Forges keep their existing hammering. |
+| `shop_room` | Sparse board and beam sounds. Staffed counters add their own work sounds after 1.5 to 4.5 seconds, then every 8.5 to 20.5 seconds. Forges keep their own timing and hammering. |
 | `shop_parcel` | Wrapping paper folded round goods on a counter. |
 | `shop_drawer` | Small wooden drawer sliding and closing. Also suitable for a staffed office. |
 | `shop_glass_vials` | Small apothecary bottles touching on a bench. |
@@ -104,7 +104,7 @@ Use the active counter ID and resolved interior together. Several offices and ou
 
 ## Offices, watch rooms and warehouses
 
-Offices and guardrooms mix the timber interior (`shop_room`) with `city_indoor`. Match the specific room because chapels and other public buildings share the civic background. Office work stops after hours. The watch keeps a night shift.
+Offices and guardrooms use `shop_room` with separate work sounds and daytime street activity. Match the specific room because chapels and other public buildings share the civic background. Office work stops after hours. The watch keeps a night shift.
 
 | Stem | Use |
 |---|---|
@@ -116,13 +116,17 @@ Offices and guardrooms mix the timber interior (`shop_room`) with `city_indoor`.
 | `warehouse_room` | Hollow storeroom loop with faint air in the rafters. Suitable for empty lofts and storage vaults. The Cargo Quay night watch adds shore_pilings for water under the dock. |
 | `warehouse_beam` | Occasional timber creak as a building settles. Use sparingly overhead in stores and lofts. Keep out of underground and pre-reveal rooms where noises could hint at danger. |
 
+The four sparse layers (`shop_room`, `home_room`, `interior_street`, `interior_canvas`) use existing cues. Rebuild them with `python tools/make_interior_ambience.py` followed by `node tools/make_ambience.js --manifest-only`. The old room MP3s are retired. Keep the silent gaps when mixing.
+
 ## Homes and private rooms
 
 Choose a profile in `homes` by the room the story actually shows. Retain local details such as Talia's river and Janna's waterwheel. Private bedrooms stay quiet and rented inn rooms keep their own upstairs mix. The manor layers the existing distant household recording at low volume.
 
 | Stem | Use |
 |---|---|
-| `home_room` | Loop of still air in a small enclosed room. Suitable on its own for a deserted cottage or with faint outdoor sound in occupied homes. |
+| `home_room` | Three soft timber sounds over 97 seconds. Long silent gaps are intentional. No occupants or fire implied. |
+| `interior_street` | Occasional muffled footsteps and wagons through closed walls. Only for rooms facing a populated street in daylight and mild weather. |
+| `interior_canvas` | Sparse canvas movements inside a tent. |
 | `home_hearth` | Loop of low embers in a domestic fireplace or warm stove. Use only with evidence of a fire. Greybank has cold ash, Rennick's grate is cold and a fitted grate at Lantern Lane alone does not imply a lit fire. |
 | `home_floorboard` | One board settling. Sparse structural creak, including at night. Avoid earthen floors and scenes where an unexplained sound could signal danger. |
 | `home_crockery` | A single earthenware cup set on a table. Daytime detail for inhabited rooms, quieter than tavern dishes. |

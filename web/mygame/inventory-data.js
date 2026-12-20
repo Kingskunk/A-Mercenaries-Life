@@ -2171,15 +2171,9 @@
       keep: "You would never leave your mount behind.",   // a keep tag (web/mygame/discard.js): the reason it can never be thrown away
       name: function (s) { return String(s.horse_name || "Horse"); },
       description: function (s) {
-        var bond = Math.max(0, Math.min(10, Math.floor(Number(s.horse_bond) || 0)));
-        var loose = s.horse_loose_shoe === true || s.horse_loose_shoe === "true";
-        var trusted = bond >= 6 && !loose;
-        var K = window.MountKinds ? window.MountKinds.of(s) : { pace: 50, trustedPace: 42, rough: 200, board: { village: 1, town: 2 }, words: { kept: "stable", breed: "horse" } };
-        var roadMin = Math.round(24 * (trusted ? K.trustedPace : K.pace) / 100), roughMin = Math.round(roadMin * (K.rough || 200) / 100);
-        var paceLine = (trusted ? "Trusted mount (Bond " + bond + "/10): a mile takes about " : "Riding, a mile takes about ") + roadMin + " minutes on a road and " + roughMin + " off it, against 24 and 48 on foot" + (trusted ? "." : " (Bond " + bond + "/10).");
-        var shoeLine = loose ? " A near fore-shoe is clicking loose and pauses any extra stride until tightened." : "";
-        var unpaidLine = Number(s.horse_unpaid_days) > 0 ? " The " + K.words.kept + " is owed " + Number(s.horse_owed) + " copper (" + Number(s.horse_unpaid_days) + " days unpaid)." : "";
-        return "Your " + String(s.horse_coat || "") + " " + (K.words.breed && K.words.breed !== "horse" ? K.words.breed + " " : "") + String(s.horse_sex || "mare") + ", bridled and saddled. " + paceLine + shoeLine + " A " + K.words.kept + " keeps it for " + K.board.town + " copper a day in a town or city and " + K.board.village + " in a village, and it grazes free on the road. Three days unpaid and the " + K.words.kept + " keeps it." + unpaidLine;
+        var K = window.MountKinds ? window.MountKinds.of(s) : { words: { breed: "horse" } };
+        var parts = ["Your", String(s.horse_coat || "").trim(), (K.words.breed && K.words.breed !== "horse" ? K.words.breed : ""), String(s.horse_sex || "mare").trim()];
+        return parts.filter(Boolean).join(" ") + ", bridled and saddled.";
       },
       badge: function () { return "Ridden"; }
     },

@@ -765,9 +765,11 @@
     var html = '<div class="inv-fig"><div class="inv-figart"' + dollArtStyle(s) + "></div>";
     DOLL_SLOTS.forEach(function (d) { html += slotTileHtml(d[0], d[1], d[2], d[3]); });
     html += "</div>";
-    html += '<div class="inv-weapons">' + slotTileHtml("weapon", "", 0, 0) + slotTileHtml("sidearm", "", 0, 0) + "</div>";
     var hasSidearm = s.equipped_sidearm_id && s.equipped_sidearm_id !== "none";
-    if (hasSidearm && window.EquipmentEngine) html += '<button type="button" class="inv-swap-sidearm" data-swap-sidearm>⇄ Swap Weapon &amp; Sidearm</button>';
+    var swapBtn = hasSidearm && window.EquipmentEngine
+      ? '<button type="button" class="inv-swap-sidearm" data-swap-sidearm>⇄ Swap Weapon &amp; Sidearm</button>'
+      : '<span class="inv-weapons-gap" aria-hidden="true"></span>';
+    html += '<div class="inv-weapons">' + slotTileHtml("weapon", "", 0, 0) + swapBtn + slotTileHtml("sidearm", "", 0, 0) + "</div>";
     html += loadoutCardHtml(s);
     if (!truthy(s.has_horse)) html += leadLineRowHtml(s, true);
     var cs = visibleContainers(s);
