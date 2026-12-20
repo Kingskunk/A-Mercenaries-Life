@@ -102,6 +102,26 @@ Use the active counter ID and resolved interior together. Several offices and ou
 | `shop_bellows` | A forge bellows pushing air into coals. |
 | `shop_quench` | Hot iron briefly hissing in a water trough. Reserve for active forges. |
 
+## Port Valen Council Hall
+
+The concourse mixes `ambience_background_chatter` with `interior_city` and `interior_street`. Voices peak at midday, thin out in the afternoon and rise when people shelter from storms. Mix `sacred_steps` for the limestone floor with `hall_bench` and `office_papers`. The upstairs gallery keeps voices and street noise lower, with occasional seating and paper sounds. Public activity stops at dusk and on Hallowday. The court, tax windows and hiring hall keep separate workroom profiles.
+
+## Village gathering halls
+
+The shared gathering hall backdrop and the Barolo and Broadmead halls use the `village_hall` profile. Layer `home_room` timbers with `interior_village` and `interior_street` in daylight, even when the village belongs to a city district. Use `office_papers` and `hall_bench` for occupied daytime business. Check the entry scene's opening flag when one exists. Only the Cross Hall adds `home_hearth` during severe weather, when its description explicitly lights the fire.
+
+## Whitefold Fleecefold
+
+Use `openSided: true` with `indoor: true` to blend rain from the yard with roof patter while sheltering the listener from wind. The Fleecefold plays the unfiltered village at 32% in full daylight and 8% during severe weather or on empty streets.
+
+The open-sided barn uses Whitefold's `generic_village` and sparse `home_room` timbers. Mix `farm_sheep` from the pens with `shop_cloth` for fleece handling and `office_papers` for Common Room notices. Leave only the sheep active when the staff are away. Storms quiet the village and bring roof rain while the sheep shelter. Work and pen cues stop at dusk.
+
+## Working interiors
+
+Ashrun Holt uses woodland activity, benches and cloth at the loom, with a hearth in bad weather. Brinewick mixes the village and tide behind notices and benches. Haylofts carry the farmyard by day and countryside at night. No jar handling in the Palmcote stealth scene.
+
+Langston, Hartwell and Harwick use a staffed municipal counter with street noise and low chatter. Ysolde's workroom has a scribe and stove. Halda's workshop keeps the hammering ahead of the city background. Town inn rooms mix their upstairs recording with sparse timber and the street. Silt Conduits storage rooms keep the local water and cave sounds under timber.
+
 ## Offices, watch rooms and warehouses
 
 Offices and guardrooms use `shop_room` with separate work sounds and daytime street activity. Match the specific room because chapels and other public buildings share the civic background. Office work stops after hours. The watch keeps a night shift.
@@ -113,10 +133,10 @@ Offices and guardrooms use `shop_room` with separate work sounds and daytime str
 | `office_papers` | A stack of documents tapped square on a desk. |
 | `guard_keys` | Iron keys shifting on a guard's belt. Avoid using as confirmation that a lock opened. |
 | `guard_mail` | Chainmail rings and leather shifting as a guard moves. Avoid empty posts and outdoor notice boards. |
-| `warehouse_room` | Hollow storeroom loop with faint air in the rafters. Suitable for empty lofts and storage vaults. The Cargo Quay night watch adds shore_pilings for water under the dock. |
+| `warehouse_room` | Retired from the mixer. Warehouse lofts and Cargo Quay use sparse `home_room` timbers with a separate `warehouse_beam` cue. Add street sounds for town lofts or `shore_pilings` at Cargo Quay. |
 | `warehouse_beam` | Occasional timber creak as a building settles. Use sparingly overhead in stores and lofts. Keep out of underground and pre-reveal rooms where noises could hint at danger. |
 
-The four sparse layers (`shop_room`, `home_room`, `interior_street`, `interior_canvas`) use existing cues. Rebuild them with `python tools/make_interior_ambience.py` followed by `node tools/make_ambience.js --manifest-only`. The old room MP3s are retired. Keep the silent gaps when mixing.
+The indoor layers use existing cues and filtered excerpts of outdoor recordings. Rebuild them with `python tools/make_interior_ambience.py` followed by `node tools/make_ambience.js --manifest-only`. The old room MP3s are retired. Keep the silent gaps when mixing.
 
 ## Homes and private rooms
 
@@ -126,6 +146,7 @@ Choose a profile in `homes` by the room the story actually shows. Retain local d
 |---|---|
 | `home_room` | Three soft timber sounds over 97 seconds. Long silent gaps are intentional. No occupants or fire implied. |
 | `interior_street` | Occasional muffled footsteps and wagons through closed walls. Only for rooms facing a populated street in daylight and mild weather. |
+| `interior_city`, `interior_town`, `interior_village` | Continuous 96-second street recordings with a crossfade at the loop point. Only individual carts and footsteps have scheduled gaps. Street-facing shops retain the outside sound during conversations. Keep it lower in private rooms and on Hallowday. |
 | `interior_canvas` | Sparse canvas movements inside a tent. |
 | `home_hearth` | Loop of low embers in a domestic fireplace or warm stove. Use only with evidence of a fire. Greybank has cold ash, Rennick's grate is cold and a fitted grate at Lantern Lane alone does not imply a lit fire. |
 | `home_floorboard` | One board settling. Sparse structural creak, including at night. Avoid earthen floors and scenes where an unexplained sound could signal danger. |
@@ -202,7 +223,7 @@ Match `dg_tide_check` in dungeon.txt. Night and Pre-Dawn mean high water. The 18
 
 | Recording | Sound and use |
 | --- | --- |
-| `cellar_room` | 28-second enclosed stone room tone beneath timber floors. Add muffled floorboards in domestic cellars, warehouse air and occasional beams in storage, or spillway water and drips in the prologue granary. Keep Hartwell's two door states free of random knocks. |
+| `cellar_overhead` | Replaces `cellar_room`. Five distant cart passes, filtered through stone, across 103 seconds with silence in between. Also used under the Palmcote pressing floor. Keep both Hartwell door states free of footsteps, nearby knocks and drops. Domestic cellars add floorboards, Barolo adds occasional timber movement and the flooded granary adds the spillway and drops. |
 | `mine_pick_taps` | Four short sequences of three slow iron pick strikes, assembled from individual taps. Only in Redvein's Old South Tunnel during the investigation before the broken wall. Stop at the wall, gas explosion or combat. Leave only drips after clearance. Avoid generic mine use because this sound is a clue. |
 
 ## Adding or reusing sounds

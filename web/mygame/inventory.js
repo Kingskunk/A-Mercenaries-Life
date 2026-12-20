@@ -277,12 +277,20 @@
 
   /* ---------------------------------------------------------------------- load (2026-10-14)
    * What the character carries, in pounds (weights are per item in inventory-data.js; the capacity formula, coin weights and starting gear are its `load` block, generated from
-   * tools/gear_catalog.json). A stack weighs weight x quantity. The starting kit (the class's armour, weapon and sidearm, and the four plain pieces of clothing) is always carried: it is
-   * not an item in the bag, but "switch back to starting gear" is always offered, so it is always on you. Coins weigh by kind; the Letter of Credit is a bag item like any other.
+   * tools/gear_catalog.json). A stack weighs weight x quantity. Each starting-kit piece (class armour, weapon, sidearm, and the four plain clothing pieces) is weighted only while
+   * equipped, so replacing a starting piece with an upgrade drops its dead weight. Coins weigh by kind; the Letter of Credit is a bag item like any other.
    * Nothing is written to the game's state: this is only read, for the pack's display. */
   // An item that holds something (the water jug): item.held = { var, extra, full, empty }. `var` is the count of its full copies, `extra` the pounds a full one adds to the item's own weight.
   function heldFull(item, s) { return item.held ? Math.max(0, Number(s[item.held.var]) || 0) : 0; }
   function heldWeight(item, fullCount) { return item.held ? (Number(item.held.extra) || 0) * fullCount : 0; }
+  var BELT_CAPACITY = {
+    starting_belt: 5,
+    scabbard_belt: 10,
+    soldiers_belt: 15,
+    rorik_campaign_belt: 15,
+    satchel_harness: 25,
+    sustaining_belt: 10
+  };
   function loadOf(s) {
     var cfg = data().load;
     if (!cfg) return null;
@@ -294,15 +302,21 @@
       gear += w * n + heldWeight(item, Math.min(n, heldFull(item, s)));
     });
     var st = cfg.starting || {};
-    kit += (st.armor && st.armor[s.starting_armor]) || 0;
-    kit += (st.weapons && st.weapons[s.starting_weapon]) || 0;
-    kit += (st.sidearms && st.sidearm_by_class && st.sidearms[st.sidearm_by_class[s.character_class]]) || 0;
-    Object.keys(st.clothing || {}).forEach(function (k) { kit += Number(st.clothing[k]) || 0; });
+    if (s.equipped_armor_id === "starting") kit += (st.armor && st.armor[s.starting_armor]) || 0;
+    if (s.equipped_weapon_id === "starting" || s.equipped_sidearm_id === "starting") kit += (st.weapons && st.weapons[s.starting_weapon]) || 0;
+    var saId = st.sidearm_by_class && st.sidearm_by_class[s.character_class];
+    if (saId && (s.equipped_sidearm_id === saId || s.equipped_weapon_id === saId)) kit += (st.sidearms && st.sidearms[saId]) || 0;
+    var stCloth = st.clothing || {};
+    var clothSlot = { starting_cloak: "equipped_cloak_id", starting_gloves: "equipped_hands_id", starting_belt: "equipped_waist_id", starting_boots: "equipped_feet_id" };
+    Object.keys(stCloth).forEach(function (k) {
+      if (!clothSlot[k] || s[clothSlot[k]] === k) kit += Number(stCloth[k]) || 0;
+    });
     var c = cfg.coin || {};
     coin = (Number(s.gold) || 0) * (c.gold || 0) + (Number(s.silver) || 0) * (c.silver || 0) + (Number(s.copper) || 0) * (c.copper || 0);
     // A horse carries a share (cfg.capacityHorse) while it is with the character; inside a dungeon run it waits outside.
     var horse = truthy(s.has_horse) && !truthy(s.dg_in_run) ? (cfg.capacityHorse || 0) : 0;
-    var capacity = (cfg.capacityBase || 0) + (cfg.capacityPerStr || 0) * (Number(s.strength) || 0) + horse;
+    var belt = BELT_CAPACITY[s.equipped_waist_id] || 0;
+    var capacity = (cfg.capacityBase || 0) + (cfg.capacityPerStr || 0) * (Number(s.strength) || 0) + horse + belt;
     // Over the limit, every point over adds a few percent to how fast the rest clock runs while moving, and the same percent to how long an overworld mile takes (calendar.txt calc_load reads this,
     // so the game and the pack cannot disagree). Past the ceiling (cfg.ceilingMult x capacity) the character cannot travel or take a dungeon step at all: `stuck`.
     var total = gear + coin + kit, ceiling = capacity * (Number(cfg.ceilingMult) || 2);

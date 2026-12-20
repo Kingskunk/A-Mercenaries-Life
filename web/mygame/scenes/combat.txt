@@ -942,6 +942,9 @@
   *comment Alert (the feat, PHB'24): the proficiency bonus too. Its swap with an ally is left out (no ally rolls a choice of order; COMBAT_ENGINE_PLAN.md 3.3).
   *if (feat_alert)
     *set combat_init_score_1 + prof_bonus
+  *comment Scabbard Belt: quick draw (+1 initiative in ambushes and rolled-initiative fights).
+  *if (equipped_waist_id = "scabbard_belt")
+    *set combat_init_score_1 + 1
   *comment THE PLAYER ACTS FIRST UNLESS AMBUSHED (2026-10-02, from the fight log: a level-1 wizard with 7 HP lost 8 of 11 fights, often to damage taken before the first action;
   *comment two bad initiative rolls took the whole HP pool before a turn). A fight the story marks as an ambush (combat_enemy_advantage, set by the calling scene or by the
   *comment dungeon's darkness) keeps the honest roll, so an ambush still hurts; every other fight opens on the player's turn. Allies and enemies still sort among themselves.

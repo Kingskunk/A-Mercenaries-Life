@@ -41,6 +41,92 @@ function advance(seconds) {
   }
 }
 {
+  for(const scene of ["Langston/langston_hall","hartwell/hartwell/hartwell_hall","harwick/harwick/harwick_hall"]){
+    const hall=enter(scene,12);
+    assert(hall.interior_town && hall.ambience_background_chatter && !hall.city_indoor);
+    for(const state of [{day_of_week:"Hallowday"},{street_life:"empty"},{time_period:"Dusk"}]){
+      assert(!enter(scene,12,state).ambience_background_chatter);
+    }
+  }
+  const work=enter("port_valen/port_valen",12,{scenery_subplace:"ysolde_workroom"});
+  assert(work.home_hearth && work.interior_city && !work.city_indoor);
+  const loft=enter("timbermouth/barleycross/lane",12,{scenery_subplace:"barleycross_hayloft"});
+  assert(loft.home_room && loft.farm_outdoor_day && !loft.city_indoor);
+  const forge=enter("port_valen/port_valen_middle_ward",12,{scenery_subplace:"middle_ward_halda_forge",shop_open:"halda"});
+  assert(forge.interior_city && forge.village_blacksmith_ambience && !forge.city_indoor);
+  const press=enter("hartwell/palmcote/short_weight",23,{scenery_subplace:"palmcote_pressing_house"});
+  assert(press.cellar_overhead && press.nature_outdoors_night && !press.home_room);
+  assert(!w.AMBIENCE_FILES.includes("cellar_room"));
+}
+{
+  const civic=(time_period,extra={})=>enter("port_valen/port_valen_civic_heights",12,
+    {scenery_subplace:"civic_council_hall",time_period,...extra});
+  const noon=civic("Midday"), start=played.length;
+  assert(!noon.city_indoor && noon.interior_city && noon.interior_street && noon.ambience_background_chatter===0.46);
+  advance(5);
+  assert.strictEqual(played.length,start+1);
+  assert(/(sacred_steps|hall_bench|office_papers)_[1-4]\.ogg/.test(played.at(-1).url));
+  const morning=civic("Morning"), late=civic("Afternoon");
+  assert(noon.ambience_background_chatter>morning.ambience_background_chatter && morning.ambience_background_chatter>late.ambience_background_chatter);
+  const storm=civic("Afternoon",{weather_severity:3,weather_wet:true});
+  assert(storm.rain_roof && !storm.interior_city && storm.ambience_background_chatter>late.ambience_background_chatter);
+  const gallery=civic("Midday",{scenery_subplace:"civic_council_gallery"});
+  assert(!gallery.city_indoor && gallery.ambience_background_chatter<late.ambience_background_chatter && gallery.interior_city<noon.interior_city);
+  assert(played.at(-1).paused);
+  advance(5);
+  assert(/(hall_bench|office_papers)_[1-4]\.ogg/.test(played.at(-1).url));
+  assert(!civic("Dusk").ambience_background_chatter && played.at(-1).paused);
+  assert(!civic("Midday",{day_of_week:"Hallowday"}).ambience_background_chatter);
+  advance(35);
+  assert.strictEqual(played.length,start+2);
+}
+{
+  const hall="port_valen/marlcross/cross_hall";
+  const day=enter(hall,12,{current_district:"port_valen"}), start=played.length;
+  assert(day.home_room && day.interior_village && day.interior_street);
+  assert(!day.city_indoor && !day.interior_city && !day.home_hearth);
+  advance(5);
+  const first=played.at(-1);
+  assert.strictEqual(played.length,start+1);
+  assert(/(office_papers|hall_bench)_[1-4]\.ogg/.test(first.url));
+  first.ended=true;
+  advance(29);
+  assert.strictEqual(played.length,start+2);
+  assert(played.at(-1).url.includes(first.url.includes("papers") ? "hall_bench_" : "office_papers_"));
+  const rain=enter(hall,12,{weather_wet:true});
+  assert(rain.rain_roof && !rain.home_hearth && rain.interior_village);
+  const storm=enter(hall,12,{weather_severity:3,weather_wet:true});
+  assert(storm.home_hearth && storm.rain_roof && !storm.interior_village);
+  const night=enter(hall,23);
+  assert(night.home_room && !night.interior_village && !night.home_hearth && played.at(-1).paused);
+  advance(40);
+  for(const [scene,flag] of [["Langston/barolo/village_heads_hall","ba_ok_hall"],["Langston/broadmead/village_heads_hall","bm_ok_hall"],["harwick/esthorpe/esthorpe_gathering_hall","eth_ok_hall"]]){
+    const mix=enter(scene,12,{[flag]:false,weather_severity:3});
+    assert(mix.home_room && !mix.home_hearth && !mix.city_indoor);
+    advance(10);
+  }
+  assert.strictEqual(played.length,start+2);
+}
+{
+  const barn="alderford/whitefold/fleecefold";
+  const mix=enter(barn,12), n=played.length;
+  assert(mix.generic_village === 0.32 && mix.home_room && !mix.warehouse_room && !mix.hill_breeze_stone);
+  const rain=enter(barn,12,{weather_wet:true});
+  assert(rain.generic_village === 0.32 && rain.rain_roof > 0.18 && rain.weather_rain > 0);
+  assert(Math.abs(Math.hypot(rain.rain_roof,rain.weather_rain)-0.3)<1e-6);
+  advance(5);
+  assert.strictEqual(played.length,n+1);
+  assert(/(farm_sheep|shop_cloth|office_papers)_[1-4]\.ogg/.test(played.at(-1).url));
+  const storm=enter(barn,12,{campaign_day:7,weight_road_hook_declined_day:7,weather_wet:true,weather_severity:3});
+  assert(storm.rain_roof > rain.rain_roof && storm.weather_storm && storm.generic_village === 0.08 && played.at(-1).paused);
+  advance(25);
+  assert(played.at(-1).url.includes("farm_sheep_"));
+  const closed=enter(barn,18,{time_period:"Dusk"});
+  assert(closed.generic_village_night && !closed.generic_village && played.at(-1).paused);
+  advance(45);
+  assert.strictEqual(played.length,n+2);
+}
+{
   const farm="timbermouth/barleycross/pellam_farm", cottage={scenery_subplace:"pellam_cottage"};
   for(const art of [false,true]){
     w.SCENERY_ART={pellam_cottage:art};
@@ -98,7 +184,7 @@ for (const [scene,scenery_subplace,hour,pattern] of [
   const mix=enter(scene,hour,state), start=played.length;
   assert.strictEqual(mix.rain_roof,0.18);
   assert.strictEqual(!!mix.shore_pilings,scene.endsWith("/hall_watch"));
-  assert(mix.warehouse_room || mix.shop_room);
+  assert((mix.home_room || mix.shop_room) && !mix.warehouse_room);
   advance(40);
   assert.strictEqual(played.length,start+1);
   assert(pattern.test(played.at(-1).url),scene);
@@ -115,8 +201,7 @@ for (const [scene,scenery_subplace,hour,extra] of [
 ]){
   const start=played.length, mix=enter(scene,hour,{scenery_subplace,...extra});
   if(extra && extra.ambience_force_kind) assert(!Object.keys(mix).length);
-  if(scenery_subplace==="hartwell_mimic_cellar") assert(mix.cellar_room && !mix.warehouse_room);
-  if(scenery_subplace==="generic_warehouse_undercroft") assert(mix.cellar_room && mix.warehouse_room);
+  if(scene.endsWith("/one_door_too_many")) assert.deepStrictEqual(Object.keys(mix),["cellar_overhead"]);
   advance(100);
   assert.strictEqual(played.length,start,scene);
 }
@@ -140,6 +225,7 @@ for (const [scene,shop_open,room,keys,scenery_subplace] of [
     assert(!mix.city_indoor && !mix.interior_street, "no street traffic in a storm");
   }
   else assert(mix.village_blacksmith_ambience && !mix.shop_room);
+  if(shop_open==="halda") assert(!mix.city_indoor && !mix.interior_city);
   const start=played.length;
   advance(25);
   assert.strictEqual(played.length,start+1);
@@ -152,7 +238,7 @@ for (const [scene,shop_open,room,keys,scenery_subplace] of [
 {
   const shop="Langston/cord_and_kettle", state={shop_open:"lgstore"};
   const start=played.length, mix=enter(shop,12,state);
-  assert(mix.shop_room && mix.interior_street && !mix.city_indoor);
+  assert(mix.shop_room && mix.interior_street === 0.52 && mix.interior_town > 0.52 && mix.interior_town < 0.54 && !mix.city_indoor);
   advance(5);
   assert.strictEqual(played.length,start+1);
   const first=played.at(-1);
@@ -166,7 +252,14 @@ for (const [scene,shop_open,room,keys,scenery_subplace] of [
   assert(!enter(shop,23,state).interior_street);
   assert(!enter(shop,12,{...state,combat_engaged:true}).interior_street);
   assert(played.at(-1).paused);
-  for (const key of ["shop_room","home_room","interior_street","interior_canvas"]) {
+  assert(enter(shop,12).interior_town);
+  assert(enter("port_valen/port_valen_middle_ward",12,{shop_open:"ambrose"}).interior_city);
+  assert(enter("harwick/addercombe/levy_store",12,{shop_open:"adc_levy"}).interior_village);
+  for (const extra of [{street_life:"empty"},{weather_severity:3},{combat_engaged:true},{ambience_intimacy:true},{ambience_lute_active:true},{ambience_force_kind:"none"}]) {
+    assert(!enter(shop,12,{...state,...extra}).interior_town);
+  }
+  assert(!enter(shop,23,state).interior_town);
+  for (const key of ["shop_room","home_room","interior_street","interior_canvas","interior_city","interior_town","interior_village"]) {
     assert(w.AMBIENCE_FILES.includes(key) && fs.existsSync(path.join(root,"ambience",key+".ogg")));
   }
 }
@@ -280,7 +373,8 @@ for(const [scene,district,sub,water,calls,boats] of [
 }
 for(const [scene,district,sub] of [[vault,"harbor","generic_counting_house_office"],["port_valen/brinewick/tide_house","brinewick"],["port_valen/marlcross/marlcross","marlcross"],["hartwell/millstow/turning_sail","millstow"]]){
   const mix=enter(scene,12,{current_district:district,scenery_subplace:sub});
-  assert(!mix.shore_tide && !mix.shore_pilings && !mix.small_waves_river);
+  if(scene.endsWith("/tide_house")) assert(mix.shore_tide===0.10 && mix.interior_village && !mix.interior_city);
+  else assert(!mix.shore_tide && !mix.shore_pilings && !mix.small_waves_river);
 }
 for(const key of ["gull","ducks","mooring","nets"]) for(let i=1;i<=4;i++){
   const name="shore_"+key+"_"+i;
@@ -762,7 +856,7 @@ for(const key of ["canvas","bedding","horse_graze","horse_breath"]) for(let i=1;
     ["prologue/alderford","prologue_granary_undercroft",/cave_drip/]
   ]){
     const mix=enter(scene,12,{scenery_subplace,weather_wet:true});
-    assert(mix.cellar_room && !mix.city_indoor && !mix.rain_roof && !mix.weather_rain,scene);
+    assert(mix.cellar_overhead && !mix.warehouse_room && !mix.city_indoor && !mix.rain_roof && !mix.weather_rain,scene);
     assert.strictEqual(!!mix.river_current_stream,scene==="prologue/alderford");
     const start=played.length;
     advance(40);
