@@ -45,7 +45,7 @@ def settlement(place, source):
     print(place, "minimum quarter-second RMS", round(levels.min(), 5), "mean", round(levels.mean(), 5))
 
 
-def render(name, seconds, events, fade=0.125):
+def render(name, seconds, events, fade=0.125, reflections=()):
     track = np.zeros((seconds * RATE, 2))
     for start, cue, level, pan, cutoff in events:
         sound = muffled(cue, cutoff)
@@ -55,7 +55,9 @@ def render(name, seconds, events, fade=0.125):
         # Match perceived event levels without amplifying the gaps between them.
         sound *= min(level / np.sqrt(np.mean(sound**2)), 0.17 / np.max(abs(sound)))
         offset = start * RATE
-        track[offset:offset + len(sound)] += sound[:, None] * np.sqrt([1-pan, 1+pan])
+        for delay, gain, position in [(0, 1, pan), *reflections]:
+            start = offset + round(delay * RATE)
+            track[start:start + len(sound)] += sound[:, None] * gain * np.sqrt([1-position, 1+position])
     assert not track[:RATE].any() and not track[-RATE:].any()
     dest = ROOT / (name + ".ogg")
     sf.write(dest, track, RATE, subtype="OPUS")

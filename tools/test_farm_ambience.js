@@ -59,6 +59,30 @@ function advance(seconds) {
   assert(!w.AMBIENCE_FILES.includes("cellar_room"));
 }
 {
+  const floor=enter("port_valen/port_valen_dredge_end",12,{scenery_subplace:"black_lantern_floor"});
+  const back=enter("port_valen/port_valen_dredge_end",12,{scenery_subplace:"black_lantern_back"});
+  assert(floor.gaming_tables && floor.ambience_background_chatter===0.48);
+  assert(back.curtain_chatter && !back.gaming_tables && !back.ambience_background_chatter);
+  const pavilion=enter("prologue/alderford",12,{scenery_subplace:"prologue_cadre_pavilion",weather_wet:true});
+  assert(pavilion.pavilion_camp && pavilion.interior_canvas && pavilion.rain_roof && !pavilion.military_camp_ambience);
+  const original=w.Scenery.placeNames;
+  w.Scenery.placeNames=s=>[s.scenery_subplace];
+  const sample=(name,h=12)=>enter("",h,{scenery_subplace:name});
+  assert(!w.AMBIENCE_FILES.some(k=>k.startsWith("indoor_underground_silence")));
+  const library=sample("langston_true_sun_temple_library");
+  assert(library.stone_hush && library.home_room);
+  assert(sample("ashstone_barrow_coffin_hall").stone_hush);
+  assert(sample("redvein_south_tunnel").cave_tunnel_underground_quiet_calm_heavysilence===0.15);
+  assert(sample("ashstone_barrow_glacier_spine").cold_cave_wind_cracking_ice_no_flowing_water===0.39);
+  assert(sample("barolo_vineyard_roads").wild_meadow===0.54);
+  assert(sample("grey_gorge_rim_camp").mountain_road_day===0.34);
+  assert(sample("the_splitjaw_ravines").mountain_road_day===0.34);
+  assert(sample("hartwell_keep",23).city_night===0.13);
+  assert(sample("port_valen_wreck_bell_pier").medieval_harbour===0.49);
+  assert(sample("the_brackwater_marshes",23).nature_outdoors_night===0.24);
+  w.Scenery.placeNames=original;
+}
+{
   const civic=(time_period,extra={})=>enter("port_valen/port_valen_civic_heights",12,
     {scenery_subplace:"civic_council_hall",time_period,...extra});
   const noon=civic("Midday"), start=played.length;
@@ -504,7 +528,7 @@ for(const scene of [ht+"hartwell_keep","forts/bounty_board"]){
   advance(25);
   assert(played.at(-1).url.includes("town_steps_"));
   const night=enter(scene,23,state), count=played.length;
-  assert(night.hill_breeze_stone && !night.military_camp_ambience && !night.city_day);
+  assert(night.hill_breeze_stone && night.city_night===0.13 && !night.military_camp_ambience && !night.city_day);
   advance(150);
   assert.strictEqual(played.length,count);
 }
@@ -699,7 +723,7 @@ for(const [pos,h,keys] of [["lf",10,["woodpecker","brush","wings"]],["ln",22,["o
 }
 const swamp={ow_on:true,ow_pos:"bx"};
 assert(enter(world,10,swamp).marshland_ambience_wind_birds_shallowwater_reeds);
-assert(enter(camp,22,swamp).marshland_night_crickets_shallowwater_ambience);
+assert(enter(camp,22,swamp).marsh_insects);
 for(const [pos,hour,cold,allowed] of [
   ["bx",11,false,/shore_ducks|wild_(reeds|wings)/],["bx",22,false,/wild_(frogs|reeds)/],
   ["r2",23,true,/wild_reeds/],["hm",10,false,/farm_sheep/],

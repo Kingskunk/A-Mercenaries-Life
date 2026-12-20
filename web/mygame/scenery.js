@@ -224,12 +224,16 @@
     // its OWN body, so the moment it's entered dg_in_run briefly still reads false) without changing anything
     // a real run already shows.
     dungeon: 1,
-    // settlement_events (the se_roll router) and its two incidents are rolled from inside ordinary settlement
-    // movement -- the wedding/elders scene has no place of its own, it should just keep showing wherever the
-    // player was already standing when the event fired. Without these, sceneName briefly becomes one of these
-    // paths, no RULES entry matches it, and scenery.js blanks the backdrop entirely (found 2026-11-08).
-    settlement_events: 1, "settlement_events/caught_in_wedding": 1, "settlement_events/helping_your_elders": 1
+    // settlement_events (the se_roll router) and every incident under settlement_events/ are rolled from inside
+    // ordinary settlement movement -- they have no place of their own and keep showing wherever the player was
+    // already standing when the event fired (matched by prefix in isContextChild below so new events work automatically).
+    settlement_events: 1
   };
+
+  function isContextChild(name) {
+    var n = String(name || "");
+    return !!(CONTEXT_CHILD_SCENES[n] || /^settlement_events(?:\/|$)/.test(n));
+  }
 
   function slug(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); }
 
@@ -242,10 +246,10 @@
     // caller (the end of the stack) being a known helper is proof this "visit" is the helper's own detour, not
     // the player standing there, so the walk below still applies and finds the real place beneath it all.
     var topCaller = subscenes.length ? String(subscenes[subscenes.length - 1].name || "") : "";
-    if (!CONTEXT_CHILD_SCENES[String(s.sceneName || "")] && !CONTEXT_CHILD_SCENES[topCaller]) return s;
+    if (!isContextChild(s.sceneName) && !isContextChild(topCaller)) return s;
     for (var i = subscenes.length - 1; i >= 0; i--) {
       var caller = String(subscenes[i].name || "");
-      if (caller && !CONTEXT_CHILD_SCENES[caller]) {
+      if (caller && !isContextChild(caller)) {
         var inherited = Object.create(s);
         inherited.sceneName = caller;
         return inherited;
@@ -709,6 +713,19 @@
       var name = slug(RULES[i](s)); if (name && out.indexOf(name) < 0) out.push(name);
       if (alone && out.length && i + 1 >= alone) break;
     }
+    // If a settlement arrival fires a subscene (such as settlement_events) after leaving the overworld (ow_on false)
+    // but before the new town sets current_district, out only contains "overworld". Fall back to the overworld tile
+    // at ow_pos so both scenery and ambience resolve to the town/village even across a page reload.
+    if (out.length === 1 && out[0] === "overworld" && !s.ow_on && s.ow_pos) {
+      var O = window.Overworld, node = O && O.nodes ? O.nodes[s.ow_pos] : null;
+      if (node) {
+        var tileNames = [];
+        var tn = slug(node.name), tk = slug(node.kind);
+        if (tn) tileNames.push(tn);
+        if (tk && tileNames.indexOf(tk) < 0) tileNames.push(tk);
+        if (tileNames.length) out = tileNames.concat(out);
+      }
+    }
     return out;
   }
 
@@ -817,6 +834,7 @@
     // stale district (or no place) and replace the view the player was just standing in. Reuse the displayed
     // key instead; the lighting below still reads the current clock, so waiting through dusk changes the view.
     var key = isStatsOverlay(s, s.choice_subscene_stack || []) ? curKey : sceneKey(s);
+    if (!key && curKey && isContextChild(s.sceneName)) key = curKey;
     if (key === "") return;                                              // still loading: no change yet
     if (!key) {
       // Developer and other deliberately scenery-free pages must not leave a previously painted stage

@@ -22,12 +22,12 @@ These descriptions give the intended source and reuse context. Only explicit lis
 | `hill_breeze_stone` | Exposed stone and quarry settlements. |
 | `shore_pilings` | Water at timber supports. Prefer built waterfronts. |
 | `shore_tide` | Tidal water along the shore. |
-| `wood_edge` | Light canopy near woodland roads and settlements. |
+| `wood_edge` | Sparse brush, breaking twigs and wings over the woodland road or settlement. The location supplies its own background. |
 | `wood_holt` | Denser overhead foliage in deep woods or logging country. |
 | `wild_verge` | Roadside vegetation in open country or on a riverbank. |
 | `wild_meadow` | Open grassland and plains. |
 | `wild_ridge` | Wind on exposed rocky heights. |
-| `wild_ravine` | Air moving through enclosed gorges. |
+| `wild_ravine` | Scree and grit with short, panned rock echoes. Keep the mountain road behind these at 34% by day. |
 
 ## Outdoor one-shots
 
@@ -159,11 +159,21 @@ Town yards use city day and night backgrounds. Village yards use village backgro
 
 | Stem | Use |
 |---|---|
-| `stable_stalls` | Covered stalls with straw rustling and horses feeding. Continuous background under the open yard, quieter at night. |
+| `stable_stalls` | Short movements of bedding, leather and wood, quieter at night. The open yard and animal cues are separate. |
 | `stable_hooves` | Stationary horse shifting weight on cobbles. Town yards only. Avoid for riding or walking travel. |
 | `stable_tack` | Hanging bridle leather and a small buckle moving. Suitable for town and village stalls. Reuse farm_horse for daytime horse activity. |
 
 ## Cathedral and chapels
+
+Rebuild the following layers and the revised fort, stable, woodland and ravine recordings with `python tools/make_ambient_layers.py`, then `node tools/make_ambience.js --manifest-only`. Leave the silent gaps intact.
+
+| Stem | Use |
+|---|---|
+| `stone_hush` | Four soft movements of stone and grit with short reflections in 101 seconds. Replaces the tonal indoor recording in shrines, tombs and temple rooms. Only the True Sun library adds soft timber. |
+| `marsh_insects` | Irregular excerpts from the cricket track. Layer over quiet night nature in open marshes. |
+| `gaming_tables` | Coin handling and dice at intervals. Use on the Black Lantern floor only. |
+| `curtain_chatter` | Filtered conversation behind the Black Lantern curtain. Add soft whispers and a rare bench shift. |
+| `pavilion_camp` | Camp activity softened by canvas. Use with cloth and paper sounds in the Cadre medical pavilion. |
 
 Port Valen's side chapel carries a little of the nave through the arch. Alderford's smaller chapel adds the muffled river instead. Keep the True Sun temple and Ashstone Barrow on their intentionally quiet backgrounds.
 
@@ -177,7 +187,7 @@ Port Valen's side chapel carries a little of the nave through the arch. Alderfor
 
 | Stem | Use |
 |---|---|
-| `fort_courtyard` | Quiet open courtyard with air against walls and banners. Layer local wind at staffed forts, gatehouses and their boards. Reduce at night. |
+| `fort_courtyard` | Banner fabric, timber and passing wings. Keep the wall wind low and let the location schedule patrols and drills. |
 | `fort_shield_drill` | A few soft practice blows on a wooden shield at a distance. Only during the militia drill at Fellgate or the men-at-arms drill at Carrowmark. Avoid night watches, maps and bounty boards. |
 
 The four daytime yard descriptions rotate by hour. Keep `fortScenes` in sync with the fort scenes. The original `military_camp_ambience` has prominent sword clashes. Reserve it for active military settings such as the Carrion training compound. Overnight bivouacs use camp_fire with the local marsh or gatehouse wind. Hartwell Keep keeps its quieter ridge and distant town mix.
@@ -189,7 +199,7 @@ The four daytime yard descriptions rotate by hour. Keep `fortScenes` in sync wit
 | `rain_roof` | Muted patter on wooden shingles heard from inside. Use in above-ground rooms during rain, sleet and storms. Keep open yards and underground spaces free of roof noise. |
 | `rain_canopy` | Fine rainfall across broad leaves with heavier drops. Strong in forests and woodland camps, lighter around wooded settlements. Mix with the open rain or storm loop. |
 
-Each 36-second loop blends four takes. Open terrain retains weather_rain. Sleet shares the mix with weather_wind. Snow brings out the existing ridge and ravine winds, while blizzards take over. Storm thunder recedes under shelter and is the only weather heard below ground. Underwater scenes exclude all weather.
+Each 36-second loop blends four takes. Open terrain retains weather_rain. Sleet shares the mix with weather_wind. Snow preserves the ridge and ravine layers, while blizzards take over. Storm thunder recedes under shelter and is the only weather heard below ground. Underwater scenes exclude all weather.
 
 ## Underground water
 

@@ -199,9 +199,23 @@
   function showing(real) { return !!real && real.style.display !== "none"; }
 
   // THE PLACE IN THE BANNER (2026-10-21, the user): the crimson banner at the top of every page said "A Mercenary's Path" and nothing else. Nearly every place already opens with a
-  // heading line, [b]◈ HARBOR QUAYSIDE[/b], so the banner takes that name and the heading is hidden from the prose (no scene had to change). A page with no heading, or with more than one
-  // (the stats screens are sections of ◈ headings, which must all stay), keeps the game's own title. The h1 is rewritten rather than overlaid, so it reads the same to everything else.
+  // heading line, [b]◈ HARBOR QUAYSIDE[/b], so the banner takes that name and the heading is hidden from the prose (no scene had to change). When a gameplay page has multiple ◈
+  // headings (e.g. a closed-shop beat falling straight through to a town hub), the last heading is where the player actually landed, so it takes the banner and all ◈ headings on that
+  // page are hidden. Multi-heading stats/dossier screens (choicescript_stats) stay exempt so their section headings remain visible. A page with no heading keeps the game's own title.
+  // The h1 is rewritten rather than overlaid, so it reads the same to everything else.
   var defaultTitle = "", lastPlace = "";
+  function isStatsPage() {
+    var s = window.stats;
+    if (!s) return false;
+    if (String(s.sceneName || "") === "choicescript_stats") return true;
+    var subs = s.choice_subscene_stack;
+    if (subs) {
+      for (var i = 0; i < subs.length; i++) {
+        if (String(subs[i].name || "") === "choicescript_stats") return true;
+      }
+    }
+    return false;
+  }
   function hidePlaceHeading(b) {
     b.style.display = "none";
     b.setAttribute("data-place-hidden", "1");
@@ -226,7 +240,17 @@
         if (tx.charAt(0) === "\u25C8") heads.push({ el: bs[i], text: tx.replace(/^\u25C8\s*/, "") });
       }
     }
-    if (heads.length === 1 && heads[0].text) { place = heads[0].text; hidePlaceHeading(heads[0].el); }
+    if (heads.length === 1 && heads[0].text) {
+      place = heads[0].text;
+      hidePlaceHeading(heads[0].el);
+    } else if (heads.length > 1 && !isStatsPage()) {
+      for (var j = heads.length - 1; j >= 0; j--) {
+        if (heads[j].text) { place = heads[j].text; break; }
+      }
+      if (place) {
+        for (var k = 0; k < heads.length; k++) hidePlaceHeading(heads[k].el);
+      }
+    }
     var want = place || defaultTitle;
     if (t.textContent !== want) t.textContent = want;
     lastPlace = place;

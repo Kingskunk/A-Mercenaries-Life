@@ -31,10 +31,11 @@ const arg = (n, d) => { const i = process.argv.indexOf("--" + n); return i >= 0 
 // compressed twice). These four get 96 kbps unless --kbps says otherwise; everything else stays at 64.
 const NOISE_BEDS = /^weather_(rain|storm|wind|blizzard)$/;
 const SECONDS = Number(arg("seconds", 150)), KBPS = Number(arg("kbps", 64)), ONLY = arg("only", ""), FADE = Number(arg("fade", 6)), MIN_LOOP = Number(arg("min", 30)), TARGET_RMS = 0.07;
-// The old room-tone MP3s are superseded by sparse mixes from make_interior_ambience.py.
+// Room and terrain replacements come from make_interior_ambience.py and make_ambient_layers.py.
 // Do not let a timestamp change or --force restore the discarded recordings.
 function rawRecording(file) {
-  return /\.mp3$/i.test(file) && !/^(home|shop)[ _-]+room\.mp3$/i.test(file);
+  const name = file.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  return /\.mp3$/i.test(file) && !/^(home_room|shop_room|indoor_underground_silence_needstobeplayedverysoftly|fort_courtyard|stable_stalls|wood_edge|wild_ravine)_mp3$/.test(name);
 }
 // --fade N and --min N: a rhythmic bed (footsteps, a 31 s recording) needs a short crossfade, or two out-of-step walkers blend for the whole seam; and a lower shortest loop than the 30 s default.
 
