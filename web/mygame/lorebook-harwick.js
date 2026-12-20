@@ -32,7 +32,7 @@
       body: function (s) {
         var out = [
           "A small, unwalled hamlet on open grassland under the Viscounty of Harwick, six miles east of Harwick and six miles west of [[oxworth|Oxworth]], with the grey hills and Dennholt lying seven miles to the south. Plain cottages of fieldstone and dark timber ring a broad grass green and a roofed stone well, backed by fenced hen-runs, wicker poultry coops, and grey geese.",
-          "Esthorpe raises laying birds, eggs, and geese for the road and neighboring garrisons, and holds a long tradition of supplying archers and scouts under House Reyner's banner."
+          "Esthorpe raises laying birds, eggs, and geese for the road and neighboring garrisons, and holds a long tradition of supplying archers and scouts under House Reyner's banner. Halfway along the six-mile road east to [[oxworth|Oxworth]], the three-mile boundary stone beside the Old Shearing Barn bears Reyner's silver hawk facing Esthorpe and Falwick's gold stag facing Oxworth."
         ];
         if (truthy(s.eth_hall_seen)) {
           if (truthy(s.met_es_head)) {
@@ -189,7 +189,8 @@
       unlock: function (s) { return truthy(s.adc_seen) || truthy(s.adc_arrival_seen); },
       body: function (s) {
         var out = [
-          "A small manor village tucked into a sheltered fold at the foot of the southern mountain ridge, six miles south of Harwick and seven miles northwest of Dennholt. Plain fieldstone cottages crowd the lower lane beside a stone-walled muster yard lined with iron cart rings, backed by terraced apple trees and straw beehives rising toward a weathered stone manor house on the rocky shoulder above."
+          "A small manor village tucked into a sheltered fold at the foot of the southern mountain ridge, six miles south of Harwick and seven miles northwest of Dennholt. Plain fieldstone cottages crowd the lower lane beside a stone-walled muster yard lined with iron cart rings, backed by terraced apple trees and straw beehives rising toward a weathered stone manor house on the rocky shoulder above.",
+          "House Thorne holds Addercombe from House Reyner by knight-service, sending household men-at-arms rather than coin. Unlike other Vale villages, Addercombe is a manor governed through Thorne Hall's manor court, where Sir Roland Thorne's old armour and a torn imperial cohort banner from the [[grey_rising|Grey Rising]] hang on the wall. Once a year at the autumn court, the village householders choose their reeve by show of hands for the knight to confirm."
         ];
         if (truthy(s.adc_market_seen)) {
           out.push("Addercombe Market fills the cobbled muster yard behind the stone wall and roofed well, where canvas-awning trestles trade orchard apples, clay jars of honey, grain, and passing road provisions in front of the wide stone storehouse.");
@@ -299,6 +300,21 @@
     },
 
     {
+      id: "carrowmark", category: "places", title: "Carrowmark",
+      sub: "Crown marcher fortress at the mouth of Iron Gap",
+      role: "Border fortress on the Stenmark pass",
+      tags: ["Carrowmark", "Western Vale", "House Gault", "Fort"],
+      aliases: ["Carrowmark", "Carrowmark Castle", "Iron Gap", "Ashdown", "Lord Corin Ashdown"],
+      link: ["Carrowmark"],
+      unlock: "cm_seen",
+      body: [
+        "A heavy stone marcher fortress at the mouth of Iron Gap, where the open downs of the [[western_vale|Western Vale]] give way to the bare slopes of the Crags. Built behind a rock-cut ditch, a walled barbican, and a deep gate passage with two portcullises and murder holes overhead, it opens into a wide outer bailey ringed by a thick, towered curtain with hooded throwing engines facing the valley. Barracks, an armoury, stables, and a smithy line the yard, while the keep rises inside an inner ward and the far gate, behind its own ditch and drawbridge, bars the road up into Iron Gap.",
+        "Held directly for Countess Avelina Gault by marcher castellan Lord Corin Ashdown, whose pennant of a white tower on rust red flies above the gate beside [[house_gault|House Gault]]'s golden horse on deep blue. Standing Gault household men hold the barbican and gates alongside seasonal levies rotated in from the Vale's vassal houses. The far gate is barred to all traffic except [[gilded_scales|Gilded Scales]] convoys moving bar iron down from [[stenmark|Stenmark]] and sealed grain sacks back up the pass under Crown and Scales inspection. Inside the gate passage hangs a Vale bounty board behind a wire grille, paid out by the gate tower's paymaster."
+      ],
+      see: ["western_vale", "house_gault", "stenmark", "gilded_scales", "dennholt"]
+    },
+
+    {
       id: "dennholt", category: "places", title: "Dennholt",
       sub: "Crown marcher castle village & penal limestone quarry",
       role: "Castle village on the highland edge",
@@ -318,11 +334,11 @@
           out.push("Opposite the wagon stand sits The Pick and Bridle, a squat stone taproom run by retired dwarven stone-dresser [[otis_harrow|Otis Harrow]], serving mutton potage, dark upland ale, and dry upstairs rooms to limestone carters, off-duty escort riders, and visiting bounty hunters.");
         }
         if (truthy(s.dnh_gate_seen)) {
-          out.push("At the top of the cobbled ramp, Dennholt Castle Gate mounts House Gault's golden horse on deep blue beside Lady Perrin Hollis's black heron on ash-grey. The garrison wears the Countess's blue and gold. A shingle-hooded bounty board bolted beside the guardroom window posts Western Vale warrants for contractors registered in the Vale, overseen by gatehouse watch officer [[merek_corbett|Sergeant Merek Corbett]].");
+          out.push("At the top of the cobbled ramp, Dennholt Castle Gate mounts House Gault's golden horse on deep blue beside Lady Perrin Hollis's black heron on ash-grey. The gate garrison wears the Countess's blue and gold. A shingle-hooded bounty board bolted beside the guardroom window posts Western Vale warrants for contractors registered in the Vale, overseen by gatehouse watch officer [[merek_corbett|Sergeant Merek Corbett]].");
         }
         return out;
       },
-      see: ["esthorpe", "addercombe", "house_gault", "otis_harrow", "merek_corbett"]
+      see: ["esthorpe", "addercombe", "house_gault", "carrowmark", "otis_harrow", "merek_corbett"]
     },
 
     {
@@ -364,7 +380,7 @@
           "The lean, weathered gatehouse sergeant at [[dennholt|Dennholt Castle Gate]], in his forties, wearing a scuffed mail shirt under a deep-blue tabard with House Gault's golden horse stitched at the shoulder. He oversees the gate watch and pays out completed Western Vale bounties at the guardroom window."
         ];
         if (truthy(s.dnh_gt_asked_castle)) {
-          out.push("He notes that while Carrowmark guards Iron Gap, Dennholt watches rough goat-track and smuggler country; Countess Avelina turned the fort to double use by sending convicted hands to cut building limestone so the garrison pays for its own grain.");
+          out.push("He notes that while [[carrowmark|Carrowmark]] guards Iron Gap, Dennholt watches rough goat-track and smuggler country; Countess Avelina turned the fort to double use by sending convicted hands to cut building limestone so the garrison pays for its own grain.");
         }
         if (truthy(s.dnh_gt_asked_hollis)) {
           out.push("Having served under Lady Perrin Hollis for eleven years since transferring off the Dunmow road watch, he respects her for inspecting prisoner rations weekly and refusing to let border friction escalate into needless deaths.");

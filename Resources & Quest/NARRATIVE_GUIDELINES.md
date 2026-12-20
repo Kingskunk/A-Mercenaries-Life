@@ -93,6 +93,13 @@
 * **Questions Need a Cue:** Do not add a free-floating prompt solely to deliver lore. Ground a question in something the player can see or has just heard—a stair, a notice, a locked door, an unfinished remark—and write the protagonist's actual question in the branch. If the conversation has no natural reason to continue, let the menu stay smaller rather than inventing a topic.
 * **An Answer Flows Into the Next Menu:** When an NPC finishes answering, the next thing on the page is the menu of what the player can ask or do next: that person's talk menu while topics remain, or the place's menu once the talk is over. Never end an answer with a one-option choice that only steps back ("Step back from the platform.", "Leave the question there."): it is a dead click, and it usually sends the player to the top of the place again. The code pattern is in `CONTENT_WORKFLOW.md` §1.2, "Returning to a menu", and §4.2.
 
+* **Cut the Clause That Adds Nothing:** Small talk and character rhythm belong in dialogue, but an extra clause that only restates the line weakens it. When a shorter sentence lands the point, end it there, unless the rambling is the character's voice (a chatty innkeeper may run on; a rattled soldier should not).
+  * **Wrong:** *"You just sold a studded gambeson," you say, keeping your voice low enough that the benches near the hearth stay on their own talk. "The man who bought it stitched that left sleeve himself. For a boy from this village who never came back from Carrowmark."*
+  * **Right:** *"You just sold a studded gambeson," you say quietly. "The man who bought it stitched that left sleeve himself, for a boy from here who never came back from Carrowmark."*
+* **Name the Place, or Leave It Out:** Don't point with vague directional stand-ins (*"across the lane"*, *"three doors up"*) when a real speaker would name the shop or not mention the location at all. Landmark directions that give real information (*"a mile down the Dennholt road"*) are fine.
+  * **Wrong:** *"Cross the lane, find out where he got Toby's coat."*
+  * **Right:** *"Go over to the Stirrup, find out where he got Toby's coat."*
+
 ## 6. Avoid AI Prose Tics
 * **Earn Silence, Don't Default to It:** Before writing that a character "says nothing," write what they actually do or say — described silence is a cop-out unless deliberate and rare.
 * **Frame Actions Positively:** Avoid defining behavior by what a character *doesn't* do ("he doesn't ask why") or "Not X. Just Y." fragments — write the affirmative action instead.

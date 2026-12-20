@@ -65,7 +65,7 @@
         }
       },
       {
-        id: "aruaca", title: "The Aruaca", aliases: ["Aruaca", "the First People", "the mountain people", "the marsh people"], see: "aruaca",
+        id: "aruaca", title: "The Aruaca", aliases: ["Aruaca", "the First People", "the mountain people", "the marsh people"], see: "first_people",
         common: "A people from the mountains and the marshes who were there long before anybody else. They raid forts and villages, and they hate the toll roads.",
         learned: "One of the clans of the First People, who lived in the marshes and mountains for thousands of years before settlers came. They see a toll at a crossing their families always used as an insult. Some of them took the Black Sinks gatehouse, and the company was paid to drive them out. A woman with them, a shaman, called out the names of the dead where they fell so their families could find them."
       },

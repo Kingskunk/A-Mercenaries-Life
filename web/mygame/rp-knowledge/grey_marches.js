@@ -46,8 +46,8 @@ RPKnowledge.pool("grey_marches", {
     },
     {
       id: "valen_reach", title: "The Valen Reach", aliases: ["the Reach", "the Scales", "the free city"], see: "valen_reach",
-      common: "The river country run from Port Valen. The Scales, the merchants there, run the river trade and the tolls, and their clerks and factors are everywhere along it.",
-      learned: "The river territory governed from Port Valen, a free city since the Old Charter of Meridian. It has no king or hereditary ruler: the Gilded Scales' Council of Factors governs through factors, customs houses, toll collectors and courts. Formal documents style it the Free City of Port Valen and the Valen Reach."
+      common: "The coastal and inland country run from Port Valen, from the salt flats up through the river towns to the Coldspine foothills. The Scales run its trade, barges and tolls.",
+      learned: "The coastal and inland territory governed from Port Valen, a free city since the Old Charter of Meridian, spanning the tidal flats, eastern grainlands, the Grey and Ashrun valleys, the Longshade edge and the southern Coldspine foothills. It has no king or hereditary ruler: the Gilded Scales' Council of Factors governs through factors, customs houses, toll collectors and courts, and relies on local militias and chartered sellswords rather than a standing army. Formal documents style it the Free City of Port Valen and the Valen Reach."
     },
     {
       id: "stenmark", title: "Stenmark", aliases: ["the Crags", "the Highland Crags", "Baron", "Karr", "the highlands"], see: "stenmark",

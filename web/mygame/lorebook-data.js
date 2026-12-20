@@ -407,7 +407,7 @@
             out.push("Her read on Alderford comes like a briefing. 'It's loud, damp, and smells of green cedar timber and pickled herring. If your back is broad and your knuckles aren't afraid of blisters, you eat. If you go soft, the river swallows you.' A hard town, she calls it, but an honest one if you stay clear of the Factor's Hall.");
           }
           if (truthy(s.visited_maura_cellar)) {
-            out.push("The Drowned Oar sits on the old stonework of a Meridian flood drain. When three feet of imperial brick collapsed inward under the autumn damp, the wall opened into the flooded drain beneath the town, and something lives in the dark water: a wet, clicking rasp and two yellow eyes behind a collapsed gate. Maura will not bring the Gilded Scales' inspectors into her vault. They would call the drain a taxable cartel waterway and seize half her barrels. Vane will not spare swords to kill a cellar rat. So she pays bounty silver from her own till and keeps the business hers. The crane winch over the vault hatch is there for barrels, but it has hauled a bounty-taker out of the silt too, and her verdict on the deal is that taking a bounty is one thing and throwing your life away is another.");
+            out.push("The Drowned Oar sits on the old stonework of a Meridian flood drain. When three feet of imperial brick collapsed inward under the autumn damp, the wall opened into the flooded drain beneath the town, and something lives in the dark water: a wet, clicking rasp and two yellow eyes behind a collapsed gate. Maura will not bring the Gilded Scales' inspectors into her vault. They would call the drain a taxable Scales waterway and seize half her barrels. Vane will not spare swords to kill a cellar rat. So she pays bounty silver from her own till and keeps the business hers. The crane winch over the vault hatch is there for barrels, but it has hauled a bounty-taker out of the silt too, and her verdict on the deal is that taking a bounty is one thing and throwing your life away is another.");
             out.push(truthy(s.maura_cellar_cleared)
               ? "The thing that nested down there is dead. The cellar is quiet for the first time in weeks, and word is already spreading among the carters."
               : "Whatever it is still scratches at the mortar below. Her advice to the half-hearted has not changed: come back when you mean it.");
@@ -432,7 +432,7 @@
             out.push("Report his light scales to Factor Morzan and the answer comes back without surprise. Morzan already knew, and means to have a word with him. Rennick's power ends where the Factor's signature begins, and the office he struts through exists at Morzan's pleasure.");
           }
           if (truthy(s.visited_talia_loft)) {
-            out.push("Talia sees the false debts as a tool. Squeeze the independent lofts until they sell or drown, and the cartel takes the wharf.");
+            out.push("Talia sees the false debts as a tool. Squeeze the independent lofts until they sell or drown, and the Scales take the wharf.");
           }
           if (truthy(s.nc_osric_told)) {
             out.push("His given name is Osric, and his mother was a Morvath. He clears cargo through the Alderford berths for his uncle [[severin_morvath|Severin]], the head of the house, and says he never asks what is in the sacks. He lives in a narrow house with a green door on the mill bank.");
@@ -503,7 +503,7 @@
             out.push("His audit reaches the grain too. Uncertified sacks are written off as dock spoilage, and a request for two spearmen against the granary rats would cost two silver marks in stamp fees. See [[bran|Overseer Bran]].");
           }
           if (truthy(s.visited_talia_loft)) {
-            out.push("Talia's reading of him is the sharpest: if he buys or drowns her lofts, the cartel holds every deep-water berth above the gorge locks. The curing-shed shakedown and the granary red tape are one hand tightening around the river's throat. See [[talia|Talia]].");
+            out.push("Talia's reading of him is the sharpest: if he buys or drowns her lofts, the Scales hold every deep-water berth above the gorge locks. The curing-shed shakedown and the granary red tape are one hand tightening around the river's throat. See [[talia|Talia]].");
           }
           return out;
         },
@@ -861,34 +861,15 @@
       {
         id: "gilded_scales", category: "factions", title: "The Gilded Scales",
         link: ["Gilded Scales"],
-        sub: "Merchant cartel and paymasters",
-        tags: ["Port Valen", "Valen Reach", "Trade"], aliases: ["Scales", "Factor", "First Factor", "Council of Factors", "cartel", "factors", "merchant lord", "free city", "Free City", "plutocracy"],
+        sub: "Ruling merchant league of Port Valen",
+        tags: ["Port Valen", "Valen Reach", "Trade"], aliases: ["Scales", "Factor", "First Factor", "Council of Factors", "merchant league", "league", "cartel", "factors", "merchant lord", "free city", "Free City", "plutocracy"],
         unlock: "codex_gilded_scales",
         body: [
-          "A cartel of river merchants and guild-masters based in Port Valen, with its head house on Civic Heights beside the Council Hall and its merchant houses' estates in the Patrician Quarter. They hold the timber trade, the grain barges, and the river toll-gates throughout the [[valen_reach|Valen Reach]]. Through the Council, they fund Valen's war charter; their clerks book the Carrion's stores, pay, and road costs, but cannot give the company field orders.",
-          "A <b>Factor</b> is a merchant lord, typically a very wealthy merchant within the Gilded Scales or the head of an established merchant family in the cartel. The cartel is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of the senior merchant houses. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it.",
-          "Between the [[western_vale|Western Vale]] and [[stenmark|Stenmark]], the Scales act as the sole trade channel neither rival will open directly. [[house_gault|House Gault]] needs Stenmark's iron and Baron Karr needs the Vale's grain, yet thirty years of border disputes mean neither lord buys straight from the other. Moving what each side cannot sell or grow itself makes the cartel too useful for either house to ruin, and gives the Factors every reason to profit from the tension rather than see it settled."
+          "A merchant league of river traders and guild-masters based in Port Valen, with its head house on Civic Heights beside the Council Hall and its merchant houses' estates in the Patrician Quarter. They hold the timber trade, the grain barges, and the river toll-gates throughout the [[valen_reach|Valen Reach]]. Through the Council, they fund Valen's war charter; their clerks book the Carrion's stores, pay, and road costs, but cannot give the company field orders.",
+          "A <b>Factor</b> is a merchant lord, typically a very wealthy merchant within the Gilded Scales or the head of an established merchant family in the league. The league is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of the senior merchant houses. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it.",
+          "Between the [[western_vale|Western Vale]] and [[stenmark|Stenmark]], the Scales act as the sole trade channel neither rival will open directly. [[house_gault|House Gault]] needs Stenmark's iron and Baron Karr needs the Vale's grain, yet thirty years of border disputes mean neither lord buys straight from the other. Moving what each side cannot sell or grow itself makes the league too useful for either house to ruin, and gives the Factors every reason to profit from the tension rather than see it settled."
         ],
-        see: ["valen_reach", "port_valen", "port_watch", "letters_of_credit", "alderford", "council", "upper_wharves", "debtor_crews", "house_gault", "stenmark"]
-      },
-      {
-        id: "port_watch", category: "factions", title: "The Port Valen Watch",
-        link: ["Port Valen Watch", "Port Watch"],
-        sub: "The city guard",
-        tags: ["Port Valen", "Law"], aliases: ["Port Watch", "Watch", "city guard", "watchmen"],
-        unlock: "codex_port_watch",
-        body: function (s) {
-          var out = [
-            "The city guard, charged with keeping the peace, patrolling the harbor quays, and manning the stone water-gates. They wear boiled leather jerkins stamped with the city's three-masted seal, carry swords, spears, and crossbows, and walk the beat between foreign crews, dockside brawlers, and Dredge-End cutpurses.",
-            "They are sworn to the City Council and the public order, but the Watch is under-strength and underpaid. It is pulled between the Gilded Scales, who expect immediate protection for merchant cargo, and a crowded port full of refugees and armed sellswords. Arrests, custody, and day-to-day peacekeeping remain the Watch's work.",
-            "Valen keeps no standing army. Its militia is a local levy for alarms and emergencies; for border war, road clearing, and field defence, the Council calls the Iron Carrion under the city's standing war charter."
-          ];
-          if (truthy(s.pv_tavern_rumor_2)) {
-            out.push("Carrion details now reinforce the Watch's patrol rosters from the Iron Wharves to the lower landing-stairs while the rest of the company remains at its compound. The Watch captain's terms are clear: no private collections, no unsanctioned arrests, and no settling old debts under city colors. The porters recite them like a litany neither of them quite believes will hold.");
-          }
-          return out;
-        },
-        see: ["gilded_scales", "port_valen", "cargo_quay", "civic_heights", "silt_gates", "port_watch_hq"]
+        see: ["valen_reach", "port_valen", "letters_of_credit", "alderford", "council", "upper_wharves", "debtor_crews", "house_gault", "stenmark"]
       },
       {
         id: "black_oath", category: "factions", title: "The Black Oath",
@@ -928,7 +909,7 @@
           }
           return out;
         },
-        see: ["port_valen", "dredge_end", "gilded_scales", "port_watch", "hask", "edra", "korrigan_vale", "yara", "cade"]
+        see: ["port_valen", "dredge_end", "gilded_scales", "hask", "edra", "korrigan_vale", "yara", "cade"]
       },
       {
         id: "iron_bailiffs", category: "factions", title: "Baron Karr's Forces",
@@ -951,20 +932,19 @@
         id: "house_gault", category: "factions", title: "House Gault",
         link: ["House Gault", "Gault"],
         sub: "Lords of the Western Vale",
-        tags: ["Western Vale"], aliases: ["Gault", "Dunmow", "lord of Dunmow", "riders", "cavalry", "Western Vale"],
-        unlock: "codex_house_gault",
+        tags: ["Western Vale"], aliases: ["Gault", "Avelina Gault", "Countess Avelina Gault", "Dunmow", "lord of Dunmow", "riders", "cavalry", "Western Vale"],
         body: function (s) {
           var out = [
-          "The noble house that holds the [[western_vale|Western Vale]] from its walled seat at Dunmow, built on the shore of Azure Lake. Its arms show a golden horse on a deep-blue field. When the legions left, Gault kept its storehouses shut and its gates manned, and it has held Dunmow ever since. It fields mounted riders and archers, who are at home on the open grasslands and far less so in forest or bog. Coombe Gap, the road that takes the vale's wagons east toward the river, is Gault's.",
-          "Gault keeps no harbor and no fleet, so its hemp, wool and wine reach the sea on Scales barges or not at all. Its grassland holds plenty of ordinary building stone, but no ore worth the digging, so what iron it needs comes down from Stenmark or in off the Scales' wagons.",
-          "House Gault still presses an old claim over the mineral-rich border ground [[baron_karr|Baron Karr]] rules in [[stenmark|Stenmark]], a boundary dispute left unsettled since the [[grey_rising|Grey Rising]]. The frontier sees regular skirmishes, raids, and toll fights around Iron Gap, which is why Gault mans border castles above the downs, yet neither house lets it break into full war. Gault needs Karr's iron and Karr needs Gault's grain, so the [[gilded_scales|Gilded Scales]] broker the trade between them while the border stays hot."
+            "The noble house, headed by Countess Avelina Gault, that holds the [[western_vale|Western Vale]] from its walled seat at Dunmow, built on the shore of Azure Lake. Its arms show a golden horse on a deep-blue field. When the legions left, Gault kept its storehouses shut and its gates manned, and it has held Dunmow ever since. It fields mounted riders and archers, who are at home on the open grasslands and far less so in forest or bog. Coombe Gap, the road that takes the vale's wagons east toward the river, is Gault's.",
+            "Gault keeps no harbor and no fleet, so its hemp, wool and wine reach the sea on Scales barges or not at all. Its grassland holds plenty of ordinary building stone, but no ore worth the digging, so what iron it needs comes down from Stenmark or in off the Scales' wagons.",
+            "House Gault still presses an old claim over the mineral-rich border ground [[baron_karr|Baron Karr]] rules in [[stenmark|Stenmark]], a boundary dispute left unsettled since the [[grey_rising|Grey Rising]]. The frontier sees regular skirmishes, raids, and toll fights around Iron Gap, which is why Gault holds the northern marcher castles of [[carrowmark|Carrowmark]] and [[dennholt|Dennholt]] above the downs, yet neither house lets it break into full war. Gault needs Karr's iron and Karr needs Gault's grain, so the [[gilded_scales|Gilded Scales]] broker the trade between them while the border stays hot."
           ];
           if (truthy(s.lg_hall_seen)) {
             out.push("Its arms hang over the doors of Langston Hall, which a newer tablet calls the Countess's hall. The mayor of Langston hears disputes there, and the clerks list the people hired in the Vale.");
           }
           return out;
         },
-        see: ["western_vale", "stenmark", "baron_karr", "gilded_scales", "grey_marches", "meridian_empire", "grey_rising"]
+        see: ["western_vale", "carrowmark", "dennholt", "stenmark", "baron_karr", "gilded_scales", "grey_marches", "meridian_empire", "grey_rising"]
       },
       {
         id: "iron_bull", category: "factions", title: "The Iron Bull Free Company",
@@ -1060,9 +1040,7 @@
           if (truthy(s.codex_stenmark)) {
             held.push("In the north, Baron Karr holds the high valleys and passes of [[stenmark|Stenmark]], and with them the iron.");
           }
-          if (truthy(s.codex_house_gault)) {
-            held.push("West of the river, [[house_gault|House Gault]] holds the [[western_vale|Western Vale]] from Dunmow, with its hemp fields, vineyards and horse pastures.");
-          }
+          held.push("West of the river, [[house_gault|House Gault]] holds the [[western_vale|Western Vale]] from Dunmow, with its hemp fields, vineyards and horse pastures.");
           if (truthy(s.codex_warlord_skell)) {
             held.push("East of the causeway, [[skell|Warlord Skell]] holds the [[great_sedge|Great Sedge]] from the sinking fort at Gryke, and with it the fuel and the paths through the bog.");
           }
@@ -1077,24 +1055,20 @@
       {
         id: "valen_reach", category: "places", title: "The Valen Reach",
         link: ["Valen Reach"],
-        sub: "The river territory governed from Port Valen",
+        sub: "The coastal and inland territory governed from Port Valen",
         tags: ["Regional", "Port Valen", "Gilded Scales", "Trade"], aliases: ["Reach", "Valen territory", "Valen hinterland", "the province", "Scales territory", "Free City of Port Valen and the Valen Reach"],
-        unlock: function (s) {
-          return truthy(s.codex_gilded_scales) || truthy(s.codex_port_valen) || truthy(s.port_valen_hub_seen) ||
-            truthy(s.codex_alderford) || truthy(s.timbermouth_seen) || truthy(s.bc_seen) || truthy(s.ah_seen) ||
-            truthy(s.bw_seen) || truthy(s.mc_seen) || truthy(s.wf_seen) || truthy(s.rv_seen);
-        },
         body: [
-          "The river territory governed from Port Valen, extending from the coast along the Grey River and the Ashrun into the settlements of the interior. Its roads, toll posts and river trade bind its towns and villages to the free city.",
-          "The Gilded Scales administer the Reach through factors, customs houses, toll collectors, courts and local officials recognized by the Council of Factors. Port Valen retains the old imperial title of a free city, but its authority reaches far beyond its walls. The Reach has no king or hereditary ruler; charters, contracts and merchant power hold it together. Formal documents style the polity <i>the Free City of Port Valen and the Valen Reach</i>."
+          "The coastal and inland territory governed from [[port_valen|Port Valen]], reaching from the tidal salt flats at [[brinewick|Brinewick]] and the eastern grainlands around [[marlcross|Marlcross]] up along the [[grey_river|Grey River]] and the Ashrun into the interior. Its anchor towns are [[alderford|Alderford]], the weir and barge port at the head of the Grey, and [[timbermouth|Timbermouth]], the sawmill town at the edge of the Longshade forest. Beyond them lie farming and timber villages such as [[barleycross|Barleycross]] and [[ashrun_holt|Ashrun Holt]], and the quarry and mining villages of [[whitefold|Whitefold]] and [[redvein|Redvein]] in the southern Coldspine foothills. River barges, toll posts, the High Grey Road, and the Crossfield Road funnel the Reach's salt, grain, timber, river fish, limestone, and ore down to Port Valen's wharves.",
+          "The [[gilded_scales|Gilded Scales]] administer the Reach through factors, customs houses, toll collectors, courts, and local officials recognized by the Council of Factors. Port Valen retains the old imperial title of a free city, but its authority reaches far beyond its walls. The Reach has no king or hereditary ruler; charters, contracts, and merchant power hold it together. Formal documents style the polity <i>the Free City of Port Valen and the Valen Reach</i>.",
+          "The Reach keeps no standing army. Local watchmen and town militias handle alarms and day-to-day order, while for road clearing, toll enforcement, and border defence the Council calls chartered sellsword companies such as the [[iron_carrion|Iron Carrion]] under the city's standing war charter."
         ],
-        see: ["grey_marches", "port_valen", "gilded_scales", "port_watch", "alderford", "timbermouth", "barleycross", "ashrun_holt", "marlcross", "brinewick", "whitefold", "redvein", "grey_river", "alyndra", "agnes_fenwick"]
+        see: ["grey_marches", "port_valen", "gilded_scales", "iron_carrion", "alderford", "timbermouth", "barleycross", "ashrun_holt", "marlcross", "brinewick", "whitefold", "redvein", "grey_river", "alyndra", "agnes_fenwick"]
       },
       {
         id: "port_valen", category: "places", title: "Port Valen",
-        link: ["Port Valen"],
+        link: ["Port Valen", "Port Valen Watch", "Port Watch"],
         sub: "A free port where the Grey River meets the sea",
-        tags: ["Port Valen", "Valen Reach"], aliases: ["Port Valen", "Dredge-End", "Patrician Quarter", "free city", "Free City", "Council", "capital"],
+        tags: ["Port Valen", "Valen Reach"], aliases: ["Port Valen", "Dredge-End", "Patrician Quarter", "free city", "Free City", "Council", "capital", "Port Valen Watch", "Port Watch", "city guard", "watchmen"],
         unlock: function (s) {
           return truthy(s.codex_port_valen) || truthy(s.port_valen_hub_seen) || truthy(s.port_valen_harbor_seen) ||
             truthy(s.dredge_end_seen) || truthy(s.mw_seen) || truthy(s.civic_heights_seen) || truthy(s.upper_wharves_seen) ||
@@ -1108,11 +1082,19 @@
             truthy(s.es_yard_seen) || truthy(s.pq_gate_seen) || truthy(s.pq_inside_seen) || truthy(s.pq_walk_seen) ||
             truthy(s.pq_tailor_seen) || truthy(s.pq_estates_seen);
         },
-        body: [
-          "A port city built where the Grey River comes down out of its limestone gorge and spreads into the estuary. The river reaches it from a fork in the north, where its two arms meet: the Grey itself, running up to Alderford, and the Ashrun, a smaller stream from the western forest. The city climbs the slope behind the harbor in terraces of slate roofs and grey stone. It calls itself a free city, and has since the Old Charter of Meridian gave it the road and the right to keep its own gate. From here, its Council and factors administer the [[valen_reach|Valen Reach]]. The doors on the plaza of the Heights all carry the same three-masted seal.",
-          "The city runs down in layers: the Heights with their council hall and bronze scale, the workshops and wagon yards of the Middle Ward, the wharves along the water, and at the canal's edge Dredge-End, a cramped warren of leaning terraces and broken lanes, older and poorer than the rest. The Greybridge crosses the river just above its tidal reach, tying the city to the west-bank road. The landward wall has two gates. The River Gate in the west opens on the Grey River road, which follows the river cuttings north to the fork. There the road to Timbermouth climbs the west arm into the uplands, thirty-two miles from the city. The Charter Gate in the east opens on the old imperial road; its north-east branch, the High Grey Road, crosses the high ground above the Grey to the weir town, twenty-four miles away."
-        ],
-        see: ["valen_reach", "gilded_scales", "port_watch", "black_oath", "alderford", "iron_carrion", "harbor_quayside", "dredge_end", "middle_ward", "upper_wharves", "civic_heights", "council", "grey_marches", "ormere"]
+        body: function (s) {
+          var out = [
+            "A port city built where the Grey River comes down out of its limestone gorge and spreads into the estuary. The river reaches it from a fork in the north, where its two arms meet: the Grey itself, running up to Alderford, and the Ashrun, a smaller stream from the western forest. The city climbs the slope behind the harbor in terraces of slate roofs and grey stone. It calls itself a free city, and has since the Old Charter of Meridian gave it the road and the right to keep its own gate. From here, its Council and factors administer the [[valen_reach|Valen Reach]]. The doors on the plaza of the Heights all carry the same three-masted seal.",
+            "The city runs down in layers: the Heights with their council hall and bronze scale, the workshops and wagon yards of the Middle Ward, the wharves along the water, and at the canal's edge Dredge-End, a cramped warren of leaning terraces and broken lanes, older and poorer than the rest. The Greybridge crosses the river just above its tidal reach, tying the city to the west-bank road. The landward wall has two gates. The River Gate in the west opens on the Grey River road, which follows the river cuttings north to the fork. There the road to Timbermouth climbs the west arm into the uplands, thirty-two miles from the city. The Charter Gate in the east opens on the old imperial road; its north-east branch, the High Grey Road, crosses the high ground above the Grey to the weir town, twenty-four miles away.",
+            "<b>The Port Valen Watch.</b> The city guard, charged with keeping the peace, patrolling the harbor quays, and manning the stone water-gates. They wear boiled leather jerkins stamped with the city's three-masted seal, carry swords, spears, and crossbows, and walk the beat between foreign crews, dockside brawlers, and Dredge-End cutpurses.",
+            "Sworn to the City Council and the public order, the Watch is under-strength and underpaid, pulled between the Gilded Scales, who expect immediate protection for merchant cargo, and a crowded port full of refugees and armed sellswords. Arrests, custody, and day-to-day peacekeeping remain the Watch's work. Valen keeps no standing army: its militia is a local levy for alarms and emergencies, and for border war, road clearing, and field defence, the Council calls the Iron Carrion under the city's standing war charter."
+          ];
+          if (truthy(s.pv_tavern_rumor_2)) {
+            out.push("Carrion details now reinforce the Watch's patrol rosters from the Iron Wharves to the lower landing-stairs while the rest of the company remains at its compound. The Watch captain's terms are clear: no private collections, no unsanctioned arrests, and no settling old debts under city colors. The porters recite them like a litany neither of them quite believes will hold.");
+          }
+          return out;
+        },
+        see: ["valen_reach", "gilded_scales", "port_watch_hq", "black_oath", "alderford", "iron_carrion", "harbor_quayside", "dredge_end", "middle_ward", "upper_wharves", "civic_heights", "council", "grey_marches", "ormere"]
       },
       {
         id: "alderford", category: "places", title: "Alderford",
@@ -1124,8 +1106,8 @@
         unlock: ["codex_alderford", "af_store_seen", "af_draper_seen", "af_lot_seen"],
         body: function (s) {
           var out = [
-          "A river town built around an old imperial limestone weir, where the highland road down from the Crags reaches the head of the Grey and the river drops away toward the gorge. Sawmills crowd the bank above the falls. Below them stand warehouses, curing lofts, and muddy wharves where the barges tie up to load for the downriver run. The brine trade is the town's spine: carts bring salt up the High Grey Road from Valen, and the river catch is split, cured, dried, and packed into firkins for the run downriver.",
-          "North of town, the Coldspine runs east and west across the whole of the north as a broken mountain barrier, with few passes fit for wagons or an army and a fort in each. Its southern foothills supply stone, wool and ore. In the east its last low spur comes down toward the Black Sinks, and the only practical freight way east uses the narrow ground between that spur and the marsh, which is why the old gatehouse there matters to every loaded wagon."
+            "A river town built around an old imperial limestone weir, where the highland road down from the Crags reaches the head of the Grey and the river drops away toward the gorge. Sawmills crowd the bank above the falls. Below them stand warehouses, curing lofts, and muddy wharves where the barges tie up to load for the downriver run. The brine trade is the town's spine: carts bring salt up the High Grey Road from Valen, and the river catch is split, cured, dried, and packed into firkins for the run downriver.",
+            "North of town, the Coldspine runs east and west across the whole of the north as a broken mountain barrier, with few passes fit for wagons or an army and a fort in each. Its southern foothills supply stone, wool and ore. In the east its last low spur comes down toward the Black Sinks, and the only practical freight way east uses the narrow ground between that spur and the marsh, which is why the old gatehouse there matters to every loaded wagon."
           ];
           if (truthy(s.af_store_seen)) {
             out.push("Pell's Stores is a low provision shop between the grain house and the curing sheds, open to the Lower Wharf Market beneath a deep plank awning. Its shelves carry rope, light, tinder, blankets, waxed cloth, soap, basic tools and cloth-wrapped food. [[nessa_pell|Nessa Pell]] prices it by the piece, the length or the weight: the sheds around it deal in cargo lots, and her counter is for what one person can carry away.");
@@ -1253,17 +1235,14 @@
       },
       {
         id: "first_people", category: "factions", title: "The First People",
-        sub: "The oldest human culture", tags: ["Clans"], aliases: ["First People"],
+        sub: "The oldest human culture", tags: ["Clans", "First People"], aliases: ["First People", "Aruaca", "The Aruaca", "Grey Marshes"],
         unlock: "codex_black_sinks",
-        body: ["The clans of the First People belong to the oldest known human culture in the world. In the Grey Marshes their history reaches back thousands of years before the first foreign settlers. The Aruaca are one of those clans."],
-        see: ["aruaca", "grey_marches"]
-      },
-      {
-        id: "aruaca", category: "factions", title: "The Aruaca",
-        sub: "A clan of the First People", tags: ["First People"], aliases: ["Aruaca", "Grey Marshes"],
-        unlock: "codex_black_sinks",
-        body: ["Many smaller tribes across the Grey Marshes make up the Aruaca clan. Their ancestors held the marshes for thousands of years before settlers came. The Aruaca regard the settlers and their descendants as usurpers. A toll exacted at an ancestral crossing is a particular grievance.", "Aruaca war parties descend from the mountains to raid forts and villages. Occasionally they test the defenses of a town. Among the tribes that took the Black Sinks Gatehouse, a shaman speaks the names of the dead at the place they fell, so their kin can find them."],
-        see: ["first_people", "black_sinks", "grey_marches"]
+        body: [
+          "The clans of the First People belong to the oldest known human culture in the world. In the Grey Marshes their history reaches back thousands of years before the first foreign settlers.",
+          "<b>The Aruaca.</b> Many smaller tribes across the Grey Marshes make up the Aruaca clan. Their ancestors held the marshes for thousands of years before settlers came, and they regard the settlers and their descendants as usurpers. A toll exacted at an ancestral crossing is a particular grievance.",
+          "Aruaca war parties descend from the mountains to raid forts and villages, and occasionally test the defenses of a town. Among the tribes that took the Black Sinks Gatehouse, a shaman speaks the names of the dead at the place they fell, so their kin can find them."
+        ],
+        see: ["black_sinks", "grey_marches"]
       },
       {
         id: "black_sinks", category: "places", title: "The Black Sinks Causeway",
@@ -1282,7 +1261,7 @@
           }
           return out;
         },
-        see: ["aruaca", "gilded_scales", "valen_reach", "meridian_empire", "iron_carrion", "grey_river", "alderford", "grey_marches", "great_sedge", "stenmark"]
+        see: ["first_people", "gilded_scales", "valen_reach", "meridian_empire", "iron_carrion", "grey_river", "alderford", "grey_marches", "great_sedge", "stenmark"]
       },
       {
         id: "broken_crags", category: "places", title: "The Highland Crags",
@@ -1354,20 +1333,30 @@
         id: "western_vale", category: "places", title: "The Western Vale",
         link: ["Western Vale"],
         sub: "The farm country west of the river",
-        tags: ["Western Vale", "Trade"], aliases: ["Vale", "the vale", "Dunmow", "Fallowfield", "Coombe Gap", "grasslands", "low chalk rises", "farm country", "hemp", "vineyards", "grapes", "wine", "wool", "canvas", "horses"],
-        unlock: "codex_western_vale",
+        tags: ["Western Vale", "Trade"], aliases: ["Vale", "the vale", "Dunmow", "Fallowfield", "Coombe Gap", "grasslands", "low chalk rises", "farm country", "hemp", "vineyards", "grapes", "wine", "wool", "canvas", "horses", "Avelina Gault", "Harwick", "Hartwell", "Carrowmark", "Dennholt", "Reyner", "House Reyner", "Falwick", "House Falwick", "Ashdown", "House Ashdown", "Hollis", "House Hollis", "Penn", "House Penn", "Thorne", "House Thorne", "Ferrand", "House Ferrand", "Rourke", "House Rourke", "Veyre", "House Veyre"],
         body: function (s) {
           var karr = truthy(s.codex_baron_karr) ? "Baron Karr's" : "the highland lord's";
-          var lord = truthy(s.codex_house_gault) ? "[[house_gault|House Gault]]" : "A noble house";
           var out = [
-            "Open grassland and mostly level, river-fed farm country west of the Grey, broken only by low chalk rises and old forest along its southern edge. " + lord + " rules it from Dunmow, a walled city on the shore of Azure Lake, with a wood of its own running along the lake's southwest side. Fallowfield and smaller market towns sit among mixed farms, fibre hemp and vineyards, while sheep and horses graze the broad pasture. Coombe Gap leads east to the river; Iron Gap climbs north into the Crags and " + karr + " tolls."
+            "Open grassland and mostly level, river-fed farm country west of the Grey, broken only by low chalk rises and old forest along its southern edge. [[house_gault|House Gault]] rules it from Dunmow, a walled city on the shore of Azure Lake, with a wood of its own running along the lake's southwest side. Fallowfield and smaller market towns sit among mixed farms, fibre hemp and vineyards, while sheep and horses graze the broad pasture. Coombe Gap leads east to the river; Iron Gap climbs north into the Crags and " + karr + " tolls."
           ];
           if (truthy(s.langston_seen) || truthy(s.langston_arrival_seen)) {
             out.push("[[langston|Langston]] is one of its market towns, a walled town on the Vale's wagon road.");
           }
+          out.push(
+            "<b>Rule and Levies.</b> Countess Avelina Gault holds Dunmow, its neighboring villages, and [[langston|Langston]] directly through appointed officers. The rest of the Vale is divided between two viscounties, Harwick in the north and Hartwell to the south, while two northern marcher castles answer straight to the Countess. Those border castles keep a standing core of Gault household men in deep blue and gold, rotated with seasonal levies from the Vale's vassal houses who serve under Gault officers while wearing their own lord's arms on tabards or shoulder badges.",
+            "<b>House Reyner (Viscounty of Harwick).</b> Headed by Viscount Baldric Reyner at [[harwick|Harwick]], governing the northern stretch of the Vale and the villages of Caldby, Esthorpe, and [[addercombe|Addercombe]]. Their arms are a silver hawk on a crimson field. Three generations of border service have given the viscounty a martial cast, and its musters supply much of the manpower that rotates through the northern castles.",
+            "<b>House Falwick (Viscounty of Hartwell).</b> Headed by Viscountess Odile Falwick from Hartwell Keep inside the walled town of [[hartwell|Hartwell]], governing the southern villages of Millstow, Oxworth, and [[palmcote|Palmcote]]. Their arms are a gold stag on a forest-green field. Shrewd and commercially minded, House Falwick runs its viscounty on cattle, grain, and olive-oil trade.",
+            "<b>House Ashdown ([[carrowmark|Carrowmark]]).</b> Headed by Lord Corin Ashdown, marcher castellan of [[carrowmark|Carrowmark]] at the mouth of Iron Gap, sworn directly to Countess Avelina Gault. Their arms are a white tower on a rust-red field. Carrowmark watches the single mountain pass between the Vale and [[stenmark|Stenmark]], placing House Ashdown squarely over the frontier road and its regular skirmishes.",
+            "<b>House Hollis (Dennholt).</b> Headed by Lady Perrin Hollis, marcher castellan of [[dennholt|Dennholt]] on the eastern downs, also sworn directly to the Countess. Their arms are a black heron on an ash-grey field. Dennholt guards the rougher highland edge east of Carrowmark, ground crossed by shepherds and smugglers rather than armies.",
+            "<b>House Penn (Harwick Castle).</b> Headed by Lord Aldric Penn, castellan of Harwick Castle and bannerman to Viscount Baldric Reyner. Their arms are three silver keys on a dark teal field. House Penn holds the castle garrison and oversees Harwick's seasonal levy musters.",
+            "<b>House Thorne (Addercombe).</b> Headed by Sir Gervase Thorne, holding [[addercombe|Addercombe]] as a manor from House Reyner by knight-service rather than coin. Their arms are a white thorn branch on a black field. Unlike estate-holding nobles elsewhere in the Vale, the knight of Thorne Hall holds his own manor court over the village and fields a small household of men-at-arms; the line is also known for teaching sword and spellwork together.",
+            "<b>House Ferrand ([[palmcote|Palmcote]]).</b> A minor house sworn to House Falwick, seated in Hartwell and owning the olive estate and pressing house above [[palmcote|Palmcote]]. Their arms are a green olive tree with three branches beneath a green bar on an ivory field. Raised into minor nobility two generations ago on trade wealth, they hold no public court over the village and run the estate through a steward and bailiff.",
+            "<b>House Rourke (Hartwell).</b> A minor house sworn to House Falwick, seated at Rourke House on Stonehouse Lane in [[hartwell|Hartwell]]. Their arms are a black boar on an ochre field. Holding no village estate, Lady Fenella Rourke runs heavy private haulage, bonded storage, and collateral vaults under an old sealed-carriage charter.",
+            "<b>House Veyre ([[barolo|Barolo]]).</b> An old landed house sworn to House Gault inside Langston's direct demesne, holding the stone manor and vineyards above [[barolo|Barolo]]. Their arms are a gold cluster of grapes on a purple field. Headed by Lady Maelin Veyre, the house holds no public court over the village but guards its name and ancient privileges closely."
+          );
           return out;
         },
-        see: ["house_gault", "stenmark", "grey_river", "grey_marches", "port_valen"]
+        see: ["house_gault", "stenmark", "grey_river", "grey_marches", "port_valen", "harwick", "hartwell", "carrowmark", "dennholt", "addercombe", "palmcote", "barolo"]
       },
       {
         id: "great_sedge", category: "places", title: "The Great Sedge",
@@ -1555,7 +1544,7 @@
         body: function (s) {
           var out = [
             "An old rule from the Meridian provincial charter. Church ground is sanctuary: toll-collectors, merchant factors, and debt-enforcers may not cross the chapel lintel to seize the people sheltering behind it.",
-            "In practice, frontier parishes keep the peace with a payment called <i>Parish Commutation</i>. Sheltered refugees spin wool, weave cloth, and mend sacks on the church looms, and the deacon pays a quarterly fee from the wool sales to the town Factor's Hall. The deacon calls it an uneasy compromise: it satisfies the Factor's clerks and keeps the cartel enforcers from dragging families into the debt-dredges."
+            "In practice, frontier parishes keep the peace with a payment called <i>Parish Commutation</i>. Sheltered refugees spin wool, weave cloth, and mend sacks on the church looms, and the deacon pays a quarterly fee from the wool sales to the town Factor's Hall. The deacon calls it an uneasy compromise: it satisfies the Factor's clerks and keeps the Scales' bailiffs from dragging families into the debt-dredges."
           ];
           if (truthy(s.found_customs_vellum)) {
             out.push("The Sinks toll register holds a second clause of the same charter: consecrated ground owes no tolls at all. The commutation is not in the charter and never was. It is a levy the Scales added themselves.");

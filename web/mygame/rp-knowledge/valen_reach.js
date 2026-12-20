@@ -9,7 +9,7 @@ RPKnowledge.pool("valen_reach", {
     {
       id: "gilded_scales", title: "The Gilded Scales", aliases: ["the Council", "Council of Factors", "First Factor", "factors"], see: "gilded_scales",
       common: "The merchants who run Port Valen and the river: the timber, the grain barges and the toll-gates. Their clerks and factors are everywhere along the Reach, and the Council of Factors sits on the Heights.",
-      learned: "A cartel of river merchants and guild-masters with its head house on Civic Heights. A First Factor speaks for it on war, treaty and city policy, answering to the Council of Factors, the senior merchant houses that rule Port Valen. Appointed officers under them run records, taxes, courts and the Port Watch. Through the Council they fund the city's war charter."
+      learned: "A merchant league of river traders and guild-masters with its head house on Civic Heights. A First Factor speaks for it on war, treaty and city policy, answering to the Council of Factors, the senior merchant houses that rule Port Valen. Appointed officers under them run records, taxes, courts and the Port Watch. Through the Council they fund the city's war charter."
     },
     {
       id: "civic_heights", title: "Civic Heights", aliases: ["the Heights", "the Council Hall", "the cathedral", "the Magistrates' Court", "the Hiring Hall", "the Port Watch"], see: "civic_heights",

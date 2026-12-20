@@ -48,7 +48,7 @@
           out.push("Hartwell Market spreads across a cobbled square off the main street under timber-and-canvas bays, where town merchants weigh out pressed olive oil, grain, hides, wool, and provisions beneath House Falwick's iron beam-scale.");
         }
         if (truthy(s.ht_terrace_seen)) {
-          out.push("Stonehouse Lane climbs quietly beneath the outer wall of Hartwell Keep, lined with walled limestone townhouses including Ferrand House and the dark-shuttered carriage gate of Rourke House. Rourke bears a black boar on ochre.");
+          out.push("Stonehouse Lane climbs quietly beneath the outer wall of Hartwell Keep, lined with walled limestone townhouses including Ferrand House and the dark-shuttered carriage gate of Rourke House. Bearing a black boar on ochre, House Rourke holds no village estate and runs private haulage, bonded storage, and collateral vaults under an old sealed-carriage charter.");
         }
         if (truthy(s.ht_keep_seen)) {
           if (truthy(s.met_ht_captain)) {
@@ -125,9 +125,10 @@
       tags: ["Palmcote", "Hartwell", "Trade", "Lodging"],
       aliases: [
         "Palmcote", "olive terraces", "olive groves", "Gathering Hall",
-        "The Green Branch", "Green Branch", "Palmcote Market", "house on the hill", "the big house"
+        "The Green Branch", "Green Branch", "Palmcote Market", "house on the hill", "the big house",
+        "Ferrand", "House Ferrand"
       ],
-      link: ["Palmcote", "Green Branch", "Palmcote Market"],
+      link: ["Palmcote", "Green Branch", "Palmcote Market", "House Ferrand"],
       unlock: function (s) { return truthy(s.pc_seen) || truthy(s.pc_arrival_seen); },
       body: function (s) {
         var out = [
@@ -152,7 +153,7 @@
           out.push("Palmcote Market occupies a widening of the hillside lane under canvas awnings, where sellers weigh out olives, oil, honey, grain, vegetables, and cloth on counter scales.");
         }
         if (truthy(s.met_house_ferrand)) {
-          out.push("The large grey manor at the crest belongs to [[house_ferrand|House Ferrand]], though villagers rarely speak the name aloud.");
+          out.push("<b>House Ferrand.</b> The large grey stone house behind the high wall at the crest belongs to House Ferrand, who own the olive terraces, leases, and pressing house above the yard. Their arms show a green olive tree with three branches beneath a green bar on an ivory field. Their estate steward runs the estate with a bailiff over the weighing yard; most villagers call it simply the big house, though its burned olive-tree crest sits on every yard cart, lease, and scale box.");
         }
         if (s.pc_sw_ending === "exposed") {
           out.push("After [[bailiff_kelm|Bailiff Kelm]]'s rigged weights were exposed at the Gathering Hall, House Ferrand sent down a new man to work the scale.");
@@ -320,27 +321,6 @@
     },
 
     {
-      id: "house_ferrand", category: "factions", title: "House Ferrand",
-      sub: "The noble house above Palmcote",
-      tags: ["Palmcote", "Hartwell"],
-      aliases: ["Ferrand", "House Ferrand", "the big house", "house on the hill"],
-      link: ["House Ferrand"],
-      unlock: "met_house_ferrand",
-      body: function (s) {
-        var out = [
-          "The noble house that owns the estate at [[palmcote|Palmcote]]: the large grey stone house behind the high wall at the crest, the olive terraces, the leases and the pressing house above the yard. Their arms show a green olive tree with three branches beneath a green bar on ivory. Their estate steward runs it, with a bailiff over the weighing yard. Most villagers call the estate simply the big house, though its burned olive-tree crest sits on every yard cart, lease and scale box."
-        ];
-        if (s.pc_sw_ending === "exposed") {
-          out.push("After Bailiff Kelm's rigged weights were exposed before [[nora_greer|Nora Greer]], the estate steward paid Hartwell's fine quietly and sent down a new man to work the scale.");
-        } else if (s.pc_sw_ending === "raided") {
-          out.push("When Bailiff Kelm turned up dead beside hidden oil casks and missing weights, the estate steward blamed road robbers rather than draw the Viscountess's patrol up the hill.");
-        }
-        return out;
-      },
-      see: ["palmcote", "bailiff_kelm", "nora_greer"]
-    },
-
-    {
       id: "lina_verner", category: "people", title: "Lina Verner",
       sub: "Olive picker of Palmcote's lower terraces",
       role: "Olive picker, Palmcote",
@@ -371,7 +351,7 @@
         }
         return out;
       },
-      see: ["palmcote", "bailiff_kelm", "house_ferrand", "odda_pellam"]
+      see: ["palmcote", "bailiff_kelm", "odda_pellam"]
     },
 
     {
@@ -384,7 +364,7 @@
       unlock: "met_bailiff_kelm",
       body: function (s) {
         var out = [
-          "A thickset human bailiff in his late forties with grey stubble, a heavy jaw, and a dark wool coat, overseeing [[house_ferrand|House Ferrand]]'s weighing scale and stone pressing house above [[palmcote|Palmcote]]."
+          "A thickset human bailiff in his late forties with grey stubble, a heavy jaw, and a dark wool coat, overseeing House Ferrand's weighing scale and stone pressing house above [[palmcote|Palmcote]]."
         ];
         if (truthy(s.pc_sw_proof_verified)) {
           out.push("He bored out House Ferrand's brass scale weights and packed them with lead shot, so the villagers' baskets weighed light and he could sell the extra oil for himself.");
@@ -400,7 +380,7 @@
         }
         return out;
       },
-      see: ["palmcote", "house_ferrand", "lina_verner", "nora_greer"]
+      see: ["palmcote", "lina_verner", "nora_greer"]
     },
 
     {

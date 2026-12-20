@@ -18,7 +18,7 @@
         common: "Keeps the Green Branch, the inn just above the hall: a stout woman in her sixties with a long grey braid. She bakes the bread, ladles bean-and-olive stew and rents the rooms upstairs. Don't spit olive stones on her tiles."
       },
       {
-        id: "house_ferrand", title: "House Ferrand", aliases: ["the big house", "the estate", "the manor", "Ferrand", "the steward", "the pressing house"], see: "house_ferrand",
+        id: "house_ferrand", title: "House Ferrand", aliases: ["the big house", "the estate", "the manor", "Ferrand", "the steward", "the pressing house"], see: "palmcote",
         common: "The big house: the grey stone manor behind the high wall at the crest. Its burned olive-tree mark is on every cart, lease and scale box. Its people never come down to drink, and the village does not go up.",
         learned: "The noble family who own Palmcote's estate: the manor, the terraces, the leases and the pressing house. They live in Hartwell; an estate steward runs the estate, with a bailiff over the weighing yard."
       },

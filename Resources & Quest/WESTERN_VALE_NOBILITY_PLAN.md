@@ -37,22 +37,14 @@ The drawn map has grown since the last terrain pass: a lake and a forest now exi
 
 ## Arms and garrison dress (settled 2026-12-19)
 
-| House | Field | Charge |
-| --- | --- | --- |
-| Gault | Deep blue | Golden horse |
-| Reyner | Crimson | Silver hawk |
-| Falwick | Forest green | Gold stag |
-| Ferrand | Ivory | Green olive tree with three branches beneath a green bar |
-| Hollis | Ash-grey | Black heron |
-| Thorne | Black | White thorn branch |
-| Veyre | Purple | Gold cluster of grapes |
-| Rourke | Ochre | Black boar |
-| Ashdown | Rust red | White tower |
-| Penn | Dark teal | Three silver keys |
+Canonical in `web/mygame/lorebook-data.js` (`house_gault`, `western_vale`) and `web/mygame/lorebook-harwick.js` (`carrowmark`, `dennholt`). See `western_vale` for the heraldry of all ten Vale houses and the standing household-blue vs. vassal-arms levy rule.
 
-The Countess holds Dennholt and Carrowmark directly. Both garrisons wear Gault blue and gold, including gate officers and escort riders. The castellan's arms appear on a personal pennant and on household retainers. Harwick Castle serves Reyner under Lord Penn. Hartwell Keep serves Falwick. Gault banners at civic Contract Boards mark the Countess's authority. A service clasp can carry the house emblem in plain brass.
+**Writer-side rules not repeated in the Lorebook:**
+- **The castellan's own arms** appear on his personal pennant and personal retainers only; they do not replace Gault blue on the Crown garrison.
+- **Viscounty castles & signage:** Harwick Castle serves Reyner under Lord Penn; Hartwell Keep serves Falwick. Gault banners at civic Contract Boards mark the Countess's authority. A service clasp can carry the house emblem in plain brass.
+- **Command ranks:** Western Vale command runs from Countess to viscount or Crown castellan, then castellan or knight-captain, knight-sergeant or sergeant, and men-at-arms, escort riders, warders and guards. Reserve *corporal* in Vale scenes for the old Meridian legions.
 
-Western Vale command runs from Countess to viscount or Crown castellan, then castellan or knight-captain, knight-sergeant or sergeant, and men-at-arms, escort riders, warders and guards. Reserve corporal in Vale scenes for the old Meridian legions.
+(Retcon, 2026-12-20: the three-layer garrison dress rule replaces "Both garrisons wear Gault blue and gold," resolving the conflict with Reyner's levy grievance and driving the Addercombe quest "The Uncut Coat".)
 
 ## The Three-Tier Ladder
 
@@ -85,20 +77,9 @@ Each viscounty's castle is held by its own **Lord/Lady castellan**, sworn to tha
 
 ## The Frontier Castles: Carrowmark and Dennholt
 
-These two are already on the map, north of Broadmead, guarding the downs road toward the mountains (terrain corrected 2026-11-12: the Western Vale is level grassland, so the road stays on open down and only turns to real mountain ground right at the two castles). Proposal: these two are **not** part of either viscounty. They're **marcher castles**, their Lords sworn **directly to the Countess**, because:
+Canonical in `web/mygame/lorebook-harwick.js` (`carrowmark`, `dennholt`) and `web/mygame/lorebook-data.js` (`western_vale`). Both sit above Langston's demesne and answer directly to the Countess as Crown marcher castles; Carrowmark guards the Gault side of Iron Gap (facing Karr's toll-post in Stenmark), while Dennholt guards rough highland ground with no wagon road.
 
-- They sit above Langston's demesne, which has no noble overlord (a mayor can't be a feudal suzerain to a landed Lord).
-- Marcher wardens answering straight to the sovereign is the standard pattern for border fortresses in a feudal setup — it keeps frontier defense out of any single vassal's hands, which matters more given the live skirmish risk with Stenmark.
-
-That gives 4 castles total: Carrowmark + Dennholt (Crown marcher wardens) + 1 each for Viscounty A and B.
-
-### Geography Settles It: Carrowmark Is Iron Gap's Gault-Side Fortress (confirmed from the user's regional map, 2026-11-12)
-
-The user's territory map shows Gault's land, Karr's land, the Valen Reach and the Great Sedge as four shaded regions, with a single narrow mountain valley between Gault and Karr — and Carrowmark sits squarely at its mouth. That valley is the Vale's own **Iron Gap**, already named in `lorebook-data.js` (`western_vale`: "Iron Gap climbs north into the Crags and [Karr]'s tolls"; `iron_bailiffs`: Karr's guards man "Iron Gap on the west"). Rather than invent a second, redundant pass, **Carrowmark is the Gault-side counterpart fortress to Karr's own toll-post deeper in Stenmark** — two rival watch-forts facing each other across the one crossing both economies actually depend on. This also slots neatly into the Coldspine's existing description ("in the west the range bends away to the north, past Langston, into country no road reaches") — our downs road is the first road to ever reach that stretch.
-
-**This changes what Carrowmark's castellan actually is.** Lord Corin Ashdown doesn't just guard *a* border post — he sits on the single legal channel for the Gault-Karr iron/grain trade and the most likely flashpoint for any real escalation of the thirty-year frozen conflict. Dennholt, by contrast, faces a remote, lesser stretch of highland with no real route through it — rough ground a smuggler or a shepherd might use, not an army or a loaded wagon train. **The two castles are not peers in practice, even though both are "a Lord sworn to the Crown."**
-
-That asymmetry is deliberately left as a rank mismatch rather than fixed by promoting Ashdown: Avelina keeps his title exactly as modest as Hollis's at Dennholt, on purpose. A Lord who commands the Vale's entire lever against Stenmark would be dangerous with a Viscount's formal independence — better that his outsized importance stays a fact everyone at court quietly knows rather than a rank anyone can point to. It also sharpens his hawkishness: letting a skirmish run long at Carrowmark isn't a border lord's temper, it's a man who controls the chokepoint making his own foreign policy, which is exactly the kind of thing a Countess thirty years into managing her father's broken promise has to watch most carefully.
+**Writer-side political note (not in the Lorebook):** The two castles are not peers in practice, even though both are "a Lord sworn to the Crown." That asymmetry is deliberate: Avelina keeps Lord Corin Ashdown's title as modest as Lady Perrin Hollis's on purpose. A Lord who commands the Vale's chokepoint against Stenmark would be dangerous with a Viscount's formal independence — better that his outsized importance stays a court reality rather than a formal rank. Letting a skirmish run long at Carrowmark is a man who controls the chokepoint making his own foreign policy, which Avelina has to watch carefully.
 
 ## Settlement Count Check
 
@@ -111,9 +92,9 @@ That asymmetry is deliberately left as a rank mismatch rather than fixed by prom
 
 Matches your 1/3/10-14/4 target.
 
-## The Peerage (draft, this session)
+## The Peerage (writer-side notes & unpublished details)
 
-All placeholder, all open to change — the point of this pass is to get names and relationships on the page so the messiness has somewhere to live.
+Public house summaries, seats, overlords, and heraldry are canonical in `web/mygame/lorebook-data.js` (`western_vale`). This section keeps only private motives, family ties, unpublished details, and village-level hooks.
 
 ### The Countess's Own Demesne
 
@@ -133,7 +114,7 @@ Harwick's own castellan: **Lord Aldric Penn** of Harwick Castle, Baldric's cousi
 
 - **Caldby** — hill-farming and wool, feeds Harwick's garrisons with mutton and conscripts. Plain tenants, no resident nobility; the Broadmead model. Its friction is grazing rights on the high pasture versus the levy's demand for carts and mules every muster season.
 - **Esthorpe** — a smaller hamlet on open grassland, Dennholt's rear village (one road, about 7 miles, behind the frontier castle rather than on the border itself), with a real tradition of supplying archers and scouts to House Reyner. A point of local pride rather than resentment; Esthorpe men have fought under the Reyner banner for generations and expect to be asked by name, not conscripted like strangers.
-  - **The Oxworth road.** The three-mile stone beside the Old Shearing Barn stands halfway along the six-mile road east from Esthorpe to Oxworth. Reyner’s silver hawk faces Esthorpe and Falwick’s gold stag faces Oxworth. The stone marks the boundary between the viscounties. Dennholt and Hartwell Keep use the barn for prisoner handoffs. The ride from Dennholt through Esthorpe is ten miles, and the road from the Keep through Oxworth is nine.
+  - **The Oxworth road.** *(Boundary stone canonical in `lorebook-harwick.js` `esthorpe`.)* Dennholt and Hartwell Keep use the Old Shearing Barn for prisoner handoffs. The ride from Dennholt through Esthorpe is ten miles, and the road from the Keep through Oxworth is nine.
 - **Addercombe** — Addercombe sits in a narrow fold below Thorne Hall, where the lane bends around a walled muster yard. Cottages crowd the lower road, with apple trees and straw beehives on the slope behind them. Iron rings for the levy carts still line the yard wall, and the old storehouse opens straight onto the cobbles. When Reyner calls the muster, recruits come through to be counted and fitted out. Once they’ve marched, the yard goes back to drying apples and mending harness.
 
 House Thorne still holds the village for House Reyner. Its knight sends a handful of household men-at-arms in place of coin, as his father did before him. An old suit of armour and a faded banner hang in the hall. Below it, a retired quartermaster buys back surplus kit, patches what can still be worn, and sells it from the old levy store.
@@ -168,9 +149,9 @@ It contrasts with Esthorpe next door. Esthorpe men serve Reyner by name and are 
 **The levy store, the books, and the pressure (settled 2026-12-03):**
 
 - **Rafe Sutton, the retired quartermaster.** Late fifties, former baggage and kit master under Sir Roland in the Grey Rising, now running the old levy store off the muster yard (buying back surplus kit, patching leather and mail, selling usable gear). Because he is an old soldier rather than a merchant, he is the one man Gervase lets touch Thorne Hall's accounts and sell its surplus apples, honey, and old gear. Rafe quietly acts as go-between for Gervase and Marion Cole, offsetting what the Hall owes the village against tenant dues so neither side loses face in open court. He is the only person who sees both sides of the books—and knows how close Thorne Hall is to running dry before winter.
-- **How the reeve is chosen in practice.** Once a year, at the autumn manor court after the apple harvest, the village householders gather in the muster yard and put forward a name by show of hands. The knight confirms the choice. By custom he does not refuse, though he holds the right to, and both sides know it. Marion Cole is in her sixth year: if she pushes Gervase too hard, he can decline to confirm her next autumn; if she bends too far to the Hall, the cottages will name someone else.
-- **Whose banner hangs in Thorne Hall.** The faded banner beside Sir Roland's armour is a torn imperial cohort standard taken in the battle that broke Emperor Cassivar's field army (398 IR). Gervase treats it as the house's great trophy. Older villagers remember what the Hall leaves out: three Addercombe tenants died holding the wagon line so Roland could cut the standard-bearer down, and their names are nowhere on the wall.
-- **The man who did not come back (Toby Barker).** One of Thorne's six household men-at-arms (alongside Bennet Cole and four others). Sent up on Harwick's last levy rotation, Toby was pulled into Lord Corin Ashdown's garrison at Carrowmark and killed in a border skirmish with Karr's men that ran longer than it should have. Ashdown sent back Toby's belt-knife and a three-line note—no body, and no silver for his widowed mother on the lower lane. It sharpens Gervase's anger at the Crown castles poaching Harwick men, sits at the top of Marion's muster-cost count, and hangs over Bennet Cole whenever the muster is called.
+- **How the reeve is chosen in practice.** *(Autumn show-of-hands selection canonical in `lorebook-harwick.js` `addercombe`.)* By custom the knight does not refuse, though he holds the right to, and both sides know it. Marion Cole is in her sixth year: if she pushes Gervase too hard, he can decline to confirm her next autumn; if she bends too far to the Hall, the cottages will name someone else.
+- **Whose banner hangs in Thorne Hall.** *(Torn imperial cohort standard from 398 IR canonical in `lorebook-harwick.js` `addercombe`.)* Writer-side detail: Gervase treats it as the house's great trophy, while older villagers remember what the Hall leaves out—three Addercombe tenants died holding the wagon line so Roland could cut the standard-bearer down, and their names are nowhere on the wall.
+- **The man who did not come back (Toby Barker).** One of Thorne's six household men-at-arms (alongside Bennet Cole and four others). Sent up on Harwick's last levy rotation, Toby was pulled into Carrowmark's garrison. The village received only his belt-knife and a three-line note saying he died on border watch—no body, and no silver for his widowed mother on the lower lane. *(Cover story; see `drafts/uncut_coat.md`: Carrowmark Sergeant Pryce forged the border-watch note to hide that Toby was hanged for desertion after being run ragged on unequal watch shifts.)* The loss sharpens Gervase's anger at the Crown castles poaching Harwick men, sits at the top of Marion's muster-cost count, and hangs over Bennet Cole whenever the muster is called.
 - **The money squeeze.** Thorne Hall lives on orchard rents, honey, and tenant dues while paying to arm, feed, and train six household men-at-arms (plus the ink and reagents for Thorne spellwork). Because Gervase will not borrow from Hartwell or Port Valen counting houses or sell orchard land to merchant buyers, the estate is wearing thin: patched slates, twice-mended tack, no remounts bought in four years. Baldric once offered a quiet loan and Gervase refused out of pride, unwilling to turn his oldest friend into a creditor. A polite letter from a Hartwell buyer offering to lease the upper orchard slope went straight into Gervase's hearth—leaving Rafe Sutton trying to cover winter grain and mail-rings before the Hall has to choose between merchant coin and cutting its household men.
 
 ### Viscounty of Hartwell — House Falwick (the mercantile, Dunmow-adjacent viscounty)

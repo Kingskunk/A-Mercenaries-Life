@@ -67,9 +67,12 @@
       tags: ["Barolo", "Western Vale", "House Gault", "Trade"],
       aliases: [
         "Barolo", "vineyard village", "vineyards", "the hill", "Red Stave", "The Red Stave",
-        "Village Head's Hall", "Barolo Market", "Vineyard Roads", "the Stave", "Durnell Yard"
+        "Village Head's Hall", "Barolo Market", "Vineyard Roads", "the Stave", "Durnell Yard",
+        "Veyre", "House Veyre", "Lady Maelin", "Lady Maelin Veyre", "Lucan Veyre", "Lucan", "stone house",
+        "Durnell", "House Durnell", "Master Cellan", "Master Cellan Durnell", "Cellan Durnell", "cart lane yard",
+        "Avenel", "House Avenel", "Mistress Tressa", "Mistress Tressa Avenel", "Tressa Avenel", "Garran Avenel", "Garran"
       ],
-      link: ["Barolo", "Red Stave", "Barolo Market", "Vineyard Roads", "Durnell Yard"],
+      link: ["Barolo", "Red Stave", "Barolo Market", "Vineyard Roads", "Durnell Yard", "House Veyre", "House Durnell", "House Avenel"],
       unlock: function (s) { return truthy(s.ba_seen) || truthy(s.ba_arrival_seen); },
       body: function (s) {
         var out = [
@@ -88,8 +91,24 @@
         if (truthy(s.ba_vr_seen)) {
           out.push("The Vineyard Roads branch from a stone trough into the surrounding slopes: stepped roads, cart lanes and narrow paths running between stone walls, tool huts and seventy-odd family plots.");
         }
-        if (truthy(s.ba_know_veyre) || truthy(s.ba_know_durnell) || truthy(s.ba_know_avenel)) {
-          out.push("Three prominent families hold the major vineyard estates on the higher ground: [[house_veyre|House Veyre]] in the old stone house at the top, [[house_durnell|House Durnell]] on the cart lane, and [[house_avenel|House Avenel]] in the lower rows.");
+        if (truthy(s.ba_know_veyre)) {
+          var veyre = "<b>House Veyre.</b> One of the three major vineyard houses of Barolo, holding the old stone manor at the crest of the hill. Their arms are a gold cluster of grapes on a purple field, carved beside the manor steps. The house is headed by Lady Maelin Veyre, a proud widow who holds strictly to her family's honour and debts.";
+          if (truthy(s.ba_know_lucan)) veyre += " Her son, Lucan Veyre, is heir to the estate and will take the stone house after her.";
+          if (truthy(s.ba_know_house_wants)) veyre += " Lady Maelin persistently asks the village head to uphold her family's ancient, unwritten privileges in any dispute that touches her land.";
+          out.push(veyre);
+        }
+        if (truthy(s.ba_know_durnell)) {
+          var durnell = "<b>House Durnell.</b> Seated at the large yard along the cart lane, headed by Master Cellan Durnell, who rose from the wagon and freight trade; he is known for paying wages on the day and remembering every favour.";
+          if (truthy(s.ba_know_margot) || truthy(s.met_margot_durnell)) durnell += " His daughter, [[margot_durnell|Margot Durnell]], oversees the daily work of the yard and its teams.";
+          if (truthy(s.ba_know_house_wants)) durnell += " Master Cellan quietly seeks social recognition to match his wealth, hoping to see 'landed gentry' written beside his name in the Hall's posting book.";
+          if (truthy(s.ba_durnell_leverage)) durnell += " Warning House Veyre and House Avenel about a Langston broker poaching Barolo reserve wine earned the Durnells quiet respect along the hill.";
+          out.push(durnell);
+        }
+        if (truthy(s.ba_know_avenel)) {
+          var avenel = "<b>House Avenel.</b> Holding the farm at the end of the lower lane, led by Mistress Tressa Avenel, who grew up among the rows and knows every small grower and their kin by name.";
+          if (truthy(s.ba_know_garran)) avenel += " Her nephew, Garran Avenel, is the designated heir to the Avenel lands and is eager to see his standing recognized.";
+          if (truthy(s.ba_know_house_wants)) avenel += " While Mistress Tressa urges the village head to protect the interests of the common growers, Garran continually presses for the advancement of the Avenel name.";
+          out.push(avenel);
         }
         if (truthy(s.ba_durnell_yard_seen)) {
           out.push("Durnell Yard sits along the broad cart lane behind a stone wall and double timber gate: a busy courtyard of oak barrels, freight wagons, loading skids, and a stone wine barn built into the hillside, run day to day by [[margot_durnell|Margot Durnell]].");
@@ -107,7 +126,7 @@
         }
         return out;
       },
-      see: ["western_vale", "house_gault", "broadmead", "fallowmere", "hobart_thring", "odalie_hollowell", "house_veyre", "house_durnell", "house_avenel", "margot_durnell", "langston"]
+      see: ["western_vale", "house_gault", "broadmead", "fallowmere", "hobart_thring", "odalie_hollowell", "margot_durnell", "langston"]
     },
     {
       id: "broadmead", category: "places", title: "Broadmead",
@@ -448,7 +467,7 @@
         }
         return out;
       },
-      see: ["barolo", "house_gault", "odalie_hollowell", "house_veyre", "house_durnell", "house_avenel"]
+      see: ["barolo", "house_gault", "odalie_hollowell"]
     },
     {
       id: "margot_durnell", category: "people", title: "Margot Durnell",
@@ -478,7 +497,7 @@
         }
         return out;
       },
-      see: ["barolo", "house_durnell", "hobart_thring", "giles_stroud"]
+      see: ["barolo", "hobart_thring", "giles_stroud"]
     },
     {
       id: "giles_stroud", category: "people", title: "Giles Stroud",
@@ -504,7 +523,7 @@
         }
         return out;
       },
-      see: ["barolo", "house_durnell", "margot_durnell", "odalie_hollowell"]
+      see: ["barolo", "margot_durnell", "odalie_hollowell"]
     },
     {
       id: "odalie_hollowell", category: "people", title: "Odalie Hollowell",
@@ -816,70 +835,6 @@
         return out;
       },
       see: ["church_true_sun", "veyra_dawn_warden", "true_sun_temple", "edric_merrow", "solaine"]
-    },
-    {
-      id: "house_veyre", category: "factions", title: "House Veyre",
-      sub: "An old vineyard estate in Barolo",
-      tags: ["Barolo", "Estate", "Western Vale"], aliases: ["Veyre", "Lady Maelin", "Lady Maelin Veyre", "Lucan Veyre", "Lucan", "stone house"],
-      link: ["House Veyre", "Lady Maelin", "Lady Maelin Veyre", "Lucan Veyre"],
-      unlock: "ba_know_veyre",
-      body: function (s) {
-        var out = [
-          "One of the three major vineyard houses of [[barolo|Barolo]], holding the old stone manor at the crest of the hill. A gold cluster of grapes on purple marks the steps to the manor. The house is headed by Lady Maelin Veyre, a proud widow who holds strictly to her family's honour and debts."
-        ];
-        if (truthy(s.ba_know_lucan)) {
-          out.push("Her son, Lucan Veyre, is heir to the estate and will take the stone house after her.");
-        }
-        if (truthy(s.ba_know_house_wants)) {
-          out.push("Lady Maelin persistently asks the village head to uphold her family's ancient, unwritten privileges in any dispute that touches her land.");
-        }
-        return out;
-      },
-      see: ["barolo", "hobart_thring", "house_durnell", "house_avenel"]
-    },
-    {
-      id: "house_durnell", category: "factions", title: "House Durnell",
-      sub: "A prosperous vineyard and freight estate in Barolo",
-      tags: ["Barolo", "Estate", "Western Vale", "Trade"],
-      aliases: ["Durnell", "Master Cellan", "Master Cellan Durnell", "Cellan Durnell", "Margot Durnell", "cart lane yard", "Durnell Yard"],
-      link: ["House Durnell", "Cellan Durnell", "Master Cellan"],
-      unlock: "ba_know_durnell",
-      body: function (s) {
-        var out = [
-          "One of the three big houses of [[barolo|Barolo]], seated at the large yard along the cart lane. It is headed by Master Cellan Durnell, who rose from the wagon and freight trade; he is known for paying wages on the day and remembering every favour."
-        ];
-        if (truthy(s.ba_know_margot) || truthy(s.met_margot_durnell)) {
-          out.push("His daughter, [[margot_durnell|Margot Durnell]], oversees the daily work of the yard and its teams.");
-        }
-        if (truthy(s.ba_know_house_wants)) {
-          out.push("Master Cellan quietly seeks social recognition to match his wealth, hoping to see 'landed gentry' written beside his name in the Hall's posting book.");
-        }
-        if (truthy(s.ba_durnell_leverage)) {
-          out.push("Warning House Veyre and House Avenel about a Langston broker poaching Barolo reserve wine earned the Durnells quiet respect along the hill.");
-        }
-        return out;
-      },
-      see: ["barolo", "hobart_thring", "margot_durnell", "house_veyre", "house_avenel"]
-    },
-    {
-      id: "house_avenel", category: "factions", title: "House Avenel",
-      sub: "A longtime vine-growing family in Barolo",
-      tags: ["Barolo", "Estate", "Western Vale"], aliases: ["Avenel", "Mistress Tressa", "Mistress Tressa Avenel", "Tressa Avenel", "Garran Avenel", "Garran"],
-      link: ["House Avenel", "Tressa Avenel", "Mistress Tressa", "Garran Avenel"],
-      unlock: "ba_know_avenel",
-      body: function (s) {
-        var out = [
-          "One of the three principal vineyard houses of [[barolo|Barolo]], holding the farm at the end of the lower lane. Mistress Tressa Avenel grew up among the rows and knows every small grower and their kin by name."
-        ];
-        if (truthy(s.ba_know_garran)) {
-          out.push("Her nephew, Garran Avenel, is the designated heir to the Avenel lands and is eager to see his standing recognized.");
-        }
-        if (truthy(s.ba_know_house_wants)) {
-          out.push("While Mistress Tressa urges the village head to protect the interests of the common growers, Garran continually presses for the advancement of the Avenel name.");
-        }
-        return out;
-      },
-      see: ["barolo", "hobart_thring", "house_veyre", "house_durnell"]
     }
 
   ]);

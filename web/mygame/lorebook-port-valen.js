@@ -33,7 +33,7 @@
         "A tall, wiry human dockmaster in his early fifties with a severe hawk nose, leathery wind-bitten skin, and piercing slate-grey eyes beneath thinning iron-grey hair. He stands on an upturned cargo crate with an official brass customs badge pinned to his black oilskin longcoat, calling hull numbers down to a runner. He keeps the harbor registry: every hull is logged, and manifests are sealed with red wax before cargo moves.",
         "He is a customs official, not a Watch officer. His lamp burns in the customs tower window long after the quay shuts, while he audits the next day's tide manifests."
       ],
-      see: ["cargo_quay", "weigh_house", "port_watch", "dell"]
+      see: ["cargo_quay", "weigh_house", "port_watch_hq", "dell"]
     },
     {
       id: "maret", category: "people", title: "Maret",
@@ -830,7 +830,7 @@
         "The cargo quay runs from the taverns by the fish market toward the customs tower, and it is one long argument conducted in stamped parchment. Guild clerks in the river-serpent colors of the Gilded Scales move crate to crate with wax tablets, while Port Watch officers walk the line with swords at their hips and spears on their shoulders.",
         "Midway along it stands a long hall of grey stone under a great iron beam-scale. The registry box stands under the customs tower at its end, where the dockmaster's lamp burns in the window. Crane three, on the cargo line, takes day labor."
       ],
-      see: ["voss", "dell", "gilded_scales", "port_watch", "weigh_house"]
+      see: ["voss", "dell", "gilded_scales", "port_watch_hq", "weigh_house"]
     },
     {
       id: "weigh_house", category: "places", title: "The Weigh House",
@@ -1621,7 +1621,7 @@
       body: [
         "The north-west gate in the landward wall: thirty feet of grey blocks, with the trunk road passing through a gatehouse of two round towers. The road beyond turns north along the river cuttings toward the fork where the Grey and the Ashrun meet, with carters' yards and cheap inns outside the wall. Traffic sorts itself into three lanes under the arch: foot to the left, wheels to the right, stamped goods through the center. Watch wardens and Council toll-clerks work the lanes in shifts at every hour."
       ],
-      see: ["trunk_road", "charter_gate", "port_watch", "wagon_yard"]
+      see: ["trunk_road", "charter_gate", "port_watch_hq", "wagon_yard"]
     },
     {
       id: "wagon_yard", category: "places", title: "The Wagon Yard",
@@ -1646,7 +1646,7 @@
         "The east gate in the landward wall: newer, higher and faced in pale limestone, with a single great arch, an iron grate in the gallery above and oak leaves hung from the towers. Carved across the arch: By the Old Charter. Keep the Road Clear. Beyond it the old paved road passes pilgrim hospices and salt merchants' yards.",
         "Watch wardens and Council toll-clerks work the arch in shifts. At night one oak leaf is drawn inward and the traffic narrows beneath lanterns, but the gate remains in use."
       ],
-      see: ["trunk_road", "river_gate", "port_watch"]
+      see: ["trunk_road", "river_gate", "port_watch_hq"]
     },
     {
       id: "cathedral", category: "places", title: "The Cathedral",
@@ -1686,7 +1686,7 @@
         }
         return out;
       },
-      see: ["denna_brask", "gerrit_lund", "port_watch", "civic_heights"]
+      see: ["denna_brask", "gerrit_lund", "port_valen", "civic_heights"]
     },
     {
       id: "denna_brask", category: "people", title: "Denna Brask",
@@ -1701,7 +1701,7 @@
         ];
         return out;
       },
-      see: ["port_watch_hq", "port_watch"]
+      see: ["port_watch_hq", "port_valen"]
     },
     {
       id: "gerrit_lund", category: "people", title: "Gerrit Lund",
@@ -1833,7 +1833,7 @@
         }
         return out;
       },
-      see: ["bronner_trent", "port_watch", "varren"]
+      see: ["bronner_trent", "port_watch_hq", "varren"]
     },
     {
       id: "bronner_trent", category: "people", title: "Bronner Trent",
@@ -2142,7 +2142,7 @@
         ];
         return out;
       },
-      see: ["hiring_hall", "council", "port_watch", "middle_ward"]
+      see: ["hiring_hall", "council", "port_watch_hq", "middle_ward"]
     },
     {
       id: "magistrates_court", category: "places", title: "The Magistrates' Court",
@@ -2247,7 +2247,7 @@
         }
         return out;
       },
-      see: ["voss", "port_watch", "dredge_end", "middle_ward", "upper_wharves", "black_oath"]
+      see: ["voss", "port_watch_hq", "dredge_end", "middle_ward", "upper_wharves", "black_oath"]
     },
 
     /* ---------------------------------------------- INSTITUTIONS, LAW AND CUSTOM */
@@ -2278,7 +2278,7 @@
         }
         return out;
       },
-      see: ["gilded_scales", "civic_heights", "port_watch", "alderford", "trade_licence"]
+      see: ["gilded_scales", "civic_heights", "port_watch_hq", "alderford", "trade_licence"]
     },
     {
       id: "auction_block", category: "history", title: "The Auction Block",
@@ -2299,7 +2299,7 @@
       body: [
         "Untaxed cargo from a vessel wrecked on the outer bar, with no marker and no papers, is wreck-goods under harbor law. The crown takes the cargo and the finder takes a share. The skiff's master takes a fine, and the boat sits in the impound yard until it is paid."
       ],
-      see: ["voss", "pier", "port_watch"]
+      see: ["voss", "pier", "port_watch_hq"]
     },
     {
       id: "debtor_crews", category: "history", title: "The Debtor Crews",
