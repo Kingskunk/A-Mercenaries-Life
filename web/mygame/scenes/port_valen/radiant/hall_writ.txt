@@ -14,6 +14,7 @@
   *set wr_p_day campaign_day
   *set wr_taken_log "|"
 *if ((not(wrs_stage = "none")) and (campaign_day > wrs_until))
+  *script window.Insignia.incident(stats, stats.wrs_gov, "job_expired");
   *set wrs_stage "none"
 *script var o = window.Overworld, org = String(stats.cr_origin || ""); var p = o.writPosting ? o.writPosting(org, Number(stats.campaign_day), stats) : null; stats.wrp_on = !!p; if (p) { stats.wrp_key = org + ":" + Number(stats.campaign_day) + ":" + p.no; stats.wrp_taken = String(stats.wr_taken_log).indexOf("|" + stats.wrp_key + "|") >= 0; stats.wrp_origin = p.origin; stats.wrp_origin_name = p.originName; stats.wrp_to = p.to; stats.wrp_to_name = p.toName; stats.wrp_kind = p.kind; stats.wrp_kind_title = p.kindTitle; stats.wrp_kind_phrase = p.kindPhrase; stats.wrp_venue = p.venue; stats.wrp_comp = p.comp; stats.wrp_who = p.who; stats.wrp_trade = p.trade; stats.wrp_fee = p.fee; stats.wrp_fee_text = p.feeText; stats.wrp_bribe = p.bribe; stats.wrp_bribe_text = p.bribeText; stats.wrp_term = p.term; stats.wrp_seed = p.seed; stats.wrp_no = p.no; } else { stats.wrp_taken = false; }
 *set wrp_open ((wrp_on) and ((not(wrp_taken)) and (wrs_stage = "none")))
@@ -513,6 +514,7 @@ You round the timber stack and face ${wrs_who} (${wr_look}), caught halfway betw
       *set currency_add_amount wrs_bribe
       *gosub_scene economy currency_add
       *set wr_bribes_taken (wr_bribes_taken + 1)
+      *script window.Insignia.incident(stats, stats.wrs_gov, "writ_bribe");
       *set wrs_stage "none"
       *set currency_txn_locked true
       *set locked_currency_txn_page_id page_id
@@ -746,7 +748,7 @@ You disengage cleanly and withdraw into the open street before the scuffle draws
   *set currency_add_amount wrt_total
   *gosub_scene economy currency_add
   *set wr_dgov wrt_gov
-  *script window.Insignia.credit(stats, stats.wr_dgov);
+  *script window.Insignia.credit(stats, stats.wr_dgov, "writ");
   *set wr_served_count (wr_served_count + 1)
   *set wrs_stage "none"
   *set wrs_bonus 0

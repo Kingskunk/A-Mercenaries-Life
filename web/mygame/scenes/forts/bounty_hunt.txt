@@ -491,6 +491,7 @@ When the fire has burned low, ${bh_short} speaks across it, quiet enough not to 
 *comment Taking the bribe: the coin, and the bounty given up (the slot lets go; another hunter will have the notice). Under the lock, so a refresh pays once.
 *if (not(bh_night_locked)) or (not(locked_bh_night_page_id = page_id))
   *script var p = String(stats.bh_slot), h = String(stats[p + "held"]), rope = stats[p + "rope"] === true || stats[p + "rope"] === "true"; if (h && rope) { if (stats.has_hemp_rope === true || stats.has_hemp_rope === "true") stats.spare_hemp_rope = Number(stats.spare_hemp_rope) + 1; else stats.has_hemp_rope = true; } stats[p + "held"] = ""; stats[p + "rope"] = false; stats[p + "on"] = false; stats[p + "done"] = false;
+  *script window.Insignia.incident(stats, stats[String(stats.bh_slot) + "gov"], "bounty_bribe");
   *set currency_add_amount bh_night_bribe
   *gosub_scene economy currency_add
   *set bh_night_locked true
@@ -545,7 +546,7 @@ The purse is there, as promised. The notice for ${bh_short} fades from your disc
 
 *label bh_night_mates_give
 *if (not(bh_night_locked)) or (not(locked_bh_night_page_id = page_id))
-  *script window.Overworld.bountyLetGo(stats, String(stats.bh_slot));
+  *script window.Overworld.bountyLetGo(stats, String(stats.bh_slot), "released");
   *set bh_night_locked true
   *set locked_bh_night_page_id page_id
 *script stats.bh_seen_name = stats[String(stats.bh_slot) + "seen_name"];

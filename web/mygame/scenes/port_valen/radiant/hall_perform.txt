@@ -292,7 +292,7 @@
   *set rj_perf_stage "done"
   *if (rj_perf_origin = "pv")
     *set rj_perf_done_week rj_perf_week
-  *script var g = String(stats.rj_perf_gov || "scales"); window.Insignia.credit(stats, g);
+  *script var g = String(stats.rj_perf_gov || "scales"); window.Insignia.credit(stats, g, "perform");
   *if (rj_perf_where = "quarter")
     *set rj_pest_walkout true
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
@@ -539,6 +539,7 @@ You tell ${name_first} you will come back another night. The lute goes back into
   *set pf_p_week pf_wk
   *set pf_taken_log "|"
 *if ((rj_perf_stage = "active") and (campaign_day > rj_perf_until))
+  *script window.Insignia.incident(stats, stats.rj_perf_gov, "job_expired");
   *set rj_perf_stage "none"
 *script var org = String(stats.cr_origin || ""), O = window.Overworld, N = O && O.nodes ? O.nodes[org] : null; var ok = N && org !== "pv" && (N.kind === "town" || N.kind === "city" || (N.kind === "village" && N.wealthy)); if (!ok) { stats.pfp_on = false; stats.pfp_taken = false; } else { var day = Number(stats.campaign_day || 1), wk = Math.floor((day - 1) / 7) + 1, h = 0; for (var i = 0; i < org.length; i++) h = (h * 31 + org.charCodeAt(i)) % 997; var seed = wk + 4000 + h; var isTown = (N.kind === "town" || N.kind === "city"); var where = isTown ? "town" : "village"; var r = window.NameGen.roll(seed, 61, 100); var venue = 1; if (isTown) { if (r < 42) venue = 1; else if (r < 68) venue = 3; else if (r < 88) venue = 4; else venue = 5; } else { venue = 1; } var INNS = { af: { inn: "the Drowned Oar", keeper: "Maura", first: "Maura", sex: "f" }, tm: { inn: "the Split Pine", keeper: "Ressa Hale", first: "Ressa", sex: "f" }, lg: { inn: "the Pickled Hen", keeper: "the innkeeper", first: "the innkeeper", sex: "m" }, ht: { inn: "the Golden Press", keeper: "Renata Dray", first: "Renata", sex: "f" }, nv: { inn: "the Red Stave", keeper: "Odalie Hollowell", first: "Odalie", sex: "f" }, bm: { inn: "the Crooked Halter", keeper: "Olof", first: "Olof", sex: "m" }, ml: { inn: "the Turning Sail", keeper: "Willem Halstead", first: "Willem", sex: "m" }, mc: { inn: "the Wayfarer's Rest", keeper: "Tamsin Pike", first: "Tamsin", sex: "f" } }; var info = INNS[org] || { inn: isTown ? "the town inn" : "the village inn", keeper: "", first: "", sex: "m" }; var place = ""; if (venue === 1) { place = info.inn + ", the common room"; } else { var setting = (venue === 5) ? "quarter" : "middle_ward"; var race = window.NameGen.pickRace(seed, setting); var made = window.NameGen.make(race, "any", "marches", seed); place = made.full + (venue === 3 ? ", a private supper" : venue === 4 ? ", a wedding feast" : ", a gala"); } var no = 4100 + ((wk * 23 + h) % 680); var key = org + ":" + wk + ":" + no; stats.pfp_on = true; stats.pfp_key = key; stats.pfp_taken = String(stats.pf_taken_log || "|").indexOf("|" + key + "|") >= 0; stats.pfp_origin = org; stats.pfp_origin_name = N.name; stats.pfp_where = where; stats.pfp_venue = venue; stats.pfp_place = place; stats.pfp_inn_name = info.inn; stats.pfp_keeper = info.keeper; stats.pfp_keeper_first = info.first; stats.pfp_keeper_sex = info.sex; stats.pfp_no = no; }
 *set pfp_open ((pfp_on) and ((not(pfp_taken)) and (not(rj_perf_stage = "active"))))

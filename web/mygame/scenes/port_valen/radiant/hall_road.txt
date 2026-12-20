@@ -15,6 +15,7 @@
   *set rd_p_day campaign_day
   *set rd_taken_log "|"
 *if ((not(rds_stage = "none")) and (campaign_day > rds_until))
+  *script window.Insignia.incident(stats, stats.rds_gov, "job_expired");
   *set rds_stage "none"
 *script var o = window.Overworld, org = String(stats.cr_origin || ""); var p = o.roadPosting ? o.roadPosting(org, Number(stats.campaign_day), stats) : null; stats.rdp_on = !!p; if (p) { stats.rdp_key = org + ":" + Number(stats.campaign_day) + ":" + p.no; stats.rdp_taken = String(stats.rd_taken_log).indexOf("|" + stats.rdp_key + "|") >= 0; stats.rdp_origin = p.origin; stats.rdp_origin_name = p.originName; stats.rdp_to = p.to; stats.rdp_to_name = p.toName; stats.rdp_terrain = p.terrain; stats.rdp_miles = p.miles; stats.rdp_kind = p.kind; stats.rdp_subtype = p.subtype; stats.rdp_title = p.title; stats.rdp_action = p.action; stats.rdp_summary = p.summary; stats.rdp_fee = p.fee; stats.rdp_fee_text = p.feeText; stats.rdp_term = p.term; stats.rdp_seed = p.seed; stats.rdp_no = p.no; } else { stats.rdp_taken = false; }
 *set rdp_open ((rdp_on) and ((not(rdp_taken)) and (rds_stage = "none")))
@@ -468,7 +469,7 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
   *set currency_add_amount rds_fee
   *gosub_scene economy currency_add
   *set rd_dgov rds_gov
-  *script window.Insignia.credit(stats, stats.rd_dgov);
+  *script window.Insignia.credit(stats, stats.rd_dgov, "cart");
   *set rds_stage "none"
   *set currency_txn_locked true
   *set locked_currency_txn_page_id page_id
@@ -744,7 +745,7 @@ You break free of the scrub and put distance between yourself and the trouble. T
   *set currency_add_amount rdt_total
   *gosub_scene economy currency_add
   *set rd_dgov rds_gov
-  *script window.Insignia.credit(stats, stats.rd_dgov);
+  *script window.Insignia.credit(stats, stats.rd_dgov, stats.rds_kind === "survey" ? "survey" : "hazard");
   *set rds_stage "none"
   *set rds_bonus_fee 0
   *set currency_txn_locked true

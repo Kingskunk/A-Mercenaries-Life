@@ -825,7 +825,7 @@
       unlock: "ba_know_veyre",
       body: function (s) {
         var out = [
-          "One of the three major vineyard houses of [[barolo|Barolo]], holding the old stone manor at the crest of the hill. The house is headed by Lady Maelin Veyre, a proud widow who holds strictly to her family's honour and debts."
+          "One of the three major vineyard houses of [[barolo|Barolo]], holding the old stone manor at the crest of the hill. A gold cluster of grapes on purple marks the steps to the manor. The house is headed by Lady Maelin Veyre, a proud widow who holds strictly to her family's honour and debts."
         ];
         if (truthy(s.ba_know_lucan)) {
           out.push("Her son, Lucan Veyre, is heir to the estate and will take the stone house after her.");

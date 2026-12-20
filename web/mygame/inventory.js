@@ -543,7 +543,7 @@
     // a listener on document would never see it, since this one already stopped its propagation. Escape also closes a slot's option list first.
     dlg.addEventListener("keydown", function (ev) {
       ev.stopPropagation();
-      if (isTextTarget(ev.target)) return;
+      if (isTextTarget(ev.target) || dlg.classList.contains("reading-service")) return;
       if (view.confirm) {
         if (ev.key === "Escape") { ev.preventDefault(); view.confirm = null; render(); return; }
         if (ev.key === "Enter" && !(ev.target && ev.target.tagName === "BUTTON")) { ev.preventDefault(); doDiscard(); return; }
@@ -882,6 +882,7 @@
         '<div class="inv-detail-acts">' +
         (sel.equip && sel.equip.attune ? '<button type="button" class="inv-use" data-attune="' + (truthy(s.hearthstone_attuned) ? "break" : "attune") + '">' + (truthy(s.hearthstone_attuned) ? "Break attunement" : "Attune") + "</button>"
           : (sel.equip ? '<button type="button" class="inv-use" data-equip-sel>Equip</button>' : "")) +
+        (sel.id === "hall_insignia" ? '<button type="button" class="inv-use" data-act="service">View service record</button>' : "") +
         (sel.id === "water_jug" ? jugActionButtons(s) :
           (sel.use ? '<button type="button" class="inv-use" data-use="' + esc(sel.id) + '"' + (canUse() && !view.pending ? "" : " disabled") + ">" + esc(sel.useLabel) + "</button>" : "")) +
         "</div>";
@@ -1202,6 +1203,8 @@
   window.GameQuietRun = quietRun;   // the trade panel (trade.js) settles a market trade the same way, without a page change (2026-11-02, the user)
   // Closing the panel after a craft refreshes the page behind it, once, the way a one-shot used to on its way out (so the page's own text and options match the new time and stock).
   function onDialogClose() {
+    var pane = dlg.querySelector(".inv-service");
+    if (pane) { pane.remove(); dlg.classList.remove("reading-service"); }
     hideTip();
     if (view.dirty) { view.dirty = false; if (typeof window.returnFromStats === "function") window.returnFromStats(); }
   }
@@ -1708,6 +1711,97 @@
     }
   }
 
+  // Keep the bag mounted underneath so leaving the record restores selection and scroll.
+  function openService() {
+    var records = window.Insignia.serviceRecords(statsNow());
+    var pane = document.createElement("section");
+    pane.className = "inv-service";
+    pane.setAttribute("aria-label", "Contractor’s service record");
+    var regions = [], lastScroll = 0;
+    records.forEach(function (r) { if (regions.indexOf(r.region) < 0) regions.push(r.region); });
+    function total(key) { return records.reduce(function (sum, r) { return sum + r.totals[key]; }, 0); }
+    function title(v) { return v.charAt(0).toUpperCase() + v.slice(1); }
+    function button(id, text) { return '<button type="button" class="inv-use" data-record="' + esc(id) + '">' + text + '</button>'; }
+    hideTip();
+    pane.innerHTML = '<div class="svc-bar">' + button("exit", "‹ Back to pack") + '<h2>Service record</h2></div>' +
+      '<div class="svc-directory"><p>Recorded work · ' + total("jobs") + ' board jobs · ' + total("bounties") +
+      ' bounties · ' + total("commissions") + ' commissions</p>' +
+      '<div class="svc-filters"><input type="search" aria-label="Search authorities" placeholder="Search authorities or ranks">' +
+      '<select aria-label="Region"><option value="">All regions</option>' +
+      regions.sort().map(function (name) { return '<option>' + esc(name) + '</option>'; }).join("") + '</select>' +
+      '<select aria-label="Sort authorities"><option value="day">Recent work</option><option value="name">Name</option>' +
+      '<option value="tier">Rank</option><option value="credits">Rank credits</option></select></div>' +
+      '<p role="status"></p><div class="svc-list"></div></div><div class="svc-detail" hidden></div>';
+    var directory = pane.querySelector(".svc-directory"), detail = pane.querySelector(".svc-detail");
+    var search = pane.querySelector("input"), selects = pane.querySelectorAll("select");
+    function list() {
+      var q = search.value.trim().toLowerCase(), region = selects[0].value, sort = selects[1].value;
+      var rows = records.filter(function (r) {
+        return (!region || r.region === region) && (r.name + " " + r.rank + " " + r.region).toLowerCase().indexOf(q) >= 0;
+      }).sort(function (a, b) { return (sort === "name" ? 0 : b[sort] - a[sort]) || a.name.localeCompare(b.name); });
+      pane.querySelector('[role="status"]').textContent = !records.length ? "No authorities have registered this disc yet." :
+        rows.length ? rows.length + " of " + records.length + " registrations" : "No matches. Try another name or region.";
+      pane.querySelector(".svc-list").innerHTML = rows.map(function (r) {
+        return '<button type="button" data-record="' + esc(r.id) + '"><span><strong>' + esc(r.name) + '</strong><small>' +
+          esc(r.region) + '</small></span><span>' + esc(title(r.rank)) + '<small>Rank credits · ' + r.credits +
+          '</small></span><span aria-hidden="true">›</span></button>';
+      }).join("");
+    }
+    var current;
+    function show(r) {
+      lastScroll = pane.scrollTop;
+      current = r;
+      directory.hidden = true;
+      detail.hidden = false;
+      var progress = r.next ? '<p>Next rank · ' + esc(title(r.next)) + ' · ' + r.credits + ' / ' + r.target +
+        ' credits</p><progress aria-label="Rank credits" max="' + r.target + '" value="' + Math.min(r.credits, r.target) + '"></progress>' +
+        (r.requirement ? '<p>' + esc(r.requirement) + '</p>' : '') : '<p>Highest rank attained</p>';
+      function section(group, heading) {
+        var rows = r.sections[group].filter(function (item) { return group !== "commissions" || item.count; });
+        return '<section><h3>' + heading + ' · ' + r.totals[group] + '</h3>' + rows.map(function (item) {
+          return '<div class="svc-line"><span>' + esc(item.label) + '</span><b>' + item.count + '</b></div>';
+        }).join("") + (!rows.length ? '<p>None recorded.</p>' : '') + '</section>';
+      }
+      detail.innerHTML = button("back", "‹ All authorities") + '<h2 tabindex="-1">' + esc(r.name) + '</h2><p>' +
+        esc(r.region + " · " + title(r.rank)) + ' · Rank credits · ' + r.credits + (r.day ? ' · Last service on day ' + r.day : '') + '</p>' +
+        progress + (r.earlier ? '<p>Credits with no recorded job type · ' + r.earlier + '</p>' : '') +
+        '<div class="svc-columns"><div>' + section("jobs", "Job board") + '<p>Courier progress · ' + r.courierProgress + ' of ' +
+        r.courierSet + ' deliveries toward the next credit.</p></div><div>' + section("bounties", "Bounty board") +
+        section("commissions", "Special commissions") + '</div></div>';
+      pane.scrollTop = 0;
+      detail.querySelector("h2").focus({ preventScroll: true });
+    }
+    function back() {
+      detail.hidden = true;
+      directory.hidden = false;
+      pane.scrollTop = lastScroll;
+      pane.querySelector('[data-record="' + current.id + '"]').focus({ preventScroll: true });
+    }
+    function exit() {
+      pane.remove();
+      dlg.classList.remove("reading-service");
+      var trigger = dlg.querySelector('[data-act="service"]');
+      if (trigger) trigger.focus();
+    }
+    pane.addEventListener("input", list);
+    pane.addEventListener("change", list);
+    pane.addEventListener("click", function (e) {
+      var target = e.target.closest("[data-record]");
+      if (!target) return;
+      var id = target.getAttribute("data-record");
+      if (id === "exit") exit();
+      else if (id === "back") back();
+      else show(records.find(function (r) { return r.id === id; }));
+    });
+    pane.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); if (detail.hidden) exit(); else back(); }
+    });
+    list();
+    dlg.classList.add("reading-service");
+    dlg.appendChild(pane);
+    pane.querySelector("button").focus();
+  }
+
   function onClick(ev) {
     var t = ev.target && ev.target.closest ? ev.target.closest("[data-act], [data-cat], [data-item], [data-slot], .inv-blank[data-cell], .inv-cblank[data-ccell], [data-takeoff], [data-pop-shield], [data-attune], [data-swap-sidearm], [data-equip-sel], [data-use], [data-left], [data-citem], [data-qty], [data-qty-set], [data-xfer], [data-box], [data-craft-go], [data-craft-tab], [data-craft-mode], [data-recipe], [data-discard-step], [data-discard-go], [data-discard-cancel], [data-discard-veil]") : null;
     if (!t || !dlg.contains(t)) {
@@ -1715,6 +1809,7 @@
       return;
     }
     var act = t.getAttribute("data-act");
+    if (act === "service") return openService();
     if (act === "close") return close();
     if (act === "sort") { sortBag(); return; }
     if (t.classList.contains("inv-cblank")) { if (view.csel && containerOpen()) { var mc = view.csel; moveStowed(view.left, mc, Number(t.getAttribute("data-ccell")), false); } return; }

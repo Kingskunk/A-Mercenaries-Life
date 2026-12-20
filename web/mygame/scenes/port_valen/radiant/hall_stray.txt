@@ -13,6 +13,7 @@
   *set st_p_day campaign_day
   *set st_taken_log "|"
 *if ((not(sts_stage = "none")) and (campaign_day > sts_until))
+  *script window.Insignia.incident(stats, stats.sts_gov, "job_expired");
   *set sts_stage "none"
 *script var o = window.Overworld, org = String(stats.cr_origin || ""); var p = o.strayPosting ? o.strayPosting(org, Number(stats.campaign_day), stats) : null; stats.stp_on = !!p; if (p) { stats.stp_key = org + ":" + Number(stats.campaign_day) + ":" + p.no; stats.stp_taken = String(stats.st_taken_log).indexOf("|" + stats.stp_key + "|") >= 0; stats.stp_origin = p.origin; stats.stp_origin_name = p.originName; stats.stp_to = p.to; stats.stp_to_name = p.toName; stats.stp_terrain = p.terrain; stats.stp_kind = p.kind; stats.stp_title = p.title; stats.stp_phrase = p.phrase; stats.stp_beast = !!p.beast; stats.stp_action = p.action; stats.stp_comp = p.comp; stats.stp_owner = p.ownerRole; stats.stp_fee = p.fee; stats.stp_fee_text = p.feeText; stats.stp_term = p.term; stats.stp_seed = p.seed; stats.stp_no = p.no; } else { stats.stp_taken = false; }
 *set stp_open ((stp_on) and ((not(stp_taken)) and (sts_stage = "none")))
@@ -658,7 +659,7 @@ Inside the sheltered stone fold off the main stretch, you finally spot ${sts_phr
   *set currency_add_amount stt_total
   *gosub_scene economy currency_add
   *set st_dgov stt_gov
-  *script window.Insignia.credit(stats, stats.st_dgov);
+  *script window.Insignia.credit(stats, stats.st_dgov, "stray");
   *set st_found_count (st_found_count + 1)
   *set sts_stage "none"
   *set sts_bonus 0

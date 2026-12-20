@@ -11,6 +11,7 @@
   *set su_p_day campaign_day
   *set su_taken_log "|"
 *if ((sus_stage = "active") and (campaign_day > sus_until))
+  *script window.Insignia.incident(stats, stats.sus_gov, "job_expired");
   *set sus_stage "none"
 *script var o = window.Overworld, org = String(stats.cr_origin || ""); var p = o.supplyPosting ? o.supplyPosting(org, Number(stats.campaign_day), stats) : null; stats.sup_on = !!p; if (p) { stats.sup_key = org + ":" + Number(stats.campaign_day) + ":" + p.no; stats.sup_taken = String(stats.su_taken_log).indexOf("|" + stats.sup_key + "|") >= 0; stats.sup_origin = p.origin; stats.sup_origin_name = p.originName; stats.sup_market = p.market; stats.sup_item = p.item; stats.sup_item_name = p.itemName; stats.sup_qty = p.qty; stats.sup_reason = p.reason; stats.sup_reason_text = p.reasonText; stats.sup_fee = p.fee; stats.sup_fee_text = p.feeText; stats.sup_term = p.term; stats.sup_seed = p.seed; stats.sup_no = p.no; } else { stats.sup_taken = false; }
 *set sup_open ((sup_on) and ((not(sup_taken)) and (sus_stage = "none")))
@@ -128,7 +129,7 @@ You hold off before touching the frame. Your disc already carries an open supply
   *set currency_add_amount sud_fee
   *gosub_scene economy currency_add
   *set su_dgov sud_gov
-  *script window.Insignia.credit(stats, stats.su_dgov);
+  *script window.Insignia.credit(stats, stats.su_dgov, "supply");
   *set sus_stage "none"
   *set currency_txn_locked true
   *set locked_currency_txn_page_id page_id

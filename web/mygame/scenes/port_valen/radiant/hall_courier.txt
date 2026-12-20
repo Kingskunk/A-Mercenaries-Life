@@ -3,7 +3,7 @@
 *comment move the player anywhere: it is taken at the Hiring Hall board and delivered from the map card of the destination, so the player walks wherever and whenever they like inside the term.
 *comment
 *comment Design (the user agreed, 2026-10-11): delivery is on the OVERWORLD MAP CARD ("Deliver ..." beside the tile's other buttons, offered by overworld.txt ow_here), not inside each village, so a
-*comment new town, village or fort needs no edit here. Pay is about half a copper bit a mile with a floor; Insignia.courierDelivered counts every third delivery as one job with the authority that issued the parcel (hall_jobs_scales for the Gilded Scales, hall_jobs_gault for House Gault); a late parcel simply lapses,
+*comment new town, village or fort needs no edit here. Pay is about half a copper bit a mile with a floor; Insignia.courierDelivered counts every fifth delivery as one job with the authority that issued the parcel (hall_jobs_scales for the Gilded Scales, hall_jobs_gault for House Gault); a late parcel simply lapses,
 *comment no penalty and no message (radiant_hub.txt rh_check). Letters, sealed contracts and small parcels only: more valuable work is for the higher Insignia ranks (not built), and a posting already carries
 *comment a grade (always 1) for that.
 *comment
@@ -42,10 +42,13 @@
   *set cr_taken_log "|"
 *comment A parcel whose term has run out lets go of its slot (the same lapse radiant_hub.txt rh_check makes, so the board is right even if the hub was not visited).
 *if ((crs1_on) and (campaign_day > crs1_until))
+  *script window.Insignia.incident(stats, stats.crs1_gov, "job_expired");
   *set crs1_on false
 *if ((crs2_on) and (campaign_day > crs2_until))
+  *script window.Insignia.incident(stats, stats.crs2_gov, "job_expired");
   *set crs2_on false
 *if ((crs3_on) and (campaign_day > crs3_until))
+  *script window.Insignia.incident(stats, stats.crs3_gov, "job_expired");
   *set crs3_on false
 *gosub cr_free_slot
 *script var o = window.Overworld, G = window.NameGen, org = String(stats.cr_origin); var P = o.courierPostings(org, Number(stats.campaign_day)); for (var i = 1; i <= 3; i++) { var p = P[i - 1], k = "crp" + i + "_"; stats[k + "on"] = !!p; if (!p) continue; stats[k + "key"] = org + ":" + Number(stats.campaign_day) + ":" + i; stats[k + "taken"] = String(stats.cr_taken_log).indexOf("|" + stats[k + "key"] + "|") >= 0; var race = G.pickRace(p.seed, p.setting); var made = G.make(race, "any", p.region, p.seed); var seen = G.look(race, "any", p.seed, "clothes hands"); stats[k + "to"] = p.to; stats[k + "to_name"] = p.toName; stats[k + "place"] = p.place; stats[k + "kind"] = p.kind; stats[k + "item"] = p.item; stats[k + "miles"] = p.miles; stats[k + "fee"] = p.fee; stats[k + "fee_text"] = o.coinText(p.fee); stats[k + "term"] = p.term; stats[k + "seed"] = p.seed; stats[k + "no"] = p.no; stats[k + "who"] = made.full; stats[k + "sex"] = made.gender; stats[k + "look"] = seen.phrase; }
@@ -298,7 +301,7 @@ Then @{(cd_sex = "f") she|he} counts your fee out of a purse, and the work is do
 
 [b][💰 Paid: ${cd_fee_text}.][/b]
 *line_break
-*comment The count is 0 only on the delivery that completed a set of three (it was reset in the locked block), so this reads the same on a replay (Insignia.courierLine).
+*comment The count is 0 only on the delivery that completed a set of five (it was reset in the locked block), so this reads the same on a replay (Insignia.courierLine).
 *set cr_dgov cd_gov
 *script stats.cr_credit_line = window.Insignia.courierLine(stats, stats.cr_dgov);
 [b][🏷️ ${cr_credit_line}][/b]

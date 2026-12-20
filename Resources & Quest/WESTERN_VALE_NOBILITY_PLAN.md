@@ -35,6 +35,25 @@ The drawn map has grown since the last terrain pass: a lake and a forest now exi
 - **Fold Crossing** now occupies Oxworth's old spot, between Dunmow, Millstow, Reedmere and Verdant Way — a crossing on open grassland, named for sheepfolds rather than anything to do with the downs.
 - Oxworth's economic role (cattle/hide/fat byproducts, part of Hartwell's cluster) is unchanged; only its road neighbor is.
 
+## Arms and garrison dress (settled 2026-12-19)
+
+| House | Field | Charge |
+| --- | --- | --- |
+| Gault | Deep blue | Golden horse |
+| Reyner | Crimson | Silver hawk |
+| Falwick | Forest green | Gold stag |
+| Ferrand | Ivory | Green olive tree with three branches beneath a green bar |
+| Hollis | Ash-grey | Black heron |
+| Thorne | Black | White thorn branch |
+| Veyre | Purple | Gold cluster of grapes |
+| Rourke | Ochre | Black boar |
+| Ashdown | Rust red | White tower |
+| Penn | Dark teal | Three silver keys |
+
+The Countess holds Dennholt and Carrowmark directly. Both garrisons wear Gault blue and gold, including gate officers and escort riders. The castellan's arms appear on a personal pennant and on household retainers. Harwick Castle serves Reyner under Lord Penn. Hartwell Keep serves Falwick. Gault banners at civic Contract Boards mark the Countess's authority. A service clasp can carry the house emblem in plain brass.
+
+Western Vale command runs from Countess to viscount or Crown castellan, then castellan or knight-captain, knight-sergeant or sergeant, and men-at-arms, escort riders, warders and guards. Reserve corporal in Vale scenes for the old Meridian legions.
+
 ## The Three-Tier Ladder
 
 | Tier | Title | Holds | Answers to |
@@ -114,6 +133,7 @@ Harwick's own castellan: **Lord Aldric Penn** of Harwick Castle, Baldric's cousi
 
 - **Caldby** — hill-farming and wool, feeds Harwick's garrisons with mutton and conscripts. Plain tenants, no resident nobility; the Broadmead model. Its friction is grazing rights on the high pasture versus the levy's demand for carts and mules every muster season.
 - **Esthorpe** — a smaller hamlet on open grassland, Dennholt's rear village (one road, about 7 miles, behind the frontier castle rather than on the border itself), with a real tradition of supplying archers and scouts to House Reyner. A point of local pride rather than resentment; Esthorpe men have fought under the Reyner banner for generations and expect to be asked by name, not conscripted like strangers.
+  - **The Oxworth road.** The three-mile stone beside the Old Shearing Barn stands halfway along the six-mile road east from Esthorpe to Oxworth. Reyner’s silver hawk faces Esthorpe and Falwick’s gold stag faces Oxworth. The stone marks the boundary between the viscounties. Dennholt and Hartwell Keep use the barn for prisoner handoffs. The ride from Dennholt through Esthorpe is ten miles, and the road from the Keep through Oxworth is nine.
 - **Addercombe** — Addercombe sits in a narrow fold below Thorne Hall, where the lane bends around a walled muster yard. Cottages crowd the lower road, with apple trees and straw beehives on the slope behind them. Iron rings for the levy carts still line the yard wall, and the old storehouse opens straight onto the cobbles. When Reyner calls the muster, recruits come through to be counted and fitted out. Once they’ve marched, the yard goes back to drying apples and mending harness.
 
 House Thorne still holds the village for House Reyner. Its knight sends a handful of household men-at-arms in place of coin, as his father did before him. An old suit of armour and a faded banner hang in the hall. Below it, a retired quartermaster buys back surplus kit, patches what can still be worn, and sells it from the old levy store.

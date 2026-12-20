@@ -297,6 +297,8 @@ The caravan master does not look up. "Two hours after ${rj_escort_opens} tomorro
   *line_break
   The yard is nearly empty. The shed stands open with a few hands raking straw, and a long double rut leads out of the gate and away up the river road. A hand tells you the caravan pulled out this morning without you, and that the caravan master pays no one who was not there.
 *page_break Turn back from the empty ground…
+*if (rj_escort_stage = "active")
+  *script window.Insignia.incident(stats, stats.rj_escort_gov, "missed_departure");
 *set rj_escort_stage "none"
 *goto es_back
 
@@ -1367,7 +1369,7 @@ ${rj_escort_master} walks the length of the column, counting.
   *set rj_escort_stage "done"
   *set rj_escort_road false
   *set wait_lock_reason ""
-  *script window.Insignia.credit(stats, String(stats.rj_escort_gov));
+  *script window.Insignia.credit(stats, String(stats.rj_escort_gov), "escort");
 *if (es_fee > 0)
   *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
     *set currency_add_amount es_fee

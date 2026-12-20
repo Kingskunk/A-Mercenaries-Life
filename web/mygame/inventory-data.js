@@ -2559,11 +2559,15 @@
       weight: 0.2,
       name: "Contractor's Insignia",
       description: function (s) {
-        var registrations = insignia().registrations(s).map(function (record) { return record.government + " · " + record.rankName + " · " + record.jobs + (record.jobs === 1 ? " job" : " jobs") + " finished."; });
+        var records = insignia().registrations(s);
+        if (records.length > 2) return "A brass disc bearing your signature and " + records.length + " registrations. Read the service record for your ranks and completed work.";
+        var registrations = records.map(function (record) { return record.government + " · " + record.rankName + " · " + record.jobs + (record.jobs === 1 ? " job" : " jobs") + " finished."; });
         return "A palm-sized brass contractor's disc. The metal records your name, the terms of what you sign, and your rank with each authority that has registered you. The signature in it is yours alone." + (registrations.length ? " " + registrations.join(" ") : "");
       },
       badge: function (s) {
-        return insignia().registrations(s).map(function (record) { return record.rankName; }).join(" · ");
+        var records = insignia().registrations(s);
+        if (records.length > 2) return records.length + " authorities";
+        return records.map(function (record) { return record.rankName; }).join(" · ");
       }
     },
     {
@@ -2596,24 +2600,70 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
 (typeof window !== "undefined" ? window : global).Insignia = (function () {
   var REGISTRATIONS = {
     scales: {
-      government: "The Gilded Scales", jobs: "hall_jobs_scales", rank: "hall_insignia_rank_scales", creditVar: "cr_credit_scales", registeredVar: "hall_scales_registered",
+      region: "Valen Reach", government: "The Gilded Scales", jobs: "hall_jobs_scales", rank: "hall_insignia_rank_scales", creditVar: "cr_credit_scales", registeredVar: "hall_scales_registered",
       registered: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_scales_registered); },
       // any Insignia may take a Gilded Scales board's work: finishing the first job registers it with the Scales
       canTake: function (s) { return truthy(s.has_hall_insignia); },
       needText: "The Hall's seal marks the posting as work for a bearer of a Contractor's Insignia. Any Hiring Hall or Factor's Hall in the Valen Reach issues the disc.",
       register: function (s) { s.has_hall_insignia = true; s.hall_scales_registered = true; },
-      ladder: [{ id: "open" }, { id: "bonded", jobs: 25 }, { id: "sealed", jobs: 50, flag: "hall_scales_sealed" }, { id: "named", jobs: 80, flag: "hall_scales_named" }]
+      ladder: [{ id: "open" }, { id: "bonded", jobs: 25 }, { id: "sealed", jobs: 50, flag: "hall_scales_sealed", requirement: "Requires promotion by the Scales." }, { id: "named", jobs: 80, flag: "hall_scales_named", requirement: "Requires promotion by the Scales." }]
     },
     gault: {
-      government: "House Gault", jobs: "hall_jobs_gault", rank: "hall_insignia_rank_gault", creditVar: "cr_credit_gault", registeredVar: "hall_gault_registered",
+      region: "Western Vale", government: "House Gault", jobs: "hall_jobs_gault", rank: "hall_insignia_rank_gault", creditVar: "cr_credit_gault", registeredVar: "hall_gault_registered",
       registered: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_gault_registered); },
       // House Gault's work requires registration, Listed or above
       canTake: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_gault_registered); },
       needText: "You reach for the posting, and the counterseal at its foot marks House Gault's work. This posting requires a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered.",
       register: function (s) { s.hall_gault_registered = true; },
-      ladder: [{ id: "listed" }, { id: "proven", jobs: 20 }, { id: "vouched", jobs: 40, flag: "hall_gault_vouched" }, { id: "commissioned", jobs: 65, flag: "hall_gault_commissioned" }]
+      ladder: [{ id: "listed" }, { id: "proven", jobs: 20 }, { id: "vouched", jobs: 40, flag: "hall_gault_vouched", requirement: "A sponsor must vouch for you." }, { id: "commissioned", jobs: 65, flag: "hall_gault_commissioned", requirement: "Requires the Countess’s commission." }]
     }
   };
+  // A sparse string stat survives ChoiceScript saves and page snapshots. Read-only queries never migrate a save.
+  var SERVICE = {
+    jobs: { courier: "Courier deliveries", escort: "Caravan escorts", haul: "House moves", perform: "Performances",
+      pests: "Pest control", survey: "Road surveys", cart: "Roadside assistance", hazard: "Road hazards",
+      stray: "Lost animals", supply: "Supply orders", watch: "Night watches", writ: "Writs served" },
+    bounties: { live: "Prisoners delivered alive", dead: "Outlaws confirmed dead", beast: "Beasts hunted" },
+    commissions: { singing_tunnel: "The Singing Tunnel", the_weight_of_the_road: "The Weight of the Road",
+      one_door_too_many: "One Door Too Many", sour_casks: "The Sour Casks", bolted_mare: "The Mare on the Down",
+      bell_in_the_beans: "The Bell in the Beans", wolves_of_langston_chapter_6: "The Wolves of Langston",
+      burnt_smithy: "Sparks in the Holt", overdue_peddler: "Word of Aldis Pellam" }
+  };
+  function readLedger(s) {
+    return JSON.parse(s.hall_service || "{}");
+  }
+  function record(s, id, kind, earnsCredit) {
+    var ledger = readLedger(s), row = ledger[id] || { counts: {}, credits: 0 };
+    row.counts[kind] = (row.counts[kind] || 0) + 1;
+    if (earnsCredit) row.credits++;
+    row.day = Number(s.campaign_day) || 0;
+    ledger[id] = row;
+    s.hall_service = JSON.stringify(ledger);
+  }
+  function service(s, id, ledger) {
+    if (!Object.prototype.hasOwnProperty.call(REGISTRATIONS, id)) return null;
+    var reg = REGISTRATIONS[id], rank = rankOf(s, id);
+    if (rank === "none") return null;
+    var row = (ledger || readLedger(s))[id] || {}, counts = row.counts || {};
+    var index = reg.ladder.findIndex(function (r) { return r.id === rank; });
+    var next = reg.ladder[index + 1], credits = jobsOf(s, id);
+    var result = { id: id, name: reg.government, region: reg.region, rank: rank, tier: index,
+      credits: credits, earlier: Math.max(0, credits - (row.credits || 0)), day: row.day || 0,
+      courierProgress: Number(s[reg.creditVar]) || 0, courierSet: COURIER_SET,
+      next: next && next.id, target: next && next.jobs,
+      requirement: next && next.flag && !truthy(s[next.flag]) ? next.requirement : "",
+      totals: {}, sections: {} };
+    Object.keys(SERVICE).forEach(function (group) {
+      result.totals[group] = 0;
+      result.sections[group] = Object.keys(SERVICE[group]).map(function (key) {
+        var count = counts[key] || 0;
+        result.totals[group] += count;
+        result.totals[key] = count;
+        return { label: SERVICE[group][key], count: count };
+      });
+    });
+    return result;
+  }
   function jobsOf(s, id) { return Number(s[REGISTRATIONS[id].jobs]) || 0; }
   function rankOf(s, id) {
     var registration = REGISTRATIONS[id], rank = "none";
@@ -2630,6 +2680,30 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
   function registrationOf(id) { return REGISTRATIONS[id] || REGISTRATIONS.scales; }   // anything unknown is a Gilded Scales job, as every job was before the Vale
   var COURIER_SET = 5;   // deliveries that count as one finished job with the issuing authority
   return {
+    // Only the author knows about these events. The public service APIs never return them.
+    incident: function (s, id, event) {
+      if (!Object.prototype.hasOwnProperty.call(REGISTRATIONS, id)) return;
+      var data = JSON.parse(s.hall_incidents || "{}"), row = data[id] || {};
+      row[event] = (row[event] || 0) + 1;
+      data[id] = row;
+      s.hall_incidents = JSON.stringify(data);
+    },
+    incidentCount: function (s, id, event) {
+      var row = JSON.parse(s.hall_incidents || "{}")[id];
+      return row && typeof row[event] === "number" ? row[event] : 0;
+    },
+    serviceCount: function (s, id, kind) {
+      var entry = service(s, id);
+      return entry && typeof entry.totals[kind] === "number" ? entry.totals[kind] : 0;
+    },
+    serviceRecords: function (s) {
+      var ledger = readLedger(s);
+      return Object.keys(REGISTRATIONS).map(function (id) { return service(s, id, ledger); }).filter(Boolean);
+    },
+    bountyPaid: function (s, id, slot) {
+      var prefix = "bty" + slot + "_";
+      this.credit(s, id, truthy(s[prefix + "beast"]) ? "beast" : truthy(s[prefix + "alive"]) ? "live" : "dead");
+    },
     registrations: function (s) {
       var out = [];
       for (var id in REGISTRATIONS) {
@@ -2656,7 +2730,8 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
     line: function (s, id) { var p = registrationOf(id), n = Number(s[p.jobs]) || 0; return "Insignia · " + p.government + " · " + n + (n === 1 ? " job" : " jobs") + " finished"; },
     courierDelivered: function (s, id) {
       var p = registrationOf(id), key = Object.keys(REGISTRATIONS).filter(function (k) { return REGISTRATIONS[k] === p; })[0], c = (Number(s[p.creditVar]) || 0) + 1;
-      if (c >= COURIER_SET) { s[p.creditVar] = 0; this.credit(s, key); } else s[p.creditVar] = c;
+      if (c >= COURIER_SET) { s[p.creditVar] = 0; this.credit(s, key, "courier"); }
+      else { s[p.creditVar] = c; record(s, key, "courier", false); }
     },
     courierLine: function (s, id) {
       var p = registrationOf(id), c = Number(s[p.creditVar]) || 0;
@@ -2668,7 +2743,8 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
     // finishing a job registers the player with the employer if needed and records the job;
     // crossing into Rank 2 updates quests_finished immediately so refresh checks stay identical
     // on pages that ran advance_time before crediting the Insignia.
-    credit: function (s, id) {
+    credit: function (s, id, kind) {
+      if (kind) record(s, id, kind, true);
       var prev = rankOf(s, id);
       if (!REGISTRATIONS[id].registered(s)) REGISTRATIONS[id].register(s);
       s[REGISTRATIONS[id].jobs] = jobsOf(s, id) + 1;

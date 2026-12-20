@@ -663,7 +663,7 @@
   var terrainFallback = {
     camp_forest: "forest", camp_hill_road: "hills", camp_moor: "hills", camp_marsh: "marsh",
     camp_plains: "plains", camp_reach_road: "road", camp_vale_road: "road",
-    the_brackwater_marshes: "marsh", the_chalk_plains: "plains",
+    the_brackwater_marshes: "marsh", the_chalk_plains: "plains", esthorpe_shearing_barn: "plains",
     the_river_road: "hills", the_high_grey_road: "hills", the_northwest_road: "road",
     the_downs_road: "road", the_west_downs_road: "road", fold_crossing: "road",
     verdant_way: "road", mossy_road: "road", maple_turn: "road"

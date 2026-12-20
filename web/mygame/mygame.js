@@ -2479,6 +2479,8 @@ stats = {
  "camp_arrive": "",
  "camp_arrive_page": "0",
  "camp_left": "",
+ "hall_service": "{}",
+ "hall_incidents": "{}",
  "has_hall_insignia": "false",
  "hall_scales_registered": "false",
  "hall_insignia_rank_scales": "none",

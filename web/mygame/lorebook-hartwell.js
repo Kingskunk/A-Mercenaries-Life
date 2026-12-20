@@ -48,13 +48,13 @@
           out.push("Hartwell Market spreads across a cobbled square off the main street under timber-and-canvas bays, where town merchants weigh out pressed olive oil, grain, hides, wool, and provisions beneath House Falwick's iron beam-scale.");
         }
         if (truthy(s.ht_terrace_seen)) {
-          out.push("Stonehouse Lane climbs quietly beneath the outer wall of Hartwell Keep, lined with walled limestone townhouses including Ferrand House and the dark-shuttered carriage gate of Rourke House.");
+          out.push("Stonehouse Lane climbs quietly beneath the outer wall of Hartwell Keep, lined with walled limestone townhouses including Ferrand House and the dark-shuttered carriage gate of Rourke House. Rourke bears a black boar on ochre.");
         }
         if (truthy(s.ht_keep_seen)) {
           if (truthy(s.met_ht_captain)) {
             out.push("Hartwell Keep crowns the upper town wall behind twin limestone drum-towers and an iron gate-grille watched by [[rowland_shaw|Knight-Captain Rowland Shaw]] and House Falwick's forest-green and gold garrison.");
           } else {
-            out.push("Hartwell Keep crowns the upper town wall behind twin limestone drum-towers and an iron gate-grille flying House Falwick's forest-green and gold standard beside House Gault's blue banner.");
+            out.push("Hartwell Keep crowns the upper town wall behind twin limestone drum-towers and an iron gate-grille flying House Falwick's gold stag on forest green beside House Gault's blue banner.");
           }
         }
         if (truthy(s.met_osbert)) {
@@ -328,7 +328,7 @@
       unlock: "met_house_ferrand",
       body: function (s) {
         var out = [
-          "The noble house that owns the estate at [[palmcote|Palmcote]]: the large grey stone house behind the high wall at the crest, the olive terraces, the leases and the pressing house above the yard. Their estate steward runs it, with a bailiff over the weighing yard. Most villagers call the estate simply the big house, though its burned olive-tree crest sits on every yard cart, lease and scale box."
+          "The noble house that owns the estate at [[palmcote|Palmcote]]: the large grey stone house behind the high wall at the crest, the olive terraces, the leases and the pressing house above the yard. Their arms show a green olive tree with three branches beneath a green bar on ivory. Their estate steward runs it, with a bailiff over the weighing yard. Most villagers call the estate simply the big house, though its burned olive-tree crest sits on every yard cart, lease and scale box."
         ];
         if (s.pc_sw_ending === "exposed") {
           out.push("After Bailiff Kelm's rigged weights were exposed before [[nora_greer|Nora Greer]], the estate steward paid Hartwell's fine quietly and sent down a new man to work the scale.");

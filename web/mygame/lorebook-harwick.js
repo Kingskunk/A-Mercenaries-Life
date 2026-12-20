@@ -78,7 +78,7 @@
       unlock: "met_es_head",
       body: function (s) {
         var out = [
-          "The village head of [[esthorpe|Esthorpe]], a spare, straight-backed human man in his early sixties with a sun-lined face, cropped iron-grey hair, and a pale scar pulling across the joint of his left thumb. Wearing a mended dark-green wool vest with a brass Reyner service clasp pinned at his collar, he works from the front trestle table in the Gathering Hall beneath Esthorpe's parchment Muster Roll."
+          "The village head of [[esthorpe|Esthorpe]], a spare, straight-backed human man in his early sixties with a sun-lined face, cropped iron-grey hair, and a pale scar pulling across the joint of his left thumb. Wearing a mended dark-green wool vest with a brass Reyner service clasp shaped like a hawk pinned at his collar, he works from the front trestle table in the Gathering Hall beneath Esthorpe's parchment Muster Roll."
         ];
         if (truthy(s.eth_gh_asked_village)) {
           out.push("He describes Esthorpe as a plain, proud hamlet under Viscount Baldric Reyner of Harwick: raising eggs, poultry, and goose feathers for the road while answering Harwick's summons by name off the family Muster Roll rather than like strangers.");
@@ -258,7 +258,7 @@
           "The reeve of [[addercombe|Addercombe]], a composed human woman in her late forties with dark hair threaded with silver tied back in a knot, steady grey eyes, weathered hands, and a plain wool shawl over dark linen. She works from the nearer trestle table in The Reeve's Hall beside a locked oak chest."
         ];
         if (truthy(s.adc_rh_asked_manor)) {
-          out.push("She explains that Addercombe is a true manor held from Viscount Baldric Reyner by knight-service under Sir Gervase Thorne, whose court sits at Thorne Hall for rents and field disputes. Each autumn after the apple harvest, the cottage householders name a reeve by show of hands and Sir Gervase confirms the choice.");
+          out.push("She explains that Addercombe is a true manor held from Viscount Baldric Reyner by knight-service under Sir Gervase Thorne, whose court sits at Thorne Hall for rents and field disputes. The white thorn branch on black at the manor drive is the mark of House Thorne. Each autumn after the apple harvest, the cottage householders name a reeve by show of hands and Sir Gervase confirms the choice.");
         }
         if (truthy(s.adc_rh_asked_post)) {
           out.push("In her sixth year as reeve, she records every bushel and every man muster season takes from the cottages and raises those costs at Thorne Hall's court rather than going over Sir Gervase's head to Harwick. Toby Barker, pulled into Carrowmark's garrison and never returned, sits at the top of her sheet.");
@@ -291,7 +291,7 @@
           out.push("Opposite the wagon stand sits The Pick and Bridle, a squat stone taproom run by retired dwarven stone-dresser [[otis_harrow|Otis Harrow]], serving mutton potage, dark upland ale, and dry upstairs rooms to limestone carters, off-duty escort riders, and visiting bounty hunters.");
         }
         if (truthy(s.dnh_gate_seen)) {
-          out.push("At the top of the cobbled ramp, Dennholt Castle Gate mounts House Gault's blue golden-horse banner beside Lady Perrin Hollis's ash-grey pennant. A shingle-hooded bounty board bolted beside the guardroom window posts Western Vale warrants for contractors registered in the Vale, overseen by gatehouse watch officer [[merek_corbett|Sergeant Merek Corbett]].");
+          out.push("At the top of the cobbled ramp, Dennholt Castle Gate mounts House Gault's golden horse on deep blue beside Lady Perrin Hollis's black heron on ash-grey. The garrison wears the Countess's blue and gold. A shingle-hooded bounty board bolted beside the guardroom window posts Western Vale warrants for contractors registered in the Vale, overseen by gatehouse watch officer [[merek_corbett|Sergeant Merek Corbett]].");
         }
         return out;
       },
@@ -334,7 +334,7 @@
       unlock: "met_corbett",
       body: function (s) {
         var out = [
-          "The lean, weathered gatehouse sergeant at [[dennholt|Dennholt Castle Gate]], in his forties, wearing a scuffed mail shirt under an ash-grey tabard stitched with House Gault's blue horse at the shoulder. He oversees the gate watch and pays out completed Western Vale bounties at the guardroom window."
+          "The lean, weathered gatehouse sergeant at [[dennholt|Dennholt Castle Gate]], in his forties, wearing a scuffed mail shirt under a deep-blue tabard with House Gault's golden horse stitched at the shoulder. He oversees the gate watch and pays out completed Western Vale bounties at the guardroom window."
         ];
         if (truthy(s.dnh_gt_asked_castle)) {
           out.push("He notes that while Carrowmark guards Iron Gap, Dennholt watches rough goat-track and smuggler country; Countess Avelina turned the fort to double use by sending convicted hands to cut building limestone so the garrison pays for its own grain.");
@@ -581,7 +581,7 @@
           out.push("Thwaite's Forge stands in a yard off the market square, run by [[ivo_thwaite|Ivo Thwaite]]. He makes plain levy work: pikes and halberds, iron skullcaps, shields, ring mail and tools, and he shoes the castle's horses.");
         }
         if (truthy(s.hk_castle_seen)) {
-          out.push("Harwick Castle stands on its own crag above the upper wall, older and bigger than any keep in the Vale and patched in newer stone, with one tower bricked up. Its gate is held by [[ralf_cotter|Sergeant Ralf Cotter]] for the castellan, Lord Aldric Penn. Petitions go through Harwick Hall, not the gate. The Western Vale's wanted notices hang beside the arch, and bounties are paid out there by day and through the postern wicket by night.");
+          out.push("Harwick Castle stands on its own crag above the upper wall, older and bigger than any keep in the Vale and patched in newer stone, with one tower bricked up. A silver hawk on crimson flies over the gate for House Reyner. The smaller pennant bears three silver keys on dark teal for House Penn. The gate is held by [[ralf_cotter|Sergeant Ralf Cotter]] for the castellan, Lord Aldric Penn. Petitions go through Harwick Hall, not the gate. The Western Vale's wanted notices hang beside the arch, and bounties are paid out there by day and through the postern wicket by night.");
         }
         if (truthy(s.hk_arena_seen)) {
           out.push("Below the castle crag lies the old arena, a ring of worn stone tiers that the Viscount's grandfather built for tourneys when House Reyner was rich. [[royce_bellamy|Royce Bellamy]] runs it now. The castle's sergeants try their recruits there, anyone may fight a bout for a small purse once a day, and once a season, outside winter, the town fills the tiers for a tournament.");

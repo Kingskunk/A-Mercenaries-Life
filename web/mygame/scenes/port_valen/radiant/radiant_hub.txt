@@ -17,29 +17,41 @@
 *comment (the board's pool puts a fresh posting up in its own time). Each job's lapse goes here, one line each.
 *label rh_check
 *if ((rj_pest_stage = "active") and (campaign_day > rj_pest_until))
+  *script window.Insignia.incident(stats, stats.rj_pest_gov, "job_expired");
   *set rj_pest_stage "none"
 *if ((rj_haul_stage = "active") and (campaign_day > rj_haul_until))
+  *script window.Insignia.incident(stats, "scales", "job_expired");
   *set rj_haul_stage "none"
 *if ((rj_watch_stage = "active") and (campaign_day > rj_watch_until))
+  *script window.Insignia.incident(stats, "scales", "job_expired");
   *set rj_watch_stage "none"
 *if ((rj_perf_stage = "active") and (campaign_day > rj_perf_until))
+  *script window.Insignia.incident(stats, stats.rj_perf_gov, "job_expired");
   *set rj_perf_stage "none"
 *if (((rj_escort_stage = "active") and (campaign_day > rj_escort_until)) and (not(rj_escort_road)))
+  *script window.Insignia.incident(stats, stats.rj_escort_gov, "job_expired");
   *set rj_escort_stage "none"
 *comment The courier's satchel (hall_courier.txt): a parcel past its term lets go of its slot, silently, like every job.
 *if ((crs1_on) and (campaign_day > crs1_until))
+  *script window.Insignia.incident(stats, stats.crs1_gov, "job_expired");
   *set crs1_on false
 *if ((crs2_on) and (campaign_day > crs2_until))
+  *script window.Insignia.incident(stats, stats.crs2_gov, "job_expired");
   *set crs2_on false
 *if ((crs3_on) and (campaign_day > crs3_until))
+  *script window.Insignia.incident(stats, stats.crs3_gov, "job_expired");
   *set crs3_on false
 *if ((not(rds_stage = "none")) and (campaign_day > rds_until))
+  *script window.Insignia.incident(stats, stats.rds_gov, "job_expired");
   *set rds_stage "none"
 *if ((sus_stage = "active") and (campaign_day > sus_until))
+  *script window.Insignia.incident(stats, stats.sus_gov, "job_expired");
   *set sus_stage "none"
 *if ((not(wrs_stage = "none")) and (campaign_day > wrs_until))
+  *script window.Insignia.incident(stats, stats.wrs_gov, "job_expired");
   *set wrs_stage "none"
 *if ((not(sts_stage = "none")) and (campaign_day > sts_until))
+  *script window.Insignia.incident(stats, stats.sts_gov, "job_expired");
   *set sts_stage "none"
 *set rj_has_job false
 *if ((crs1_on) or ((crs2_on) or (crs3_on)))

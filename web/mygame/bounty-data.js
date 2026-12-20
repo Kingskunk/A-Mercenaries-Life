@@ -691,7 +691,8 @@
   }
   // A prisoner gets away (a cut rope at camp, a slipped knot in the night, mates who came for them): the slot lets go of done and alive and of the alive pay, and the quarry moves on to a
   // new sighting like any escape (bountyMove), so the bounty can be hunted again.
-  function bountyLetGo(stats, p) {
+  function bountyLetGo(stats, p, reason) {
+    if (root.Insignia && stats[p + "held"]) root.Insignia.incident(stats, stats[p + "gov"], reason || "escaped");
     var m = bountyMove(String(stats[p + "region"]), String(stats[p + "quarry"]), String(stats[p + "area"]), stats[p + "seed"], Number(stats.campaign_day));
     if (m) { stats[p + "area"] = m.area; stats[p + "area_name"] = m.areaName; stats[p + "seen"] = m.seen; stats[p + "seen_name"] = m.seenName; }
     stats[p + "held"] = ""; stats[p + "done"] = false; stats[p + "alive"] = false; stats[p + "found"] = false; stats[p + "lead"] = false; stats[p + "asked"] = false;
