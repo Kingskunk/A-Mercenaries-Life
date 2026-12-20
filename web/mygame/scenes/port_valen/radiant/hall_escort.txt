@@ -84,6 +84,7 @@
 *comment ── What a yard is doing for this visit, for the yard es_start names. Sets es_lot_state: "offer" (a line is making up and the player has not signed), "waiting" (signed, the line pulls out tomorrow), "muster"
 *comment (signed, the pull-out is this morning and the player is in time), "gone" (signed, and the line pulled out without them) or "idle" (nothing is making up). One copy for every yard (it used to be pasted into each). ──
 *label es_lot_state
+*gosub_scene port_valen/radiant/radiant_hub rh_check
 *set es_lot_state "idle"
 *if (((rj_escort_stage = "active") and (rj_escort_from = es_start)) and (campaign_day < rj_escort_until))
   *set es_lot_state "waiting"
@@ -1379,8 +1380,11 @@ ${rj_escort_master} walks the length of the column, counting.
 
   [b][💰 Paid by ${rj_escort_master}: ${es_fee_text}.][/b]
   *line_break
-*script stats.es_credit_line = window.Insignia.line(stats, String(stats.rj_escort_gov));
-[b][🏷️ ${es_credit_line}][/b]
+*script stats.es_credit_line = window.Insignia.canTake(stats, stats.rj_escort_gov) ? window.Insignia.line(stats, stats.rj_escort_gov) : "";
+*if (es_credit_line != "")
+  [b][🏷️ ${es_credit_line}][/b]
+*else
+  The wagon master enters your name in the ledger and signs off on the journey.
 *page_break Walk on…
 *set ow_pos rj_escort_to
 *set ow_on false
