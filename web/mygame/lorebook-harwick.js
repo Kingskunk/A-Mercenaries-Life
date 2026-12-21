@@ -260,10 +260,10 @@
           "The wiry, dry-humored human innkeeper of The [[addercombe|Old Stirrup]] in her early fifties, with sun-freckled cheeks, silver-streaked brown hair pinned under a plain linen cap, and a heavy wool apron."
         ];
         if (truthy(s.adc_os_asked_village)) {
-          out.push("She sees Addercombe swing between quiet orchard months and muster season, when Harwick recruits fill her benches and hayloft while the cottages feed the road. She still remembers Toby Barker, whose widowed mother down the lane received only his belt-knife and a three-line note from Carrowmark.");
+          out.push("She sees Addercombe swing between quiet orchard months and muster season, when Harwick recruits fill her benches and hayloft while the cottages feed the road. She still remembers Toby Barker, whose widowed mother down the street received only his belt-knife and a three-line note from Carrowmark.");
         }
         if (truthy(s.adc_os_asked_self)) {
-          out.push("Her late husband Tom was a wheelwright who spent thirty years mending levy carts and orchard wagons across the lane. When he died six winters ago, she nailed his iron wagon-hub bracket over the hearth and ran the taproom on her own.");
+          out.push("Her late husband Tom was a wheelwright who spent thirty years mending levy carts and orchard wagons across the street. When he died six winters ago, she nailed his iron wagon-hub bracket over the hearth and ran the taproom on her own.");
         }
         if (truthy(s.adc_os_asked_cider)) {
           out.push("She presses hard cider from lower-slope windfalls, settles Thorne Hall's muster tabs with the old levy store in apples, firewood, and patched silver, and notes that Elinor Thorne always pays for her own mug in coin after sparring up in the yard.");

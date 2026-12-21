@@ -599,7 +599,7 @@
       },
       goal: function (s) {
         var st = Number(s.ba_sc_stage) || 0;
-        if (st === 1) return "Follow the broad cart lane off Barolo's Vineyard Roads to Durnell Yard.";
+        if (st === 1) return "Follow the cart road off Barolo's Vineyard Roads to Durnell Yard.";
         if (st === 2) return "Gather leads in Barolo or watch for the night handoff along the broad lane at dusk or night.";
         if (st === 3) return "Report back to Margot Durnell at Durnell Yard.";
         return "Find out why House Durnell's reserve wine casks are turning to vinegar.";
@@ -983,7 +983,7 @@
       },
       goal: function (s) {
         if (truthy(s.dv_rudge_found) || truthy(s.dv_fountain_traced)) {
-          return "Go to Harbor Quayside at dusk or night and slip into the quayside lane beside Rudge & Sons (or finish any remaining leads first).";
+          return "Go to Harbor Quayside at dusk or night and slip into the quayside street beside Rudge & Sons (or finish any remaining leads first).";
         }
         if (!truthy(s.dv_lead_wharf_done) && !truthy(s.dv_lead_fountain_done)) {
           return "Trace the knotted brass wrist cord at Cargo Quay by day, or check the lion fountain in Conduit Square at dusk or night.";

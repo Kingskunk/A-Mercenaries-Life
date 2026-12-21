@@ -28,7 +28,7 @@
 *if ((time_period = "Dusk") or (time_period = "Night"))
   *set vr_watch_ready true
 *if ((ba_sc_stage = 2) and (not(vr_watch_ready)))
-  Durnell's workers can still see clear across the lane. You can follow another lead or use Wait here until dusk.
+  Durnell's workers can still see clear across the road. You can follow another lead or use Wait here until dusk.
 *if ((ba_sc_finished) and (ba_durnell_open))
   *gosub_scene Langston/barolo/durnell_yard ba_dy_hours
 
@@ -37,16 +37,16 @@
 *comment back-choice: ok while no quest or estate options are open, this page describes the roads themselves.
 *choice
   *if (ba_sc_stage = 1)
-    # Follow the broad cart lane to Durnell Yard. [~10 min]
+    # Follow the cart road to Durnell Yard. [~10 min]
       *goto_scene Langston/barolo/sour_casks ba_sc_yard
   *if ((ba_sc_stage = 2) and (not(ba_sc_tried_lane)))
     # Trace the cart tracks behind Durnell's back cellar door. [~15 min]
       *goto_scene Langston/barolo/sour_casks ba_sc_lead_lane_scene
   *if ((ba_sc_stage = 2) and (vr_watch_ready))
-    # Watch for the night handoff along the broad lane. [~45 min]
+    # Watch for the night handoff along the cart road. [~45 min]
       *goto_scene Langston/barolo/sour_casks ba_sc_night
   *if (((ba_sc_finished) and (ba_durnell_open)) and (ba_ok_durnell))
-    # [b]Durnell Yard[/b]: walk along the broad cart lane to Margot Durnell's estate yard. [~10 min]
+    # [b]Durnell Yard[/b]: walk along the cart road to Margot Durnell's estate yard. [~10 min]
       *goto_scene Langston/barolo/durnell_yard ba_dy
   *if (((ba_sc_finished) and (ba_durnell_open)) and (not(ba_ok_durnell)))
     # [b]Durnell Yard[/b]: ${ba_durnell_closed_reason}.
@@ -70,9 +70,9 @@
 *if (vr_first)
   Just above the last houses the ground opens into vineyards, and they cover everything in sight. The vines run in long, curving lines across the slope, each one a knotted trunk as thick as a wrist with its canes tied along wires strung between wooden posts. On the steeper ground the lines step down in terraces held up by walls of fitted stone. Between the lines the soil shows pale and crumbly, with grass and small flowers along the edges, and nearly every strip has its own little hut for tools and baskets.
 
-  Three lanes leave a stone trough at the edge of the village and run out among the plots: a stepped road up the hill, a broad rutted lane along the slope, and a narrow track between hedges lower down. Footpaths cut across the strips between them. The air smells of earth and leaf.
+  Three ways leave a stone trough at the edge of the village and run out among the plots: a stepped road up the hill, a broad rutted cart road along the slope, and a narrow track between hedges lower down. Footpaths cut across the strips between them. The air smells of earth and leaf.
 *else
-  The vineyards cover the slope in long, curving lines of vines on wires, stepped into terraces where the ground steepens. Three lanes leave the trough at the village edge and run out among them, with footpaths cutting across the plots between.
+  The vineyards cover the slope in long, curving lines of vines on wires, stepped into terraces where the ground steepens. Three ways leave the trough at the village edge and run out among them, with footpaths cutting across the plots between.
 *if (current_season = "Spring")
   Pale green leaves are unfurling along every cane, and the first shoots reach for the wires.
 *elseif (current_season = "Summer")
@@ -86,7 +86,7 @@
 *comment ── LAYER 2: SKY ── Open ground, so the weather is felt in full. Weather and light only, then the ground's memory of recent weather.
 *label ba_vr_sky
 *if (weather = "Rain")
-  Rain runs down the terrace walls in thin sheets and fills the ruts of the broad lane.
+  Rain runs down the terrace walls in thin sheets and fills the ruts of the cart road.
 *elseif (weather = "Storm")
   Wind tears along the slope and bends the vines hard over, and rain stings across the open lanes.
 *elseif (weather = "Fog")
@@ -109,7 +109,7 @@
     Flat grey light lies over the slope and picks out the lines of the walls and vines.
 
 *if ((ground_state = "sodden") and (not(weather_wet)))
-  The ruts of the broad lane still hold water, and the footpaths through the vines are slick with mud.
+  The ruts of the cart road still hold water, and the footpaths through the vines are slick with mud.
 *elseif ((ground_state = "wet") and (not(weather_wet)))
   The terrace walls are dark with damp, and the footpaths are soft underfoot.
 *return
@@ -117,7 +117,7 @@
 *comment ── LAYER 3: STREET ── Who is about. Daytime work follows the season; the vignette follows the clock.
 *label ba_vr_street
 *if ((street_life = "empty") and (not(vr_night)))
-  The slope is empty and the broad lane lies bare. Every gate along the lower track is shut against the weather.
+  The slope is empty and the cart road lies bare. Every gate along the lower track is shut against the weather.
   *return
 *if (vr_night)
   *if (vr_vignette = 1)
@@ -129,22 +129,22 @@
   *elseif (vr_vignette = 4)
     Wind runs through the vines with a long, dry rustle.
   *elseif (vr_vignette = 5)
-    A cart rolls a long way off on the broad lane and fades.
+    A cart rolls a long way off on the cart road and fades.
   *else
     A pale light moves behind a hedge on the lower track and goes out.
   *return
 *if (time_period = "Dusk")
-  Workers come down from the slope in twos and threes, tools on their shoulders, and a cart groans down the broad lane under a heavy load.
+  Workers come down from the slope in twos and threes, tools on their shoulders, and a cart groans down the road under a heavy load.
   *return
 *if (day_of_week = "Hallowday")
-  The slope is quiet for the rest day. A few walkers in their better clothes stroll the terrace steps, and the broad lane is empty.
+  The slope is quiet for the rest day. A few walkers in their better clothes stroll the terrace steps, and the cart road is empty.
   *return
 *if (current_season = "Spring")
   Workers move along the lines tying young shoots to the wires.
 *elseif (current_season = "Summer")
   Workers move along the vines trimming leaves back from the heavy bunches.
 *elseif (current_season = "Autumn")
-  Pickers work the vines with baskets on their backs, and loaded carts jolt down the broad lane.
+  Pickers work the vines with baskets on their backs, and loaded carts jolt down the road.
 *else
   Workers in thick coats prune the vines and heap the cuttings between the lines.
 *if (vr_vignette = 1)
@@ -156,7 +156,7 @@
 *elseif (vr_vignette = 4)
   Voices carry across the terraces from somewhere above, too far off to make out.
 *elseif (vr_vignette = 5)
-  A cart of baskets jolts down the broad lane toward the village.
+  A cart of baskets jolts down the road toward the village.
 *else
   Bees work the hedge beside the lower track, loud in the stillness.
 *return

@@ -92,18 +92,18 @@
 *gosub ox_header
 *if (ox_first_arrival)
   *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
-    The cattle lane widens off the open down between split-rail cattle pens, leading toward low roofs and a few tallow-lit windows. Somewhere behind the dark hurdles a beast shifts and snorts in the straw.
+    The drove road widens off the open down between split-rail cattle pens, leading toward low roofs and a few tallow-lit windows. Somewhere behind the dark hurdles a beast shifts and snorts in the straw.
   *elseif (time_period = "Dusk")
-    The cattle lane widens between heavy timber pens as the light fails, cattle lowing behind the hurdles while smoke rises from low stone chimneys ahead.
+    The drove road widens between heavy timber pens as the light fails, cattle lowing behind the hurdles while smoke rises from low stone chimneys ahead.
   *else
-    The road widens off the open down into a broad, trampled cattle lane bordered by heavy timber cattle pens, leading straight into a cluster of low stone-and-thatch roofs.
+    The road widens off the open down into a broad, trampled drove road bordered by heavy timber cattle pens, leading straight into a cluster of low stone-and-thatch roofs.
 *else
   *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
-    You follow the dark cattle lane between the pens toward the lit inn windows.
+    You follow the dark drove road between the pens toward the lit inn windows.
   *elseif (time_period = "Dusk")
-    You come in along the cattle lane as the herds settle behind the hurdles for the night.
+    You come in along the drove road as the herds settle behind the hurdles for the night.
   *else
-    You follow the worn cattle lane between the cattle pens into Oxworth.
+    You follow the worn drove road between the cattle pens into Oxworth.
 *gosub ox_layers
 *goto ox_menu
 
@@ -134,11 +134,11 @@
 *gosub ox_enter
 *gosub ox_header
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
-  You come back out into the cattle lane, and the village lies quiet around the pens.
+  You come back out onto the drove road, and the village lies quiet around the pens.
 *elseif (time_period = "Dusk")
-  You step back into the cattle lane as evening settles over the pens.
+  You step back into the street as evening settles over the pens.
 *else
-  You come back out into Oxworth's cattle lane.
+  You come back out among Oxworth's cattle pens.
 *goto ox_menu
 
 *label ox_menu
@@ -189,11 +189,11 @@
 *comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
 *label ox_place
 *if (ox_first_hub)
-  Oxworth sits squat on the open down, built around a wide, rutted cattle lane rather than a tidy green. Heavy split-rail cattle pens flank both approaches to the village, their turf worn down to packed earth and straw, with broad timber gates and stone troughs along the fence lines. Low cottages of rough fieldstone and dark timber huddle under deep thatch against the downs wind, each with a stout chimney and a small walled yard.
+  Oxworth sits squat on the open down, built around a wide, rutted drove road rather than a tidy green. Heavy split-rail cattle pens flank both approaches to the village, their turf worn down to packed earth and straw, with broad timber gates and stone troughs along the fence lines. Low cottages of rough fieldstone and dark timber huddle under deep thatch against the downs wind, each with a stout chimney and a small walled yard.
 
-  At the head of the lane stands a timber-and-turf hall with a mud-scraped porch and a wide notice board nailed beneath its eaves. Across the trampled yard beside the main pens, open trestles, butcher's blocks and an iron beam-scale sit under canvas awnings, while a long salting shed with brick rendering flues and stacked salt-casks backs onto the outer hurdles. Near the crossroads, a low stone inn hangs a carved wooden yoke and horn from an iron bracket above its door. Wood smoke, damp hide, brine and warm cattle hang heavy in the air.
+  At the head of the street stands a timber-and-turf hall with a mud-scraped porch and a wide notice board nailed beneath its eaves. Across the trampled yard beside the main pens, open trestles, butcher's blocks and an iron beam-scale sit under canvas awnings, while a long salting shed with brick rendering flues and stacked salt-casks backs onto the outer hurdles. Near the crossroads, a low stone inn hangs a carved wooden yoke and horn from an iron bracket above its door. Wood smoke, damp hide, brine and warm cattle hang heavy in the air.
 *else
-  Oxworth spreads along its wide cattle lane between the split-rail cattle pens, with the village head's hall at the head of the road, the market trestles and scale beside the main hurdles, the salting shed with its brick flues beyond, and the inn's yoke-and-horn sign near the crossroads.
+  Oxworth spreads along its wide drove road between the split-rail cattle pens, with the village head's hall at the head of the road, the market trestles and scale beside the main hurdles, the salting shed with its brick flues beyond, and the inn's yoke-and-horn sign near the crossroads.
 *return
 
 *comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
@@ -202,7 +202,7 @@
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set ox_dark true
 *if (weather = "Rain")
-  Rain darkens the split-rail pens and drips steadily off the low thatch, turning the trampled cattle lane into slick mud.
+  Rain darkens the split-rail pens and drips steadily off the low thatch, turning the trampled drove road into slick mud.
 *elseif (weather = "Storm")
   Wind sweeps unimpeded off the open down, driving rain sideways across the pens. Canvas awnings snap over the market blocks, shutters bang, and cattle crowd to the leeward hurdles.
 *elseif (weather = "Fog")
@@ -210,12 +210,12 @@
 *elseif ((weather = "Snow") or (weather = "Sleet"))
   Wind-driven snow clings to the windward side of the pens and coats the thatch, while the open down beyond fades to pale grey.
 *elseif (weather = "Blizzard")
-  Blowing snow swallows the outer pens and the downs road alike. Even the village head's hall at the head of the lane is half lost in white.
+  Blowing snow swallows the outer pens and the downs road alike. Even the village head's hall at the head of the street is half lost in white.
 *elseif (weather = "Clear")
   *if (ox_dark)
     Clear starlight lies wide over the open down, throwing sharp shadows from the hurdle posts across the packed earth.
   *elseif (time_period = "Dusk")
-    Low light stretches long shadows from the cattle pens across the lane and turns the smoke over the salting shed to pale gold.
+    Low light stretches long shadows from the cattle pens across the street and turns the smoke over the salting shed to pale gold.
   *else
     Bright, clean light pours over the open down, showing every roof and pen for half a mile around.
 *else
@@ -225,9 +225,9 @@
     Flat grey light sits over the down and dulls the rough stone of the cottages.
 
 *if ((ground_state = "sodden") and (not(weather_wet)))
-  Water stands in the hoof-pocked ruts of the cattle lane, and the turf inside the pens is churned to deep mire.
+  Water stands in the hoof-pocked ruts of the drove road, and the turf inside the pens is churned to deep mire.
 *elseif ((ground_state = "wet") and (not(weather_wet)))
-  The cattle lane is dark and greasy from recent rain, with shallow puddles along the fence lines.
+  The drove road is dark and greasy from recent rain, with shallow puddles along the fence lines.
 *return
 
 *comment ── LAYER 3: STREET ── Current village activity. Daytime work follows the season; the rotating vignette follows the clock.
@@ -237,7 +237,7 @@
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set ox_night true
 *if ((street_life = "empty") and (not(ox_night)))
-  The cattle lane is churned mud and empty wind. Shutters are barred, the market awnings are lashed flat, and the cattle stand hunched behind the leeward hurdles.
+  The drove road is churned mud and empty wind. Shutters are barred, the market awnings are lashed flat, and the cattle stand hunched behind the leeward hurdles.
   *return
 *if (ox_night)
   *if (ox_vignette = 1)
@@ -249,7 +249,7 @@
   *elseif (ox_vignette = 4)
     A grease-lamp flickers in the salting shed window while someone banks the rendering hearth for the night.
   *elseif (ox_vignette = 5)
-    Wind whistles through the split-rail fences and carries the smell of peat smoke down the lane.
+    Wind whistles through the split-rail fences and carries the smell of peat smoke down the street.
   *else
     A loose gate-chain clinks against a post, and the rest of the village lies dark.
   *return
@@ -260,7 +260,7 @@
   The pens stand quiet and the salting flues are cold. Villagers in clean woollens gather in small knots near the hall porch, trading news of the Hartwell road while the dogs doze in the sun.
   *return
 *if (day_of_week = "Marketday")
-  Carts from the Hartwell road and neighbouring farms crowd the cattle lane. Buyers poke at cattle ribs through the hurdles while hides and tallow tubs are weighed at the beam-scale.
+  Carts from the Hartwell road and neighbouring farms crowd the drove road. Buyers poke at cattle ribs through the hurdles while hides and tallow tubs are weighed at the beam-scale.
   *return
 *if (current_season = "Spring")
   Calves bawl in the inner pens while hands mend winter-broken hurdles and haul out fresh straw.
@@ -271,7 +271,7 @@
 *else
   Steam rises off the packed cattle in the pens, and thick wood smoke hangs low over the salting shed's flues.
 *if (ox_vignette = 1)
-  A herder with a long ash stick opens a hurdle gate and counts twelve horned steers through onto the lane.
+  A herder with a long ash stick opens a hurdle gate and counts twelve horned steers through onto the street.
 *elseif (ox_vignette = 2)
   Two yard hands heave a dripping raw hide onto a wheelbarrow and trundle it toward the salting shed.
 *elseif (ox_vignette = 3)

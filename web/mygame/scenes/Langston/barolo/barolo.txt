@@ -109,11 +109,11 @@
 *gosub ba_enter
 *gosub ba_header
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
-  You come back to the lane in front of the inn, and the village is quiet around you.
+  You come back to the street in front of the inn, and the village is quiet around you.
 *elseif (time_period = "Dusk")
-  You come back to the lane as the village settles for the evening.
+  You walk back up the street as the village settles for the evening.
 *else
-  You come back to Barolo's main lane.
+  You come back to Barolo's main street.
 *goto ba_menu
 
 *label ba_menu
@@ -156,11 +156,11 @@
 *if (ba_first_hub)
   Barolo climbs a low pale hill, one of the few real slopes in the Vale. Vines cover the sunward side in tight rows, and small orchards, hedges and white beehives break them up wherever the ground flattens. Beaten-earth lanes run between stone walls, and the village's houses of pale stone and red tile gather along the one that climbs the middle of the hill.
 
-  Where the road from Langston comes in, a stone arch spans the cart way beside a small lodge and a cellar with an iron-banded door. A painted shield hangs above the arch, and casks wait beneath it to be looked over. Past the arch the lane opens into a paved yard under tiled canopies, with a raised scale at its centre. Across from it a broad stone barn stands open to a cart yard, with heavy wooden wine presses showing in the dark inside. A two-storey inn of stone and timber faces the lane behind a covered carriage arch, a red-painted barrel stave hanging over its door.
+  Where the road from Langston comes in, a stone arch spans the cart way beside a small lodge and a cellar with an iron-banded door. A painted shield hangs above the arch, and casks wait beneath it to be looked over. Past the arch the street opens into a paved yard under tiled canopies, with a raised scale at its centre. Across from it a broad stone barn stands open to a cart yard, with heavy wooden wine presses showing in the dark inside. A two-storey inn of stone and timber faces the street behind a covered carriage arch, a red-painted barrel stave hanging over its door.
 
-  Three ways leave the village among the vines. One climbs in walled steps toward an old stone house on the high ground. A purple shield bearing a gold cluster of grapes hangs at the foot of the steps. A wide lane worn by wheels runs toward a busy yard of stacked casks. A narrow lower lane threads between small plots and working courtyards. From the top of the hill the Vale spreads out below, and manor roofs show here and there among the long rows. The air smells of warm earth, beeswax, wood smoke and old wine soaking into oak.
+  Three ways leave the village among the vines. One climbs in walled steps toward an old stone house on the high ground. A purple shield bearing a gold cluster of grapes hangs at the foot of the steps. A wide cart road worn by wheels runs toward a busy yard of stacked casks. A narrow lower lane threads between small plots and working courtyards. From the top of the hill the Vale spreads out below, and manor roofs show here and there among the long rows. The air smells of warm earth, beeswax, wood smoke and old wine soaking into oak.
 *else
-  Barolo's main lane climbs between pale walls, with the paved yard and the arch below it and the inn across from the press barn. The vine rows run away on every side, and the three ways out lead off among them under the manor roofs on the hill.
+  Barolo's main street climbs between pale walls, with the paved yard and the arch below it and the inn across from the press barn. The vine rows run away on every side, and the three ways out lead off among them under the manor roofs on the hill.
 *return
 
 *comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
@@ -177,7 +177,7 @@
 *elseif ((weather = "Snow") or (weather = "Sleet"))
   Wet snow gathers on the tiles and the tops of the walls, and the vine rows run down the white slope in dark stripes.
 *elseif (weather = "Blizzard")
-  Driven snow blots out the slope and the far end of the lane. The nearest wall is the farthest thing you can see.
+  Driven snow blots out the slope and the far end of the street. The nearest wall is the farthest thing you can see.
 *elseif (weather = "Clear")
   *if (ba_dark)
     Starlight lies pale on the walls, and the vine rows run down the hillside as dark bars.
@@ -192,9 +192,9 @@
     Flat grey light lies over the slope and brings out the pale stone of the walls.
 
 *if ((ground_state = "sodden") and (not(weather_wet)))
-  Water still runs in the furrows between the vine rows, and the lanes are soft with mud.
+  Water still runs in the furrows between the vine rows, and the street is soft with mud.
 *elseif ((ground_state = "wet") and (not(weather_wet)))
-  The lane stones are dark from the last rain, and the furrows hold shallow water.
+  The paving stones are dark from the last rain, and the furrows hold shallow water.
 *return
 
 *comment ── LAYER 3: STREET ── Current village activity. Daytime work follows the season; the rotating vignette follows the clock (campaign_day * 24 + clock_hour).
@@ -204,7 +204,7 @@
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set ba_night true
 *if ((street_life = "empty") and (not(ba_night)))
-  The paved yard is bare and the tiled canopies are tied down. Shutters cover the windows along the lane, and the only movement is water running past the doors.
+  The paved yard is bare and the tiled canopies are tied down. Shutters cover the windows along the street, and the only movement is water running past the doors.
   *return
 *if (ba_night)
   *if (ba_vignette = 1)
@@ -221,10 +221,10 @@
     A shutter closes hard against the night air.
   *return
 *if (time_period = "Dusk")
-  Carts come down from the slope with their loads roped tight, and lamps are lit one by one along the lane. Workers from the rows walk down toward the village in twos and threes.
+  Carts come down from the slope with their loads roped tight, and lamps are lit one by one along the street. Workers from the rows walk down toward the village in twos and threes.
   *return
 *if (day_of_week = "Hallowday")
-  Most doors are shut for the rest day, and families walk the lane in their better clothes. The inn's carriage arch stands open, and a few carts rest in its yard.
+  Most doors are shut for the rest day, and families walk the street in their better clothes. The inn's carriage arch stands open, and a few carts rest in its yard.
   *return
 *if (day_of_week = "Marketday")
   Carts crowd the paved yard, and small casks stand on trestles beneath the tiled canopies. Buyers pass tin cups from hand to hand, and sellers call prices over the noise of the scale.
@@ -234,7 +234,7 @@
 *elseif (current_season = "Summer")
   Workers move along the nearer rows trimming back leaves from the heavy bunches.
 *elseif (current_season = "Autumn")
-  Pickers work the nearer rows with baskets on their backs, and full baskets go down the lane toward the press barn.
+  Pickers work the nearer rows with baskets on their backs, and full baskets go down the street toward the press barn.
 *else
   Workers in thick coats prune the nearer rows and heap the cuttings in the furrows.
 *if (ba_vignette = 1)
@@ -246,7 +246,7 @@
 *elseif (ba_vignette = 4)
   A man-at-arms in mail and a faded livery coat trots up the wall-lined road toward the high ground.
 *elseif (ba_vignette = 5)
-  Hens scatter from the lane as a wagon rolls through toward the paved yard.
+  Hens scatter from the street as a wagon rolls through toward the paved yard.
 *else
   A carter and a worker argue over a cask's weight at the press barn gate.
 *return

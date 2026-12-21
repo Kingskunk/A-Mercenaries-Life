@@ -26,10 +26,10 @@
   *set ba_sc_stage 1
 You press your Contractor's Insignia to the sheet pinned under HOUSE AND VILLAGE. The brass warms against your palm, and thin lines of light settle across its face: spoiled wine casks at Durnell Yard, three silver marks for proof, four if the loss is stopped before shipment, countersigned by Hobart Thring.
 
-The scribe at the sloped desk glances over his spectacles without pausing his pen. "Out past the trough and along the broad cart lane," he says briskly. "Follow the stacked barrels. Show your brass at the gate."
+The scribe at the sloped desk glances over his spectacles without pausing his pen. "Out past the trough and along the cart road," he says briskly. "Follow the stacked barrels. Show your brass at the gate."
 
 *choice
-  # Walk out along the broad cart lane to Durnell Yard now. [~10 min]
+  # Walk out along the cart road to Durnell Yard now. [~10 min]
     *goto ba_sc_yard
   # Step back to the Village Head's Hall.
     *goto_scene Langston/barolo/village_heads_hall ba_hall_front
@@ -54,7 +54,7 @@ You reach for the sheet, and the village head's mark beside the dark blue wax sh
 *gosub_scene Langston/barolo/barolo ba_walk_time
 [b]◈ DURNELL YARD[/b]
 *line_break
-The cart lane climbs past the village trough to a walled courtyard. Oak barrels stand in rows beside the freight wagons, and spare wheels lean against a wine barn built into the hill. You smell fresh shavings and mule hay.
+The cart road climbs past the village trough to a walled courtyard. Oak barrels stand in rows beside the freight wagons, and spare wheels lean against a wine barn built into the hill. You smell fresh shavings and mule hay.
 *gosub ba_sc_outdoor_sky
 
 A yard hand checks the House Gault mark on your Contractor's Insignia at the open gate and jerks his thumb toward the wine barn steps.
@@ -248,7 +248,7 @@ Near the iron scale, two rows of trestle tables trade blank oak plugs, clay jugs
       *set minutes_to_pass 15
       *set time_advance_call_id "ba_sc_lead_market"
       *gosub_scene Langston/barolo/barolo ba_walk_time
-      The stall hand taps his chin, then grins knowingly. "Aye, two mornings ago. Thick-shouldered man wearing a Durnell yard apron bought two clay jugs of our sourest press-vinegar and four blank oak plugs, paid in copper and hurried off before the weighman looked up. Funny thing, a Langston road-buyer asked me the same afternoon where the broad vineyard lane runs past Durnell's back wall."
+      The stall hand taps his chin, then grins knowingly. "Aye, two mornings ago. Thick-shouldered man wearing a Durnell yard apron bought two clay jugs of our sourest press-vinegar and four blank oak plugs, paid in copper and hurried off before the weighman looked up. Funny thing, a Langston road-buyer asked me the same afternoon where the vineyard cart road runs past Durnell's back wall."
 
       You thank him and step clear of the scale platform.
     *else
@@ -271,7 +271,7 @@ Near the iron scale, two rows of trestle tables trade blank oak plugs, clay jugs
       *gosub_scene Langston/barolo/barolo ba_walk_time
       You press three copper bits into the runner's palm beside the cask stack. "Who bought cheap sour vinegar and blank oak plugs here this week?"
 
-      He pockets the coppers smoothly and lowers his voice. "Thick-shouldered fellow in a Durnell yard apron took two jugs of sour press-vinegar and four plugs two mornings ago. And last evening I saw a Langston wine-buyer's cart pulled off the broad vineyard lane past dusk, waiting with its lantern shuttered."
+      He pockets the coppers smoothly and lowers his voice. "Thick-shouldered fellow in a Durnell yard apron took two jugs of sour press-vinegar and four plugs two mornings ago. And last evening I saw a Langston wine-buyer's cart pulled off the vineyard cart road past dusk, waiting with its lantern shuttered."
 
       [b][💰 Paid: 3 Copper Bits][/b]
 
@@ -282,7 +282,7 @@ Near the iron scale, two rows of trestle tables trade blank oak plugs, clay jugs
 *label ba_sc_lead_lane_scene
 *set scenery_subplace "barolo_vineyard_roads"
 *set ba_sc_tried_lane true
-Behind Durnell Yard's hillside wall, the back cellar door opens onto a narrow grassy verge beside the broad rutted vineyard lane.
+Behind Durnell Yard's hillside wall, the back cellar door opens onto a narrow grassy verge beside the rutted cart road through the vines.
 *if ((ba_sc_clue_inside) and (not(ba_sc_clue_cat)))
   *set advantage true
   Remembering the pale chalk dust on the inside bolt, you crouch right below the low wooden threshold and follow the crisp narrow track of an iron-shod handcart wheel.
@@ -298,14 +298,14 @@ Behind Durnell Yard's hillside wall, the back cellar door opens onto a narrow gr
   *set minutes_to_pass 15
   *set time_advance_call_id "ba_sc_lead_lane"
   *gosub_scene Langston/barolo/barolo ba_walk_time
-  Fifty paces down the broad lane, the narrow handcart tracks cut sharply behind a low drystone wall to an old stone tool hut tucked among the vines. Two dark wine spots stain the dirt outside the hut's doorway, beside wider mule-cart ruts backed cleanly in off the lane.
+  Fifty paces down the cart road, the narrow handcart tracks cut sharply behind a low drystone wall to an old stone tool hut tucked among the vines. Two dark wine spots stain the dirt outside the hut's doorway, beside wider mule-cart ruts backed cleanly in off the road.
 
   This is where the swap happens, far enough from the cellar that nobody can tip Margot's remaining barrels if trouble breaks out.
 *else
   *set minutes_to_pass 30
   *set time_advance_call_id "ba_sc_lead_lane"
   *gosub_scene Langston/barolo/barolo ba_walk_time
-  Dozens of harvest wagons have churned the broad lane into overlapping ruts from end to end. Half an hour of searching shows no clear side track, so you will have to watch Durnell's cellar door yourself once night settles.
+  Dozens of harvest wagons have churned the cart road into overlapping ruts from end to end. Half an hour of searching shows no clear side track, so you will have to watch Durnell's cellar door yourself once night settles.
 
 *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
 
@@ -327,9 +327,9 @@ Behind Durnell Yard's hillside wall, the back cellar door opens onto a narrow gr
 *if (ba_sc_clue_handoff)
   [b]◈ THE TOOL HUT[/b]
   *line_break
-  You settle low behind the stone wall beside the tool hut fifty paces down the broad lane.
+  You settle low behind the stone wall beside the tool hut fifty paces down the road.
 *else
-  [b]◈ THE BROAD LANE[/b]
+  [b]◈ THE CART ROAD[/b]
   *line_break
   You settle low in the shadow of the vineyard hedge across from Durnell's rear cellar door.
 *gosub ba_sc_outdoor_sky
@@ -352,7 +352,7 @@ Their hands are busy between the handcart and the coin pouch, and the shuttered 
   # Creep up and catch them with coin and casks in hand.@{show_stat_hints  [Stealth DC 12]|}
     *goto ba_sc_night_stealth
   *if (sc_can_mi)
-    # Throw the sound of a watch whistle and running boots up the lane. [${sc_tag_mi}]
+    # Throw the sound of a watch whistle and running boots up the road. [${sc_tag_mi}]
       *goto ba_sc_night_mi
   *if (sc_can_mh)
     # Snap the lantern shutter closed and pull the handcart's chock loose. [${sc_tag_mh}]
@@ -382,16 +382,16 @@ Keeping low along the stone wall where the lantern throws its darkest shadow, yo
 
   "Someone's on us! Dump it!" the buyer snaps.
 
-  Giles lurches in panic, tipping the handcart hard sideways. One of the reserve casks rolls straight off the wood and cracks open against the stone wall, spilling dark red wine across the dirt. While the buyer whips his mule down the lane in the dark, his hired guard steps across the smashed barrel with his heavy club raised, and Giles snatches an oak barrel mallet off the cart!
+  Giles lurches in panic, tipping the handcart hard sideways. One of the reserve casks rolls straight off the wood and cracks open against the stone wall, spilling dark red wine across the dirt. While the buyer whips his mule down the road in the dark, his hired guard steps across the smashed barrel with his heavy club raised, and Giles snatches an oak barrel mallet off the cart!
   *set combat_enemy_advantage false
-  *page_break Defend yourself in the lane…
+  *page_break Defend yourself on the road…
   *goto ba_sc_fight
 
 *label ba_sc_night_mi
 *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
 *gosub_scene dungeon dg_spell_cast "minor_illusion"
 *set ba_sc_buyer_present false
-You flick two fingers toward the bend in the broad lane. Instantly a shrill yard whistle pierces the night, followed by the heavy crunch of boots jogging down the gravel and an angry shout: "Down by the wall! Bring lanterns!"
+You flick two fingers toward the bend in the road. Instantly a shrill yard whistle pierces the night, followed by the heavy crunch of boots jogging down the gravel and an angry shout: "Down by the wall! Bring lanterns!"
 
 "Curse you, Stroud, you led them straight here!" the Langston buyer hisses. He grabs his mule's bridle, snaps the whip across its flank, and rattles off down the road with his hired guard sprinting at the tailgate.
 
@@ -404,7 +404,7 @@ Giles drops the vinegar jug in sheer terror and tries to duck behind the handcar
 *set ba_sc_buyer_present false
 You shape an unseen hand across the yard gap. In one smooth jerk it snaps the lantern shutter shut into pitch blackness and kicks the wooden wedge out from under the handcart wheel.
 
-The loaded cart rolls straight into the hired guard's shins with a loud crack, pitching him cursing into the ditch. Thinking an ambush has sprung out of the dark, the Langston buyer hauls his mule round and whips it fast down the lane, his limping guard scrambling onto the back board behind him.
+The loaded cart rolls straight into the hired guard's shins with a loud crack, pitching him cursing into the ditch. Thinking an ambush has sprung out of the dark, the Langston buyer hauls his mule round and whips it fast down the road, his limping guard scrambling onto the back board behind him.
 
 When you open the lantern shutter again, both reserve casks sit upright against the wall, and Giles Stroud stands blinking and trapped beside his vinegar jug.
 *goto ba_sc_decide
@@ -418,7 +418,7 @@ When you open the lantern shutter again, both reserve casks sit upright against 
 *else
   *gosub_scene dice_engine boon_preview "thaumaturgy"
   *set sc_thaum boon_will_apply
-You step squarely into the pale lantern light, calm and unhurried, blocking the mule cart's turn onto the broad lane.
+You step squarely into the pale lantern light, calm and unhurried, blocking the mule cart's turn onto the road.
 *if (sc_thaum)
   Your voice rolls across the walls and the mule lays its ears flat. "Leave the casks where they sit! Margot Durnell can bring the vinegar, the wine and this cart before Hobart Thring first thing in the morning."
 *elseif (sc_confront_adv)
@@ -437,14 +437,14 @@ You step squarely into the pale lantern light, calm and unhurried, blocking the 
   *set ba_sc_buyer_present false
   The Langston buyer narrows his eyes and measures you in the thin yellow light. "One hired walker in the dark isn't taking two casks of Barolo reserve off my cart," he snaps. He jerks his chin at his hired guard, who hefts his iron-banded club, while Giles grabs a heavy oak barrel mallet off the handcart to cover his own skin!
   *set combat_enemy_advantage true
-  *page_break Defend yourself in the lane…
+  *page_break Defend yourself on the road…
   *goto ba_sc_fight
 
 *label ba_sc_night_rush
 *set ba_sc_buyer_present false
 You close the gap fast while their arms are wrapped around the oak casks. The Langston buyer yells a curse and dives for his mule's reins, leaving his hired guard scrambling to raise his heavy club as Giles snatches an oak mallet off the handcart!
 *set combat_enemy_advantage false
-*page_break Meet them in the lane…
+*page_break Meet them on the road…
 *goto ba_sc_fight
 
 *label ba_sc_fight
@@ -678,7 +678,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
 
   "Old oak doesn't smear fresh wax over pry marks, and it doesn't leave red wine rings leading straight to my back door," she says, voice tight as wire. "Whoever's robbing me just paid you better than Hobart's board did."
 
-  She points one steady finger toward the cart-lane gate. "Not a copper from my hand, and your brass stays unmarked. Get out and don't set foot past my wall again."
+  She points one steady finger toward the cart-road gate. "Not a copper from my hand, and your brass stays unmarked. Get out and don't set foot past my wall again."
 
   You still hold the buyer's three silver marks, though House Durnell's gate slams shut behind you for good.
 

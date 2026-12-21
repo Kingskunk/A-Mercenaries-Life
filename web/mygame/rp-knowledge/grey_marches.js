@@ -153,7 +153,7 @@ RPKnowledge.pool("grey_marches", {
     {
       id: "oxworth", title: "Oxworth", aliases: ["the cattle village", "the salting yard", "Yoke & Horn"], see: "oxworth", commonIn: ["western_vale", "hartwell", "oxworth"],
       common: "The cattle village on the open down west of Hartwell: holding pens, a salting shed and an inn called the Yoke & Horn. It lives on grass, salt and tallow.",
-      learned: "A cattle and salting village on the down west-northwest of Hartwell, built around a rutted cattle lane. Bram Tallow, the village head, keeps the hall; Sigrin Copperpot keeps the Yoke & Horn. It cures salted beef and tallow for Hartwell's storehouses."
+      learned: "A cattle and salting village on the down west-northwest of Hartwell, built around a rutted drove road. Bram Tallow, the village head, keeps the hall; Sigrin Copperpot keeps the Yoke & Horn. It cures salted beef and tallow for Hartwell's storehouses."
     },
     {
       id: "palmcote", title: "Palmcote", aliases: ["the olive village"], see: "palmcote", commonIn: ["western_vale", "hartwell", "palmcote"],
