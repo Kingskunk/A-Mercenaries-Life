@@ -44,7 +44,7 @@
 *comment week (or its first line on a day with none) and fills in the context the offer and the pages after it use: where the line goes (es_end), the place key es_back and es_missed answer to (es_place), the
 *comment destination, the opening phrase, the day, the place text, the road talk and the fee. The six lines and their words live in caravan-data.js CARAVAN_LINES; the yard's own facts in CARAVAN_YARDS. ──
 *label es_set_line
-*script var L = window.Overworld.caravanLine(String(stats.es_start), String(stats.day_of_week)); stats.es_end = L.to; stats.es_place = L.place; stats.es_ctx_dest_name = L.destName; stats.es_ctx_opens = L.opens; stats.es_ctx_dow = L.dow; stats.es_ctx_place_text = L.placeText; stats.es_ctx_road_talk = L.roadTalk; stats.es_ctx_fee_text = L.feeText; stats.es_ctx_notice = L.notice; stats.es_ctx_no = L.postingNo;
+*script var L = window.Overworld.caravanLine(String(stats.es_start), String(stats.day_of_week)); stats.es_end = L.to; stats.es_place = L.place; stats.es_ctx_dest_name = L.destName; stats.es_ctx_opens = L.opens; stats.es_ctx_dow = L.dow; stats.es_ctx_place_text = L.placeText; stats.es_ctx_road_talk = L.roadTalk; stats.es_ctx_fee_text = L.feeText; stats.es_ctx_notice = L.notice; stats.es_ctx_no = L.postingNo; stats.es_ctx_days = L.daysText;
 *return
 
 *comment ── Entry points for the escort scenarios in tools/play_scripts (escort_*.json). A lot's own label sets the line and then leaves this scene as soon as the player speaks to the master, so a scenario that has to run on
@@ -220,7 +220,7 @@ The hand sets the bucket down and wipes his hands on his apron. "Nothing making 
 *if (not(es_offer_day = campaign_day))
   ${lk} stops at the tail of the column and looks you over once, boots to hat. "${pw}," ${says}.
 
-  "Four wagons to ${es_ctx_dest_name}. Two days, if the road holds."
+  "Four wagons to ${es_ctx_dest_name}. ${es_ctx_days} days, if the road holds."
 
   @{(name_sex = "f") She|He} taps a wheel with a knuckle. "You walk beside the carts and watch the road. When a wheel cracks or an ox balks, you lend a hand. No heroes."
 
@@ -1037,8 +1037,9 @@ ${rj_escort_master} has the wagons drawn into a half ring, the oxen picketed ins
 *gosub es_meal
 *gosub es_supper_text
 *comment The sleep before the player's watch, lying out under a wagon and charged as camping: from now to the hour their watch begins (21:00, 00:00 or 03:00).
+*comment The cap reaches back to a camp made at 11:00 (a line can camp that early when the next leg is long, as on the Harwick roads), and still refuses a watch hour the clock has just passed.
 *set es_target 1260
-*set es_cap 600
+*set es_cap 1000
 *if (rj_escort_watch = 2)
   *set es_target 0
 *elseif (rj_escort_watch = 3)
@@ -1083,8 +1084,9 @@ ${rj_escort_master} has the wagons drawn into a half ring, the oxen picketed ins
 *line_break
 [b][🔥 Watch held.][/b]
 *if (not(es_night_locked)) or (not(locked_es_night_page_id = page_id))
+  *comment The cap reaches back to a camp made at 11:00 (see the sleep before the watch); it was 900 until 2026-12-20, so a quiet night after a camp before 16:00 passed no time at all.
   *set es_target 420
-  *set es_cap 900
+  *set es_cap 1200
   *gosub es_until
   *set es_w_mins es_until_result
   *script stats.climate_shift = (window.Overworld.nodes[stats.es_leg_to].climate || 0);
@@ -1399,5 +1401,7 @@ ${rj_escort_master} walks the length of the column, counting.
   *goto_scene Langston/langston lg_arrive
 *if (rj_escort_to = "ht")
   *goto_scene hartwell/hartwell/hartwell ht_arrive
+*if (rj_escort_to = "hk")
+  *goto_scene harwick/harwick/harwick hk_arrive
 *set ow_on true
 *goto_scene overworld/overworld ow_here

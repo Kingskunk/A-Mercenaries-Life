@@ -88,7 +88,7 @@
   // day with no line), and the labels that bring the player in and out (see es_back, es_arrive_at and the town's own lot scene). A line that runs on the same day of the week as another line of its yard is a
   // mistake: the yard would offer only one of them. A yard with its own lot scene (the Timbermouth lot, the Alderford carters' lot, Port Valen's yard) needs only the five fields above; a yard that uses the shared lot
   // scene (port_valen/radiant/caravan_lot.txt, place "glot") adds the words that scene prints: heading, placeLong (the first paragraph), endName ("gate end"), roadWord, horizon, leaveText (the choice that walks
-  // back, with its minutes) and the hand's reply (idle) and the page for a missed line (missed). notice is the line as a sheet on a board (hall_escort.txt es_set_line copies it to es_ctx_notice); postingNo is the number a board that numbers by line gives it (Port Valen's Hiring Hall), the others number by week.
+  // back, with its minutes) and the hand's reply (idle) and the page for a missed line (missed). days (optional, "Two" if left out) is the word the wagon master uses for how many days the road takes. notice is the line as a sheet on a board (hall_escort.txt es_set_line copies it to es_ctx_notice); postingNo is the number a board that numbers by line gives it (Port Valen's Hiring Hall), the others number by week.
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   var CARAVAN_YARDS = {
     pv: { place: "yard", seed: 5000, setting: "middle_ward" },
@@ -107,6 +107,14 @@
       placeLong: "Just outside Hartwell's cart gate, a broad yard of trodden limestone grit has been fenced off with stout rails beside the Vale road. Long oil-and-hide wagons stand nose to tail along the fence, with ox yokes and spare iron-rimmed wheels propped against the posts and a picket line of beasts at the far end. Casks of pressed olive oil, cured hides and barley sacks wait under oiled tarps, and the air smells of olive mash, axle grease, wet hide and hot iron.",
       idle: "The hand sets the bucket down and wipes his palms on his apron. \"Nothing making up today,\" he says. \"The carriers roll when the oil casks and hide bales are weighed. The Contract Board at Hartwell Hall carries the posting when a line is open, and the wagon master pays only the ones who walk with the column.\"",
       missed: "The lot stands nearly empty. A few hands rake straw under the lean-to, and a fresh pair of wheel ruts leads out past the last rail and away down the downs road. A hand tells you the caravan pulled out this morning without you, and that the wagon master pays only the ones who walk with the column."
+    },
+    // Harwick (2026-12-20): the wool wagons outside the road gate, using the shared lot scene. Its two lines run to Langston and back, three days each way by the route (43 miles).
+    hk: {
+      place: "glot", seed: 10000, setting: "town", walkMinutes: 5,
+      heading: "THE WAGON LOT", endName: "gate end", roadWord: "east road", horizon: "the town wall behind them", leaveText: "Walk back in through the road gate. [~5 min]",
+      placeLong: "Just outside Harwick's road gate, a stretch of trodden ground has been fenced off with heavy rails beside the road. Wool wagons stand along the fence nose to tail, their beds stacked high with roped bales of fleece, and a hide wagon waits further down under a tarp that does little to stop the smell. Ox yokes and spare wheels lean against the posts, and a picket line of beasts runs along the far end. The air smells of greasy wool, dung, the tan pits over the wall and hot iron.",
+      idle: "The hand sets the bucket down and wipes his hands on his breeches. \"Nothing making up today,\" he says. \"The wool goes out once the buyers have filled the wagons. The Contract Board at the Hall carries the posting when a line is open, and the wagon master pays only the ones who walk with the column.\"",
+      missed: "The lot stands almost empty. A couple of hands sweep loose wool and straw into a heap by the rails, and fresh wheel ruts lead away past the last post along the east road. A hand tells you the caravan pulled out this morning without you, and that the wagon master pays only the ones who walk with the column."
     }
   };
   var CARAVAN_LINES = [
@@ -179,6 +187,22 @@
       opens: "the cart gate opens",
       placeText: "the wagon lot outside Hartwell's cart gate",
       roadTalk: "tips a hand toward the south-east. \"Out by the Downs Road to Broadmead. The first night is at Broadmead, by the pasture rails, with water at hand and the downs wind on the tarps. The second day is the long pull down the Northwest Road into Langston's gate. Carriers lose what they lose on the long stretches between the villages, when the oxen slow down and the hedges thin out.\""
+    },
+    // Harwick and Langston (2026-12-20). The wool line makes up on market day, when the buyers have filled the wagons; the line back makes up on a Langston day free of its other two lines. The road
+    // there and the road back are different by the map (the same 43 miles either way): out by Esthorpe, Oxworth and Broadmead, back by Fallowmere, Dennholt and Esthorpe.
+    {
+      from: "hk", to: "lg", dow: "Marketday", days: "Three",
+      notice: "Sealed: a wool carrier and Harwick Hall. Work: wagon escort to Langston. Pay: the fee named at the lot. Term: three days out. Apply: the wagon lot, outside the road gate.",
+      opens: "the road gate opens",
+      placeText: "the wagon lot outside Harwick's road gate",
+      roadTalk: "tips a hand toward the east. \"Out over the open grass past Esthorpe to Oxworth, and the first night is there among the cattle pens, with water for the beasts. The second day climbs onto the bare down and comes off it into Broadmead's meadow, and we camp by the stream. The third day is the long pull down the Northwest Road through Langston's fields to the gate. Carriers lose what they lose up on the down, where there isn't a hedge or a roof for miles.\""
+    },
+    {
+      from: "lg", to: "hk", dow: "Hearthday", days: "Three",
+      notice: "Sealed: a wool carrier and Langston Hall. Work: wagon escort to Harwick. Pay: the fee named at the lot. Term: three days out. Apply: the wagon lot, outside the gate.",
+      opens: "the gate opens",
+      placeText: "the wagon lot outside Langston's gate",
+      roadTalk: "tips a hand toward the north-west. \"Up the Northwest Road, then west through the fields to Fallowmere, and the first night is on the green by the pond. The second day crosses the West Downs past the castle at Dennholt and comes down to Esthorpe for the night. The third morning is a short walk up the open ground to Harwick's gate. The empty miles on the downs are where a column gets hit, with no farm in sight to run to.\""
     }
   ];
   function caravanYard(id) { return CARAVAN_YARDS[id] || CARAVAN_YARDS.pv; }
@@ -195,7 +219,7 @@
     if (!line) return null;
     var r = route(line.from, line.to);
     return {
-      from: line.from, to: line.to, place: caravanYard(from).place, destName: NODES[line.to].name, opens: line.opens, dow: line.dow, placeText: line.placeText, roadTalk: line.roadTalk, notice: line.notice, postingNo: line.postingNo || "",
+      from: line.from, to: line.to, place: caravanYard(from).place, destName: NODES[line.to].name, opens: line.opens, dow: line.dow, placeText: line.placeText, roadTalk: line.roadTalk, notice: line.notice, postingNo: line.postingNo || "", daysText: line.days || "Two",
       miles: r.miles, feeText: coinText(convoyFee(r.miles, 0, 0))
     };
   }
