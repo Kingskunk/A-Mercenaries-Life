@@ -107,12 +107,12 @@
     "push_forward", "fall_back", "dash",
     "control_flames", "blade_ward", "fire_bolt", "ray_of_frost", "ray_of_sickness", "chromatic_orb", "ice_knife",
     "shocking_grasp", "eldritch_blast", "chill_touch", "vicious_mockery", "poison_spray", "acid_splash", "toll_the_dead",
-    "magic_missile", "hex", "armor_of_agathys", "mage_armor", "false_life", "misty_step", "invisibility",
+    "magic_missile", "hex", "armor_of_agathys", "mage_armor", "false_life", "misty_step", "expeditious_retreat", "invisibility",
     "dissonant_whispers", "cause_fear", "command", "blindness", "web", "hold_person", "capture_soul", "faerie_fire", "hideous_laughter", "shatter", "scorching_ray", "grease", "burning_hands",
     "thunderwave", "arms_of_hadar", "bane", "healing_word", "cure_wounds",
     "read", "help", "break_free", "dodge", "intimidate", "hide",
     "lucky", "hew", "chefs_treat", "shield", "hellish_rebuke", "absorb_elements", "riposte", "combat_inspiration", "steady_aim", "off_hand_attack", "second_wind", "hunters_mark",
-    "ensnaring_strike", "hail_of_thorns", "action_surge", "rage", "eagles_flight", "arcane_ward", "magical_cunning",
+    "ensnaring_strike", "hail_of_thorns", "action_surge", "rage", "eagles_flight", "expeditious_dash", "arcane_ward", "magical_cunning",
     "throw", "potions", "items", "flee", "end_turn"
   ];
   // The attack buttons name the weapon; no weapon is "unarmed" in the stats, which the button reads as bare fists (combat.txt fight_round_hub).
@@ -317,6 +317,7 @@
       ]
     },
     { id: "misty_step", group: "bonus", name: "Misty Step", whyKey: "combat_why_misty_step", blurb: "Step through silver mist, out of a foe's reach." },
+    { id: "expeditious_retreat", group: "bonus", name: "Expeditious Retreat", whyKey: "combat_why_expeditious_retreat", blurb: "Lighten your stride: Dash now, and again each turn." },
     { id: "invisibility", group: "action", name: "Invisibility", whyKey: "combat_why_invisibility", blurb: "Fade from every eye until you strike or cast." },
     {
       id: "cloud_of_daggers", group: "action", name: "Cloud of Daggers", blurb: "Fill the air around a foe with spinning blades.",

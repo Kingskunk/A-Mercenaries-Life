@@ -95,6 +95,7 @@ window.DISCARD_DATA = {
   "scroll_alarm": {"kind":"consumable"},
   "scroll_comprehend_languages": {"kind":"consumable"},
   "scroll_cause_fear": {"kind":"consumable"},
+  "scroll_expeditious_retreat": {"kind":"consumable"},
   "cooking_pot": {"kind":"tool"},
   "dripping_roasted_boar": {"kind":"consumable"},
   "onion_seared_venison": {"kind":"consumable"},

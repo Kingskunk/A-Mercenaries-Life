@@ -1,0 +1,45 @@
+{
+  "_why": "Expeditious Retreat (2026-12-21): Slowed bars a Dash, so the spell still takes hold and spends its slot, but no extra move comes with the cast and Expeditious Dash is not offered while the bar holds.",
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "seed": 5,
+  "preset": "Cadre Battle-Abjurer",
+  "stats": {
+    "hp_current": 60,
+    "hp_max": 60,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "zombie",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 60,
+    "spell_slots_1": 2,
+    "wizard_spell_5": "expeditious_retreat",
+    "held_expeditious_retreat": true,
+    "prepared_expeditious_retreat": true,
+    "combat_player_slowed": 1
+  },
+  "steps": [
+    { "pick": "[Expeditious Retreat]" },
+    { "absent": "Expeditious Dash" }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "combat_player_concentrating",
+    "combat_player_moves_left",
+    "combat_player_slowed"
+  ],
+  "expect": {
+    "text": ["ready to carry you once the ground lets you run"],
+    "noText": ["You Dash: one extra move"],
+    "vars": {
+      "spell_slots_1": 1,
+      "combat_player_concentrating": "expeditious_retreat",
+      "combat_player_moves_left": 1
+    }
+  }
+}

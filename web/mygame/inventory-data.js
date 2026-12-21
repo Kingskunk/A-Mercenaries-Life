@@ -779,6 +779,13 @@
       badge: "Read in a fight: a foe makes a Wisdom save or is Frightened"
     },
     {
+      id: "scroll_expeditious_retreat", category: "consumables", owned: "has_scroll_expeditious_retreat",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_expeditious_retreat) || 0); return "Expeditious Retreat Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Narrow strip of paper in a hurried, leaning hand.",
+      badge: "Read in a fight: you Dash at once, and can Dash as a bonus action each turn while you hold concentration"
+    },
+    {
       id: "cooking_pot", category: "provisions", owned: "has_cooking_pot",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cooking_pot) || 0); return "Iron Cooking Pot" + (n > 1 ? " ×" + n : ""); },

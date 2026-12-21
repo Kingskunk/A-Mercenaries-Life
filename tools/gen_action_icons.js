@@ -124,6 +124,7 @@ const MAP = {
   read_cloud_of_daggers_scroll: "Item/Consumable/Scroll/Scroll_of_Cloud_of_Daggers_Unfaded_Icon.png",
   read_heat_metal_scroll: "Item/Consumable/Scroll/Scroll_of_Heat_Metal_Unfaded_Icon.png",
   read_cause_fear_scroll: "Item/Consumable/Scroll/Scroll_of_Cause_Fear_Unfaded_Icon.png",   // the user's own art (2026-12-10)
+  read_expeditious_retreat_scroll: "Item/Consumable/Scroll/Scroll_of_Expeditious_Retreat_Unfaded_Icon.png",   // the user's own art (2026-12-21)
   swap_weapons: "Passive_feature/Dual_Wielder_Icon.webp",   // STAND-IN for the Swap Weapons button (the user to choose their own art)
   trade_places: "Action/Benign_Transposition_Swap_Icon.webp",
   call_ally_back: "Action/Benign_Transposition_Swap_Icon.webp",
@@ -161,6 +162,7 @@ const MAP = {
   rage_eagle: "Action/Rage_Eagle_Heart_Icon.webp",
   rage_wolf: "Action/Rage_Wolf_Heart_Icon.webp",
   eagles_flight: "Passive_feature/Aspect_of_the_Beast_Eagle_Icon.webp",   // Eagle Heart's bonus action, Dash and Disengage together (the user approved, 2026-11-21)
+  expeditious_dash: "Spell/Expeditious_Retreat_Unfaded_Icon.webp",   // Expeditious Retreat's bonus-action Dash (2026-12-21): the spell's own second icon
 
   // The two weapon buttons at the left of the bar. Keyed by hand and attack kind, not by an action name, because the label is the weapon's own name ("Attack with your
   // falchion"); battlehud.js picks the key from weapon_type / sidearm_type. These are the framed "Unfaded" 64px tiles, which fill the button on their own, so the button

@@ -980,6 +980,7 @@
 *set held_heroism false
 *set held_ray_of_enfeeblement false
 *set held_witch_bolt false
+*set held_expeditious_retreat false
 *set held_sleep false
 *set held_cloud_of_daggers false
 *set held_heat_metal false
@@ -1040,6 +1041,7 @@
 *set known_heroism (((((held_heroism) or (race_cantrip = "heroism")) or (race_cantrip_2 = "heroism")) and ((not(class_prepares)) or (prepared_heroism))) and (not(spells_blocked)))
 *set known_ray_of_enfeeblement (((((held_ray_of_enfeeblement) or (race_cantrip = "ray_of_enfeeblement")) or (race_cantrip_2 = "ray_of_enfeeblement")) and ((not(class_prepares)) or (prepared_ray_of_enfeeblement))) and (not(spells_blocked)))
 *set known_witch_bolt (((((held_witch_bolt) or (race_cantrip = "witch_bolt")) or (race_cantrip_2 = "witch_bolt")) and ((not(class_prepares)) or (prepared_witch_bolt))) and (not(spells_blocked)))
+*set known_expeditious_retreat (((((held_expeditious_retreat) or (race_cantrip = "expeditious_retreat")) or (race_cantrip_2 = "expeditious_retreat")) and ((not(class_prepares)) or (prepared_expeditious_retreat))) and (not(spells_blocked)))
 *set known_sleep (((((held_sleep) or (race_cantrip = "sleep")) or (race_cantrip_2 = "sleep")) and ((not(class_prepares)) or (prepared_sleep))) and (not(spells_blocked)))
 *set known_cloud_of_daggers (((((held_cloud_of_daggers) or (race_cantrip = "cloud_of_daggers")) or (race_cantrip_2 = "cloud_of_daggers")) and ((not(class_prepares)) or (prepared_cloud_of_daggers))) and (not(spells_blocked)))
 *set known_heat_metal (((((held_heat_metal) or (race_cantrip = "heat_metal")) or (race_cantrip_2 = "heat_metal")) and ((not(class_prepares)) or (prepared_heat_metal))) and (not(spells_blocked)))
@@ -1229,6 +1231,8 @@
   *set held_ray_of_enfeeblement true
 *if (hm_id = "witch_bolt")
   *set held_witch_bolt true
+*if (hm_id = "expeditious_retreat")
+  *set held_expeditious_retreat true
 *if (hm_id = "sleep")
   *set held_sleep true
 *if (hm_id = "cloud_of_daggers")
@@ -1347,6 +1351,7 @@
 *set prepared_heroism false
 *set prepared_ray_of_enfeeblement false
 *set prepared_witch_bolt false
+*set prepared_expeditious_retreat false
 *set prepared_sleep false
 *set prepared_cloud_of_daggers false
 *set prepared_heat_metal false
@@ -1603,6 +1608,11 @@
     *set prepared_count + 1
   *else
     *set prepared_witch_bolt false
+*if (prepared_expeditious_retreat)
+  *if (held_expeditious_retreat)
+    *set prepared_count + 1
+  *else
+    *set prepared_expeditious_retreat false
 *if (prepared_sleep)
   *if (held_sleep)
     *set prepared_count + 1
@@ -2176,6 +2186,17 @@
       *else
         *set prepared_witch_bolt false
         *set prepare_result "cleared"
+  *if (ps_id = "expeditious_retreat")
+    *if (held_expeditious_retreat)
+      *if (ps_on)
+        *if ((prepared_expeditious_retreat) or (prepared_count < prepared_max))
+          *set prepared_expeditious_retreat true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_expeditious_retreat false
+        *set prepare_result "cleared"
   *if (ps_id = "sleep")
     *if (held_sleep)
       *if (ps_on)
@@ -2413,6 +2434,9 @@
   *if (((not(prepared_witch_bolt)) and (held_witch_bolt)) and (prepared_count < prepared_max))
     *set prepared_witch_bolt true
     *set prepared_count + 1
+  *if (((not(prepared_expeditious_retreat)) and (held_expeditious_retreat)) and (prepared_count < prepared_max))
+    *set prepared_expeditious_retreat true
+    *set prepared_count + 1
   *if (((not(prepared_sleep)) and (held_sleep)) and (prepared_count < prepared_max))
     *set prepared_sleep true
     *set prepared_count + 1
@@ -2531,6 +2555,8 @@
   *set spell_desc_text "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
 *if (sd_id = "witch_bolt")
   *set spell_desc_text "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+*if (sd_id = "expeditious_retreat")
+  *set spell_desc_text "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
 *if (sd_id = "sleep")
   *set spell_desc_text "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
 *if (sd_id = "cloud_of_daggers")
@@ -2560,7 +2586,7 @@
 *if (character_class = "wizard")
   *gosub book_free_count "wizard_spell" 12
   *set copy_result "not_on_list"
-  *if ((cc_id = "absorb_elements") or ((cc_id = "ray_of_sickness") or ((cc_id = "alarm") or ((cc_id = "cause_fear") or ((cc_id = "comprehend_languages") or ((cc_id = "detect_magic") or ((cc_id = "false_life") or ((cc_id = "feather_fall") or ((cc_id = "grease") or ((cc_id = "identify") or ((cc_id = "jump") or ((cc_id = "mage_armor") or ((cc_id = "magic_missile") or ((cc_id = "shield") or ((cc_id = "burning_hands") or ((cc_id = "thunderwave") or ((cc_id = "chromatic_orb") or ((cc_id = "ice_knife") or ((cc_id = "hideous_laughter") or ((cc_id = "witch_bolt") or (cc_id = "sleep")))))))))))))))))))))
+  *if ((cc_id = "absorb_elements") or ((cc_id = "ray_of_sickness") or ((cc_id = "alarm") or ((cc_id = "cause_fear") or ((cc_id = "comprehend_languages") or ((cc_id = "detect_magic") or ((cc_id = "false_life") or ((cc_id = "feather_fall") or ((cc_id = "grease") or ((cc_id = "identify") or ((cc_id = "jump") or ((cc_id = "mage_armor") or ((cc_id = "magic_missile") or ((cc_id = "shield") or ((cc_id = "burning_hands") or ((cc_id = "thunderwave") or ((cc_id = "chromatic_orb") or ((cc_id = "ice_knife") or ((cc_id = "hideous_laughter") or ((cc_id = "witch_bolt") or ((cc_id = "expeditious_retreat") or (cc_id = "sleep"))))))))))))))))))))))
     *set copy_cost 10
     *set copy_result "ok"
   *if ((cc_id = "blindness") or ((cc_id = "hold_person") or ((cc_id = "web") or ((cc_id = "shatter") or ((cc_id = "scorching_ray") or ((cc_id = "misty_step") or ((cc_id = "invisibility") or ((cc_id = "blur") or ((cc_id = "mirror_image") or ((cc_id = "ray_of_enfeeblement") or (cc_id = "cloud_of_daggers")))))))))))
@@ -2659,6 +2685,9 @@
       *set copy_result "already_known"
   *if (cc_id = "witch_bolt")
     *if (held_witch_bolt)
+      *set copy_result "already_known"
+  *if (cc_id = "expeditious_retreat")
+    *if (held_expeditious_retreat)
       *set copy_result "already_known"
   *if (cc_id = "sleep")
     *if (held_sleep)
@@ -2949,7 +2978,11 @@ And the second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "warlock" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_warlock_2_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and held_witch_bolt)))))))))
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "warlock" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_warlock_2_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_witch_bolt and held_expeditious_retreat))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_2_done
   *comment GEN:END warlock_lvl2_pick
@@ -3033,11 +3066,15 @@ And the second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "warlock" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_warlock_3_done
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "warlock" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_warlock_3_done
   *if (not(held_cloud_of_daggers))
     # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
       *gosub_scene character_progression learn_spell "warlock" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
       *goto level_up_warlock_3_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and held_cloud_of_daggers))))))))))))))))
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_expeditious_retreat and held_cloud_of_daggers)))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_3_done
   *comment GEN:END warlock_lvl3_pick
@@ -3875,11 +3912,15 @@ And a second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_wizard_2_spell_second
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_wizard_2_spell_second
   *if (not(held_sleep))
     # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
       *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
       *goto level_up_wizard_2_spell_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_witch_bolt and held_sleep)))))))))))))))))))))
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_witch_bolt and (held_expeditious_retreat and held_sleep))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_2_spell_second
   *comment GEN:END wizard_lvl2_pick_1
@@ -3970,11 +4011,15 @@ And a second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_wizard_2_done
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_wizard_2_done
   *if (not(held_sleep))
     # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
       *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
       *goto level_up_wizard_2_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_witch_bolt and held_sleep)))))))))))))))))))))
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_witch_bolt and (held_expeditious_retreat and held_sleep))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_2_done
   *comment GEN:END wizard_lvl2_pick_2
@@ -4110,6 +4155,10 @@ And a second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_wizard_3_second
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_wizard_3_second
   *if (not(held_sleep))
     # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
       *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
@@ -4118,7 +4167,7 @@ And a second.
     # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
       *gosub_scene character_progression learn_spell "wizard" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
       *goto level_up_wizard_3_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and held_cloud_of_daggers))))))))))))))))))))))))))))))))
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_expeditious_retreat and (held_sleep and held_cloud_of_daggers)))))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_3_second
   *comment GEN:END wizard_lvl3_pick_1
@@ -4249,6 +4298,10 @@ And a second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_wizard_3_done
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_wizard_3_done
   *if (not(held_sleep))
     # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
       *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
@@ -4257,7 +4310,7 @@ And a second.
     # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
       *gosub_scene character_progression learn_spell "wizard" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
       *goto level_up_wizard_3_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and held_cloud_of_daggers))))))))))))))))))))))))))))))))
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_expeditious_retreat and (held_sleep and held_cloud_of_daggers)))))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_3_done
   *comment GEN:END wizard_lvl3_pick_2
@@ -4474,6 +4527,10 @@ And a second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_wizard_4_second
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_wizard_4_second
   *if (not(held_sleep))
     # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
       *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
@@ -4482,7 +4539,7 @@ And a second.
     # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
       *gosub_scene character_progression learn_spell "wizard" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
       *goto level_up_wizard_4_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and held_cloud_of_daggers))))))))))))))))))))))))))))))))
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_expeditious_retreat and (held_sleep and held_cloud_of_daggers)))))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_4_second
   *comment GEN:END wizard_lvl4_pick_1
@@ -4613,6 +4670,10 @@ And a second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_wizard_4_done
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_wizard_4_done
   *if (not(held_sleep))
     # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
       *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
@@ -4621,7 +4682,7 @@ And a second.
     # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
       *gosub_scene character_progression learn_spell "wizard" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
       *goto level_up_wizard_4_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and held_cloud_of_daggers))))))))))))))))))))))))))))))))
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_expeditious_retreat and (held_sleep and held_cloud_of_daggers)))))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_4_done
   *comment GEN:END wizard_lvl4_pick_2
@@ -4889,11 +4950,15 @@ And a second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "warlock" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_warlock_4_done
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "warlock" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_warlock_4_done
   *if (not(held_cloud_of_daggers))
     # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
       *gosub_scene character_progression learn_spell "warlock" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
       *goto level_up_warlock_4_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and held_cloud_of_daggers))))))))))))))))
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_expeditious_retreat and held_cloud_of_daggers)))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_4_done
   *comment GEN:END warlock_lvl4_pick
@@ -5080,6 +5145,10 @@ And a second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_wizard_5_second
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_wizard_5_second
   *if (not(held_sleep))
     # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
       *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
@@ -5100,7 +5169,7 @@ And a second.
     # Stinking Cloud. A yellow, choking fog that settles over a foe and everyone beside them.@{show_stat_hints  [Constitution save each turn; retching, turn lost]|}
       *gosub_scene character_progression learn_spell "wizard" "stinking_cloud" "Stinking Cloud: a heavy bank of yellow, nauseating gas that settles over one spot. Whoever starts their turn in it and cannot hold their stomach spends that turn retching."
       *goto level_up_wizard_5_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and (held_cloud_of_daggers and (held_fireball and (held_hypnotic_pattern and held_stinking_cloud)))))))))))))))))))))))))))))))))))
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_expeditious_retreat and (held_sleep and (held_cloud_of_daggers and (held_fireball and (held_hypnotic_pattern and held_stinking_cloud))))))))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_5_second
   *comment GEN:END wizard_lvl5_pick_1
@@ -5231,6 +5300,10 @@ And a second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_wizard_5_done
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_wizard_5_done
   *if (not(held_sleep))
     # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
       *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
@@ -5251,7 +5324,7 @@ And a second.
     # Stinking Cloud. A yellow, choking fog that settles over a foe and everyone beside them.@{show_stat_hints  [Constitution save each turn; retching, turn lost]|}
       *gosub_scene character_progression learn_spell "wizard" "stinking_cloud" "Stinking Cloud: a heavy bank of yellow, nauseating gas that settles over one spot. Whoever starts their turn in it and cannot hold their stomach spends that turn retching."
       *goto level_up_wizard_5_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and (held_cloud_of_daggers and (held_fireball and (held_hypnotic_pattern and held_stinking_cloud)))))))))))))))))))))))))))))))))))
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_expeditious_retreat and (held_sleep and (held_cloud_of_daggers and (held_fireball and (held_hypnotic_pattern and held_stinking_cloud))))))))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_5_done
   *comment GEN:END wizard_lvl5_pick_2
@@ -5532,6 +5605,10 @@ And the second.
     # Witch Bolt. A lightning arc that holds to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, 1d12 each turn]|}
       *gosub_scene character_progression learn_spell "warlock" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
       *goto level_up_warlock_5_done
+  *if (not(held_expeditious_retreat))
+    # Expeditious Retreat. Light, quick feet, and a Dash every turn.@{show_stat_hints  [Bonus action; Dash now and as a bonus action each turn]|}
+      *gosub_scene character_progression learn_spell "warlock" "expeditious_retreat" "Expeditious Retreat: a quick word of Transmutation, and your stride lengthens and lightens, carrying you twice as far as your legs alone could for as long as you hold the working."
+      *goto level_up_warlock_5_done
   *if (not(held_cloud_of_daggers))
     # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
       *gosub_scene character_progression learn_spell "warlock" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
@@ -5544,7 +5621,7 @@ And the second.
     # Hunger of Hadar. A bitter black void that blinds and slows.@{show_stat_hints  [2d6 Cold; Dexterity save, 2d6 Acid]|}
       *gosub_scene character_progression learn_spell "warlock" "hunger_of_hadar" "Hunger of Hadar: a tear of black void filled with freezing cold and whispering dark over one spot. It slows and blinds anyone inside, deals 2d6 Cold when a foe starts its turn there, and forces a Dexterity save for 2d6 Acid when a foe ends its turn inside."
       *goto level_up_warlock_5_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_cloud_of_daggers and (held_hypnotic_pattern and held_hunger_of_hadar))))))))))))))))))
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_expeditious_retreat and (held_cloud_of_daggers and (held_hypnotic_pattern and held_hunger_of_hadar)))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_5_done
   *comment GEN:END warlock_lvl5_pick

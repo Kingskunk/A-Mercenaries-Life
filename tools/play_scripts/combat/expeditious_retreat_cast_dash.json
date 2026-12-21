@@ -1,0 +1,51 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "seed": 5,
+  "preset": "Cadre Battle-Abjurer",
+  "_why": "Expeditious Retreat (2026-12-21, 2024 rules): a bonus action and a 1st-level slot; the cast takes the Dash at once (two moves this turn), concentration begins, the spell is not offered again while it holds, and on the next turn Expeditious Dash spends the bonus action for one more move.",
+  "stats": {
+    "hp_current": 60,
+    "hp_max": 60,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "zombie",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 60,
+    "spell_slots_1": 2,
+    "wizard_spell_5": "expeditious_retreat",
+    "held_expeditious_retreat": true,
+    "prepared_expeditious_retreat": true
+  },
+  "steps": [
+    { "pick": "[Expeditious Retreat]" },
+    { "pick": "Fall back" },
+    { "pick": "Fall back" },
+    { "pick": "End your turn" },
+    { "absent": "[Expeditious Retreat]" },
+    { "pick": "Expeditious Dash" },
+    { "pick": "Fall back", "optional": true },
+    { "pick": "Fall back", "optional": true }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "combat_player_concentrating",
+    "combat_player_conc_expires_round",
+    "combat_player_bonus_left",
+    "combat_player_moves_left",
+    "combat_enemy1_range",
+    "combat_round"
+  ],
+  "expect": {
+    "text": ["Expeditious Retreat | Concentration | You Dash: one extra move this turn", "Expeditious Dash: one extra move this turn"],
+    "vars": {
+      "spell_slots_1": 1,
+      "combat_player_concentrating": "expeditious_retreat"
+    }
+  }
+}
