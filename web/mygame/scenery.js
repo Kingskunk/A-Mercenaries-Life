@@ -44,6 +44,9 @@
     marlcross: "village_green",
     barleycross: "village_green",
     oxworth: "village_green",
+    dunmow: "generic_city_street",     // Dunmow map tile stand-in until Dunmow_Day/_Night.png exists
+    reedmere: "village_green",         // Reedmere map tile stand-in until Reedmere_Day/_Night.png exists
+    oatcroft: "village_green",         // Oatcroft map tile stand-in until Oatcroft_Day/_Night.png exists
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
     addercombe: "addercombe",           // Addercombe tile and district: its own fold (Wallpaper/Addercombe_Day.png, _Night.png)
     caldby: "caldby",                   // Caldby tile and district: its own crossroads (Wallpaper/Caldby_Day.png, _Night.png)
@@ -54,9 +57,12 @@
     port_valen: "port_valen_river_gate", // the overworld node is the River Gate approach, not the quays
     carrowmark: "carrowmark_bailey",      // the Carrowmark map tile wears its castle-yard picture (2026-12-05: the tile was blank)
     dennholt: "dennholt_gate",            // the Dennholt map tile wears its castle-gate picture (2026-12-05: the tile was blank)
+    black_sinks: "black_sinks_gilded_scales_toll_fort",
     silt_conduits: "sewer",       // the Silt-Gate channels
     compound: "carrion_compound", // the Carrion compound, where the story starts
     harbor: "city_harbour",
+    port_valen_harbor: "city_harbour",
+    port_valen_cargo_quay: "city_harbour",
     upper_wharves: "civic_heights",   // the Patrician Quarter: a stand-in (the stately civic square) until it has a picture of its own: Upper_Wharves_Day.png / _Night.png replaces it
     tavern: "generic_tavern_inn"
   };
@@ -108,6 +114,7 @@
     "harwick/esthorpe/bent_bow": "generic_village_inn",
     "harwick/esthorpe/esthorpe_market": "esthorpe_market",
     "harwick/esthorpe/archery_lodge": "esthorpe_archery_lodge",
+    "harwick/esthorpe/six_miles_east": "esthorpe",
     "harwick/addercombe/addercombe": "addercombe",
     "harwick/addercombe/addercombe_market": "addercombe",
     "harwick/addercombe/levy_store": "generic_trade_shop",
@@ -204,7 +211,7 @@
     "alderford/talia_loft": "talia_loft",
     "alderford/janna_alcove": "janna_hearth_alcove",
     "overworld/river_transport": "grey_river_barge",
-    "prologue/battle_black_sinks": "siege"
+    "prologue/battle_black_sinks": "black_sinks_causeway_before"
   };
 
   // These files are rule libraries entered with *gosub_scene, rather than places the player can enter.
@@ -214,8 +221,9 @@
   // from ChoiceScript's own return stack instead.
   var CONTEXT_CHILD_SCENES = {
     calendar: 1, economy: 1, character_buffs: 1, character_progression: 1, character_stats: 1,
-    combat_ai: 1, combat_dice: 1, combat_movement: 1, combat_prose: 1, combat_spells: 1,
-    combat_types: 1, dice_engine: 1, equipment: 1, crafting: 1, names: 1,
+    combat_ai: 1, combat_abilities: 1, combat_dice: 1, combat_movement: 1, combat_prose: 1, combat_spells: 1,
+    combat_types: 1, dice_engine: 1, equipment: 1, crafting: 1, names: 1, weapon_mastery: 1,
+    "work/smithing": 1,
     // dungeon.txt is a shared step/time/dark-check library every dungeon file *gosub_scenes into (dg_run_begin
     // on entry, dg_step/dg_time/dg_dark_check while walking); no RULES entry ever keys off sceneName === "dungeon"
     // itself -- real in-run art comes from dg_in_run/dg_table/scenery_subplace, set by the caller before the
@@ -386,9 +394,10 @@
     function (s) { return s.sceneName === "Langston/wolves_of_langston_chapter_1" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 1 moves between the forest road, Langston streets, the Pickled Hen funeral and the mayor's office
     function (s) { return s.sceneName === "Langston/wolves_of_langston_chapter_2" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 2 moves from Langston's streets to Tomlin's cottage and workroom
     function (s) { return (s.sceneName === "Langston/barolo/sour_casks" || s.sceneName === "Langston/barolo/durnell_yard") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sour Casks leads and the closed yard gate keep their own locations
-    function (s) { return s.sceneName === "Langston/fallowmere/bell_in_the_beans" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Bell in the Beans visits the hall, inn and western strip
+    function (s) { return s.sceneName === "Langston/fallowmere/bell_in_the_beans" && s.scenery_subplace ? (s.scenery_subplace === "village_inn_hall" ? "fallowmere_grey_gander" : s.scenery_subplace) : undefined; }, // The Bell in the Beans visits the hall, inn and western strip
     function (s) { return s.sceneName === "harwick/caldby/hold_the_fold" && s.scenery_subplace ? s.scenery_subplace : undefined; },
-    function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_6" || s.sceneName === "Langston/wolves_of_langston_epilogue") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 6 moves between the Hen's table, the mayor's office, the town square, the temple's crimson courtyard and rotunda, the undercroft and the werewolf's lair
+    function (s) { return s.sceneName === "harwick/esthorpe/six_miles_east" && s.scenery_subplace ? (s.scenery_subplace === "village_inn_hall" ? "generic_village_inn" : s.scenery_subplace) : undefined; }, // Six Miles East visits the shearing barn, chalk plains, archery lodge, hall and inn
+    function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_6" || s.sceneName === "Langston/wolves_of_langston_epilogue") && s.scenery_subplace ? (s.scenery_subplace === "pickled_hen_hall" ? "generic_town_inn" : s.scenery_subplace) : undefined; }, // Chapter 6 moves between the Hen's table, the mayor's office, the town square, the temple's crimson courtyard and rotunda, the undercroft and the werewolf's lair
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_5" || s.sceneName === "Langston/true_sun_temple") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 5 moves between the temple's exterior, rotunda, library, quarters, kitchen, cemetery and mausoleum
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_4" || s.sceneName === "Langston/westwood") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 4 moves between the mayor's office, the western woods, the nymph's clearing, the bandit camp and the mayor's house
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_3" || s.sceneName === "Langston/roi_grove") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 3 moves from the forest track to the clearing, Roi's grove and the home under his rock
@@ -493,6 +502,7 @@
     function (s) { return s.sceneName === "prologue/camp_night" ? "prologue_camp_night" : undefined; }, // the always-night company bivouac has its own standalone art
     function (s) { return s.sceneName === "prologue/dawn_trial" || s.sceneName === "prologue/class_select" ? "carrion_compound" : undefined; }, // the compound's dawn trials and class selection
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_alderford_riverfront" ? "alderford" : undefined; }, // prologue Alderford hub and morning muster
+    function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_carrion_compound" ? "carrion_compound" : undefined; }, // company bivouac night in prologue Alderford
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_curing_sheds" ? "generic_curing_shed" : undefined; }, // Alderford fish-curing shed
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_cadre_pavilion" ? "carrion_compound" : undefined; }, // Carrion's riverside medical marquee
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_smithy" ? "generic_workshop_smithy" : undefined; }, // Torvald's waterwheel forge
@@ -939,6 +949,7 @@
   window.Scenery = {
     // Art keys and the additional location names that share their pictures.
     backdropNames: function () { return Object.keys(have()).concat(Object.keys(ALIAS)); },
+    tables: function () { return { ALIAS: ALIAS, SCENE_PLACES: SCENE_PLACES, CONTEXT_CHILD_SCENES: CONTEXT_CHILD_SCENES }; },
     update: update, daylight: daylight, placeNames: placeNames,
     storyScene: function (s) { return storyContext(s, s.choice_subscene_stack || []).sceneName; },
     key: function () { return window.stats ? sceneKey(window.stats) : null; },

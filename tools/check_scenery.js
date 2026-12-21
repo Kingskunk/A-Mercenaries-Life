@@ -1,0 +1,230 @@
+// check_scenery.js -- fail before writing HTML or packaging dist if any scene, subplace, combat
+// backdrop, overworld tile, or registered art key could render with no background scenery.
+// Dev Hub (dev_hub, dev_hub/*), non-world screens (startup, death, choicescript_stats, feats, combat)
+// and *gosub_scene helper libraries (CONTEXT_CHILD_SCENES, settlement_events/*) are exempted.
+//
+// Run: node tools/check_scenery.js        (exit 1 on any missing backdrop)
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+// Non-world / overlay / router scenes that intentionally have no scenery of their own.
+const EXEMPT_SCENES = new Set([
+  "startup",
+  "death",
+  "choicescript_stats",
+  "feats",
+  "combat"
+]);
+
+// Settlement and world-system folders whose child scenes inherit their parent's current_district,
+// ow_on tile, or dg_in_run dungeon state when they don't declare a SCENE_PLACES / RULES entry of their own.
+const INHERITED_FOLDERS = new Set([
+  "alderford",
+  "timbermouth",
+  "Langston",
+  "hartwell",
+  "harwick",
+  "port_valen",
+  "overworld",
+  "longshade",
+  "ruins"
+]);
+
+function isExempt(sn, contextChildren) {
+  if (EXEMPT_SCENES.has(sn)) return true;
+  if (/^dev_hub(?:\/|$)/.test(sn)) return true;
+  if (/^settlement_events(?:\/|$)/.test(sn)) return true;
+  if (contextChildren && contextChildren[sn]) return true;
+  return false;
+}
+
+function slug(v) {
+  return String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+function walkScenes(dir, rel) {
+  let out = [];
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const r = rel ? rel + "/" + ent.name : ent.name;
+    if (ent.isDirectory()) {
+      if (r === "startup_parts") continue;
+      out = out.concat(walkScenes(path.join(dir, ent.name), r));
+    } else if (ent.name.endsWith(".txt")) {
+      out.push(r.slice(0, -4));
+    }
+  }
+  return out;
+}
+
+function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
+                      sceneryDir = path.resolve(__dirname, "../scenery")) {
+  const el = () => ({
+    style: {},
+    classList: { add() {}, remove() {}, contains() { return false; } },
+    appendChild() {},
+    setAttribute() {},
+    addEventListener() {},
+    querySelectorAll() { return []; }
+  });
+  const w = {
+    document: {
+      readyState: "loading",
+      addEventListener() {},
+      getElementById() { return null; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      createElement: el,
+      body: el(),
+      head: el(),
+      documentElement: el()
+    },
+    localStorage: { getItem() { return null; }, setItem() {} },
+    setInterval() { return 0; },
+    setTimeout() { return 0; },
+    addEventListener() {}
+  };
+  w.window = w;
+  const context = vm.createContext(w);
+
+  for (const file of ["overworld-data", "scenery-data", "scenery"]) {
+    const filename = path.join(gameDir, file + ".js");
+    vm.runInContext(fs.readFileSync(filename, "utf8"), context, { filename });
+  }
+  if (!w.SCENERY_ART || !Object.keys(w.SCENERY_ART).length || !w.Scenery) {
+    throw new Error("Missing or empty scenery manifest (scenery-data.js / scenery.js)");
+  }
+
+  const scenerySrc = fs.readFileSync(path.join(gameDir, "scenery.js"), "utf8");
+  const tables = w.Scenery.tables();
+  const ALIAS = tables.ALIAS;
+  const SCENE_PLACES = tables.SCENE_PLACES;
+  const CONTEXT_CHILD = tables.CONTEXT_CHILD_SCENES;
+  const ART = w.SCENERY_ART;
+  const pick = (names) => names.map((x) => (ART[x] ? x : (ALIAS[x] || x))).find((k) => ART[k]);
+  const hasArt = (key) => Boolean(pick([slug(key)]));
+
+  const errors = [];
+
+  // 1. Every registered SCENERY_ART key must have its .webp file(s) on disk.
+  let checkedFiles = 0;
+  for (const [key, kind] of Object.entries(ART)) {
+    const files = kind === "pair" ? [key + "_day.webp", key + "_night.webp"] : [key + ".webp"];
+    for (const f of files) {
+      const full = path.join(sceneryDir, f);
+      checkedFiles++;
+      try {
+        if (fs.statSync(full).size <= 0) errors.push("scenery/" + f + " is empty");
+      } catch (e) {
+        errors.push("scenery/" + f + " is missing (registered in scenery-data.js)");
+      }
+    }
+  }
+
+  // 2. Every ALIAS and SCENE_PLACES target must resolve to a real SCENERY_ART key.
+  for (const [k, target] of Object.entries(ALIAS)) {
+    if (!ART[target]) errors.push(`scenery.js ALIAS["${k}"] -> "${target}" has no art in scenery-data.js`);
+  }
+  for (const [scene, target] of Object.entries(SCENE_PLACES)) {
+    if (!hasArt(target)) errors.push(`scenery.js SCENE_PLACES["${scene}"] -> "${target}" has no art in scenery-data.js`);
+  }
+
+  // 3. Every overworld map tile (and campable tile) must resolve to a picture.
+  const nodes = (w.Overworld && w.Overworld.nodes) || {};
+  const SETTLED = new Set(["city", "town", "village", "fort"]);
+  let tileCount = 0;
+  for (const id of Object.keys(nodes)) {
+    const t = nodes[id];
+    tileCount++;
+    const label = `${t.name} (${id}, ${t.kind})`;
+    const map = pick(w.Scenery.placeNames({ sceneName: "overworld/overworld", ow_on: true, ow_pos: id, clock_hour: 12 }));
+    if (!map) errors.push(`overworld map tile blank: ${label}`);
+    if (!SETTLED.has(t.kind)) {
+      const camp = pick(w.Scenery.placeNames({ sceneName: "overworld/camp", ow_on: true, ow_pos: id, clock_hour: 22 }));
+      if (!camp) errors.push(`overworld camp blank: ${label}`);
+    }
+  }
+
+  // 4. Every playable scene file under web/mygame/scenes/ (excluding dev_hub and helpers).
+  const scenesDir = path.join(gameDir, "scenes");
+  const scenes = walkScenes(scenesDir, "");
+  let checkedScenes = 0;
+
+  for (const sn of scenes) {
+    if (isExempt(sn, CONTEXT_CHILD)) continue;
+    const txt = fs.readFileSync(path.join(scenesDir, sn + ".txt"), "utf8");
+    // Pure *gosub_scene helper libraries that never render a page or choice to the player.
+    if (!/\*(?:choice|fake_choice|page_break)\b/.test(txt)) continue;
+    checkedScenes++;
+
+    const lines = txt.split(/\r?\n/);
+    const setDistricts = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (/^\s*\*comment\b/.test(l)) continue;
+
+      let m;
+      // 4a. Every *set current_district "<d>" (other than "overworld" or "") must resolve to art.
+      if ((m = /^\s*\*set\s+current_district\s+"([^"]+)"/.exec(l))) {
+        const d = m[1];
+        setDistricts.push(d);
+        if (d !== "overworld" && !hasArt(d)) {
+          errors.push(`${sn}.txt:${i + 1} sets current_district "${d}", which has no art in scenery-data.js / ALIAS`);
+        }
+      }
+
+      // 4b. Every *set scenery_combat_place "<val>" must resolve to art during combat.
+      if ((m = /^\s*\*set\s+scenery_combat_place\s+"([^"]+)"/.exec(l))) {
+        const val = m[1];
+        const names = w.Scenery.placeNames({ sceneName: "combat", scenery_combat_place: val, current_district: "" });
+        if (!pick(names)) {
+          errors.push(`${sn}.txt:${i + 1} sets scenery_combat_place "${val}", which has no art in scenery-data.js / ALIAS`);
+        }
+      }
+
+      // 4c. Every *set scenery_subplace "<val>" returned by a RULES entry (or in a no-district scene like prologue/*)
+      // must resolve to art so a typo or missing key can't silently drop the backdrop.
+      if ((m = /^\s*\*set\s+scenery_subplace\s+"([^"]+)"/.exec(l))) {
+        const val = m[1];
+        const sVal = slug(val);
+        const probe = { sceneName: sn, scenery_subplace: val, current_district: "" };
+        if (sn === "overworld/overworld") { probe.ow_on = true; probe.ow_pos = "af"; }
+        const names = w.Scenery.placeNames(probe);
+        if (names.length && names[0] === sVal && !hasArt(val)) {
+          errors.push(`${sn}.txt:${i + 1} sets scenery_subplace "${val}", which matched a scenery rule but has no art in scenery-data.js / ALIAS`);
+        } else if (/^prologue\//.test(sn) && !pick(names)) {
+          errors.push(`${sn}.txt:${i + 1} sets scenery_subplace "${val}" in prologue scene with no matching scenery rule or art`);
+        }
+      }
+    }
+
+    // 4d. Scene-level coverage: must resolve directly, be wired in scenery.js, set a valid district,
+    // or live inside an inherited settlement/overworld/dungeon folder.
+    const selfRes = pick(w.Scenery.placeNames({ sceneName: sn, current_district: "" }));
+    if (!selfRes) {
+      const topFolder = sn.includes("/") ? sn.split("/")[0] : "";
+      const inSceneryJs = scenerySrc.includes('"' + sn + '"');
+      const hasValidDistrict = setDistricts.length > 0;
+      if (!inSceneryJs && !hasValidDistrict && !INHERITED_FOLDERS.has(topFolder)) {
+        errors.push(`${sn}.txt has no backdrop in scenery.js (add it to SCENE_PLACES, RULES, or CONTEXT_CHILD_SCENES)`);
+      }
+    }
+  }
+
+  if (errors.length) {
+    throw new Error(
+      "Scenery coverage failed (" + errors.length + " issue" + (errors.length === 1 ? "" : "s") + "):\n  " +
+      errors.join("\n  ") +
+      "\nFix web/mygame/scenery.js, scenery-data.js, or the scene's scenery_* flag before compiling."
+    );
+  }
+  return `Scenery OK for ${checkedScenes} playable scenes, ${tileCount} overworld tiles, and ${Object.keys(ART).length} backdrops (${checkedFiles} webp files checked)`;
+}
+
+module.exports = checkScenery;
+if (require.main === module) {
+  try { console.log(checkScenery()); }
+  catch (e) { console.error(e.message); process.exitCode = 1; }
+}
