@@ -531,7 +531,7 @@
       "title": "Barn Reckoning · Proof & Pym's Fate",
       "status": "built",
       "full": true,
-      "text": "`player_died` -> `death_screen`; fleeing -> `ba_fm_fled_barn` (out the cart door with nothing) -> The Road Lost. On victory (`ba_fm_kestner_beaten`), Kestner is down and Pym yields at his strongbox. The lines follow the fight results: the road tough, the lookout and the bridge guard each lie where they fell (`combat_resultN_outcome = down`) or run off; the driver lowers his stake, or pushes himself up bloodied if he was knocked out (`ba_fm_driver_down`). The Dunmow buyer's carriage leaves. Pym's coat purse is not offered. You cool the forged branding iron (`ba_fm_has_iron`), take the buying book (`ba_fm_has_book`) and knock the plugs out of the fake barrels, then choose Pym's fate: bind him at the barn gate for the first morning riders (`ba_fm_pym_fate = patrol`) or hammer the brand flat and drive him off broke (`ba_fm_pym_fate = broke`). Both -> Blood in the Mash.",
+      "text": "`player_died` -> `death_screen`; fleeing -> `ba_fm_fled_barn` (out the cart door with nothing) -> The Road Lost. On victory (`ba_fm_kestner_beaten`), Kestner is down and Pym yields at his strongbox. The lines follow the fight results: the road tough, the lookout and the bridge guard each lie where they fell (`combat_resultN_outcome = down`) or run off; the driver lowers his stake, or pushes himself up bloodied if he was knocked out (`ba_fm_driver_down`). The Dunmow buyer's carriage leaves. Pym's coat purse is not offered. You cool the forged branding iron, take the buying book and knock the plugs out of the fake barrels, then choose Pym's fate: bind him at the barn gate for the first morning riders (`ba_fm_pym_fate = patrol`) or hammer the brand flat and drive him off broke (`ba_fm_pym_fate = broke`). Both -> Blood in the Mash.",
       "links": [
         {
           "type": "scene",
@@ -542,16 +542,6 @@
           "type": "draft",
           "file": "drafts/false_mark.md",
           "section": "ba_fm_barn_after"
-        },
-        {
-          "type": "flag",
-          "name": "ba_fm_has_iron",
-          "value": "true"
-        },
-        {
-          "type": "flag",
-          "name": "ba_fm_has_book",
-          "value": "true"
         },
         {
           "type": "flag",
@@ -567,7 +557,7 @@
       "title": "Ending 1 · The Public Ruin",
       "status": "built",
       "full": true,
-      "text": "`ba_fm_ending = ruined_public`. Counts toward `quests_finished` (`count_finished_barolo_false_mark` in `character_progression.txt`). Every ending runs the clock to 07:00 the next morning. The morning delivery is safe, which covers Cellan's secret Langston loan; Margot's runner is on the road to the Dunmow buyer's inn, so the contract is likely but not yet won. The held driver is home (freed by you, or left in the ditch when the crew scattered); if he backed you up (`ba_fm_carter_ally`) he boasts of standing at the side door and never needing his stake. After a bridge fight, word of it has reached Barolo first. On Path B, Cellan grudgingly reopens Durnell Yard (`ba_fm_yard_reopened`, and `ba_durnell_open` set so the Vineyard Roads list it). **Rewards:** 7 SM (Path A) or 5 SM (Path B), choice of the existing Wine Cask item (`grant_gear \"wine\"`, 20 lb) or +1 SM on Path A, +1 Heroic Inspiration (`heroic_award_footer \"ba_fm_public\"`). Pay and bonus are given once (`ba_fm_reward_claimed`, `ba_fm_bonus_taken`). Path A walks back to the Vineyard Roads; Path B steps out to the village street.",
+      "text": "`ba_fm_ending = ruined_public`. Counts toward `quests_finished` (`count_finished_barolo_false_mark` in `character_progression.txt`). Every ending runs the clock to 07:00 the next morning. The morning delivery is safe, which covers Cellan's secret Langston loan; Margot's runner is on the road to the Dunmow buyer's inn, so the contract is likely but not yet won. The held driver is home (freed by you, or left in the ditch when the crew scattered); if he backed you up (`ba_fm_carter_ally`) he boasts of standing at the side door and never needing his stake. After a bridge fight, word of it has reached Barolo first. On Path B, Cellan grudgingly reopens Durnell Yard (`ba_durnell_open` set so the Vineyard Roads list it). **Rewards:** 7 SM (Path A) or 5 SM (Path B), choice of the existing Wine Cask item (`grant_gear \"wine\"`, 20 lb) or +1 SM on Path A, +1 Heroic Inspiration (`heroic_award_footer \"ba_fm_public\"`). Pay and bonus are given once (`ba_fm_reward_claimed`, `ba_fm_bonus_taken`). Path A walks back to the Vineyard Roads; Path B steps out to the village street.",
       "links": [
         {
           "type": "scene",
@@ -592,11 +582,6 @@
         {
           "type": "flag",
           "name": "ba_fm_finished",
-          "value": "true"
-        },
-        {
-          "type": "flag",
-          "name": "ba_fm_yard_reopened",
           "value": "true"
         }
       ]
@@ -646,7 +631,7 @@
       "title": "Ending 3 · The Bought Silence",
       "status": "built",
       "full": true,
-      "text": "`ba_fm_ending = sold_out`. Does **not** count toward `quests_finished`. Pym dumps twelve sour forged barrels onto Langston inns; Cellan defaults on his Langston loan and sells two freight teams. A driver still held at the bridge limps home at noon. If the driver backed you up, he saw you take Pym's pouch and won't meet your eye; after a bridge fight, nobody has yet asked how a barn stood empty while its bridge crew lay beaten. Durnell Yard bars you permanently (`ba_fm_yard_barred = true`), and Barolo growers grumble over falling prices. **Reward:** 8 SM from Pym.",
+      "text": "`ba_fm_ending = sold_out`. Does **not** count toward `quests_finished`. Pym dumps twelve sour forged barrels onto Langston inns; Cellan defaults on his Langston loan and sells two freight teams. A driver still held at the bridge limps home at noon. If the driver backed you up, he saw you take Pym's pouch and won't meet your eye; after a bridge fight, nobody has yet asked how a barn stood empty while its bridge crew lay beaten. Durnell Yard bars you permanently (`ba_durnell_open` cleared), and Barolo growers grumble over falling prices. **Reward:** 8 SM from Pym.",
       "links": [
         {
           "type": "scene",
@@ -672,11 +657,6 @@
           "type": "flag",
           "name": "ba_fm_finished",
           "value": "true"
-        },
-        {
-          "type": "flag",
-          "name": "ba_fm_yard_barred",
-          "value": "true"
         }
       ]
     },
@@ -688,7 +668,7 @@
       "title": "Ending 4 · The Road Lost",
       "status": "built",
       "full": true,
-      "text": "`ba_fm_ending = failed`. Does **not** count toward `quests_finished`. Kestner holds the bridge until dawn, Pym closes his deal, and Cellan's wagons miss the morning delivery; the player hears this as news by noon. The held driver is home ahead of you if freed, limps home at noon if not, or limps the last mile with you if he fought at the barn. A bridge fight bought nothing: the crew was back on it within the hour. Cellan bars Durnell Yard (`ba_fm_yard_barred = true`, `ba_durnell_open` cleared); on Path B, Hobart pays nothing and files a slow petition with Langston Hall. **Reward:** 0 coin.\n\n**Too late** (`ba_fm_end_late`): if you came back after dusk, Margot or a dark hall turns you away; next morning the same news comes up the road (coming back on a later day by daylight, the news has already come and the clock does not move), Cellan rides home with a split lip (Path A) or Hobart passes you in the lane with his eyes on the cobbles (Path B), and the held driver limps home at noon.",
+      "text": "`ba_fm_ending = failed`. Does **not** count toward `quests_finished`. Kestner holds the bridge until dawn, Pym closes his deal, and Cellan's wagons miss the morning delivery; the player hears this as news by noon. The held driver is home ahead of you if freed, limps home at noon if not, or limps the last mile with you if he fought at the barn. A bridge fight bought nothing: the crew was back on it within the hour. Cellan bars Durnell Yard (`ba_durnell_open` cleared); on Path B, Hobart pays nothing and files a slow petition with Langston Hall. **Reward:** 0 coin.\n\n**Too late** (`ba_fm_end_late`): if you came back after dusk, Margot or a dark hall turns you away; next morning the same news comes up the road (coming back on a later day by daylight, the news has already come and the clock does not move), Cellan rides home with a split lip (Path A) or Hobart passes you in the lane with his eyes on the cobbles (Path B), and the held driver limps home at noon.",
       "links": [
         {
           "type": "scene",
@@ -713,11 +693,6 @@
         {
           "type": "flag",
           "name": "ba_fm_finished",
-          "value": "true"
-        },
-        {
-          "type": "flag",
-          "name": "ba_fm_yard_barred",
           "value": "true"
         },
         {

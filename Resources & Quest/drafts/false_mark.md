@@ -604,8 +604,6 @@ Pym's face goes white. "My lady, a bad cork, a dirty pitcher! Let me tap a fresh
 - if not ba_fm_knows_flaw: Step out and press her to check the buying book now. [Pers / Ins DC 12] -> pass: ba_fm_con_pass | fail: ba_fm_con_fail
 
 # ba_fm_con_pass
-set ba_fm_has_iron
-set ba_fm_has_book
 ? ba_fm_carter_freed: You ease the chute hatch up behind the racks and climb out onto the press floor.
 ? ba_fm_knows_flaw: You step cleanly into the lantern light, tap the top leaf of the brand on the nearest cask, and lift Pym's open buying book onto the table before the Dunmow buyer.
 ? ba_fm_knows_flaw and ba_fm_used_presti: "Skip the fresh cask. That leaf is chipped, and so is the tool glowing by the tasting barrel. Read what he wrote: valley wine darkened with elderberry mash."
@@ -643,8 +641,6 @@ The Dunmow merchant cries out and rushes for the open cart door as Kestner's men
 -> ba_fm_barn_fight
 
 # ba_fm_climax_turn
-set ba_fm_has_iron
-set ba_fm_has_book
 ? ba_fm_bribe_refused: You push Pym's pouch back against his chest hard enough to make the coins clink, and walk past him into the lamplight.
 ? not ba_fm_bribe_refused: You step straight into the ring of lantern light, planting your feet between the brazier and the cart door.
 
@@ -713,8 +709,6 @@ You duck beneath a heavy swing, kick over a stack of empty staves to buy two hea
 
 # ba_fm_barn_after
 set ba_fm_kestner_beaten
-set ba_fm_has_iron
-set ba_fm_has_book
 Kestner crashes heavily across the floorboards beside the charcoal brazier, his warhammer sliding out of reach.
 ? crew_down: Up in the loft, the lookout lies sprawled across the boards beside his sling.
 ? not crew_down: Up in the loft, the man with the sling drops it and scrambles out the loft shutter into the night.
@@ -804,7 +798,7 @@ set ba_fm_success
 ? ba_fm_patron = durnell: Cellan counts seven bright silver marks into your palm. "And take a bonus for keeping it clean. Either roll a full cask of our good reserve wine onto your shoulder, or take one extra silver mark if your pack is already heavy."
 ? ba_fm_patron = hobart: Morning light filters through the study window as you lay the cooled forged branding iron and Pym's buying book across Hobart Thring's desk. Hobart reads the open page through his spectacles, then looks up with rare warmth.
 ? ba_fm_patron = hobart: "The bridge is clear, Barolo's wine carts rolled through before sunrise, and once the Dunmow buyer hears what Pym tried, she'll want honest Barolo casks," Hobart says, counting five silver marks out of the village chest into your hand. "Even Cellan Durnell stopped by my door ten minutes ago and grumbled that he owed you an open gate after all."
-? ba_fm_patron = hobart: *(Sets `ba_fm_yard_reopened` and `ba_durnell_open` in the live scene.)*
+? ba_fm_patron = hobart: *(Sets `ba_durnell_open` in the live scene.)*
 
 ? ba_fm_bridge_cleared: Word of the fight at the stone bridge has reached Barolo ahead of you.
 ? ba_fm_carter_ally: The young driver tells anyone who will listen that he stood at the barn's side door with an ash stake, and never had to use it.
@@ -870,7 +864,6 @@ set ba_fm_success
 set ba_fm_ending = sold_out
 set ba_fm_stage = 5
 set ba_fm_finished
-set ba_fm_yard_barred
 
 You reach Barolo's arch as grey morning lifts over the terraces and report smoothly that the old barn stood empty and the road crew had already vanished before you arrived.
 
@@ -890,7 +883,6 @@ By mid-afternoon, the truth rides back from Langston faster than any wagon. Twel
 set ba_fm_ending = failed
 set ba_fm_stage = 5
 set ba_fm_finished
-set ba_fm_yard_barred
 
 You reach Barolo as morning breaks over the terraced hills, empty-handed and bruised. By noon the news comes up the Langston road: Kestner's crew held the stone bridge until sunrise, Pym sold his twelve fake barrels before Barolo's genuine wagons reached town, and nobody has seen him since.
 
@@ -911,7 +903,6 @@ You reach Barolo as morning breaks over the terraced hills, empty-handed and bru
 set ba_fm_ending = failed
 set ba_fm_stage = 5
 set ba_fm_finished
-set ba_fm_yard_barred
 
 ? past_dusk: By the next morning the news comes up the Langston road: Kestner's crew held the stone bridge until sunrise, and Pym sold his twelve fake barrels before Barolo's genuine wagons reached town.
 ? not past_dusk: The news has already come up the Langston road: Kestner's crew held the stone bridge until sunrise, and Pym sold his twelve fake barrels before Barolo's genuine wagons reached town.

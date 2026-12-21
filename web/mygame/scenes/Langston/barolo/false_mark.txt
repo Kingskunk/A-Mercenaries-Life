@@ -1002,8 +1002,6 @@ Pym's face goes white. "My lady, a bad cork, a dirty pitcher! Let me tap a fresh
       *goto ba_fm_con_fail
 
 *label ba_fm_con_pass
-*set ba_fm_has_iron true
-*set ba_fm_has_book true
 *if (ba_fm_carter_freed)
   You ease the chute hatch up behind the racks and climb out onto the press floor.
 
@@ -1064,8 +1062,6 @@ The Dunmow merchant cries out and rushes for the open cart door as Kestner's men
 *goto ba_fm_climax_turn_fail
 
 *label ba_fm_climax_turn
-*set ba_fm_has_iron true
-*set ba_fm_has_book true
 *if (ba_fm_bribe_refused)
   You push Pym's pouch back against his chest hard enough to make the coins clink, and walk past him into the lamplight.
 *else
@@ -1234,8 +1230,6 @@ You duck beneath a heavy swing, kick over a stack of empty staves to buy two hea
 
 *label ba_fm_barn_after
 *set ba_fm_kestner_beaten true
-*set ba_fm_has_iron true
-*set ba_fm_has_book true
 *set minutes_to_pass 10
 *set time_advance_call_id "ba_fm_barn_after"
 *gosub_scene Langston/barolo/barolo ba_walk_time
@@ -1327,7 +1321,6 @@ You cool the forged House Durnell branding iron in a water bucket, pocket Pym's 
   *set ba_fm_reward_claimed true
   *set ba_fm_success true
   *if (ba_fm_patron = "hobart")
-    *set ba_fm_yard_reopened true
     *set ba_durnell_open true
   *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
     *set currency_add_amount fm_pay
@@ -1452,7 +1445,6 @@ You cool the forged House Durnell branding iron in a water bucket, pocket Pym's 
 *set ba_fm_ending "sold_out"
 *set ba_fm_stage 5
 *set ba_fm_finished true
-*set ba_fm_yard_barred true
 *set ba_durnell_open false
 *gosub ba_fm_to_morning
 *if (not(ba_fm_reward_claimed))
@@ -1486,7 +1478,6 @@ By mid-afternoon, the truth rides back from Langston faster than any wagon. Twel
 *set ba_fm_ending "failed"
 *set ba_fm_stage 5
 *set ba_fm_finished true
-*set ba_fm_yard_barred true
 *set ba_durnell_open false
 *gosub ba_fm_to_morning
 [b]◈ BAROLO[/b]
@@ -1519,7 +1510,6 @@ You reach Barolo as morning breaks over the terraced hills, empty-handed and bru
 *set ba_fm_ending "failed"
 *set ba_fm_stage 5
 *set ba_fm_finished true
-*set ba_fm_yard_barred true
 *set ba_durnell_open false
 *temp fm_overnight (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
 *if (fm_overnight)
@@ -1559,8 +1549,6 @@ The Durnell lad they held at the stone crossing limped home at noon with rope ma
 *set ba_fm_reward_claimed false
 *set ba_fm_bonus_taken false
 *set ba_fm_declined false
-*set ba_fm_yard_reopened false
-*set ba_fm_yard_barred false
 *set ba_fm_saw_barrel false
 *set ba_fm_pym_named false
 *set ba_fm_kestner_named false
@@ -1575,8 +1563,6 @@ The Durnell lad they held at the stone crossing limped home at noon with rope ma
 *set ba_fm_bridge_cleared false
 *set ba_fm_used_presti false
 *set ba_fm_bribe_refused false
-*set ba_fm_has_iron false
-*set ba_fm_has_book false
 *set ba_fm_kestner_beaten false
 *set ba_fm_durnell_after false
 *set ba_fm_hobart_after false
