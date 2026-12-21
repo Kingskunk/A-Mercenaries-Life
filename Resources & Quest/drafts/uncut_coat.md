@@ -5,6 +5,9 @@ Play this draft from the Story Boards server (`/draft?file=drafts/uncut_coat.md`
 ```play
 let name = Rowan
 let weapon_prose = longsword
+let known_names = Rafe, Sutton, Gault
+let stand_ins = boon_thaumaturgy, swa_active
+let ending_ignores = adc_uc_ambush_edge, adc_uc_bowman_lured, adc_uc_corbin_charmed, adc_uc_declined, adc_uc_horse_tip, adc_uc_pryce_alert, adc_uc_scouted, enemy_adv
 
 # start
 [b]◈ THE UNCUT COAT · PLAY DRAFT[/b]
@@ -193,13 +196,13 @@ set adc_uc_knows_hanging
 set knows_pryce_name
 Corbin leans forward over his empty bowl, voice barely above a whisper.
 
-"Toby Barker didn't die fighting Baron Karr's riders. Sergeant Halden Pryce ran our watch rotations up at Iron Gap. All through the cold weather, Pryce kept Carrowmark's own garrison behind the gate and threw us Harwick levy lads onto double night shifts out in the fog. Two boys took bolts in the dark. By the third week, Toby broke."
+"Toby Barker didn't die fighting Baron Karr's riders. Sergeant Halden Pryce ran our duty rotations up at Iron Gap. All through the cold weather, Pryce kept Carrowmark's own garrison behind the gate and threw us Harwick levy lads onto double night shifts out in the fog. Two boys took bolts in the dark. By the third week, Toby broke."
 
 He swallows hard. "One freezing night he stripped his Thorne coat off so nobody would spot his colors, dropped his spear, and tried to run south for home. Pryce's patrol caught him two miles down the pass before dawn. Under Crown law, desertion on border watch gets the rope. They hanged him in the yard before noon."
 
 "And the three-line note Carrowmark sent his mother?" you ask.
 
-"Pryce wrote it himself," Corbin says grimly. "Sent Toby's knife home and marked him 'lost on border watch, kit unrecovered.' Told us it spared the boy's mother the shame of a deserter's rope and saved Thorne Hall a scandal. Really, it saved Pryce's own neck. If Harwick saw why a Thorne soldier snapped, people would ask why Harwick boys pulled three ridge watches for every one the Carrowmark garrison men pulled."
+"Pryce wrote it himself," Corbin says grimly. "Sent Toby's knife home and marked him 'lost on border watch, kit unrecovered.' Told us it spared the boy's mother the shame of a deserter's rope and saved Thorne Hall a scandal. Really, it saved Pryce's own neck. If Harwick saw why a Thorne soldier snapped, people would ask why Harwick boys pulled three ridge shifts for every one Carrowmark's own men pulled."
 
 Corbin glances uneasily toward the front window. "Pryce dropped my squad off at Harwick yesterday. Now he's riding down to Dennholt with two men to turn in the garrison roll. They'll stop a mile south of here before dark. Every double watch he threw us on is in that book, right next to a scratched-out line for Toby."
 
@@ -217,7 +220,7 @@ You push too hard, too loud. Nearby benches go quiet for half a beat, and the so
 
 Before you can catch his sleeve without starting a brawl in the taproom, he swings his pack over one shoulder, pushes straight through the front door, and breaks into a brisk trot south down the Dennholt road. Through the window you hear him mutter to himself about finding his sergeant's camp before dark.
 
-*(You know his sergeant is camped south along the Dennholt road, but the soldier is heading straight there to warn him.)* [b][Pryce Forewarned: Camp on High Alert][/b]
+*(You know his sergeant is camped south along the Dennholt road, but the soldier is heading straight there to warn him.)* [b][Sergeant Forewarned: Camp on High Alert][/b]
 
 === Step out onto Addercombe's lane...
 -> adc_uc_prep_hub
@@ -279,14 +282,14 @@ set adc_uc_stage = 2
 
 A mile south of Addercombe, the Dennholt road bends around a tall lightning-split pine perched above a dry gully. Twenty paces off the wheel ruts, three saddle horses and a grey pack mule stand tied to a low picket rope beneath the trees.
 
-? weather_wet: Cold rain drums off a pitched oilcloth tarp stretched between two pine trunks, sheltering saddlebags and a sputtering low fire.
-? not weather_wet: A small woodfire crackles beside a fallen pine log, sending thin grey smoke up through the branches.
+? weather_wet: Cold rain drums off a pitched oilcloth tarp stretched between two tree trunks, sheltering saddlebags and a sputtering low fire.
+? not weather_wet: A small woodfire crackles beside a fallen log, sending thin grey smoke up through the branches.
 
-Beside the log sits a thick-shouldered human man in his early forties wearing a weathered blue-and-gold House Gault surcoat over chainmail, his square jaw stubbled grey and a plain iron-hilted sword resting across his knees. A younger spearman sits opposite him chewing salt pork, while a bowman leans against the split pine overlooking the road.
+Beside the log sits a thick-shouldered human man in his early forties wearing a weathered blue-and-gold House Gault surcoat over chainmail, his square jaw stubbled grey and a plain iron-hilted sword resting across his knees. A younger spearman sits opposite him chewing salt pork, while a bowman leans against the split trunk overlooking the road.
 
 ? adc_uc_pryce_alert: At the edge of the camp, the bowman stands upright with an arrow already laid across his bowstring, eyes sweeping the bend toward Addercombe. The sergeant's own hand rests near his belt. The runaway soldier reached them first.
 ? not adc_uc_pryce_alert: The bowman lounges against the bark with his bow slung loose over one shoulder, half watching the empty road.
-? knows_pryce_name: Between the sergeant's saddle-roll and the tree trunk sits a thick leather dispatch satchel, its brass buckle unfastened. That is Sergeant Halden Pryce.
+? knows_pryce_name: Between the sergeant's saddle-roll and the tree trunk sits a thick leather dispatch satchel, its brass buckle unfastened. That is Sergeant Pryce.
 ? not knows_pryce_name: Between the sergeant's saddle-roll and the tree trunk sits a thick leather dispatch satchel, its brass buckle unfastened.
 
 -> adc_uc_camp_menu
@@ -331,7 +334,7 @@ You wait for a gust off the ridge and send a flat shale stone skittering cleanly
 # adc_uc_scout_fail
 set adc_uc_scouted
 set adc_uc_pryce_alert
-Your boot shifts on loose ridge shale, sending a sharp clatter rolling right toward the picket line. The horses jerk against their rope, and the bowman swings round at once with an arrow nocked.
+Your foot shifts on loose ridge shale, sending a sharp clatter rolling right toward the picket line. The horses jerk against their rope, and the bowman swings round at once with an arrow nocked.
 
 "Somebody's up in the pines, Sergeant!" he calls sharply. [b](Camp Alerted: Disadvantage on Stealth and Bluff)[/b]
 -> adc_uc_camp_menu
@@ -346,7 +349,7 @@ From the shadow of the uphill pines, the unbuckled leather satchel sits barely t
 
 # adc_uc_steal_pass
 set adc_uc_has_roster
-You time your steps to the clink of the kettle and the restless stomp of the picketed bay, sliding behind the tree trunk like a shadow. One careful tug lifts the leather-bound rotation book clear of the oilcloth satchel. You slip two loose pages from the rear fold, tuck the roll under your coat, and melt back uphill into the pines without a single head turning.
+You time your steps to the clink of the kettle and the restless stomp of the picketed bay, sliding behind the tree trunk like a shadow. One careful tug lifts the leather-bound rotation book clear of the oilcloth satchel. You slip two loose pages from the rear fold, tuck the roll under your arm, and melt back uphill into the pines without a single head turning.
 -> adc_uc_read_roll
 
 # adc_uc_steal_mage_hand
@@ -356,9 +359,9 @@ Staying crouched behind the dark pine trunk, you trace a quiet gesture and send 
 
 # adc_uc_steal_disguise_pass
 set adc_uc_has_roster
-With a murmured verse, your face and coat blur into the dusty red-and-silver wool of a Harwick Castle rider. You stride casually down into the clearing waving a folded scrap of paper. "Harwick Castle sent me down for the levy sheet before you reach Dennholt," you call smoothly.
+With a murmured verse, your face and clothes blur into the dusty red-and-silver wool of a Harwick Castle rider. You stride casually down into the clearing waving a folded scrap of paper. "Harwick Castle sent me down for the levy sheet before you reach Dennholt," you call smoothly.
 
-The sergeant frowns, checking the road behind you, then grunts and waves a hand toward the saddlebag while telling the spearman to pour tea. Ten seconds later you walk back around the pine bend with the rotation roll tucked cleanly inside your coat before anyone thinks to ask for a counter-slip.
+The sergeant frowns, checking the road behind you, then grunts and waves a hand toward the saddlebag while telling the spearman to pour tea. Ten seconds later you walk back around the pine bend with the rotation roll tucked cleanly under your arm before anyone thinks to ask for a counter-slip.
 -> adc_uc_read_roll
 
 # adc_uc_read_roll
@@ -419,7 +422,7 @@ He reaches inside his belt pouch and sets six bright silver marks on the fallen 
 -> adc_uc_parley_menu
 
 # adc_uc_parley_menu
-- Demand the unequal watch-shift pages while leaving Toby's shame out of it. [Pers / Ins / Intim DC 14] -> pass: adc_uc_parley_press_pass | fail: adc_uc_parley_press_fail
+- Demand the watch-shift pages and leave Toby's hanging out of it. [Pers / Ins / Intim DC 14] -> pass: adc_uc_parley_press_pass | fail: adc_uc_parley_press_fail
 - Take Pryce's six silver marks and toss the coat into his fire. [6 Silver Marks] -> adc_uc_end_hush
 - Tell him his hush silver isn't enough and ready your ${weapon_prose}. -> adc_uc_parley_draw
 
@@ -437,11 +440,11 @@ Pryce stares at you across the smoke for five slow seconds, weighing a noisy bra
 -> adc_uc_return
 
 # adc_uc_parley_press_fail
-Pryce sweeps the six silver marks back into his palm and stands up slowly, resting one hand on his belt. "I made you a fair offer. You don't walk out of my camp with Crown papers. Take the six marks and burn the coat, or walk back to Addercombe empty-handed. Touch my satchel and you'll regret it."
+Pryce sweeps the six silver marks into his palm and stands up slowly, resting one hand on his belt. "I made you a fair offer. You don't walk out of my camp with Crown papers. Take the six marks and burn the coat, or walk back to Addercombe empty-handed. Touch my satchel and you'll regret it."
 
 - Accept the six silver marks and toss the coat into his fire. [6 Silver Marks] -> adc_uc_end_hush
-- Refuse to back down and ready your ${weapon_prose}. -> adc_uc_parley_draw
-- Leave the camp empty-handed and walk back to Addercombe. -> adc_uc_end_lost
+- Stand your ground and ready your ${weapon_prose}. -> adc_uc_parley_draw
+- Leave the camp empty-handed and return to Addercombe. -> adc_uc_end_lost
 
 # adc_uc_parley_draw
 You stand up clear of the fallen log, your ${weapon_prose} ready. Pryce's jaw hardens and he signals his escort forward. "Suit yourself. Take him down."
@@ -452,7 +455,7 @@ You stand up clear of the fallen log, your ${weapon_prose} ready. Pryce's jaw ha
 # adc_uc_app_force
 From the uphill pine bank, the camp lies open twenty paces below you.
 
-- Wait for an opening and strike Sergeant Pryce first. [Stl / Per DC 13] -> pass: adc_uc_ambush_pass | fail: adc_uc_ambush_fail
+- Wait for an opening and strike the sergeant first. [Stl / Per DC 13] -> pass: adc_uc_ambush_pass | fail: adc_uc_ambush_fail
 - Step straight into the clearing and confront them with steel. -> adc_uc_direct_fight
 - Decide this isn't worth fighting Gault soldiers and head back. -> adc_uc_end_lost
 - Pull back and choose another approach. -> adc_uc_camp_menu
@@ -470,7 +473,7 @@ You hold motionless behind the split pine until the sergeant bends over his open
 set enemy_adv
 set met_halden_pryce
 set knows_pryce_name
-Loose gravel rolls under your boot as you break cover. The sergeant snaps his head up at once and barks an order, his escort closing ranks before you can set your feet. [b](Combat begins with Enemy Advantage)[/b]
+Loose gravel rolls under your foot as you break cover. The sergeant snaps his head up at once and barks an order, his escort closing ranks before you can set your feet. [b](Combat begins with Enemy Advantage)[/b]
 
 === Defend yourself...
 -> adc_uc_fight
@@ -547,11 +550,13 @@ You set the wrapped gambeson and Sergeant Pryce's watch-shift pages across the w
 
 Rafe sits utterly still for a long minute, staring down at the double-stitched armpit patch he sewed with his own hands.
 
-? adc_uc_blood_spilled: His jaw tightens when you tell him a uniformed Gault soldier died at the split pine. "Bloody hell, ${name}," he mutters low. "Marion can't wave that book in Harwick's face if Dennholt's riders start asking who killed a Carrowmark man a mile off our lane. Still, you brought me the truth."
+? adc_uc_blood_spilled and met_marion: His jaw tightens when you tell him a uniformed Gault soldier died at the split pine. "Bloody hell, ${name}," he mutters low. "Marion can't wave that book in Harwick's face if Dennholt's riders start asking who killed a Carrowmark man a mile off our lane. Still, you brought me the truth."
+? adc_uc_blood_spilled and not met_marion: His jaw tightens when you tell him a uniformed Gault soldier died at the split pine. "Bloody hell, ${name}," he mutters low. "The reeve can't wave that book in Harwick's face if Dennholt's riders start asking who killed a Carrowmark man a mile off our lane. Still, you brought me the truth."
 
-"Your call, ${name}," Rafe says quietly, resting a hand on the pages. "We burn this coat in my stove and give Marion only the watch sheets so Edith keeps her peace. Or we lay the whole mess out in The Reeve's Hall, rope and all."
+? met_marion: "Your call, ${name}," Rafe says quietly, resting a hand on the pages. "We burn this coat in my stove and give Marion only the watch sheets so Edith keeps her peace. Or we lay the whole mess out in The Reeve's Hall, rope and all."
+? not met_marion: "Your call, ${name}," Rafe says quietly, resting a hand on the pages. "We burn this coat in my stove and give the reeve only the watch sheets so Edith keeps her peace. Or we lay the whole mess out in The Reeve's Hall, rope and all."
 
-- Burn the coat, keep Toby's shame buried, and give Marion the watch shifts. -> adc_uc_end_quiet
+- Burn the coat, keep Toby's shame buried, and give the reeve the watch sheets. -> adc_uc_end_quiet
 - Lay the whole truth out publicly, hanging and all. -> adc_uc_end_exposed
 
 # adc_uc_end_quiet
@@ -560,12 +565,14 @@ set adc_uc_has_coat = false
 set adc_uc_stage = 5
 set adc_uc_finished
 
-"Edith Barker already lost her son," you say quietly, pushing the watch-shift sheets toward Rafe. "Telling her he died on a rope won't bring him back, and it hands Sir Gervase an easy excuse to ignore how Harwick's boys are treated up at Iron Gap. Give the reeve the shift sheets and burn the coat."
+"Edith Barker already lost her son," you say quietly, pushing the watch sheets toward Rafe. "Telling her he died on a rope won't bring him back, and it hands Thorne Hall an easy excuse to ignore how Harwick's boys are treated up at Iron Gap. Give the reeve the rosters and burn the coat."
 
 Rafe lets out a slow breath and nods once, real respect warming his gruff eyes. "A soldier's answer, ${name}. Right by the living, and right by the dead."
 
-He tucks the shift pages cleanly into his leather apron pocket for Marion Cole's oak chest, rolls Toby's uncut gambeson tight for the iron stove, and counts four bright silver marks out of his dented tin box into your palm.
-? adc_uc_blood_spilled: "Marion will have to use those shift counts quietly with the road blood on them," he adds softly, "but it'll still keep the next Addercombe boy off double winter watch."
+? met_marion: He tucks the pages cleanly into his leather apron pocket for Marion Cole's oak chest, rolls Toby's uncut gambeson tight for the iron stove, and counts four bright silver marks out of his dented tin box into your palm.
+? not met_marion: He tucks the pages cleanly into his leather apron pocket for the reeve's oak chest, rolls Toby's uncut gambeson tight for the iron stove, and counts four bright silver marks out of his dented tin box into your palm.
+? adc_uc_blood_spilled and met_marion: "Marion will have to use those counts quietly with the road blood on them," he adds softly, "but it'll still keep the next Addercombe boy off double winter watch."
+? adc_uc_blood_spilled and not met_marion: "The reeve will have to use those counts quietly with the road blood on them," he adds softly, "but it'll still keep the next Addercombe boy off double winter watch."
 
 [b][Reward: 4 Silver Marks | +1 Heroic Inspiration | Quest Completed][/b]
 
@@ -581,8 +588,10 @@ set adc_uc_finished
 
 Rafe's face goes hard as weathered oak, though he does not argue. "Your call, ${name}. You earned the silver, so you get the say."
 
-By morning, the truth has run down the lower lane from The Reeve's Hall. Edith Barker hooks her cottage shutters tight from the inside and stops coming to the stone well. Up on the ridge, Sir Gervase Thorne's pride takes a quiet, stinging blow, and Marion Cole draws a clean ink line through Toby Barker's name at the top of her muster sheet before locking Pryce's shift pages inside her oak chest.
-? adc_uc_blood_spilled: With Gault blood spilled on the Dennholt track, Marion can only hold the watch rolls in reserve rather than sending them straight to Harwick Castle.
+? met_marion: By morning, the truth has run down the lower lane from The Reeve's Hall. Edith Barker hooks her cottage shutters tight from the inside and stops coming to the stone well. Up on the ridge, Thorne Hall's pride takes a quiet, stinging blow, and Marion Cole draws a clean ink line through Toby Barker's name at the top of her muster sheet before locking Pryce's shift pages inside her oak chest.
+? not met_marion: By morning, the truth has run down the lower lane from The Reeve's Hall. Edith Barker hooks her cottage shutters tight from the inside and stops coming to the stone well. Up on the ridge, Thorne Hall's pride takes a quiet, stinging blow, and the reeve draws a clean ink line through Toby Barker's name at the top of her muster sheet before locking Pryce's shift pages inside her oak chest.
+? adc_uc_blood_spilled and met_marion: With Gault blood spilled on the Dennholt track, Marion can only hold the watch rolls in reserve rather than sending them straight to Harwick Castle.
+? adc_uc_blood_spilled and not met_marion: With Gault blood spilled on the Dennholt track, the reeve can only hold the watch rolls in reserve rather than sending them straight to Harwick Castle.
 
 Rafe counts four silver marks onto the wood without smiling. "Done and paid, ${name}."
 

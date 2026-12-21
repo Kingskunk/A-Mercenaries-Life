@@ -5,6 +5,8 @@ Play this draft from the Story Boards server (`/draft?file=drafts/hold_the_fold.
 ```play
 let name = Rowan
 let weapon_prose = longsword
+let stand_ins = hall_closed, swa_active, boon_thaumaturgy
+let ending_ignores = cb_hf_alpha_wounded, cb_hf_boys_steady, cb_hf_declined, cb_hf_lyle_alive, cb_hf_nolan_alive, enemy_adv
 
 # start
 [b]◈ HOLD THE FOLD · PLAY DRAFT[/b]
@@ -38,7 +40,7 @@ Colm Wetherby looks up from the charcoal pasture chart pinned to the post behind
 # cb_hf_bellwether_entry
 [b]◈ THE BELLWETHER[/b]
 
-? weather_wet: Rain ticks steadily against the leaded panes, and damp wool steams along the benches near Dagna's hearth.
+? weather_wet: Rain ticks steadily against the leaded panes, and damp wool steams along the benches near the hearth.
 ? not weather_wet: Crisp daylight pours through the leaded casements over the worn flagstones and hanging mutton cauldron.
 
 At the back plank table farthest from the hearth, an older shepherd sits stiffly with a splinted left leg stretched into the aisle. Across from him sit two flushed young men: the broader one works a whetstone down the iron point of an ash spear, while the younger knots a fresh leather pouch onto a braided sling.
@@ -152,7 +154,8 @@ Nolan and Lyle have already started up toward the West Slope Fold. You have a fe
 
 - once if not hall_closed and met_cb_head: Speak with Colm Wetherby at The Gathering Hall. [~10 min] -> cb_hf_lead_colm
 - once if not hall_closed and not met_cb_head: Speak with the village head at The Gathering Hall. [~10 min] -> cb_hf_lead_colm
-- once: Ask Dagna Copperpot about the wolves at The Bellwether. [~5 min] -> cb_hf_lead_dagna
+- once if met_dagna: Ask Dagna Copperpot about the wolves at The Bellwether. [~5 min] -> cb_hf_lead_dagna
+- once if not met_dagna: Ask Dagna about the wolves at The Bellwether. [~5 min] -> cb_hf_lead_dagna
 - Follow the boys up to the West Slope Fold before dusk. [~10 min] -> cb_hf_fold_day
 - Wait until dusk and climb straight up to the fold. -> cb_hf_dusk_pack
 
@@ -181,7 +184,9 @@ He taps a folded slip of paper tucked under a stone on his table. "And here's wh
 [b]◈ THE BELLWETHER[/b]
 set cb_hf_prep_dagna
 
-Dagna Copperpot is wiping pewter mugs behind the sideboard while Ewan sits quietly by the far bench nursing cold tea. You lean on the plank out of Ewan's earshot. "You've watched these hills long enough, Dagna. What actually turns Caldby's wolves?"
+? not met_dagna: A stout, broad-shouldered dwarf woman with silver-and-charcoal braided hair is wiping pewter mugs behind the sideboard while Ewan sits quietly by the far bench nursing cold tea. "Dagna Copperpot," she says when you step up and give your name. You lean on the plank out of Ewan's earshot. "You've watched these hills long enough, Dagna. What actually turns Caldby's wolves?"
+? met_dagna: Dagna Copperpot is wiping pewter mugs behind the sideboard while Ewan sits quietly by the far bench nursing cold tea. You lean on the plank out of Ewan's earshot. "You've watched these hills long enough, Dagna. What actually turns Caldby's wolves?"
+set met_dagna
 
 Dagna glances once toward Ewan's hunched back and lowers her voice. "No sheep of mine up there, ${name}, so take it for plain tavern talk. Ordinary hill wolves hate two things: stinging pine smoke in their noses and loud iron clatter echoing off stone. You don't always have to bleed them to break their nerve, long as they don't smell fresh carrion waiting for them."
 
@@ -193,9 +198,9 @@ She sets a mug down with a flat clink. "And watch young Lyle. The lad can knock 
 # cb_hf_fold_day
 [b]◈ THE WEST SLOPE FOLD[/b]
 
-A narrow pasture track climbs ten minutes west of Caldby's square to a broad stone sheepfold perched thirty paces from the black pine wall of the Azure Lake woods. Inside, sixty speckled ewes crop short turf nervously, ears twitching toward the trees. Along the western wall, a section of woven hazel hurdles has been shoved inward, leaving a ragged gap wide enough for three wolves abreast. Behind the near wall rises a low grassy bank overlooking the whole pen, and a gaunt grey herd dog strains quietly at a short chain beside the gate.
+A narrow pasture track climbs ten minutes west of Caldby's square to a broad drystone sheepfold perched thirty paces from the black pine treeline of the Azure Lake woods. Inside, sixty speckled ewes crop short turf nervously, ears twitching toward the trees. Along the western perimeter, a section of woven hazel hurdles has been shoved inward, leaving a ragged gap wide enough for three wolves abreast. Behind the near stonework rises a low grassy bank overlooking the whole pen, and a gaunt grey herd dog strains quietly at a short chain beside the gate.
 
-Nolan paces outside the broken hurdle, testing the grip of his ash spear, while Lyle sits perched on the near wall turning smooth river stones in his fingers.
+Nolan paces outside the broken hurdle, testing the grip of his ash spear, while Lyle sits perched on the near coping stones turning smooth river stones in his fingers.
 
 "Came up early, did you?" Nolan calls over his shoulder, chin lifted. "Nothing's moving till the light drops."
 
@@ -521,10 +526,10 @@ When you push open the heavy door of The Bellwether with both Hurst boys at your
 
 "Both of them," he whispers, sitting back down hard. "Not a scratch."
 
-? cb_hf_nolan_secret_kept: Nolan gives you a quiet nod and steps out to the shearing shed, returning minutes later with two tight sacks of washed Caldby wool that he sets beside your boots.
+? cb_hf_nolan_secret_kept: Nolan gives you a quiet nod and steps out to the shearing shed, returning minutes later with two tight sacks of washed Caldby wool that he sets beside your pack.
 ? not cb_hf_nolan_secret_kept and cb_hf_knows_bait: When you lay out what Nolan dragged to the west gap two nights ago, Ewan's jaw turns to granite. Nolan takes the dressing-down in silence with his eyes on the floor.
 
-Ewan unties his worn pouch and counts five bright silver marks into your palm. "Four families' ewes safe, and nobody hurt. The village head will have something real to put in front of Harwick's clerk now." Behind the sideboard, Dagna Copperpot sets a steaming wooden bowl of mutton stew on the plank in front of you without asking for copper. "Eat while it's hot, ${name}. Good work up there."
+Ewan unties his worn pouch and counts five bright silver marks into your palm. "Four families' ewes safe, and nobody hurt. The village head will have something real to put in front of Harwick's clerk now." Behind the sideboard, @{met_dagna Dagna Copperpot|Dagna} sets a steaming wooden bowl of mutton stew on the plank in front of you without asking for copper. "Eat while it's hot, ${name}. Good work up there."
 
 [b][Reward: 5 Silver Marks | +1 Heroic Inspiration | Quest Completed][/b]
 ? cb_hf_nolan_secret_kept: [b][Bonus: 2 Sacks of Caldby Wool][/b]
@@ -560,15 +565,15 @@ set cb_hf_ending = one_lost
 set cb_hf_stage = 5
 set cb_hf_finished
 
-By the time you carry the body down onto Caldby's gravel square, shutters are cracking open along the stepped lanes. Dagna Copperpot steps out beneath her eaves, takes one look at what you are carrying, and reaches up to pull the tarnished brass sheep-bell over her lintel three slow, heavy strokes.
-? cb_bw_asked_bell: The same old ram-bell she rings to guide lost folk home in the snow tolls flat and mournful across the dark square.
+By the time you carry the body down onto Caldby's gravel square, shutters are cracking open along the stepped lanes. @{met_dagna Dagna Copperpot|Dagna} steps out beneath her eaves, takes one look at what you are carrying, and reaches up to pull the tarnished brass sheep-bell over her lintel three slow, heavy strokes.
+? cb_bw_asked_bell: The same old ram-bell she rings to guide lost folk home in the snow tolls flat and mournful over the dark square.
 
 Ewan hobbles out into the doorway on his oak stick and goes dead white. When the crowd clears and the door shuts behind the neighbors, Ewan counts three silver marks onto the sideboard without lifting his eyes.
 
 "You held the fold," he says in a hollow voice. "The rest has to pay for the grave and the neighbors' share. Take it, ${name}."
 
-? nolan_fell: Across the room, Lyle sits dry-eyed by the embers with Nolan's iron spearhead laid across his knees, staring at nothing.
-? lyle_fell: Across the room, Nolan sits hunched over his hands, the loud pride gone out of him for good.
+? nolan_fell: Over by the embers, Lyle sits dry-eyed with Nolan's iron spearhead laid on his knees, staring at nothing.
+? lyle_fell: Over by the hearth, Nolan sits hunched over his hands, the loud pride gone out of him for good.
 
 [b][Reward: 3 Silver Marks | Quest Completed (One Son Lost)][/b]
 

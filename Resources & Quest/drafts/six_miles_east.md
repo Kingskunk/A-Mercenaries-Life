@@ -9,6 +9,8 @@ This draft begins after the arrival roll. The early route includes a wait at the
 ```play
 let name = Rowan
 let mount_noun = mare
+let known_names = Brant, Gault
+let ending_ignores = bad_open, bought, checked, delivered_ok, disguised, eased, eth_sme_kellan_hostile, eth_sme_kellan_respect, eth_sme_reached_first, eth_sme_riders_ahead, fled, flushed, horn, loss, roll_boon_used, spent
 
 # start
 [b]Six Miles East · Play draft[/b]

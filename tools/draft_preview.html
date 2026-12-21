@@ -456,16 +456,19 @@ function check(d) {
           break;
         }
         // Collect words for tight-cluster repetition check (lint_vocab_overuse.js)
-        var clean = stripForWords(str), wm, wre = /[A-Za-z']+/g;
-        while ((wm = wre.exec(clean))) {
-          var tok = wm[0];
-          if (tok.length <= 2) continue;
-          var lo = tok.toLowerCase();
-          if (STOPWORDS[lo]) continue;
-          if (!wordMap[lo]) wordMap[lo] = { total: 0, lowerCount: 0, occs: [] };
-          wordMap[lo].total++;
-          if (tok[0] === tok[0].toLowerCase()) wordMap[lo].lowerCount++;
-          wordMap[lo].occs.push({ ln: x.ln, sec: k, cond: x.cond || "" });
+        // Skip start_* test-harness menus (not player prose).
+        if (!/^start/.test(k)) {
+          var clean = stripForWords(str), wm, wre = /[A-Za-z']+/g;
+          while ((wm = wre.exec(clean))) {
+            var tok = wm[0];
+            if (tok.length <= 2) continue;
+            var lo = tok.toLowerCase();
+            if (STOPWORDS[lo]) continue;
+            if (!wordMap[lo]) wordMap[lo] = { total: 0, lowerCount: 0, occs: [] };
+            wordMap[lo].total++;
+            if (tok[0] === tok[0].toLowerCase()) wordMap[lo].lowerCount++;
+            wordMap[lo].occs.push({ ln: x.ln, sec: k, cond: x.cond || "" });
+          }
         }
       }
     });
@@ -577,15 +580,70 @@ function routeChecks(d) {
       nameFlags[n] = Object.keys(flagParts).filter(function (f) { return flagParts[f].indexOf(n.toLowerCase()) >= 0; });
     }
   });
+  // Auto-link role-named met_* flags (e.g. met_cb_head, met_es_head) to reserved names introduced under `? not met_X:` in quotes.
+  d.order.forEach(function (k) {
+    d.secs[k].lines.forEach(function (x) {
+      if (x.t !== "text" || !x.cond) return;
+      var m = String(x.cond).trim().match(/^not\s+(met_\w+)$/);
+      if (!m) return;
+      var mf = m[1];
+      var quoted = String(x.text || "").match(/"[^"]*"|“[^”]*”/g) || [];
+      quoted.forEach(function (q) {
+        Object.keys(nameFlags).forEach(function (n) {
+          if (new RegExp("\\b" + n + "\\b").test(q) && nameFlags[n].indexOf(mf) < 0) nameFlags[n].push(mf);
+        });
+      });
+    });
+  });
+  // If a reserved surname has no flag of its own, inherit met_<first> when "First Last" appears in the draft.
+  Object.keys(nameFlags).forEach(function (last) {
+    if (nameFlags[last].length) return;
+    Object.keys(nameFlags).forEach(function (first) {
+      if (first === last || !nameFlags[first].length) return;
+      if (new RegExp("\\b" + first + "\\s+" + last + "\\b").test(draftText)) {
+        nameFlags[first].forEach(function (f) {
+          if (nameFlags[last].indexOf(f) < 0) nameFlags[last].push(f);
+        });
+      }
+    });
+  });
   Object.keys(preKnown).forEach(function (n) { delete nameFlags[n]; });
   var tokens = Object.keys(nameFlags);
   var tokRe = tokens.length ? new RegExp("\\b(" + tokens.join("|") + ")\\b", "g") : null;
 
-  // flags whose every set line sits in a start_* section are test toggles, not story
+  // section graph, and which sections are pure preview setup harness (no story prose)
+  var edges = {};
+  d.order.forEach(function (k) {
+    edges[k] = [];
+    d.secs[k].lines.forEach(function (x) {
+      if (x.t === "goto") edges[k].push(x.to);
+      if (x.t === "choice") x.outs.forEach(function (o) { edges[k].push(o.to); });
+    });
+  });
+  function hasStoryProse(k) {
+    return d.secs[k].lines.some(function (x) {
+      if (x.t !== "text") return false;
+      var t = String(x.text || "").trim();
+      return !!t && !/^\[b\][^\[]*\[\/b\]$/.test(t);
+    });
+  }
+  var isSetup = {};
+  d.order.forEach(function (k) { if (k === d.order[0] || /^start/.test(k)) isSetup[k] = true; });
+  var setupQ = Object.keys(isSetup);
+  while (setupQ.length) {
+    var sk = setupQ.shift();
+    (edges[sk] || []).forEach(function (t) {
+      if (!d.secs[t] || isSetup[t] || hasStoryProse(t)) return;
+      isSetup[t] = true;
+      setupQ.push(t);
+    });
+  }
+
+  // flags whose every truthy set line sits in a start/setup section are test toggles, not story
   var storySet = {};
   d.order.forEach(function (k) {
-    if (/^start/.test(k)) return;
-    d.secs[k].lines.forEach(function (x) { if (x.t === "set") storySet[x.name] = true; });
+    if (isSetup[k]) return;
+    d.secs[k].lines.forEach(function (x) { if (x.t === "set" && x.val && x.val !== "false") storySet[x.name] = true; });
   });
   // flags each section reads
   var readsIn = {};
@@ -612,11 +670,11 @@ function routeChecks(d) {
   var nameWarned = {};
   function scanNames(s, st, k, ln, path) {
     if (!tokRe) return;
-    // split into quoted (heard) and narration pieces, in order
-    var parts = s.split(/("[^"]*"|“[^”]*”)/);
+    // split into quoted speech / italicized written text (heard or read) and narration, in order
+    var parts = s.split(/("[^"]*"|“[^”]*”|\*[^*\n]+\*)/);
     var player = PLAYER_SPEECH.test(s);
     parts.forEach(function (p) {
-      var quoted = /^["“]/.test(p) && !player;
+      var quoted = (/^["“]/.test(p) && !player) || /^\*[^*]/.test(p);
       p.replace(tokRe, function (T) {
         if (quoted) { st.heard[T] = true; return T; }
         if (!known(st, T)) {
@@ -631,15 +689,7 @@ function routeChecks(d) {
     });
   }
 
-  // section graph, and what each section and everything after it reads
-  var edges = {};
-  d.order.forEach(function (k) {
-    edges[k] = [];
-    d.secs[k].lines.forEach(function (x) {
-      if (x.t === "goto") edges[k].push(x.to);
-      if (x.t === "choice") x.outs.forEach(function (o) { edges[k].push(o.to); });
-    });
-  });
+  // what each section and everything after it reads
   function after(a) { // sections reachable from a, a included, never through the first section
     var seenR = {}, st = [a];
     while (st.length) {
@@ -691,7 +741,7 @@ function routeChecks(d) {
   var capped = false, qi = 0;
   while (qi < queue.length) {
     if (++count > ROUTE_STATE_CAP) { capped = true; break; }
-    var cur = queue[qi++], k = cur.k, st = copy(cur.st), outs = [], isStart = /^start/.test(k);
+    var cur = queue[qi++], k = cur.k, st = copy(cur.st), outs = [], isStart = !!isSetup[k];
     var path = cur.path.length > 8 ? cur.path.slice(0, 2).concat(["…"], cur.path.slice(-5)) : cur.path;
     d.secs[k].lines.some(function (x) {
       if (x.t === "set") { st.vars[x.name] = x.val; return false; }
@@ -711,9 +761,13 @@ function routeChecks(d) {
 
   // 3. shared pages
   Object.keys(arrivals).forEach(function (k) {
+    if (isSetup[k]) return;
+    if (!d.secs[k].lines.some(function (x) { return x.t === "text" || x.t === "choice"; })) return;
     var froms = Object.keys(arrivals[k]).filter(function (from) { return !leadsTo(k, from); });
     if (froms.length < 2) return;
+    var downstream = after(k);
     Object.keys(storySet).forEach(function (f) {
+      if (/^met_/.test(f)) return;
       if (readsIn[k][f] || d.secs[k].lines.some(function (x) { return x.t === "set" && x.name === f; })) return;
       var onFrom = [], offFrom = [];
       froms.forEach(function (from) {
@@ -722,6 +776,20 @@ function routeChecks(d) {
         else if (!vals.some(Boolean)) offFrom.push(from);
       });
       if (!onFrom.length || !offFrom.length) return;
+      // Skip differences that come solely from preview setup sections.
+      if (onFrom.every(function (s) { return isSetup[s]; }) && offFrom.every(function (s) { return isSetup[s]; })) return;
+      // Skip flags that are already paid off downstream from this page.
+      if (Object.keys(downstream).some(function (s) { return s !== k && readsIn[s][f]; })) return;
+      // Skip sibling flags when this page already reads another flag separating the exact same split.
+      var alreadySplit = Object.keys(readsIn[k]).some(function (rf) {
+        var onAll = onFrom.every(function (s) { return arrivals[k][s].every(function (v) { return on(v, rf); }); });
+        var offNone = offFrom.every(function (s) { return arrivals[k][s].every(function (v) { return !on(v, rf); }); });
+        if (onAll && offNone) return true;
+        var onNone = onFrom.every(function (s) { return arrivals[k][s].every(function (v) { return !on(v, rf); }); });
+        var offAll = offFrom.every(function (s) { return arrivals[k][s].every(function (v) { return on(v, rf); }); });
+        return onNone && offAll;
+      });
+      if (alreadySplit) return;
       d.warns.push({
         ln: d.secs[k].ln, sec: k,
         msg: "shared page: <code>" + esc(f) + "</code> is always on from " + onFrom.map(function (s) { return "<b>" + esc(d.secs[s].name) + "</b>"; }).join(", ")
@@ -768,7 +836,7 @@ function routeChecks(d) {
   var KNOWLEDGE = /^met_|_named$|(^|_)knows?_|(^|_)saw_|(^|_)used_|(^|_)prep_/;
   var isEnding = {};
   d.order.forEach(function (k) {
-    if (/^start/.test(k) || k === d.order[0] || !Object.keys(preds[k]).length) return;
+    if (isSetup[k] || !Object.keys(preds[k]).length) return;
     if (!edges[k].some(function (t) { return t !== d.order[0]; })) isEnding[k] = true;
   });
   d.order.forEach(function (k) {

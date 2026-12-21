@@ -170,7 +170,6 @@ He taps a folded slip of paper tucked under a stone on his table. "And here's wh
 *label cb_hf_lead_dagna
 *set scenery_subplace "generic_village_inn"
 *set cb_hf_prep_dagna true
-*set met_dagna true
 *set hours_to_pass 0
 *set minutes_to_pass 5
 *set time_advance_call_id "cb_hf_lead_dagna"
@@ -184,7 +183,11 @@ He taps a folded slip of paper tucked under a stone on his table. "And here's wh
 
 [b]◈ THE BELLWETHER[/b]
 *line_break
-Dagna Copperpot is wiping pewter mugs behind the sideboard while Ewan sits quietly by the far bench nursing cold tea. You lean on the plank out of Ewan's earshot. "You've watched these hills long enough, Dagna. What actually turns Caldby's wolves?"
+*if (not(met_dagna))
+  *set met_dagna true
+  A stout, broad-shouldered dwarf woman with silver-and-charcoal braided hair is wiping pewter mugs behind the sideboard while Ewan sits quietly by the far bench nursing cold tea. "Dagna Copperpot," she says when you step up and give your name. You lean on the plank out of Ewan's earshot. "You've watched these hills long enough, Dagna. What actually turns Caldby's wolves?"
+*else
+  Dagna Copperpot is wiping pewter mugs behind the sideboard while Ewan sits quietly by the far bench nursing cold tea. You lean on the plank out of Ewan's earshot. "You've watched these hills long enough, Dagna. What actually turns Caldby's wolves?"
 
 Dagna glances once toward Ewan's hunched back and lowers her voice. "No sheep of mine up there, ${name}, so take it for plain tavern talk. Ordinary hill wolves hate two things: stinging pine smoke in their noses and loud iron clatter echoing off stone. You don't always have to bleed them to break their nerve, long as they don't smell fresh carrion waiting for them."
 
@@ -1011,7 +1014,7 @@ When you push open the heavy door of The Bellwether with both Hurst boys at your
 
   When you lay out what Nolan dragged to the west gap two nights ago, Ewan's jaw turns to granite. Nolan takes the dressing-down in silence with his eyes on the floor.
 
-Ewan unties his worn pouch and counts five bright silver marks into your palm. "Four families' ewes safe, and nobody hurt. The village head will have something real to put in front of Harwick's steward now." Behind the sideboard, Dagna Copperpot sets a steaming wooden bowl of mutton stew on the plank in front of you without asking for copper. "Eat while it's hot, ${name}. Good work up there."
+Ewan unties his worn pouch and counts five bright silver marks into your palm. "Four families' ewes safe, and nobody hurt. The village head will have something real to put in front of Harwick's steward now." Behind the sideboard, @{(met_dagna) Dagna Copperpot|Dagna} sets a steaming wooden bowl of mutton stew on the plank in front of you without asking for copper. "Eat while it's hot, ${name}. Good work up there."
 *line_break
 [b][💰 Reward: 5 Silver Marks | Free Mutton Stew (+2 Temp HP, +1 CON for 4h)]@{cb_hf_nolan_secret_kept  [🧶 Bonus: 2 Wool]|}[/b]
 *gosub_scene dice_engine heroic_award_footer "caldby_hold_fold"
@@ -1101,7 +1104,7 @@ Ewan counts five silver marks out of his pooled leather pouch into your hand. "E
 
 [b]◈ CALDBY[/b]
 *line_break
-By the time you carry the body down onto Caldby's gravel square, shutters are cracking open along the stepped lanes. Dagna Copperpot steps out beneath her eaves, takes one look at what you are carrying, and reaches up to pull the tarnished brass sheep-bell over her lintel three slow, heavy strokes.
+By the time you carry the body down onto Caldby's gravel square, shutters are cracking open along the stepped lanes. @{(met_dagna) Dagna Copperpot|Dagna} steps out beneath her eaves, takes one look at what you are carrying, and reaches up to pull the tarnished brass sheep-bell over her lintel three slow, heavy strokes.
 *if (cb_bw_asked_bell)
   The same old ram-bell she rings to guide lost folk home in the snow tolls flat and mournful over the shadowed crossroads.
 
