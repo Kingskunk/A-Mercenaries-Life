@@ -40,7 +40,7 @@ const requiredText = [
   "Chill Touch — Combat: Action · Medium Reach",
   "Blade Ward — Combat: Action · Concentration, up to 10 rounds.",
   "Dissonant Whispers — Combat: Action · Medium Reach",
-  "3d6 + casting modifier Psychic damage",
+  "Deals 3d6 Psychic damage on a failed save",
   "At certain lethal moments, you can endure the blow instead of falling."
 ];
 
@@ -62,7 +62,8 @@ const staleText = [
   "no generic",
   "not modelled",
   "no free-roaming",
-  "nothing calls"
+  "nothing calls",
+  "3d6 + casting modifier Psychic damage"
 ];
 
 for (const text of staleText) {

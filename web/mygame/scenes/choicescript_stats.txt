@@ -884,7 +884,7 @@ You change into it and settle the fit.
       • [b]Danger Sense: Advantage on Dexterity saving throws.[/b]
     *if (feature_rage_of_the_wilds)
       *line_break
-      • [b]Path of the Wild Heart — Rage of the Wilds:[/b] Each Rage takes one animal's heart. Bear: resistance to all damage but Force, Necrotic, Psychic and Radiant. Eagle: Dash and Disengage as the Rage starts, and as a bonus action while it lasts. Wolf: your allies have advantage on attacks against foes within 5 ft of you.
+      • [b]Path of the Wild Heart — Rage of the Wilds:[/b] Each Rage takes one animal's heart. Bear: resistance to all damage but Force, Necrotic, Psychic and Radiant. Eagle: Dash and Disengage as the Rage starts, and as a bonus action while it lasts. Wolf: your allies have advantage on attacks against foes Engaged with you.
     *if (feature_animal_speaker)
       *line_break
       • [b]Animal Speaker:[/b] You can cast Speak with Animals as a ritual, with no spell slot.
@@ -1326,4 +1326,92 @@ You change into it and settle the fit.
   *line_break
   • [b]Speak with Animals — Exploration interaction.[/b] Used to converse with beasts during travel, in Longshade and in the Silt Conduits. The conversation takes about 5 minutes and spends a slot or scroll; Wizards may instead take 10 extra minutes to cast as a ritual. Once cast, from a place or from the sidebar spellbook (with a slot), it lasts 10 minutes, and every conversation inside that time is free.
   For a short while, every beast's chatter, posture, and warning call resolves into something close enough to words to actually understand.
+*if (ability_id = "capture_soul")
+  *line_break
+  • [b]Capture Soul · Combat: Bonus Action · Medium Reach · one living humanoid · Wisdom Save.[/b] No slot, and you can use it at will. The save is against 8 + your proficiency bonus + the best of your Intelligence, Wisdom and Charisma modifiers. On a failure the foe is Soul Captured for 10 rounds, with no repeat save; if it dies in that time, its soul fills an empty Soul Gem you carry. With no empty gem, the soul is lost.
+  A grip that closes on something behind a person's eyes, learned from the standing stones in the Deep Ashstone Barrow.
+*if (ability_id = "command")
+  *line_break
+  • [b]Command · Combat: Action · Medium Reach · Wisdom Save (DC ${spell_save_dc}).[/b] Pick one word. A foe that fails obeys it on its next turn: Approach (one step toward you), Drop (it lets go of what it holds and its turn ends), Flee (it Dashes two steps away from you), Grovel (it falls Prone) or Halt (no move and no action). A foe that is held fast cannot Approach or Flee and loses the turn instead. A 2nd-level slot commands up to two foes marked in the sidebar, a 3rd-level slot up to three.
+  A single word spoken with the weight of a law behind it, and the body obeys before the mind can argue.
+*if (ability_id = "burning_hands")
+  *line_break
+  • [b]Burning Hands · Combat: Action · Engaged · Dexterity Save (DC ${spell_save_dc}).[/b] Turn the flames ahead of you or behind you; up to three Engaged foes on that side save against one 3d6 Fire roll, taking half on a success. An ally standing with you beside a caught foe saves against the same roll, and the button names them before you cast. Each slot level above 1st adds 1d6.
+  A thin sheet of flame that leaps from your spread fingers and washes over everything close enough to touch.
+*if (ability_id = "hail_of_thorns")
+  *line_break
+  • [b]Hail of Thorns · Combat: Bonus Action · armed for up to 10 rounds.[/b] Your next ranged or thrown weapon hit bursts into thorns: the target and every foe at its spot make a Dexterity save (DC ${spell_save_dc}) against 1d10 Piercing, half on a success. The burst ends the spell. Each slot level above 1st adds 1d10.
+  The next shot or throw you land bursts into a spray of thorns, and everyone at that spot is cut unless they dodge clear.
+*if (ability_id = "faerie_fire")
+  *line_break
+  • [b]Faerie Fire · Combat: Action · Medium Reach · the chosen foe and every foe at its spot · Dexterity Save (DC ${spell_save_dc}) · Concentration, up to 10 rounds.[/b] Each foe that fails is Outlined: attacks against it have advantage while you hold the spell. There is no repeat save. If nobody fails, the spell ends at once.
+  A wash of pale violet light that clings to everyone at one spot, so every blow aimed at them comes easier.
+*if (ability_id = "hideous_laughter")
+  *line_break
+  • [b]Hideous Laughter · Combat: Action · Medium Reach · Wisdom Save (DC ${spell_save_dc}) · Concentration, up to 10 rounds.[/b] On a failure the foe falls Prone, laughing and helpless: it loses its turns and reactions. It saves again at the end of each of its turns, and with advantage each time it takes damage; a success ends the laughter, though it still has to get up. A 2nd-level slot reaches two foes marked in the sidebar, a 3rd-level slot three.
+  A joke only the target can hear, and it lands. They go down laughing, unable to rise or fight until their will breaks the spell.
+*if (ability_id = "chromatic_orb")
+  *line_break
+  • [b]Chromatic Orb · Combat: Action · Long Reach · Spell Attack · 3d8.[/b] Choose acid, cold, fire, lightning, poison or thunder as you cast; a hit deals 3d8 of that type. Casting while Engaged imposes disadvantage. Each slot level above 1st adds 1d8.
+  A fist-sized sphere of raw energy thrown at one foe, made of whatever you choose as it leaves your hand.
+*if (ability_id = "ice_knife")
+  *line_break
+  • [b]Ice Knife · Combat: Action · Medium Reach · Spell Attack, then Dexterity Save (DC ${spell_save_dc}).[/b] A hit deals 1d10 Piercing. Hit or miss, the shard then bursts: the target and every foe at its spot take 2d6 Cold on a failed save and nothing on a success. Casting while Engaged imposes disadvantage on the attack. Each slot level above 1st adds 1d6 to the burst.
+  A shard of ice thrown at one foe that strikes or misses, then bursts in frost either way.
+*if (ability_id = "heroism")
+  *line_break
+  • [b]Heroism · Combat: Action · Self · Concentration, up to 10 rounds.[/b] You are immune to Frightened, and casting it ends any fear already on you. At the start of each of your turns your temporary HP rise to your casting modifier if they are lower; they do not stack.
+  A steadiness settles into you that no fear can shake, and every breath brings back a little of the grit the fight has worn away.
+*if (ability_id = "witch_bolt")
+  *line_break
+  • [b]Witch Bolt · Combat: Action · Medium Reach · Spell Attack · 2d12 Lightning · Concentration, up to 10 rounds.[/b] The arc holds even when the first attack misses. On each later turn, a bonus action sends 1d12 Lightning down it with no attack roll. Casting while Engaged imposes disadvantage on the first attack. Each slot level above 1st adds 1d12 to the first hit.
+  A crackling blue arc that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn.
+*if (ability_id = "sleep")
+  *line_break
+  • [b]Sleep · Combat: Action · Medium Reach · the chosen foe and every foe at its spot · Wisdom Save (DC ${spell_save_dc}) · Concentration, up to 10 rounds.[/b] Each foe that fails is Drowsy: it loses its next turn, then saves again, and a second failure puts it Asleep for as long as you hold the spell. Any damage wakes it. Undead and constructs do not sleep.
+  A soft hush that settles over everyone at one spot. Whoever fails to fight it off grows heavy, then sleeps until a wound wakes them.
+*if (ability_id = "misty_step")
+  *line_break
+  • [b]Misty Step · Combat: Bonus Action · Self.[/b] Teleport one range step away from the nearest foe. It spends none of your movement and provokes no opportunity attack. Costs a 2nd-level slot.
+  A breath of silver mist folds around you, and you step out of it well clear, past any blade that was waiting for you to move.
+*if (ability_id = "invisibility")
+  *line_break
+  • [b]Invisibility · Combat: Action · Self · Concentration.[/b] You are hidden, your next attack has advantage, and foes searching for you cannot find you. Taking damage does not reveal you. It ends when you attack, cast another spell or lose concentration. Costs a 2nd-level slot.
+  The light bends round you and slides off, and you are gone from every eye until you strike or work another spell.
+*if (ability_id = "blur")
+  *line_break
+  • [b]Blur · Combat: Action · Self · Concentration, up to 10 rounds.[/b] Attack rolls against you have disadvantage. Costs a 2nd-level slot.
+  Your body shimmers and smears at the edges, so every blade and arrow aimed at you has to guess where you really are.
+*if (ability_id = "mirror_image")
+  *line_break
+  • [b]Mirror Image · Combat: Action · Self · 10 rounds.[/b] Three duplicates appear. When an attack roll would hit you, roll a d6 for each duplicate left; on any 3 or higher, a duplicate takes the hit instead and vanishes. Not concentration. Costs a 2nd-level slot.
+  Three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them.
+*if (ability_id = "ray_of_enfeeblement")
+  *line_break
+  • [b]Ray of Enfeeblement · Combat: Action · Medium Reach · Constitution Save (DC ${spell_save_dc}) · Concentration, up to 10 rounds.[/b] On a failure the foe is Enfeebled: its melee weapon attacks have disadvantage, and each hit it lands on you deals 1d8 less damage. It saves again at the end of each of its turns and shakes it off on a success. If it saves against the cast, its next attack has disadvantage and the spell ends. Costs a 2nd-level slot.
+  A black beam that saps the strength from whatever it touches, so its swings come slow and land soft.
+*if (ability_id = "cloud_of_daggers")
+  *line_break
+  • [b]Cloud of Daggers · Combat: Action · Medium Reach · Concentration, up to 10 rounds.[/b] No attack roll and no save. The blades appear on one foe's spot and cut it for 4d4 Slashing at once; any foe that ends its turn there is cut again. A bonus action sends the cloud onto a foe at another spot within Medium Reach and cuts that one. A 3rd-level slot deals 6d4 instead.
+  A whirl of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it.
+*if (ability_id = "heat_metal")
+  *line_break
+  • [b]Heat Metal · Combat: Action · Medium Reach · Concentration, up to 10 rounds.[/b] Only a foe in full metal armor can be the target; a metal weapon in hand does not count. It takes 2d8 Fire with no attack roll, then makes a Constitution save (DC ${spell_save_dc}); a failure gives it disadvantage on its next attack. On each later turn, a bonus action burns the same foe again. A 3rd-level slot deals 3d8 instead.
+  The metal a foe wears glows red-hot. It burns them where it touches, and the pain spoils their next blow.
+*if (ability_id = "fireball")
+  *line_break
+  • [b]Fireball · Combat: Action · Long Reach · the chosen foe and every foe at its spot · Dexterity Save (DC ${spell_save_dc}).[/b] One 8d6 Fire roll is shared across the targets; a successful save halves it. Costs a 3rd-level slot.
+  A bright bead flicked from your finger that blossoms into a roaring burst of flame where it lands. The quick take only half.
+*if (ability_id = "hypnotic_pattern")
+  *line_break
+  • [b]Hypnotic Pattern · Combat: Action · Long Reach · the chosen foe and every foe at its spot · Wisdom Save (DC ${spell_save_dc}) · Concentration, up to 10 rounds.[/b] Each foe that fails is Spellbound (Charmed and Incapacitated): it loses its turns until damage breaks the spell on it. There is no repeat save. Undead and constructs are not affected. Costs a 3rd-level slot.
+  A slow, shifting weave of colour hung in the air. Whoever fails to tear their eyes away stands slack and staring until a wound breaks the spell.
+*if (ability_id = "stinking_cloud")
+  *line_break
+  • [b]Stinking Cloud · Combat: Action · Long Reach · the chosen foe's spot, as a lasting cloud · Concentration, up to 10 rounds.[/b] Nobody saves when it lands. A foe that starts its turn in the cloud makes a Constitution save (DC ${spell_save_dc}); a failure costs it the action and bonus action of that turn, though it may stagger one step out. Undead, constructs and anything immune to poison breathe it untroubled. Costs a 3rd-level slot.
+  A heavy bank of yellow, sickening gas that settles over one spot, and whoever starts their turn in it spends that turn retching.
+*if (ability_id = "hunger_of_hadar")
+  *line_break
+  • [b]Hunger of Hadar · Combat: Action · Long Reach · the chosen foe's spot, as a lasting void · Concentration, up to 10 rounds.[/b] The void is difficult terrain, so no one can Dash through it, and foes inside are Blinded: their attacks have disadvantage and attacks against them have advantage. A foe takes 2d6 Cold when it starts its turn there, with no save, and makes a Dexterity save (DC ${spell_save_dc}) against 2d6 Acid when it ends its turn there, half on a success. Costs a 3rd-level slot.
+  A tear of pitch-black void filled with freezing cold and whispering dark, opened over one spot.
 *return
