@@ -47,6 +47,14 @@
         { kind: "warlock", type: "warlock", label: "Warlock", rating: [3, 6], weight: 0, lists: ["warlock"], cantrip: "eldritch_blast", precast: ["armor_of_agathys"], allyType: "hedge_mage" }
       ],
       house: { kind: "house", type: "guard", label: "House fighter", rating: [2, 4] },
+      // The everyday bouts (2026-12-20, setBout): easy, fair and hard each draw their foe from the tournament's kinds, by weight, at one rating.
+      // Easy and fair use the kinds whose rating range holds the bout's rating, with the tournament's weights; hard is mostly veterans, with the
+      // best of the archers and hedge mages (a third of them warlocks, the mage's variant) as the odd draw.
+      bouts: [
+        { rating: 2, kinds: [["recruit", 34], ["mace", 8]] },
+        { rating: 5, kinds: [["sellsword", 30], ["bow", 14], ["mage", 10]] },
+        { rating: 7, kinds: [["veteran", 28], ["bow", 7], ["mage", 7]] }
+      ],
       rivalKind: "veteran",
       fee: 40,
       purse: { win: 320, second: 100, semi: 40 },
@@ -685,6 +693,45 @@
     });
   }
 
+  // ── EVERYDAY BOUTS (2026-12-20) ──
+  // setBout(stats, p, arena, tier, seed): the day's 1 vs 1 foe for bout tier 1 (easy), 2 (fair) or 3 (hard), drawn from the arena's bouts list
+  // with the scene's seed, so a refresh draws the same fighter. Writes combat_lib_1, the slot's spells (a caster gets a loadout at the bout's
+  // rating, as in the tournament) and where it starts: a shooter, or a caster whose cantrip is not a touch, opens in the arena's ranged band;
+  // everyone else face to face at range 1, as the bouts always did. For the page: <p>foe_kind, <p>foe_label (lower case, "hedge mage"),
+  // <p>foe_a (with its article, "an archer"), <p>foe_back (true when it starts at range) and <p>foe_shoots (true for a shooter).
+  // Hit points, armour and attack stay with the scene, by tier. Nothing else is set, so the rest of the fight is the scene's.
+  function setBout(stats, p, arena, tier, seed) {
+    var A = settingsOf(arena), B = A.bouts[Math.max(1, Math.min(A.bouts.length, Number(tier) || 1)) - 1], s = Number(seed) || 0;
+    var total = 0, t, k = null, i;
+    for (i = 0; i < B.kinds.length; i++) total += B.kinds[i][1];
+    t = roll(s, 60) * total;
+    for (i = 0; i < B.kinds.length && !k; i++) { t -= B.kinds[i][1]; if (t < 0) k = kindByName(A, B.kinds[i][0]); }
+    if (!k) k = kindByName(A, B.kinds[B.kinds.length - 1][0]);
+    if (k.variant && roll(s, 61) < k.variant.chance) k = kindByName(A, k.variant.kind);
+    var caster = isCaster({ type: k.type, caster: k.caster }), kit = caster ? loadout(s, 9000 + Number(tier), B.rating, false, k) : null;
+    var back = startsBack({ type: k.type }, kit);
+    var wide = A.rangeMode === "expanded6", band = (A.place && A.place.ranged) || (wide ? [3, 5] : [2, 3]);
+    var label = lower(k.label);
+    stats[p + "foe_kind"] = k.kind;
+    stats[p + "foe_label"] = label;
+    stats[p + "foe_a"] = article(label);
+    stats[p + "foe_back"] = back;
+    stats[p + "foe_shoots"] = isRanged({ type: k.type });
+    stats.combat_range_mode = wide ? "expanded6" : "legacy4";
+    for (i = 1; i <= 6; i++) stats["combat_lib_" + i] = "";
+    for (i = 1; i <= 4; i++) stats["combat_ally_lib_" + i] = "";
+    stats.combat_lib_1 = k.type;
+    stats.combat_enemy_cantrip_override = kit ? kit.cantrip : "";
+    for (var c = 1; c <= 3; c++) {
+      var sp = kit && kit.spells[c - 1];
+      stats["combat_enemy_cast_spell_" + c + "_override"] = sp ? sp.id : "";
+      stats["combat_enemy_cast_uses_" + c + "_override"] = sp ? sp.uses : 0;
+      stats["combat_enemy_cast_chance_" + c + "_override"] = sp ? sp.chance : 0;
+    }
+    stats.combat_enemy_range = back ? between(roll(s, 62), band[0], band[1]) : 1;
+    return k;
+  }
+
   // Adds the result of round r ("W" or "L") unless that round already has one.
   function record(stats, p, r, won) {
     var res = String(stats[p + "res"] || "");
@@ -692,5 +739,5 @@
   }
 
   root.ArenaTourney = { ARENAS: ARENAS, run: run, validate: validate, label: label, playerMatch: playerMatch, fighterStats: fighterStats, standing: standing, roll: roll,
-    repairChampion: repairChampion, toStats: toStats, setFight: setFight, loadout: loadout, spellPool: spellPool, record: record, describe: describe, roundName: roundName, odds: odds, money: money };
+    repairChampion: repairChampion, toStats: toStats, setFight: setFight, setBout: setBout, loadout: loadout, spellPool: spellPool, record: record, describe: describe, roundName: roundName, odds: odds, money: money };
 })(typeof window !== "undefined" ? window : global);

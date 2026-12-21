@@ -16,6 +16,8 @@
  * The fight it sets up (setFight, piece E): the same stats give the same fight; every foe starts inside its band (shooters and casters
  * further back) and several foes never all on one spot; a caster has an at-will cantrip and one to three leveled spells, all from the spells
  * with enemy lines in spell-data.js, and nobody else has any; allies never start on a foe; and the field has hedge mages in it.
+ * The everyday bouts (setBout): each tier draws only, and over the days all, of its own kinds, the same for the same seed, one foe, shooters
+ * and casters that reach starting at range 2 or 3 and the rest at 1, spells only for casters.
  */
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -169,6 +171,30 @@ for (const [name, a] of CONFIGS) {
 }
 ok(mages > 0, "no hedge mage was ever drawn into a fight");
 ok(warlocks > 0, "no warlock was ever drawn into a fight");
+
+// ── THE EVERYDAY BOUTS (setBout, 2026-12-20) ──
+// Each tier draws only its own kinds, every one of them over the days, the same draw for the same seed; a shooter or a caster with a
+// cantrip that reaches starts at range 2 or 3, anyone else at range 1; casters get spells from their own pool and nobody else does.
+for (let tier = 1; tier <= harwick.bouts.length; tier++) {
+  const want = new Set(harwick.bouts[tier - 1].kinds.map(k => k[0])), seen = new Set();
+  if (want.has("mage")) want.add("warlock");
+  for (let day = 1; day <= Math.min(SEEDS, 1500); day++) {
+    const seed = day * 7 + tier + 4100, s1 = {}, s2 = {};
+    AT.setBout(s1, "b_", harwick, tier, seed); AT.setBout(s2, "b_", harwick, tier, seed);
+    ok(JSON.stringify(s1) === JSON.stringify(s2), `bout tier ${tier} day ${day}: the same seed gave a different foe`);
+    const k = s1.b_foe_kind; seen.add(k);
+    ok(want.has(k), `bout tier ${tier} day ${day}: drew ${k}, not one of this tier's kinds`);
+    ok(s1.combat_lib_1 && !s1.combat_lib_2 && !s1.combat_ally_lib_1, `bout tier ${tier} day ${day}: not a 1 vs 1 fight`);
+    const r = s1.combat_enemy_range, cant = s1.combat_enemy_cantrip_override, sp = [1, 2, 3].map(c => s1["combat_enemy_cast_spell_" + c + "_override"]).filter(Boolean);
+    ok(s1.b_foe_back ? (r >= 2 && r <= 3) : r === 1, `bout tier ${tier} day ${day}: ${k} starts at range ${r} (back ${s1.b_foe_back})`);
+    if (k === "bow") ok(s1.b_foe_back && s1.b_foe_shoots, `bout tier ${tier} day ${day}: the archer starts face to face`);
+    if (k === "mage") ok(cant && MAGE_IDS.has(cant) && sp.length >= 1 && sp.every(x => MAGE_IDS.has(x)), `bout tier ${tier} day ${day}: mage has spells ${cant} / ${sp}`);
+    else if (k === "warlock") ok(cant === "eldritch_blast" && sp.includes("armor_of_agathys"), `bout tier ${tier} day ${day}: warlock has spells ${cant} / ${sp}`);
+    else ok(!cant && !sp.length, `bout tier ${tier} day ${day}: ${k} was given spells`);
+    ok(/^an? /.test(s1.b_foe_a) && s1.b_foe_a.endsWith(s1.b_foe_label), `bout tier ${tier} day ${day}: foe_a "${s1.b_foe_a}"`);
+  }
+  want.forEach(k => ok(seen.has(k), `bout tier ${tier}: ${k} was never drawn`));
+}
 
 const pct = strongWins.matches ? Math.round(100 * strongWins.stronger / strongWins.matches) : 0;
 ok(pct >= 55 && pct <= 85, `stronger teams won ${pct}% of off-screen matches; expected 55% to 85%`);
