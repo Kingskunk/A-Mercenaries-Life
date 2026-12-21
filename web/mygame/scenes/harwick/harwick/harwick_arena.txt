@@ -4,7 +4,10 @@
 *comment   - The place, with place, sky and activity layers; open Morning to Afternoon, shut for the night and in severe weather (harwick.txt hk_arena_hours).
 *comment   - Royce Bellamy, the Arena Master: his name, what goes on here, who built it, who fights, his own story, and bows and magic near the crowd.
 *comment   - The board by the entrance: the champions carved on it (the last tournament the player fought in) and the season's notice.
-*comment   - Everyday bouts (engine plan section 7): 1 vs 1, easy, fair or hard, against a named levy recruit or sellsword scaled to character_level.
+*comment   - Everyday bouts (engine plan section 7): 1 vs 1, easy, fair or hard, against a named fighter scaled to character_level.
+*comment     Varied foes (2026-12-20): the foe is drawn from the tournament's kinds (arena-data.js ARENAS.harwick.bouts, ArenaTourney.setBout):
+*comment     easy a spearman or brawler, fair a swordsman, archer or hedge mage (or warlock), hard a veteran, or now and then an archer or caster.
+*comment     Shooters, and casters without a touch cantrip, start across the ring at range 2 or 3; the rest face to face at range 1.
 *comment     No fee; a win pays 5 copper, 1 silver or 2 silver. One bout a day (hk_ar_bout_day), and it counts as the day's training session, win or lose.
 *comment     Foes yield (combat_is_nonlethal), the player yields at 1 hit point (combat_player_can_die false, fight_rescued), no fleeing (combat_no_flee).
 *comment     No companions: the fight sets no combat_ally_lib_N.
@@ -255,47 +258,53 @@ The board by the arena's gate is a slab of dark oak with the names of the arena'
   Royce Bellamy limps out to meet you. "A bout? Good. How hard do you want it?"
 
 *choice
-  # Easy: a levy recruit. [5 copper if you win]
+  # Easy: someone new to the ring. [5 copper if you win]
     *set hk_ar_tier 1
     *goto hk_ar_bout_set
-  # Fair: a sellsword. [1 silver if you win]
+  # Fair: a seasoned fighter. [1 silver if you win]
     *set hk_ar_tier 2
     *goto hk_ar_bout_set
-  # Hard: a veteran sellsword. [2 silver if you win]
+  # Hard: one of the best in the tiers. [2 silver if you win]
     *set hk_ar_tier 3
     *goto hk_ar_bout_set
   # "Not today."
     *goto hk_arena_front
 
-*comment The foe's name comes from NameGen with a seed from the day and the tier, so a refresh draws the same fighter.
+*comment The foe's name comes from NameGen, and who they are (setBout) from the arena's bouts list, both with a seed from the day and the tier,
+*comment so a refresh draws the same fighter. setBout writes combat_lib_1, the foe's spells and combat_enemy_range; the numbers stay here.
 *label hk_ar_bout_set
 *set hk_ar_bout_day campaign_day
 *set hk_ar_seed (((campaign_day * 7) + hk_ar_tier) + 4100)
 *script var g = window.NameGen, s = Number(stats.hk_ar_seed); var m = g.make(g.pickRace(s, "village"), "any", "any", s); stats.hk_ar_foe_name = m.full;
 *temp ar_lvl character_level
 *temp ar_step (((ar_lvl + 1) - ((ar_lvl + 1) modulo 2)) / 2)
+*script window.ArenaTourney.setBout(stats, "hk_ar_", "harwick", Number(stats.hk_ar_tier), Number(stats.hk_ar_seed));
 *if (hk_ar_tier = 1)
-  *set hk_ar_foe_label "levy recruit"
-  *set combat_lib_1 "spearman"
   *set combat_enemy_hp_override (6 + (4 * ar_lvl))
   *set combat_enemy_ac_override 11
   *set combat_enemy_atk_override (1 + ar_step)
 *elseif (hk_ar_tier = 2)
-  *set hk_ar_foe_label "sellsword"
-  *set combat_lib_1 "swordsman"
   *set combat_enemy_hp_override (9 + (5 * ar_lvl))
   *set combat_enemy_ac_override 12
   *set combat_enemy_atk_override (2 + ar_step)
 *else
-  *set hk_ar_foe_label "veteran sellsword"
-  *set combat_lib_1 "axeman"
   *set combat_enemy_hp_override (12 + (6 * ar_lvl))
   *set combat_enemy_ac_override 13
   *set combat_enemy_atk_override (3 + ar_step)
 *set minutes_to_pass 15
 *set time_advance_call_id "hk_ar_bout_walk"
 *gosub_scene calendar advance_time
-Bellamy calls a name toward the tiers, and ${hk_ar_foe_name}, a ${hk_ar_foe_label}, climbs down and steps through the gate into the ring. Bellamy checks both of you for anything sharper than the rules allow, then walks off to the rail.
+Bellamy calls a name toward the tiers, and ${hk_ar_foe_name}, ${hk_ar_foe_a}, climbs down and steps through the gate into the ring. Bellamy checks both of you for anything sharper than the rules allow, then walks off to the rail.
+
+*if (hk_ar_foe_back and hk_ar_foe_shoots)
+  ${hk_ar_foe_name} keeps walking, all the way to the far wall, then nocks an arrow and turns to face you across the open sand.
+
+  "Shoot along the sand," Bellamy calls. "Not up at the tiers."
+
+*elseif (hk_ar_foe_back)
+  ${hk_ar_foe_name} keeps walking, all the way to the far wall, then flexes both hands and turns to face you across the open sand.
+
+  "Nothing that spreads," Bellamy calls. "And nothing up at the tiers."
 
 "Fight until one of you yields," he says. "Begin."
 *page_break Step into the ring…
@@ -308,7 +317,6 @@ Bellamy calls a name toward the tiers, and ${hk_ar_foe_name}, a ${hk_ar_foe_labe
 *set combat_terrain_layout "fixed"
 *set combat_enemy_name_override hk_ar_foe_name
 *set combat_enemy_epithet_override ("the " & hk_ar_foe_label)
-*set combat_enemy_range 1
 *gosub_scene combat fight_library
 *set scenery_combat_place ""
 *goto hk_ar_bout_after

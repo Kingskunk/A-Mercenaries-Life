@@ -96,7 +96,8 @@ Measured against `QUEST_DESIGN_RULES.md` section 4: a soldier earns about 6 silv
 
 ## 7. Everyday bouts
 
-- 1 vs 1 only, against a recruit or sellsword with a generated name, built from the enemy library and scaled to the player's level.
+- 1 vs 1 only, against a fighter with a generated name, built from the enemy library and scaled to the player's level.
+- Built 2026-12-20: the foe is drawn from the tournament's kinds (`ARENAS.harwick.bouts`, `ArenaTourney.setBout`, seeded by the day and the tier). Easy is a spearman or a brawler; fair a swordsman, an archer or a hedge mage (a third of the mages are warlocks); hard mostly a veteran, sometimes an archer or a caster. Shooters, and casters whose cantrip reaches, start across the ring at range 2 or 3; the rest face to face. Pay and the hit points, armour and attack for each tier are as before.
 - The player picks easy, fair or hard. The same yield rules apply.
 - Open any day the arena is open, winter included, but not at night or in severe weather. No betting.
 
