@@ -83,6 +83,9 @@ ${ow_here_text}
     The tether hangs snapped where you left ${horse_name}, and the ground round it is churned. There is no sign of ${horse_obj} nearby.
   *else
     The tether hangs snapped where you left ${horse_name}, and hoofprints lead off toward ${horse_stable_name}.
+*comment The search for a bolted mount is by daylight only (2026-12-20): from dawn at 06:00, the hour the camp's "wait for dawn" ends, until 20:00, so the hour of casting about ends before night at 21:00.
+*if (((horse_state = "bolted") and ((horse_lost_at = ow_pos) and (horse_known))) and ((clock_hour < 6) or (clock_hour >= 20)))
+  Night has fallen, and you can no longer pick out ${horse_name}'s trail or see far enough to spot ${horse_obj}. You can search at first light.
 *if ((horse_state = "sent") and (horse_at = ow_pos))
   A groom is bringing ${horse_name} here down the roads, due on day ${horse_arrive_day}.
 *if ((horse_state = "stable") and (horse_at = ow_pos))
@@ -113,8 +116,8 @@ ${ow_here_text}
 *choice
   # Travel to the tile you picked on the map.
     *goto ow_travel
-  *comment Getting a horse back (step 4): search for one that bolted here, pay the stable that took one in, or whistle one in from nearby at bond 10.
-  *if ((horse_state = "bolted") and ((horse_lost_at = ow_pos) and (horse_known)))
+  *comment Getting a horse back (step 4): search for one that bolted here (by daylight, 06:00 to 20:00), pay the stable that took one in, or whistle one in from nearby at bond 10.
+  *if (((horse_state = "bolted") and ((horse_lost_at = ow_pos) and (horse_known))) and ((clock_hour >= 6) and (clock_hour < 20)))
     # Search for ${horse_name}. [~1 hour]
       *goto ow_horse_search
   *comment C6: a mount at the player's home here: the farm's byre is free, the Lane's mews bills the lane boy's wage on taking it out.

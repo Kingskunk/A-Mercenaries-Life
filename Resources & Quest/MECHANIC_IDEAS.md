@@ -22,11 +22,8 @@ The horse plan (steps 1 to 6), the mount roster (pieces A to C) and the first br
 **Left from the horse plan:**
 - **Containers belong to places, as a general rule.** The saddlebags, the lead bags and the camp stash each follow their own place today. A general rule would cover later containers (a camp cache, a cart), with a `losable: true` flag on any container that can be lost.
 - **A hitching post** at a tile, once there is something to build it on.
-- **Searching only by daylight.** Today the search for a bolted mount runs at any hour.
 
-**Small breed touches** (logged 2026-12-08, after the pony, cob and courser):
-- **The pony's bags.** After the rider's weight comes off, its 300 lb leaves about 140 for gear. Raise it, or keep it as the cost of the cheap board and the sure footing.
-- **The courser's whistle.** It could hear the whistle from farther off than other breeds (`whistleReach`, 0.8 for every breed today).
+**Small breed touches** (logged 2026-12-08, after the pony, cob and courser; the pony's bags, the courser's whistle and the daylight search were built 2026-12-20, see Mounts in `GAMEPLAY_MECHANICS_RULES.md`):
 - **The dealers on each breed.** The pasture keeper might speak of the pony's footing on scree when asked, and the Wagoner's Rest groom of the courser's speed on the Valen road, beyond the one line in the pen.
 
 **The warhorse** (logged 2026-12-08). A mount that fights beside the player: trained to stand fire, with a hoof attack, and worth far more than a courser. A mount in a fight is new to the fight engine, so it needs its own design pass with `COMBAT_ENGINE_PLAN.md` first. Questions to settle then: whether it fights as an ally slot or as part of the rider's turn, mounted combat rules (2024: a controlled mount moves on the rider's turn and can Dash, Disengage or Dodge), who sells one and for how much, and how a scene with no room for a horse (an inn, a dungeon) leaves it outside.

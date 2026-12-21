@@ -1153,6 +1153,7 @@
     return best;
   }
   // A whistle carries to a tile next to this one, or to one within about 5 miles as the crow flies (0.8 map units; the map runs about 6 miles to the unit): the bond-10 recall.
+  // The reach is the mount's row (mount-data.js whistleReach): a courser hears it from 1.3 units, about 8 miles.
   function MKof(s) { return root.MountKinds ? root.MountKinds.of(s) : null; }
   function inWhistleRange(a, b) { var A = NODES[a], B = NODES[b]; return !!(A && B) && ((adj[a] || []).some(function (e) { return e.to === b; }) || Math.hypot(A.x - B.x, A.y - B.y) <= mountKind().whistleReach); }
   function campStands(s) { return !!s.camp_tile && hNum(s.campaign_day) <= hNum(s.camp_day) + 10; }

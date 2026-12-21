@@ -45,12 +45,13 @@
       words: { noun: "horse", breed: "horse", kept: "stable", tied: "tethered", bags: "saddlebags", feet: "hooves", male: "gelding", female: "mare" }
     },
     // breeds (2026-12-08): the pony is slower on a road and surer off it, cheap to keep and calm alone; the cob carries most; the courser is quickest on a
-    // road, worst off it, and frets alone. Sold at: pony, Barleycross pasture and Longfold Fair (some days a plain horse instead); cob, the Remount Yard;
+    // road, worst off it, and frets alone. Small touches (2026-12-20): the pony's bags 380 (about 220 lb of gear under a 160 lb rider, between the courser
+    // and the horse); the courser hears the whistle from 1.3 map units, about 8 miles against the others' 5. Sold at: pony, Barleycross pasture and Longfold Fair (some days a plain horse instead); cob, the Remount Yard;
     // courser, the Wagoner's Rest in Port Valen (horse_dealer.txt hd_make).
     pony: {
       id: "pony",
       pace: 58, trustedPace: 50, rough: 130,
-      bags: 300,
+      bags: 380,
       board: { village: 1, town: 1 },
       alone: 0.5,
       whistleReach: 0.8,
@@ -71,7 +72,7 @@
       bags: 320,
       board: { village: 2, town: 3 },
       alone: 1.5,
-      whistleReach: 0.8,
+      whistleReach: 1.3,
       words: { noun: "horse", breed: "courser", kept: "stable", tied: "tethered", bags: "saddlebags", feet: "hooves", male: "gelding", female: "mare" }
     }
   };
