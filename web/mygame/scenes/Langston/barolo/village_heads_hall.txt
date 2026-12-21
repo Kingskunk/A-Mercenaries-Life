@@ -65,6 +65,19 @@
     *else
       # Talk with Hobart Thring a little longer. [~5 min]
         *goto ba_hl_head
+  *if (((((ba_fm_ready) and (ba_fm_patron = "none")) and (not(ba_fm_finished))) and ((ba_sc_ending = "bribed_caught") or (ba_sc_ending = "escaped"))))
+    *if (ba_fm_saw_barrel)
+      # Take word of the forged Durnell barrel to Hobart Thring. [~5 min]
+        *goto_scene Langston/barolo/false_mark ba_fm_hobart_start
+    *else
+      # The clerk says Hobart Thring has been asking for you. [~5 min]
+        *goto_scene Langston/barolo/false_mark ba_fm_hobart_start
+  *if (((ba_fm_patron = "hobart") and (ba_fm_stage = 0)) and (not(ba_fm_finished)))
+    # Go back in to Hobart about the job on the Langston road.
+      *goto_scene Langston/barolo/false_mark ba_fm_revisit
+  *if ((ba_fm_finished) and (not(ba_fm_hobart_after)))
+    # Ask Hobart what the village made of the Langston road. [~5 min]
+      *goto ba_hl_fm_after
   # Look over the Contract Board by the locked door. [~5 min]
     *goto ba_hall_board
   # Step back out to the village street.
@@ -77,6 +90,10 @@
   *comment GEN:END place_steps ba_hall_menu:ba_hall_board home:barolo
 
 *label ba_hall_closed
+*comment A False Mark offer left waiting past dusk lapses here, even with the hall shut (false_mark.txt ba_fm_too_late).
+*if (((ba_fm_patron = "hobart") and (ba_fm_stage = 0)) and (not(ba_fm_finished)))
+  *if ((((campaign_day > ba_fm_offer_day) or (time_period = "Dusk")) or (time_period = "Night")) or (time_period = "Pre-Dawn"))
+    *goto_scene Langston/barolo/false_mark ba_fm_too_late
 [b]◈ THE VILLAGE HEAD'S HALL[/b]
 *line_break
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
@@ -244,6 +261,24 @@
   *elseif (ba_sc_ending = "quiet_leverage")
     "Word reached me that Margot Durnell had a quiet talk with both of her neighbours this week," he remarks with a faint crease beside his mouth. "Rare enough to write down."
 *goto ba_hl_head_menu
+
+*comment ── THE FALSE MARK AFTERMATH ── One talk with Hobart once the Langston road is settled (ba_fm_hobart_after): what it meant for the small growers.
+*label ba_hl_fm_after
+*set ba_fm_hobart_after true
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_hl_fm_after"
+*gosub_scene calendar advance_time
+Hobart Thring turns back two pages of his book and lays a finger on a short column of figures.
+
+*if (ba_fm_ending = "ruined_public")
+  "The Langston price held," he tells you. "Seventy families on this hill sell through the big houses' wagons, and every one of them was paid in full this month. I have written down who we have to thank for it."
+*elseif (ba_fm_ending = "cleared_force")
+  "The carts got through, and the hill families were paid," he answers. "Langston's bailiffs have asked me twice about the fighting at the old barn. I have told them it was the village's business, done on the village's road."
+*elseif (ba_fm_ending = "sold_out")
+  "Three Langston inns turned Barolo wine away. The big houses can bear a bad month. The seventy families who sell through their wagons cannot." He doesn't look up again.
+*else
+  "Our petition to Langston Hall is entered." "It will be read in a season or two. Until then, the growers who sell through the big houses' wagons will take a lower price, and they know why."
+*goto ba_hall_menu
 
 *label ba_hl_head_menu
 *temp hl_wants_ok false

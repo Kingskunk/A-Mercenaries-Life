@@ -1,0 +1,57 @@
+{
+  "_why": "THE UNCUT COAT piece 5: Level 1 never rolls: a return day counts the visit, but the eligible days stay at zero and the store opens as usual.",
+  "scene": "harwick/addercombe/addercombe",
+  "label": "adc_arrive",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "character_level": 1,
+    "current_district": "addercombe",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "campaign_day": 4,
+    "met_rafe": true,
+    "adc_seen": true,
+    "adc_arrival_seen": true,
+    "adc_levy_seen": true,
+    "adc_lv_gave_name": true,
+    "adc_market_seen": true,
+    "adc_visit_days": 1,
+    "adc_last_visit_day": 3
+  },
+  "steps": [
+    {
+      "pick": "Addercombe Market"
+    },
+    {
+      "pick": "The Old Levy Store"
+    }
+  ],
+  "watch": [
+    "adc_uc_ready",
+    "adc_visit_days",
+    "adc_uc_eligible_days",
+    "adc_uc_roll_day",
+    "adc_uc_offered",
+    "adc_uc_stage"
+  ],
+  "expect": {
+    "vars": {
+      "adc_uc_ready": false,
+      "adc_visit_days": 2,
+      "adc_uc_eligible_days": 0,
+      "adc_uc_offered": false
+    },
+    "text": [
+      "◈ THE OLD LEVY STORE"
+    ],
+    "noText": [
+      "turning a worn studded gambeson"
+    ]
+  }
+}

@@ -3,14 +3,24 @@
   "cards": [
     {
       "id": "trigger_gate",
-      "x": 560,
-      "y": 70,
+      "x": 605,
+      "y": 57,
       "w": 340,
       "title": "Trigger Gate · Level 2+, Met Rafe & Distinct Days",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Checked on overworld arrival in `harwick/addercombe/addercombe.txt` (`adc_arrive`), never twice on the same `campaign_day` (replay-safe via `adc_last_visit_day` and `adc_uc_roll_day`). Requires `character_level >= 2`, `adc_visit_days >= 2`, and `met_rafe = true` so it never collides with Rafe Sutton's first-meeting intro. Rolls once per distinct eligible return day: **40%** on 1st, **75%** on 2nd, **100%** on 3rd+. Flips `adc_uc_ready = true`, replacing Rafe's normal vignette inside `levy_store.txt` while `adc_uc_stage = 0`.",
       "links": [
+        {
+          "type": "scene",
+          "file": "harwick/addercombe/levy_store.txt",
+          "label": "adc_lv_front"
+        },
+        {
+          "type": "scene",
+          "file": "harwick/addercombe/addercombe.txt",
+          "label": "adc_arrive"
+        },
         {
           "type": "flag",
           "name": "adc_uc_ready",
@@ -29,18 +39,28 @@
     },
     {
       "id": "hook_levy_store",
-      "x": 560,
-      "y": 370,
+      "x": 78,
+      "y": 408,
       "w": 340,
       "title": "Start · The Uncut Coat at The Old Levy Store",
-      "status": "planned",
+      "status": "built",
       "full": true,
-      "text": "Triggered from `harwick/addercombe/levy_store.txt` (open Morning to Dusk in navigable weather; closed Hallowday, Night, and severe weather). **Rafe Sutton** examines a freshly bought studded gambeson: cut-down sleeves and a triangular armpit patch he personally stitched for **Toby Barker**, zero weapon cuts or blood, unpicked white-thorn shoulder threads, and pale iron-shackle rust on both cuffs. Introduces Toby naturally if neither `adc_rh_asked_post` nor `adc_os_asked_village` is set. Offers **4 Silver Marks** from his shop tin to question the discharged soldier who just went over to The Old Stirrup. Player can delay (`Give me a moment to sort my gear`), decline (`adc_uc_declined`), or commit now (contained loop; hands over wrapped gambeson via `adc_uc_has_coat`).",
+      "text": "Triggered from `harwick/addercombe/levy_store.txt` (open Morning to Dusk in navigable weather; closed Hallowday, Night, and severe weather). **Rafe Sutton** examines a freshly bought studded gambeson: cut-down sleeves and a triangular armpit patch he personally stitched for **Toby Barker**, zero weapon cuts or blood, unpicked white-thorn shoulder threads, and pale iron-shackle rust on both cuffs. Introduces Toby naturally if neither `adc_rh_asked_post` nor `adc_os_asked_village` is set. Offers **4 Silver Marks** from his shop tin to question the discharged soldier who just went over to The Old Stirrup. Player can delay (`Give me a moment to sort my gear`), decline, or commit now (contained loop; hands over wrapped gambeson via `adc_uc_has_coat`).",
       "links": [
         {
           "type": "scene",
           "file": "harwick/addercombe/uncut_coat.txt",
           "label": "adc_uc_hook"
+        },
+        {
+          "type": "scene",
+          "file": "harwick/addercombe/uncut_coat.txt",
+          "label": "adc_uc_start"
+        },
+        {
+          "type": "scene",
+          "file": "harwick/addercombe/uncut_coat.txt",
+          "label": "adc_uc_revisit"
         },
         {
           "type": "draft",
@@ -56,23 +76,18 @@
           "type": "flag",
           "name": "adc_uc_has_coat",
           "value": "true"
-        },
-        {
-          "type": "flag",
-          "name": "adc_uc_declined",
-          "value": "true"
         }
       ]
     },
     {
       "id": "beat1_stirrup",
-      "x": 560,
-      "y": 710,
+      "x": 950,
+      "y": 426,
       "w": 340,
       "title": "Beat 1 · Corbin Moss at The Old Stirrup [~20 min]",
-      "status": "planned",
+      "status": "built",
       "full": true,
-      "text": "Backdrop: `generic_village_inn`. **Corbin Moss** (late 20s, human, discharged Harwick levy soldier heading south to look for guard work at Dennholt) is eating stew before leaving. He drew the clean gambeson from the store at Carrowmark without knowing Rafe sewed it. Ways through: **Persuasion DC 12** (Adv if buying him a 1c mug of cider), **Intimidation DC 13** (reads sidebar Thaumaturgy via `roll_boon_used`), **Insight / Investigation DC 12** (spot Carrowmark kit mark and flinch), or **Charm Person** (`dg_spell_source`; sets `adc_uc_corbin_charmed`). Pass: reveals **Sergeant Halden Pryce** stacked raw Harwick levies onto brutal cold ridge watches; Toby broke, stripped his colors, tried to run home, and was hanged in Carrowmark's yard. Pryce wrote the 3-line border-watch note and is camped 1 mile south on the Dennholt road carrying the Crown rotation roll. Fail: Corbin refuses to name Toby and bolts south to warn Pryce (`adc_uc_pryce_alert = true`).",
+      "text": "Backdrop: `generic_village_inn`. **Corbin Moss** (late 20s, human, discharged Harwick levy soldier heading south to look for guard work at Dennholt) is eating stew before leaving. He drew the clean gambeson from the store at Carrowmark without knowing Rafe sewed it. Ways through: **Persuasion DC 12** (Adv if buying him a 1c mug of cider), **Intimidation DC 13** (reads sidebar Thaumaturgy via `roll_boon_used`), **Insight / Investigation DC 12** (spot Carrowmark kit mark and flinch), or **Charm Person** (`dg_spell_source`). Pass: reveals **Sergeant Halden Pryce** stacked raw Harwick levies onto brutal cold ridge watches; Toby broke, stripped his colors, tried to run home, and was hanged in Carrowmark's yard. Pryce wrote the 3-line border-watch note and is camped 1 mile south on the Dennholt road carrying the Crown rotation roll. Fail: Corbin refuses to name Toby and bolts south to warn Pryce (`adc_uc_pryce_alert = true`).",
       "links": [
         {
           "type": "scene",
@@ -98,11 +113,6 @@
           "type": "flag",
           "name": "adc_uc_pryce_alert",
           "value": "true"
-        },
-        {
-          "type": "flag",
-          "name": "adc_uc_corbin_charmed",
-          "value": "true"
         }
       ]
     },
@@ -112,7 +122,7 @@
       "y": 1120,
       "w": 340,
       "title": "Optional Lead · Marion Cole's Oak Chest [~10 min]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Backdrop: `generic_village_gathering_hall`. Available only while `adc_ok_hall` is true (Morning to Afternoon). Button uses `@{(met_marion) Marion Cole|the reeve}` and sets `met_marion` if meeting her first here. Marion lets you read the exact copy of Carrowmark's three-line note (signed *Sgt. H. Pryce*) and confirms four months of Toby's unpaid garrison wages never came home. Grants **Advantage** on pressing Sergeant Pryce about his paperwork in Beat 2.",
       "links": [
@@ -139,14 +149,14 @@
       "y": 1120,
       "w": 340,
       "title": "Contained Prep · Addercombe Lane",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Backdrop: `addercombe`. Wait and Rest locked via `wait_lock_reason` inside the contained loop. Before walking a mile south down the Dennholt track toward Pryce's camp, optionally check Marion Cole's copy of the three-line note (if `adc_ok_hall` is true) and/or ask Mabel Pryor about the three Carrowmark riders who passed the bend earlier, or head straight down the road.",
       "links": [
         {
           "type": "scene",
           "file": "harwick/addercombe/uncut_coat.txt",
-          "label": "adc_uc_prep_hub"
+          "label": "adc_uc_lane"
         },
         {
           "type": "draft",
@@ -161,7 +171,7 @@
       "y": 1120,
       "w": 340,
       "title": "Optional Lead · Mabel Pryor on the Riders [~5 min]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Backdrop: `generic_village_inn`. Always open. Button uses `@{(met_mabel) Mabel Pryor|the innkeeper}` and sets `met_mabel` if needed. Mabel saw three riders in dusty Gault blue roll south past the bend an hour ago with a grey mule and heard one say they would stop by the split pine a mile down the Dennholt road before the climb. Grants **Advantage** on scouting and slipping into Pryce's roadside camp in Beat 2.",
       "links": [
@@ -184,11 +194,11 @@
     },
     {
       "id": "beat2_camp",
-      "x": 560,
-      "y": 1660,
+      "x": 383,
+      "y": 1616,
       "w": 340,
       "title": "Beat 2 · Split Pine Camp on the Dennholt Road [~20 min]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Backdrop: `camp_hill_road` (verify fixtures in `Wallpaper/` before building). Outdoor exposure via `calc_exposure`. One mile south of Addercombe, **Sergeant Halden Pryce** (early 40s, human, worn Gault blue-and-gold over mail) and **two unnamed Carrowmark escort soldiers** (spearman by the fire, bowman watching the track) rest beside three picketed horses and a pack mule. In rain (`weather_wet`), a pitched oilcloth tarp shelters Pryce's gear over a hissing fire. Pryce carries the **Crown rotation roll** transferred from Harwick Castle down to Dennholt, recording the lopsided ridge shifts and a scratched-over hanging margin line. Carrowmark's castellan stays unnamed.",
       "links": [
@@ -206,28 +216,23 @@
           "type": "flag",
           "name": "adc_uc_stage",
           "value": "2"
-        },
-        {
-          "type": "flag",
-          "name": "met_halden_pryce",
-          "value": "true"
         }
       ]
     },
     {
       "id": "camp_horse_prep",
-      "x": 20,
-      "y": 1980,
+      "x": 15,
+      "y": 2064,
       "w": 320,
       "title": "Scout · Picket Line & Distraction [~15 min]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Optional pre-approach beat from the treeline (1 action). **Speak with Animals** (`dg_spell_source`, with `active` cost line) with Pryce's picketed bay horse learns the leather roll sits in the unbuckled left saddlebag and when the bowman rotates (`adc_uc_horse_tip = true`, Adv on stealth/Mage Hand). **Minor Illusion** (`dg_spell_source`, Arcana / Deception DC 12) or **Stealth / Survival DC 13** draws the bowman off into the pines (`adc_uc_bowman_lured = true`, removes the 3rd enemy if combat starts). Fail: rustled brush puts the camp on guard (`adc_uc_pryce_alert = true`).",
       "links": [
         {
           "type": "scene",
           "file": "harwick/addercombe/uncut_coat.txt",
-          "label": "adc_uc_camp_scout"
+          "label": "adc_uc_scout"
         },
         {
           "type": "draft",
@@ -248,18 +253,18 @@
     },
     {
       "id": "app_steal",
-      "x": 380,
-      "y": 1980,
+      "x": 370,
+      "y": 2034,
       "w": 320,
       "title": "Lift the Rotation Roll [No Fight]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "**Stealth / Sleight of Hand DC 13** (Adv with Mabel's tip or horse tip; Disadv if `adc_uc_pryce_alert`), **Mage Hand** (`dg_spell_source`, pull roll from cover without entering firelight), or **Disguise Self** (`dg_spell_source`, Deception DC 12 bluff as a Harwick Hall courier). Pass: you pull the shift-count pages out cleanly (`adc_uc_has_roster = true`) and slip back up the track without bloodshed. Fail: caught by the picket line, Pryce draws steel -> Fight with Enemy Advantage (or surrender the coat to trigger Lost).",
       "links": [
         {
           "type": "scene",
           "file": "harwick/addercombe/uncut_coat.txt",
-          "label": "adc_uc_app_steal"
+          "label": "adc_uc_steal"
         },
         {
           "type": "draft",
@@ -275,18 +280,18 @@
     },
     {
       "id": "app_parley",
-      "x": 740,
-      "y": 1980,
+      "x": 896,
+      "y": 2078,
       "w": 320,
       "title": "Walk In & Parley with Pryce",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Show the wrapped gambeson openly. Pryce stays calm and lays out both halves of the truth: hiding the hanging spared Edith Barker's grief and Sir Gervase's pride, and kept Harwick off his back. He offers **6 Silver Marks** if you toss the coat into his fire right now (`end_hush_silver`). Alternatively, press him (**Persuasion / Insight / Intimidation DC 14**, Adv if `adc_uc_prep_marion` is true, Disadv if `adc_uc_pryce_alert`) to tear out and hand over only the unequal watch-shift pages (`adc_uc_has_roster = true`). Fail: Pryce refuses and orders you off the road (no stronger repeat of the same social act; accept 6 SM bribe, back down to `end_lost`, or draw steel).",
       "links": [
         {
           "type": "scene",
           "file": "harwick/addercombe/uncut_coat.txt",
-          "label": "adc_uc_app_parley"
+          "label": "adc_uc_parley"
         },
         {
           "type": "draft",
@@ -297,23 +302,28 @@
           "type": "flag",
           "name": "adc_uc_has_roster",
           "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "adc_uc_met_pryce",
+          "value": "true"
         }
       ]
     },
     {
       "id": "app_ambush_direct",
-      "x": 1100,
-      "y": 1980,
+      "x": 1056,
+      "y": 1674,
       "w": 320,
       "title": "Ambush or Force the Issue",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "**Careful Ambush (Stealth / Perception DC 13**, Adv with Mabel's tip, Disadv if `adc_uc_pryce_alert`):** opening strike clips Sergeant Pryce down to 18/24 HP before Round 1 (`adc_uc_ambush_edge = true`); fail starts Fight with Enemy Advantage. **Direct Approach (no roll):** step into the firelight weapon-ready for a straight fight on honest initiative. Or **Back Down** before steel is drawn if you decide it is not worth fighting Gault soldiers -> `end_lost`.",
       "links": [
         {
           "type": "scene",
           "file": "harwick/addercombe/uncut_coat.txt",
-          "label": "adc_uc_app_force"
+          "label": "adc_uc_force"
         },
         {
           "type": "draft",
@@ -333,7 +343,7 @@
       "y": 2400,
       "w": 360,
       "title": "Optional Fight · Split Pine Camp [Lvl 2, Open Sky]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true`. **Enemies:** Slot 1 **Sergeant Halden Pryce** (`guard`, 24 HP or 18 ambushed, AC 14, +4 atk, r1; `combat_leader_slot 1` and `combat_nonlethal_slot 1` so dropping Pryce forces his yield and ends the fight immediately); Slot 2 **Carrowmark Spearman** (`spearman`, 15 HP, AC 13, +3 atk, r1); Slot 3 **Carrowmark Bowman** (`archer`, 12 HP, AC 12, +3 atk, r2, omitted if `adc_uc_bowman_lured`). **Terrain:** `cover` at pos 4 (fallen pine log), `fire` at pos 5 (campfire, dry weather only). After `fight_cleanup`, reads `combat_enemy2_hp <= 0` / `combat_enemy3_hp <= 0` to set `adc_uc_blood_spilled = true`. Victory yields the rotation roll (`adc_uc_has_roster = true`); `fled` goes to `end_lost`; `player_died` goes to `death_screen`.",
       "links": [
@@ -361,11 +371,11 @@
     },
     {
       "id": "post_camp",
-      "x": 840,
-      "y": 2400,
+      "x": 965,
+      "y": 2468,
       "w": 360,
       "title": "Beat 3 · Return to Addercombe [~20 min]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Clears `wait_lock_reason` on completion. Time-of-day safe turn-in: if still Morning through Dusk in navigable weather, you meet **Rafe Sutton** at **The Old Levy Store** (`generic_trade_shop`); if evening rolled into Night on the road, Rafe waits at a corner table inside **The Old Stirrup** (`generic_village_inn`). With the rotation roll in hand, choose the moral reckoning: keep Toby's hanging buried while handing Marion and Rafe the unequal watch-shift pages (`end_quiet_roster`), or lay the whole truth out publicly (`end_exposed_all`). Note: if `adc_uc_blood_spilled` is true, Rafe and Marion react sharply to uniformed Gault blood spilled on the Dennholt road.",
       "links": [
@@ -392,7 +402,7 @@
       "y": 2920,
       "w": 320,
       "title": "Ending · The Quiet Weapon",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`adc_uc_ending = quiet_roster`. Counts toward `quests_finished`. **Reward:** **4 Silver Marks** from Rafe Sutton's shop tin + **+1 Heroic Inspiration** (`dice_engine heroic_award \"adc_uc\"`). Edith Barker keeps her peace believing Toby fell honorably. Rafe burns the uncut gambeson in his stove, and Marion Cole locks the unequal watch-shift pages in her oak chest as clean proof to push back against Harwick's levies (quietly if `adc_uc_blood_spilled`).",
       "links": [
@@ -414,7 +424,7 @@
         {
           "type": "flag",
           "name": "adc_uc_stage",
-          "value": "5"
+          "value": "4"
         },
         {
           "type": "flag",
@@ -429,7 +439,7 @@
       "y": 2920,
       "w": 320,
       "title": "Ending · The Whole Truth",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`adc_uc_ending = exposed_all`. Counts toward `quests_finished`. **Reward:** **4 Silver Marks** from Rafe Sutton (paid grimly; no Heroic Inspiration). You lay Toby's hanging and Pryce's cover-up out openly. Word hits the lower lane by morning: Edith Barker bolts her shutters, Sir Gervase's pride takes a bitter hit, and Marion strikes Toby's name off the top of her muster-cost sheet while still holding Pryce's watch roll over Harwick (unless `adc_uc_blood_spilled` forces her to bury it).",
       "links": [
@@ -451,7 +461,7 @@
         {
           "type": "flag",
           "name": "adc_uc_stage",
-          "value": "5"
+          "value": "4"
         },
         {
           "type": "flag",
@@ -466,7 +476,7 @@
       "y": 2920,
       "w": 320,
       "title": "Ending · Ashes in the Fire",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`adc_uc_ending = hush_silver`. Counts toward `quests_finished`. **Reward:** **6 Silver Marks** from Sergeant Halden Pryce (0 from Rafe; no Heroic Inspiration). You toss Toby's uncut gambeson into Pryce's campfire (`adc_uc_has_coat = false`) and tell Rafe back in Addercombe that the coat was a mistaken surplus match from another village. Pryce rides on to Dennholt untouched; Rafe closes his slate quietly and stays cool toward you afterward.",
       "links": [
@@ -493,7 +503,7 @@
         {
           "type": "flag",
           "name": "adc_uc_stage",
-          "value": "5"
+          "value": "4"
         },
         {
           "type": "flag",
@@ -508,7 +518,7 @@
       "y": 2920,
       "w": 320,
       "title": "Ending · Empty Hands",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`adc_uc_ending = lost`. Does **not** count toward `quests_finished`. **Reward:** **0 Coin**. Triggered if you flee combat, back down empty-handed at Pryce's camp, or lose the trail after Pryce breaks camp. Pryce rides south to Dennholt with the rotation roll intact, Corbin vanishes, and Rafe shoves the coat under his counter and drops the subject for good.",
       "links": [
@@ -530,7 +540,7 @@
         {
           "type": "flag",
           "name": "adc_uc_stage",
-          "value": "5"
+          "value": "4"
         },
         {
           "type": "flag",
@@ -545,10 +555,20 @@
       "y": 3440,
       "w": 450,
       "title": "The Old Levy Store · Rafe Sutton",
-      "status": "planned",
+      "status": "built",
       "full": true,
-      "text": "Wired into `harwick/addercombe/levy_store.txt` (hub file, not linked as scene). Once `adc_uc_stage = 5`, Rafe's normal rotating vignettes return. Adds a one-time aftermath remark (`adc_uc_rafe_after = true`) matching the ending: quiet respect on `quiet_roster`, grim acknowledgment on `exposed_all`, cool curtness on `hush_silver`, or a flat shrug on `lost`.",
+      "text": "Wired into `harwick/addercombe/levy_store.txt` (hub file, not linked as scene). Once `adc_uc_stage = 4`, Rafe's normal rotating vignettes return. Adds a one-time aftermath remark (`adc_uc_rafe_after = true`) matching the ending: quiet respect on `quiet_roster`, grim acknowledgment on `exposed_all`, cool curtness on `hush_silver`, or a flat shrug on `lost`.",
       "links": [
+        {
+          "type": "scene",
+          "file": "harwick/addercombe/uncut_coat.txt",
+          "label": "adc_uc_rafe_remark"
+        },
+        {
+          "type": "scene",
+          "file": "harwick/addercombe/levy_store.txt",
+          "label": "adc_lv_front"
+        },
         {
           "type": "flag",
           "name": "adc_uc_rafe_after",
@@ -562,10 +582,25 @@
       "y": 3440,
       "w": 450,
       "title": "The Reeve's Hall & The Old Stirrup",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Wired into `harwick/addercombe/reeves_hall.txt` and `harwick/addercombe/old_stirrup.txt` (hub files, not linked as scene). Adds a one-time aftermath remark from Marion Cole (`adc_uc_marion_after = true`) on `quiet_roster` and `exposed_all`. Timelessness guard: if `adc_uc_ending = exposed_all` before the player asked `adc_rh_asked_post` or `adc_os_asked_village`, those one-time topics branch so Marion and Mabel never pretend Toby's hanging is still unknown.",
       "links": [
+        {
+          "type": "scene",
+          "file": "harwick/addercombe/uncut_coat.txt",
+          "label": "adc_uc_marion_remark"
+        },
+        {
+          "type": "scene",
+          "file": "harwick/addercombe/reeves_hall.txt",
+          "label": "adc_rh_talk_menu"
+        },
+        {
+          "type": "scene",
+          "file": "harwick/addercombe/old_stirrup.txt",
+          "label": "adc_os_talk_menu"
+        },
         {
           "type": "flag",
           "name": "adc_uc_marion_after",
@@ -579,14 +614,14 @@
       "y": 3441,
       "w": 450,
       "title": "Lorebook, RESERVED, Quest Log & Level Pool",
-      "status": "planned",
+      "status": "built",
       "full": true,
-      "text": "Add `Corbin`, `Moss`, `Halden`, `Pryce`, `Toby`, `Barker`, `Edith` to `RESERVED` in `web/mygame/names-data.js`. Add `corbin_moss` and `halden_pryce` people entries plus gated aftermath paragraphs on `rafe_sutton`, `marion_cole`, `mabel_pryor`, and `addercombe` in `web/mygame/lorebook-harwick.js`. Register `addercombe_uncut_coat` in `web/mygame/quest-data.js`, `scenery.js` (`scenery_subplace` rule), `compile.js`, and `character_progression.txt` (`count_finished_uncut_coat`: counts `quiet_roster`, `exposed_all`, and `hush_silver`; excludes `lost`).",
+      "text": "Add `Corbin`, `Moss`, `Halden`, `Pryce`, `Toby`, `Barker`, `Edith` to `RESERVED` in `web/mygame/names-data.js`. Add `corbin_moss` and `halden_pryce` people entries plus gated aftermath paragraphs on `rafe_sutton`, `marion_cole`, `mabel_pryor`, and `addercombe` in `web/mygame/lorebook-harwick.js`. Register `addercombe_uncut_coat` in `web/mygame/quest-data.js`, `scenery.js` (`scenery_subplace` rule), `compile.js`, and `character_progression.txt` (`count_finished_adc_uncut_coat`: counts `quiet_roster`, `exposed_all`, and `hush_silver`; excludes `lost`).",
       "links": [
         {
           "type": "scene",
           "file": "harwick/addercombe/uncut_coat.txt",
-          "label": "count_finished_uncut_coat"
+          "label": "count_finished_adc_uncut_coat"
         },
         {
           "type": "flag",

@@ -1,0 +1,1194 @@
+{
+  "title": "The False Mark · Barolo (Part 2)",
+  "cards": [
+    {
+      "id": "trigger_gate",
+      "x": 560,
+      "y": 80,
+      "w": 360,
+      "title": "Trigger Gate · Three Days After Sour Casks",
+      "status": "built",
+      "full": true,
+      "text": "Checked on arrival in Barolo (`barolo.txt`, `ba_arrive`), replay-safe. Fires once `ba_sc_finished` is true and `campaign_day >= ba_sc_done_day + 3` (`ba_sc_done_day` set at each of Sour Casks' endings), on an arrival in the Morning, Midday or Afternoon and never on Hallowday. Flips `ba_fm_ready = true`. Until the player takes up an offer, the quest waits: nothing lapses before an offer is made.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ba_sc_finished",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ba_sc_done_day"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_ready",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "hook_market",
+      "x": 80,
+      "y": 420,
+      "w": 360,
+      "title": "Organic Tell · Barolo Market",
+      "status": "built",
+      "full": true,
+      "text": "Wired as a button in `market.txt` (\"Push through the crowd round a man pouring wine down the lower drain\") while `ba_fm_ready` is true, `ba_fm_saw_barrel` is false and no offer has been made (`ba_fm_patron = none`), never at Dusk. A thick-armed Langston taproom keeper dumps a half-empty oak barrel onto the paving stones: thin, sour wine spills into the drain beneath a freshly burned **House Durnell** wheel-and-vine mark, and he shouts Lester Pym's name. Points to Durnell Yard (Path A) or, on Path B, Durnell's shut gate or the Village Head's Hall. Walking away returns to the market.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_market_tell"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_market_tell"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_saw_barrel",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "start_durnell",
+      "x": 560,
+      "y": 420,
+      "w": 360,
+      "title": "Path A · Durnell Yard (Yard Open)",
+      "status": "built",
+      "full": true,
+      "text": "Reached from the market tell, or straight from the Durnell Yard menu (\"Cross to Cellan Durnell and the freight cart with its traces cut\", while no offer has been made and not at Dusk), when `ba_sc_ending` is `turned_in`, `quiet_leverage`, or `bribed`. A lathered draught horse stands inside the gate with sliced traces. **Master Cellan Durnell** (first live appearance) and **Margot Durnell** hire you for **7 Silver Marks** to stop the forged sale, bring home the Durnell driver the crew is holding at the bridge, and clear the road before dawn. Every fact in the hook has a source on the page: Cellan's bruised driver (sent home from the bridge) overheard the crew; Pym's name comes from the market tell, or from Giles's written confession on `quiet_leverage`. Optional Insight DC 12 (or Margot's quiet word on `quiet_leverage`) reveals Cellan's secret Langston loan. Player may delay, decline (`ba_fm_declined`), or commit for tonight. Delay or decline leaves the offer open only until dusk: coming back at dusk or later finds the yard bolted or the hall dark (`ba_fm_too_late`) and ends in The Road Lost. The yard menu carries \"Go back to Cellan about the job on the Langston road\" (`ba_fm_revisit`) while the offer waits; the shut gate at night or on a later day sends a waiting offer to `ba_fm_too_late`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_durnell_start"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_durnell_start"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_stage",
+          "value": "1"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_patron",
+          "value": "durnell"
+        },
+        {
+          "type": "flag",
+          "name": "met_cellan_durnell",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_knows_loan",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "start_hobart",
+      "x": 1040,
+      "y": 420,
+      "w": 380,
+      "title": "Path B · Village Head's Hall (Yard Barred)",
+      "status": "built",
+      "full": true,
+      "text": "Reached from the market tell, from Durnell's shut gate (`ba_fm_yard_shut`), or from the hall menu when `ba_sc_ending` is `bribed_caught` or `escaped`: \"Take word of the forged Durnell barrel to Hobart Thring\" after the market tell, otherwise \"The clerk says Hobart Thring has been asking for you\". A first meeting with Hobart gets his introduction (`ba_hl_head_opened`). **Hobart Thring** (reading from notes he took from Mistress Tressa Avenel's driver, who was turned back at the bridge alongside two Durnell carts; the crew kept one Durnell cart and its driver) hires you for **5 Silver Marks** from Barolo's village chest to stop the forged barrels and clear the Langston road before morning. A once-only question gets what else the driver saw (two of the crew described, two only heard; the barn just smoke and open doors). If you have not tried Durnell's gate (`met_cellan_durnell`), you say the yard has been shut to you since the cellar business. Your opening line depends on where you came from: straight from the market, or from Durnell's shut gate (\"Durnell Yard just slammed its gate in my face\"). Hobart's accept line points to the grower's cart at the market. Player may delay, decline, or commit for tonight. Delay or decline leaves the offer open only until dusk: coming back at dusk or later finds the yard bolted or the hall dark (`ba_fm_too_late`) and ends in The Road Lost. The hall menu carries \"Go back in to Hobart about the job on the Langston road\" while the offer waits; the shut hall at Dusk, at night or on a later day sends a waiting offer to `ba_fm_too_late`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_hobart_start"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_hobart_start"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_stage",
+          "value": "1"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_patron",
+          "value": "hobart"
+        }
+      ]
+    },
+    {
+      "id": "prep_hub",
+      "x": 560,
+      "y": 870,
+      "w": 360,
+      "title": "Beat 1 · Contained Barolo Prep Hub",
+      "status": "built",
+      "full": true,
+      "text": "Contained loop begins on commit (backdrop `barolo`). Take up to **2 prep stops** (~15-20 min each) before setting out at Dusk (the set-out button advances the clock to dusk if it is earlier, so the bridge is always at dusk and the barn always after dark), or **1 hasty stop** if committed late in the Afternoon. Skipping prep carries no penalty. If `ba_durnell_leverage` is true from *The Sour Casks*, you already hold the broker's back roads as a free Beat 2 approach edge.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_prep_hub"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_prep_hub"
+        },
+        {
+          "type": "flag",
+          "name": "ba_durnell_leverage",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "prep_harness",
+      "x": 80,
+      "y": 1270,
+      "w": 380,
+      "title": "Prep 1 · Slashed Harness & Horse [~20 min]",
+      "status": "built",
+      "full": true,
+      "text": "Path A: Cellan's cart inside `barolo_durnell_yard`. Path B: small grower's cart beside `barolo_market`. **Investigation / Survival DC 12** reads clean tackle cuts and red clay on the horse's shoes and the cart axle, unlike Barolo's pale chalk. The barn's source is not named here; the clay pays off when the lane above the barn shows its yard churned to red clay. **[Speak with Animals]** (`dg_spell_source`, includes `active` cost line) learns the four armed men, heavy pine-smelling leader, and sour berry barn past the bridge. Sets `ba_fm_prep_tracks`: **Advantage** on the creek bed in Beat 2.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_prep_harness"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_prep_harness"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_prep_tracks",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "prep_word",
+      "x": 596,
+      "y": 1268,
+      "w": 380,
+      "title": "Prep 2 · Giles Stroud or Odalie [~15 min]",
+      "status": "built",
+      "full": true,
+      "text": "**Giles Stroud** (`barolo_durnell_yard`, Path A when `turned_in` or `quiet_leverage`): Pers / Intim DC 12 on `turned_in` (`ba_fm_word_giles_turned`); no roll on `quiet_leverage` (`ba_fm_word_giles_quiet`). Reveals the broker pays road muscle in paper debt slips. **Odalie Hollowell** (`barolo_red_stave`, both paths, 2c drink, no roll; introduces herself and sets `met_odalie_hollowell` if not yet met, and never uses the player's name): names **Derrick Kestner**, notes he refused to work past dawn without silver, and mentions the picky Dunmow buyer. Grants **Advantage** on turning the road crew in Beat 3.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_prep_word"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_prep_word"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_knows_kestner_debt",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "prep_barrel",
+      "x": 1040,
+      "y": 1270,
+      "w": 380,
+      "title": "Prep 3 · Dumped Forged Barrel [~15 min]",
+      "status": "built",
+      "full": true,
+      "text": "Inspect the dumped barrel beside the drain in `barolo_market` (button reads \"Go see what's pouring down the market drain\", so routes that skip the market tell keep the clue). **Nature / Investigation / Medicine DC 12** identifies fresh elderberry mash masking sour valley wine and a tiny chisel nick in the top leaf of the forged brand that genuine Durnell casks never have. Grants **Advantage** on exposing the fraud to the Dunmow buyer in Beat 3 (and completes the *Prestidigitation* reveal cleanly).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_prep_barrel"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_prep_barrel"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_knows_flaw",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "bridge_arrive",
+      "x": 560,
+      "y": 1910,
+      "w": 360,
+      "title": "Beat 2 · The Stone Bridge Picket [Dusk, ~40 min]",
+      "status": "built",
+      "full": true,
+      "text": "Backdrop: `overworld_hilly_road`; the clock reaches dusk on setting out, and the ride takes an hour. Three miles east of Barolo, two hired road hands (broad half-orc `maceman` and wiry human `slinger`) block the narrow stone bridge with a tipped handcart while the Durnell driver they have held since first light sits tied beside his ditched wine cart. **[Disguise Self]** and **[Minor Illusion]** buttons show when the spell is available (`dg_spell_source`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_bridge"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_bridge"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_stage",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "bridge_creek",
+      "x": 60,
+      "y": 2270,
+      "w": 320,
+      "title": "Slip Past Creek Bed [Stl / Athl DC 13]",
+      "status": "built",
+      "full": true,
+      "text": "**Stealth / Athletics DC 13.** Advantage from the harness prep (`ba_fm_prep_tracks`) or `ba_durnell_leverage`. Pass: reach the barn unseen. Fail: loose gravel alerts the lookout (`ba_fm_alarm = true`): the barn is warned, Pym's quiet offer is hidden, and the bridge guard joins a barn fight on Round 2.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_bridge_creek"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_bridge_creek"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_alarm",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "bridge_bluff",
+      "x": 420,
+      "y": 2270,
+      "w": 320,
+      "title": "Bluff, Bribe, or Disguise Self",
+      "status": "built",
+      "full": true,
+      "text": "**Deception / Persuasion DC 13** (tailored line on `bribed` saves), pay **2 Silver Marks**, or cast **[Disguise Self]** (`dg_spell_source`, distinct no-roll pass as an outrider for a Dunmow merchant). Pass: waved straight up to the barn, chance to cut the driver loose quietly. Fail: guards draw weapons (fight now or break past alarmed).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_bridge_bluff"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_bridge_bluff"
+        }
+      ]
+    },
+    {
+      "id": "bridge_ruse",
+      "x": 780,
+      "y": 2270,
+      "w": 320,
+      "title": "Scatter Picket [Minor Illusion / Prybar]",
+      "status": "built",
+      "full": true,
+      "text": "**[Minor Illusion]** (Arcana / Deception DC 11) conjures Langston patrol wheels and a horn call, OR **Strength DC 13** (Advantage with `has_iron_crowbar`) shoves the handcart down the bank. Pass: both guards bolt off the arch; free the driver (`ba_fm_carter_freed = true`) for the rear cellar chute tip and optional Beat 3 ally. Fail: bridge skirmish or alarmed arrival.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_bridge_ruse"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_bridge_ruse"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_carter_freed",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "bridge_fight",
+      "x": 1140,
+      "y": 2270,
+      "w": 320,
+      "title": "Clear the Bridge [Lethal Outdoor Fight]",
+      "status": "built",
+      "full": true,
+      "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true`. Enemies: half-orc `maceman` (16 HP, AC 12, +4 atk, r1) and human `slinger` (11 HP, AC 11, +4 atk, r2). Victory clears reinforcements permanently (`ba_fm_bridge_cleared = true`) and frees the young driver (`ba_fm_carter_freed = true`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_bridge_fight"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_bridge_fight"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_bridge_cleared",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "road_breather",
+      "x": 560,
+      "y": 2690,
+      "w": 360,
+      "title": "Lane Breather · Before the Wine Barn",
+      "status": "built",
+      "full": true,
+      "text": "`ba_fm_barn_approach` (~10 min): the dark lane above the bridge, a pause before the barn. Fifty paces up, the barn's yard is churned to red clay, paying off the harness clue without spelling it out. After a bridge fight (`ba_fm_bridge_cleared`) the bridge behind you lies quiet; after the alarm (`ba_fm_alarm`) boots pound up the lane behind you. If `ba_fm_carter_freed` is true, the driver shows you the low hatch into the barrel chute and you decide whether he waits at the side door as backup (`ba_fm_carter_ally = true`) or runs home to Barolo.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_barn_approach"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_barn_approach"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_carter_ally",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "barn_scene",
+      "x": 550,
+      "y": 3110,
+      "w": 380,
+      "title": "Beat 3 · The Old Wine Barn [Night, ~45 min]",
+      "status": "built",
+      "full": true,
+      "text": "Backdrop: `barolo_wine_barn` (one night picture; the barn is always reached after dark), on every route including the barrel chute. Twelve fake barrels bear House Durnell's mark. **Lester Pym** pours dark samples for the **Dunmow wine buyer**, watched by **Derrick Kestner** and two hired hands. A hot charcoal brazier holds the forged branding iron beside Pym's open buying book and a small wooden strongbox. If you saw Pym at his mule cart in Part 1 (`ba_sc_buyer_present`), you recognise his face. Kestner is addressed as \"Kestner\"; his first name is known only from Odalie, and with `ba_fm_kestner_named` the page matches him to her description. Set dressing: three exits (the front cart door, a side door, the loft shutter); Kestner wears his warhammer at his hip. On `bribed` saves, a narration line hints that Pym may pay you off; he offers 8 SM only if you catch his eye and ask what your silence is worth. The page shows his reason: a fight in front of the buyer kills the sale. He knows your face (never your name) only if he made the Part 1 bribe offer in person (`ba_sc_ending = \"bribed\"` and `ba_sc_buyer_present`, which Sour Casks leaves set after the bribe). When he knows your face he murmurs to Kestner out of the buyer's hearing; he never says the bribe aloud. Any player can open that talk unless the alarm is up (the button is hidden on `ba_fm_alarm`); the buyer names Pym out loud on arrival (\"We'll see, Master Pym.\").",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_barn"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_barn"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_stage",
+          "value": "3"
+        },
+        {
+          "type": "flag",
+          "name": "met_lester_pym",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_derrick_kestner",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "climax_con",
+      "x": 60,
+      "y": 3540,
+      "w": 320,
+      "title": "Counter-Con · Ruin the Tasting",
+      "status": "built",
+      "full": true,
+      "text": "**Sleight of Hand / Stealth DC 14** (Adv with `ba_fm_knows_flaw`) to sour the pitcher or plant the buying book and flawed iron before the Dunmow buyer, OR **[Prestidigitation]** (`dg_spell_source`) to sour the pitcher unseen (cast through the floorboards when entering by the cellar chute) (auto-reveal if `ba_fm_knows_flaw`, else Pers / Ins DC 12). On the cellar route the page opens with climbing out of the chute. The \"fresh cask\" lines appear only after Prestidigitation (Pym offers one there); otherwise you speak before she drinks. After the alarm, a line notes every eye is on the front doors, which is why the DC stays 14. Pass: buyer cancels order, Kestner walks out -> Public Ruin. Fail: caught red-handed -> Barn Fight with Enemy Advantage.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_climax_con"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_climax_con"
+        }
+      ]
+    },
+    {
+      "id": "climax_turn",
+      "x": 420,
+      "y": 3540,
+      "w": 320,
+      "title": "Turn Kestner's Crew [Pers / Intim DC 14]",
+      "status": "built",
+      "full": true,
+      "text": "Call Pym out in front of Kestner and the Dunmow buyer over his empty cash box and watered wine. Advantage if `ba_fm_knows_kestner_debt` is true (you call out his paper slips); without it you point only at the iron and ask why a man selling Durnell's own wine needs Durnell's brand; sidebar Thaumaturgy flavor via `roll_boon_used`. Pass: Kestner checks Pym's box, finds 2 SM and blank IOUs, and walks out with his crew -> Public Ruin. Fail: Kestner orders steel drawn -> Barn Fight. Also reached by refusing Pym's silver (`ba_fm_bribe_refused`), with Advantage.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_climax_turn"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_climax_turn"
+        }
+      ]
+    },
+    {
+      "id": "climax_fight",
+      "x": 780,
+      "y": 3540,
+      "w": 320,
+      "title": "Lethal Barn Fight [Indoor, Leader Slot 1]",
+      "status": "built",
+      "full": true,
+      "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky false`, `combat_leader_slot 1`, `combat_nonlethal_slot 1` (Kestner is knocked out, not killed), `combat_enemy_advantage` from `ba_fm_enemy_adv` (a failed con, or steel over Pym's offer). **Enemies:** Derrick Kestner (`maceman`, 26 HP, AC 14, +5 atk, r1, leader), Road Tough (`axeman`, 15 HP, AC 12, +4, r1), Loft Lookout (`slinger`, 11 HP, AC 11, +4, r2), optional Bridge Guard (`maceman`, 14 HP, AC 12, `arrives 2` with its own entry line, if `ba_fm_alarm`). **Optional Ally:** Young Driver (`guard`, 16 HP, AC 12, +4, r1) if `ba_fm_carter_ally`. **Terrain (fixed):** barrel racks (cover, pos 4), loft (high ground, pos 5), brazier (fire, pos 3). Death: \"Derrick Kestner's crew\", The Old Wine Barn.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_barn_fight"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_barn_fight"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_kestner_beaten",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "climax_bribe",
+      "x": 1140,
+      "y": 3540,
+      "w": 320,
+      "title": "Pym's Offer [8 Silver Marks]",
+      "status": "built",
+      "full": true,
+      "text": "Available immediately on a `bribed` save or by opening quiet talks before alerting the Dunmow buyer. Pym presses **8 Silver Marks** into your palm and asks you to report the barn empty. The page stops on a choice:\n- **Take the silver and walk away** (`ba_fm_bribe_take`): pocket the 8 SM (replay-locked via `currency_add`) -> Bought Silence.\n- **Push the pouch back and call him out in front of the buyer** (Pers / Intim DC 14 with Advantage, since a refused bribe is strong proof): sets `ba_fm_bribe_refused`, which swaps in a short opening line on the turn pages -> Turn Kestner's Crew.\n- **Push the pouch back and draw steel** (`ba_fm_bribe_fight`): Pym shouts for Kestner, the elf woman flees, `enemy_adv` -> Lethal Barn Fight with Enemy Advantage.\n\nThe 8 SM comes from a purse in Pym's coat, not the strongbox: he has kept coin back while paying Kestner's crew in debt slips (the strongbox holds two marks on every other route).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_climax_bribe"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_climax_bribe"
+        }
+      ]
+    },
+    {
+      "id": "barn_aftermath",
+      "x": 550,
+      "y": 3990,
+      "w": 380,
+      "title": "Barn Reckoning · Proof & Pym's Fate",
+      "status": "built",
+      "full": true,
+      "text": "`player_died` -> `death_screen`; fleeing -> `ba_fm_fled_barn` (out the cart door with nothing) -> The Road Lost. On victory (`ba_fm_kestner_beaten`), Kestner is down and Pym yields at his strongbox. The lines follow the fight results: the road tough, the lookout and the bridge guard each lie where they fell (`combat_resultN_outcome = down`) or run off; the driver lowers his stake, or pushes himself up bloodied if he was knocked out (`ba_fm_driver_down`). The Dunmow buyer's carriage leaves. Pym's coat purse is not offered. You cool the forged branding iron (`ba_fm_has_iron`), take the buying book (`ba_fm_has_book`) and knock the plugs out of the fake barrels, then choose Pym's fate: bind him at the barn gate for the first morning riders (`ba_fm_pym_fate = patrol`) or hammer the brand flat and drive him off broke (`ba_fm_pym_fate = broke`). Both -> Blood in the Mash.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_barn_after"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_barn_after"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_has_iron",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_has_book",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_pym_fate"
+        }
+      ]
+    },
+    {
+      "id": "end_public",
+      "x": 60,
+      "y": 4440,
+      "w": 320,
+      "title": "Ending 1 · The Public Ruin",
+      "status": "built",
+      "full": true,
+      "text": "`ba_fm_ending = ruined_public`. Counts toward `quests_finished` (`count_finished_barolo_false_mark` in `character_progression.txt`). Every ending runs the clock to 07:00 the next morning. The morning delivery is safe, which covers Cellan's secret Langston loan; Margot's runner is on the road to the Dunmow buyer's inn, so the contract is likely but not yet won. The held driver is home (freed by you, or left in the ditch when the crew scattered); if he backed you up (`ba_fm_carter_ally`) he boasts of standing at the side door and never needing his stake. After a bridge fight, word of it has reached Barolo first. On Path B, Cellan grudgingly reopens Durnell Yard (`ba_fm_yard_reopened`, and `ba_durnell_open` set so the Vineyard Roads list it). **Rewards:** 7 SM (Path A) or 5 SM (Path B), choice of the existing Wine Cask item (`grant_gear \"wine\"`, 20 lb) or +1 SM on Path A, +1 Heroic Inspiration (`heroic_award_footer \"ba_fm_public\"`). Pay and bonus are given once (`ba_fm_reward_claimed`, `ba_fm_bonus_taken`). Path A walks back to the Vineyard Roads; Path B steps out to the village street.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_end_public"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_end_public"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_ending",
+          "value": "ruined_public"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_stage",
+          "value": "5"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_finished",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_yard_reopened",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "end_force",
+      "x": 420,
+      "y": 4440,
+      "w": 320,
+      "title": "Ending 2 · Blood in the Mash",
+      "status": "built",
+      "full": true,
+      "text": "`ba_fm_ending = cleared_force`. Counts toward `quests_finished`. Kestner is down and Cellan's carts make the morning delivery, saving his loan. The Dunmow buyer fled (no destination named), the held driver is home (or, if he backed you up, telling everyone about his split stake), word of any bridge fight has reached Barolo first, and Margot worries the bloodshed cools House Veyre and Hobart toward House Durnell. **Rewards:** 7 SM (Path A) or 5 SM (Path B). No Heroic Inspiration or Dunmow bonus.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_end_force"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_end_force"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_ending",
+          "value": "cleared_force"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_stage",
+          "value": "5"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_finished",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "end_bribe",
+      "x": 780,
+      "y": 4440,
+      "w": 320,
+      "title": "Ending 3 · The Bought Silence",
+      "status": "built",
+      "full": true,
+      "text": "`ba_fm_ending = sold_out`. Does **not** count toward `quests_finished`. Pym dumps twelve sour forged barrels onto Langston inns; Cellan defaults on his Langston loan and sells two freight teams. A driver still held at the bridge limps home at noon. If the driver backed you up, he saw you take Pym's pouch and won't meet your eye; after a bridge fight, nobody has yet asked how a barn stood empty while its bridge crew lay beaten. Durnell Yard bars you permanently (`ba_fm_yard_barred = true`), and Barolo growers grumble over falling prices. **Reward:** 8 SM from Pym.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_end_bribe"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_end_bribe"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_ending",
+          "value": "sold_out"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_stage",
+          "value": "5"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_finished",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_yard_barred",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "end_failed",
+      "x": 1140,
+      "y": 4440,
+      "w": 320,
+      "title": "Ending 4 · The Road Lost",
+      "status": "built",
+      "full": true,
+      "text": "`ba_fm_ending = failed`. Does **not** count toward `quests_finished`. Kestner holds the bridge until dawn, Pym closes his deal, and Cellan's wagons miss the morning delivery; the player hears this as news by noon. The held driver is home ahead of you if freed, limps home at noon if not, or limps the last mile with you if he fought at the barn. A bridge fight bought nothing: the crew was back on it within the hour. Cellan bars Durnell Yard (`ba_fm_yard_barred = true`, `ba_durnell_open` cleared); on Path B, Hobart pays nothing and files a slow petition with Langston Hall. **Reward:** 0 coin.\n\n**Too late** (`ba_fm_end_late`): if you came back after dusk, Margot or a dark hall turns you away; next morning the same news comes up the road (coming back on a later day by daylight, the news has already come and the clock does not move), Cellan rides home with a split lip (Path A) or Hobart passes you in the lane with his eyes on the cobbles (Path B), and the held driver limps home at noon.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "Langston/barolo/false_mark.txt",
+          "label": "ba_fm_end_failed"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_end_failed"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_ending",
+          "value": "failed"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_stage",
+          "value": "5"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_finished",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_yard_barred",
+          "value": "true"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/false_mark.md",
+          "section": "ba_fm_end_late"
+        }
+      ]
+    },
+    {
+      "id": "after_durnell",
+      "x": 100,
+      "y": 4910,
+      "w": 580,
+      "title": "Barolo Hub, Market & Durnell Yard Aftermath",
+      "status": "built",
+      "full": true,
+      "text": "**Market** (`market.txt`): a lasting line at the tables after the ending: Barolo reserve fetching a good price (`ruined_public`), or Langston inns haggling hard over the Barolo mark (`sold_out` / `failed`). **Durnell Yard** (`durnell_yard.txt`, `ba_dy_fm_after`, once, `ba_fm_durnell_after`): after `ruined_public` or `cleared_force`, \"Ask Cellan how the Langston delivery went\". Public: the Dunmow buyer came up the hill and signed for the spring shipment, House Durnell's first Dunmow contract; with `ba_fm_knows_loan` the Langston note is paid. Force: a Langston bailiff came asking about the fighting, the Dunmow buyer won't answer, the Langston inns still take every cask. **Yard gate:** the barred endings clear `ba_durnell_open`, so the yard leaves the Vineyard Roads; Hobart's public ending sets it.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ba_fm_durnell_after",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "after_village",
+      "x": 800,
+      "y": 4910,
+      "w": 580,
+      "title": "Village Head's Hall & Red Stave Aftermath",
+      "status": "built",
+      "full": true,
+      "text": "**Village Head's Hall** (`village_heads_hall.txt`, `ba_hl_fm_after`, once, `ba_fm_hobart_after`): after any ending, \"Ask Hobart what the village made of the Langston road\"; he reads the outcome for the seventy families who sell through the big houses' wagons (paid in full, paid but bailiffs asking, three inns turned Barolo away, or a petition and a lower price). **Red Stave** (`red_stave.txt`, `ba_rs_fm_after`, once, `ba_fm_odalie_after`): a topic in Odalie's talk menu, \"Ask what the Stave is saying about the Langston road\", with the tavern's version of the ending.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ba_fm_hobart_after",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ba_fm_odalie_after",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "ref_cast_new",
+      "x": 1650,
+      "y": 80,
+      "w": 390,
+      "title": "Dramatis Personae · New & First-Appearance NPCs",
+      "status": "built",
+      "full": true,
+      "text": "- **Master Cellan Durnell** (first live appearance): Thick-shouldered human, late 50s, iron-grey combed hair and short grey beard, dark wool riding coat, the blunt voice of a freight man. Hides a short-term Langston loan against this delivery.\n- **Lester Pym** (new): Lean human wine buyer, mid-40s, pale narrow face, flat sandy hair, restless hazel eyes, brown town coat, two silver rings. Smooth until cornered; runs the forged vintage.\n- **Derrick Kestner** (new): Heavy-shouldered human bruiser, late 30s, twice-broken nose, scarred knuckles, studded leather, warhammer worn at the hip. Paid partly in Pym's IOUs; refuses to die for a broke cheat.\n- **`names-data.js` RESERVED additions:** `Cellan`, `Durnell`, `Lester`, `Pym`, `Derrick`, `Kestner`.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "met_cellan_durnell",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_lester_pym",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_derrick_kestner",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "ref_cast_returning",
+      "x": 2080,
+      "y": 80,
+      "w": 390,
+      "title": "Dramatis Personae · Returning Cast & Unnamed Roles",
+      "status": "built",
+      "full": true,
+      "text": "- **Margot Durnell:** Co-patron and calmer counterweight to Cellan; values clean reputation over bloodshed.\n- **Giles Stroud:** Conditional prep lead in Durnell Yard (`turned_in` / `quiet_leverage` only).\n- **Hobart Thring:** Path B patron and civic record-keeper.\n- **Odalie Hollowell:** Neutral Red Stave lead on Kestner and the Dunmow buyer.\n- **Mistress Tressa Avenel:** Referenced by Hobart on Path B; full live debut saved for a future three-house quest.\n- **Unnamed by default:** Angry Langston taproom keeper (human), Dunmow wine buyer (middle-aged elf woman, dark blue riding coat), Cellan's bruised driver sent home from the bridge (young human), the Durnell driver held at the bridge (young human), and Kestner's four hired hands (half-orc with a flanged mace and wiry man with a sling at the bridge; scarred man with a handaxe and a second man with a sling in the loft at the barn). The morning drivers saw two and heard two, so the loft lookout is a fifth man the player meets only in the barn.",
+      "links": []
+    },
+    {
+      "id": "ref_scenery",
+      "x": 1650,
+      "y": 760,
+      "w": 820,
+      "title": "Scenery · Existing Keys & 1 New Day/Night Pair",
+      "status": "built",
+      "full": true,
+      "text": "- **Reused keys (`scenery-data.js`):** `barolo` (prep hub), `barolo_market` (market tell, barrel, Path B cart), `barolo_durnell_yard` (Path A offer, harness, Giles, the Durnell endings), `barolo_village_heads_hall` (Path B offer and endings), `barolo_red_stave` (Odalie), `overworld_hilly_road` (the bridge, the lane, fleeing the barn).\n- **New backdrop, built:** `barolo_wine_barn` (one night picture, `Wallpaper/Barolo_Wine_Barn.png` -> `scenery/barolo_wine_barn.webp`). No day picture: the set-out button moves the clock to dusk, so the barn is always reached after dark.\n- **Registration, built:** `Langston/barolo/false_mark` in `scenery.js` SCENE_PLACES and a `scenery_subplace` rule; `barolo_wine_barn: \"warehouse\"` in `ambience.js`.",
+      "links": []
+    },
+    {
+      "id": "ref_lorebook",
+      "x": 1650,
+      "y": 1240,
+      "w": 820,
+      "title": "Lorebook Updates (`web/mygame/lorebook-langston.js`)",
+      "status": "built",
+      "full": true,
+      "text": "- **New people entry `cellan_durnell`** (`unlock: met_cellan_durnell`): Head of House Durnell, lasting appearance and freight background; gated paragraphs for secret Langston loan (`ba_fm_knows_loan`) and each `ba_fm_ending` (`ruined_public`, `cleared_force`, `sold_out`, `failed`).\n- **New people entry `lester_pym`** (`unlock: met_lester_pym`): Langston wine buyer behind the cellar skimming and forged House Durnell barrels; gated paragraphs for `ba_fm_pym_fate` and `ba_fm_ending`.\n- **New people entry `derrick_kestner`** (`unlock: met_derrick_kestner`): Langston hired bruiser paid partly in Pym's debt slips; gated paragraphs for walking off (`ruined_public`) vs beaten (`ba_fm_kestner_beaten`; the barn fight never kills him).\n- **Existing entries updated:** Add one gated `ba_fm_finished` aftermath paragraph to `barolo` and `margot_durnell`, and update `barolo` House Durnell link to `[[cellan_durnell|Master Cellan Durnell]]` once `met_cellan_durnell` is true.",
+      "links": []
+    },
+    {
+      "id": "ref_quest_data",
+      "x": 1655,
+      "y": 1616,
+      "w": 820,
+      "title": "Spoiler-Free `quest-data.js` Spec (`barolo_false_mark`)",
+      "status": "built",
+      "full": true,
+      "text": "Built in `web/mygame/quest-data.js`.\n- **`id`:** `barolo_false_mark` | **`title`:** `The False Mark` | **`place`:** `Barolo`.\n- **`active(s)`:** not `ba_fm_finished`, and either `ba_fm_stage >= 1` or an offer is waiting (`ba_fm_patron` set and not `ba_fm_declined`).\n- **`giver(s)`:** Path B (`ba_fm_patron = hobart`): Hobart Thring, the Village Head's Hall. Otherwise Cellan Durnell, Durnell Yard.\n- **`goal(s)`:** Stage 0 with an offer: give Cellan or Hobart your answer before dusk. Stage 1: ask around Barolo, then ride out for the stone bridge at dusk. Stage 2: get past Pym's crew at the stone bridge. Stage 3: take the forged branding iron and Pym's buying book from the old wine barn. No rewards or level credit previewed.\n- **`clues(s)`:** `ba_fm_saw_barrel` (the dumped barrel and Pym's name), `ba_fm_knows_loan` (Cellan's twenty-silver loan), `ba_fm_prep_tracks` (clean cuts, red clay), `ba_fm_knows_flaw` (the nick in the brand's upper leaf), then `ba_fm_kestner_named` (Odalie on Derrick Kestner) or else `ba_fm_knows_kestner_debt` (Giles on Pym's debt slips).\n- **Index:** row in `QUESTS.md`.",
+      "links": []
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_gate_market",
+      "from": "trigger_gate",
+      "to": "hook_market",
+      "label": "daytime market tell",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_gate_durnell",
+      "from": "trigger_gate",
+      "to": "start_durnell",
+      "label": "yard open",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_gate_hobart",
+      "from": "trigger_gate",
+      "to": "start_hobart",
+      "label": "yard barred",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_market_durnell",
+      "from": "hook_market",
+      "to": "start_durnell",
+      "label": "go to Durnell Yard",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_market_hobart",
+      "from": "hook_market",
+      "to": "start_hobart",
+      "label": "go to Hall (if barred)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_durnell_prep",
+      "from": "start_durnell",
+      "to": "prep_hub",
+      "label": "commit (7 SM)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hobart_prep",
+      "from": "start_hobart",
+      "to": "prep_hub",
+      "label": "commit (5 SM)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_prep_harness",
+      "from": "prep_hub",
+      "to": "prep_harness",
+      "label": "optional prep",
+      "dashed": true,
+      "dir": "both"
+    },
+    {
+      "id": "t_prep_word",
+      "from": "prep_hub",
+      "to": "prep_word",
+      "label": "optional prep",
+      "dashed": true,
+      "dir": "both"
+    },
+    {
+      "id": "t_prep_barrel",
+      "from": "prep_hub",
+      "to": "prep_barrel",
+      "label": "optional prep",
+      "dashed": true,
+      "dir": "both"
+    },
+    {
+      "id": "t_prep_bridge",
+      "from": "prep_hub",
+      "to": "bridge_arrive",
+      "label": "ride east at dusk",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bridge_creek",
+      "from": "bridge_arrive",
+      "to": "bridge_creek",
+      "label": "sneak",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bridge_bluff",
+      "from": "bridge_arrive",
+      "to": "bridge_bluff",
+      "label": "bluff / disguise",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bridge_ruse",
+      "from": "bridge_arrive",
+      "to": "bridge_ruse",
+      "label": "scatter",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bridge_fight",
+      "from": "bridge_arrive",
+      "to": "bridge_fight",
+      "label": "fight",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_creek_breather",
+      "from": "bridge_creek",
+      "to": "road_breather",
+      "label": "pass / alarmed",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bluff_breather",
+      "from": "bridge_bluff",
+      "to": "road_breather",
+      "label": "past arch",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_ruse_breather",
+      "from": "bridge_ruse",
+      "to": "road_breather",
+      "label": "driver freed",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bfight_breather",
+      "from": "bridge_fight",
+      "to": "road_breather",
+      "label": "victory",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_breather_barn",
+      "from": "road_breather",
+      "to": "barn_scene",
+      "label": "enter the barn",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_barn_con",
+      "from": "barn_scene",
+      "to": "climax_con",
+      "label": "sabotage tasting",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_barn_turn",
+      "from": "barn_scene",
+      "to": "climax_turn",
+      "label": "call out Pym",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_barn_fight",
+      "from": "barn_scene",
+      "to": "climax_fight",
+      "label": "direct fight",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_barn_bribe",
+      "from": "barn_scene",
+      "to": "climax_bribe",
+      "label": "parley / bribed",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_con_fail",
+      "from": "climax_con",
+      "to": "climax_fight",
+      "label": "fail (Enemy Adv)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_turn_fail",
+      "from": "climax_turn",
+      "to": "climax_fight",
+      "label": "fail (fight)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_con_public",
+      "from": "climax_con",
+      "to": "end_public",
+      "label": "pass (no fight)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_turn_public",
+      "from": "climax_turn",
+      "to": "end_public",
+      "label": "pass (crew leaves)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_after",
+      "from": "climax_fight",
+      "to": "barn_aftermath",
+      "label": "victory",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_fled",
+      "from": "climax_fight",
+      "to": "end_failed",
+      "label": "fled",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_after_force",
+      "from": "barn_aftermath",
+      "to": "end_force",
+      "label": "dawn in Barolo",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bribe_end",
+      "from": "climax_bribe",
+      "to": "end_bribe",
+      "label": "take the silver",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_pub_after_d",
+      "from": "end_public",
+      "to": "after_durnell",
+      "label": "",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_force_after_d",
+      "from": "end_force",
+      "to": "after_durnell",
+      "label": "",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_bribe_after_v",
+      "from": "end_bribe",
+      "to": "after_village",
+      "label": "",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fail_after_v",
+      "from": "end_failed",
+      "to": "after_village",
+      "label": "",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_bribe_turn",
+      "from": "climax_bribe",
+      "to": "climax_turn",
+      "label": "refuse, call him out (Adv)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bribe_fight",
+      "from": "climax_bribe",
+      "to": "climax_fight",
+      "label": "refuse, draw steel (Enemy Adv)",
+      "dashed": true,
+      "dir": "to"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_act1",
+      "x": 20,
+      "y": 20,
+      "w": 1460,
+      "h": 1730,
+      "title": "Act I · Trigger, Two Entry Paths & Barolo Prep",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_act2",
+      "x": 20,
+      "y": 1840,
+      "w": 1460,
+      "h": 1110,
+      "title": "Act II · The Stone Bridge Picket (Dusk)",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "frame_act3",
+      "x": 20,
+      "y": 3040,
+      "w": 1460,
+      "h": 1240,
+      "title": "Act III · The Old Wine Barn Climax (Night)",
+      "color": "#e0533d"
+    },
+    {
+      "id": "frame_endings",
+      "x": 20,
+      "y": 4370,
+      "w": 1460,
+      "h": 920,
+      "title": "Act IV · Four Endings & Barolo Aftermath",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_reference",
+      "x": 1590,
+      "y": 20,
+      "w": 940,
+      "h": 2440,
+      "title": "Reference · Cast, Backdrops, Lorebook & Quest Log",
+      "color": "#b48ce0"
+    }
+  ]
+}

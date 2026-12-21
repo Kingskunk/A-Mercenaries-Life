@@ -1,0 +1,1221 @@
+*comment ====================================================================================
+*comment THE UNCUT COAT (Addercombe, Level 2+)
+*comment Plan: Resources & Quest/drafts/uncut_coat.md; board Resources & Quest/boards/uncut_coat.json.
+*comment Rafe Sutton buys back a studded gambeson and finds his own patch in it: Toby Barker's coat, the boy
+*comment Carrowmark reported lost on border watch. The soldier who sold it is eating at The Old Stirrup.
+*comment
+*comment Live hooks (dev_hub.txt dev_start_uncut_coat also starts it for testing):
+*comment   - addercombe.txt adc_arrive: the return-day roll that sets adc_uc_ready (Level 2+, Rafe met, a second distinct day)
+*comment   - levy_store.txt adc_lv_front: adc_uc_start in place of the store page while adc_uc_ready and stage 0;
+*comment     adc_uc_revisit while an offer stands unanswered; adc_uc_rafe_remark once on a later day
+*comment   - reeves_hall.txt front page: adc_uc_marion_remark once on a later day (quiet and exposed endings)
+*comment   - reeves_hall.txt / old_stirrup.txt Toby topics branch once the hanging is public (exposed_all)
+*comment   - character_progression.txt: count_finished_adc_uncut_coat
+*comment
+*comment Stages (adc_uc_stage): 0 unstarted, 1 coat in hand, 2 at the camp, 3 walking back, 4 resolved.
+*comment The offer stands while campaign_day = adc_uc_offer_day and time_period = adc_uc_offer_period;
+*comment after that the soldier has gone and adc_uc_revisit lands on adc_uc_missed.
+*comment The contained loop (accept to the turn-in) locks Wait and Rest through wait_lock_reason.
+*comment ====================================================================================
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE HOOK: RAFE'S COUNTER (The Old Levy Store)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_uc_start
+*set scenery_subplace "generic_trade_shop"
+*set adc_levy_seen true
+[b]◈ THE OLD LEVY STORE[/b]
+*line_break
+*gosub_scene harwick/addercombe/levy_store adc_lv_sky
+
+Rafe Sutton has put his stitching awl aside. He leans over the planks with his stiff knee braced against the stool, turning a worn studded gambeson slowly under the light from the doors. A rawhide string hangs loose from one sleeve, and his scarred thumb rubs over the lining of the cuff.
+
+*choice
+  # Ask Rafe what's wrong with the gambeson on his counter.
+    *goto adc_uc_hook
+  # Leave him to it and step over to the racks.
+    You step past him toward the racks of iron skullcaps. Rafe stays bent over the wool, turning the cuff to the light again.
+
+    *goto_scene harwick/addercombe/levy_store adc_lv_menu
+
+*label adc_uc_hook
+*set adc_uc_offered true
+*set adc_uc_offer_day campaign_day
+*set adc_uc_offer_period time_period
+*temp uc_heard_toby false
+*if ((adc_rh_asked_post) or (adc_os_asked_village))
+  *set uc_heard_toby true
+You step up to the planks and look down at the gambeson spread between his forearms. "You're looking at that thing like it bit you, Rafe. Bad iron in the quilting?"
+
+Rafe keeps his mouth flat. He hooks two fingers under the left sleeve and turns the armpit out toward the daylight. A neat triangle of dark calfskin sits double-stitched into the seam with pale waxed thread.
+
+"Know that stitch?" he says, low. "I sewed that patch in myself, and took two inches off the wrists for a lad from the lower cottages. Toby Barker."
+
+*if (uc_heard_toby)
+  "Toby Barker," you repeat, and the name lands at once. "The levy boy who went to Carrowmark and never came back. His mother got a knife and a short note."
+
+  Rafe nods once, his mouth tight. "Two months back. Note said he died on watch."
+*else
+  "Toby Barker?" you ask, studying the patch. "One of the village lads who marched out of here?"
+
+  Rafe nods once, his mouth tight. "Went up with Harwick's last levy, wearing Thorne's badge, and got pulled into Carrowmark's garrison. Two months ago they sent his mother his belt-knife and a three-line note saying he died on watch."
+
+Rafe flattens the front of the gambeson with one broad palm. "Now look at the cloth, ${name}. Not a blade cut on it. Not a drop of blood. Somebody picked Thorne's white-thorn badge off the shoulder with a knife tip. And look at both cuffs."
+
+He turns the insides of the wrists up. A band of pale orange rust stains the thick wool around each cuff.
+
+"Shackle iron," Rafe says low. "A soldier walking down from Harwick sold me this not a quarter hour ago, then went over to the Stirrup for a hot bowl before he heads south. My knee won't let me chase him, and I won't stir up the reeve or Edith Barker over a guess."
+
+He rolls the gambeson tight in a strip of coarse sacking and taps the dented tin box beneath the planks. "Four silver marks out of my own tin, ${name}. Go over to the Stirrup, find out where he got Toby's coat, and bring me the truth."
+
+*label adc_uc_hook_menu
+*choice
+  *if (not(adc_uc_asked_reeve))
+    # Ask why Rafe doesn't walk it straight up to the reeve.
+      *set adc_uc_asked_reeve true
+      "Why send me instead of walking this up to the Hall?" you put to him. "If Carrowmark lied about one of Addercombe's own, the reeve has a right to see it."
+
+      Rafe's jaw works for a moment. "@{(met_marion) Marion Cole|Our reeve} puts Toby's name at the top of every muster argument she carries up to Sir Gervase. If Carrowmark cheated the boy, she needs proof that holds up in Harwick, not a guess off old wool. And if Toby shamed himself up there, I want to know it before his mother hears it shouted across the yard."
+
+      *goto adc_uc_hook_menu
+  *if (not(adc_uc_asked_seller))
+    # Ask what the soldier who sold it looks like.
+      *set adc_uc_asked_seller true
+      "If I'm walking up to a stranger with his own sale under my arm, I'd like to know which bench he's on," you tell Rafe. "What does he look like?"
+
+      "Young man, late twenties, short brown hair, a nick across his right jaw," Rafe says. "Grey coat, heavy boots. Didn't look guilty to me. Tired and short of coin. Said he was walking down to Dennholt for guard work."
+
+      *goto adc_uc_hook_menu
+  # Take the job and go over to The Old Stirrup now. [4 Silver Marks]
+    *goto adc_uc_accept
+  # Have him hold the gambeson while you see to your own business first.
+    "Give me a little time first," you tell him, stepping away from the planks. "Hold on to it for me."
+
+    Rafe sets the wrapped bundle on the shelf below the planks. "Don't be long, ${name}. A man doesn't sit over one bowl of stew all day."
+
+    *goto_scene harwick/addercombe/levy_store adc_lv_menu
+  # Turn it down and step away.
+    "Digging into dead garrison business sounds like a quick way to make enemies in Harwick," you say, shaking your head. "It isn't my trouble, Rafe."
+
+    Rafe lets out a slow breath through his nose and slides the rolled bundle out of sight. "Fair enough, ${name}. Nobody owes this village a favor."
+
+    *goto_scene harwick/addercombe/levy_store adc_lv_menu
+
+*comment Back at the counter after "give me a little time" or a refusal. While the hour still matches, the offer stands; after that the soldier has gone.
+*label adc_uc_revisit
+*set scenery_subplace "generic_trade_shop"
+*if ((campaign_day = adc_uc_offer_day) and (time_period = adc_uc_offer_period))
+
+  Rafe still has the wrapped gambeson on the shelf behind him. He glances up as you come to the planks. "Changed your mind about the Stirrup, ${name}? The four marks still stand."
+
+  *choice
+    # Take the job and go over to The Old Stirrup now. [4 Silver Marks]
+      *goto adc_uc_accept
+    # Leave it with him for now.
+      Rafe grunts, picks up his awl, and returns to the shoulder strap on his bench.
+
+      *goto_scene harwick/addercombe/levy_store adc_lv_menu
+*goto adc_uc_missed
+
+*label adc_uc_missed
+*if (adc_uc_stage = 0)
+  *set adc_uc_stage 4
+  *set adc_uc_ending "missed"
+  *set adc_uc_finished true
+
+Rafe has the wrapped gambeson out on the planks again, though he isn't turning it any more. "He's gone, ${name}. Mabel says he paid for his bowl and took the Dennholt road while I sat here like a fool." He shoves the bundle onto the shelf with the side of his fist. "I'll burn it myself and leave the Barker house in peace."
+
+*goto_scene harwick/addercombe/levy_store adc_lv_menu
+
+*label adc_uc_accept
+*if (adc_uc_stage = 0)
+  *set adc_uc_stage 1
+*set adc_uc_has_coat true
+*set wait_lock_reason "This is no time to sit idle, not with Toby's coat under your arm."
+"Four silver marks when I bring you the truth," you say, tucking the wrapped gambeson under one arm. "Stay here and let me talk to him before he gets spooked."
+
+Rafe gives one stiff nod. "Don't wave it in front of the whole room. Show him the cuffs and watch his face."
+
+*page_break Go over to The Old Stirrup…
+*goto adc_uc_corbin
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1: CORBIN MOSS AT THE OLD STIRRUP
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_uc_corbin
+*set scenery_subplace "generic_village_inn"
+*set minutes_to_pass 5
+*set time_advance_call_id "adc_uc_to_stirrup"
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+[b]◈ THE OLD STIRRUP[/b]
+*line_break
+*gosub_scene harwick/addercombe/old_stirrup adc_os_sky
+
+Near the door sits the man Rafe described: a lean, tired human in his late twenties with cropped brown hair, a pale scar along his right jaw, and heavy marching boots muddy to the ankle. A canvas pack sits buckled beside his shin while he spoons up the last of a bowl of pork and apple stew.
+
+You pull out the stool across from him and set the wrapped bundle on the plank between you. He stops mid-bite, brown eyes flicking from the sacking to your face.
+
+"Something I can do for you?" he asks carefully, setting down his spoon.
+
+"You just sold a studded gambeson," you say quietly. "The man who bought it stitched that left sleeve himself, for a boy from here who never came back from Carrowmark."
+
+The color drains a shade from his cheeks. He looks down at the sacking, then up at you, and one hand drifts toward his pack strap.
+
+*label adc_uc_corbin_menu
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*temp uc_can_charm dg_ss_can
+*temp uc_tag_charm dg_ss_tag
+*temp uc_coin (((gold * 100) + (silver * 10)) + copper)
+*choice
+  # Talk to him plainly, one tired traveler to another.@{show_stat_hints  [Persuasion DC 12]|}
+    "Easy," you say, resting both palms flat on the plank where he can see them. "I'm not here to pin a dead man's kit on you."
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto adc_uc_corbin_persuade_pass
+    His eyes stay on your hands instead of your face. "That's what a man says right before he fetches the reeve," he mutters, and his fingers close around the pack strap.
+    *goto adc_uc_corbin_fail
+  *if (uc_coin >= 1)
+    # Buy him a cider before you press him. [1 Copper Bit]@{show_stat_hints  [Persuasion DC 12, Adv]|}
+      *if (not(adc_uc_cider_paid))
+        *set adc_uc_cider_paid true
+        *if ((not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id)))
+          *set currency_add_amount (0 - 1)
+          *gosub_scene economy currency_add
+          *set currency_txn_locked true
+          *set locked_currency_txn_page_id page_id
+      You catch @{(met_mabel) Mabel's|the innkeeper's} eye, slide a copper bit across the sideboard, and set a full tankard of the sharp house brew in front of him. "Drink. You look like you've walked a long way to get to that stew."
+      *set advantage true
+      *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+      *if (check_success)
+        *goto adc_uc_corbin_cider_pass
+      He eyes the cider and leaves it where it sits. "Nobody buys a stranger a drink for nothing," he says flatly. "Not over a dead man's gambeson."
+      *goto adc_uc_corbin_fail
+  # Lean on him hard over the shackle rust on the cuffs.@{show_stat_hints  [Intimidation DC 13]|}
+    You peel back one corner of the sacking so the orange rust ring inside the cuff shows plainly, then go utterly still and hold his gaze. "No blood, no cut, the badge picked off, and shackle rust on both wrists."
+    *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *goto adc_uc_corbin_intim_pass
+    *if (roll_boon_used = "thaumaturgy")
+      Your voice drops into a heavy rumble that makes the pewter on the next table buzz against the wood, and two heads turn at the next bench.
+    He swallows and squares his shoulders anyway. "I bought it out of a bin like any other man," he says, louder than he needs to.
+    *goto adc_uc_corbin_fail
+  # Watch his hands and his pack while he answers.@{show_stat_hints  [Insight / Investigation DC 12]|}
+    You settle on the stool and let him look at the bundle for a while, watching his hands and the scuffed canvas pack by his boot.
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "investigation" "" "" ""
+    *if (check_success)
+      *goto adc_uc_corbin_insight_pass
+    You stare at the pack a beat too long. He catches the look and drags it in against his shin. "Find something you like down there?"
+    *goto adc_uc_corbin_fail
+  *if (uc_can_charm)
+    # [${uc_tag_charm}] Speak the charm under the room's noise and ask for the whole truth.
+      *gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+      *if (not(dg_ss_can))
+        *goto adc_uc_corbin_menu
+      *gosub_scene dungeon dg_spell_cast "charm_person"
+      *goto adc_uc_corbin_charm
+
+*label adc_uc_corbin_persuade_pass
+*set met_corbin_moss true
+"Tell me your name," you go on, "and tell me where you got it. That's all I'm after."
+
+His shoulders drop half an inch. He breathes out through his teeth and glances once toward the sideboard. "Corbin Moss. Out of Harwick's west lanes. Gods keep us, I didn't know the man who bought it was the one who sewed it. I drew it from the store at Carrowmark when mine tore on the rocks."
+*goto adc_uc_corbin_truth
+
+*label adc_uc_corbin_cider_pass
+*set met_corbin_moss true
+He takes a long swallow, wipes his mouth on the back of his sleeve, and lets out a ragged breath.
+
+"Nobody's blaming you for what you drew out of a bin," you tell him. "Give me your name and tell me where you got it."
+
+"Corbin Moss. Served out of Harwick." He turns the tankard slowly on the plank. "If I'd known the man at that store sewed it himself, I'd have walked straight past his door."
+*goto adc_uc_corbin_truth
+
+*label adc_uc_corbin_intim_pass
+*set met_corbin_moss true
+*if (roll_boon_used = "thaumaturgy")
+  Your voice drops into a heavy rumble that rattles the spoon in his empty bowl.
+"Give me your name and the truth," you say, "or this goes straight up to the reeve."
+
+He flinches against the bench rail and lifts both hands. "Easy. Keep it down. Corbin Moss, Harwick levy. I never touched your boy, I swear it. I drew it out of Carrowmark's surplus bin after."
+*goto adc_uc_corbin_truth
+
+*label adc_uc_corbin_insight_pass
+*set met_corbin_moss true
+Burned into the leather of his own pack strap is the same iron stamp a garrison store puts on its kit, and his mouth tightened at the corner the moment you said Carrowmark. His eyes have gone to the front window twice since you sat down.
+
+"You were up there with him," you say. "You knew what that rust was the minute you saw it. And somebody between here and Dennholt scares you a lot more than I do."
+
+He stares at the table for two long seconds, then gives a short, tired laugh. "Sharp eyes. Corbin Moss. And you're right about who scares me."
+*goto adc_uc_corbin_truth
+
+*label adc_uc_corbin_charm
+*set met_corbin_moss true
+You lean in, murmur the few soft words of the charm under the clatter of bowls, and meet his eyes with an easy, steady look. "Relax, friend. You've walked a long way, and nobody here wants your hide. Tell me your name, and what happened to the boy who wore this."
+
+The tightness leaves his jaw almost at once. He nods and blinks like a man talking to an old friend from his own squad. "Corbin Moss, out of Harwick. I shouldn't talk Carrowmark business with strangers, not with the sergeant riding south today. Still, you've got an honest face."
+*goto adc_uc_corbin_truth
+
+*label adc_uc_corbin_truth
+*set adc_uc_corbin_done true
+*set adc_uc_knows_hanging true
+*set adc_uc_knows_pryce_name true
+*set minutes_to_pass 20
+*set time_advance_call_id "adc_uc_corbin_talk"
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+
+Corbin leans over his empty bowl, his voice barely above a whisper.
+
+"Toby Barker didn't die fighting Baron Karr's riders. Sergeant Halden Pryce ran our watches up at Iron Gap. For weeks he kept Carrowmark's own garrison inside the gate and sent us Harwick levy lads out on double night watches in the fog. Two of us took crossbow bolts in the dark. By the third week, Toby broke."
+
+He swallows hard. "One freezing night he pulled off his coat so nobody would see his badge, dropped his spear, and tried to run home. Pryce's patrol caught him two miles down the pass before dawn. Under the Countess's border law, a man who runs from his post hangs. They hanged him in the yard before noon."
+
+"Two miles," you say, and your jaw tightens. "He nearly made it out of the pass. And the note Carrowmark sent his mother?"
+
+"Pryce wrote it himself," Corbin says grimly. "Sent Toby's knife home and wrote him down as lost on watch, kit not recovered. Told us it spared the boy's mother the shame of the rope and spared Thorne Hall a scandal. Really it spared Pryce. If Harwick asked why a Thorne lad snapped, somebody would ask why Harwick's lads stood three watches for every one the garrison stood."
+
+He glances toward the front window. "Pryce left my squad at Harwick yesterday. Now he's riding down to Dennholt with two of his own to hand in the watch book. They meant to rest the horses a mile south of here before the climb. Every double watch he put us on is in that book, right beside a line scratched out for Toby."
+
+Corbin hoists his pack and gets to his feet. "That's every word I know. I'm taking the orchard path round the bend before Pryce sees me talking to anybody."
+
+He's out the door before his stool stops rocking.
+
+*page_break Step out onto the lane…
+*goto adc_uc_lane
+
+*label adc_uc_corbin_fail
+*set adc_uc_corbin_done true
+*set adc_uc_pryce_alert true
+*set minutes_to_pass 10
+*set time_advance_call_id "adc_uc_corbin_fail"
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+
+The nearest benches go quiet for half a breath.
+
+"I bought it fair, and I don't owe you a thing," he snaps, shoving his stool away so hard it scrapes over the flagstones. He swings the pack onto his shoulder. "You want to argue about it, take it up with my sergeant. He's not far."
+
+He pushes out through the front door before you can catch his sleeve without starting a brawl in the taproom. Through the window you watch him set off south past the last cottages at a brisk trot.
+
+*page_break Step out onto the lane…
+*goto adc_uc_lane
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE LANE: TWO LEADS BEFORE THE WALK SOUTH (contained; Wait and Rest locked)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_uc_lane
+*set scenery_subplace "addercombe"
+*set current_district "addercombe"
+*gosub_scene harwick/addercombe/addercombe adc_hall_hours
+[b]◈ ADDERCOMBE[/b]
+*line_break
+*gosub_scene harwick/addercombe/addercombe adc_sky
+
+*if ((adc_uc_prep_marion) or (adc_uc_prep_mabel))
+  You come out onto the lower lane again, where it bends south past the last cottages.
+*elseif (adc_uc_knows_hanging)
+  South of the bend, the road climbs away toward Dennholt. Somewhere a mile down it, Sergeant Halden Pryce is resting his horses with the watch book in his saddlebags.
+*else
+  South of the bend, the road climbs away toward Dennholt. The soldier went down it at a trot to find his sergeant, and he has a head start on you now.
+*goto adc_uc_lane_menu
+
+*label adc_uc_lane_menu
+*choice
+  *if (not(adc_uc_prep_marion))
+    *if (adc_ok_hall)
+      # Ask @{(met_marion) Marion Cole|the reeve} to show you the note Carrowmark sent. [~10 min]
+        *goto adc_uc_lead_marion
+    *else
+      # [b]The Reeve's Hall[/b] (${adc_hall_closed_reason}).
+        The heavy timber doors of The Reeve's Hall stand shut uphill from the bend.
+
+        *goto adc_uc_lane_menu
+  *if (not(adc_uc_prep_mabel))
+    # Ask @{(met_mabel) Mabel Pryor|the innkeeper} who has ridden past the bend. [~5 min]
+      *goto adc_uc_lead_mabel
+  # Follow the Dennholt road a mile south. [~20 min]
+    *goto adc_uc_camp
+
+*label adc_uc_lead_marion
+*set scenery_subplace "generic_village_gathering_hall"
+*set adc_uc_prep_marion true
+*set adc_uc_knows_pryce_name true
+*set minutes_to_pass 10
+*set time_advance_call_id "adc_uc_lead_marion"
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+*temp uc_new_marion false
+*if (not(met_marion))
+  *set uc_new_marion true
+*set met_marion true
+*set adc_hall_seen true
+*set adc_rh_gave_name true
+[b]◈ THE REEVE'S HALL[/b]
+*line_break
+*if (uc_new_marion)
+  Two heavy trestle tables run down the plank floor of the timber hall, with a locked oak chest bound in iron beside the nearer one. A human woman in her late forties sits behind it, her dark hair threaded with silver and tied back in a practical knot, a plain wool shawl over dark linen.
+
+  "Marion Cole, reeve of Addercombe," she says calmly when you give your name. "What brings you in?"
+*else
+  Marion Cole sets her quill beside the inkpot as you step up to the trestle table.
+
+"Rafe has a piece of Toby Barker's kit on his planks that turned up today," you tell her, low. "It doesn't match what Carrowmark wrote to his mother. Do you have a copy of that note?"
+
+Marion's grey eyes narrow a fraction, though she wastes no words. She unlocks the oak chest beside her chair and lays a creased slip of paper on the planks.
+
+Three short lines in stiff black ink: [i]Toby Barker, Thorne levy. Lost on border watch at Iron Gap. Kit not recovered. Sgt. H. Pryce, Carrowmark.[/i]
+
+"Not a copper of his four months' garrison pay came with it," Marion says evenly. "I wrote to Carrowmark twice. Nobody answered." She lays one finger on the signature. "If you find this sergeant, ${name}, ask him why Carrowmark kept a dead boy's wages."
+
+*page_break Head out onto the lane…
+*goto adc_uc_lane
+
+*label adc_uc_lead_mabel
+*set scenery_subplace "generic_village_inn"
+*set adc_uc_prep_mabel true
+*set minutes_to_pass 5
+*set time_advance_call_id "adc_uc_lead_mabel"
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+*temp uc_new_mabel false
+*if (not(met_mabel))
+  *set uc_new_mabel true
+*set met_mabel true
+*set adc_os_seen true
+*set adc_os_gave_name true
+[b]◈ THE OLD STIRRUP[/b]
+*line_break
+*if (uc_new_mabel)
+  A wiry human woman in her early fifties looks up from behind the sideboard, silver-streaked brown hair pinned under a plain linen cap. "Mabel Pryor," she says briskly when you give your name. "What can I pour you?"
+*else
+  Mabel Pryor stops wiping a pewter mug as you lean on the sideboard.
+
+"Nothing yet, thanks," you say, keeping your voice down. "There's a sergeant out of Carrowmark somewhere on the Dennholt road with a couple of soldiers. Did anyone like that ride past the bend?"
+
+Mabel lowers her voice to match. "Three of them, an hour or so ago, leading a grey mule. Blue and gold surcoats, and a lot of Carrowmark mud on their boots. One of them said they'd stop at the split pine a mile down the Dennholt road to rest the horses before the climb." She sets the pewter down. "Split pine's the tall one the lightning took, above the dry gully. You can't miss it, and they won't see you coming if you keep to the bank above the road."
+
+*page_break Go out onto the lane…
+*goto adc_uc_lane
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 2: THE SPLIT PINE CAMP (outdoors; exposure on every outdoor stretch)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment Edges: adc_uc_prep_mabel gives advantage on the scouting lure, the lift and the ambush; adc_uc_horse_tip on the lift;
+*comment adc_uc_prep_marion on pressing Pryce; adc_uc_pryce_alert gives disadvantage on the lift, the disguise, the press and the ambush.
+
+*comment Outdoor time on this stretch: the caller sets minutes_to_pass and time_advance_call_id.
+*label adc_uc_outdoor_time
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+*return
+
+*label adc_uc_camp
+*set scenery_subplace "camp_hill_road"
+*if (adc_uc_stage = 1)
+  *set adc_uc_stage 2
+*gosub_scene calendar ensure_navigable_weather
+*set minutes_to_pass 20
+*set time_advance_call_id "adc_uc_walk_south"
+*gosub adc_uc_outdoor_time
+[b]◈ THE DENNHOLT ROAD[/b]
+*line_break
+A mile south of Addercombe, the road bends around a tall pine split down the middle by lightning, standing over a dry gully. Twenty paces off the wheel ruts, three saddle horses and a grey pack mule stand tied to a low rope strung between the trees.
+
+*gosub adc_uc_camp_sky
+
+*if (weather_wet)
+  An oilcloth tarp stretched between two trunks keeps the rain off a heap of saddlebags and a low, hissing fire.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A small woodfire burns beside a fallen log, the only light under the trees.
+*else
+  A small woodfire crackles beside a fallen log, sending thin grey smoke up through the branches.
+
+On the log rests a thick-shouldered human man in his early forties in a weathered blue and gold surcoat over mail, his square jaw stubbled grey, a plain sword resting across his knees. A younger spearman squats across the fire chewing salt pork.
+
+*if (adc_uc_pryce_alert)
+  A bowman stands under the lightning-split trunk with an arrow already laid across the string, watching the bend toward Addercombe, and the older man's hand rests near his belt. The soldier from the Stirrup got here first.
+*else
+  A bowman leans against the lightning-split trunk above the road, his bow slung loose over one shoulder, half watching the empty road.
+
+*if (adc_uc_knows_pryce_name)
+  A thick leather satchel lies between his saddle-roll and the foot of the pine, its brass buckle undone. That has to be Sergeant Halden Pryce, and the watch book with him.
+*else
+  A thick leather satchel lies between his saddle-roll and the foot of the pine, its brass buckle undone.
+*goto adc_uc_camp_menu
+
+*comment ── SKY ── Weather and light over the camp, then the ground's memory of rain. No people here.
+*label adc_uc_camp_sky
+*temp uc_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set uc_dark true
+*if (weather = "Rain")
+  Cold rain drums on the pine needles and runs in thin streams down the ruts toward the gully.
+*elseif (weather = "Storm")
+  Wind tears through the pines in hard gusts, and rain lashes sideways across the road.
+*elseif (weather = "Fog")
+  Fog sits low in the gully and blurs the trees past twenty paces into grey shapes.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow settles on the pine boughs and melts into the ruts as fast as it lands.
+*elseif (weather = "Blizzard")
+  Driven snow whips between the trunks and buries the ruts in white.
+*elseif (weather = "Clear")
+  *if (uc_dark)
+    Stars show between the black pine crowns, and the road is a pale strip in the dark.
+  *elseif (time_period = "Dusk")
+    Low copper light comes slanting through the trunks and stretches their shadows across the road.
+  *else
+    Clear daylight falls through the pines in bright patches across the needles.
+*else
+  *if (uc_dark)
+    Heavy cloud hides the sky, and past the reach of the road the trees are solid black.
+  *else
+    Flat grey cloud presses low over the ridge, and the light under the pines is dim and even.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water still stands in the wheel ruts, and the needles squelch underfoot.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The needles are damp underfoot, and the bark smells of recent rain.
+*return
+
+*label adc_uc_camp_menu
+*choice
+  *if (not(adc_uc_scouted))
+    # Stay up on the bank and study the camp before you move. [~15 min]
+      *goto adc_uc_scout
+  # Slip down to the satchel and take the book.
+    *goto adc_uc_steal
+  # Walk into the firelight openly and speak with the sergeant.
+    *goto adc_uc_parley
+  # Take the book from them by force.
+    *goto adc_uc_force
+
+*comment ── SCOUT ── One look from the bank: what the horse knows, or the bowman drawn off. A failure alerts the camp.
+*label adc_uc_scout
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 15 "ritual"
+*temp uc_can_swa dg_ss_can
+*temp uc_tag_swa dg_ss_tag
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp uc_can_mi dg_ss_can
+*temp uc_tag_mi dg_ss_tag
+You keep low behind the bank above the bend and study the camp: the rope line, the fire, and where the bowman puts his feet.
+
+*choice
+  *if (uc_can_swa)
+    # [${uc_tag_swa}] Creep down to the sergeant's bay horse and ask it what it's seen.
+      *goto adc_uc_scout_horse
+  *if (uc_can_mi)
+    # [${uc_tag_mi}] Raise footsteps in the brush uphill to draw the bowman.@{show_stat_hints  [Arcana / Deception DC 12]|}
+      *goto adc_uc_scout_illusion
+  # Send a loose stone down the gully to draw the bowman off his post.@{show_stat_hints  [Stealth / Survival DC 13]|}
+    *goto adc_uc_scout_stone
+  # Leave the watching and choose how to go in.
+    You settle on your heels behind the bank.
+
+    *goto adc_uc_camp_menu
+
+*label adc_uc_scout_horse
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 15 "ritual"
+*if (not(dg_ss_can))
+  *goto adc_uc_scout
+*gosub_scene dungeon dg_spell_cast "speak_with_animals"
+*set adc_uc_scouted true
+*set adc_uc_horse_tip true
+*if (dg_ss_cost = "ritual")
+  *set minutes_to_pass 25
+*else
+  *set minutes_to_pass 15
+*set time_advance_call_id "adc_uc_scout"
+*gosub adc_uc_outdoor_time
+*if (dg_ss_cost = "active")
+  The spell is still on you.
+*elseif (dg_ss_cost = "ritual")
+  You crouch behind a trunk and murmur the long chant under your breath until the horses' snorts and shifting start to sound like words.
+*elseif (dg_ss_cost = "scroll")
+  You read the scroll under your breath, and the paper crumbles to ash in your fingers.
+*else
+  You murmur the words of the spell under your breath.
+
+You edge along the treeline until you stand two paces downwind of the leader's tethered bay gelding. It flicks an ear toward you and huffs softly. [i]Heavy saddle man put his thick black book in the left leather bag under the cloth. Smells of cold tallow and iron. The bow man goes round the big tree to piss every time the pot boils.[/i]
+
+You rub the horse's neck once and fade up the slope again. The kettle on the fire is already starting to steam.
+
+*goto adc_uc_camp_menu
+
+*label adc_uc_scout_illusion
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "minor_illusion"
+*set adc_uc_scouted true
+You flick two fingers toward the brush thirty paces uphill behind the camp.
+*gosub_scene dice_engine roll_skill_check 12 "arcana" "" "deception" "" "" ""
+*set minutes_to_pass 15
+*set time_advance_call_id "adc_uc_scout"
+*gosub adc_uc_outdoor_time
+*if (check_success)
+  *set adc_uc_bowman_lured true
+  Twigs snap under heavy, unseen boots up the slope, followed by a muffled curse. The bowman pushes off the split pine, raises two fingers to the men by the fire, and climbs into the trees to look, leaving only the sergeant and the spearman below.
+
+  *goto adc_uc_camp_menu
+*goto adc_uc_scout_fail
+
+*label adc_uc_scout_stone
+*set adc_uc_scouted true
+*if (adc_uc_prep_mabel)
+  *set advantage true
+You wait for a gust off the ridge and pick a flat stone out of the bank.
+*gosub_scene dice_engine roll_skill_check 13 "stealth" "" "survival" "" "" ""
+*set minutes_to_pass 15
+*set time_advance_call_id "adc_uc_scout"
+*gosub adc_uc_outdoor_time
+*if (check_success)
+  *set adc_uc_bowman_lured true
+  The stone skitters down the far side of the gully like a deer slipping on loose rock. The bowman frowns, shoulders his bow, and climbs down into the brush to check the slope, leaving the other two alone by the log.
+
+  *goto adc_uc_camp_menu
+*goto adc_uc_scout_fail
+
+*label adc_uc_scout_fail
+
+*set adc_uc_pryce_alert true
+Loose shale shifts under your weight, and a sharp clatter rolls down toward the tethered horses. They jerk against the rope, and the bowman swings round with an arrow nocked.
+
+"Somebody's up in the pines, Sergeant!" he calls. The man in mail comes up off the log, and the spearman reaches for his spear.
+
+*goto adc_uc_camp_menu
+
+*comment ── THE LIFT ── Stealth or Sleight of Hand, Mage Hand from the trees, or Disguise Self as a Harwick courier.
+*label adc_uc_steal
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*temp uc_can_mh dg_ss_can
+*temp uc_tag_mh dg_ss_tag
+*gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+*temp uc_can_ds dg_ss_can
+*temp uc_tag_ds dg_ss_tag
+From the shadow of the uphill pines, the open satchel sits barely twelve paces from the brush beside the sergeant's saddle-roll.
+
+*choice
+  # Creep past the horses and pull the book free.@{show_stat_hints  [Stealth / Sleight of Hand DC 13]|}
+    *goto adc_uc_steal_creep
+  *if ((uc_can_mh) and (not(adc_uc_pryce_alert)))
+    # [${uc_tag_mh}] Float the book out of the satchel from the pines.
+      *goto adc_uc_steal_hand
+  *if ((uc_can_mh) and (adc_uc_pryce_alert))
+    # [${uc_tag_mh}] Float the book out of the satchel from the pines.@{show_stat_hints  [Sleight of Hand DC 13]|}
+      *goto adc_uc_steal_hand
+  *if (uc_can_ds)
+    # [${uc_tag_ds}] Walk in as a Harwick courier and ask for it.@{show_stat_hints  [Deception DC 12]|}
+      *goto adc_uc_steal_disguise
+  # Ease away and choose another way in.
+    You ease up the bank again.
+
+    *goto adc_uc_camp_menu
+
+*label adc_uc_steal_creep
+*if ((adc_uc_prep_mabel) or (adc_uc_horse_tip))
+  *set advantage true
+*if (adc_uc_pryce_alert)
+  *set disadvantage true
+You wait for the kettle to start rattling and the bay to stamp, then go down the bank one slow step at a time.
+*gosub_scene dice_engine roll_skill_check 13 "stealth" "" "sleight_of_hand" "" "" ""
+*set minutes_to_pass 10
+*set time_advance_call_id "adc_uc_steal"
+*gosub adc_uc_outdoor_time
+*if (check_success)
+  *set adc_uc_has_roster true
+  You slide behind the tree trunk while both soldiers are looking at the pot. One careful tug lifts the leather-bound book clear of the satchel. You tuck it under your arm beside the wrapped gambeson and climb up into the pines again without a single head turning.
+
+  *page_break Get clear of the camp and open the book…
+  *goto adc_uc_read_roll
+A dry branch snaps under your heel two paces from the satchel. The bay throws up its head with a sharp snort.
+*goto adc_uc_steal_fail
+
+*label adc_uc_steal_hand
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "mage_hand"
+*set minutes_to_pass 10
+*set time_advance_call_id "adc_uc_steal"
+*gosub adc_uc_outdoor_time
+Crouched behind a dark trunk, you make a small gesture and send a faint, see-through hand gliding low over the needles toward the satchel.
+*if (adc_uc_pryce_alert)
+  *if (adc_uc_horse_tip)
+    *set advantage true
+  *set disadvantage true
+  *gosub_scene dice_engine roll_skill_check 13 "sleight_of_hand" "" "" "" "" ""
+  *if (not(check_success))
+    The bowman's eyes catch the pale shimmer moving through the firelight. "Sergeant! Something in your kit!" The spectral fingers lose their grip, and the book drops back into the bag.
+    *goto adc_uc_steal_fail
+*set adc_uc_has_roster true
+The fingers slip under the open flap, ease the leather-bound book out without knocking a buckle, and float it back into your waiting hand. Neither soldier by the fire looks up.
+
+*page_break Get clear of the camp and open the book…
+*goto adc_uc_read_roll
+
+*label adc_uc_steal_disguise
+*gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+*gosub_scene dungeon dg_spell_cast "disguise_self"
+*if (adc_uc_pryce_alert)
+  *set disadvantage true
+*set adc_uc_met_pryce true
+You murmur the words of the spell behind a trunk. Your face sharpens into a stranger's, and your clothes turn into a dusty crimson riding coat with House Reyner's silver hawk on the breast. Then you walk down into the clearing waving a folded scrap of paper. "Harwick Castle wants a copy of your watch book before it goes on to Dennholt," you call.
+*gosub_scene dice_engine roll_skill_check 12 "deception" "" "" "" "" ""
+*set minutes_to_pass 10
+*set time_advance_call_id "adc_uc_steal"
+*gosub adc_uc_outdoor_time
+*if (check_success)
+  *set adc_uc_has_roster true
+  The man in mail frowns past you at the empty road, then grunts and waves a hand at the satchel while he tells the spearman to pour the tea. A minute later you're walking back around the bend with the book under your arm, before anyone thinks to ask for a signed slip.
+
+  *page_break Get clear of the camp and open the book…
+  *goto adc_uc_read_roll
+The sergeant looks at the paper in your hand, then past you at the trees. "Harwick riders come up the road from the north," he says slowly. "You came down out of the trees."
+*goto adc_uc_steal_fail
+
+*label adc_uc_steal_fail
+
+*set adc_uc_met_pryce true
+*set adc_uc_knows_pryce_name true
+*if (not(adc_uc_bowman_lured))
+  The man in mail is on his feet with his sword clear of the scabbard, and the spearman and the bowman close in on either side of you.
+*else
+  The man in mail is on his feet with his sword clear of the scabbard, and the spearman closes in beside him.
+
+"Hands where I can see them!" he barks. "Sergeant Halden Pryce, Carrowmark. That's a Thorne coat under your arm, and you're sniffing round my dispatches. Drop the bundle and walk back to Addercombe, or we finish this here."
+
+*choice
+  # Ready yourself and fight for the book.
+    *set adc_uc_enemy_adv true
+    *goto adc_uc_fight
+  # Drop the wrapped coat, raise your hands, and retreat up the road.
+    *set adc_uc_has_coat false
+    You let the bundle fall onto the needles and raise your hands. Pryce doesn't lower his sword until you're back around the bend.
+
+    *page_break Trudge north to Addercombe…
+    *goto adc_uc_end_lost
+
+*label adc_uc_read_roll
+*set adc_uc_knows_pryce_name true
+*set adc_uc_knows_hanging true
+*set adc_uc_roster_pages false
+A hundred paces up the road, out of sight of the camp, you open the book.
+
+Every page is signed in the same blunt hand: [i]Sgt. Halden Pryce, Carrowmark.[/i] The counts jump straight off the paper. Harwick levy men stood three cold border watches for every one stood by Carrowmark's own garrison. Halfway down the back sheet is a line scored through twice in darker ink, still easy to read:
+
+[i]Barker, T. (Thorne levy). Deserted post, Iron Gap. Hanged in yard. Pay forfeit. Logged as border loss. H.P.[/i]
+
+You fold the book inside the wrapped gambeson and turn north for Addercombe.
+
+*page_break Carry the book north to Addercombe…
+*goto adc_uc_return
+
+*comment ── THE PARLEY ── Pryce tells it straight and offers six silver marks to burn the coat. Pressing him for the watch pages is the climactic social check: a failure closes the pages.
+*label adc_uc_parley
+*set adc_uc_met_pryce true
+*set adc_uc_knows_pryce_name true
+*set adc_uc_knows_hanging true
+*set minutes_to_pass 20
+*set time_advance_call_id "adc_uc_parley"
+*gosub adc_uc_outdoor_time
+You step down out of the pines in plain sight with your hands clear of your ${weapon}. The spearman half rises, and the man on the log holds up two fingers to keep him seated while he studies you with steady, weathered eyes.
+
+"Long way off the road for a stroll," he says. "Sergeant Halden Pryce, Carrowmark garrison. What's your business?"
+
+You fold open the sacking far enough to show the uncut chest of the gambeson, the picked threads where the white thorn was, and the orange rust around both cuffs.
+
+*if (adc_uc_prep_marion)
+  "Toby Barker's coat," you say. "No cut, no blood, shackle marks on both wrists. And Marion Cole's copy of your note says he was lost on watch with his kit, and four months' pay never came home."
+*else
+  "Toby Barker's coat," you say. "Addercombe's quartermaster stitched that left sleeve himself. No cut, no blood, shackle marks on both wrists. That isn't a man lost on watch."
+
+*if ((adc_uc_corbin_done) and (not(met_corbin_moss)))
+  Pryce's mouth tightens a fraction. "Moss said somebody in Addercombe had sharp eyes."
+*elseif (adc_uc_pryce_alert)
+  Pryce's mouth tightens a fraction. "So you're the one rattling stones in my trees."
+*else
+  Pryce looks at the cuffs for three quiet heartbeats. His face stays level.
+
+"Sit down before my men get nervous," he says flatly, waving the spearman off a pace toward the horses. "I'll tell you once, since you've got half of it in your hands already. Toby Barker broke on the night line, pulled off his badge, and ran. My patrol dragged him back in irons. Under the Countess's border law, a man who runs from his post hangs, and his family gets nothing."
+
+You lower yourself onto the far end of the log. "So he hanged, and you told his mother he fell," you say. "Why lie about it?"
+
+"My hand, my call," Pryce answers without apology. "Send a hanging notice to Addercombe and his mother loses what comfort she's got, Sir Gervase loses face in Harwick, and the levy stops trusting us. Nobody wins if you drag a dead boy's shame through that village. Least of all me, if Harwick reads my watch sheets."
+
+He reaches into his belt pouch and stacks coins on the log between you.
+
+"Six silver marks out of my own pay," he says calmly. "Toss that coat on my fire right now, tell whoever sent you it was a mix-up from Harwick, and walk away. Everybody sleeps better tonight."
+
+*label adc_uc_parley_menu
+*choice
+  # Demand his watch pages, and leave Toby's hanging out of it.@{show_stat_hints  [Persuasion / Insight / Intimidation DC 14]|}
+    *goto adc_uc_parley_press
+  # Take his six silver marks and drop the coat on the fire. [6 Silver Marks]
+    *goto adc_uc_end_hush
+  # Tell him his money isn't enough, and get ready to fight.
+    *goto adc_uc_parley_draw
+
+*label adc_uc_parley_press
+*if (adc_uc_prep_marion)
+  *set advantage true
+*if (adc_uc_pryce_alert)
+  *set disadvantage true
+*if (adc_uc_prep_marion)
+  "Your name's on that note, Sergeant," you say evenly. "You kept a dead boy's pay off the books and ran Harwick's men ragged until one broke. Give me the watch pages for Addercombe. Leave Toby's hanging out of it, and nobody bleeds on this road."
+*else
+  "You hid the rope to save your own stripes as much as his mother," you say evenly. "Give me the watch pages so Addercombe can push Harwick for fair watches. Toby stays buried, and you ride on to Dennholt in one piece."
+*gosub_scene dice_engine roll_skill_check 14 "persuasion" "" "insight" "" "intimidation" ""
+*if (roll_boon_used = "thaumaturgy")
+  Your voice comes out with a hard ring to it that stills the horses on the rope.
+*if (check_success)
+  *set adc_uc_has_roster true
+  *set adc_uc_roster_pages true
+  Pryce stares at you across the smoke for five slow seconds. At last he swears under his breath, pulls the book from the satchel, slices two sheets of watch counts out of the binding with his knife, and holds them out.
+
+  "Hard duty gets me a dressing-down at Carrowmark, not a rope," he says coldly. "Take them. Burn that coat once you're home, and keep the lad's name out of every gossip's mouth in Addercombe."
+
+  *page_break Carry the pages north to Addercombe…
+  *goto adc_uc_return
+Pryce stands, resting one hand on his sword belt, and leaves the six marks where they lie. "I made you a fair offer. You don't walk out of my camp with Gault papers. Take the coin and burn the coat, or go home empty-handed. Touch my satchel and you'll regret it."
+
+*choice
+  # Take the six silver marks and drop the coat on the fire. [6 Silver Marks]
+    *goto adc_uc_end_hush
+  # Refuse him, and get ready to fight.
+    *goto adc_uc_parley_draw
+  # Leave the camp empty-handed and walk north.
+    You fold the sacking over the gambeson again and climb out of the clearing. Nobody follows you past the bend.
+
+    *page_break Head north to Addercombe…
+    *goto adc_uc_end_lost
+
+*label adc_uc_parley_draw
+You stand up from the log and step clear of the fire. Pryce's jaw sets, and he signals his men forward. "Have it your way."
+
+*page_break Face Pryce and his men…
+*goto adc_uc_fight
+
+*comment ── FORCE ── A careful ambush wins a wounded sergeant; a failed one gives them the first move. Backing down ends it.
+*label adc_uc_force
+*temp uc_amb_adv false
+*if (adc_uc_prep_mabel)
+  *set uc_amb_adv true
+From the bank above the camp, the clearing lies open twenty paces below you.
+
+*choice
+  # Wait for an opening and strike the sergeant first.@{show_stat_hints  [Stealth / Perception DC 13]|}@{uc_amb_adv  [Adv]|}
+    *goto adc_uc_ambush
+  # Step straight down into the clearing, ready to fight.
+    *goto adc_uc_direct
+  # Decide this isn't worth a fight with Gault soldiers and head home.
+    You stay on the bank a while longer, then turn north. Down in the clearing the fire crackles on, and nobody looks up.
+
+    *page_break Head north to Addercombe…
+    *goto adc_uc_end_lost
+  # Withdraw and choose another way in.
+    You ease away from the edge of the bank.
+
+    *goto adc_uc_camp_menu
+
+*label adc_uc_ambush
+*if (adc_uc_prep_mabel)
+  *set advantage true
+*if (adc_uc_pryce_alert)
+  *set disadvantage true
+You hold still behind a trunk on the bank and wait for the sergeant to turn away.
+*gosub_scene dice_engine roll_skill_check 13 "stealth" "" "perception" "" "" ""
+*set minutes_to_pass 5
+*set time_advance_call_id "adc_uc_ambush"
+*gosub adc_uc_outdoor_time
+*if (check_success)
+  *set adc_uc_ambush_edge true
+  The sergeant bends over the open satchel. Before either soldier can turn, your first strike takes him high in the shoulder and sends him stumbling into the log, roaring for his men.
+
+  *page_break Fight for the camp…
+  *goto adc_uc_fight
+*set adc_uc_enemy_adv true
+Loose gravel rolls underfoot as you break cover. Their leader's head snaps up and he barks an order, and his men close ranks before you can set your feet.
+
+*page_break Defend yourself…
+*goto adc_uc_fight
+
+*label adc_uc_direct
+You step down the bank into the clearing with your ${weapon} ready. The man in mail rises from the log, eyes cold as flint, and signals his men forward.
+
+*page_break Fight for the camp…
+*goto adc_uc_fight
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE FIGHT AT THE SPLIT PINE (lethal for the player; Pryce yields)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment Slot 1 Pryce (leader and the only non-lethal slot: dropping him ends the fight and he yields). Slot 2 the spearman,
+*comment slot 3 the bowman unless he was drawn off. The fallen log is cover at 4; the campfire burns at 5 in dry weather.
+*comment adc_uc_ambush_edge opens Pryce wounded (18 of 24); adc_uc_enemy_adv gives the camp the first move.
+
+*label adc_uc_fight
+*set scenery_combat_place "camp_hill_road"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky true
+*set combat_opens_engaged false
+*set combat_no_morale false
+*set combat_no_flee false
+*set combat_enemy_advantage adc_uc_enemy_adv
+*set combat_leader_slot 1
+*set combat_nonlethal_slot 1
+*set combat_lib_1 "guard"
+*set combat_enemy_name_override "Sergeant Pryce"
+*set combat_enemy_epithet_override "the sergeant"
+*if (adc_uc_ambush_edge)
+  *set combat_enemy_hp_override 18
+*else
+  *set combat_enemy_hp_override 24
+*set combat_enemy_ac_override 14
+*set combat_enemy_atk_override 4
+*set combat_enemy_range 1
+*set combat_lib_2 "spearman"
+*set combat_enemy2_name_override "Carrowmark Spearman"
+*set combat_enemy2_epithet_override "the spearman"
+*set combat_enemy2_hp_override 15
+*set combat_enemy2_ac_override 13
+*set combat_enemy2_atk_override 3
+*set combat_enemy2_range 1
+*if (adc_uc_bowman_lured)
+  *set combat_lib_3 ""
+*else
+  *set combat_lib_3 "archer"
+  *set combat_enemy3_name_override "Carrowmark Bowman"
+  *set combat_enemy3_epithet_override "the bowman"
+  *set combat_enemy3_hp_override 12
+  *set combat_enemy3_ac_override 12
+  *set combat_enemy3_atk_override 3
+  *set combat_enemy3_range 2
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_position 4
+*set combat_terrain1_type "cover"
+*set combat_terrain1_capacity 2
+*if (not(weather_wet))
+  *set combat_terrain2_position 5
+  *set combat_terrain2_type "fire"
+  *set combat_terrain2_capacity 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*set scenery_subplace "camp_hill_road"
+*set adc_uc_met_pryce true
+*set adc_uc_knows_pryce_name true
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "Sergeant Pryce's men"
+  *set death_location_name "The Dennholt Road"
+  *goto_scene death death_screen
+*if (not(combat_outcome = "victory"))
+  *goto adc_uc_fight_fled
+*if (((combat_result2_outcome = "down") or (combat_result3_outcome = "down")))
+  *set adc_uc_blood_spilled true
+*set adc_uc_has_roster true
+*set adc_uc_roster_pages false
+*set adc_uc_knows_hanging true
+*if (adc_uc_blood_spilled)
+  *goto adc_uc_fight_blood
+*goto adc_uc_fight_clean
+
+*comment Both win pages state only what the fight results record: Pryce is out of the fight (surrendered or beaten),
+*comment and each escort is down, fled, surrendered or standing. Nothing here describes his posture or wounds,
+*comment because the engine's surrender line is one of three and the story cannot tell how hurt he was.
+*label adc_uc_fight_clean
+*temp uc_men_left 0
+*if ((combat_result2_outcome = "surrendered") or (combat_result2_outcome = "standing"))
+  *set uc_men_left + 1
+*if ((not(adc_uc_bowman_lured)) and ((combat_result3_outcome = "surrendered") or (combat_result3_outcome = "standing")))
+  *set uc_men_left + 1
+
+"Hold! Stand down!" Pryce calls out, his sword in the needles beside the log.
+
+*if (uc_men_left = 0)
+  Nobody answers him. His men have already crashed off through the pines.
+*elseif (uc_men_left = 2)
+  His men lower their weapons fast and back toward the horses, eyes on you.
+*else
+  The man still by the fire lowers his weapon fast and backs toward the horses, eyes on you.
+Pryce reaches into the open satchel and tosses the leather-bound volume at your feet.
+
+"Take the damned thing," he rasps. "Toby ran from his post and took the rope. I hid it for his mother's sake and my own. None of us is running to Dennholt to complain about a fight by the road."
+
+You pick it up and thumb to the last sheet. The counts are there, three Harwick watches to every one of the garrison's, and so is the line scored through twice: [i]Barker, T. (Thorne levy). Deserted post, Iron Gap. Hanged in yard.[/i] You back up the slope with it, keeping Pryce in sight until the bend hides the camp.
+
+*page_break Carry the book north to Addercombe…
+*goto adc_uc_return
+
+*label adc_uc_fight_blood
+*temp uc_men_dead 0
+*if (combat_result2_outcome = "down")
+  *set uc_men_dead + 1
+*if ((not(adc_uc_bowman_lured)) and (combat_result3_outcome = "down"))
+  *set uc_men_dead + 1
+
+*if (uc_men_dead = 2)
+  Pryce's sword lies in the needles, and he is staring past you. Both of his men lie still beside the log in torn blue and gold.
+*else
+  Pryce's sword lies in the needles, and he is staring past you. One of his men lies still beside the log in torn blue and gold.
+
+"Gods damn you," Pryce says hoarsely, without taking his eyes off @{(uc_men_dead = 2) the bodies|the body}. "You killed @{(uc_men_dead = 2) two Gault soldiers|a Gault soldier} on the Countess's road over a deserter's coat. Take the bloody pages and get out of my sight."
+
+You pull the bound pages out of the satchel and check the last sheet: the counts, and the line scored through twice, [i]Barker, T. (Thorne levy). Deserted post, Iron Gap. Hanged in yard.[/i] It's the proof Rafe wanted, and now there's Gault blood on the road a mile from Addercombe.
+
+*page_break Carry the book north to Addercombe…
+*goto adc_uc_return
+
+*label adc_uc_fight_fled
+
+You break into the pines and run north as shouts chase you through the branches. By the time you catch your breath above Addercombe's orchard fence, hooves are drumming away to the south. Pryce has broken camp and taken the book with him.
+
+*page_break Head into Addercombe…
+*goto adc_uc_end_lost
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 3: THE WALK BACK AND THE TURN-IN WITH RAFE
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment Twenty minutes on the road, then Rafe at The Old Levy Store while the market keeps its hours, or at The Old Stirrup
+*comment when it is shut (dusk past, night, the rest day, or weather that has cleared the yard).
+
+*label adc_uc_walk_home
+*set minutes_to_pass 20
+*set time_advance_call_id "adc_uc_walk_home"
+*gosub adc_uc_outdoor_time
+*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*set adc_uc_turnin_inn (not(adc_ok_market))
+*if (adc_uc_turnin_inn)
+  *set scenery_subplace "generic_village_inn"
+*else
+  *set scenery_subplace "generic_trade_shop"
+*return
+
+*comment Every ending closes the quest the same way: the coat is gone (Rafe has it on empty hands), the wait lock this quest set is lifted, and the level pool recounts.
+*label adc_uc_close
+*set adc_uc_stage 4
+*set adc_uc_done_day campaign_day
+*set adc_uc_finished true
+*comment Empty hands keeps adc_uc_has_coat as it stood, so its page can tell a returned coat from one left at the camp on a refresh.
+*if (not(adc_uc_ending = "lost"))
+  *set adc_uc_has_coat false
+*if (wait_lock_reason = "This is no time to sit idle, not with Toby's coat under your arm.")
+  *set wait_lock_reason ""
+*gosub_scene character_progression refresh_level_up_progress
+*return
+
+*label adc_uc_meet_rafe
+*if (adc_uc_turnin_inn)
+  [b]◈ THE OLD STIRRUP[/b]
+  *line_break
+  *gosub_scene harwick/addercombe/old_stirrup adc_os_sky
+
+  The levy store's doors were bolted when you passed. Rafe Sutton has found the quietest corner table in the Stirrup instead, his bad leg stretched out under it and a mug of cider going flat at his elbow. He straightens as you come in.
+*else
+  [b]◈ THE OLD LEVY STORE[/b]
+  *line_break
+  *gosub_scene harwick/addercombe/levy_store adc_lv_sky
+
+  *if ((adc_uc_has_coat) or (adc_uc_has_roster))
+    Rafe Sutton sets his awl down the moment you come through the doors, and his eyes go straight to what you're carrying.
+  *else
+    Rafe Sutton sets his awl down the moment you come through the doors, and his eyes go to your empty hands.
+*return
+
+*label adc_uc_return
+*set adc_uc_stage 3
+*gosub adc_uc_walk_home
+*gosub adc_uc_meet_rafe
+
+*if (adc_uc_roster_pages)
+  You lay the wrapped gambeson on the @{adc_uc_turnin_inn table|planks} and set Pryce's two cut sheets beside it.
+*else
+  You lay the wrapped gambeson on the @{adc_uc_turnin_inn table|planks} and set Pryce's book beside it, open at the last sheet.
+Then you tell him all of it: the double night shifts Harwick's levy stood at Iron Gap, the night Toby broke and ran, the rope in the Carrowmark yard, and the three-line note Pryce signed to bury the hanging and his own tallies with it.
+
+Rafe goes very still for a long minute, his thumb resting on the armpit patch he stitched himself.
+
+*if (adc_uc_blood_spilled)
+  When you tell him how the fight at the split pine ended, his jaw sets hard. "Bloody hell, ${name}," he says under his breath. "A dead Gault soldier a mile off our lane. Marion can't wave those counts in Harwick's face if Dennholt's riders come asking who did it. Still. You brought me the truth."
+
+"Your call, ${name}," Rafe says quietly, one broad hand flat beside the @{adc_uc_roster_pages sheets|book}. "We burn this coat in my stove, give Marion the counts, and let Edith keep believing he fell at his post. Or we take the whole of it to the Reeve's Hall, rope and all."
+
+*choice
+  # Burn the coat, keep the hanging buried, and give Marion the counts.
+    *goto adc_uc_end_quiet
+  # Lay out the whole truth, the hanging included.
+    *goto adc_uc_end_exposed
+
+*label adc_uc_end_quiet
+*if (not(adc_uc_reward_paid))
+  *set adc_uc_reward_paid true
+  *set adc_uc_ending "quiet_roster"
+  *set currency_add_amount 40
+  *gosub_scene economy currency_add
+  *gosub adc_uc_close
+"Edith Barker already lost her son," you say, pushing the @{adc_uc_roster_pages sheets|book} toward him. "Telling her it was a rope won't bring him home, and it hands Sir Gervase an easy excuse to stop listening about Iron Gap. Give Marion the counts. Burn the coat."
+
+Rafe lets out a slow breath and nods once. "A soldier's answer, ${name}. Right by the living and right by the dead."
+
+He slides the @{adc_uc_roster_pages sheets|book} inside his shirt for Marion Cole's oak chest, rolls Toby's gambeson tight for the stove, and counts four silver marks out of his dented tin into your palm.
+*if (adc_uc_blood_spilled)
+
+  "Marion will have to use those counts quietly, with blood on the road," he adds. "It'll still keep the next Addercombe boy off double winter nights."
+*line_break
+[b][💰 Reward: 4 Silver Marks][/b]
+*gosub_scene dice_engine heroic_award_footer "adc_uncut_coat"
+*goto adc_uc_leave
+
+*label adc_uc_end_exposed
+*if (not(adc_uc_reward_paid))
+  *set adc_uc_reward_paid true
+  *set adc_uc_ending "exposed_all"
+  *set currency_add_amount 40
+  *gosub_scene economy currency_add
+  *gosub adc_uc_close
+"A lie got Toby hanged in a closed yard," you say flatly. "If this village is going to fight Harwick over what a muster costs, people ought to know the whole price, not the tidy version Pryce wrote for them."
+
+Rafe's face goes hard as old oak, but he doesn't argue. "Your call, ${name}. You did the walking, so you get the say."
+
+He gathers up the coat and the @{adc_uc_roster_pages sheets|book}. "I'll take it all to Marion myself. She'll strike his name off the muster sheet before supper, and the lower lane will have the rest by morning. Edith will hear it from somebody. Better it's me."
+*if (adc_uc_blood_spilled)
+
+  "And with a Gault man dead on the Dennholt road," he adds grimly, "Marion will sit on Pryce's counts instead of sending them up to Harwick. For a while, anyway."
+
+He counts four silver marks onto the @{adc_uc_turnin_inn table|planks} without smiling. "Done and paid, ${name}."
+*line_break
+[b][💰 Reward: 4 Silver Marks][/b]
+*goto adc_uc_leave
+
+*comment ── THE HUSH ── Pryce's six marks at the camp, the coat on his fire, and a lie to Rafe back in Addercombe. No coin from Rafe.
+*label adc_uc_end_hush
+*if (not(adc_uc_reward_paid))
+  *set adc_uc_reward_paid true
+  *set adc_uc_ending "hush_silver"
+  *set currency_add_amount 60
+  *gosub_scene economy currency_add
+You pick up the six silver marks, then unwrap the gambeson and drop it onto the heart of Pryce's fire. The wool smoulders, then catches with a hiss of old tallow.
+
+Pryce watches until the patched armpit blackens to ash. "Sensible. Ride easy."
+
+*page_break Head north to Addercombe…
+*gosub adc_uc_walk_home
+*gosub adc_uc_meet_rafe
+
+You spread empty hands. "It was a mix-up out of Harwick. Some other village's surplus, and the soldier had already moved on toward Dennholt."
+
+*if (adc_uc_turnin_inn)
+  Rafe studies your face for two quiet seconds, then pushes his mug away. "A mix-up," he repeats. "Thanks for the walk, ${name}." He gets up and limps out without reaching for his purse.
+*else
+  Rafe studies your face for two quiet seconds, then wipes his chalk slate clean with his sleeve. "A mix-up," he repeats. "Thanks for the walk, ${name}." He turns back to his work without reaching for his tin.
+*gosub adc_uc_close
+*line_break
+[b][💰 From Pryce: 6 Silver Marks][/b]
+*goto adc_uc_leave
+
+*comment ── EMPTY HANDS ── reached by backing down, walking off a failed parley, dropping the coat when caught, or fleeing the fight.
+*label adc_uc_end_lost
+*if (not(adc_uc_finished))
+  *set adc_uc_ending "lost"
+*gosub adc_uc_walk_home
+*gosub adc_uc_meet_rafe
+
+*if (adc_uc_has_coat)
+  You set the wrapped gambeson back on the @{adc_uc_turnin_inn table|planks} and tell him plainly: the Carrowmark sergeant still has his book, and he'll be in Dennholt by nightfall.
+*else
+  You come back without the coat and tell him plainly: the Carrowmark sergeant has it now, along with his book, and he'll be in Dennholt by nightfall.
+
+Rafe lets out a heavy grunt and stares at the door. "Then all we've got is a bad guess, and nobody to swear to it. Forget I asked, ${name}. @{adc_uc_has_coat I'll burn the wool myself|Let it burn on his fire, then}, and leave the Barker house in peace."
+*gosub adc_uc_close
+*goto adc_uc_leave
+
+*label adc_uc_leave
+*gosub_scene calendar update_hub_condition
+*if (adc_uc_turnin_inn)
+  *page_break Step out onto Addercombe's street…
+  *goto_scene harwick/addercombe/addercombe adc_return
+*page_break Step out into Addercombe Market…
+*goto_scene harwick/addercombe/addercombe_market adc_market_ground
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment AFTERMATH: one remark each, on a later day (levy_store.txt adc_lv_front, reeves_hall.txt front page)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_uc_rafe_remark
+*if (adc_uc_ending = "quiet_roster")
+
+  Rafe looks up and gives you a short nod, the kind he might give a sergeant he trusted. "Marion's got those counts in her chest, ${name}. Edith still lights a candle for him on her sill. That's your doing as much as mine."
+*elseif (adc_uc_ending = "exposed_all")
+
+  Rafe glances up, his mouth set. "Edith hasn't been out to the well since word went round," he says. "Marion means to make Harwick answer for those watches, though. Maybe that buys something."
+*elseif (adc_uc_ending = "hush_silver")
+
+  Rafe's eyes go to you, then back to his strap. He gives you the nod he'd give any customer, and nothing more.
+*else
+
+  Rafe glances up and shrugs. "Nothing more to say about that coat, ${name}," he says flatly, and bends to his work again.
+*if ((adc_uc_blood_spilled) and ((adc_uc_ending = "quiet_roster") or (adc_uc_ending = "exposed_all")))
+
+  "Two Dennholt riders were asking at the Stirrup about a dead man on the road," he adds, lower. "Nobody here had seen a thing."
+*return
+
+*label adc_uc_marion_remark
+*if (adc_uc_ending = "exposed_all")
+
+  Marion looks up as you come in and holds your eye for a moment. "You're the one who brought Toby's coat home," she says quietly. "I struck his name off the sheet. Edith asked me to. Pryce's counts are in the chest, and Harwick will hear about them."
+*else
+
+  Marion looks up as you come in and gives you a slow nod. "Rafe brought me some watch counts from Carrowmark, ${name}. He didn't say where they came from, and I didn't ask." She rests a hand on the oak lid. "Next muster, Harwick will hear about them."
+*if (adc_uc_blood_spilled)
+
+  "Once the Dennholt riders stop asking questions," she adds.
+*return
+
+*comment ── LEVEL-UP POOL COUNTING LABEL ── Called from character_progression.txt refresh_quests_finished.
+*comment The quiet, the exposed and the hush endings count; empty hands and the missed offer do not.
+*label count_finished_adc_uncut_coat
+*if (((adc_uc_ending = "quiet_roster") or (adc_uc_ending = "exposed_all")) or (adc_uc_ending = "hush_silver"))
+  *set quests_finished (quests_finished + 1)
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment DEV RESET (dev_hub.txt dev_start_uncut_coat)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label dev_reset_uncut_coat
+*set adc_uc_stage 0
+*set adc_uc_ending "none"
+*set adc_uc_finished false
+*set adc_uc_offered false
+*set adc_uc_offer_day 0
+*set adc_uc_offer_period ""
+*set adc_uc_asked_reeve false
+*set adc_uc_asked_seller false
+*set adc_uc_has_coat false
+*set met_corbin_moss false
+*set adc_uc_corbin_done false
+*set adc_uc_cider_paid false
+*set adc_uc_knows_hanging false
+*set adc_uc_knows_pryce_name false
+*set adc_uc_pryce_alert false
+*set adc_uc_prep_marion false
+*set adc_uc_prep_mabel false
+*set adc_uc_scouted false
+*set adc_uc_horse_tip false
+*set adc_uc_bowman_lured false
+*set adc_uc_met_pryce false
+*set adc_uc_has_roster false
+*set adc_uc_roster_pages false
+*set adc_uc_enemy_adv false
+*set adc_uc_ambush_edge false
+*set adc_uc_blood_spilled false
+*set adc_uc_turnin_inn false
+*set adc_uc_reward_paid false
+*set adc_uc_ready false
+*set adc_uc_roll_day 0
+*set adc_uc_eligible_days 0
+*set adc_uc_done_day 0
+*set adc_uc_rafe_after false
+*set adc_uc_marion_after false
+*script stats.heroic_awarded = String(stats.heroic_awarded || "").split(/\s+/).filter(function (id) { return id && id !== "adc_uncut_coat"; }).join(" ");
+*if (wait_lock_reason = "This is no time to sit idle, not with Toby's coat under your arm.")
+  *set wait_lock_reason ""
+*return

@@ -1,0 +1,1595 @@
+*comment ====================================================================================
+*comment THE FALSE MARK (Barolo, Part 2 of The Sour Casks: forged House Durnell barrels)
+*comment Plan: Resources & Quest/boards/false_mark.json; playable draft Resources & Quest/drafts/false_mark.md.
+*comment Wired into the live hubs 2026-12-21; the Dev Hub entry still starts it at the market tell.
+*comment
+*comment Live hooks:
+*comment   barolo.txt ba_arrive: three days after Sour Casks (campaign_day >= ba_sc_done_day + 3), by day and
+*comment     never on Hallowday, set ba_fm_ready.
+*comment   market.txt: the dumped barrel (the market tell) while ba_fm_ready, no offer made yet, not at dusk; and an aftermath line.
+*comment   durnell_yard.txt: Cellan's opening (Path A, ba_sc_ending turned_in / quiet_leverage / bribed), the revisit,
+*comment     the too-late page from the shut gate, and Cellan's aftermath talk. The shut gate (Path B) is reached from the market tell.
+*comment     Barred endings clear ba_durnell_open; Hobart's public ending sets it.
+*comment   village_heads_hall.txt: Hobart's opening (Path B), the revisit, the too-late page from the shut hall, Hobart's aftermath talk.
+*comment   red_stave.txt: Odalie's aftermath remark (she is a prep lead inside this scene).
+*comment   lorebook-langston.js: cellan_durnell, lester_pym, derrick_kestner; quest-data.js barolo_false_mark.
+*comment
+*comment Time: the job is offered by day. Leaving for the bridge advances the clock to dusk, so the bridge
+*comment is always at dusk and the barn always after dark. A delayed or declined offer holds only until
+*comment dusk; coming back later ends in The Road Lost (ba_fm_too_late).
+*comment
+*comment Stages (ba_fm_stage): 0 unstarted, 1 job taken, 2 the stone bridge, 3 the old wine barn, 5 finished.
+*comment Endings (ba_fm_ending): "ruined_public" | "cleared_force" | "sold_out" | "failed"
+*comment ====================================================================================
+
+*comment Reached from the top, the scene goes back to the Dev Hub: every way in names a label.
+*goto_scene dev_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1: THE MARKET TELL AND CELLAN'S OFFER (Path A)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment Reached from Barolo Market while ba_fm_ready, no offer made yet and not at dusk.
+*comment Path A is open when Part 1 ended turned_in, quiet_leverage or bribed; Path B (bribed_caught, escaped) gets the shut gate.
+*label ba_fm_market_tell
+*set scenery_subplace "barolo_market"
+*set ba_fm_saw_barrel true
+*set ba_fm_pym_named true
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_market_tell"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+[b]◈ BAROLO MARKET[/b]
+*line_break
+*if (weather_wet)
+  Rain taps against the tiled canopies over Barolo Market and runs in thin streams down the sloped paving.
+*else
+  Daylight sits over the paved yard of Barolo Market where the street meets the road from the arch.
+
+Beside the lower drain, a thick-armed human in a plain wool coat has rolled a half-empty oak barrel off his cart and knocked the wooden plug clean out. Thin purple wine pours over the stones in a sour tide while half a dozen locals crowd round the wagon wheels.
+
+"Smell that!" the man shouts, slapping the barrel head so hard the wood rings. Burned deep into the oak is House Durnell's wheel-and-vine mark. "How am I supposed to pour this at my taproom in Langston? Paid full reserve price for four barrels out of a barn three miles up the road, and Lester Pym swore on his mother's name they came straight out of Barolo! Tastes like boiled bark and cheap berries!"
+
+"That never left Cellan's cellar," a grey-haired woman mutters from the crowd, though nobody steps forward to argue with the sour puddle at their boots.
+
+*temp fm_barred false
+*if ((ba_sc_ending = "bribed_caught") or (ba_sc_ending = "escaped"))
+  *set fm_barred true
+*choice
+  *if (not(fm_barred))
+    # Head down the cart road to Durnell Yard. [~10 min]
+      *set minutes_to_pass 10
+      *set time_advance_call_id "ba_fm_to_yard"
+      *gosub_scene Langston/barolo/barolo ba_walk_time
+      *goto ba_fm_durnell_start
+  *if (fm_barred)
+    # Walk down to Durnell Yard and try the gate. [~10 min]
+      *set minutes_to_pass 10
+      *set time_advance_call_id "ba_fm_to_yard"
+      *gosub_scene Langston/barolo/barolo ba_walk_time
+      *goto ba_fm_yard_shut
+  *if (fm_barred)
+    # Take word straight to the Village Head's Hall. [~5 min]
+      *set minutes_to_pass 5
+      *set time_advance_call_id "ba_fm_to_hall"
+      *gosub_scene Langston/barolo/barolo ba_walk_time
+      *goto ba_fm_hobart_start
+  # Step back and leave the crowd to its argument.
+    You leave the shouting man beside the drain and turn back to the market tables.
+    *page_break Back to the market…
+    *goto_scene Langston/barolo/market ba_market_ground
+
+*comment Path A's offer. Reached from the market tell, or straight from Durnell Yard.
+*label ba_fm_durnell_start
+*set scenery_subplace "barolo_durnell_yard"
+*set met_cellan_durnell true
+*set ba_fm_patron "durnell"
+*set ba_fm_pym_named true
+*set ba_fm_offer_day campaign_day
+*temp fm_dm_read false
+*temp fm_dm_hall false
+[b]◈ DURNELL YARD[/b]
+*line_break
+Inside the stone walls of Durnell Yard, two men in work aprons are unbuckling a lathered draught horse from a freight cart. Both of its heavy leather traces hang sliced clean through near the collar. On an upturned barrel beside the wine barn sits a bruised young human man pressing a wet rag to his ribs.
+
+Across the cobbles stands Margot Durnell beside a thick-shouldered human in his late fifties with iron-grey hair combed straight back, a short grey beard, and a well-cut charcoal riding coat. He breaks off shouting orders across the yard when Margot touches his elbow and nods your way.
+
+"There he is," Margot says, stepping forward with visible relief. "Father, this is ${name}, the one who sorted out our cellar trouble. ${name}, my father, Cellan Durnell."
+
+Cellan sizes you up from boots to shoulders, then offers a hard hand. "Heard you kept your head when Giles made a mess of my cellar. Good. Because the bastard who paid him is not finished with us."
+
+*if (ba_fm_saw_barrel)
+  "I just saw a taproom keeper from Langston dumping a barrel with your mark down the drain by the scale," you say, shaking his hand. "He named a buyer called Lester Pym."
+*else
+  "Your horse looks like it bolted halfway from Langston," you say, glancing at the sliced leather traces. "Who hit your cart?"
+
+*if (ba_sc_ending = "quiet_leverage")
+  "Lester Pym," Cellan growls. "Giles wrote it down for Margot himself, and every stall-holder caught a Langston taproom keeper bawling it this morning. He can't have my wine, so now he's trying to steal my mark."
+*else
+  "Lester Pym," Cellan growls. "Every stall in the square caught a Langston taproom keeper bawling it this morning, and I'd wager he's the same buyer who paid Giles to skim my reserve. He can't have my wine, so now he's trying to steal my mark."
+
+He jerks his chin at the bruised young man on the barrel. "Tell him what you told me, lad."
+
+The young man lowers the rag from his ribs. "Four men stopped our two carts at the stone bridge three miles east. Cut my traces and put a boot in me when I argued, then sent me home to tell you. They kept the other cart and the lad driving it." He winces. "While I was down, I heard the big half-orc tell the others nothing from Barolo crosses till Pym's Dunmow lady has bought her twelve casks tonight. The old barn past the bridge had its doors open, and the whole road stank of burning oak."
+
+"And the whole village has already smelled what's in those casks," Margot adds quietly. "If our real reserve wagons miss the morning delivery, Pym's fake barrels are the only Barolo wine on the Langston tables."
+
+Cellan reaches inside his wool coat and pulls out a heavy leather purse, resting his thumb on the drawcord. "Seven silver marks, paid in your palm at dawn. Go out to that barn tonight, break his forged branding iron, stop that sale, bring my driver home, and clear the road so my wagons roll at first light."
+*goto ba_fm_durnell_menu
+
+*label ba_fm_durnell_menu
+*set scenery_subplace "barolo_durnell_yard"
+*choice
+  *selectable_if (not(fm_dm_read)) # Read Cellan's rush. There is more riding on this delivery.@{show_stat_hints  [Insight DC 12]|}
+    *goto ba_fm_loan
+  *selectable_if (not(fm_dm_hall)) # Ask why he does not send for Langston's watch.
+    *goto ba_fm_durnell_ask_hall
+  # Take the job and start preparing for tonight. [7 Silver Marks]
+    *goto ba_fm_durnell_accept
+  # Ask for time to sort your pack and gear first.
+    *goto ba_fm_delay
+  # Turn the offer down and leave the yard.
+    *goto ba_fm_decline
+
+*label ba_fm_loan
+*set fm_dm_read true
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_loan"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+*if (check_success)
+  *set ba_fm_knows_loan true
+  You watch the tight line around Cellan's eyes and the way his fingers tap twice against a folded slip inside his breast pocket. "One late shipment shouldn't make you panic like this, Master Durnell," you say evenly. "What aren't you telling me?"
+
+  Margot's head snaps round toward her father as though she just connected the dots. "Father? Please tell me you didn't."
+
+  Cellan lets out a sharp breath through his teeth and drops his voice. "I borrowed twenty silver to bid on the south strip beside House Veyre's wall. Comes due in two days. If those fake barrels sour our Langston buyers and my wagons miss the morning delivery, I don't just lose a sale, ${name}. I sell two freight teams to cover the loan."
+
+  Margot's jaw sets hard, and she waits until the men at the horse turn away. "Then we cannot afford a mess tonight," she tells you quietly. "Stop Pym cleanly if you can."
+*else
+  "Sounds like more than pride is riding on this shipment," you say, studying Cellan's face.
+
+  Cellan meets your eyes without blinking. "Twenty years building House Durnell's name on honest freight is plenty to fight for, ${name}. Keep your eyes on Lester Pym and leave my accounts to me."
+*goto ba_fm_durnell_menu
+
+*label ba_fm_durnell_ask_hall
+*set fm_dm_hall true
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_ask_hall"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+"Four armed men blocking the Langston road sounds like a job for Mayor Anathram's watch," you say. "Why pay me instead of sending a rider to Langston Hall?"
+
+"Because they didn't rob a copper off my driver," Cellan says grimly. "They cut his harness traces, knocked him in the ribs, and told him the bridge was shut till sunrise. By the time Langston's bailiffs read a complaint and ride out with a warrant, Pym will have the Dunmow buyer's gold and be halfway across the Vale."
+
+"And every buyer in Langston would hear House Durnell can't protect itself from a few thugs," Margot adds dryly. "We need proof in our hands before dawn, not a petition waiting on a Langston Hall shelf."
+*goto ba_fm_durnell_menu
+
+*comment ── Delay, decline and coming back (shared by both paths) ──
+*comment The offer holds only until dusk on the day it was made. Coming back at dusk or later, or on a later day, goes to ba_fm_too_late.
+
+*label ba_fm_delay
+"Give me an hour to check my gear and pack before I commit to a night out there," you say.
+
+*if (ba_fm_patron = "durnell")
+  Cellan grunts and nods toward the gate. "Don't take till dark, ${name}. We'll be in the yard."
+*else
+  Hobart nods slowly. "The offer stands while daylight holds, ${name}."
+*goto ba_fm_leave_offer
+
+*label ba_fm_decline
+*set ba_fm_declined true
+"Chasing wine cheats out past that bridge isn't how I'm spending tonight," you say, stepping back.
+
+*if (ba_fm_patron = "durnell")
+  Cellan scowls and turns back to his men. "Suit yourself. Margot, fetch the spare traces."
+*else
+  Hobart dips his pen with a quiet sigh. "I cannot order anyone onto that bridge after nightfall. Good day, ${name}."
+*goto ba_fm_leave_offer
+
+*comment Back to the place the offer was made, free to shop, eat or rest. The place's own hook brings the player back to ba_fm_revisit.
+*label ba_fm_leave_offer
+*if (ba_fm_patron = "durnell")
+  *goto_scene Langston/barolo/durnell_yard ba_dy_menu
+*goto_scene Langston/barolo/village_heads_hall ba_hall_menu
+
+*comment True once the offer has lapsed: dusk or later on the day it was made, or any later day.
+*label ba_fm_offer_lapsed
+*temp fm_lapsed false
+*if (campaign_day > ba_fm_offer_day)
+  *set fm_lapsed true
+*elseif (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
+  *set fm_lapsed true
+*return
+
+*label ba_fm_revisit
+*gosub ba_fm_offer_lapsed
+*if (fm_lapsed)
+  *goto ba_fm_too_late
+*if (ba_fm_patron = "durnell")
+  *set scenery_subplace "barolo_durnell_yard"
+  Cellan and Margot are still by the loading skids sorting spare harness leather. "Changed your mind, ${name}?" Cellan asks. "Seven silver marks still stands."
+*else
+  *set scenery_subplace "barolo_village_heads_hall"
+  Hobart looks up from his desk as you step back into the hall. "Ready to take the village's job, ${name}? Five silver marks at dawn."
+*choice
+  *if (ba_fm_patron = "durnell")
+    # Take the job for tonight. [7 Silver Marks]
+      *goto ba_fm_durnell_accept
+  *if (ba_fm_patron = "hobart")
+    # Take the job for tonight. [5 Silver Marks]
+      *goto ba_fm_hobart_accept
+  # Leave them to it.
+    *goto ba_fm_leave_offer
+
+*label ba_fm_too_late
+*if (ba_fm_patron = "durnell")
+  *set scenery_subplace "barolo_durnell_yard"
+  [b]◈ DURNELL YARD[/b]
+  *line_break
+  Durnell Yard's gate is bolted for the night. Margot answers your knock through the side wicket and doesn't open it. "Father waited until the sun was down, ${name}. Then he took two of his men and rode out to the bridge himself." The hatch shuts.
+*else
+  *set scenery_subplace "barolo_village_heads_hall"
+  [b]◈ THE VILLAGE HEAD'S HALL[/b]
+  *line_break
+  The Village Head's Hall stands unlit and locked for the night. Whatever Hobart meant to do about the Langston road, he isn't waiting on you any longer.
+*page_break Morning…
+*goto ba_fm_end_late
+
+*label ba_fm_durnell_accept
+*set ba_fm_stage 1
+*set ba_fm_declined false
+"Seven silver marks at dawn, and I handle it my way once I reach that barn," you tell Cellan.
+
+"Just bring me that forged iron and keep my wagons rolling," Cellan says, slapping your shoulder once.
+
+*if (ba_durnell_leverage)
+  Margot steps close as you turn toward the gate. "Remember the back roads Giles told us about. Pym always runs his carts down the creek track behind that stone bridge when he wants to stay unseen."
+*set ba_fm_prep_cap 2
+*if ((time_period = "Afternoon") and (clock_hour >= 16))
+  *set ba_fm_prep_cap 1
+  "Sun is already dropping behind the hill," Margot adds quickly. "You have time for one quick check in the village before you have to ride out."
+*page_break Step out onto Barolo's street…
+*goto ba_fm_prep_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1: THE SHUT GATE AND HOBART'S OFFER (Path B: Part 1 ended bribed_caught or escaped)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_fm_yard_shut
+*set scenery_subplace "barolo_durnell_yard"
+*set met_cellan_durnell true
+[b]◈ DURNELL YARD[/b]
+*line_break
+The double timber gate of Durnell Yard stands bolted shut. Through the side wicket, you spot a sweating draught horse shivering by the loading skids with both leather traces sliced clean through. A thick-shouldered human in his late fifties with iron-grey hair combed back and a short grey beard steps up to the wicket in a charcoal riding coat.
+
+"If you're selling staves, come back tomorrow," he snaps, before Margot Durnell touches his sleeve from behind and murmurs your name. His jaw tightens at once. "Right. You're the one who cost my daughter two reserve barrels and lied about it. Save your breath, ${name}. House Durnell has nothing for you."
+
+The wooden hatch slams shut and the iron latch drops.
+*choice
+  # Walk back up the lane to the Village Head's Hall. [~10 min]
+    *set minutes_to_pass 10
+    *set time_advance_call_id "ba_fm_yard_to_hall"
+    *gosub_scene Langston/barolo/barolo ba_walk_time
+    *goto ba_fm_hobart_start
+  # Leave Barolo's wine troubles alone.
+    You turn away from the bolted gate and leave House Durnell to its troubles.
+    *page_break Back to the Vineyard Roads…
+    *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*comment Path B's offer. Reached from the market tell, the shut gate, or straight from the hall.
+*label ba_fm_hobart_start
+*set scenery_subplace "barolo_village_heads_hall"
+*set ba_fm_patron "hobart"
+*set ba_fm_pym_named true
+*set ba_know_head true
+*set ba_fm_offer_day campaign_day
+*temp fm_hb_why false
+*temp fm_hb_bridge false
+[b]◈ THE VILLAGE HEAD'S HALL[/b]
+*line_break
+*if (ba_hl_head_opened)
+  The clerk waves you straight through the inner door. In his small study, Hobart Thring sits by the window with his spectacles low on his nose and two fresh pages of tight handwriting spread before him. He looks up as you step in, sets his pen carefully on the blotter, and lets out a slow sigh.
+*else
+  *set ba_hl_head_opened true
+  The clerk waves you straight through the inner door to a small study lined with bound books and rolled papers. A tall, lean human in his mid-fifties sits stooped by the window with two fresh pages of tight handwriting spread before him. Thin iron-grey hair recedes at his temples, and silver-rimmed spectacles sit low on his nose above a dark plum woollen tunic whose cuffs are black with ink. He sets his pen carefully on the blotter and looks you over.
+
+  "Hobart Thring, village head," he says. "And you are ${name}. You took my Durnell notice, and Margot Durnell filed a complaint against you after it." He lets out a slow sigh. "Sit, if you like."
+
+*if ((ba_fm_saw_barrel) and (met_cellan_durnell))
+  "Durnell Yard just slammed its gate in my face," you say from the doorway. "And down at the market, a taproom keeper from Langston poured a barrel with House Durnell's mark down the drain, shouting for Lester Pym the whole time."
+*elseif (ba_fm_saw_barrel)
+  "I've just come from the market," you say, pulling up a stool. "A taproom keeper from Langston poured a barrel with House Durnell's mark down the drain, shouting Lester Pym's name the whole time."
+*else
+  "Half the village is talking outside," you say, crossing to his desk. "Something happened on the Langston road."
+
+"Lester Pym, a wine buyer out of Langston," Hobart says, tapping the fresh page. "I took this down from the man who drove Mistress Tressa Avenel's cart at first light. Four men stopped him at the stone bridge three miles east, along with two of Cellan Durnell's carts. They sent our man home and kept one Durnell cart and its driver there. While they cut his traces, he heard them laugh that nothing from Barolo crosses until Pym's Dunmow buyer has bought her twelve casks tonight. There's an old wine barn just past that bridge, and he says the road stank of burning oak." He lifts his spectacles. "Put that beside a barrel with Durnell's mark pouring down our drain, and it isn't hard to guess what Pym is burning in there. Mistress Avenel and half the lower lane have been at my door since."
+
+He folds his fingers together. "Cellan Durnell refuses to speak your name after the cellar business, ${name}. I am not asking you to mend his pride. I am telling you that if Pym sells twelve sour forged barrels to a Dunmow merchant tonight, every grower on this hill loses half their Langston price before week's end. I have five silver marks from the village chest. Bring me that forged branding iron and Pym's buying book before dawn, and clear the stone bridge."
+*goto ba_fm_hobart_menu
+
+*label ba_fm_hobart_menu
+*set scenery_subplace "barolo_village_heads_hall"
+*choice
+  *selectable_if (not(fm_hb_why)) # Ask why Hobart trusts you after Durnell Yard barred you.
+    *goto ba_fm_hobart_ask_why
+  *selectable_if (not(fm_hb_bridge)) # Ask what else the driver saw out on the road.
+    *goto ba_fm_hobart_ask_bridge
+  # Take the job and start preparing for tonight. [5 Silver Marks]
+    *goto ba_fm_hobart_accept
+  # Ask for time to sort your pack and gear first.
+    *goto ba_fm_delay
+  # Turn the offer down and step back out.
+    *goto ba_fm_decline
+
+*label ba_fm_hobart_ask_why
+*set fm_hb_why true
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_hobart_why"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (met_cellan_durnell)
+  "Cellan just shut his wicket in my face," you say plainly. "You sure you want me carrying Barolo's silver out to that bridge?"
+*else
+  "Durnell Yard has been shut to me since the cellar business," you say plainly. "You sure you want me carrying Barolo's silver out to that bridge?"
+
+Hobart adjusts his spectacles and gives you a level look. "I write down what happens, ${name}, not what men wish had happened. The small growers have no hired guards, Langston Hall will not ride out before tomorrow noon, and you know how to handle yourself in the dark. Bring back proof by dawn and the village chest pays. Fail or pocket another man's coin, and you get nothing from this table."
+*goto ba_fm_hobart_menu
+
+*label ba_fm_hobart_ask_bridge
+*set fm_hb_bridge true
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_hobart_bridge"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+"Did your driver see anything else out there?" you ask, nodding at the fresh page.
+
+Hobart runs a finger down his notes. "Four men. A big half-orc with a mace and a thin one up on the bridge wall with a sling. The other two he only heard. He never got past the bridge, so the barn is just smoke and open doors to him." He sets the page down. "His horse and wagon are still beside the market if you want to see the cut straps for yourself."
+*goto ba_fm_hobart_menu
+
+*label ba_fm_hobart_accept
+*set ba_fm_stage 1
+*set ba_fm_declined false
+"Five silver marks from the village chest, payable when I lay the iron and his buying book on your desk," you say.
+
+Hobart writes your name neatly at the foot of the page and blots it dry. "Agreed, ${name}. Do not leave it past dusk. The grower's cart is still down at the market if you want to look at it first."
+*set ba_fm_prep_cap 2
+*if ((time_period = "Afternoon") and (clock_hour >= 16))
+  *set ba_fm_prep_cap 1
+  "The shadows are already stretching across the street," he notes, glancing out the window. "You have time for one quick stop before you head east."
+*page_break Step out onto Barolo's street…
+*goto ba_fm_prep_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1: PREP IN BAROLO (both paths)
+*comment Two stops before setting out, or one if the job was taken from 16:00 (ba_fm_prep_cap, set on accept); stops used are the ba_fm_pv_ flags.
+*comment A stop is spent when its check, spell or question is used; backing out of a stop spends nothing but the walk.
+*comment Setting out advances the clock to 18:00 if it is earlier, so the bridge is always at dusk.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_fm_prep_hub
+*set scenery_subplace "barolo"
+*temp fm_stops_left ba_fm_prep_cap
+*if (ba_fm_pv_harness)
+  *set fm_stops_left - 1
+*if (ba_fm_pv_word)
+  *set fm_stops_left - 1
+*if (ba_fm_pv_barrel)
+  *set fm_stops_left - 1
+[b]◈ BAROLO[/b]
+*line_break
+*if (weather_wet)
+  Steady rain darkens Barolo's whitewashed walls and sends thin streams down the stepped lanes toward the arch.
+*elseif (time_period = "Dusk")
+  The last light lies low across Barolo's stone cottages and terraced vines toward the eastern hills.
+*elseif (time_period = "Afternoon")
+  Afternoon light leans across Barolo's stone cottages and the vine terraces below them.
+*else
+  Daylight sits bright on Barolo's stone cottages and terraced vines, and the cart track runs pale down the hill.
+
+*if (fm_stops_left > 0)
+  You have time to gather leads in Barolo before setting out east at dusk.
+*else
+  There's no time for anything more in the village. The Langston road is waiting.
+*choice
+  *if ((fm_stops_left > 0) and (not(ba_fm_pv_harness)))
+    # Inspect the slashed harness and spooked horse. [~@{(ba_fm_patron = "durnell") 10|5} min walk]
+      *goto ba_fm_prep_harness
+  *if ((fm_stops_left > 0) and (not(ba_fm_pv_word)))
+    # Ask around about Lester Pym and his hired crew.
+      *goto ba_fm_prep_word
+  *if ((fm_stops_left > 0) and (not(ba_fm_pv_barrel)))
+    # Go see what's pouring down the market drain. [~5 min walk]
+      *goto ba_fm_prep_barrel
+  # Set out east along the Langston road at dusk.
+    *temp fm_wait 0
+    *if (clock_hour < 18)
+      *set fm_wait (((18 - clock_hour) * 60) - clock_minute)
+    *if (fm_wait > 0)
+      *set minutes_to_pass fm_wait
+      *set time_advance_call_id "ba_fm_wait_dusk"
+      *gosub_scene Langston/barolo/barolo ba_walk_time
+    *if (fm_wait > 240)
+      You spend the rest of the day checking your gear and resting your legs, and set off from the arch as the light begins to fail.
+    *elseif (fm_wait > 60)
+      You spend the last of the afternoon checking your gear and resting your legs, and set off from the arch as the light begins to fail.
+    *else
+      You check your gear one last time and set off from the arch as the light begins to fail.
+    *page_break East along the Langston road…
+    *goto ba_fm_bridge
+
+*comment ── The harness: Durnell Yard on Path A, the grower's cart at the market on Path B ──
+*label ba_fm_prep_harness
+*set minutes_to_pass 5
+*if (ba_fm_patron = "durnell")
+  *set minutes_to_pass 10
+*set time_advance_call_id "ba_fm_harness_walk"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 15 "ritual"
+*temp fm_can_swa dg_ss_can
+*temp fm_tag_swa dg_ss_tag
+*if (ba_fm_patron = "durnell")
+  *set scenery_subplace "barolo_durnell_yard"
+  [b]◈ DURNELL YARD[/b]
+  *line_break
+  Beside Durnell's loading skids, the lathered bay draught horse still rolls its eyes at every rattling wheel while the sliced leather traces lie coiled on a bench.
+*else
+  *set scenery_subplace "barolo_market"
+  [b]◈ BAROLO MARKET[/b]
+  *line_break
+  Parked beside Barolo Market's lower stalls, the small grower's heavy draught horse shifts nervously in its halter beside a wine cart whose leather traces hang cut clean through.
+*choice
+  # Check the harness cuts and hoofprints. [~20 min]@{show_stat_hints  [Investigation / Survival DC 12]|}
+    *goto ba_fm_harness_check
+  *if (fm_can_swa)
+    # Ask the horse what stopped the cart. [${fm_tag_swa}]
+      *goto ba_fm_harness_swa
+  # Leave the cart and head back to the street.
+    *goto ba_fm_prep_hub
+
+*label ba_fm_harness_check
+*set ba_fm_pv_harness true
+*set minutes_to_pass 20
+*set time_advance_call_id "ba_fm_harness_check"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*gosub_scene dice_engine roll_skill_check 12 "investigation" "" "survival" "" "" ""
+*if (check_success)
+  *set ba_fm_prep_tracks true
+  You run a thumb along the clean angled bevel of the sliced leather: cut by someone who knows draught tackle, aiming to disable the wagon without maiming the animal. Packed into the horse's iron shoes and brushed across the cart axle is gritty red clay, nothing like the pale chalk of Barolo's lanes. Wherever those straps were cut, the ground was red.
+*else
+  You turn the cut leather over in your hands and check the horse's hooves, yet Barolo's own mud and gravel have already packed over anything left from the Langston road. Twenty minutes slip by with nothing useful to show for it.
+*page_break Return to Barolo's street…
+*goto ba_fm_prep_hub
+
+*label ba_fm_harness_swa
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 15 "ritual"
+*gosub_scene dungeon dg_spell_cast "speak_with_animals"
+*set ba_fm_pv_harness true
+*set ba_fm_prep_tracks true
+*if (dg_ss_cost = "ritual")
+  *set minutes_to_pass 25
+*else
+  *set minutes_to_pass 15
+*set time_advance_call_id "ba_fm_harness_swa"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (dg_ss_cost = "scroll")
+  You unroll your scroll and murmur its lines until the paper turns to dry ash.
+*elseif (dg_ss_cost = "ritual")
+  You sit on an upturned crate and murmur the long chant until the words take hold.
+*elseif (dg_ss_cost = "active")
+  The spell is still holding on you from earlier.
+*else
+  You speak the quiet words of the spell.
+
+You step to the horse's shoulder and lay a flat palm against its warm neck.
+
+The horse's nervous snorts resolve into quick, startled phrases. [i]Four loud two-legs at the narrow stone water-crossing. Big one smelled of pine pitch and iron. Cut my straps, shouted at the little driver, shoved a broken cart across the stones. Sour crushed berries stinking down the wind from the stone barn right up the hill.[/i]
+
+You give it a last pat and move back with a clean picture of both the bridge picket and the barn just beyond it.
+*page_break Return to Barolo's street…
+*goto ba_fm_prep_hub
+
+*comment ── Asking about Pym: Giles at Durnell Yard (Path A, turned_in or quiet_leverage), Odalie at the Red Stave ──
+*label ba_fm_prep_word
+Who do you want to sound out about Lester Pym and the men he hired?
+*temp fm_purse (((gold * 100) + (silver * 10)) + copper)
+*choice
+  *if (ba_sc_ending = "turned_in")
+    # Question Giles Stroud by Durnell's stave stack. [~10 min walk]
+      *goto ba_fm_word_giles_turned
+  *if (ba_sc_ending = "quiet_leverage")
+    # Question Giles Stroud by Durnell's stave stack. [~10 min walk]
+      *goto ba_fm_word_giles_quiet
+  *selectable_if (fm_purse >= 2) # Buy a drink and ask @{met_odalie_hollowell Odalie|whoever runs the counter} at The Red Stave. [2 Copper Bits]
+    *goto ba_fm_word_odalie
+  # Step back to Barolo's street.
+    *goto ba_fm_prep_hub
+
+*label ba_fm_word_giles_quiet
+*set scenery_subplace "barolo_durnell_yard"
+*set ba_fm_pv_word true
+*set ba_fm_knows_kestner_debt true
+*set minutes_to_pass 25
+*set time_advance_call_id "ba_fm_word_giles"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+[b]◈ DURNELL YARD[/b]
+*line_break
+Behind the wine barn, Giles Stroud is stacking seasoned oak staves while a man by the gate watches him work. When Giles sees you walk up, his shoulders hunch inside his canvas apron.
+
+"Your friend Lester Pym is still making trouble, Giles," you say, stopping beside the stack. "Cut harness on the Langston road and four hired men holding the stone bridge. Tell me how he pays muscle."
+
+Giles glances toward Margot's door and drops his voice at once. "You kept my name out of Hobart's book, ${name}, so I'll give it to you straight. Pym is tighter with coin than a miser's fist. He never pays road hands in full up front. Gives them two silver to start and writes paper debt slips for the rest until his buyer pays. Show those men his strongbox is light and they won't bleed for him."
+*page_break Head back to Barolo's street…
+*goto ba_fm_prep_hub
+
+*label ba_fm_word_giles_turned
+*set scenery_subplace "barolo_durnell_yard"
+*set minutes_to_pass 10
+*set time_advance_call_id "ba_fm_word_giles_walk"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+[b]◈ DURNELL YARD[/b]
+*line_break
+Behind the wine barn, Giles Stroud is stacking seasoned oak staves while a man by the gate watches him work. When Giles sees you walk up, his shoulders hunch inside his canvas apron.
+
+"Your friend Lester Pym is still making trouble for this hill, Giles," you say, stopping beside the stack. "Cut harness on the Langston road and four hired men holding the stone bridge. Tell me how he pays muscle."
+
+Giles tightens his grip on an oak stave and looks away. "I'm working off my debt here, ${name}. I don't want Pym's hired men waiting for me in a ditch if word gets out I talked."
+*choice
+  # Lean on him for what he knows. [~15 min]@{show_stat_hints  [Persuasion / Intimidation DC 12]|}
+    *goto ba_fm_giles_lean
+  # Leave him to his staves and head back to the street.
+    *goto ba_fm_prep_hub
+
+*label ba_fm_giles_lean
+*set ba_fm_pv_word true
+*set minutes_to_pass 15
+*set time_advance_call_id "ba_fm_giles_lean"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "intimidation" "" "" ""
+*if (check_success)
+  *set ba_fm_knows_kestner_debt true
+  "If Pym ruins House Durnell tonight, Cellan won't have a yard left for you to work off your debt in," you say evenly. "You know where that leaves you with Hobart Thring."
+
+  Giles swallows hard and lowers his voice. "Fine. Listen close. Pym hates parting with silver up front. He pays road hands a couple of marks to show up and hands them paper debt slips payable after the sale. His strongbox won't hold half what he owes them until that Dunmow buyer opens her purse."
+*else
+  "Tell me what you know, Giles, before Margot hears you're still covering for him," you press.
+
+  Giles shakes his head stubbornly and slams another stave onto the pile. "I told you everything I knew before. I never knew more than his face and his coin. Ask someone else."
+*page_break Head back to Barolo's street…
+*goto ba_fm_prep_hub
+
+*label ba_fm_word_odalie
+*set scenery_subplace "barolo_red_stave"
+*set ba_fm_pv_word true
+*set ba_fm_knows_kestner_debt true
+*set ba_fm_kestner_named true
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount -2
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set minutes_to_pass 15
+*set time_advance_call_id "ba_fm_word_odalie"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+[b]◈ THE RED STAVE[/b]
+*line_break
+*if (not(met_odalie_hollowell))
+  *set met_odalie_hollowell true
+  A halfling woman in her early forties stands on a sturdy wooden step behind the counter to see over the heavy oak rim. She has a plump, energetic frame, a rosy round face with dimpled cheeks, and sharp hazel eyes. A silver-grey streak runs through her thick auburn braid, coiled neatly atop her head, and her forearms are stained deep purple to the elbow from grape pressings.
+
+  "Odalie Hollowell," she says, sliding a cold mug of apple cider across for two copper bits. "Welcome to the Stave."
+*else
+  Inside The Red Stave, Odalie Hollowell slides a cold mug of apple cider across the counter for two copper bits.
+
+You lean an elbow on the worn plank out of earshot of the hearth benches.
+
+"Has a Langston wine buyer named Lester Pym been drinking in here?" you ask, turning your mug once. "And who sits across from him when he does?"
+
+Odalie glances toward the empty back booth and lowers her voice. "A heavy-shouldered bruiser out of Langston's wagon lanes named Derrick Kestner. Broken nose, scarred knuckles, warhammer on his hip. They weren't drinking like friends. Kestner slapped a folded paper onto my table and told Pym flat out he wasn't holding any bridge past dawn without hard silver in his hand."
+
+She wipes a wine glass briskly. "And the buyer Pym was bragging about? Some rich elf merchant down from Dunmow. Folks who haul wine for Dunmow houses walk right out the door the second they smell sloppy work."
+*page_break Step back out to Barolo's street…
+*goto ba_fm_prep_hub
+
+*comment ── The dumped barrel at the market ──
+*label ba_fm_prep_barrel
+*set scenery_subplace "barolo_market"
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_barrel_walk"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+[b]◈ BAROLO MARKET[/b]
+*line_break
+A dumped barrel rests on its side beside the lower stone drain, staining the paving stones red. Whatever crowd gathered here has thinned back to the stalls, leaving the spilled dregs and the burned wheel-and-vine brand open for a closer look.
+*choice
+  # Check the spilled wine and burned brand. [~15 min]@{show_stat_hints  [Nature / Investigation / Medicine DC 12]|}
+    *goto ba_fm_barrel_check
+  # Leave the barrel and return to the street.
+    *goto ba_fm_prep_hub
+
+*label ba_fm_barrel_check
+*set ba_fm_pv_barrel true
+*set minutes_to_pass 15
+*set time_advance_call_id "ba_fm_barrel_check"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*gosub_scene dice_engine roll_skill_check 12 "nature" "" "investigation" "" "medicine" ""
+*if (check_success)
+  *set ba_fm_knows_flaw true
+  You dip a fingertip into the spilled sediment and sniff it carefully: raw elderberry pulp and toasted oak shavings, tossed into thin sour valley wine to fake the dark colour and tannin bite of Barolo reserve. Then you crouch beside the burned wheel-and-vine mark on the barrel head. Whoever cut the iron slipped once on the upper vine leaf, leaving a crisp triangular nick that no genuine House Durnell barrel carries.
+*else
+  You sniff the wet puddle and squint at the charred wheel-and-vine mark, yet the wine has already watered down in the gutter and the black scorch lines look plain enough to an untrained eye. Nothing jumps out that you can prove to a buyer tonight.
+*page_break Head back to Barolo's street…
+*goto ba_fm_prep_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 2: THE STONE BRIDGE (dusk, three miles east of Barolo)
+*comment Ways past: the creek bed, talk, silver, Disguise Self, Minor Illusion, the handcart, or a fight.
+*comment ba_fm_prep_tracks (the harness clue) gives Advantage on every check here; ba_durnell_leverage (Margot's creek track) on the creek.
+*comment A failed creek or a run past the arch sets ba_fm_alarm: the barn is warned and the bridge guard joins the barn fight.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_fm_bridge
+*set scenery_subplace "overworld_hilly_road"
+*set ba_fm_stage 2
+*set minutes_to_pass 60
+*set time_advance_call_id "ba_fm_road_east"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+*temp fm_can_ds dg_ss_can
+*temp fm_tag_ds dg_ss_tag
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp fm_can_mi dg_ss_can
+*temp fm_tag_mi dg_ss_tag
+[b]◈ THE LANGSTON ROAD[/b]
+*line_break
+Dusk settles heavy over the chalk hills three miles east of Barolo. Just ahead, the wagon road narrows to a low stone bridge spanning a dry creek bed choked with brush; beyond the far rise, warm yellow light leaks through the timber shutters of a squat old wine barn set back off the road.
+
+*if (weather_wet)
+  Cold rain drives across the ridge, slicking the cobbles and muddying the creek banks below the arch.
+*else
+  Crisp evening air carries the faint bite of woodsmoke and crushed berries down from the barn above.
+
+Across the narrow arch sits an overturned handcart wedged between the parapets. Leaning beside it is a broad-shouldered half-orc gripping a flanged iron mace, while a wiry human perches on the low stone wall swinging a braided leather sling. Down in the roadside ditch, a bruised young man sits with his wrists bound beside a ditched wine cart.
+
+"Turn round, friend," the half-orc calls lazily as your outline shows on the crest. "Bridge is shut till morning."
+*goto ba_fm_bridge_menu
+
+*label ba_fm_bridge_menu
+*set scenery_subplace "overworld_hilly_road"
+*choice
+  # Slip back and cross through the creek bed.@{show_stat_hints  [Stealth / Athletics DC 13]|}
+    *goto ba_fm_bridge_creek
+  # Walk up to the arch and talk or buy your way past.
+    *goto ba_fm_bridge_bluff
+  # Draw them off with a ruse or muscle.
+    *goto ba_fm_bridge_ruse
+  # Step onto the stones and clear the bridge now.
+    *goto ba_fm_bridge_fight
+
+*label ba_fm_bridge_creek
+*if ((ba_fm_prep_tracks) or (ba_durnell_leverage))
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 13 "stealth" "" "athletics" "" "" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "ba_fm_creek"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (check_success)
+  You fade back below the crest before they can get a clean look at your face, drop into the creek bed, and pick your footing quietly along the chalk bank beneath the stone arch. Above you, the half-orc mutters about the cold while the man on the wall kicks loose pebbles into the ditch. Minutes later you climb back onto the far lane unseen, the bridge picket behind you and the wine barn straight ahead.
+  *page_break Move up toward the barn…
+  *goto ba_fm_barn_approach
+*set ba_fm_alarm true
+You drop into the creek bed to circle below the arch, but a shelf of loose chalk gives way under your heel and sends a clatter of stones rattling down the dry gully.
+
+"Someone's down in the cut!" the man with the sling barks from the parapet, whirling with a stone seated in his leather pouch. You scramble hard up the far bank and clear the ridge before his shot finds you, yet heavy boots pound up the cart track behind you toward the barn.
+*page_break Reach the lane above the bridge…
+*goto ba_fm_barn_approach
+
+*label ba_fm_bridge_bluff
+*temp fm_purse (((gold * 100) + (silver * 10)) + copper)
+You step out into the fading light with your hands visible and walk straight toward the tipped handcart. The half-orc shifts his weight, resting the iron mace across one shoulder.
+
+*if (ba_sc_ending = "bribed")
+  "Tell your boss the one who took his silver behind Durnell's vines is here," you call smoothly. "I've got word from Langston he needs to hear before the buyer drinks."
+*else
+  "Easy with the iron," you call out. "I'm riding ahead for the buyer's house out of Langston. If I'm late to the barn, you can explain it to the boss."
+*choice
+  # Talk your way past the bridge pair.@{show_stat_hints  [Deception / Persuasion DC 13]|}
+    *goto ba_fm_bluff_roll
+  *selectable_if (fm_purse >= 20) # Toss them silver to look the other way. [2 Silver Marks]
+    *goto ba_fm_bluff_pay
+  *if (fm_can_ds)
+    # Approach as one of the Dunmow buyer's riders. [${fm_tag_ds}]
+      *goto ba_fm_bluff_disguise
+
+*label ba_fm_bluff_roll
+*if (ba_fm_prep_tracks)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 13 "deception" "" "persuasion" "" "" ""
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_bluff"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (check_success)
+  *set ba_fm_carter_freed true
+  The half-orc exchanges a bored glance with the man on the parapet. "Nobody told us about a runner," he grunts, then shrugs and drags one wheel of the handcart clear of the gap. "Go on up, then. Don't waste his time."
+
+  As the two turn back toward the Barolo side of the road, you drop a quick pace behind the ditched wine cart and slice the young driver's wrist cord free without a sound. "I was driving Durnell wine out of Barolo when they stopped me," he breathes, and slips after you into the brush above the bridge.
+  *page_break Move up toward the barn…
+  *goto ba_fm_barn_approach
+The half-orc narrows his eyes and steps forward off the cart wheel, raising the flanged mace. "Boss said nobody comes over this bridge till dawn, runner or no runner. Turn around or drop."
+*goto ba_fm_bridge_cornered
+
+*label ba_fm_bluff_pay
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount -20
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_bluff"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+You flick two bright silver marks onto the flat coping stone of the bridge wall. "No need to make a cold night harder," you say evenly. "I have business with Lester Pym, not with you two."
+
+The half-orc scoops the coins into his palm, bites one once, and jerks his chin toward the lighted barn. "Keep your hands where the boss can see them. Go on."
+*page_break Walk up the lane toward the barn…
+*goto ba_fm_barn_approach
+
+*label ba_fm_bluff_disguise
+*gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+*gosub_scene dungeon dg_spell_cast "disguise_self"
+*set ba_fm_disguised true
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_bluff"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (dg_ss_cost = "active")
+  The spell you cast earlier still holds, and a pass of your hand reshapes it.
+*elseif (dg_ss_cost = "scroll")
+  You read the scroll under your breath until it crumbles.
+*else
+  A brief whisper and a pass of your hand, and the spell takes hold.
+
+Your clothes and features blur into the clipped beard and dark blue riding cloak of an outrider for a Dunmow merchant, and you stride up to the tipped handcart as if you own the road.
+
+The man on the parapet straightens at once. "Move the cart, you idiot, that's one of the Dunmow buyer's men!" The half-orc mutters a curse and hauls the wheel aside, waving you straight up toward the barn without another question.
+*page_break Stride up toward the barn…
+*goto ba_fm_barn_approach
+
+*label ba_fm_bridge_ruse
+You crouch just below the crest, eyeing the overturned cart and the black bend of the way behind the two guards.
+*choice
+  *if (fm_can_mi)
+    # Fake patrol wheels and a horn call. [${fm_tag_mi}]@{show_stat_hints  [Arcana / Deception DC 11]|}
+      *goto ba_fm_ruse_mi
+  # Rush the low side and shove the handcart down the bank.@{show_stat_hints  [Athletics DC 13]|}
+    *goto ba_fm_ruse_str
+  # Ease back to the crest and think again.
+    You ease back below the crest, out of the half-orc's sight, and look the bridge over again.
+    *goto ba_fm_bridge_menu
+
+*label ba_fm_ruse_mi
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "minor_illusion"
+*if (ba_fm_prep_tracks)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 11 "arcana" "" "deception" "" "" ""
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_ruse"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (check_success)
+  *set ba_fm_carter_freed true
+  You flick your fingers toward the dark bend up the Langston road. Instantly the rattle of wagon wheels and two sharp blasts of a watch horn ring out from the shadows.
+
+  "Langston patrol!" the man with the sling hisses, leaping off the wall. Both road hands scramble down into the far trees to stay out of sight. You cross the open bridge in ten quiet strides, cut the young driver loose from the ditch, and pull him up onto the lane behind you. "Thanks. I was only driving wine out of Barolo," he gasps.
+  *page_break Head up toward the barn…
+  *goto ba_fm_barn_approach
+*goto ba_fm_ruse_fail
+
+*label ba_fm_ruse_str
+*if (ba_fm_prep_tracks)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 13 "athletics" "" "" "" "" ""
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_ruse"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (check_success)
+  *set ba_fm_carter_freed true
+  *if (has_iron_crowbar)
+    You wedge your iron prybar cleanly under the jammed axle of the tipped handcart and heave with all your weight.
+  *else
+    You drop low behind the tipped handcart, hook both hands under the heavy oak axle, and heave with every ounce of weight in your legs.
+
+  The cart breaks free with a thunderous crash and tumbles straight down the steep creek bank, forcing both surprised guards to leap clear of the tumbling timber. While they scramble back up the muddy slope cursing, you slice the young driver's wrist rope loose and haul him over the far parapet ahead of them. "They've had me in that ditch since first light," he pants.
+  *page_break Move up toward the barn…
+  *goto ba_fm_barn_approach
+*goto ba_fm_ruse_fail
+
+*label ba_fm_ruse_fail
+Your timing misses by two heartbeats. The man on the wall spots your shadow moving beside the stone wall and whistles sharp through his teeth; the half-orc swings his iron mace off his shoulder and charges straight toward you.
+*goto ba_fm_bridge_cornered
+
+*label ba_fm_bridge_cornered
+*choice
+  # Stand your ground and fight them on the bridge.
+    *goto ba_fm_bridge_fight
+  # Break past the arch and run for the barn.
+    *goto ba_fm_break_past
+
+*label ba_fm_break_past
+*set ba_fm_alarm true
+You duck a whistling sling stone, vault the broken cart tongue, and sprint up the road toward the barn while the half-orc shouts a warning after you into the night.
+*page_break Reach the lane above the bridge…
+*goto ba_fm_barn_approach
+
+*comment ── The bridge fight (lethal for the player). Slot 1 the half-orc with the mace, slot 2 the slinger on the wall.
+*comment Victory clears the bridge and frees the driver; fleeing breaks past the arch with the alarm raised.
+*label ba_fm_bridge_fight
+*set scenery_combat_place "overworld_hilly_road"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky true
+*set combat_opens_engaged false
+*set combat_no_morale false
+*set combat_no_flee false
+*set combat_enemy_advantage false
+*set combat_leader_slot 1
+*set combat_lib_1 "maceman"
+*set combat_enemy_name_override "Half-Orc Maceman"
+*set combat_enemy_epithet_override "the half-orc"
+*set combat_enemy_hp_override 16
+*set combat_enemy_ac_override 12
+*set combat_enemy_range 1
+*set combat_lib_2 "slinger"
+*set combat_enemy2_name_override "Bridge Slinger"
+*set combat_enemy2_epithet_override "the slinger"
+*set combat_enemy2_hp_override 11
+*set combat_enemy2_ac_override 11
+*set combat_enemy2_range 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*set scenery_subplace "overworld_hilly_road"
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "Lester Pym's bridge crew"
+  *set death_location_name "The Langston Road"
+  *goto_scene death death_screen
+*if (not(combat_outcome = "victory"))
+  *goto ba_fm_break_past
+*set ba_fm_bridge_cleared true
+*set ba_fm_carter_freed true
+The half-orc drops hard across the broken cart wheel and the man with the sling throws it down and bolts into the scrub. Down in the ditch, the young driver blinks up at you as you slice the rope off his wrists.
+
+"Thought they were keeping me and my Barolo wine there till noon," he breathes, rubbing feeling back into his hands. "Thank the gods you came down the road."
+*page_break Move up the lane toward the barn…
+*goto ba_fm_barn_approach
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 3: THE OLD WINE BARN (night)
+*comment The approach is a breather page outside any fight: potions, bandages and sidebar spells work here.
+*comment Inside: the con (Sleight of Hand / Stealth, or Prestidigitation), calling Pym out (Persuasion / Intimidation DC 14),
+*comment force, or Pym's offer (only while the barn is not warned). ba_fm_knows_flaw gives Advantage on exposing the casks,
+*comment ba_fm_knows_kestner_debt on turning Kestner's crew; pushing Pym's pouch back also gives Advantage on the call-out.
+*comment ba_fm_enemy_adv opens the barn fight with the crew moving first.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_fm_barn_approach
+*set scenery_subplace "overworld_hilly_road"
+*set minutes_to_pass 10
+*set time_advance_call_id "ba_fm_barn_lane"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+[b]◈ THE LANGSTON ROAD[/b]
+*line_break
+Fifty paces up the lane stands the old wine barn, yellow lantern light spilling through its half-open cart doors and high loft shutters. The yard in front of it is churned to red clay under the cart ruts. Inside, voices rise and fall over the clink of wine cups.
+*if (ba_fm_bridge_cleared)
+  Down the slope, the stone bridge lies quiet. Nobody is left on it to run ahead and warn them.
+*if (ba_fm_alarm)
+  Somewhere down the lane, boots pound on the cart track. Whoever ran from the bridge is still coming, and the men inside will know you're coming soon.
+*if (ba_fm_carter_freed)
+  Beside you in the long grass, the young driver catches his breath and points toward a low timber hatch tucked into the stone side wall. "I know this old barn from two seasons back," he whispers. "There's a cellar barrel chute there that comes right up under the press floor. And if you need a second pair of hands at the door, I can grab something heavy and stand with you."
+*choice
+  *if (ba_fm_carter_freed)
+    # Ask the driver to back you up if steel comes out.
+      *set ba_fm_carter_ally true
+      "Find something heavy and stay by the side door until you hear trouble," you tell him quietly. "Don't rush in ahead of me."
+
+      He pulls a heavy ash stake from a pile of fence rails by the ditch, tests its balance, and gives a tight nod. "I owe them for my ribs. I'm right behind you."
+      *page_break Approach the barn…
+      *goto ba_fm_barn
+  *if (ba_fm_carter_freed)
+    # Send the driver back to Barolo and approach the barn.
+      *goto ba_fm_barn
+  *if (not(ba_fm_carter_freed))
+    # Move up to the barn.
+      *goto ba_fm_barn
+
+*label ba_fm_barn
+*set scenery_subplace "barolo_wine_barn"
+*set ba_fm_stage 3
+*set met_lester_pym true
+*set met_derrick_kestner true
+[b]◈ THE OLD WINE BARN[/b]
+*line_break
+Inside the wide stone barn, twelve fresh oak barrels stand racked beneath a timber loft, each head burned with House Durnell's wheel-and-vine mark. Near the center, a squat iron brazier glows dull red, holding a long iron branding tool hot in the coals beside an open leather buying book and a small wooden strongbox.
+
+Standing beside a tasting barrel is a lean human in his mid-forties with pale narrow features, thinning sandy hair parted flat, restless hazel eyes, and two silver rings on his fingers. He pours wine from an earthenware pitcher into a polished pewter cup for a composed middle-aged elf woman wearing a tailored dark blue riding coat.
+*if (ba_sc_buyer_present)
+  You know that lean face. It's the buyer from the mule cart behind Durnell's vines.
+
+Watching from the cart door is a heavy-shouldered human in his late thirties with cropped dark hair, a twice-broken nose, scarred knuckles, and a warhammer hanging at his hip over battered studded leather. A scarred human with a handaxe in his belt stands near the stairs, and a third, holding a leather sling, crouches in the loft above.
+*if (ba_fm_carter_ally)
+  Out of sight by the side door, the young driver waits with his ash stake.
+
+"You'll taste the chalk of the Barolo hills in that first cup, my lady," the lean dealer says smoothly. "Straight out of Cellan Durnell's own vault, twelve casks ready to load for Dunmow at first light."
+
+The elf woman turns the cup slowly in her fingers. "We'll see, Master Pym."
+
+*if (ba_fm_alarm)
+  At the doorway, the broken-nosed man snaps his head up toward the sound of boots on gravel. "We've got company, Lester!" Pym whips around. "Hold that door, Kestner, don't let anyone spoil this!"
+*elseif (ba_fm_kestner_named)
+  Broken nose, scarred knuckles, a warhammer at his hip: Odalie's Derrick Kestner. He leans against the doorpost with one hand near his warhammer, eyeing Lester Pym's strongbox with obvious impatience.
+*else
+  "Keep your eyes on the yard, Kestner," Lester Pym murmurs sideways to the doorman. "The lady is about to sign."
+
+*if ((ba_sc_bribe_taken) and (not(ba_fm_alarm)))
+  Three silver marks out of Pym's purse already bought your silence behind Durnell's vines. A man who pays for quiet once will likely pay for it again, if you catch his eye before the elf woman drinks.
+*goto ba_fm_barn_menu
+
+*label ba_fm_barn_menu
+*set scenery_subplace "barolo_wine_barn"
+*choice
+  # Sabotage the tasting or slip the proof to the Dunmow buyer.
+    *goto ba_fm_climax_con
+  # Step into the lamplight and call Pym out.@{show_stat_hints  [Persuasion / Intimidation DC 14]|}
+    *goto ba_fm_climax_turn_roll
+  # Go straight in and take the barn by force.
+    *set ba_fm_enemy_adv false
+    *goto ba_fm_barn_fight
+  *if (not(ba_fm_alarm))
+    # Catch Pym's eye and ask what your silence is worth.
+      *goto ba_fm_climax_bribe
+
+*comment ── The con ──
+*label ba_fm_climax_con
+*gosub_scene dungeon dg_spell_source "prestidigitation" "Prestidigitation" 0 "cantrip"
+*temp fm_can_pr dg_ss_can
+*temp fm_tag_pr dg_ss_tag
+*if (ba_fm_carter_freed)
+  You slip round to the low timber barrel chute the young driver showed you, ducking into the cool dark vault directly beneath the tasting floor where the mash vats sit.
+*elseif (ba_fm_alarm)
+  Every eye in the barn is on the front doors now, which leaves the racks along the wall unwatched.
+*else
+  You keep low behind the stacked barrels along the shadowed wall, gauging the reach to the tasting table, the hot brazier, and Pym's open buying book.
+*choice
+  # Sour the pitcher or plant the iron and book.@{show_stat_hints  [Sleight of Hand / Stealth DC 14]|}
+    *goto ba_fm_con_roll
+  *if (fm_can_pr)
+    # Turn the tasting pitcher sour unseen. [${fm_tag_pr}]
+      *goto ba_fm_con_presti
+  # Ease back out of sight and weigh your other choices.
+    You ease back into the shadows by the door. Nobody inside has looked your way.
+    *goto ba_fm_barn_menu
+
+*label ba_fm_con_roll
+*if (ba_fm_knows_flaw)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 14 "sleight_of_hand" "" "stealth" "" "" ""
+*set minutes_to_pass 10
+*set time_advance_call_id "ba_fm_con"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (check_success)
+  *goto ba_fm_con_pass
+*goto ba_fm_con_fail
+
+*label ba_fm_con_presti
+*gosub_scene dungeon dg_spell_source "prestidigitation" "Prestidigitation" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "prestidigitation"
+*set ba_fm_used_presti true
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_con"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (ba_fm_carter_freed)
+  From the dark beneath the press floor, you trace the silent snap of Prestidigitation up through a gap in the boards toward the open earthenware pitcher on the tasting barrel.
+*else
+  From ten paces back in the shadow of the barrels, you trace the silent snap of Prestidigitation toward the open earthenware pitcher on the tasting barrel.
+
+No flame flickers and no hand moves near the table, yet a sharp, foul tang of boiled vinegar and rotten skins settles straight through the wine.
+
+The Dunmow merchant lifts her pewter cup, takes one measured sip, and stops cold. Her eyes narrow as she spits cleanly onto the straw. "What in the name of the gods is this, Pym? Did you pour this out of a dirty stable jug?"
+
+Pym's face goes white. "My lady, a bad cork, a dirty pitcher! Let me tap a fresh barrel..."
+*choice
+  *if (ba_fm_knows_flaw)
+    # Step out and point to the chipped leaf on the casks' brand.
+      *goto ba_fm_con_pass
+  *if (not(ba_fm_knows_flaw))
+    # Step out and press her to check the buying book now.@{show_stat_hints  [Persuasion / Insight DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "insight" "" "" ""
+      *if (check_success)
+        *goto ba_fm_con_pass
+      *goto ba_fm_con_fail
+
+*label ba_fm_con_pass
+*set ba_fm_has_iron true
+*set ba_fm_has_book true
+*if (ba_fm_carter_freed)
+  You ease the chute hatch up behind the racks and climb out onto the press floor.
+
+*if (ba_fm_knows_flaw)
+  You step cleanly into the lantern light, tap the top leaf of the brand on the nearest cask, and lift Pym's open buying book onto the table before the Dunmow buyer.
+
+  *if (ba_fm_used_presti)
+    "Skip the fresh cask. That leaf is chipped, and so is the tool glowing by the tasting barrel. Read what he wrote: valley wine darkened with elderberry mash."
+  *else
+    "Before you drink, my lady, see the nick in that leaf? It matches the iron he's heating. The rest is in his own hand: thin valley stock darkened with elderberry mash."
+*elseif (ba_fm_used_presti)
+  You step out of the shadows and set Pym's open accounts beside the coals while the Dunmow buyer is still wiping her mouth.
+
+  "Don't wait for another cask. Check what he's heating over there, then read what he paid for this vintage."
+*else
+  You slip a fistful of raw sour mash into the tasting pitcher and lay his open accounts by the hot iron before the Dunmow buyer drinks.
+
+  "Before you sign anything, see what's glowing in his brazier, and what he wrote on that page about where this wine came from."
+
+*if (ba_fm_used_presti)
+  The elf woman sets her cup down hard on the barrel head, lifts her lantern to the smoking brand, and turns a leaf of the book.
+*else
+  The elf woman takes one sip anyway, spits it onto the straw, holds her lantern to the glowing iron, and reads.
+
+Her voice drops ice-cold. "Forged Barolo marks, cheap mash, and a stolen house brand. Keep your twelve barrels of swill, Pym. By noon tomorrow every wine house between Langston and Dunmow will know your name."
+
+She turns on her heel and strides out to her waiting carriage without a backward glance.
+
+Lester Pym lunges after her, stammering excuses, until Kestner steps squarely into his path. Kestner kicks open Pym's wooden strongbox with a heavy boot, glances at the two lone silver marks inside, and pulls a crumpled paper debt slip from his coat.
+
+"No Dunmow gold," Kestner says flatly, tearing the slip in two and tossing it into the brazier. "Boys, grab your gear. We're not bleeding in a ditch for a broke cheat."
+
+Within a minute Kestner and his crew are gone into the night, leaving Pym pale and empty-handed while you quench the forged branding iron in a water bucket and tuck his buying book under your arm.
+*page_break Head back to Barolo before dawn…
+*goto ba_fm_end_public
+
+*label ba_fm_con_fail
+*set ba_fm_enemy_adv true
+Your hand brushes the edge of the barrel head a heartbeat too slow. Beside the doorpost, Kestner's eyes lock straight onto your sleeve.
+
+"Behind the racks!" Kestner barks, drawing his warhammer in one practiced swing. "Drop him before the buyer bolts!"
+
+The Dunmow merchant cries out and rushes for the open cart door as Kestner's men close in from the stairs and the loft.
+*page_break Defend yourself…
+*goto ba_fm_barn_fight
+
+*comment ── Calling Pym out ──
+*label ba_fm_climax_turn_roll
+*if ((ba_fm_knows_kestner_debt) or (ba_fm_bribe_refused))
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 14 "persuasion" "" "intimidation" "" "" ""
+*temp fm_boon_thaum (roll_boon_used = "thaumaturgy")
+*set minutes_to_pass 10
+*set time_advance_call_id "ba_fm_turn"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (check_success)
+  *goto ba_fm_climax_turn
+*goto ba_fm_climax_turn_fail
+
+*label ba_fm_climax_turn
+*set ba_fm_has_iron true
+*set ba_fm_has_book true
+*if (ba_fm_bribe_refused)
+  You push Pym's pouch back against his chest hard enough to make the coins clink, and walk past him into the lamplight.
+*else
+  You step straight into the ring of lantern light, planting your feet between the brazier and the cart door.
+
+*if (fm_boon_thaum)
+  Your voice rolls off the stone rafters twice as deep as natural, rattling the pewter cups on the barrel head.
+*if (ba_fm_knows_kestner_debt)
+  "Before you pour another drop, Lester, tell Kestner how much real silver is sitting in that strongbox," you call out clearly. "He's holding paper slips while you try to pass off watered valley wine under a forged House Durnell brand."
+*else
+  "Before you sign anything, lady, check the hot branding iron sitting in his coals," you call out clearly. "Then ask him why a man selling Durnell's own wine needs Durnell's brand."
+
+The elf merchant freezes with the pewter cup an inch from her lips, glancing straight at the glowing iron in the charcoal brazier, then at the frantic sweat breaking across Pym's brow.
+
+"Shut him up, Kestner!" Pym snaps shrilly. "I'm paying you to hold this door!"
+
+Kestner does not draw his hammer. Instead, he walks two slow paces past Pym, flips the latch on the wooden strongbox with the spike of his warhammer, and stares down at two lonely silver marks and a stack of blank debt slips.
+
+"You told me the buyer had already paid half down," Kestner says in a dead, quiet voice.
+
+"She is about to!" Pym pleads, grabbing Kestner's sleeve.
+
+Kestner shrugs his hand off like wet mud and looks at the Dunmow buyer, who is already buttoning her dark blue coat. "Looks like your sale just died, Lester. Boys, pack up. I don't fight for paper."
+
+The Dunmow merchant gives Pym one contemptuous look and walks out to her carriage, leaving Pym white-faced and alone as Kestner's men file out the cart door. You cool the forged branding iron in a water tub and lift the buying book off the barrel head.
+*page_break Walk back to Barolo before dawn…
+*goto ba_fm_end_public
+
+*label ba_fm_climax_turn_fail
+*set ba_fm_enemy_adv false
+*if (ba_fm_bribe_refused)
+  You push Pym's pouch back against his chest hard enough to make the coins clink, and walk past him into the lamplight. You point from the glowing brazier to his strongbox and call him out across the barn floor.
+*else
+  You step into the lamplight and call Pym out across the barn floor, pointing toward the glowing brazier and his strongbox.
+
+Pym barely flinches before barking back, "A drunken road thief trying to rob the buyer! Kill him, Kestner, and I'll add a crown on top!"
+
+Kestner's jaw hardens. With his crew watching from the loft and the stairs, he cannot back down now. He swings his heavy warhammer off his hip and steps forward. "Wrong room to make a speech, friend. Take him!"
+
+The Dunmow buyer gasps and flees out the cart door into the dark as steel clears leather.
+*page_break Fight Kestner's crew…
+*goto ba_fm_barn_fight
+
+*comment ── Pym's offer (not while the barn is warned). The silver itself is paid on the ending page (ba_fm_end_bribe). ──
+*label ba_fm_climax_bribe
+*set minutes_to_pass 5
+*set time_advance_call_id "ba_fm_bribe"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*temp fm_pym_knows_you ((ba_sc_bribe_taken) and (ba_sc_buyer_present))
+*if (fm_pym_knows_you)
+  Lester Pym knows your face the instant you step into the lamplight, and his smooth smile returns at once. He lays two fingers on Kestner's arm before the hammer can come up, breathes a word in his ear that the elf woman cannot hear, then tips his head toward the shadowed corner by the wagon rack.
+*else
+  You step into the lamplight just long enough to catch Pym's eye, then tip your head toward the shadowed corner by the wagon rack. His smile stays fixed for the elf woman, but his eyes flick to his strongbox, to the elf woman's cup, to Kestner's hammer, and back to you. You can see him work out what blood on this floor would cost him. "Keep the lady's cup full, Kestner," he murmurs, and follows you over.
+
+You keep your ${weapon_prose} still. Out of the Dunmow buyer's hearing, Pym glances once over his shoulder at Kestner and dips into an inner coat pocket, nowhere near the strongbox.
+
+"Eight bright silver marks," Pym says under his breath, pressing a heavy leather pouch straight into your palm.
+*if (fm_pym_knows_you)
+  "Whatever Durnell or the village is paying you this time, this is more."
+*else
+  "Whoever sent you, Durnell or the village, this is more than they'll pay."
+
+"Walk up the hill, tell them the barn was empty and the road crew cleared off before you got there. Tomorrow I'm on the road west and everyone keeps their skin."
+*choice
+  # Pocket the pouch and walk away. [8 Silver Marks]
+    You weigh the pouch once in your palm, tuck it away, and step back out into the dark while Pym returns smoothly to his pouring.
+    *page_break Walk back to Barolo before dawn…
+    *goto ba_fm_end_bribe
+  # Refuse the money and call him out in front of the buyer.@{show_stat_hints  [Persuasion / Intimidation DC 14]|}
+    *set ba_fm_bribe_refused true
+    *goto ba_fm_climax_turn_roll
+  # Shove the purse away and draw steel.
+    *set ba_fm_bribe_refused true
+    *set ba_fm_enemy_adv true
+    You shove the purse against Pym's chest and square up to him.
+
+    Pym stumbles back between the barrels. "Kestner! This one won't be bought!" Kestner already has his warhammer off his hip, and his men come down from the stairs and the loft. Behind them, the elf woman drops her cup and hurries for the cart door.
+    *page_break Defend yourself…
+    *goto ba_fm_barn_fight
+
+*comment ── The barn fight (lethal for the player; Kestner is slot 1, the leader and the only non-lethal slot: dropping him breaks the crew).
+*comment Slot 2 the road tough at the stairs, slot 3 the lookout in the loft (high ground), slot 4 the bridge guard on round 2 when the barn was warned.
+*comment The driver fights beside you if you asked him to (ba_fm_carter_ally). Indoors: the barrel racks are cover, the brazier is a fire patch, the loft is high ground.
+*label ba_fm_barn_fight
+*set scenery_combat_place "barolo_wine_barn"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky false
+*set combat_opens_engaged false
+*set combat_no_morale false
+*set combat_no_flee false
+*set combat_enemy_advantage ba_fm_enemy_adv
+*set combat_leader_slot 1
+*set combat_nonlethal_slot 1
+*set combat_lib_1 "maceman"
+*set combat_enemy_name_override "Derrick Kestner"
+*set combat_enemy_epithet_override "Kestner"
+*set combat_enemy_hp_override 26
+*set combat_enemy_ac_override 14
+*set combat_enemy_atk_override 5
+*set combat_enemy_range 1
+*set combat_lib_2 "axeman"
+*set combat_enemy2_name_override "Road Tough"
+*set combat_enemy2_epithet_override "the road tough"
+*set combat_enemy2_hp_override 15
+*set combat_enemy2_ac_override 12
+*set combat_enemy2_atk_override 4
+*set combat_enemy2_range 1
+*set combat_lib_3 "slinger"
+*set combat_enemy3_name_override "Loft Lookout"
+*set combat_enemy3_epithet_override "the lookout"
+*set combat_enemy3_hp_override 11
+*set combat_enemy3_ac_override 11
+*set combat_enemy3_atk_override 4
+*set combat_enemy3_range 2
+*if (ba_fm_alarm)
+  *set combat_lib_4 "maceman"
+  *set combat_enemy4_name_override "Bridge Guard"
+  *set combat_enemy4_epithet_override "the half-orc from the bridge"
+  *set combat_enemy4_hp_override 14
+  *set combat_enemy4_ac_override 12
+  *set combat_enemy4_range 1
+  *set combat_enemy4_arrives 2
+  *set combat_enemy4_arrive_line "The half-orc from the bridge shoulders through the cart door, breathing hard, mace already swinging."
+*set combat_ally_count 0
+*if (ba_fm_carter_ally)
+  *set combat_ally_count 1
+  *set combat_ally_lib_1 "guard"
+  *set combat_ally1_name_override "Young Driver"
+  *set combat_ally1_epithet_override "the driver"
+  *set combat_ally1_hp_override 16
+  *set combat_ally1_ac_override 12
+  *set combat_ally1_atk_override 4
+  *set combat_ally1_range 1
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_position 4
+*set combat_terrain1_type "cover"
+*set combat_terrain1_capacity 2
+*set combat_terrain2_position 5
+*set combat_terrain2_type "high_ground"
+*set combat_terrain2_capacity 1
+*set combat_terrain3_position 3
+*set combat_terrain3_type "fire"
+*set combat_terrain3_capacity 1
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*set scenery_subplace "barolo_wine_barn"
+*set ba_fm_enemy_adv false
+*set ba_fm_driver_down false
+*if ((ba_fm_carter_ally) and (combat_ally1_hp <= 0))
+  *set ba_fm_driver_down true
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "Derrick Kestner's crew"
+  *set death_location_name "The Old Wine Barn"
+  *goto_scene death death_screen
+*if (not(combat_outcome = "victory"))
+  *goto ba_fm_fled_barn
+*goto ba_fm_barn_after
+
+*label ba_fm_fled_barn
+*set scenery_subplace "overworld_hilly_road"
+You duck beneath a heavy swing, kick over a stack of empty staves to buy two heartbeats, and bolt out the open cart door into the dark hills. Behind you, Kestner shouts orders to bar the yard and hold the bridge until morning. You have neither the branding iron nor the buying book.
+*page_break Walk back to Barolo empty-handed…
+*goto ba_fm_end_failed
+
+*label ba_fm_barn_after
+*set ba_fm_kestner_beaten true
+*set ba_fm_has_iron true
+*set ba_fm_has_book true
+*set minutes_to_pass 10
+*set time_advance_call_id "ba_fm_barn_after"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+Kestner crashes heavily across the floorboards beside the charcoal brazier, his warhammer sliding out of reach.
+*if (combat_result3_outcome = "down")
+  Up in the loft, the lookout lies sprawled across the boards beside his sling.
+*else
+  Up in the loft, the man with the sling drops it and scrambles out the loft shutter into the night.
+*if (combat_result2_outcome = "down")
+  The scarred man lies where he fell at the foot of the stairs.
+*else
+  The scarred man by the stairs backs out into the yard with both palms raised.
+
+Behind the tasting rack, Lester Pym drops to his knees beside his overturned strongbox, trembling and holding up both ringed hands. "Don't kill me! Take the brand, take the book, take whatever's in the box! Just let me walk out of here!"
+
+Outside, the sound of carriage wheels fades rapidly into the night as the Dunmow merchant makes her escape.
+*if (ba_fm_alarm)
+  *if (combat_result4_outcome = "down")
+    The half-orc from the bridge lies still across the threshold.
+  *else
+    The half-orc from the bridge limps out into the night, clutching his arm.
+*if (ba_fm_driver_down)
+  Against the side wall, the young driver groans and pushes himself up onto one elbow, bloodied but breathing.
+*elseif (ba_fm_carter_ally)
+  Against the side wall, the young driver lowers his ash stake, breathing hard.
+
+You cool the forged House Durnell branding iron in a water bucket, pocket Pym's buying book, and knock the plugs out of the fake barrels so nothing sells at dawn.
+*choice
+  # Tie Pym up and leave him at the gate for Langston's patrol.
+    *set ba_fm_pym_fate "patrol"
+    You bind Lester Pym's wrists tight with a length of cart cord and sit him down by the barn gate where the first riders of the morning will find him, a torn page of his own buying book tucked inside his collar so whoever takes him in has the whole case in hand.
+    *page_break Head back to Barolo at first light…
+    *goto ba_fm_end_force
+  # Smash the forged iron flat and drive Pym off the road broke.
+    *set ba_fm_pym_fate "broke"
+    You hammer the cooled brand flat against a stone block until the forged leaf is unrecognizable, then jerk your chin toward the lane. "Run, Lester. If you show your face in Barolo or Langston again, nobody will bother talking."
+
+    Pym scrambles to his feet without looking back and stumbles away into the night, broke and finished on the Vale wine roads.
+    *page_break Head back to Barolo at first light…
+    *goto ba_fm_end_force
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ENDINGS (ba_fm_ending). Each runs the clock on to 07:00 the next morning (ba_fm_to_morning), pays behind
+*comment ba_fm_reward_claimed, and sets ba_fm_finished and stage 5.
+*comment   ruined_public  the con or the call-out: Durnell 7 marks + a cask or 1 mark; Hobart 5 marks and the yard reopened; +1 Heroic Inspiration
+*comment   cleared_force  the barn fight won: Durnell 7 marks, Hobart 5 marks
+*comment   sold_out       Pym's 8 marks taken; Durnell Yard barred
+*comment   failed         fled the barn, or came back after the offer lapsed (ba_fm_end_late); Durnell Yard barred
+*comment ba_fm_success (the level-up count) is set by ruined_public and cleared_force only.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment Runs the clock on to 07:00 the next morning (or this morning, before 07:00). One advance; call it once per ending page.
+*label ba_fm_to_morning
+*temp fm_mins 0
+*if (clock_hour < 7)
+  *set fm_mins (((7 - clock_hour) * 60) - clock_minute)
+*else
+  *set fm_mins ((((24 - clock_hour) + 7) * 60) - clock_minute)
+*if (fm_mins > 0)
+  *set minutes_to_pass fm_mins
+  *set time_advance_call_id "ba_fm_to_morning"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+*return
+
+*comment The driver's fate, for the endings where the barn was won.
+*label ba_fm_driver_won
+*if (ba_fm_driver_down)
+  The young carter walks back with you, his ribs bound with your spare cloth, and swears he's had worse falls off a hay cart.
+*elseif (ba_fm_carter_ally)
+  *if (ba_fm_ending = "cleared_force")
+    The lad's ash stake came back from the barn split down the middle, and he tells the story to anyone who will stand still.
+  *else
+    The young driver tells anyone who will listen that he stood at the barn's side door with an ash stake, and never had to use it.
+*elseif (ba_fm_carter_freed)
+  The driver you cut loose at the bridge is already back in Barolo, rubbing rope marks off his wrists.
+*else
+  When the crew scattered, they left the held driver in the ditch. He walks into Barolo an hour after you, cold and furious but whole.
+*return
+
+*label ba_fm_end_public
+*set ba_fm_ending "ruined_public"
+*set ba_fm_stage 5
+*set ba_fm_finished true
+*gosub ba_fm_to_morning
+*temp fm_pay 70
+*if (ba_fm_patron = "hobart")
+  *set fm_pay 50
+*if (not(ba_fm_reward_claimed))
+  *set ba_fm_reward_claimed true
+  *set ba_fm_success true
+  *if (ba_fm_patron = "hobart")
+    *set ba_fm_yard_reopened true
+    *set ba_durnell_open true
+  *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+    *set currency_add_amount fm_pay
+    *gosub_scene economy currency_add
+    *set currency_txn_locked true
+    *set locked_currency_txn_page_id page_id
+  *gosub_scene character_progression refresh_level_up_progress
+*if (ba_fm_patron = "durnell")
+  *set scenery_subplace "barolo_durnell_yard"
+  [b]◈ DURNELL YARD[/b]
+  *line_break
+  Morning light breaks over Durnell Yard as you lay the cooled forged branding iron and Lester Pym's buying book onto Cellan's workbench. When you finish telling how the Dunmow merchant walked out on Pym and how Kestner's crew left the barn without a fight, Cellan lets out a booming laugh that rattles the barn rafters.
+
+  "My real wagons rolled past that stone bridge an hour ago, and Margot has a runner on the road to the Dunmow merchant's inn in Langston," Cellan says, clapping your arm hard. "Once she hears what Pym tried, she'll want to taste the real thing. You didn't just save our shipment, ${name}, you may have handed House Durnell her contract."
+  *if (ba_fm_knows_loan)
+
+    Margot catches your eye from beside the barrels and gives a quiet, grateful nod. With the morning delivery safe, her father's Langston loan is covered without anyone on the hill ever learning how close the yard came to the edge.
+
+  Cellan counts seven bright silver marks into your palm. "And take a bonus for keeping it clean. Either roll a full cask of our good reserve wine onto your shoulder, or take one extra silver mark if your pack is already heavy."
+*else
+  *set scenery_subplace "barolo_village_heads_hall"
+  [b]◈ THE VILLAGE HEAD'S HALL[/b]
+  *line_break
+  Morning light filters through the study window as you lay the cooled forged branding iron and Pym's buying book across Hobart Thring's desk. Hobart reads the open page through his spectacles, then looks up with rare warmth.
+
+  "The bridge is clear, Barolo's wine carts rolled through before sunrise, and once the Dunmow buyer hears what Pym tried, she'll want honest Barolo casks," Hobart says, counting five silver marks out of the village chest into your hand. "Even Cellan Durnell stopped by my door ten minutes ago and grumbled that he owed you an open gate after all."
+
+*if (ba_fm_bridge_cleared)
+  Word of the fight at the stone bridge has reached Barolo ahead of you.
+*gosub ba_fm_driver_won
+
+*if (ba_fm_patron = "durnell")
+  [b][💰 Received: 7 Silver Marks][/b]
+*else
+  [b][💰 Received: 5 Silver Marks][/b]
+  *line_break
+  [b][🔓 Durnell Yard is open to you again][/b]
+*gosub_scene dice_engine heroic_award_footer "ba_fm_public"
+*if (ba_fm_patron = "durnell")
+  *choice
+    *disable_reuse # Take the wine cask as your bonus. [20 lb]
+      *if (not(ba_fm_bonus_taken))
+        *set ba_fm_bonus_taken true
+        *gosub_scene equipment grant_gear "wine" 1
+      "I'll take the wine," you say, hoisting the hooped oak cask onto your shoulder. "Good Barolo reserve is always worth carrying."
+
+      Cellan grins and taps the bung tight. "Drink it or sell it in Port Valen, ${name}. Our gate is open to you anytime."
+
+      [b][🍷 Received: Wine Cask][/b]
+      *page_break Walk back to the Vineyard Roads…
+      *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+    *disable_reuse # Take one extra silver mark instead.
+      *if (not(ba_fm_bonus_taken))
+        *set ba_fm_bonus_taken true
+        *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+          *set currency_add_amount 10
+          *gosub_scene economy currency_add
+          *set currency_txn_locked true
+          *set locked_currency_txn_page_id page_id
+      "My pack's heavy enough on these hills," you tell him. "I'll take the extra silver mark."
+
+      Cellan chuckles and flicks one more bright silver mark into your palm. "Smart. Our gate is open to you anytime, ${name}."
+
+      [b][💰 Received: 1 Silver Mark][/b]
+      *page_break Walk back to the Vineyard Roads…
+      *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+*page_break Step back out to the village street…
+*goto_scene Langston/barolo/barolo ba_return
+
+*label ba_fm_end_force
+*set ba_fm_ending "cleared_force"
+*set ba_fm_stage 5
+*set ba_fm_finished true
+*gosub ba_fm_to_morning
+*temp fm_pay 70
+*if (ba_fm_patron = "hobart")
+  *set fm_pay 50
+*if (not(ba_fm_reward_claimed))
+  *set ba_fm_reward_claimed true
+  *set ba_fm_success true
+  *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+    *set currency_add_amount fm_pay
+    *gosub_scene economy currency_add
+    *set currency_txn_locked true
+    *set locked_currency_txn_page_id page_id
+  *gosub_scene character_progression refresh_level_up_progress
+*if (ba_fm_patron = "durnell")
+  *set scenery_subplace "barolo_durnell_yard"
+  [b]◈ DURNELL YARD[/b]
+  *line_break
+  Morning finds Cellan and Margot waiting by the loading skids as you set the forged branding iron and Pym's buying book on a barrel head. Cellan turns the brand over in his hands and lets out a rough breath as you give him the plain account of the fight.
+
+  "Road's clear and my wagons just passed the bridge," Cellan says, counting seven silver marks into your palm. "My Langston order is safe, and you earned every copper. Shame the Dunmow buyer bolted when steel came out, though."
+
+  Beside him, Margot wraps the false brand in sacking, her brow creased. "Langston's watch will ask hard questions about bloodshed three miles outside town," she says quietly. "The Veyres and Hobart Thring won't warm to House Durnell faster over blood on the Langston road. Still, you kept your word, ${name}."
+*else
+  *set scenery_subplace "barolo_village_heads_hall"
+  [b]◈ THE VILLAGE HEAD'S HALL[/b]
+  *line_break
+  Morning breaks grey over the hall as you lay the forged branding iron and Pym's buying book on Hobart Thring's blotter. He listens carefully to the account of the barn fight, dipping his pen twice to write down Kestner's name.
+
+  "The bridge is open and our growers' carts got through," Hobart says, counting five silver marks out of the village chest. "The Dunmow buyer fled, and Langston's bailiffs will come asking questions before week's end, yet you did what the village paid you to do."
+
+*if (ba_fm_pym_fate = "patrol")
+  A Langston patrol rider passes through the arch at mid-morning with Lester Pym roped behind his saddle.
+*elseif (ba_fm_pym_fate = "broke")
+  Nobody on the Langston road has seen Lester Pym since he ran from the barn.
+*if (ba_fm_bridge_cleared)
+  Word of the fight at the stone bridge has reached Barolo ahead of you.
+*gosub ba_fm_driver_won
+
+*if (ba_fm_patron = "durnell")
+  [b][💰 Received: 7 Silver Marks][/b]
+  *page_break Walk back to the Vineyard Roads…
+  *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+[b][💰 Received: 5 Silver Marks][/b]
+*page_break Step back out to the village street…
+*goto_scene Langston/barolo/barolo ba_return
+
+*label ba_fm_end_bribe
+*set scenery_subplace "barolo"
+*set ba_fm_ending "sold_out"
+*set ba_fm_stage 5
+*set ba_fm_finished true
+*set ba_fm_yard_barred true
+*set ba_durnell_open false
+*gosub ba_fm_to_morning
+*if (not(ba_fm_reward_claimed))
+  *set ba_fm_reward_claimed true
+  *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+    *set currency_add_amount 80
+    *gosub_scene economy currency_add
+    *set currency_txn_locked true
+    *set locked_currency_txn_page_id page_id
+[b]◈ BAROLO[/b]
+*line_break
+You reach Barolo's arch as grey morning lifts over the terraces and report smoothly that the old barn stood empty and the road crew had already vanished before you arrived.
+
+By mid-afternoon, the truth rides back from Langston faster than any wagon. Twelve casks of sour valley wine, dyed with berries and bearing House Durnell's burned mark, were sold and poured before Barolo's delayed carts reached the town square. Three Langston inns reject Cellan's genuine load on the spot. By dusk, word runs up the hill that Cellan Durnell had to sell two freight teams to cover his Langston loan, Durnell Yard's heavy timber gate slams shut against you for good, and growers at Barolo Market curse falling prices for weeks.
+
+*if (ba_fm_bridge_cleared)
+  Nobody asks yet how a barn could stand empty while its bridge crew lay beaten on the road.
+*if (ba_fm_carter_ally)
+  The young driver waited at the side door the whole time. He saw you walk out with Pym's pouch, and now he won't meet your eye.
+*elseif (not(ba_fm_carter_freed))
+  Around noon, the Durnell driver the crew held at the bridge limps home with rope marks on his wrists.
+
+[b][💰 Kept: Pym's 8 Silver Marks][/b]
+*line_break
+[b][🔒 Durnell Yard is shut to you][/b]
+*page_break Step out onto the village street…
+*goto_scene Langston/barolo/barolo ba_return
+
+*label ba_fm_end_failed
+*set scenery_subplace "barolo"
+*set ba_fm_ending "failed"
+*set ba_fm_stage 5
+*set ba_fm_finished true
+*set ba_fm_yard_barred true
+*set ba_durnell_open false
+*gosub ba_fm_to_morning
+[b]◈ BAROLO[/b]
+*line_break
+You reach Barolo as morning breaks over the terraced hills, empty-handed and bruised. By noon the news comes up the Langston road: Kestner's crew held the stone bridge until sunrise, Pym sold his twelve fake barrels before Barolo's genuine wagons reached town, and nobody has seen him since.
+
+*if (ba_fm_patron = "durnell")
+  Cellan Durnell hears you out in cold silence, snaps his leather purse shut without paying a copper, and orders his men to bar the timber gate behind you.
+*else
+  Hobart Thring closes his day book without opening the village chest. "Not a copper for an empty hand, ${name}," he says flatly. "Barolo will have to send a slow petition to Langston Hall and swallow the loss."
+
+*if (ba_fm_bridge_cleared)
+  Clearing the crossing bought nothing. With the barn still in Pym's hands, his crew was back on it within the hour.
+*if (ba_fm_driver_down)
+  The young carter limps the last mile with an arm over your shoulder, his ribs strapped with your spare cloth.
+*elseif (ba_fm_carter_ally)
+  The young driver ran from the barn beside you, and limps the last mile with an arm over your shoulder.
+*elseif (ba_fm_carter_freed)
+  The lad you cut loose on the road made it home ahead of you, at least.
+*else
+  Around noon, the Durnell driver the crew held at the bridge limps home with rope marks on his wrists.
+
+[b][🔒 Durnell Yard is shut to you][/b]
+*page_break Step out onto the village street…
+*goto_scene Langston/barolo/barolo ba_return
+
+*comment The offer lapsed: the player came back at dusk or later, or on a later day.
+*label ba_fm_end_late
+*set scenery_subplace "barolo"
+*set ba_fm_ending "failed"
+*set ba_fm_stage 5
+*set ba_fm_finished true
+*set ba_fm_yard_barred true
+*set ba_durnell_open false
+*temp fm_overnight (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
+*if (fm_overnight)
+  *gosub ba_fm_to_morning
+[b]◈ BAROLO[/b]
+*line_break
+*if (fm_overnight)
+  By the next morning the news comes up the Langston road: Kestner's crew held the stone bridge until sunrise, and Pym sold his twelve fake barrels before Barolo's genuine wagons reached town.
+*else
+  The news has already come up the Langston road: Kestner's crew held the stone bridge until sunrise, and Pym sold his twelve fake barrels before Barolo's genuine wagons reached town.
+
+*if (ba_fm_patron = "durnell")
+  Cellan Durnell rode back through the arch with a split lip and no wine. He doesn't look at you, and Durnell Yard's gate stays shut to you after that.
+*else
+  Hobart Thring passes you in the lane and keeps his eyes on the cobbles. Barolo sends a slow petition to Langston Hall and swallows the loss.
+
+The Durnell lad they held at the stone crossing limped home at noon with rope marks on his wrists.
+
+[b][🔒 Durnell Yard is shut to you][/b]
+*page_break Step out onto the village street…
+*goto_scene Langston/barolo/barolo ba_return
+
+*comment The level-up pool (character_progression.txt refresh_quests_finished). replay-ok: the caller zeroes quests_finished and recounts every quest.
+*label count_finished_barolo_false_mark
+*if (ba_fm_success)
+  *set quests_finished + 1
+*return
+
+*comment Clears every False Mark variable, for the Dev Hub entries and the play scripts.
+*label dev_reset_barolo_false_mark
+*set met_cellan_durnell false
+*set met_lester_pym false
+*set met_derrick_kestner false
+*set ba_fm_ready false
+*set ba_fm_finished false
+*set ba_fm_success false
+*set ba_fm_reward_claimed false
+*set ba_fm_bonus_taken false
+*set ba_fm_declined false
+*set ba_fm_yard_reopened false
+*set ba_fm_yard_barred false
+*set ba_fm_saw_barrel false
+*set ba_fm_pym_named false
+*set ba_fm_kestner_named false
+*set ba_fm_knows_loan false
+*set ba_fm_prep_tracks false
+*set ba_fm_knows_kestner_debt false
+*set ba_fm_knows_flaw false
+*set ba_fm_carter_freed false
+*set ba_fm_carter_ally false
+*set ba_fm_disguised false
+*set ba_fm_alarm false
+*set ba_fm_bridge_cleared false
+*set ba_fm_used_presti false
+*set ba_fm_bribe_refused false
+*set ba_fm_has_iron false
+*set ba_fm_has_book false
+*set ba_fm_kestner_beaten false
+*set ba_fm_durnell_after false
+*set ba_fm_hobart_after false
+*set ba_fm_odalie_after false
+*set ba_fm_stage 0
+*set ba_fm_offer_day 0
+*set ba_fm_prep_cap 2
+*set ba_fm_pv_harness false
+*set ba_fm_pv_word false
+*set ba_fm_pv_barrel false
+*set ba_fm_enemy_adv false
+*set ba_fm_driver_down false
+*set ba_fm_patron "none"
+*set ba_fm_ending "none"
+*set ba_fm_pym_fate "none"
+*return

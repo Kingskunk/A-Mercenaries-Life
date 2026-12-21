@@ -1,0 +1,74 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_start_uncut_coat",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "day": "Ironday",
+  "followScenes": true,
+  "refresh": true,
+  "_why": "THE UNCUT COAT piece 1: a failed Persuasion sends Corbin trotting south to warn his sergeant. No name, no hanging; the camp is on alert. The hall is shut at Dusk, so only Mabel's lead is open.",
+  "rand": "low",
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 2,
+    "copper": 5
+  },
+  "steps": [
+    {
+      "pick": "Ask Rafe what's wrong",
+      "set": {
+        "clock_hour": 18,
+        "clock_minute": 0,
+        "clock_time": "18:00",
+        "time_period": "Dusk"
+      }
+    },
+    {
+      "pick": "Take the job"
+    },
+    {
+      "pick": "Talk to him plainly",
+      "rand": "low"
+    },
+    {
+      "absent": "show you the note Carrowmark sent"
+    },
+    {
+      "pick": "The Reeve's Hall"
+    },
+    {
+      "pick": "Follow the Dennholt road"
+    }
+  ],
+  "watch": [
+    "adc_uc_stage",
+    "adc_uc_has_coat",
+    "met_corbin_moss",
+    "adc_uc_knows_hanging",
+    "adc_uc_knows_pryce_name",
+    "adc_uc_pryce_alert",
+    "adc_uc_prep_marion",
+    "adc_uc_prep_mabel",
+    "met_marion",
+    "met_mabel",
+    "wait_lock_reason",
+    "clock_time",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "vars": {
+      "adc_uc_stage": 2,
+      "met_corbin_moss": false,
+      "adc_uc_knows_hanging": false,
+      "adc_uc_knows_pryce_name": false,
+      "adc_uc_pryce_alert": true,
+      "adc_uc_prep_marion": false
+    },
+    "text": [
+      "take it up with my sergeant",
+      "The Reeve's Hall"
+    ]
+  }
+}

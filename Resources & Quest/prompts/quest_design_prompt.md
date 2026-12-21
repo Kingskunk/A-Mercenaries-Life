@@ -1,0 +1,108 @@
+# Quest Design Prompt
+
+The prompt I give an outside AI along with the planning bundle. This file is not part of the bundle. Fill in the two lines marked `<…>` each time, then paste Step 1 first and each later step when it is reached.
+
+---
+
+I'm designing a side quest for my ChoiceScript game. The planning bundle holds my world, mechanics, and rules. Before answering, read:
+- QUEST_DESIGN_RULES.md and NARRATIVE_GUIDELINES.md (design, POV, prose, and choice rules; follow the narrative guidelines as closely as you can)
+- GAMEPLAY_MECHANICS_RULES.md, CONTENT_WORKFLOW.md, and STORY_BOARD_FORMAT.md (engine, combat, spell gates, board coverage, build checklists, and the playable draft pitfalls)
+- QUESTS.md (every existing quest, so do not pitch duplicates)
+- inventory-data.js and the scenery backdrop key list (real item ids and picture keys only)
+- WESTERN_VALE_NOBILITY_PLAN.md, the lorebook files, and names-data.js (factions, economy, RESERVED names, and local tone)
+- For a sequel: the earlier part's scene file itself, not only its board. List each of its endings with the flags it leaves set, who the player met, and who saw the player's face or heard their name.
+
+INSPIRATION: <where to draw from, e.g. any quest from popular games, books, web novels, movies or TV series that doesn't overlap with one of my current quests>
+
+GOAL: <what this quest is for, e.g. design and continue the Sour Casks quest chain in Barolo>
+
+## STEP 1: PITCHES
+
+Pitch 6 ideas. Mix the types:
+- **Fetch / Gather:** retrieve an item, clue, or person and bring it back (often wrapped in heists, recoveries, or revenge hooks).
+- **Delivery:** reverse a fetch quest by carrying goods, messages, or sealed packages to a specific person or settlement; good for introducing new places, people and intrigue.
+- **Kill / Assassinate / Destroy:** clear out a set number of threats or take down a named target, for a lawful quest giver or for a criminal one.
+- **Escort:** guide someone safely from A to B while managing ambushes, pacing, or faction tension.
+- **Defend / Protect:** hold a place, a person, or an event against attacks for a period of time.
+- **Survival:** start in the middle of a crisis (a disaster, or plain bad luck the player gets roped into) where the goal is getting out alive or ending the cause.
+- **Investigation & Fixer:** solve crimes, track missing people, fix problems people can't or won't take to official channels.
+- **Kingdom Building:** events that lead toward buying a business, a partnership stake or a house, or earning goodwill with a shopkeeper or innkeeper that grants perks.
+- **Social, Negotiation & Reputation:** working local politics by persuading, intimidating or deceiving people, usually on someone else's behalf.
+- **Exploration & Mapping:** charting ruins, caves or wild areas, usually for someone else, to retrieve something or survey a place.
+- **Heist, Skullduggery & Espionage:** breaking into a vault, spying, smuggling, swapping an object, theft, running goods across borders, usually for criminals.
+
+For each pitch:
+- **Source:** which quest it draws on, and the ONE thing worth taking from it (the twist, the moral knot or the mechanic), not its plot.
+- **Reskin:** how it becomes ours: new names, our factions, lore and economy.
+- **One-line hook:** how the player comes into it: a notice board contract, coincidence, the end of another quest, a person met in an inn or shop, or someone who happens to be at a place.
+- **Rule flags:** any tension with my rules that would need solving if picked.
+
+Write hooks in plain modern wording: no jargon, no confusing job titles (the generic "clerk" trap), no archaic medieval terms, no made-up hyphenated nouns.
+
+Then stop and wait for me to pick.
+
+## STEP 2: OUTLINE & SELF-AUDIT (for the one I pick)
+
+Write a complete outline covering:
+- **Trigger & level:** recommended player level, organic entry, and a delayed-visit trigger if it fits. No save-safety triggers or fallback flags: there are no old saves.
+- **Start:** the hook, who asks, what they want, and what they are hiding.
+- **Dramatis Personae:** the named characters, their purpose in the story, their goals, and the challenges they present to the player.
+- **Flow choice:** a contained loop once committed OR open-world free roam, and why.
+- **Middle:** 2–3 beats, each with at least two archetype-balanced ways through (talk, skill check, stealth, magic, tools, fight, or paying) and fail-forward consequences (never penalizing prep).
+- **End:** distinct endings that differ in what happens to the people, not only the pay.
+- **What it touches:** exact systems used (combat/allies/terrain, calendar/weather, food clock, Heroic Inspiration, level-up pool, market/harvesting) and existing places and people reused.
+- **What's new:** new characters (checked against RESERVED), items (if any), and exact backdrop keys (existing keys from scenery-data.js or new Day/Night pairs to generate).
+- **Reward:** in my 10:1 coin scale, strictly from people with a real stake, with reasoning.
+- **Size:** approximate page count.
+
+Follow the outline with a brief self-audit:
+- **Sources:** for the quest giver's opening on each path, list every fact they state and who on the page saw or told them. Nobody knows a plan, a place, a number or a name without a witness, a document, or evidence they reason from out loud.
+- **Time:** season and time-of-day traps. No "last week", "tomorrow's bell", day names or calendar events the game doesn't track. Time words must hold whenever the player arrives.
+- **Weather:** weather vs. combat conflicts.
+- **Continuity:** gaps between paths, and anything one path refers to that only another path showed.
+- **Who knows what:** every name and fact used after the opening, and the page where the player (or the NPC saying it) learns it on EVERY route that reaches the page using it. A name heard on one route is unknown on another.
+- **Shared pages:** each beat reached from more than one place, with what differs between the routes into it (where the player is standing, what was already said, who is still present). Each difference needs its own line.
+- **Off-page people and things:** everyone held, sent away or left behind, and how each ending accounts for them. Head counts, exits and props in each set-piece room stay the same on every page.
+- **Offers:** any bargain, bribe or point of no return ends on a choice that includes saying no. A page carries out only what its button said.
+- **Sequel:** every Part 1 flag this quest reads, and the Part 1 ending that sets it.
+
+Flag anything that breaks a rule in my rule files instead of quietly bending it. Then stop for my review.
+
+## STEP 3: STORY BOARD JSON
+
+Output `Resources & Quest/boards/<name>.json` matching STORY_BOARD_FORMAT.md:
+- Link `"type": "scene"` ONLY to the quest's own new scene file (never to existing hub files, so `/api/coverage` stays clean); note hub hooks and aftermath in card text and flag links instead.
+- Use single plain values on `"type": "flag"` links (or omit `value` for computed counters).
+- No migration code, save-safety triggers or fallback flags. There are no previous saves.
+- A dedicated frame for the Dramatis Personae, any new Day/Night scenery sets, lorebook entry updates, and the spoiler-free quest-data entry.
+- Card text describes people the way the prose will (by appearance, not by a role the player hasn't learned). Backticks hold code names only.
+- Give cards adequate spacing; frames don't have to share one size or shape.
+- A "Who knows what" card, a stage card for each set-piece room, and the incoming routes on every card more than one route reaches (see STORY_BOARD_FORMAT.md, "Planning cards").
+
+Wait for my nod before drafting.
+
+## STEP 4: PLAYABLE DRAFT
+
+Output `Resources & Quest/drafts/<name>.md` in ` ```play ` format for /draft.
+
+Syntax (see STORY_BOARD_FORMAT.md, "Playable drafts: pitfalls"):
+- No em dashes, no buttons over 109 characters, no nested `? a: ? b:` conditions (use `and`), no unreached or missing sections.
+- `?` lines are prose only: never `? flag: set x`. Give a branch its own section to set a flag.
+- Any line starting with `- ` is a button. Enemy lists, terrain and stat lines go in a one-line `*( … )*` note.
+- Every flag the draft reads is set in the draft or exists in startup. Name the real check for any stand-in (time of day, a spell still running, a boon).
+
+Prose (NARRATIVE_GUIDELINES.md):
+- Strict subjective POV and organic name discovery (`met_*`).
+- Every fact an NPC states has a source the player sees or hears on that path.
+- People are described by appearance until their role is shown or said, with one consistent descriptor per person across pages. No floating job titles (innkeeper, carter, clerk, guard).
+- Weapon- and gear-neutral prose: no assumed coat, belt or cloak.
+- No made-up hyphenated nouns or stacked compound adjectives (rule 74). Plain modern wording.
+- No motif refrains, no false callbacks to clues the player hasn't found on that path, no relative dates or calendar events.
+- Review all dialogue against the guidelines.
+
+Before handing over:
+- Read each route start to finish as a player. Where two branches meet, check that no beat repeats (the same reaction twice) and no one reacts before the player acts.
+- On every page, check each name and fact against the board's "Who knows what" card for the route you are on, and each shared page against its card's incoming routes.
+- Clear every /draft warning, or say why it stays.
+
+Wait for me to playtest in /draft and send notes. After each round, deliver the cleaned draft and sync the board to it: card text, thread labels and frame titles use the draft's wording, and cards carry `"draft"` links.

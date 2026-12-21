@@ -621,6 +621,38 @@
       }
     },
     {
+      id: "barolo_false_mark",
+      title: "The False Mark",
+      place: "Barolo",
+      giver: function (s) {
+        return s.ba_fm_patron === "hobart" ? "Hobart Thring, the Village Head's Hall" : "Cellan Durnell, Durnell Yard";
+      },
+      goal: function (s) {
+        var st = Number(s.ba_fm_stage) || 0;
+        if (st === 0 && s.ba_fm_patron === "hobart") return "Give Hobart Thring your answer at the Village Head's Hall before dusk.";
+        if (st === 0) return "Give Cellan Durnell your answer at Durnell Yard before dusk.";
+        if (st === 1) return "Ask around Barolo, then ride out for the stone bridge on the Langston road at dusk.";
+        if (st === 2) return "Get past Lester Pym's crew at the stone bridge on the Langston road.";
+        if (st === 3) return "Take the forged branding iron and Pym's buying book from the old wine barn.";
+        return "Stop Lester Pym selling forged House Durnell barrels in Langston.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (truthy(s.ba_fm_saw_barrel)) c.push("A Langston taproom keeper poured out a barrel at Barolo Market with House Durnell's mark burned into it, shouting the name of the buyer who sold it: Lester Pym.");
+        if (truthy(s.ba_fm_knows_loan)) c.push("Cellan Durnell borrowed twenty silver for the south strip beside House Veyre's wall. If his wagons miss the Langston delivery, he sells two freight teams to cover it.");
+        if (truthy(s.ba_fm_prep_tracks)) c.push("Whoever cut Durnell's harness knew draught tackle, and the horse's shoes were packed with red clay, not Barolo's pale chalk.");
+        if (truthy(s.ba_fm_knows_flaw)) c.push("The forged brand slipped on the upper vine leaf, leaving a small triangular nick no real Durnell barrel carries.");
+        if (truthy(s.ba_fm_kestner_named)) c.push("Odalie Hollowell saw Pym drinking with Derrick Kestner, a bruiser from Langston's wagon lanes who won't hold the bridge past dawn without silver in hand.");
+        else if (truthy(s.ba_fm_knows_kestner_debt)) c.push("Giles Stroud says Pym pays his road hands in paper debt slips, due only after the Dunmow buyer opens her purse.");
+        return c;
+      },
+      active: function (s) {
+        if (truthy(s.ba_fm_finished)) return false;
+        var st = Number(s.ba_fm_stage) || 0;
+        return st >= 1 || (s.ba_fm_patron !== "none" && s.ba_fm_patron !== undefined && s.ba_fm_patron !== "" && !truthy(s.ba_fm_declined));
+      }
+    },
+    {
       id: "broadmead_mare",
       title: "The Mare on the Down",
       place: "Broadmead",
@@ -1491,6 +1523,49 @@
       active: function (s) {
         var st = Number(s.cb_hf_stage) || 0;
         return st >= 1 && st < 5;
+      }
+    },
+    {
+      id: "addercombe_uncut_coat",
+      title: "The Uncut Coat",
+      place: "Addercombe",
+      giver: function (s) { return "Rafe Sutton, The Old Levy Store"; },
+      goal: function (s) {
+        var st = Number(s.adc_uc_stage) || 0;
+        if (st >= 3) return "Take what you found on the Dennholt road back to Rafe Sutton.";
+        if (truthy(s.adc_uc_corbin_done)) {
+          if (truthy(s.adc_uc_knows_pryce_name)) return "Find Sergeant Halden Pryce's camp a mile south on the Dennholt road and learn what his watch book hides.";
+          return "Follow the soldier's sergeant south on the Dennholt road and learn what happened to Toby Barker.";
+        }
+        return "Ask the soldier at The Old Stirrup how Toby Barker's coat left Carrowmark.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (Number(s.adc_uc_stage) >= 1) {
+          c.push("Rafe Sutton bought back a studded gambeson he patched himself for Toby Barker, the Addercombe levy boy Carrowmark reported lost on border watch. It has no cut and no blood, its white-thorn badge was picked off, and both cuffs carry shackle rust.");
+        }
+        if (truthy(s.met_corbin_moss) && truthy(s.adc_uc_knows_hanging)) {
+          c.push("Corbin Moss, the discharged Harwick levy who sold the coat, says Sergeant Halden Pryce worked Harwick's men double night watches at Iron Gap until Toby broke and ran, and that Toby was hanged in Carrowmark's yard.");
+        } else if (truthy(s.adc_uc_corbin_done)) {
+          c.push("The soldier who sold the coat wouldn't talk and went south down the Dennholt road to his sergeant.");
+        }
+        if (truthy(s.adc_uc_knows_pryce_name)) {
+          c.push("Sergeant Halden Pryce of Carrowmark is resting his horses a mile south on the Dennholt road, carrying the garrison's watch book.");
+        }
+        if (truthy(s.adc_uc_prep_marion)) {
+          c.push("Marion Cole's copy of Carrowmark's note, signed by Sgt. H. Pryce, says Toby was lost on border watch with his kit, and four months of his pay never came home.");
+        }
+        if (truthy(s.adc_uc_prep_mabel)) {
+          c.push("Mabel Pryor saw three riders in Gault blue and gold go south with a grey mule; they meant to stop at the split pine a mile down the road.");
+        }
+        if (truthy(s.adc_uc_horse_tip)) {
+          c.push("Pryce's bay gelding says the heavy man keeps his papers in the satchel by the tree.");
+        }
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.adc_uc_stage) || 0;
+        return st >= 1 && st < 4;
       }
     }
 

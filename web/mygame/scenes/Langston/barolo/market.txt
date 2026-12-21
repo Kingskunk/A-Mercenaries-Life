@@ -36,6 +36,12 @@
 [b]◈ BAROLO MARKET[/b]
 *line_break
 *gosub ba_mk_layers
+*if (ba_fm_ending = "ruined_public")
+
+  Cask sellers still trade the story of the forged Durnell barrels on the Langston road, and Barolo reserve fetches a good price at the tables.
+*elseif ((ba_fm_ending = "sold_out") or (ba_fm_ending = "failed"))
+
+  Cask sellers grumble that Langston inns still haggle hard over anything with a Barolo mark since the forged Durnell barrels.
 *gosub ba_market_open_panel
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
@@ -48,6 +54,10 @@
     # Ask the vinegar and cask sellers about recent buyers. [~15 min]
       *set shop_open ""
       *goto_scene Langston/barolo/sour_casks ba_sc_lead_market_scene
+  *if ((((ba_fm_ready) and (not(ba_fm_saw_barrel))) and (ba_fm_patron = "none")) and (not(time_period = "Dusk")))
+    # Push through the crowd round a man pouring wine down the lower drain. [~5 min]
+      *set shop_open ""
+      *goto_scene Langston/barolo/false_mark ba_fm_market_tell
   # Walk back to the village street.
     *set shop_open ""
     *goto_scene Langston/barolo/barolo ba_return

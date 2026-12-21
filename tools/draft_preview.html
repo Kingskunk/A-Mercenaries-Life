@@ -161,6 +161,7 @@
     <button id="clearLedger" title="Clear the change ledger for this draft">Clear</button>
   </div>
   <div id="ledger"></div>
+  <h3>Ways in <span id="waysCount" class="muted"></span></h3><div id="waysIn"></div>
   <h3>Flags and words</h3><div id="vars"></div>
   <h3>Sections</h3><div id="secs"></div>
   <h3>Warnings <span id="warnCount" class="muted"></span></h3>
@@ -179,6 +180,11 @@ var rawEol = "\n";     // line ending style of the loaded file
 var fileVersion = "";  // mtime version from /api/draft for safe saving
 var startupFlags = {}; // known flags from startup.txt (/api/flags)
 var startupLoaded = false;
+var reservedNames = []; // RESERVED character names from names-data.js (/game/names-data.js)
+function readReserved(text) {
+  var m = String(text || "").match(/var RESERVED = \[([\s\S]*?)\];/);
+  return m ? (m[1].match(/"([^"]+)"/g) || []).map(function (q) { return q.slice(1, -1); }) : [];
+}
 var editModeOn = false;
 var noteModeOn = false;
 var activeEditor = false;
@@ -245,6 +251,8 @@ var EQUIP_RULES = [
 
 function stripForWords(s) {
   return String(s || "")
+    .replace(/\*\([\s\S]*?\)\*/g, " ") // *( … )* designer notes are not prose
+    .replace(/`[^`]*`/g, " ")          // code spans: variable and tool names
     .replace(/\[b\][\s\S]*?\[\/b\]/gi, function (m) { return m.slice(3, -4); })
     .replace(/@\{[^{}]*\}/g, " ")
     .replace(/\$\{[^}]*\}/g, " ")
@@ -428,7 +436,8 @@ function check(d) {
         if (!d.secs[t]) d.warns.push({ ln: x.ln, sec: k, msg: "<b>" + esc(t) + "</b> is not a section" }); else reached[t] = true;
       });
       if (x.t === "choice") {
-        var shown = x.label.replace(/\$\{(\w+)\}/g, function (_, n) { return d.lets[n] || n; });
+        var shown = x.label.replace(/\$\{(\w+)\}/g, function (_, n) { return d.lets[n] || n; })
+          .replace(/@\{\w+\s+([^|}]*)\|([^}]*)\}/g, function (_, a, b) { return a.length >= b.length ? a : b; }); // the longer wording a player can see
         if (shown.length > 109) d.warns.push({ ln: x.ln, sec: k, msg: "button is " + shown.length + " characters (109 is the most, 100 the aim): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
         else if (shown.length > 100) d.warns.push({ ln: x.ln, sec: k, msg: "button is " + shown.length + " characters (aim for 100): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
       }
@@ -488,8 +497,12 @@ function check(d) {
   // Draft flag typos & flags never set / never read
   var setList = Object.keys(d.setFlags), readList = Object.keys(d.readFlags);
   var allDraftFlags = setList.concat(readList.filter(function (f) { return !d.setFlags[f]; }));
+  // A header line `let stand_ins = late_afternoon, swa_active` names test toggles
+  // that stand in for checks the game makes another way; they are not warned about.
+  var standIns = {};
+  String(d.lets.stand_ins || "").split(/\s*,\s*/).forEach(function (f) { if (f) standIns[f.trim()] = true; });
   readList.forEach(function (f) {
-    if (d.setFlags[f]) return;
+    if (d.setFlags[f] || standIns[f]) return;
     var typo = closestFlag(f, setList) || closestFlag(f, allDraftFlags);
     var inStartup = !!startupFlags[f.toLowerCase()];
     if (typo) {
@@ -506,9 +519,275 @@ function check(d) {
     }
   });
 
+  routeChecks(d);
   d.reached = reached;
   d.order.forEach(function (k) { if (!reached[k]) d.warns.push({ ln: d.secs[k].ln, sec: k, msg: "nothing leads to <b>" + esc(d.secs[k].name) + "</b>" }); });
   d.warns.sort(function (a, b) { return a.ln - b.ln; });
+}
+
+// Route checks: play every route from the first section, carrying the flags
+// each one has set, and warn about
+//  1. a name used before the player can know it on that route. Names come from
+//     the draft's own flags: met_first_last gives First (surnames are skipped,
+//     since a house name is often known long before its people), and
+//     something_name_named gives Name. A name is known once a flag naming it is
+//     on (met_derrick_kestner counts for Kestner), or once someone says it
+//     inside quotes on the route. start_* sections are test toggles and are
+//     not read. Every RESERVED name (names-data.js) the draft uses is tracked
+//     too, flag or not. A header line `let known_names = Hobart, Margot` lists
+//     people the player always knows already; they are not tracked. A quote on
+//     a line where "you say / ask / call…" is the player speaking: a name in it
+//     must already be known, and saying it teaches the player nothing.
+//  2. a page reached from two ways in that bring a different value of a flag
+//     the draft sets (one always on, the other always off), when the page never
+//     reads that flag. A way in that the page itself leads back to (a hub and
+//     its errands) is not counted, and routes back to the first section are
+//     not followed.
+//  3. an ending that never reads a flag the story sets, when that flag is on
+//     along some routes into the ending and off along others, however far
+//     back the split happened (a loose end: someone held, a fight fought).
+// The flow behind 2 and 3 is kept in d.flow for the "Ways in" panel.
+var ROUTE_STATE_CAP = 40000;
+var PLAYER_SPEECH = /\byou (say|ask|call|tell|murmur|whisper|reply|answer|shout|add|mutter|snap|growl|press|point out)\b/i;
+function routeChecks(d) {
+  if (!d.order.length) return;
+  // 1. name tokens and the flags that introduce them
+  var nameFlags = {}, flagParts = {}; // Token -> [flag]; flag -> [lowercase parts]
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  Object.keys(d.names).forEach(function (f) {
+    var m;
+    if ((m = f.match(/^met_([a-z]+)(?:_([a-z]+))?$/))) {
+      flagParts[f] = [m[1], m[2]];
+      if (m[1].length >= 3) nameFlags[cap(m[1])] = [];
+    } else if ((m = f.match(/_([a-z]+)_named$/))) {
+      flagParts[f] = [m[1]];
+      if (m[1].length >= 3) nameFlags[cap(m[1])] = [];
+    }
+  });
+  Object.keys(flagParts).forEach(function (f) {
+    flagParts[f].forEach(function (t) { if (t && nameFlags[cap(t)]) nameFlags[cap(t)].push(f); });
+  });
+  var preKnown = {};
+  String(d.lets.known_names || "").split(/\s*,\s*/).forEach(function (n) { if (n) preKnown[n.trim()] = true; });
+  var draftText = d.order.filter(function (k) { return !/^start/.test(k); }).map(function (k) {
+    return d.secs[k].lines.map(function (x) { return (x.text || "") + " " + (x.label || ""); }).join(" ");
+  }).join(" ");
+  reservedNames.forEach(function (n) {
+    if (!nameFlags[n] && new RegExp("\\b" + n + "\\b").test(draftText)) {
+      nameFlags[n] = Object.keys(flagParts).filter(function (f) { return flagParts[f].indexOf(n.toLowerCase()) >= 0; });
+    }
+  });
+  Object.keys(preKnown).forEach(function (n) { delete nameFlags[n]; });
+  var tokens = Object.keys(nameFlags);
+  var tokRe = tokens.length ? new RegExp("\\b(" + tokens.join("|") + ")\\b", "g") : null;
+
+  // flags whose every set line sits in a start_* section are test toggles, not story
+  var storySet = {};
+  d.order.forEach(function (k) {
+    if (/^start/.test(k)) return;
+    d.secs[k].lines.forEach(function (x) { if (x.t === "set") storySet[x.name] = true; });
+  });
+  // flags each section reads
+  var readsIn = {};
+  d.order.forEach(function (k) {
+    var r = readsIn[k] = {};
+    d.secs[k].lines.forEach(function (x) {
+      if (x.cond) condTerms(x.cond).forEach(function (t) { r[t.name] = true; });
+      String(x.text || x.label || "").replace(/@\{(\w+)\s/g, function (_, f) { r[f] = true; });
+    });
+  });
+
+  function on(vars, f) { var v = vars[f]; return !!v && v !== "false"; }
+  function known(st, T) {
+    if (st.heard[T]) return true;
+    return nameFlags[T].some(function (f) { return on(st.vars, f); });
+  }
+  function shown(s, vars) {
+    return String(s || "")
+      .replace(/@\{(\w+)\s+([^|}]*)\|([^}]*)\}/g, function (_, f, a, b) { return on(vars, f) ? a : b; })
+      .replace(/\*\([\s\S]*?\)\*/g, " ")
+      .replace(/`[^`]*`/g, " ")
+      .replace(/\[b\][^\[]*◈[^\[]*\[\/b\]/g, " ");
+  }
+  var nameWarned = {};
+  function scanNames(s, st, k, ln, path) {
+    if (!tokRe) return;
+    // split into quoted (heard) and narration pieces, in order
+    var parts = s.split(/("[^"]*"|“[^”]*”)/);
+    var player = PLAYER_SPEECH.test(s);
+    parts.forEach(function (p) {
+      var quoted = /^["“]/.test(p) && !player;
+      p.replace(tokRe, function (T) {
+        if (quoted) { st.heard[T] = true; return T; }
+        if (!known(st, T)) {
+          var wk = k + "|" + ln + "|" + T;
+          if (!nameWarned[wk]) {
+            nameWarned[wk] = true;
+            d.warns.push({ ln: ln, sec: k, msg: "name <b>" + esc(T) + "</b> is used before the player can know it, on the route " + esc(path.join(" → ")) });
+          }
+        }
+        return T;
+      });
+    });
+  }
+
+  // section graph, and what each section and everything after it reads
+  var edges = {};
+  d.order.forEach(function (k) {
+    edges[k] = [];
+    d.secs[k].lines.forEach(function (x) {
+      if (x.t === "goto") edges[k].push(x.to);
+      if (x.t === "choice") x.outs.forEach(function (o) { edges[k].push(o.to); });
+    });
+  });
+  function after(a) { // sections reachable from a, a included, never through the first section
+    var seenR = {}, st = [a];
+    while (st.length) {
+      var s = st.pop();
+      if (seenR[s] || !edges[s] || (s === d.order[0] && s !== a)) continue;
+      seenR[s] = true;
+      edges[s].forEach(function (t) { st.push(t); });
+    }
+    return seenR;
+  }
+  function leadsTo(a, b) { return a !== b && !!after(a)[b]; }
+  // Only flags read from here on, and names used from here on, can change a
+  // later warning, so a route's state keeps just those. This keeps the walk small.
+  var liveFlags = {}, liveNames = {};
+  d.order.forEach(function (k) {
+    var lf = liveFlags[k] = {}, ln = liveNames[k] = {};
+    Object.keys(after(k)).forEach(function (s) {
+      Object.keys(readsIn[s]).forEach(function (f) { lf[f] = true; });
+      if (!tokRe) return;
+      d.secs[s].lines.forEach(function (x) {
+        String(x.text || x.label || "").replace(tokRe, function (T) { ln[T] = true; nameFlags[T].forEach(function (f) { lf[f] = true; }); return T; });
+      });
+    });
+  });
+
+  // 2. walk the routes
+  var seen = {}, queue = [], count = 0, arrivals = {}; // arrivals[k][from] = [vars]
+  function push(k, st, from, path) {
+    if (!d.secs[k] || (from && k === d.order[0])) return;
+    var v = {}, h = {};
+    Object.keys(st.vars).forEach(function (f) { if (liveFlags[k][f]) v[f] = st.vars[f]; });
+    Object.keys(st.heard).forEach(function (t) { if (liveNames[k][t]) h[t] = true; });
+    if (from) {
+      var a = arrivals[k] = arrivals[k] || {};
+      (a[from] = a[from] || []).push(v);
+    }
+    var sk = k + "#" + JSON.stringify(Object.keys(v).sort().map(function (f) { return [f, v[f]]; })) + "#" + Object.keys(h).sort().join(",");
+    if (seen[sk]) return;
+    seen[sk] = true;
+    queue.push({ k: k, st: { vars: v, heard: h }, path: path.concat([d.secs[k].name]) });
+  }
+  function copy(st) {
+    var v = {}, h = {};
+    Object.keys(st.vars).forEach(function (f) { v[f] = st.vars[f]; });
+    Object.keys(st.heard).forEach(function (t) { h[t] = true; });
+    return { vars: v, heard: h };
+  }
+  push(d.order[0], { vars: {}, heard: {} }, null, []);
+  var capped = false, qi = 0;
+  while (qi < queue.length) {
+    if (++count > ROUTE_STATE_CAP) { capped = true; break; }
+    var cur = queue[qi++], k = cur.k, st = copy(cur.st), outs = [], isStart = /^start/.test(k);
+    var path = cur.path.length > 8 ? cur.path.slice(0, 2).concat(["…"], cur.path.slice(-5)) : cur.path;
+    d.secs[k].lines.some(function (x) {
+      if (x.t === "set") { st.vars[x.name] = x.val; return false; }
+      if (x.t === "text") { if (!isStart && test(x.cond, st.vars)) scanNames(shown(x.text, st.vars), st, k, x.ln, path); return false; }
+      if (x.t === "choice") {
+        if (!test(x.cond, st.vars)) return false;
+        if (!isStart) scanNames(shown(x.label, st.vars), st, k, x.ln, path);
+        x.outs.forEach(function (o) { outs.push(o.to); });
+        return false;
+      }
+      if (x.t === "goto") { outs.push(x.to); return true; }
+      return false;
+    });
+    outs.forEach(function (to) { push(to, st, k, cur.path); });
+  }
+  if (capped) d.warns.push({ ln: 1, sec: d.order[0], msg: "route check stopped after " + ROUTE_STATE_CAP + " states; some routes were not checked" });
+
+  // 3. shared pages
+  Object.keys(arrivals).forEach(function (k) {
+    var froms = Object.keys(arrivals[k]).filter(function (from) { return !leadsTo(k, from); });
+    if (froms.length < 2) return;
+    Object.keys(storySet).forEach(function (f) {
+      if (readsIn[k][f] || d.secs[k].lines.some(function (x) { return x.t === "set" && x.name === f; })) return;
+      var onFrom = [], offFrom = [];
+      froms.forEach(function (from) {
+        var vals = arrivals[k][from].map(function (v) { return on(v, f); });
+        if (vals.every(Boolean)) onFrom.push(from);
+        else if (!vals.some(Boolean)) offFrom.push(from);
+      });
+      if (!onFrom.length || !offFrom.length) return;
+      d.warns.push({
+        ln: d.secs[k].ln, sec: k,
+        msg: "shared page: <code>" + esc(f) + "</code> is always on from " + onFrom.map(function (s) { return "<b>" + esc(d.secs[s].name) + "</b>"; }).join(", ")
+          + " and always off from " + offFrom.map(function (s) { return "<b>" + esc(d.secs[s].name) + "</b>"; }).join(", ") + ", but this page never reads it"
+      });
+    });
+  });
+
+  // 4. flow at any depth: which flags can be on, and which off, when each
+  // section opens. Button conditions are ignored, so this can only overstate.
+  var allFlags = Object.keys(d.names), mayOn = {}, mayOff = {}, preds = {};
+  d.order.forEach(function (k) { mayOn[k] = {}; mayOff[k] = {}; preds[k] = {}; });
+  allFlags.forEach(function (f) { mayOff[d.order[0]][f] = true; });
+  var work = [d.order[0]], inWork = {}; inWork[d.order[0]] = true;
+  while (work.length) {
+    var k = work.shift(); inWork[k] = false;
+    var outOn = {}, outOff = {};
+    Object.keys(mayOn[k]).forEach(function (f) { outOn[f] = true; });
+    Object.keys(mayOff[k]).forEach(function (f) { outOff[f] = true; });
+    d.secs[k].lines.forEach(function (x) {
+      if (x.t !== "set") return;
+      var isOn = !!x.val && x.val !== "false";
+      if (isOn) { outOn[x.name] = true; delete outOff[x.name]; } else { outOff[x.name] = true; delete outOn[x.name]; }
+    });
+    edges[k].forEach(function (t) {
+      if (!d.secs[t] || t === d.order[0]) return;
+      preds[t][k] = true;
+      var grew = false;
+      Object.keys(outOn).forEach(function (f) { if (!mayOn[t][f]) { mayOn[t][f] = true; grew = true; } });
+      Object.keys(outOff).forEach(function (f) { if (!mayOff[t][f]) { mayOff[t][f] = true; grew = true; } });
+      if (grew && !inWork[t]) { work.push(t); inWork[t] = true; }
+    });
+  }
+  d.flow = { mayOn: mayOn, mayOff: mayOff, preds: preds, reads: readsIn, story: storySet };
+
+  // 5. loose ends: an ending is a section whose only way on is back to the first
+  // section. An ending also counts what its lead-in reads (a page whose every
+  // way on is an ending, like a reward page before a choice of bonus).
+  // Knowledge flags (met_, _named, knows_, know_, saw_, used_, prep_) are what
+  // the player learned, not loose ends; a header line
+  // `let ending_ignores = flag, flag` silences others.
+  var ignoreEnd = {};
+  String(d.lets.ending_ignores || "").split(/\s*,\s*/).forEach(function (f) { if (f) ignoreEnd[f.trim()] = true; });
+  var KNOWLEDGE = /^met_|_named$|(^|_)knows?_|(^|_)saw_|(^|_)used_|(^|_)prep_/;
+  var isEnding = {};
+  d.order.forEach(function (k) {
+    if (/^start/.test(k) || k === d.order[0] || !Object.keys(preds[k]).length) return;
+    if (!edges[k].some(function (t) { return t !== d.order[0]; })) isEnding[k] = true;
+  });
+  d.order.forEach(function (k) {
+    if (!isEnding[k]) return;
+    var setHere = {}, reads = {};
+    Object.keys(readsIn[k]).forEach(function (f) { reads[f] = true; });
+    Object.keys(preds[k]).forEach(function (p) {
+      if (edges[p].length && edges[p].every(function (t) { return isEnding[t] || t === d.order[0]; }))
+        Object.keys(readsIn[p]).forEach(function (f) { reads[f] = true; });
+    });
+    d.secs[k].lines.forEach(function (x) { if (x.t === "set") setHere[x.name] = true; });
+    var loose = Object.keys(storySet).filter(function (f) {
+      return !setHere[f] && !reads[f] && !ignoreEnd[f] && !KNOWLEDGE.test(f) && mayOn[k][f] && mayOff[k][f];
+    }).sort();
+    if (loose.length) d.warns.push({
+      ln: d.secs[k].ln, sec: k,
+      msg: "ending never reads " + loose.map(function (f) { return "<code>" + esc(f) + "</code>"; }).join(", ") + " (on along some routes here, off along others)"
+    });
+  });
 }
 
 function sectionOfLine(d, ln) {
@@ -1068,6 +1347,24 @@ function wireFold(root, storeKey) {
 }
 
 // ---------------------------------------------------------------- side panel
+// Ways in: for the open section, the sections that lead to it and every story
+// flag that is on along some routes into it and off along others, however far
+// back. A tick means the section reads that flag; a cross means it never does.
+function renderWaysIn(page) {
+  var W = document.getElementById("waysIn"), C = document.getElementById("waysCount");
+  if (!W) return;
+  var k = page && page.sec, F = D && D.flow;
+  if (!F || !k || !F.preds[k]) { W.innerHTML = '<div class="muted">None.</div>'; if (C) C.textContent = ""; return; }
+  var from = Object.keys(F.preds[k]);
+  var vary = Object.keys(F.story).filter(function (f) { return F.mayOn[k][f] && F.mayOff[k][f]; }).sort();
+  var unread = vary.filter(function (f) { return !F.reads[k][f]; }).length;
+  if (C) C.textContent = from.length ? "(" + from.length + " in, " + vary.length + " differ, " + unread + " unread)" : "";
+  W.innerHTML = (from.length ? '<div class="muted">From: ' + from.map(function (s) { return esc(D.secs[s].name); }).join(", ") + "</div>" : '<div class="muted">The first section.</div>')
+    + vary.map(function (f) {
+      var r = !!F.reads[k][f];
+      return '<div class="var" title="' + (r ? "This section reads it" : "This section never reads it") + '">' + (r ? "✓" : "✗") + " <code>" + esc(f) + "</code></div>";
+    }).join("");
+}
 function side() {
   var page = hist[hist.length - 1], V = document.getElementById("vars");
   var WC = document.getElementById("wc");
@@ -1085,6 +1382,7 @@ function side() {
   V.querySelectorAll("input").forEach(function (inp) {
     inp.onchange = function () { if (!page) return; page.vars[inp.dataset.n] = inp.type === "checkbox" ? inp.checked : inp.value; draw(); };
   });
+  renderWaysIn(page);
   var S = document.getElementById("secs");
   S.innerHTML = D ? D.order.map(function (k) {
     return '<button class="sec' + (page && page.sec === k ? " cur" : "") + (D.reached[k] ? "" : " unreached") + '" data-k="' + esc(k) + '" title="Play from here with the flags as they stand">' + esc(D.secs[k].name) + "</button>";
@@ -1209,6 +1507,11 @@ api("/api/flags").then(function (list) {
     startupLoaded = true;
     if (D && rawLines.length) { D = parse(rawLines.join(rawEol)); side(); }
   }
+}).catch(function () {});
+
+fetch("/game/names-data.js").then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+  reservedNames = readReserved(t);
+  if (reservedNames.length && D && rawLines.length) { D = parse(rawLines.join(rawEol)); side(); }
 }).catch(function () {});
 
 api("/api/drafts").then(function (list) {

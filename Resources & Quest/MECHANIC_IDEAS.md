@@ -6,6 +6,18 @@ Add an entry when an idea comes up mid-task that is out of scope for the piece a
 
 ---
 
+## Fight aftermath: what the story can know about each foe
+
+Logged 2026-12-21 from The Uncut Coat's fight at the split pine. After a fight, the story learns only each foe's outcome (`combat_resultN_outcome`: down, fled, surrendered, standing). When a foe surrenders, the engine sets its HP to 0 (`combat_enemy_broken_act` in `combat.txt`) and prints one of three random surrender lines (throws the weapon down and backs off, sinks to one knee, steps back with empty hands). An aftermath page therefore cannot tell how hurt a leader was or which line the player just read. A foe who surrenders on morale at full HP, then "bleeds" on the next page, reads wrong. For now, aftermath prose states only the recorded facts (see `adc_uc_fight_clean` / `adc_uc_fight_blood` in `harwick/addercombe/uncut_coat.txt`).
+
+- **Exit state in the results.** Two more fields per foe beside `_outcome`:
+  - `combat_resultN_hurt`: "unhurt", "hurt" or "badly", from HP before it is zeroed.
+  - `combat_resultN_exit`: the line the player saw: "threw_down", "knelt", "stepped_back", "beaten" or "fled".
+
+  Set them in the surrender, flee and non-lethal "beaten" paths, and record them in `combat_record_results`. One shared change, so no quest needs revisiting; aftermath pages can then follow on from the exact line ("Pryce, still kneeling…").
+- **An outcome sweep tool.** It runs a play script's fight across many seeds and lists every result combination it reaches: who fell, surrendered or fled, and how hurt each was. It prints the aftermath page for one seed of each combination, so a writer reads every variant. The Uncut Coat found this bug by hand with 12 seeds. It could build on `tools/probe_fight.js` and `scripted_play.js`'s `seed`.
+- **A checklist line.** In `CONTENT_WORKFLOW.md`'s enemy-or-fight section: aftermath prose describes only what the result fields record, and a fight is not done until the sweep's pages have been read.
+
 ## Aging: lifespan, complications, natural death
 
 The player now ages one year every in-game Sagittarius 11th (`calendar.txt`, `age`/`age_desc`). Nothing happens with that yet — age is cosmetic.

@@ -329,6 +329,7 @@ function compile(){
   verifyFileName("Langston/barolo/red_stave.txt");
   verifyFileName("Langston/barolo/vineyard_roads.txt");
   verifyFileName("Langston/barolo/sour_casks.txt");
+  verifyFileName("Langston/barolo/false_mark.txt");
   verifyFileName("Langston/barolo/durnell_yard.txt");
   verifyFileName("Langston/barolo/market.txt");
   verifyFileName("Langston/barolo/village_heads_hall.txt");
@@ -377,6 +378,7 @@ function compile(){
   verifyFileName("hartwell/hartwell/hartwell_keep.txt");
   verifyFileName("hartwell/hartwell/one_door_too_many.txt");
   verifyFileName("hartwell/hartwell/room_fours_baggage.txt");
+  verifyFileName("harwick/addercombe/uncut_coat.txt");
   verifyFileName("Langston/market.txt");
   verifyFileName("Langston/cord_and_kettle.txt");
   verifyFileName("Langston/pickled_hen.txt");

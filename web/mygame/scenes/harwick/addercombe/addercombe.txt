@@ -65,6 +65,24 @@
   *set adc_first_arrival true
 *set adc_arrival_seen true
 *gosub adc_enter
+*comment Distinct-day arrival counter and the Level 2+ roll for The Uncut Coat (uncut_coat.txt), replay-safe via day stamps.
+*comment Needs Rafe already met, so the hook never lands on his first-meeting page. Odds per eligible day: 40%, 75%, then certain.
+*if (not(adc_last_visit_day = campaign_day))
+  *set adc_last_visit_day campaign_day
+  *set adc_visit_days (adc_visit_days + 1)
+*if (((not(adc_uc_ready)) and (adc_uc_stage = 0)) and (((character_level >= 2) and (adc_visit_days >= 2)) and (met_rafe)))
+  *if (not(adc_uc_roll_day = campaign_day))
+    *set adc_uc_roll_day campaign_day
+    *set adc_uc_eligible_days (adc_uc_eligible_days + 1)
+    *temp adc_uc_odds 40
+    *if (adc_uc_eligible_days = 2)
+      *set adc_uc_odds 75
+    *elseif (adc_uc_eligible_days >= 3)
+      *set adc_uc_odds 100
+    *temp adc_uc_rng 100
+    *rand adc_uc_rng 1 100
+    *if (adc_uc_rng <= adc_uc_odds)
+      *set adc_uc_ready true
 *gosub adc_header
 *if (adc_first_arrival)
   *if ((time_period = "Night") or (time_period = "Pre-Dawn"))

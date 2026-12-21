@@ -1042,6 +1042,10 @@ Jump into a quest:
     *gosub_scene calendar update_hub_condition
     *gosub_scene harwick/caldby/hold_the_fold dev_reset_caldby_hold_fold
     *goto_scene harwick/caldby/bellwether cb_bw_hall
+  # 🧥 The Uncut Coat (Addercombe) -- Level 2, Morning, Rafe holds up Toby's coat
+    *goto dev_start_uncut_coat
+  # 🍷 The False Mark (Barolo) -- Level 2, Morning, Sour Casks ended quietly, a barrel poured out at the market
+    *goto dev_start_false_mark
   # 🧱 Jump to Whitefold on a clear, wet morning with the Weight of the Road hook ready
     *comment The hook needs: a Morning, Clear weather over wet ground (rain_streak 1), campaign day 30 or later, an Insignia with ten jobs and all four places seen.
     *gosub dev_clock_day4_morning
@@ -1078,6 +1082,55 @@ Jump into a quest:
   *script window.Insignia.issue(stats);
 *script window.Insignia.register(stats, "gault");
 *goto_scene Langston/barolo/village_heads_hall ba_hall_board
+
+*comment The starting state for The False Mark (story menu and tools/play_scripts/story/langston/false_mark_*.json): Level 2, a clear Morning in Barolo
+*comment three days after The Sour Casks, then the market tell. Part 1 ended quiet_leverage unless a play script's stats already set ba_sc_ending.
+*label dev_start_false_mark
+*gosub dev_clock_day4_morning
+*gosub_scene Langston/barolo/false_mark dev_reset_barolo_false_mark
+*set character_level 2
+*gosub_scene character_stats update_dnd_stats
+*set current_district "barolo"
+*set ow_pos "nv"
+*set wx_zone "vale"
+*set wx_profile "open_country"
+*set ba_seen true
+*set ba_arrival_seen true
+*if (ba_sc_ending = "none")
+  *set ba_sc_ending "quiet_leverage"
+*set ba_sc_finished true
+*set ba_sc_success true
+*set ba_sc_stage 4
+*set ba_sc_done_day campaign_day - 3
+*set met_margot_durnell true
+*set met_giles_stroud true
+*set ba_know_durnell true
+*set ba_know_margot true
+*if ((ba_sc_ending = "turned_in") or ((ba_sc_ending = "quiet_leverage") or (ba_sc_ending = "bribed")))
+  *set ba_durnell_open true
+*if (ba_sc_ending = "quiet_leverage")
+  *set ba_durnell_leverage true
+*set ba_fm_ready true
+*goto_scene Langston/barolo/false_mark ba_fm_market_tell
+
+*comment The starting state for The Uncut Coat (story menu and tools/play_scripts/story/harwick/uncut_coat_*.json): Level 2, a clear Morning in Addercombe with Rafe already met, then Rafe's counter with the coat.
+*label dev_start_uncut_coat
+*gosub dev_clock_day4_morning
+*gosub_scene harwick/addercombe/uncut_coat dev_reset_uncut_coat
+*set character_level 2
+*gosub_scene character_stats update_dnd_stats
+*set current_district "addercombe"
+*set ow_pos "ad"
+*set wx_zone "vale"
+*set wx_profile "open_country"
+*set adc_seen true
+*set adc_arrival_seen true
+*set adc_market_seen true
+*set adc_levy_seen true
+*set met_rafe true
+*set adc_lv_gave_name true
+*gosub_scene calendar update_hub_condition
+*goto_scene harwick/addercombe/uncut_coat adc_uc_start
 
 *comment Not on the menu: the starting state the Bell in the Beans play scripts use (tools/play_scripts/story/langston/fallowmere_bell_*.json).
 *label dev_start_fallowmere_bell

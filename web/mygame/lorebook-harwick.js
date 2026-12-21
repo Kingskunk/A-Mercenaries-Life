@@ -242,6 +242,15 @@
         if (truthy(s.adc_lv_asked_books)) {
           out.push("Because Sir Gervase Thorne refuses merchant money and counting-house credit, he lets Rafe handle Thorne Hall's accounts: selling surplus apples, honey, and old kit, and quietly squaring what the Hall owes the village against tenant dues with the reeve before open court.");
         }
+        if (s.adc_uc_ending === "quiet_roster") {
+          out.push("He found his own stitching in a studded gambeson bought back off the road: Toby Barker's coat. Once he knew Toby had been hanged at Carrowmark, he burned it in his stove, passed [[halden_pryce|Sergeant Halden Pryce]]'s watch counts to [[marion_cole|Marion Cole]], and kept the rope from Toby's mother.");
+        } else if (s.adc_uc_ending === "exposed_all") {
+          out.push("He found his own stitching in a studded gambeson bought back off the road: Toby Barker's coat. When the truth came back from the Dennholt road, he carried the coat, the hanging and [[halden_pryce|Sergeant Halden Pryce]]'s watch counts to the Reeve's Hall himself, so Toby's mother heard it from him first.");
+        } else if (s.adc_uc_ending === "hush_silver") {
+          out.push("He found his own stitching in a studded gambeson bought back off the road and asked for help tracing it. He was told it was a mix-up out of Harwick, and he has been cool ever since.");
+        } else if (s.adc_uc_ending === "lost" || s.adc_uc_ending === "missed") {
+          out.push("He found his own stitching in a studded gambeson bought back off the road, Toby Barker's coat, but the trail went cold on the Dennholt road, and he let the matter drop.");
+        }
         return out;
       },
       see: ["addercombe", "grey_rising"]
@@ -260,7 +269,11 @@
           "The wiry, dry-humored human innkeeper of The [[addercombe|Old Stirrup]] in her early fifties, with sun-freckled cheeks, silver-streaked brown hair pinned under a plain linen cap, and a heavy wool apron."
         ];
         if (truthy(s.adc_os_asked_village)) {
-          out.push("She sees Addercombe swing between quiet orchard months and muster season, when Harwick recruits fill her benches and hayloft while the cottages feed the road. She still remembers Toby Barker, whose widowed mother down the street received only his belt-knife and a three-line note from Carrowmark.");
+          if (s.adc_uc_ending === "exposed_all") {
+            out.push("She sees Addercombe swing between quiet orchard months and muster season, when Harwick recruits fill her benches and hayloft while the cottages feed the road. She remembers Toby Barker, and like the rest of the street she now knows he was hanged at Carrowmark, not lost on watch.");
+          } else {
+            out.push("She sees Addercombe swing between quiet orchard months and muster season, when Harwick recruits fill her benches and hayloft while the cottages feed the road. She still remembers Toby Barker, whose widowed mother down the street received only his belt-knife and a three-line note from Carrowmark.");
+          }
         }
         if (truthy(s.adc_os_asked_self)) {
           out.push("Her late husband Tom was a wheelwright who spent thirty years mending levy carts and orchard wagons across the street. When he died six winters ago, she nailed his iron wagon-hub bracket over the hearth and ran the taproom on her own.");
@@ -289,7 +302,14 @@
           out.push("She explains that Addercombe is a true manor held from Viscount Baldric Reyner by knight-service under Sir Gervase Thorne, whose court sits at Thorne Hall for rents and field disputes. The white thorn branch on black at the manor drive is the mark of House Thorne. Each autumn after the apple harvest, the cottage householders name a reeve by show of hands and Sir Gervase confirms the choice.");
         }
         if (truthy(s.adc_rh_asked_post)) {
-          out.push("In her sixth year as reeve, she records every bushel and every man muster season takes from the cottages and raises those costs at Thorne Hall's court rather than going over Sir Gervase's head to Harwick. Toby Barker, pulled into Carrowmark's garrison and never returned, sits at the top of her sheet.");
+          if (s.adc_uc_ending === "exposed_all") {
+            out.push("In her sixth year as reeve, she records every bushel and every man muster season takes from the cottages and raises those costs at Thorne Hall's court rather than going over Sir Gervase's head to Harwick. Toby Barker's name sat at the top of her sheet until his mother asked her to strike it.");
+          } else {
+            out.push("In her sixth year as reeve, she records every bushel and every man muster season takes from the cottages and raises those costs at Thorne Hall's court rather than going over Sir Gervase's head to Harwick. Toby Barker, pulled into Carrowmark's garrison and never returned, sits at the top of her sheet.");
+          }
+        }
+        if (s.adc_uc_ending === "quiet_roster" || s.adc_uc_ending === "exposed_all") {
+          out.push("She keeps [[halden_pryce|Sergeant Halden Pryce]]'s watch counts from Iron Gap in her oak chest, proof that Harwick's levy stood three night watches for every one Carrowmark's garrison stood, and means to put them before Harwick at the next muster" + (truthy(s.adc_uc_blood_spilled) ? ", once the Dennholt riders stop asking about a dead man on the road." : "."));
         }
         if (truthy(s.adc_rh_asked_son)) {
           out.push("Her son Bennet Cole serves as one of Sir Gervase's six household men-at-arms and grew up sparring with Elinor Thorne in the manor yard, making every muster argument personal for her.");
@@ -297,6 +317,54 @@
         return out;
       },
       see: ["addercombe", "rafe_sutton", "mabel_pryor"]
+    },
+
+    {
+      id: "corbin_moss", category: "people", title: "Corbin Moss",
+      sub: "Discharged Harwick levy soldier",
+      role: "Discharged levy, on the road to Dennholt",
+      tags: ["Addercombe", "Harwick", "Carrowmark"],
+      aliases: ["Corbin", "Moss"],
+      link: ["Corbin Moss"],
+      unlock: "met_corbin_moss",
+      body: function (s) {
+        var out = [
+          "A lean, tired human in his late twenties with cropped brown hair, a pale scar along his right jaw, and heavy marching boots. Discharged from Harwick's levy after a turn at [[carrowmark|Carrowmark]], he sold a studded gambeson at The [[addercombe|Old Levy Store]] in Addercombe on his way south to look for guard work at Dennholt."
+        ];
+        if (truthy(s.adc_uc_knows_hanging)) {
+          out.push("He served under [[halden_pryce|Sergeant Halden Pryce]] at Iron Gap, where Harwick's levy stood double night watches while Carrowmark's own garrison kept behind the gate. He saw Toby Barker break, run, and hang in the castle yard, and drew Toby's coat from the garrison store without knowing whose it had been.");
+        }
+        return out;
+      },
+      see: ["halden_pryce", "rafe_sutton", "carrowmark"]
+    },
+
+    {
+      id: "halden_pryce", category: "people", title: "Halden Pryce",
+      sub: "Sergeant of the Carrowmark garrison",
+      role: "Sergeant, Carrowmark garrison",
+      tags: ["Carrowmark", "House Gault", "Harwick"],
+      aliases: ["Pryce", "Sergeant Pryce", "Halden", "Sgt. H. Pryce"],
+      link: ["Halden Pryce", "Sergeant Halden Pryce", "Sergeant Pryce"],
+      unlock: "adc_uc_knows_pryce_name",
+      body: function (s) {
+        var out = [
+          "A sergeant of the [[carrowmark|Carrowmark]] garrison who ran the watch rotations at Iron Gap and signed the three-line note that told Addercombe Toby Barker was lost on border watch."
+        ];
+        if (truthy(s.adc_uc_met_pryce)) {
+          out.push("A thick-shouldered human man in his early forties with a square jaw stubbled grey, wearing a weathered blue and gold surcoat over mail. He says he hid Toby's hanging to spare the boy's mother and Sir Gervase's pride, and his own name with it.");
+        }
+        if (truthy(s.adc_uc_knows_hanging)) {
+          out.push("His watch book shows Harwick's levy standing three night watches for every one stood by Carrowmark's garrison, and a line scored through twice: Toby Barker, deserted his post, hanged in the yard, his pay forfeit.");
+        }
+        if (s.adc_uc_ending === "hush_silver") {
+          out.push("He paid six silver marks out of his own purse to see Toby's coat burn on his campfire, and rode on to Dennholt.");
+        } else if (truthy(s.adc_uc_blood_spilled)) {
+          out.push("He lost a man in a fight at his camp by the split pine on the Dennholt road and gave up his watch book.");
+        }
+        return out;
+      },
+      see: ["corbin_moss", "carrowmark", "marion_cole"]
     },
 
     {

@@ -47,6 +47,22 @@ Positions (`x`, `y`, `w`, `h`) are page pixels at zoom `1`.
   - `map`: dungeon plotter `map` id and `node` id.
   - `draft`: `file` relative to `Resources & Quest/`, `section` is the `# section` id inside a ` ```play ` block.
 
+### Card text
+
+- **Name people the way the prose does.** A card describes someone with the words the draft uses for them, not a role the player has no way to know ("a taproom keeper from Langston", "the young driver", not "the innkeeper", "the carter", "the road-boss").
+- **Backticks hold code names only:** flags, scene labels, fight-library enemy ids (`maceman`, `slinger`). Words outside backticks are read as prose.
+- **Keep the board and its draft in step.** When the draft's wording or a beat changes, change the matching card text and thread labels in the same pass.
+
+### Planning cards
+
+Three kinds of card catch the mistakes that are hardest to see page by page:
+
+- **Who knows what.** One card, with one line per name or fact the story uses after the opening: where the player learns it (a page or flag) and which pages use it. For example: "Kestner's first name: Odalie (`ba_fm_kestner_named`). Used: barn." A page that uses a name on a route with no source is a leak.
+- **Stage card.** One per set-piece room: its exits, who stands where, the props in view, how each person carries their weapon, and the head count. Every page in that room uses these.
+- **Incoming routes.** A card reached by more than one thread lists, in its text, the routes into it and what differs on each (where the player is standing, what was already said, who is still there). Each difference becomes a gated line in the draft.
+
+Also list on a card everyone held, sent away or left behind, and say in each ending card what became of them.
+
 ## Threads (`threads[]`)
 
 ```json
@@ -80,3 +96,23 @@ Positions (`x`, `y`, `w`, `h`) are page pixels at zoom `1`.
 ```
 
 Frames group related cards visually (acts, branches, optional prep, endings). Leave ~40–60 px of padding around the cards inside a frame, and ~80–120 px of vertical/horizontal gap between adjacent cards so threads and labels stay readable without overlapping.
+
+## Playable drafts: pitfalls
+
+The draft syntax is listed in `GAMEPLAY_MECHANICS_RULES.md` (search "Draft preview"). These are the mistakes that make `/draft` show broken pages or false warnings:
+
+- **Every line that starts with `- ` or `* ` is a button.** Enemy lists, terrain, stat lines and other designer detail go in a `*( … )*` note instead, on one line. Leave out `)*` inside the note, because the note ends at the first one. A note that depends on a flag is `? flag: *( … )*`.
+- **A `? flag:` line shows prose only.** `? flag: set other_flag` prints the words "set other_flag" on the page. To set a flag on one branch, give that branch its own section with a plain `set` line, or write `*(Sets other_flag in the live scene.)*`.
+- **Every flag the draft reads must be set in the draft or exist in `startup.txt`.** A stand-in for something the game tracks another way (time of day, a spell still running, a boon) would warn. List stand-ins in a header line inside the play block, `let stand_ins = late_afternoon, swa_active`, so they stop warning, and name the real check for each in the draft's header note (for example `clock_hour`, `speak_with_animals_minutes_left`).
+- **Prose must not assume worn gear.** "Your coat" or "your belt" warns as an equipment assumption. Write "your clothes", "tuck it away", or use the prose variables.
+- **The repetition check counts prose only.** It skips `*( … )*` notes and backtick spans, so mechanics detail belongs there rather than in plain lines.
+- **Names are checked route by route.** The checker plays every route and warns when a name appears outside quotes before the player can know it. It tracks a name when the draft has a flag for it: `met_first_last` (first name only, since surnames are often house names) or `something_name_named`. A name counts as known once that flag is on, or once someone says it inside quotes on that route. So give each new person a `met_` flag, and a `_named` flag where the player hears of them before meeting them.
+  - Every RESERVED name from `names-data.js` that the draft uses is tracked too, flag or not.
+  - A quote on a line where you say, ask, call or tell is the player speaking. A name in it must already be known, and saying it teaches the player nothing.
+  - People every route already knows from an earlier part go in a header line inside the play block: `let known_names = Margot, Giles, Stroud`. They are not tracked.
+- **Shared pages are checked too.** When a page is reached from two ways in, and a flag the story sets is always on from one and always off from the other, the checker warns if the page never reads that flag. A hub and its errands don't count, nor do flags nothing later reads. The warning is a prompt to look, not always an error.
+- **Endings are checked for loose ends.** An ending is a page whose only way on is back to the start. The checker lists each flag the story sets that is on along some routes into the ending and off along others, however far back the split, when neither the ending nor its lead-in page (a reward page before a bonus choice) reads it. Someone held, a fight already fought, a refused offer: each ending should say what became of it. Knowledge flags (`met_`, `_named`, `knows_`, `know_`, `saw_`, `used_`, `prep_`) are skipped. A header line `let ending_ignores = enemy_adv` silences a flag on purpose.
+- **The Ways in panel** in `/draft` shows, for the open page, the pages that lead to it and every story flag that is on along some routes in and off along others, however far back. A tick means the page reads it; a cross means it never does. Use it while writing a shared page.
+- **An offer ends on a choice.** A bribe, bargain or deal stops on buttons that include saying no. The next page carries out only what its button said.
+- **A shared page needs a line for each way in.** If one route arrives from a cellar and another from the doorway, or one already heard a line the other didn't, gate the lines that differ.
+- **A person is described, not titled, until the player learns who they are.** Use the description the page gave ("the man on the wall") rather than a role ("the slinger"), and give a name only once someone says it in the player's hearing.

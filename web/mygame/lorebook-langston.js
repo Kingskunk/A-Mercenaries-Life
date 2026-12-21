@@ -98,7 +98,7 @@
           out.push(veyre);
         }
         if (truthy(s.ba_know_durnell)) {
-          var durnell = "<b>House Durnell.</b> Seated at the large yard along the cart road, headed by Master Cellan Durnell, who rose from the wagon and freight trade; he is known for paying wages on the day and remembering every favour.";
+          var durnell = "<b>House Durnell.</b> Seated at the large yard along the cart road, headed by " + (truthy(s.met_cellan_durnell) ? "[[cellan_durnell|Master Cellan Durnell]]" : "Master Cellan Durnell") + ", who rose from the wagon and freight trade; he is known for paying wages on the day and remembering every favour.";
           if (truthy(s.ba_know_margot) || truthy(s.met_margot_durnell)) durnell += " His daughter, [[margot_durnell|Margot Durnell]], oversees the daily work of the yard and its teams.";
           if (truthy(s.ba_know_house_wants)) durnell += " Master Cellan quietly seeks social recognition to match his wealth, hoping to see 'landed gentry' written beside his name in the Hall's posting book.";
           if (truthy(s.ba_durnell_leverage)) durnell += " Warning House Veyre and House Avenel about a Langston broker poaching Barolo reserve wine earned the Durnells quiet respect along the hill.";
@@ -122,6 +122,17 @@
             out.push("You accepted silver from the skimmers behind Durnell Yard and blamed the soured barrels on bad oak staves.");
           } else if (s.ba_sc_ending === "bribed_caught" || s.ba_sc_ending === "escaped") {
             out.push("House Durnell's cart-lane gate stands closed to you after the failed cellar job.");
+          }
+        }
+        if (truthy(s.ba_fm_finished)) {
+          if (s.ba_fm_ending === "ruined_public") {
+            out.push("When [[lester_pym|Lester Pym]] tried to sell forged House Durnell barrels to a Dunmow buyer, you shamed him in front of her in the old wine barn on the Langston road. Barolo's real wine reached Langston on time, and the hill's prices held.");
+          } else if (s.ba_fm_ending === "cleared_force") {
+            out.push("You broke [[derrick_kestner|Derrick Kestner]]'s crew in the old wine barn on the Langston road and took [[lester_pym|Lester Pym]]'s forged House Durnell brand. Barolo's real wine got through, though Langston's bailiffs are asking about the fighting.");
+          } else if (s.ba_fm_ending === "sold_out") {
+            out.push("Lester Pym's forged House Durnell barrels were sold and poured in Langston, and Barolo's genuine wine was turned away at three inns. Growers on the hill blame the falling prices on whoever let Pym through.");
+          } else if (s.ba_fm_ending === "failed") {
+            out.push("Lester Pym's crew held the Langston road until his forged House Durnell barrels were sold. Barolo's genuine wine reached town too late, and the village has petitioned Langston Hall over the loss.");
           }
         }
         return out;
@@ -495,9 +506,92 @@
         if (truthy(s.ba_dy_asked_cellan)) {
           out.push("While Cellan still hopes for a 'landed gentry' entry in Hobart Thring's book, Margot cares more for sound freight wagons and wages paid on the day.");
         }
+        if (truthy(s.ba_fm_finished)) {
+          if (s.ba_fm_ending === "ruined_public" || s.ba_fm_ending === "cleared_force") {
+            out.push("After you stopped Lester Pym selling forged Durnell barrels on the Langston road, she sent the yard's wagons through to Langston and kept the gate open to you.");
+          } else {
+            out.push("After Lester Pym's forged barrels were sold in Langston under her family's mark, she stopped answering the gate when you knock.");
+          }
+        }
         return out;
       },
       see: ["barolo", "hobart_thring", "giles_stroud"]
+    },
+    {
+      id: "cellan_durnell", category: "people", title: "Cellan Durnell",
+      sub: "Head of House Durnell, Barolo",
+      role: "Master of House Durnell (Barolo)",
+      tags: ["Barolo", "House Gault", "Trade"],
+      aliases: ["Cellan", "Master Durnell"],
+      link: ["Cellan Durnell", "Cellan"],
+      unlock: "met_cellan_durnell",
+      body: function (s) {
+        var out = [
+          "Master of House Durnell and father of [[margot_durnell|Margot Durnell]], a thick-shouldered human in his late fifties with iron-grey hair combed straight back, a short grey beard and a well-cut charcoal riding coat. He built the house up from the wagon and freight trade over twenty years, pays wages on the day, and remembers every favour and every slight."
+        ];
+        if (truthy(s.ba_fm_knows_loan)) {
+          out.push("He borrowed twenty silver to bid on the south strip beside House Veyre's wall, and told almost no one. A missed Langston delivery would have cost him two freight teams.");
+        }
+        if (s.ba_fm_ending === "ruined_public") {
+          out.push("When you ruined [[lester_pym|Lester Pym]]'s forged barrels in front of the Dunmow buyer, Cellan laughed loud enough to shake the yard's rafters and counted you a friend of the house.");
+        } else if (s.ba_fm_ending === "cleared_force") {
+          out.push("He paid you in full for clearing the Langston road, though he grumbles that the fighting cost him the Dunmow buyer.");
+        } else if (s.ba_fm_ending === "sold_out") {
+          out.push("Pym's forged barrels were poured in Langston under his mark. Cellan sold two freight teams to cover his loan, and his yard gate is shut to you.");
+        } else if (s.ba_fm_ending === "failed") {
+          out.push("Pym's crew held the Langston road, and Cellan's genuine wine arrived too late. His yard gate is shut to you.");
+        }
+        return out;
+      },
+      see: ["barolo", "margot_durnell", "lester_pym"]
+    },
+    {
+      id: "lester_pym", category: "people", title: "Lester Pym",
+      sub: "Langston wine buyer who forged House Durnell's mark",
+      role: "Wine Buyer (Langston)",
+      tags: ["Barolo", "Langston", "Trade"],
+      aliases: ["Pym"],
+      link: ["Lester Pym", "Pym"],
+      unlock: "met_lester_pym",
+      body: function (s) {
+        var out = [
+          "A lean human wine buyer out of Langston in his mid-forties, with pale narrow features, thinning sandy hair parted flat, restless hazel eyes and two silver rings. He paid a Durnell cellar hand to skim reserve wine, then had House Durnell's wheel-and-vine mark forged and burned into twelve barrels of dyed sour valley wine for a Dunmow buyer. He pays his road hands in paper debt slips."
+        ];
+        if (s.ba_fm_pym_fate === "patrol") {
+          out.push("You left him bound at the old wine barn's gate, and a Langston patrol rider brought him in the next morning.");
+        } else if (s.ba_fm_pym_fate === "broke") {
+          out.push("You hammered his forged brand flat and drove him off the Langston road with nothing. No one in Barolo has seen him since.");
+        } else if (s.ba_fm_ending === "ruined_public") {
+          out.push("The Dunmow buyer walked out on him in the old wine barn, and his own hired crew left him with an empty strongbox.");
+        } else if (s.ba_fm_ending === "sold_out") {
+          out.push("He paid you eight silver marks to look away, and sold every forged barrel in Langston.");
+        } else if (s.ba_fm_ending === "failed") {
+          out.push("He sold every forged barrel in Langston and left town before anyone came asking.");
+        }
+        return out;
+      },
+      see: ["barolo", "cellan_durnell", "derrick_kestner", "langston"]
+    },
+    {
+      id: "derrick_kestner", category: "people", title: "Derrick Kestner",
+      sub: "Hired bruiser from Langston's wagon lanes",
+      role: "Hired Muscle (Langston)",
+      tags: ["Barolo", "Langston"],
+      aliases: ["Kestner"],
+      link: ["Derrick Kestner", "Kestner"],
+      unlock: "met_derrick_kestner",
+      body: function (s) {
+        var out = [
+          "A heavy-shouldered human in his late thirties out of Langston's wagon lanes, with cropped dark hair, a twice-broken nose, scarred knuckles and a warhammer worn over battered studded leather. Lester Pym hired him and his crew to hold the stone bridge on the Langston road, and paid them mostly in promises."
+        ];
+        if (truthy(s.ba_fm_kestner_beaten)) {
+          out.push("You beat him on the floor of the old wine barn, and his crew scattered into the dark.");
+        } else if (s.ba_fm_ending === "ruined_public") {
+          out.push("Once Pym's sale fell apart in front of the Dunmow buyer, he walked out of the old wine barn with his crew.");
+        }
+        return out;
+      },
+      see: ["lester_pym", "barolo", "langston"]
     },
     {
       id: "giles_stroud", category: "people", title: "Giles Stroud",

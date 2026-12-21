@@ -189,6 +189,7 @@
     barolo_market: "village",             // the paved market yard is open air
     barolo_durnell_yard: "village",       // the open-air wine and freight yard
     barolo_wine_cellar: "undercroft",     // the underground chalk vault
+    barolo_wine_barn: "warehouse",        // the old stone wine barn on the Langston road: a closed indoor room
     barolo_vineyard_roads: "open_road",   // lanes between the vines: grassland by day, night nature after dark
     barolo_village_heads_hall: "village_hall",
     barolo_red_stave: "tavern",           // the hall: a quiet tavern by day that fills as the day ends

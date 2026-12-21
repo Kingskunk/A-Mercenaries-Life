@@ -30,6 +30,10 @@
 [b]◈ THE REEVE'S HALL[/b]
 *line_break
 *gosub adc_rh_layers
+*comment The Uncut Coat: one remark from Marion on a later day, after the watch counts reached her chest.
+*if ((((adc_uc_ending = "quiet_roster") or (adc_uc_ending = "exposed_all")) and (not(adc_uc_marion_after))) and ((campaign_day > adc_uc_done_day) and (met_marion)))
+  *set adc_uc_marion_after true
+  *gosub_scene harwick/addercombe/uncut_coat adc_uc_marion_remark
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
@@ -153,7 +157,10 @@
 
       Marion's gaze stays calm and level. "Six years in this chair, ${name}. Push Sir Gervase too hard and he can decline to confirm me next autumn; bend too far to the Hall and the cottages name someone else. Every muster season, Thorne pays its debt to Harwick in men, and Addercombe pays the real cost: young hands pulled out of the harvest, recruits fed and bedded down the street."
 
-      Her hand rests briefly on the chest lid. "I keep a quiet list of every bushel and every man the levy takes, and I bring it to Sir Gervase's court instead of going over his head to Harwick. At the top of this year's sheet sits Toby Barker's name. Pulled into Carrowmark's garrison, never came home, and all his mother got back was his belt-knife and a three-line note. I won't let the Hall forget what a muster costs."
+      *if (adc_uc_ending = "exposed_all")
+        Her hand rests briefly on the chest lid. "I keep a quiet list of every bushel and every man the levy takes, and I bring it to Sir Gervase's court instead of going over his head to Harwick. Toby Barker's name sat at the top of this year's sheet until his mother asked me to strike it. You know why better than anyone. I won't let the Hall forget what a muster costs."
+      *else
+        Her hand rests briefly on the chest lid. "I keep a quiet list of every bushel and every man the levy takes, and I bring it to Sir Gervase's court instead of going over his head to Harwick. At the top of this year's sheet sits Toby Barker's name. Pulled into Carrowmark's garrison, never came home, and all his mother got back was his belt-knife and a three-line note. I won't let the Hall forget what a muster costs."
 
       *goto adc_rh_talk_menu
   *if (not(adc_rh_asked_son))

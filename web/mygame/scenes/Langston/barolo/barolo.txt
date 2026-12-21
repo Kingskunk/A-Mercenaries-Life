@@ -62,6 +62,10 @@
 *if (not(ba_arrival_seen))
   *set ba_first_arrival true
 *set ba_arrival_seen true
+*comment The False Mark (false_mark.txt) opens three days after The Sour Casks, on an arrival by day, never on the rest day.
+*if (((ba_sc_finished) and (not(ba_fm_ready))) and (campaign_day >= (ba_sc_done_day + 3)))
+  *if ((not(day_of_week = "Hallowday")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+    *set ba_fm_ready true
 *gosub ba_enter
 *gosub ba_header
 *if (ba_first_arrival)

@@ -565,6 +565,7 @@ Giles Stroud stares down at the clay vinegar jug between his boots, his face gre
 *set scenery_subplace "barolo_durnell_yard"
 *set ba_sc_stage 4
 *set ba_sc_finished true
+*set ba_sc_done_day campaign_day
 *temp sc_pay 40
 *if ((ba_sc_ending = "quiet_leverage") or (ba_sc_cask_broken))
   *set sc_pay 30
@@ -642,6 +643,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
   *set ba_sc_ending "bribed"
   *set ba_sc_stage 4
   *set ba_sc_finished true
+  *set ba_sc_done_day campaign_day
   *if (not(ba_sc_reward_claimed))
     *set ba_sc_reward_claimed true
     *set ba_sc_success true
@@ -670,6 +672,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
   *set ba_sc_ending "bribed_caught"
   *set ba_sc_stage 4
   *set ba_sc_finished true
+  *set ba_sc_done_day campaign_day
   *set ba_sc_success false
   *set minutes_to_pass 20
   *set time_advance_call_id "ba_sc_resolve_bribe_fail"
@@ -689,6 +692,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
 *set scenery_subplace "barolo_durnell_yard"
 *set ba_sc_stage 4
 *set ba_sc_finished true
+*set ba_sc_done_day campaign_day
 *set ba_sc_success false
 *set minutes_to_pass 20
 *set time_advance_call_id "ba_sc_resolve_lost"
@@ -745,6 +749,7 @@ No silver changes hands, your Contractor's Insignia stays untouched, and Margot 
 *return
 
 *label dev_reset_barolo_sour_casks
+*set ba_sc_done_day 0
 *set met_margot_durnell false
 *set met_giles_stroud false
 *set ba_durnell_yard_seen false
