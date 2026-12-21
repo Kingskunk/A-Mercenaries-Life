@@ -667,11 +667,11 @@ You press the brass to the frame. It warms against your palm, and the terms of t
 *line_break
 *if (not(ch_seals_seen))
   *set ch_seals_seen true
-  The Seals window is the narrowest of the four: a brass grille set in the stone, a counter worn smooth, and a man in a grey coat with river-serpent cuffs. A shallow dish of blank brass discs the size of a palm sits at one elbow, and a thin silver stylus lies at the other.
+  The Seals window is the narrowest of the four: a brass grille set in the stone, a counter worn smooth, and a man in a grey coat with river-serpent cuffs. A shallow dish of blank brass discs the size of a palm sits at one elbow, and a thin gold stylus tipped with clear quartz lies at the other.
 
   "Contractor's Insignia?" the recorder asks before you have opened your mouth. "You need one to accept a contracted posting. It records who took the work, who is owed the pay, and the terms they agreed to. One licence fee, and it is yours for good."
 *else
-  The man at the Seals window turns the silver stylus over in his fingers and waits.
+  The man at the Seals window turns the gold stylus over in his fingers and waits.
 
 *goto pv_ch_seals_menu
 
@@ -709,7 +709,7 @@ He goes back to the dish of blank brass.
 *gosub pv_ch_walk_time
 [b]◈ THE HIRING HALL: SEALS WINDOW[/b]
 *line_break
-He lifts a blank disc out of the dish, asks your name, and writes it into the air above the brass with the silver stylus. The metal clouds and warms, and a face works itself into it: the three-masted crest, and under it your name in small clean letters. He taps its edge with a short silver chime-key, and the brass answers with a single clear note. "Name. Rank, Open. One silver mark, one time." He slides it across the counter. "Keep it where you can reach it."
+He lifts a blank disc out of the dish, asks your name, and writes it into the air above the brass with the gold stylus. The metal clouds and warms, and a face works itself into it: the three-masted crest, and under it your name in small clean letters. He taps its edge with the quartz tip, and the brass answers with a single clear note. "Name. Rank, Open. One silver mark, one time." He slides it across the counter. "Keep it where you can reach it."
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount (0 - 10)
   *gosub_scene economy currency_add
@@ -730,9 +730,9 @@ He lifts a blank disc out of the dish, asks your name, and writes it into the ai
 *line_break
 *if (pv_registration_new)
   *script window.Insignia.register(stats, "scales");
-  You hold the brass up to the grille. The recorder taps the rim with a silver chime-key, and the insignia chimes. He reads it off without looking. "I can put you on the Gilded Scales roll." He lifts a heavy brass die from the dish and presses it to the disc. The metal warms, and the emblem takes shape above your name. "Open. No jobs finished for us yet. You already own the disc, so there's no charge."
+  You hold the brass up to the grille. The recorder taps the rim with his gold stylus, and the insignia chimes. He reads it off without looking. "I can put you on the Gilded Scales roll." He lifts a heavy brass die from the dish and presses it to the disc. The metal warms, and the emblem takes shape above your name. "Open. No jobs finished for us yet. You already own the disc, so there's no charge."
 *else
-  You hold the brass up to the grille. The recorder taps the rim with a silver chime-key, and the insignia chimes. He reads it off without looking. "The Gilded Scales. Rank, $!{hall_insignia_rank_scales}. ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished."
+  You hold the brass up to the grille. The recorder taps the rim with his gold stylus, and the insignia chimes. He reads it off without looking. "The Gilded Scales. Rank, $!{hall_insignia_rank_scales}. ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished."
   *if (hall_insignia_rank_scales = "open")
     *temp pv_sc_left (25 - hall_jobs_scales)
     *if (pv_sc_left > 0)

@@ -607,7 +607,7 @@
       deskNight: "You walk up to the gate, where the gatekeeper under the lamp looks at your Insignia and unbars the guardroom door beside the arch.",
       lookDay: "The two Scales gatekeepers stop the line of carts when they see {who} on your rope, and one of them takes you in through a side door of the gatehouse to the guardroom.",
       lookNight: "The gate is open only at its wicket, and the gatekeeper under the lamp holds you there while he looks at {who}. Then he unbars the guardroom door beside the arch and takes you in.",
-      payerDay: "The guard serjeant lays your Insignia on the brass plate on his table until the notice shows marked done, and counts the reward out of the strongbox under it.",
+      payerDay: "The guard serjeant lays your Insignia on the gold-rimmed reading stone on his table until the notice shows marked done, and counts the reward out of the strongbox under it.",
       payerNight: "The night serjeant holds your Insignia to the lantern, sees the notice marked done, and counts the reward out of the guardroom's strongbox.",
       takeDay: "Two guards take {short} off your rope and lock them in the cell at the back of the guardroom.",
       takeNight: "Two guards take {short} off your rope and lock them by lantern light in the cell at the back of the guardroom."
@@ -618,7 +618,7 @@
       deskNight: "You walk back down to the lantern at the watch post, and the grey coat under it gets up to look at your Insignia, then lets you in.",
       lookDay: "The watchman at the road end sees {who} on your rope and stops leaning on his staff. He opens the watch post's door and waves you to bring them inside.",
       lookNight: "The watchman under the lantern at the road end gets to his feet when he sees {who} on your rope, takes the lantern off its hook, and lets you into the watch post.",
-      payerDay: "The watch serjeant inside sets your Insignia on a brass plate on the table until the notice shows marked done, and counts the reward out of an iron box chained to the wall.",
+      payerDay: "The watch serjeant inside sets your Insignia on a quartz reading stone set in gold on the table until the notice shows marked done, and counts the reward out of an iron box chained to the wall.",
       payerNight: "The serjeant of the night watch holds your Insignia to the lantern, sees the notice marked done, and counts the reward out of an iron box chained to the wall.",
       takeDay: "Two of the watch take {short} off your rope and lock them in the post's one cell, behind a door of iron straps.",
       takeNight: "Two of the night watch take {short} off your rope and lock them by lantern light in the post's one cell, behind a door of iron straps."
@@ -629,7 +629,7 @@
       deskNight: "You hold up your Insignia to the Watch officer by the doors, and he takes his lantern and leads you through the dark chamber to the watch room.",
       lookDay: "You lead {who} in through Langston's gate on the rope and up the cobbled street, and the market crowd draws back to stare. A Watch officer meets you on the Hall steps and takes you straight through the chamber, past the clerks' counters, to the watch room at the back.",
       lookNight: "You lead {who} up through Langston's sleeping streets on the rope, under the lamps, to the Hall on the market square. The officer at the doors sends a boy running up the inner passage, and the officer of the night watch comes out to meet you with a lantern.",
-      payerDay: "The officer of the watch sets your Insignia on the brass plate on his table until the notice shows marked done, and counts the reward out of the watch room's strongbox.",
+      payerDay: "The officer of the watch sets your Insignia on the gold-inlaid reading stone on his table until the notice shows marked done, and counts the reward out of the watch room's strongbox.",
       payerNight: "The night officer holds your Insignia to his lantern, sees the notice marked done, and unlocks the watch room's strongbox to count out the reward.",
       takeDay: "Two Watch officers take {short} off your rope and lead them down the stair to the lockup under the watch room.",
       takeNight: "Two of the night watch take {short} off your rope and lead them by lantern down the stair to the lockup under the watch room."
