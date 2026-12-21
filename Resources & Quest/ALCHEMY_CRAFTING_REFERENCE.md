@@ -1,6 +1,6 @@
 # Alchemy Crafting Reference
 
-Status: design reference for the future alchemy system. The ingredients below are harvestable now; the crafted potions and their effects are not implemented yet.
+Status: the alchemy system is built (2026-10-23): the ingredients below are harvestable, the Craft view brews the potions, and the brewed potions' effects work (see the build notes below). What is left is listed where it comes up, such as recipes for the Bone Shard and the Myrrhcap (`MECHANIC_IDEAS.md`).
 
 ## Harvesting rules
 
@@ -57,7 +57,7 @@ The listed properties are alchemy traits, not effects gained by eating a raw ing
 - **Mending Draught works (built 2026-10-23):** drink it from the pack or the dossier (`use_consumable`, effect type `draught`, 5 minutes). It heals nothing at once. The next sleep that heals adds **+2 HP** (`calendar.txt resolve_sleep`, flag `draught_on`, `draught_bonus`) and the draught is used up when it helps, in the same way as a linen bandage. It is its own flag, so a draught and a bandage on the same night give +3 together. Refused at full HP ("no hurt worth mending", the cork stays in) and while one is already working. Not usable in a fight. The sleep line: "The draught does its quiet work through the night, and the ache is dull by waking." Tests: `draught_use_*` and `draught_sleep_*`. The other eight potions still have no effect.
 - **The other eight effects (built 2026-10-23):**
   - **Brine Antivenom** (`brine_minutes_left`, 240): resistance to poison damage (folded into both incoming-damage resist routines in `combat_dice.txt`) and advantage on a save marked `save_vs "poison"` (`dice_engine.txt`). Poison comes at the player from three places (tests `snake_bite_poison*`, `silt_viper_bite_poison`, `dubhar_poison_spray_*`): the Longshade's Venomous Snake (1d4+2 piercing plus a separate 1d4 poison packet, the user's sheet, 2026-10-23), the Silt-Gates Giant Viper (piercing plus the same 1d4 poison, given the same rider by me) and the Grey-Cloaked Man's Poison Spray (1d12 poison, resisted to 6 from 12 in the test). A dwarf resists poison without the potion. No scene makes a save against poison yet.
-  - **Tidebreath Elixir** (`tidebreath_minutes_left`, 10): ten minutes of held breath. **No scene asks for it** (the game has no submerged route yet): a future underwater scene tests `tidebreath_minutes_left > 0` and sets it to 0 when the dive begins.
+  - **Tidebreath Elixir** (`tidebreath_minutes_left`, 10): ten minutes of held breath. The Ashstone Barrow's pool (2026-12-07, `ruins/ashstone_barrow.txt`) is the one scene that reads it: while it runs, a dive costs no breath and needs no save. A new underwater scene tests `tidebreath_minutes_left > 0` the same way.
   - **Darksight Tonic** (`darksight_minutes_left`, 240): `dungeon.txt dg_dark_check` never sets the dark while it lasts, so no torch is needed and the disadvantage and the ambush edge both go.
   - **Fortifying Tonic**: adds 4 to `temp_hp` at once (it adds to what is already held, as the reference says; a long rest clears it). It has no timer and no cap.
   - **Restful Balsam** (`balsam_on`): the next sleep, of any kind and whether or not it heals, leaves Well Rested for 12 hours (`calendar.txt resolve_sleep`, `sleep_balsam_night`), even in a shared bunk, and the balsam is used up by it.
