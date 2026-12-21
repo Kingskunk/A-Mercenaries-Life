@@ -6,6 +6,8 @@ Choose **Standard** for the ordinary contract or **Equipped** for every tool and
 
 ```play
 let name = Rowan
+let known_names = Gault
+let ending_ignores = hall_gault_registered, has_hall_insignia, ht_od_aura_checked, ht_od_bayed, ht_od_compensated, ht_od_cord, ht_od_crated, ht_od_heard_taps, ht_od_read, ht_od_sleeve, ht_od_wilf_left, opening, proof_held, retreat
 
 # start
 [b]One Door Too Many · Draft controls[/b]
@@ -800,7 +802,7 @@ The storeroom door drops into a groove in the stone floor. You go to the door, s
 
 "Who has the key?" you call up the steps.
 
-"Osbert," Ellis calls back. "He used to make me turn out my pockets every time a bottle went missing."
+"Osbert," Ellis calls back. "He used to make me turn out my belt pouch every time a bottle went missing."
 -> live
 
 # live

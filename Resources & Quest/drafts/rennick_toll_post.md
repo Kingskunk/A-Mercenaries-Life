@@ -17,6 +17,8 @@ Not drafted: the paper-trail way in (Orlov's toll books). It needs its own Coris
 
 ```play
 let name = Rowan
+let known_names = Lyra, Morvath, Maura, Bramwell, Grell
+let ending_ignores = has_morvath_signet, nc_cori_just_told, nc_cori_read, nc_cori_unmentioned, nc_osric_offered_five, nc_rn_at_oar, nc_rn_clue, nc_rn_edge, nc_rn_forewarned, nc_tailed, nc_took_job, sev_caught, sev_fled, sev_here
 
 # start
 [b]◈ THE MORVATH SEAL · PLAY DRAFT[/b]
@@ -630,11 +632,11 @@ Rennick starts forward. "You can't just walk out of here with that." The guard o
 # rn_barrow
 [b]THE ASHSTONE BARROW (built: ruins/ashstone_barrow.txt)[/b]
 
-Draft stand-in. Rook's crew on the stair, the Webbed Hall, and the man in the web. Pick how Severin died, and whether the player read the office papers.
+Draft stand-in. Rook's crew on the stair, the Webbed Hall, and the man in the web. Pick how Severin died, and whether the player searched his desk.
 
-- Killed him where he hung, and read the papers. -> rn_barrow_here
-- Caught him in the passage and fought him, papers unread. -> rn_barrow_caught
-- He ran and the skeletons killed him, papers read. -> rn_barrow_fled
+- Killed him where he hung, and read the office accounts. -> rn_barrow_here
+- Caught him in the passage and fought him, desk untouched. -> rn_barrow_caught
+- He ran and the skeletons killed him, accounts read. -> rn_barrow_fled
 
 # rn_barrow_here
 set sev_here

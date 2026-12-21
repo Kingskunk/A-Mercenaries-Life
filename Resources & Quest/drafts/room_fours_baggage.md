@@ -5,6 +5,8 @@ Play this draft from the Story Boards server (`/draft?file=drafts/room_fours_bag
 ```play
 let name = Rowan
 let weapon_prose = longsword
+let known_names = Renata, Dray, Gault
+let ending_ignores = ht_rb_ambush_ok, ht_rb_cart_ambush, ht_rb_chest_open, ht_rb_chest_pried, ht_rb_crake_alerted, ht_rb_crake_done, ht_rb_crake_scratches_seen, ht_rb_deal_open, ht_rb_declined, ht_rb_dm_checked, ht_rb_feigned_deal, ht_rb_found_slip, ht_rb_found_stamps, ht_rb_greta_done, ht_rb_greta_safe, ht_rb_heard_plan, ht_rb_holding_stamps, ht_rb_ladder_pulled, ht_rb_offered_buyout, ht_rb_read_letter, ht_rb_yard_scouted
 
 # start
 [b]◈ ROOM FOUR'S BAGGAGE · PLAY DRAFT[/b]
@@ -702,9 +704,9 @@ set ht_rb_ending = watch
 set ht_rb_stage = 5
 set ht_rb_success
 
-? not ht_rb_found_stamps: At sunrise, you take the watch sergeant up to Room Four, where he lifts the loose bottom board beneath the chisel tray and pulls out the oilcloth bundle of carved steel coin-stamps and copper blanks.
-By sunrise, the watch sergeant and two halberdiers have packed the steel coin-stamps and copper blanks into a canvas sack.
-? ht_rb_crake_alive: Martin Crake goes out the yard arch in iron cuffs, staring straight ahead without a word.
+? not ht_rb_found_stamps: At sunrise, you take the watch sergeant up to Room Four, where he lifts the loose bottom board beneath the chisel tray and pulls out the oilcloth bundle of carved steel coin-stamps and copper blanks. By sunrise, he and two halberdiers have packed the bundle into a canvas sack.
+? ht_rb_found_stamps: By sunrise, the watch sergeant and two halberdiers have packed the steel coin-stamps and copper blanks into a canvas sack.
+? ht_rb_crake_alive: Martin Crake goes out the yard arch in iron cuffs, jaw locked and eyes straight ahead.
 ? not ht_rb_crake_alive: Watchmen haul Crake's body away on a handcart.
 
 A halberdier lifts Lukas's entire wooden tool chest off the counter, chisels and all. Greta Brent steps forward, face flushed with anger and dismay. "Those chisels were my father's! They've got nothing to do with fake coin!"

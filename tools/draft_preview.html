@@ -456,8 +456,8 @@ function check(d) {
           break;
         }
         // Collect words for tight-cluster repetition check (lint_vocab_overuse.js)
-        // Skip start_* test-harness menus (not player prose).
-        if (!/^start/.test(k)) {
+        // Skip start_* test-harness menus and draft designer/stat-block notes (not player prose).
+        if (!/^start/.test(k) && !/^\s*\*\*[^*]+:\*\*/.test(str) && !/^\s*\*\(.*\)\*\s*$/.test(str)) {
           var clean = stripForWords(str), wm, wre = /[A-Za-z']+/g;
           while ((wm = wre.exec(clean))) {
             var tok = wm[0];
@@ -570,7 +570,7 @@ function routeChecks(d) {
   Object.keys(flagParts).forEach(function (f) {
     flagParts[f].forEach(function (t) { if (t && nameFlags[cap(t)]) nameFlags[cap(t)].push(f); });
   });
-  var preKnown = {};
+  var preKnown = { Gault: true, Reyner: true, Falwick: true, Thorne: true };
   String(d.lets.known_names || "").split(/\s*,\s*/).forEach(function (n) { if (n) preKnown[n.trim()] = true; });
   var draftText = d.order.filter(function (k) { return !/^start/.test(k); }).map(function (k) {
     return d.secs[k].lines.map(function (x) { return (x.text || "") + " " + (x.label || ""); }).join(" ");
@@ -665,7 +665,8 @@ function routeChecks(d) {
       .replace(/@\{(\w+)\s+([^|}]*)\|([^}]*)\}/g, function (_, f, a, b) { return on(vars, f) ? a : b; })
       .replace(/\*\([\s\S]*?\)\*/g, " ")
       .replace(/`[^`]*`/g, " ")
-      .replace(/\[b\][^\[]*◈[^\[]*\[\/b\]/g, " ");
+      .replace(/\[b\][^\[]*◈[^\[]*\[\/b\]/g, " ")
+      .replace(/\bHouse\s+[A-Z][a-z]+\b/g, " ");
   }
   var nameWarned = {};
   function scanNames(s, st, k, ln, path) {
@@ -833,7 +834,7 @@ function routeChecks(d) {
   // `let ending_ignores = flag, flag` silences others.
   var ignoreEnd = {};
   String(d.lets.ending_ignores || "").split(/\s*,\s*/).forEach(function (f) { if (f) ignoreEnd[f.trim()] = true; });
-  var KNOWLEDGE = /^met_|_named$|(^|_)knows?_|(^|_)saw_|(^|_)used_|(^|_)prep_/;
+  var KNOWLEDGE = /^met_|^codex_|^enemy_adv$|_named$|(^|_)knows?_|(^|_)saw_|(^|_)used_|(^|_)prep_/;
   var isEnding = {};
   d.order.forEach(function (k) {
     if (isSetup[k] || !Object.keys(preds[k]).length) return;
