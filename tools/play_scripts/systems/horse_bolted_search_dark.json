@@ -1,0 +1,56 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 6,
+    "clock_hour": 22,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "bx",
+    "ab_seen": true,
+    "ab_x2_found": true,
+    "ab_brigands": "dead",
+    "hp_max": 200,
+    "hp_current": 200,
+    "horse_name": "Moss",
+    "horse_obj": "him",
+    "horse_sub": "he",
+    "horse_pos": "his",
+    "has_horse": false,
+    "horse_at": "bx",
+    "horse_lost_at": "bx",
+    "horse_where": "bx",
+    "horse_bond": 4,
+    "horse_state": "bolted"
+  },
+  "steps": [
+    {
+      "absent": "Search for Moss"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_state",
+    "horse_known",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": false,
+      "horse_state": "bolted"
+    },
+    "text": [
+      "The tether hangs snapped",
+      "no longer pick out Moss's trail"
+    ]
+  },
+  "_why": "BOLTED, AFTER DARK: back at the snapped tether at 22:00. The search is by daylight only (06:00 to 20:00), so it is not on offer and the page says to look at first light."
+}
