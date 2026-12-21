@@ -685,13 +685,13 @@ He goes back to the dish of blank brass.
   *if (not(ch_seals_talk))
     # Ask what the insignia does.
       *set ch_seals_talk true
-      "Ours are made of brass, different realms may use different materials, and some are even uniquely design," he says. He lifts one blank disc and lets it fall back into the dish with a flat click. "What matters is that they all do the same thing. It's like a book of signatures you can't forge, contains your name, Your name, your rank with the realm or Instituion, and the terms of everything you sign get worked into the metal, it has several different configurations for whose infomation you want to display as well, and which infomation you want displayed. Any insignia reader can pass over it and tells you what it says, it's old technology, standarized throughout most of the civilized world." He nods at the grille.
+      "Ours are made of brass. Different realms use different materials, and some are uniquely designed," he says. He lifts one blank disc and lets it fall back into the dish with a flat click. "What matters is that they all do the same thing. Think of it as a book of signatures you can't forge. Your name, your rank with each realm or institution, and the terms of everything you sign are worked into the metal, and you can choose which record you show. Any insignia reader can pass over it and read what it holds. It's old craft, standardized across most of the civilized world." He nods at the grille.
 
       *goto pv_ch_seals_back
   *if (not(ch_seals_ranks_talk))
     # Ask about the ranks.
       *set ch_seals_ranks_talk true
-      "We have four," he says. He counts them off. "Open. Bonded. Sealed. Named. In that order. The ones you can see at the moment are all for Open. For those of more trusted postions, that have proven themselves to handled sensetive issues are given listings for their rank."
+      "We have four," he says. He counts them off. "Open. Bonded. Sealed. Named. In that order. The postings you can see at the moment are all for Open. Contractors in more trusted positions, who have proven they can handle sensitive work, get listings for their rank."
 
       *goto pv_ch_seals_back
   *if (not(has_hall_insignia))
@@ -733,6 +733,23 @@ He lifts a blank disc out of the dish, asks your name, and writes it into the ai
   You hold the brass up to the grille. The recorder taps the rim with a silver chime-key, and the insignia chimes. He reads it off without looking. "I can put you on the Gilded Scales roll." He lifts a heavy brass die from the dish and presses it to the disc. The metal warms, and the emblem takes shape above your name. "Open. No jobs finished for us yet. You already own the disc, so there's no charge."
 *else
   You hold the brass up to the grille. The recorder taps the rim with a silver chime-key, and the insignia chimes. He reads it off without looking. "The Gilded Scales. Rank, $!{hall_insignia_rank_scales}. ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished."
+  *if (hall_insignia_rank_scales = "open")
+    *temp pv_sc_left (25 - hall_jobs_scales)
+    *if (pv_sc_left > 0)
+      "Bonded comes next, after ${pv_sc_left} more @{(pv_sc_left = 1) job|jobs} for the Scales."
+  *elseif (hall_insignia_rank_scales = "bonded")
+    *temp pv_sc_left (50 - hall_jobs_scales)
+    *if (pv_sc_left > 0)
+      *if (hall_scales_sealed)
+        "A Factor's signature is already on your Insignia. Finish ${pv_sc_left} more @{(pv_sc_left = 1) job|jobs} and Sealed stands."
+      *else
+        "Sealed comes next, after ${pv_sc_left} more @{(pv_sc_left = 1) job|jobs} and a Factor's signature on your Insignia."
+    *else
+      "You have the work for Sealed. What's left is a Factor putting his signature on your Insignia."
+  *elseif (hall_insignia_rank_scales = "sealed")
+    "Past Sealed there is only Named, and the Council grants that itself."
+  *else
+    "Named. Every Factor's Hall in the Reach answers to that mark."
 *page_break Step back from the window…
 *goto pv_ch_seals_back
 
@@ -2090,14 +2107,13 @@ The board is painted black and lettered in white, with a bracket for a lamp abov
 *comment   controlling the Reach's cornerstone trades (timber, salt, credit/marine insurance). They hold the Inner Bench of
 *comment   the Council: the central CHAIR passes among the three each year, and their assent is required on charter changes,
 *comment   treaty, war, and the choice of First Factor.
-*comment   TIER 2 — THE NINE COUNCIL HOUSES: the remaining nine of the twelve Council seats, with estates on the slope behind
-*comment   the Avenue of Estates (House Avir is one; the other eight are unnamed). Together with the Three they make TWELVE
+*comment   TIER 2 — THE NINE LESSER COUNCIL HOUSES: the remaining nine of the twelve Council seats, with estates on the slope behind
+*comment   the Avenue of Estates (House Avir and House Morzan are two; the other seven are unnamed). Together with the Three they make TWELVE
 *comment   Council houses, each sitting by its Factor (principal seat) and a deputy (second seat): 24 chairs in the horseshoe
 *comment   plus the central CHAIR, about half filled at a normal sitting because the deputies rarely attend. They vote on
 *comment   tariffs, licences, harbour works, and city business, but cannot override Charter House assent on high matters.
-*comment   TIER 3 — LESSER, CADET & APPOINTED HOUSES: non-Council merchant houses and appointed chairs (House Morzan, an
-*comment   Ostrand cadet house holding Alderford's appointed chair; House Morvath, a lesser Valen house without a Council seat;
-*comment   and appointed district/town factors such as Master Hendryk at the Iron Wharves and Sabine Halloran at Timbermouth).
+*comment   TIER 3 — LESSER & APPOINTED HOUSES: non-Council merchant houses and appointed chairs (House Morvath, a lesser Valen house
+*comment   without a Council seat; and appointed district/town factors such as Master Hendryk at the Iron Wharves and Sabine Halloran at Timbermouth).
 *comment The FIRST FACTOR heads the Scales cartel, is chosen by the Council for a term and ANSWERS to it: not a
 *comment member, they sit apart on a plain chair with no crest at the foot of the dais, in a black coat with river-serpent
 *comment cuffs (the cartel's colors, not any house's). ROTATION HOOK: the Chair and the First Factor CHANGE over a long game,

@@ -236,7 +236,24 @@ You hold the brass up to the grille. She taps the rim with a silver chime-key, a
   *script window.Insignia.register(stats, "scales");
   "I can register this for the Scales," she says. She presses the Hall's brass die to the disc, and its emblem appears above your name. "Open. No charge to put you on the roll." She slides it back across the rail.
 *else
-  She reads the rank off its face, nods, and slides it back across the rail: $!{hall_insignia_rank_scales}.
+  She reads the rank off its face, nods, and slides it back across the rail. "$!{hall_insignia_rank_scales}, ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished for the Scales," she says.
+  *if (hall_insignia_rank_scales = "open")
+    *temp tm_sc_left (25 - hall_jobs_scales)
+    *if (tm_sc_left > 0)
+      "Bonded comes next, after ${tm_sc_left} more @{(tm_sc_left = 1) job|jobs}."
+  *elseif (hall_insignia_rank_scales = "bonded")
+    *temp tm_sc_left (50 - hall_jobs_scales)
+    *if (tm_sc_left > 0)
+      *if (hall_scales_sealed)
+        "A Factor's signature is already on your Insignia. Finish ${tm_sc_left} more @{(tm_sc_left = 1) job|jobs} and Sealed stands."
+      *else
+        "Sealed comes next, after ${tm_sc_left} more @{(tm_sc_left = 1) job|jobs} and a Factor's signature on your Insignia."
+    *else
+      "You have the work for Sealed. What's left is a Factor putting his signature on your Insignia."
+  *elseif (hall_insignia_rank_scales = "sealed")
+    "Past Sealed there is only Named, granted by the Council in Port Valen."
+  *else
+    "Named. Every Factor's Hall in the Reach answers to that mark."
 
 *goto tm_hall_counter_menu
 

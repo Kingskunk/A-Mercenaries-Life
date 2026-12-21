@@ -86,27 +86,33 @@
 
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label af_hall_floor_menu
+*temp af_mz_work_ok false
+*if (weight_road_successful_completion)
+  *set af_mz_work_ok true
+*if (((rv_st_ending = "paid_clean") or (rv_st_ending = "blackmail_greedy")) or ((rv_st_ending = "blackmail_widows") or (rv_st_ending = "exposed_to_mara")))
+  *set af_mz_work_ok true
+*temp af_mz_show false
+*if (((not(af_mz_asked_morzan)) or (not(af_mz_asked_border))) or (not(af_mz_asked_contractors)))
+  *set af_mz_show true
+*if ((hall_insignia_rank_scales = "bonded") and (not(hall_scales_sealed)))
+  *if ((not(af_mz_seal_refused)) or (af_mz_work_ok))
+    *set af_mz_show true
+*temp af_mz_priority false
+*if (((hall_insignia_rank_scales = "bonded") or (hall_insignia_rank_scales = "sealed")) or (hall_insignia_rank_scales = "named"))
+  *set af_mz_priority true
+*if (((has_letter_of_credit) or (met_morzan)) or (af_mz_work_ok))
+  *set af_mz_priority true
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
 *set wait_ok_page page_id
 *choice
+  *if ((af_mz_show) and (af_mz_priority))
+    # Ask Orlov to see @{(met_morzan) Factor Morzan|the Factor}. [~15 min]
+      *goto af_hall_morzan
+  *if ((af_mz_show) and (not(af_mz_priority)))
+    # Ask Orlov to see @{(met_morzan) Factor Morzan|the Factor}. [~40 min]
+      *goto af_hall_morzan
   # Approach the public counter.
     *goto af_hall_counter
-  *if (not(af_hall_asked_trade))
-    # Ask Orlov what Alderford sends downriver.
-      *set af_hall_asked_trade true
-      You wait until Orlov finishes a line, then nod toward the lower wharves. "What does Alderford send downriver most often?"
-
-      Orlov dusts sand over the fresh ink before he answers. "Boards, mostly, when the yards are full. Cured fish while it will keep. Grain in graded lots when the granary can spare it. The Grey is cheaper than wheels, provided the person steering knows where the current means to put them."
-
-      *goto af_hall_floor_menu
-  *if (not(af_hall_asked_river))
-    # Ask whether the weir blocks passage to Port Valen.
-      *set af_hall_asked_river true
-      You look past the narrow window toward the pale rush below. "Does the weir block passage to Port Valen?"
-
-      Orlov shakes his head. "Not if you are going downriver. The barges load below the weir and let the Grey take them south. Coming back is the troublesome direction: cargo lands below, then goes up by road around the stone. That is why the customs yard is here, where everyone has to pass it."
-
-      *goto af_hall_floor_menu
   # Read the notice board. [~10 min]
     *goto af_hall_board
   # Step back out into Alderford.
@@ -161,6 +167,22 @@ The brass plate above the counter reads: [i]"Deposits and letters. Seals. Contra
   *if (has_hall_insignia)
     # Hold your Contractor's Insignia up to the seals grille.
       *goto af_hall_seals_show
+  *if (not(af_hall_asked_trade))
+    # Ask Orlov what Alderford sends downriver.
+      *set af_hall_asked_trade true
+      You wait until Orlov finishes a line, then nod toward the lower wharves. "What does Alderford send downriver most often?"
+
+      Orlov dusts sand over the fresh ink before he answers. "Boards, mostly, when the yards are full. Cured fish while it will keep. Grain in graded lots when the granary can spare it. The Grey is cheaper than wheels, provided the person steering knows where the current means to put them."
+
+      *goto af_hall_counter_menu
+  *if (not(af_hall_asked_river))
+    # Ask whether the weir blocks passage to Port Valen.
+      *set af_hall_asked_river true
+      You look past the narrow window toward the pale rush below. "Does the weir block passage to Port Valen?"
+
+      Orlov shakes his head. "Not if you are going downriver. The barges load below the weir and let the Grey take them south. Coming back is the troublesome direction: cargo lands below, then goes up by road around the stone. That is why the customs yard is here, where everyone has to pass it."
+
+      *goto af_hall_counter_menu
   # Step back from the counter.
     *goto af_hall_floor
 
@@ -268,7 +290,24 @@ You hold the brass up to the grille. She taps the rim with her chime-key; the in
   *script window.Insignia.register(stats, "scales");
   "I can put you on our roll here," she says. She presses the Hall's brass die to the disc, and the Gilded Scales emblem appears on its face. "Open. You own the disc already, so there's no charge." She slides it back.
 *else
-  She reads its face, nods, and slides it back. "$!{hall_insignia_rank_scales}," she says. "Still yours."
+  She reads its face, nods, and slides it back. "$!{hall_insignia_rank_scales}, ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished for the Scales," she says.
+  *if (hall_insignia_rank_scales = "open")
+    *temp af_sc_left (25 - hall_jobs_scales)
+    *if (af_sc_left > 0)
+      "Finish ${af_sc_left} more @{(af_sc_left = 1) job|jobs} and you'll stand Bonded."
+  *elseif (hall_insignia_rank_scales = "bonded")
+    *temp af_sc_left (50 - hall_jobs_scales)
+    *if (af_sc_left > 0)
+      *if (hall_scales_sealed)
+        "A Factor has already signed for you toward Sealed. Finish ${af_sc_left} more @{(af_sc_left = 1) job|jobs} and the rank stands."
+      *else
+        "Sealed comes next, after ${af_sc_left} more @{(af_sc_left = 1) job|jobs} and a Factor's signature on your Insignia."
+    *else
+      "You have the work for Sealed. All that's left is a Factor putting his signature on your Insignia."
+  *elseif (hall_insignia_rank_scales = "sealed")
+    "Only Named sits above Sealed, and the Council grants that from Port Valen."
+  *else
+    "Named. Every Factor's Hall in the Reach answers to that mark."
 
 *goto af_hall_counter_menu
 
@@ -326,3 +365,159 @@ The board beside the door has three columns: weather and water, road and customs
 *if (forecast_missed)
   An older forecast beside it has been crossed through in a single firm line.
 *return
+
+*comment ── FACTOR MORZAN'S OFFICE ── Orlov screens callers at the rail; the inner Scales guard checks visitors before opening the back office.
+*label af_hall_morzan
+*temp mz_has_rank false
+*if (((hall_insignia_rank_scales = "bonded") or (hall_insignia_rank_scales = "sealed")) or (hall_insignia_rank_scales = "named"))
+  *set mz_has_rank true
+*temp mz_work_ok false
+*if (weight_road_successful_completion)
+  *set mz_work_ok true
+*if (((rv_st_ending = "paid_clean") or (rv_st_ending = "blackmail_greedy")) or ((rv_st_ending = "blackmail_widows") or (rv_st_ending = "exposed_to_mara")))
+  *set mz_work_ok true
+*temp mz_prio false
+*if ((((mz_has_rank) or (has_letter_of_credit)) or (met_morzan)) or (mz_work_ok))
+  *set mz_prio true
+*if (mz_prio)
+  *set minutes_to_pass 15
+*else
+  *set minutes_to_pass 40
+*set time_advance_call_id "af_hall_morzan_wait"
+*gosub_scene alderford/alderford af_pass_time
+*gosub_scene alderford/alderford af_hours
+*if (not(af_ok_hall))
+  *if (mz_prio)
+    You report at the rail and wait on the bench while a barge captain settles a freight dispute. Before the inner door opens, a hand bell rings on the front steps. Orlov slides the iron grille half shut and tells you the Factor's books close at the bell, motioning for you to return in the morning.
+  *else
+    You report at the rail and take a seat on the bench. Barge captains, carters, and a miller's runner go in ahead of you one by one. Before your turn comes, a hand bell rings on the front steps. Orlov slides the iron grille across the counter and turns callers away until morning.
+
+  *goto_scene alderford/alderford alderford
+
+*if (mz_prio)
+  You step up to the rail and ask Orlov for a word with @{(met_morzan) Factor Morzan|the Factor}.
+  *if ((not(af_mz_office_seen)) and (mz_has_rank))
+    You set your Contractor's Insignia on the rail. Orlov reads the rank under the balance and taps his slate with the butt of his quill. "$!{hall_insignia_rank_scales}," he says. "That puts you ahead of the carters. Take the bench while he finishes with a timber buyer."
+  *elseif ((not(af_mz_office_seen)) and (has_letter_of_credit))
+    Orlov checks your account in the locked drawer beside his knee and gives a dry nod. "An account holder does not wait behind the toll line. Take the bench while he finishes with a timber buyer."
+  *elseif (not(af_mz_office_seen))
+    Orlov pauses with his pen in the air, then jots you down near the top of his slate. "He'll see you next," he says. "Take the bench while he finishes with a timber buyer."
+  *else
+    Orlov recognizes you over his spectacles, jots a quick mark near the top of his slate, and nods you toward the bench while the caller inside finishes up.
+
+  You wait a quarter of an hour before a man in a plain wool coat comes out of the back room with a tied packet under his arm. Orlov taps the inner door once, announces "${name}" through the gap, and waves you past the counter.
+
+  The second Scales guard steps away from the records door as you cross the floor, his pewter-scale badge catching the lamp. He gives you a short, practiced look, then pulls the office door open and stands back by the jamb within earshot of the desk.
+*else
+  You step up to the rail and ask Orlov to see the Factor.
+  *if (not(af_mz_office_seen))
+    Orlov writes your name at the bottom of his slate without looking up. "Two barge masters and a road carter ahead of you," he says. "Sit on the bench and keep your voice down."
+  *else
+    Orlov adds you to the foot of his slate without looking up and points toward the bench behind the carters.
+
+  The wait stretches past half an hour while callers come and go and a porter carries tied bundles in and out of the records room. At last Orlov raps once on the inner door, calls "${name}" over his shoulder, and lifts the hinged flap at the end of the counter.
+
+  The guard stationed by the records door steps forward to meet you, one hand resting near the baton at his belt. He looks you over from head to foot without hurry, then opens the office door and leaves it cracked a finger's width behind you as he takes his post outside.
+*page_break Step into the Factor's office…
+
+[b]◈ THE FACTOR'S HALL: THE FACTOR'S OFFICE[/b]
+*line_break
+The back office is narrow and warm, lined with shelved account books and rolled river charts. A heavy oak table fills half the room, with a brass call-bell beside the inkstand and an iron strongbox bolted to the floorboards under the window.
+
+*if ((not(af_mz_office_seen)) and (not(met_morzan)))
+  Behind the table sits a broad-girthed man in his mid-fifties with oiled chestnut hair, hooded amber eyes, and a silver-threaded spade-beard over a plum doublet and beaver-fur mantle. A gold signet ring sits on his little finger, and the Scales' balance hangs at his chest. He sets his pen across an open sheet and looks you over as if judging the weight of a crate. "Factor Morzan," he says. "House Morzan of Alderford. Orlov says you asked for my time, ${name}. Spend it cleanly."
+*elseif ((not(af_mz_office_seen)) and (rennick_reported))
+  Factor Morzan sits behind the wide table in his plum doublet and beaver-fur mantle, the Scales' balance resting over his chest. He sets his pen across his open sheet and nods once. "${name}," he says, hooded amber eyes steady. "The man who saved me an audit on Rennick's scales. Take the chair. What brings you behind the counter?"
+*elseif (not(af_mz_office_seen))
+  Factor Morzan sits behind the wide table in his plum doublet and beaver-fur mantle, the Scales' balance resting over his chest. He sets his pen down and gestures to the plain wooden chair opposite. "${name}," he says. "Take a seat. What business brings you to my desk?"
+*else
+  Factor Morzan sets his pen across his freight sheet, looks up from the column, and waves you toward the plain wooden chair opposite.
+*set met_morzan true
+*set af_mz_office_seen true
+
+*label af_hall_morzan_menu
+*temp mz_seal_ask ((hall_insignia_rank_scales = "bonded") and (not(hall_scales_sealed)))
+*temp mz_seal_ok ((mz_seal_ask) and ((weight_road_successful_completion) or (((rv_st_ending = "paid_clean") or (rv_st_ending = "blackmail_greedy")) or ((rv_st_ending = "blackmail_widows") or (rv_st_ending = "exposed_to_mara")))))
+*if (((af_mz_asked_morzan) and ((af_mz_asked_border) and (af_mz_asked_contractors))) and ((not(mz_seal_ask)) or ((af_mz_seal_refused) and (not(mz_seal_ok)))))
+
+  Morzan draws his next freight sheet across the blotter and picks up his pen. You rise and step back out past the guard to the public floor.
+
+  *goto af_hall_floor
+*choice
+  *if (not(af_mz_asked_morzan))
+    # "How did you end up in Alderford's chair?"
+      *set af_mz_asked_morzan true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "af_mz_talk_morzan"
+      *gosub_scene alderford/alderford af_pass_time
+      "How did you end up in Alderford's chair?" you ask.
+
+      Morzan leans back a fraction, folding his hands over his doublet with a dry smile. "By being born a Morzan instead of an Ostrand, and knowing how to read a river bond before I could shave."
+
+      He taps the gold signet on his little finger against the wood. "My grandfather split off as a cadet branch of House Ostrand two generations back. They are one of the three Charter Houses, with Halloran and Vantry. The First Chair passes among those three each year. My house is one of the nine Lesser Council Houses that govern alongside them."
+
+      His hooded eyes stay steady on yours. "When my father passed and Alderford's seat fell open, the full Council appointed me because I'd already been shadowing my old man since I could walk and knew how things ran in Alderford. We typically frown upon passing offices from father to son, but competence and Ostrand's name opened the door, ${name}, nothing more. If my books turn sour, the Council can hand this desk to someone else under a vote of no confidence."
+
+      *goto af_hall_morzan_menu
+  *if (not(af_mz_asked_border))
+    # "You sit right between the Vale and Stenmark. Does that get uncomfortable?"
+      *set af_mz_asked_border true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "af_mz_talk_border"
+      *gosub_scene alderford/alderford af_pass_time
+      "You sit right between the Vale and Stenmark," you say. "Does that ever get uncomfortable?"
+
+      A quiet, amused breath leaves Morzan's nose. "Uncomfortable is what pays for the fur on my shoulders. House Gault needs Stenmark iron, and Stenmark needs Western Vale grain. Thirty years of border pride keep either side from buying straight from the other, so both of them buy through the Gilded Scales instead."
+
+      He gestures toward the narrow window above the customs slip. "I have spent fifteen years at this desk watching lords sharpen swords while I weigh their freight. Let them glare across the Grey all they like. As long as the grain barges and iron wagons pass under my roof, everyone in this Hall eats well."
+
+      *goto af_hall_morzan_menu
+  *if (not(af_mz_asked_contractors))
+    # "Why does a Factor bother with outside contractors?"
+      *set af_mz_asked_contractors true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "af_mz_talk_contractors"
+      *gosub_scene alderford/alderford af_pass_time
+      "Why does a Factor bother with outside contractors?" you ask.
+
+      "Simple arithmetic," Morzan says, resting his elbows on the table. "I have seen customs districts bleed silver trying to keep private soldiers on payroll through quiet winters. Men with nothing to hit drink your wine and start fights in your own taverns."
+
+      He nods once toward the door behind you. "The Scales keep enough guards to watch the doors, the strongboxes and patrol the streets. Everything else goes to chartered companies or people carrying an Insignia. You price a job, you pay when it is finished, and nobody sits on my books through midwinter."
+      *if (rennick_reported)
+
+        A dry crease shows beside his mouth. "Besides, an outsider with sharp eyes saved me an audit on Rennick's weights once. A house man would have looked the other way and billed me for his silence."
+
+      *goto af_hall_morzan_menu
+  *if ((mz_seal_ask) and ((mz_seal_ok) or (not(af_mz_seal_refused))))
+    # "I'm Bonded with the Gilded Scales. Will you endorse me for Sealed?"
+      *set minutes_to_pass 5
+      *set time_advance_call_id "af_mz_sealed"
+      *gosub_scene alderford/alderford af_pass_time
+      "I'm Bonded with the Gilded Scales," you say, setting your Contractor's Insignia down. "Will you back me for Sealed?"
+
+      *if (not((weight_road_successful_completion) or (((rv_st_ending = "paid_clean") or (rv_st_ending = "blackmail_greedy")) or ((rv_st_ending = "blackmail_widows") or (rv_st_ending = "exposed_to_mara")))))
+        *set af_mz_seal_refused true
+        Morzan turns the Insignia over with one thick finger and slides it back across the wood. "Bonded means you finish postings, ${name}. Sealed means my signature sits on your Insignia, and I do not vouch for people I only know from a column of board jobs. My district runs through Redvein and Whitefold as well as this town. Do real work for me, or for one of Alderford's villages so their council sends word of you to my desk, and ask me again."
+        *goto af_hall_morzan_menu
+      *set hall_scales_sealed true
+      *script if (window.Insignia) window.Insignia.refresh(stats);
+      Morzan turns it over. "Bonded, and my district's books are cleaner for your work."
+
+      He presses a gold-and-black signet ring against your Contractor's Insignia, and a soft, reverberating chime rings off the brass.
+
+      *if (hall_insignia_rank_scales = "sealed")
+        A new word settles beneath the balance: Sealed. Morzan slides the Insignia back across the desk with a short nod. "You already have the work on the roll, so the rank stands today. Do not make me regret the mark."
+        *line_break
+        [b][🏷️ The Gilded Scales: Sealed][/b]
+      *else
+        "That puts my signature on your Insignia," Morzan says, sliding it back across the desk. "You still need the full run of Scales work to carry the rank. Finish your count, and Sealed is yours."
+        *line_break
+        [b][🏷️ The Gilded Scales: Factor Morzan has endorsed you for Sealed][/b]
+
+      *goto af_hall_morzan_menu
+  # Thank him and step back out to the public floor.
+    You thank the Factor and rise from the chair.
+
+    Morzan inclines his head once and reaches for his pen. You step back out past the guard at the jamb and return to the public floor.
+
+    *goto af_hall_floor

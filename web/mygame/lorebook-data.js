@@ -516,8 +516,8 @@
         tags: ["Alderford", "Gilded Scales", "Trade"], aliases: ["Morzan house", "Ostrand cadet house", "cadet house"],
         unlock: "met_morzan",
         body: [
-          "A merchant-lord house seated at Alderford and a recognized cadet branch of [[pq_house_ostrand|House Ostrand]]. Its position grew from cargo bonds, letters of credit, insured freight and the contract traffic that meets the Grey at Alderford before moving downriver.",
-          "Its head, [[morzan|Factor Morzan]], holds Alderford's factor's chair by appointment of the collective Council of Factors, without a permanent seat of its own in the Council chamber. The Ostrand connection supports the house, but does not own the office: the Factor administers the Gilded Scales' full customs district and answers to the Council that appointed him."
+          "A merchant-lord house seated at Alderford, a recognized cadet branch of [[pq_house_ostrand|House Ostrand]], and one of the nine Lesser Council Houses governing alongside the three Charter Houses of Port Valen. Its position grew from cargo bonds, letters of credit, insured freight and the contract traffic that meets the Grey at Alderford before moving downriver.",
+          "Its head, [[morzan|Factor Morzan]], holds Alderford's factor's chair by appointment of the collective Council of Factors. The Ostrand connection supports the house, but does not own the office: the Factor administers the Gilded Scales' full customs district and answers to the Council that appointed him."
         ],
         see: ["morzan", "pq_house_ostrand", "gilded_scales", "alderford", "valen_reach", "letters_of_credit"]
       },

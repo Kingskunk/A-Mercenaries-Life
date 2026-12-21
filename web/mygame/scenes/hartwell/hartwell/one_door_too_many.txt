@@ -8,7 +8,7 @@
 
 *label ht_od_notice
 *set scenery_subplace "langston_hall"
-*script stats.cr_can = window.Insignia.canTake(stats, "gault", "listed"); stats.cr_need = window.Insignia.needText(stats, "gault", "listed");
+*script stats.cr_can = window.Insignia.canTake(stats, "gault"); stats.cr_need = window.Insignia.needText("gault");
 [b]◈ HARTWELL HALL: CONTRACT BOARD[/b]
 *line_break
 A sheet of good writing paper hangs among the road contracts. Somebody has crossed out the words [i]For a carpenter[/i]. Beneath them, in a much smaller hand, someone else has written [i]Read the whole thing before you take it.[/i]
@@ -20,7 +20,7 @@ At the bottom, just above the Hall's counterseal, the writer has squeezed in one
 [i]The carpenter has been paid in full.[/i]
 *if (not(cr_can))
 
-  A Hall stamp across the foot of the sheet notes the requirement: ${cr_need}
+  ${cr_need}
 
 *choice
   *if (cr_can)

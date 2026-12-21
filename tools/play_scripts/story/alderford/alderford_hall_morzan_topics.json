@@ -1,0 +1,60 @@
+{
+  "scene": "alderford/factors_hall",
+  "label": "af_hall_floor",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "alderford",
+    "campaign_day": 4,
+    "af_hall_seen": true,
+    "met_orlov": true,
+    "met_morzan": false
+  },
+  "watch": [
+    "met_morzan",
+    "af_mz_office_seen",
+    "af_mz_asked_morzan",
+    "af_mz_asked_border",
+    "af_mz_asked_contractors",
+    "clock_time"
+  ],
+  "_why": "Unvouched stranger waits 40 min, meets Factor Morzan for the first time, asks all three personal topics, and auto-exits back to the floor.",
+  "steps": [
+    {
+      "pick": "Ask Orlov to see the Factor. [~40 min]"
+    },
+    {
+      "pick": "\"How did you end up in Alderford's chair?\""
+    },
+    {
+      "pick": "\"You sit right between the Vale and Stenmark."
+    },
+    {
+      "pick": "\"Why does a Factor bother with outside contractors?\""
+    },
+    {
+      "pick": "Step back out into Alderford."
+    }
+  ],
+  "expect": {
+    "vars": {
+      "met_morzan": true,
+      "af_mz_office_seen": true,
+      "af_mz_asked_morzan": true,
+      "af_mz_asked_border": true,
+      "af_mz_asked_contractors": true
+    },
+    "text": [
+      "Factor Morzan",
+      "House Morzan of Alderford",
+      "nine Lesser Council Houses",
+      "Thirty years of border pride",
+      "Simple arithmetic"
+    ]
+  }
+}

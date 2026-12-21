@@ -1,0 +1,54 @@
+{
+  "scene": "alderford/factors_hall",
+  "label": "af_hall_floor",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "alderford",
+    "campaign_day": 10,
+    "af_hall_seen": true,
+    "met_orlov": true,
+    "met_morzan": true,
+    "af_mz_office_seen": true,
+    "af_mz_asked_morzan": true,
+    "af_mz_asked_border": true,
+    "af_mz_asked_contractors": true,
+    "has_hall_insignia": true,
+    "hall_scales_registered": true,
+    "hall_insignia_rank_scales": "bonded",
+    "hall_jobs_scales": 50,
+    "weight_road_successful_completion": true
+  },
+  "watch": [
+    "hall_scales_sealed",
+    "hall_insignia_rank_scales",
+    "clock_time"
+  ],
+  "_why": "Bonded contractor with 50 Scales jobs and Whitefold settled gets priority 15-min wait and immediate Sealed promotion via Morzan's signet chime.",
+  "steps": [
+    {
+      "pick": "Ask Orlov to see Factor Morzan. [~15 min]"
+    },
+    {
+      "pick": "\"I'm Bonded with the Gilded Scales."
+    },
+    {
+      "pick": "Step back out into Alderford."
+    }
+  ],
+  "expect": {
+    "vars": {
+      "hall_scales_sealed": true,
+      "hall_insignia_rank_scales": "sealed"
+    },
+    "text": [
+      "gold-and-black signet ring against your Contractor's Insignia",
+      "The Gilded Scales: Sealed"
+    ]
+  }
+}

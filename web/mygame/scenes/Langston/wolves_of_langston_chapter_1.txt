@@ -467,24 +467,21 @@ Anathram turns to Maybelline's family. "I am so sorry for your loss," she says. 
     *goto wol_ch1_mayor_compare_battle
 
 *label wol_ch1_funeral_close
-*comment Anathram can register an existing Insignia with House Gault under her own mark.
-*temp wol_gault_registration_new false
-*if ((has_hall_insignia) and (not(hall_gault_registered)))
-  *set wol_gault_registration_new true
+*comment Anathram reads an existing Insignia briefly at the funeral; she sends unregistered contractors to Langston Hall's counter rather than registering them at a funeral.
 *if (has_hall_insignia)
   You introduce yourself to Anathram as a mercenary available for hire and present your Contractor's Insignia.
 
   Anathram draws a flat silver chime-key from inside her coat and taps the rim of the brass. The Insignia chimes once.
 
-  *if (wol_gault_registration_new)
-    *script window.Insignia.register(stats, "gault");
-    "${name}," she reads. She turns the key in her fingers.
+  *if (not(hall_gault_registered))
+    "${name}," she reads, turning the key in her fingers.
     *if (hall_scales_registered)
-      "$!{hall_insignia_rank_scales} with the Gilded Scales. Their word carries you as far as the Reach. The Hall here answers to House Gault."
+      "$!{hall_insignia_rank_scales} with the Gilded Scales. That carries you in the Reach, not the Vale. Stop by the clerks' counter at Langston Hall and have them put House Gault's mark on it before you come up to my office."
     *else
-      "There's room for the Countess's mark. Hold it steady."
-
-    She takes a small brass die from her coat, cut with the arms of House Gault, and presses it to the disc. The metal warms, and a horse appears above your name. "$!{hall_insignia_rank_gault}," she reads. "You're on the Hall's roll under my mark. You can take ordinary work." She returns the Insignia to you. "Then I suppose you will do. For now."
+      "Stop by the clerks' counter at Langston Hall and have them put House Gault's mark on it before you come up to my office."
+    She returns the Insignia to you. "Then I suppose you will do. For now."
+  *elseif ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned"))
+    "${name}," she reads, her brow lifting a fraction. "$!{hall_insignia_rank_gault} with House Gault." She returns the Insignia to you. "Better than the usual drifters who pass through. Still, I judge by what you do in my town."
   *else
     "${name}," she reads. "$!{hall_insignia_rank_gault} with House Gault." She returns the Insignia to you. "Then I suppose you will do. For now."
 *else

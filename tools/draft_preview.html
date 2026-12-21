@@ -23,7 +23,7 @@
     let weapon_prose = longsword a sample value for ${weapon_prose}; anything without one shows as ‹name›.
     // a comment                 skipped.
 
-  Conditions: flag, !flag, not flag, name = word, name != word, joined with and / or (no brackets).
+  Conditions: flag, !flag, not flag, name = word, name != word, joined with and / or and parentheses.
   In prose and buttons: ${name}, @{flag shown if true|shown if false}, *italic* or [i]italic[/i], **bold** or [b]bold[/b].
 
   The side panel shows every flag and word the draft uses (change one and the page redraws from its start), the sections to jump to, and warnings:
@@ -360,32 +360,108 @@ function parse(text) {
   return d;
 }
 
+// Parse a boolean condition with parentheses, not/!, and/&&, or/||, and flag/word comparisons.
+function tokenizeCond(c) {
+  var s = String(c || ""), out = [], i = 0, n = s.length;
+  while (i < n) {
+    if (/\s/.test(s[i])) { i++; continue; }
+    if (s[i] === "(" || s[i] === ")") { out.push({ t: s[i] }); i++; continue; }
+    if (s.slice(i, i + 2) === "&&") { out.push({ t: "and" }); i += 2; continue; }
+    if (s.slice(i, i + 2) === "||") { out.push({ t: "or" }); i += 2; continue; }
+    if (s.slice(i, i + 2) === "!=") { out.push({ t: "op", v: "!=" }); i += 2; continue; }
+    if (s[i] === "=") { out.push({ t: "op", v: "=" }); i++; continue; }
+    if (s[i] === "!") { out.push({ t: "not" }); i++; continue; }
+    if (s[i] === '"') {
+      var j = i + 1;
+      while (j < n && s[j] !== '"') j++;
+      out.push({ t: "str", v: s.slice(i + 1, j) });
+      i = j < n ? j + 1 : n;
+      continue;
+    }
+    var m = s.slice(i).match(/^[^\s()!&|=]+/);
+    if (m) {
+      var w = m[0], lw = w.toLowerCase();
+      if (lw === "and" || lw === "or" || lw === "not") out.push({ t: lw });
+      else out.push({ t: "word", v: w });
+      i += w.length;
+      continue;
+    }
+    i++;
+  }
+  return out;
+}
+function parseCond(c) {
+  var toks = tokenizeCond(c), pos = 0;
+  function peek() { return toks[pos]; }
+  function parseOr() {
+    var left = parseAnd();
+    while (peek() && peek().t === "or") { pos++; left = { t: "or", a: left, b: parseAnd() }; }
+    return left;
+  }
+  function parseAnd() {
+    var left = parseNot();
+    while (peek() && peek().t === "and") { pos++; left = { t: "and", a: left, b: parseNot() }; }
+    return left;
+  }
+  function parseNot() {
+    if (peek() && peek().t === "not") { pos++; return { t: "not", a: parseNot() }; }
+    if (peek() && peek().t === "(") {
+      pos++;
+      var inner = parseOr();
+      if (peek() && peek().t === ")") pos++;
+      return inner;
+    }
+    if (peek() && peek().t === "word") {
+      var name = toks[pos++].v;
+      if (peek() && peek().t === "op") {
+        var op = toks[pos++].v, parts = [];
+        while (peek() && (peek().t === "word" || peek().t === "str")) parts.push(toks[pos++].v);
+        return { t: "atom", name: name, op: op, word: parts.join(" ") };
+      }
+      return { t: "atom", name: name, op: undefined, word: undefined };
+    }
+    return null;
+  }
+  return toks.length ? parseOr() : null;
+}
+
 // The flag names a condition reads (for the side panel).
 function condTerms(c) {
   var out = [];
-  String(c).split(/\s+or\s+|\|\|/).forEach(function (a) {
-    a.split(/\s+and\s+|&&/).forEach(function (t) {
-      var m = t.trim().match(/^(?:!|not\s+)?\s*([\w]+)\s*(?:(!?=)\s*(.+))?$/);
-      if (m) out.push({ name: m[1], op: m[2], word: m[3] !== undefined ? m[3].trim().replace(/^"|"$/g, "") : undefined, neg: /^(!|not\s)/.test(t.trim()) });
-    });
-  });
+  function walk(node, neg) {
+    if (!node) return;
+    if (node.t === "not") { walk(node.a, !neg); return; }
+    if (node.t === "and" || node.t === "or") { walk(node.a, neg); walk(node.b, neg); return; }
+    if (node.t === "atom") out.push({ name: node.name, op: node.op, word: node.word, neg: !!neg });
+  }
+  walk(parseCond(c), false);
   return out;
 }
 function test(c, vars) {
   if (!c) return true;
-  return String(c).split(/\s+or\s+|\|\|/).some(function (a) {
-    return a.split(/\s+and\s+|&&/).every(function (t) {
-      var x = condTerms(t)[0]; if (!x) return false;
-      var v = vars[x.name];
-      if (x.word !== undefined) { var eq = String(v === undefined ? "" : v).toLowerCase() === x.word.toLowerCase(); return x.op === "!=" ? !eq : eq; }
-      var on = !!v && v !== "false"; return x.neg ? !on : on;
-    });
-  });
+  var ast = parseCond(c);
+  if (!ast) return false;
+  function evalNode(node) {
+    if (!node) return false;
+    if (node.t === "or") return evalNode(node.a) || evalNode(node.b);
+    if (node.t === "and") return evalNode(node.a) && evalNode(node.b);
+    if (node.t === "not") return !evalNode(node.a);
+    if (node.t === "atom") {
+      var v = vars[node.name];
+      if (node.word !== undefined) {
+        var eq = String(v === undefined ? "" : v).toLowerCase() === node.word.toLowerCase();
+        return node.op === "!=" ? !eq : eq;
+      }
+      return !!v && v !== "false";
+    }
+    return false;
+  }
+  return evalNode(ast);
 }
 
 function condsMutex(c1, c2) {
   if (!c1 || !c2) return false;
-  if (/\s+or\s+|\|\|/.test(c1) || /\s+or\s+|\|\|/.test(c2)) return false;
+  if (/\s+or\s+|\|\||[()]/.test(c1) || /\s+or\s+|\|\||[()]/.test(c2)) return false;
   var t1 = condTerms(c1), t2 = condTerms(c2);
   for (var i = 0; i < t1.length; i++) {
     for (var j = 0; j < t2.length; j++) {

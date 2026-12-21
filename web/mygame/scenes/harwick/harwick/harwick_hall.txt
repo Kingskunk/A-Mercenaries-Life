@@ -174,7 +174,7 @@ He turns it over and touches its rim with a small silver key. It chimes once, an
 *else
   He nods. "It's yours, right enough."
 
-He takes a metal die from a drawer, cut with House Gault's horse, and presses it onto the token. The metal warms under your thumb. When he lifts the die, your name sits under the horse.
+He takes a metal die from a drawer, cut with House Gault's horse, and presses it onto the disc. The metal warms under your thumb. When he lifts the die, your name sits under the horse.
 
 "Listed." He writes a line in his book. "No charge. That's you on the roll for any town board in the Vale. Finish what you take, and it counts toward your standing."
 
@@ -189,7 +189,7 @@ He points his pen at the board across the room. "What's open today is pinned up 
 *gosub_scene harwick/harwick/harwick hk_walk_time
 "I need a Contractor's Insignia," you say. "Can I get one here?"
 
-"One Silver Mark." The recorder takes a blank metal token from a tray and asks your name. He traces the letters in the air above it with a silver stylus, and they settle into its face. Then he presses House Gault's die onto it, and the horse appears above your name. The token chimes once.
+"One Silver Mark." The recorder takes a blank brass disc from a tray and asks your name. He traces the letters in the air above it with a silver stylus, and they settle into its face. Then he presses House Gault's die onto it, and the horse appears above your name. The disc chimes once.
 
 "Listed." He slides it across to you. "You're on House Gault's roll from today. It's good for any town board in the Vale."
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
@@ -208,7 +208,7 @@ He points his pen at the board across the room. "What's open today is pinned up 
 *set hk_hall_asked true
 "What's a Contractor's Insignia for, if I want work off that board?" you ask across the counter.
 
-"So anyone hiring you knows your record's really yours," he says, setting his pen down. "Seals get forged, faces get changed, and a body can be reshaped by magic, but you can't swap out the signature of your own soul. The token binds to that, and carries your finished jobs and whoever's vouched for you." He nods across the room at the board. "One Silver Mark buys one marked for House Gault. If you've already got one from the Gilded Scales or another realm, bring it here and we'll add House Gault's crest for nothing."
+"So anyone hiring you knows your record's really yours," he says, setting his pen down. "Seals get forged, faces get changed, and a body can be reshaped by magic, but you can't swap out the signature of your own soul. The disc binds to that, and carries your finished jobs and whoever's vouched for you." He nods across the room at the board. "One Silver Mark buys one marked for House Gault. If you've already got one from the Gilded Scales or another realm, bring it here and we'll add House Gault's crest for nothing."
 
 *goto hk_hall_counter_menu
 
@@ -237,7 +237,7 @@ He touches his silver key to the rim. It chimes, and your rank shows under the h
 *elseif (hk_hall_next = "commissioned")
   "There's one rank past Vouched, and no one behind this desk gives it. The Countess grants it herself, from Dunmow."
 *else
-  "Commissioned." He looks up from the token. "Only the Countess grants that. Any hall in the Vale will take your word."
+  "Commissioned." He looks up from the Insignia. "Only the Countess grants that. Any hall in the Vale will take your word."
 
 *if (hall_insignia_rank_scales != "none")
   He taps the Gilded Scales crest with a fingernail. "That counts in the Reach. Here we go by what you've done for House Gault."
@@ -452,16 +452,14 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
       *gosub_scene calendar advance_time
       "I'm Proven with House Gault," you say, and set your Insignia on the table. "Would you speak for me toward Vouched?"
 
-      Garside turns the token over and reads the line under the horse. "Proven. My people downstairs tell me your work off our board has been honest." He takes a fresh sheet, writes a few lines, signs it and presses his seal into the wax. Then he calls a runner up the stair and hands it over. "For House Gault's roll."
+      Garside turns the Insignia over and reads the line under the horse. "Proven. My people downstairs tell me your work off our board has been honest." He presses his signet ring against the metal, and a clear, soft chime rings off the brass as his signature takes.
 
       *if (hall_insignia_rank_gault = "vouched")
-        "That's my word for you," he says. "You've already done the work, so it should go through today."
-
-        When the runner comes back up, he returns your Insignia. A new word sits under the horse: Vouched.
+        A new word settles under the horse: Vouched. "That's my word for you," he says, sliding your Insignia back across the table. "You've already done the work, so the rank stands today."
         *line_break
         [b][🏷️ House Gault: Vouched][/b]
       *else
-        "That's my word for you," he says. "Vouched still needs the work to go with it. Once you've finished enough jobs for House Gault, the rank is yours."
+        "That puts my signature on your Insignia," he says, sliding it back across the table. "Vouched still needs the work to go with it. Once you've finished enough jobs for House Gault, the rank is yours."
         *line_break
         [b][🏷️ House Gault: Steward Garside has spoken for you toward Vouched][/b]
       *goto hk_hall_steward_menu
