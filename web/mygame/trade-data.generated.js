@@ -3927,6 +3927,32 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "scroll_expeditious_retreat": {
+   "name": "expeditious retreat scroll",
+   "title": "Expeditious Retreat Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: you Dash at once, and can Dash as a bonus action each turn while you hold concentration",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "gem_agate": {
    "name": "agate",
    "title": "Agate",
@@ -7787,7 +7813,8 @@ window.TRADE_DATA = {
     "scroll_heat_metal",
     "scroll_alarm",
     "scroll_comprehend_languages",
-    "scroll_cause_fear"
+    "scroll_cause_fear",
+    "scroll_expeditious_retreat"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -7827,7 +7854,8 @@ window.TRADE_DATA = {
     "scroll_heat_metal",
     "scroll_alarm",
     "scroll_comprehend_languages",
-    "scroll_cause_fear"
+    "scroll_cause_fear",
+    "scroll_expeditious_retreat"
    ]
   },
   "jeweler": {
@@ -10874,6 +10902,7 @@ window.TRADE_DATA = {
     "scroll_alarm",
     "scroll_comprehend_languages",
     "scroll_cause_fear",
+    "scroll_expeditious_retreat",
     "cooking_pot",
     "dripping_roasted_boar",
     "onion_seared_venison",

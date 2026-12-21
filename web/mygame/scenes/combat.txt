@@ -4887,7 +4887,8 @@
 *set combat_player_bonus_left combat_player_bonus_max
 *comment Blur and Heroism run up to 10 rounds (combat_player_conc_expires_round, set on the cast). Heroism tops the player's temporary HP up to the casting
 *comment modifier at the start of each round (the player's turn), never stacking: a fixed-value set, so safe to replay.
-*if (((combat_player_concentrating = "blur") or (combat_player_concentrating = "heroism")) and (combat_round > combat_player_conc_expires_round))
+*comment Expeditious Retreat (2026-12-21) runs up to 10 minutes, 100 rounds, on the same counter; a fight almost never lasts that long.
+*if ((((combat_player_concentrating = "blur") or (combat_player_concentrating = "heroism")) or (combat_player_concentrating = "expeditious_retreat")) and (combat_round > combat_player_conc_expires_round))
   *gosub_scene combat_dice concentration_end "combat_player_"
 *if ((combat_player_concentrating = "heroism") and (temp_hp < spell_damage_mod))
   *set temp_hp spell_damage_mod
@@ -5645,6 +5646,7 @@
 *temp combat_read_cloud_of_daggers false
 *temp combat_read_heat_metal false
 *temp combat_read_cause_fear false
+*temp combat_read_expeditious_retreat false
 *if ((has_scroll_magic_missile) and (combat_player_actions_left > 0))
   *gosub fight_read_can_magic_missile
   *if (combat_read_ok)
@@ -5761,6 +5763,10 @@
   *gosub fight_read_can_cause_fear
   *if (combat_read_ok)
     *set combat_read_cause_fear true
+*if ((has_scroll_expeditious_retreat) and (combat_player_bonus_left > 0))
+  *gosub fight_read_can_expeditious_retreat
+  *if (combat_read_ok)
+    *set combat_read_expeditious_retreat true
 *comment GEN:END combat_read_check
 *temp combat_can_second_wind false
 *if ((character_class = "fighter") and (fighter_second_wind_uses > 0))
@@ -7063,6 +7069,22 @@
     *set cw_her_spec "already_active"
   *gosub combat_eval_spell_why "action" cw_slot_any false cw_her_spec true
   *set combat_why_heroism combat_why_res
+*comment EXPEDITIOUS RETREAT (2026-12-21, 2024 rules): 1st level, a bonus action, self, concentration up to 10 minutes. The cast takes the Dash at once,
+*comment and while the spell holds a bonus action Dashes again (Expeditious Dash, below Eagle's Flight). No gain from a higher slot, so one button that
+*comment spends the lowest slot it can. Recasting while it holds would only spend a slot, so it is "already_active", and the scroll is held back the same way.
+*temp combat_why_expeditious_retreat "unowned"
+*if (known_expeditious_retreat)
+  *temp cw_er_spec ""
+  *if (combat_player_concentrating = "expeditious_retreat")
+    *set cw_er_spec "already_active"
+  *gosub combat_eval_spell_why "bonus" cw_slot_any false cw_er_spec true
+  *set combat_why_expeditious_retreat combat_why_res
+*comment Expeditious Dash: the spell held, a bonus action left, and nothing barring a Dash (the plain Dash's own bars, less its action cost: combat_eagle_dash_ok).
+*comment It buys a move, which is worth having exactly when the moves are spent, so it keeps the turn from auto-ending, as the rogue's Cunning Action Dash does.
+*temp combat_can_expeditious_dash false
+*if (((combat_player_concentrating = "expeditious_retreat") and (combat_player_bonus_left > 0)) and (combat_eagle_dash_ok))
+  *set combat_can_expeditious_dash true
+  *set combat_bonus_available true
 *comment RAY OF ENFEEBLEMENT (2026-12-09, 2nd level, no upcast): a beam at one foe in range (no Sight gate: "a creature within range"); a foe already enfeebled is "already_active".
 *comment CLOUD OF DAGGERS (2026-12-09, 2024 rules): 2nd level, +2d4 a level. The 2nd-level button follows Blindness's gate (a warlock's pact slot is 3rd at
 *comment level 5, so it gets the 3rd only). The move (a bonus action) needs the spell held and the chosen foe off the cube's spot and within medium reach.
@@ -9037,6 +9059,10 @@
     # [b][ACTION][/b] [b][Read: Cause Fear Scroll][/b] Plant a whispered dread in a foe.@{show_stat_hints  [Wisdom save or Frightened]|}
       *set combat_scroll_id "scroll_cause_fear"
       *goto fight_read_cause_fear
+  *if (combat_read_expeditious_retreat)
+    # [b][BONUS ACTION][/b] [b][Read: Expeditious Retreat Scroll][/b] Lighten your stride: Dash now, and again each turn.@{show_stat_hints  [Concentration; Dash now and as a bonus action each turn]|}
+      *set combat_scroll_id "scroll_expeditious_retreat"
+      *goto fight_read_expeditious_retreat
   *comment GEN:END combat_read_options
 
   *comment HELP (2026-11-24): "Help: <ally>" so the battle bar gathers every ally who can be helped under one Help button (battlehud.js fly-out).
@@ -9138,6 +9164,10 @@
   *if (combat_why_misty_step = "")
     # [b][BONUS ACTION][/b] [b][Misty Step][/b] Step through silver mist, out of reach of ${combat_enemy_epithet}.@{show_stat_hints  [Teleport one band away, no opportunity attack]|}
       *goto fight_cast_misty_step
+
+  *if (combat_why_expeditious_retreat = "")
+    # [b][BONUS ACTION][/b] [b][Expeditious Retreat][/b] Lighten your stride: Dash now, and again each turn.@{show_stat_hints  [Concentration; Dash now and as a bonus action each turn]|}
+      *goto fight_cast_expeditious_retreat
 
   *if (combat_why_invisibility = "")
     # [b][ACTION][/b] [b][Invisibility][/b] Fade from every eye until you strike or cast.@{show_stat_hints  [Concentration; hidden until you attack or cast]|}
@@ -9418,6 +9448,15 @@
       You drop low and spring away, the fury carrying you clear before anyone can turn on you.
       *line_break
       [b][🦅 Eagle's Flight: one extra move, and nothing can strike you as you move this round][/b]
+      *line_break
+      *goto fight_bonus_spent
+  *comment EXPEDITIOUS RETREAT: while it holds, a bonus action takes the Dash (combat_can_expeditious_dash, set beside the spell's gate).
+  *if (combat_can_expeditious_dash)
+    # [b][BONUS ACTION][/b] [b][Expeditious Dash][/b] Let the spell carry you: one extra move this turn.
+      *gosub combat_grant_move
+      You let the spell take your legs again, and each step lands farther off than the one before.
+      *line_break
+      [b][💨 Expeditious Dash: one extra move this turn][/b]
       *line_break
       *goto fight_bonus_spent
   *if (((combat_can_rage) and (combat_player_bonus_left > 0)) and (not(feature_rage_of_the_wilds)))
@@ -11266,6 +11305,17 @@ You unroll the scroll and read the line aloud in a whisper, and the purple ink s
 *goto fight_action_spent
 
 
+*comment EXPEDITIOUS RETREAT SCROLL (2026-12-21): the spell's own cast, a bonus action, and the Dash with it; the slot spend takes the scroll. Not offered while the spell already holds.
+*label fight_read_can_expeditious_retreat
+*set combat_read_ok (not(combat_player_concentrating = "expeditious_retreat"))
+*return
+
+*label fight_read_expeditious_retreat
+You unroll the scroll and read the line aloud in one quick breath, and the ink seems to run ahead of your eye along the paper.
+*line_break
+*goto fight_cast_expeditious_retreat
+
+
 *comment Shatter from a scroll: the scroll's own level (2nd), at the foe the player clicked or the weakest one in reach (fight_pick_target), and the scroll is spent instead of a slot (resolve_cast_shatter).
 *label fight_read_shatter
 *gosub_scene combat_movement fight_pick_target
@@ -11765,6 +11815,30 @@ Three copies of you step out of the air and fall into step, each one moving as y
 Silver mist folds around you, and you step out of it well clear of ${combat_enemy_epithet}.
 *line_break
 [b][🌫️ Misty Step — ${combat_range_display_name}][/b]
+*line_break
+*goto fight_bonus_spent
+
+*comment EXPEDITIOUS RETREAT (2026-12-21, 2024 rules): the slot (or the scroll being read) is spent, concentration begins, and the Dash comes with the cast,
+*comment one extra move this turn, as Eagle Heart's does. A bar on a Dash (difficult ground, Slowed, Restrained, Pinned, Hobbled, just stood up) still lets the
+*comment spell start; only the Dash waits for a later turn. Up to 10 minutes: 100 rounds on combat_player_conc_expires_round.
+*label fight_cast_expeditious_retreat
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "expeditious_retreat");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "expeditious_retreat", "player0");
+*gosub_scene combat_spells spend_slot_from 1
+*gosub_scene combat_dice concentration_begin "combat_player_" "expeditious_retreat"
+*set combat_player_conc_expires_round (combat_round + 99)
+*if (not(combat_conc_ended_banner = ""))
+  ${combat_conc_ended_banner}
+  *line_break
+*if (combat_eagle_dash_ok)
+  *gosub combat_grant_move
+  Your stride lengthens and goes light, and the ground starts to slide past faster than your legs should carry it.
+  *line_break
+  [b][💨 Expeditious Retreat | Concentration | You Dash: one extra move this turn][/b]
+*else
+  Your stride lengthens and goes light, ready to carry you once the ground lets you run.
+  *line_break
+  [b][💨 Expeditious Retreat | Concentration][/b]
 *line_break
 *goto fight_bonus_spent
 

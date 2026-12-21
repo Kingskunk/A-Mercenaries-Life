@@ -519,6 +519,7 @@ Sold at **The Ink & Lamp** (Aldren Saye, Patrician Quarter), always in stock, bo
 | Cloud of Daggers Scroll (`has_scroll_cloud_of_daggers`) | 90c | in a fight | Read at its 2nd level: 4d4 slashing on a foe's spot, again at each turn's end; concentration (2026-12-10) |
 | Heat Metal Scroll (`has_scroll_heat_metal`) | 90c | in a fight | Read at its 2nd level: a foe carrying metal takes 2d8 fire, again on later turns; concentration (2026-12-10) |
 | Cause Fear Scroll (`has_scroll_cause_fear`) | 60c | in a fight | One foe in medium reach, Wisdom save or Frightened (2026-12-10) |
+| Expeditious Retreat Scroll (`has_scroll_expeditious_retreat`) | 60c | in a fight (bonus action) | The reader Dashes at once, and can Dash as a bonus action each turn while they hold concentration (2026-12-21) |
 
 **How a scroll pays (2026-12-10):** the scrolls above from Chromatic Orb down run the spell's own cast, and the shared slot routines (`combat_spells.txt` `spend_spell_slot`, `spend_pact_slot`, `spend_lowest_slot`, `spend_slot_from`) spend the scroll instead of a slot whenever `combat_scroll_id` is set. A new fight scroll is a catalog entry, its two labels (`fight_read_can_<spell>`, `fight_read_<spell>`), its icon in `gen_item_icons.js` and `gen_action_icons.js`, and a play script. A gate that needs a fact worked out later on the hub page (Misty Step's room to fall back, Ray of Enfeeblement's target, Heat Metal's metal) clears `combat_read_<spell>` beside that spell's own check.
 

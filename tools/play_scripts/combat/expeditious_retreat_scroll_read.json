@@ -1,0 +1,48 @@
+{
+  "_why": "EXPEDITIOUS RETREAT SCROLL (2026-12-21), read by a fighter with no slots: a bonus action, the spell's own cast, so the Dash comes with it and concentration begins; the scroll is spent, and it is not offered again while the spell holds.",
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "seed": 11,
+  "preset": "Vanguard Line Fighter",
+  "stats": {
+    "hp_current": 60,
+    "hp_max": 60,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "zombie",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 60,
+    "has_scroll_expeditious_retreat": true,
+    "spare_scroll_expeditious_retreat": 1
+  },
+  "steps": [
+    { "pick": "Read: Expeditious Retreat Scroll" },
+    { "absent": "Read: Expeditious Retreat Scroll" },
+    { "pick": "Fall back" },
+    { "pick": "Fall back" },
+    { "pick": "End your turn" },
+    { "absent": "Read: Expeditious Retreat Scroll" },
+    { "pick": "Expeditious Dash" }
+  ],
+  "watch": [
+    "has_scroll_expeditious_retreat",
+    "spare_scroll_expeditious_retreat",
+    "combat_player_concentrating",
+    "combat_player_moves_left",
+    "combat_round"
+  ],
+  "expect": {
+    "text": ["the ink seems to run ahead of your eye", "Expeditious Retreat | Concentration | You Dash: one extra move this turn", "Expeditious Dash: one extra move this turn"],
+    "vars": {
+      "has_scroll_expeditious_retreat": true,
+      "spare_scroll_expeditious_retreat": 0,
+      "combat_player_concentrating": "expeditious_retreat",
+      "combat_player_moves_left": 2
+    }
+  }
+}

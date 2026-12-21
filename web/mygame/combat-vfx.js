@@ -157,7 +157,7 @@
     second_wind:["motes","#ffe08a"], false_life:["motes","#b7a3d9"],
     shield:["barrier","#8fd3ff"], blade_ward:["barrier","#dbe6f2"], absorb_elements:["barrier","#ffc27a"],
     arcane_ward:["barrier","#a9c8ff"], mage_armor:["barrier","#a9b9ff"], agathys:["barrier","#9fe6ff"],
-    misty_step:["mist","#dfe8f2"], invisibility:["mist","#cfd8e6"],
+    misty_step:["mist","#dfe8f2"], invisibility:["mist","#cfd8e6"], expeditious_retreat:["aura","#cfeeb0"],
     blur:["phantoms","#b9c9ff"], mirror_image:["phantoms","#cbb4ff"],
     web:["strands","#ece6da"], web_launch:["strands","#ece6da"], grease:["sheen","#8f8040"],
     rage:["aura","#ff4a3a"], action_surge:["aura","#ffd36b"], bardic_inspiration:["notes","#ffe6a6"],
