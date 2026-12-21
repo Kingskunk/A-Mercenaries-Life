@@ -28,14 +28,15 @@ const ENTRY = {
   tm: ["timbermouth/wagon_lot", "tm_lot"],
   af: ["alderford/wagon_lot", "af_lot"],
   lg: ["Langston/langston", "lg_lot"],
+  hk: ["harwick/harwick/harwick", "hk_lot"],
 };
 // a yard that uses the shared lot leaves for it as soon as the stub has walked in, so scenarios that run on start in the lot itself, with the context the stub would have set
-const SHARED = { lg: { scene: "port_valen/radiant/caravan_lot", label: "cl_main", place: "glot" } };
-const NAMES = { pv: "Port Valen", tm: "Timbermouth", af: "Alderford", lg: "Langston" };
+const SHARED = { lg: { scene: "port_valen/radiant/caravan_lot", label: "cl_main", place: "glot" }, hk: { scene: "port_valen/radiant/caravan_lot", label: "cl_main", place: "glot" } };
+const NAMES = { pv: "Port Valen", tm: "Timbermouth", af: "Alderford", lg: "Langston", hk: "Harwick" };
 const DAYS = ["Ironday", "Tideday", "Marketday", "Hearthday", "Forgeday", "Greyday", "Hallowday"];
 const DAY_NUM = {}; DAYS.forEach((d, i) => { DAY_NUM[d] = 8 + i; });   // the second week, so the weekday the calendar works out from campaign_day is the one named
-const LINES = [["pv", "tm", "Forgeday"], ["pv", "af", "Marketday"], ["tm", "pv", "Tideday"], ["tm", "af", "Hearthday"], ["af", "pv", "Ironday"], ["af", "tm", "Greyday"], ["tm", "lg", "Ironday"], ["lg", "tm", "Marketday"]];
-const PAY_FROM = { pv: "tm", tm: "pv", af: "pv", lg: "tm" };
+const LINES = [["pv", "tm", "Forgeday"], ["pv", "af", "Marketday"], ["tm", "pv", "Tideday"], ["tm", "af", "Hearthday"], ["af", "pv", "Ironday"], ["af", "tm", "Greyday"], ["tm", "lg", "Ironday"], ["lg", "tm", "Marketday"], ["hk", "lg", "Marketday"], ["lg", "hk", "Hearthday"]];
+const PAY_FROM = { pv: "tm", tm: "pv", af: "pv", lg: "tm", hk: "lg" };
 const nextday = (d) => DAYS[(DAYS.indexOf(d) + 1) % 7];
 
 function signed(f, t, until, pos) {

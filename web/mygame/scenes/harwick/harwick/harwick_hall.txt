@@ -252,6 +252,17 @@ He touches his silver key to the rim. It chimes, and your rank shows under the h
 [b]◈ HARWICK HALL: CONTRACT BOARD[/b]
 *line_break
 The Contract Board fills the left wall under House Gault's banners, ruled into columns. Letters to carry and road work for the villages are pinned up in rows, each signed at the foot by a Hall officer.
+*comment The wagon line out of Harwick, as a sheet on the board on the day it makes up (Overworld CARAVAN_LINES, through hall_escort.txt es_set_line), as Langston Hall's board shows its own.
+*set es_start "hk"
+*gosub_scene port_valen/radiant/hall_escort es_set_line
+*if ((not(rj_escort_stage = "active")) and (day_of_week = es_ctx_dow))
+  *temp hk_pno (7500 + ((campaign_day - (campaign_day modulo 7)) / 7))
+
+  [b]POSTING No. ${hk_pno} (Wagon Escort: ${es_ctx_dest_name})[/b]
+  *line_break
+  [i]${es_ctx_notice}[/i]
+*comment The board links to the wagon lot (harwick.txt hk_lot) while a line is making up today or a job taken here is still to ride.
+*script stats.cr_lot_link = window.Overworld.lotShows(stats, "hk");
 *set cr_origin "hk"
 *set cr_inline true
 *goto_scene port_valen/radiant/notice_board nb_read

@@ -1,0 +1,163 @@
+{
+ "note": "The wool line back from Langston to Harwick (caravan-data.js CARAVAN_LINES lg to hk): the muster at Langston's lot, the road out north-west (overworld-data.js lg departVia nw), by Fallowmere, the West Downs and Esthorpe with every roll high, and the pay at Harwick's road gate, which walks the player in to the town (harwick.txt hk_arrive). Refresh-safe.",
+ "scene": "port_valen/radiant/hall_escort",
+ "label": "es_muster",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Forgeday",
+ "refresh": true,
+ "stats": {
+  "name": "Corin",
+  "ow_on": false,
+  "wx_zone": "vale",
+  "ow_pos": "lg",
+  "current_district": "langston",
+  "rj_escort_stage": "active",
+  "rj_escort_from": "lg",
+  "rj_escort_to": "hk",
+  "rj_escort_until": 11,
+  "rj_escort_block": 2,
+  "es_start": "lg",
+  "rj_escort_master": "Tressa Ashworth",
+  "rj_escort_look": "A short woman with dark, heavy-lidded eyes",
+  "rj_escort_sex": "f",
+  "rj_escort_pos": "",
+  "rj_escort_dest_name": "Harwick",
+  "rj_escort_opens": "the gate opens",
+  "rj_escort_place_text": "the wagon lot outside Langston's gate",
+  "rj_escort_gov": "gault",
+  "campaign_day": 11,
+  "clock_hour": 7,
+  "clock_minute": 40
+ },
+ "steps": [
+  {
+   "pick": "Walk at the tail"
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  },
+  {
+   "pick": 1,
+   "rand": "high",
+   "optional": true
+  }
+ ],
+ "watch": [
+  "rj_escort_stage",
+  "rj_escort_lost",
+  "es_cur_leg",
+  "campaign_day",
+  "clock_time",
+  "ow_pos"
+ ],
+ "expect": {
+  "vars": {
+   "rj_escort_stage": "done",
+   "rj_escort_lost": 0,
+   "ow_pos": "hk"
+  },
+  "text": [
+   "swing north-west, away from the mountains",
+   "Fallowmere's fields onto the down",
+   "Paid by Tressa Ashworth: 3 Silver Marks, 2 Copper Bits"
+  ],
+  "noText": [
+   "turning east toward the foot of the mountains"
+  ],
+  "exit": "harwick/harwick/harwick hk_arrive"
+ }
+}

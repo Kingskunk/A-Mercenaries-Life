@@ -1,0 +1,63 @@
+{
+  "note": "Harwick's wool line on market day (caravan-data.js CARAVAN_LINES hk to lg): the Contract Board in Harwick Hall shows the line's sheet and links to the wagon lot outside the road gate (harwick.txt hk_lot, the shared caravan_lot.txt), where the wagon master offers three days to Langston for 32 copper and the player signs on. Refresh-safe.",
+  "scene": "harwick/harwick/harwick",
+  "label": "harwick",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "refresh": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "ow_on": false,
+    "wx_zone": "vale",
+    "ow_pos": "hk",
+    "hk_seen": true,
+    "hk_hall_seen": true,
+    "rj_escort_stage": "none"
+  },
+  "steps": [
+    {
+      "pick": "Harwick Hall"
+    },
+    {
+      "pick": "Contract Board"
+    },
+    {
+      "pick": "Walk over to the wagon lot"
+    },
+    {
+      "pick": "Speak to the wagon master"
+    },
+    {
+      "pick": "Take the work"
+    }
+  ],
+  "watch": [
+    "rj_escort_stage",
+    "rj_escort_from",
+    "rj_escort_to",
+    "rj_escort_until",
+    "es_lot_state",
+    "clock_time"
+  ],
+  "requireNoDeadSpace": true,
+  "expect": {
+    "vars": {
+      "rj_escort_stage": "active",
+      "rj_escort_from": "hk",
+      "rj_escort_to": "lg",
+      "es_lot_state": "waiting"
+    },
+    "text": [
+      "Wagon Escort: Langston",
+      "Term: three days out",
+      "Just outside Harwick's road gate",
+      "Three days, if the road holds",
+      "3 Silver Marks, 2 Copper Bits",
+      "Job taken: Wagon Escort to Langston"
+    ],
+    "status": "menu"
+  }
+}

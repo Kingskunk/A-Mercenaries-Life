@@ -32,6 +32,13 @@
 *gosub hk_hall_hours
 *gosub hk_market_hours
 *gosub hk_arena_hours
+*gosub hk_lot_hours
+*return
+
+*comment Whether a Harwick line is making up today (or a job taken here is still to ride), the same rule the Town card and the Hall's Contract Board read. The wagon lot is not a hub choice, as in Langston
+*comment and Hartwell: hk_menu has a hidden option for it, the sidebar's Town card lists it (greyed while hk_lot_none), and the Contract Board links to it.
+*label hk_lot_hours
+*script stats.hk_lot_show = window.Overworld.lotShows(stats, "hk"); stats.hk_lot_none = !stats.hk_lot_show;
 *return
 
 *comment Harwick Hall hours: Morning through Afternoon, shut at dusk, at night, on the rest day and while dangerous weather has emptied the street.
@@ -177,6 +184,9 @@
   *if (not(hk_ok_arena))
     # [b]The Old Arena[/b] (${hk_arena_closed_reason}).
       *goto_scene harwick/harwick/harwick_arena hk_arena_closed
+  *if (hk_lot_show)
+    # ⇥ [pvgo:hk_menu:hk_lot]
+      *goto hk_lot
   # [b]The road gate[/b]: leave Harwick.
     *set ow_pos "hk"
     *goto_scene overworld/overworld ow_here
@@ -190,6 +200,15 @@
     *set ow_pos "hk"
     *goto_scene overworld/overworld ow_here
   *comment GEN:END place_steps hk_menu:hk_hall hk_menu:hk_gr hk_menu:ow_here
+
+*comment The wagon lot outside the road gate: a yard of Overworld CARAVAN_YARDS using the shared lot scene (port_valen/radiant/caravan_lot.txt). Its lines run to Langston and back (caravan-data.js CARAVAN_LINES).
+*label hk_lot
+*set es_start "hk"
+*gosub_scene port_valen/radiant/hall_escort es_set_line
+*set minutes_to_pass 5
+*set time_advance_call_id "hk_lot_1"
+*gosub hk_walk_time
+*goto_scene port_valen/radiant/caravan_lot cl_main
 
 *comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
 *label hk_place

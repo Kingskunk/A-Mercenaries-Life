@@ -515,6 +515,8 @@
       danger: 0,
       climate: -1,
       depart: "The militia wave the line through the gate, and the wagons rattle out over the cobbles onto the chalk road, turning east toward the foot of the mountains.",
+      // The lines to Hartwell and Harwick leave by the Northwest Road, not east (2026-12-20).
+      departVia: { nw: "The militia wave the line through the gate, and the wagons rattle out over the cobbles onto the chalk road and swing north-west, away from the mountains, across the open grass." },
       arrive: "The road runs on across the fields to a low stone wall, where the gate stands open and town militia keep the arch. Behind the wall, close-set timber houses climb toward a chapel tower.",
       info: "A prosperous walled market town in House Gault's Western Vale, among open grassland and fertile fields, with the old forest along the southern horizon. Hemp, wool, wine and horses come in on its wagon road.",
       here: "Langston's low stone wall stands across the fields, its gate open to the wagon road. Timber houses crowd behind it, and a stone chapel tower rises above their steep roofs.",
@@ -529,6 +531,7 @@
       danger: 1,
       climate: -1,
       walk: "The road leaves Langston's fields and runs north-west over rough grassland, a narrow carters' way kept up by House Gault's levy.",
+      walkVia: { bm: "The road climbs out of the meadow and runs south-east over rough grassland, a narrow carters' way kept up by House Gault's levy, toward the first of Langston's fields." },
       camp: "A flat shoulder of grass beside a field wall gives room for a small camp, with the road empty in both directions.",
       info: "A road junction north-west of Langston, over open grassland.",
       here: "The road runs over open grassland between low stone walls, with Langston behind and the land opening into pasture ahead.",
@@ -580,6 +583,7 @@
       danger: 1,
       climate: -1,
       walk: "The road climbs out of Broadmead's meadow onto the long bare down behind it, a rough carters' way worn into the turf.",
+      walkVia: { rn2: "The road runs on east from Oxworth over the long bare down, a rough carters' way worn into the turf, until it starts to fall toward Broadmead's meadow." },
       info: "A road junction on the open down above Broadmead, where the way forks toward Carrowmark and the western crossing.",
       here: "The road runs along the open down, with Broadmead's meadow below and more grass rolling away on every other side."
     },
@@ -598,6 +602,7 @@
       danger: 1,
       climate: -1,
       walk: "The road drops off the down here, with a rougher branch climbing away west toward Dennholt and a third way running south toward Fallowmere's fields.",
+      walkVia: { fm: "The lane climbs out of Fallowmere's fields onto the down, where a rougher branch climbs away west toward Dennholt and another way runs north-east to Broadmead." },
       info: "A three-way junction on the western down, where the road to Dennholt meets the ways down to Broadmead and Fallowmere.",
       here: "The road forks here, one way dropping toward Broadmead's meadow, another south toward Fallowmere's fields, and the third climbing west toward the castle."
     },
@@ -643,6 +648,8 @@
       danger: 1,
       climate: -1,
       walk: "The road rises across open ground toward Harwick's plain wall and gate, with the high ground lifting behind the roofs.",
+      depart: "The guards at the gatehouse wave the column out, and the wool wagons creak down off the rising ground onto the open grass, their bales swaying under the ropes.",
+      arrive: "The road rises across the last of the open ground to Harwick's plain grey wall. The guards at the gatehouse step aside, and the wagons turn in at the fenced lot beside the road, where the smell of the tan pits comes over the wall to meet them.",
       info: "A plain, solidly walled market town on rising ground, its yards busy with weavers and tanners working the wool and hides driven in from the hills.",
       here: "The town's walls stand plain and solid against the rising ground behind them, timber and grey stone with little ornament, the smell of a tannery on the wind.",
       hereNight: "Torches burn along the wall-walk, and the roofs behind it are a dark huddle.",

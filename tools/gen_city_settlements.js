@@ -155,7 +155,8 @@ const SETTLEMENTS = {
     services: {
       board: { name: "Contract Board", seen: "hk_hall_seen", steps: [S("hk_menu", "hk_hall", "harwick/harwick/harwick.txt"), S("hk_hall_menu", "hk_hall_board", "harwick/harwick/harwick_hall.txt")], done: "You are at the Contract Board." },
       inn: { name: "The Grey Ram", seen: "hk_gr_seen", steps: [S("hk_menu", "hk_gr", "harwick/harwick/harwick.txt")], done: "You are at The Grey Ram." },
-      leave: { name: "Leave Harwick", steps: [S("hk_menu", "ow_here", "harwick/harwick/harwick.txt")], done: "You take the road gate out of Harwick." }
+      leave: { name: "Leave Harwick", steps: [S("hk_menu", "ow_here", "harwick/harwick/harwick.txt")], done: "You take the road gate out of Harwick." },
+      lot: { name: "The wagon lot", steps: [S("hk_menu", "hk_lot", "harwick/harwick/harwick.txt", true)], done: "You are at the wagon lot.", yard: "hk", lock: "hk_lot_none", lockReason: "No line is making up" }
     }
   },
   // Dennholt: the Bounty Board is at Dennholt Castle Gate, the inn is The Pick and Bridle, and the way out is the road out of the castle village.

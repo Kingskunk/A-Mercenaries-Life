@@ -1277,7 +1277,8 @@ window.CITY_SETTLEMENTS = {
    "hk_menu:hk_hall",
    "hk_hall_menu:hk_hall_board",
    "hk_menu:hk_gr",
-   "hk_menu:ow_here"
+   "hk_menu:ow_here",
+   "hk_menu:hk_lot"
   ],
   "services": [
    {
@@ -1325,6 +1326,21 @@ window.CITY_SETTLEMENTS = {
     ],
     "stepMin": [
      0
+    ]
+   },
+   {
+    "id": "lot",
+    "name": "The wagon lot",
+    "seen": "",
+    "show": "",
+    "lock": "hk_lot_none",
+    "lockReason": "No line is making up",
+    "done": "You are at the wagon lot.",
+    "steps": [
+     "hk_menu:hk_lot"
+    ],
+    "stepMin": [
+     5
     ]
    }
   ]
