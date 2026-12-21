@@ -1920,7 +1920,7 @@
       link: ["Avir Manor"],
       unlock: "slasher_manor_seen",
       body: [
-        "A walled estate behind the three great houses of the Avenue of Estates, up its own lane under the pines. A long limestone front under slate roofs, clipped hedges around a dry basin, and a balcony along the upper floor. The crest on the gate is a stone tower on a green hill. Four men in house livery walk the grounds in pairs, and there is a kennel behind the kitchen yard."
+        "A walled estate behind the three great houses of the Avenue of Estates, up its own lane under the pines: the seat of House Avir, one of the nine Council Houses. A long limestone front under slate roofs, clipped hedges around a dry basin, and a balcony along the upper floor. The crest on the gate is a stone tower on a green hill. Four men in house livery walk the grounds in pairs, and there is a kennel behind the kitchen yard."
       ],
       see: ["ulrich_of_avir", "upper_wharves"]
     },
@@ -1976,13 +1976,13 @@
     },
     {
       id: "pq_house_halloran", category: "factions", title: "House Halloran",
-      sub: "A great house of the Patrician Quarter",
+      sub: "Charter House of Port Valen",
       tags: ["Patrician Quarter", "Trade"], aliases: ["Halloran", "green gate", "oak leaf"],
       link: ["House Halloran", "Halloran"],
       unlock: "pq_estates_seen",
       body: function (s) {
         var out = [
-          "One of the three great houses on the Avenue of Estates: a tall pair of green-painted iron gate leaves, each worked with a gilt oak leaf whose stem coils into a river-serpent."
+          "One of the three Charter Houses on the Avenue of Estates: a tall pair of green-painted iron gate leaves, each worked with a gilt oak leaf whose stem coils into a river-serpent."
         ];
         if (truthy(s.pq_seen_halloran)) {
           out.push("The house's business is timber. Barge-poles stand stacked in the yard behind the gate, the bundled tally-sticks at the porter's window are burned with the same oak leaf, and the slate there reads: At home to callers with the Halloran seal.");
@@ -1993,13 +1993,13 @@
     },
     {
       id: "pq_house_vantry", category: "factions", title: "House Vantry",
-      sub: "A great house of the Patrician Quarter",
+      sub: "Charter House of Port Valen",
       tags: ["Patrician Quarter", "Trade"], aliases: ["Vantry", "blue gate", "silver barge"],
       link: ["House Vantry", "Vantry"],
       unlock: "pq_estates_seen",
       body: function (s) {
         var out = [
-          "One of the three great houses on the Avenue of Estates: a gate of blue iron trimmed with silver, with a silver barge under sail worked into the lintel, fine enough that the rigging catches the light."
+          "One of the three Charter Houses on the Avenue of Estates: a gate of blue iron trimmed with silver, with a silver barge under sail worked into the lintel, fine enough that the rigging catches the light."
         ];
         if (truthy(s.pq_seen_vantry)) {
           out.push("The house's business is salt. Wagons of sealed sacks are drawn up in the yard behind the gate, with a pale crust of spilled grit on the stones around the wheels. A man sits on a stool by the porter's window, tasting a pinch from a brass pan, weighing the rest and writing the figures on a slate. Under the figures, in chalk: Salt by the cartload. Cured fish by contract.");
@@ -2011,13 +2011,13 @@
     },
     {
       id: "pq_house_ostrand", category: "factions", title: "House Ostrand",
-      sub: "A great house of the Patrician Quarter",
+      sub: "Charter House of Port Valen",
       tags: ["Patrician Quarter", "Trade"], aliases: ["Ostrand", "black gate", "brass key"],
       link: ["House Ostrand", "Ostrand"],
       unlock: "pq_estates_seen",
       body: function (s) {
         var out = [
-          "One of the three great houses on the Avenue of Estates: a gate of black iron hung with a brass key crossed with a quill."
+          "One of the three Charter Houses on the Avenue of Estates: a gate of black iron hung with a brass key crossed with a quill."
         ];
         if (truthy(s.pq_seen_ostrand)) {
           out.push("The key and quill above the gate have been polished until they are the brightest thing on the avenue. The house lends and insures, and writes the policy on many of the hulls in the roadstead. There is no slate at its porter's window, only a brass plate: By Appointment Only, and under it, smaller: Loans against Cargo. Marine Policies.");
@@ -2271,7 +2271,7 @@
         }
         if (truthy(s.ch_gal_board_seen)) {
           out.push("The Council sits every tenth day, from Noon until the evening horn, and on the next day if the tenth falls on Hallowday. A board at the foot of the stair gives the next sitting, and petitions for a sitting must be filed at the Hiring Hall ten days before it.");
-          out.push("Twelve houses sit on the Council of Factors, each by its Factor and a deputy. The Chair of the Council passes to the next house each year, and the First Factor answers to the Council.");
+          out.push("Twelve houses sit on the Council of Factors, each by its Factor and a deputy, in two ranks: the three Charter Houses of the Avenue of Estates, among whom the Chair passes each year and whose assent is required for any charter, treaty, war, or choice of First Factor; and nine Council Houses from the estates behind them, who vote on tariffs, licences, and city business. Below the Council sit lesser, cadet, and appointed houses that trade within the league or hold upriver chairs without a permanent seat in the chamber. The First Factor answers to the Council.");
         }
         if (truthy(s.ch_gal_seen)) {
           out.push("A public gallery of dark oak runs around three sides of the round-ended chamber, over a horseshoe of high-backed chairs painted with the crests of the great houses, a long table on a dais, and a great carved balance-scale. A plain chair with no crest stands at the foot of the dais, where a person in a black coat with river-serpent cuffs sits apart from the rest. The public may sit and watch but not speak. Each petitioner at the rail gets a sand-glass, and a person in a heavy chain in the central chair answers with a word, often \"Heard.\"");

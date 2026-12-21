@@ -468,7 +468,7 @@
         unlock: ["nc_cori_met", "nc_osric_told", "nc_debriefed"],
         body: function (s) {
           var out = [
-            "The head of House Morvath, a Valen merchant house. Cargo in the house's name comes down the river under [[rennick|Rennick]]'s seal."
+            "The head of House Morvath, a lesser Valen merchant house without a seat on the Council. Cargo in the house's name comes down the river under [[rennick|Rennick]]'s stamp."
           ];
           if (truthy(s.nc_cori_met)) {
             out.push("His daughter [[corisande_morvath|Corisande]] says the house breaks the law where others bend it, and that he is the worst of them.");
@@ -517,7 +517,7 @@
         unlock: "met_morzan",
         body: [
           "A merchant-lord house seated at Alderford and a recognized cadet branch of [[pq_house_ostrand|House Ostrand]]. Its position grew from cargo bonds, letters of credit, insured freight and the contract traffic that meets the Grey at Alderford before moving downriver.",
-          "Its head, [[morzan|Factor Morzan]], holds Alderford's factor's chair by appointment of the collective Council of Factors. The Ostrand connection supports the house, but does not own the office: the Factor administers the Gilded Scales' full customs district and answers to the Council that appointed him."
+          "Its head, [[morzan|Factor Morzan]], holds Alderford's factor's chair by appointment of the collective Council of Factors, without a permanent seat of its own in the Council chamber. The Ostrand connection supports the house, but does not own the office: the Factor administers the Gilded Scales' full customs district and answers to the Council that appointed him."
         ],
         see: ["morzan", "pq_house_ostrand", "gilded_scales", "alderford", "valen_reach", "letters_of_credit"]
       },
@@ -866,7 +866,7 @@
         unlock: "codex_gilded_scales",
         body: [
           "A merchant league of river traders and guild-masters based in Port Valen, with its head house on Civic Heights beside the Council Hall and its merchant houses' estates in the Patrician Quarter. They hold the timber trade, the grain barges, and the river toll-gates throughout the [[valen_reach|Valen Reach]]. Through the Council, they fund Valen's war charter; their clerks book the Carrion's stores, pay, and road costs, but cannot give the company field orders.",
-          "A <b>Factor</b> is a merchant lord, typically a very wealthy merchant within the Gilded Scales or the head of an established merchant family in the league. The league is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of the senior merchant houses. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it.",
+          "A <b>Factor</b> is a merchant lord, typically a very wealthy merchant within the Gilded Scales or the head of an established merchant family in the league. The league is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of three Charter Houses and nine Council Houses, with lesser, cadet, and appointed houses holding local or upriver chairs below them without a permanent Council seat. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it.",
           "Between the [[western_vale|Western Vale]] and [[stenmark|Stenmark]], the Scales act as the sole trade channel neither rival will open directly. [[house_gault|House Gault]] needs Stenmark's iron and Baron Karr needs the Vale's grain, yet thirty years of border disputes mean neither lord buys straight from the other. Moving what each side cannot sell or grow itself makes the league too useful for either house to ruin, and gives the Factors every reason to profit from the tension rather than see it settled."
         ],
         see: ["valen_reach", "port_valen", "letters_of_credit", "alderford", "council", "upper_wharves", "debtor_crews", "house_gault", "stenmark"]
