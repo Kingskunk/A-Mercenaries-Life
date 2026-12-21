@@ -109,11 +109,11 @@
 *gosub bm_enter
 *gosub bm_header
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
-  You come back to the lane, and the village is quiet around you.
+  You come back out by the stream, and the village is quiet around you.
 *elseif (time_period = "Dusk")
-  You come back to the lane as the village settles for the evening.
+  You step back into the street as the flocks settle for the evening.
 *else
-  You come back to Broadmead's lane.
+  You come back out onto Broadmead's street.
 *goto bm_menu
 
 *label bm_menu
@@ -163,11 +163,11 @@
 *comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season, so the grass and the thatch are never given a colour other than the plain one.
 *label bm_place
 *if (bm_first_hub)
-  Broadmead lies on a broad meadow of damp green grass under a long, bare down, with a shallow stream winding through it and a humped stone bridge across the water. The village runs along one rutted lane beside the stream. Its older houses are dark timber and grey fieldstone under thick thatch, and the newer ones wear slate. Fences of every age divide the grass. Close to the houses, tall post-and-rail fences stand around the best meadow, a brand cut deep into every post. Beyond them, older dry-stone walls and thorn hedges wander up the slopes, and open common runs out past them on the down.
+  Broadmead lies on a broad meadow of damp green grass under a long, bare down, with a shallow stream winding through it and a humped stone bridge across the water. The village runs along one rutted street beside the stream. Its older houses are dark timber and grey fieldstone under thick thatch, and the newer ones wear slate. Fences of every age divide the grass. Close to the houses, tall post-and-rail fences stand around the best meadow, a brand cut deep into every post. Beyond them, older dry-stone walls and thorn hedges wander up the slopes, and open common runs out past them on the down.
 
-  At the head of the lane a long, low hall of timber and stone sits beside a square of hurdle pens, with rows of weathered boards under its eaves, each burned with a different mark. Across the stream a grey stone lodge and a slate-roofed stable range stand apart from the village, swept and square, a tall blue banner with a golden horse hanging over the lodge door. A low, black-thatched inn faces the lane near the bridge, a halter hanging crooked from its bracket. Below the village the meadow narrows into a long fold of trodden ground, ringed with sheep rails and open-sided barns, and a weathered standing stone rises from a low mound at its far end. Wool, hay, wet earth and wood smoke hang over everything.
+  At the head of the street a long, low hall of timber and stone sits beside a square of hurdle pens, with rows of weathered boards under its eaves, each burned with a different mark. Across the stream a grey stone lodge and a slate-roofed stable range stand apart from the village, swept and square, a tall blue banner with a golden horse hanging over the lodge door. A low, black-thatched inn faces the street near the bridge, a halter hanging crooked from its bracket. Below the village the meadow narrows into a long fold of trodden ground, ringed with sheep rails and open-sided barns, and a weathered standing stone rises from a low mound at its far end. Wool, hay, wet earth and wood smoke hang over everything.
 *else
-  Broadmead's rutted lane runs beside the stream, with the hall and its hurdle pens at the head, the inn near the bridge, the grey lodge across the water and the trodden fair ground in the fold below. The fences run off over the meadow, new rail beside old stone.
+  Broadmead's rutted street runs beside the stream, with the hall and its hurdle pens at the head, the inn near the bridge, the grey lodge across the water and the trodden fair ground in the fold below. The fences run off over the meadow, new rail beside old stone.
 *return
 
 *comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
@@ -176,15 +176,15 @@
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set bm_dark true
 *if (weather = "Rain")
-  Rain runs from the thatch in strings and fills the ruts in the lane, and the stream below the bridge has turned brown.
+  Rain runs from the thatch in strings and fills the ruts in the street, and the stream below the bridge has turned brown.
 *elseif (weather = "Storm")
-  Wind sweeps down the bare down and flattens the meadow grass. Rain drives sideways along the lane, the thatch hisses, and every fence rattles.
+  Wind sweeps down the bare down and flattens the meadow grass. Rain drives sideways along the street, the thatch hisses, and every fence rattles.
 *elseif (weather = "Fog")
   Fog lies thick along the stream and hides the meadow, leaving the nearest fence posts as dark stakes in the white.
 *elseif ((weather = "Snow") or (weather = "Sleet"))
   Wet snow settles on the thatch and along the tops of the walls, and the down above the village has faded to white.
 *elseif (weather = "Blizzard")
-  Driven snow hides the down, the stream and the far end of the lane. The nearest fence post is the farthest thing you can see.
+  Driven snow hides the down, the stream and the far end of the street. The nearest fence post is the farthest thing you can see.
 *elseif (weather = "Clear")
   *if (bm_dark)
     Starlight lies pale on the meadow, and the long down is a black line against the stars.
@@ -199,9 +199,9 @@
     Low grey cloud lies over the down and darkens the thatch, and the wet grass looks very green beneath it.
 
 *if ((ground_state = "sodden") and (not(weather_wet)))
-  Brown water stands in the ruts of the lane, and the meadow squelches underfoot.
+  Brown water stands in the ruts of the street, and the meadow squelches underfoot.
 *elseif ((ground_state = "wet") and (not(weather_wet)))
-  The lane is dark and slick from the last rain, and the ruts hold shallow water.
+  The street is dark and slick from the last rain, and the ruts hold shallow water.
 *return
 
 *comment ── LAYER 3: STREET ── Current village activity. Daytime work follows the season; the rotating vignette follows the clock (campaign_day * 24 + clock_hour).
@@ -211,7 +211,7 @@
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set bm_night true
 *if ((street_life = "empty") and (not(bm_night)))
-  The lane is a river of mud. Doors are shut, the hurdle pens stand empty, and the only movement is water running along the ruts.
+  The street is a river of mud. Doors are shut, the hurdle pens stand empty, and the only movement is water running along the ruts.
   *return
 *if (bm_night)
   *if (bm_vignette = 1)
@@ -219,7 +219,7 @@
   *elseif (bm_vignette = 2)
     A horse stamps and blows in a stable somewhere across the water.
   *elseif (bm_vignette = 3)
-    A dog barks from the lane, and the sheep in the pens shift and settle.
+    A dog barks from the street, and the sheep in the pens shift and settle.
   *elseif (bm_vignette = 4)
     Voices murmur at the inn door, and a latch drops.
   *elseif (bm_vignette = 5)
@@ -228,32 +228,32 @@
     A single bell clinks on a sheep somewhere out on the common.
   *return
 *if (time_period = "Dusk")
-  Shepherds drive their flocks in off the meadow with dogs low at their heels, and lamps are lit one by one along the lane.
+  Shepherds drive their flocks in off the meadow with dogs low at their heels, and lamps are lit one by one along the street.
   *return
 *if (day_of_week = "Hallowday")
-  Doors stay shut for the rest day, and families in their better clothes walk the lane toward the standing stone. The pens are empty, and the stable range across the stream is quiet.
+  Doors stay shut for the rest day, and families in their better clothes walk the street toward the standing stone. The pens are empty, and the stable range across the stream is quiet.
   *return
 *if (day_of_week = "Marketday")
-  Carts and flocks crowd the lane toward the fair ground in the fold, and the bleating of sheep and the calls of dealers carry up the street.
+  Carts and flocks crowd the street toward the fair ground in the fold, and the bleating of sheep and the calls of dealers carry up the street.
   *return
 *if (current_season = "Spring")
-  Lambs bleat in the nearer pens while women carry pails along the lane.
+  Lambs bleat in the nearer pens while women carry pails along the street.
 *elseif (current_season = "Summer")
   Hay lies in long rows in the nearer meadow, and men turn it with wooden rakes.
 *elseif (current_season = "Autumn")
-  Drovers bring flocks down from the down, and dust and bleating fill the lane.
+  Drovers bring flocks down from the down, and dust and bleating fill the street.
 *else
   Boys carry hay to the pens with their breath steaming, and smoke lies flat over the thatch.
 *if (bm_vignette = 1)
   A man-at-arms trots over the bridge toward the grey lodge, the golden horse of House Gault sewn on the blue surcoat he wears over his mail.
 *elseif (bm_vignette = 2)
-  A boy leads a bay mare along the lane to the water.
+  A boy leads a bay mare along the street to the water.
 *elseif (bm_vignette = 3)
   A dog drives a handful of ewes through a gap in a stone wall, and a woman shuts the gap behind them.
 *elseif (bm_vignette = 4)
   Two villagers lean on a new rail fence and talk, and one of them runs a thumb over the brand cut into the post.
 *elseif (bm_vignette = 5)
-  Hens scatter from the lane as a cart rolls toward the bridge.
+  Hens scatter from the street as a cart rolls toward the bridge.
 *else
   A man stops at the hall door to read the boards under the eaves, then goes in.
 *return

@@ -71,7 +71,7 @@
       sub: "A cattle and salting village on the open down under Hartwell",
       tags: ["Oxworth", "Hartwell", "Western Vale", "Trade", "Lodging"],
       aliases: [
-        "Oxworth", "cattle lane", "The Village Head's Hall", "Village Head's Hall",
+        "Oxworth", "drove road", "The Village Head's Hall", "Village Head's Hall",
         "The Yoke & Horn", "Yoke & Horn", "Oxworth Market",
         "The Salting & Cattle Yard", "Salting & Cattle Yard", "salting shed"
       ],
@@ -82,7 +82,7 @@
       unlock: function (s) { return truthy(s.ox_seen) || truthy(s.ox_arrival_seen); },
       body: function (s) {
         var out = [
-          "A squat cattle and herding village on the open down west-northwest of Hartwell, built around a wide, rutted cattle lane rather than a village green. Heavy split-rail holding pens with timber gates and stone troughs flank the approaches, while low cottages of rough fieldstone and dark timber huddle under deep thatch against the downs wind.",
+          "A squat cattle and herding village on the open down west-northwest of Hartwell, built around a wide, rutted drove road rather than a village green. Heavy split-rail holding pens with timber gates and stone troughs flank the approaches, while low cottages of rough fieldstone and dark timber huddle under deep thatch against the downs wind.",
           "At the head of the lane sits a timber-and-turf hall; across from the main pens stand market trestles, an iron beam-scale, a stone salting shed with brick chimneys, and a low stone inn hung with a carved wooden yoke and horn. Woodsmoke, damp hide, cold brine, and cattle hang heavy in the air."
         ];
         if (truthy(s.ox_hall_seen)) {
@@ -169,26 +169,26 @@
       id: "millstow", category: "places", title: "Millstow",
       sub: "A lakeside milling village on Azure Lake under Hartwell",
       tags: ["Millstow", "Hartwell", "Western Vale", "Trade"],
-      aliases: ["Millstow", "Azure Lake", "lakeside lane", "Millstow Market", "The Turning Sail", "Turning Sail", "Gathering Hall"],
+      aliases: ["Millstow", "Azure Lake", "lake road", "Millstow Market", "The Turning Sail", "Turning Sail", "Gathering Hall"],
       link: ["Millstow", "Millstow Market", "Turning Sail"],
       unlock: function (s) { return truthy(s.ml_seen) || truthy(s.ml_arrival_seen); },
       body: function (s) {
         var out = [
-          "A lakeside milling village on the southeastern shore of Azure Lake, north-west of Hartwell along the main road. Its gravel-and-earth lane runs between a reedy grassy verge along the water and a line of low fieldstone-and-timber cottages under moss-patched thatch and dark shingle roofs.",
+          "A lakeside milling village on the southeastern shore of Azure Lake, north-west of Hartwell along the main road. Its gravel-and-earth road runs between a reedy grassy verge along the water and a line of low fieldstone-and-timber cottages under moss-patched thatch and dark shingle roofs.",
           "Two stone-and-timber windmills stand on the grassy rise behind the cottages, catching the steady breeze off Azure Lake to grind grain for the surrounding farms and supply barley loaves, flour, mixed farm goods, and lake fish along the shore and down the Hartwell road."
         ];
         if (truthy(s.ml_hall_seen)) {
           if (truthy(s.met_ml_head)) {
-            out.push("The Gathering Hall is a wide timber-and-plaster building just off the lakeside lane. Inside, village head [[merrit_appleby|Merrit Appleby]] keeps the grain-measure books and shore-mooring tallies at a heavy trestle table while road dispatches from Hartwell and village errands hang on a slatted notice rack.");
+            out.push("The Gathering Hall is a wide timber-and-plaster building just off the lake road. Inside, village head [[merrit_appleby|Merrit Appleby]] keeps the grain-measure books and shore-mooring tallies at a heavy trestle table while road dispatches from Hartwell and village errands hang on a slatted notice rack.");
           } else {
-            out.push("The Gathering Hall is a wide timber-and-plaster building just off the lakeside lane with two heavy trestle tables, an iron stove, and a slatted wooden notice rack holding road postings from Hartwell.");
+            out.push("The Gathering Hall is a wide timber-and-plaster building just off the lake road with two heavy trestle tables, an iron stove, and a slatted wooden notice rack holding road postings from Hartwell.");
           }
         }
         if (truthy(s.ml_ts_seen)) {
           if (truthy(s.met_willem)) {
-            out.push("The Turning Sail is Millstow's stone-and-timber inn along the lakeside lane, run by [[willem_halstead|Willem Halstead]]. Its flagstone common room serves lake-perch stew from a hanging hearth cauldron, fresh barley bread, crisp apple cider, upstairs rooms, and a cobbled stable yard behind the wall.");
+            out.push("The Turning Sail is Millstow's stone-and-timber inn along the lake road, run by [[willem_halstead|Willem Halstead]]. Its flagstone common room serves lake-perch stew from a hanging hearth cauldron, fresh barley bread, crisp apple cider, upstairs rooms, and a cobbled stable yard behind the wall.");
           } else {
-            out.push("The Turning Sail is Millstow's stone-and-timber inn along the lakeside lane, serving lake-perch stew, fresh barley bread, apple cider, upstairs rooms, and a cobbled stable yard behind the wall.");
+            out.push("The Turning Sail is Millstow's stone-and-timber inn along the lake road, serving lake-perch stew, fresh barley bread, apple cider, upstairs rooms, and a cobbled stable yard behind the wall.");
           }
         }
         if (truthy(s.ml_market_seen)) {
@@ -234,7 +234,7 @@
           out.push("Quietly, he admits Hartwell's gate collectors sometimes classify borderline Oxworth calves as outsider stock to extract stiffer silver dues before winter, leaving him to haggle back half the overcharge from the road steward.");
         }
         if (s.ox_hh_ending === "exposed_to_bram") {
-          out.push("With [[daven_marsh|Daven Marsh]]'s double tax books in hand, he sent Oxworth cattlemen across the lane to bind Marsh for the Viscountess's road patrol, giving the village hard proof against Hartwell's inflated foreign-stock counts.");
+          out.push("With [[daven_marsh|Daven Marsh]]'s double tax books in hand, he sent Oxworth cattlemen across the street to bind Marsh for the Viscountess's road patrol, giving the village hard proof against Hartwell's inflated foreign-stock counts.");
         } else if (truthy(s.ox_hh_bram_goodwill) && truthy(s.ox_hh_daven_dead)) {
           out.push("After Daven Marsh died in the inn's cart yard, you brought Bram the taxman's double books to clear Oxworth's herd counts with Hartwell.");
         }
@@ -260,7 +260,7 @@
           out.push("She came up from the quarry roads twenty years back with her husband, who worked the cattle crushes until a horned steer broke his leg crooked. They spent their savings on the corner stone house, hung a carved yoke and horn over the door, and split the chores: he tends the loft and woodpile while she tends the stewpot and coin.");
         }
         if (truthy(s.ox_yh_asked_work)) {
-          out.push("She points steady hands looking for coin across the lane to the salting yard's salt-sacks and cattle hurdles, and travellers hunting road errands up to the Village Head's Hall board.");
+          out.push("She points steady hands looking for coin across the street to the salting yard's salt-sacks and cattle hurdles, and travellers hunting road errands up to the Village Head's Hall board.");
         }
         if (truthy(s.ox_yh_asked_dice) || truthy(s.ox_yh_dice_met)) {
           out.push("Once the cattle pens shut at night, she lets wagoners and herders cast small-stakes bone dice by the hearth while watching the slate so nobody slips in a loaded pair.");

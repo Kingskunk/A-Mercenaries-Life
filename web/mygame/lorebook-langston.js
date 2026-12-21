@@ -86,10 +86,10 @@
           out.push("The Red Stave is the village's two-storey inn with a cobbled court and a stove-warmed hall kept by [[odalie_hollowell|Odalie Hollowell]], serving hot meals, cellar wine, evening dice games, and private rooms upstairs.");
         }
         if (truthy(s.ba_market_seen)) {
-          out.push("Barolo Market occupies the paved yard where the village lane meets the road from the arch. Under open canopies, growers, carters and merchants weigh fruit, table grapes and wine casks for shipment across the Vale.");
+          out.push("Barolo Market occupies the paved yard where the village street meets the road from the arch. Under open canopies, growers, carters and merchants weigh fruit, table grapes and wine casks for shipment across the Vale.");
         }
         if (truthy(s.ba_vr_seen)) {
-          out.push("The Vineyard Roads branch from a stone trough into the surrounding slopes: stepped roads, cart lanes and narrow paths running between stone walls, tool huts and seventy-odd family plots.");
+          out.push("The Vineyard Roads branch from a stone trough into the surrounding slopes: stepped roads, cart roads and narrow paths running between stone walls, tool huts and seventy-odd family plots.");
         }
         if (truthy(s.ba_know_veyre)) {
           var veyre = "<b>House Veyre.</b> One of the three major vineyard houses of Barolo, holding the old stone manor at the crest of the hill. Their arms are a gold cluster of grapes on a purple field, carved beside the manor steps. The house is headed by Lady Maelin Veyre, a proud widow who holds strictly to her family's honour and debts.";
@@ -98,7 +98,7 @@
           out.push(veyre);
         }
         if (truthy(s.ba_know_durnell)) {
-          var durnell = "<b>House Durnell.</b> Seated at the large yard along the cart lane, headed by Master Cellan Durnell, who rose from the wagon and freight trade; he is known for paying wages on the day and remembering every favour.";
+          var durnell = "<b>House Durnell.</b> Seated at the large yard along the cart road, headed by Master Cellan Durnell, who rose from the wagon and freight trade; he is known for paying wages on the day and remembering every favour.";
           if (truthy(s.ba_know_margot) || truthy(s.met_margot_durnell)) durnell += " His daughter, [[margot_durnell|Margot Durnell]], oversees the daily work of the yard and its teams.";
           if (truthy(s.ba_know_house_wants)) durnell += " Master Cellan quietly seeks social recognition to match his wealth, hoping to see 'landed gentry' written beside his name in the Hall's posting book.";
           if (truthy(s.ba_durnell_leverage)) durnell += " Warning House Veyre and House Avenel about a Langston broker poaching Barolo reserve wine earned the Durnells quiet respect along the hill.";
@@ -111,7 +111,7 @@
           out.push(avenel);
         }
         if (truthy(s.ba_durnell_yard_seen)) {
-          out.push("Durnell Yard sits along the broad cart lane behind a stone wall and double timber gate: a busy courtyard of oak barrels, freight wagons, loading skids, and a stone wine barn built into the hillside, run day to day by [[margot_durnell|Margot Durnell]].");
+          out.push("Durnell Yard sits along the cart road behind a stone wall and double timber gate: a busy courtyard of oak barrels, freight wagons, loading skids, and a stone wine barn built into the hillside, run day to day by [[margot_durnell|Margot Durnell]].");
         }
         if (truthy(s.ba_sc_finished)) {
           if (s.ba_sc_ending === "turned_in") {
@@ -140,11 +140,11 @@
       unlock: function (s) { return truthy(s.bm_seen) || truthy(s.bm_arrival_seen); },
       body: function (s) {
         var out = [
-          "A stone-and-thatch village settled on a broad meadow of damp green grass along a shallow stream, under a long, bare down in the [[western_vale|Western Vale]], north-west of [[langston|Langston]]. The village runs along one rutted lane crossed by a humped stone bridge. Fences of every age divide the grass: tall post-and-rail fences with a brand cut deep into every post run around the best meadows, while older dry-stone walls and thorn hedges wander up the slopes toward the open common on the down.",
+          "A stone-and-thatch village settled on a broad meadow of damp green grass along a shallow stream, under a long, bare down in the [[western_vale|Western Vale]], north-west of [[langston|Langston]]. The village runs along one rutted street crossed by a humped stone bridge. Fences of every age divide the grass: tall post-and-rail fences with a brand cut deep into every post run around the best meadows, while older dry-stone walls and thorn hedges wander up the slopes toward the open common on the down.",
           "The air smells of wool, hay, wet earth, dung and woodsmoke. Drover tracks connect the village holding pens to the Vale road, where sheep flocks, cattle, and wool carts move toward Langston and the river."
         ];
         if (truthy(s.bm_hall_seen)) {
-          out.push("The Village Head's Hall sits at the head of the lane, a long, low house of timber and stone under deep thatch beside the hurdle pens of the petition yard. Inside, [[mardred_birchstone|Mardred Birchstone]] works behind a plank counter beneath a rail of iron brand-marks, settling grazing disputes and recording brands. The village Contract Board hangs beside the study door under a narrow slate roof.");
+          out.push("The Village Head's Hall sits at the head of the street, a long, low house of timber and stone under deep thatch beside the hurdle pens of the petition yard. Inside, [[mardred_birchstone|Mardred Birchstone]] works behind a plank counter beneath a rail of iron brand-marks, settling grazing disputes and recording brands. The village Contract Board hangs beside the study door under a narrow slate roof.");
         }
         if (truthy(s.bm_ch_seen)) {
           out.push("The Crooked Halter is the village's long, low inn near the bridge, with a halter hanging crooked from its bracket. Kept by [[olof|Olof]], its common room has heavy trestle tables, harness hanging from the walls, hot pie off the hearth, bitter downland ale, dice games at night, and simple rooms under the thatch.");
@@ -191,16 +191,16 @@
       body: function (s) {
         var out = [
           "A quiet farming village on level farmland at the western edge of [[langston|Langston]]'s fields in the [[western_vale|Western Vale]]. Whitewashed plaster-and-timber cottages with deep thatch ring a wide green around a shallow, reed-fringed pond where a flock of grey geese picks along the bank. At the near side stands a covered well under a shingle roof, and hedged strips of wheat, barley and beans run flat to the horizon.",
-          "The village's main work is feeding Langston: farm carts roll out along the lane at first light loaded with grain, beans and greens, and the air smells of hay, wet reeds and woodsmoke."
+          "The village's main work is feeding Langston: farm carts roll out along the street at first light loaded with grain, beans and greens, and the air smells of hay, wet reeds and woodsmoke."
         ];
         if (truthy(s.fm_hall_seen)) {
-          out.push("The Village Head's Hall stands at the head of the lane, a long thatched house with a covered bench beneath a lean-to outside where neighbours wait with boundary disputes. Inside, [[aubrey_fenn|Aubrey Fenn]] keeps the field rolls and the village Contract Board beside the study door.");
+          out.push("The Village Head's Hall stands at the head of the street, a long thatched house with a covered bench beneath a lean-to outside where neighbours wait with boundary disputes. Inside, [[aubrey_fenn|Aubrey Fenn]] keeps the field rolls and the village Contract Board beside the study door.");
         }
         if (truthy(s.fm_gg_seen)) {
           out.push("The Grey Gander is a long, low inn facing the green with a painted goose on an iron bracket and a wide arch leading to its cart yard. Kept by [[ione_brackett|Ione Brackett]], its taproom serves home-brewed barley beer, bean pottage, goose pie, hard rye loaves, and evening dice games for visiting carters.");
         }
         if (truthy(s.fm_market_seen)) {
-          out.push("The market on the green consists of trestle tables and a heavy two-pan grain scale on a timber platform between the pond and the lane, where villagers buy and sell grain sacks, beans, vegetables, rope and farm tools under canvas awnings.");
+          out.push("The market on the green consists of trestle tables and a heavy two-pan grain scale on a timber platform between the pond and the street, where villagers buy and sell grain sacks, beans, vegetables, rope and farm tools under canvas awnings.");
         }
         if (truthy(s.fm_bell_finished)) {
           if (s.fm_bell_ending === "relieved") {
@@ -479,7 +479,7 @@
       unlock: "met_margot_durnell",
       body: function (s) {
         var out = [
-          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the daily work of [[barolo|Durnell Yard]] along Barolo's broad cart lane. She has sun-browned skin, dark brown hair pinned back with a wooden comb, and sharp hazel eyes. She wears a dark russet wool vest over linen with the sleeves rolled up."
+          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the daily work of [[barolo|Durnell Yard]] along Barolo's cart road. She has sun-browned skin, dark brown hair pinned back with a wooden comb, and sharp hazel eyes. She wears a dark russet wool vest over linen with the sleeves rolled up."
         ];
         if (s.ba_sc_ending === "turned_in") {
           out.push("When you caught her barrelman [[giles_stroud|Giles Stroud]] siphoning House Durnell's reserve wine and topping the casks up with vinegar, she put Giles on Hobart Thring's roll to work off the loss and opened Durnell Yard's gate to you.");

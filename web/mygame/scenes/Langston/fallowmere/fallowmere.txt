@@ -140,7 +140,7 @@
     # [b]The market on the green[/b]: ${fm_market_closed_reason}.
       *goto_scene Langston/fallowmere/market fm_market_closed
   *if (fm_bell_stage = 1)
-    # [b]The western bean strip[/b]: follow the lane to the hawthorn hedge. [~15 min]
+    # [b]The western bean strip[/b]: follow the lane out to the hawthorn hedge. [~15 min]
       *goto_scene Langston/fallowmere/bell_in_the_beans fm_bell_strip
   # [b]The roads out of the village[/b]: leave Fallowmere.
     *set ow_pos "fm"
@@ -159,11 +159,11 @@
 *comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season, so the thatch, the hedges and the strips are never given a colour other than the plain one.
 *label fm_place
 *if (fm_first_hub)
-  Fallowmere lies on level farmland, round a wide green with a shallow pond in the middle of it. Reeds crowd the banks, and a flock of grey geese picks along the water's edge. At the near side of the green a covered well stands under its own small roof of shingle. Low cottages of whitewashed plaster and dark timber ring the green under deep thatch, each with its brick chimney, its kitchen garden and its wattle fence. Barns and haystacks stand between the houses, and a cart waits in the lane with its shafts on the ground. Beyond the roofs, hedged strips of wheat, barley and beans run flat to the horizon.
+  Fallowmere lies on level farmland, round a wide green with a shallow pond in the middle of it. Reeds crowd the banks, and a flock of grey geese picks along the water's edge. At the near side of the green a covered well stands under its own small roof of shingle. Low cottages of whitewashed plaster and dark timber ring the green under deep thatch, each with its brick chimney, its kitchen garden and its wattle fence. Barns and haystacks stand between the houses, and a cart waits in the street with its shafts on the ground. Beyond the roofs, hedged strips of wheat, barley and beans run flat to the horizon.
 
-  A long, low house under a deep thatch stands at the head of the lane, with a covered bench beneath a lean-to beside its door. Down by the pond a few open trestles stand near a heavy scale on a plank platform. Across the lane a long, low inn opens a wide arch to its cart yard and hangs a painted grey goose from an iron bracket over its door. Hay, wet reeds and wood smoke hang over everything.
+  A long, low house under a deep thatch stands at the head of the street, with a covered bench beneath a lean-to beside its door. Down by the pond a few open trestles stand near a heavy scale on a plank platform. Across the street a long, low inn opens a wide arch to its cart yard and hangs a painted grey goose from an iron bracket over its door. Hay, wet reeds and wood smoke hang over everything.
 *else
-  Fallowmere's green lies round its pond, with the covered well at the near side, the long thatched house and its bench at the head of the lane, the trestles and the scale down by the water, and the goose sign across the lane. The strips run off flat on every side.
+  Fallowmere's green lies round its pond, with the covered well at the near side, the long thatched house and its bench at the head of the street, the trestles and the scale down by the water, and the goose sign across the street. The strips run off flat on every side.
 *return
 
 *comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
@@ -172,7 +172,7 @@
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set fm_dark true
 *if (weather = "Rain")
-  Rain dimples the pond and runs from the thatch in strings, and the ruts in the lane fill with brown water.
+  Rain dimples the pond and runs from the thatch in strings, and the ruts in the street fill with brown water.
 *elseif (weather = "Storm")
   Wind flattens the reeds and drives rain across the green. The pond heaves brown, the thatch hisses, and every shutter bangs.
 *elseif (weather = "Fog")
@@ -180,7 +180,7 @@
 *elseif ((weather = "Snow") or (weather = "Sleet"))
   Wet snow settles on the thatch and on the roof of the well, and the strips beyond the hedges have faded to white.
 *elseif (weather = "Blizzard")
-  Driven snow hides the pond and the far end of the lane. The well roof is the farthest thing in sight.
+  Driven snow hides the pond and the far end of the street. The well roof is the farthest thing in sight.
 *elseif (weather = "Clear")
   *if (fm_dark)
     Starlight lies on the pond, and the strips beyond the hedges are dark silvery shapes.
@@ -195,9 +195,9 @@
     Flat grey light lies over the green and makes the thatch look darker.
 
 *if ((ground_state = "sodden") and (not(weather_wet)))
-  Brown water stands in the ruts of the lane, and the green squelches underfoot.
+  Brown water stands in the ruts of the street, and the green squelches underfoot.
 *elseif ((ground_state = "wet") and (not(weather_wet)))
-  The lane is dark and slick from the last rain, and the ruts hold shallow water.
+  The street is dark and slick from the last rain, and the ruts hold shallow water.
 *return
 
 *comment ── LAYER 3: STREET ── Current village activity. Daytime work follows the season; the rotating vignette follows the clock (campaign_day * 24 + clock_hour). The lean man with a cord in vignette 6 is Aubrey Fenn, unnamed until he is met.
@@ -207,7 +207,7 @@
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set fm_night true
 *if ((street_life = "empty") and (not(fm_night)))
-  The lane is a river of mud. Doors are shut, the geese have gone from the pond, and the only movement is water running along the ruts.
+  The street is a river of mud. Doors are shut, the geese have gone from the pond, and the only movement is water running along the ruts.
   *return
 *if (fm_night)
   *if (fm_vignette = 1)
@@ -221,16 +221,16 @@
   *elseif (fm_vignette = 5)
     A lantern moves between two barns, then goes out.
   *else
-    A loose shutter taps against its frame, and the lane is dark.
+    A loose shutter taps against its frame, and the street is dark.
   *return
 *if (time_period = "Dusk")
-  Carters back from the Langston road unyoke their horses in the lane, and lamps are lit one by one round the green.
+  Carters back from the Langston road unyoke their horses in the street, and lamps are lit one by one round the green.
   *return
 *if (day_of_week = "Hallowday")
-  Doors stay shut for the rest day, and families in their better clothes walk slowly round the green. The carts stand idle in the lane, and the geese have the pond to themselves.
+  Doors stay shut for the rest day, and families in their better clothes walk slowly round the green. The carts stand idle in the street, and the geese have the pond to themselves.
   *return
 *if (day_of_week = "Marketday")
-  Carts crowd the lane toward the green, and stallholders call their goods across the noise of geese and wheels.
+  Carts crowd the street toward the green, and stallholders call their goods across the noise of geese and wheels.
   *return
 *if (current_season = "Spring")
   Men and women bend along the strips with hoes, and seed baskets stand at the ends of the rows.
@@ -249,7 +249,7 @@
 *elseif (fm_vignette = 4)
   Two Villagers lean on a wattle fence and argue cheerfully about a ditch.
 *elseif (fm_vignette = 5)
-  A dog trots along the lane with a bean stalk in its mouth.
+  A dog trots along the street with a bean stalk in its mouth.
 *else
   A lean man with a coil of cord round one hand crosses the green toward the long thatched house, talking to himself.
 *return

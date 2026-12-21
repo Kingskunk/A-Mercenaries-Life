@@ -157,9 +157,9 @@ Hesta glances at you from the window. "Nobody in the close wants to send for you
         "That boy had brass cord knotted twice around his wrist," you say. "If it's a wharf mark, who ties it?"
 
       *if (dv_entry_mode = "cold_lead")
-        Ruth answers before her father can grunt. "Three houses along the quayside lane, just landward of the customs gate. Bell & Quay, Mallow Freight, and Rudge & Sons. Every one of them ties it so the warehouse porters wave their boys through."
+        Ruth answers before her father can grunt. "Three houses along the quayside street, just landward of the customs gate. Bell & Quay, Mallow Freight, and Rudge & Sons. Every one of them ties it so the warehouse porters wave their boys through."
       *else
-        Kess answers before Vael can. "Three houses along the quayside lane, just landward of the customs gate. Bell & Quay, Mallow Freight, and Rudge & Sons. Every one of them ties it so the warehouse porters wave their boys through."
+        Kess answers before Vael can. "Three houses along the quayside street, just landward of the customs gate. Bell & Quay, Mallow Freight, and Rudge & Sons. Every one of them ties it so the warehouse porters wave their boys through."
 
       *goto dv_briefing_menu
   # "I'll run the buyer down and end this."
@@ -170,7 +170,7 @@ Hesta glances at you from the window. "Nobody in the close wants to send for you
 *label dv_decline
 *set dv_quest_stage "offered"
 *if (dv_entry_mode = "cold_lead")
-  Hollis rubs a figure off his slate with the heel of his hand. "Suit yourself. The offer holds while the lane does."
+  Hollis rubs a figure off his slate with the heel of his hand. "Suit yourself. The offer stands."
 
   *goto_scene port_valen/port_valen_middle_ward mw_lantern_lane
 *else
@@ -227,7 +227,7 @@ Vael sets his file down as you step across the sill. "Any word on the wharf buye
 *if (dv_creel_named)
   You lay out what you have: Doran Creel, chief buyer at Rudge & Sons, has been buying ahead of Ruth and is short on his accounts before the owner's quarterly check.
 *elseif (dv_rudge_found)
-  You tell him the brass wrist cord traced back to Rudge & Sons on the quayside lane, though someone at the gate saw you asking.
+  You tell him the brass wrist cord traced back to Rudge & Sons on the quayside street, though someone at the gate saw you asking.
 
 *if (dv_fountain_traced)
   You followed the man in the grey coat from the lion fountain down to Rudge & Sons' side yard.
@@ -628,7 +628,7 @@ You catch two Watchmen as their lantern comes round the bend of Lantern Lane and
 *set scenery_subplace "rudge_shipping_yard"
 [b]◈ RUDGE & SONS: YARD[/b]
 *line_break
-Night hangs damp and quiet along the quayside lane. Fifty paces seaward, the customs gate stands barred beneath a single Watch lantern, a sentry in a thick wool greatcoat leaning beside the stone arch. Just landward of it sits Rudge & Sons, a narrow stone and timber shipping house with a plank side yard stacked high with rope coils and salt casks.
+Night hangs damp and quiet along the quayside street. Fifty paces seaward, the customs gate stands barred beneath a single Watch lantern, a sentry in a thick wool greatcoat leaning beside the stone arch. Just landward of it sits Rudge & Sons, a narrow stone and timber shipping house with a plank side yard stacked high with rope coils and salt casks.
 *gosub dv_sky_line
 
 A thin ribbon of yellow lamplight leaks around the closed shutter of the back office on the yard's far side. By the plank gate, two broad men lean against a stack of timber, one turning an oak club slowly in his palms.
@@ -637,7 +637,7 @@ A thin ribbon of yellow lamplight leaks around the closed shutter of the back of
   When the nearer man shifts under the hanging lamp, you recognize the plain wool coat from Locksmiths' Close. The thief who ran off with Vael's pattern book is still on the buyer's payroll.
 *if (dv_creel_alerted)
 
-  Neither man looks relaxed. Both scan the mouth of the lane, and the office shutter is hooked tight from inside.
+  Neither man looks relaxed. Both scan the mouth of the street, and the office shutter is hooked tight from inside.
 
 *choice
   # Slip past the timber and pry the rear window.${dv_hint_stealth}
@@ -646,7 +646,7 @@ A thin ribbon of yellow lamplight leaks around the closed shutter of the back of
     # [Mage Hand] Lift the rear window hook from outside.
       *goto dv_app_mage_hand
   *if (dv_can_mi)
-    # [Minor Illusion] Throw Watch steps down the empty lane.
+    # [Minor Illusion] Throw Watch steps down the empty street.
       *goto dv_app_minor_illusion
   # Bluff the gate men into walking off.${dv_hint_bluff}
     *goto dv_app_bluff
@@ -740,7 +740,7 @@ He nods without a second thought, nudges his grumbling partner off the timber st
   "The customs gate Watch is fifty paces behind me," you say quietly. "Walk out now, or bleed in this yard for a man who won't even pay your bail."
   *if (dv_watch_ready)
 
-    The two men trade one tight glance toward the Watch lantern down the lane, drop their grips, and back out onto the cobbles. The yard clears without a blow struck.
+    The two men trade one tight glance toward the Watch lantern down the street, drop their grips, and back out onto the cobbles. The yard clears without a blow struck.
     *page_break Open the back office door…
     *goto dv_reckoning
   *else
@@ -889,7 +889,7 @@ He breathes out slowly, reaching into his inside coat pocket with two fingers vi
 *if (has_iron_manacles)
   You snap your iron manacles over Creel's wrists before he can reach the lamp, locking him in his chair while you step to the doorway and blow two sharp blasts toward the customs gate.
 *else
-  You kick the office door shut, drop the iron latch, and hold Creel pinned behind his desk while you lean out the side shutter and shout down the lane to the Watch sentry at the customs arch.
+  You kick the office door shut, drop the iron latch, and hold Creel pinned behind his desk while you lean out the side shutter and shout down the street to the Watch sentry at the customs arch.
 
 Within half a minute, heavy boots pound up the cobbles. Two Port Watch officers step into the office with lanterns raised. One takes in the carved Vael & Son printing block, the mismatched buying books, and Creel's grey coat, and reaches for his own chain. "We'll take him from here," the older officer says flatly. "Leave the lock drawings and the woman's signet on the counter at first light if you're claiming them, or walk up to the close with us now."
 *page_break Return to Locksmiths' Close at first light…
@@ -1061,7 +1061,7 @@ Vael studies your face for two slow seconds, then shuts his iron chest with a sh
 
 *label dv_end_failed
 *set scenery_subplace "rudge_shipping_yard"
-You stumble clear of Rudge & Sons' yard into the dark quayside lane, breath sawing in your ribs. Behind the timber fence, orange smoke curls up through the office chimney as papers and carved wood catch fire in the stove. By the time a Watch lantern turns up from the customs gate, the back office stands empty, the stove full of black ash, and the back door swinging loose in the tide wind.
+You stumble clear of Rudge & Sons' yard into the dark quayside street, breath sawing in your ribs. Behind the timber fence, orange smoke curls up through the office chimney as papers and carved wood catch fire in the stove. By the time a Watch lantern turns up from the customs gate, the back office stands empty, the stove full of black ash, and the back door swinging loose in the tide wind.
 *page_break Face the morning in the Middle Ward…
 *goto dv_dawn_failed
 

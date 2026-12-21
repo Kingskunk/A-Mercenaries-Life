@@ -557,20 +557,20 @@
       climate: -1,
       walk: "A walled pasture lane runs down onto the broad meadow, where a low stone bridge arches over the stream beside the village.",
       info: "A village of shepherds and horse-keepers on a broad river meadow, far out on Langston's north-western road. Its wool and cheese reach Langston's market.",
-      here: "A stream winds through a broad damp meadow below a long bare down. Thatched and slate roofs line a rutted lane beside the water, and fences of every age divide the grass.",
-      hereNight: "A few window lamps show along the lane, and the long down is a black line against the stars. Somewhere in the dark the stream murmurs over stones.",
-      hereStorm: "Rain sweeps off the down and the lane runs brown with water. The sheep have crowded against the lee of the walls, and every door is shut."
+      here: "A stream winds through a broad damp meadow below a long bare down. Thatched and slate roofs line a rutted street beside the water, and fences of every age divide the grass.",
+      hereNight: "A few window lamps show along the street, and the long down is a black line against the stars. Somewhere in the dark the stream murmurs over stones.",
+      hereStorm: "Rain sweeps off the down and the street runs brown with water. The sheep have crowded against the lee of the walls, and every door is shut."
     },
     fm: {
       name: "Fallowmere", kind: "village", x: -8.4, y: -7.27,
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The lane crosses level farmland between hedged field strips, then opens onto a wide green with a shallow pond at its centre.",
+      walk: "The road crosses level farmland between hedged field strips, then opens onto a wide green with a shallow pond at its centre.",
       info: "A farming village on the western edge of Langston's farmland. Its wheat, barley, beans and vegetables.",
       here: "Hedged strips of wheat, barley and beans run out from a cluster of thatched roofs round a village pond, where geese pick along the bank. Haystacks and kitchen gardens stand among the houses, and a cart or two waits in the lane.",
       hereNight: "A few lit windows show round the dark pond, and a dog barks from a farmyard. The fields lie quiet, and the air smells of hay and cold water.",
-      hereStorm: "Rain beats on the strips and fills the ruts in the lane. The pond is dimpled and brown, the geese have gone, and every shutter is closed."
+      hereStorm: "Rain beats on the strips and fills the ruts in the street. The pond is dimpled and brown, the geese have gone, and every shutter is closed."
     },
     // Two castles and the road web between them, drawn north of Broadmead onto the downs and the Crags beyond (the user's sketch, 2026-11-12: two red squares for the holds, three red circles
     // for the road junctions). Named per WESTERN_VALE_NOBILITY_PLAN.md: both are Crown marcher castles, their castellans sworn straight to Countess Avelina rather than to either viscounty.
@@ -592,7 +592,7 @@
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The road widens onto the open down toward a droving village, cattle pens and worn ground on every side of the lane.",
+      walk: "The road widens onto the open down toward a droving village, cattle pens and worn ground on every side of the drove road.",
       info: "A small droving village on the open down, cattle pens worn into the turf along its approach.",
       here: "Cattle pens and worn, trampled turf surround a cluster of low roofs on the open down."
     },
@@ -602,7 +602,7 @@
       danger: 1,
       climate: -1,
       walk: "The road drops off the down here, with a rougher branch climbing away west toward Dennholt and a third way running south toward Fallowmere's fields.",
-      walkVia: { fm: "The lane climbs out of Fallowmere's fields onto the down, where a rougher branch climbs away west toward Dennholt and another way runs north-east to Broadmead." },
+      walkVia: { fm: "The road climbs out of Fallowmere's fields onto the down, where a rougher branch climbs away west toward Dennholt and another way runs north-east to Broadmead." },
       info: "A three-way junction on the western down, where the road to Dennholt meets the ways down to Broadmead and Fallowmere.",
       here: "The road forks here, one way dropping toward Broadmead's meadow, another south toward Fallowmere's fields, and the third climbing west toward the castle."
     },
@@ -717,11 +717,11 @@
       danger: 1,
       climate: -1,
       water: "the lake",
-      walk: "The road narrows to a gravel-and-earth lane between leaning fence posts and the reedy shallows of Azure Lake, with two windmills on the knoll ahead.",
+      walk: "The road turns to gravel and earth between leaning fence posts and the reedy shallows of Azure Lake, with two windmills on the knoll ahead.",
       info: "A lakeside milling village on the southeastern shore of Azure Lake, its cottages strung along the water beneath two wind-driven grain mills on the rise.",
       here: "Low cottages line the southeastern shore of Azure Lake, their thatch and shingles below two stone-and-timber windmills on a grassy knoll.",
       hereNight: "Warm lamps glow in Millstow's lakeside cottages beneath the dark silhouettes of the two windmills, while moonlight lies pale across Azure Lake.",
-      hereStorm: "Whitecaps chop across Azure Lake and rain sweeps off the water across Millstow's lane, the windmill sails reefed bare against the gale."
+      hereStorm: "Whitecaps chop across Azure Lake and rain sweeps off the water across Millstow's lake road, the windmill sails reefed bare against the gale."
     },
     ox: {
       name: "Fold Crossing", kind: "road", x: -10.40457923076923, y: -11.912846153846154,
