@@ -45,10 +45,11 @@ if (typeof process != "undefined") {
       if (r.status !== 0) console.log('WARNING: tools/' + job[0] + ' failed; the game keeps the old copies.');
     }
   });
-  // Fail before writing HTML or packaging dist if a scene/tile could lack a backdrop or a backdrop could be silent.
+  // Fail before writing HTML or packaging dist if a scene/tile lacks a backdrop, a backdrop is silent, or a choice button wraps (>109 chars).
   try {
     console.log(require('./tools/check_scenery.js')(path.resolve(rootDir, 'mygame')));
     console.log(require('./tools/check_ambience.js')(path.resolve(rootDir, 'mygame')));
+    console.log(require('./tools/lint_choice_length.js')(path.resolve(rootDir, 'mygame', 'scenes')));
   } catch (e) {
     console.error(e.message);
     process.exit(1);

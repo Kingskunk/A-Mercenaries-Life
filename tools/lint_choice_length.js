@@ -147,7 +147,8 @@ function bracketHint(text) {
   return m ? m[0] : '';
 }
 
-function analyse(file) {
+function analyse(file, limits) {
+  const lim = limits || opts;
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   const found = [];
   const varLengths = stringLengths(lines);
@@ -159,57 +160,85 @@ function analyse(file) {
     const shown = rendered(raw, varLengths);
     const hint = bracketHint(shown);
     const problems = [];
-    if (shown.length > opts.wrap) problems.push('wraps');
-    if (shown.length > opts.max) problems.push('long');
-    if (hint.length > opts.hintmax) problems.push('hint');
+    if (shown.length > lim.wrap) problems.push('wraps');
+    if (shown.length > lim.max) problems.push('long');
+    if (hint.length > lim.hintmax) problems.push('hint');
     if (problems.length) found.push({ line: i + 1, length: shown.length, hintLength: hint.length, problems, text: raw });
   }
   return { file, buttons, found };
 }
 
-const files = collectScenes(target).filter((f) => !SKIP_FILES.test(f));
-const results = files.map(analyse);
-const single = files.length === 1;
-const rel = (f) => path.relative(process.cwd(), f);
-
-if (!single) {
-  console.log(`Long choice buttons per file (limit ${opts.max} characters), most first:\n`);
-  results
-    .filter((r) => r.found.length)
-    .sort((a, b) => b.found.length - a.found.length)
-    .slice(0, 30)
-    .forEach((r) => {
-      console.log(`  ${path.basename(r.file).padEnd(40)} ${String(r.found.length).padStart(4)} of ${String(r.buttons).padStart(4)} buttons`);
-    });
-  console.log('');
-}
-
-let flaggedFiles = 0;
-let flaggedButtons = 0;
-let wrapButtons = 0;
-for (const r of results) {
-  if (!r.found.length) {
-    if (single) console.log(`${rel(r.file)}: ${r.buttons} button(s), none over ${opts.max} characters. OK.`);
-    continue;
+function checkChoiceLength(scenesDir = path.resolve(__dirname, '..', 'web', 'mygame', 'scenes'), wrapLimit = 109) {
+  const files = collectScenes(scenesDir).filter((f) => !SKIP_FILES.test(f));
+  const rel = (f) => path.relative(process.cwd(), f);
+  const wraps = [];
+  let totalButtons = 0;
+  for (const f of files) {
+    const r = analyse(f, { max: wrapLimit, wrap: wrapLimit, hintmax: 9999 });
+    totalButtons += r.buttons;
+    for (const p of r.found) {
+      if (p.problems.includes('wraps')) {
+        wraps.push(`${rel(f)}:${p.line} (${p.length} chars > ${wrapLimit}) - ${p.text.slice(0, 110)}${p.text.length > 110 ? '...' : ''}`);
+      }
+    }
   }
-  flaggedFiles++;
-  flaggedButtons += r.found.length;
-  wrapButtons += r.found.filter((p) => p.problems.includes('wraps')).length;
-  console.log(`${rel(r.file)}: ${r.found.length} of ${r.buttons} button(s) too long`);
-  r.found
-    .sort((a, b) => b.length - a.length)
-    .slice(0, opts.show)
-    .forEach((p) => {
-      const note = p.problems.includes('hint') ? ` (hint ${p.hintLength})` : '';
-      const tag = p.problems.includes('wraps') ? 'WRAPS ' : '';
-      console.log(`    ${tag}line ${p.line}: ${p.length} chars${note} - ${p.text.slice(0, 110)}${p.text.length > 110 ? '...' : ''}`);
-    });
+  if (wraps.length) {
+    throw new Error(
+      `Choice length check failed (${wraps.length} button${wraps.length === 1 ? '' : 's'} over ${wrapLimit} chars will wrap onto a second line):\n  ` +
+      wraps.join('\n  ') +
+      `\nShorten these buttons to ${wrapLimit} characters or fewer (run node tools/lint_choice_length.js for details).`
+    );
+  }
+  return `Choice lengths OK (${totalButtons} buttons across ${files.length} scenes, none over ${wrapLimit} chars)`;
 }
 
-if (!single) {
-  console.log(flaggedFiles
-    ? `\n${flaggedButtons} button(s) in ${flaggedFiles} file(s) over ${opts.max} (advisory).`
-    : '\nNo buttons flagged.');
+module.exports = checkChoiceLength;
+
+if (require.main === module) {
+  const files = collectScenes(target).filter((f) => !SKIP_FILES.test(f));
+  const results = files.map((f) => analyse(f));
+  const single = files.length === 1;
+  const rel = (f) => path.relative(process.cwd(), f);
+
+  if (!single) {
+    console.log(`Long choice buttons per file (limit ${opts.max} characters), most first:\n`);
+    results
+      .filter((r) => r.found.length)
+      .sort((a, b) => b.found.length - a.found.length)
+      .slice(0, 30)
+      .forEach((r) => {
+        console.log(`  ${path.basename(r.file).padEnd(40)} ${String(r.found.length).padStart(4)} of ${String(r.buttons).padStart(4)} buttons`);
+      });
+    console.log('');
+  }
+
+  let flaggedFiles = 0;
+  let flaggedButtons = 0;
+  let wrapButtons = 0;
+  for (const r of results) {
+    if (!r.found.length) {
+      if (single) console.log(`${rel(r.file)}: ${r.buttons} button(s), none over ${opts.max} characters. OK.`);
+      continue;
+    }
+    flaggedFiles++;
+    flaggedButtons += r.found.length;
+    wrapButtons += r.found.filter((p) => p.problems.includes('wraps')).length;
+    console.log(`${rel(r.file)}: ${r.found.length} of ${r.buttons} button(s) too long`);
+    r.found
+      .sort((a, b) => b.length - a.length)
+      .slice(0, opts.show)
+      .forEach((p) => {
+        const note = p.problems.includes('hint') ? ` (hint ${p.hintLength})` : '';
+        const tag = p.problems.includes('wraps') ? 'WRAPS ' : '';
+        console.log(`    ${tag}line ${p.line}: ${p.length} chars${note} - ${p.text.slice(0, 110)}${p.text.length > 110 ? '...' : ''}`);
+      });
+  }
+
+  if (!single) {
+    console.log(flaggedFiles
+      ? `\n${flaggedButtons} button(s) in ${flaggedFiles} file(s) over ${opts.max} (advisory).`
+      : '\nNo buttons flagged.');
+  }
+  if (wrapButtons) console.log(`${wrapButtons} button(s) over ${opts.wrap} characters WRAP onto a second line: shorten them.`);
+  process.exit(0);
 }
-if (wrapButtons) console.log(`${wrapButtons} button(s) over ${opts.wrap} characters WRAP onto a second line: shorten them.`);
-process.exit(0);
