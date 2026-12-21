@@ -479,8 +479,9 @@ window.CITY_TRAVEL = {
     "kind": "services",
     "seen": "sp_shop_seen",
     "gate": "",
-    "extra": 0,
+    "extra": 5,
     "stepMin": [
+     5,
      0
     ],
     "steps": [
@@ -514,8 +515,9 @@ window.CITY_TRAVEL = {
     "kind": "food",
     "seen": "mw_holding_seen",
     "gate": "",
-    "extra": 0,
+    "extra": 5,
     "stepMin": [
+     5,
      0
     ],
     "steps": [

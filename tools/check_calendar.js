@@ -24,9 +24,17 @@
  * Checks:
  *   1. day_of_week cycles through all 7 names in the fixed order
  *      Ironday..Hallowday with no skip/repeat, for 3 full years of days.
- *   2. weather, rolled 4000 times per season, reaches every named bucket for
- *      that season and lands within a generous tolerance of its intended
- *      weight (see WEATHER_WEIGHTS below, mirrors calendar.txt's thresholds).
+ *   2. weather_day (the day's rolled condition), rolled 4000 days in a row per
+ *      season, reaches every named bucket for that season and lands within a
+ *      generous tolerance of its expected long-run rate. That rate is not the
+ *      raw table (WEATHER_WEIGHTS, mirrors calendar.txt's thresholds): it is
+ *      the table run through roll_weather's day-to-day carry-over
+ *      (WEATHER_CARRY_PCT, with Storm wearing to Rain and Blizzard to Snow),
+ *      which is the game's intended behaviour. So storms and blizzards come up
+ *      a little under half as often as the table says, and rain and snow more.
+ *      The live `weather` is NOT counted: it follows the hour (a storm whose
+ *      window hasn't opened yet reads as Overcast), so it says nothing about
+ *      the day's roll.
  *   3. Month/season/day-suffix table stays internally consistent and
  *      calendar_year increments exactly once per Pisces -> Aries wrap, over
  *      3 simulated years of day-by-day advancement from the real startup
@@ -130,6 +138,34 @@ const WEATHER_WEIGHTS = {
   Autumn: { Clear: 15, Overcast: 30, Rain: 25, Fog: 20, Storm: 10 },
 };
 
+// roll_weather keeps the day before about WEATHER_CARRY_PCT% of the time
+// (calendar.txt: wx_keep_roll <= 55), wearing the extremes down on the way
+// (WEATHER_WEAR). wx_day_step's 80% forecast doesn't change the odds: today
+// is either yesterday's forecast or a fresh roll_weather from yesterday, and
+// both come from the same roll. So day to day the weather is a chain:
+//   today = carry(yesterday) with p = CARRY, else a fresh table roll.
+// expectedDayRates gives its long-run share of each bucket, which is what
+// 4000 days in a row should land near.
+const WEATHER_CARRY_PCT = 55;
+const WEATHER_WEAR = { Storm: 'Rain', Blizzard: 'Snow' };
+
+function expectedDayRates(weights) {
+  const carry = WEATHER_CARRY_PCT / 100;
+  const names = Object.keys(weights);
+  let pi = {};
+  names.forEach((n) => { pi[n] = weights[n] / 100; });
+  for (let step = 0; step < 500; step++) {
+    const next = {};
+    names.forEach((n) => { next[n] = (1 - carry) * weights[n] / 100; });
+    names.forEach((n) => {
+      const to = WEATHER_WEAR[n] && weights[WEATHER_WEAR[n]] !== undefined ? WEATHER_WEAR[n] : n;
+      next[to] += carry * pi[n];
+    });
+    pi = next;
+  }
+  return pi;
+}
+
 (function checkWeather() {
   Object.keys(WEATHER_WEIGHTS).forEach((season) => {
     console.log(`Checking weather distribution for ${season} (${weatherSamples} samples)...`);
@@ -145,18 +181,23 @@ const WEATHER_WEIGHTS = {
       stats.testEntryPoint = 0; // full advance_time, not just check_calendar_month -- weather rolls inside it
       const s = new Scene('calendar', stats, nav, false);
       try { s.execute(); } catch (e) { /* falls off the end of the file at check_calendar_month's return-less tail, expected */ }
-      counts[stats.weather] = (counts[stats.weather] || 0) + 1;
+      counts[stats.weather_day] = (counts[stats.weather_day] || 0) + 1;
     }
     const weights = WEATHER_WEIGHTS[season];
+    const expected = expectedDayRates(weights);
+    const line = [];
     Object.keys(weights).forEach((bucket) => {
-      const target = weights[bucket] / 100;
+      const target = expected[bucket];
+      const pct = (target * 100).toFixed(1);
       const observed = (counts[bucket] || 0) / weatherSamples;
+      line.push(`${bucket} ${(observed * 100).toFixed(1)}% (expect ${pct}%, table ${weights[bucket]}%)`);
       if (!counts[bucket]) {
-        fail(`${season}: "${bucket}" never rolled in ${weatherSamples} samples (target ${weights[bucket]}%)`);
+        fail(`${season}: "${bucket}" never rolled in ${weatherSamples} samples (expected ${pct}%, table ${weights[bucket]}%)`);
       } else if (observed < target * (1 - tolerance) || observed > target * (1 + tolerance)) {
-        fail(`${season}: "${bucket}" observed ${(observed * 100).toFixed(1)}% vs target ${weights[bucket]}% (outside ±${tolerance * 100}% tolerance)`);
+        fail(`${season}: "${bucket}" observed ${(observed * 100).toFixed(1)}% vs expected ${pct}% (table ${weights[bucket]}%, outside ±${tolerance * 100}% tolerance)`);
       }
     });
+    console.log('  ' + line.join(', '));
     Object.keys(counts).forEach((bucket) => {
       if (!weights[bucket]) fail(`${season}: unexpected weather value "${bucket}" (not in this season's bucket list)`);
     });
