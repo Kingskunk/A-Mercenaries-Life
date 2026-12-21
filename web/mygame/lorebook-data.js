@@ -1536,6 +1536,26 @@
         see: ["gilded_scales", "valen_reach"]
       },
       {
+        id: "contractors_insignia", category: "history", title: "Contractor's Insignia",
+        link: ["Contractor's Insignia"],
+        sub: "Soul-bound contract disc",
+        tags: ["Law", "Trade"], aliases: ["insignia", "contractor", "seals window", "open", "bonded", "sealed", "named", "listed", "proven", "vouched", "commissioned"],
+        unlock: ["has_hall_insignia", "ch_seals_seen", "ch_seals_talk", "ht_hall_asked", "hk_hall_asked"],
+        body: function (s) {
+          var mat = s.insignia_material || "brass";
+          var shape = s.insignia_shape || "disc";
+          var out = [
+            "An enchanted credential used across most of the civilized world to track hired hands and independent contractors. In the Valen Reach and the Western Vale, halls issue them as palm-sized brass discs for a single Silver Mark, though other realms craft them from different materials and designs. Because the object binds to the signature of its bearer's soul, it cannot be forged even by magic that alters a face or body."
+          ];
+          out.push("An Insignia carries its holder's name, their standing with each realm or institution that has registered them, and the terms of any open contract. The bearer can choose which record to display. Because it runs on arcane energy, officials and employers wake, read, or sign it with a gold or gemstone focus, from a noble's signet ring or a clerk's gold-tipped stylus to a quartz reading stone or a simple gold-plated bead. Mages and the magically inclined need no focus at all and can channel arcane energy into it by will alone. A soft chime answers when a record wakes or a signature takes.");
+          if (truthy(s.has_hall_insignia) && (mat !== "brass" || shape !== "disc")) {
+            out.push("Your own Insignia is a " + mat + " " + shape + ".");
+          }
+          return out;
+        },
+        see: ["gilded_scales", "council", "house_gault"]
+      },
+      {
         id: "sanctuary_charter", category: "history", title: "The Chapel's Sanctuary",
         link: ["Parish Commutation"],
         sub: "Church ground the collectors cannot enter",

@@ -2559,7 +2559,11 @@
       id: "hall_insignia", category: "documents", owned: "has_hall_insignia",
       weight: 0.2,
       name: "Contractor's Insignia",
-      description: "A palm-sized brass contractor's disc. The metal records your name, the terms of what you sign, and your rank with each authority that has registered you. The signature in it is yours alone.",
+      description: function (s) {
+        var mat = s.insignia_material || "brass";
+        var shape = s.insignia_shape || "disc";
+        return "A palm-sized " + mat + " contractor's " + shape + ". It records your name, the terms of what you sign, and your rank with each authority that has registered you. The signature in it is yours alone.";
+      },
       badge: function (s) {
         var records = insignia().registrations(s);
         if (records.length > 2) return records.length + " authorities";
