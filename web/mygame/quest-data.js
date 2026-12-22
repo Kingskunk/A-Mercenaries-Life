@@ -371,7 +371,7 @@
       },
       clues: function (s) {
         var c = ["Barleycross custom: land left unsown three harvests running goes to whoever works it next."];
-        if (truthy(s.met_osmund)) c.push("Osmund Tredge, clerk to Sefton Marlowe of Timbermouth, says Abner Ruddock left the strip by paper to his nephew, who sold the claim to Marlowe.");
+        if (truthy(s.met_osmund)) c.push("Osmund Tredge, clerk to Sefton Strickland of Timbermouth, says Abner Ruddock left the strip by paper to his nephew, who sold the claim to Strickland.");
         if (s.bs_stage === "disputed") c.push("Merel says nothing in the village is signed without a Hart looking over it. The old men by the pond remember who ploughed each strip.");
         if (truthy(s.bs_years)) c.push("Nothing has been sown on the strip in four harvests: the blackthorn on it has four rings.");
         if (truthy(s.bs_flaw)) c.push("The paper's witness, Corran Hart, died the winter before the paper was made.");
@@ -1230,6 +1230,26 @@
         return c;
       },
       active: function (s) { return Number(s.sp_home_day) > 0 && !(Number(s.sp_research_day) > 0); }
+    },
+    {
+      // Show of Hands (timbermouth/barleycross/show_of_hands.txt): Wenna Hart's notice in Barleycross. One contained day, from the yes to the vote.
+      id: "show_of_hands", title: "Show of Hands",
+      giver: "Wenna Hart, the Gathering Hall", place: "Barleycross",
+      goal: function (s) {
+        if (truthy(s.met_sefton_strickland)) return "The village votes tonight at the Gathering Hall. Decide what to do about Emmet Rowe's paper.";
+        return "Find out who is giving Emmet Rowe the money, and what they get for it, before the village votes tonight.";
+      },
+      clues: function (s) {
+        var c = ["Emmet Rowe wants to be village head. He has promised to pay what every family owes for seed, and he can't pay for his own."];
+        if (!truthy(s.met_sefton_strickland)) c.push("A man in a good coat has been standing at the common pasture since morning.");
+        if (truthy(s.bc_sh_clue_lane)) c.push("Emmet gave every house in the village a new silver mark, for luck.");
+        if (truthy(s.bc_sh_clue_yard)) c.push("A friend in Timbermouth lent Emmet money and asked him not to say who he is. Emmet signed a paper for it, and he wouldn't say what was in it.");
+        if (truthy(s.bc_sh_clue_book)) c.push("Wenna has been paying families' seed debts herself for years, and hasn't told anybody. She stopped this spring.");
+        if (truthy(s.met_sefton_strickland)) c.push("Sefton Strickland lent Emmet eight gold crowns. If Emmet wins, he has to put the pasture up for sale to pay the seed debts. If he loses and can't pay it back, Strickland gets his farm.");
+        if (truthy(s.bc_sh_paper) && !truthy(s.bc_sh_bought)) c.push("You have Strickland's copy of the paper.");
+        return c;
+      },
+      active: function (s) { return Number(s.bc_sh_stage) === 1; }
     },
     {
       id: "sound_ash", title: "Sound Ash",

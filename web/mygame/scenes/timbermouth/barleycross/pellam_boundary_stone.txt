@@ -1,13 +1,13 @@
 *comment ====================================================================================
 *comment THE BOUNDARY STONE (Pellam farm, Phase 5d, story beat 5; plan: Resources & Quest/quests/pellam_boundary_stone.md, parent quests/pellam_farm_phase5.md §7).
 *comment Abner Ruddock's strip beside the farm has lain unsown four harvests since he died. Barleycross custom gives land left unsown three harvests to whoever works it next; a paper
-*comment says Abner left it to his nephew in Timbermouth, who sold the claim to Sefton Marlowe, a Timbermouth landholder. Paper against custom, as at Broadmead. Wenna Hart hears it.
-*comment   bs_stage "none" -> "told" (Merel, in the yard by day, once the farm has two fields worked and its first harvest in) -> "disputed" (Osmund Tredge, Marlowe's clerk, on the strip on a
+*comment says Abner left it to his nephew in Timbermouth, who sold the claim to Sefton Strickland, a Timbermouth landholder. Paper against custom, as at Broadmead. Wenna Hart hears it.
+*comment   bs_stage "none" -> "told" (Merel, in the yard by day, once the farm has two fields worked and its first harvest in) -> "disputed" (Osmund Tredge, Strickland's clerk, on the strip on a
 *comment   later day; the hearing is set three days out) -> "won" or "lost" (the hearing at the Gathering Hall). Letting the claim go at the strip lands on "lost" with no hearing.
 *comment   THE THREE ROUTES, one try each, while "disputed": the copy of the paper on the Hall board (Investigation DC 13: the witness, Wenna's father Corran Hart, was dead by the paper's
 *comment   date: bs_flaw), the old men by the pond (Persuasion DC 13: they speak for the custom: bs_elders), the strip itself (Nature or Survival DC 12: four harvests unsown: bs_years).
 *comment   THE HEARING: the dead witness wins outright; the case for the custom is Persuasion DC 14 (12 with bs_years, advantage with bs_elders); a lie (Aldis sowed it) is Deception DC 15.
-*comment   Winning: the strip is the farm's for 6 gold to the village chest (bs_field "owned"). Losing: Marlowe will let it for 1 gold a year from the takings (bs_field "leased").
+*comment   Winning: the strip is the farm's for 6 gold to the village chest (bs_field "owned"). Losing: Strickland will let it for 1 gold a year from the takings (bs_field "leased").
 *comment   Either way the strip becomes the farm's third field (holdings.js addField). bs_won counts toward the level-up pool.
 *comment Entered from pellam_farm.txt (the hook, the clerk, the strip) and green.txt (the paper, the old men, the hearing, paying or leasing). Not in *scene_list: compile.js lists it.
 *comment ====================================================================================
@@ -57,11 +57,11 @@ He is thin and somewhere in his forties, clean-shaven and sallow, with dark hair
 
 You go through the gap and wade out to him. "That's a lot of thistles to be counting."
 
-He finishes the knot before he looks up. "Forty-one rods, near enough." He winds the cord round his hand. "Osmund Tredge. I clerk for Master Sefton Marlowe of Timbermouth, who owns this strip."
+He finishes the knot before he looks up. "Forty-one rods, near enough." He winds the cord round his hand. "Osmund Tredge. I clerk for Master Sefton Strickland of Timbermouth, who owns this strip."
 
-"${name}. I own half the farm next to it. Since when does he own it?"
+"${name}. @{met_sefton_strickland I've met him. |}I own half the farm next to it. Since when does he own it?"
 
-"Since the spring. Abner Ruddock left it by his own paper to his sister's son in Timbermouth, and the nephew had no use for land. Master Marlowe bought his claim." He says it the way a man reads out a bill of goods. "He means to fence it before the sowing."
+"Since the spring. Abner Ruddock left it by his own paper to his sister's son in Timbermouth, and the nephew had no use for land. Master Strickland bought his claim." He says it the way a man reads out a bill of goods. "He means to fence it before the sowing."
 
 Merel has come up behind you. "It's lain four harvests. Here, that makes it whoever works it next."
 
@@ -98,7 +98,7 @@ When he has gone, Merel lets out a breath. "Three days, she'll give it. She alwa
 *set bs_stage "lost"
 "We won't fight Timbermouth over a strip of thistles," you say. "Would your master let it? We'd work it."
 
-Tredge considers you, then the thistles. "He might. He has no use for a strip six miles from his door." He takes a stub of pencil out of his coat. "A gold crown a year, I should think. I'll leave the paper with Mistress Hart."
+Tredge considers you, then the thistles. "He might. @{((bc_sh_ending = "close") or (bc_sh_ending = "bought")) He has land enough here to look after.|He has no use for a strip six miles from his door.}" He takes a stub of pencil out of his coat. "A gold crown a year, I should think. I'll leave the paper with Mistress Hart."
 
 When he has gone, Merel says nothing for a while. Then: "Aldis would have fought him." She turns back toward the yard. "But Aldis isn't paying for it."
 
@@ -185,9 +185,12 @@ Wenna has pulled a trestle out into the middle of the Hall and sits behind it on
 *if (bs_elders)
   The three old men from the pond have the bench nearest the table, and the one with the stick nods to you as you come in.
 
-Tredge reads the paper out in a clear, dry voice, and lays it back down. "Abner Ruddock's mark, Mistress Hart, and a witness. Edwy Ruddock sold his claim to Master Marlowe fairly. I have the bill of sale."
+Tredge reads the paper out in a clear, dry voice, and lays it back down. "Abner Ruddock's mark, Mistress Hart, and a witness. Edwy Ruddock sold his claim to Master Strickland fairly. I have the bill of sale."
 
 "I don't doubt it." Wenna turns her pipe over in her fingers. "And custom says land left unsown three harvests goes to who works it next, and the Pellam farm means to." She looks at you. "Paper or custom, then. Go on."
+*if (((bc_sh_ending = "turned") or (bc_sh_ending = "exposed")) or (bc_sh_ending = "close"))
+
+  "And give me a proper reason," she adds. "Everybody in here knows I'd love to rule against Sefton Strickland, so I can't do it just because I'd like to."
 
 *temp bs_case_dc 14
 *if (bs_years)
@@ -264,7 +267,7 @@ You say what you came to say, but you can hear it going wrong as you say it: too
 
 Wenna is quiet for a long time.
 
-"The paper's good, as far as I can see, and it's witnessed," she says at last. "Custom's custom. But I'll not have the Factor's Hall sending men out here over a strip of thistles, and that's what comes next if I rule against a Timbermouth paper." She looks at you, not unkindly. "It's Marlowe's."
+"The paper's good, as far as I can see, and it's witnessed," she says at last. "Custom's custom. But I'll not have the Factor's Hall sending men out here over a strip of thistles, and that's what comes next if I rule against a Timbermouth paper." She looks at you, not unkindly. "It's Strickland's."
 
 *goto bs_lost_ruling
 
@@ -306,7 +309,7 @@ Someone on the benches laughs. Wenna sighs through her nose. "Custom stands," sh
 
 Every head in the Hall turns to the back. Merel looks at you, then at the floor. "No," she says quietly. "He meant to."
 
-Wenna turns back. She doesn't raise her voice. "I'll not have lies told in this Hall, not even for a neighbour." She lays her hand flat on Tredge's paper. "It's Marlowe's."
+Wenna turns back. She doesn't raise her voice. "I'll not have lies told in this Hall, not even for a neighbour." She lays her hand flat on Tredge's paper. "It's Strickland's."
 
 *goto bs_lost_ruling
 
@@ -327,13 +330,17 @@ Wenna knocks her pipe on the trestle. "Custom says one more thing, mind. Whoever
     *goto_scene timbermouth/barleycross/green bc_hall_menu
 
 *label bs_lost_ruling
-Tredge rolls up his paper. At the door he stops. "Master Marlowe has no use for a strip six miles from his door," he says to you. "He would let it to the farm. A gold crown a year. I'll leave the paper with Mistress Hart."
+*comment SHOW OF HANDS (show_of_hands.txt): Strickland holds Long Meadow here after the close and bought endings.
+*if ((bc_sh_ending = "close") or (bc_sh_ending = "bought"))
+  Tredge rolls up his paper. At the door he stops. "Master Strickland has land enough here to look after," he says to you. "He would let the strip to the farm. A gold crown a year. I'll leave the paper with Mistress Hart."
+*else
+  Tredge rolls up his paper. At the door he stops. "Master Strickland has no use for a strip six miles from his door," he says to you. "He would let it to the farm. A gold crown a year. I'll leave the paper with Mistress Hart."
 
 When he has gone, Merel comes up beside you. She doesn't say anything, and after a moment she goes out with Linnet.
 *choice
   # Take up the lease on Ruddock's strip. [1 Gold Crown a year, from the takings]
     *goto bs_lease
-  # Leave the strip to Marlowe for now.
+  # Leave the strip to Strickland for now.
     You leave the lease paper on the board where Wenna pins it.
 
     *goto_scene timbermouth/barleycross/green bc_hall_menu
@@ -361,7 +368,7 @@ You count six gold crowns onto the trestle. Wenna sweeps them into the chest und
 *comment replay-ok: bs_field and addField each set a value; a repeat changes nothing.
 *set bs_field "leased"
 *script if (window.Holdings) window.Holdings.addField(stats, "pellam", true);
-Wenna writes the lease in under the Pellam line: Ruddock's strip, let by Sefton Marlowe of Timbermouth to the Pellam farm, one gold crown a year from the farm's takings. She blows on the ink.
+Wenna writes the lease in under the Pellam line: Ruddock's strip, let by Sefton Strickland of Timbermouth to the Pellam farm, one gold crown a year from the farm's takings. She blows on the ink.
 
 "Timbermouth's paper," she says, "and your plough. That's how it goes, these days."
 

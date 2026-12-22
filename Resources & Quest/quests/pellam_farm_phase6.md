@@ -183,7 +183,7 @@ After the Clearing, Linnet knows where her father lies. She sets off to find it.
 ### Harvest Home, every year
 
 - **When:** late Scorpio (year days 235 to 239), Dusk and Night, on the common. The first time is a quest entry; later years are a shorter festival page.
-- **The festival:** a bonfire on the common, trestles from the Hall, a fiddler, the last sheaf hung on the Hall door, Wenna's three-sentence speech. The people the player knows are there: Merel and Linnet, Hob and Wat if hired, Davy, the Garrows, the old men from the pond. Osmund Tredge if the Boundary Stone was lost (he came for Marlowe's share of the goodwill) *(proposal)*.
+- **The festival:** a bonfire on the common, trestles from the Hall, a fiddler, the last sheaf hung on the Hall door, Wenna's three-sentence speech. The people the player knows are there: Merel and Linnet, Hob and Wat if hired, Davy, the Garrows, the old men from the pond. Osmund Tredge if the Boundary Stone was lost (he came for Strickland's share of the goodwill) *(proposal)*.
 - **Things to do:** the sheaf toss (Athletics), the pie table (a meal), a drink with the old men (rumours), dancing with Linnet, and **the dance with Merel**.
 
 ### The night
@@ -196,7 +196,7 @@ After the Clearing, Linnet knows where her father lies. She sets off to find it.
 
 **Built 2026-12-02** (`timbermouth/barleycross/harvest_home.txt`, hook in `green.txt` `bc_hall_menu`). As specced, with these choices made at build:
 - **The hook:** a partner in the farm, 26 to 30 Scorpio, Dusk or Night, once a festival (`pf_hh_day`; the next opens 30+ days later). The Hall page shows the bonfire to anyone in those nights. Quest log entry from 20 Scorpio until the first festival (`pf_hh_count`).
-- **The festival:** the first year has the full arrival and Wenna's three sentences ("It's in... Eat it before the mice do."); later years a short one. Hob (and Wat) by `pf_farmhand`, Davy by `pf_shepherd`, the Garrows warm or civil by `pf_garrow`/`pf_winter`, Osmund Tredge with Marlowe's ale when the Boundary Stone was lost. The old men's talk follows the Boundary Stone and the Hard Winter.
+- **The festival:** the first year has the full arrival and Wenna's three sentences ("It's in... Eat it before the mice do."); later years a short one. Hob (and Wat) by `pf_farmhand`, Davy by `pf_shepherd`, the Garrows warm or civil by `pf_garrow`/`pf_winter`, Osmund Tredge with Strickland's ale when the Boundary Stone was lost. The old men's talk follows the Boundary Stone and the Hard Winter.
 - **Things to do** (once each a festival): the sheaf toss (Athletics DC 13, prose only), the pie table (a free meal through `buy_tavern_item`), the old men, Linnet's dance, Merel's dance.
 - **The night:** gates as loosened (trust 6, `pf_cottage`, `pf_deal_day` + 90). Linnet sleeps at the Garrows' (the Coopers' if the Garrows are cool). Take her in: `pf_lover`, the first night, "Merel's Steadiness" +1 WIS for 24 hours, she leaves before light and you wake in the cottage. Turn her down: `pf_lover_declined`; `pf_hh_asked` counts the asks, the second year she asks once more, then never. A lover's later dance is a held hand; the visits are the next piece. No roleplay session (Merel has no rp-data entry).
 - **Level-up pool:** Harvest Home counts once, at the first festival (`count_finished_harvest_home`). The night is not a quest. No Heroic Inspiration.

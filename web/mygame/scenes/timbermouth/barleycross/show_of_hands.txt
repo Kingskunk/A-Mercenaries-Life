@@ -1,0 +1,1578 @@
+*comment ====================================================================================
+*comment SHOW OF HANDS (Barleycross, any level, contracted, one optional fistfight)
+*comment Draft: Resources & Quest/drafts/show_of_hands.md; board Resources & Quest/boards/show_of_hands.json. State: startup_parts/93_barleycross_show_of_hands.txt.
+*comment Wenna Hart wants to know who is paying for Emmet Rowe's promise to clear every family's seed debt. Sefton Strickland is, and the village would pay for it with its own pasture.
+*comment
+*comment Live hooks:
+*comment   - port_valen/radiant/notice_board.txt: the notice on the Barleycross post (sh_check)
+*comment   - barleycross.txt: the later visit (the new fence round Long Meadow), close and bought only
+*comment   - green.txt: Emmet beside Wenna by day after the turned ending
+*comment   - pasture.txt: the fence round Long Meadow after close and bought
+*comment   - pellam_farm_deal.txt, pellam_boundary_stone.txt: lines that know the player has met Strickland. This quest writes no farm variable.
+*comment   - character_progression.txt: count_finished_show_of_hands
+*comment
+*comment From the yes to the ending the quest is one contained day (wait_lock_reason).
+*comment ====================================================================================
+
+*comment Works out bc_sh_live (the notice is up) and bc_sh_visit_live (the fence button). Both stay away while the Pellam farm's sale or the hearing over Ruddock's strip is open, and at Harvest Home.
+*label sh_check
+*set bc_sh_live false
+*set bc_sh_visit_live false
+*if (((pf_stage = "offered") or (pf_stage = "agreed")) or ((bs_stage = "told") or (bs_stage = "disputed")))
+  *return
+*if ((calendar_month = "Scorpio") and (calendar_day >= 26))
+  *return
+*if ((bc_sh_stage = 0) and ((time_period = "Morning") or (time_period = "Midday")))
+  *set bc_sh_live true
+*if (((bc_sh_ending = "close") or (bc_sh_ending = "bought")) and ((not(bc_sh_visit)) and (campaign_day >= (bc_sh_day + 3))))
+  *if ((weather_severity < 3) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+    *set bc_sh_visit_live true
+*return
+
+*comment The caller sets minutes_to_pass and time_advance_call_id. No settlement event roll, so no wedding interrupts the vote.
+*label sh_time
+*set hours_to_pass 0
+*gosub_scene timbermouth/barleycross/pellam_boundary_stone bs_time
+*return
+
+*label sh_outdoor_time
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*gosub sh_time
+*return
+
+*comment Moves the clock on to half past six in the evening, or ten minutes if it is later than that.
+*label sh_to_dusk
+*temp sh_left (1110 - ((clock_hour * 60) + clock_minute))
+*if (sh_left < 10)
+  *set sh_left 10
+*set minutes_to_pass sh_left
+*set time_advance_call_id "sh_to_dusk"
+*gosub sh_time
+*return
+
+*comment Advantage on the roll that decides the vote: two or more clues, or Wenna standing up with the player.
+*label sh_edge
+*temp sh_clues 0
+*if (bc_sh_clue_lane)
+  *set sh_clues (sh_clues + 1)
+*if (bc_sh_clue_yard)
+  *set sh_clues (sh_clues + 1)
+*if (bc_sh_clue_book)
+  *set sh_clues (sh_clues + 1)
+*set sh_edge_on ((sh_clues >= 2) or (bc_sh_wenna))
+*if (sh_edge_on)
+  *set sh_edge_hint ", with advantage"
+*return
+
+*label sh_buy_eggs
+*if (not(bc_sh_eggs))
+  *set bc_sh_eggs true
+  *set currency_add_amount (0 - 3)
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "farm_eggs" 1
+*return
+
+*label sh_done
+*if (bc_sh_stage < 2)
+  *set bc_sh_stage 2
+  *set bc_sh_day campaign_day
+*set wait_lock_reason ""
+*gosub_scene calendar update_hub_condition
+*return
+
+*label sh_back_to_post
+*set scenery_subplace ""
+*set cr_origin "fv"
+*goto_scene port_valen/radiant/notice_board nb_read
+
+*label sh_leave_village
+*set scenery_subplace ""
+*goto_scene timbermouth/barleycross/barleycross barleycross
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE NOTICE AND THE JOB
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment From the notice post without an insignia.
+*label sh_need
+[b]◈ THE POSTING[/b]
+*line_break
+You reach for the paper, and a Hall mark at its foot shows that the Hall has taken it in. The work goes to a bearer of a Contractor's Insignia, issued once at any Hiring Hall or Factor's Hall in the Valen Reach.
+*page_break Step back from the posting…
+*goto sh_back_to_post
+
+*comment A storm or a blizzard: the notice stays up.
+*label sh_storm
+Wenna is just inside the Hall door, holding it open a crack to look at the weather. She sees the notice in your hand.
+
+"Not today," she says. "I need every house to come, and half of them would blow into the pond. Come and see me when people can walk here."
+
+"Should I keep this until then?"
+
+"Pin it back up, or somebody will think I've given in."
+
+*page_break Pin the notice back up…
+*goto sh_back_to_post
+
+*comment The player said no before.
+*label sh_again
+Wenna sees the notice in your hand, and her eyebrows go up. "Have you changed your mind?"
+
+"I might have. Did you ever find out who's giving Emmet his money?"
+
+"No. He says it's a friend, and he goes red. And that man in the good coat is down at the pasture again." She taps the notice with her pipe. "I can still have the vote tonight, if you'll do it."
+
+*choice
+  # "Send word round. I'll find out who's paying."
+    *goto sh_accept
+  # "Not today."
+    *goto sh_not_today
+
+*label sh_not_today
+"Not today," you say.
+
+"Then put it back where you got it," says Wenna. "And if anybody asks, I'm not worried."
+
+*page_break Pin the notice back up…
+*goto sh_back_to_post
+
+*label sh_job
+*set scenery_subplace "generic_village_gathering_hall"
+*if (weather_severity >= 3)
+  *goto sh_storm
+*if (bc_sh_declined)
+  *goto sh_again
+*comment Rain or snow: Wenna is inside the Hall door, not on her bench.
+*temp sh_in ((weather_wet) or (weather = "Snow"))
+*if (sh_in)
+  Wenna Hart has pulled a stool up to the open door of the Hall and is watching the weather with her cold pipe in her teeth. She sees what you're holding and pushes another stool out with her foot.
+*else
+  Wenna Hart is on her bench outside the Hall with her cold pipe in her teeth. She sees what you're holding and moves over to make room.
+
+"I didn't think anybody would take that," she says.
+
+"You won't tell me what you hope I find," you say. "I had to come and ask about that."
+
+"I still won't." She takes the notice back and folds it up small. "I always tell people I've got this job because nobody else would have it. Well, now somebody wants it. Emmet Rowe. He's got a small farm here. He's told everybody that if they choose him, he'll pay off what they owe the village for seed. Every family."
+
+"I'd vote for that. What's wrong with it?"
+
+"He hasn't got any money. He owes for seed himself." She turns the pipe over. "So somebody's giving it to him, and I want to know who, and what they get for it. If I go round asking, I'm a sour old woman who can't stand to lose."
+
+*if (not(pf_owned))
+  "And I'm just nosy."
+
+  "You're just nosy. People expect it from strangers."
+*else
+  "They know me here. They'll guess you sent me."
+
+  "Some of them will. But you own half a farm here, so nobody can tell you it's none of your business."
+
+*choice
+  # "What's Emmet like?"
+    *goto sh_job_like
+  # "Maybe he really has found the money."
+    *goto sh_job_maybe
+  # "Have you noticed anything else?"
+    *goto sh_job_seen
+
+*label sh_job_like
+"What's Emmet like?" you ask.
+
+"He's lovely. That's what makes it hard. He'd give you his last potato, and he'd believe anything you told him while you ate it." She frowns. "And there's something else."
+
+*goto sh_job_more
+
+*label sh_job_maybe
+"Maybe he really has found the money," you say. "People get lucky."
+
+"Then come back and tell me so. I'd be delighted." She sounds as if she means it. "But there's something else."
+
+*goto sh_job_more
+
+*label sh_job_seen
+"You've been sitting here thinking about it," you say. "Have you noticed anything else?"
+
+"One thing," she says.
+
+*goto sh_job_more
+
+*label sh_job_more
+She points the pipe past the last houses. "There's a man in a good coat down at the pasture. He's been there since it got light. Maybe he's buying a cow."
+
+*if (not(pf_owned))
+  "You don't believe that. Is it your land he's standing on?"
+
+  "It isn't mine, and it isn't anybody's. It's the big field by the brook. If you live here, your cow eats there, and nobody charges you for it. Half these families would have no cow otherwise."
+*else
+  "You don't believe that. The farm needs that field as much as anybody."
+
+  "It's the only reason half these families have a cow. They haven't got the land to feed one. Down there it eats for nothing, because the pasture belongs to all of us."
+
+*if (met_osmund)
+  "Is it Strickland?" you ask.
+
+*if (bs_stage = "won")
+  "I'd like it to be. He's been very quiet since you beat him over Ruddock's strip." She shrugs. "But I like blaming Strickland for things, so don't go by me."
+
+*if (bs_stage = "lost")
+  "He got Ruddock's strip, and I don't suppose he's finished." She shrugs. "But I like blaming Strickland for things, so don't go by me."
+
+*if (pf_stage = "sold")
+  "Somebody's already bought the Pellam farm," you say.
+
+  "Somebody from Timbermouth. He only wanted the land, so he had no use for the house." She shakes her head. "Merel could sell it to anyone she liked. Nobody can sell the pasture unless I say so. Or unless Emmet does."
+
+"I've put this vote off twice, and people are getting sick of me," she says. "If you'll do it, I'll send word round that it's tonight. I ring that bell at dusk, they all come in, and every house gets one vote."
+
+*choice
+  # "Send word round. I'll find out who's paying."
+    *goto sh_accept
+  # "This one isn't for me."
+    *goto sh_no
+
+*label sh_no
+*set bc_sh_declined true
+"This one isn't for me," you tell her. "I'm sorry. You seem like you could use the help."
+
+"I'll put it off again, then. They can call me a coward for a bit longer." She hands you the notice. "Pin that back up for me, would you?"
+
+*page_break Pin the notice back up…
+*goto sh_back_to_post
+
+*label sh_accept
+*set bc_sh_stage 1
+*set wait_lock_reason "The village votes tonight. This is no time to sit idle."
+*gosub_scene calendar ensure_navigable_weather
+"Send word round," you say. "I'll find out who's paying."
+
+Wenna unfolds the notice and holds it flat on her knee. You press your Contractor's Insignia to the paper. The ${insignia_material} warms against your palm, and the terms run across it in thin lines of light: five silver marks, for one day of being nosy.
+
+"It looks sillier like that," she says. Then she puts two fingers in her mouth and whistles. A boy comes running from the pond with wet knees. "The vote's tonight," she tells him. "Go to every house and let them know. Every house, mind. Don't stop at the first one that gives you cake."
+
+She waits until he's gone. "You'll want to talk to people in the village. Emmet's place is up the north road. It's the one with the cowshed falling down. There's nothing in the Hall but a lot of old papers, so you needn't bother with that."
+
+She says the last part a bit too quickly.
+
+[b]Quest started: Show of Hands[/b]
+
+*goto sh_hub
+
+*comment Three places to ask, one try each, an hour each. Going to the pasture ends the asking.
+*label sh_hub
+*choice
+  *if (not(bc_sh_lane_tried))
+    # [b]The village[/b]: ask people about Emmet's promise. [~1 Hour]
+      *goto sh_lane
+  *if (not(bc_sh_yard_tried))
+    # [b]Emmet Rowe's yard[/b]: go and meet the man himself. [~1 Hour]
+      *goto sh_yard
+  *if (not(bc_sh_book_tried))
+    # [b]The Gathering Hall[/b]: look at those old papers. [~1 Hour]
+      *goto sh_book
+  # [b]The pasture[/b]: find the man in the good coat. You won't have time for more questions after.
+    *goto sh_pasture
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE THREE LEADS
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sh_lane
+*set bc_sh_lane_tried true
+*set scenery_subplace "village_green"
+*gosub_scene calendar ensure_navigable_weather
+*set minutes_to_pass 60
+*set time_advance_call_id "sh_lane"
+*gosub sh_outdoor_time
+[b]◈ BARLEYCROSS[/b]
+*line_break
+The boy has been round already. People are calling to each other over the hedges about tonight, and nobody seems worried about it. Some of them have put tables out by their gates, with things to sell. A woman with a basket of eggs is laughing at something her neighbour said.
+
+*if (pf_winter = "dear")
+  She stops when she sees you. She hasn't forgotten who sold his grain to the carters that winter.
+
+*choice
+  # Ask her who she's choosing tonight.@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_lane_talk
+    *goto sh_lane_fail
+  *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 3) # Buy some eggs first, and then ask her. [3 Copper Bits]@{show_stat_hints  [Persuasion DC 10]|}
+    *gosub sh_buy_eggs
+    *gosub_scene dice_engine roll_skill_check 10 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_lane_eggs
+    *goto sh_lane_eggs_fail
+  # Stand back and watch the money on the tables.@{show_stat_hints  [Perception DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_lane_watch
+    *goto sh_lane_blank
+
+*label sh_lane_eggs
+She counts six brown eggs into a little basket and packs straw round them. "Don't put anything on top of those," she says.
+
+[b][💰 Paid: 3 Copper Bits][/b]
+*line_break
+[b][🎒 Added: a Basket of Eggs][/b]
+
+*goto sh_lane_talk
+
+*label sh_lane_eggs_fail
+She counts six brown eggs into a little basket and packs straw round them. You ask her who she's choosing tonight.
+
+"Emmet," she says. "Have you ever had them baked in cream?"
+
+You haven't. She tells you how, and then her neighbour leans over the hedge to tell you that she's got it wrong. An hour later, you know a lot about eggs.
+
+[b][💰 Paid: 3 Copper Bits][/b]
+*line_break
+[b][🎒 Added: a Basket of Eggs][/b]
+
+*goto sh_hub
+
+*label sh_lane_talk
+*set bc_sh_clue_lane true
+"You all sound very cheerful," you say. "Is it settled for tonight, then?"
+
+"In my house it is. Wenna's been good to us, but Emmet's going to pay off what we owe." She lowers her voice, though she's smiling. "And he came round with these. One for every house, for luck."
+
+She takes a silver mark out of her apron. It's so new that it still has a sharp edge.
+
+"One for every house?" you say. "There must be forty of you."
+
+"Forty-one." She starts to put the coin away. Then she looks at it again. "I did wonder where he got them all," she says.
+
+*goto sh_hub
+
+*label sh_lane_watch
+*set bc_sh_clue_lane true
+Most of what changes hands down here is copper, and it's old and worn nearly flat. But there's a silver mark in the first woman's dish, and it's brand new. There's another one like it on the next table, and another on the one after that.
+
+"Those are pretty," you say to the woman with the eggs. "I haven't seen one that clean in a long time."
+
+"Emmet gave us those. One for every house, for luck." She looks proud of it.
+
+There are about forty houses in Barleycross. A man who can't pay for his seed has given away forty silver marks.
+
+*goto sh_hub
+
+*label sh_lane_fail
+"I hear Emmet's going to pay off everybody's debts," you say. "That's a lot of money."
+
+She stops laughing. "Did Wenna send you?"
+
+You take too long to answer.
+
+"The brown ones are bigger," says the woman, and she turns the basket round to show you. For the rest of the hour, everybody you talk to wants to tell you about eggs.
+
+*goto sh_hub
+
+*label sh_lane_blank
+Coins go into dishes and coins come out of them. Nobody pays too much, and nobody looks over their shoulder. If there's something odd about the money, you don't see it.
+
+After a while a woman asks if you're going to buy anything. You tell her you're only looking, and she says she can see that.
+
+*goto sh_hub
+
+*label sh_yard
+*set bc_sh_yard_tried true
+*set met_emmet_rowe true
+*set scenery_subplace "village_stable_yard"
+*gosub_scene calendar ensure_navigable_weather
+*set minutes_to_pass 60
+*set time_advance_call_id "sh_yard"
+*gosub sh_outdoor_time
+[b]◈ EMMET ROWE'S YARD[/b]
+*line_break
+Half the cowshed roof is lying on the ground. A big human man in his thirties is trying to get a new beam up on his shoulder, and it's winning. He has ears that stick out and a gap in his front teeth. A fine young ox is tied to the fence behind him, chewing, and looks a lot more expensive than the cowshed.
+
+"If you've come to talk," the man says from under the beam, "come and do it from under the other end."
+
+*choice
+  # Get under the other end and lift.@{show_stat_hints  [Athletics DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_yard_lift
+    *goto sh_yard_drop
+  # Hold the ladder for him, and watch his face when he talks.@{show_stat_hints  [Insight DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_yard_watch
+    *goto sh_yard_fail
+
+*label sh_yard_lift
+You get your shoulder under it and push. The beam goes up, scrapes along the wall and drops into its place with a thump that shakes dust out of the thatch.
+
+"Well, look at that!" The man slaps the wall and then grabs your hand. "I've been fighting that thing since breakfast. Emmet Rowe. Sit down before you fall down."
+
+*goto sh_yard_truth
+
+*label sh_yard_watch
+You hold the ladder while he goes up and down it. His name's Emmet Rowe, and he's easy to talk to. He tells you about the roof, and his wife's cooking, and the time he fell in the duck pond at his own wedding. He looks you in the eye for all of it.
+
+Then you say, "That's a good ox." He looks at the ladder.
+
+*goto sh_yard_truth
+
+*label sh_yard_truth
+*set bc_sh_clue_yard true
+"He's called Biscuit," Emmet says. "I've never had one of my own before. A friend in Timbermouth lent me the money."
+
+"That's a good friend. Is he the one paying off everybody's seed as well?"
+
+"He asked me not to say who he is. He doesn't want a fuss made." He rubs the back of his neck. "We lost two calves this year. My wife and I sat up one night counting what we had left, and I thought, everybody in this village is doing the same thing. And then this man says he can fix it. What would you have done?"
+
+"I'd have asked what he wanted for it. Did you sign anything?"
+
+"There's a paper."
+
+"What does it say?"
+
+His ears go red. "What papers always say. There's a lot of it." He gets up and starts looking for his hammer. It's in his belt.
+
+*goto sh_hub
+
+*label sh_yard_drop
+You get it as high as your chest. Then your end slips, and the whole thing comes down across the yard with a crash. The ox pulls back on its rope and bellows at both of you.
+
+"That's all right," the man says, a bit out of breath. "It's done that to me four times. Emmet Rowe. Thanks for trying."
+
+He's nice about it, but he wants to get the ox settled, and then he wants to get back to work.
+
+*goto sh_hub
+
+*label sh_yard_fail
+You hold the ladder while he goes up and down it. His name's Emmet Rowe. He tells you about the roof, and his wife's cooking, and the time he fell in the duck pond at his own wedding. It's a good story, and by the end of it you realise he's told you nothing about the money.
+
+"Thanks for the help!" he shouts down. "I'll see you tonight!"
+
+*goto sh_hub
+
+*label sh_book
+*set bc_sh_book_tried true
+*set scenery_subplace "generic_village_gathering_hall"
+*set minutes_to_pass 60
+*set time_advance_call_id "sh_book"
+*gosub sh_time
+[b]◈ BARLEYCROSS: GATHERING HALL[/b]
+*line_break
+"You won't find anything in there," Wenna calls after you as you go in.
+
+The long room is empty. On a shelf by the board there's a thick book with SEED written on the front. The village lends out seed from its own chest, and this is where Wenna writes down who has had it and who has paid it back.
+
+*choice
+  # Go through the pages and see who owes what.@{show_stat_hints  [Investigation DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_book_read
+    *goto sh_book_fail
+  # Compare it with how villages usually run these things.@{show_stat_hints  [History DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "history" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_book_read
+    *goto sh_book_fail
+
+*label sh_book_read
+*set bc_sh_clue_book true
+A lot of the debts have been crossed out. Next to each one it says PAID, in Wenna's writing, and then two small letters: W.H.
+
+You go back a few pages to be sure. When a family couldn't pay, she put the money in the chest herself. She's done it for years, and it doesn't look as if she ever told anybody.
+
+The last one is from this spring. After that there are plenty of debts and no more W.H. She must have run out.
+
+*if (bs_field = "owned")
+  Your own six gold crowns for Ruddock's strip are in here as well. She spent all of it on seed for the village.
+
+You put the book back exactly the way you found it.
+
+*goto sh_hub
+
+*label sh_book_fail
+It's names and numbers, page after page of them, in handwriting so small that you have to take it over to the door. You find out that somebody called Hobb had four bushels of oats and paid for three. After an hour you put it back.
+
+*goto sh_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE PASTURE AND SEFTON STRICKLAND
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sh_pasture
+*set scenery_subplace "generic_village_pasture"
+*gosub_scene calendar ensure_navigable_weather
+*set minutes_to_pass 30
+*set time_advance_call_id "sh_pasture"
+*gosub sh_outdoor_time
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*temp sh_can_hand dg_ss_can
+*temp sh_tag_hand dg_ss_tag
+[b]◈ THE COMMON PASTURE[/b]
+*line_break
+Somebody has been hammering wooden stakes into the grass. They run in a straight line from the track to the brook, through the middle of the field, and the sheep are grazing on both sides of them.
+
+A light cart is standing on the track. The man beside it is wearing a dark red coat that has never been near a cow. He takes a folded paper out of a leather case, reads something, puts it back and leaves the case on the seat. His driver, a thick-necked half-orc with a short mace through his belt, is feeding the horse.
+
+Across the brook there's a hay field with LONG MEADOW cut into the top bar of its gate. The man in the red coat looks at that for a while, too.
+
+*choice
+  # Go round behind the willows and get that paper.@{show_stat_hints  [Stealth DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_hedge_pass
+    *goto sh_hedge_fail
+  # Tell the driver that Emmet sent you for another look at it.@{show_stat_hints  [Deception DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_bluff_pass
+    *goto sh_bluff_fail
+  *if (sh_can_hand)
+    # Stay behind the willows and lift it out from here. [${sh_tag_hand}]@{show_stat_hints  [Arcana DC 13]|}
+      *gosub_scene dungeon dg_spell_cast "mage_hand"
+      *gosub_scene dice_engine roll_skill_check 13 "arcana" "" "" "" "" ""
+      *if (check_success)
+        *goto sh_hand_pass
+      *goto sh_hand_fail
+  # Walk up to him and ask what the stakes are for.
+    *goto sh_walkup
+
+*label sh_hedge_pass
+*set bc_sh_try "hedge"
+You go the long way round, with the willows between you and the cart. The man in the red coat has walked off down his line of stakes, and the driver is telling the horse what a good boy it is. You reach over the side of the cart, open the case and take out the paper.
+
+*goto sh_paper
+
+*label sh_hedge_fail
+*set bc_sh_try "hedge"
+You go the long way round, with the willows between you and the cart. You've got the case open and the paper halfway out when the horse lifts its head and looks straight at you. The driver turns round to see why.
+
+*goto sh_caught
+
+*label sh_bluff_pass
+*set bc_sh_try "bluff"
+If this man has nothing to do with Emmet, you're about to look very stupid.
+
+"Emmet sent me," you tell the driver. "He wants to check something in that paper before tonight."
+
+"Now he wants to check it?" The driver snorts. "He had it in front of him for an hour." He wipes his hands on his trousers, gets the paper out of the case and gives it to you.
+
+*goto sh_paper
+
+*label sh_bluff_fail
+*set bc_sh_try "bluff"
+If this man has nothing to do with Emmet, you're about to look very stupid.
+
+"Emmet sent me," you tell the driver. "He wants to check something in that paper before tonight."
+
+"All right," says the driver. He watches you open the case and start to take it out. "What's his ox called?"
+
+*if (bc_sh_clue_yard)
+  "Biscuit," you say. That makes him think. Then he shakes his head. "He'd have come himself," he says.
+*else
+  You look at the horse. The horse can't help you.
+
+*goto sh_caught
+
+*label sh_hand_pass
+*set bc_sh_try "magic"
+You crouch behind the willows and send the hand out low over the grass. It's hard to see in daylight, just a bit of shimmer. It undoes the case, pinches the paper by one corner and carries it back to you. One of the sheep follows it the whole way.
+
+*goto sh_paper
+
+*label sh_hand_fail
+*set bc_sh_try "magic"
+You crouch behind the willows and send the hand out low over the grass. It gets the case open and the paper out. Then the wind catches the paper, and it flaps about in the air above the cart like a caught bird.
+
+The driver grabs it. Then he follows the shimmer back to the willows, and to you.
+
+*goto sh_caught
+
+*label sh_caught
+He's faster than he looks. He gets hold of your arm before you've gone two steps.
+
+*if (bc_sh_try = "magic")
+  "This what you wanted?" he says, and holds up the paper in his other hand.
+*else
+  "Put it back," he says.
+
+The man in the red coat has stopped to watch. He doesn't seem to be in any hurry.
+
+*choice
+  # Let the driver have it.
+    *goto sh_letgo
+  # Hit him. [Nonlethal Brawl]
+    *goto sh_fight
+
+*label sh_letgo
+"It's yours," you say, and you hold up your empty hand.
+
+The driver lets go of your arm, puts the paper back in the case and sits down on it.
+
+*goto sh_strickland
+
+*comment The fistfight with Strickland's driver. Nobody dies in it: losing leaves the player on 1 hit point, sitting in the brook.
+*label sh_fight
+*set scenery_combat_place "generic_village_pasture"
+*set combat_player_can_die false
+*set combat_is_nonlethal true
+*set combat_open_sky true
+*set combat_opens_engaged true
+*set combat_no_morale false
+*set combat_no_flee true
+*set combat_lib_1 "guard"
+*set combat_enemy_name_override "Driver"
+*set combat_enemy_epithet_override "the driver"
+*set combat_enemy_hp_override 14
+*set combat_enemy_ac_override 11
+*set combat_enemy_atk_override 3
+*set combat_lib_2 ""
+*set combat_lib_3 ""
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*if (combat_outcome = "victory")
+  *goto sh_fight_won
+*if (hp_current < 1)
+  *set hp_current 1
+*goto sh_fight_lost
+
+*label sh_fight_won
+*set bc_sh_fight "won"
+The driver sits down hard in the wet grass and decides to stay there. "I only drive the cart," he says.
+
+You pick up the paper.
+
+*goto sh_paper
+
+*label sh_fight_lost
+*set bc_sh_fight "lost"
+The next thing you know, you're sitting in the brook. It's only up to your waist, but it's very cold. The driver fishes the paper out of the grass, wipes it on his sleeve and puts it back in the case.
+
+"That's enough," says the man in the red coat. "Help him out."
+
+The driver gives you a hand up. He seems quite friendly now that it's over.
+
+*goto sh_strickland
+
+*label sh_paper
+*set bc_sh_paper true
+You unfold it and read it fast.
+
+[i]"I, Emmet Rowe, have borrowed eight gold crowns from Sefton Strickland of Timbermouth."[/i]
+
+[i]"If I am chosen as village head, I will put the pasture at Barleycross up for sale. What the families owe for seed will be paid out of the price."[/i]
+
+[i]"If I am not chosen, I will give back the eight gold crowns the next day. If I can't, my farm is his."[/i]
+
+There's a name at the bottom, in big, careful letters.
+
+So the village would be selling its own field to pay its own debts. If they don't choose Emmet, Strickland gets a farm instead. And he has already put in the stakes for his fence.
+
+"You're a quick reader," says somebody behind you. It's the man in the red coat. You start to fold the paper up, and he shakes his head. "Take it with you. Rowe has the other one."
+
+*goto sh_strickland
+
+*label sh_walkup
+"Those are very straight," you say, when you get to the first stake. "What are they for?"
+
+"A fence," says the man in the red coat. He looks pleased that somebody has asked.
+
+"Across the village's pasture? Does the village know?"
+
+"One of them does. He signed for it."
+
+*goto sh_strickland
+
+*label sh_strickland
+*set met_sefton_strickland true
+He's a human in his fifties, with a short grey beard and dark hair going silver over his ears. He has very calm eyes. "Sefton Strickland," he says.
+
+*if (bs_stage = "won")
+  "You've met my man Tredge. He says you cost me a strip of thistles."
+
+*if (bs_stage = "lost")
+  "You've met my man Tredge. He tells me we're neighbours now."
+
+*if (bc_sh_fight = "won")
+  He glances at the driver, who's still sitting in the grass. "I pay him to drive," he says. "He's better at that."
+
+*if (bc_sh_fight = "lost")
+  He waits politely while you tip the water out of your ${feet_prose}.
+
+*if (bc_sh_paper)
+  "Did Emmet understand this?" you ask him.
+*else
+  "What's Emmet Rowe got to do with all this?" you ask him.
+
+  "I lent him eight gold crowns. If they choose him tonight, he puts the pasture up for sale, and the seed debts get paid out of the price. If they don't, he gives me my eight crowns back tomorrow. He has a paper that says so."
+
+  "So they'd be paying their debts with their own land. Did he understand that?"
+
+"I asked him if he had any questions. He went red and said no." Strickland pulls up a stake that's leaning and pushes it in again a little further along. "By tomorrow, this village sells me a field, or a farmer owes me more than he can pay. I don't mind which."
+
+"And when he can't pay it?"
+
+"Then I have a farm. It's in the paper. He can stay on in the house, if he pays me rent."
+
+*choice
+  # "People need that pasture to feed their cows."
+    *goto sh_say_cows
+  # "You knew he didn't understand it."
+    *goto sh_say_knew
+  # "What if I pull your stakes out?"
+    *goto sh_say_stakes
+
+*label sh_say_cows
+"People need that pasture to feed their cows," you say.
+
+"They can go on using it. They'll pay me for it, that's all."
+
+*goto sh_offer
+
+*label sh_say_knew
+"You knew he didn't understand it," you say.
+
+"I knew he was embarrassed. If he'd asked me to read it to him, I would have done." He seems to think that settles it.
+
+*goto sh_offer
+
+*label sh_say_stakes
+"What if I pull your stakes out?" you say.
+
+"Then I'll have to put them in again." He looks at the pile of them in the back of the cart. "I brought plenty."
+
+*goto sh_offer
+
+*label sh_offer
+He takes a gold crown out of his pocket and holds it out to you.
+
+"I expect Wenna Hart sent you. She's the only one here who'd think of it. Go back and tell her that a poor man has a generous friend. It's even true." He has the hand out as if he's sure you'll take it. "The rest of it will only upset people."
+
+*if (bc_sh_paper)
+  "And I'd want that paper back, of course," he adds.
+
+It's twice what Wenna is paying you.
+
+*choice
+  # Take the gold crown, and tell Wenna there was nothing to find.
+    *goto sh_take
+  # "I'm going to tell her all of it."
+    *goto sh_refuse
+
+*label sh_refuse
+"I'm going to tell her all of it," you say.
+
+"As you like." He puts the coin away again. "You'll make her very unhappy. And then you'll have to stand up in front of forty families and tell them that nice Emmet Rowe has sold their field. Do you think they'll thank you?"
+
+He goes back to his stakes. You can hear him counting his steps as you walk away.
+
+*if (clock_hour < 15)
+  You go as far as the willows and watch him from there. It takes him most of the day to get his line right, and nobody else comes to see him.
+
+*page_break Go back to Wenna…
+*goto sh_bench
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment WENNA ON HER BENCH
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sh_bench
+*set scenery_subplace "generic_village_gathering_hall"
+*gosub_scene calendar ensure_navigable_weather
+*gosub sh_to_dusk
+*comment Rain or snow: Wenna is inside the Hall door, not on her bench.
+*temp sh_in ((weather_wet) or (weather = "Snow"))
+[b]◈ BARLEYCROSS: GATHERING HALL[/b]
+*line_break
+@{sh_in Wenna is still on her stool inside the open door.|Wenna is still on her bench.} The light has started to go. You sit down next to her and tell her about Strickland and the stakes, the eight gold crowns, and what Emmet signed.
+
+*if (bc_sh_fight = "lost")
+  "Why are you wet?" she asks.
+
+  "That was his driver," you say.
+
+*if (bc_sh_paper)
+  You give her the paper, and she reads it twice before she gives it back.
+
+"He sells our field to pay our debts," she says. "That's clever. I'd never have thought of that." Then she starts to laugh, and she has to take the pipe out of her mouth.
+
+"I don't see what's funny about it," you say.
+
+"I was going to lose tonight." She wipes her eyes. "That's what I hoped you'd find. That it was all honest. I'd have handed Emmet the book and gone and sat by the pond, and I'd never have had to count another bushel of oats. I was looking forward to it."
+
+*if (bc_sh_clue_book)
+  "I read the book," you say. "You've been paying for half the village."
+
+  "I told you there was nothing in there." She looks at her clogs. "Well, somebody had to. And now I can't, because it's all gone. So you see why they like Emmet better."
+*else
+  "Then why did you ask me to look?"
+
+  "Because I thought it might not be," she says.
+
+*choice
+  # "Forget Emmet for a moment. Do you want this job?"@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_wants_ask
+    *goto sh_shrug
+  # Look at how she's holding that pipe.@{show_stat_hints  [Insight DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_wants_see
+    *goto sh_shrug
+  # Leave her alone about it.
+    *goto sh_leave_it
+
+*label sh_wants_ask
+"Forget Emmet for a moment," you say. "You've been telling everybody for years that you're only here because nobody else would do it. If somebody honest wanted it tomorrow, would you give it to him?"
+
+She opens her mouth to say yes, and she can't do it.
+
+*goto sh_wants
+
+*label sh_wants_see
+She's gripping the pipe so hard that her knuckles have gone white. She isn't laughing at all now. She's looking across the grass at the lit windows, one after another, as if she's checking they're all there.
+
+"You'd have hated it by the pond," you say.
+
+*goto sh_wants
+
+*label sh_wants
+*set bc_sh_wenna true
+"Damn it," says Wenna. "I do want it. I want it, and I'm so tired of doing it on my own that I'd have given it to the first person who smiled at me."
+
+She gets down off the @{sh_in stool|bench}. "Right, then. Whatever you're going to do about this, I'll stand up with you."
+
+*goto sh_how
+
+*label sh_shrug
+"It's a book and a bench," she says. "Anybody could do it." She starts filling the pipe, and she spills most of it on her skirt.
+
+*goto sh_how
+
+*label sh_leave_it
+You let her sit for a bit. Some ducks walk past. "It was going to be such a nice evening," she says.
+
+*goto sh_how
+
+*label sh_how
+*temp sh_edge_on false
+*temp sh_edge_hint ""
+*gosub sh_edge
+"It'll be dark soon," Wenna says. "Emmet's at home, putting a clean shirt on. I can wait a bit longer before I ring the bell, if you want to talk to him first."
+
+If you tell him on his own, he gets a chance to put it right himself. He might also throw you out. If you say it in the Hall, everybody hears it, and nobody in Barleycross will ever let him forget it.
+
+*choice
+  # Go and tell Emmet, before anybody else hears it.
+    *goto sh_private
+  # "Ring the bell. They should all hear it."
+    *goto sh_public
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment TELLING EMMET, OR TELLING EVERYBODY
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sh_private
+*set bc_sh_talked true
+*set scenery_subplace "village_stable_yard"
+*set minutes_to_pass 15
+*set time_advance_call_id "sh_private"
+*gosub sh_outdoor_time
+*temp sh_edge_on false
+*temp sh_edge_hint ""
+*gosub sh_edge
+[b]◈ EMMET ROWE'S YARD[/b]
+*line_break
+*if (met_emmet_rowe)
+  Emmet is standing in his yard in a clean white shirt, making a speech to the ox. He stops when he hears the gate. "You again! Good. Does this sound all right to you?"
+*else
+  A big human man in his thirties is standing in a yard with half a cowshed in it. He has ears that stick out and a gap in his front teeth, and he's making a speech to a fine young ox. He stops when he hears the gate. "I'm Emmet," he says. "Does this sound all right to you?"
+
+"I've been talking to Strickland," you say.
+
+His smile stays where it is, but he looks past you at the road. "He said he didn't want anybody to know."
+
+*if (bc_sh_wenna)
+  "I'm sure he did. Wenna knows now, and she isn't angry with you. Have you got your copy of what you signed?"
+*else
+  "I'm sure he did. Have you got your copy of what you signed?"
+
+He's got it inside the shirt. He takes it out, and he holds it as if it might bite him.
+
+"Tell me what the second part says," you say.
+
+"I've read it," says Emmet. His ears have gone bright red. "There's a lot of long words in it."
+
+*choice
+  # "It's all right. You can still be the one who tells them."@{show_stat_hints  [Persuasion DC 13${sh_edge_hint}]|}
+    *if (sh_edge_on)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_private_kind
+    *goto sh_private_fail
+  # Sit down with him and go through it one line at a time.@{show_stat_hints  [Investigation DC 13${sh_edge_hint}]|}
+    *if (sh_edge_on)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check 13 "investigation" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_private_read
+    *goto sh_private_fail
+  # "You tell them tonight, or I will."@{show_stat_hints  [Intimidation DC 13${sh_edge_hint}]|}
+    *if (sh_edge_on)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_private_hard
+    *goto sh_private_fail
+
+*label sh_private_kind
+"It says you'll sell the pasture," you tell him. "That's where the seed money comes from. Strickland buys the field, and the village pays its debts with the price."
+
+Emmet sits down on the ground, clean shirt and all.
+
+"I told everybody I'd read it," he says. "I told my wife I'd read it."
+
+"You wanted to help them. You still can. They like you, Emmet. If they hear it from you, you're a man who got cheated and owned up to it."
+
+"And if they hear it from you?"
+
+"Then you're the man who sold their field."
+
+He looks at the ox for a long time. "Will you walk up there with me?" he says.
+
+*page_break Walk up to the Hall with him…
+*goto sh_turned
+
+*label sh_private_read
+You sit down on the fallen roof with him and put your finger under the first line. He's slow, but he isn't stupid. He gets through "eight gold crowns" by himself. When he gets to "pasture" he stops and goes back, and he reads it again.
+
+"Put it up for sale," he says. "He told me he'd pay for the seed."
+
+"Look at where the money comes from. It's in the next bit."
+
+It takes him a while. You watch him get to the end of it.
+
+"That's our field," says Emmet. "He was going to buy our field with it, and I was going to stand up there and say thank you." He folds the paper very carefully. "Come on. I want to do this before I think about it."
+
+*page_break Walk up to the Hall with him…
+*goto sh_turned
+
+*label sh_private_hard
+"You tell them tonight, or I will," you say. "It says you'll sell the pasture. That's where his seed money comes from."
+
+"It doesn't say that."
+
+"Show me where it says something else."
+
+He looks down at the paper, and you watch him look for it. He goes all the way to the bottom and back up again.
+
+"I can't read it," he says. "Not all of it. I never could." He wipes his face with the clean sleeve. "All right. I'll tell them. Just don't you say it for me."
+
+*page_break Walk up to the Hall with him…
+*goto sh_turned
+
+*label sh_private_fail
+"It says you'll sell the pasture," you tell him. "If you win tonight, Strickland gets the field."
+
+Emmet looks at the paper, and then at you, and you see him decide which one to believe.
+
+"Wenna sent you," he says. "She's going to lose, so she's found somebody to come and tell me I'm stupid."
+
+"I'm telling you because nobody else has."
+
+"You can go now." He opens the gate and holds it. "I thought better of her than this. I'll be telling everybody that, too."
+
+Up at the Hall, the bell starts to ring.
+
+*page_break Go up to the Hall…
+*goto sh_close
+
+*label sh_public
+*set scenery_subplace "generic_village_gathering_hall"
+*set minutes_to_pass 45
+*set time_advance_call_id "sh_public"
+*gosub sh_time
+*temp sh_edge_on false
+*temp sh_edge_hint ""
+*gosub sh_edge
+[b]◈ BARLEYCROSS: GATHERING HALL[/b]
+*line_break
+Wenna rings the bell herself. By the time it's dark, the benches are full, and the lamps are lit, and children are asleep on people's coats. She sits down behind the table at the far end with the seed book in front of her.
+
+*if (pf_owned)
+  Merel finds a place by the wall and nods to you.
+
+*if (met_emmet_rowe)
+  Emmet Rowe gets up first, in a clean white shirt. They cheer before he's said a word.
+*else
+  A big man gets up first, in a clean white shirt. He has ears that stick out and a gap in his front teeth. "Come on, Emmet!" somebody shouts, and they all cheer before he's said a word.
+
+"You all know me," he says. "I'm not clever. But I don't think anybody should have to lie awake worrying about what they owe."
+
+He means it. You can see why they like him. You stand up.
+
+*if (bc_sh_wenna)
+  "Let him talk," says Wenna, before anybody can object. She's standing up as well.
+
+*choice
+  # "Who gave Emmet the money? Did any of you ask him?"@{show_stat_hints  [Persuasion DC 13${sh_edge_hint}]|}
+    *if (sh_edge_on)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_public_ask
+    *goto sh_public_fail
+  # Tell them what he signed, loud enough for the back row.@{show_stat_hints  [Performance DC 13${sh_edge_hint}]|}
+    *if (sh_edge_on)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check 13 "performance" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_public_read
+    *goto sh_public_fail
+  # "Show them the paper, Emmet."@{show_stat_hints  [Intimidation DC 13${sh_edge_hint}]|}
+    *if (sh_edge_on)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *goto sh_public_dare
+    *goto sh_public_fail
+
+*label sh_public_ask
+"Who gave Emmet the money?" you say. "Did any of you ask him?"
+
+Nobody shouts you down. A few people look at their neighbours.
+
+*if (bc_sh_clue_lane)
+  "You've each been given a new silver mark. Emmet can't pay for his own seed. Where did he get forty-one of them?"
+*else
+  "He owes for seed, the same as you. So where does it come from?"
+
+"It's from a friend," says Emmet.
+
+"It's from Sefton Strickland. He's been at the pasture all day, putting in stakes for a fence. If Emmet wins, he has to sell it to him, and that's what pays for your seed."
+
+An old man near the front turns round. "Emmet? Is that right?"
+
+*goto sh_exposed
+
+*label sh_public_read
+*if (bc_sh_paper)
+  You unfold the paper and read it out, slowly, so that every word gets to the back wall. "If I am chosen as village head, I will put the pasture at Barleycross up for sale."
+
+  You wait for that to reach everybody. Then you read them the next part, where it says who pays for the seed.
+*else
+  "There's a line of stakes across your pasture," you say, slowly, so that every word gets to the back wall. "Sefton Strickland put them there. He's lent Emmet eight gold crowns, and Emmet has signed a paper. If he wins tonight, he has to put that field up for sale."
+
+  You wait for that to reach everybody. "And the price of it pays for your seed. You'd be paying for it yourselves."
+
+Somebody's baby starts crying. An old man near the front turns round. "Emmet?" he says. "Is that right?"
+
+*goto sh_exposed
+
+*label sh_public_dare
+"Show them the paper, Emmet," you say.
+
+"What paper?" somebody asks.
+
+You look at him and wait. Emmet's hand goes to the front of his shirt before he can stop it. Everybody in the Hall sees it.
+
+"It's just a loan," he says.
+
+"From Sefton Strickland. Read them the part about the pasture."
+
+He takes it out. He looks at it for a long time, and his ears go red, and the Hall gets quieter and quieter. An old man near the front gets up and takes it out of his hand. He reads it with his nose almost touching the page.
+
+"It's here," he tells them. "He's going to sell the pasture."
+
+*goto sh_exposed
+
+*label sh_public_fail
+You tell them about Strickland, and the loan, and the pasture. But you start in the middle, and then you have to go back, and people have begun to talk before you get to the part that matters.
+
+"Who are you working for?" a woman calls out.
+
+"Wenna asked me to look into it," you say.
+
+It's the wrong thing to say. "I bet she did!" says somebody at the back, and half the Hall starts shouting. Emmet stands there in his white shirt with his mouth open. He looks as if you've hit him.
+
+*goto sh_close
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE FOUR ENDINGS
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sh_turned
+*set bc_sh_ending "turned"
+*set scenery_subplace "generic_village_gathering_hall"
+*set minutes_to_pass 45
+*set time_advance_call_id "sh_turned"
+*gosub sh_time
+[b]◈ BARLEYCROSS: GATHERING HALL[/b]
+*line_break
+The Hall is full, and the lamps are lit. They cheer when Emmet comes in. He walks all the way to the front with his paper in his hand, and he waits until they've finished.
+
+"I've got to read you something," he says. "I'm not good at it, so you'll have to wait."
+
+He's bad at it. Wenna gets up from behind the table and stands next to him, and when he's stuck she whispers the word, and he repeats it. It takes a long time. When he reaches the pasture, somebody at the back swears.
+
+"I signed that," says Emmet. "I told everybody I knew what it said, and I didn't. Those silver marks I gave you all, for luck? That was his money, too. I'm sorry. Don't choose me."
+
+He puts the paper down on the table. For a moment nobody moves.
+
+Then an old woman in the second row gets up. She walks to the front, takes a new silver mark out of her apron, and puts it down on top of the paper. "I hadn't spent it," she says.
+
+The man behind her stands up too.
+
+*choice
+  # Look at Emmet.
+    *goto sh_see_emmet
+  # Look at Wenna.
+    *goto sh_see_wenna
+  # Look round at the rest of the Hall.
+    *goto sh_see_hall
+
+*label sh_see_emmet
+Emmet is staring at the coin as if he doesn't know what it is.
+
+"You don't have to do that," he tells her.
+
+"Be quiet, Emmet," says the old woman, and she pats his arm on the way back to her seat.
+
+*goto sh_turned_vote
+
+*label sh_see_wenna
+Wenna has her hand over her mouth. When she sees you looking, she pretends she was scratching her nose.
+
+*goto sh_turned_vote
+
+*label sh_see_hall
+All over the Hall, people are feeling in their pockets. One man is trying to get a mark back from his small daughter, and she won't let go of it. In the end she marches up to the front and puts it down herself.
+
+*goto sh_turned_vote
+
+*label sh_turned_vote
+It goes on until there's a heap of silver on the table. Emmet counts it twice, because his eyes are wet. With what he'll get for giving back the ox, it's enough to pay Strickland every copper.
+
+"He's a good ox," Emmet says, to nobody in particular.
+
+Wenna climbs up on a stool so that they can all see her. "I've always told you I do this because nobody else would have it," she says.
+
+*if (bc_sh_wenna)
+  She finds you in the crowd. "Somebody asked me about that today. It isn't true. I want it. I'd like you to give it to me."
+*else
+  "I said it again today, and it isn't true. I want it. I'd like you to give it to me."
+
+Every hand in the Hall goes up. Emmet's is first.
+
+*if (pf_owned)
+  Merel has her hand up by the wall. She sees you looking and rolls her eyes, as if you should have known.
+
+"Good," says Wenna. "Now, Emmet." She picks up the seed book and drops it into his arms. "You're going to help me with that."
+
+"I can't read it," he says.
+
+"You will by the time I've finished with you. And you can knock on doors and have people pleased to see you. I never could do that."
+
+*goto sh_turned_pay
+
+*label sh_turned_pay
+*gosub sh_done
+*comment Rain or snow: Wenna is inside the Hall door, not on her bench.
+*temp sh_in ((weather_wet) or (weather = "Snow"))
+Afterward she finds you @{sh_in under the eaves by the door|outside on the bench} and counts five silver marks into your hand. Through the door you can see Emmet at the table with his finger under a line.
+
+She has a cloudy quartz bead on a string round her neck, set in a gold-washed ring. She touches it to your Contractor's Insignia, and it rings once and closes.
+
+"I was hoping you'd find nothing," she says. "I'm glad you're nosy."
+
+Across the grass, a cart turns round and goes off down the Timbermouth road.
+
+*if (not(bc_sh_paid))
+  *set bc_sh_paid true
+  *set currency_add_amount 50
+  *gosub_scene economy currency_add
+  *script window.Insignia.credit(stats, "scales", "show_of_hands");
+  *set bc_sh_success true
+  *gosub_scene character_progression refresh_level_up_progress
+[b]💰 +5 Silver Marks[/b]
+*gosub_scene dice_engine heroic_award "show_of_hands"
+
+[b][🏷️ Insignia · The Gilded Scales · ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished][/b]
+
+[b]Quest complete: Show of Hands[/b]
+
+*page_break Walk back across the common…
+*goto sh_leave_village
+
+*label sh_exposed
+*set bc_sh_ending "exposed"
+"I didn't know," says Emmet. "He said he'd pay for the seed. I didn't know that's what it meant."
+
+"You didn't read it?" says the old man.
+
+Emmet looks at the floor. Someone laughs, and it isn't a kind laugh. Then they're all shouting at once, about their cows, and the field, and what they'd like to do with Sefton Strickland. Some of it is about Emmet. He stands there and takes it until his wife comes and gets him.
+
+They've gone before Wenna asks for the vote. Nearly every hand goes up for her.
+
+*if (pf_owned)
+  Merel puts hers up with the rest. She's watching the door that Emmet went out of.
+
+*if (bc_sh_clue_lane)
+  Nobody says a word about the silver marks.
+
+*page_break Go outside…
+*goto sh_exposed_pay
+
+*label sh_exposed_pay
+*gosub sh_done
+*set minutes_to_pass 30
+*set time_advance_call_id "sh_exposed_pay"
+*gosub sh_time
+*comment Rain or snow: Wenna is inside the Hall door, not on her bench.
+*temp sh_in ((weather_wet) or (weather = "Snow"))
+It's cooler @{sh_in out here under the eaves|on the bench}. Up the north road, the driver is leading a young ox away by lantern light. Emmet is standing at his gate in his white shirt, watching it go.
+
+Wenna counts five silver marks into your hand. "We've still got the pasture," she says. "So thank you. I mean that." She has a quartz bead on a string round her neck, and she touches it to your Contractor's Insignia. It rings once and closes.
+
+"What about Emmet's farm?"
+
+"I told that driver that if his master wants it, he can come and ask for it in front of the whole Hall." She nearly smiles. "So he's letting Emmet work off the rest. It'll take him a good long while."
+
+"You don't look like somebody who's just won."
+
+"I've known that boy since he was born." She looks toward his gate. "He won't leave. They'll all be very polite to him, and he'll hear them stop talking every time he comes in."
+
+*if (not(bc_sh_paid))
+  *set bc_sh_paid true
+  *set currency_add_amount 50
+  *gosub_scene economy currency_add
+  *script window.Insignia.credit(stats, "scales", "show_of_hands");
+  *set bc_sh_success true
+  *gosub_scene character_progression refresh_level_up_progress
+[b]💰 +5 Silver Marks[/b]
+
+[b][🏷️ Insignia · The Gilded Scales · ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished][/b]
+
+[b]Quest complete: Show of Hands[/b]
+
+*page_break Walk back across the common…
+*goto sh_leave_village
+
+*label sh_close
+*set bc_sh_ending "close"
+*set scenery_subplace "generic_village_gathering_hall"
+*set minutes_to_pass 45
+*set time_advance_call_id "sh_close"
+*gosub sh_time
+*if (bc_sh_talked)
+  [b]◈ BARLEYCROSS: GATHERING HALL[/b]
+  *line_break
+  By the time you get up to the Hall, the benches are full and Emmet has told everybody. People turn round to look at you as you come in.
+*else
+  It takes Wenna a long time to get them quiet again, and she has to use the bell to do it.
+
+"One vote for each house," Wenna calls. "Hands up."
+
+They count it twice. She wins by three.
+
+*if (pf_owned)
+  One of the three is Merel's. "I believe you," she tells you. "Nobody near me did."
+
+Emmet comes over and shakes Wenna's hand. He goes straight past you. When he gets to the door, Strickland is waiting outside for him, with his hands in the pockets of the red coat. You can't hear what he says. You can see Emmet's face while he says it.
+
+*page_break Wait outside for Wenna…
+*goto sh_close_pay
+
+*label sh_close_pay
+*gosub sh_done
+*set minutes_to_pass 60
+*set time_advance_call_id "sh_close_pay"
+*gosub sh_time
+*comment Rain or snow: Wenna is inside the Hall door, not on her bench.
+*temp sh_in ((weather_wet) or (weather = "Snow"))
+The Hall has been empty for some time when Wenna comes out and @{sh_in stands next to you under the eaves|sits down next to you}. Strickland's cart is just leaving.
+
+"He's having Long Meadow," she says. "For ten years. He paid me tonight."
+
+"You gave him a field? After all that?"
+
+"They still need seed, and I've got nothing to buy it with."
+
+*if (bs_field = "owned")
+  "What about the six gold I paid you?"
+
+  "That bought the last lot, and it's already in the ground."
+
+"Can you do without Long Meadow?" you ask.
+
+"It's a hay field. We'll manage without it. We couldn't manage without the pasture." She opens her hand. There are three silver marks in it. "I said five. This is what there is."
+
+"What about Emmet?"
+
+"He owes that man eight gold crowns by tomorrow, and he hasn't got it. So he'll lose the farm." She puts the pipe in her mouth. "I could pay it with what I got for Long Meadow, and then nobody would have any seed. I've been sitting in there trying to make it come out some other way."
+
+She remembers your contract then. She has a quartz bead for it on a string round her neck, and she touches it to your Contractor's Insignia. It rings once and closes. "There," she says. "That's one thing finished, anyway."
+
+*if (not(bc_sh_paid))
+  *set bc_sh_paid true
+  *set currency_add_amount 30
+  *gosub_scene economy currency_add
+  *script window.Insignia.credit(stats, "scales", "show_of_hands");
+  *set bc_sh_success true
+  *gosub_scene character_progression refresh_level_up_progress
+[b]💰 +3 Silver Marks[/b]
+
+[b][🏷️ Insignia · The Gilded Scales · ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished][/b]
+
+[b]Quest complete: Show of Hands[/b]
+
+*page_break Walk back across the common…
+*goto sh_leave_village
+
+*label sh_take
+*if (not(bc_sh_bought))
+  *set bc_sh_bought true
+  *set currency_add_amount 100
+  *gosub_scene economy currency_add
+You take the coin. It's warm from his pocket.
+
+*if (bc_sh_paper)
+  Strickland takes the paper out of your other hand and folds it along the same lines.
+
+"There," he says. "Now everybody can have a pleasant evening."
+
+[b]💰 +1 Gold Crown[/b]
+
+*if (clock_hour < 15)
+  You don't go straight back. It would look odd to find nothing this early. You sit by the brook until most of the day has gone.
+
+*page_break Go back to Wenna…
+*goto sh_lie
+
+*label sh_lie
+*set scenery_subplace "generic_village_gathering_hall"
+*gosub_scene calendar ensure_navigable_weather
+*gosub sh_to_dusk
+*comment Rain or snow: Wenna is inside the Hall door, not on her bench.
+*temp sh_in ((weather_wet) or (weather = "Snow"))
+[b]◈ BARLEYCROSS: GATHERING HALL[/b]
+*line_break
+@{sh_in Wenna is still on her stool inside the open door.|Wenna is still on her bench.} The light has started to go.
+
+"There was nothing to find," you tell her. "Emmet's got a friend in Timbermouth with some money. He feels sorry for people."
+
+"And the man at the pasture?"
+
+"He was looking at cows."
+
+She breathes out, and her shoulders come down. She looks ten years younger. "I hoped that was it," she says. "I didn't like to say so. That's really what I hoped you'd find." She pats your hand and goes to ring the bell.
+
+*page_break Follow her in…
+*goto sh_bought
+
+*label sh_bought
+*set bc_sh_ending "bought"
+*set minutes_to_pass 45
+*set time_advance_call_id "sh_bought"
+*gosub sh_time
+*if (not(met_emmet_rowe))
+  A big man in a clean white shirt tells the Hall that he isn't clever, but he doesn't think anybody should have to lie awake worrying about what they owe. That's Emmet Rowe, then.
+*else
+  Emmet stands up in a clean white shirt and tells the Hall that he isn't clever, but he doesn't think anybody should have to lie awake worrying about what they owe.
+
+They cheer him for a long time. Then Wenna calls the vote, and they count it twice, because nobody can believe it. She's won by three. Some of them have been putting a hand up for her for so long that they did it without thinking.
+
+*if (pf_owned)
+  Merel had hers up. "She's always been fair to me," she says. "And I never trust a present."
+
+Emmet laughs and shakes Wenna's hand. "My friend won't mind," he says. "He's been very good about it."
+
+Wenna doesn't laugh. She was so sure that she'd be going home.
+
+*page_break Wait outside for Wenna…
+*goto sh_bought_pay
+
+*label sh_bought_pay
+*gosub sh_done
+*set minutes_to_pass 60
+*set time_advance_call_id "sh_bought_pay"
+*gosub sh_time
+*comment Rain or snow: Wenna is inside the Hall door, not on her bench.
+*temp sh_in ((weather_wet) or (weather = "Snow"))
+It's late when she comes out and @{sh_in stands next to you under the eaves|sits down next to you}. A cart with a lamp on it is going away down the Timbermouth road.
+
+*if (not(met_osmund))
+  "That was your man from the pasture," she says. "Strickland, he's called. He wants Long Meadow for ten years."
+*else
+  "That was Strickland," she says. "It was him down at the pasture. I don't suppose you knew his face. He wants Long Meadow for ten years."
+
+"And you said yes?"
+
+"He paid me tonight, and I have to buy seed with something." She gives you three silver marks. "I said five. That's all I've got left, and I wanted you to have it. You gave me a whole day."
+
+*if (bs_field = "owned")
+  "What about the six gold I paid you?" you ask.
+
+  "That bought the last lot of seed. It's already in the ground."
+
+She has a quartz bead on a string round her neck, and she touches it to your Contractor's Insignia. It rings once and closes, the same as it would for an honest day's work. You put her three marks in with his gold crown.
+
+"He was very polite about it," says Wenna.
+
+*if (not(bc_sh_paid))
+  *set bc_sh_paid true
+  *set currency_add_amount 30
+  *gosub_scene economy currency_add
+  *script window.Insignia.credit(stats, "scales", "show_of_hands");
+[b]💰 +3 Silver Marks[/b]
+
+[b][🏷️ Insignia · The Gilded Scales · ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished][/b]
+
+[b]Quest complete: Show of Hands[/b]
+
+*page_break Walk back across the common…
+*goto sh_leave_village
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE LATER VISIT (three days on, close and bought only)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sh_later_close
+*set bc_sh_visit true
+*set scenery_subplace "generic_village_pasture"
+*set minutes_to_pass 10
+*set time_advance_call_id "sh_later"
+*gosub sh_outdoor_time
+[b]◈ LONG MEADOW[/b]
+*line_break
+There's a new fence round the hay field across the brook, and a board on the gate with STRICKLAND burned into it. Emmet Rowe is putting up the last side of it on his own. He's holding the rail up with his knee so that he can hammer.
+
+He sees you, and he misses the nail.
+
+"I got somebody to read it to me," he says. "After. All of it, slowly. You weren't lying."
+
+"I'm sorry, Emmet. Did he take the farm?"
+
+"He took the farm, and he took Biscuit. We can stay in the house if we pay him for it. So I'm doing this." He looks along the fence. "He pays me for it, and then I give it back to him."
+
+He bends down to look for the nail in the grass, and it takes him longer than it should.
+
+"I don't want to talk about it," he says. "Not with you. I know that isn't fair."
+
+*choice
+  # Pick up the other end of the rail.
+    *goto sh_later_rail
+  # Leave him to his work.
+    *goto sh_later_leave
+
+*label sh_later_rail
+*set minutes_to_pass 60
+*set time_advance_call_id "sh_later_rail"
+*gosub sh_outdoor_time
+You pick up the other end of the rail and hold it level. He looks at you as if he's going to tell you to put it down. Then he finds the nail and knocks it in.
+
+You do the rest of that side together. When it's finished he gives the last post a shake, and it holds.
+
+"Thanks," says Emmet. He picks up his hammer and goes home, back across the common, to somebody else's house.
+
+*page_break Walk back to the village…
+*goto sh_leave_village
+
+*label sh_later_leave
+"All right," you say. "I'll leave you to it."
+
+He nods. You've got as far as the brook before the hammering starts again.
+
+*page_break Walk back to the village…
+*goto sh_leave_village
+
+*label sh_later_bought
+*set bc_sh_visit true
+*set scenery_subplace "generic_village_pasture"
+*set minutes_to_pass 10
+*set time_advance_call_id "sh_later"
+*gosub sh_outdoor_time
+[b]◈ LONG MEADOW[/b]
+*line_break
+There's a new fence round the hay field across the brook, and a board on the gate with STRICKLAND burned into it. Emmet Rowe is putting up the last side of it. He waves at you with the hammer.
+
+*if (met_emmet_rowe)
+  "It's you!" he says. "Come and look at this. Is it straight?"
+*else
+  "I saw you at the vote!" he says. "Come and look at this. Is it straight?"
+
+"It's very straight," you say. "Are you working for Strickland now?"
+
+"He's the friend I was telling everybody about." He leans on the fence. "I couldn't pay him back, you see. So he's had to take the farm, and Biscuit. That's my ox. That was my ox. But he's letting us stay in the house, and we only have to pay him a bit every month. He didn't have to do that."
+
+He looks so grateful that you have to look at the fence.
+
+*choice
+  # "Who told you what was in the paper?"
+    *goto sh_later_ask
+  # "You've done a good job on it."
+    *goto sh_later_praise
+
+*label sh_later_ask
+"Who told you what was in the paper?" you ask.
+
+"He did. He came all the way out here and read it to me himself, so that I'd understand it." Emmet shakes his head. "You don't get many like that. My wife says I should have asked him before I signed it. But she worries."
+
+You could tell him what else you know. You'd have to tell him how long you've known it.
+
+"She sounds clever," you say.
+
+"She is!" says Emmet.
+
+*page_break Walk back to the village…
+*goto sh_leave_village
+
+*label sh_later_praise
+"You've done a good job on it," you tell him.
+
+"I have, haven't I?" He knocks on the top rail. "He says that if I do this one well, there'll be more of them."
+
+*page_break Walk back to the village…
+*goto sh_leave_village
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment COUNTS AND RESETS
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment Level-up pool: turned, exposed and close count. Taking the gold crown doesn't.
+*comment replay-ok: refresh_quests_finished rebuilds the count from flags on every call.
+*label count_finished_show_of_hands
+*if (bc_sh_success)
+  *set quests_finished (quests_finished + 1)
+*return
+
+*comment dev_hub.txt: puts the quest back to the start.
+*label dev_reset_show_of_hands
+*set bc_sh_stage 0
+*set bc_sh_ending "none"
+*set bc_sh_success false
+*set bc_sh_live false
+*set bc_sh_visit_live false
+*set bc_sh_declined false
+*set bc_sh_day 0
+*set bc_sh_visit false
+*set met_emmet_rowe false
+*set met_sefton_strickland false
+*set bc_sh_lane_tried false
+*set bc_sh_yard_tried false
+*set bc_sh_book_tried false
+*set bc_sh_clue_lane false
+*set bc_sh_clue_yard false
+*set bc_sh_clue_book false
+*set bc_sh_eggs false
+*set bc_sh_paper false
+*set bc_sh_try ""
+*set bc_sh_fight "none"
+*set bc_sh_wenna false
+*set bc_sh_talked false
+*set bc_sh_bought false
+*set bc_sh_paid false
+*script stats.heroic_awarded = String(stats.heroic_awarded || "").split(/\s+/).filter(function (id) { return id && id !== "show_of_hands"; }).join(" ");
+*set wait_lock_reason ""
+*return

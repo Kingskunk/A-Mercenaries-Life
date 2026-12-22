@@ -191,17 +191,21 @@ A button is measured as the player sees it: tags removed, each `@{...}` counted 
 * **Cut, don't abbreviate.** Drop the second clause, the adjective, or a detail the page already showed. Never shorten a word to "w/" or similar.
 * **Check it:** `node tools/lint_choice_length.js <file>` (it runs in `tools/lint_all.js`). `WRAPS` lines must be fixed; `long` lines are advisory.
 
-## 13. Page Breaks: Use One for a Beat, Never for an Exit
+## 13. Page Breaks: Use One for a Move, Never for an Exit
 
-A `*page_break` makes the player click once to read on. That click has to buy something. The designer's ruling (2026-12-05):
+A `*page_break` makes the player click once to read on. That click has to buy something. The designer's ruling (2026-12-05, tightened 2026-12-22):
 
 **Break when:**
 
 * **Time or place jumps.** The walk out to the hedge, a night passing, the road to the next town. The new page opens where the player has arrived, under its place title (section 11).
 * **A fight or a dice check is next.** Let the build-up finish on its own page, then the button opens the fight or the roll: `*page_break Defend yourself…`.
-* **A reveal needs its own beat.** The body behind the table, the name inside the helmet. End the page on the line that lands, and put what follows on the next page.
-* **The page runs long.** At about 250 to 300 words, or more than four paragraphs, break where the scene pauses on its own.
 * **The game needs it.** Two clock advances on one page, a coin, item or flag change before a shared label, or an enemy's extra attack each need a break between them (GAMEPLAY_MECHANICS_RULES.md, Refresh/Replay Safety).
+
+**Give two or three choices instead of a break when the scene stays where it is:**
+
+* **A reveal needs its own beat,** or **the page runs long** (about 250 to 300 words, or more than four paragraphs). End the page on the line that lands, or where the scene pauses, and let the player react: `"You knew he didn't understand it."`, `"What if I pull your stakes out?"`, `Look at Wenna.`
+* **Each choice has its own short result,** then they all lead on to the same page. They need no roll and no reward. Anything the player must know goes before the choices or after they rejoin, never in just one of them.
+* **A plain move gets one button.** Never offer three ways to say "go back to the village".
 
 **Don't break for:**
 
@@ -212,7 +216,7 @@ A `*page_break` makes the player click once to read on. That click has to buy so
 
 **The button** names what the player does next. Start with a verb and end with "…": `Approach the hawthorn hedge…`, `Walk back to Durnell Yard…`. Never a bare `Continue…` or `Back…`.
 
-**Check it:** `node tools/lint_page_break.js <file>` (it runs in `tools/lint_all.js`). It warns about a break that ends a page of under 40 words when the next page is not a new place, a fight or a roll, and about a `Continue…` or `Back…` button. The warnings are advisory: a short page can still be a true beat. A break that should stay carries `*comment page-break: ok <why>` on the line above it.
+**Check it:** `node tools/lint_page_break.js <file>` (it runs in `tools/lint_all.js`). It warns about a break that ends a page of under 40 words when the next page is not a new place, a fight or a roll, and about a `Continue…` or `Back…` button. The warnings are advisory, and it can't see a long page that breaks without moving: check those by eye. A break that should stay carries `*comment page-break: ok <why>` on the line above it.
 
 ## 14. Profanity & Oaths: Tiers and When to Use Them
 

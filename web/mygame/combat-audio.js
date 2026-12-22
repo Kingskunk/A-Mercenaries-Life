@@ -6,7 +6,7 @@
     "axe woman": "f", "crossbow woman": "f", "brigand boy": "m", "broad brigand": "m",
     "lyra": "f",
     "giles stroud": "m", "bailiff kelm": "m", "bronner trent": "m", "joss grell": "m",
-    "martin crake": "m", "sefton rook": "m", "sabine kess": "f", "alyndra": "f", "ilyra": "f",
+    "martin crake": "m", "driver": "m", "sefton rook": "m", "sabine kess": "f", "alyndra": "f", "ilyra": "f",
     "kark": "m", "cade": "m", "lyle hurst": "m", "nolan hurst": "m", "daven marsh": "m",
     "soren": "m", "overseer berek": "m", "thistle": "m", "titch": "m"
   };

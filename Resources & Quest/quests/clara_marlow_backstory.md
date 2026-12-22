@@ -31,7 +31,7 @@ The gate in code is `cm_trysts >= 4`. That counter goes up at most once a week, 
 - **Edda Roan** (Workshops' Lane): Clara admires her, a woman with her own counter and her own terms.
 - **Loran:** earnest and stiff; he writes like he's carving. **Callum Mercer:** sings well and listens badly.
 - **The Factor's Hall:** they buy freight by the wagonload and undercut the store, but she grants that their scale is honest.
-- **Sefton Marlowe:** no relation. She is tired of being asked, and says he buys land the way other men buy candles, by the dozen.
+- **Sefton Strickland:** she says he buys land the way other men buy candles, by the dozen.
 
 ## Habits (to colour the talk)
 

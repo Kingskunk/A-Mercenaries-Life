@@ -1,0 +1,1272 @@
+{
+  "title": "Show of Hands · Barleycross",
+  "cards": [
+    {
+      "id": "story",
+      "x": 35,
+      "y": 60,
+      "w": 400,
+      "title": "What this quest is about",
+      "text": "A rich man tries to take over a village by buying the one job in it that nobody wants.\n**Wenna Hart** has run Barleycross for years and is worn out. **Emmet Rowe**, a neighbour, says he'll do the job and wipe out everyone's seed debt. She hires the player to find out who is paying for that promise.\nIt is **Sefton Strickland**, and what he wants is the pasture.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "pasture_what",
+      "x": 485,
+      "y": 60,
+      "w": 400,
+      "title": "What the pasture is",
+      "text": "The big grazing field by the brook. It belongs to the whole village, so any family can keep its animals there for free. Most of them haven't enough land to feed a cow any other way.\nNobody can buy it from its owner, because it has no single owner. **The village head can put it up for sale.** That's why Strickland needs the job filled by someone who owes him money.\nPeople in this quest say **\"the pasture\"**, never \"the common\".",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "point",
+      "x": 935,
+      "y": 60,
+      "w": 400,
+      "title": "What it is trying to say",
+      "text": "A thankless job matters because of who gets it when good people are too tired to do it.\nWenna starts the day joking that nobody else would have it. In the best ending she says out loud that she wants it, and she stops doing it alone.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "player_does",
+      "x": 1385,
+      "y": 60,
+      "w": 400,
+      "title": "What the player does",
+      "text": "1. Asks around the village.\n2. Finds Strickland at the pasture and learns his plan.\n3. Decides what happens to Emmet, a decent man who signed something he didn't understand.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "gate",
+      "x": 710,
+      "y": 416,
+      "w": 400,
+      "title": "01   When it starts",
+      "text": "The Barleycross notice post, **Morning or Midday**. Any level. Needs a Contractor's Insignia that is good with the Gilded Scales (`cr_can`).\n**The notice is hidden while:**\n- the farm sale is running: `pf_stage` is offered or agreed\n- the strip is in dispute: `bs_stage` is told or disputed\n- Harvest Home is on: 26 to 30 Scorpio\nOtherwise it stays up until the player takes it. In severe weather Wenna says to come back when people can walk to the Hall.\nHook lives in `notice_board.txt`, `nb_read`.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_check"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_stage",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "x": 710,
+      "y": 763,
+      "w": 400,
+      "title": "02   The notice",
+      "text": "In a small round hand: *\"WANTED: someone nosy, for one day. Five silver. I won't tell you what I hope you find. Ask for Wenna Hart at the Hall.\"*\n**Take it, or leave it on the post.**",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/radiant/notice_board.txt",
+          "label": "nb_read"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_notice"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "x": 710,
+      "y": 991,
+      "w": 400,
+      "title": "03   \"Who's paying for it?\"",
+      "text": "Wenna's bench. The village votes at dusk: one hand for each household. She has put it off twice and won't do it a third time.\nEmmet Rowe says he'll clear every family's seed debt if they pick him. He's as poor as anyone here. She can't ask where the money is coming from without looking like a sore loser.\nShe also mentions a man in a good coat who has been down at the pasture all morning, and explains what the pasture is.\n**Three replies to Wenna, all leading on.** Then take the job, or say no. The day is contained from a yes.\n**Ways in differ:** if `pf_owned`, half a farm gives the player a right to ask. If `met_osmund`, the player guesses Strickland and she can't prove it. If `pf_stage` is sold, she brings up Pellam's without a name.\nThe player has always met her by now, because the post is reached from the Hall's menu.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_job"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_job"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_stage",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "no",
+      "x": 1385,
+      "y": 991,
+      "w": 400,
+      "title": "Say no",
+      "text": "No time passes and nothing is lost. The notice stays on the post, and Wenna puts the vote off again.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_no"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_no"
+        }
+      ]
+    },
+    {
+      "id": "asking",
+      "x": 710,
+      "y": 1524,
+      "w": 400,
+      "title": "04   A day to find out",
+      "text": "The player walks between the village, Emmet's yard, the Hall and the pasture. Each lead takes an hour.\n**None is required.** Two or more clues give advantage on the last roll. A failed lead gives nothing and closes.\nThe pasture is always open, and going there ends the asking. The button says so.\n`wait_lock_reason` is set here: the vote is tonight.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_hub"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_hub"
+        }
+      ]
+    },
+    {
+      "id": "lane",
+      "x": 35,
+      "y": 1814,
+      "w": 400,
+      "title": "Lead A   •   The village   •   1 hour",
+      "text": "People selling things at their gates. Everyone likes Emmet, and says so.\n**Persuasion or Perception DC 12.** Buying a basket of eggs first (3 copper, a real item) makes the Persuasion DC 10.\nSuccess: Emmet gave every house a new silver mark \"for luck\", forty-one of them.\nFailure: a woman guesses that Wenna sent the player and will only talk about eggs, or there's nothing odd to see.\nIf `pf_winter` is dear, one line of coolness. The DC doesn't change.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_lane"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_lane"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_clue_lane",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "x": 710,
+      "y": 1814,
+      "w": 400,
+      "title": "Lead B   •   Emmet's yard   •   1 hour",
+      "text": "**Emmet Rowe** is trying to lift a new beam into his cowshed. He is warm, funny and easy to like. A fine young ox, **Biscuit**, is tied to the fence.\n**Athletics DC 12** to lift the beam with him, or **Insight DC 12** to watch him talk.\nSuccess: a friend in Timbermouth lent him the money. There's a paper, and he goes red when asked what it says.\nFailure: he thanks the player for stopping by and gets back to work.\nSets `met_emmet_rowe` either way.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_yard"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_yard"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_clue_yard",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "x": 1385,
+      "y": 1814,
+      "w": 400,
+      "title": "Lead C   •   The seed book in the Hall   •   1 hour",
+      "text": "The Hall is empty by day and the book is on the shelf by the board.\n**Investigation or History DC 12.**\nSuccess: page after page of debts are struck out in Wenna's hand, and beside each one she has paid the village chest herself. The payments stop this spring. She has nothing left.\nFailure: columns of names and bushels.\nMerel's debt is never shown struck out.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_book"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_book"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_clue_book",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "x": 710,
+      "y": 2253,
+      "w": 400,
+      "title": "05   Stakes in the grass   •   30 min",
+      "text": "New wooden stakes run in a line right across the pasture, straight through the grazing sheep. A composed man in a dark red coat stands by a two-wheeled cart with a leather case on the seat. His driver is feeding the horse.\n**Three ways to learn more, one try. Or walk up and ask him.**",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_pasture"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_pasture"
+        }
+      ]
+    },
+    {
+      "id": "stage_pasture",
+      "x": 1610,
+      "y": 2253,
+      "w": 400,
+      "title": "Stage card   •   The pasture",
+      "text": "Low ground by the brook, with willows, a hurdle fence and a line of stakes. The cart stands on the track. The village hay field, **Long Meadow**, is in plain view across the brook.\nExits: the track back to the village.\n**Strickland** stands on the near side of the cart, unarmed. **The driver**, a thick-necked half-orc, is at the horse's head with a short mace through his belt. The leather case is on the seat.\nHead count: the player, Strickland, the driver.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_pasture"
+        }
+      ]
+    },
+    {
+      "id": "hedge",
+      "x": 35,
+      "y": 2543,
+      "w": 400,
+      "title": "05A   Go round by the willows",
+      "text": "**Stealth DC 13.** Come up behind the cart and take the paper out of the case.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_hedge_pass"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_hedge_pass"
+        }
+      ]
+    },
+    {
+      "id": "bluff",
+      "x": 485,
+      "y": 2543,
+      "w": 400,
+      "title": "05B   \"Emmet sent me\"",
+      "text": "**Deception DC 13.** Tell the driver that Emmet wants one more look at what he signed.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_bluff_pass"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_bluff_pass"
+        }
+      ]
+    },
+    {
+      "id": "hand",
+      "x": 935,
+      "y": 2543,
+      "w": 400,
+      "title": "05C   Use magic",
+      "text": "**Mage Hand:** lift the paper out of the case from behind the willows, **Arcana DC 13**. Uses `dg_spell_source`.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_hand_pass"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_hand_pass"
+        }
+      ]
+    },
+    {
+      "id": "walkup",
+      "x": 1385,
+      "y": 2543,
+      "w": 400,
+      "title": "05D   Walk up and ask   •   no roll",
+      "text": "He is happy to be asked. The player gets his plan from his own mouth, but no paper.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_walkup"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_walkup"
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "x": 260,
+      "y": 2730,
+      "w": 400,
+      "title": "06A   The loan paper",
+      "text": "Strickland lent Emmet **8 gold**. If Emmet becomes head, he must put the pasture up for sale, and the seed debts are to be paid **out of that sale**. If he doesn't, he owes it all back at once.\nStrickland has come round the cart. He doesn't ask for it back: *\"Keep it. He has the other one.\"*\n**Ways in differ:** willows, bluff, magic, or won in the fight.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_paper"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_paper"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_paper",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "caught",
+      "x": 935,
+      "y": 2730,
+      "w": 400,
+      "title": "06B   The driver catches you",
+      "text": "He gets hold of the player's arm.\n- **Let go of the paper.** No paper.\n- **Hit him.** A fistfight, never to the death. Win and keep the paper. Lose and end up in the brook without it.\nStrickland watches and calls him off afterward.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_caught"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_caught"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_fought",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "offer",
+      "x": 710,
+      "y": 3019,
+      "w": 400,
+      "title": "07   Strickland's offer",
+      "text": "He gives his name and says the plan plainly, because he doesn't think it matters who knows: *\"By tomorrow, this village sells me a field, or a farmer owes me more than he can pay.\"*\nHe offers **1 gold** if the player tells Wenna there was nothing to find.\n**Three replies to him, all leading on.** Then take the gold, or turn him down. The button for taking it says it means lying to Wenna.\n**Ways in differ:** walked up, holding the paper, or wet or bruised after the fight. If `bs_stage` is won or lost, he has heard about the player from Tredge.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_offer"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_strickland"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_offer"
+        },
+        {
+          "type": "flag",
+          "name": "met_sefton_strickland",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "bench",
+      "x": 710,
+      "y": 3475,
+      "w": 400,
+      "title": "08   Back at Wenna's bench",
+      "text": "The player tells her all of it. She laughs, and then she stops. She had been looking forward to losing.\n**Press her or leave it. Insight or Persuasion DC 12:** does she want this job or not?\nSuccess: *\"Damn it. I do want it.\"* She'll stand with the player, which gives advantage on the last roll.\nFailure: she says it's a book and a bench, and spills her pipe.\n**Ways in differ:** with or without the paper, and wet if the fight was lost. With `bc_sh_clue_book`, the player can say he has seen what she paid.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_bench"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_bench"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_wenna",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lie",
+      "x": 1610,
+      "y": 3475,
+      "w": 400,
+      "title": "Lie to Wenna",
+      "text": "Only after taking the gold. The player says there was nothing to find: a poor man with a generous friend.\nShe looks relieved, and that's the worst of it. Straight on to the vote.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_lie"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_lie"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_bought",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "how",
+      "x": 710,
+      "y": 3844,
+      "w": 400,
+      "title": "09   Two ways to use it",
+      "text": "Emmet is alone in his yard, putting on a clean shirt for the vote. The bell hasn't rung yet.\n**Tell him in private, or say it in front of everyone.** This is the choice the quest is about: spare him, or be sure the village hears it.\n**One roll decides.** Advantage with two or more clues, or with Wenna's help.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_how"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_how"
+        }
+      ]
+    },
+    {
+      "id": "private",
+      "x": 260,
+      "y": 4130,
+      "w": 400,
+      "title": "10A   Tell Emmet first",
+      "text": "He has his own copy, so the paper isn't needed. He can hardly read it, and he has told nobody.\n**One of these, DC 13:**\n- **Persuasion:** he can still be the one who tells them.\n- **Investigation:** go through it with him line by line.\n- **Intimidation:** he tells them, or the player will.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_private"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_private"
+        }
+      ]
+    },
+    {
+      "id": "public",
+      "x": 1160,
+      "y": 4130,
+      "w": 400,
+      "title": "10B   Say it in the Hall",
+      "text": "The benches are full and Emmet is on his feet.\n**One of these, DC 13:**\n- **Persuasion:** ask who gave them the silver, and why.\n- **Performance:** read it out so the back bench hears.\n- **Intimidation:** dare Emmet to show them his copy.\n**Ways in differ:** without the paper, the player calls for Emmet's.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_public"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_public"
+        }
+      ]
+    },
+    {
+      "id": "stage_hall",
+      "x": 1835,
+      "y": 4130,
+      "w": 400,
+      "title": "Stage card   •   The Hall at dusk",
+      "text": "One long room, lamps lit, a fire in the hearth. Benches down both sides and one trestle at the end with the seed book on it. The bell hangs over the door.\nExit: the door to the common.\n**Wenna** is behind the trestle. **Emmet** is on the front bench until he stands. One person from each household, on the benches.\nIf `pf_owned`, **Merel** is there and puts her hand up for Wenna. **Strickland** never comes in: his cart waits across the common.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_public"
+        }
+      ]
+    },
+    {
+      "id": "turned",
+      "x": 35,
+      "y": 4490,
+      "w": 400,
+      "title": "A   He tells them himself   •   `turned`",
+      "text": "Emmet reads the paper out, badly, with Wenna helping on the hard words. Then he steps down.\nOne household after another puts its silver mark back on the trestle. With the ox returned, that pays off the loan.\nWenna is voted in with every hand up. She says she wants the job, and gives Emmet the seed book to run with her.\n**Player:** 5 silver, +1 Heroic Inspiration. Counts toward levelling up.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_turned"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_turned"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_ending",
+          "value": "turned"
+        }
+      ]
+    },
+    {
+      "id": "exposed",
+      "x": 485,
+      "y": 4490,
+      "w": 400,
+      "title": "B   Everyone hears it   •   `exposed`",
+      "text": "The village turns on Emmet in front of his neighbours. He says he didn't know, and only some of them believe him.\nHe goes home before the vote. Wenna wins easily and takes no pleasure in it. Strickland's driver leads the ox away that night, and Emmet works off the rest. **He keeps his farm:** Wenna dares Strickland to come and ask the whole Hall for it.\n**Player:** 5 silver. Counts toward levelling up.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_exposed"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_exposed"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_ending",
+          "value": "exposed"
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "x": 935,
+      "y": 4490,
+      "w": 400,
+      "title": "C   Three hands   •   `close`",
+      "text": "Half the Hall thinks the player was hired to blacken a good man's name. Wenna wins by three hands.\nThe chest is empty and people still need seed, so she lets **Long Meadow** to Strickland for coin. The pasture is safe. **Emmet can't pay, so he loses his farm and the ox.** Wenna says so.\n**Player:** 3 silver. Counts toward levelling up.\n**Ways in differ:** Emmet threw the player out of his yard, or the Hall shouted the player down.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_close"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_close"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_ending",
+          "value": "close"
+        }
+      ]
+    },
+    {
+      "id": "bought",
+      "x": 1385,
+      "y": 4490,
+      "w": 400,
+      "title": "D   You said nothing   •   `bought`",
+      "text": "Nobody mentions Strickland. Wenna wins by three hands, only because people are used to her. The chest is empty, and she lets him have **Long Meadow**.\nNobody ever finds out what the player knew. **Emmet loses his farm and the ox too**, and still thinks the man is his friend. The player only learns this on the later visit.\n**Player:** 1 gold from Strickland, and 3 silver from Wenna, who thanks him. No credit toward levelling up.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_bought"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_bought"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_ending",
+          "value": "bought"
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "x": 710,
+      "y": 4819,
+      "w": 400,
+      "title": "11   What changes afterward",
+      "text": "- **The Hall:** `turned`: Emmet sits with Wenna by day, bent over the seed book. Other endings: she is on her bench alone.\n- **The village page:** `close` and `bought`: a new fence round Long Meadow across the brook, and the button for card 12.\n- **The pasture:** the stakes are gone, and nothing else about it changes.\n- **Wenna's lorebook page:** one paragraph for each ending, holding only what the village knows.\nAll endings clear `wait_lock_reason` and save `bc_sh_day`.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/green.txt",
+          "label": "bc_hall"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_day"
+        }
+      ]
+    },
+    {
+      "id": "later",
+      "x": 1385,
+      "y": 4819,
+      "w": 400,
+      "title": "12   The new fence   •   `close` and `bought`",
+      "text": "A few days later, Emmet is putting up Strickland's fence round **Long Meadow**. The farm and the ox are gone. He rents his own house.\n- **`close`:** he has had the paper read to him, and knows the player told the truth. He doesn't want to talk. Help with the rail, or leave him.\n- **`bought`:** he's cheerful and grateful to Strickland. The player can ask who read him the paper, or praise the fence.\n**Shows once**, by day, three days or more after the vote, never in severe weather. Hidden whenever the notice is hidden. No reward.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_later_close"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_later_close"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/show_of_hands.md",
+          "section": "sh_later_bought"
+        },
+        {
+          "type": "flag",
+          "name": "bc_sh_visit",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "farm_never",
+      "x": 35,
+      "y": 5285,
+      "w": 400,
+      "title": "Three things no ending does",
+      "text": "- **Fence or sell the pasture.** The farm's sheep, geese and grazing lease depend on it.\n- **Clear the seed debts.** Merel's 5 gold debt is part of the farm's price.\n- **Remove Wenna.** The farm deal, the hearing, the grazing lease, the hard winter and Harvest Home all need her.\nNo farm variable is ever written by this quest.\n**Emmet's farm** is on the north road. Pellam's is south of the common.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "farm_order",
+      "x": 485,
+      "y": 5285,
+      "w": 400,
+      "title": "Which order it's played in",
+      "text": "- **Before the farm:** the player learns what Strickland is like before he comes for Merel's land.\n- **Strip won:** the village's custom beat him, so he goes after the person who rules on custom.\n- **Strip lost:** he got one field and wants more.\n- **Farm sold:** Wenna says he has Pellam's already.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "farm_lines",
+      "x": 935,
+      "y": 5285,
+      "w": 400,
+      "title": "Lines to add if this came first",
+      "text": "- **Farm sale** (`pellam_farm_deal.txt`): the player asks if the buyer is Strickland. Merel doesn't know, and thirty gold is thirty gold.\n- **The clerk** (`bs_clerk`): the player already knows his master's name.\n- **The hearing** (`bs_hearing`): Wenna says she'd love to rule against Strickland, so she needs a proper reason. DCs stay as they are.\n- **Losing the hearing** (`bs_lost_ruling`): after `close` or `bought`, Tredge can't say his master \"has no use for a strip six miles from his door\". He says he has land enough here to look after. Still 1 gold a year.\nEach reads `bc_sh_ending`.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/pellam_boundary_stone.txt",
+          "label": "bs_lost_ruling"
+        }
+      ]
+    },
+    {
+      "id": "farm_chest",
+      "x": 1385,
+      "y": 5285,
+      "w": 400,
+      "title": "The empty chest",
+      "text": "If the player bought Ruddock's strip (`bs_field` is owned), **6 gold went into the village chest.** Wenna has to account for it: it went on seed for the village.\nNeeded wherever the chest is called empty: `book`, `close` and `bought`.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "people",
+      "x": 35,
+      "y": 5708,
+      "w": 400,
+      "title": "Dramatis Personae",
+      "text": "**Wenna Hart** (existing), halfling: quest giver. Tired, and half hoping to lose. Won't say so.\n**Emmet Rowe** (new), human, thirties: honest and well liked. Too embarrassed to say he can't read well.\n**Sefton Strickland** (existing name, first time seen), human, early fifties: patient and polite. His portrait is already made.\n**The driver:** unnamed.\n**Merel Pellam:** in the Hall only if `pf_owned`, one line.\nAdd Emmet and Rowe to RESERVED.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "knows",
+      "x": 485,
+      "y": 5708,
+      "w": 400,
+      "title": "Who knows what",
+      "text": "- **Emmet's name and promise:** Wenna (`job`). Used everywhere after.\n- **Vote at dusk, one hand a household:** Wenna (`job`).\n- **Strickland's name:** the loan paper (`paper`) or himself (`offer`), or earlier only if `met_osmund`. Before that he is \"the man in the dark red coat\".\n- **The loan's terms:** `paper` or `offer`. Every route has one.\n- **The silver marks:** `lane` only. `turned` and `public` need a line that explains them to a player who missed it.\n- **Emmet can't read well:** hinted in `yard`, plain in `private`, `turned` and `exposed`.\n- **Wenna's own payments:** `book` only.\n- **That she wanted to lose:** `bench`.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "away",
+      "x": 935,
+      "y": 5708,
+      "w": 400,
+      "title": "People and things off the page",
+      "text": "- **Strickland:** never enters the Hall. His cart leaves after the vote.\n- **The paper:** with the player if taken. A story flag, never an inventory item.\n- **The ox:** back to Strickland in `turned` and `exposed`. Taken with the farm in `close` and `bought`.\n- **Osmund Tredge:** not in this quest. The Boundary Stone introduces him.\n- **Wenna's father:** not mentioned. His death is the clue that breaks the forged paper there.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "money",
+      "x": 1385,
+      "y": 5708,
+      "w": 400,
+      "title": "Money",
+      "text": "- Strickland's loan: **8 gold**. About half bought the ox, and forty-one silver marks went to forty-one households.\n- **If Emmet loses:** all 8 is due the next day, or his farm is Strickland's. The paper says so, and so does Strickland (`offer`).\n- Strickland's bribe: **1 gold**.\n- Wenna's fee: **5 silver**, or 3 when it goes badly. It's her own money.\n- **The contract:** taken with the Insignia at the yes (`job`). Wenna closes it with a quartz bead when she pays, in **all four endings**, one Scales job each. In `bought` she closes it because she believes the lie.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/barleycross/show_of_hands.txt",
+          "label": "sh_turned_pay"
+        }
+      ]
+    },
+    {
+      "id": "art",
+      "x": 35,
+      "y": 6075,
+      "w": 400,
+      "title": "Backdrops   •   no new pictures",
+      "text": "`generic_village_gathering_hall`: bench, book, vote.\n`village_green`: the village, Emmet's yard.\n`generic_village_pasture`: the pasture, the new fence.\nAll have day and night versions. Needs `scenery_subplace` rules in `scenery.js`.\n**One new portrait:** Emmet Rowe.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "log_entry",
+      "x": 485,
+      "y": 6075,
+      "w": 400,
+      "title": "Quest log   •   spoiler-free",
+      "text": "**Show of Hands**, Barleycross, from Wenna Hart.\nGoal at first: find out who is paying for Emmet Rowe's promise before the village votes at dusk.\nGoal after the pasture: tell Wenna what was found.\nClues: only the ones found. Never say Wenna hopes to lose.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "lore",
+      "x": 935,
+      "y": 6075,
+      "w": 400,
+      "title": "Lorebook",
+      "text": "**New:** Emmet Rowe, opened by `met_emmet_rowe`, or as a name only from `job`.\n**Strickland:** his page now opens from either quest. The part about Ruddock's strip shows only once `met_osmund` is true.\n**Wenna and Barleycross:** see card 11.\n`bought` records what the player knows, never what the village knows.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "build",
+      "x": 1385,
+      "y": 6075,
+      "w": 400,
+      "title": "Build and tests",
+      "text": "One new scene, `timbermouth/barleycross/show_of_hands.txt`, plus `count_finished_show_of_hands`.\nThe clock is moved to dusk at the vote if it's earlier. Rolls, coin and Inspiration happen once on refresh.\n**Play scripts:** all four endings, saying no, no clues, fight won and lost, no paper into both last rolls, both later visits.\n**Farm scripts:** the notice hidden in each blocked state, and shown again after; quest first, then the farm sale and the hearing; quest with the strip owned; quest with the farm sold.",
+      "status": "built",
+      "full": true,
+      "links": []
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_gate_notice",
+      "from": "gate",
+      "to": "notice",
+      "label": "on the post",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_notice_job",
+      "from": "notice",
+      "to": "job",
+      "label": "take it",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_job_asking",
+      "from": "job",
+      "to": "asking",
+      "label": "take the job",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_job_no",
+      "from": "job",
+      "to": "no",
+      "label": "say no",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_asking_lane",
+      "from": "asking",
+      "to": "lane",
+      "label": "the village",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_asking_yard",
+      "from": "asking",
+      "to": "yard",
+      "label": "Emmet's yard",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_asking_book",
+      "from": "asking",
+      "to": "book",
+      "label": "the Hall",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_asking_stakes",
+      "from": "asking",
+      "to": "stakes",
+      "label": "go to the pasture",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_stakes_hedge",
+      "from": "stakes",
+      "to": "hedge",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_stakes_bluff",
+      "from": "stakes",
+      "to": "bluff",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_stakes_hand",
+      "from": "stakes",
+      "to": "hand",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_stakes_walkup",
+      "from": "stakes",
+      "to": "walkup",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hedge_paper",
+      "from": "hedge",
+      "to": "paper",
+      "label": "success",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hedge_caught",
+      "from": "hedge",
+      "to": "caught",
+      "label": "failure",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_bluff_paper",
+      "from": "bluff",
+      "to": "paper",
+      "label": "success",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bluff_caught",
+      "from": "bluff",
+      "to": "caught",
+      "label": "failure",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_hand_paper",
+      "from": "hand",
+      "to": "paper",
+      "label": "success",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hand_caught",
+      "from": "hand",
+      "to": "caught",
+      "label": "failure",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_walkup_offer",
+      "from": "walkup",
+      "to": "offer",
+      "label": "he tells you",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_paper_offer",
+      "from": "paper",
+      "to": "offer",
+      "label": "he finds you with it",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_caught_paper",
+      "from": "caught",
+      "to": "paper",
+      "label": "win the fight",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_caught_offer",
+      "from": "caught",
+      "to": "offer",
+      "label": "no paper",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_offer_bench",
+      "from": "offer",
+      "to": "bench",
+      "label": "turn him down",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_offer_lie",
+      "from": "offer",
+      "to": "lie",
+      "label": "take the gold",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_bench_how",
+      "from": "bench",
+      "to": "how",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_how_private",
+      "from": "how",
+      "to": "private",
+      "label": "tell him alone",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_how_public",
+      "from": "how",
+      "to": "public",
+      "label": "tell everyone",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_private_turned",
+      "from": "private",
+      "to": "turned",
+      "label": "success",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_private_close",
+      "from": "private",
+      "to": "close",
+      "label": "failure",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_public_exposed",
+      "from": "public",
+      "to": "exposed",
+      "label": "success",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_public_close",
+      "from": "public",
+      "to": "close",
+      "label": "failure",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_lie_bought",
+      "from": "lie",
+      "to": "bought",
+      "label": "the vote",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_turned_after",
+      "from": "turned",
+      "to": "after",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_exposed_after",
+      "from": "exposed",
+      "to": "after",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_close_after",
+      "from": "close",
+      "to": "after",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bought_after",
+      "from": "bought",
+      "to": "after",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_after_later",
+      "from": "after",
+      "to": "later",
+      "label": "a few days on",
+      "dashed": true,
+      "dir": "to"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_story",
+      "x": 0,
+      "y": 0,
+      "w": 2270,
+      "h": 306,
+      "title": "The story in short",
+      "color": "#c8c0b0"
+    },
+    {
+      "id": "frame_hook",
+      "x": 0,
+      "y": 356,
+      "w": 2270,
+      "h": 1058,
+      "title": "I   •   The notice post and the Hall bench   /   Wenna hires you",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_ask",
+      "x": 0,
+      "y": 1464,
+      "w": 2270,
+      "h": 679,
+      "title": "II   •   Around Barleycross   /   Three places to ask, any order, one try each",
+      "color": "#8daa6a"
+    },
+    {
+      "id": "frame_pasture",
+      "x": 0,
+      "y": 2193,
+      "w": 2270,
+      "h": 1172,
+      "title": "III   •   The pasture   /   Strickland",
+      "color": "#77b6c7"
+    },
+    {
+      "id": "frame_choice",
+      "x": 0,
+      "y": 3415,
+      "w": 2270,
+      "h": 965,
+      "title": "IV   •   Before the bell   /   What do you do with the truth?",
+      "color": "#dd9264"
+    },
+    {
+      "id": "frame_ends",
+      "x": 0,
+      "y": 4430,
+      "w": 2270,
+      "h": 745,
+      "title": "V   •   The vote   /   Four endings   /   Wenna keeps the job in all of them",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_farm",
+      "x": 0,
+      "y": 5225,
+      "w": 2270,
+      "h": 373,
+      "title": "VI   •   Keeping the Pellam farm safe",
+      "color": "#e08fb8"
+    },
+    {
+      "id": "frame_notes",
+      "x": 0,
+      "y": 5648,
+      "w": 2270,
+      "h": 695,
+      "title": "Planning notes   •   About 22 pages, 11 to 14 in one run",
+      "color": "#8aa4c8"
+    }
+  ]
+}

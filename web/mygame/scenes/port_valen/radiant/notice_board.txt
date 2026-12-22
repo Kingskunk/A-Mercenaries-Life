@@ -39,7 +39,10 @@
   *set nb_rv_tunnel_open true
 *temp nb_bell_open ((cr_origin = "fm") and (fm_bell_stage = 0))
 *temp nb_ht_doors_open ((cr_origin = "ht") and ((ht_od_stage = "") and (character_level >= 2)))
-*temp nb_any_quest ((((((((nb_peddler_open) or (nb_forge_open)) or (nb_mare_open)) or (nb_rv_tunnel_open)) or (nb_farm_sale_open)) or (nb_casks_open)) or (nb_bell_open)) or (nb_ht_doors_open))
+*comment SHOW OF HANDS (timbermouth/barleycross/show_of_hands.txt sh_check): Wenna Hart's notice on the Barleycross post, Morning and Midday, until it is taken.
+*gosub_scene timbermouth/barleycross/show_of_hands sh_check
+*temp nb_hands_open ((cr_origin = "fv") and (bc_sh_live))
+*temp nb_any_quest (((((((((nb_hands_open) or (nb_peddler_open)) or (nb_forge_open)) or (nb_mare_open)) or (nb_rv_tunnel_open)) or (nb_farm_sale_open)) or (nb_casks_open)) or (nb_bell_open)) or (nb_ht_doors_open))
 *temp cr_lot_here false
 *if (((((cr_origin = "lg") or (cr_origin = "ht")) or (cr_origin = "hk")) or ((cr_origin = "tm") or (cr_origin = "af"))) and (cr_lot_link))
   *set cr_lot_here true
@@ -126,6 +129,11 @@
 
   [i]"FOR SALE. The Pellam farm at the end of the Lane: house and byre under one roof, the strip of field behind it, and grazing on the common. Ask at the house. M. Pellam."[/i]
 
+*if (nb_hands_open)
+  One of the scraps on the post is newer than the rest. It's written in a small round hand.
+
+  [i]"WANTED: someone nosy, for one day. Five silver marks. I won't tell you what I hope you find. Ask for Wenna Hart at the Hall."[/i]
+
 *if (nb_forge_open)
   A folded sheet is pinned beside the knotted cords with a heavy iron nail, written in thick, square ink:
 
@@ -192,6 +200,12 @@
   *if ((nb_peddler_open) and (not(cr_can)))
     # Take Merel Pellam's missing-gatherer job.
       *goto_scene timbermouth/barleycross/overdue_peddler pd_need
+  *if ((nb_hands_open) and (cr_can))
+    # Take Wenna Hart's notice down and bring it to her.
+      *goto_scene timbermouth/barleycross/show_of_hands sh_job
+  *if ((nb_hands_open) and (not(cr_can)))
+    # Take Wenna Hart's notice down.
+      *goto_scene timbermouth/barleycross/show_of_hands sh_need
   *if ((nb_mare_open) and (cr_can))
     # Press your insignia to the stray-mare notice and take the job.
       *goto_scene Langston/broadmead/bolted_mare bm_mare_notice_take

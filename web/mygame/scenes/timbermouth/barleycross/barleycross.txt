@@ -35,6 +35,11 @@
   *set bc_seen true
 *gosub bc_sky
 *gosub bc_street
+*comment SHOW OF HANDS (show_of_hands.txt): the later visit to Long Meadow, once, by day, three days or more after the close and bought endings.
+*gosub_scene timbermouth/barleycross/show_of_hands sh_check
+*if (bc_sh_visit_live)
+
+  Past the last houses to the south, somebody is hammering. A line of new fence rails shows pale along the far side of the brook.
 
 *comment BUTTON FORMAT, as the Port Valen and Timbermouth hubs: destination first, bold, then a flavour that does not list stock, then [~N min].
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
@@ -51,6 +56,11 @@
   *if (weather_severity >= 3)
     # [b]The Common Pasture[/b]: too dangerous in this weather.
       *goto bc_closed_pasture
+  *if (bc_sh_visit_live)
+    # [b]Long Meadow[/b]: see who's working on the new fence. [~10 min]
+      *if (bc_sh_ending = "bought")
+        *goto_scene timbermouth/barleycross/show_of_hands sh_later_bought
+      *goto_scene timbermouth/barleycross/show_of_hands sh_later_close
   # [b]The farm road[/b]: leave the village.
     *set ow_pos "fv"
     *goto_scene overworld/overworld ow_here

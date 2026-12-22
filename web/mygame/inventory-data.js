@@ -2675,7 +2675,7 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
     commissions: { singing_tunnel: "The Singing Tunnel", the_weight_of_the_road: "The Weight of the Road",
       one_door_too_many: "One Door Too Many", sour_casks: "The Sour Casks", bolted_mare: "The Mare on the Down",
       bell_in_the_beans: "The Bell in the Beans", wolves_of_langston_chapter_6: "The Wolves of Langston",
-      burnt_smithy: "Sparks in the Holt", overdue_peddler: "Word of Aldis Pellam" }
+      burnt_smithy: "Sparks in the Holt", overdue_peddler: "Word of Aldis Pellam", show_of_hands: "Show of Hands" }
   };
   function readLedger(s) {
     return JSON.parse(s.hall_service || "{}");

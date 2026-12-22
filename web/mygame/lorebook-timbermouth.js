@@ -348,12 +348,37 @@
         return [
           "A robust, apple-cheeked halfling woman in her early fifties with curly honey-brown hair salted with silver, wearing a worn sheepskin waistcoat over an ochre skirt. She is usually found on the bench outside the Gathering Hall with a folded packet of household papers across her knee, clogs swinging, and a cold cherrywood pipe between her teeth. She says she is village head because nobody else would take it.",
           "Her division is plain: village business belongs in the Hall, while idling belongs by the pond. Both, she says, keep people busy."
-        ].concat(s.pf_winter === "fair" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Lane at the autumn price. She called it handsomely said."]
+        ].concat(s.bc_sh_ending === "turned" ? ["Emmet Rowe stood against her for village head, and then read out the paper he had signed and told the Hall not to choose him. Every hand went up for her. She told them she wanted the job, and she is teaching Emmet to keep the seed book."]
+          : s.bc_sh_ending === "exposed" ? ["Emmet Rowe stood against her for village head until you told the Hall what he had signed. Nearly every hand went up for her."]
+            : s.bc_sh_ending === "close" ? ["She beat Emmet Rowe by three votes. With no money left for seed, she let Long Meadow to Sefton Strickland for ten years."]
+              : s.bc_sh_ending === "bought" ? ["She beat Emmet Rowe by three votes, and nobody was more surprised than she was. With no money left for seed, she let Long Meadow to Sefton Strickland for ten years."] : []
+        ).concat(s.pf_winter === "fair" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Lane at the autumn price. She called it handsomely said."]
           : s.pf_winter === "lend" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and laughed out loud when you lent it to Tam Garrow."]
             : s.pf_winter === "dear" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Timbermouth carters at double instead. She said it was your right."]
               : s.pf_winter === "keep" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you kept it for the farm."] : []);
       },
-      see: ["barleycross"]
+      see: ["barleycross", "emmet_rowe"]
+    },
+    {
+      // Emmet Rowe (Show of Hands, timbermouth/barleycross/show_of_hands.txt).
+      id: "emmet_rowe", category: "people", title: "Emmet Rowe",
+      sub: "A farmer in Barleycross",
+      role: "Smallholder, the north road, Barleycross",
+      link: ["Emmet Rowe", "Emmet"],
+      tags: ["Barleycross"], aliases: ["Emmet", "Rowe", "Biscuit"],
+      unlock: function (s) { return truthy(s.met_emmet_rowe) || Number(s.bc_sh_stage) >= 1; },
+      body: function (s) {
+        var out = [(truthy(s.met_emmet_rowe) || Number(s.bc_sh_stage) >= 2)
+          ? "A big human man in his thirties, with ears that stick out and a gap in his front teeth. He " + ((s.bc_sh_ending === "close" || s.bc_sh_ending === "bought") && truthy(s.bc_sh_visit) ? "had" : "has") + " a small farm up the north road with a cowshed that keeps falling down." + (s.bc_sh_ending === "exposed" || s.bc_sh_ending === "close" ? "" : " Everybody in Barleycross likes him.")
+          : "He has a small farm up the north road from Barleycross. Wenna Hart says he would give you his last potato."];
+        if (s.bc_sh_ending === "none") out.push("He wants to be village head, and he has promised to pay off what every family owes the village for seed.");
+        else if (s.bc_sh_ending === "turned") out.push("He borrowed money from [[sefton_strickland|Sefton Strickland]] on a paper he couldn't read, and it would have sold the village's pasture. He stood up in the Hall and said so himself. The village gave him back the silver he had handed out, and it paid the debt. He helps Wenna with the seed book now, and she is teaching him to read it.");
+        else if (s.bc_sh_ending === "exposed") out.push("He borrowed money from [[sefton_strickland|Sefton Strickland]] on a paper he couldn't read, and it would have sold the village's pasture. You told the whole Hall. He still has his farm, and he is working off what he owes.");
+        else if (s.bc_sh_ending === "close") out.push("He lost the vote by three. " + (truthy(s.bc_sh_visit) ? "He couldn't pay back what he had borrowed from [[sefton_strickland|Sefton Strickland]], so his farm and his ox are Strickland's. He pays rent on the house, and works on Strickland's fences to do it." : "He owes [[sefton_strickland|Sefton Strickland]] eight gold crowns, and he hasn't got them."));
+        else if (s.bc_sh_ending === "bought") out.push("He lost the vote by three, and laughed about it. " + (truthy(s.bc_sh_visit) ? "He couldn't pay back what he had borrowed from [[sefton_strickland|Sefton Strickland]], so his farm and his ox are Strickland's. He pays rent on the house, and thinks Strickland has been very good about it." : ""));
+        return out.map(function (p) { return p.trim(); });
+      },
+      see: ["wenna_hart", "sefton_strickland", "barleycross"]
     },
     {
       id: "merel_pellam", category: "people", title: "Merel Pellam",
@@ -452,39 +477,45 @@
 
     {
       id: "osmund_tredge", category: "people", title: "Osmund Tredge",
-      sub: "Sefton Marlowe's clerk",
+      sub: "Sefton Strickland's clerk",
       role: "Clerk, Timbermouth",
       link: ["Osmund Tredge"],
-      tags: ["Barleycross", "Timbermouth"], aliases: ["Tredge", "the clerk", "Marlowe's clerk"],
+      tags: ["Barleycross", "Timbermouth"], aliases: ["Tredge", "the clerk", "Strickland's clerk"],
       unlock: "met_osmund",
       body: function (s) {
         var out = [
-          "A thin, sallow human man in his forties, clean-shaven, with dark hair combed flat over a high forehead. He wears a good coat of blue town wool and blacked boots. He clerks for Sefton Marlowe of Timbermouth, measures land with a knotted cord, and speaks in short, dry sentences, as if reading out a bill of goods."
+          "A thin, sallow human man in his forties, clean-shaven, with dark hair combed flat over a high forehead. He wears a good coat of blue town wool and blacked boots. He clerks for Sefton Strickland of Timbermouth, measures land with a knotted cord, and speaks in short, dry sentences, as if reading out a bill of goods."
         ];
         if (s.bs_stage === "won") out.push("He lost the hearing over Ruddock's strip at the Barleycross Gathering Hall, and took the news back to his master.");
-        else if (s.bs_stage === "lost") out.push("His master's paper held, and Ruddock's strip at Barleycross is Marlowe's.");
+        else if (s.bs_stage === "lost") out.push("His master's paper held, and Ruddock's strip at Barleycross is Strickland's.");
         return out;
       },
-      see: ["sefton_marlowe", "barleycross"]
+      see: ["sefton_strickland", "barleycross"]
     },
 
     {
-      id: "sefton_marlowe", category: "people", title: "Sefton Marlowe",
+      id: "sefton_strickland", category: "people", title: "Sefton Strickland",
       sub: "A Timbermouth landholder",
       role: "Landholder, Timbermouth",
-      link: ["Sefton Marlowe"],
-      tags: ["Timbermouth", "Barleycross"], aliases: ["Marlowe", "Master Marlowe"],
-      unlock: "met_osmund",
+      link: ["Sefton Strickland"],
+      tags: ["Timbermouth", "Barleycross"], aliases: ["Strickland", "Master Strickland"],
+      unlock: function (s) { return truthy(s.met_osmund) || truthy(s.met_sefton_strickland); },
       body: function (s) {
-        var out = [
-          "A landholder in Timbermouth, known in Barleycross only through his clerk, Osmund Tredge. He bought Edwy Ruddock's paper claim to his uncle Abner's strip beside the Pellam farm, and means to fence it."
-        ];
+        var out = [truthy(s.met_sefton_strickland)
+          ? "A landholder in Timbermouth, a human in his fifties with a short grey beard, very calm eyes and a dark red coat."
+          : "A landholder in Timbermouth, known in Barleycross only through his clerk, Osmund Tredge."];
+        if (truthy(s.met_sefton_strickland)) {
+          out.push("He lent Emmet Rowe eight gold crowns to stand for village head of Barleycross. If Emmet won, he had to put the common pasture up for sale. If he lost, he owed the money the next day or his farm went with it.");
+          if (s.bc_sh_ending === "close" || s.bc_sh_ending === "bought") out.push("He has Long Meadow, the village's hay field across the brook, for ten years.");
+          if (truthy(s.bc_sh_bought)) out.push("He gave you a gold crown to say there was nothing to find.");
+        }
+        if (truthy(s.met_osmund)) out.push("He bought Edwy Ruddock's paper claim to his uncle Abner's strip beside the Pellam farm" + (s.bs_stage === "won" || s.bs_stage === "lost" ? "." : ", and means to fence it."));
         if (s.bs_stage === "won") out.push("Wenna Hart ruled for the village custom, and the strip went to the Pellam farm.");
         else if (s.bs_field === "leased") out.push("The strip is his, and the Pellam farm works it on a lease of a gold crown a year.");
         else if (s.bs_stage === "lost") out.push("The strip is his, fenced, with his name burned into a board on the rail.");
         return out;
       },
-      see: ["osmund_tredge", "barleycross"]
+      see: ["osmund_tredge", "emmet_rowe", "barleycross"]
     },
 
     {

@@ -65,3 +65,22 @@ The Nine Court plan (`quests/THE_NINE_COURT_PLAN.md`, "The supply") makes the bo
 - **The item:** Bone Shard (`bone_shard`). Splinters of bone veined with violet, left when a leyline skeleton is destroyed; the name alone sets it apart from ordinary bone (the designer). The icon: `ICONS/Item/Miscellaneous_item/Alchemy/Ingredient/Divine_Bone_Shard_Item_Icon.png` (and `_Unfaded.png`).
 - **Link it into the potion system:** it is an alchemy ingredient as well as the Court's. Decide the recipes that use it (`ALCHEMY_CRAFTING_REFERENCE.md`), and whether the price changes once it has a use. **Partly done 2026-12-21 (my pick, open to change):** A Primer of Wards teaches Cold Resistance (frog slime + bone shard) and Barkskin (myrrhcap + bone shard), and Fire Resistance from frog slime + myrrhcap. Prices unchanged.
 - **The Myrrhcap goes with it** (built 2026-12-07): the Court's other ingredient. A pale mushroom glowing faint blue that weeps a black gum, harvested in the barrow's Emerald Artery (Nature DC 12, 3 or 1, once per refill); the Court renders black myrrh-gum from it. Ambrose and Tomlin buy it at 12c (my price), 0.1 lb, icon `FOOD_Glowcap_Mushroom_Unfaded_Icon.png`. It needs recipes too, likely paired with the Bone Shard.
+
+## Quest: the forger, and an end to Sefton Strickland's story
+
+Logged 2026-12-22. **Next quest after Show of Hands is built** (the designer): it is meant to bring closure to Strickland's part in the Pellam farm story and Barleycross. It is a quest, not a mechanic, and is here because there is no quest backlog file. Plan it with `prompts/quest_design_prompt.md`.
+
+**The loose end it uses.** In The Boundary Stone, the witness on Strickland's paper, Corran Hart (Wenna's father), had been dead three months when he "signed" (`bs_flaw`). Somebody in Timbermouth forged it, and nobody ever asks who.
+
+**Proposed, not agreed yet:**
+- **The start:** after both Show of Hands and The Boundary Stone. Wenna or Emmet Rowe notices something wrong with another of Strickland's papers.
+- **The middle:** the player goes to Timbermouth to find the forger, and to learn whether Strickland knew. He did. He never lies to anyone's face, but he will buy a lie from somebody else.
+- **The endings:** he is exposed and has to give land back, the player makes a private deal with him, or he gets away with it.
+- **What can be won back:** Emmet's farm, Long Meadow before its ten years are up, and Ruddock's strip if the hearing was lost.
+
+**To settle when planning:**
+- What it reads: `bs_stage`, `bs_field`, `bs_flaw`, `bs_lie_caught` (Wenna remembers a lie), `bc_sh_ending`, `bc_sh_visit` and `pf_stage`. A player can win the hearing without ever finding the forgery, so the quest needs its own way to it.
+- Whether Merel's buyer in `pellam_farm_deal.txt` ("a man in Timbermouth who owns half the strips south of the common already") is Strickland. The game never says so.
+- Osmund Tredge's part. He read the forged paper aloud at the hearing.
+- How it plays for someone who took Strickland's gold in Show of Hands.
+- Whether winning Ruddock's strip back changes the farm's lease and takings.
