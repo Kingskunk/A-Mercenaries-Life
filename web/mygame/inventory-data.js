@@ -786,6 +786,26 @@
       badge: "Read in a fight: you Dash at once, and can Dash as a bonus action each turn while you hold concentration"
     },
     {
+      id: "book_hearth_book", category: "misc", owned: "has_book_hearth_book",
+      weight: 1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_book_hearth_book) || 0); return "The Hearth Book" + (n > 1 ? " ×" + n : ""); },
+      description: "Plain brown cookbook, its pages spotted with grease.",
+      badge: function (s) { var r = Number(s.book_hearth_book_read) || 0; return r >= 7 ? "Finished: its recipes are learned" : (r === 0 ? "Read an hour a day for 7 days" : "Read " + r + " of 7 days" + (Number(s.book_hearth_book_day) === Number(s.campaign_day) ? ", today's reading done" : "")); },
+      useLabel: "Read",
+      book: { days: 7, minutes: 60, read: "book_hearth_book_read", day: "book_hearth_book_day" },
+      use: true
+    },
+    {
+      id: "book_primer_of_wards", category: "misc", owned: "has_book_primer_of_wards",
+      weight: 1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_book_primer_of_wards) || 0); return "Primer of Wards" + (n > 1 ? " ×" + n : ""); },
+      description: "Slim green herbal of protective draughts.",
+      badge: function (s) { var r = Number(s.book_primer_of_wards_read) || 0; return r >= 7 ? "Finished: its recipes are learned" : (r === 0 ? "Read an hour a day for 7 days" : "Read " + r + " of 7 days" + (Number(s.book_primer_of_wards_day) === Number(s.campaign_day) ? ", today's reading done" : "")); },
+      useLabel: "Read",
+      book: { days: 7, minutes: 60, read: "book_primer_of_wards_read", day: "book_primer_of_wards_day" },
+      use: true
+    },
+    {
       id: "cooking_pot", category: "provisions", owned: "has_cooking_pot",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cooking_pot) || 0); return "Iron Cooking Pot" + (n > 1 ? " ×" + n : ""); },
@@ -885,6 +905,30 @@
       name: function (s) { var n = 1 + (Number(s.spare_brambleberry_barley_pudding) || 0); return "Brambleberry Barley Pudding" + (n > 1 ? " ×" + n : ""); },
       description: "Crock of barley pudding streaked with brambleberry.",
       badge: "A full meal: +1 CHA for 12 hours, +2 temporary HP",
+      use: true
+    },
+    {
+      id: "buttered_potato_mash", category: "consumables", owned: "has_buttered_potato_mash",
+      weight: 1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_buttered_potato_mash) || 0); return "Buttered Potato Mash" + (n > 1 ? " ×" + n : ""); },
+      description: "Covered crock of buttered potato mash.",
+      badge: "A full meal: +1 DEX for 8 hours, +1 temporary HP",
+      use: true
+    },
+    {
+      id: "cheese_onion_soup", category: "consumables", owned: "has_cheese_onion_soup",
+      weight: 1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_cheese_onion_soup) || 0); return "Cheese and Onion Soup" + (n > 1 ? " ×" + n : ""); },
+      description: "Crock of onion soup under a crust of cheese.",
+      badge: "A full meal: +1 CHA for 10 hours, +2 temporary HP",
+      use: true
+    },
+    {
+      id: "pork_potato_hash", category: "consumables", owned: "has_pork_potato_hash",
+      weight: 1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_pork_potato_hash) || 0); return "Pork and Potato Hash" + (n > 1 ? " ×" + n : ""); },
+      description: "Crock of fried pork and potato hash.",
+      badge: "A full meal: +1 STR for 10 hours, +2 temporary HP",
       use: true
     },
     {
@@ -2282,7 +2326,9 @@
       owned: function (s) { return Number(s.frog_slime) > 0; },
       name: function (s) { return "Frog Slime (" + Number(s.frog_slime) + ")"; },
       description: "Cold, clear slime scraped from a giant frog. Ambrose buys it by the jar.",
-      badge: "Sells to a herbalist"
+      badge: "Sells to a herbalist",
+      // An alchemy ingredient since 2026-12-21 (A Primer of Wards teaches its two potions; nothing is brewed from it before that).
+      alchemy: { source: "giant_frog", form: "slime", rarity: "common", potency: 1, effects: ["resist_fire", "resist_frost"] }
     },
     {
       id: "centipede_gland", category: "provisions",
@@ -2314,7 +2360,8 @@
       owned: function (s) { return Number(s.bone_shard) > 0; },
       name: function (s) { return "Bone Shard (" + Number(s.bone_shard) + ")"; },
       description: "A splinter of old bone shot through with fine violet veins, left when a risen skeleton is destroyed.",
-      badge: "Sells to a herbalist"
+      badge: "Sells to a herbalist",
+      alchemy: { source: "ashstone_barrow", form: "bone", rarity: "uncommon", potency: 1, effects: ["resist_frost", "barkskin"] }
     },
     {
       id: "myrrhcap", category: "provisions",
@@ -2322,7 +2369,8 @@
       owned: function (s) { return Number(s.myrrhcap) > 0; },
       name: function (s) { return "Myrrhcap (" + Number(s.myrrhcap) + ")"; },
       description: "A pale mushroom that glows a faint, cold blue and weeps a black, tarry gum at its gills. It grows only where a leyline runs close.",
-      badge: "Sells to a herbalist"
+      badge: "Sells to a herbalist",
+      alchemy: { source: "ashstone_barrow", form: "mushroom", rarity: "uncommon", potency: 1, effects: ["resist_fire", "barkskin"] }
     },
     {
       id: "scrapling_claw", category: "provisions",

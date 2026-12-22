@@ -3953,6 +3953,58 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "book_hearth_book": {
+   "name": "hearth book",
+   "title": "The Hearth Book",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 30,
+   "weight": 1,
+   "minutes": 5,
+   "hint": "Read an hour a day for 7 days to learn 3 dishes",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "book_primer_of_wards": {
+   "name": "primer of wards",
+   "title": "Primer of Wards",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 1,
+   "minutes": 5,
+   "hint": "Read an hour a day for 7 days to learn 3 potions",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "gem_agate": {
    "name": "agate",
    "title": "Agate",
@@ -6813,6 +6865,84 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "buttered_potato_mash": {
+   "name": "buttered potato mash",
+   "title": "Buttered Potato Mash",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 0,
+   "weight": 1,
+   "minutes": 15,
+   "hint": "Full meal, +1 DEX for 8 hours, 1 temporary HP",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "cheese_onion_soup": {
+   "name": "cheese and onion soup",
+   "title": "Cheese and Onion Soup",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 0,
+   "weight": 1,
+   "minutes": 15,
+   "hint": "Full meal, +1 CHA for 10 hours, 2 temporary HP",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "pork_potato_hash": {
+   "name": "pork and potato hash",
+   "title": "Pork and Potato Hash",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 0,
+   "weight": 1,
+   "minutes": 15,
+   "hint": "Full meal, +1 STR for 10 hours, 2 temporary HP",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "bramble_heart": {
    "name": "gnarled bramble heart",
    "title": "Gnarled Bramble Heart",
@@ -7814,7 +7944,9 @@ window.TRADE_DATA = {
     "scroll_alarm",
     "scroll_comprehend_languages",
     "scroll_cause_fear",
-    "scroll_expeditious_retreat"
+    "scroll_expeditious_retreat",
+    "book_hearth_book",
+    "book_primer_of_wards"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -7855,7 +7987,9 @@ window.TRADE_DATA = {
     "scroll_alarm",
     "scroll_comprehend_languages",
     "scroll_cause_fear",
-    "scroll_expeditious_retreat"
+    "scroll_expeditious_retreat",
+    "book_hearth_book",
+    "book_primer_of_wards"
    ]
   },
   "jeweler": {
@@ -10903,6 +11037,8 @@ window.TRADE_DATA = {
     "scroll_comprehend_languages",
     "scroll_cause_fear",
     "scroll_expeditious_retreat",
+    "book_hearth_book",
+    "book_primer_of_wards",
     "cooking_pot",
     "dripping_roasted_boar",
     "onion_seared_venison",
@@ -10916,6 +11052,9 @@ window.TRADE_DATA = {
     "apple_barley_porridge",
     "acorn_truffle_pottage",
     "brambleberry_barley_pudding",
+    "buttered_potato_mash",
+    "cheese_onion_soup",
+    "pork_potato_hash",
     "chalk_sticks",
     "camp_kit",
     "waxed_oilcloth",

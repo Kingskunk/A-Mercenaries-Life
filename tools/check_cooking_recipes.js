@@ -64,5 +64,18 @@ recipes.forEach((recipe) => {
   else seenImages.add(image);
 });
 
+// Discovery (2026-12-21): "experiment" (or none) or "taught". A taught recipe, alchemy or cooking, must name the catalog book that teaches it (taughtBy), and that book must list it in effect.teaches,
+// or nothing in the game could ever teach it.
+Object.keys(global.window.CRAFT_RECIPES || {}).forEach((kind) => {
+  (global.window.CRAFT_RECIPES[kind] || []).forEach((recipe) => {
+    const d = recipe.discovery || "experiment";
+    if (d !== "experiment" && d !== "taught") fail(recipe.name + " has an unknown discovery " + d);
+    if (d !== "taught") return;
+    const book = itemById[recipe.taughtBy];
+    if (!book || !book.effect || book.effect.type !== "book") fail(recipe.name + " is taught but its taughtBy (" + recipe.taughtBy + ") is not a catalog book");
+    else if ((book.effect.teaches || []).indexOf(recipe.id) < 0) fail(recipe.name + " is taught by " + recipe.taughtBy + ", which does not list it in effect.teaches");
+  });
+});
+
 if (bad) process.exit(1);
-console.log("OK: " + recipes.length + " cooking recipes: distinct icons, known tiers and stats, catalog items for every dish and ingredient, unique pairs");
+console.log("OK: " + recipes.length + " cooking recipes: distinct icons, known tiers and stats, catalog items for every dish and ingredient, unique pairs, every taught recipe has its book");

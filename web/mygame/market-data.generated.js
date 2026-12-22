@@ -1709,6 +1709,27 @@ window.MARKET_DEFS = {
     "stock0": 8,
     "buyPct": 0.5,
     "mult": 1
+   },
+   "scroll_expeditious_retreat": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "book_hearth_book": {
+    "base": 30,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "book_primer_of_wards": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
    }
   }
  },

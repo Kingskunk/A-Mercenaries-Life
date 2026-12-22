@@ -198,6 +198,11 @@ const MAP = {
   cooking_apple_barley_porridge: "FOOD_Fruit_Porridge_Unfaded_Icon.png",
   cooking_acorn_truffle_pottage: "FOOD_Mushroom_Soup_A_Unfaded_Icon.png",
   cooking_brambleberry_barley_pudding: "FOOD_Fruit_Porridge_R_Unfaded_Icon.png",
+  cooking_buttered_potato_mash: "FOOD_Mashed_Potatoes_Unfaded_Icon.png",      // The Hearth Book's three dishes (2026-12-21)
+  cooking_cheese_onion_soup: "FOOD_Onion_Soup_Unfaded_Icon.png",
+  cooking_pork_potato_hash: "FOOD_Potato_Wedges_Unfaded_Icon.png",
+  book_hearth: "Miscellaneous_item/Book/Book_Generic_G_Unfaded.png",       // The Hearth Book: a plain brown cookbook (2026-12-21)
+  book_wards: "Miscellaneous_item/Book/Book_Generic_H_Unfaded.png",        // A Primer of Wards: a plain green herbal (2026-12-21)
   alch_fire: "GRN_Alchemist's_Fire_Unfaded_Icon.png",
   elixir: "ELX_Elixir_of_Darkvision_Unfaded_Icon.png",
   salve: "Clutter_Bottle_Small_Flowers_Unfaded_Icon.webp",

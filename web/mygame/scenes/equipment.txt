@@ -3645,6 +3645,38 @@
   *set gear_blurb "A narrow strip of paper written in a hurried hand, every letter leaning forward as if it means to run off the edge."
   *set gear_minutes 5
   *set gear_pct_general 50
+*if (gi_item = "book_hearth_book")
+  *set gear_name "hearth book"
+  *set gear_retail 30
+  *set gear_kind "consumable"
+  *set gear_title "The Hearth Book"
+  *set gear_stack true
+  *set gear_effect "book"
+  *set gear_use_text "You open the book where you left off and read."
+  *set gear_use_verb "Read"
+  *set gear_eff_summary "Read an hour a day for 7 days: teaches Buttered Potato Mash, Cheese and Onion Soup, and Pork and Potato Hash"
+  *set gear_eff_minutes 60
+  *set gear_eff_bonus 7
+  *set gear_hint "Read an hour a day for 7 days to learn 3 dishes"
+  *set gear_blurb "A plain brown cookbook with a cracked spine, its pages spotted with old grease."
+  *set gear_minutes 5
+  *set gear_pct_general 50
+*if (gi_item = "book_primer_of_wards")
+  *set gear_name "primer of wards"
+  *set gear_retail 60
+  *set gear_kind "consumable"
+  *set gear_title "Primer of Wards"
+  *set gear_stack true
+  *set gear_effect "book"
+  *set gear_use_text "You open the primer where you left off and read."
+  *set gear_use_verb "Read"
+  *set gear_eff_summary "Read an hour a day for 7 days: teaches the Fire Resistance, Cold Resistance and Barkskin potions"
+  *set gear_eff_minutes 60
+  *set gear_eff_bonus 7
+  *set gear_hint "Read an hour a day for 7 days to learn 3 potions"
+  *set gear_blurb "A slim green herbal, hand-copied, with drawings of the ingredients in faded ink."
+  *set gear_minutes 5
+  *set gear_pct_general 50
 *if (gi_item = "cooking_pot")
   *set gear_name "iron cooking pot"
   *set gear_retail 6
@@ -3884,6 +3916,63 @@
   *set gear_eff_temp_hp 2
   *set gear_hint "Full meal, +1 CHA for 12 hours, 2 temporary HP"
   *set gear_blurb "A purple-streaked barley pudding, packed tight in a covered crock."
+  *set gear_minutes 15
+*if (gi_item = "buttered_potato_mash")
+  *set gear_name "buttered potato mash"
+  *set gear_kind "consumable"
+  *set gear_title "Buttered Potato Mash"
+  *set gear_stack true
+  *set gear_effect "meal"
+  *set gear_use_text "You eat the mash with a spoon. It is soft and warm, and the butter has gone right through it."
+  *set gear_use_verb "Eat"
+  *set gear_eff_summary "A full meal: +1 DEX for 8 hours, +1 temporary HP"
+  *set gear_food_mins 2160
+  *set gear_eff_name "Buttered Potato Mash"
+  *set gear_eff_desc "+1 DEX"
+  *set gear_eff_stat "dex"
+  *set gear_eff_bonus 1
+  *set gear_eff_minutes 480
+  *set gear_eff_temp_hp 1
+  *set gear_hint "Full meal, +1 DEX for 8 hours, 1 temporary HP"
+  *set gear_blurb "A covered crock of smooth potato mash, rich with salted butter."
+  *set gear_minutes 15
+*if (gi_item = "cheese_onion_soup")
+  *set gear_name "cheese and onion soup"
+  *set gear_kind "consumable"
+  *set gear_title "Cheese and Onion Soup"
+  *set gear_stack true
+  *set gear_effect "meal"
+  *set gear_use_text "You break through the cheese into the soup beneath. The onions are soft and sweet, and the broth is rich with them."
+  *set gear_use_verb "Eat"
+  *set gear_eff_summary "A full meal: +1 CHA for 10 hours, +2 temporary HP"
+  *set gear_food_mins 2160
+  *set gear_eff_name "Cheese and Onion Soup"
+  *set gear_eff_desc "+1 CHA"
+  *set gear_eff_stat "cha"
+  *set gear_eff_bonus 1
+  *set gear_eff_minutes 600
+  *set gear_eff_temp_hp 2
+  *set gear_hint "Full meal, +1 CHA for 10 hours, 2 temporary HP"
+  *set gear_blurb "A stoppered crock of brown onion soup under a crust of melted cheese."
+  *set gear_minutes 15
+*if (gi_item = "pork_potato_hash")
+  *set gear_name "pork and potato hash"
+  *set gear_kind "consumable"
+  *set gear_title "Pork and Potato Hash"
+  *set gear_stack true
+  *set gear_effect "meal"
+  *set gear_use_text "You eat the hash while the potatoes are still crisp. The pork fat has soaked into every piece."
+  *set gear_use_verb "Eat"
+  *set gear_eff_summary "A full meal: +1 STR for 10 hours, +2 temporary HP"
+  *set gear_food_mins 2160
+  *set gear_eff_name "Pork and Potato Hash"
+  *set gear_eff_desc "+1 STR"
+  *set gear_eff_stat "str"
+  *set gear_eff_bonus 1
+  *set gear_eff_minutes 600
+  *set gear_eff_temp_hp 2
+  *set gear_hint "Full meal, +1 STR for 10 hours, 2 temporary HP"
+  *set gear_blurb "A crock of diced pork and potato, fried crisp at the edges."
   *set gear_minutes 15
 *if (gi_item = "chalk_sticks")
   *set gear_name "chalk sticks"
@@ -6619,6 +6708,35 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
         *set use_text "You're as rested as you can be. Whatever is in the gem would only go to waste."
       *else
         *set use_banner ("💎 Soul Gem: " & short_rest_gave_text)
+    *comment A BOOK (2026-12-21, the user's reading loop): read from the inventory, one sitting a day (gear_eff_minutes, an hour) for gear_eff_bonus days; a skipped day costs nothing.
+    *comment The inventory only offers Read where the Wait menu is open (pagegate.js, as brewing does). Progress is <book id>_read and <book id>_day (the campaign_day of the last sitting).
+    *comment The last sitting teaches every recipe in the book (book_teach, generated from the catalog). The book is never used up: it is kept, and sells back at Aldren's like any book.
+    *if (gear_effect = "book")
+      *temp ub_read (uc_item & "_read")
+      *temp ub_day (uc_item & "_day")
+      *temp ub_done ({ub_read})
+      *if (ub_done >= gear_eff_bonus)
+        *set use_result "limit"
+        *set use_text "You have read it through, and everything in it is yours already."
+      *elseif ({ub_day} = campaign_day)
+        *set use_result "limit"
+        *set use_text "You have done today's reading. The rest will keep until tomorrow."
+      *elseif (((hunger_stage = "Starving") or (fatigue_stage = "Collapsing")) and (hp_current <= 2))
+        *set use_result "limit"
+        *set use_text "You are too starved and spent to sit over a book for an hour. Eat, or sleep, first."
+      *else
+        *set ub_done (ub_done + 1)
+        *set {ub_read} ub_done
+        *set {ub_day} campaign_day
+        *set hours_to_pass 0
+        *set minutes_to_pass gear_eff_minutes
+        *set time_advance_call_id "book_read_time"
+        *gosub_scene calendar advance_time
+        *if (ub_done >= gear_eff_bonus)
+          *gosub book_teach uc_item
+          *set use_banner (((("📖 " & gear_title) & ": finished. You learn ") & book_teach_names) & ".")
+        *else
+          *set use_banner (((("📖 " & gear_title) & ": ") & ub_done) & ((" of " & gear_eff_bonus) & " days read. An hour passes."))
     *comment A spell scroll read outside a fight (the user's scrolls, 2026-10-19): only the two that make sense out of one. The cast routines spend the scroll themselves (combat_scroll_id), inside their own replay locks, so the generic spend below is skipped for a scroll.
     *if (gear_effect = "scroll")
       *set combat_scroll_id uc_item
@@ -6643,12 +6761,31 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
         *set use_result "limit"
         *set use_text "You are free of any curse, so the script stays rolled."
       *set combat_scroll_id ""
-    *if ((use_result = "ok") and (not(gear_effect = "scroll")))
+    *if (((use_result = "ok") and (not(gear_effect = "scroll"))) and (not(gear_effect = "book")))
       *gosub spend_consumable uc_item
     *if ((use_result = "ok") and (gear_effect = "soul_rest"))
       *gosub grant_gear "soul_gem_empty" 1
   *set use_locked true
   *set locked_use_page_id page_id
+*return
+
+*comment BOOK TEACHING (2026-12-21): *gosub book_teach <book id> sets every recipe_<id> flag the book teaches and leaves their names, joined for a sentence, in book_teach_names.
+*comment Written by tools/gen_gear.js from each book's effect.teaches in tools/gear_catalog.json.
+*label book_teach
+*params bt_book
+*set book_teach_names ""
+*comment GEN:BEGIN book_teach_items -- generated by tools/gen_gear.js from tools/gear_catalog.json; edit the catalog, not this block
+*if (bt_book = "book_hearth_book")
+  *set recipe_buttered_potato_mash true
+  *set recipe_cheese_onion_soup true
+  *set recipe_pork_potato_hash true
+  *set book_teach_names "Buttered Potato Mash, Cheese and Onion Soup and Pork and Potato Hash"
+*if (bt_book = "book_primer_of_wards")
+  *set recipe_fire_resistance_potion true
+  *set recipe_cold_resistance_potion true
+  *set recipe_potion_barkskin true
+  *set book_teach_names "Fire Resistance Potion, Cold Resistance Potion and Potion of Barkskin"
+*comment GEN:END book_teach_items
 *return
 
 *comment Out-of-combat inventory action for the water jug (fill or empty).

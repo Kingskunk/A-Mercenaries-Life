@@ -62,7 +62,8 @@
       use: !!item.use || item.id === "water_jug",
       useLabel: evalField(item.useLabel, s) || "Use",
       equip: item.equip || null,
-      alchemy: item.alchemy || null
+      alchemy: item.alchemy || null,
+      book: item.book || null
     };
   }
 
@@ -159,7 +160,7 @@
     silverleaf: "silverleaf", oakheart_balsam: "oakheart_balsam", shadefern: "shadefern", acorn_truffle: "acorn_truffle", brambleberry: "brambleberry", fire_resistance_potion: "fire_resistance_potion", cold_resistance_potion: "cold_resistance_potion", heroism_potion: "heroism_potion",
     talia_oiled_cloak: "cloak_talia", rorik_grip_wraps: "gloves", rorik_campaign_belt: "belt", talia_deck_boots: "boots_talia", brant_iron_heel_boots: "boots_iron_heel", wooden_clogs: "wooden_clogs",
     althea_votive_ring: "althea_votive_ring", night_eye_ring: "night_eye_ring", slipknife_ring: "slipknife_ring", janna_forged_ring: "janna_forged_ring", talia_cord_ring: "talia_cord_ring", hearthstone_talisman: "hearthstone_talisman", odessa_salve: "odessa_salve", fish_cache: "fish", kestrel_dispatch: "letter", ysolde_requisition: "letter",
-    vanguard_grease_chit: "note", customs_vellum: "ledger", herbalists_field_notes: "note", waterproof_gear: "jug", talia_provisions: "food", rotten_rib_splinter: "splinter",
+    vanguard_grease_chit: "note", customs_vellum: "ledger", herbalists_field_notes: "note", book_hearth_book: "book_hearth", book_primer_of_wards: "book_wards", waterproof_gear: "jug", talia_provisions: "food", rotten_rib_splinter: "splinter",
     gem_agate: "gem_agate", gem_citrine: "gem_citrine", gem_quartz: "gem_quartz", gem_aquamarine: "gem_aquamarine", gem_opal: "gem_opal", gem_pearl: "gem_pearl", gem_sapphire: "gem_sapphire", gem_ruby: "gem_ruby", gem_emerald: "gem_emerald", gem_diamond: "gem_diamond",
     jewelry_silver_ring: "jewelry_silver_ring", jewelry_gold_ring: "jewelry_gold_ring", jewelry_crescent_earrings: "jewelry_crescent_earrings", jewelry_drop_pendant: "jewelry_drop_pendant", jewelry_gold_necklace: "jewelry_gold_necklace",
     jewelry_emerald_pearl_necklace: "jewelry_emerald_pearl_necklace", jewelry_ruby_pearl_necklace: "jewelry_ruby_pearl_necklace", jewelry_sapphire_gold_ring: "jewelry_sapphire_gold_ring", jewelry_ruby_gold_ring: "jewelry_ruby_gold_ring", jewelry_diamond_gold_ring: "jewelry_diamond_gold_ring", ressa_hale_ring: "ressa_hale_ring",
@@ -947,8 +948,8 @@
           : (sel.equip ? '<button type="button" class="inv-use" data-equip-sel>Equip</button>' : "")) +
         (sel.id === "hall_insignia" ? '<button type="button" class="inv-use" data-act="service">View service record</button>' : "") +
         (sel.id === "water_jug" ? jugActionButtons(s) :
-          (sel.use ? '<button type="button" class="inv-use" data-use="' + esc(sel.id) + '"' + (canUse() && !view.pending ? "" : " disabled") + ">" + esc(sel.useLabel) + "</button>" : "")) +
-        "</div>";
+          (sel.use ? '<button type="button" class="inv-use" data-use="' + esc(sel.id) + '"' + (canUse() && !view.pending && !bookWhy(sel, s) ? "" : " disabled") + ">" + esc(sel.useLabel) + "</button>" : "")) +
+        "</div>" + (bookWhy(sel, s) && !view.useMsg ? '<div class="inv-craft-why">' + esc(bookWhy(sel, s)) + "</div>" : "");
     } else if (view.note || view.useMsg) {
       /* the notice above is all there is to say */
     } else if (view.slot) {
@@ -1281,6 +1282,8 @@
     var a = ids[0], b = ids[1];
     for (var i = 0; i < table.length; i++) {
       var p = table[i].ingredients;
+      // A TAUGHT recipe (crafting-data.js discovery "taught", 2026-12-21) the character has not learned from its book is not a recipe yet: the pair falls through to the same words as a pair with none.
+      if (table[i].discovery === "taught" && !truthyS(s["recipe_" + table[i].id])) continue;
       if ((p[0] === a && p[1] === b) || (p[0] === b && p[1] === a)) return { recipe: table[i], property: effectLabel(table[i].property) };
     }
     if (a === b) return { text: "Two of the same ingredient make nothing." };
@@ -1703,8 +1706,28 @@
     });
   }
 
+  // READING (2026-12-21, the user): a book (item.book, written by gen_gear.js) is read one sitting a day, and only where the Wait menu is open (pagegate.js, the same gate as brewing), so the open world keeps
+  // its rules. Returns why the Read button is grey, or "". equipment.txt use_consumable checks the day and the finish again; the place is the panel's to judge, as it is for a brew.
+  function bookWhy(r, s) {
+    var b = r && r.book;
+    if (!b) return "";
+    if ((Number(s[b.read]) || 0) >= b.days) return "You have read it through, and its recipes are yours.";
+    if (Number(s[b.day]) === Number(s.campaign_day)) return "You have done today's reading. The rest will keep until tomorrow.";
+    if (truthyS(s.combat_engaged)) return "Not in the middle of a fight.";
+    if (window.PageGate && window.PageGate.waitReason()) return "You can read only where you could stop and wait: the streets of a district, a town, the road, or a quiet passage in a dungeon.";
+    return "";
+  }
+  INV.bookWhy = bookWhy;
+  // What two (or three) ingredients would make in a mode, without touching the open panel's boxes: for tools/test_books.js.
+  INV.craftPreview = function (mode, ids) {
+    var keep = { craft: view.craft, box: view.box };
+    view.craft = mode; view.box = ids.slice();
+    try { return craftResult(statsNow()); } finally { view.craft = keep.craft; view.box = keep.box; }
+  };
   function useItem(id, act) {
     if (!canUse() || view.pending) return;
+    var br = findOwned(id);
+    if (br && br.book && bookWhy(br, statsNow())) { note(bookWhy(br, statsNow())); render(); return; }
     statsNow().use_item_id = id;
     if (act) statsNow().jug_action = act;
     // The panel STAYS OPEN and the page behind it is left alone (2026-10-26, the user: eating and drinking should not close the inventory or replay the page). The same one-shot as before

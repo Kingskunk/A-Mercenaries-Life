@@ -4,6 +4,8 @@
  * A recipe is two ingredients (item ids, in any order), the crafting check's DC, a displayed property, an icon key (item-icons.js) and a one-line result.
  * Cooking is a catalogue for the future Cooking mode. It deliberately uses the same two-ingredient shape as alchemy, but does not make the mode live yet. A dish spends one whole unit of each ingredient
  * (no portions, the user 2026-10-26) and has a tier (COOK_TIERS) and a boon stat; tools/gen_gear.js reads both to write the dish's eating effect, so the numbers are written once, here.
+ * discovery (2026-12-21): "experiment" (the default) means the first success teaches the recipe; "taught" means only a source that sets recipe_<id> (a book read to its end, a teacher) can,
+ * and until then the pair looks exactly like a pair with no recipe (inventory.js craftResult), so the Craft view gives nothing away. `taughtBy` names the catalog book that teaches it.
  */
 /* COOK_TIERS (2026-10-26, the user): what a tier gives. hours = how long the +1 food boon lasts, minutes = the cooking time, tempHp = the temporary HP eating it sets (a bought meal gives 1-2). One edit here retunes a whole tier. */
 window.COOK_TIERS = {
@@ -36,7 +38,14 @@ window.CRAFT_RECIPES = {
     { id: "winterward_tea", name: "Winterward Tea", ingredients: ["oakheart_balsam", "shadefern"], dc: 16, property: "resist_cold", icon: "potion_winterward",
       summary: "For 12 hours: cold exposure is cut by half." },
     { id: "surestep_cordial", name: "Surestep Cordial", ingredients: ["acorn_truffle", "brambleberry"], dc: 17, property: "surefooted", icon: "potion_surestep",
-      summary: "For 8 hours: +3 to footing checks on slick stone, fords, wet timber and loose scree." }
+      summary: "For 8 hours: +3 to footing checks on slick stone, fords, wet timber and loose scree." },
+    // Taught by A Primer of Wards (2026-12-21): the three buy-only potions, made from the herbalists' salvage that had no recipe (frog slime, myrrhcap, bone shard). One property each.
+    { id: "fire_resistance_potion", name: "Fire Resistance Potion", ingredients: ["frog_slime", "myrrhcap"], dc: 17, property: "resist_fire", icon: "fire_resistance_potion",
+      discovery: "taught", taughtBy: "book_primer_of_wards", summary: "For 1 hour: resistance to fire damage." },
+    { id: "cold_resistance_potion", name: "Cold Resistance Potion", ingredients: ["frog_slime", "bone_shard"], dc: 17, property: "resist_frost", icon: "cold_resistance_potion",
+      discovery: "taught", taughtBy: "book_primer_of_wards", summary: "For 1 hour: resistance to cold damage." },
+    { id: "potion_barkskin", name: "Potion of Barkskin", ingredients: ["myrrhcap", "bone_shard"], dc: 19, property: "barkskin", icon: "potion_barkskin",
+      discovery: "taught", taughtBy: "book_primer_of_wards", summary: "For 1 hour: your armor class is at least 16." }
   ],
   cooking: [
     { id: "dripping_roasted_boar", name: "Dripping-Roasted Boar", ingredients: ["boar_meat", "animal_fat"], dc: 10, property: "cooked meal", tier: "special", stat: "str", icon: "cooking_dripping_roasted_boar",
@@ -62,6 +71,13 @@ window.CRAFT_RECIPES = {
     { id: "acorn_truffle_pottage", name: "Acorn-Truffle Pottage", ingredients: ["acorn_truffle", "potatoes"], dc: 12, property: "cooked meal", tier: "special", stat: "int", icon: "cooking_acorn_truffle_pottage",
       summary: "A small pot of earthy truffle and potato, worth making while the rare fungus is fresh." },
     { id: "brambleberry_barley_pudding", name: "Brambleberry Barley Pudding", ingredients: ["brambleberry", "grain"], dc: 12, property: "cooked meal", tier: "special", stat: "cha", icon: "cooking_brambleberry_barley_pudding",
-      summary: "Brambleberries simmered into a thick barley pudding, sharp and sweet from the fruit." }
+      summary: "Brambleberries simmered into a thick barley pudding, sharp and sweet from the fruit." },
+    // Taught by The Hearth Book (2026-12-21): three plain dishes from market goods, learned only by reading the book.
+    { id: "buttered_potato_mash", name: "Buttered Potato Mash", ingredients: ["potatoes", "butter"], dc: 10, property: "cooked meal", tier: "staple", stat: "dex", icon: "cooking_buttered_potato_mash",
+      discovery: "taught", taughtBy: "book_hearth_book", summary: "Potatoes boiled soft and beaten smooth with a good lump of salted butter." },
+    { id: "cheese_onion_soup", name: "Cheese and Onion Soup", ingredients: ["onions", "cheese"], dc: 11, property: "cooked meal", tier: "hearty", stat: "cha", icon: "cooking_cheese_onion_soup",
+      discovery: "taught", taughtBy: "book_hearth_book", summary: "Onions cooked slowly until brown and sweet, with cheese melted over the top of the bowl." },
+    { id: "pork_potato_hash", name: "Pork and Potato Hash", ingredients: ["boar_meat", "potatoes"], dc: 11, property: "cooked meal", tier: "hearty", stat: "str", icon: "cooking_pork_potato_hash",
+      discovery: "taught", taughtBy: "book_hearth_book", summary: "Diced pork and potatoes fried crisp in the pot in their own fat." }
   ]
 };
