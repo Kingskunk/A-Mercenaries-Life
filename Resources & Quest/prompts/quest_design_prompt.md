@@ -12,7 +12,7 @@ I'm designing a side quest for my ChoiceScript game. The planning bundle holds m
 - WESTERN_VALE_NOBILITY_PLAN.md, the lorebook files, and names-data.js (factions, economy, RESERVED names, and local tone)
 - For a sequel: the earlier part's scene file itself, not only its board. List each of its endings with the flags it leaves set, who the player met, and who saw the player's face or heard their name.
 
-INSPIRATION: <where to draw from, e.g. any quest from popular games, books, web novels, movies or TV series that doesn't overlap with one of my current quests>
+INSPIRATION: <where to draw from, e.g. any quest from popular games, books, web novels, movies or TV series that doesn't overlap significantly with one of my current quests>
 
 GOAL: <what this quest is for, e.g. design and continue the Sour Casks quest chain in Barolo>
 
