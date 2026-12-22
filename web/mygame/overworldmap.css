@@ -51,6 +51,7 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
   --ch-bg-deep: #e3d3b0;     /* the pale ring drawn round a town's mark */
   --ch-line: #8a7050;
   --ch-line-hi: #7a6244;     /* the wash a mountain range is filled with, and the hairline round the small paper tabs */
+  --ow-ink-water: #44606b;   /* the name of a lake or a sea */
   --ow-ink-road: #4a3a26;    /* the roads: a drawn line, near the strength of a place name */
   --ow-ink-mile: #5a4429;    /* the mileage beside a road: quieter than a name, but still ink and not a stain */
   --ch-card: #e6d7b6;        /* the zoom buttons and the compass face: small paper tabs */
@@ -60,8 +61,8 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
    at, so the paper travels under the roads instead of the map sliding over a still background. It is drawn once, larger than the whole world, and the player zooms in
    to it. It does NOT turn when the map is turned: parchment grain has no direction, so nothing gives it away, and leaving the turn out keeps the maths to a translate
    and a scale. Behind it is the dark of .ow-mapbox, which is what you see if you pan off the edge of the paper. */
-/* TWO LAYERS of the one tile, at two sizes that never come back into step (overworldmap.js PAPER_TILE and PAPER_TILE2). The tile is made by mirroring, so on its own it
-   lays down a regular grid of symmetry axes, and THAT is what the eye picks up as a repeat, not the grain. A second copy at an unrelated size, shifted off the first and
+/* TWO LAYERS of the one tile, at two sizes that never come back into step (overworldmap.js PAPER_TILE and PAPER_TILE2). On its own it
+   repeats on a regular grid, and THAT is what the eye picks up, not the grain. A second copy at an unrelated size, shifted off the first and
    blended softly over it, leaves a combined pattern whose period is far larger than any view, so there is nothing to catch. The sizes and offsets are set in the panel,
    which is the only place that knows the zoom. The layer written FIRST is the one on top. */
 #overworldMap .ow-paper {
@@ -124,7 +125,12 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
 #overworldMap .ow-feature:hover path:not(.ridge), #overworldMap .ow-feature:focus path:not(.ridge) { stroke: var(--ch-text); }
 #overworldMap .ow-feature-sel .ow-fillgrp path { fill-opacity: 0.68; }
 #overworldMap .ow-feature-sel path:not(.ridge) { stroke: var(--ch-brass); stroke-width: 3; stroke-opacity: 1; }
-#overworldMap .ow-feature-name { fill: var(--ch-dim); font: 700 17px var(--ch-font-head); letter-spacing: 0.32em; text-transform: uppercase; opacity: 0.85; pointer-events: none; paint-order: stroke; stroke: var(--ch-bg); stroke-width: 3px; }
+/* the names written across the land: size, spacing and strength are each name's own (overworldmap.js mapNames) */
+#overworldMap .ow-mapname { pointer-events: none; font-family: var(--ch-font-head); font-weight: 700; }
+#overworldMap .ow-mapname text { text-anchor: middle; fill: var(--ch-dim); }
+#overworldMap .ow-mapname.ow-ink-water text { fill: var(--ow-ink-water); font-style: italic; }
+#overworldMap .ow-mapname path { fill: none; stroke: none; }
+#overworldMap .ow-mapname text.ow-edge-ink { fill: none; stroke: var(--ch-bg); stroke-linejoin: round; }
 #overworldMap .ow-f-range-key { background: #3a332c; }
 /* A WOOD. Drawn as one wash for the shape of it with the tree glyphs stamped on top (overworld-art/_stamps.svg), so the wash carries it when the whole world is in view
    and the trees carry it close to. The trees are not outlined: at a few hundred paths an outline each is weight for something too small to see. The green is the one the

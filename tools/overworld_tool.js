@@ -3,8 +3,9 @@
  * tools/dungeon_plotter.js (the one planning-tools server) hands every /overworld and /api/overworld address to handle() below. The page is tools/overworld_tool.html.
  *
  * BUILT SO FAR: the viewer (the layers of overworld-art/worldmap.svg, the tiles and roads of overworld-data.js, the stamp library), editing tiles and roads with Save,
- * stamping, and drawing rivers, lakes and coasts.
- * The Inkscape layers are the locked background: whole woods and ranges were merged there into single shapes, so they are shown, never edited.
+ * stamping, drawing rivers, lakes and coasts, and writing names.
+ * THE INKSCAPE ART IS RETIRED: every wood, hill, mountain, river, lake and coast of it was turned into stamps and drawn water, and the file is now _worldmap_inkscape.svg, which
+ * nothing reads. If a worldmap.svg is there again, its layers are shown as a locked background, as they were before.
  *
  * SAVING (saveMap below) edits web/mygame/overworld-data.js in place. The page sends every tile's map fields and every road; only what differs is touched, value by value, so
  * the prose, the other fields and the comments stay as written. Nothing half-right can land: the edited text is run first and must give exactly the tiles and roads asked
@@ -16,6 +17,10 @@
  * map unit). tools/gen_overworld_art.js, which every compile runs, bakes them into the game's map picture. tools/overworld_stamp_draw.js is the drawing both share.
  *
  * DRAWN WATER (rivers, lakes, coasts, shorelines) is saved in web/mygame/overworld-art/water.json, one shape to a line, and baked the same way; tools/overworld_water_draw.js has its format.
+ * The ocean is worked out from the coasts there, and is not saved.
+ *
+ * NAMES written across the map are saved in web/mygame/overworld-art/names.json, one to a line; tools/overworld_name_draw.js has the format and the shape of a curved one.
+ * They are not baked into the picture: the generator passes them on and the game writes them as text.
  *
  * STAMPS live in overworld-stamps/<group>/<name>.svg (trees, hills, mountains, water, or any new folder). Drop a file there, or use the page's Add button. The page's
  * button writes only into that folder, and it never replaces a file that is already there.
@@ -37,6 +42,8 @@ const FAR = 12000;   // how far from Port Valen anything may be drawn, in SVG un
 const PLACED = path.join(GAME, "overworld-art", "stamps.json");
 const WATER = path.join(GAME, "overworld-art", "water.json");
 const waterDraw = require("./overworld_water_draw.js");
+const NAMES = path.join(GAME, "overworld-art", "names.json");
+const nameDraw = require("./overworld_name_draw.js");
 const BACKUPS = path.join(__dirname, ".overworld-backups");
 const STAMPS = path.join(ROOT, "overworld-stamps");
 const KINDS = ["city", "town", "village", "fort", "road", "woodroad", "hills", "forest", "marsh", "plains", "ruin", "cave"];   // check_overworld_map.js KINDS
@@ -64,7 +71,7 @@ function runText(text) {
 function runData(file) { return runText(fs.readFileSync(path.join(GAME, file), "utf8")); }
 const versionOf = text => crypto.createHash("sha1").update(text).digest("hex");
 function mapData() {
-  const text = fs.readFileSync(DATA, "utf8"), OW = runText(text).Overworld, nodes = {}, names = [];
+  const text = fs.readFileSync(DATA, "utf8"), OW = runText(text).Overworld, nodes = {};
   Object.keys(OW.nodes).forEach(id => {
     const n = OW.nodes[id];
     nodes[id] = { name: n.name, kind: n.kind, also: n.also, x: n.x, y: n.y, territory: n.territory, danger: n.danger, requires: n.requires, draft: n.info === stub(n.kind).info || undefined };
@@ -72,9 +79,9 @@ function mapData() {
   const art = runData("overworld-art.js").OVERWORLD_ART || {}, territories = {};
   Object.keys(OW.territories).forEach(t => { territories[t] = OW.territories[t].name; });
   let unit = 130;
-  Object.keys(art).forEach(k => { unit = art[k].unit || unit; if (art[k].name && art[k].label && !art[k].decor) names.push({ name: art[k].name, x: art[k].label[0], y: art[k].label[1] }); });
-  const placed = fileText(PLACED), water = fileText(WATER);
-  return { server: SERVER, water: waterDraw.read(water), sea: waterDraw.readSea(water), waterVersion: versionOf(water), stamps: placed ? JSON.parse(placed).stamps.map(t => ({ s: t[0], x: t[1], y: t[2], h: t[3], f: !!t[4], r: t[5] || 0, q: t[6] })) : [], stampsVersion: versionOf(placed), version: versionOf(text), unit, nodes, edges: OW.edges.map(e => ({ a: e[0], b: e[1], miles: e[2], terrain: e[3] || "road" })), names, territories, kinds: KINDS, terrains: Object.keys(OW.terrains) };
+  Object.keys(art).forEach(k => { unit = art[k].unit || unit; });
+  const placed = fileText(PLACED), water = fileText(WATER), named = fileText(NAMES);
+  return { server: SERVER, water: waterDraw.read(water), sea: waterDraw.readSea(water), waterVersion: versionOf(water), stamps: placed ? JSON.parse(placed).stamps.map(t => ({ s: t[0], x: t[1], y: t[2], h: t[3], f: !!t[4], r: t[5] || 0, q: t[6] })) : [], stampsVersion: versionOf(placed), version: versionOf(text), unit, nodes, edges: OW.edges.map(e => ({ a: e[0], b: e[1], miles: e[2], terrain: e[3] || "road" })), names: nameDraw.read(named), namesVersion: versionOf(named), territories, kinds: KINDS, terrains: Object.keys(OW.terrains) };
 }
 
 // ---- reading overworld-data.js as text, so an edit can touch one value and nothing else
@@ -256,7 +263,7 @@ async function saveMap(d) {
 
 // The map as the page needs it. Comments go, because one in the file holds "--", which a browser's XML reader refuses; Inkscape's own copy of each path from before its
 // path effects goes too (6 of the file's 8 MB), since nothing draws it. The file itself is not changed.
-function mapSvg() { return fs.readFileSync(MAP_SVG, "utf8").replace(/<!--[\s\S]*?-->/g, "").replace(/\sinkscape:original-d="[^"]*"/g, ""); }
+function mapSvg() { return !fs.existsSync(MAP_SVG) ? '<svg xmlns="http://www.w3.org/2000/svg"></svg>' : fs.readFileSync(MAP_SVG, "utf8").replace(/<!--[\s\S]*?-->/g, "").replace(/\sinkscape:original-d="[^"]*"/g, ""); }
 
 function listStamps() {
   if (!fs.existsSync(STAMPS)) return [];
@@ -316,9 +323,22 @@ function waterFrom(list, sea) {
   const own = sea ? JSON.stringify(carried(sea)) : "0";
   return "{\n  \"water\": [\n" + lines.join(",\n") + "\n  ]" + (own === JSON.stringify(waterDraw.pack(waterDraw.SEA)) ? "" : ",\n  \"sea\": " + own) + "\n}\n";
 }
-// Save: the stamps and the water are checked first, then the tiles and roads are saved, then those two files are written, so a refusal of any leaves all of them as they were.
+// ---- names written on the map
+function namesFrom(list) {
+  if (!Array.isArray(list) || list.length > 2000) throw new Error("there are too many names to save");
+  const r1 = v => Math.round(v * 10) / 10, within = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
+  const lines = list.map(n => {
+    if (typeof n.t !== "string" || !n.t.trim() || n.t.length > 60 || /[<>\\\r\n]/.test(n.t)) throw new Error("a name on the map is empty, too long, or has a character it cannot hold");
+    const bad = m => { throw new Error("the name \"" + n.t + "\" " + m); };
+    if (!within(n.x, -FAR, FAR) || !within(n.y, -FAR, FAR)) bad("is too far off the map");
+    if (!within(n.s, 6, 400) || !within(n.g, 0, 400) || !within(n.b, -180, 180) || !within(n.r, -180, 180) || !within(n.i, 10, 100) || !within(n.len, 0, 60000) || !["land", "water"].includes(n.k)) bad("has a setting that is out of range");
+    return "    " + JSON.stringify(nameDraw.pack(Object.assign({}, n, { t: n.t.trim(), x: r1(n.x), y: r1(n.y), s: r1(n.s), g: Math.round(n.g), b: Math.round(n.b), r: r1(n.r), i: Math.round(n.i) })));
+  });
+  return "{\n  \"names\": [\n" + lines.join(",\n") + "\n  ]\n}\n";
+}
+// Save: the stamps, the water and the names are checked first, then the tiles and roads are saved, then those three files are written, so a refusal of any leaves all of them as they were.
 async function saveAll(d) {
-  const jobs = [["water", WATER, d.water, d.waterVersion, waterFrom, "drawn water"], ["stamps", PLACED, d.stamps, d.stampsVersion, placedFrom, "stamps"]].filter(j => Array.isArray(j[2])).map(([name, file, list, version, make, words]) => {
+  const jobs = [["water", WATER, d.water, d.waterVersion, waterFrom, "drawn water"], ["stamps", PLACED, d.stamps, d.stampsVersion, placedFrom, "stamps"], ["names", NAMES, d.names, d.namesVersion, namesFrom, "names"]].filter(j => Array.isArray(j[2])).map(([name, file, list, version, make, words]) => {
     const old = fileText(file), text = make(list, d.sea === undefined ? waterDraw.readSea(name === "water" ? old : "") : d.sea), stale = () => new Error(name + ".json was changed outside this page since it was loaded. Reload the page to get the new version (your unsaved changes here will be lost).");
     if (version !== versionOf(old)) throw stale();
     return { name, file, old, text, words, stale, same: old ? text === old : !list.length && !/^  "sea"/m.test(text) };
@@ -352,6 +372,7 @@ function handle(req, res, url, readBody) {
     else if (get && p === "/api/overworld") sendJson(res, 200, mapData());
     else if (get && p === "/overworld/stamp_draw.js") sendFile(res, path.join(__dirname, "overworld_stamp_draw.js"), "text/javascript; charset=utf-8");
     else if (get && p === "/overworld/water_draw.js") sendFile(res, path.join(__dirname, "overworld_water_draw.js"), "text/javascript; charset=utf-8");
+    else if (get && p === "/overworld/name_draw.js") sendFile(res, path.join(__dirname, "overworld_name_draw.js"), "text/javascript; charset=utf-8");
     else if (get && p === "/api/overworld/stamps") sendJson(res, 200, listStamps());
     else if (post && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) sendJson(res, 403, { error: "only the planning tools' own pages may change anything here" });
     else if (get && p === "/api/overworld/uses") { const id = url.searchParams.get("id") || ""; sendJson(res, 200, /^[a-z][a-z0-9_]*$/.test(id) ? usesOf(id) : []); }

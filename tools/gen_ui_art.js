@@ -14,6 +14,7 @@
  *      node tools/gen_ui_art.js --check    (exit 1 if web/mygame/uiart.css is missing a name, or a source file is gone)
  *      node tools/gen_ui_art.js --refresh-png silhouette_fighter ...
  *                                              (embed selected already-sized PNG sources without rebuilding the other art)
+ *      node tools/gen_ui_art.js --only=parchment   (draw just that one again and leave every other picture in uiart.css as it is)
  */
 const { spawn } = require("child_process");
 const fs = require("fs");
@@ -53,7 +54,7 @@ const ART = [
   // seamless tile (see the canvas below) and overworldmap.css repeats it at a fixed size in drawn units. The source is in /Wallpaper with the place
   // backdrops (one level above ICONS) because it is a photograph-sized texture, not an interface piece -- but in /Wallpaper/Textures, NOT /Wallpaper itself, because every loose
   // picture in /Wallpaper is read below as a place backdrop and a texture is not a place. Any future texture goes in that folder too.
-  ["parchment", "../Wallpaper/Textures/parcment.png",    1300, 1300, 0.80, "mirror"],
+  ["parchment", "../Wallpaper/Textures/parcment.png",    1300, 1300, 0.80, "sheet"],
 
   // the left rail's icons, named i_<button>
   ["i_stats",   "Interface/Abilities_Icon.png",          72,   72,  0.92],
@@ -218,7 +219,9 @@ if (checkOnly) {
 if (checkSources()) process.exit(1);
 
 // what to do: every picture, or in --scenery mode only the backdrops, and of those only the stale ones (unless --force)
-const todo = ART.filter((a) => !SCENERY_ONLY || a[0].indexOf("scene_") === 0).filter((a) => a[0].indexOf("scene_") !== 0 || FORCE || sceneStale(a));
+const ONLY = (process.argv.find((a) => a.startsWith("--only=")) || "").slice(7);
+if (ONLY && !ART.some((a) => a[0] === ONLY && ONLY.indexOf("scene_") !== 0)) { console.error("unknown UI art key: " + ONLY); process.exit(1); }
+const todo = ONLY ? ART.filter((a) => a[0] === ONLY) : ART.filter((a) => !SCENERY_ONLY || a[0].indexOf("scene_") === 0).filter((a) => a[0].indexOf("scene_") !== 0 || FORCE || sceneStale(a));
 if (SCENERY_ONLY && !todo.length) { writeManifest(); console.log("scenery is up to date"); process.exit(0); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -270,16 +273,30 @@ const getJson = (url, timeoutMs) => new Promise((resolve, reject) => {
           const H = ${h} || Math.round(img.naturalHeight * ${w} / img.naturalWidth);
           const c = document.createElement("canvas"); c.width = ${w}; c.height = H;
           const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
-          if (${mode === "mirror"}) {
-            // A SEAMLESS tile out of a picture that is not one: the middle square of the source is drawn into the top-left quarter, then mirrored across and down.
-            // Mirrored edges always meet without a seam, whatever the picture, and the price -- the tile is symmetrical about its own middle -- cannot be read on a
-            // texture with no features in it. So a tiling sheet needs no specially made art and no hand retouching.
-            const s = Math.min(img.naturalWidth, img.naturalHeight);
-            const sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2;
-            const hw = ${w} / 2, hh = H / 2;
-            g.drawImage(img, sx, sy, s, s, 0, 0, hw, hh);
-            g.save(); g.translate(${w}, 0); g.scale(-1, 1); g.drawImage(c, 0, 0, hw, hh, 0, 0, hw, hh); g.restore();
-            g.save(); g.translate(0, H); g.scale(1, -1); g.drawImage(c, 0, 0, ${w}, hh, 0, 0, ${w}, hh); g.restore();
+          if (${mode === "sheet"}) {
+            // A SEAMLESS tile out of a picture that is not one (2026-12-22): the middle of the source, drawn a little larger than the tile, has its broad light and dark patches
+            // evened out, and its spare edge is blended into the opposite side. It was mirrored across and down before: that has no seams either, but its patches made a grid
+            // of diamonds as soon as a few repeats were in view. Only the fine grain, which nothing can be recognised by, is left at full strength.
+            const W = ${w}, over = 200, E = W + over, s = Math.min(img.naturalWidth, img.naturalHeight), big = document.createElement("canvas"), KEEP = 0.15, R = 45;
+            big.width = big.height = E; const b = big.getContext("2d", { willReadFrequently: true }); b.imageSmoothingQuality = "high";
+            b.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, E, E);
+            const px = b.getImageData(0, 0, E, E).data, out = g.createImageData(W, H);
+            for (let ch = 0; ch < 3; ch++) {
+              const f = new Float32Array(E * E); let mean = 0; for (let i = 0; i < f.length; i++) { f[i] = px[i * 4 + ch]; mean += f[i] / f.length; }
+              let a = Float32Array.from(f), t = new Float32Array(E * E);
+              for (let n = 0; n < 6; n++) {   // three passes each way of a running mean is close to a soft blur; the grid is turned over each time
+                for (let y = 0; y < E; y++) { let sum = 0; const at = (i) => a[y * E + Math.max(0, Math.min(E - 1, i))]; for (let i = -R; i <= R; i++) sum += at(i); for (let x = 0; x < E; x++) { t[x * E + y] = sum / (2 * R + 1); sum += at(x + R + 1) - at(x - R); } }
+                [a, t] = [t, a];
+              }
+              for (let i = 0; i < f.length; i++) f[i] = f[i] - a[i] + (a[i] - mean) * KEEP;
+              const mix = (i) => i < over ? [Math.sin(i / over * Math.PI / 2), Math.cos(i / over * Math.PI / 2)] : [1, 0];
+              for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+                const [p, q] = mix(x), [u, v] = mix(y), row = (y2) => f[y2 * E + x] * p + (q ? f[y2 * E + x + W] * q : 0);
+                out.data[(y * W + x) * 4 + ch] = mean + row(y) * u + (v ? row(y + H) * v : 0);
+              }
+            }
+            for (let i = 3; i < out.data.length; i += 4) out.data[i] = 255;
+            g.putImageData(out, 0, 0);
           } else {
             g.drawImage(img, 0, 0, ${w}, H);
           }
@@ -297,6 +314,10 @@ const getJson = (url, timeoutMs) => new Promise((resolve, reject) => {
       }
       out[name] = uri;
       console.log("  " + name.padEnd(9) + " " + (w + "x" + (h || "auto")).padEnd(10) + " " + Math.round(uri.length * 0.75 / 1024) + " KB");
+    }
+    if (ONLY) {
+      const was = fs.readFileSync(OUT, "utf8"), line = new RegExp("^  --art-" + ONLY + ": .*;$", "m"); if (!line.test(was)) throw new Error("uiart.css has no --art-" + ONLY + "; run the whole generator");
+      fs.writeFileSync(OUT, was.replace(line, () => "  --art-" + ONLY + ": url(\"" + out[ONLY] + "\");")); console.log("replaced --art-" + ONLY + " in " + path.relative(ROOT, OUT)); return;
     }
     let css = "/*\n * UI ART -- generated by tools/gen_ui_art.js from ICONS/UiElements. Do not edit by hand; edit ART in that script and re-run it.\n * Each --art-<name> is a ready-to-use url(\"data:...\"), so a stylesheet writes e.g.  border-image: var(--art-frame) 55 / 38px stretch;\n */\n:root {\n";
     for (const name of Object.keys(out)) css += "  --art-" + name + ": url(\"" + out[name] + "\");\n";

@@ -457,6 +457,19 @@
     },
 
     {
+      // One of the nine Lesser Council Houses (port_valen_civic_heights.txt, the Council's structure). Opens with its head, Judith Thorley.
+      id: "house_thorley", category: "factions", title: "House Thorley",
+      sub: "A Council House seated at Timbermouth",
+      link: ["House Thorley"],
+      tags: ["Timbermouth", "Gilded Scales", "Trade"], aliases: ["Thorley", "grey ox", "Thorley wagons"],
+      unlock: "met_judith_thorley",
+      body: [
+        "A merchant house seated at Timbermouth, and one of the nine Council Houses that govern the [[valen_reach|Valen Reach]] alongside the three Charter Houses of Port Valen. Its crest is a grey ox.",
+        "The Thorleys made their money hauling other people's goods by road. Their seat on the Council is the newest of the nine."
+      ],
+      see: ["timbermouth", "gilded_scales", "council", "house_morzan"]
+    },
+    {
       // Jerrold Quayle (Pellam farm Phase 6a, timbermouth/barleycross/pellam_taxman.txt): the Factor's Hall assessor who comes for the land rate every Scorpio.
       id: "jerrold_quayle", category: "people", title: "Jerrold Quayle",
       sub: "Assessor for the Factor's Hall",

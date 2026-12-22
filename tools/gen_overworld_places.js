@@ -43,7 +43,7 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const GAME = path.join(ROOT, "web", "mygame");
-const SVG = path.join(GAME, "overworld-art", "worldmap.svg");
+const SVG = path.join(GAME, "overworld-art", "_worldmap_inkscape.svg");
 const DATA = path.join(GAME, "overworld-data.js");
 const UNIT = 130;
 // every kind the map panel draws (check_overworld_map.js KINDS): the settlements and junctions, plus the wild kinds (2026-12-03): hills, forest, a road under trees, marsh, open plains, ruin, cave

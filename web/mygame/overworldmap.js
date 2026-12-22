@@ -34,6 +34,7 @@
   var SCALE = 130;          // SVG units per map unit
   var MIN_W = 450;          // closest zoom: this many SVG units across. Not nearer, because the drawn terrain is a picture (OVERWORLD_RASTER, 1.5 px per unit): at 450 across a panel of
                             // ~1000 px it is stretched about 1.5 times, which still looks like ink; at the old 220 it was over four times, and blurred
+  var NAME_PX = [5, 55, 110];   // the size on screen of the letters of a name on the land: hidden under the first, fading from the second, gone at the third
   var FAR_W = 1500;         // past this width the names of tiles you are not on or selecting are hidden
   var selected = null;      // the tile whose card is showing (null: the tile the player stands on)
   var selectedFeature = null;   // the drawn feature (a mountain range) whose card is showing, instead of a tile's; null for none
@@ -143,6 +144,19 @@
     return { x: x * SCALE, y: y * SCALE };
   }
 
+  // The names written across the land in the Overworld tab (window.OVERWORLD_NAMES, tools/gen_overworld_art.js): each on a line of its own, straight or part of a circle. When the
+  // map is turned, a straight level name stays upright and any other turns with the land it lies along, the other way up if it would be upside down (that is line e).
+  // The paper-coloured edge is written first and the ink over it, or each letter's edge would cut into the one before.
+  function mapNames() {
+    return (window.OVERWORLD_NAMES || []).map(function (n, i) {
+      var p = P({ x: n.x / 130, y: n.y / 130 }), a = n.r, over = false, id = "owMapName" + i;
+      if (rot && (n.r || n.e)) { a = ((a + 90 * rot) % 360 + 540) % 360 - 180; over = a > 91 || a < -90; if (over) a += a > 0 ? -180 : 180; }
+      var line = "<textPath href=\"#" + id + "\" startOffset=\"" + (over && n.e ? n.p : n.o) + "\">" + esc(n.t) + "</textPath></text>";
+      return "<g class=\"ow-mapname ow-ink-" + esc(n.k) + "\" data-ow-letters=\"" + n.s * SCALE / 130 + "\" transform=\"translate(" + p.x + " " + p.y + ") rotate(" + a + ") scale(" + SCALE / 130 + ")\" style=\"font-size:" + n.s + "px;letter-spacing:" + n.g + "px;fill-opacity:" + n.i + ";stroke-opacity:" + n.i + "\">" +
+        "<path id=\"" + id + "\" d=\"" + (over && n.e ? n.e : n.d) + "\"/><text class=\"ow-edge-ink\" style=\"stroke-width:" + Math.min(6, n.s * 0.18) + "px\">" + line + "<text>" + line + "</g>";
+    }).join("");
+  }
+
   // The options the scene may offer on the newest page: the one Travel option, a standard settlement entrance, known-place shortcuts, and the camp. Only the newest form: while ChoiceScript fades a page
   // out, the old one is still in the document beside the new one.
   function scanOptions() {
@@ -222,6 +236,13 @@
         minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
       });
     });
+    // and the whole of the drawn picture, which reaches past those features where land or water was drawn in the Overworld tool
+    var rs = terrainOn && window.OVERWORLD_RASTER;
+    if (rs) [[rs.x, rs.y], [rs.x + rs.w, rs.y + rs.h]].forEach(function (c) {
+      var p = P({ x: c[0] / rs.unit, y: c[1] / rs.unit });
+      minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+      minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+    });
     return { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
   }
 
@@ -256,7 +277,7 @@
   // It is not turned when the map is turned: parchment grain has no direction, so nothing gives it away.
   var PAPER_TILE = 900;    // drawn units across one repeat of the grain: about the span between two tiles, so the texture reads as paper and not as a pattern
   var PAPER_TILE2 = 1456;  // the second layer, PAPER_TILE x 1.618: a ratio that does not come back into step, so the two grids never agree twice in one view
-  var PAPER_SKEW = [337, 211];   // and the second layer starts offset by this much, so its mirror axes do not sit on the first layer's
+  var PAPER_SKEW = [337, 211];   // and the second layer starts offset by this much, so its repeats do not sit on the first layer's
   function applyPaper(bx, h) {
     var el = document.getElementById(PANEL_ID), paper = el && el.querySelector(".ow-paper");
     if (!paper || !view) return;
@@ -300,12 +321,17 @@
     applyPaper(bx, h);
     var far = view.w > FAR_W;
     if (bx.el.classList.contains("ow-far") !== far) bx.el.classList.toggle("ow-far", far);
+    // a name written across the land gives way as you come close to it, when its letters would fill the view, and is left out from so far off that nobody could read it
+    [].forEach.call(bx.el.querySelectorAll("[data-ow-letters]"), function (g) {
+      var px = Number(g.getAttribute("data-ow-letters")) * bx.w / view.w, show = px < NAME_PX[0] ? 0 : Math.max(0, Math.min(1, (NAME_PX[2] - px) / (NAME_PX[2] - NAME_PX[1])));
+      g.style.display = show ? "" : "none"; g.style.opacity = show;
+    });
   }
 
   function zoomAt(factor, px, py, live) {
     var bx = box();
     if (!bx || !view) return;
-    var b = bounds(), maxW = Math.max((b.maxX - b.minX + 200) * 1.6, 1200);
+    var b = bounds(), maxW = Math.max((b.maxX - b.minX + 200) * 1.6, (b.maxY - b.minY + 200) / (bx.h / bx.w) * 1.1, 1200);   // a tall map fits top to bottom, too
     var nw = Math.min(maxW, Math.max(MIN_W, view.w * factor)), h = view.w * (bx.h / bx.w);
     // keep the point under the cursor where it is: (px, py) are 0..1 across the picture
     var wx = view.cx - view.w / 2 + px * view.w, wy = view.cy - h / 2 + py * h;
@@ -315,7 +341,7 @@
   }
 
   // THE FEATURES ON THE MAP are not listed anywhere by hand. Each one is a named layer or group in an SVG under overworld-art/, and tools/gen_overworld_art.js writes
-  // its name, kind, card text and label position into window.OVERWORLD_ART beside its paths, all taken from Inkscape's Object Properties. So drawing a new wood, range
+  // its name, kind and card text into window.OVERWORLD_ART beside its paths, all taken from Inkscape's Object Properties. So drawing a new wood, range
   // or coast needs no code at all: draw it, name the layer, fill in Title and Description, run the tool. overworld-data.js FEATURES stays as an override for the rare
   // case where a field has to be set from the game rather than the drawing; anything it names by the same key wins.
   function featureList() {
@@ -330,7 +356,6 @@
         kind: f.kind || a.kind || "area",
         info: f.info || a.info || "",
         line: f.line || a.line || "",
-        label: f.label || a.label || null,
         width: f.width || a.width || null,
         noclick: a.noclick === true,
         decor: a.decor === true && !over[key]
@@ -343,16 +368,15 @@
 
   // The raster's address, made once. The map rewrites its whole innerHTML on every tile click and view change, and a 1.3 MB data: URI would be parsed again each time; a blob: URL
   // is a short string the browser can look up in its image cache. If a blob cannot be made the data: URI itself is used, which is slower but identical to look at.
-  var rasterHref = null;
-  function rasterUrl(rs) {
-    if (rasterHref) return rasterHref;
-    rasterHref = rs.src;
+  var rasterHref = null, washHref = null;
+  function rasterUrl(rs) { return rasterHref || (rasterHref = blobUrl(rs.src)); }
+  function washUrl(rs) { return washHref || (washHref = blobUrl(rs.wash)); }   // the tint of the ocean, a small picture that lies under the other
+  function blobUrl(src) {
     try {
-      var bin = window.atob(rs.src.slice(rs.src.indexOf(",") + 1)), bytes = new Uint8Array(bin.length);
+      var bin = window.atob(src.slice(src.indexOf(",") + 1)), bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      rasterHref = window.URL.createObjectURL(new window.Blob([bytes], { type: "image/webp" }));
-    } catch (e) { rasterHref = rs.src; }
-    return rasterHref;
+      return window.URL.createObjectURL(new window.Blob([bytes], { type: "image/webp" }));
+    } catch (e) { return src; }
   }
 
   function svg(here, sel) {
@@ -363,26 +387,22 @@
     }
     var out = "";
     // Features first, so the roads and tiles sit on top of them. The art is drawn in its own units (130 to a map unit), so the group scales it to the panel and turns it with the map (a quarter turn
-    // is rotate(90), the same turn P() gives a tile); the paths come straight from the SVG file (tools/gen_overworld_art.js). The name sits on the range, upright. The Terrain button (controls(),
+    // is rotate(90), the same turn P() gives a tile); the paths come straight from the SVG file (tools/gen_overworld_art.js). The Terrain button (controls(),
     // below) skips this whole block: the drawn art is the heaviest thing the map paints, so switching it off is the one lever that can tell GPU-bound jank apart from everything else.
     // THE RASTER (2026-11-19). Every feature that is scenery or "Click: off" is drawn into ONE transparent WebP by tools/gen_overworld_art.js, from the same paths and the same
     // CSS the loop below used to apply live, and laid here as a single <image>: the GPU moves a picture on a pan or zoom instead of re-rasterising ~1.4 MB of path data every
-    // frame (about a third of the frame time in a headless comparison). Such a feature has art.baked and no paths; only its NAME is still written below. A clickable feature
+    // frame (about a third of the frame time in a headless comparison). Such a feature has art.baked and no paths. The names over it come from mapNames(). A clickable feature
     // would keep its paths and be drawn as before, on top of the picture.
     if (terrainOn && window.OVERWORLD_RASTER) {
       var rs = window.OVERWORLD_RASTER;
-      out += "<g class=\"ow-decor ow-raster\" aria-hidden=\"true\" transform=\"rotate(" + (90 * rot) + ") scale(" + (SCALE / rs.unit) + ")\"><image href=\"" + rasterUrl(rs) + "\" x=\"" + rs.x + "\" y=\"" + rs.y + "\" width=\"" + rs.w + "\" height=\"" + rs.h + "\" preserveAspectRatio=\"none\"/></g>";
+      out += "<g class=\"ow-decor ow-raster\" aria-hidden=\"true\" transform=\"rotate(" + (90 * rot) + ") scale(" + (SCALE / rs.unit) + ")\">" + (rs.wash ? [washUrl(rs)] : []).concat(rasterUrl(rs)).map(function (u) { return "<image href=\"" + u + "\" x=\"" + rs.x + "\" y=\"" + rs.y + "\" width=\"" + rs.w + "\" height=\"" + rs.h + "\" preserveAspectRatio=\"none\"/>"; }).join("") + "</g>";
     }
     if (terrainOn) featureList().forEach(function (f) {
       var art = (window.OVERWORLD_ART || {})[f.art];
       if (!art) return;
-      if (art.baked) {
-        if (f.label && !f.decor) { var bp = P({ x: f.label[0], y: f.label[1] }); out += "<text class=\"ow-feature-name\" x=\"" + bp.x + "\" y=\"" + bp.y + "\" text-anchor=\"middle\">" + esc(f.name) + "</text>"; }
-        return;
-      }
+      if (art.baked) return;
             // scenery, and a feature with "Click: off" in its Description, take no part in any of it: no data-ow-feature for the click handler to find, no tabindex to tab onto,
-      // no aria-label to read out, and the CSS takes its pointer away as well, so it cannot even swallow a hover meant for the map underneath it. "Click: off" still
-      // draws the name below (that is gated on f.decor alone, not on this), so a range can be seen and named without being a thing to poke at.
+      // no aria-label to read out, and the CSS takes its pointer away as well, so it cannot even swallow a hover meant for the map underneath it.
       var inert = f.decor || f.noclick;
       var open = inert
         ? "<g class=\"ow-feature ow-decor ow-f-" + esc(f.kind) + "\" aria-hidden=\"true\" transform=\"rotate(" + (90 * rot) + ") scale(" + (SCALE / art.unit) + ")\">"
@@ -401,8 +421,8 @@
       // traded on purpose for not forcing the browser to render the group to its own offscreen surface on every repaint (a real, per-frame GPU cost).
       if (plain.length) out += "<g class=\"ow-fillgrp\">" + plain.map(drawPath).join("") + "</g>";
       out += special.map(drawPath).join("") + "</g>";
-      if (f.label && !f.decor) { var lp = P({ x: f.label[0], y: f.label[1] }); out += "<text class=\"ow-feature-name\" x=\"" + lp.x + "\" y=\"" + lp.y + "\" text-anchor=\"middle\">" + esc(f.name) + "</text>"; }
     });
+    if (terrainOn) out += mapNames();
     // Rectangles the "10 mi" labels must keep clear of: every town circle and every name (as drawn below), then the labels already placed. None of this runs
     // with the Miles button off: nothing it computes is used for anything but placing that text, so the whole search (it runs once per edge, against every
     // rectangle already placed, so cost grows with both) is skipped along with the text itself.

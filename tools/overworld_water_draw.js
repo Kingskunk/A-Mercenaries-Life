@@ -10,6 +10,8 @@
  * is worked out from the coast each time (autoShores), so it follows whatever is done to the coast. The Inkscape coast has one too: "sea" in water.json, or SEA below if that is absent.
  * The top edge of the stamp faces the coast. Coasts that touch end to end share one shoreline (linked): the Inkscape coast's if it is among them, else that of the first in the list.
  *
+ * THE OCEAN (ocean below) is worked out from the coasts as well: swells that follow the shore and thin away from it, over a faint wash of the water's colour. It is not saved anywhere.
+ *
  * NOTHING BLENDS (compose below). Every line and fill on the map is see-through, so two that cross would show a darker patch. Instead each covers what is under it: mountains
  * over water, a shoreline over a lake or a river, a lake over a river, rivers joined as one, and all water over woods and hills. The Inkscape rivers, lakes, coasts and
  * mountains go through the same step. A river's end is also dressed: at the sea or another river it stops there, however far past it was drawn (up to PAST), and at a mountain it
@@ -276,11 +278,11 @@
     return out.concat([run]).filter(function (r) { return r.length > 5; });
   }
   // lines whose ends touch, run together
-  function chain(list) {
-    list = list.slice();
+  function chain(list, most) {
+    list = list.slice(); most = most || 12;
     for (var i = 0; i < list.length; i++) for (var j = 0; j < list.length; j++) {
       if (i === j) continue; var a = list[i], b = list[j], z = a[a.length - 1];
-      if (gapOf(z, b[b.length - 1]) < 12) b = b.slice().reverse(); else if (gapOf(a[0], b[0]) < 12) a = a.slice().reverse(); else if (gapOf(z, b[0]) >= 12) continue;
+      if (gapOf(z, b[b.length - 1]) < most) b = b.slice().reverse(); else if (gapOf(a[0], b[0]) < most) a = a.slice().reverse(); else if (gapOf(z, b[0]) >= most) continue;
       list[i] = a.concat(b); list.splice(j, 1); i = -1; break;
     }
     return list;
@@ -343,6 +345,77 @@
     mine.forEach(function (s) { if (s.c) out = out.concat(offshore(s.a, s.p, true, outward(s.p), near)); });
     return out;
   }
+  // ---- the ocean: worked out from the coasts, like a shoreline, so it follows them (nothing of it is saved)
+  var REACH = 450;   // how far out from the coast it goes, in SVG units
+  // the distance from every cell of a grid to the nearest cell that is set, in cells (Felzenszwalb and Huttenlocher's transform: down the columns, then along the rows)
+  function distances(set, w, h) {
+    var FAR = 1e12, f = new Float64Array(w * h), n = Math.max(w, h), a = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1), i, x, y;
+    for (i = 0; i < f.length; i++) f[i] = set[i] ? 0 : FAR;
+    function pass(at, step, len) {
+      var k = 0, q, s; for (q = 0; q < len; q++) a[q] = f[at + q * step];
+      v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+      for (q = 1; q < len; q++) { do { s = (a[q] + q * q - a[v[k]] - v[k] * v[k]) / (2 * q - 2 * v[k]); } while (s <= z[k] && --k >= 0); k++; v[k] = q; z[k] = s; z[k + 1] = Infinity; }
+      for (k = 0, q = 0; q < len; q++) { while (z[k + 1] < q) k++; f[at + q * step] = (q - v[k]) * (q - v[k]) + a[v[k]]; }
+    }
+    for (x = 0; x < w; x++) pass(x, w, h);
+    for (y = 0; y < h; y++) pass(y * w, 1, w);
+    for (i = 0; i < f.length; i++) f[i] = Math.sqrt(f[i]);
+    return f;
+  }
+  // evens a grid out over about r cells either way
+  function soften(f, w, h, r) {
+    var g = new Float64Array(f.length), n, x, y;
+    function run(from, to, at, step, len) { var sum = 0, i, c = function (i) { return from[at + Math.max(0, Math.min(len - 1, i)) * step]; }; for (i = -r; i <= r; i++) sum += c(i); for (i = 0; i < len; i++) { to[at + i * step] = sum / (2 * r + 1); sum += c(i + r + 1) - c(i - r); } }
+    for (n = 0; n < 3; n++) { for (y = 0; y < h; y++) run(f, g, y * w, 1, w); for (x = 0; x < w; x++) run(g, f, x, w, h); }
+    return f;
+  }
+  // a number from 0 to 1 that is always the same for the same place, so that a change to one coast leaves the sea off the others alone
+  function chance(x, y, n) { var h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(n, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 15, 2246822519); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+  /*
+   * The sea off the coasts (in a browser only), or null if there are none: { swells: a Path2D of short strokes in ones, twos and threes, which run along the coast near it and level out and thin
+   * away further off; tint: a small canvas whose opacity is the wash of colour, deepest at the shore; box: where that lies; land: a Path2D for each piece of land }. old, sea: as for autoShores.
+   * The land is what the coasts close off; while one is still open, a straight line from end to end stands in for the rest of it, and there is no sea off that line.
+   */
+  function ocean(shapes, old, sea) {
+    var coasts = shapes.filter(function (s) { return s.k === "coast"; }), lines = chain(old.concat(coasts.map(trail)), 30); if (!lines.length) return null;
+    var b = [Infinity, Infinity, -Infinity, -Infinity], i, x, y;
+    lines.forEach(function (p) { p.forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; }); });
+    b = [b[0] - REACH, b[1] - REACH, b[2] + REACH, b[3] + REACH];
+    var G = Math.max(10, Math.sqrt((b[2] - b[0]) * (b[3] - b[1]) / 1e6)), w = Math.ceil((b[2] - b[0]) / G), h = Math.ceil((b[3] - b[1]) / G), shore = new Uint8Array(w * h), gap = new Uint8Array(w * h), open = false;
+    function mark(to, a, c) { var n = Math.max(1, Math.ceil(gapOf(a, c) / G * 2)); for (var j = 0; j <= n; j++) to[Math.min(h - 1, Math.floor((a[1] + (c[1] - a[1]) * j / n - b[1]) / G)) * w + Math.min(w - 1, Math.floor((a[0] + (c[0] - a[0]) * j / n - b[0]) / G))] = 1; }
+    lines.forEach(function (p) { for (i = 1; i < p.length; i++) mark(shore, p[i - 1], p[i]); if (gapOf(p[0], p[p.length - 1]) > 30) { open = true; mark(gap, p[0], p[p.length - 1]); } });
+    var land = lines.map(function (p) { var d = new Path2D(); p.forEach(function (q, i) { if (i) d.lineTo(q[0], q[1]); else d.moveTo(q[0], q[1]); }); d.closePath(); return d; });
+    var c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); c.width = w; c.height = h;
+    g.setTransform(1 / G, 0, 0, 1 / G, -b[0] / G, -b[1] / G); land.forEach(function (d) { g.fill(d); });
+    var im = g.getImageData(0, 0, w, h), px = im.data, D = distances(shore, w, h), O = open ? distances(gap, w, h) : null, away = new Float64Array(w * h);
+    for (i = 0; i < D.length; i++) {
+      var dry = px[i * 4 + 3] > 127, d = D[i] * G, wash = 0.2 * Math.pow(Math.max(0, 1 - d / REACH), 2.2) * (O ? Math.min(1, O[i] * G / 150) : 1);
+      away[i] = dry ? -d : d; px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 0; px[i * 4 + 3] = !dry || d < 3 * G ? Math.round(wash * 255) : 0;   // it runs a little way under the coast line, and is trimmed to it when drawn
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(im, 0, 0);
+    var even = soften(Float64Array.from(away), w, h, Math.max(1, Math.round(50 / G)));
+    // the strokes start clear of the deepest shoreline
+    var near = coasts.map(function (s) { return s.a; }).concat(sea || []).reduce(function (m, a) { return a ? Math.max(m, a.g + a.w) : m; }, 30) + 38, last = Math.max(near + 60, REACH - 30), spots = [], cells = {}, C = 100, swells = new Path2D();
+    for (y = Math.floor(b[1] / 60); y * 60 < b[3]; y++) for (x = Math.floor(b[0] / 60); x * 60 < b[2]; x++) for (i = 0; i < 3; i++) spots.push([chance(x, y, i * 9 + 1), (x + chance(x, y, i * 9 + 2)) * 60, (y + chance(x, y, i * 9 + 3)) * 60, x, y, i * 9 + 4]);
+    spots.sort(function (m, n) { return m[0] - n[0]; });
+    spots.forEach(function (s) {
+      var u = Math.floor((s[1] - b[0]) / G), v = Math.floor((s[2] - b[1]) / G), at = v * w + u; if (u < 1 || v < 1 || u > w - 2 || v > h - 2) return;
+      var off = away[at], X = s[1], Y = s[2], far = (off - near) / (last - near), room = 88 + 75 * far, q = Math.ceil(room / C), i, j; if (far < 0 || far > 1 || O && O[at] <= D[at]) return;
+      var ci = Math.floor(X / C), cj = Math.floor(Y / C);
+      for (i = ci - q; i <= ci + q; i++) for (j = cj - q; j <= cj + q; j++) if ((cells[i + "," + j] || []).some(function (o) { return Math.hypot(o[0] - X, (o[1] - Y) * 1.35) < room; })) return;
+      (cells[ci + "," + cj] = cells[ci + "," + cj] || []).push([X, Y]);
+      var dice = function (n) { return chance(s[3], s[4], s[5] + n); }; if (dice(0) < (far - 0.4) * 1.1) return;
+      var run = Math.atan2(even[at + 1] - even[at - 1], -(even[at + w] - even[at - w])), keep = Math.exp(-(off - near) / 210), turn = Math.atan2(keep * Math.sin(2 * run), keep * Math.cos(2 * run) + 1 - keep) / 2 + (dice(1) - 0.5) * 0.1;
+      var long = (50 - 20 * far) * (0.85 + dice(2) * 0.35), thick = 4.2 - 1.9 * far, many = far < 0.6 ? [1, 2, 2, 3][Math.floor(dice(3) * 4)] : [1, 1, 2][Math.floor(dice(3) * 3)], way = dice(4) < 0.5 ? -1 : 1, cos = Math.cos(turn), sin = Math.sin(turn);
+      for (i = 0; i < many; i++) {
+        var o = i - (many - 1) / 2, L = long * [1, 0.72, 0.5][i], t = thick * [1, 0.85, 0.7][i], sx = way * o * long * 0.42, sy = o * (11 - 3 * far), bow = long * 0.055, side = function (dir) {
+          for (var n = 0; n <= 12; n++) { var f = dir > 0 ? n / 12 : 1 - n / 12, lx = sx + (f - 0.5) * L, ly = sy + bow * (0.5 - 4 * f * (1 - f)) + dir * t / 2 * Math.pow(Math.max(0, Math.sin(Math.PI * f)), 0.75), p = [X + lx * cos - ly * sin, Y + lx * sin + ly * cos]; if (dir > 0 && !n) swells.moveTo(p[0], p[1]); else swells.lineTo(p[0], p[1]); }
+        };
+        side(1); side(-1); swells.closePath();
+      }
+    });
+    return { swells: swells, tint: c, box: [b[0], b[1], w * G, h * G], land: land };
+  }
   function pack(a) { return [a.s, r1(a.w), r1(a.g), Math.round(a.z), Math.round(a.m), Math.round(a.t)].concat(a.d ? [a.d] : []); }
   function unpack(t) { var a = { s: t[0], w: t[1], g: t[2], z: t[3], m: t[4], t: t[5] }; if (t[6]) a.d = t[6]; return a; }
   function readSea(text) { var t = text ? JSON.parse(text).sea : undefined; return t === undefined ? Object.assign({}, SEA) : t ? unpack(t) : null; }
@@ -352,18 +425,33 @@
    * Draws all the water over the art already on ctx. view: { k: pixels per SVG unit, x, y: where SVG 0,0 falls }. scratch: a spare canvas.
    * env.old: the Inkscape water, { kind, name, width, path: a Path2D in SVG units }. env.look: river, water and coast, each { color, alpha }, and range, { alpha }. env.ridges(g):
    * paints the Inkscape mountains, in their colour but solid; env.stamps(g): the solid outlines of the stamps. Both with g in pixels. env.onHill(x, y, r): is there a mountain within r
-   * of here? env.waves(s): the wavePath of a shoreline. env.onInk(x, y): is this spot on an Inkscape mountain's ink?
+   * of here? env.waves(s): the wavePath of a shoreline. env.ocean: from ocean(), or null; with env.apart its wash is left out, for wash() to draw as a picture of its own. env.onInk(x, y): is this spot on an Inkscape mountain's ink?
    * Each layer wipes its own shape from everything below it, once. Wiping a lower layer beforehand as well would leave a pale hairline along the edge.
    */
+  // Asking the browser whether a spot is on a long line is slow, and the ends of the rivers ask it thousands of times for every picture. This rules out the spots nowhere near the
+  // line first, by the squares it passes through and those beside them, and keeps the answers for the rest. Both last from one picture to the next (by its path and width).
+  var sieves = new Map();
+  function touches(s, d, w) {
+    var key = w + d, f = sieves.get(key); if (f) return f;
+    var line = new Path2D(d), known = new Map(), test = document.createElement("canvas").getContext("2d"); test.lineWidth = w;
+    var run = trail(s), far = w + 4, i; for (i = 1; i < run.length; i++) far = Math.max(far, w + 4 + gapOf(run[i - 1], run[i]));
+    var size = Math.max(16, far), set = new Set(); function at(x, y) { return x * 1048576 + y; }
+    run.forEach(function (q) { var x = Math.floor(q[0] / size), y = Math.floor(q[1] / size); for (var a = -1; a < 2; a++) for (var b = -1; b < 2; b++) set.add(at(x + a, y + b)); });
+    f = function (x, y) {
+      if (!set.has(at(Math.floor(x / size), Math.floor(y / size)))) return false;
+      var k = x + "," + y, hit = known.get(k); if (hit === undefined) { if (known.size > 5000) known.clear(); known.set(k, hit = test.isPointInStroke(line, x, y)); } return hit;
+    };
+    if (sieves.size > 300) sieves.clear(); sieves.set(key, f); return f;
+  }
   function compose(ctx, view, env, shapes, scratch) {
     var shore = shapes.filter(function (s) { return s.k === "shore"; }); shapes = shapes.filter(function (s) { return s.k !== "shore"; });
     var W = ctx.canvas.width, H = ctx.canvas.height, test = document.createElement("canvas").getContext("2d");
-    var of = function (kind) { return env.old.filter(function (o) { return o.kind === kind; }); }, mine = shapes.map(function (s) { return { s: s, path: new Path2D(path(s)) }; });
-    var coasts = of("coast").concat(mine.filter(function (m) { return m.s.k !== "river"; }).map(function (m) { return { width: m.s.w, path: m.path, name: m.s.k }; }));
+    var of = function (kind) { return env.old.filter(function (o) { return o.kind === kind; }); }, mine = shapes.map(function (s) { var d = path(s); return { s: s, path: new Path2D(d), on: touches(s, d, s.k === "river" ? s.w : Math.max(s.w, 4)) }; });
+    var coasts = of("coast").concat(mine.filter(function (m) { return m.s.k !== "river"; }).map(function (m) { return { width: m.s.w, path: m.path, name: m.s.k, on: m.on }; }));
     var lakes = of("water").concat(mine.filter(function (m) { return m.s.k === "lake"; }));
     var sea = coasts.filter(function (c) { return !/lake/i.test(c.name); });
-    var rivers = of("river").concat(mine.filter(function (m) { return m.s.k === "river"; }).map(function (m) { return { s: m.s, width: m.s.w, path: m.path }; }));
-    var ends = { onHill: env.onHill, onInk: env.onInk, onRiver: function (s, x, y) { return rivers.some(function (r) { if (r.s === s) return false; test.lineWidth = r.width; return test.isPointInStroke(r.path, x, y); }); }, onCoast: function (x, y) { return sea.some(function (c) { test.lineWidth = Math.max(c.width, 4); return test.isPointInStroke(c.path, x, y); }); } };
+    var rivers = of("river").concat(mine.filter(function (m) { return m.s.k === "river"; }).map(function (m) { return { s: m.s, width: m.s.w, path: m.path, on: m.on }; }));
+    var ends = { onHill: env.onHill, onInk: env.onInk, onRiver: function (s, x, y) { return rivers.some(function (r) { if (r.s === s) return false; if (r.on) return r.on(x, y); test.lineWidth = r.width; return test.isPointInStroke(r.path, x, y); }); }, onCoast: function (x, y) { return sea.some(function (c) { if (c.on) return c.on(x, y); test.lineWidth = Math.max(c.width, 4); return test.isPointInStroke(c.path, x, y); }); } };
     if (scratch.width !== W || scratch.height !== H) { scratch.width = W; scratch.height = H; }
     var g = scratch.getContext("2d");
     function line(list) { g.lineJoin = "round"; list.forEach(function (o) { g.lineWidth = o.width; g.stroke(o.path); }); }
@@ -374,15 +462,27 @@
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "destination-out"; ctx.drawImage(scratch, 0, 0);
       ctx.globalAlpha = look.alpha; ctx.globalCompositeOperation = "source-over"; ctx.drawImage(scratch, 0, 0); ctx.restore();
     }
+    if (env.ocean) layer(env.look.water, function () { g.fill(env.ocean.swells); }, env.stamps);
     if (shore.length) layer(env.look.water, function () { shore.forEach(function (s) { g.fill(env.waves(s)); }); }, env.stamps);
     layer(env.look.river, function () { g.lineCap = "round"; line(of("river")); mine.forEach(function (m) { if (m.s.k === "river") drawRiver(g, m.s, ends); }); }, env.stamps);
     layer(env.look.water, function () { lakes.forEach(function (o) { g.fill(o.path); }); }, env.stamps);
     layer(env.look.coast, function () { g.lineCap = "butt"; line(coasts); }, env.stamps);
     layer(env.look.range, function () { g.setTransform(1, 0, 0, 1, 0, 0); env.ridges(g); });
+    if (env.ocean && !env.apart) {   // the wash goes underneath it all, so the lines on it lose nothing
+      wash(g, view, env.ocean, env.look.water.color);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "destination-over"; ctx.drawImage(scratch, 0, 0); ctx.restore();
+    }
+  }
+  // the ocean's wash of colour by itself, on a canvas of its own
+  function wash(g, view, o, color) {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+    g.setTransform(view.k, 0, 0, view.k, view.x, view.y); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(o.tint, o.box[0], o.box[1], o.box[2], o.box[3]);
+    g.globalCompositeOperation = "source-in"; g.fillStyle = color; g.fillRect(o.box[0], o.box[1], o.box[2], o.box[3]);
+    g.globalCompositeOperation = "destination-out"; o.land.forEach(function (d) { g.fill(d); }); g.globalCompositeOperation = "source-over";
   }
   function sorted(list) { return ORDER.reduce(function (o, k) { return o.concat(list.filter(function (s) { return s.k === k; })); }, []); }
   // water.json, one shape to a line: [kind, width, closed, [[x, y], ...]], and for a shoreline its stamp, stretch, smoothing and thickness after that, for a coast the shoreline it carries (pack). "sea" is the Inkscape coast's: absent for SEA, 0 for none
   function read(text) { return text ? JSON.parse(text).water.map(function (t) { var o = { k: t[0], w: t[1], c: !!t[2], p: t[3] }; if (t[0] === "shore") { o.s = t[4]; o.z = t[5]; o.m = t[6]; o.t = t[7]; } if (t[0] === "coast" && t[4]) o.a = unpack(t[4]); return o; }) : []; }
-  var api = { ORDER: ORDER, curves: curves, path: path, parts: parts, bounds: bounds, sorted: sorted, read: read, takes: takes, compose: compose, thin: thin, lay: lay, nearest: nearest, meets: meets, join: join, joinTo: joinTo, cut: cut, pattern: pattern, waves: waves, wavePath: wavePath, trail: trail, trace: trace, chain: chain, seaSide: seaSide, autoShores: autoShores, linked: linked, SEA: SEA, pack: pack, readSea: readSea };
+  var api = { ORDER: ORDER, curves: curves, path: path, parts: parts, bounds: bounds, sorted: sorted, read: read, takes: takes, compose: compose, thin: thin, lay: lay, nearest: nearest, meets: meets, join: join, joinTo: joinTo, cut: cut, pattern: pattern, waves: waves, wavePath: wavePath, trail: trail, trace: trace, chain: chain, seaSide: seaSide, autoShores: autoShores, ocean: ocean, wash: wash, REACH: REACH, linked: linked, SEA: SEA, pack: pack, readSea: readSea };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.WaterDraw = api;
 })(typeof window !== "undefined" ? window : this);

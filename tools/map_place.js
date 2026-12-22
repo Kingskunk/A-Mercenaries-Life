@@ -5,7 +5,7 @@
  *
  * WHY. A new tile is just an x,y in overworld-data.js, and a guessed x,y can land in the sea or on a mountain block. The tile is only checked after it ships, and the
  * map art alone can't be checked by eye. This tool draws a picture of the region you're working in: the baked terrain art (OVERWORLD_RASTER), every tile and road
- * now on the map, a labelled coordinate grid, and your trial pins. It also checks each pin against the drawn shapes in web/mygame/overworld-art/*.svg (inside
+ * now on the map, a labelled coordinate grid, and your trial pins. It also checks each pin against the stamps and drawn water of the Overworld tab, web/mygame/overworld-art/ (inside
  * water, a mountain range, a forest, hills, near a river, and so on). For each pin it lists the nearest tiles, with road miles at the local scale.
  * Look at the picture, move the pins, and run it again. It writes nothing in the game.
  *
@@ -142,7 +142,7 @@ function ownTitle(inner) {
   }
   return "";
 }
-const shapes = [];   // { key, name, kind, d, t }
+const shapes = [], stamps = [];   // { key, name, kind, d, t }; the placed stamps
 fs.readdirSync(ART_DIR).filter((f) => f.endsWith(".svg") && f.charAt(0) !== "_").forEach((f) => {
   topGroups(fs.readFileSync(path.join(ART_DIR, f), "utf8")).forEach((g) => {
     if (g.a.id === "guide" || g.a.id === "places") return;
@@ -159,13 +159,13 @@ fs.readdirSync(ART_DIR).filter((f) => f.endsWith(".svg") && f.charAt(0) !== "_")
   });
 });
 
-// the rivers, lakes and coasts drawn in the Overworld tab, and its stamped mountains (each as a plain triangle, near enough to say a spot is on one)
+// the rivers, lakes and coasts drawn in the Overworld tab, and its stamps
 {
-  const at = (f) => path.join(ART_DIR, f), WD = require("./overworld_water_draw.js"), f1 = (v) => v.toFixed(1);
+  const at = (f) => path.join(ART_DIR, f), WD = require("./overworld_water_draw.js");
   if (fs.existsSync(at("water.json"))) WD.read(fs.readFileSync(at("water.json"), "utf8")).forEach((s) => WD.parts(s).forEach((q) => shapes.push({ key: "drawn-" + s.k, name: "drawn " + s.k, kind: q.kind, d: WD.path(s), t: "", ridge: false, isle: s.k === "coast" && s.c, bottom: WD.bounds(s)[3] })));
-  if (fs.existsSync(at("stamps.json"))) JSON.parse(fs.readFileSync(at("stamps.json"), "utf8")).stamps.filter((t) => /^mountains\//i.test(t[0])).forEach((t) => {
-    shapes.push({ key: "stamped-mountain", name: "stamped mountain", kind: "range", d: "M" + f1(t[1] - t[3] * 0.9 * (t[6] || 1)) + "," + t[2] + " L" + t[1] + "," + f1(t[2] - t[3]) + " L" + f1(t[1] + t[3] * 0.9 * (t[6] || 1)) + "," + t[2] + " Z", t: t[5] ? "rotate(" + t[5] + " " + t[1] + " " + t[2] + ")" : "", ridge: false });
-  });
+  if (fs.existsSync(at("stamps.json"))) JSON.parse(fs.readFileSync(at("stamps.json"), "utf8")).stamps.forEach((t) => stamps.push({ s: t[0], x: t[1], y: t[2], h: t[3], f: !!t[4], r: t[5] || 0, q: t[6] }));
+  // one shape for each kind of stamp, with no path: HIT_JS measures the ink itself
+  if (stamps.length) [["range", "mountains"], ["hills", "hills"], ["forest", "trees"]].forEach(([kind, name]) => shapes.push({ key: "stamped", name: "stamped " + name, kind, d: "", t: "", ridge: false, stamped: true }));
 }
 
 // ---------------------------------------------------------------- the sheet
@@ -177,7 +177,7 @@ function sheetSvg() {
   const u = UNIT / PX;   // SVG units per screen pixel, so strokes and text stay the same size at any zoom
   let s = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + W + "\" height=\"" + H + "\" viewBox=\"" + vb.join(" ") + "\">";
   s += "<rect x=\"" + vb[0] + "\" y=\"" + vb[1] + "\" width=\"" + vb[2] + "\" height=\"" + vb[3] + "\" fill=\"#ddcdab\"/>";
-  if (RASTER) s += "<image href=\"" + RASTER.src + "\" x=\"" + RASTER.x + "\" y=\"" + RASTER.y + "\" width=\"" + RASTER.w + "\" height=\"" + RASTER.h + "\" preserveAspectRatio=\"none\"/>";
+  if (RASTER) [RASTER.wash, RASTER.src].filter(Boolean).forEach((u) => { s += "<image href=\"" + u + "\" x=\"" + RASTER.x + "\" y=\"" + RASTER.y + "\" width=\"" + RASTER.w + "\" height=\"" + RASTER.h + "\" preserveAspectRatio=\"none\"/>"; });
   // grid
   for (let gx = Math.ceil(box[0] * 2) / 2; gx <= box[2]; gx += 0.5) {
     const whole = Math.abs(gx - Math.round(gx)) < 1e-9;
@@ -189,6 +189,7 @@ function sheetSvg() {
     s += "<line x1=\"" + vb[0] + "\" y1=\"" + gy * UNIT + "\" x2=\"" + (vb[0] + vb[2]) + "\" y2=\"" + gy * UNIT + "\" stroke=\"#2a4a7a\" stroke-opacity=\"" + (whole ? 0.45 : 0.18) + "\" stroke-width=\"" + u * (whole ? 1.2 : 0.8) + "\"/>";
     if (whole) s += "<text x=\"" + (vb[0] + 3 * u) + "\" y=\"" + (gy * UNIT - 3 * u) + "\" font-size=\"" + 12 * u + "\" fill=\"#1d3a66\" font-family=\"sans-serif\" font-weight=\"bold\">y " + gy + "</text>";
   }
+  (global.OVERWORLD_NAMES || []).forEach((n, i) => { s += "<g transform=\"translate(" + n.x + " " + n.y + ") rotate(" + n.r + ")\" font-family=\"Georgia, serif\" font-weight=\"bold\" font-size=\"" + n.s + "\" letter-spacing=\"" + n.g + "\"><path id=\"mapname" + i + "\" fill=\"none\" d=\"" + n.d + "\"/><text text-anchor=\"middle\" fill=\"" + (n.k === "water" ? "#44606b" : "#6d5942") + "\" fill-opacity=\"" + n.i + "\"><textPath href=\"#mapname" + i + "\" startOffset=\"" + n.o + "\">" + esc(n.t) + "</textPath></text></g>"; });
   // Roads, tokens and names are drawn at the game's own size in SVG units (overworldmap.js / overworldmap.css), so crowding looks the way it will in the panel.
   const road = (ax, ay, bx, by, col, dash) => "<line x1=\"" + ax + "\" y1=\"" + ay + "\" x2=\"" + bx + "\" y2=\"" + by + "\" stroke=\"" + col + "\" stroke-width=\"" + ROAD_W + "\" stroke-linecap=\"round\"" + (dash ? " stroke-dasharray=\"" + dash + "\"" : "") + "/>";
   E.forEach((e) => {
@@ -291,6 +292,11 @@ const HIT_JS = function (shapes, pins, UNIT, RINGS, seaBottom) {
       }
       if (d >= 0) dist.push([i, d]);
     });
+    if (window.STAMPS) {
+      const ink = window.StampDraw.ink(window.STAMPS, window.SPRITES, cx, cy, RINGS[RINGS.length - 1] * UNIT);
+      // stamped trees stand apart, so a spot between them is in the wood, and one a little further off at its edge
+      shapes.forEach((s, i) => { const d = s.stamped && ink[s.kind]; if (d !== undefined && s.stamped) dist.push([i, s.kind === "forest" ? (d <= 0.2 * UNIT ? 0 : 0.12) : RINGS.find((r) => d <= r * UNIT + 0.5)]); });
+    }
     let crossings = 0, was = false;
     const coast = els.filter((e, i) => shapes[i].key === "the-greymarshes" || shapes[i].key === "drawn-coast" && !shapes[i].isle);
     const spot = svg.createSVGPoint(); spot.x = cx; spot.y = cy; const isle = els.some((e, i) => shapes[i].isle && e.el.isPointInFill(spot));
@@ -360,7 +366,11 @@ function spacingOf(p) {
     await sleep(500);
     if (pins.length) {
       const coastArt = global.OVERWORLD_ART["the-greymarshes"], seaBottom = Math.max(coastArt ? coastArt.bbox[3] + 10 : 0, ...shapes.filter((sh) => sh.key === "drawn-coast").map((sh) => sh.bottom + 10));
-      const shapeArg = JSON.stringify(shapes.map((sh) => ({ d: sh.d, t: sh.t, kind: sh.kind, ridge: sh.ridge, key: sh.key, isle: sh.isle })));
+      const shapeArg = JSON.stringify(shapes.map((sh) => ({ d: sh.d, t: sh.t, kind: sh.kind, ridge: sh.ridge, key: sh.key, isle: sh.isle, stamped: sh.stamped })));
+      if (stamps.length) {
+        const files = {}; stamps.forEach((t) => { files[t.s] = files[t.s] || fs.readFileSync(path.join(__dirname, "..", "overworld-stamps", t.s + ".svg"), "utf8"); });
+        await evaluate(fs.readFileSync(path.join(__dirname, "overworld_stamp_draw.js"), "utf8") + "; window.STAMPS = " + JSON.stringify(stamps) + "; window.SPRITES = {}; Promise.all(Object.entries(" + JSON.stringify(files) + ").map(([s, svg]) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { window.SPRITES[s] = window.StampDraw.sprite(im, s, '#000'); ok(); }; im.onerror = () => no(new Error('the stamp ' + s + ' did not load')); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }))).then(() => 1)");
+      }
       const terrain = (list) => evaluate("(" + HIT_JS.toString() + ")(" + shapeArg + "," + JSON.stringify(list.map((q) => ({ x: q.x, y: q.y }))) + "," + UNIT + "," + JSON.stringify(RINGS) + "," + seaBottom + ")");
       // The ground a spur road crosses, sampled every 0.06 units: a road over a mountain drawing, across a lake or out to sea is a hard problem (rivers are fords: fine).
       const spurGround = async (q) => {

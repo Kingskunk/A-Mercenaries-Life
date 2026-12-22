@@ -71,6 +71,18 @@
   }
   // is (x, y) within r of the upright box of a stamped mountain?
   function onHill(stamps, ratioOf, x, y, r) { return stamps.some(function (t) { if (kindOf(t.s) !== "range") return false; var b = bounds(t, ratioOf(t)); return x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r; }); }
-  var api = { bodies: bodies, onHill: onHill, KIND: KIND, ORDER: ORDER, kindOf: kindOf, bounds: bounds, sprite: sprite, draw: draw };
+  // how far (x, y) is from the nearest ink of the stamps, for each kind that has any within r: { forest: 3.2, range: 0 }, in SVG units
+  function ink(stamps, sprites, x, y, r) {
+    var S = 2 * Math.ceil(r) + 1, m = (S - 1) / 2, c = canvas(S, S), g = c.getContext("2d", { willReadFrequently: true }), spare = canvas(S, S), by = {}, out = {};
+    stamps.forEach(function (t) { var q = sprites[t.s]; if (!q) return; var b = bounds(t, q.ratio); if (x + r < b[0] || x - r > b[2] || y + r < b[1] || y - r > b[3]) return; var k = kindOf(t.s); (by[k] = by[k] || []).push(t); });
+    Object.keys(by).forEach(function (k) {
+      var full = {}; full[k] = 1; g.clearRect(0, 0, S, S); draw(g, { k: 1, x: m - x, y: m - y }, by[k], sprites, full, spare);
+      var px = g.getImageData(0, 0, S, S).data, d = Infinity;
+      for (var j = 0; j < S; j++) for (var i = 0; i < S; i++) if (px[(j * S + i) * 4 + 3] > 100) d = Math.min(d, Math.hypot(i - m, j - m));
+      if (d <= r) out[k] = d;
+    });
+    return out;
+  }
+  var api = { ink: ink, bodies: bodies, onHill: onHill, KIND: KIND, ORDER: ORDER, kindOf: kindOf, bounds: bounds, sprite: sprite, draw: draw };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.StampDraw = api;
 })(typeof window !== "undefined" ? window : this);

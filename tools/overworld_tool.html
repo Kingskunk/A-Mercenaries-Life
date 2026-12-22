@@ -6,7 +6,9 @@
 <!--
   The Overworld tab (2026-12-22), served at /overworld by tools/dungeon_plotter.js through tools/overworld_tool.js; read that file's header first for what is built.
 
-  HOW IT DRAWS. worldmap.svg is some 2 MB of path data, too heavy to redraw on every frame of a drag. So the art is drawn into an off-screen picture (buf) a little larger than
+  THE INKSCAPE ART (worldmap.svg) is retired: it is all stamps and drawn water now. Where this page speaks of Inkscape layers, there are none unless that file is put back.
+
+  HOW IT DRAWS. worldmap.svg was some 2 MB of path data, too heavy to redraw on every frame of a drag. So the art is drawn into an off-screen picture (buf) a little larger than
   the window; while the map moves that picture is slid and scaled, and it is redrawn sharp once the movement stops. Tiles, roads and names are few, so they are drawn live.
   The colours are not repeated here: probeStyles() asks the browser what web/mygame/overworldmap.css gives each kind, so the map looks as it does in the game.
   EDITING. D.nodes and D.edges are the working copy; base is the same as last saved. Every change goes through change(), which keeps the undo list. What is selected is
@@ -18,8 +20,13 @@
   D.water. pen is the shape being drawn, not yet in D.water; waterLayers() gives the finished ones in the form of the Inkscape layers, so the ground checks see both.
   SHORELINES are drawn water too: a line with the dashes of a long stamp (one that isStrip() accepts) bent along it. patterns holds those stamps, read as dashes, and wavesOf() the finished
   outline of each line. Picking such a stamp in the panel takes up Water with it, or gives it to the shoreline that is selected.
+  THE OCEAN is worked out from the coasts by WaterDraw.ocean() and drawn by compose(); oceanNow() keeps the last one until a coast changes. It is not saved.
   COASTS SNAP: when an open coast (or shoreline) is drawn or moved so that an end meets the end of another of the same width, or its own other end, stitch() makes them one smooth line, as a step of its
   own in the undo list. An Inkscape coast cannot be changed, so a drawn one is carried on to its end instead (L.tips).
+  NAMES (D.names) are drawn live, by tools/overworld_name_draw.js, which has their fields. Selected, a name's key is "@" and its place in D.names. nameGrips() gives its handles: one at each end
+  for its size, one under the middle for its bend, and the knob that turns it. The length of a name is measured as it is saved (measuredNames), because the game needs it to lay out the curve.
+  SELECT (mode "box") picks several stamps, names and drawn waters at once, never tiles or roads, whose places the game depends on. caught holds their keys and dropped the kinds unticked in
+  the panel; picks() is what is left, and is what gets moved, copied and deleted. clip is the last thing copied. A water is caught only when all of it is in the box.
   World coordinates are the SVG's own: 130 to one map unit, Port Valen at 0,0, east +x, south +y.
 -->
 <style>
@@ -44,7 +51,8 @@
   #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
   #map.drag { cursor: grabbing; }
   #map.hot { cursor: pointer; }
-  #map.add, #map.road, #map.water { cursor: crosshair; }
+  #map.add, #map.road, #map.water, #map.box { cursor: crosshair; }
+  #map.text { cursor: text; }
   #map.stamp, #map.erase { cursor: none; }
   #coords, #busy { position: absolute; bottom: 8px; color: #d9ccb4; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
   #coords { right: 10px; }
@@ -105,13 +113,15 @@
   <a class="tab on" href="/overworld">Overworld</a>
   <span class="sep"></span>
   <button data-mode="move" title="Select and drag tiles. Drag empty ground to pan; the middle mouse button always pans. (V)">Move</button>
+  <button data-mode="box" title="Drag a box round stamps, names and water, then drag inside the frame to move them. Shift adds or takes away. Ctrl+C copies, Ctrl+V pastes at the cursor, Delete removes. Shift+drag in Move starts it too. (B)">Select</button>
   <button data-mode="add" title="Click the map to put a new tile there. (A)">Add tile</button>
   <select id="newKind" title="The kind of a new tile"></select>
   <button data-mode="road" title="Click one tile, then another, to join them. (R)">Road</button>
   <button data-mode="stamp" title="Click to place the picked stamp, drag to scatter. Ctrl+click several stamps to mix them. (S)">Stamp</button>
-  <button data-mode="erase" title="Drag over stamps to remove them, or across a drawn coast or shoreline to cut it. The Inkscape art stays. (E)">Erase</button>
+  <button data-mode="erase" title="Drag over stamps to remove them, or across a drawn coast or shoreline to cut it. (E)">Erase</button>
   <button data-mode="water" title="Drag to draw freehand, or click point by point and press Enter. Clicking the first point again closes a coast or shoreline into a ring. Backspace takes back a point, Esc drops the line. (W)">Water</button>
   <select id="newWater" title="What Water draws"><option value="river">river</option><option value="lake">lake</option><option value="coast">coast</option><option value="shore">shoreline</option></select>
+  <button data-mode="text" title="Click the map to write a name there. (T)">Text</button>
   <span class="sep"></span>
   <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
   <button id="redo" title="Redo (Ctrl+Y)">Redo</button>
@@ -151,11 +161,12 @@
   <div id="stamps"></div>
   <h3>Show</h3>
   <div id="live"></div>
-  <h3 title="Drawn in Inkscape. Shown here, never changed.">Inkscape art 🔒</h3>
+  <h3 id="layersHead" title="Drawn in Inkscape. Shown here, never changed.">Inkscape art 🔒</h3>
   <div id="layers"></div>
 </aside>
 <script src="/overworld/stamp_draw.js"></script>
 <script src="/overworld/water_draw.js"></script>
+<script src="/overworld/name_draw.js"></script>
 <script>
 (function () {
   "use strict";
@@ -170,10 +181,11 @@
   var D = null, base = "", baseNodes = {}, undo = [], redo = [], group = null, mode = "move", from = null, mouse = null, coast = null;
   var layers = [], css = null, sel = null, hot = null, W = 0, H = 0, dpr = 1;
   var view = null;       // { x, y: the world point at the window's middle; k: screen pixels per world unit }
-  var bufView = null;    // the view buf was drawn at
+  var bufView = null, artAt = 0;    // the view buf was drawn at, and when
+  var added = [];        // stamps scattered since the last full drawing
   var sbuf = document.createElement("canvas"), scx = sbuf.getContext("2d"), spare = document.createElement("canvas"), sprites = {}, pictures = {}, alpha = {}, stampsStale = false, ridge = document.createElement("canvas"), oldHills = {};   // ridge: the Inkscape mountains alone, solid, at buf's view
-  var brush = { size: 100, wide: 60, gap: 100, vary: true, clear: true, picks: [], river: 14, lake: 3, coast: 9, shore: 45, stretch: 200, smooth: 70, thick: 170, auto: true, off: 22, waves: WaterDraw.SEA.s };
-  var patterns = {}, bent = new Map(), oldCoast = [], carried = null;   // oldCoast: the lines of the Inkscape coast; carried: the shorelines worked out from the coasts
+  var brush = { size: 100, wide: 60, gap: 100, vary: true, clear: true, picks: [], river: 14, lake: 3, coast: 9, shore: 45, stretch: 200, smooth: 70, thick: 170, auto: true, off: 22, waves: WaterDraw.SEA.s, letters: 40, apart: 32, ink: "land", caps: true, strength: 85 };
+  var patterns = {}, bent = new Map(), oldCoast = [], carried = null, seaNow = null, seaFor = "";   // oldCoast: the lines of the Inkscape coast; carried: the shorelines worked out from the coasts
   var pen = null, made = null, flat = document.createElement("canvas").getContext("2d");   // flat has no zoom or pan, so a point tested against a path in it is in world units
   var MIN_K = 0.08, MAX_K = 8, PAD = 1.4;
   var STORE = "overworld_tool", saved = {};
@@ -182,7 +194,7 @@
   if (saved.brush) Object.keys(brush).forEach(function (k) { if (typeof saved.brush[k] === typeof brush[k]) brush[k] = saved.brush[k]; });
   function remember() { try { localStorage.setItem(STORE, JSON.stringify({ view: view, hidden: hidden, brush: brush })); } catch (e) {} }
 
-  var LIVE = [["tiles", "Tiles"], ["tileNames", "Tile names"], ["roads", "Roads"], ["miles", "Miles"], ["names", "Region names"], ["stamps", "Stamps"], ["water", "Drawn water"]];
+  var LIVE = [["tiles", "Tiles"], ["tileNames", "Tile names"], ["roads", "Roads"], ["miles", "Miles"], ["names", "Map names"], ["stamps", "Stamps"], ["water", "Drawn water"], ["ocean", "Ocean"]];
 
   // ---- what the game's own stylesheet gives each kind of layer and tile
   function probeStyles(text, kinds, nodeKinds) {
@@ -201,7 +213,7 @@
     root.querySelectorAll("[data-k]").forEach(function (g) { out.kind[g.getAttribute("data-k")] = { plain: read(g.querySelector(".plain")), wash: read(g.querySelector(".wash")), ridge: read(g.querySelector(".ridge")) }; });
     root.querySelectorAll("[data-n]").forEach(function (g) { out.node[g.getAttribute("data-n")] = getComputedStyle(g.querySelector(".ow-dot")).fill; });
     var box = getComputedStyle(root.querySelector(".ow-mapbox")), v = function (n, d) { return box.getPropertyValue(n).trim() || d; };
-    out.paper = box.backgroundColor; out.ink = v("--ch-text", "#3b2c1c"); out.dim = v("--ch-dim", "#6d5942"); out.halo = v("--ch-bg", "#e7d9bb"); out.road = v("--ow-ink-road", "#4a3a26"); out.mile = v("--ow-ink-mile", "#5a4429"); out.pick = v("--ch-brass", "#9d3c18"); out.ring = v("--ch-bg-deep", "#e3d3b0");
+    out.paper = box.backgroundColor; out.ink = v("--ch-text", "#3b2c1c"); out.dim = v("--ch-dim", "#6d5942"); out.halo = v("--ch-bg", "#e7d9bb"); out.road = v("--ow-ink-road", "#4a3a26"); out.mile = v("--ow-ink-mile", "#5a4429"); out.pick = v("--ch-brass", "#9d3c18"); out.ring = v("--ch-bg-deep", "#e3d3b0"); out.names = { font: "Georgia, serif", halo: out.halo, ink: { land: out.dim, water: v("--ow-ink-water", "#44606b") } };
     host.remove();
     return out;
   }
@@ -293,10 +305,11 @@
     });
     bcx.globalAlpha = 1; bcx.setLineDash([]);
     bufView = { x: view.x, y: view.y, k: view.k, w: W * PAD, h: H * PAD };
-    stampsStale = true;
+    stampsStale = true; artAt = performance.now();
   }
+  function offBuf() { return Math.abs(view.x - bufView.x) + W / 2 / view.k > bufView.w / 2 / bufView.k + 0.5 || Math.abs(view.y - bufView.y) + H / 2 / view.k > bufView.h / 2 / bufView.k + 0.5; }
   function drawStamps() {
-    stampsStale = false; if (!bufView) return;
+    stampsStale = false; added = []; if (!bufView) return;
     if (sbuf.width !== buf.width || sbuf.height !== buf.height) { sbuf.width = buf.width; sbuf.height = buf.height; }
     scx.clearRect(0, 0, sbuf.width, sbuf.height);
     scx.drawImage(buf, 0, 0);
@@ -305,11 +318,16 @@
     // the stamps' outlines are the same for each layer of water: put together once
     var front = document.createElement("canvas"); front.width = sbuf.width; front.height = sbuf.height; var fg = front.getContext("2d"); StampDraw.bodies(fg, at, stamps, sprites);
     WaterDraw.compose(scx, at, {
-      waves: wavesOf, old: old, look: { river: line("river"), coast: line("coast"), water: { color: css.kind.water.plain.fill, alpha: css.kind.water.plain.fo }, range: { alpha: css.kind.range.plain.fo } },
+      waves: wavesOf, ocean: oceanNow(), old: old, look: { river: line("river"), coast: line("coast"), water: { color: css.kind.water.plain.fill, alpha: css.kind.water.plain.fo }, range: { alpha: css.kind.range.plain.fo } },
       ridges: function (g) { g.drawImage(ridge, 0, 0); }, stamps: function (g) { g.drawImage(front, 0, 0); }, onInk: function (x, y) { return onOldHill(x, y, 0); },
       onHill: function (x, y, r) { return StampDraw.onHill(stamps, function (t) { return sprites[t.s] ? sprites[t.s].ratio : 1; }, x, y, 0) || onOldHill(x, y, r); }
     }, (hidden["#water"] ? [] : D.water).concat(carriedNow()), spare);
     if (stamps.length) StampDraw.draw(scx, at, stamps, sprites, alpha, spare);
+  }
+  // While stamps are being scattered only the new ones are drawn, over the rest: drawing the whole map for each few would stutter. Letting go draws it all, each stamp in its place from back to front.
+  function drawAdded() {
+    var k = bufView.k * dpr, list = added; added = []; if (hidden["#stamps"]) return;
+    StampDraw.draw(scx, { k: k, x: sbuf.width / 2 - bufView.x * k, y: sbuf.height / 2 - bufView.y * k }, list, sprites, alpha, spare);
   }
   // Inkscape mountain ink within r of a spot. Those paths are huge and never change, so each answer is kept.
   function onOldHill(x, y, r) {
@@ -338,6 +356,12 @@
   function carriedNow() {
     if (!carried) carried = WaterDraw.autoShores(hidden["#water"] ? [] : D.water, oldCoast.filter(function (p) { return !hidden[p.layer]; }), D.sea); return carried;
   }
+  // The ocean takes a moment to work out, so while something is dragged the last one stays
+  function seaKey() { return JSON.stringify([hidden["#water"] ? [] : D.water.filter(function (s) { return s.k === "coast"; }), oldCoast.map(function (p) { return !!hidden[p.layer]; }), D.sea]); }
+  function oceanNow() {
+    if (hidden["#ocean"]) return null; var k = seaKey();
+    if (k !== seaFor && !(drag && seaNow) && !(sliding && seaNow)) { seaFor = k; seaNow = WaterDraw.ocean(hidden["#water"] ? [] : D.water, oldCoast.filter(function (p) { return !hidden[p.layer]; }), D.sea); } return seaNow;
+  }
   function drawWater(g, s, path) {
     if (s.k === "shore") { var c = css.kind.water.plain; g.globalAlpha = c.fo; g.fillStyle = c.fill; if (patterns[s.s]) g.fill(WaterDraw.wavePath(s, patterns[s.s])); g.globalAlpha = 1; return; }
     WaterDraw.parts(s).forEach(function (q) {
@@ -356,12 +380,14 @@
     var U = D.unit, k = view.k * dpr;
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.fillStyle = css.paper; cx.fillRect(0, 0, cv.width, cv.height);
     if (bufView) {
+      if (offBuf() && performance.now() - artAt > 90) drawArt();   // moved past what is drawn: fill it in now, not only once the map comes to rest
       var r = view.k / bufView.k, w = bufView.w * r * dpr, h = bufView.h * r * dpr;
-      if (stampsStale) drawStamps();
+      if (stampsStale || !drag && !sliding && !hidden["#ocean"] && seaKey() !== seaFor) drawStamps();
+      else if (added.length) drawAdded();
       [sbuf].forEach(function (b) { cx.drawImage(b, cv.width / 2 + (bufView.x - view.x) * k - w / 2, cv.height / 2 + (bufView.y - view.y) * k - h / 2, w, h); });
     }
     cx.setTransform(k, 0, 0, k, cv.width / 2 - view.x * k, cv.height / 2 - view.y * k);
-    if (!hidden["#names"]) D.names.forEach(function (n) { cx.letterSpacing = "5px"; words(n.name.toUpperCase(), n.x * U, n.y * U, "700 17px Georgia, serif", css.dim, 4); cx.letterSpacing = "0px"; });
+    if (!hidden["#names"]) D.names.forEach(function (n, i) { NameDraw.draw(cx, n, css.names, hot === "@" + i ? css.pick : ""); });
     if (!hidden["#roads"]) D.edges.forEach(function (e) {
       var a = D.nodes[e.a], b = D.nodes[e.b]; if (!a || !b) return;
       cx.lineCap = "round"; cx.lineWidth = 6; cx.globalAlpha = e.terrain === "blocked" ? 0.35 : 0.95; cx.strokeStyle = sel === key(e) || hot === key(e) ? css.pick : css.road;
@@ -380,12 +406,22 @@
   }
   // over everything: the box round a selected stamp, and what the brush is about to do
   function paintBrush() {
+    if (mode === "box") { paintPicks(); return; }
     var t = stampOf(sel), k = view.k, thin = 1.5 / k;
     if (t) {
       var g = grips(t); cx.save(); cx.translate(t.x, t.y); cx.rotate((t.r || 0) * Math.PI / 180); cx.lineWidth = thin * 1.4; cx.strokeStyle = css.pick; cx.fillStyle = css.ring;
       cx.setLineDash([5 / k, 4 / k]); cx.strokeRect(g[0].x, g[0].y, g[4].x - g[0].x, g[4].y - g[0].y); cx.setLineDash([]);
       cx.beginPath(); cx.moveTo(g[1].x, g[1].y); cx.lineTo(g[8].x, g[8].y); cx.stroke();
       g.forEach(function (o) { var r = (hotGrip && hotGrip.i === o.i ? 6 : 4.5) / k; cx.beginPath(); if (o.turn) cx.arc(o.x, o.y, r * 1.15, 0, 7); else cx.rect(o.x - r, o.y - r, r * 2, r * 2); cx.fill(); cx.stroke(); });
+      cx.restore();
+    }
+    var n = hidden["#names"] ? null : nameOf(sel);
+    if (n) {
+      var len = lengthOf(n), edge = n.s * 0.6 + 4 / k, ng = nameGrips(n); cx.save(); cx.translate(n.x, n.y); cx.rotate(n.r * Math.PI / 180); cx.lineWidth = thin * 1.4; cx.strokeStyle = css.pick; cx.fillStyle = css.ring;
+      cx.setLineDash([5 / k, 4 / k]); cx.beginPath();
+      for (var j = 0; j <= 96; j++) { var out = j <= 48, q = NameDraw.point(n, len, (len / 2 + 8 / k) * ((out ? j : 96 - j) / 24 - 1), out ? edge : -edge); if (j) cx.lineTo(q.x, q.y); else cx.moveTo(q.x, q.y); }
+      cx.closePath(); cx.stroke(); cx.setLineDash([]); cx.beginPath(); cx.moveTo(0, -edge); cx.lineTo(ng[3].x, ng[3].y); cx.stroke();
+      ng.forEach(function (o) { var r = (hotGrip && hotGrip.i === o.i ? 6 : 4.5) / k; cx.beginPath(); if (o.turn) cx.arc(o.x, o.y, r * 1.15, 0, 7); else if (o.bend) { r *= 1.5; cx.moveTo(o.x, o.y - r); cx.lineTo(o.x + r, o.y); cx.lineTo(o.x, o.y + r); cx.lineTo(o.x - r, o.y); cx.closePath(); } else cx.rect(o.x - r, o.y - r, r * 2, r * 2); cx.fill(); cx.stroke(); });
       cx.restore();
     }
     var s = waterOf(sel) || pen;
@@ -461,12 +497,109 @@
     h = Math.round(Math.max(least, Math.min(800, h)) * 10) / 10; t.h = h; t.q = g.dx && g.dy && !shift ? was.q : round3(Math.max(0.1, Math.min(10, Math.max(least, w) / (h * R)))); if (!t.q || t.q === 1) delete t.q;
     w = widthOf(t); var o = turned(g.dx * (w - was.w) / 2, g.dy > 0 ? h - was.h : 0, r0); t.x = r1(was.x + o[0]); t.y = r1(was.y + o[1]);
   }
+  // ---- names written on the map
+  function nameOf(k) { return k && k.charAt(0) === "@" ? D.names[Number(k.slice(1))] || null : null; }
+  function lengthOf(n) { return NameDraw.length(n, css.names.font); }
+  function nameSpot(n, p) { var q = turned(p.x - n.x, p.y - n.y, -n.r); return NameDraw.along(n, lengthOf(n), q[0], q[1]); }
+  function onName(n, p) { var q = nameSpot(n, p), more = 4 / view.k; return Math.abs(q.d) <= lengthOf(n) / 2 + more && Math.abs(q.off) <= n.s * 0.5 + more; }
+  function nameAt(p) { if (hidden["#names"]) return null; for (var i = D.names.length - 1; i >= 0; i--) if (onName(D.names[i], p)) return "@" + i; return null; }
+  // in the name's own upright frame; the ones at the ends stand off a small name, to keep the handles apart
+  function nameGrips(n) {
+    var k = view.k, len = lengthOf(n), out = Math.max(len / 2 + 8 / k, 26 / k), edge = n.s * 0.6 + 4 / k, a = NameDraw.point(n, len, -out, 0), b = NameDraw.point(n, len, out, 0);
+    return [{ i: 0, size: -1, x: a.x, y: a.y }, { i: 1, size: 1, x: b.x, y: b.y }, { i: 2, bend: true, x: 0, y: edge + 12 / k }, { i: 3, turn: true, x: 0, y: -edge - 22 / k }];
+  }
+  function nameGripAt(n, p) { var q = turned(p.x - n.x, p.y - n.y, -n.r), best = null, bd = 9 / view.k; nameGrips(n).forEach(function (g) { var d = Math.hypot(g.x - q[0], g.y - q[1]); if (d < bd) { bd = d; best = g; } }); return best; }
+  function nameCursor(n, g) { return !g ? "" : g.turn ? "grab" : gripCursor(n, g.bend ? { dx: 0, dy: 1 } : { dx: 1, dy: 0 }); }
+  function pullName(n, g, was, from, to, shift) {
+    var a = turned(from.x - was.x, from.y - was.y, -was.r), b = turned(to.x - was.x, to.y - was.y, -was.r);
+    if (g.turn) { var r = was.r + (Math.atan2(b[1], b[0]) - Math.atan2(a[1], a[0])) * 180 / Math.PI; if (shift) r = Math.round(r / 15) * 15; r = r1(r - 360 * Math.round(r / 360)); n.r = Math.abs(r) < 1.5 ? 0 : r; }
+    else if (g.size) n.s = r1(Math.max(6, Math.min(400, was.s * Math.max(0.02, Math.hypot(b[0], b[1]) / (Math.hypot(a[0], a[1]) || 1)))));
+    else {   // the ends stay where they are and the middle follows the cursor
+      var len = lengthOf(was), h0 = NameDraw.rise(was, len), bend = Math.round(NameDraw.bendFor(len, h0 + a[1] - b[1])); n.b = Math.abs(bend) < 4 ? 0 : bend;
+      var o = turned(0, h0 - NameDraw.rise(n, len), was.r); n.x = r1(was.x + o[0]); n.y = r1(was.y + o[1]);
+    }
+  }
+  function addName(p) {
+    change(function () { D.names.push({ t: "New name", x: r1(p.x), y: r1(p.y), s: brush.letters, g: brush.apart, b: 0, r: 0, k: brush.ink, c: brush.caps, i: brush.strength }); });
+    setMode("move"); select("@" + (D.names.length - 1)); var f = $("nText"); f.focus(); f.select();
+  }
+  function measuredNames() { return D.names.map(function (n) { return Object.assign({}, n, { len: lengthOf(n) }); }); }
+
+  // ---- several things at once
+  var caught = [], dropped = {}, clip = null;
+  function thing(k) { return stampOf(k) || nameOf(k) || waterOf(k); }
+  function sortOf(k) { return k.charAt(0) === "*" ? "stamps" : k.charAt(0) === "@" ? "names" : { river: "rivers", lake: "lakes", coast: "coasts", shore: "shorelines" }[waterOf(k).k]; }
+  function picks() { return caught.filter(function (k) { return thing(k) && !dropped[sortOf(k)]; }); }
+  function catchThese(list) { caught = list; dropped = {}; group = null; panelFor(); frame(); }
+  function nameBox(n) {
+    var len = lengthOf(n), b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (var i = -8; i <= 8; i++) [-0.5, 0.5].forEach(function (o) { var q = NameDraw.point(n, len, len * i / 16, n.s * o), w = turned(q.x, q.y, n.r); b = [Math.min(b[0], n.x + w[0]), Math.min(b[1], n.y + w[1]), Math.max(b[2], n.x + w[0]), Math.max(b[3], n.y + w[1])]; });
+    return b;
+  }
+  function boxAround(list) { return list.length ? join(list.map(function (k) { return stampOf(k) ? boxOf(thing(k)) : nameOf(k) ? nameBox(thing(k)) : WaterDraw.bounds(thing(k)); })) : null; }
+  function inFrame(p) { var b = boxAround(picks()), m = 8 / view.k; return !!b && p.x >= b[0] - m && p.x <= b[2] + m && p.y >= b[1] - m && p.y <= b[3] + m; }
+  function under(p) { return nameAt(p) || stampAt(p) || drawnAt(p); }
+  function within(a, b) {   // a stamp or a name by its middle, a water whole
+    var x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), out = [], has2 = function (x, y) { return x >= x0 && x <= x1 && y >= y0 && y <= y1; };
+    if (!hidden["#stamps"]) D.stamps.forEach(function (s, i) { var m = turned(0, -s.h / 2, s.r || 0); if (has2(s.x + m[0], s.y + m[1])) out.push("*" + i); });
+    if (!hidden["#names"]) D.names.forEach(function (n, i) { if (has2(n.x, n.y)) out.push("@" + i); });
+    if (!hidden["#water"]) D.water.forEach(function (s, i) { var w = WaterDraw.bounds(s); if (has2(w[0], w[1]) && has2(w[2], w[3])) out.push("~" + i); });
+    return out;
+  }
+  function shift(o, was, dx, dy) { if (was.p) o.p = was.p.map(function (q) { return [r1(q[0] + dx), r1(q[1] + dy)]; }); else { o.x = r1(was.x + dx); o.y = r1(was.y + dy); } }
+  function touched(list) { stampsStale = true; if (list.some(waterOf)) wetChanged(); }
+  function copyPicks() {
+    var list = mode === "box" ? picks() : thing(sel) ? [sel] : []; if (!list.length) return false;
+    var b = boxAround(list); clip = { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, of: list.map(function (k) { return [k.charAt(0), JSON.stringify(thing(k))]; }) }; if (mode === "box") panelFor(); return true;
+  }
+  function paste() {
+    if (!clip) return; var at = over && mouse ? mouse : view, dx = at.x - clip.x, dy = at.y - clip.y, keys = [];
+    if (mode !== "box") setMode("box");
+    change(function () {
+      clip.of.forEach(function (c) { var list = c[0] === "*" ? D.stamps : c[0] === "@" ? D.names : D.water, o = JSON.parse(c[1]); shift(o, o, dx, dy); keys.push(c[0] + list.length); list.push(o); });
+      touched(keys);
+    });
+    catchThese(keys);
+  }
+  function removePicks() {
+    var list = picks(), gone = {}; if (!list.length) return; list.forEach(function (k) { gone[k] = true; });
+    change(function () { touched(list); [["*", "stamps"], ["@", "names"], ["~", "water"]].forEach(function (l) { D[l[1]] = D[l[1]].filter(function (o, i) { return !gone[l[0] + i]; }); }); });
+    catchThese([]);
+  }
+  function boxPanel(box) {
+    var n = {}, order = ["stamps", "names", "rivers", "lakes", "coasts", "shorelines"], some = picks().length;
+    caught.forEach(function (k) { if (thing(k)) { var s = sortOf(k); n[s] = (n[s] || 0) + 1; } });
+    box.innerHTML = (order.map(function (s) { return n[s] ? '<label class="check"><input type="checkbox" data-sort="' + s + '"' + (dropped[s] ? "" : " checked") + "> " + n[s] + " " + (n[s] === 1 ? s.slice(0, -1) : s) + "</label>" : ""; }).join("") || '<span class="dim">Nothing selected.</span>') +
+      '<div class="bar"><button id="pCopy"' + (some ? "" : " disabled") + '>Copy</button><button id="pPaste"' + (clip ? "" : " disabled") + '>Paste</button><button id="del"' + (some ? "" : " disabled") + ">Delete</button></div>";
+    box.querySelectorAll("[data-sort]").forEach(function (c) { c.onchange = function () { var s = c.getAttribute("data-sort"); if (c.checked) delete dropped[s]; else dropped[s] = true; panelFor(); frame(); }; });
+    $("pCopy").onclick = copyPicks; $("pPaste").onclick = paste; $("del").onclick = removePicks;
+  }
+  function paintPicks() {
+    var k = view.k, list = picks(), b = boxAround(list), n; cx.strokeStyle = css.pick; cx.lineWidth = 1.2 / k;
+    list.forEach(function (key) {
+      var o = thing(key); if (stampOf(key)) { var w = widthOf(o); cx.save(); cx.translate(o.x, o.y); cx.rotate((o.r || 0) * Math.PI / 180); cx.strokeRect(-w / 2, -o.h, w, o.h); cx.restore(); }
+      else if (nameOf(key)) { n = nameBox(o); cx.strokeRect(n[0], n[1], n[2] - n[0], n[3] - n[1]); } else { cx.lineWidth = 2.5 / k; cx.stroke(new Path2D(WaterDraw.path(o))); cx.lineWidth = 1.2 / k; }
+    });
+    cx.setLineDash([6 / k, 5 / k]); cx.lineWidth = 1.8 / k;
+    if (b) cx.strokeRect(b[0] - 8 / k, b[1] - 8 / k, b[2] - b[0] + 16 / k, b[3] - b[1] + 16 / k);
+    if (drag && drag.box && drag.far) { cx.fillStyle = css.pick; cx.globalAlpha = 0.1; cx.fillRect(drag.box.x, drag.box.y, mouse.x - drag.box.x, mouse.y - drag.box.y); cx.globalAlpha = 1; cx.strokeRect(drag.box.x, drag.box.y, mouse.x - drag.box.x, mouse.y - drag.box.y); }
+    cx.setLineDash([]);
+  }
+
   var drag = null, over = false, sliding = false, hotPoint = -1;
   cv.addEventListener("pointerdown", function (e) {
     if (!view || e.button > 1) return;
     e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // finishes a field being typed in
     var chosen = e.button === 0 && mode === "move" ? stampOf(sel) : null, spot = at(e), grip = chosen && gripAt(chosen, toWorld(spot.x, spot.y));
     if (grip) { mouse = toWorld(spot.x, spot.y); over = true; drag = { x: spot.x, y: spot.y, far: false, grip: grip, from: mouse, was: Object.assign({ w: widthOf(chosen) }, chosen) }; cv.setPointerCapture(e.pointerId); return; }
+    var word = e.button === 0 && mode === "move" && !hidden["#names"] ? nameOf(sel) : null, pin = word && nameGripAt(word, toWorld(spot.x, spot.y));
+    if (pin) { mouse = toWorld(spot.x, spot.y); over = true; drag = { x: spot.x, y: spot.y, far: false, pin: pin, from: mouse, was: Object.assign({}, word) }; cv.setPointerCapture(e.pointerId); return; }
+    if (e.button === 0 && mode === "move" && e.shiftKey) { var had = thing(sel) ? [sel] : []; setMode("box"); catchThese(had); }
+    if (e.button === 0 && mode === "box") {
+      mouse = toWorld(spot.x, spot.y); over = true; drag = { x: spot.x, y: spot.y, far: false }; cv.setPointerCapture(e.pointerId);
+      if (!e.shiftKey && inFrame(mouse)) drag.many = picks().map(function (k) { var o = thing(k); return [k, o.p ? { p: o.p.map(function (q) { return q.slice(); }) } : { x: o.x, y: o.y }]; }); else drag.box = mouse;
+      return;
+    }
     var p = at(e), on = e.button === 0 && mode === "move" ? pickAt(p.x, p.y) : null, held = !on && e.button === 0 && mode === "move" ? stampOf(sel) : null;
     mouse = toWorld(p.x, p.y); over = true;
     if (e.button === 0 && mode === "erase") { drag = { x: p.x, y: p.y, erase: true }; group = null; erase(); cv.setPointerCapture(e.pointerId); return; }
@@ -479,6 +612,7 @@
     drag = { x: p.x, y: p.y, vx: view.x, vy: view.y, far: false, tile: has(on) ? on : null };
     if (drag.tile) { drag.nx = D.nodes[on].x; drag.ny = D.nodes[on].y; }
     if (held) { drag.stamp = held; drag.nx = held.x; drag.ny = held.y; }
+    if (word && !on && onName(word, mouse)) { drag.name = word; drag.nx = word.x; drag.ny = word.y; }
     if (e.button === 0 && mode === "stamp") { drag.scatter = true; drag.last = mouse; }
     cv.setPointerCapture(e.pointerId);
   });
@@ -509,6 +643,22 @@
         var held = stampOf(sel); if (held) { change(function () { pull(held, drag.grip, drag.was, drag.from, w, e.shiftKey); stampsStale = true; }, "pull"); shapeText(held); }
         return;
       }
+      if (drag.many) {
+        if (!drag.far) { drag.far = true; group = null; }
+        change(function () { drag.many.forEach(function (m) { shift(thing(m[0]), m[1], (p.x - drag.x) / view.k, (p.y - drag.y) / view.k); }); touched(drag.many.map(function (m) { return m[0]; })); }, "dragmany");
+        return;
+      }
+      if (drag.box) { drag.far = true; frame(); return; }
+      if (drag.pin) {
+        if (!drag.far) { drag.far = true; group = null; }
+        var pulled = nameOf(sel); if (pulled) { change(function () { pullName(pulled, drag.pin, drag.was, drag.from, w, e.shiftKey); }, "pullname"); nameText(pulled); }
+        return;
+      }
+      if (drag.name) {
+        if (!drag.far) { drag.far = true; group = null; }
+        change(function () { drag.name.x = r1(drag.nx + (p.x - drag.x) / view.k); drag.name.y = r1(drag.ny + (p.y - drag.y) / view.k); }, "dragname");
+        return;
+      }
       if (drag.stamp) {
         if (!drag.far) { drag.far = true; group = null; }
         change(function () { var t = drag.stamp; t.x = Math.round(drag.nx + (p.x - drag.x) / view.k); t.y = Math.round(drag.ny + (p.y - drag.y) / view.k); stampsStale = true; }, "dragstamp");
@@ -521,28 +671,37 @@
       }
       drag.far = true; cv.classList.add("drag"); view.x = drag.vx - (p.x - drag.x) / view.k; view.y = drag.vy - (p.y - drag.y) / view.k; moved(); return;
     }
-    var t = mode === "move" && stampOf(sel), g = t ? gripAt(t, w) : null, cur = t ? gripCursor(t, g) : ""; if (cv.style.cursor !== cur) cv.style.cursor = cur; if ((g && g.i) !== (hotGrip && hotGrip.i)) { hotGrip = g; frame(); } if (g) { if (hot) { hot = null; frame(); } return; }
+    var t = mode === "move" && stampOf(sel), nm = mode === "move" && !hidden["#names"] && nameOf(sel), g = t ? gripAt(t, w) : nm ? nameGripAt(nm, w) : null, cur = t ? gripCursor(t, g) : nm ? nameCursor(nm, g) : ""; if (cv.style.cursor !== cur) cv.style.cursor = cur; if ((g && g.i) !== (hotGrip && hotGrip.i)) { hotGrip = g; frame(); } if (g) { if (hot) { hot = null; frame(); } return; }
+    if (mode === "box") { cv.style.cursor = !e.shiftKey && inFrame(w) ? "move" : ""; return; }
     if (mode === "stamp" || mode === "erase" || mode === "water") { frame(); return; }
     var wet = mode === "move" && waterOf(sel), was = hotPoint; hotPoint = wet ? pointAt(wet, w) : -1; if (was !== hotPoint) frame();
-    var h = mode === "add" || hotPoint >= 0 ? null : pickAt(p.x, p.y); if (mode === "road" && !has(h)) h = null;
+    var h = mode === "add" || mode === "text" || hotPoint >= 0 ? null : pickAt(p.x, p.y) || mode === "move" && nameAt(w) || null; if (mode === "road" && !has(h)) h = null;
     if (h !== hot) { hot = h; cv.classList.toggle("hot", !!h); frame(); } else if (from) frame();
   });
   cv.addEventListener("pointerup", function (e) {
     var d = drag; drag = null; cv.classList.remove("drag"); if (!d) return;
-    if (d.grip) { group = null; marks(); panelFor(); frame(); return; }
+    if (d.scatter && d.far) stampsStale = true;
+    if (d.many && d.far) { group = null; marks(); frame(); return; }
+    if (d.many || d.box) {
+      var to = toWorld(at(e).x, at(e).y), one = d.far ? null : under(to), found = d.far ? within(d.box, to) : one ? [one] : [], now = e.shiftKey ? picks() : [];
+      if (one && now.indexOf(one) >= 0) now = now.filter(function (k) { return k !== one; }); else now = now.concat(found.filter(function (k) { return now.indexOf(k) < 0; }));
+      catchThese(now); return;
+    }
+    if (d.grip || d.pin) { group = null; marks(); panelFor(); frame(); return; }
     if (d.erase) { group = null; marks(); frame(); return; }
     if (d.pen) { penUp(d, at(e)); return; }
     if (d.dot >= 0 && !d.far) return;   // a click on a point of the selected water: nothing to pick
-    if (d.far) { if (d.tile || d.stamp || d.scatter || d.water !== undefined) { group = null; marks(); if (d.water !== undefined && (d.dot < 0 || d.dot === 0 || d.dot === d.was.length - 1)) stitch(D.water[d.water]); if (!d.scatter) panelFor(); frame(); } return; }
+    if (d.far) { if (d.tile || d.stamp || d.name || d.scatter || d.water !== undefined) { group = null; marks(); if (d.water !== undefined && (d.dot < 0 || d.dot === 0 || d.dot === d.was.length - 1)) stitch(D.water[d.water]); if (!d.scatter) panelFor(); frame(); } return; }
     if (e.button !== 0) return;
     var p = at(e), hit = pickAt(p.x, p.y);
     if (mode === "add") { var w = toWorld(p.x, p.y); addTile(round2(w.x / D.unit), round2(w.y / D.unit)); }
+    else if (mode === "text") addName(toWorld(p.x, p.y));
     else if (mode === "road") {
       if (!has(hit)) { from = null; frame(); }
       else if (!from || from === hit) { from = from ? null : hit; select(hit); }
       else { joinTiles(from, hit); from = null; }
     } else if (mode === "stamp") placeOne(toWorld(p.x, p.y));
-    else select(hit || stampAt(toWorld(p.x, p.y)) || waterAt(toWorld(p.x, p.y)));
+    else select(hit || nameAt(toWorld(p.x, p.y)) || stampAt(toWorld(p.x, p.y)) || waterAt(toWorld(p.x, p.y)));
   });
   cv.addEventListener("dblclick", function (e) { var s = mode === "move" && waterOf(sel), p = at(e), w = toWorld(p.x, p.y); if (s && pointAt(s, w) < 0) addPoint(s, w); });
   cv.addEventListener("contextmenu", function (e) {
@@ -551,7 +710,7 @@
     var s = mode === "move" && waterOf(sel), p = at(e), i = s ? pointAt(s, toWorld(p.x, p.y)) : -1;
     if (i >= 0 && s.p.length > (s.c ? 3 : 2)) { hotPoint = -1; change(function () { s.p.splice(i, 1); wetChanged(); }); panelFor(); }
   });
-  cv.addEventListener("pointercancel", function () { drag = null; group = null; cv.classList.remove("drag"); });
+  cv.addEventListener("pointercancel", function () { if (drag && drag.scatter) { stampsStale = true; frame(); } drag = null; group = null; cv.classList.remove("drag"); });
   cv.addEventListener("pointerleave", function () { over = false; frame(); $("coords").textContent = ""; if (hot) { hot = null; frame(); } });
   cv.addEventListener("wheel", function (e) { e.preventDefault(); if (!view) return; var p = at(e); zoomAt(p.x, p.y, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015))); }, { passive: false });
   $("zin").onclick = function () { if (view) zoomAt(W / 2, H / 2, 1.35); };
@@ -559,24 +718,27 @@
   $("fit").onclick = function () { if (view) fitTiles(); };
   $("fitAll").onclick = function () { if (view) fitAll(); };
   window.addEventListener("keydown", function (e) {
-    var typing = e.target.tagName === "INPUT" && e.target.type !== "checkbox", k = e.key.toLowerCase();
+    var typing = e.target.tagName === "INPUT" && e.target.type !== "checkbox" && e.target.type !== "range", k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === "s") { e.preventDefault(); if (typing) e.target.blur(); save(); return; }
     if (pen && !typing && e.key !== "Escape" && (e.key === "Backspace" || (e.ctrlKey || e.metaKey) && k === "z")) { e.preventDefault(); if (!drag) unpoint(); return; }
     if (pen && !typing && e.key === "Enter") { e.preventDefault(); if (!drag) finish(false); return; }
     if ((e.ctrlKey || e.metaKey) && !typing && (k === "z" || k === "y")) { e.preventDefault(); step(k === "y" || e.shiftKey ? redo : undo, k === "y" || e.shiftKey ? undo : redo); return; }
+    if (D && view && (e.ctrlKey || e.metaKey) && !typing && !drag && k === "c") { if (copyPicks()) e.preventDefault(); return; }
+    if (D && view && (e.ctrlKey || e.metaKey) && !typing && !drag && k === "v") { e.preventDefault(); paste(); return; }
     if (typing && e.key === "Enter") { e.target.blur(); return; }
     if (!D || e.ctrlKey || e.metaKey || e.altKey || typing || e.target.tagName === "SELECT") return;
+    if (e.key === "Delete" && mode === "box") { if (!drag) removePicks(); return; }
     if (e.key === "Delete" && sel) { removeSel(); return; }
-    if (e.key === "Escape") { if (pen) { pen = null; if (drag) drag = null; frame(); } else if (from) { from = null; frame(); } else if (mode !== "move") setMode("move"); else select(null); return; }
-    var m = { v: "move", a: "add", r: "road", s: "stamp", e: "erase", w: "water" }[k]; if (m) { setMode(m); return; }
+    if (e.key === "Escape") { if (pen) { pen = null; if (drag) drag = null; frame(); } else if (from) { from = null; frame(); } else if (mode === "box" && caught.length) { if (!drag) catchThese([]); } else if (mode !== "move") setMode("move"); else select(null); return; }
+    var m = { v: "move", b: "box", a: "add", r: "road", s: "stamp", e: "erase", w: "water", t: "text" }[k]; if (m) { setMode(m); return; }
     var b = { "0": "fit", "9": "fitAll", "+": "zin", "=": "zin", "-": "zout" }[e.key]; if (b) $(b).click();
   });
   new ResizeObserver(size).observe($("stage"));
 
   // ---- changing things
-  function state() { return JSON.stringify({ nodes: D.nodes, edges: D.edges, stamps: D.stamps, water: D.water, sea: D.sea }); }
+  function state() { return JSON.stringify({ nodes: D.nodes, edges: D.edges, stamps: D.stamps, water: D.water, sea: D.sea, names: D.names }); }
   // the same thing whatever order the tiles and roads were made in, to tell whether anything differs from the saved map
-  function plain(json) { var o = JSON.parse(json); return JSON.stringify([Object.keys(o.nodes).sort().map(function (id) { return [id, o.nodes[id]]; }), o.edges.map(function (e) { return [e.a < e.b ? key(e) : e.b + "|" + e.a, e.miles, e.terrain]; }).sort(), o.stamps.map(function (t) { return [t.s, t.x, t.y, t.h, !!t.f, t.r || 0, t.q || 1].join("|"); }).sort(), o.water, o.sea]); }
+  function plain(json) { var o = JSON.parse(json); return JSON.stringify([Object.keys(o.nodes).sort().map(function (id) { return [id, o.nodes[id]]; }), o.edges.map(function (e) { return [e.a < e.b ? key(e) : e.b + "|" + e.a, e.miles, e.terrain]; }).sort(), o.stamps.map(function (t) { return [t.s, t.x, t.y, t.h, !!t.f, t.r || 0, t.q || 1].join("|"); }).sort(), o.water, o.sea, o.names.map(function (n) { return NameDraw.KEYS.map(function (k) { return n[k]; }); })]); }
   // g names a run of small changes (a drag, typing in one field) that undoes in one step
   function change(fn, g) {
     if (!g || g !== group) { undo.push(state()); if (undo.length > 200) undo.shift(); redo = []; }
@@ -584,14 +746,14 @@
   }
   function step(a, b) {
     if (!a.length) return;
-    b.push(state()); var o = JSON.parse(a.pop()), same = (waterOf(sel) && o.water.length === D.water.length) || (stampOf(sel) && o.stamps.length === D.stamps.length); D.nodes = o.nodes; D.edges = o.edges; D.stamps = o.stamps; D.water = o.water; D.sea = o.sea; wetChanged(); group = null; from = null; hot = null; hotPoint = -1;
+    b.push(state()); var o = JSON.parse(a.pop()); if (["stamps", "names", "water"].some(function (l) { return o[l].length !== D[l].length; })) caught = []; var same = (waterOf(sel) && o.water.length === D.water.length) || (stampOf(sel) && o.stamps.length === D.stamps.length) || (nameOf(sel) && o.names.length === D.names.length); D.nodes = o.nodes; D.edges = o.edges; D.stamps = o.stamps; D.water = o.water; D.sea = o.sea; D.names = o.names; wetChanged(); group = null; from = null; hot = null; hotPoint = -1;
     if (sel && sel !== "=sea" && !has(sel) && !edge(sel) && !same) sel = null;   // with one put in or taken out, the place in the list may now be another's
     marks(); panelFor(); frame();
   }
   function isDirty() { return !!D && plain(state()) !== base; }
   // midway through a drag it is taken as changed; comparing thousands of stamps with the saved map can wait for the end of it
   function marks(midway) { $("undo").disabled = !undo.length; $("redo").disabled = !redo.length; var d = midway || isDirty(); $("dirty").textContent = d ? "Not saved" : ""; $("save").disabled = !d || busy; }
-  function setMode(m) { if (pen) finish(false); hotPoint = -1; mode = m; from = null; hot = null; document.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === m); }); cv.style.cursor = ""; hotGrip = null; cv.classList.remove("hot"); cv.classList.toggle("add", m === "add"); showPicks(); ["road", "stamp", "erase", "water"].forEach(function (c) { cv.classList.toggle(c, m === c); }); var tool = m === "stamp" || m === "erase"; $("sel").hidden = $("selHead").hidden = tool; $("selHead").textContent = m === "water" ? "Water" : "Selected"; if (tool || m === "water") { sel = null; $("side").scrollTop = 0; } panelFor(); frame(); }
+  function setMode(m) { if (pen) finish(false); caught = []; dropped = {}; if (m === "box") sel = null; hotPoint = -1; mode = m; from = null; hot = null; document.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === m); }); cv.style.cursor = ""; hotGrip = null; cv.classList.remove("hot"); cv.classList.toggle("add", m === "add"); showPicks(); ["road", "stamp", "erase", "water", "text", "box"].forEach(function (c) { cv.classList.toggle(c, m === c); }); var tool = m === "stamp" || m === "erase"; $("sel").hidden = $("selHead").hidden = tool; $("selHead").textContent = m === "water" ? "Water" : "Selected"; if (tool || m === "water") { sel = null; $("side").scrollTop = 0; } panelFor(); frame(); }
   document.querySelectorAll("[data-mode]").forEach(function (b) { b.onclick = function () { if (D) setMode(b.getAttribute("data-mode")); }; });
   $("undo").onclick = function () { step(undo, redo); }; $("redo").onclick = function () { step(redo, undo); };
   window.addEventListener("beforeunload", function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
@@ -623,6 +785,7 @@
   function removeSel() {
     var s = sel, st = stampOf(s); if (!s || s === "=sea") return;
     if (st) { change(function () { D.stamps = D.stamps.filter(function (t) { return t !== st; }); stampsStale = true; }); select(null); return; }
+    if (nameOf(s)) { change(function () { D.names.splice(Number(s.slice(1)), 1); }); select(null); return; }
     if (waterOf(s)) { change(function () { D.water.splice(Number(s.slice(1)), 1); wetChanged(); }); select(null); return; }
     if (!has(s)) { change(function () { D.edges = D.edges.filter(function (e) { return key(e) !== s; }); }); select(null); return; }
     var go = function () { if (!has(s)) return; change(function () { delete D.nodes[s]; D.edges = D.edges.filter(function (e) { return e.a !== s && e.b !== s; }); }); select(null); };
@@ -652,7 +815,10 @@
       else if (L.kind === "forest" && d <= 0.12) out.push(["", "In the forest (" + L.name + ")"]);
       else if (L.kind === "hills" && d <= 0.12) out.push(["", "Among the hills"]);
     });
-    D.stamps.forEach(function (t) { if (StampDraw.kindOf(t.s) === "range" && inBox(t, { x: x, y: y }) && out.every(function (o) { return o[1] !== "On a stamped mountain"; })) out.push([n.kind === "cave" ? "" : "warn", "On a stamped mountain"]); });
+    var ink = StampDraw.ink(D.stamps, sprites, x, y, 0.35 * U);   // stamped trees stand apart, so between them is in the wood too
+    if (ink.range <= 0.2 * U) out.push(ink.range <= 0.06 * U ? ["stop", "On the mountain drawing"] : [n.kind === "cave" ? "" : "warn", "Among the mountains"]);
+    if (ink.forest <= 0.35 * U) out.push(["", "In the forest"]);
+    if (ink.hills <= 0.12 * U) out.push(["", "Among the hills"]);
     if (atSea(x, y)) out.unshift(["stop", "At sea, past the coastline"]);
     return out;
   }
@@ -716,7 +882,28 @@
       el.onchange = el.onblur = function () { sliding = false; group = null; marks(); frame(); };
     });
   }
+  // the panel of a name; what is set on one is used for the next one written
+  var LETTERS = [["nSize", "Size", 6, 400, 1, "s", "letters", ""], ["nGap", "Spacing", 0, 400, 2, "g", "apart", "%"], ["nBend", "Curve", -180, 180, 1, "b", "", "°"], ["nTurn", "Angle", -180, 180, 1, "r", "", "°"], ["nInk", "Strength", 10, 100, 5, "i", "strength", "%"]];
+  function nameText(n) { LETTERS.forEach(function (r) { var el = $(r[0]); if (el) { el.value = n[r[5]]; el.nextElementSibling.textContent = Math.round(n[r[5]]) + r[7]; } }); }
+  function namePanel(box, n) {
+    box.innerHTML = field("Text", '<input id="nText" type="text" maxlength="60" value="' + esc(n.t) + '">') +
+      LETTERS.map(function (r) { return '<div class="slide"><label for="' + r[0] + '">' + r[1] + '</label><input id="' + r[0] + '" type="range" min="' + r[2] + '" max="' + r[3] + '" step="' + r[4] + '"><output></output></div>'; }).join("") +
+      field("Ink", '<select id="nKind">' + options(["land", "water"], n.k) + "</select>") + '<label class="check"><input id="nCaps" type="checkbox"' + (n.c ? " checked" : "") + '> Capitals</label><button id="nPlain" title="No curve, no angle">Straighten</button> <button id="del">Delete name</button>';
+    nameText(n);
+    // undo swaps the objects, so each change looks the name up afresh
+    var set = function (f, v, run, keep) { change(function () { nameOf(sel)[f] = v; }, run); if (keep) { brush[keep] = v; remember(); } };
+    $("nText").oninput = function () { var v = this.value.replace(/[<>\\]/g, ""); if (v.trim()) set("t", v, "ntext"); };
+    $("nText").onchange = function () { group = null; var m = nameOf(sel); if (m) { m.t = m.t.trim(); this.value = m.t; } marks(); };
+    LETTERS.forEach(function (r) {
+      $(r[0]).oninput = function () { var v = Number(this.value); if (r[5] === "b" && Math.abs(v) < 4) v = 0; this.nextElementSibling.textContent = v + r[7]; set(r[5], v, r[0], r[6]); };
+      $(r[0]).onchange = function () { group = null; marks(); };
+    });
+    $("nKind").onchange = function () { set("k", this.value, null, "ink"); }; $("nCaps").onchange = function () { set("c", this.checked, null, "caps"); };
+    $("nPlain").onclick = function () { change(function () { var m = nameOf(sel); m.b = 0; m.r = 0; }); nameText(nameOf(sel)); }; $("del").onclick = removeSel;
+  }
   function panelFor() {
+    if (mode === "box") { boxPanel($("sel")); return; }
+    if (nameOf(sel)) { namePanel($("sel"), nameOf(sel)); return; }
     var box = $("sel"), e = sel && !has(sel) ? edge(sel) : null, st = stampOf(sel);
     if (st) {
       box.innerHTML = field("Stamp", "<span>" + esc(st.s.split("/")[1]) + "</span>") + field("Shape", '<span id="tShape"></span>') + '<button id="tFlip">Mirror</button> <button id="tPlain">Reset shape</button> <button id="del">Delete stamp</button>'; shapeText(st);
@@ -921,7 +1108,7 @@
       var r = R * Math.sqrt(Math.random()), v = Math.random() * 6.2832, t = newStamp(a.x + (b.x - a.x) * i / n + r * Math.cos(v), a.y + (b.y - a.y) * i / n + r * Math.sin(v));
       if (apart(t, near) && (!brush.clear || clear(t))) { near.push(t); fresh.push(t); }
     }
-    if (fresh.length) change(function () { D.stamps = D.stamps.concat(fresh); stampsStale = true; }, "scatter");
+    if (fresh.length) change(function () { D.stamps = D.stamps.concat(fresh); added = added.concat(fresh); }, "scatter");
   }
   // rows may stand closer together than neighbours in a row, as trees and peaks drawn on a map do
   function apart(t, list) {
@@ -997,12 +1184,12 @@
     busy = true; marks(); tell("Saving and checking the map…");
     var tiles = {}; Object.keys(D.nodes).forEach(function (id) { var n = D.nodes[id]; tiles[id] = { name: n.name.trim(), kind: n.kind, x: n.x, y: n.y, territory: n.territory, danger: n.danger }; });
     var sent = state();
-    api("/api/overworld/save", { version: D.version, tiles: tiles, edges: D.edges, stamps: D.stamps, stampsVersion: D.stampsVersion, water: D.water, sea: D.sea, waterVersion: D.waterVersion, removed: Object.keys(baseNodes).filter(function (id) { return !has(id); }) }).then(function (r) {
+    api("/api/overworld/save", { version: D.version, tiles: tiles, edges: D.edges, stamps: D.stamps, stampsVersion: D.stampsVersion, water: D.water, sea: D.sea, waterVersion: D.waterVersion, names: measuredNames(), namesVersion: D.namesVersion, removed: Object.keys(baseNodes).filter(function (id) { return !has(id); }) }).then(function (r) {
       return api("/api/overworld").then(function (d) {
-        var now = state(); took(d); if (now !== sent) { var o = JSON.parse(now); D.nodes = o.nodes; D.edges = o.edges; D.stamps = o.stamps; D.water = o.water; D.sea = o.sea; } wetChanged();   // something was changed while it saved: keep it
+        var now = state(); took(d); if (now !== sent) { var o = JSON.parse(now); D.nodes = o.nodes; D.edges = o.edges; D.stamps = o.stamps; D.water = o.water; D.sea = o.sea; D.names = o.names; } wetChanged();   // something was changed while it saved: keep it
         tell(r.done.length ? "Saved.\n" + r.done.join("\n") + (r.fresh.length ? "\n\nStill to do for " + r.fresh.join(", ") + ": its text and its picture." : "") : "Nothing had changed.");
       });
-    }).catch(function (e) { tell(e.message, true); }).then(function () { busy = false; if (sel && sel !== "=sea" && !has(sel) && !edge(sel) && !waterOf(sel) && !stampOf(sel)) sel = null; marks(); panelFor(); frame(); });
+    }).catch(function (e) { tell(e.message, true); }).then(function () { busy = false; if (sel && sel !== "=sea" && !has(sel) && !edge(sel) && !waterOf(sel) && !stampOf(sel) && !nameOf(sel)) sel = null; marks(); panelFor(); frame(); });
   }
   $("save").onclick = save;
 
@@ -1010,11 +1197,12 @@
     var d = document.createElement("div"); d.className = "layer" + (hidden[key] ? " off" : "");
     d.innerHTML = '<input type="checkbox" aria-label="Show ' + esc(name) + '"' + (hidden[key] ? "" : " checked") + ">" + (color ? '<span class="sw" style="background:' + esc(color) + '"></span>' : "") + '<button title="' + esc(title) + '">' + esc(name) + "</button>";
     var box = d.querySelector("input");
-    box.onchange = function () { if (box.checked) delete hidden[key]; else hidden[key] = 1; d.classList.toggle("off", !box.checked); remember(); carried = null; if (key === "#stamps" || key === "#water") stampsStale = true; if (key.charAt(0) === "#") frame(); else redraw(); };
+    box.onchange = function () { if (box.checked) delete hidden[key]; else hidden[key] = 1; d.classList.toggle("off", !box.checked); remember(); carried = null; if (key === "#stamps" || key === "#water" || key === "#ocean") stampsStale = true; if (key.charAt(0) === "#") frame(); else redraw(); };
     return d;
   }
   function panel() {
     LIVE.forEach(function (l) { var d = row("#" + l[0], l[1], "Show or hide"); d.querySelector("button").onclick = function () { d.querySelector("input").click(); }; $("live").appendChild(d); });
+    $("layersHead").hidden = !layers.length;
     // the last layer drawn lies on top, so it is listed first
     layers.slice().reverse().forEach(function (L) { var s = css.kind[L.kind].plain, d = row(L.id, L.name, L.kind + ": click to go to it", s.fill !== "none" ? s.fill : s.stroke); d.querySelector("button").onclick = function () { fitBox(L.box, 40); }; $("layers").appendChild(d); });
   }
@@ -1063,17 +1251,18 @@
 
   // ---- start
   function text(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ": " + r.status); return r.text(); }); }
+  if (!window.NameDraw) { $("busy").textContent = "The planning tools window was started before the last update. Close it, start run-planning-tools.bat again, then reload this page."; return; }
   loadStamps().catch(function (e) { say(e.message, true); });
-  Promise.all([api("/api/overworld"), text("/overworld/worldmap"), text("/game/overworldmap.css")]).then(function (r) {
+  Promise.all([api("/api/overworld"), text("/overworld/worldmap"), text("/game/overworldmap.css"), text("/game/theme.css")]).then(function (r) {
     took(r[0]); layers = readLayers(r[1]);
     var by = {}; oldCoast.forEach(function (p) { (by[p.layer] = by[p.layer] || []).push(p); }); oldCoast = [].concat.apply([], Object.keys(by).map(function (id) { return WaterDraw.chain(by[id]).map(function (p) { p.layer = id; return p; }); })); took(D);   // again, now that the Inkscape coast is known
-    css = probeStyles(r[2], KINDS, D.kinds);
+    css = probeStyles(r[2], KINDS, D.kinds); css.names.font = (/--ch-font-head:\s*([^;]+);/.exec(r[3]) || [])[1] || css.names.font;
     $("newKind").innerHTML = options(D.kinds, "village");
     makeSprites(); size(); panel(); setMode("move"); marks(); select(null);
     if (saved.view && isFinite(saved.view.k)) { view = saved.view; redraw(); } else { view = { x: 0, y: 0, k: 1 }; fitTiles(); redraw(); }
     $("busy").textContent = ""; if (D.server !== NEEDS) tell(OLD_TOOLS, true);
   }).catch(function (e) { $("busy").textContent = "The map did not load: " + e.message; });
-  window.OWT = { data: function () { return D; }, ground: groundAt, crowding: crowding, screen: function (id) { var n = D.nodes[id], r = cv.getBoundingClientRect(); return [r.left + W / 2 + (n.x * D.unit - view.x) * view.k, r.top + H / 2 + (n.y * D.unit - view.y) * view.k]; }, layers: function () { return layers; }, view: function () { return view; }, redraw: redraw };   // for probes
+  window.OWT = { data: function () { return D; }, ground: groundAt, crowding: crowding, screen: function (id) { var n = D.nodes[id], r = cv.getBoundingClientRect(); return [r.left + W / 2 + (n.x * D.unit - view.x) * view.k, r.top + H / 2 + (n.y * D.unit - view.y) * view.k]; }, layers: function () { return layers; }, view: function () { return view; }, picks: picks, grips: function () { var n = nameOf(sel), r = cv.getBoundingClientRect(); return n && nameGrips(n).map(function (g) { var q = turned(g.x, g.y, n.r); return [r.left + W / 2 + (n.x + q[0] - view.x) * view.k, r.top + H / 2 + (n.y + q[1] - view.y) * view.k]; }); }, redraw: redraw };   // for probes
 })();
 </script>
 </body>
