@@ -176,6 +176,8 @@ function genCreates() {
   thrownWeapons().forEach(function (w) { L.push("*create combat_thrown_" + w.id + " 0"); });
   // What the character has learned to cook (the Craft view's Recipes list reads recipe_<id>; the first success sets it): one flag per cooking recipe, so a new dish needs no startup edit.
   ((CRAFT.CRAFT_RECIPES || {}).cooking || []).forEach(function (r) { L.push("*create recipe_" + r.id + " false"); });
+  // BOOKS (2026-12-21): how many daily sittings each book has had (<book id>_read) and the campaign_day of the last one (<book id>_day; 0 = never; every book id starts book_), read by equipment.txt use_consumable and the inventory's badge.
+  bookItems().forEach(function (it) { L.push("*create " + it.id + "_read 0"); L.push("*create " + it.id + "_day 0"); });
   // SPELL SOURCES (2026-10-20): dungeon.txt dg_spell_source reads has_scroll_<spell id> for ANY spell it is asked about, so the flag exists for every spell of level 1 and up even before its scroll does (the scroll items above create their own).
   spellIdsOfLevelOneUp().forEach(function (id) { if (!items.some(function (it) { return it.id === "scroll_" + id; })) L.push("*create has_scroll_" + id + " false"); });
   (CATALOG.containers || []).forEach(function (ct) { L.push("*create stow_layout_" + ct.id + " \"\""); if (ct.page) L.push("*create " + ct.page + " 0"); });   // where each thing sits in the container grid (inventory.js, like inv_layout), and the page_id mark for a stationary container
@@ -197,7 +199,7 @@ function effectSummary(it) {
   if (ef.type === "dressing") return "+" + ef.bonus + " HP from your next sleep";
   if (ef.type === "ration") return ef.food && ef.food < 2160 ? "Holds off about " + Math.round(ef.food / 60) + " hours of hunger" : "Clears hunger, like a meal";
   if (ef.type === "meal") return "A full meal: +" + ef.bonus + " " + ef.stat.toUpperCase() + " for " + ef.minutes / 60 + " hours, +" + ef.tempHp + " temporary HP";
-  if (ef.type === "throw" || ef.type === "arrow" || ef.type === "scroll" || ef.type === "training" || ef.type === "brew" || ef.type === "draught" || ef.type === "brewed" || ef.type === "soul_rest") return ef.summary;
+  if (ef.type === "throw" || ef.type === "arrow" || ef.type === "scroll" || ef.type === "training" || ef.type === "brew" || ef.type === "draught" || ef.type === "brewed" || ef.type === "soul_rest" || ef.type === "book") return ef.summary;
   var h = ef.minutes % 60 === 0 ? (ef.minutes / 60) + " hours" : ef.minutes + " minutes";
   return "+" + ef.bonus + " " + ef.stat.toUpperCase() + " for " + h;
 }
@@ -261,6 +263,10 @@ function genGearInfo() {
         // a brewed potion: a timer (a stat counted down by calendar.txt advance_time) with its minutes, or temporary hit points; the rest is by item id in use_consumable
         if (ef.timer) { L.push('  *set gear_eff_timer ' + q(ef.timer)); L.push('  *set gear_eff_minutes ' + ef.minutes); }
         if (ef.tempHp) L.push('  *set gear_eff_temp_hp ' + ef.tempHp);
+      } else if (ef.type === "book") {
+        // a book (2026-12-21, read from the inventory): the minutes one sitting takes and the sittings, one a day, it takes to finish. What it teaches is in book_teach (genBookTeach), progress in <id>_read / <id>_day.
+        L.push('  *set gear_eff_minutes ' + ef.minutes);
+        L.push('  *set gear_eff_bonus ' + ef.days);
       } else if (ef.type === "soul_rest") {
         // no fields: a filled Soul Gem (2026-12-15) gives a free short rest, and use_consumable (equipment.txt) hands back an empty gem
       } else if (ef.type === "brew") {
@@ -609,6 +615,12 @@ function genInventory() {
         var on = 'function (s) { for (var n = 1; n <= 3; n++) { var a = s["unique_buff" + n + "_active"]; if ((a === true || a === "true") && s["unique_buff" + n + "_name"] === ' + nm + ') return true; } return false; }';
         L.push('  badge: function (s) { return ' + q(effectSummary(it)) + ' + (' + on + '(s) ? " · active, using it refreshes" : ""); },');
         L.push('  useLabel: function (s) { return ' + on + '(s) ? "Refresh" : "Use"; },');
+      } else if (it.effect.type === "book") {
+        // A book shows how far it has been read; inventory.js reads `book` to grey the Read button where the Wait menu is closed, once today's sitting is done, or once it is finished.
+        var rv = 's.' + it.id + '_read', dv = 's.' + it.id + '_day', days = it.effect.days;
+        L.push('  badge: function (s) { var r = Number(' + rv + ') || 0; return r >= ' + days + ' ? "Finished: its recipes are learned" : (r === 0 ? ' + q("Read an hour a day for " + days + " days") + ' : "Read " + r + " of ' + days + ' days" + (Number(' + dv + ') === Number(s.campaign_day) ? ", today\'s reading done" : "")); },');
+        L.push('  useLabel: "Read",');
+        L.push('  book: { days: ' + days + ', minutes: ' + it.effect.minutes + ', read: "' + it.id + '_read", day: "' + it.id + '_day" },');
       } else {
         L.push('  badge: ' + q(effectSummary(it)) + (isNoUse(it) ? '' : ','));
       }
@@ -660,6 +672,29 @@ function genShop(shop) {
 }
 
 // ---------------------------------------------------------------- consumables (use menus)
+// BOOKS (2026-12-21, the user): a consumable with effect { type: "book", days, minutes, teaches: [recipe ids], summary }. It is read from the inventory, one sitting a day, and kept; the last sitting teaches
+// every recipe in `teaches` (crafting-data.js ids, alchemy or cooking), the same recipe_<id> flags a first success sets. A recipe a book teaches should be discovery "taught" there.
+function bookItems() { return items.filter(function (it) { return it.kind === "consumable" && it.effect && it.effect.type === "book"; }); }
+function recipeById(id) {
+  var found = null;
+  Object.keys(CRAFT.CRAFT_RECIPES || {}).forEach(function (k) { (CRAFT.CRAFT_RECIPES[k] || []).forEach(function (r) { if (r.id === id) found = r; }); });
+  return found;
+}
+function genBookTeach() {
+  var L = [];
+  bookItems().forEach(function (it) {
+    var names = it.effect.teaches.map(function (id) {
+      var r = recipeById(id);
+      if (!r) throw new Error("book '" + it.id + "' teaches '" + id + "', which is not a recipe in crafting-data.js");
+      if (r.discovery !== "taught" || r.taughtBy !== it.id) throw new Error("recipe '" + id + "' is taught by '" + it.id + "' but is not marked discovery: taught, taughtBy: " + it.id + " in crafting-data.js");
+      return r.name;
+    });
+    L.push('*if (bt_book = ' + q(it.id) + ')');
+    it.effect.teaches.forEach(function (id) { L.push('  *set recipe_' + id + ' true'); });
+    L.push('  *set book_teach_names ' + q(names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0]));
+  });
+  return L;
+}
 function consumables(combatOnly) {
   // A thrown item (effect type throw) is used only in a fight, and from its own Throw button on the fight's main menu (genThrowOptions), so it appears in neither the satchel menu nor the fight's Use-an-item list.
   return items.filter(function (it) { return it.kind === "consumable" && !isNoUse(it) && !(combatOnly && it.effect.type === "scroll") && (!combatOnly || (it.combat && it.combat !== "potions")); });
@@ -1011,6 +1046,7 @@ var F = {
 
 setRegion(F.startup, "gear_creates", genCreates());
 setRegion(F.equipment, "gear_info_items", genGearInfo());
+setRegion(F.equipment, "book_teach_items", genBookTeach());
 setRegion(F.equipment, "armor_items", loadoutBlock("armor"));
 setRegion(F.equipment, "weapon_items", loadoutBlock("weapon"));
 setRegion(F.equipment, "sidearm_items", genSidearms());

@@ -178,7 +178,17 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set use_locked false
 *set mage_armor_cast_locked false
 *set false_life_cast_locked false
+*comment A book's sitting passes an hour (2026-12-21): advance_time's lock is keyed on the page underneath, so it is taken off for this use and put back as found, the same as codex_craft_now does for a brew.
+*temp cun_time_locked time_advance_locked
+*temp cun_time_page locked_time_advance_page_id
+*temp cun_time_id locked_time_advance_id
+*temp cun_time_call time_advance_call_id
+*set time_advance_locked false
 *gosub_scene equipment use_consumable use_item_id
+*set time_advance_locked cun_time_locked
+*set locked_time_advance_page_id cun_time_page
+*set locked_time_advance_id cun_time_id
+*set time_advance_call_id cun_time_call
 *set use_locked cun_use_l
 *set locked_use_page_id cun_use_p
 *set mage_armor_cast_locked cun_ma_l
@@ -193,6 +203,8 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *set spell_cast_toast use_text
 *else
   *set spell_cast_toast "You have none of that left."
+*if ((use_result = "ok") and (gear_effect = "book"))
+  *gosub_scene calendar recalc_hp_from_neglect
 *finish
 
 *comment ONE-SHOT DISCARD (2026-10-26, the user). What the inventory panel's discard runs (the bin, the Delete key): equipment.txt discard_gear throws away discard_qty of discard_item if the rules in web/mygame/discard.js allow

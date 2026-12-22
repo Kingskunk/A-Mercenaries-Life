@@ -793,7 +793,7 @@ A long promenade of pale paving runs along the crest of the ridge, edged on the 
 *comment same pass; older worn pieces are grandfathered into the same table. Fenwick's voice is exact and dry.
 
 *comment THE INK & LAMP (BOOKSELLER AND SCROLL SHOP)
-*comment The scroll cabinet is open (the user, 2026-10-19): five first-level spell scrolls, menu and trade panel at pq_ink_lamp_stock below. Books are still shelf dressing.
+*comment The scroll cabinet is open (the user, 2026-10-19): five first-level spell scrolls, menu and trade panel at pq_ink_lamp_stock below. Most books are shelf dressing; two working manuals (The Hearth Book and A Primer of Wards, 2026-12-21) are on the trade panel with the scrolls, and are read from the inventory (equipment.txt use_consumable, effect type book).
 *label pq_ink_lamp
 *temp pq_ink_lamp_first false
 *if (not(pq_ink_lamp_seen))
@@ -831,6 +831,8 @@ A bell over the door gives one dry note as you enter. The shop is narrow and dee
     *goto pq_ink_lamp_stock
   # Browse the shelves.
     The front shelves hold road guides, tide tables, house histories, law books, and slim primers with their titles written by hand. The higher shelves are set aside for copied records and older works with cracked leather covers. Price slips wait beneath the books, but the stock is too varied to buy by a glance and Aldren stands at the counter between you and the rarer shelves.
+
+    Two volumes sit apart on the counter's end, where a buyer cannot miss them: a plain brown cookbook with a cracked spine and a slim green herbal copied by hand. "Working books," Aldren says without looking up. "An hour a day for a week and you'll have what's in them. They're on my slate with the scrolls."
     *choice
       # Step back from the shelves...
         *goto pq_ink_lamp
@@ -918,6 +920,8 @@ Aldren turns three keys in three locks, one after another, and swings the cabine
 *set shop_rows (shop_rows & "scroll_comprehend_languages~|")
 *set shop_rows (shop_rows & "scroll_cause_fear~|")
 *set shop_rows (shop_rows & "scroll_expeditious_retreat~|")
+*set shop_rows (shop_rows & "book_hearth_book~|")
+*set shop_rows (shop_rows & "book_primer_of_wards~|")
 *comment GEN:END inklamp_panel_rows
 *return
 
@@ -1003,6 +1007,10 @@ Aldren turns three keys in three locks, one after another, and swings the cabine
   *gosub_scene equipment shop_cart_sell "scroll_cause_fear"
 *if (cart_sell_scroll_expeditious_retreat > 0)
   *gosub_scene equipment shop_cart_sell "scroll_expeditious_retreat"
+*if (cart_sell_book_hearth_book > 0)
+  *gosub_scene equipment shop_cart_sell "book_hearth_book"
+*if (cart_sell_book_primer_of_wards > 0)
+  *gosub_scene equipment shop_cart_sell "book_primer_of_wards"
 *set gear_shop "inklamp"
 *if (cart_buy_scroll_magic_missile > 0)
   *gosub_scene equipment shop_cart_buy "scroll_magic_missile"
@@ -1082,6 +1090,10 @@ Aldren turns three keys in three locks, one after another, and swings the cabine
   *gosub_scene equipment shop_cart_buy "scroll_cause_fear"
 *if (cart_buy_scroll_expeditious_retreat > 0)
   *gosub_scene equipment shop_cart_buy "scroll_expeditious_retreat"
+*if (cart_buy_book_hearth_book > 0)
+  *gosub_scene equipment shop_cart_buy "book_hearth_book"
+*if (cart_buy_book_primer_of_wards > 0)
+  *gosub_scene equipment shop_cart_buy "book_primer_of_wards"
 *comment GEN:END inklamp_cart_pass
 *return
 
@@ -1117,11 +1129,11 @@ Aldren turns three keys in three locks, one after another, and swings the cabine
       # ↦ Walk to the district picked on the sidebar. [port_valen:read]
         *goto_scene port_valen/port_valen port_valen_walk_picked
 *if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
-  Aldren checks each scroll you put down under the lens, writes both columns on a scrap of paper, and settles the difference across the counter.
+  Aldren checks each piece you put down under the lens, writes both columns on a scrap of paper, and settles the difference across the counter.
 *elseif (shop_tot_bought > 0)
-  Aldren lifts each scroll from its slot, reads the figure off its tag, and sets it on the counter.
+  Aldren brings each piece to the counter, reads the figure off its tag, and sets it down in front of you.
 *else
-  Aldren unrolls each scroll you put down a hand's width under the lens, and follows the ink with the tip of his stylus.
+  Aldren opens each piece you put down a hand's width under the lens, and follows the ink with the tip of his stylus.
 *if (not(shop_quote_line = ""))
   *line_break
   ${shop_quote_line}

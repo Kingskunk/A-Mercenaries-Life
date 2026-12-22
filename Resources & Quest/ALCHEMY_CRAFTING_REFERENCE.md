@@ -102,6 +102,24 @@ The coin is cheap and the effort is the real price. A brew's herbs cost 1 to 3 c
 | Winterward Tea | Oakheart Balsam + Shadefern | 16 | Resist Cold | `Item/Consumable/Elixir/ELX_Elixir_of_Cold_Resistance_Unfaded_Icon.png` | For 4 hours: adds a 50% cut to cold exposure, using the normal exposure calculation and its existing 90% cap. |
 | Surestep Cordial | Acorn Truffle + Brambleberry | 17 | Surefooted | `Item/Consumable/Potion/POT_Potion_of_Glorious_Vaulting_Unfaded_Icon.png` | For 8 hours: +3 to marked footing checks, such as slick stone, fords, wet timber, loose scree, and similar terrain. It stacks with Brant's Iron-Heel Boots. (Stronger than first written, 2026-10-23.) |
 
+## Taught potions: A Primer of Wards (2026-12-21)
+
+Three potions that were buy-only are now brewable, but only once **A Primer of Wards** (`book_primer_of_wards`, 60 copper at the Ink & Lamp) has been read to its end. They are `discovery: "taught"` in `crafting-data.js`: until then the pair reads "They share ..., but nothing is brewed from this pair.", the same as any pair with no recipe, and a brew never teaches them. The ingredients are three herbalist salvage pieces that had no recipe, each given two properties so the three form a triangle, like the Roi's Grove herbs. The reserved **Resist Fire** and **Resist Frost** properties are now used, with a new **Barkskin**.
+
+| Potion | Ingredients consumed | Crafting DC | Shared property | Mechanical result (the existing item's effect) |
+|---|---|---:|---|---|
+| Fire Resistance Potion | Frog Slime + Myrrhcap | 17 | Resist Fire | For 1 hour: resistance to fire damage. |
+| Cold Resistance Potion | Frog Slime + Bone Shard | 17 | Resist Frost | For 1 hour: resistance to cold damage. |
+| Potion of Barkskin | Myrrhcap + Bone Shard | 19 | Barkskin | For 1 hour: armor class at least 16. |
+
+| Ingredient | Item ID | Properties | Where it comes from |
+|---|---|---|---|
+| Frog Slime | `frog_slime` | Resist Fire; Resist Frost | Giant frogs |
+| Myrrhcap | `myrrhcap` | Resist Fire; Barkskin | The Ashstone Barrow's Emerald Artery |
+| Bone Shard | `bone_shard` | Resist Frost; Barkskin | Destroyed leyline skeletons (the Ashstone Barrow) |
+
+Ambrose sells the fire and cold potions at 60 copper; a brew's material is about 17 to 23 copper plus the barrow trip, against DC 17 and 19. Barkskin was the nymph's brew in the Langston chapter 4; brewing it makes it repeatable, held back by the two barrow ingredients and the DC.
+
 ## Later three-ingredient upgrade pattern
 
 Three ingredients should intensify an existing shared property, not create an unrelated effect. Example: Glowmold + Cistern Spores + Shadefern can become a Greater Fortifying Tonic that grants +6 temporary HP.
@@ -110,6 +128,6 @@ Three ingredients should intensify an existing shared property, not create an un
 
 Each finished potion has its own property, and a recipe's two ingredients share it. Nine existed (Mend, Resist Poison, Hold Breath, Keen Sight, Fortify Health, Mend Rest, Clear Mind, Resist Cold, Surefooted). Added with Roi's Grove herbs: **Restore** (Healing Potion: sage + hornwort, DC 16), **Valor** (Heroism Potion: hornwort + wolfsbane, DC 19) and **Purge** (Wolfsbane Antidote: wolfsbane + sage, DC 17, 35 copper at both herbalists; a CURE, not a shield: it ends the Poisoned condition at once, drunk as an action in a fight, refused and kept when not poisoned; no resistance and no HP cost, the user's call 2026-11-01, so it stays distinct from Brine Antivenom). The three herbs form a triangle: each pair shares exactly one property.
 
-**Reserved for ingredients to come (no ingredient carries them yet):** **Resist Fire** and **Resist Frost** (the Fire and Cold Resistance Potions, which stay buy-only until a fire or frost ingredient exists). Resist Frost is combat cold damage; the existing Resist Cold is weather exposure (Winterward Tea). A new ingredient only needs an `alchemy.effects` entry in inventory-data.js and a recipe row in crafting-data.js.
+**Reserved for ingredients to come:** (since 2026-12-21 both are carried, by frog slime, myrrhcap and bone shard, for A Primer of Wards: see "Taught potions" above) **Resist Fire** and **Resist Frost** (the Fire and Cold Resistance Potions, which stay buy-only until a fire or frost ingredient exists). Resist Frost is combat cold damage; the existing Resist Cold is weather exposure (Winterward Tea). A new ingredient only needs an `alchemy.effects` entry in inventory-data.js and a recipe row in crafting-data.js.
 
 **Roi's Grove herbs:** once the polypox cure is done (`wol_roi_cured`), the grove offers "Look the grove over for herbs" (by day, whether Roi is there or away). One try per patch through `dungeon.txt dg_forage`, a patch back five days after it was tried (`rg_<herb>_day`). Tomlin sells the three herbs only while the cure is pending; afterwards he and Ambrose buy them by the piece (sage 1, hornwort 2, wolfsbane 2 copper). Tests: `grove_herbs_*`, `craft_healing_potion`, `craft_heroism_potion`.
