@@ -463,11 +463,34 @@
       link: ["House Thorley"],
       tags: ["Timbermouth", "Gilded Scales", "Trade"], aliases: ["Thorley", "grey ox", "Thorley wagons"],
       unlock: "met_judith_thorley",
-      body: [
+      body: function (s) {
+        var out = [
         "A merchant house seated at Timbermouth, and one of the nine Council Houses that govern the [[valen_reach|Valen Reach]] alongside the three Charter Houses of Port Valen. Its crest is a grey ox.",
-        "The Thorleys made their money hauling other people's goods by road. Their seat on the Council is the newest of the nine."
-      ],
-      see: ["timbermouth", "gilded_scales", "council", "house_morzan"]
+        "The Thorleys made their money hauling other people's goods by road. Their seat on the Council is the newest of the nine. Its head, [[judith_thorley|Judith Thorley]], is the Factor of Timbermouth."
+        ];
+        if (truthy(s.tm_jt_asked_ox)) out.push("The house began with Judith's great-grandmother, who hauled other people's timber with one cart and one ox. Judith says that it now has more wagons than any other house on the Council. It sells nothing of its own. If a load is stolen or lost on the way, the Thorleys pay for it.");
+        return out;
+      },
+      see: ["judith_thorley", "timbermouth", "gilded_scales", "council", "house_morzan"]
+    },
+    {
+      id: "judith_thorley", category: "people", title: "Judith Thorley",
+      sub: "The Factor of Timbermouth",
+      role: "Factor, Timbermouth; head of House Thorley",
+      link: ["Judith Thorley", "Factor Thorley"],
+      tags: ["Timbermouth", "Gilded Scales"], aliases: ["Judith", "Thorley", "the Factor", "factor"],
+      unlock: "met_judith_thorley",
+      body: function (s) {
+        var out = [
+          "A human woman in her late forties, tall and wide in the shoulders, with short sandy hair going grey and a nose that was broken once and set crooked. She heads [[house_thorley|House Thorley]], and her office is at the back of the Timbermouth Factor's Hall."
+        ];
+        if (s.tm_jt_guard === "lydia") out.push("She asked you whom to hire as a guard for the Hall. She took Lydia Wray, who had been a guard at Alderford's Factor's Hall for six years, over her own nephew, Conrad Thorley.");
+        else if (s.tm_jt_guard === "conrad") out.push("She asked you whom to hire as a guard for the Hall, and she took her nephew, Conrad Thorley. The other choice was Lydia Wray, who had been a guard at Alderford's Factor's Hall for six years.");
+        if (truthy(s.tm_jt_asked_nose)) out.push("At twenty-two she drove one of her father's wagons. A wine merchant in Port Valen wouldn't pay for a delivery and slammed his door in her face, which broke her nose. His wife paid. Her father was the Factor before her, and he chose her over her brother because she had never come home without the money.");
+        if (s.tm_jt_refused === "lied") out.push("She knows that the money behind Emmet Rowe was [[sefton_strickland|Sefton Strickland]]'s, and she thinks that you lied to Wenna Hart about it.");
+        return out;
+      },
+      see: ["house_thorley", "timbermouth", "gilded_scales"]
     },
     {
       // Jerrold Quayle (Pellam farm Phase 6a, timbermouth/barleycross/pellam_taxman.txt): the Factor's Hall assessor who comes for the land rate every Scorpio.

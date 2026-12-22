@@ -1,0 +1,57 @@
+{
+  "scene": "timbermouth/factors_hall",
+  "label": "tm_hall_floor",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "timbermouth",
+    "campaign_day": 40,
+    "tm_hall_seen": true,
+    "has_hall_insignia": true,
+    "hall_scales_registered": true,
+    "hall_insignia_rank_scales": "bonded",
+    "hall_jobs_scales": 30,
+    "bc_sh_ending": "bought",
+    "bc_sh_day": 30
+  },
+  "watch": [
+    "tm_jt_guard",
+    "tm_jt_refused",
+    "tm_jt_deed",
+    "hall_scales_sealed",
+    "hall_insignia_rank_scales",
+    "clock_hour",
+    "clock_minute"
+  ],
+  "_why": "Took Strickland's gold: the coin toss, then the cold refusal.",
+  "steps": [
+    {
+      "pick": "Ask to see the Factor. [~15 min]"
+    },
+    {
+      "pick": "\"Toss a coin."
+    },
+    {
+      "pick": "\"I'm Bonded with the Scales."
+    },
+    {
+      "pick": "\"Does Wenna know?\""
+    }
+  ],
+  "expect": {
+    "vars": {
+      "tm_jt_guard": "lydia",
+      "tm_jt_refused": "lied",
+      "hall_scales_sealed": false
+    },
+    "text": [
+      "He was Sefton Strickland",
+      "And I don't trust you"
+    ]
+  }
+}

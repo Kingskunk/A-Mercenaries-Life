@@ -1,0 +1,52 @@
+{
+  "scene": "timbermouth/factors_hall",
+  "label": "tm_hall_floor",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "timbermouth",
+    "campaign_day": 40,
+    "tm_hall_seen": true
+  },
+  "watch": [
+    "tm_jt_guard",
+    "tm_jt_refused",
+    "tm_jt_deed",
+    "hall_scales_sealed",
+    "hall_insignia_rank_scales",
+    "clock_hour",
+    "clock_minute"
+  ],
+  "_why": "A stranger waits 40 minutes, picks Lydia, uses both topics and is shown out; the button is gone.",
+  "steps": [
+    {
+      "pick": "Ask to see the Factor. [~40 min]"
+    },
+    {
+      "pick": "\"Lydia."
+    },
+    {
+      "pick": "\"Is that a cow"
+    },
+    {
+      "pick": "\"I've been very polite"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "tm_jt_guard": "lydia",
+      "tm_jt_show": false,
+      "met_judith_thorley": true
+    },
+    "text": [
+      "dead goose",
+      "It's mostly cheese",
+      "another quiet year"
+    ]
+  }
+}
