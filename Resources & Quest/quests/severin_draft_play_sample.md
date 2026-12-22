@@ -1,6 +1,6 @@
 # Sample: the Webbed Hall draft as a playable block
 
-A sample for the draft preview (`/draft`, served by `run-story-boards.bat`). It replays part of `ashstone_webbed_hall_severin_draft.md` (sections 2, 4 and 5) in the ```play format; the format itself is described at the top of `tools/draft_preview.html`. This file is a test piece, not a design record: the scene is already built.
+A sample for the draft preview (`/draft`, served by `run-planning-tools.bat`). It replays part of `ashstone_webbed_hall_severin_draft.md` (sections 2, 4 and 5) in the ```play format; the format itself is described at the top of `tools/draft_preview.html`. This file is a test piece, not a design record: the scene is already built.
 
 ```play
 let weapon_prose = longsword

@@ -17,7 +17,7 @@
  * STORY BOARDS (2026-12-06, the designer's request): the same server also serves tools/story_boards.html at /boards, a mind-map board for quest threads and notes.
  * Each board is one JSON file in Resources & Quest/boards/<name>.json ({ title, cards: [], threads: [], frames: [] }); the .md plans stay the written record.
  * A card can link to a scene label (opened in the designer's editor), a dungeon map place (opened in the plotter) and game flags (checked against startup.txt).
- * The plotter lists the cards that link to the selected place. run-dungeon-plotter.bat and run-story-boards.bat both start this one server; a second start
+ * The plotter lists the cards that link to the selected place. run-planning-tools.bat starts this one server for every tool; a second start
  * finds the first one running and only opens the page.
  *
  * TESTS ON THE BOARDS (2026-12-06, the designer's request): /api/coverage?name=<board> matches each card's scene-label links against the play scripts'
@@ -39,6 +39,8 @@
  * CONTEXT BUNDLE (2026-12-12, the designer's request): the boards' Bundle button gathers everything the game holds about the characters, boards, towns and dungeons picked into
  * dist/<names>_context.txt, with any of the planning files (rules, shared lore, items) in the same file. The work is in tools/build_context_bundle.js; this server passes it /api/context/people,
  * /plan (sizes, nothing written), /build (writes the file) and /show (selects the file in Explorer).
+ *
+ * OVERWORLD (2026-12-22, the designer's request): /overworld is the overworld map tool; tools/overworld_tool.js answers every /overworld and /api/overworld address.
  */
 "use strict";
 const http = require("http");
@@ -47,6 +49,7 @@ const path = require("path");
 const vm = require("vm");
 const { execFile } = require("child_process");
 const bundler = require("./build_context_bundle.js");
+const overworld = require("./overworld_tool.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const GAME = path.join(ROOT, "web", "mygame");
@@ -593,6 +596,7 @@ function under(base, rel) {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname;
+  if (overworld.handle(req, res, url, readBody)) return;
   if (req.method === "GET" && (p === "/" || p === "/index.html")) return sendFile(res, PAGE);
   if (req.method === "GET" && p === "/boards") return sendFile(res, BOARDS_PAGE);
   if (req.method === "GET" && p === "/draft") return sendFile(res, DRAFT_PAGE);
@@ -620,7 +624,7 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === "POST" && p === "/api/path-script") { readBody(req).then(pathScriptRun).then(r => sendJson(res, 200, r)).catch(e => sendJson(res, 400, { error: e.message })); return; }
   if (req.method === "POST" && p === "/api/draft-from-board") { readBody(req).then(d => sendJson(res, 200, draftFromBoard(String(d.name || "")))).catch(e => sendJson(res, 400, { error: e.message })); return; }
-  if (req.method === "GET" && p === "/api/ping") return sendJson(res, 200, { app: "dungeon_plotter", lan });
+  if (req.method === "GET" && p === "/api/ping") return sendJson(res, 200, { app: "dungeon_plotter", lan, started: STARTED });
   if (req.method === "GET" && p === "/api/boards") return sendJson(res, 200, listBoards());
   if (req.method === "GET" && p === "/api/board") { try { return sendJson(res, 200, readBoard(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
   if (req.method === "GET" && p === "/api/scenes") return sendJson(res, 200, sceneIndex());
@@ -702,6 +706,7 @@ const server = http.createServer((req, res) => {
 
 const wanted = Number((process.argv.find(a => /^--port=\d+$/.test(a)) || "--port=8790").split("=")[1]);
 const lan = process.argv.includes("--lan");
+const STARTED = Date.now();
 // --open opens the plotter; --open=/boards opens the story boards.
 const openArg = process.argv.find(a => /^--open(=|$)/.test(a)), openPath = openArg && openArg.includes("=") ? openArg.split("=")[1] : "/";
 function openPage(url) { if (openArg) execFile(process.platform === "win32" ? "cmd" : "xdg-open", process.platform === "win32" ? ["/c", "start", "", url] : [url]); }
@@ -723,33 +728,37 @@ function printLanUrls(port) {
   console.log("Tablet / LAN (same Wi-Fi):");
   addrs.forEach(a => console.log("  http://" + a.address + ":" + port + "/boards   (" + a.name + ")"));
 }
-function start(port) {
-  server.once("error", e => {
-    if (e.code !== "EADDRINUSE" || port === 0) throw e;
-    // Already running (the other launcher, or a window left open): open the page on that server and stop here. Anything else on the port: take a free one.
-    http.get("http://127.0.0.1:" + port + "/api/ping", r => {
-      let b = ""; r.on("data", c => { b += c; }); r.on("end", () => {
-        if (/dungeon_plotter/.test(b)) {
-          let info = {}; try { info = JSON.parse(b); } catch (_) {}
-          if (lan && !info.lan) {
-            console.log("Already running locally on port " + port + " (not reachable from your tablet).");
-            console.log("Close the other Story boards / Dungeon plotter window first, then run this again.");
-            process.exit(1);
-          }
-          const url = "http://localhost:" + port + openPath;
-          console.log("Already running: " + url + " (this window can be closed)");
-          if (info.lan) printLanUrls(port);
-          openPage(url);
-          process.exit(0);
-        }
-        start(0);
-      });
-    }).on("error", () => start(0));
+// Is a planning-tools server already answering on this port? Asked before listening, not only when the port is refused: Windows lets a server for this PC and one for the
+// whole network share a port without an error, and then each address reaches a different one.
+function running(port) {
+  return new Promise(resolve => {
+    const rq = http.get("http://127.0.0.1:" + port + "/api/ping", { timeout: 2000 }, r => {
+      let b = ""; r.on("data", c => { b += c; }); r.on("end", () => { try { const d = JSON.parse(b); resolve(d.app === "dungeon_plotter" ? d : null); } catch (_) { resolve(null); } });
+    });
+    rq.on("timeout", () => rq.destroy()); rq.on("error", () => resolve(null));
   });
+}
+async function start(port) {
+  const info = port ? await running(port) : null;
+  if (info) {
+    const url = "http://localhost:" + port + openPath;
+    const newest = Math.max(...["dungeon_plotter.js", "overworld_tool.js", "build_context_bundle.js"].map(f => fs.statSync(path.join(__dirname, f)).mtimeMs));
+    if (!info.started || info.started < newest || (lan && !info.lan)) {
+      console.log("The planning tools are already running in another window, " + (lan && !info.lan ? "for this PC only." : "started before their files last changed."));
+      console.log("Close that window, then run this again.");
+      process.exitCode = 1;
+      return;
+    }
+    console.log("Already running: " + url + " (this window can be closed)");
+    if (info.lan) printLanUrls(port);
+    openPage(url);
+    return;
+  }
+  server.once("error", e => { if (e.code !== "EADDRINUSE" || port === 0) throw e; start(0); });   // something else has the port: take a free one
   server.listen(port, lan ? "0.0.0.0" : "127.0.0.1", () => {
     const p = server.address().port;
     const base = "http://localhost:" + p;
-    console.log("Dungeon plotter: " + base + "/   Story boards: " + base + "/boards   (Ctrl+C to stop)");
+    console.log("Dungeon plotter: " + base + "/   Story boards: " + base + "/boards   Overworld: " + base + "/overworld   (Ctrl+C to stop)");
     if (lan) printLanUrls(p);
     openPage(base + openPath);
   });

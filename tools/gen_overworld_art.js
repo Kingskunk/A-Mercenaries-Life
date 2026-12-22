@@ -7,7 +7,7 @@
  * time; this is the same arrangement as the generated icon files (gen_spell_icons.js).
  *
  * THE RASTER (2026-11-19). A feature that is scenery or has "Click: off" cannot be clicked, so its shapes are not shipped as paths: this script draws all of them once, with headless Chrome and the
- * art rules of overworldmap.css (.ow-f-<kind>, .ow-fillgrp, wash, ridge), into one transparent WebP stored in overworld-art.js as OVERWORLD_RASTER (1.5 px per SVG unit; RASTER_SCALE below), and
+ * art rules of overworldmap.css (.ow-f-<kind>, .ow-fillgrp, wash, ridge), into one transparent WebP stored in overworld-art.js as OVERWORLD_RASTER (1.5 px per SVG unit; RASTER_BEST below, less if the map is very large), and
  * overworldmap.js draws that image. Such a feature keeps its name/card/label/box in OVERWORLD_ART with baked:true and no paths. A clickable feature keeps its paths. The image is redrawn only when
  * a path or one of those CSS rules changes (a fingerprint is stored with it), so --check needs no Chrome. Changing a colour or opacity in overworldmap.css therefore needs this script run again.
  * The closest zoom (overworldmap.js MIN_W) is set so the picture is stretched little; change the two together.
@@ -28,7 +28,12 @@
  * read off it land nowhere near where you typed them -- dragging a circle is the only way to point at a spot with no coordinate math to get wrong.
  * Rectangles, circles (other than a "Label" marker) and groups with a rotation must be turned into paths first (Inkscape: Path > Object to Path).
  *
- * STAMPS. Trees, peaks and hills are not drawn freehand: web/mygame/overworld-art/_stamps.svg is a sheet of glyphs to copy from, and it explains how to place them.
+ * STAMPS FROM THE OVERWORLD TAB (2026-12-22). The planning tools' Overworld tab places stamps (the files of overworld-stamps/) and saves them in overworld-art/stamps.json.
+ * They are drawn into the same raster, on top of the Inkscape art, by tools/overworld_stamp_draw.js, which the tab uses too.
+ * Rivers, lakes and coasts drawn there are in overworld-art/water.json (shapes: tools/overworld_water_draw.js); they go over the Inkscape art and under the stamps, and that
+ * file's compose() draws them and the Inkscape rivers, lakes, coasts and mountains together, so that no two see-through lines blend where they cross.
+ *
+ * STAMPS IN INKSCAPE. Trees, peaks and hills are not drawn freehand: web/mygame/overworld-art/_stamps.svg is a sheet of glyphs to copy from, and it explains how to place them.
  * A file in this folder whose name begins with "_" is a working file of that sort and is skipped by this script.
  *
  * Run: node tools/gen_overworld_art.js            (write overworld-art.js from the SVGs)
@@ -376,7 +381,7 @@ files.forEach((f) => {
 // path data that the browser re-rasterises on every pan and zoom frame. They are drawn ONCE here, by headless Chrome from the same paths and the same overworldmap.css rules
 // the map used to apply live, into one transparent WebP, and overworldmap.js lays that image under the tiles. A feature that IS clickable keeps its paths and stays vector.
 // The image is only redrawn when its inputs change (a fingerprint of the paths + the art-related CSS is stored beside it), so --check needs no Chrome.
-const RASTER_SCALE = 1.5;     // image pixels per SVG unit: the closest zoom (overworldmap.js MIN_W) must not upscale it by much more than this
+const RASTER_BEST = 1.5;     // image pixels per SVG unit: the closest zoom (overworldmap.js MIN_W) must not upscale it by much more than this
 const RASTER_QUALITY = 0.8;   // WebP quality
 const RASTER_PAD = 20;        // SVG units of margin round the art, for strokes that run past a path's own box
 const CHROME = process.env.CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
@@ -398,9 +403,38 @@ const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 const baked = Object.keys(features).filter((k) => features[k].decor || features[k].noclick);
 let box = null;
 baked.forEach((k) => { const b = features[k].bbox; box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b.slice(); });
+const waterAt = path.join(DIR, "water.json"), WATER = require("./overworld_water_draw.js");
+const sea = Object.keys(features).some((k) => features[k].kind === "coast" && baked.includes(k) && !/lake/i.test(k)) ? WATER.readSea(fs.existsSync(waterAt) ? fs.readFileSync(waterAt, "utf8") : "") : null;   // the shoreline off the Inkscape coast
+const water = fs.existsSync(waterAt) ? WATER.sorted(WATER.read(fs.readFileSync(waterAt, "utf8"))) : [];
+const wider = (b, a) => a ? [b[0] - a.g - a.w, b[1] - a.g - a.w, b[2] + a.g + a.w, b[3] + a.g + a.w] : b;   // room for the shoreline a coast carries
+water.map((s) => wider(WATER.bounds(s), s.a)).concat(Object.keys(features).filter((k) => sea && features[k].kind === "coast" && baked.includes(k)).map((k) => wider(features[k].bbox, sea))).forEach((b) => { if (box) box = [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])]; });
+const STAMP_DRAW = path.join(__dirname, "overworld_stamp_draw.js"), stampsAt = path.join(DIR, "stamps.json");
+const stamps = fs.existsSync(stampsAt) ? JSON.parse(fs.readFileSync(stampsAt, "utf8")).stamps.map((t) => ({ s: t[0], x: t[1], y: t[2], h: t[3], f: !!t[4], r: t[5] || 0, q: t[6] })) : [];
+const stampFiles = {};
+// width over height, as a browser sizes the file: from its viewBox, else its width and height
+function stampRatio(svg) {
+  const tag = (/<svg\b[^>]*>/i.exec(svg) || [""])[0], v = (/\bviewBox="([^"]*)"/.exec(tag) || ["", ""])[1].trim().split(/[\s,]+/).map(Number), n = (k) => parseFloat((new RegExp("\\s" + k + "=\"([\\d.]+)").exec(tag) || [])[1]);
+  const r = v.length === 4 ? v[2] / v[3] : n("width") / n("height");
+  return r > 0 && Number.isFinite(r) ? r : 8;
+}
+function needStamp(s, from) {
+  if (stampFiles[s] !== undefined) return;
+  const f = path.join(ROOT, "overworld-stamps", s + ".svg");
+  if (!fs.existsSync(f)) { fail(from + " uses the stamp \"" + s + "\", and overworld-stamps/" + s + ".svg is not there. Put it back, or erase what uses it in the Overworld tab."); stampFiles[s] = null; }
+  else stampFiles[s] = fs.readFileSync(f, "utf8");
+}
+const shores = water.filter((s) => s.k === "shore").concat(water.filter((s) => s.a).map((s) => s.a), sea || []); shores.forEach((s) => needStamp(s.s, "water.json"));   // a shoreline is made of a stamp's dashes
+stamps.forEach((t) => {
+  needStamp(t.s, "stamps.json");
+  const b = require(STAMP_DRAW).bounds(t, stampRatio(stampFiles[t.s] || ""));
+  if (box) box = [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])];
+});
 if (box) box = [Math.floor(box[0] - RASTER_PAD), Math.floor(box[1] - RASTER_PAD), Math.ceil(box[2] + RASTER_PAD), Math.ceil(box[3] + RASTER_PAD)];
+// A WebP can be 16383 pixels a side, and every pixel costs the game four bytes of memory while the map is open, so a very large map is drawn a little less finely.
+const RASTER_SIDE = 16000, RASTER_AREA = 80e6;
+const RASTER_SCALE = box ? Math.min(RASTER_BEST, Math.floor(1000 * Math.min(RASTER_SIDE / Math.max(box[2] - box[0], box[3] - box[1]), Math.sqrt(RASTER_AREA / ((box[2] - box[0]) * (box[3] - box[1]))))) / 1000) : RASTER_BEST;
 const css = artCss();
-const hash = box ? require("crypto").createHash("sha1").update(JSON.stringify({ v: 1, s: RASTER_SCALE, q: RASTER_QUALITY, box, css, f: baked.map((k) => [k, features[k].kind, features[k].width || null, features[k].paths]) })).digest("hex").slice(0, 16) : "";
+const hash = box ? require("crypto").createHash("sha1").update(JSON.stringify({ v: 1, s: RASTER_SCALE, q: RASTER_QUALITY, box, css, f: baked.map((k) => [k, features[k].kind, features[k].width || null, features[k].paths]), stamps: stamps.length ? [stamps, stampFiles, fs.readFileSync(STAMP_DRAW, "utf8").replace(/\r/g, "")] : undefined, shores: shores.length ? shores.map((s) => stampFiles[s.s]) : undefined, sea: sea || undefined, water: [water, fs.readFileSync(path.join(__dirname, "overworld_water_draw.js"), "utf8").replace(/\r/g, "")] })).digest("hex").slice(0, 16) : "";
 
 // what goes into overworld-art.js: a baked feature keeps its name, card, label and box (the map still needs them) but not its paths
 const outFeatures = {};
@@ -419,20 +453,52 @@ function featureMarkup() {
   baked.forEach((k) => {
     const a = features[k], plain = [], special = [];
     const dp = (p) => "<path d=\"" + esc(p.d) + "\"" + (p.c ? " class=\"" + esc(p.c) + "\"" : "") + (p.t ? " transform=\"" + esc(p.t) + "\"" : "") + ((a.width && !p.c) ? " style=\"stroke-width:" + a.width + "px\"" : "") + "/>";
-    a.paths.forEach((p) => (p.c ? special : plain).push(p));
+    a.paths.forEach((p) => (p.c ? special : a.kind === "range" || WATER.takes(a.kind, k) ? [] : plain).push(p));   // rivers, lakes, coasts and mountains are drawn afterwards, by STAMP_JS
     out += "<g class=\"ow-feature ow-decor ow-f-" + esc(a.kind || "area") + "\">" + (plain.length ? "<g class=\"ow-fillgrp\">" + plain.map(dp).join("") + "</g>" : "") + special.map(dp).join("") + "</g>";
   });
   return out;
 }
 
+// Runs in the page after the features are drawn: the kinds' colours are asked of the same CSS, then the water and every stamp are drawn over them.
+const STAMP_JS = function (ctx, scale, x0, y0) {
+  const S = window.StampDraw, host = document.createElement("div"), alpha = {}, color = {}; host.innerHTML = window.PROBE; document.body.appendChild(host);
+  const css = (k) => getComputedStyle(host.querySelector("[data-p=" + k + "]"));
+  S.ORDER.forEach((k) => { const c = css(k); alpha[k] = parseFloat(c.fillOpacity); color[k] = c.fill; });
+  const look = { water: { color: color.water, alpha: alpha.water }, range: { color: color.range, alpha: alpha.range } };
+  ["river", "coast"].forEach((k) => { const c = css(k); look[k] = { color: c.stroke, alpha: parseFloat(c.strokeOpacity) }; });
+  const real = (p) => { const el = document.createElementNS("http://www.w3.org/2000/svg", "path"), out = new Path2D(); if (p.t) el.setAttribute("transform", p.t); const t = el.transform.baseVal.consolidate(), m = t ? new DOMMatrix([t.matrix.a, t.matrix.b, t.matrix.c, t.matrix.d, t.matrix.e, t.matrix.f]) : new DOMMatrix(); out.addPath(new Path2D(p.d), m); return { path: out, el, m, scale: Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) }; };
+  const lines = [], old = window.OLD.map((o) => { const r = real(o); if (o.kind === "coast" && !/lake/i.test(o.name)) { r.el.setAttribute("d", o.d); lines.push(...window.WaterDraw.trace(r.el, r.m)); } return { kind: o.kind, name: o.name, path: r.path, width: (o.width || parseFloat(css(o.kind).strokeWidth)) * r.scale }; });
+  const ridges = window.RIDGES.map((p) => real(p).path), flat = document.createElement("canvas").getContext("2d"), view = { k: scale, x: -x0 * scale, y: -y0 * scale };
+  const sprites = {}, pats = {};
+  const shapes = window.WATER.concat(window.WaterDraw.autoShores(window.WATER, window.WaterDraw.chain(lines), window.SEA));
+  shapes.forEach((s) => { if (s.k === "shore" && !pats[s.s]) pats[s.s] = window.WaterDraw.pattern(window.FILES[s.s]); });
+  return Promise.all(Object.keys(window.FILES).map((s) => new Promise((res, rej) => { const im = new Image(); im.onload = () => { sprites[s] = S.sprite(im, s, color[S.kindOf(s)]); res(); }; im.onerror = () => rej("the stamp " + s + " did not load"); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(window.FILES[s]); })))
+    .then(() => {
+      const spare = document.createElement("canvas");
+      window.WaterDraw.compose(ctx, view, {
+        old, look,
+        waves: (s) => window.WaterDraw.wavePath(s, pats[s.s]),
+        ridges: (g) => { g.setTransform(scale, 0, 0, scale, view.x, view.y); ridges.forEach((p) => g.fill(p)); },
+        stamps: (g) => S.bodies(g, view, window.STAMPS, sprites),
+        onInk: (x, y) => ridges.some((p) => flat.isPointInPath(p, x, y)),
+        onHill: (x, y, r) => S.onHill(window.STAMPS, (t) => sprites[t.s].ratio, x, y, 0) || [[0, 0]].concat([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [r * Math.cos(i * 0.7854), r * Math.sin(i * 0.7854)])).some((q) => ridges.some((p) => flat.isPointInPath(p, x + q[0], y + q[1]))),
+      }, shapes, spare);
+      S.draw(ctx, view, window.STAMPS, sprites, alpha, spare);
+    });
+};
 async function renderRaster() {
   const { spawn } = require("child_process"), os = require("os");
   if (typeof WebSocket === "undefined") throw new Error("this Node has no global WebSocket (needs Node 22 or newer)");
   const W = Math.round((box[2] - box[0]) * RASTER_SCALE), H = Math.round((box[3] - box[1]) * RASTER_SCALE);
   const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"" + [box[0], box[1], box[2] - box[0], box[3] - box[1]].join(" ") + "\" width=\"" + W + "\" height=\"" + H + "\"><style>" + css.rules + "</style>" +
     "<g id=\"overworldMap\" style=\"" + esc(css.vars) + "\"><g class=\"ow-svg\">" + featureMarkup() + "</g></g></svg>";
+  const probe = "<svg><style>" + css.rules + "</style><g id=\"overworldMap\" style=\"" + esc(css.vars) + "\"><g class=\"ow-svg\">" + require(STAMP_DRAW).ORDER.concat("river", "coast").map((k) => "<g class=\"ow-feature ow-decor ow-f-" + k + "\"><g class=\"ow-fillgrp\"><path data-p=\"" + k + "\"/></g></g>").join("") + "</g></g></svg>";
+  const js = (v) => JSON.stringify(v).replace(/</g, "\\u003c");   // so nothing in a stamp file can end the script
+  const pathsOf = (want) => [].concat(...baked.filter((k) => want(features[k].kind, k)).map((k) => features[k].paths.filter((p) => !p.c).map((p) => ({ d: p.d, t: p.t || "", kind: features[k].kind, name: k, width: features[k].width || 0 }))));
+  const stampJs = fs.readFileSync(path.join(__dirname, "overworld_water_draw.js"), "utf8") + "\n" + fs.readFileSync(STAMP_DRAW, "utf8") + "\nwindow.OLD=" + js(pathsOf(WATER.takes)) + ";window.RIDGES=" + js(pathsOf((kind) => kind === "range")) + ";window.WATER=" + js(water) + ";window.SEA=" + js(sea) + ";window.STAMPS=" + js(stamps) + ";window.FILES=" + js(stampFiles) + ";window.PROBE=" + js(probe) + ";";
+  const after = "(" + STAMP_JS.toString() + ")(c.getContext('2d')," + RASTER_SCALE + "," + box[0] + "," + box[1] + ").then(function(){res(c.toDataURL('image/webp',q))},rej)";
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cs-owart-")), page = path.join(dir, "render.html");
-  fs.writeFileSync(page, "<!doctype html><meta charset=utf-8><body><script>window.SV=" + JSON.stringify(svg) + ";window.go=function(w,h,q){return new Promise(function(res,rej){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/webp',q))};im.onerror=function(){rej('the drawing did not load')};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(window.SV)})}</script>");
+  fs.writeFileSync(page, "<!doctype html><meta charset=utf-8><body><script>" + stampJs + "window.SV=" + JSON.stringify(svg) + ";window.go=function(w,h,q){return new Promise(function(res,rej){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);" + after + "};im.onerror=function(){rej('the drawing did not load')};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(window.SV)})}</script>");
   const PORT = 9300 + Math.floor(Math.random() * 500);
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--allow-file-access-from-files", "--remote-debugging-port=" + PORT, "--no-first-run", "--user-data-dir=" + path.join(dir, "profile"), "about:blank"], { stdio: "ignore" });
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -468,12 +534,12 @@ saveLabelCache();
   const artFresh = JSON.stringify(cur.OVERWORLD_ART || null) === JSON.stringify(outFeatures);
   if (checkOnly) {
     if (!rasterFresh || !artFresh || bad) { console.error("overworld-art.js is STALE or an SVG is bad -- run `node tools/gen_overworld_art.js`"); process.exit(1); }
-    console.log("overworld-art.js is up to date (" + Object.keys(features).length + " feature(s), " + baked.length + " baked into the raster)");
+    console.log("overworld-art.js is up to date (" + Object.keys(features).length + " feature(s), " + baked.length + " baked into the raster" + (water.length ? ", " + water.length + " drawn water" : "") + (stamps.length ? ", " + stamps.length + " stamp(s)" : "") + ")");
     return;
   }
   if (bad) process.exit(1);
   let src = rasterFresh && box ? cur.OVERWORLD_RASTER.src : "";
-  if (box && !src) { console.log("  drawing the raster (" + Math.round((box[2] - box[0]) * RASTER_SCALE) + " x " + Math.round((box[3] - box[1]) * RASTER_SCALE) + ", headless Chrome)..."); src = await renderRaster(); }
+  if (box && !src) { console.log("  drawing the raster (" + Math.round((box[2] - box[0]) * RASTER_SCALE) + " x " + Math.round((box[3] - box[1]) * RASTER_SCALE) + " at " + RASTER_SCALE + " a unit, headless Chrome)..."); src = await renderRaster(); }
   const body = "/*\n * OVERWORLD ART -- generated by tools/gen_overworld_art.js from web/mygame/overworld-art/*.svg. Do not edit by hand: edit the SVG and run the script. Read by overworldmap.js.\n" +
     " * Each feature: its name, kind, card text and where its name is drawn, all taken from the layer in Inkscape, plus unit (SVG units per map unit), bbox and paths.\n" +
     " * A feature with baked:true has no paths: it is scenery or \"Click: off\", so it is drawn into OVERWORLD_RASTER, one transparent WebP covering x,y,w,h (SVG units), instead.\n */\n" +

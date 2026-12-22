@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Story boards</title>
 <!--
-  Story boards (2026-12-06): a mind-map board for quest threads and notes, served at /boards by tools/dungeon_plotter.js (run-story-boards.bat).
+  Story boards (2026-12-06): a mind-map board for quest threads and notes, served at /boards by tools/dungeon_plotter.js (run-planning-tools.bat).
   Each board is Resources & Quest/boards/<name>.json: { title, cards: [], threads: [], frames: [] }. Positions are page pixels at zoom 1.
   card:   { id, x, y, w, title, text, status, color, full, links: [ { type: "scene", file, label } | { type: "map", map, node } | { type: "flag", name, value } ] }
   thread: { id, from, to, label, color, dashed, dir }   dir: "to" (arrow at the far end, the default), "both", "none"
@@ -178,6 +178,7 @@
 <header>
   <a class="tab" href="/" target="plotter" title="The dungeon plotter (opens in its own tab)">Plotter</a>
   <a class="tab on" href="/boards">Boards</a>
+  <a class="tab" href="/overworld" target="overworld" title="The overworld map (opens in its own tab)">Overworld</a>
   <span class="sep"></span>
   <select id="boardSel" title="Board"></select>
   <button id="newBoardBtn" title="Start a new board">New board</button>
@@ -825,7 +826,7 @@ function bunPlan() {
     if (n !== bun.ask) return;
     if (d.error) { bun.error = d.error; bun.plan = null; } else bun.plan = d;
     bunDraw();
-  }).catch(function () { if (n !== bun.ask) return; bun.error = "No answer from the server. Close its window and start run-story-boards.bat again."; bun.plan = null; bunDraw(); });
+  }).catch(function () { if (n !== bun.ask) return; bun.error = "No answer from the server. Close its window and start run-planning-tools.bat again."; bun.plan = null; bunDraw(); });
 }
 function bunDraw() {
   var P = bun.plan, shown = P ? P.who : bun.who;
@@ -867,8 +868,8 @@ bunEl("bunBtn").onclick = function () {
   flush();   // an edit still waiting to be saved goes into the bundle too
   bunEl("bunOver").classList.add("on"); bunEl("bunFind").focus();
   if (bun.who.length) bunPlan(); else bunDraw();
-  api("/api/context/planning").then(function (d) { if (d.error) { toast(d.error, true); return; } bun.rows = d.rows; bun.index = d.index; bun.warn = d.warn; bunDraw(); }).catch(function () { toast("The planning files need the server restarted: close its window and start run-story-boards.bat again.", true); });
-  api("/api/context/people").then(function (d) { if (d.error) { toast(d.error, true); return; } bun.people = d; bunList(); }).catch(function () { bun.error = "This server was started before the Bundle button was added. Close its window and start run-story-boards.bat again."; bunDraw(); });
+  api("/api/context/planning").then(function (d) { if (d.error) { toast(d.error, true); return; } bun.rows = d.rows; bun.index = d.index; bun.warn = d.warn; bunDraw(); }).catch(function () { toast("The planning files need the server restarted: close its window and start run-planning-tools.bat again.", true); });
+  api("/api/context/people").then(function (d) { if (d.error) { toast(d.error, true); return; } bun.people = d; bunList(); }).catch(function () { bun.error = "This server was started before the Bundle button was added. Close its window and start run-planning-tools.bat again."; bunDraw(); });
 };
 bunEl("bunClose").onclick = closeBun;
 bunEl("bunFind").oninput = bunList;

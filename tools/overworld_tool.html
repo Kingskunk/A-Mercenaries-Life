@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overworld</title>
+<!--
+  The Overworld tab (2026-12-22), served at /overworld by tools/dungeon_plotter.js through tools/overworld_tool.js; read that file's header first for what is built.
+
+  HOW IT DRAWS. worldmap.svg is some 2 MB of path data, too heavy to redraw on every frame of a drag. So the art is drawn into an off-screen picture (buf) a little larger than
+  the window; while the map moves that picture is slid and scaled, and it is redrawn sharp once the movement stops. Tiles, roads and names are few, so they are drawn live.
+  The colours are not repeated here: probeStyles() asks the browser what web/mygame/overworldmap.css gives each kind, so the map looks as it does in the game.
+  EDITING. D.nodes and D.edges are the working copy; base is the same as last saved. Every change goes through change(), which keeps the undo list. What is selected is
+  held as a key ("bm" for a tile, "bm|gg" for a road), never as an object, because undo swaps the objects. Save sends the lot; the server works out what differs.
+  STAMPS are drawn by tools/overworld_stamp_draw.js (shared with the generator that bakes them into the game) into their own off-screen picture, sbuf, which slides with buf but
+  is redrawn at once when a stamp changes. A placed stamp is { s, x, y, h, f, r, q }: file, the middle of its foot, height, mirrored, tilt in degrees, width against its picture's own. grips() gives the handles round a selected one. Selected, its key is "*" and its place in D.stamps.
+  WATER drawn here (rivers, lakes, coasts; D.water) has its shapes from tools/overworld_water_draw.js and goes into sbuf under the stamps. compose() there
+  draws it together with the Inkscape rivers, lakes, coasts and mountains, which are therefore not in buf, so that nothing blends where two cross. sbuf is buf with those and the stamps on it. Selected, its key is "~" and its place in
+  D.water. pen is the shape being drawn, not yet in D.water; waterLayers() gives the finished ones in the form of the Inkscape layers, so the ground checks see both.
+  SHORELINES are drawn water too: a line with the dashes of a long stamp (one that isStrip() accepts) bent along it. patterns holds those stamps, read as dashes, and wavesOf() the finished
+  outline of each line. Picking such a stamp in the panel takes up Water with it, or gives it to the shoreline that is selected.
+  COASTS SNAP: when an open coast (or shoreline) is drawn or moved so that an end meets the end of another of the same width, or its own other end, stitch() makes them one smooth line, as a step of its
+  own in the undo list. An Inkscape coast cannot be changed, so a drawn one is carried on to its end instead (L.tips).
+  World coordinates are the SVG's own: 130 to one map unit, Port Valen at 0,0, east +x, south +y.
+-->
+<style>
+  :root { --bg: #17140f; --panel: #221d16; --line: #4a3f30; --text: #e9e1d2; --dim: #9c8f7a; --brass: #d8a93b; --red: #e0533d; }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; border: 1px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--brass); }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 Segoe UI, Helvetica, Arial, sans-serif; }
+  body { display: grid; grid-template-columns: 1fr 330px; grid-template-rows: auto 1fr; height: 100vh; }
+  header { grid-column: 1 / 3; display: flex; gap: 6px; align-items: center; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header a.tab { color: var(--dim); text-decoration: none; padding: 3px 8px; border-radius: 4px; border: 1px solid transparent; }
+  header a.tab:hover { border-color: var(--line); color: var(--text); }
+  header a.tab.on { color: var(--brass); border-color: var(--brass); }
+  header .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+  button, select { font: inherit; color: var(--text); background: #2d261d; border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--brass); }
+  #stage { position: relative; overflow: hidden; background: #0d0b08; min-width: 0; min-height: 0; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #map.drag { cursor: grabbing; }
+  #map.hot { cursor: pointer; }
+  #map.add, #map.road, #map.water { cursor: crosshair; }
+  #map.stamp, #map.erase { cursor: none; }
+  #coords, #busy { position: absolute; bottom: 8px; color: #d9ccb4; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
+  #coords { right: 10px; }
+  #busy { left: 10px; }
+  #busy:empty, #coords:empty { display: none; }
+  aside { overflow: auto; padding: 10px; background: var(--panel); border-left: 1px solid var(--line); }
+  aside.drop { outline: 2px dashed var(--brass); outline-offset: -6px; }
+  h3 { margin: 16px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
+  h3:first-child { margin-top: 0; }
+  h4 { margin: 8px 0 4px; font-size: 12px; font-weight: 600; color: var(--dim); }
+  .dim { color: var(--dim); }
+  .bad { color: var(--red); }
+  .layer { display: flex; align-items: center; gap: 7px; padding: 2px 0; }
+  .layer button { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .layer button:hover { color: var(--brass); }
+  .layer.off button { opacity: 0.45; }
+  .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  input[type=checkbox] { accent-color: var(--brass); margin: 0; }
+  dl { display: grid; grid-template-columns: 74px 1fr; gap: 3px 8px; margin: 0 0 8px; }
+  dt { color: var(--dim); } dd { margin: 0; }
+  button.on { background: var(--brass); color: #1a140b; border-color: var(--brass); }
+  button.save { background: #3a5a2c; border-color: #5d8a47; }
+  button:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
+  input[type=text], input[type=number] { font: inherit; color: var(--text); background: #2d261d; border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; width: 100%; min-width: 0; }
+  .row { display: grid; grid-template-columns: 70px 1fr; gap: 6px; align-items: center; margin-bottom: 5px; }
+  .row > label { color: var(--dim); }
+  .row select { width: 100%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .way { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin-bottom: 3px; }
+  .way button:first-child { text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .notes { list-style: none; margin: 6px 0; padding: 6px 8px; background: #120f0b; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; }
+  .notes li { padding: 1px 0; }
+  .notes .warn { color: #e8b25a; }
+  .notes .stop { color: var(--red); }
+  #result { white-space: pre-line; margin: 0 0 10px; padding: 6px 8px; border-radius: 4px; border: 1px solid var(--line); background: #120f0b; }
+  #result:empty { display: none; }
+  #result:empty + h3 { margin-top: 0; }
+  .stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stamp { margin: 0; text-align: center; font-size: 11px; color: var(--dim); min-width: 0; }
+  .stamp img { width: 100%; height: 58px; object-fit: contain; background: #ddcdab; border: 1px solid var(--line); border-radius: 4px; padding: 4px; display: block; }
+  .stamp { cursor: pointer; }
+  .stamp:hover img { border-color: var(--brass); }
+  .stamp.on img { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); }
+  .stamp.on { color: var(--brass); }
+  .check { display: flex; gap: 7px; align-items: center; margin: 4px 0; }
+  input[type=range] { width: 100%; accent-color: var(--brass); margin: 0; }
+  .slide { display: grid; grid-template-columns: 70px 1fr 42px; gap: 6px; align-items: center; margin-bottom: 4px; }
+  .slide label { color: var(--dim); } .slide output { text-align: right; }
+  .stamp figcaption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { display: flex; gap: 6px; margin: 8px 0; }
+  .bar select { flex: 1; min-width: 0; }
+</style>
+</head>
+<body>
+<header>
+  <a class="tab" href="/" target="plotter" title="The dungeon plotter (opens in its own tab)">Plotter</a>
+  <a class="tab" href="/boards" target="boards" title="The story boards (opens in its own tab)">Boards</a>
+  <a class="tab on" href="/overworld">Overworld</a>
+  <span class="sep"></span>
+  <button data-mode="move" title="Select and drag tiles. Drag empty ground to pan; the middle mouse button always pans. (V)">Move</button>
+  <button data-mode="add" title="Click the map to put a new tile there. (A)">Add tile</button>
+  <select id="newKind" title="The kind of a new tile"></select>
+  <button data-mode="road" title="Click one tile, then another, to join them. (R)">Road</button>
+  <button data-mode="stamp" title="Click to place the picked stamp, drag to scatter. Ctrl+click several stamps to mix them. (S)">Stamp</button>
+  <button data-mode="erase" title="Drag over stamps to remove them, or across a drawn coast or shoreline to cut it. The Inkscape art stays. (E)">Erase</button>
+  <button data-mode="water" title="Drag to draw freehand, or click point by point and press Enter. Clicking the first point again closes a coast or shoreline into a ring. Backspace takes back a point, Esc drops the line. (W)">Water</button>
+  <select id="newWater" title="What Water draws"><option value="river">river</option><option value="lake">lake</option><option value="coast">coast</option><option value="shore">shoreline</option></select>
+  <span class="sep"></span>
+  <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="redo" title="Redo (Ctrl+Y)">Redo</button>
+  <span class="sep"></span>
+  <button id="fit" title="Fit all the tiles in view (0)">Fit tiles</button>
+  <button id="fitAll" title="Fit all the drawn art in view (9)">Whole map</button>
+  <button id="zin" title="Zoom in (+)">+</button>
+  <button id="zout" title="Zoom out (-)">&minus;</button>
+  <span class="sep"></span>
+  <button id="save" class="save" title="Write everything drawn here into the game (Ctrl+S)">Save</button>
+  <span id="dirty" class="dim"></span>
+</header>
+<div id="stage">
+  <canvas id="map"></canvas>
+  <div id="busy">Loading the map…</div>
+  <div id="coords"></div>
+</div>
+<aside id="side">
+  <div id="result" role="status"></div>
+  <h3 id="selHead">Selected</h3>
+  <div id="sel"></div>
+  <h3>Stamps</h3>
+  <div id="brush">
+    <div class="slide"><label for="bSize">Stamp size</label><input id="bSize" type="range" min="25" max="300" step="5"><output></output></div>
+    <div class="slide"><label for="bWide">Circle size</label><input id="bWide" type="range" min="10" max="200" step="5"><output></output></div>
+    <div class="slide"><label for="bGap">Spacing</label><input id="bGap" type="range" min="40" max="300" step="10"><output></output></div>
+    <label class="check"><input id="bVary" type="checkbox"> Vary size and mirror some</label>
+    <label class="check"><input id="bClear" type="checkbox"> Scatter clear of tiles, roads and water</label>
+  </div>
+  <div class="bar">
+    <select id="grp" title="The group new stamps go into"></select>
+    <button id="add" title="Add SVG files to this group. You can also drop them on this panel.">Add…</button>
+    <button id="openDir" title="Open overworld-stamps in Explorer">Folder</button>
+    <input id="pick" type="file" accept=".svg,image/svg+xml" multiple hidden>
+  </div>
+  <div id="stampMsg"></div>
+  <div id="stamps"></div>
+  <h3>Show</h3>
+  <div id="live"></div>
+  <h3 title="Drawn in Inkscape. Shown here, never changed.">Inkscape art 🔒</h3>
+  <div id="layers"></div>
+</aside>
+<script src="/overworld/stamp_draw.js"></script>
+<script src="/overworld/water_draw.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function api(url, body) {
+    return fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined)
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok || d.error) throw new Error(d.error || r.statusText); return d; }); });
+  }
+
+  var cv = $("map"), cx = cv.getContext("2d"), buf = document.createElement("canvas"), bcx = buf.getContext("2d");
+  var D = null, base = "", baseNodes = {}, undo = [], redo = [], group = null, mode = "move", from = null, mouse = null, coast = null;
+  var layers = [], css = null, sel = null, hot = null, W = 0, H = 0, dpr = 1;
+  var view = null;       // { x, y: the world point at the window's middle; k: screen pixels per world unit }
+  var bufView = null;    // the view buf was drawn at
+  var sbuf = document.createElement("canvas"), scx = sbuf.getContext("2d"), spare = document.createElement("canvas"), sprites = {}, pictures = {}, alpha = {}, stampsStale = false, ridge = document.createElement("canvas"), oldHills = {};   // ridge: the Inkscape mountains alone, solid, at buf's view
+  var brush = { size: 100, wide: 60, gap: 100, vary: true, clear: true, picks: [], river: 14, lake: 3, coast: 9, shore: 45, stretch: 200, smooth: 70, thick: 170, auto: true, off: 22, waves: WaterDraw.SEA.s };
+  var patterns = {}, bent = new Map(), oldCoast = [], carried = null;   // oldCoast: the lines of the Inkscape coast; carried: the shorelines worked out from the coasts
+  var pen = null, made = null, flat = document.createElement("canvas").getContext("2d");   // flat has no zoom or pan, so a point tested against a path in it is in world units
+  var MIN_K = 0.08, MAX_K = 8, PAD = 1.4;
+  var STORE = "overworld_tool", saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+  var hidden = saved.hidden || {};
+  if (saved.brush) Object.keys(brush).forEach(function (k) { if (typeof saved.brush[k] === typeof brush[k]) brush[k] = saved.brush[k]; });
+  function remember() { try { localStorage.setItem(STORE, JSON.stringify({ view: view, hidden: hidden, brush: brush })); } catch (e) {} }
+
+  var LIVE = [["tiles", "Tiles"], ["tileNames", "Tile names"], ["roads", "Roads"], ["miles", "Miles"], ["names", "Region names"], ["stamps", "Stamps"], ["water", "Drawn water"]];
+
+  // ---- what the game's own stylesheet gives each kind of layer and tile
+  function probeStyles(text, kinds, nodeKinds) {
+    var host = document.createElement("div"); document.body.appendChild(host); host.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    var root = host.attachShadow({ mode: "open" });
+    root.innerHTML = "<style></style><div id='overworldMap'><div class='ow-mapbox'><svg class='ow-svg'>" +
+      kinds.map(function (k) { return "<g class='ow-feature ow-decor ow-f-" + k + "' data-k='" + k + "'><g class='ow-fillgrp'><path class='plain'/></g><path class='wash'/><path class='ridge'/></g>"; }).join("") +
+      nodeKinds.map(function (k) { return "<g class='ow-node ow-k-" + k + "' data-n='" + k + "'><circle class='ow-dot'/></g>"; }).join("") +
+      "<text class='ow-name'></text></svg></div></div>";
+    root.querySelector("style").textContent = text.replace(/:root\b/g, ":host");   // inside a shadow root :root matches nothing
+    var out = { kind: {}, node: {} };
+    function read(el) {
+      var s = getComputedStyle(el), n = function (v, d) { v = parseFloat(v); return isFinite(v) ? v : d; };
+      return { fill: s.fill, fo: n(s.fillOpacity, 1), stroke: s.stroke, so: n(s.strokeOpacity, 1), sw: n(s.strokeWidth, 1), dash: s.strokeDasharray === "none" ? [] : s.strokeDasharray.split(/[ ,]+/).map(parseFloat), cap: s.strokeLinecap, join: s.strokeLinejoin };
+    }
+    root.querySelectorAll("[data-k]").forEach(function (g) { out.kind[g.getAttribute("data-k")] = { plain: read(g.querySelector(".plain")), wash: read(g.querySelector(".wash")), ridge: read(g.querySelector(".ridge")) }; });
+    root.querySelectorAll("[data-n]").forEach(function (g) { out.node[g.getAttribute("data-n")] = getComputedStyle(g.querySelector(".ow-dot")).fill; });
+    var box = getComputedStyle(root.querySelector(".ow-mapbox")), v = function (n, d) { return box.getPropertyValue(n).trim() || d; };
+    out.paper = box.backgroundColor; out.ink = v("--ch-text", "#3b2c1c"); out.dim = v("--ch-dim", "#6d5942"); out.halo = v("--ch-bg", "#e7d9bb"); out.road = v("--ow-ink-road", "#4a3a26"); out.mile = v("--ow-ink-mile", "#5a4429"); out.pick = v("--ch-brass", "#9d3c18"); out.ring = v("--ch-bg-deep", "#e3d3b0");
+    host.remove();
+    return out;
+  }
+
+  // ---- worldmap.svg into layers: the same reading tools/gen_overworld_art.js gives it (Title is the kind, "Width: n" in the Description, hidden layers are drawn all the same)
+  var KINDS = ["forest", "range", "hills", "marsh", "water", "coast", "river", "border", "area"];
+  function matrixOf(el) { var c = el.transform && el.transform.baseVal.consolidate(); return c ? new DOMMatrix([c.matrix.a, c.matrix.b, c.matrix.c, c.matrix.d, c.matrix.e, c.matrix.f]) : new DOMMatrix(); }
+  function own(el, tag) { var c = Array.prototype.filter.call(el.children, function (x) { return x.localName === tag; })[0]; return c ? c.textContent.trim() : ""; }
+  // The ends of each open line in an SVG path, each as [the end, a spot "back" along the line from it]. A jump between two spots close together along the path is where one line stops and the next starts.
+  function ends(el, mat, back) {
+    var len = el.getTotalLength(), n = Math.max(2, Math.ceil(len / 6)), out = [], from = 0, was = el.getPointAtLength(0);
+    function gap(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+    function world(at) { var t = mat.transformPoint(el.getPointAtLength(at)); return [t.x, t.y]; }
+    function line(a, b) { var p = world(a), q = world(b); if (b - a > back * 2 && Math.hypot(p[0] - q[0], p[1] - q[1]) > back) out.push([p, world(a + back)], [q, world(b - back)]); }
+    for (var i = 1; i <= n; i++) {
+      var at = len * i / n, now = el.getPointAtLength(at);
+      if (gap(was, now) > len / n * 1.5) {
+        var lo = len * (i - 1) / n, hi = at, a = was;
+        for (var j = 0; j < 14; j++) { var mid = (lo + hi) / 2, q = el.getPointAtLength(mid); if (gap(a, q) > (mid - lo) * 1.5 + 0.01) hi = mid; else { lo = mid; a = q; } }
+        line(from, lo); from = hi;
+      }
+      was = now;
+    }
+    line(from, len); return out;
+  }
+  function readLayers(text) {
+    var doc = new DOMParser().parseFromString(text, "image/svg+xml");
+    if (doc.querySelector("parsererror")) throw new Error("worldmap.svg is not valid SVG");
+    // boxes need a live element: a hidden SVG the paths are measured in
+    var m = document.createElementNS("http://www.w3.org/2000/svg", "svg"); m.setAttribute("style", "position:absolute;width:0;height:0;visibility:hidden"); document.body.appendChild(m);
+    var out = [];
+    Array.prototype.forEach.call(doc.documentElement.children, function (g) {
+      if (g.localName !== "g" || g.id === "guide" || g.id === "places") return;
+      var raw = g.getAttribute("inkscape:label") || g.getAttribute("label") || g.id, kind = own(g, "title").toLowerCase().replace(/[^a-z0-9]+/g, "");
+      var w = /^\s*width\s*:\s*([\d.]+)\s*$/im.exec(own(g, "desc")), gm = matrixOf(g);
+      var L = { id: raw, name: raw.replace(/^_/, ""), kind: KINDS.indexOf(kind) < 0 ? "area" : kind, width: w ? Number(w[1]) : null, paths: [], tips: [], box: [Infinity, Infinity, -Infinity, -Infinity] };
+      g.querySelectorAll("path").forEach(function (p) {
+        var d = p.getAttribute("d"); if (!d) return;
+        var mat = gm.multiply(matrixOf(p)), path = new Path2D(); path.addPath(new Path2D(d), mat);
+        var probe = document.createElementNS("http://www.w3.org/2000/svg", "path"); probe.setAttribute("d", d); m.appendChild(probe);
+        var b = probe.getBBox();
+        if (L.kind === "coast" && !/lake/i.test(L.name)) WaterDraw.trace(probe, mat).forEach(function (r) { r.layer = L.id; oldCoast.push(r); });
+        if (L.kind === "coast") ends(probe, mat, (L.width || 3) * 0.6).forEach(function (t) { L.tips.push(t.concat(L)); });
+        m.removeChild(probe);
+        [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(function (q) {
+          var t = mat.transformPoint(new DOMPoint(q[0], q[1]));
+          L.box = [Math.min(L.box[0], t.x), Math.min(L.box[1], t.y), Math.max(L.box[2], t.x), Math.max(L.box[3], t.y)];
+        });
+        var c = p.getAttribute("class") || "";
+        // a line drawn through a scaled path is scaled with it, as SVG does
+        L.paths.push({ path: path, look: /\bwash\b/.test(c) ? "wash" : /\bridge\b/.test(c) ? "ridge" : "plain", scale: Math.sqrt(Math.abs(mat.a * mat.d - mat.b * mat.c)) });
+      });
+      // an end that another piece of the coast carries on from is not a free one
+      L.tips = L.tips.filter(function (t) {
+        var w = L.width || 3, far = Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]) || 1, x = t[0][0] + (t[0][0] - t[1][0]) / far * w, y = t[0][1] + (t[0][1] - t[1][1]) / far * w;
+        return !L.tips.some(function (o) { return o !== t && Math.hypot(o[0][0] - t[0][0], o[0][1] - t[0][1]) < w; }) && !L.paths.some(function (p) { flat.lineWidth = w; return flat.isPointInStroke(p.path, x, y); });
+      });
+      if (L.paths.length) out.push(L);
+    });
+    m.remove();
+    return out;
+  }
+
+  function key(e) { return e.a + "|" + e.b; }
+  function edge(k) { return D.edges.filter(function (e) { return key(e) === k; })[0]; }
+  function between(a, b) { return D.edges.filter(function (e) { return (e.a === a && e.b === b) || (e.a === b && e.b === a); })[0]; }
+  function has(id) { return !!id && Object.prototype.hasOwnProperty.call(D.nodes, id); }
+  function round2(v) { return Math.round(v * 100) / 100; }
+
+  // ---- drawing
+  function drawArt() {
+    if (!css || !view) return;
+    var bw = Math.round(W * PAD * dpr), bh = Math.round(H * PAD * dpr);
+    if (buf.width !== bw || buf.height !== bh) { buf.width = bw; buf.height = bh; }
+    var k = view.k * dpr;
+    bcx.setTransform(1, 0, 0, 1, 0, 0); bcx.clearRect(0, 0, bw, bh);
+    bcx.setTransform(k, 0, 0, k, bw / 2 - view.x * k, bh / 2 - view.y * k);
+    var x0 = view.x - bw / 2 / k, x1 = view.x + bw / 2 / k, y0 = view.y - bh / 2 / k, y1 = view.y + bh / 2 / k;
+    if (ridge.width !== bw || ridge.height !== bh) { ridge.width = bw; ridge.height = bh; }
+    var rg = ridge.getContext("2d"); rg.setTransform(1, 0, 0, 1, 0, 0); rg.clearRect(0, 0, bw, bh); rg.setTransform(k, 0, 0, k, bw / 2 - view.x * k, bh / 2 - view.y * k);
+    layers.forEach(function (L) {
+      if (WaterDraw.takes(L.kind, L.name) || hidden[L.id] || L.box[0] > x1 || L.box[2] < x0 || L.box[1] > y1 || L.box[3] < y0) return;
+      L.paths.forEach(function (p) {
+        var s = css.kind[L.kind][p.look];
+        if (L.kind === "range" && p.look === "plain") { rg.fillStyle = s.fill; rg.fill(p.path); return; }
+        if (s.fill !== "none" && s.fo > 0) { bcx.globalAlpha = s.fo; bcx.fillStyle = s.fill; bcx.fill(p.path); }
+        if (s.stroke !== "none" && s.so > 0) { bcx.globalAlpha = s.so; bcx.strokeStyle = s.stroke; bcx.lineWidth = (L.width && p.look === "plain" ? L.width : s.sw) * p.scale; bcx.lineCap = s.cap; bcx.lineJoin = s.join; bcx.setLineDash(s.dash); bcx.stroke(p.path); }
+      });
+    });
+    bcx.globalAlpha = 1; bcx.setLineDash([]);
+    bufView = { x: view.x, y: view.y, k: view.k, w: W * PAD, h: H * PAD };
+    stampsStale = true;
+  }
+  function drawStamps() {
+    stampsStale = false; if (!bufView) return;
+    if (sbuf.width !== buf.width || sbuf.height !== buf.height) { sbuf.width = buf.width; sbuf.height = buf.height; }
+    scx.clearRect(0, 0, sbuf.width, sbuf.height);
+    scx.drawImage(buf, 0, 0);
+    var k = bufView.k * dpr, at = { k: k, x: sbuf.width / 2 - bufView.x * k, y: sbuf.height / 2 - bufView.y * k }, stamps = hidden["#stamps"] ? [] : D.stamps, old = [], line = function (n) { var l = css.kind[n].plain; return { color: l.stroke, alpha: l.so }; };
+    layers.forEach(function (L) { if (!hidden[L.id] && WaterDraw.takes(L.kind, L.name)) L.paths.forEach(function (p) { if (p.look === "plain") old.push({ kind: L.kind, name: L.name, path: p.path, width: (L.width || css.kind[L.kind].plain.sw) * p.scale }); }); });
+    // the stamps' outlines are the same for each layer of water: put together once
+    var front = document.createElement("canvas"); front.width = sbuf.width; front.height = sbuf.height; var fg = front.getContext("2d"); StampDraw.bodies(fg, at, stamps, sprites);
+    WaterDraw.compose(scx, at, {
+      waves: wavesOf, old: old, look: { river: line("river"), coast: line("coast"), water: { color: css.kind.water.plain.fill, alpha: css.kind.water.plain.fo }, range: { alpha: css.kind.range.plain.fo } },
+      ridges: function (g) { g.drawImage(ridge, 0, 0); }, stamps: function (g) { g.drawImage(front, 0, 0); }, onInk: function (x, y) { return onOldHill(x, y, 0); },
+      onHill: function (x, y, r) { return StampDraw.onHill(stamps, function (t) { return sprites[t.s] ? sprites[t.s].ratio : 1; }, x, y, 0) || onOldHill(x, y, r); }
+    }, (hidden["#water"] ? [] : D.water).concat(carriedNow()), spare);
+    if (stamps.length) StampDraw.draw(scx, at, stamps, sprites, alpha, spare);
+  }
+  // Inkscape mountain ink within r of a spot. Those paths are huge and never change, so each answer is kept.
+  function onOldHill(x, y, r) {
+    return layers.some(function (L) {
+      if (L.kind !== "range" || hidden[L.id] || x + r < L.box[0] || x - r > L.box[2] || y + r < L.box[1] || y - r > L.box[3]) return false;
+      var key = [L.id, x, y, r].join("|"); if (key in oldHills) return oldHills[key];
+      for (var i = -1, hit = false; i < (r ? 8 : 0) && !hit; i++) { var a = i * 0.7854, px = x + (i < 0 ? 0 : r * Math.cos(a)), py = y + (i < 0 ? 0 : r * Math.sin(a)); hit = L.paths.some(function (p) { return p.look === "plain" && flat.isPointInPath(p.path, px, py); }); }
+      return (oldHills[key] = hit);
+    });
+  }
+  // a long low stamp of water is a strip to lay along a line, not a picture to put down
+  function isStrip(s) { return StampDraw.kindOf(s) === "water" && !!pictures[s] && pictures[s].naturalWidth / pictures[s].naturalHeight >= 6; }
+  function wavesOf(s) {
+    if (!patterns[s.s]) return new Path2D(); var k = JSON.stringify(s), p = bent.get(k);
+    if (!p) { if (bent.size > 300) bent.clear(); bent.set(k, p = WaterDraw.wavePath(s, patterns[s.s])); } return p;
+  }
+  // a coast's own shoreline, from the brush; and the shoreline of the coast that is selected ("=sea" is the Inkscape one)
+  function newWaves() { return { s: brush.waves, w: brush.shore, g: brush.off, z: brush.stretch, m: brush.smooth, t: brush.thick }; }
+  function wavesFor() {   // for coasts that touch, the one that the rest follow
+    var s = waterOf(sel); if (sel === "=sea") return D.sea; if (!s || !s.a || s.c) return s ? s.a : null;
+    return WaterDraw.linked(D.water, oldCoast, D.sea).filter(function (g) { return g.some(function (o) { return o.s === s; }); })[0][0].a;
+  }
+  function follow(a, lead) { ["s", "w", "g", "z", "m", "t"].forEach(function (k) { a[k] = lead[k]; }); }
+  function matchUp() { WaterDraw.linked(D.water, oldCoast, D.sea).forEach(function (g) { g.slice(1).forEach(function (o) { follow(o.a, g[0].a); }); }); }
+  function sideFor(s) { return s.c ? 1 : WaterDraw.seaSide(WaterDraw.trail(s), oldCoast.concat(D.water.filter(function (o) { return o !== s && o.k === "coast" && !o.c; }).concat([s]).map(function (o) { return WaterDraw.trail(o); }))); }
+  function carriedNow() {
+    if (!carried) carried = WaterDraw.autoShores(hidden["#water"] ? [] : D.water, oldCoast.filter(function (p) { return !hidden[p.layer]; }), D.sea); return carried;
+  }
+  function drawWater(g, s, path) {
+    if (s.k === "shore") { var c = css.kind.water.plain; g.globalAlpha = c.fo; g.fillStyle = c.fill; if (patterns[s.s]) g.fill(WaterDraw.wavePath(s, patterns[s.s])); g.globalAlpha = 1; return; }
+    WaterDraw.parts(s).forEach(function (q) {
+      var l = css.kind[q.kind].plain;
+      if (l.fill !== "none" && l.fo > 0) { g.globalAlpha = l.fo; g.fillStyle = l.fill; g.fill(path); }
+      if (l.stroke !== "none" && l.so > 0) { g.globalAlpha = l.so; g.strokeStyle = l.stroke; g.lineWidth = q.width || l.sw; g.lineCap = l.cap; g.lineJoin = l.join; g.stroke(path); }
+    });
+    g.globalAlpha = 1;
+  }
+  function radius(kind) { return kind === "city" ? 26 : kind === "town" ? 22 : kind === "village" || kind === "fort" ? 18 : 15; }
+  function words(text, x, y, size, color, halo) {
+    cx.font = size; cx.textAlign = "center"; cx.lineJoin = "round"; cx.lineWidth = halo; cx.strokeStyle = css.halo; cx.strokeText(text, x, y); cx.fillStyle = color; cx.fillText(text, x, y);
+  }
+  function paint() {
+    if (!css || !view) return;
+    var U = D.unit, k = view.k * dpr;
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.fillStyle = css.paper; cx.fillRect(0, 0, cv.width, cv.height);
+    if (bufView) {
+      var r = view.k / bufView.k, w = bufView.w * r * dpr, h = bufView.h * r * dpr;
+      if (stampsStale) drawStamps();
+      [sbuf].forEach(function (b) { cx.drawImage(b, cv.width / 2 + (bufView.x - view.x) * k - w / 2, cv.height / 2 + (bufView.y - view.y) * k - h / 2, w, h); });
+    }
+    cx.setTransform(k, 0, 0, k, cv.width / 2 - view.x * k, cv.height / 2 - view.y * k);
+    if (!hidden["#names"]) D.names.forEach(function (n) { cx.letterSpacing = "5px"; words(n.name.toUpperCase(), n.x * U, n.y * U, "700 17px Georgia, serif", css.dim, 4); cx.letterSpacing = "0px"; });
+    if (!hidden["#roads"]) D.edges.forEach(function (e) {
+      var a = D.nodes[e.a], b = D.nodes[e.b]; if (!a || !b) return;
+      cx.lineCap = "round"; cx.lineWidth = 6; cx.globalAlpha = e.terrain === "blocked" ? 0.35 : 0.95; cx.strokeStyle = sel === key(e) || hot === key(e) ? css.pick : css.road;
+      cx.setLineDash(e.terrain === "road" ? [] : e.terrain === "track" ? [4, 8] : [2, 11]);
+      cx.beginPath(); cx.moveTo(a.x * U, a.y * U); cx.lineTo(b.x * U, b.y * U); cx.stroke();
+    });
+    cx.setLineDash([]); cx.globalAlpha = 1;
+    if (mode === "road" && has(from) && mouse) { var A = D.nodes[from]; cx.lineWidth = 5; cx.strokeStyle = css.pick; cx.setLineDash([3, 10]); cx.beginPath(); cx.moveTo(A.x * U, A.y * U); cx.lineTo(mouse.x, mouse.y); cx.stroke(); cx.setLineDash([]); }
+    if (!hidden["#miles"] && view.k > 0.45) D.edges.forEach(function (e) { var a = D.nodes[e.a], b = D.nodes[e.b]; if (a && b) words(e.miles + " mi", (a.x + b.x) / 2 * U, (a.y + b.y) / 2 * U - 10, "600 13px Segoe UI, sans-serif", css.mile, 3); });
+    if (!hidden["#tiles"]) Object.keys(D.nodes).forEach(function (id) {
+      var n = D.nodes[id], x = n.x * U, y = n.y * U, r = radius(n.kind);
+      cx.beginPath(); if (n.kind === "fort") cx.rect(x - r, y - r, r * 2, r * 2); else cx.arc(x, y, r, 0, 7);
+      cx.fillStyle = css.node[n.kind]; cx.fill(); var lit = sel === id || hot === id || from === id; cx.lineWidth = lit ? 6 : 3; cx.strokeStyle = lit ? css.pick : css.ring; cx.stroke();
+    });
+    if (!hidden["#tileNames"] && view.k > 0.3) Object.keys(D.nodes).forEach(function (id) { var n = D.nodes[id]; words(n.name, n.x * U, n.y * U + radius(n.kind) + 20, "600 15px Segoe UI, sans-serif", css.ink, 4); });
+  }
+  // over everything: the box round a selected stamp, and what the brush is about to do
+  function paintBrush() {
+    var t = stampOf(sel), k = view.k, thin = 1.5 / k;
+    if (t) {
+      var g = grips(t); cx.save(); cx.translate(t.x, t.y); cx.rotate((t.r || 0) * Math.PI / 180); cx.lineWidth = thin * 1.4; cx.strokeStyle = css.pick; cx.fillStyle = css.ring;
+      cx.setLineDash([5 / k, 4 / k]); cx.strokeRect(g[0].x, g[0].y, g[4].x - g[0].x, g[4].y - g[0].y); cx.setLineDash([]);
+      cx.beginPath(); cx.moveTo(g[1].x, g[1].y); cx.lineTo(g[8].x, g[8].y); cx.stroke();
+      g.forEach(function (o) { var r = (hotGrip && hotGrip.i === o.i ? 6 : 4.5) / k; cx.beginPath(); if (o.turn) cx.arc(o.x, o.y, r * 1.15, 0, 7); else cx.rect(o.x - r, o.y - r, r * 2, r * 2); cx.fill(); cx.stroke(); });
+      cx.restore();
+    }
+    var s = waterOf(sel) || pen;
+    if (s) {
+      var line = s;
+      if (s === pen) {   // the line so far, on to the cursor, as wide as it will be
+        var more = drag && drag.pen ? drag.pts || [] : mouse && over ? [[mouse.x, mouse.y]] : []; line = Object.assign({}, s, { p: s.p.concat(more) });
+        if (line.p.length > 1) drawWater(cx, line, new Path2D(WaterDraw.path(line)));
+      }
+      if (line.p.length > 1) { cx.lineWidth = thin; cx.strokeStyle = css.pick; cx.setLineDash([5 / k, 4 / k]); cx.stroke(new Path2D(WaterDraw.path(line))); cx.setLineDash([]); }
+      s.p.forEach(function (q, i) { cx.beginPath(); cx.arc(q[0], q[1], (i === hotPoint ? 7 : 4.5) / k, 0, 7); cx.fillStyle = i === hotPoint ? css.pick : css.ring; cx.fill(); cx.lineWidth = thin; cx.strokeStyle = css.pick; cx.stroke(); });
+    }
+    snapSpots().forEach(function (q) { cx.beginPath(); cx.arc(q[0], q[1], 11 / k, 0, 7); cx.lineWidth = thin * 2; cx.strokeStyle = css.pick; cx.stroke(); });
+    var kind = $("newWater").value;
+    if (sliding && mode === "water" && (kind === "shore" || kind === "coast" && brush.auto)) { var y = view.y + (kind === "coast" ? brush.off + brush.shore / 2 : 0), bit = Object.assign(newWaves(), { k: "shore", c: false, p: [[view.x - W / k / 3, y], [view.x + W / k / 3, y]] }); drawWater(cx, bit); }
+    if (sliding && mode === "water" && kind === "shore") ; else if (sliding && mode === "water") { cx.beginPath(); cx.moveTo(view.x - 60 / k, view.y); cx.lineTo(view.x + 60 / k, view.y); cx.lineWidth = brush[$("newWater").value]; cx.strokeStyle = css.pick; cx.stroke(); }
+    var m = sliding ? { x: view.x, y: view.y } : over ? mouse : null;   // while a brush slider moves, the brush is shown in the middle of the map
+    if (!m || (mode !== "stamp" && mode !== "erase")) return;
+    cx.lineWidth = thin; cx.strokeStyle = mode === "erase" ? "#b3261e" : css.pick; cx.beginPath(); cx.arc(m.x, m.y, brush.wide, 0, 7); cx.stroke();
+    if (mode !== "stamp" || drag || !brush.picks.length) return;
+    var s = brush.picks[0], q = sprites[s]; if (!q) return;
+    var h = sizeOf(s), w = h * q.ratio; cx.globalAlpha = 0.75; cx.drawImage(q.at(h * k * dpr).ink, m.x - w / 2, m.y - h / 2, w, h); cx.globalAlpha = 1;
+  }
+  var framed = false, settle = 0;
+  function frame() { if (framed) return; framed = true; requestAnimationFrame(function () { framed = false; paint(); if (css && view) paintBrush(); }); }
+  function redraw() { drawArt(); paint(); if (css && view) paintBrush(); }
+  function moved() { frame(); clearTimeout(settle); settle = setTimeout(function () { redraw(); remember(); }, 140); }
+
+  // ---- moving about
+  function toWorld(px, py) { return { x: view.x + (px - W / 2) / view.k, y: view.y + (py - H / 2) / view.k }; }
+  function zoomAt(px, py, f) { var p = toWorld(px, py); view.k = Math.min(MAX_K, Math.max(MIN_K, view.k * f)); view.x = p.x - (px - W / 2) / view.k; view.y = p.y - (py - H / 2) / view.k; moved(); }
+  function fitBox(b, pad) { view = { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, k: Math.min(MAX_K, Math.max(MIN_K, Math.min(W / (b[2] - b[0] + pad * 2), H / (b[3] - b[1] + pad * 2)))) }; moved(); }
+  function join(list) { return list.reduce(function (a, b) { return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; }); }
+  function fitTiles() { fitBox(join(Object.keys(D.nodes).map(function (id) { var n = D.nodes[id], x = n.x * D.unit, y = n.y * D.unit; return [x, y, x, y]; })), 90); }
+  function fitAll() { fitBox(join(layers.concat(waterLayers()).map(function (L) { return L.box; })), 30); }
+  function size() {
+    dpr = window.devicePixelRatio || 1; W = $("stage").clientWidth; H = $("stage").clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    if (view) moved();
+  }
+  function at(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function pickAt(px, py) {
+    var p = toWorld(px, py), U = D.unit, best = null, bd = Infinity;
+    if (!hidden["#tiles"]) Object.keys(D.nodes).forEach(function (id) { var n = D.nodes[id], d = Math.hypot(n.x * U - p.x, n.y * U - p.y); if (d < Math.max(radius(n.kind) + 3, 8 / view.k) && d < bd) { bd = d; best = id; } });
+    if (best || hidden["#roads"]) return best;
+    bd = Math.max(7, 6 / view.k);
+    D.edges.forEach(function (e) {
+      var a = D.nodes[e.a], b = D.nodes[e.b]; if (!a || !b) return;
+      var ax = a.x * U, ay = a.y * U, vx = b.x * U - ax, vy = b.y * U - ay, t = Math.max(0, Math.min(1, ((p.x - ax) * vx + (p.y - ay) * vy) / (vx * vx + vy * vy || 1))), d = Math.hypot(ax + vx * t - p.x, ay + vy * t - p.y);
+      if (d < bd) { bd = d; best = key(e); }
+    });
+    return best;
+  }
+  // ---- the handles round a selected stamp, in its own upright frame, its foot at 0,0: four corners and four sides clockwise from the top left, then the knob that turns it
+  var hotGrip = null;
+  function grips(t) {
+    var k = view.k, w = widthOf(t) / 2, h = t.h, px = Math.max(6, (52 - w * 2 * k) / 2) / k, py = Math.max(6, (52 - h * k) / 2) / k;   // the box stands off a small stamp, to keep its handles apart
+    return [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]].map(function (d, i) { return { i: i, dx: d[0], dy: d[1], x: d[0] * (w + px), y: -h / 2 + d[1] * (h / 2 + py) }; }).concat([{ i: 8, turn: true, x: 0, y: -h - py - 26 / k }]);
+  }
+  function turned(x, y, deg) { var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; }
+  function gripAt(t, p) { var q = turned(p.x - t.x, p.y - t.y, -(t.r || 0)), best = null, bd = 9 / view.k; grips(t).forEach(function (g) { var d = Math.hypot(g.x - q[0], g.y - q[1]); if (d < bd) { bd = d; best = g; } }); return best; }
+  function gripCursor(t, g) { if (!g) return ""; if (g.turn) return "grab"; var n = Math.round((Math.atan2(g.dy, g.dx) * 180 / Math.PI + (t.r || 0)) / 45); return ["ew-resize", "nwse-resize", "ns-resize", "nesw-resize"][((n % 4) + 4) % 4]; }
+  function round3(v) { return Math.round(v * 1000) / 1000; }
+  // was: the stamp as the drag began, and w, its width then. The side or corner across from the handle stays where it is. A corner keeps the shape unless Shift is held; turning is about the middle, with Shift in steps of 15.
+  function pull(t, g, was, from, to, shift) {
+    var r0 = was.r || 0, R = sprites[t.s] ? sprites[t.s].ratio : 1;
+    if (g.turn) {
+      var m = turned(0, -was.h / 2, r0), mx = was.x + m[0], my = was.y + m[1], r = r0 + (Math.atan2(to.y - my, to.x - mx) - Math.atan2(from.y - my, from.x - mx)) * 180 / Math.PI;
+      if (shift) r = Math.round(r / 15) * 15; r = Math.round((r - 360 * Math.round(r / 360)) * 10) / 10; m = turned(0, -was.h / 2, r); t.r = r; t.x = r1(mx - m[0]); t.y = r1(my - m[1]); return;
+    }
+    var d = turned(to.x - from.x, to.y - from.y, -r0), w = was.w + g.dx * d[0], h = was.h + g.dy * d[1], least = 4;
+    if (g.dx && g.dy && !shift) { var f = Math.max((w * was.w + h * was.h) / (was.w * was.w + was.h * was.h), least / Math.min(was.w, was.h)); f = Math.min(f, 800 / was.h); w = was.w * f; h = was.h * f; }
+    h = Math.round(Math.max(least, Math.min(800, h)) * 10) / 10; t.h = h; t.q = g.dx && g.dy && !shift ? was.q : round3(Math.max(0.1, Math.min(10, Math.max(least, w) / (h * R)))); if (!t.q || t.q === 1) delete t.q;
+    w = widthOf(t); var o = turned(g.dx * (w - was.w) / 2, g.dy > 0 ? h - was.h : 0, r0); t.x = r1(was.x + o[0]); t.y = r1(was.y + o[1]);
+  }
+  var drag = null, over = false, sliding = false, hotPoint = -1;
+  cv.addEventListener("pointerdown", function (e) {
+    if (!view || e.button > 1) return;
+    e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // finishes a field being typed in
+    var chosen = e.button === 0 && mode === "move" ? stampOf(sel) : null, spot = at(e), grip = chosen && gripAt(chosen, toWorld(spot.x, spot.y));
+    if (grip) { mouse = toWorld(spot.x, spot.y); over = true; drag = { x: spot.x, y: spot.y, far: false, grip: grip, from: mouse, was: Object.assign({ w: widthOf(chosen) }, chosen) }; cv.setPointerCapture(e.pointerId); return; }
+    var p = at(e), on = e.button === 0 && mode === "move" ? pickAt(p.x, p.y) : null, held = !on && e.button === 0 && mode === "move" ? stampOf(sel) : null;
+    mouse = toWorld(p.x, p.y); over = true;
+    if (e.button === 0 && mode === "erase") { drag = { x: p.x, y: p.y, erase: true }; group = null; erase(); cv.setPointerCapture(e.pointerId); return; }
+    if (held && !inBox(held, mouse)) held = null;
+    if (e.button === 0 && mode === "water") { drag = { x: p.x, y: p.y, pen: true }; cv.setPointerCapture(e.pointerId); return; }
+    var wet = e.button === 0 && mode === "move" ? waterOf(sel) : null, dot = wet ? pointAt(wet, mouse) : -1;
+    if (wet && (dot >= 0 || !on && onWater(wet, mouse))) {
+      drag = { x: p.x, y: p.y, far: false, water: Number(sel.slice(1)), dot: dot, was: wet.p.map(function (q) { return q.slice(); }) }; cv.setPointerCapture(e.pointerId); return;
+    }
+    drag = { x: p.x, y: p.y, vx: view.x, vy: view.y, far: false, tile: has(on) ? on : null };
+    if (drag.tile) { drag.nx = D.nodes[on].x; drag.ny = D.nodes[on].y; }
+    if (held) { drag.stamp = held; drag.nx = held.x; drag.ny = held.y; }
+    if (e.button === 0 && mode === "stamp") { drag.scatter = true; drag.last = mouse; }
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!view) return;
+    var p = at(e), w = toWorld(p.x, p.y); mouse = w; over = true;
+    $("coords").textContent = "x " + (w.x / D.unit).toFixed(2) + "   y " + (w.y / D.unit).toFixed(2);
+    if (drag) {
+      if (drag.erase) { erase(); return; }
+      if (drag.pen) {
+        if (!drag.pts && Math.hypot(p.x - drag.x, p.y - drag.y) < 6) return;
+        if (!drag.pts) { var s0 = toWorld(drag.x, drag.y); drag.pts = [[s0.x, s0.y]]; if (!pen) pen = newPen(); }
+        var end = drag.pts[drag.pts.length - 1]; if (Math.hypot(w.x - end[0], w.y - end[1]) * view.k >= 3) drag.pts.push([w.x, w.y]);
+        frame(); return;
+      }
+      if (!drag.far && Math.hypot(p.x - drag.x, p.y - drag.y) < 4) return;
+      if (drag.scatter) { if (!drag.far) { drag.far = true; group = null; scatter(drag.last, drag.last); } scatter(drag.last, w); drag.last = w; return; }
+      if (drag.water !== undefined) {
+        if (!drag.far) { drag.far = true; group = null; }
+        change(function () {
+          var dx = (p.x - drag.x) / view.k, dy = (p.y - drag.y) / view.k;
+          D.water[drag.water].p = drag.was.map(function (q, i) { return drag.dot < 0 || i === drag.dot ? [r1(q[0] + dx), r1(q[1] + dy)] : q; }); wetChanged();
+        }, "dragwater");
+        return;
+      }
+      if (drag.grip) {
+        if (!drag.far) { drag.far = true; group = null; }
+        var held = stampOf(sel); if (held) { change(function () { pull(held, drag.grip, drag.was, drag.from, w, e.shiftKey); stampsStale = true; }, "pull"); shapeText(held); }
+        return;
+      }
+      if (drag.stamp) {
+        if (!drag.far) { drag.far = true; group = null; }
+        change(function () { var t = drag.stamp; t.x = Math.round(drag.nx + (p.x - drag.x) / view.k); t.y = Math.round(drag.ny + (p.y - drag.y) / view.k); stampsStale = true; }, "dragstamp");
+        return;
+      }
+      if (drag.tile) {
+        if (!drag.far) { drag.far = true; group = null; select(drag.tile); cv.classList.add("drag"); }
+        change(function () { var n = D.nodes[drag.tile]; n.x = round2(drag.nx + (p.x - drag.x) / view.k / D.unit); n.y = round2(drag.ny + (p.y - drag.y) / view.k / D.unit); }, "drag");
+        return;
+      }
+      drag.far = true; cv.classList.add("drag"); view.x = drag.vx - (p.x - drag.x) / view.k; view.y = drag.vy - (p.y - drag.y) / view.k; moved(); return;
+    }
+    var t = mode === "move" && stampOf(sel), g = t ? gripAt(t, w) : null, cur = t ? gripCursor(t, g) : ""; if (cv.style.cursor !== cur) cv.style.cursor = cur; if ((g && g.i) !== (hotGrip && hotGrip.i)) { hotGrip = g; frame(); } if (g) { if (hot) { hot = null; frame(); } return; }
+    if (mode === "stamp" || mode === "erase" || mode === "water") { frame(); return; }
+    var wet = mode === "move" && waterOf(sel), was = hotPoint; hotPoint = wet ? pointAt(wet, w) : -1; if (was !== hotPoint) frame();
+    var h = mode === "add" || hotPoint >= 0 ? null : pickAt(p.x, p.y); if (mode === "road" && !has(h)) h = null;
+    if (h !== hot) { hot = h; cv.classList.toggle("hot", !!h); frame(); } else if (from) frame();
+  });
+  cv.addEventListener("pointerup", function (e) {
+    var d = drag; drag = null; cv.classList.remove("drag"); if (!d) return;
+    if (d.grip) { group = null; marks(); panelFor(); frame(); return; }
+    if (d.erase) { group = null; marks(); frame(); return; }
+    if (d.pen) { penUp(d, at(e)); return; }
+    if (d.dot >= 0 && !d.far) return;   // a click on a point of the selected water: nothing to pick
+    if (d.far) { if (d.tile || d.stamp || d.scatter || d.water !== undefined) { group = null; marks(); if (d.water !== undefined && (d.dot < 0 || d.dot === 0 || d.dot === d.was.length - 1)) stitch(D.water[d.water]); if (!d.scatter) panelFor(); frame(); } return; }
+    if (e.button !== 0) return;
+    var p = at(e), hit = pickAt(p.x, p.y);
+    if (mode === "add") { var w = toWorld(p.x, p.y); addTile(round2(w.x / D.unit), round2(w.y / D.unit)); }
+    else if (mode === "road") {
+      if (!has(hit)) { from = null; frame(); }
+      else if (!from || from === hit) { from = from ? null : hit; select(hit); }
+      else { joinTiles(from, hit); from = null; }
+    } else if (mode === "stamp") placeOne(toWorld(p.x, p.y));
+    else select(hit || stampAt(toWorld(p.x, p.y)) || waterAt(toWorld(p.x, p.y)));
+  });
+  cv.addEventListener("dblclick", function (e) { var s = mode === "move" && waterOf(sel), p = at(e), w = toWorld(p.x, p.y); if (s && pointAt(s, w) < 0) addPoint(s, w); });
+  cv.addEventListener("contextmenu", function (e) {
+    e.preventDefault(); if (!view || drag) return;
+    if (pen) { unpoint(); return; }
+    var s = mode === "move" && waterOf(sel), p = at(e), i = s ? pointAt(s, toWorld(p.x, p.y)) : -1;
+    if (i >= 0 && s.p.length > (s.c ? 3 : 2)) { hotPoint = -1; change(function () { s.p.splice(i, 1); wetChanged(); }); panelFor(); }
+  });
+  cv.addEventListener("pointercancel", function () { drag = null; group = null; cv.classList.remove("drag"); });
+  cv.addEventListener("pointerleave", function () { over = false; frame(); $("coords").textContent = ""; if (hot) { hot = null; frame(); } });
+  cv.addEventListener("wheel", function (e) { e.preventDefault(); if (!view) return; var p = at(e); zoomAt(p.x, p.y, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015))); }, { passive: false });
+  $("zin").onclick = function () { if (view) zoomAt(W / 2, H / 2, 1.35); };
+  $("zout").onclick = function () { if (view) zoomAt(W / 2, H / 2, 1 / 1.35); };
+  $("fit").onclick = function () { if (view) fitTiles(); };
+  $("fitAll").onclick = function () { if (view) fitAll(); };
+  window.addEventListener("keydown", function (e) {
+    var typing = e.target.tagName === "INPUT" && e.target.type !== "checkbox", k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === "s") { e.preventDefault(); if (typing) e.target.blur(); save(); return; }
+    if (pen && !typing && e.key !== "Escape" && (e.key === "Backspace" || (e.ctrlKey || e.metaKey) && k === "z")) { e.preventDefault(); if (!drag) unpoint(); return; }
+    if (pen && !typing && e.key === "Enter") { e.preventDefault(); if (!drag) finish(false); return; }
+    if ((e.ctrlKey || e.metaKey) && !typing && (k === "z" || k === "y")) { e.preventDefault(); step(k === "y" || e.shiftKey ? redo : undo, k === "y" || e.shiftKey ? undo : redo); return; }
+    if (typing && e.key === "Enter") { e.target.blur(); return; }
+    if (!D || e.ctrlKey || e.metaKey || e.altKey || typing || e.target.tagName === "SELECT") return;
+    if (e.key === "Delete" && sel) { removeSel(); return; }
+    if (e.key === "Escape") { if (pen) { pen = null; if (drag) drag = null; frame(); } else if (from) { from = null; frame(); } else if (mode !== "move") setMode("move"); else select(null); return; }
+    var m = { v: "move", a: "add", r: "road", s: "stamp", e: "erase", w: "water" }[k]; if (m) { setMode(m); return; }
+    var b = { "0": "fit", "9": "fitAll", "+": "zin", "=": "zin", "-": "zout" }[e.key]; if (b) $(b).click();
+  });
+  new ResizeObserver(size).observe($("stage"));
+
+  // ---- changing things
+  function state() { return JSON.stringify({ nodes: D.nodes, edges: D.edges, stamps: D.stamps, water: D.water, sea: D.sea }); }
+  // the same thing whatever order the tiles and roads were made in, to tell whether anything differs from the saved map
+  function plain(json) { var o = JSON.parse(json); return JSON.stringify([Object.keys(o.nodes).sort().map(function (id) { return [id, o.nodes[id]]; }), o.edges.map(function (e) { return [e.a < e.b ? key(e) : e.b + "|" + e.a, e.miles, e.terrain]; }).sort(), o.stamps.map(function (t) { return [t.s, t.x, t.y, t.h, !!t.f, t.r || 0, t.q || 1].join("|"); }).sort(), o.water, o.sea]); }
+  // g names a run of small changes (a drag, typing in one field) that undoes in one step
+  function change(fn, g) {
+    if (!g || g !== group) { undo.push(state()); if (undo.length > 200) undo.shift(); redo = []; }
+    group = g || null; fn(); if (!carried) matchUp(); marks(!!g); frame();
+  }
+  function step(a, b) {
+    if (!a.length) return;
+    b.push(state()); var o = JSON.parse(a.pop()), same = (waterOf(sel) && o.water.length === D.water.length) || (stampOf(sel) && o.stamps.length === D.stamps.length); D.nodes = o.nodes; D.edges = o.edges; D.stamps = o.stamps; D.water = o.water; D.sea = o.sea; wetChanged(); group = null; from = null; hot = null; hotPoint = -1;
+    if (sel && sel !== "=sea" && !has(sel) && !edge(sel) && !same) sel = null;   // with one put in or taken out, the place in the list may now be another's
+    marks(); panelFor(); frame();
+  }
+  function isDirty() { return !!D && plain(state()) !== base; }
+  // midway through a drag it is taken as changed; comparing thousands of stamps with the saved map can wait for the end of it
+  function marks(midway) { $("undo").disabled = !undo.length; $("redo").disabled = !redo.length; var d = midway || isDirty(); $("dirty").textContent = d ? "Not saved" : ""; $("save").disabled = !d || busy; }
+  function setMode(m) { if (pen) finish(false); hotPoint = -1; mode = m; from = null; hot = null; document.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === m); }); cv.style.cursor = ""; hotGrip = null; cv.classList.remove("hot"); cv.classList.toggle("add", m === "add"); showPicks(); ["road", "stamp", "erase", "water"].forEach(function (c) { cv.classList.toggle(c, m === c); }); var tool = m === "stamp" || m === "erase"; $("sel").hidden = $("selHead").hidden = tool; $("selHead").textContent = m === "water" ? "Water" : "Selected"; if (tool || m === "water") { sel = null; $("side").scrollTop = 0; } panelFor(); frame(); }
+  document.querySelectorAll("[data-mode]").forEach(function (b) { b.onclick = function () { if (D) setMode(b.getAttribute("data-mode")); }; });
+  $("undo").onclick = function () { step(undo, redo); }; $("redo").onclick = function () { step(redo, undo); };
+  window.addEventListener("beforeunload", function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+  // a short ID from a name: "Dunmow" du, "The Gullet Gorge" gg, with a number if it is taken
+  function idFor(name, own) {
+    var w = name.toLowerCase().replace(/^the\s+/, "").split(/[^a-z]+/).filter(Boolean), b = w.length > 1 ? w.map(function (x) { return x[0]; }).join("").slice(0, 3) : (w[0] || "tile").slice(0, 2), id = b, i = 2;
+    while (has(id) && id !== own || id === "constructor") id = b + i++;
+    return id;
+  }
+  function nearest(x, y) { var best = null, bd = Infinity; Object.keys(D.nodes).forEach(function (id) { var n = D.nodes[id], d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } }); return best; }
+  function addTile(x, y) {
+    var id = idFor("New tile"), near = nearest(x, y);
+    change(function () { D.nodes[id] = { name: "New tile", kind: $("newKind").value, x: x, y: y, territory: near ? near.territory : Object.keys(D.territories)[0], danger: near ? near.danger : 1, autoId: true }; });
+    setMode("move"); select(id); var f = $("fName"); f.focus(); f.select();
+  }
+  // miles to a map unit round here: the middle value of the roads nearby, as tools/map_place.js reckons it
+  function milesFor(a, b, but) {
+    var x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, near = [], all = [];
+    D.edges.forEach(function (e) { var p = D.nodes[e.a], q = D.nodes[e.b], d = Math.hypot(p.x - q.x, p.y - q.y); if (e === but || d < 0.05 || !(e.miles > 0)) return; all.push(e.miles / d); if (Math.hypot((p.x + q.x) / 2 - x, (p.y + q.y) / 2 - y) <= 3) near.push(e.miles / d); });
+    var r = (near.length < 3 ? all : near).sort(function (m, n) { return m - n; });
+    return Math.max(1, Math.round(Math.hypot(a.x - b.x, a.y - b.y) * (r.length ? r[Math.floor(r.length / 2)] : 7)));
+  }
+  function joinTiles(a, b) {
+    var e = between(a, b);
+    if (!e) { e = { a: a, b: b, miles: milesFor(D.nodes[a], D.nodes[b]), terrain: "road" }; change(function () { D.edges.push(e); }); }
+    select(key(e));
+  }
+  function removeSel() {
+    var s = sel, st = stampOf(s); if (!s || s === "=sea") return;
+    if (st) { change(function () { D.stamps = D.stamps.filter(function (t) { return t !== st; }); stampsStale = true; }); select(null); return; }
+    if (waterOf(s)) { change(function () { D.water.splice(Number(s.slice(1)), 1); wetChanged(); }); select(null); return; }
+    if (!has(s)) { change(function () { D.edges = D.edges.filter(function (e) { return key(e) !== s; }); }); select(null); return; }
+    var go = function () { if (!has(s)) return; change(function () { delete D.nodes[s]; D.edges = D.edges.filter(function (e) { return e.a !== s && e.b !== s; }); }); select(null); };
+    if (!baseNodes[s]) { go(); return; }
+    api("/api/overworld/uses?id=" + encodeURIComponent(s)).then(function (u) {
+      if (u.length) tell(D.nodes[s].name + " cannot be deleted: its ID (" + s + ") is used in " + u.slice(0, 4).join(", ") + (u.length > 4 ? " and " + (u.length - 4) + " more" : "") + ".", true); else go();
+    }).catch(function (e) { tell(e.message, true); });
+  }
+
+  // ---- what ground a spot is on, by the rules of tools/map_place.js: how far it is from the nearest ink of each layer, and which side of the coast it lies
+  function groundAt(n) {
+    var U = D.unit, x = n.x * U, y = n.y * U, R = 27, S = R * 2 + 1, out = [];
+    var c = document.createElement("canvas"); c.width = c.height = S; var g = c.getContext("2d", { willReadFrequently: true });
+    layers.concat(waterLayers()).forEach(function (L) {
+      if (x + R < L.box[0] || x - R > L.box[2] || y + R < L.box[1] || y - R > L.box[3]) return;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); g.setTransform(1, 0, 0, 1, R - x, R - y);
+      var line = L.kind === "coast" || L.kind === "river" || L.kind === "border";
+      L.paths.forEach(function (p) { if (line) { g.lineWidth = 4; g.stroke(p.path); } else g.fill(p.path); });
+      var px = g.getImageData(0, 0, S, S).data, d = Infinity;
+      for (var j = 0; j < S; j++) for (var i = 0; i < S; i++) if (px[(j * S + i) * 4 + 3] > 100) d = Math.min(d, Math.hypot(i - R, j - R));
+      d /= U; if (d > 0.2) return;
+      var cave = n.kind === "cave";
+      if (L.kind === "water") { if (d < 0.02) out.push(["stop", "In the water (" + L.name + ")"]); else if (d <= 0.12) out.push(["warn", "At the water's edge (" + L.name + ")"]); }
+      else if (L.kind === "range") out.push(d <= 0.06 ? ["stop", "On the mountain drawing (" + L.name + ")"] : [cave ? "" : "warn", "Among the mountains (" + L.name + ")"]);
+      else if (L.kind === "coast") out.push(d <= 0.06 ? ["warn", "On the coastline"] : ["", "By the coast"]);
+      else if (L.kind === "river") out.push(d <= 0.06 ? ["warn", "On the river"] : ["", "By the river"]);
+      else if (L.kind === "forest" && d <= 0.12) out.push(["", "In the forest (" + L.name + ")"]);
+      else if (L.kind === "hills" && d <= 0.12) out.push(["", "Among the hills"]);
+    });
+    D.stamps.forEach(function (t) { if (StampDraw.kindOf(t.s) === "range" && inBox(t, { x: x, y: y }) && out.every(function (o) { return o[1] !== "On a stamped mountain"; })) out.push([n.kind === "cave" ? "" : "warn", "On a stamped mountain"]); });
+    if (atSea(x, y)) out.unshift(["stop", "At sea, past the coastline"]);
+    return out;
+  }
+  // what a road runs through that a road should not: a mountain drawing, a lake, the sea (a river is a ford or a bridge, so it says nothing)
+  function roadGround(a, b) {
+    var n = Math.max(2, Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 0.06)), said = {};
+    for (var i = 1; i < n; i++) groundAt({ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n, kind: "road" }).forEach(function (g) { if (g[0] === "stop") said[g[1]] = 1; });
+    return Object.keys(said).map(function (t) { return ["warn", /^At sea/.test(t) ? "Runs out to sea" : t.replace(/^(On|In) /, "Crosses ")]; });
+  }
+  // The coast is a drawn line with paper on both sides, the Inkscape one and any drawn here that does not close; an island is land in the sea. Walk due south and count the times it is crossed: an odd number is land.
+  function atSea(x, y) {
+    if (!coast) {
+      var all = layers.filter(function (l) { return /greymarshes/i.test(l.name) && l.kind === "coast"; }).concat(waterLayers().filter(function (l) { return l.shape.k === "coast" && !l.shape.c; })); if (!all.length) return false;
+      var L = { box: join(all.map(function (l) { return l.box; })), paths: [].concat.apply([], all.map(function (l) { return l.paths; })) };
+      var c = document.createElement("canvas"), g; coast = { x: L.box[0] - 10, y: L.box[1] - 10 }; c.width = coast.w = Math.ceil((L.box[2] - L.box[0] + 20) / 2); c.height = coast.h = Math.ceil((L.box[3] - L.box[1] + 20) / 2);
+      g = c.getContext("2d", { willReadFrequently: true }); g.setTransform(0.5, 0, 0, 0.5, -coast.x / 2, -coast.y / 2); g.lineWidth = 6; L.paths.forEach(function (p) { g.stroke(p.path); });
+      coast.px = g.getImageData(0, 0, c.width, c.height).data;
+    }
+    if (waterLayers().some(function (l) { return l.shape.k === "coast" && l.shape.c && flat.isPointInPath(l.paths[0].path, x, y); })) return false;
+    var i = Math.round((x - coast.x) / 2), n = 0, was = false; if (i < 0 || i >= coast.w) return true;
+    for (var j = Math.max(0, Math.round((y - coast.y) / 2)); j < coast.h; j++) { var now = coast.px[(j * coast.w + i) * 4 + 3] > 80; if (now && !was) n++; was = now; }
+    return n % 2 === 0;
+  }
+  // tokens and names as the game draws them, and whether this tile's cover another's or a road runs under it
+  function crowding(id) {
+    var U = D.unit, me = D.nodes[id], out = [];
+    function boxes(n) { var r = radius(n.kind), x = n.x * U, y = n.y * U, h = n.name.length * 4.6 + 6; return [["marker", [x - r - 9, y - r - 9, x + r + 9, y + r + 9]], ["name", [x - h, y + r + 4, x + h, y + r + 28]]]; }
+    var mine = boxes(me);
+    Object.keys(D.nodes).forEach(function (o) { if (o !== id) mine.forEach(function (m) { boxes(D.nodes[o]).forEach(function (b) { if (m[1][0] < b[1][2] && m[1][2] > b[1][0] && m[1][1] < b[1][3] && m[1][3] > b[1][1]) out.push(["warn", "Its " + m[0] + " touches " + D.nodes[o].name + "'s " + b[0]]); }); }); });
+    D.edges.forEach(function (e) {
+      if (e.a === id || e.b === id) return;
+      var a = D.nodes[e.a], b = D.nodes[e.b], vx = b.x - a.x, vy = b.y - a.y, t = Math.max(0, Math.min(1, ((me.x - a.x) * vx + (me.y - a.y) * vy) / (vx * vx + vy * vy || 1)));
+      if (Math.hypot(a.x + vx * t - me.x, a.y + vy * t - me.y) * U < radius(me.kind) + 9) out.push(["warn", "The road from " + a.name + " to " + b.name + " runs under it"]);
+    });
+    return out;
+  }
+
+  // ---- the panel
+  function shapeText(t) { var b = baseSize(t.s), h = t.h / b * 100, el = $("tShape"); if (el) el.textContent = Math.round(h * (t.q || 1)) + "% wide, " + Math.round(h) + "% high, " + Math.round(t.r || 0) + "°"; }
+  function select(s) { sel = s; hotPoint = -1; hotGrip = null; cv.style.cursor = ""; group = null; panelFor(); showPicks(); frame(); }
+  function options(list, on, names) { return list.map(function (k) { return '<option value="' + esc(k) + '"' + (k === on ? " selected" : "") + ">" + esc(names ? names[k] : k) + "</option>"; }).join(""); }
+  function notesHtml(list) { return list.length ? '<ul class="notes">' + list.map(function (t) { return '<li class="' + t[0] + '">' + esc(t[1]) + "</li>"; }).join("") + "</ul>" : ""; }
+  function field(label, html) { return '<div class="row"><label>' + label + "</label>" + html + "</div>"; }
+  // the shoreline part of a coast's panel. a: the shoreline, or nothing when it is off
+  var WAVES = [["aOff", "Gap", 0, 100, 1, "g", "off", ""], ["aDeep", "Depth", 10, 120, 1, "w", "shore", ""], ["aLong", "Stretch", 50, 600, 10, "z", "stretch", "%"], ["aThick", "Thickness", 50, 300, 10, "t", "thick", "%"], ["aSoft", "Smooth", 0, 100, 5, "m", "smooth", "%"]];
+  function wavesHtml(a, flip) {
+    return '<label class="check"><input id="aOn" type="checkbox"' + (a ? " checked" : "") + "> Shoreline</label>" + (a ? WAVES.map(function (r) { return '<div class="slide"><label for="' + r[0] + '">' + r[1] + '</label><input id="' + r[0] + '" type="range" min="' + r[2] + '" max="' + r[3] + '" step="' + r[4] + '" value="' + a[r[5]] + '"><output>' + a[r[5]] + r[7] + "</output></div>"; }).join("") + (flip ? '<button id="aTurn" title="Put the shoreline on the other side of this coast">Other side</button> ' : "") : "");
+  }
+  function wavesLive(wet) {
+    var held = wet || sel === "=sea";
+    $("aOn").onchange = function () {
+      var on = this.checked;
+      if (held) change(function () { var a = on ? newWaves() : null; if (!wet) D.sea = a; else if (a) { a.d = sideFor(wet); wet.a = a; } else delete wet.a; wetChanged(); });
+      else { brush.auto = on; remember(); if (pen) { if (on) pen.a = newWaves(); else delete pen.a; } }
+      panelFor(); showPicks();
+    };
+    if ($("aTurn")) $("aTurn").onclick = function () { change(function () { wet.a.d = -(wet.a.d || 1); wetChanged(); }); };
+    WAVES.forEach(function (r) {
+      var el = $(r[0]); if (!el) return;
+      el.oninput = function () { var v = Number(el.value); el.nextElementSibling.textContent = v + r[7]; if (held) change(function () { wavesFor()[r[5]] = v; wetChanged(); }, r[0]); else { brush[r[6]] = v; if (pen && pen.a) pen.a[r[5]] = v; sliding = !pen; remember(); frame(); } };
+      el.onchange = el.onblur = function () { sliding = false; group = null; marks(); frame(); };
+    });
+  }
+  function panelFor() {
+    var box = $("sel"), e = sel && !has(sel) ? edge(sel) : null, st = stampOf(sel);
+    if (st) {
+      box.innerHTML = field("Stamp", "<span>" + esc(st.s.split("/")[1]) + "</span>") + field("Shape", '<span id="tShape"></span>') + '<button id="tFlip">Mirror</button> <button id="tPlain">Reset shape</button> <button id="del">Delete stamp</button>'; shapeText(st);
+      $("tPlain").onclick = function () { change(function () { st.h = baseSize(st.s); st.r = 0; delete st.q; stampsStale = true; }); panelFor(); };
+      $("tFlip").onclick = function () { change(function () { st.f = !st.f; stampsStale = true; }); };
+      $("del").onclick = removeSel; return;
+    }
+    if (sel === "=sea") { box.innerHTML = field("Kind", "<span>coast, from Inkscape</span>") + wavesHtml(D.sea); wavesLive(null); return; }
+    var wet = waterOf(sel), kind = mode === "water" ? $("newWater").value : wet && wet.k;
+    if (kind) {
+      var v0 = wet ? wet.w : brush[kind], shore = kind === "shore", word = shore ? "shoreline" : wet && wet.k === "coast" && wet.c ? "island" : kind;
+      box.innerHTML = (wet ? field("Kind", "<span>" + word + "</span>") : "") + '<div class="slide"><label for="wWide">' + (kind === "lake" ? "Shore" : "Width") + '</label><input id="wWide" type="range" min="' + (shore ? 10 : 1) + '" max="' + (shore ? 120 : kind === "river" ? 40 : 16) + '" step="1" value="' + v0 + '"><output>' + v0 + "</output></div>" + (shore ? [["wLong", "Stretch", 50, 600, 10, wet ? wet.z : brush.stretch], ["wThick", "Thickness", 50, 300, 10, wet ? wet.t : brush.thick], ["wSoft", "Smooth", 0, 100, 5, wet ? wet.m : brush.smooth]].map(function (r) { return '<div class="slide"><label for="' + r[0] + '">' + r[1] + '</label><input id="' + r[0] + '" type="range" min="' + r[2] + '" max="' + r[3] + '" step="' + r[4] + '" value="' + r[5] + '"><output>' + r[5] + "%</output></div>"; }).join("") : "") + (kind === "coast" ? wavesHtml(wet ? wavesFor() : brush.auto && newWaves(), wet && !wet.c) : "") + (wet ? '<button id="joinEnds"' + (partner(wet) ? "" : " hidden") + '>Join ends</button> ' + (shore ? '<button id="turn" title="Put the other side of the pattern towards the coast">Flip</button> ' : "") + '<button id="del">Delete ' + word + "</button>" : "");
+      $("wWide").oninput = function () { var v = Number(this.value); this.nextElementSibling.textContent = v; if (wet) change(function () { wet.w = v; wetChanged(); }, "wwide"); else { brush[kind] = v; if (pen) pen.w = v; sliding = !pen; remember(); frame(); } };
+      $("wWide").onchange = $("wWide").onblur = function () { sliding = false; group = null; marks(); if (wet && $("joinEnds")) $("joinEnds").hidden = !partner(wet); frame(); };
+      if (shore) [["wLong", "z", "stretch"], ["wThick", "t", "thick"], ["wSoft", "m", "smooth"]].forEach(function (r) {
+        $(r[0]).oninput = function () { var v = Number(this.value); this.nextElementSibling.textContent = v + "%"; if (wet) change(function () { wet[r[1]] = v; wetChanged(); }, r[0]); else { brush[r[2]] = v; if (pen) pen[r[1]] = v; sliding = !pen; remember(); frame(); } };
+        $(r[0]).onchange = $(r[0]).onblur = function () { sliding = false; group = null; marks(); frame(); };
+      });
+      if (kind === "coast") wavesLive(wet);
+      if (wet && shore) $("turn").onclick = function () { change(function () { wet.p.reverse(); wetChanged(); }); };   // the pattern lies on the same side of the way the line runs
+      if (wet) $("joinEnds").onclick = function () { stitch(wet); panelFor(); };
+      if (wet) $("del").onclick = removeSel; return;
+    }
+    if (!sel || (!has(sel) && !e)) { box.innerHTML = '<span class="dim">Nothing selected.</span>'; return; }
+    if (e) {
+      var a = D.nodes[e.a], b = D.nodes[e.b], m = milesFor(a, b, e);
+      box.innerHTML = go(e.a, "") + go(e.b, "") + field("Miles", '<div class="two"><input id="fMiles" type="number" min="1" max="500" step="1" value="' + esc(e.miles) + '">' + (m === e.miles ? "<span></span>" : '<button id="useMiles" title="From the drawn length, at the scale of the roads nearby">Use ' + m + "</button>") + "</div>") +
+        field("Terrain", '<select id="fTerrain">' + options(D.terrains, e.terrain) + "</select>") + notesHtml(roadGround(a, b)) + '<button id="del">Delete road</button>';
+      var k = sel;
+      $("fMiles").oninput = function () { var v = Number(this.value); if (v > 0) change(function () { edge(k).miles = v; }, "miles"); };
+      $("fMiles").onchange = function () { group = null; panelFor(); };
+      if ($("useMiles")) $("useMiles").onclick = function () { change(function () { edge(k).miles = m; }); panelFor(); };
+      $("fTerrain").onchange = function () { var v = this.value; change(function () { edge(k).terrain = v; }); };
+      $("del").onclick = removeSel; return;
+    }
+    var id = sel, n = D.nodes[id], isNew = !baseNodes[id];
+    box.innerHTML = field("Name", '<input id="fName" type="text" maxlength="60" value="' + esc(n.name) + '">') +
+      field("ID", isNew ? '<input id="fId" type="text" maxlength="16" spellcheck="false" value="' + esc(id) + '">' : "<span>" + esc(id) + "</span>") +
+      field("Kind", '<select id="fKind">' + options(D.kinds, n.kind) + "</select>") + (n.also ? field("Also", "<span>" + esc(n.also) + "</span>") : "") +
+      field("Territory", '<select id="fTerr">' + options(Object.keys(D.territories), n.territory, D.territories) + "</select>") +
+      field("Danger", '<select id="fDanger">' + options(["0", "1", "2", "3"], String(n.danger)) + "</select>") +
+      field("Position", '<div class="two"><input id="fX" type="number" step="0.05" aria-label="x" value="' + round2(n.x) + '"><input id="fY" type="number" step="0.05" aria-label="y" value="' + round2(n.y) + '"></div>') +
+      (n.requires ? field("Hidden", "<span>until " + esc(n.requires) + "</span>") : "") + '<ul class="notes" id="ground"></ul>' +
+      D.edges.filter(function (r) { return r.a === id || r.b === id; }).map(function (r) { return go(r.a === id ? r.b : r.a, r.miles + " mi" + (r.terrain === "road" ? "" : ", " + r.terrain), key(r)); }).join("") +
+      '<button id="del">Delete tile</button>';
+    $("fName").oninput = function () { var v = this.value; if (v.trim()) change(function () { D.nodes[id].name = v; }, "name"); };
+    $("fName").onchange = function () { group = null; D.nodes[id].name = D.nodes[id].name.trim(); if (D.nodes[id].autoId) rename(id, idFor(D.nodes[id].name, id), true); else panelFor(); };
+    if ($("fId")) $("fId").onchange = function () { var v = this.value.trim().toLowerCase(); if (v === id) return; if (!/^[a-z][a-z0-9_]*$/.test(v) || v === "constructor") tell("An ID is lowercase letters and numbers, starting with a letter.", true); else if (has(v)) tell("The ID " + v + " belongs to " + D.nodes[v].name + ".", true); else { tell(""); rename(id, v, false); return; } panelFor(); };
+    $("fKind").onchange = function () { var v = this.value; change(function () { D.nodes[id].kind = v; }); panelFor(); };
+    $("fTerr").onchange = function () { var v = this.value; change(function () { D.nodes[id].territory = v; }); };
+    $("fDanger").onchange = function () { var v = Number(this.value); change(function () { D.nodes[id].danger = v; }); };
+    ["x", "y"].forEach(function (f) { $("f" + f.toUpperCase()).onchange = function () { var v = parseFloat(this.value); if (isFinite(v)) change(function () { D.nodes[id][f] = round2(v); }); panelFor(); }; });
+    $("del").onclick = removeSel;
+    var notes = groundAt(n).concat(crowding(id));
+    if (n.draft || isNew) notes.push(["warn", "Its text is a placeholder"]);
+    if (!D.edges.some(function (r) { return r.a === id || r.b === id; })) notes.push(["stop", "No road reaches it"]);
+    $("ground").outerHTML = notesHtml(notes.length ? notes : [["", "Open ground"]]);
+  }
+  function rename(a, b, auto) {
+    if (a !== b) {
+      if (!auto) { undo.push(state()); redo = []; }   // an ID that follows the name undoes with it
+      var nodes = {}; Object.keys(D.nodes).forEach(function (k) { nodes[k === a ? b : k] = D.nodes[k]; }); D.nodes = nodes;
+      D.edges.forEach(function (e) { if (e.a === a) e.a = b; if (e.b === a) e.b = b; }); if (sel === a) sel = b; if (from === a) from = b;
+    }
+    if (!auto) delete D.nodes[b].autoId;
+    group = null; marks(); panelFor(); frame();
+  }
+  function go(id, note, road) { return '<div class="way"><button data-go="' + esc(id) + '" title="Go to this tile">' + esc(D.nodes[id].name) + (note ? ' <span class="dim">' + esc(note) + "</span>" : "") + "</button>" + (road ? '<button data-road="' + esc(road) + '" title="Change this road">Road</button>' : "") + "</div>"; }
+  $("sel").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-go]"), r = e.target.closest("[data-road]");
+    if (r) select(r.getAttribute("data-road"));
+    else if (b) { var n = D.nodes[b.getAttribute("data-go")]; view.x = n.x * D.unit; view.y = n.y * D.unit; moved(); select(b.getAttribute("data-go")); }
+  });
+
+  // ---- rivers, lakes and coasts
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function wetChanged() { made = null; carried = null; coast = null; stampsStale = true; }
+  function waterOf(k) { return k && k.charAt(0) === "~" ? D.water[Number(k.slice(1))] || null : null; }
+  function waterLayers() {
+    if (made) return made; made = [];
+    if (D) D.water.forEach(function (s) { var path = new Path2D(WaterDraw.path(s)), box = WaterDraw.bounds(s); WaterDraw.parts(s).forEach(function (q) { made.push({ shape: s, kind: q.kind, name: s.k === "lake" ? "a drawn lake" : "drawn", width: q.width, box: box, paths: [{ path: path, look: "plain", scale: 1 }] }); }); });
+    return made;
+  }
+  function pointAt(s, p) { var best = -1, bd = 9 / view.k; s.p.forEach(function (q, i) { var d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; best = i; } }); return best; }
+  function onWater(s, p) { var path = new Path2D(WaterDraw.path(s)); flat.lineWidth = Math.max(s.w, 12 / view.k); return flat.isPointInStroke(path, p.x, p.y) || s.k === "lake" && flat.isPointInPath(path, p.x, p.y); }
+  function waterAt(p) { return drawnAt(p) || (layers.some(function (L) { flat.lineWidth = Math.max(L.width || 0, 12 / view.k); return L.kind === "coast" && !/lake/i.test(L.name) && !hidden[L.id] && L.paths.some(function (q) { return flat.isPointInStroke(q.path, p.x, p.y); }); }) ? "=sea" : null); }
+  function drawnAt(p) { if (hidden["#water"]) return null; for (var n = WaterDraw.ORDER.length - 1; n >= 0; n--) for (var i = D.water.length - 1; i >= 0; i--) if (D.water[i].k === WaterDraw.ORDER[n] && onWater(D.water[i], p)) return "~" + i; return null; }
+  function addPoint(s, p) {   // on the line, where it passes nearest the click
+    var best = null, bd = Math.max(s.w / 2, 10 / view.k);
+    WaterDraw.curves(s).forEach(function (c, i) { for (var j = 1; j < 24; j++) { var t = j / 24, u = 1 - t, q = [0, 1].map(function (a) { return u * u * u * c[0][a] + 3 * u * u * t * c[1][a] + 3 * u * t * t * c[2][a] + t * t * t * c[3][a]; }), d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; best = [i, q]; } } });
+    if (best) change(function () { s.p.splice(best[0] + 1, 0, best[1].map(r1)); wetChanged(); });
+  }
+  function newPen() { var k = $("newWater").value, o = { k: k, w: brush[k], c: k === "lake", p: [] }; if (k === "shore") { o.s = brush.waves; o.z = brush.stretch; o.m = brush.smooth; o.t = brush.thick; } if (k === "coast" && brush.auto && brush.waves) o.a = newWaves(); return o; }
+  function unpoint() { pen.p.pop(); if (!pen.p.length) pen = null; frame(); }
+  function penUp(d, p) {
+    var w = toWorld(p.x, p.y), close = 12 / view.k;
+    if (d.pts) {
+      if (!pen) return;   // dropped with Esc on the way
+      d.pts.push([w.x, w.y]); pen.p = pen.p.concat(WaterDraw.thin(d.pts, 1.2 / view.k));
+      var a = pen.p[0]; finish(pen.k !== "river" && pen.p.length > 3 && Math.hypot(a[0] - w.x, a[1] - w.y) < close * 1.5, true); return;
+    }
+    if (!pen) pen = newPen();
+    var n = pen.p.length, last = pen.p[n - 1];
+    if (n > 2 && pen.k !== "river" && Math.hypot(pen.p[0][0] - w.x, pen.p[0][1] - w.y) < close) { finish(true); return; }
+    if (last && Math.hypot(last[0] - w.x, last[1] - w.y) < 5 / view.k) { finish(false); return; }   // a double click ends it
+    pen.p.push([w.x, w.y]); frame();
+  }
+  // meets: the last point lies on the first, so the line is run together there
+  function finish(shut, meets) {
+    var s = pen; pen = null; if (!s) return;
+    s.c = s.k === "lake" || (s.k === "coast" || s.k === "shore") && shut; if (shut && meets) { var l = WaterDraw.lay({ p: s.p }), R = snapFrom(s.w); if (WaterDraw.meets(l, l, R) >= 0) s.p = WaterDraw.join(s, l, l, R).p; else s.p.pop(); }
+    s.p = s.p.map(function (q) { return q.map(r1); }).filter(function (q, i, all) { return !i || q[0] !== all[i - 1][0] || q[1] !== all[i - 1][1]; });
+    if (s.a && !s.c && s.p.length > 1) s.a.d = sideFor(s);
+    if (s.p.length >= (s.c ? 3 : 2)) change(function () { D.water.push(s); wetChanged(); }); else { frame(); return; }
+    stitch(s);
+  }
+
+  // ---- coasts of the same width snapping together
+  function snapFrom(w) { return Math.max(Math.min(w * 2, 32), 18 / view.k); }
+  function isOpen(s) { return (s.k === "coast" || s.k === "shore") && !s.c; }
+  function tips(w) { return hidden["#water"] ? [] : layers.reduce(function (o, L) { return L.width === w && !hidden[L.id] ? o.concat(L.tips) : o; }, []); }
+  // What an end of this open coast meets: { a, b, other } to run together (other: the second shape, or itself), { b, tip } for the end of an Inkscape coast, or null.
+  function partner(s) {
+    if (!isOpen(s)) return null;
+    var R = snapFrom(s.w), ways = [WaterDraw.lay(s), WaterDraw.lay(s, true)], best = null, bd = Infinity;
+    D.water.forEach(function (o) {
+      if (o === s || o.k !== s.k || !isOpen(o) || o.w !== s.w) return;
+      var b = WaterDraw.bounds(o), c = WaterDraw.bounds(s); if (b[0] - R > c[2] || b[2] + R < c[0] || b[1] - R > c[3] || b[3] + R < c[1]) return;
+      [false, true].forEach(function (back) { var l = WaterDraw.lay(o, back); ways.forEach(function (a) { var d = WaterDraw.meets(a, l, R); if (d >= 0 && d < bd) { bd = d; best = { a: a, b: l, other: o }; } }); });
+    });
+    if (s.k === "coast") tips(s.w).forEach(function (t) { ways.forEach(function (l) {
+      var H = l.run[0], d = Math.hypot(H[0] - t[0][0], H[1] - t[0][1]);
+      if (d > R) {   // begun further back, over the Inkscape line, and running on past its end
+        d = WaterDraw.nearest(l, t[0], 0, Math.min(R * 6, l.len * 0.5)).d; flat.lineWidth = R * 1.4;
+        if (d > R * 0.7 || !t[2].paths.some(function (p) { return flat.isPointInStroke(p.path, H[0], H[1]); })) return;
+      }
+      if (d < bd && Math.hypot(l.p[1][0] - t[0][0], l.p[1][1] - t[0][1]) > 0.2) { bd = d; best = { b: l, tip: t }; }   // its second point lies there once it is joined
+    }); });
+    return best || (WaterDraw.meets(ways[0], ways[0], R) >= 0 ? { a: ways[0], b: ways[0], other: s } : null);
+  }
+  function stitch(s) {
+    if (!isOpen(s)) return; var hit = partner(s); if (!hit) return;
+    change(function () {
+      for (var n = 0, set = false; hit && n < 50; n++) {
+        var one = hit.tip ? WaterDraw.joinTo(s, hit.b, hit.tip, snapFrom(s.w)) : WaterDraw.join(s, hit.a, hit.b, snapFrom(s.w)), old = s;
+        // it takes on the shoreline of the coast it joins, or none if that has none
+        if (s.k === "coast" && (hit.tip || hit.other !== s && !set)) {
+          var lead = hit.tip ? D.sea : hit.other.a; set = true;
+          if (!lead) delete one.a; else { if (!one.a) { one.a = Object.assign({}, lead); one.a.d = sideFor(one); } follow(one.a, lead); }
+        }
+        D.water = D.water.filter(function (o) { return o !== old && o !== hit.other; }); D.water.push(one); s = one; hit = partner(s);
+      }
+      wetChanged();
+    });
+    if (sel && sel.charAt(0) === "~") select("~" + D.water.indexOf(s));
+  }
+  // while a coast is drawn or an end of one is dragged: the ends it would snap to if let go now
+  function snapSpots() {
+    var from = [], w, own = null, kind = $("newWater").value;
+    if (mode === "water" && (kind === "coast" || kind === "shore") && over && mouse) { w = pen ? pen.w : brush[kind]; from = [[mouse.x, mouse.y]]; if (pen && pen.p.length > 2) own = pen.p[0]; }
+    else if (drag && drag.water !== undefined && drag.far && isOpen(D.water[drag.water])) {
+      var s = D.water[drag.water], z = s.p.length - 1; w = s.w; kind = s.k; if (drag.dot <= 0) from.push(s.p[0]); if (drag.dot < 0 || drag.dot === z) from.push(s.p[z]);
+      if (drag.dot === 0) own = s.p[z]; else if (drag.dot === z) own = s.p[0];
+    }
+    if (!from.length) return [];
+    var ends = kind === "coast" ? tips(w).map(function (t) { return t[0]; }) : []; if (own) ends.push(own);
+    if (!hidden["#water"]) D.water.forEach(function (o) { if (o !== s && o.k === kind && isOpen(o) && o.w === w) ends.push(o.p[0], o.p[o.p.length - 1]); });
+    return ends.filter(function (q) { return from.some(function (f) { return Math.hypot(f[0] - q[0], f[1] - q[1]) <= snapFrom(w); }); });
+  }
+  $("newWater").onchange = function () { this.blur(); if (D) setMode("water"); };
+
+  // ---- stamping
+  // a stamp's height in SVG units at 100%, matched by eye to the art already on the map; one of a new group is sized like a hill
+  var HEIGHT = { forest: 17, hills: 22, range: 75, water: 20, area: 22 };
+  function baseSize(s) { var q = sprites[s]; return StampDraw.kindOf(s) === "water" && q && q.ratio < 3 ? 200 : HEIGHT[StampDraw.kindOf(s)] || 22; }   // a square of sea is a patch of waves, not one wave
+  function sizeOf(s) { return baseSize(s) * brush.size / 100; }
+  function stampOf(k) { return k && k.charAt(0) === "*" ? D.stamps[Number(k.slice(1))] || null : null; }
+  function widthOf(t) { return t.h * (t.q || 1) * (sprites[t.s] ? sprites[t.s].ratio : 1); }
+  function boxOf(t) { return StampDraw.bounds(t, sprites[t.s] ? sprites[t.s].ratio : 1); }
+  function inBox(t, p) {   // the point is turned back by the stamp's tilt, then held against its upright shape
+    var a = -(t.r || 0) * Math.PI / 180, dx = p.x - t.x, dy = p.y - t.y, x = dx * Math.cos(a) - dy * Math.sin(a), y = dx * Math.sin(a) + dy * Math.cos(a);
+    return Math.abs(x) <= widthOf(t) / 2 && y <= 0 && y >= -t.h;
+  }
+  function stampAt(p) { var best = null, by = -Infinity; if (hidden["#stamps"]) return null; D.stamps.forEach(function (t, i) { if (t.y > by && inBox(t, p)) { by = t.y; best = "*" + i; } }); return best; }
+  function newStamp(x, y) {   // x, y is its middle
+    var s = brush.picks[Math.floor(Math.random() * brush.picks.length)], h = sizeOf(s) * (brush.vary ? 0.82 + Math.random() * 0.36 : 1);
+    h = Math.round(h * 10) / 10; return { s: s, x: Math.round(x * 10) / 10, y: Math.round((y + h / 2) * 10) / 10, h: h, f: brush.vary && Math.random() < 0.5 };
+  }
+  function ready() { if (brush.picks.length) return true; tell("Pick a stamp first.", true); return false; }
+  function placeOne(p) {
+    if (!ready()) return;
+    var t = newStamp(p.x, p.y), s = brush.picks[0]; t.s = s; t.h = Math.round(sizeOf(s) * 10) / 10; t.f = false; t.y = Math.round((p.y + t.h / 2) * 10) / 10;   // exactly what the cursor showed
+    change(function () { D.stamps.push(t); stampsStale = true; });
+  }
+  // Fills the brush along the way from a to b with random tries, taking those that keep their distance from every stamp round them.
+  function scatter(a, b) {
+    if (!ready()) return;
+    var R = brush.wide, len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.min(40, Math.max(1, Math.ceil(len / (R / 2)))), fresh = [];
+    var x0 = Math.min(a.x, b.x) - R - 400, x1 = Math.max(a.x, b.x) + R + 400, y0 = Math.min(a.y, b.y) - R - 400, y1 = Math.max(a.y, b.y) + R + 400;
+    var near = D.stamps.filter(function (t) { return t.x > x0 && t.x < x1 && t.y > y0 && t.y < y1; });
+    for (var i = 1; i <= n; i++) for (var j = 0; j < 24; j++) {
+      var r = R * Math.sqrt(Math.random()), v = Math.random() * 6.2832, t = newStamp(a.x + (b.x - a.x) * i / n + r * Math.cos(v), a.y + (b.y - a.y) * i / n + r * Math.sin(v));
+      if (apart(t, near) && (!brush.clear || clear(t))) { near.push(t); fresh.push(t); }
+    }
+    if (fresh.length) change(function () { D.stamps = D.stamps.concat(fresh); stampsStale = true; }, "scatter");
+  }
+  // rows may stand closer together than neighbours in a row, as trees and peaks drawn on a map do
+  function apart(t, list) {
+    var g = brush.gap / 100, w = widthOf(t);
+    return list.every(function (o) { var ow = widthOf(o); return Math.hypot((o.x - t.x) / ((w + ow) / 2), (o.y - t.y) / ((t.h + o.h) / 2 * 0.6)) >= g; });
+  }
+  function clear(t) {
+    var U = D.unit, b = boxOf(t), wet = atSea(t.x, t.y) || inLake(t.x, t.y);
+    if (StampDraw.kindOf(t.s) === "water") return wet && [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(function (q) { return atSea(q[0], q[1]) || inLake(q[0], q[1]); });
+    var foot = t.y - t.h * 0.2; flat.lineCap = "round";
+    if (layers.concat(waterLayers()).some(function (L) {   // a river passing under its foot
+      var reach = (b[2] - b[0]) / 2 + 4; if (L.kind !== "river" || t.x < L.box[0] - reach || t.x > L.box[2] + reach || foot < L.box[1] - reach || foot > L.box[3] + reach) return false;
+      return L.paths.some(function (p) { flat.lineWidth = (L.width || 3.5) + reach * 2; return flat.isPointInStroke(p.path, t.x, foot); });
+    })) return false;
+    if (wet || atSea(b[0], b[3]) || atSea(b[2], b[3]) || inLake(b[0], b[3]) || inLake(b[2], b[3])) return false;
+    for (var id in D.nodes) {
+      var n = D.nodes[id], r = radius(n.kind) + 5, x = n.x * U, y = n.y * U, h = n.name.length * 4.6 + 3;
+      if (b[0] < x + r && b[2] > x - r && b[1] < y + r && b[3] > y - r) return false;
+      if (b[0] < x + h && b[2] > x - h && b[1] < y + r + 21 && b[3] > y + r) return false;
+    }
+    return D.edges.every(function (e) {   // the road, 6 wide, must miss the stamp's foot
+      var p = D.nodes[e.a], q = D.nodes[e.b], vx = (q.x - p.x) * U, vy = (q.y - p.y) * U, fy = t.y - t.h * 0.3, u = Math.max(0, Math.min(1, ((t.x - p.x * U) * vx + (fy - p.y * U) * vy) / (vx * vx + vy * vy || 1)));
+      return Math.hypot((p.x * U + vx * u - t.x) / ((b[2] - b[0]) / 2 + 5), (p.y * U + vy * u - fy) / (t.h * 0.5 + 5)) > 1;
+    });
+  }
+  function inLake(x, y) { return layers.concat(waterLayers()).some(function (L) { return L.kind === "water" && /lake/i.test(L.name) && x > L.box[0] && x < L.box[2] && y > L.box[1] && y < L.box[3] && L.paths.some(function (p) { return flat.isPointInPath(p.path, x, y); }); }); }
+  function erase() {
+    var hit = function (t) { var a = (t.r || 0) * Math.PI / 180; return Math.hypot(t.x + Math.sin(a) * t.h / 2 - mouse.x, t.y - Math.cos(a) * t.h / 2 - mouse.y) <= brush.wide; };
+    var from = drag.last || mouse, r = brush.wide, cutUp = false, wet = [], stamps = !hidden["#stamps"] && D.stamps.some(hit); drag.last = mouse;   // coasts are cut along the whole way since the last move, so a quick drag misses none
+    D.water.forEach(function (s) {
+      var b = (s.k === "coast" || s.k === "shore") && !hidden["#water"] && WaterDraw.bounds(s), left = null;
+      if (b && Math.max(from.x, mouse.x) + r > b[0] && Math.min(from.x, mouse.x) - r < b[2] && Math.max(from.y, mouse.y) + r > b[1] && Math.min(from.y, mouse.y) - r < b[3]) left = WaterDraw.cut(s, [from.x, from.y], [mouse.x, mouse.y], r);
+      if (left) { cutUp = true; wet = wet.concat(left); } else wet.push(s);
+    });
+    if (!stamps && !cutUp) { frame(); return; }
+    change(function () { if (stamps) { D.stamps = D.stamps.filter(function (t) { return !hit(t); }); stampsStale = true; } if (cutUp) { D.water = wet; wetChanged(); } }, "erase");
+    if (cutUp && sel && sel.charAt(0) === "~") { sel = null; panelFor(); }   // the places in the list have moved
+  }
+  [["bSize", "size", "%"], ["bWide", "wide", ""], ["bGap", "gap", "%"]].forEach(function (b) {
+    var el = $(b[0]), show = function () { el.nextElementSibling.textContent = el.value + b[2]; };
+    el.value = brush[b[1]]; show(); el.oninput = function () { brush[b[1]] = Number(el.value); show(); remember(); sliding = true; frame(); };
+    el.onchange = el.onblur = function () { sliding = false; frame(); };
+  });
+  [["bVary", "vary"], ["bClear", "clear"]].forEach(function (b) { var el = $(b[0]); el.checked = brush[b[1]]; el.onchange = function () { brush[b[1]] = el.checked; remember(); }; });
+  $("stamps").addEventListener("click", function (e) {
+    var f = e.target.closest(".stamp"), s = f && f.getAttribute("data-s"); if (!s || !D) return;
+    if (isStrip(s) && mode === "move" && waterOf(sel) && waterOf(sel).k === "shore") { change(function () { waterOf(sel).s = s; wetChanged(); }); showPicks(); return; }
+    if (isStrip(s) && mode === "move" && wavesFor()) { change(function () { wavesFor().s = s; wetChanged(); }); showPicks(); return; }
+    if (isStrip(s) && mode === "water" && $("newWater").value === "coast" && brush.auto) { brush.waves = s; remember(); if (pen && pen.a) pen.a.s = s; showPicks(); return; }
+    if (isStrip(s)) { brush.waves = s; remember(); $("newWater").value = "shore"; setMode("water"); return; }
+    var i = brush.picks.indexOf(s);
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey) brush.picks = [s]; else if (i < 0) brush.picks.push(s); else if (brush.picks.length > 1) brush.picks.splice(i, 1);
+    showPicks(); remember(); if ($("result").className === "bad") tell(""); if (mode !== "stamp") setMode("stamp");
+  });
+  function showPicks() { document.querySelectorAll(".stamp").forEach(function (f) { var s = f.getAttribute("data-s"); f.classList.toggle("on", mode === "water" ? ($("newWater").value === "shore" || $("newWater").value === "coast" && brush.auto) && s === brush.waves : mode === "move" && D && wavesFor() ? s === wavesFor().s : mode === "move" && D && waterOf(sel) && waterOf(sel).k === "shore" ? s === waterOf(sel).s : brush.picks.indexOf(s) >= 0); }); }
+  // a sprite needs the kind's colour from the stylesheet as well as the picture, and either may arrive first
+  function makeSprites() {
+    if (!css) return;
+    StampDraw.ORDER.forEach(function (k) { alpha[k] = css.kind[k].plain.fo; });
+    Object.keys(pictures).forEach(function (s) { if (!sprites[s]) sprites[s] = StampDraw.sprite(pictures[s], s, css.kind[StampDraw.kindOf(s)].plain.fill); });
+    stampsStale = true; frame();
+  }
+
+  // ---- saving
+  var busy = false, NEEDS = 2;   // see SERVER in tools/overworld_tool.js
+  var OLD_TOOLS = "The planning tools window was started before the last update. Close it, start run-planning-tools.bat again, then press Save here: nothing on this page is lost.";
+  function tell(text, bad) { $("result").textContent = text; $("result").className = bad ? "bad" : ""; if (text) $("side").scrollTop = 0; }
+  function took(d) { D = d; matchUp(); base = plain(state()); baseNodes = JSON.parse(JSON.stringify(D.nodes)); }
+  function save() {
+    if (pen) finish(false);
+    if (busy || !isDirty()) return;
+    if (D.server !== NEEDS) { api("/api/overworld").then(function (d) { D.server = d.server; if (D.server === NEEDS) save(); else tell(OLD_TOOLS, true); }).catch(function (e) { tell(e.message, true); }); return; }
+    busy = true; marks(); tell("Saving and checking the map…");
+    var tiles = {}; Object.keys(D.nodes).forEach(function (id) { var n = D.nodes[id]; tiles[id] = { name: n.name.trim(), kind: n.kind, x: n.x, y: n.y, territory: n.territory, danger: n.danger }; });
+    var sent = state();
+    api("/api/overworld/save", { version: D.version, tiles: tiles, edges: D.edges, stamps: D.stamps, stampsVersion: D.stampsVersion, water: D.water, sea: D.sea, waterVersion: D.waterVersion, removed: Object.keys(baseNodes).filter(function (id) { return !has(id); }) }).then(function (r) {
+      return api("/api/overworld").then(function (d) {
+        var now = state(); took(d); if (now !== sent) { var o = JSON.parse(now); D.nodes = o.nodes; D.edges = o.edges; D.stamps = o.stamps; D.water = o.water; D.sea = o.sea; } wetChanged();   // something was changed while it saved: keep it
+        tell(r.done.length ? "Saved.\n" + r.done.join("\n") + (r.fresh.length ? "\n\nStill to do for " + r.fresh.join(", ") + ": its text and its picture." : "") : "Nothing had changed.");
+      });
+    }).catch(function (e) { tell(e.message, true); }).then(function () { busy = false; if (sel && sel !== "=sea" && !has(sel) && !edge(sel) && !waterOf(sel) && !stampOf(sel)) sel = null; marks(); panelFor(); frame(); });
+  }
+  $("save").onclick = save;
+
+  function row(key, name, title, color) {
+    var d = document.createElement("div"); d.className = "layer" + (hidden[key] ? " off" : "");
+    d.innerHTML = '<input type="checkbox" aria-label="Show ' + esc(name) + '"' + (hidden[key] ? "" : " checked") + ">" + (color ? '<span class="sw" style="background:' + esc(color) + '"></span>' : "") + '<button title="' + esc(title) + '">' + esc(name) + "</button>";
+    var box = d.querySelector("input");
+    box.onchange = function () { if (box.checked) delete hidden[key]; else hidden[key] = 1; d.classList.toggle("off", !box.checked); remember(); carried = null; if (key === "#stamps" || key === "#water") stampsStale = true; if (key.charAt(0) === "#") frame(); else redraw(); };
+    return d;
+  }
+  function panel() {
+    LIVE.forEach(function (l) { var d = row("#" + l[0], l[1], "Show or hide"); d.querySelector("button").onclick = function () { d.querySelector("input").click(); }; $("live").appendChild(d); });
+    // the last layer drawn lies on top, so it is listed first
+    layers.slice().reverse().forEach(function (L) { var s = css.kind[L.kind].plain, d = row(L.id, L.name, L.kind + ": click to go to it", s.fill !== "none" ? s.fill : s.stroke); d.querySelector("button").onclick = function () { fitBox(L.box, 40); }; $("layers").appendChild(d); });
+  }
+
+  // ---- stamps
+  function say(text, bad) { $("stampMsg").textContent = text; $("stampMsg").className = bad ? "bad" : "dim"; }
+  function loadStamps() {
+    return api("/api/overworld/stamps").then(function (groups) {
+      var was = $("grp").value;
+      $("grp").innerHTML = groups.map(function (g) { return "<option>" + esc(g.group) + "</option>"; }).join("") + '<option value="+">New group…</option>';
+      if (was && was !== "+" && groups.some(function (g) { return g.group === was; })) $("grp").value = was;
+      $("stamps").innerHTML = groups.map(function (g) {
+        return "<h4>" + esc(g.group) + '</h4><div class="stamps">' + g.stamps.map(function (s) {
+          return '<figure class="stamp" data-s="' + esc(g.group + "/" + s) + '" title="' + esc(s) + '"><img alt="' + esc(s) + '" draggable="false" src="/overworld/stamp?group=' + encodeURIComponent(g.group) + "&amp;name=" + encodeURIComponent(s) + '"><figcaption>' + esc(s) + "</figcaption></figure>";
+        }).join("") + "</div>";
+      }).join("");
+      var all = []; groups.forEach(function (g) { g.stamps.forEach(function (s) { all.push(g.group + "/" + s); }); });
+      brush.picks = brush.picks.filter(function (s) { return all.indexOf(s) >= 0; }); showPicks();
+      return Promise.all(all.filter(function (s) { return !pictures[s]; }).map(function (s) {
+        var im = new Image(), a = s.split("/"); im.src = "/overworld/stamp?group=" + encodeURIComponent(a[0]) + "&name=" + encodeURIComponent(a[1]);
+        return im.decode().then(function () {
+          pictures[s] = im; if (!isStrip(s)) return;
+          return fetch(im.src).then(function (r) { return r.text(); }).then(function (t) { patterns[s] = WaterDraw.pattern(t); bent.clear(); });
+        }).catch( function () { say(a[1] + " is not a picture the browser can draw.", true); });
+      })).then(function () {
+        brush.picks = brush.picks.filter(function (s) { return !isStrip(s); }); if (!patterns[brush.waves]) brush.waves = Object.keys(patterns).sort()[0] || ""; showPicks(); makeSprites();
+      });
+    });
+  }
+  function addFiles(files) {
+    files = Array.prototype.slice.call(files); if (!files.length) return;
+    var group = $("grp").value;
+    if (group === "+") { group = (prompt("Name of the new group:") || "").trim(); if (!group) return; }
+    var bad = [], ok = 0;
+    files.reduce(function (p, f) {
+      return p.then(function () { return f.text(); }).then(function (t) { return api("/api/overworld/stamp", { group: group, name: f.name.replace(/\.svg$/i, "").trim(), svg: t }); }).then(function () { ok++; }, function (e) { bad.push(e.message); });
+    }, Promise.resolve()).then(loadStamps).then(function () { if (ok) $("grp").value = group; say((ok ? ok + " added to " + group + ". " : "") + bad.join("; "), bad.length); });
+  }
+  $("add").onclick = function () { $("pick").click(); };
+  $("pick").onchange = function () { addFiles($("pick").files); $("pick").value = ""; };
+  $("openDir").onclick = function () { api("/api/overworld/open-stamps", {}).catch(function (e) { say(e.message, true); }); };
+  window.addEventListener("dragover", function (e) { e.preventDefault(); $("side").classList.toggle("drop", $("side").contains(e.target)); });
+  window.addEventListener("dragleave", function (e) { if (!e.relatedTarget) $("side").classList.remove("drop"); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); $("side").classList.remove("drop"); if ($("side").contains(e.target)) addFiles(e.dataTransfer.files); });
+  window.addEventListener("focus", function () { loadStamps().catch(function () {}); });   // files dropped into the folder show on coming back
+
+  // ---- start
+  function text(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ": " + r.status); return r.text(); }); }
+  loadStamps().catch(function (e) { say(e.message, true); });
+  Promise.all([api("/api/overworld"), text("/overworld/worldmap"), text("/game/overworldmap.css")]).then(function (r) {
+    took(r[0]); layers = readLayers(r[1]);
+    var by = {}; oldCoast.forEach(function (p) { (by[p.layer] = by[p.layer] || []).push(p); }); oldCoast = [].concat.apply([], Object.keys(by).map(function (id) { return WaterDraw.chain(by[id]).map(function (p) { p.layer = id; return p; }); })); took(D);   // again, now that the Inkscape coast is known
+    css = probeStyles(r[2], KINDS, D.kinds);
+    $("newKind").innerHTML = options(D.kinds, "village");
+    makeSprites(); size(); panel(); setMode("move"); marks(); select(null);
+    if (saved.view && isFinite(saved.view.k)) { view = saved.view; redraw(); } else { view = { x: 0, y: 0, k: 1 }; fitTiles(); redraw(); }
+    $("busy").textContent = ""; if (D.server !== NEEDS) tell(OLD_TOOLS, true);
+  }).catch(function (e) { $("busy").textContent = "The map did not load: " + e.message; });
+  window.OWT = { data: function () { return D; }, ground: groundAt, crowding: crowding, screen: function (id) { var n = D.nodes[id], r = cv.getBoundingClientRect(); return [r.left + W / 2 + (n.x * D.unit - view.x) * view.k, r.top + H / 2 + (n.y * D.unit - view.y) * view.k]; }, layers: function () { return layers; }, view: function () { return view; }, redraw: redraw };   // for probes
+})();
+</script>
+</body>
+</html>

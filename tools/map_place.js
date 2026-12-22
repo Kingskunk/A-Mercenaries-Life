@@ -159,6 +159,15 @@ fs.readdirSync(ART_DIR).filter((f) => f.endsWith(".svg") && f.charAt(0) !== "_")
   });
 });
 
+// the rivers, lakes and coasts drawn in the Overworld tab, and its stamped mountains (each as a plain triangle, near enough to say a spot is on one)
+{
+  const at = (f) => path.join(ART_DIR, f), WD = require("./overworld_water_draw.js"), f1 = (v) => v.toFixed(1);
+  if (fs.existsSync(at("water.json"))) WD.read(fs.readFileSync(at("water.json"), "utf8")).forEach((s) => WD.parts(s).forEach((q) => shapes.push({ key: "drawn-" + s.k, name: "drawn " + s.k, kind: q.kind, d: WD.path(s), t: "", ridge: false, isle: s.k === "coast" && s.c, bottom: WD.bounds(s)[3] })));
+  if (fs.existsSync(at("stamps.json"))) JSON.parse(fs.readFileSync(at("stamps.json"), "utf8")).stamps.filter((t) => /^mountains\//i.test(t[0])).forEach((t) => {
+    shapes.push({ key: "stamped-mountain", name: "stamped mountain", kind: "range", d: "M" + f1(t[1] - t[3] * 0.9 * (t[6] || 1)) + "," + t[2] + " L" + t[1] + "," + f1(t[2] - t[3]) + " L" + f1(t[1] + t[3] * 0.9 * (t[6] || 1)) + "," + t[2] + " Z", t: t[5] ? "rotate(" + t[5] + " " + t[1] + " " + t[2] + ")" : "", ridge: false });
+  });
+}
+
 // ---------------------------------------------------------------- the sheet
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const f2 = (v) => Math.round(v * 100) / 100;
@@ -258,7 +267,8 @@ async function withChrome(fn) {
 // is from the nearest ink, by testing rings of points round it (RINGS, map units). That gives "on the drawing", "among it" and "at its foot".
 // THE SEA is not a shape either: the coast is a drawn line ("The Greymarshes", kind coast) with paper on both sides. The side is found by walking due south from the
 // pin and counting how many times the walk crosses that line: an odd number is the land side, none or two is the sea. That holds for both coasts drawn today (the long
-// southern one, and the north-eastern one that a walk south from the sea above it crosses before the southern one).
+// southern one, and the north-eastern one that a walk south from the sea above it crosses before the southern one). A coast drawn in the Overworld tab counts the same way;
+// one that closes on itself is an island, and inside it is land.
 const RINGS = [0, 0.06, 0.12, 0.2, 0.35];
 const HIT_JS = function (shapes, pins, UNIT, RINGS, seaBottom) {
   const NS = "http://www.w3.org/2000/svg";
@@ -282,12 +292,13 @@ const HIT_JS = function (shapes, pins, UNIT, RINGS, seaBottom) {
       if (d >= 0) dist.push([i, d]);
     });
     let crossings = 0, was = false;
-    const coast = els.filter((e, i) => shapes[i].key === "the-greymarshes");
+    const coast = els.filter((e, i) => shapes[i].key === "the-greymarshes" || shapes[i].key === "drawn-coast" && !shapes[i].isle);
+    const spot = svg.createSVGPoint(); spot.x = cx; spot.y = cy; const isle = els.some((e, i) => shapes[i].isle && e.el.isPointInFill(spot));
     if (coast.length) {
       was = coast.some((e) => test(e, cx, cy));
       for (let y = cy + 1; y <= seaBottom; y += 1) { const now = coast.some((e) => test(e, cx, y)); if (now && !was) crossings++; was = now; }
     }
-    return { dist, sea: coast.length > 0 && crossings % 2 === 0 };
+    return { dist, sea: !isle && coast.length > 0 && crossings % 2 === 0 };
   });
 };
 
@@ -348,8 +359,8 @@ function spacingOf(p) {
     await send("Page.navigate", { url: "file:///" + page.replace(/\\/g, "/") });
     await sleep(500);
     if (pins.length) {
-      const coastArt = global.OVERWORLD_ART["the-greymarshes"], seaBottom = coastArt ? coastArt.bbox[3] + 10 : 0;
-      const shapeArg = JSON.stringify(shapes.map((sh) => ({ d: sh.d, t: sh.t, kind: sh.kind, ridge: sh.ridge, key: sh.key })));
+      const coastArt = global.OVERWORLD_ART["the-greymarshes"], seaBottom = Math.max(coastArt ? coastArt.bbox[3] + 10 : 0, ...shapes.filter((sh) => sh.key === "drawn-coast").map((sh) => sh.bottom + 10));
+      const shapeArg = JSON.stringify(shapes.map((sh) => ({ d: sh.d, t: sh.t, kind: sh.kind, ridge: sh.ridge, key: sh.key, isle: sh.isle })));
       const terrain = (list) => evaluate("(" + HIT_JS.toString() + ")(" + shapeArg + "," + JSON.stringify(list.map((q) => ({ x: q.x, y: q.y }))) + "," + UNIT + "," + JSON.stringify(RINGS) + "," + seaBottom + ")");
       // The ground a spur road crosses, sampled every 0.06 units: a road over a mountain drawing, across a lake or out to sea is a hard problem (rivers are fords: fine).
       const spurGround = async (q) => {

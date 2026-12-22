@@ -1,6 +1,6 @@
 # Story Board Format
 
-Story boards live in `Resources & Quest/boards/<name>.json` and are viewed/edited at `/boards` (`run-story-boards.bat`, powered by `tools/story_boards.html`).
+Story boards live in `Resources & Quest/boards/<name>.json` and are viewed/edited at `/boards` (`run-planning-tools.bat`, powered by `tools/story_boards.html`).
 
 ## Top-level JSON
 

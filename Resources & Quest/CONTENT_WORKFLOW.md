@@ -213,7 +213,7 @@ Read first: `QUEST_DESIGN_RULES.md`, "Settlements Outside Port Valen: Scale, Tem
 ### 2.2 The map tile
 
 1. Pick the spot with `node tools/map_place.js --region=reach|vale|all` (or `--around=<tile>`), `--try="Name=x,y@tile:kind ..."`. It saves a picture of the region with the art, every tile and road, a coordinate grid and your numbered pins, drawn at the map panel's own size, and reports each pin: BLOCKED (at sea, in water, on a mountain drawing), CHECK (on the coastline or a river line, or a spacing problem) or OK, with the ground it sits on and the nearest tiles in miles at the local scale. Spacing problems: a name or token covering a neighbour's, a road under its token, or its spur road too short to see, crossing a road, or crossing mountains or water. `--find` moves each pin to the nearest spot that passes. Keep names short, and put a site beside or above the tile its road runs to. Its header has the details.
-2. Draw the tile and its roads in the "places" layer of `web/mygame/overworld-art/worldmap.svg`, then run `node tools/gen_overworld_places.js`, or write the tile into `overworld-data.js` by hand at the spot `map_place.js` passed. The places tool's header explains the drawing rules; it takes the settlement kinds and the wild ones (hills, forest, woodroad).
+2. Place the tile and its roads in the Overworld tab (`run-planning-tools.bat`; the designer can do it by hand) and press Save, or write the tile into `overworld-data.js` by hand at the spot `map_place.js` passed. The Inkscape "places" layer and `gen_overworld_places.js` are retired.
 3. Before showing the designer, show the `map_place.js` picture with the new tile on it.
 4. Fill in the tile's entry in `web/mygame/overworld-data.js`: `name`, `kind`, `territory`, `danger`, `climate`, `walk`, `info`, `here`.
 5. Add the settlement to `DISTRICT_ZONE` in the same file when it is outside the default weather zone.
@@ -310,7 +310,7 @@ The example is The Short Purse (`port_valen/black_oath/black_oath_short_purse.tx
 
 For anything larger than a street task, write the prose and choices into a plan file and get it approved before building.
 
-Plan it on a story board (`Resources & Quest/boards/<name>.json`, at `/boards` from `run-story-boards.bat`): a card per beat, a thread per choice. To try the pages before building, put the prose and choices in a ` ```play ` block in the plan .md, or press "Start a draft from this board", and play it with the board's ▶ Play draft button. Search `GAMEPLAY_MECHANICS_RULES.md` for "Planning tools" for the format and what each button does.
+Plan it on a story board (`Resources & Quest/boards/<name>.json`, at `/boards` from `run-planning-tools.bat`): a card per beat, a thread per choice. To try the pages before building, put the prose and choices in a ` ```play ` block in the plan .md, or press "Start a draft from this board", and play it with the board's ▶ Play draft button. Search `GAMEPLAY_MECHANICS_RULES.md` for "Planning tools" for the format and what each button does.
 
 Read first, in `QUEST_DESIGN_RULES.md`: "Organic Discovery & Table-Facing Delivery", "Choice Architecture: Branch-and-Bottleneck", and "Fights Are a Consequence of a Failed Roll, Not a Given"; and in `GAMEPLAY_MECHANICS_RULES.md`: "ChoiceScript Code Discipline & State Hygiene".
 

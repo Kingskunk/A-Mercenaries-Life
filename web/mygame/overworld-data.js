@@ -945,8 +945,8 @@
     ["nw", "ww", 5, "track"],
     ["ww", "rg", 6, "track"],
     ["rg", "wv", 7, "track"],
-    // House Gault's wider peerage (WESTERN_VALE_NOBILITY_PLAN.md, 2026-11-12): Dunmow, Harwick, Hartwell and their eight villages, now drawn (not hand-typed) in the "places" layer
-    // of web/mygame/overworld-art/worldmap.svg -- see tools/gen_overworld_places.js. Do not hand-edit the block below; draw the road in Inkscape and run that script instead.
+    // House Gault's wider peerage (WESTERN_VALE_NOBILITY_PLAN.md, 2026-11-12): Dunmow, Harwick, Hartwell and their eight villages, first drawn in Inkscape.
+    // Every tile and road in this file is now edited in the Overworld tab of the planning tools (tools/overworld_tool.js), or by hand; the GEN marks below are left from the retired script.
     // GEN:BEGIN places
     ["bm", "rn1", 6],
     ["rn1", "fn", 7],

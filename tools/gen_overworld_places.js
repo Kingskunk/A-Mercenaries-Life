@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 /*
+ * RETIRED 2026-12-22. Tiles and roads are now placed in the Overworld tab of the planning tools (run-planning-tools.bat; tools/overworld_tool.js), which writes overworld-data.js
+ * itself. The "places" layer is no longer kept up, so this script would put old positions and roads back; it refuses to write unless given --force.
+ *
  * gen_overworld_places.js -- lets you create, move, connect and disconnect overworld map tiles by drawing in Inkscape, the same way
  * gen_overworld_art.js already lets you draw mountains and forests. Reads the "places" layer of web/mygame/overworld-art/worldmap.svg
  * and writes the positions and roads it finds into web/mygame/overworld-data.js.
@@ -51,6 +54,7 @@ const SNAP = 0.18; // map units a line's end may sit from a circle's centre and 
 
 const checkOnly = process.argv.includes("--check");
 const doGuide = process.argv.includes("--guide");
+if (!checkOnly && !process.argv.includes("--force")) { console.error("gen_overworld_places is retired: use the Overworld tab (run-planning-tools.bat). Its layer is out of date and would undo newer changes. --force runs it anyway."); process.exit(1); }
 let bad = 0;
 function fail(msg) { console.error("  PROBLEM: " + msg); bad++; }
 
