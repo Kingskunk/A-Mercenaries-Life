@@ -810,6 +810,10 @@ Silver plate and other people's papers fill the cabinets along the walls, and th
 
     [b]Quest complete: The Second Road[/b]
 *choice
+  *comment Marlow's Amulet: only once The Second Road is complete and both barrow doors stand open, so nothing needs the amulet any more.
+  *if ((((sp_research_day > 0) and has_factors_amulet) and (ab_x3_open and dab_r3_door_open)) and (not(ma_told)))
+    # Ask him what else he's found in Severin's papers. [~15 min]
+      *goto sp_marlow
   *if ((sp_card) and (not(sp_card_shown)))
     # Show him the card from Anneth's workbox. [~30 min]
       *goto sp_card_scene
@@ -1116,6 +1120,70 @@ You read the bottom of the card again. "'Then the same again,'" you say. "They w
     *goto sp_shop_menu
 
 *comment ====================================================================================
+*comment MARLOW'S AMULET (draft: Resources & Quest/drafts/marlows_amulet.md). Simeon has his copy and both doors are open, so the amulet can go home. The rest is timbermouth/marlows_amulet.txt.
+*comment Rook's crew, the green journal and Clara can all be missed, so the line in Severin's accounts is how every player learns whose it is. Turning him down leaves the button on the menu.
+*comment ====================================================================================
+
+*label sp_marlow
+*set minutes_to_pass 15
+*set time_advance_call_id "sp_marlow"
+*gosub sp_advance
+"Is there anything else in Severin's papers?" you ask.
+
+"One thing. It isn't about the Court." Simeon slides a page of accounts across to you and puts his finger under a line near the bottom. [i]Rook's men, for the piece from Marlow's storeroom, Timbermouth. 4 marks.[/i]
+
+*if (tm_amulet_foreshadowed)
+  "I know the place," you say. "It's the general store. His sister showed me the empty stand. They never found out who took it."
+
+*elseif (tm_marlow_seen)
+  "I know the place," you say. "It's the general store. He never told me he'd been robbed."
+
+*elseif ((ab_overheard) or (ab_office_journal))
+  "Marlow," you say. "@{ab_overheard Rook's crew talked about robbing him|Severin's journal had that name in it}. I didn't know where to look for him."
+
+*else
+  "The piece," you say. You get the amulet out and look at it. "This? He had it stolen?"
+
+  "From a storeroom," says Simeon. "I'd always thought he dug it up somewhere."
+
+Simeon nods at the amulet. "I've got my copy of the writing, and you've opened both of those doors. I can't think of anything else we need it for."
+
+"So it ought to go home."
+
+"I think so. Somebody's been missing that." He takes the page back. "I'd go myself, but it's two days on the road, and I've got eleven boxes to read."
+
+*choice
+  # "I'll take it back to him."
+    *goto sp_marlow_yes
+  # "What if somebody steals it again?"
+    "What if somebody steals it again?" you ask. "I'd be handing him the same trouble he had before."
+
+    "It's a key, and the doors are open. Nobody has to steal it now. They could just walk in." Simeon thinks about that, and he doesn't look very happy about it. "Marlow will be all right, anyway."
+
+    *choice
+      # "Then I'll take it back to him."
+        *goto sp_marlow_yes
+      # "Let me hang on to it a bit longer."
+        *goto sp_marlow_no
+  # "I'm not ready to give it up yet."
+    *goto sp_marlow_no
+
+*label sp_marlow_no
+"I went through a lot to get this," you tell him. "Let me hang on to it for now."
+
+"It's up to you." Simeon puts the page away in the drawer. "He's been without it this long. Another week won't hurt him."
+
+*goto sp_shop_menu
+
+*label sp_marlow_yes
+*set ma_told true
+"I'll take it back to him," you say. "What do I tell him about it?"
+
+"That you got it off a thief. It's true, and he'll sleep better." Simeon picks the amulet up in his sleeve for one last look, and then he gives it back to you.
+
+*goto sp_shop_menu
+
+*comment ====================================================================================
 *comment DEV FLAG RESET (called by dev_hub.txt)
 *comment ====================================================================================
 
@@ -1143,6 +1211,9 @@ You read the bottom of the card again. "'Then the same again,'" you say. "They w
 *set sp_s_asked_for false
 *set sp_s_asked_wrong false
 *set sp_s_asked_lyra false
+*set ma_told false
+*set ma_day 0
+*set ma_gift ""
 *return
 
 *comment replay-ok: refresh_quests_finished rebuilds the total from permanent completion flags.

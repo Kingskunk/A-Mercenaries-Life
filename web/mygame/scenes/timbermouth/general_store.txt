@@ -62,6 +62,11 @@ A deep shop with a plank floor stands beside the Market's yard gate, under a boa
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
 *set wait_ok_page page_id
 *choice
+  *comment Marlow's Amulet: Simeon has said whose it is (port_valen/simeon_penn.txt sp_marlow).
+  *if (((ma_told) and (ma_day = 0)) and (has_factors_amulet))
+    # Put the amulet down in front of Marlow. [~20 min]
+      *set shop_open ""
+      *goto_scene timbermouth/marlows_amulet ma_store
   # Look over the shelves.
     *goto tm_store_stock
   *if (tm_ll_stage = 1)
@@ -72,7 +77,7 @@ A deep shop with a plank floor stands beside the Market's yard gate, under a boa
     # Say hello to the young woman sorting the shelves.
       *set shop_open ""
       *goto_scene timbermouth/lovely_letter tm_ll_clara_talk
-  *elseif ((tm_ll_finished) and (not(tm_amulet_foreshadowed)))
+  *elseif (((tm_ll_finished) and (not(tm_amulet_foreshadowed))) and (ma_day = 0))
     # Check in with Clara Marlow beside the shelves.
       *set shop_open ""
       *goto_scene timbermouth/lovely_letter tm_ll_clara_after

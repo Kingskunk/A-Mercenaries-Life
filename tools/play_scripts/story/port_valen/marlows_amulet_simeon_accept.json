@@ -1,0 +1,65 @@
+{
+  "_why": "Nothing known about Marlow: Simeon names him, the player asks about another theft and agrees. The button is gone afterwards.",
+  "scene": "port_valen/simeon_penn",
+  "label": "sp_shop",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 26,
+    "sp_home_day": 21,
+    "sp_research_day": 31,
+    "current_district": "middle_ward",
+    "mw_lantern_seen": true,
+    "vane_independent_operative": true,
+    "clock_hour": 9,
+    "clock_minute": 0,
+    "clock_time": "09:00",
+    "time_period": "Morning",
+    "sp_shop_seen": true,
+    "sp_walls_told": "read",
+    "dab_murals": "read",
+    "dab_r5_stones": true,
+    "sp_stones_told": true,
+    "sp_card": true,
+    "sp_card_shown": true,
+    "has_factors_amulet": true,
+    "ab_x3_open": true,
+    "dab_r3_door_open": true
+  },
+  "steps": [
+    {
+      "pick": "what else he's found"
+    },
+    {
+      "pick": "somebody steals it again"
+    },
+    {
+      "pick": "Then I'll take it back"
+    }
+  ],
+  "watch": [
+    "ma_told",
+    "has_factors_amulet",
+    "clock_time"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "ma_told": true,
+      "has_factors_amulet": true,
+      "clock_time": "09:15"
+    },
+    "text": [
+      "He had it stolen?",
+      "They could just walk in"
+    ],
+    "absent": [
+      "showed me the empty stand"
+    ]
+  }
+}

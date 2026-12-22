@@ -1232,6 +1232,17 @@
       active: function (s) { return Number(s.sp_home_day) > 0 && !(Number(s.sp_research_day) > 0); }
     },
     {
+      id: "marlows_amulet", title: "Marlow's Amulet",
+      giver: "Simeon Penn", place: "Timbermouth",
+      goal: "Take the amulet back to Marlow at the general store in Timbermouth, between morning and dusk on a working day.",
+      clues: function (s) {
+        var c = ["Severin's accounts show he paid Rook's men to take the amulet from Marlow's storeroom."];
+        if (truthy(s.tm_amulet_foreshadowed)) c.push("Clara Marlow showed you the empty stand in the shop. They never found out who took it.");
+        return c;
+      },
+      active: function (s) { return truthy(s.ma_told) && !(Number(s.ma_day) > 0); }
+    },
+    {
       id: "three_crowns", title: "Three Crowns",
       giver: "Lyra",
       place: function (s) {

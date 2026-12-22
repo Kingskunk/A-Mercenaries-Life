@@ -115,7 +115,7 @@
 * Talia and Maren, from the curing sheds, have reason to hate him.
 
 ### Open questions
-* **The amulet:** what it really is (not now).
+* **The amulet:** closed (the designer, 2026-12-21). It goes home to the Marlows of Timbermouth and isn't needed again. See `drafts/marlows_amulet.md`.
 * **The old supply:** where it was (a mystery to connect later).
 * **The assassin:** where in Port Valen he works. His name is **Grell** (built 2026-12-06: Severin's accounts in the Factor's Office read "Grell, the spinner matter, settled. 3 crowns."; the flag is `ab_office_papers`). A first name is still open.
 
@@ -124,6 +124,7 @@
 * **What he learns:** the amulet opens one door, and something else in it is fading. He can't read the writing, because too much is worn away. He needs the same letters whole, which is what the mural room in the Deep Ashstone Barrow is for.
 * **The shrine is supporting evidence** (the designer, 2026-12-14). A player who read it tells Simeon about Azhmerel, and that the shrine's square letters are nothing like the amulet's. How the two fit together waits for the Deep Ashstone Barrow.
 * **The player holds on to the amulet** for the way down. It opens the arched doors at the end of the Twin Crypt (`ab_x3_open`, built 2026-12-14), whether or not Simeon has seen it, and they stay open. They lead to the Deep Ashstone Barrow (`ruins/deep_ashstone_barrow.txt`, once plotted as River Vault): its X1 and first room are built, and the rest waits for the designer's notes.
+* **The amulet goes home (built 2026-12-21, `sp_marlow` and `timbermouth/marlows_amulet.txt`).** Once The Second Road is complete, Simeon finds Marlow's name in Severin's accounts and the player takes it back. It had been in the family for generations. The Longshade trapper was Jonas's lie to Clara.
 * **Simeon goes home** the next day (`sp_home_day`). His shop is a place off Lantern Lane, open by day, with three jobs to help with and a daily pot of tea. A friend he won't name looks after it: **who that is belongs to the designer.**
 * **The mural room is built** (2026-12-14, the Carved Hall, `dab_r3` in `ruins/deep_ashstone_barrow.txt`). The pictures are carved into the stone itself, with no paint (the designer, 2026-12-14), and they tell the story of the Via Secunda to anyone who studies them (`dab_murals` "seen"): necromancers who served Azhmerel, neither good nor evil, founded after a necromancer almost destroyed the empire, who then hunted every rogue of his kind (the designer's story). Their name and rules come only from reading the hieroglyphs with Comprehend Languages (`dab_murals` "read"). The writing is the amulet's own, whole, and the player can copy it for Simeon (`dab_murals_copied`). Simeon's answers are built in `port_valen/simeon_penn.txt` (`sp_walls_`, draft `drafts/simeon_and_the_carved_walls.md`); one last mural deeper down, in Room 5 (below), holds what he still needs. A player who cleared the barrow before Lyra's quest gets two extra beats in part 1 (`drafts/simeon_barrow_came_first.md`).
 * **Held back for the Ritual scene:** that the order was later wiped out, the age of the amulet, and the Circle of Rebirth (board `getting_the_amlet_to_unlock_the_door_in_the_deep_ashstone_barrow.json`).

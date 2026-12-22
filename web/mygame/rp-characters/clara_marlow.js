@@ -69,7 +69,17 @@
           lines.push("- " + p + " brought Callum Mercer's forged letter straight to the store and told her honestly that Callum wrote it in looped Split Pine slate ink to smear Loran (mocking Timbermouth folk as loud mud-boots and calling her dull as sawdust).");
           lines.push("- Clara rolled her eyes at Callum and was ready to walk out with Loran after closing, until " + p + " talked her into skipping both suitors. She gave " + p + " a standing invitation to slip up the side stair behind the store whenever " + p + " is in town after dark (or at Hallowday dusk) for quiet company, food, and more behind barred shutters.");
         }
-        if (truthy(s.tm_amulet_foreshadowed)) {
+        if (Number(s.ma_day) > 0) {
+          // Marlow's Amulet (timbermouth/marlows_amulet.txt), dated from the day it came home.
+          lines.push("- The stolen amulet is back" + formatHowLongAgo(s.campaign_day, s.ma_day) + ": " + p + " walked into the store and put it on the counter in front of Jonas and Clara. It is a heavy disc of dark metal, always cold, its face cut with worn rings of small marks. A thief had paid to have it taken from the back storeroom, and " + p + " said he is dead now."
+            + (truthy(s.tm_amulet_foreshadowed) ? " Clara had told " + p + " about the theft before that, and had said a Longshade trapper bartered it in, because she believed it." : ""));
+          lines.push("- That day Jonas owned up that there never was a trapper. The amulet was their father Abel's, from his mother and her mother before her, in the family for generations; their grandmother said it was given to them, and nobody remembers who by or what for. It had been in a box under Jonas's bed since Abel died. He put it on the stand to find a buyer, so he could pay for Clara's carrier's post, and made the trapper up because he knew she would tell him not to sell. Clara was cross and touched at once.");
+          lines.push("- Jonas put it over Clara's head and said it was hers now. She tucked it inside her collar and yelped at how cold it was. It came back on a waxed cord; the old chain is gone.");
+          lines.push(s.ma_gift === "refused"
+            ? "- " + p + " would not take anything for bringing it back."
+            : "- As thanks, Jonas gave " + p + " a hooded lantern, lamp oil and three parcels of trail food, and told Clara to write down nothing for it, which she had never heard him say before.");
+          lines.push("- She does not know what the amulet was for, what the thief wanted it for, or where " + p + " found it, unless " + p + " tells her.");
+        } else if (truthy(s.tm_amulet_foreshadowed)) {
           lines.push("- Clara also quietly showed " + p + " the empty velvet-lined stand above the top shelf: someone slipped their back storeroom latch two nights before and took only a heavy amulet with three worn rings cut into its face, bartered by a Longshade trapper (leaving the coin tin and shelves untouched), and Marlow refuses to pay Factor's Hall guards to chase a curio into the woods.");
         }
         lines.push("- What Clara does NOT know (unless " + p + " tells her): whether " + p + " shook down either suitor for coin beforehand, or what Loran and Callum said back at the bench or the Split Pine afterward.");
@@ -252,7 +262,9 @@
       sceneKnowledge: function (s) {
         var N = s.name || "the player";
         var told = [
-          "Marlow still refuses to hire Factor's Hall guards over the missing amulet from the back storeroom",
+          Number(s.ma_day) > 0
+            ? "Jonas has owned up that he invented the trapper who sold him the amulet, and she still teases him about it"
+            : "Marlow still refuses to hire Factor's Hall guards over the missing amulet from the back storeroom",
           "Loran still pretends to inspect axe handles across the square without looking at the store window",
           "she keeps a running mental ledger of every wagoner who tries to short-weigh salt or lamp oil at the counter"
         ];

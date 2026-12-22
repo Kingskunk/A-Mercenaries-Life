@@ -601,9 +601,13 @@
       link: ["Jonas Marlow", "Marlow"],
       tags: ["Timbermouth"], aliases: ["Jonas", "storekeeper", "shopkeeper"],
       unlock: "tm_marlow_seen",
-      body: [
-        "Jonas Marlow is a lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
-      ],
+      body: function (s) {
+        var out = [
+          "Jonas Marlow is a lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
+        ];
+        if (Number(s.ma_day) > 0) out.push("The amulet stolen from his storeroom had been in his family for generations. He'd told his sister it came from a trapper, because he meant to sell it to pay for the business she wants to start. You brought it back to him.");
+        return out;
+      },
       see: ["timbermouth", "clara_marlow"]
     },
 
@@ -629,7 +633,9 @@
         } else if (s.tm_ll_ending === "bluff_failed") {
           out.push("She spotted the forged hand on sight and sent you packing from the counter, wanting no part of either suitor's schemes.");
         }
-        if (truthy(s.tm_amulet_foreshadowed)) {
+        if (Number(s.ma_day) > 0) {
+          out.push("You brought back the amulet that was stolen from the store. It was her father's, and his family's for generations before him. Her brother [[marlow|Jonas]] put it over her head and told her it was hers.");
+        } else if (truthy(s.tm_amulet_foreshadowed)) {
           out.push("She quietly mentioned that someone slipped Marlow's back storeroom latch and took only an old amulet bartered in by a Longshade trapper, a heavy piece with three worn rings cut into its face.");
         }
         return out;

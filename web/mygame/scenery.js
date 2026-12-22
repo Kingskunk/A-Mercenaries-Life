@@ -188,6 +188,7 @@
     "alderford/factors_hall": "shared_factors_hall",
     "timbermouth/factors_hall": "shared_factors_hall",
     "timbermouth/lovely_letter": "timbermouth",
+    "timbermouth/marlows_amulet": "generic_trade_shop_open",   // Marlow's General Store, as its counter page shows
     "alderford/redvein/gather_house": "generic_village_gathering_hall",
     "port_valen/marlcross/cross_hall": "generic_village_gathering_hall",
     "port_valen/marlcross/no_early_bird": "marlcross",

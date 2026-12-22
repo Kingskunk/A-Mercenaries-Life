@@ -1,0 +1,75 @@
+{
+  "_why": "Clara is a lover and told him about the theft. Turning the goods down gives Heroic Inspiration once.",
+  "scene": "timbermouth/general_store",
+  "label": "tm_store_front",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "time": "Morning",
+  "day": "Tideday",
+  "stats": {
+    "name": "Corin",
+    "current_district": "timbermouth",
+    "wx_zone": "reach",
+    "ow_pos": "tm",
+    "campaign_day": 29,
+    "settlement_event_last_day": 29,
+    "timbermouth_seen": true,
+    "tm_store_seen": true,
+    "tm_marlow_seen": true,
+    "has_factors_amulet": true,
+    "ma_told": true,
+    "met_tm_clara": true,
+    "tm_ll_stage": 5,
+    "tm_ll_finished": true,
+    "tm_ll_success": true,
+    "tm_ll_ending": "won_clara",
+    "tm_amulet_foreshadowed": true,
+    "cm_romance": true,
+    "heroic_inspiration": 0
+  },
+  "steps": [
+    {
+      "pick": "Put the amulet down"
+    },
+    {
+      "pick": "should have told her"
+    },
+    {
+      "pick": "I don't want anything"
+    }
+  ],
+  "watch": [
+    "ma_day",
+    "ma_gift",
+    "has_factors_amulet",
+    "met_tm_clara",
+    "has_hooded_lantern",
+    "has_lamp_oil",
+    "has_trail_rations",
+    "spare_trail_rations",
+    "heroic_inspiration",
+    "clock_time"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "ma_day": 29,
+      "ma_gift": "refused",
+      "has_factors_amulet": false,
+      "heroic_inspiration": 1
+    },
+    "text": [
+      "That's what I heard as well",
+      "I'm sorry, Clara",
+      "squeezes it hard"
+    ],
+    "absent": [
+      "This is my sister",
+      "Hooded Lantern |"
+    ]
+  }
+}
