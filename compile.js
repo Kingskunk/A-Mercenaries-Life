@@ -441,6 +441,7 @@ function compile(){
   verifyFileName("timbermouth/split_pine_inn.txt");
   verifyFileName("timbermouth/lovely_letter.txt");
   verifyFileName("timbermouth/marlows_amulet.txt");
+  verifyFileName("timbermouth/sound_ash.txt");
   verifyFileName("timbermouth/barleycross/barleycross.txt");
   verifyFileName("timbermouth/barleycross/green.txt");
   verifyFileName("timbermouth/barleycross/lane.txt");

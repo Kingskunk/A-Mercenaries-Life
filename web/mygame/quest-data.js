@@ -1232,6 +1232,30 @@
       active: function (s) { return Number(s.sp_home_day) > 0 && !(Number(s.sp_research_day) > 0); }
     },
     {
+      id: "sound_ash", title: "Sound Ash",
+      giver: "Imke Pruett", place: "Timbermouth",
+      goal: function (s) {
+        if (Number(s.tm_sa_stage) >= 2) {
+          if (s.tm_sa_tibbet === "alive") return "Take Tibbet back to the Split Pine and tell Imke Pruett what you found.";
+          return "Stop Tibbet's wagon on the hill out of town before the wheel breaks.";
+        }
+        return "Find out what broke Garth Pruett's wheel, then show Edda Roan the spoke. The Pruetts' room is only paid for three nights.";
+      },
+      clues: function (s) {
+        var c = ["Garth Pruett drove a freight wagon for Ludo Prosser. The back wheel broke and the wagon crushed his leg. The broken spoke has Roan's mark on it, and Edda Roan told Imke the wheel was sound."];
+        if (truthy(s.met_ludo_prosser)) c.push("Prosser says Garth rushed the oxen. He wasn't there to see it. If the wheel was bad, he owes Garth two gold crowns.");
+        if (truthy(s.tm_sa_clue_wheel)) c.push("The wheel's spokes are loose, and the broken one is damp in the middle. The wood wasn't dry when it was made.");
+        if (truthy(s.tm_sa_clue_garth)) c.push("Garth was walking his oxen up the first hill out of town with a full load. Nobody could have rushed them.");
+        if (truthy(s.tm_sa_clue_lane)) c.push(truthy(s.tm_sa_smith_told)
+          ? "The smith had to take the iron tires off Edda's last batch and fit them again, because the wood had shrunk."
+          : "Edda's dry ash is nearly used up, and a stack of this year's wood has gone from her shed.");
+        if (truthy(s.tm_sa_edda_told)) c.push("Edda sold the wheels knowing the wood was wet. Three sets are in her shed, and the last is on Tibbet's wagon.");
+        else if (truthy(s.tm_sa_late)) c.push("Edda threw you out. The smith says Tibbet's wagon has wheels from the same batch.");
+        return c;
+      },
+      active: function (s) { return Number(s.tm_sa_stage) >= 1 && s.tm_sa_ending === "none"; }
+    },
+    {
       id: "marlows_amulet", title: "Marlow's Amulet",
       giver: "Simeon Penn", place: "Timbermouth",
       goal: "Take the amulet back to Marlow at the general store in Timbermouth, between morning and dusk on a working day.",

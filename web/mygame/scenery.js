@@ -188,6 +188,7 @@
     "alderford/factors_hall": "shared_factors_hall",
     "timbermouth/factors_hall": "shared_factors_hall",
     "timbermouth/lovely_letter": "timbermouth",
+    "timbermouth/sound_ash": "generic_town_inn",
     "timbermouth/marlows_amulet": "generic_trade_shop_open",   // Marlow's General Store, as its counter page shows
     "alderford/redvein/gather_house": "generic_village_gathering_hall",
     "port_valen/marlcross/cross_hall": "generic_village_gathering_hall",
@@ -400,6 +401,7 @@
     function (s) { return s.sceneName === "Langston/barolo/false_mark" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The False Mark: market, yard, hall, Red Stave, the Langston road, the old wine barn and its cellar
     function (s) { return s.sceneName === "Langston/fallowmere/bell_in_the_beans" && s.scenery_subplace ? (s.scenery_subplace === "village_inn_hall" ? "fallowmere_grey_gander" : s.scenery_subplace) : undefined; }, // The Bell in the Beans visits the hall, inn and western strip
     function (s) { return s.sceneName === "harwick/caldby/hold_the_fold" && s.scenery_subplace ? s.scenery_subplace : undefined; },
+    function (s) { return s.sceneName === "timbermouth/sound_ash" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sound Ash: the Split Pine, the yard, the workshops lane, Roan's shop and the hill road
     function (s) { return s.sceneName === "harwick/addercombe/uncut_coat" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Uncut Coat: levy store, Stirrup, lane, Reeve's Hall and the split pine camp
     function (s) { return s.sceneName === "harwick/esthorpe/six_miles_east" && s.scenery_subplace ? (s.scenery_subplace === "village_inn_hall" ? "generic_village_inn" : s.scenery_subplace) : undefined; }, // Six Miles East visits the shearing barn, chalk plains, archery lodge, hall and inn
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_6" || s.sceneName === "Langston/wolves_of_langston_epilogue") && s.scenery_subplace ? (s.scenery_subplace === "pickled_hen_hall" ? "generic_town_inn" : s.scenery_subplace) : undefined; }, // Chapter 6 moves between the Hen's table, the mayor's office, the town square, the temple's crimson courtyard and rotunda, the undercroft and the werewolf's lair

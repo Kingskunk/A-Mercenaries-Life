@@ -28,6 +28,7 @@
 *if (not(tm_ok_works))
   *set shop_open ""
   *goto_scene timbermouth/timbermouth timbermouth
+*gosub_scene timbermouth/sound_ash sa_clock
 *temp lane_roll 1
 *rand lane_roll 1 5
 [b]◈ THE WOODWORKERS' WORKSHOPS[/b]
@@ -60,6 +61,10 @@ A lane of low, open-fronted workshops runs back from the square beside the mill,
 *else
   A wheel stands rim-down in the lane while two men walk around it, tapping the felloes with the backs of their knuckles.
 
+*comment Sound Ash (timbermouth/sound_ash.txt): Edda burns the last three sets herself in the quiet and sold endings.
+*if (((tm_sa_ending = "quiet") or (tm_sa_ending = "sold")) and ((campaign_day > tm_sa_day) and (campaign_day < (tm_sa_day + 30))))
+  There's a wide burnt patch on the ground behind Edda's drying shed, with a few iron nails in the ash.
+
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label tm_works_lane_menu
 *set scenery_subplace ""
@@ -68,6 +73,12 @@ A lane of low, open-fronted workshops runs back from the square beside the mill,
 *choice
   # Step into the wheelwright's shop at the head of the lane.
     *goto tm_works_shop
+  *if (((tm_sa_live) and (tm_sa_stage = 1)) and (not(tm_sa_lane_tried)))
+    # Ask the smith at the end of the lane who fits the iron tires. [~20 min]
+      *goto_scene timbermouth/sound_ash sa_smith
+  *if (((tm_sa_live) and (tm_sa_stage = 1)) and (not(tm_sa_lane_tried)))
+    # Go round to Edda's drying shed. [~20 min]
+      *goto_scene timbermouth/sound_ash sa_shed
   # Look in at the cooper's bench.
     *goto tm_works_cooper
   # Look in at the wainwright's shop.
@@ -122,25 +133,39 @@ The wainwright's shed is wide enough to take a wagon, and one stands inside it o
 
 *label tm_works_shop
 *gosub tm_works_open_panel
+*gosub_scene timbermouth/sound_ash sa_clock
 *temp shop_first false
 *if (not(tm_roan_seen))
   *set shop_first true
 *set tm_roan_seen true
 [b]◈ ROAN'S WHEEL SHOP[/b]
 *line_break
-Wheels in every stage of building stand against the walls, spokes fanned out like the ribs of a ship, and finished rims hang from the rafters in pairs. A long rack runs along the back where the whole lane's finished goods are left to be sold: ash staves in three lengths, spears with leaf-bladed heads riveted on by the smith at the lane's end, javelins bundled in fives, a few heavy greatclubs of oak root, and shortbows with the bowyer's mark burnt into the grip. A coat of studded leather and a row of wooden clogs hang from pegs beside the door, and the floor is ankle-deep in curls of pale wood that smell of resin and linseed. Every piece on the rack carries a small brand for the bench it came from.
+*comment Sound Ash: no wheels for sale once the town knows (named, lost). In the lost ending she never makes another.
+*if ((tm_sa_ending = "named") or (tm_sa_ending = "lost"))
+  There are no wheels against the walls anymore, and no rims hanging from the rafters. A long rack runs along the back where the whole lane's finished goods are left to be sold: ash staves in three lengths, spears with leaf-bladed heads riveted on by the smith at the lane's end, javelins bundled in fives, a few heavy greatclubs of oak root, and shortbows with the bowyer's mark burnt into the grip. A coat of studded leather and a row of wooden clogs hang from pegs beside the door, and the floor is ankle-deep in curls of pale wood that smell of resin and linseed. Every piece on the rack carries a small brand for the bench it came from.
+*else
+  Wheels in every stage of building stand against the walls, spokes fanned out like the ribs of a ship, and finished rims hang from the rafters in pairs. A long rack runs along the back where the whole lane's finished goods are left to be sold: ash staves in three lengths, spears with leaf-bladed heads riveted on by the smith at the lane's end, javelins bundled in fives, a few heavy greatclubs of oak root, and shortbows with the bowyer's mark burnt into the grip. A coat of studded leather and a row of wooden clogs hang from pegs beside the door, and the floor is ankle-deep in curls of pale wood that smell of resin and linseed. Every piece on the rack carries a small brand for the bench it came from.
 
 *if (shop_first)
   A square-built, muscular human woman in her mid-fifties stands at the bench in an undyed homespun smock, her coarse split-cowhide apron dusted with pale fresh ash shavings. She has leathery tanned skin, cropped bristling iron-grey hair, and two crooked breaks in her left fingers where the bones set unevenly. Squinting up with practical flint-grey eyes from the half-built wheel clamped before her, she checks your hands and your ${feet_prose}, then goes back to the spoke. "Roan. Finished work's on the rack. What's on my bench stays there." She jerks her chin toward the rack, then trims another curl from the spoke.
 *else
-  Edda Roan is at her bench with a spokeshave, working a spoke down to size and sighting along it.
+  *if (tm_sa_ending = "lost")
+    Edda Roan is at her bench with a spokeshave, working on an axe handle. She doesn't make wheels now.
+  *elseif ((tm_sa_ending = "quiet") or (tm_sa_ending = "sold"))
+    Edda Roan is at her bench, working a spoke down to size. She knocks on it, listens, and then knocks on it again.
+  *else
+    Edda Roan is at her bench with a spokeshave, working a spoke down to size and sighting along it.
 
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label tm_works_shop_menu
 *choice
   # Look over the racks.
     *goto tm_works_stock
-  *if (not(tm_works_talk_ash))
+  *if ((tm_sa_live) and (tm_sa_stage = 1))
+    # Put the broken spoke on Edda's bench. [~15 min]
+      *set shop_open ""
+      *goto_scene timbermouth/sound_ash sa_edda
+  *if ((not(tm_works_talk_ash)) and (tm_sa_ending = "none"))
     # Ask Edda how she tells good ash from bad.
       *set tm_works_talk_ash true
       You look across the rack of staves. "How do you tell good ash from bad?"

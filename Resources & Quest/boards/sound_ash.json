@@ -1,0 +1,1345 @@
+{
+  "title": "Sound Ash · Timbermouth",
+  "cards": [
+    {
+      "id": "gate",
+      "x": 710,
+      "y": 60,
+      "w": 400,
+      "title": "01   When it starts",
+      "text": "The Split Pine hall, Morning to Dusk. Requires `tm_inn_seen` and `tm_roan_seen`, with `tm_sa_stage` at 0. Any level.\nThe hook is a line and a button in the hall. Nobody calls the player over. At other hours the Pruetts are upstairs and the button is hidden.\nHook lives in `split_pine_inn.txt`, label `tm_inn_hall`.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "hook",
+      "x": 710,
+      "y": 309,
+      "w": 400,
+      "title": "02   A woman with a broken wheel spoke",
+      "text": "A woman goes from one wagon crew to the next and sets a broken spoke on each table. Every man looks at the mark burnt into it, then finds somewhere else to look.\n**Go over, or leave her to it.** Leaving costs nothing and the button stays.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/split_pine_inn.txt",
+          "label": "tm_inn_hall"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_hook"
+        }
+      ]
+    },
+    {
+      "id": "leave",
+      "x": 1385,
+      "y": 309,
+      "w": 400,
+      "title": "Walk away",
+      "text": "Back to the hall menu. No time passes. She is still there on the next visit during her hours. No clock runs until the player talks to her.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/split_pine_inn.txt",
+          "label": "tm_inn_hall_menu"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_leave"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "x": 710,
+      "y": 554,
+      "w": 400,
+      "title": "03   \"Prove the wheel was bad\"",
+      "text": "**Imke Pruett** gives her name. Her husband **Garth** drives a freight wagon. A wheel broke, the wagon crushed his leg, and his employer **Ludo Prosser** says he rushed the oxen. Prosser won't pay him.\nThe mark on the spoke reads ROAN. Imke asked Edda, who told her the wheel was sound. No crew will speak against Edda, because they all buy from her.\nThe room is paid for three more nights, and Imke says so.\n**Take the spoke and the job, or say no.** No reward is promised. Either answer starts the three days (`tm_sa_start_day`).",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_job"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_job"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_stage",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "leads",
+      "x": 710,
+      "y": 950,
+      "w": 400,
+      "title": "04   Open investigation",
+      "text": "The player moves around town freely. **One try at each lead.** A failure closes that lead and gives no clue.\nTwo or more clues give advantage at Edda's shop. The player can also go to her with only the spoke, at normal odds.\nNo lead is needed to continue. The player has **three days** from the first talk with Imke. The limit ends once Edda is confronted.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "tm_sa_stage",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "prosser",
+      "x": 1385,
+      "y": 950,
+      "w": 400,
+      "title": "Optional · Prosser's side",
+      "text": "Imke has pointed him out in the hall. He can be asked any time while the leads are open. He says Garth pushed the team too hard, and that a broken wheel proves it. He wasn't on the road that day and says so if asked.\nHe believes this because it costs him less. He doesn't know what Edda did.\nNo roll. Sets `met_ludo_prosser`.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_prosser"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_prosser"
+        },
+        {
+          "type": "flag",
+          "name": "met_ludo_prosser",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "wheel",
+      "x": 35,
+      "y": 1256,
+      "w": 400,
+      "title": "Lead A · The wreck in the inn yard · 20 min",
+      "text": "The broken wheel leans under the lean-to with the rest of the wagon.\n**Investigation or Nature DC 12.**\nSuccess: the spokes have shrunk and rattle in their sockets, and the broken one is still damp in the middle.\nFailure: old mud and splintered wood. Nothing the player could show anyone.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_wheel"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_wheel"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_clue_wheel",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "garth",
+      "x": 485,
+      "y": 1256,
+      "w": 400,
+      "title": "Lead B · Garth's room · 20 min",
+      "text": "Upstairs, during Imke's hours. Garth lies with his leg splinted. Sets `met_garth_pruett`.\n**Insight, Medicine or Persuasion DC 12.**\nSuccess: he was hauling a full load **uphill** at an ox's walk. Nobody can rush oxen up that hill, so Prosser's story is wrong.\nFailure: he is in pain, takes the questions as blame and turns to the wall.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_garth"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_garth"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_clue_garth",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "smith",
+      "x": 935,
+      "y": 1256,
+      "w": 400,
+      "title": "Lead C1 · The smith at the lane's end · 20 min",
+      "text": "While the Workshops are open. He fits the iron tires on the lane's wheels.\n**Persuasion or Intimidation DC 12.**\nSuccess: he had to refit the tires on Edda's last batch, because the wood kept shrinking.\nFailure: he sells through Edda too, and goes back to his fire. This closes C2.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_smith"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_smith"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_clue_lane",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "shed",
+      "x": 1385,
+      "y": 1256,
+      "w": 400,
+      "title": "Lead C2 · Edda's drying shed · 20 min",
+      "text": "While the Workshops are open, behind the lane.\n**Stealth DC 13.**\nSuccess: every stack is chalked with a year. The gap where the wheel wood stood is marked with this year's date.\nFailure: an apprentice sees the player and walks them out. This closes C1.\nC1 and C2 are one lead: trying either spends it.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_shed"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_shed"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_clue_lane",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "edda",
+      "x": 710,
+      "y": 1640,
+      "w": 400,
+      "title": "05   The spoke on her bench · 15 min",
+      "text": "While the Workshops are open. The button names what it starts: put the broken spoke on Edda's bench.\nOne attempt, **DC 14**, with advantage on two or more clues:\n- **Nature:** knock on the spoke and make her listen. Also advantage if she taught the player her test (`tm_works_talk_ash`).\n- **Persuasion:** tell her about Garth's leg and the unpaid room.\n- **Intimidation:** say it will be read out in the square.\n**Or step back** and return later.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_edda"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_edda"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_stage",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "told",
+      "x": 260,
+      "y": 1964,
+      "w": 400,
+      "title": "06A   She admits it",
+      "text": "A big Port Valen order left her no time to dry the wood. She heard the dull knock and put her mark on the wheels anyway. When Garth was hurt, she stayed silent.\nShe made **five sets** for that order. Prosser wouldn't wait and took two. One broke under Garth, three are in her shed, and the last is on Prosser's other wagon, and its driver, **Tibbet**, has just left.\nShe needs one line linking damp wood to her old warning about fast-grown ash.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_told"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_told"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_edda_told",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "thrown",
+      "x": 1160,
+      "y": 1964,
+      "w": 400,
+      "title": "06B   She throws the player out",
+      "text": "She says the wheel was sound, gives the spoke back and orders the player out.\nThe smith has heard the shouting. He says the tires on that batch had to be refitted, and another set is on Prosser's other wagon. **Tibbet**, the driver, passed him a while ago.\nThe player starts late. The smith knows nothing of the five sets or why Edda did it.\n**Ways in differ:** skip the smith's introduction if the player already spoke to him, and don't repeat the tire story if he told it.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_thrown"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_thrown"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_late",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "x": 710,
+      "y": 2310,
+      "w": 400,
+      "title": "07   Go after the wagon?",
+      "text": "Make the danger plain: the same wheels, a full load and the same hill.\n**Go after him, or stay in town.** Staying is allowed, and the button says what it means.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_go"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_go"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "x": 1835,
+      "y": 2310,
+      "w": 400,
+      "title": "Stay in town",
+      "text": "Someone goes in the player's place and is too late: Edda if she has confessed, the smith if not. Two hours later she leads the oxen back with Tibbet's body. Leads to `lost`.\nSets `tm_sa_stayed`, so the ending never describes the hill as if the player saw it.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_stay"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_stay"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_stayed",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "x": 710,
+      "y": 2645,
+      "w": 400,
+      "title": "08   The first hill",
+      "text": "Run `ensure_navigable_weather` before setting out, then charge the time once: 60 min on foot, 35 with `has_horse`. Use `calc_exposure`.\nThe wagon is on the slope. Garth was hurt here, which now makes sense of what the wheel was carrying.\n**On time:** Tibbet sees the player and starts to pull up. The wheel folds as he does.\n**Late:** the wheel has already folded when the player comes round the bend.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_road"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_road"
+        }
+      ]
+    },
+    {
+      "id": "stage_hill",
+      "x": 35,
+      "y": 2645,
+      "w": 400,
+      "title": "Stage card · The hill",
+      "text": "A rutted road climbing between trees, with a bank on one side and a ditch on the other. Cut logs lie on the bank.\nOne wagon, roped load, two oxen in front. The rear wheel on the bank side is the one that breaks.\n**Tibbet**, 19, stands at the brake lever between wagon and bank, his sleeve caught in it. A locking chain hangs under the bed.\nHead count: the player and Tibbet. Nobody else is on the road.",
+      "status": "planned",
+      "full": true,
+      "links": [],
+      "color": "#8aa4c8"
+    },
+    {
+      "id": "choice",
+      "x": 710,
+      "y": 2971,
+      "w": 400,
+      "title": "09   The wagon starts to roll back",
+      "text": "The page says it outright: trying to hold the wagon could kill Tibbet, and pulling him out means losing the load.\nIf `tm_sa_late`, the rolls below have disadvantage. One attempt only.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_choice"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_choice"
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "x": 485,
+      "y": 3198,
+      "w": 400,
+      "title": "10A   Jam a log behind the wheel",
+      "text": "**Athletics DC 13.** Drag a cut log off the bank and wedge it behind the good rear wheel.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_choice"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_log"
+        }
+      ]
+    },
+    {
+      "id": "oxen",
+      "x": 935,
+      "y": 3198,
+      "w": 400,
+      "title": "10B   Steady the oxen",
+      "text": "**Animal Handling DC 13.** Take the lead ox by the yoke and get the pair leaning into the hill until Tibbet is free.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_choice"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_oxen"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "x": 1385,
+      "y": 3198,
+      "w": 400,
+      "title": "10C   Lock the good wheel",
+      "text": "**Acrobatics DC 13.** Go under the bed and hook the locking chain through the spokes.\n**Mage Hand:** set the hook from the bank, **Arcana DC 13**. It keeps the player out from under the wagon. Use `dg_spell_source`.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_choice"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_chain"
+        }
+      ]
+    },
+    {
+      "id": "pull",
+      "x": 35,
+      "y": 3198,
+      "w": 400,
+      "title": "10D   Pull Tibbet clear · no roll",
+      "text": "Tear his sleeve loose and drag him onto the bank. The wagon goes backward into the ditch and the load is ruined. The oxen break free and live.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_pull"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_pull"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_load_lost",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "held",
+      "x": 935,
+      "y": 3443,
+      "w": 400,
+      "title": "11A   The wagon holds",
+      "text": "Tibbet lives and the load is safe. He looks at the broken wheel and sees Edda's mark.\nThey block the wagon where it stands and walk the oxen back to town, 60 min.\n**Ways in differ:** log, oxen or chain is what holds the wagon.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_held"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_held"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_tibbet",
+          "value": "alive"
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "x": 35,
+      "y": 3443,
+      "w": 400,
+      "title": "11B   Only Tibbet is saved",
+      "text": "Tibbet lives. The load lies in the ditch. They catch the oxen and walk back, 60 min.\nHe is shaking, and worried about what Prosser will say about the load.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_pull"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_pull"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_tibbet",
+          "value": "alive"
+        }
+      ]
+    },
+    {
+      "id": "dead",
+      "x": 1475,
+      "y": 3443,
+      "w": 400,
+      "title": "11C   Tibbet dies",
+      "text": "The wagon goes over him. Write it plainly and briefly. The player brings his body back on one of the oxen, 60 min.\n**Ways in differ:** log slips, oxen give way, or the hook tears out. The pull has no roll and never leads here.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_dead"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_dead"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_tibbet",
+          "value": "dead"
+        }
+      ],
+      "color": "#e0533d"
+    },
+    {
+      "id": "door",
+      "x": 485,
+      "y": 3782,
+      "w": 400,
+      "title": "12   Edda outside the inn",
+      "text": "Only if Tibbet lives. He goes in first. Edda has seen him walk back on foot.\n**Her offer:** 3 gold to the Pruetts, the last three sets burnt, and 5 silver to the player, if her name stays out of it.\n**Agree, or refuse and go in.** She follows.\n**Ways in differ:** if `tm_sa_edda_told`, she has already confessed. If not, she confesses here, including the five sets and the rushed order.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_door"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_door"
+        }
+      ]
+    },
+    {
+      "id": "stage_hall",
+      "x": 35,
+      "y": 3782,
+      "w": 400,
+      "title": "Stage card · The hall",
+      "text": "Long tables, the plank counter, the hearth. Exits: the square, the stair, the yard arch.\nRessa is behind the counter. **Imke** is near the stair. **Prosser** is at the end of a table with Tibbet in front of him. **Edda** is just inside the door. Two wagon crews are seated.\n**Garth is upstairs throughout.** Imke speaks for him.\nRuns at any hour. Late at night the crews are still up over the news.",
+      "status": "planned",
+      "full": true,
+      "links": [],
+      "color": "#8aa4c8"
+    },
+    {
+      "id": "hall",
+      "x": 935,
+      "y": 4090,
+      "w": 400,
+      "title": "13   Everyone is waiting",
+      "text": "Imke asks what the player found. Before the answer, Prosser draws him aside: **1 gold** to say both wheels were sound and the road was to blame. The truth would cost him 2.\n- **Tell everyone about the wheels.**\n- **Take Prosser's gold.**\n- **Take Edda's offer after all.**\n**Ways in differ:** introduce Prosser by sight if `met_ludo_prosser` is false.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_hall"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_hall"
+        }
+      ]
+    },
+    {
+      "id": "named",
+      "x": 935,
+      "y": 4462,
+      "w": 400,
+      "title": "B   The truth · `named`",
+      "text": "Edda doesn't deny it. Prosser pays Garth **2 gold**, and the crews say aloud that Garth did nothing wrong, so he can find work again.\nEdda loses the Port Valen order and the crews' trust. The three sets are broken up in the yard.\nTibbet stands by what he saw.\n**Player:** 8 silver collected by the crews, or 4 if `tm_sa_load_lost`. +1 Heroic Inspiration. Counts toward levelling up.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_named"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_named"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_ending",
+          "value": "named"
+        }
+      ],
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "quiet",
+      "x": 485,
+      "y": 4462,
+      "w": 400,
+      "title": "A   Edda pays · `quiet`",
+      "text": "Edda gives the Pruetts **3 gold** and burns the three sets. Imke takes the money and understands who it came from.\nProsser and the crews still blame Garth. No one will hire him, and the Pruetts leave.\nTibbet is told only that the wheel was bad.\n**Player:** 5 silver from Edda. Counts toward levelling up.\n**Ways in differ:** agreed outside, or changed his mind in the hall after hearing Prosser.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_quiet"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_quiet"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_ending",
+          "value": "quiet"
+        }
+      ],
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "sold",
+      "x": 1385,
+      "y": 4462,
+      "w": 400,
+      "title": "C   Prosser pays · `sold`",
+      "text": "The player says the wheels were sound. Edda hears it and says nothing. On a later visit there is a burnt patch behind her shed where the three sets were.\nImke knows it's a lie. The Pruetts get nothing and leave town.\nTibbet needs his job, so he looks at the floor.\n**Player:** 1 gold from Prosser. Counts toward levelling up.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_sold"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_sold"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_ending",
+          "value": "sold"
+        }
+      ],
+      "color": "#d8a93b"
+    },
+    {
+      "id": "lost",
+      "x": 1835,
+      "y": 4462,
+      "w": 400,
+      "title": "D   Tibbet is dead · `lost`",
+      "text": "Edda walks into the hall and tells everyone what she did. Prosser pays Garth **2 gold**, and his name is cleared. The three sets are broken up.\n**Player:** no coin, no Inspiration, no credit toward levelling up.\n**Ways in differ:** the player brought Tibbet back, or stayed in town while Edda or the smith did (`tm_sa_stayed`). If Edda had thrown the player out, this is her first confession.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_lost"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_lost"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_ending",
+          "value": "lost"
+        }
+      ],
+      "color": "#e0533d"
+    },
+    {
+      "id": "after",
+      "x": 1160,
+      "y": 4794,
+      "w": 400,
+      "title": "14   What changes afterward",
+      "text": "Edda's counter stays open in every ending.\n- **Roan's shop:** one line. `named`: no wheels are hanging for sale. `lost`: see the ruling card. `quiet` and `sold`: she knocks on every spoke twice.\n- **The Split Pine:** one line. `named` and `lost`: Garth sits by the hearth with his leg up, for 30 days after `tm_sa_day`. After that the Pruetts have gone home and the line stops. `quiet` and `sold`: the Pruetts are gone.\n- **Three days missed:** Roan's shop as in `lost`, but the Pruetts have gone home, so no line about Garth.\n- **Clara's roleplay:** she admires Edda. Add a dated line from `tm_sa_day` for `named` and `lost`, when the town knows.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "tm_sa_day"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_success",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "x": 35,
+      "y": 5164,
+      "w": 400,
+      "title": "Dramatis Personae",
+      "text": "**Imke Pruett**, human: quest giver. Wants Garth's pay and good name.\n**Garth Pruett**, human: injured driver. Tells the truth and isn't believed.\n**Edda Roan** (existing): knew the wood was damp. Fears for her name and the lane that sells through her.\n**Ludo Prosser**, half-elf: owns the wagons. Blames Garth because it's cheaper.\n**Tibbet**, human, 19: the other driver.\n**The smith:** unnamed, fits the iron tires.\nAdd Imke, Garth, Pruett, Ludo, Prosser and Tibbet to RESERVED.",
+      "status": "planned",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "knows",
+      "x": 485,
+      "y": 5164,
+      "w": 400,
+      "title": "Who knows what",
+      "text": "- **Imke, Garth and Prosser's names:** from Imke (`job`). Used everywhere after.\n- **Edda told Imke the wheel was sound:** Imke (`job`). Used: Edda's shop.\n- **Garth was going uphill:** `garth`, or seen at `road`. Edda's shop may use it only with `tm_sa_clue_garth`.\n- **Damp wood:** `wheel`, `told` or `door`.\n- **Refitted tires:** `smith` or `thrown`.\n- **Tibbet's name:** `told` or `thrown`.\n- **Five sets, rushed order:** `told` or `door`. In `lost`, Edda says it aloud.\n- **Three days missed:** Ressa tells it all, Tibbet's name included.\n- **Prosser's bribe:** `hall` only. The `quiet` ending from `door` can't mention it.",
+      "status": "planned",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "away",
+      "x": 935,
+      "y": 5164,
+      "w": 400,
+      "title": "People and things off the page",
+      "text": "- **Garth:** upstairs from start to finish.\n- **The five sets:** Garth's is in the inn yard, Tibbet's is on the hill, three are in Edda's shed until burnt or broken up.\n- **The spoke:** with the player from `job`. Left on Edda's bench if she confesses, given back if she doesn't. A story flag, never an inventory item.\n- **The oxen:** two, alive in every version.\n- **Prosser:** at the Split Pine throughout.\n- **After three days:** Tibbet is dead, the Pruetts have gone home and the last three sets are broken up.\n- **The wagon:** blocked on the hill, or in the ditch.",
+      "status": "planned",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "money",
+      "x": 1385,
+      "y": 5164,
+      "w": 400,
+      "title": "Money",
+      "text": "- Prosser owes Garth **2 gold**, about three months of a soldier's pay.\n- Prosser's bribe is **1 gold**, half of what the truth costs him.\n- Edda's quiet payment is **3 gold**: more than Prosser owes, because it buys silence.\n- Crews' collection: **8 silver**, or 4.\n- Edda's payment to the player: **5 silver**.",
+      "status": "planned",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "art",
+      "x": 35,
+      "y": 5531,
+      "w": 400,
+      "title": "Backdrops · no new pictures",
+      "text": "`generic_town_inn`: hook, hall, endings.\n`generic_town_inn_room`: Garth.\n`generic_town_stable`: the wreck.\n`generic_town_street`: smith, shed, thrown out.\n`generic_workshop_smithy`: Edda's shop.\n`timbermouth`: outside the inn.\n`overworld_forest_road`: the hill.\nAll have day and night versions. Needs a `scenery_subplace` rule in `scenery.js`.",
+      "status": "planned",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "log_entry",
+      "x": 485,
+      "y": 5531,
+      "w": 400,
+      "title": "Quest log · spoiler-free",
+      "text": "**Sound Ash**, Timbermouth, from Imke Pruett.\nGoal at stage 1: find out why Garth Pruett's wheel broke, then speak to Edda Roan about it.\nAt stage 1, also say that the Pruetts' room is paid for three nights.\nGoal at stage 2: catch Tibbet's wagon on the road out of town.\nClues: only the leads already found. Never say that Edda knew before she admits it.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "lore",
+      "x": 935,
+      "y": 5531,
+      "w": 400,
+      "title": "Lorebook",
+      "text": "New entries: Imke, Garth, Prosser and Tibbet, each unlocked when met. Garth's opens at `job` as a name only, and gains his looks at `garth`.\nEdda's entry gains one paragraph per ending. `quiet` and `sold` record what the player knows, not what the town knows.",
+      "status": "planned",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "build",
+      "x": 1385,
+      "y": 5531,
+      "w": 400,
+      "title": "Build and tests",
+      "text": "One new scene, `timbermouth/sound_ash.txt`. Add `count_finished_sound_ash`.\nEach roll, coin, Inspiration and time charge happens once on refresh. `advance_time` runs after the roll.\nPlay scripts: all four endings, `quiet` from both ways in, late arrival, load lost, three days missed after a yes and after a no, the Hall notice before, during and after its 30 days, stayed in town, and Edda confronted with no clues.\nTimes to check: last hour before the Workshops close, and a storm.",
+      "status": "built",
+      "full": true,
+      "links": []
+    },
+    {
+      "id": "missed",
+      "x": 35,
+      "y": 950,
+      "w": 400,
+      "title": "Three days pass   •   `lost`, from a distance",
+      "text": "Three days after the first talk with Imke, with Edda not yet confronted, every quest button closes. This holds after a yes or a no.\nTibbet takes the hill and dies. Edda confesses and Prosser pays Garth. **Ressa** tells the player at the next visit to the hall.\nNo reward and no credit. The quest ends here. Sets `tm_sa_ending` to lost.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/sound_ash.txt",
+          "label": "sa_expired"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/sound_ash.md",
+          "section": "sa_expired"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_start_day"
+        }
+      ],
+      "color": "#e0533d"
+    },
+    {
+      "id": "ruling",
+      "x": 1835,
+      "y": 4794,
+      "w": 400,
+      "title": "The Hall lets it go   •   `lost` only",
+      "text": "The lane sells everything through Edda, so the Factor's Hall calls it an accident. She is fined **5 gold** to Prosser for the wagon and barrels, and **2 gold** to Tibbet's mother.\n**The notice:** on the Hall's board from 3 days after `tm_sa_day`, for 30 days, then taken down. The Factor stays offstage.\n**Roan's shop:** Edda is at her bench and still sells the lane's goods. No wheels hang there, and she no longer makes them. This line stays.\nAlso applies when the three days run out.",
+      "status": "built",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "timbermouth/factors_hall.txt",
+          "label": "tm_hall_board"
+        },
+        {
+          "type": "flag",
+          "name": "tm_sa_day"
+        }
+      ],
+      "color": "#e0533d"
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_gate_hook",
+      "from": "gate",
+      "to": "hook",
+      "label": "in the hall",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hook_leave",
+      "from": "hook",
+      "to": "leave",
+      "label": "leave her to it",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_hook_job",
+      "from": "hook",
+      "to": "job",
+      "label": "go over",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_job_leads",
+      "from": "job",
+      "to": "leads",
+      "label": "take the job",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_job_leave",
+      "from": "job",
+      "to": "leave",
+      "label": "say no",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_leads_prosser",
+      "from": "leads",
+      "to": "prosser",
+      "label": "ask Prosser",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_leads_wheel",
+      "from": "leads",
+      "to": "wheel",
+      "label": "inn yard",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_leads_garth",
+      "from": "leads",
+      "to": "garth",
+      "label": "upstairs",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_leads_smith",
+      "from": "leads",
+      "to": "smith",
+      "label": "the lane",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_leads_shed",
+      "from": "leads",
+      "to": "shed",
+      "label": "the lane",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_leads_edda",
+      "from": "leads",
+      "to": "edda",
+      "label": "go to Edda",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_edda_told",
+      "from": "edda",
+      "to": "told",
+      "label": "success",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_edda_thrown",
+      "from": "edda",
+      "to": "thrown",
+      "label": "failure",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_told_go",
+      "from": "told",
+      "to": "go",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_thrown_go",
+      "from": "thrown",
+      "to": "go",
+      "label": "late",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_go_road",
+      "from": "go",
+      "to": "road",
+      "label": "go after him",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_go_stay",
+      "from": "go",
+      "to": "stay",
+      "label": "stay",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_stay_lost",
+      "from": "stay",
+      "to": "lost",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_road_choice",
+      "from": "road",
+      "to": "choice",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_choice_log",
+      "from": "choice",
+      "to": "log",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_log_held",
+      "from": "log",
+      "to": "held",
+      "label": "success",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_log_dead",
+      "from": "log",
+      "to": "dead",
+      "label": "failure",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_choice_oxen",
+      "from": "choice",
+      "to": "oxen",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_oxen_held",
+      "from": "oxen",
+      "to": "held",
+      "label": "success",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_oxen_dead",
+      "from": "oxen",
+      "to": "dead",
+      "label": "failure",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_choice_chain",
+      "from": "choice",
+      "to": "chain",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_chain_held",
+      "from": "chain",
+      "to": "held",
+      "label": "success",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_chain_dead",
+      "from": "chain",
+      "to": "dead",
+      "label": "failure",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_choice_pull",
+      "from": "choice",
+      "to": "pull",
+      "label": "no roll",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_pull_clear",
+      "from": "pull",
+      "to": "clear",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_held_door",
+      "from": "held",
+      "to": "door",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_clear_door",
+      "from": "clear",
+      "to": "door",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_dead_lost",
+      "from": "dead",
+      "to": "lost",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_door_quiet",
+      "from": "door",
+      "to": "quiet",
+      "label": "agree",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_door_hall",
+      "from": "door",
+      "to": "hall",
+      "label": "refuse",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hall_named",
+      "from": "hall",
+      "to": "named",
+      "label": "tell everyone",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hall_sold",
+      "from": "hall",
+      "to": "sold",
+      "label": "take the gold",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hall_quiet",
+      "from": "hall",
+      "to": "quiet",
+      "label": "take Edda's offer",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_named_after",
+      "from": "named",
+      "to": "after",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_quiet_after",
+      "from": "quiet",
+      "to": "after",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_sold_after",
+      "from": "sold",
+      "to": "after",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_lost_after",
+      "from": "lost",
+      "to": "after",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_leads_missed",
+      "from": "leads",
+      "to": "missed",
+      "label": "three days pass",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_lost_ruling",
+      "from": "lost",
+      "to": "ruling",
+      "label": "3 days later",
+      "dashed": true,
+      "dir": "to"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_hook",
+      "x": 0,
+      "y": 0,
+      "w": 2270,
+      "h": 840,
+      "title": "I   •   The Split Pine   /   Imke asks for help",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_leads",
+      "x": 0,
+      "y": 890,
+      "w": 2270,
+      "h": 640,
+      "title": "II   •   Around town   /   What broke the wheel?   /   Three leads, any order, three days",
+      "color": "#8daa6a"
+    },
+    {
+      "id": "frame_edda",
+      "x": 0,
+      "y": 1580,
+      "w": 2270,
+      "h": 955,
+      "title": "III   •   Roan's Wheel Shop   /   Edda and the spoke   /   Contained from here to the ending",
+      "color": "#dd9264"
+    },
+    {
+      "id": "frame_hill",
+      "x": 0,
+      "y": 2585,
+      "w": 2270,
+      "h": 1087,
+      "title": "IV   •   The road out of Timbermouth   /   The first hill   /   60 min out",
+      "color": "#77b6c7"
+    },
+    {
+      "id": "frame_hall",
+      "x": 0,
+      "y": 3722,
+      "w": 2270,
+      "h": 630,
+      "title": "V   •   Back at the Split Pine   /   Who hears the truth?",
+      "color": "#b48ce0"
+    },
+    {
+      "id": "frame_ends",
+      "x": 0,
+      "y": 4402,
+      "w": 2270,
+      "h": 685,
+      "title": "VI   •   Four endings",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_notes",
+      "x": 0,
+      "y": 5104,
+      "w": 2270,
+      "h": 711,
+      "title": "Planning notes   •   About 20 pages, 9 to 12 in one run",
+      "color": "#8aa4c8"
+    }
+  ]
+}

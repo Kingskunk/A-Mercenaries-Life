@@ -985,6 +985,8 @@ Jump into a quest:
     *set timbermouth_seen true
     *set tm_works_seen true
     *goto_scene timbermouth/workshops tm_works_bowyer
+  # 🛞 Sound Ash (Timbermouth) -- the Split Pine's hall, Imke at the tables
+    *goto dev_start_sound_ash
   # 🧿 Marlow's Amulet (Timbermouth) -- the store counter, amulet in the pack
     *gosub dev_town_morning
     *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter
@@ -1120,6 +1122,20 @@ Jump into a quest:
   *set ba_durnell_leverage true
 *set ba_fm_ready true
 *goto_scene Langston/barolo/false_mark ba_fm_market_tell
+
+*comment The starting state for Sound Ash: a clear Morning in Timbermouth, with Ressa Hale and Edda Roan already met.
+*label dev_start_sound_ash
+*gosub dev_town_morning
+*gosub_scene timbermouth/sound_ash dev_reset_sound_ash
+*set current_district "timbermouth"
+*set ow_pos "tm"
+*set wx_zone "reach"
+*set timbermouth_seen true
+*set tm_inn_seen true
+*set tm_works_seen true
+*set tm_roan_seen true
+*gosub_scene calendar update_hub_condition
+*goto_scene timbermouth/split_pine_inn tm_inn_hall
 
 *comment The starting state for The Uncut Coat (story menu and tools/play_scripts/story/harwick/uncut_coat_*.json): Level 2, a clear Morning in Addercombe with Rafe already met, then Rafe's counter with the coat.
 *label dev_start_uncut_coat

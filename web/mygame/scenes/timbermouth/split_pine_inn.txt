@@ -28,6 +28,10 @@
 *goto tm_inn_hall
 
 *label tm_inn_hall
+*comment Sound Ash (timbermouth/sound_ash.txt): once the three days have run out, Ressa has news in place of this page.
+*gosub_scene timbermouth/sound_ash sa_clock
+*if (tm_sa_lapsed)
+  *goto_scene timbermouth/sound_ash sa_expired
 *set scenery_subplace "town_inn_hall"
 *comment The inn's kitchen is a place to cook once Ressa's ring is returned (crafting.txt cook_site_eval); the hall and the rented room are the same site.
 *gosub_scene crafting cook_site_set "split_pine"
@@ -124,11 +128,39 @@ A long two-storey house of dark timber stands at the road end of the square, wit
   *elseif ((day_of_week = "Hallowday") and ((time_period = "Dusk") or (time_period = "Night")))
     @{(cm_romance) Jonas Marlow|Marlow} sits at a corner bench over a slow mug of ale, throwing bone dice with two older carters.
 
+*comment ── SOUND ASH (timbermouth/sound_ash.txt): Imke Pruett and the broken spoke, Morning to Dusk, once the player knows Ressa and Edda Roan ──
+*temp sa_hours (((time_period = "Morning") or (time_period = "Midday")) or ((time_period = "Afternoon") or (time_period = "Dusk")))
+*temp sa_hook false
+*if ((tm_sa_live) and (sa_hours))
+  *if (((tm_roan_seen) and (not(inn_first))) and (not(met_imke_pruett)))
+    *set sa_hook true
+    A woman is going round the tables with a broken wheel spoke in her hand. She puts it down in front of two wagoners and asks them something. One of them turns it over, sees the mark burnt into the wood and pushes it back to her. The other one gets very interested in his stew.
+
+    She picks it up and tries the next table.
+  *elseif ((met_imke_pruett) and (tm_sa_stage = 0))
+    Imke Pruett is still taking the broken spoke round the tables.
+  *elseif (tm_sa_stage = 1)
+    Imke Pruett is sitting at the bottom of the stairs, and Ludo Prosser is eating at the end of a table.
+*if ((((tm_sa_ending = "named") or (tm_sa_ending = "lost")) and (not(tm_sa_missed))) and ((sa_hours) and (campaign_day < (tm_sa_day + 30))))
+  @{met_garth_pruett Garth Pruett|A big man with grey in his beard} is sitting by the hearth with his splinted leg up on a stool, next to Imke.
+
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label tm_inn_hall_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
 *set wait_ok_page page_id
 *choice
+  *if ((sa_hook) and (not(met_imke_pruett)))
+    # Go over and ask the woman about the spoke.
+      *goto_scene timbermouth/sound_ash sa_job
+  *if (((tm_sa_live) and (sa_hours)) and ((met_imke_pruett) and (tm_sa_stage = 0)))
+    # Go back over to Imke Pruett.
+      *goto_scene timbermouth/sound_ash sa_again
+  *if (((tm_sa_live) and (sa_hours)) and ((tm_sa_stage = 1) and (not(tm_sa_garth_tried))))
+    # Go up and talk to Garth Pruett. [~20 min]
+      *goto_scene timbermouth/sound_ash sa_garth
+  *if (((tm_sa_live) and (sa_hours)) and ((tm_sa_stage = 1) and (not(met_ludo_prosser))))
+    # Ask Ludo Prosser for his side of it.
+      *goto_scene timbermouth/sound_ash sa_prosser
   *if (((rj_perf_stage = "active") and ((rj_perf_origin = "tm") and (campaign_day <= rj_perf_until))) and ((rj_perf_venue = 1) and (time_period = "Dusk")))
     # [b]Play tonight's booking.[/b] [~10 min]
       *set rj_perf_walked_in true
@@ -342,6 +374,11 @@ A knot of wagon crews and sawmill workers have a dice game going at the end of t
     *goto tm_inn_hall
 
 *label tm_inn_yard
+*comment Sound Ash: Prosser's broken wagon stands under the lean-to while the lead is open.
+*gosub_scene timbermouth/sound_ash sa_clock
+*temp sa_wagon false
+*if (((tm_sa_live) and (tm_sa_stage = 1)) and ((not(tm_sa_wheel_tried)) and (((time_period = "Morning") or (time_period = "Midday")) or ((time_period = "Afternoon") or (time_period = "Dusk")))))
+  *set sa_wagon true
 *set scenery_subplace "tm_inn_yard"
 *set fresh_water_page page_id
 *temp inn_yard_roll 1
@@ -403,6 +440,9 @@ Behind the house, a cobbled yard runs between a long range of stalls and a lean-
     # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
       *gosub_scene stable_yard st_stall_menu
       *goto tm_inn_yard_menu
+  *if (sa_wagon)
+    # Look over Prosser's broken wheel. [~20 min]
+      *goto_scene timbermouth/sound_ash sa_wheel
   # Look over the stalls.
     Twelve stalls run along the range, each with a name chalked on the post. A big brown wagon horse looks out over the nearest half-door, a pair of mules works steadily at a shared hay net, and in the last stall a yoked pair of red oxen stands chewing, their horns tipped with brass knobs.
 

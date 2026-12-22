@@ -230,9 +230,85 @@
         if (truthy(s.tm_works_talk_ash)) {
           out.push("She judges ash by sight and by sound: straight grain, run out nowhere, rings close together. Ash that grew fast looks as good as slow-grown wood, she says, and breaks like a carrot under load. She holds a stave to the ear and raps it to hear whether it is sound.");
         }
+        if (s.tm_sa_ending === "named") {
+          out.push("She sold Prosser two sets of wheels made from wet ash, and she knew it. Garth Pruett was crushed under one of them. When you said so in front of the wagoners at [[split_pine|the Split Pine]], she admitted it.");
+        } else if (s.tm_sa_ending === "lost") {
+          out.push("She sold Prosser two sets of wheels made from wet ash, and she knew it. One of them crushed [[garth_pruett|Garth Pruett]]'s leg and the other killed [[tibbet|Tibbet]]. She told the whole hall what she'd done. She doesn't make wheels now.");
+        } else if (s.tm_sa_ending === "quiet" || s.tm_sa_ending === "sold") {
+          out.push("She sold Prosser two sets of wheels made from wet ash, and she knew it. Garth Pruett was crushed under one of them. You didn't tell anybody.");
+        } else if (truthy(s.tm_sa_edda_told)) {
+          out.push("She told you she sold Prosser two sets of wheels made from wet ash, and that she knew it when she put her mark on them.");
+        }
         return out;
       },
       see: ["timbermouth", "loran"]
+    },
+
+    {
+      id: "imke_pruett", category: "people", title: "Imke Pruett",
+      sub: "Garth Pruett's wife",
+      role: "Wagon driver's wife (Timbermouth)",
+      link: ["Imke Pruett", "Imke"],
+      tags: ["Timbermouth"], aliases: ["Imke", "Pruett"],
+      unlock: "met_imke_pruett",
+      body: function (s) {
+        var out = ["A freckled human woman in her thirties. Her husband [[garth_pruett|Garth]] was hurt when a wheel broke on his wagon, and his boss blamed him for it. She took the broken spoke round every table in [[split_pine|the Split Pine]] and asked the wagoners to help her."];
+        if (s.tm_sa_ending === "named") out.push("You told the whole hall it was the wheels. Garth was paid what he was owed.");
+        else if (s.tm_sa_ending === "quiet") out.push("You gave her three gold crowns and wouldn't say who they came from. She and Garth had to leave Timbermouth, because nobody there would give him a wagon.");
+        else if (s.tm_sa_ending === "sold") out.push("You told her the wheels were sound. She knew it wasn't true. She and Garth left Timbermouth with nothing.");
+        else if (s.tm_sa_ending === "lost") out.push("Garth's name was cleared and he was paid, but only after the same wheels had killed [[tibbet|Tibbet]].");
+        return out;
+      },
+      see: ["garth_pruett", "ludo_prosser", "edda_roan"]
+    },
+
+    {
+      id: "garth_pruett", category: "people", title: "Garth Pruett",
+      sub: "A driver with a crushed leg",
+      role: "Freight wagon driver (Timbermouth)",
+      link: ["Garth Pruett", "Garth"],
+      tags: ["Timbermouth"], aliases: ["Garth", "Pruett"],
+      unlock: "met_imke_pruett",
+      body: function (s) {
+        var out = [truthy(s.met_garth_pruett)
+          ? "A big human man with grey in his beard. He drove a freight wagon for [[ludo_prosser|Ludo Prosser]] until a back wheel broke on the first hill out of town and the wagon rolled onto his leg."
+          : "[[imke_pruett|Imke Pruett]]'s husband. He drove a freight wagon for [[ludo_prosser|Ludo Prosser]] until a back wheel broke and the wagon rolled onto his leg."];
+        if (truthy(s.tm_sa_clue_garth)) out.push("He was walking his oxen up the hill with a full load. He says nobody can rush an ox up a hill like that.");
+        return out;
+      },
+      see: ["imke_pruett", "ludo_prosser"]
+    },
+
+    {
+      id: "ludo_prosser", category: "people", title: "Ludo Prosser",
+      sub: "Owns freight wagons",
+      role: "Freight wagon owner (Timbermouth)",
+      link: ["Ludo Prosser", "Prosser"],
+      tags: ["Timbermouth"], aliases: ["Ludo", "Prosser"],
+      unlock: "met_imke_pruett",
+      body: function (s) {
+        var out = ["A half-elf in a good wool coat. [[garth_pruett|Garth Pruett]] and [[tibbet|Tibbet]] drove for him. He said Garth broke the wheel by rushing the oxen, and he wouldn't pay him."];
+        if (s.tm_sa_ending === "named" || s.tm_sa_ending === "lost") out.push("He paid Garth two gold crowns in the end, once [[edda_roan|Edda Roan]] had admitted the wheels were bad.");
+        else if (s.tm_sa_ending === "sold") out.push("He paid you a gold crown to say the wheels were sound.");
+        return out;
+      },
+      see: ["garth_pruett", "tibbet", "edda_roan"]
+    },
+
+    {
+      id: "tibbet", category: "people", title: "Tibbet",
+      sub: "Prosser's other driver",
+      role: "Freight wagon driver (Timbermouth)",
+      link: ["Tibbet"],
+      tags: ["Timbermouth"], aliases: ["Tibbet"],
+      unlock: function (s) { return Number(s.tm_sa_stage) >= 2 || s.tm_sa_ending === "lost"; },
+      body: function (s) {
+        var out = ["A human driver, nineteen years old. He drives for [[ludo_prosser|Ludo Prosser]], and his wagon had wheels from the same batch as [[garth_pruett|Garth Pruett]]'s."];
+        if (s.tm_sa_tibbet === "dead") out = ["He drove for [[ludo_prosser|Ludo Prosser]], on wheels from the same batch as [[garth_pruett|Garth Pruett]]'s. One of them broke on the first hill out of town, and the wagon killed him. He was nineteen."];
+        else if (s.tm_sa_tibbet === "alive") out.push("The wheel broke on the first hill out of town. You got him out alive.");
+        return out;
+      },
+      see: ["ludo_prosser", "garth_pruett"]
     },
 
     {
