@@ -383,6 +383,10 @@ ${ow_here_text}
       # The Pick and Bridle [10m]
         *set ow_direct_entry "fw_inn"
         *goto ow_direct_entry
+    *if (dnh_seen)
+      # Market [10m]
+        *set ow_direct_entry "fw_market"
+        *goto ow_direct_entry
   *comment A prisoner in tow at Port Valen (FORTS_AND_JAILS_PLAN.md): the one way in is to the Port Watch, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and ((ow_entry_pos = "pv") and (civic_heights_open)))
     # Take your prisoner to the Port Watch. [~35m]
@@ -421,6 +425,10 @@ ${ow_here_text}
       # Gathering Hall [10m]
         *set ow_direct_entry "bc_gathering"
         *goto ow_direct_entry
+    *if (bc_seen)
+      # Market [10m]
+        *set ow_direct_entry "bc_market"
+        *goto ow_direct_entry
   *if (ow_entry_pos = "bw")
     # Go into Brinewick.
       *set ow_on false
@@ -433,6 +441,10 @@ ${ow_here_text}
     *if (bw_seen)
       # Reedhouse [10m]
         *set ow_direct_entry "bw_reedhouse"
+        *goto ow_direct_entry
+    *if (bw_seen)
+      # Market [10m]
+        *set ow_direct_entry "bw_market"
         *goto ow_direct_entry
   *if (ow_entry_pos = "fo")
     # Go into Ashrun Holt.
@@ -447,6 +459,10 @@ ${ow_here_text}
       # Ashrun House [10m]
         *set ow_direct_entry "ah_inn"
         *goto ow_direct_entry
+    *if (ah_seen)
+      # Market [5m]
+        *set ow_direct_entry "ah_market"
+        *goto ow_direct_entry
   *if (ow_entry_pos = "mc")
     # Go into Marlcross.
       *set ow_on false
@@ -459,6 +475,10 @@ ${ow_here_text}
     *if (mc_seen)
       # Wayfarer's Rest [10m]
         *set ow_direct_entry "mc_inn"
+        *goto ow_direct_entry
+    *if (mc_seen)
+      # Market [10m]
+        *set ow_direct_entry "mc_market"
         *goto ow_direct_entry
   *comment A prisoner in tow at Timbermouth (FORTS_AND_JAILS_PLAN.md step 7): the one way in is the watch post at the road end, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "tm"))
@@ -480,6 +500,10 @@ ${ow_here_text}
       # Split Pine Inn [10m]
         *set ow_direct_entry "tm_inn"
         *goto ow_direct_entry
+    *if (timbermouth_seen)
+      # Market [10m]
+        *set ow_direct_entry "tm_market"
+        *goto ow_direct_entry
   *comment A prisoner in tow at Alderford (step 7): the one way in is the guardroom in the palisade gatehouse, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "af"))
     # Take your prisoner to the gatehouse guardroom. [~5m]
@@ -500,6 +524,10 @@ ${ow_here_text}
       # Drowned Oar [10m]
         *set ow_direct_entry "af_inn"
         *goto ow_direct_entry
+    *if (alderford_seen)
+      # Market [10m]
+        *set ow_direct_entry "af_market"
+        *goto ow_direct_entry
   *if (ow_entry_pos = "rv")
     # Go into Redvein.
       *set ow_on false
@@ -512,6 +540,10 @@ ${ow_here_text}
     *if (rv_seen)
       # Red Lantern [10m]
         *set ow_direct_entry "rv_inn"
+        *goto ow_direct_entry
+    *if (rv_seen)
+      # Market [10m]
+        *set ow_direct_entry "rv_market"
         *goto ow_direct_entry
   *if (ow_entry_pos = "wf")
     # Go into Whitefold.
@@ -526,6 +558,10 @@ ${ow_here_text}
       # White Ram [10m]
         *set ow_direct_entry "wf_inn"
         *goto ow_direct_entry
+    *if (wf_seen)
+      # Market [5m]
+        *set ow_direct_entry "wf_market"
+        *goto ow_direct_entry
   *comment Barolo (nv): the vineyard village north of Langston. The Red Stave shortcut waits until its first visit, like the other villages' inns.
   *if (ow_entry_pos = "nv")
     # Go into Barolo.
@@ -535,6 +571,10 @@ ${ow_here_text}
     *if (ba_rs_seen)
       # Red Stave [10m]
         *set ow_direct_entry "ba_inn"
+        *goto ow_direct_entry
+    *if (ba_seen)
+      # Market [10m]
+        *set ow_direct_entry "ba_market"
         *goto ow_direct_entry
   *comment Broadmead (bm): the shepherds' and horse-keepers' village far out on the north-western road. The Crooked Halter shortcut waits until its first visit, like the other villages' inns.
   *if (ow_entry_pos = "bm")
@@ -546,6 +586,10 @@ ${ow_here_text}
       # Crooked Halter [10m]
         *set ow_direct_entry "bm_inn"
         *goto ow_direct_entry
+    *if (bm_seen)
+      # Market [10m]
+        *set ow_direct_entry "bm_market"
+        *goto ow_direct_entry
   *comment Fallowmere (fm): the plain farming village at the western edge of Langston's fields. The Grey Gander shortcut waits until its first visit, like the other villages' inns.
   *if (ow_entry_pos = "fm")
     # Go into Fallowmere.
@@ -555,6 +599,10 @@ ${ow_here_text}
     *if (fm_gg_seen)
       # Grey Gander [10m]
         *set ow_direct_entry "fm_inn"
+        *goto ow_direct_entry
+    *if (fm_seen)
+      # Market [10m]
+        *set ow_direct_entry "fm_market"
         *goto ow_direct_entry
   *comment Oxworth (rn2): cattle and herding village on the open down under the Viscounty of Hartwell.
   *if (ow_entry_pos = "rn2")
@@ -566,12 +614,20 @@ ${ow_here_text}
       # The Yoke & Horn [10m]
         *set ow_direct_entry "ox_inn"
         *goto ow_direct_entry
+    *if (ox_seen)
+      # Market [10m]
+        *set ow_direct_entry "ox_market"
+        *goto ow_direct_entry
   *comment Palmcote (pc): olive-grove village on a sun-facing slope under the Viscounty of Hartwell.
   *if (ow_entry_pos = "pc")
     # Go into Palmcote.
       *set ow_on false
       *set climate_shift 0
       *goto_scene hartwell/palmcote/palmcote pc_arrive
+    *if (pc_seen)
+      # Market [10m]
+        *set ow_direct_entry "pc_market"
+        *goto ow_direct_entry
   *comment Millstow (ml): lakeside milling village on the southeastern shore of Azure Lake under the Viscounty of Hartwell.
   *if (ow_entry_pos = "ml")
     # Go into Millstow.
@@ -581,6 +637,10 @@ ${ow_here_text}
     *if (ml_ts_seen)
       # The Turning Sail [10m]
         *set ow_direct_entry "ml_inn"
+        *goto ow_direct_entry
+    *if (ml_seen)
+      # Market [10m]
+        *set ow_direct_entry "ml_market"
         *goto ow_direct_entry
   *comment Esthorpe (es): farming and archery hamlet on open grassland under the Viscounty of Harwick.
   *if (ow_entry_pos = "es")
@@ -592,6 +652,10 @@ ${ow_here_text}
       # The Bent Bow [10m]
         *set ow_direct_entry "es_inn"
         *goto ow_direct_entry
+    *if (eth_seen)
+      # Market [10m]
+        *set ow_direct_entry "es_market"
+        *goto ow_direct_entry
   *comment Addercombe (ad): manor village in a narrow fold below Thorne Hall under the Viscounty of Harwick.
   *if (ow_entry_pos = "ad")
     # Go into Addercombe.
@@ -602,6 +666,10 @@ ${ow_here_text}
       # The Old Stirrup [10m]
         *set ow_direct_entry "ad_inn"
         *goto ow_direct_entry
+    *if (adc_seen)
+      # Market [10m]
+        *set ow_direct_entry "ad_market"
+        *goto ow_direct_entry
   *comment Caldby (cb): hill-farming and wool village at the edge of the Azure Lake woods under the Viscounty of Harwick.
   *if (ow_entry_pos = "cb")
     # Go into Caldby.
@@ -611,6 +679,10 @@ ${ow_here_text}
     *if (cb_bw_seen)
       # The Bellwether [10m]
         *set ow_direct_entry "cb_inn"
+        *goto ow_direct_entry
+    *if (cb_seen)
+      # Market [10m]
+        *set ow_direct_entry "cb_market"
         *goto ow_direct_entry
   *comment Harwick (hk): walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner.
   *comment A prisoner in tow at Harwick: the one way in is up to the castle gate, whose door is forts/bounty_hold.txt bhd_door.
@@ -629,6 +701,10 @@ ${ow_here_text}
       # The Grey Ram [10m]
         *set ow_direct_entry "hk_inn"
         *goto ow_direct_entry
+    *if (hk_seen)
+      # Market [10m]
+        *set ow_direct_entry "hk_market"
+        *goto ow_direct_entry
   *comment Hartwell (ht): walled castle and market town, seat of the Viscounty of Hartwell under House Falwick.
   *comment A prisoner in tow at Hartwell (FORTS_AND_JAILS_PLAN.md): the one way in is up to the keep, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "ht"))
@@ -645,6 +721,10 @@ ${ow_here_text}
     *if (ht_gp_seen)
       # The Golden Press [10m]
         *set ow_direct_entry "ht_inn"
+        *goto ow_direct_entry
+    *if (ht_seen)
+      # Market [10m]
+        *set ow_direct_entry "ht_market"
         *goto ow_direct_entry
   *comment South Westwood (rg): open Western Vale forest tile; Roi's Grove appears under Known places after Chapter 2 (wol_chapter_2_complete).
   *if ((ow_entry_pos = "rg") and (wol_chapter_2_complete))
@@ -677,6 +757,10 @@ ${ow_here_text}
     *if (langston_seen)
       # Pickled Hen [10m]
         *set ow_direct_entry "lg_hen"
+        *goto ow_direct_entry
+    *if (langston_seen)
+      # Market [10m]
+        *set ow_direct_entry "lg_market"
         *goto ow_direct_entry
 
 *comment ── KNOWN-PLACE SHORTCUTS ── Each choice above names a civic or lodging destination the player can reasonably ask for after reaching a settlement once. The shortcut preserves the same approach and in-settlement walking time as entering through the hub, but skips its intermediate choice page. Add a new key here when a future settlement gains a comparable public destination.
@@ -902,6 +986,211 @@ ${ow_here_text}
   *gosub_scene Langston/langston lg_walk_time
   *set current_district "langston"
   *goto_scene Langston/pickled_hen lg_hen
+*if (ow_direct_entry = "fw_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_fw"
+  *gosub_scene forts/dennholt/dennholt dnh_walk_time
+  *set current_district "dennholt"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene forts/dennholt/dennholt dnh_market_hours
+  *if (dnh_ok_market)
+    *goto_scene forts/dennholt/dennholt_market dnh_market
+  *goto_scene forts/dennholt/dennholt_market dnh_market_closed
+*if (ow_direct_entry = "bc_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_bc"
+  *gosub_scene timbermouth/barleycross/barleycross bc_walk_time
+  *set current_district "barleycross"
+  *goto_scene timbermouth/barleycross/lane bc_lane
+*if (ow_direct_entry = "bw_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_bw"
+  *gosub_scene port_valen/brinewick/brinewick bw_walk_time
+  *set current_district "brinewick"
+  *gosub_scene calendar update_hub_condition
+  *if (weather_severity >= 3)
+    *goto_scene port_valen/brinewick/brinewick bw_saltworks_closed
+  *goto_scene port_valen/brinewick/saltworks bw_saltworks
+*if (ow_direct_entry = "ah_market")
+  *set ow_direct_entry ""
+  *goto_scene timbermouth/ashrun_holt/ashrun_holt ah_arrive
+*if (ow_direct_entry = "mc_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_mc"
+  *gosub_scene port_valen/marlcross/marlcross mc_walk_time
+  *set current_district "marlcross"
+  *goto_scene port_valen/marlcross/grain_green mc_grain_green
+*if (ow_direct_entry = "tm_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_tm"
+  *gosub_scene timbermouth/timbermouth tm_walk_time
+  *set current_district "timbermouth"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene timbermouth/timbermouth tm_hours
+  *if (tm_ok_market)
+    *goto_scene timbermouth/market tm_market
+  *goto_scene timbermouth/timbermouth tm_closed_market
+*if (ow_direct_entry = "af_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_af"
+  *gosub_scene alderford/alderford af_walk_time
+  *set current_district "alderford"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene alderford/alderford af_hours
+  *if (af_ok_market)
+    *goto_scene alderford/lower_wharf_market af_market
+  *goto_scene alderford/alderford af_closed_market
+*if (ow_direct_entry = "rv_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_rv"
+  *gosub_scene alderford/redvein/redvein rv_walk_time
+  *set current_district "redvein"
+  *gosub_scene calendar update_hub_condition
+  *if (weather_severity >= 3)
+    *goto_scene alderford/redvein/redvein rv_eastcut_closed
+  *goto_scene alderford/redvein/eastcut rv_eastcut
+*if (ow_direct_entry = "wf_market")
+  *set ow_direct_entry ""
+  *goto_scene alderford/whitefold/whitefold wf_arrive
+*if (ow_direct_entry = "ba_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ba"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  *set current_district "barolo"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene Langston/barolo/barolo ba_hours
+  *if (ba_ok_market)
+    *goto_scene Langston/barolo/market ba_market
+  *goto_scene Langston/barolo/market ba_mk_closed
+*if (ow_direct_entry = "bm_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_bm"
+  *gosub_scene Langston/broadmead/broadmead bm_walk_time
+  *set current_district "broadmead"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene Langston/broadmead/broadmead bm_hours
+  *if (bm_ok_fair)
+    *goto_scene Langston/broadmead/longfold_fair bm_fair
+  *goto_scene Langston/broadmead/longfold_fair bm_fair_closed
+*if (ow_direct_entry = "fm_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_fm"
+  *gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+  *set current_district "fallowmere"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene Langston/fallowmere/fallowmere fm_hours
+  *if (fm_ok_market)
+    *goto_scene Langston/fallowmere/market fm_market
+  *goto_scene Langston/fallowmere/market fm_market_closed
+*if (ow_direct_entry = "ox_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ox"
+  *gosub_scene hartwell/oxworth/oxworth ox_walk_time
+  *set current_district "oxworth"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene hartwell/oxworth/oxworth ox_hours
+  *if (ox_ok_market)
+    *goto_scene hartwell/oxworth/oxworth_market ox_market
+  *goto_scene hartwell/oxworth/oxworth_market ox_market_closed
+*if (ow_direct_entry = "pc_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_pc"
+  *gosub_scene hartwell/palmcote/palmcote pc_walk_time
+  *set current_district "palmcote"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene hartwell/palmcote/palmcote pc_hours
+  *if (pc_ok_market)
+    *goto_scene hartwell/palmcote/palmcote_market pc_market
+  *goto_scene hartwell/palmcote/palmcote_market pc_market_closed
+*if (ow_direct_entry = "ml_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ml"
+  *gosub_scene hartwell/millstow/millstow ml_walk_time
+  *set current_district "millstow"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene hartwell/millstow/millstow ml_hours
+  *if (ml_ok_market)
+    *goto_scene hartwell/millstow/millstow_market ml_market
+  *goto_scene hartwell/millstow/millstow_market ml_market_closed
+*if (ow_direct_entry = "es_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_es"
+  *gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+  *set current_district "esthorpe"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene harwick/esthorpe/esthorpe eth_hours
+  *if (eth_ok_market)
+    *goto_scene harwick/esthorpe/esthorpe_market eth_market
+  *goto_scene harwick/esthorpe/esthorpe_market eth_market_closed
+*if (ow_direct_entry = "ad_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ad"
+  *gosub_scene harwick/addercombe/addercombe adc_walk_time
+  *set current_district "addercombe"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene harwick/addercombe/addercombe adc_market_hours
+  *if (adc_ok_market)
+    *goto_scene harwick/addercombe/addercombe_market adc_market
+  *goto_scene harwick/addercombe/addercombe_market adc_market_closed
+*if (ow_direct_entry = "cb_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_cb"
+  *gosub_scene harwick/caldby/caldby cb_walk_time
+  *set current_district "caldby"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene harwick/caldby/caldby cb_market_hours
+  *if (cb_ok_market)
+    *goto_scene harwick/caldby/caldby_market cb_market
+  *goto_scene harwick/caldby/caldby_market cb_market_closed
+*if (ow_direct_entry = "hk_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_hk"
+  *gosub_scene harwick/harwick/harwick hk_walk_time
+  *set current_district "harwick"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene harwick/harwick/harwick hk_market_hours
+  *if (hk_ok_market)
+    *goto_scene harwick/harwick/harwick_market hk_market
+  *goto_scene harwick/harwick/harwick_market hk_market_closed
+*if (ow_direct_entry = "ht_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ht"
+  *gosub_scene hartwell/hartwell/hartwell ht_walk_time
+  *set current_district "hartwell"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene hartwell/hartwell/hartwell ht_hours
+  *if (ht_ok_market)
+    *goto_scene hartwell/hartwell/hartwell_market ht_market
+  *goto_scene hartwell/hartwell/hartwell_market ht_market_closed
+*if (ow_direct_entry = "lg_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_lg"
+  *gosub_scene Langston/langston lg_walk_time
+  *set current_district "langston"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene Langston/langston lg_market_hours
+  *if (lg_ok_market)
+    *goto_scene Langston/market lg_market
+  *goto_scene Langston/market lg_market_closed
 *comment Defensive fallback for an unknown command key: leave it blank and return to the map.
 *set ow_direct_entry ""
 *goto ow_here
