@@ -1,0 +1,42 @@
+{
+ "scene": "prologue/alderford",
+ "label": "ch_letters_of_credit",
+ "preset": "Vanguard Line Fighter",
+ "time": "Morning",
+ "refresh": true,
+ "notes": "Bank opening minimum (2026-12-23) at the prologue's counting-house vault.",
+ "stats": {
+  "gold": 10,
+  "silver": 12,
+  "copper": 0,
+  "has_letter_of_credit": false,
+  "letter_of_credit_value": 0
+ },
+ "steps": [
+  {
+   "absent": "Deposit 1 Gold Crown"
+  },
+  {
+   "pick": "Open a letter of credit with 10 Gold Crowns"
+  }
+ ],
+ "watch": [
+  "has_letter_of_credit",
+  "letter_of_credit_value",
+  "gold",
+  "silver",
+  "copper"
+ ],
+ "expect": {
+  "text": [
+   "minimum ten",
+   "Letter of Credit Issued: 10 Gold Crowns"
+  ],
+  "vars": {
+   "has_letter_of_credit": "true",
+   "letter_of_credit_value": 100,
+   "gold": 1,
+   "silver": 2
+  }
+ }
+}

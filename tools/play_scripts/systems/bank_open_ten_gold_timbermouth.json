@@ -1,0 +1,54 @@
+{
+ "scene": "timbermouth/factors_hall",
+ "label": "tm_hall_counter",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "notes": "Bank opening minimum (2026-12-23) at Timbermouth's Factor's Hall.",
+ "stats": {
+  "name": "Corin",
+  "current_district": "timbermouth",
+  "wx_zone": "reach",
+  "ow_pos": "tm",
+  "campaign_day": 1,
+  "settlement_event_last_day": 1,
+  "timbermouth_seen": true,
+  "tm_hall_seen": true,
+  "gold": 15,
+  "silver": 0,
+  "copper": 0,
+  "has_letter_of_credit": false,
+  "letter_of_credit_value": 0
+ },
+ "steps": [
+  {
+   "absent": "Deposit 1 Gold Crown"
+  },
+  {
+   "pick": "Open a letter of credit with 10 Gold Crowns"
+  },
+  {
+   "absent": "Open a letter of credit"
+  }
+ ],
+ "watch": [
+  "has_letter_of_credit",
+  "letter_of_credit_value",
+  "gold",
+  "silver",
+  "copper"
+ ],
+ "expect": {
+  "text": [
+   "ten crowns at the least",
+   "Letter of Credit Issued: 10 Gold Crowns"
+  ],
+  "vars": {
+   "has_letter_of_credit": "true",
+   "letter_of_credit_value": 100,
+   "gold": 5
+  }
+ }
+}

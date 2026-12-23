@@ -1,0 +1,62 @@
+{
+ "scene": "port_valen/port_valen_civic_heights",
+ "label": "pv_ch_bank",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "notes": "Bank opening minimum (2026-12-23): with 9 Gold Crowns and no letter, opening is greyed out and no 1/2/5 deposit is offered.",
+ "stats": {
+  "name": "Corin",
+  "intake_completed": true,
+  "vane_independent_operative": true,
+  "current_district": "civic_heights",
+  "civic_heights_open": true,
+  "upper_wharves_open": true,
+  "dredge_end_open": true,
+  "middle_ward_open": true,
+  "pv_re_last_day": 1,
+  "campaign_day": 1,
+  "met_ysolde": true,
+  "ch_head_seen": true,
+  "ch_head_named": true,
+  "gold": 9,
+  "silver": 9,
+  "copper": 9,
+  "has_letter_of_credit": false,
+  "letter_of_credit_value": 0
+ },
+ "steps": [
+  {
+   "absent": [
+    "Open a letter of credit",
+    "Deposit 1 Gold Crown",
+    "Deposit 2 Gold Crowns",
+    "Deposit 5 Gold Crowns",
+    "Draw 1 Gold Crown",
+    "Redeem"
+   ]
+  },
+  {
+   "pick": "Step back from the counter"
+  }
+ ],
+ "watch": [
+  "has_letter_of_credit",
+  "letter_of_credit_value",
+  "gold",
+  "silver",
+  "copper"
+ ],
+ "expect": {
+  "text": [
+   "ten at the least"
+  ],
+  "vars": {
+   "has_letter_of_credit": "false",
+   "letter_of_credit_value": 0,
+   "gold": 9
+  }
+ }
+}

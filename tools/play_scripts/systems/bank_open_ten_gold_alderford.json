@@ -1,0 +1,54 @@
+{
+ "scene": "alderford/factors_hall",
+ "label": "af_hall_counter",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "notes": "Bank opening minimum (2026-12-23) at Alderford's Factor's Hall.",
+ "stats": {
+  "name": "Corin",
+  "intake_completed": true,
+  "vane_independent_operative": true,
+  "pv_re_last_day": 1,
+  "campaign_day": 1,
+  "met_ysolde": true,
+  "met_orlov": true,
+  "gold": 10,
+  "silver": 5,
+  "copper": 0,
+  "has_letter_of_credit": false,
+  "letter_of_credit_value": 0
+ },
+ "steps": [
+  {
+   "absent": "Deposit 1 Gold Crown"
+  },
+  {
+   "pick": "Open a letter of credit with 10 Gold Crowns"
+  },
+  {
+   "absent": "Open a letter of credit"
+  }
+ ],
+ "watch": [
+  "has_letter_of_credit",
+  "letter_of_credit_value",
+  "gold",
+  "silver",
+  "copper"
+ ],
+ "expect": {
+  "text": [
+   "ten Gold Crowns or more",
+   "Letter of Credit Issued: 10 Gold Crowns"
+  ],
+  "vars": {
+   "has_letter_of_credit": "true",
+   "letter_of_credit_value": 100,
+   "gold": 0,
+   "silver": 5
+  }
+ }
+}
