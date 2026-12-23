@@ -185,6 +185,17 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
 #overworldMap .ow-camp-pin { font-size: 15px; pointer-events: none; }
 #overworldMap .ow-quest-pin polygon { fill: var(--ch-brass); stroke: #f6ead6; stroke-width: 2; }
 #overworldMap .ow-miles { fill: var(--ow-ink-mile, var(--ch-dim)); font: 600 13px var(--ch-font-ui); paint-order: stroke; stroke: var(--ch-bg); stroke-width: 3px; }
+/* the price tags: the load's likely profit at each remembered market; heard news has a broken edge. Fixed colours: the map's own
+   variables are ink for pale paper, and a tag is dark so its green and orange read on the parchment */
+#overworldMap .ow-tag { pointer-events: none; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(var(--ow-tag-scale, 1)); }
+#overworldMap .ow-tag rect { fill: #211d19; stroke: #b9ab90; stroke-width: 1.5px; }
+#overworldMap .ow-tag text { fill: #f1e7d2; font: 700 14px var(--ch-font-ui); }
+#overworldMap .ow-tag-heard rect { stroke-dasharray: 4 3; }
+#overworldMap .ow-tag-up rect { stroke: #8fcf86; }
+#overworldMap .ow-tag-up text { fill: #9fdc95; }
+#overworldMap .ow-tag-down rect { stroke: #e2924a; }
+#overworldMap .ow-tag-down text { fill: #f0a55c; }
+#overworldMap .ow-tag-age text { fill: #cfc2a8; font-weight: 600; }
 #overworldMap .ow-node { cursor: pointer; outline: none; }
 #overworldMap .ow-dot { stroke: var(--ch-bg-deep); stroke-width: 3; }
 #overworldMap .ow-img { pointer-events: none; }
@@ -256,7 +267,7 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
 #overworldMap .ow-btn { margin-top: 0.4em; padding: 0.55em 0.9em; text-align: left; border: 1px solid var(--ch-line-hi); border-radius: 4px; background: var(--ch-hover); }
 #overworldMap .ow-btn:hover { border-color: var(--ch-brass); }
 #overworldMap .ow-hk { display: inline-block; min-width: 1.1em; margin-right: 0.5em; padding: 0 0.25em; border: 1px solid var(--ch-line-hi); border-radius: 3px; font-size: 0.8em; line-height: 1.3; text-align: center; opacity: 0.75; }
-#overworldMap .ow-go { position: sticky; bottom: 0; text-align: center; background: var(--pg-next-bg, var(--ch-crimson)); color: var(--pg-next-text, #f6ead6); border-color: var(--ch-crimson-hi); font-weight: 600; }
+#overworldMap .ow-go { position: sticky; bottom: 0; box-shadow: 0 0.9em 0 var(--ch-card); text-align: center; background: var(--pg-next-bg, var(--ch-crimson)); color: var(--pg-next-text, #f6ead6); border-color: var(--ch-crimson-hi); font-weight: 600; }
 #overworldMap .ow-go:hover { background: var(--pg-next-hover, var(--ch-crimson-hi)); }
 #overworldMap .ow-direct { margin-top: 0.1em; text-align: left; }
 #overworldMap .ow-deliver { margin-top: 0.15em; text-align: left; border-left: 3px solid var(--ch-brass); }
@@ -266,6 +277,8 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
 #overworldMap .ow-spacer { flex: 1; }
 #overworldMap .ow-hint { color: var(--ch-dim); font-size: 0.95em; }
 #overworldMap .ow-key { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; vertical-align: middle; background: var(--ow-road); }
+#overworldMap .ow-key.ow-tag-key { width: 1.5em; border-radius: 3px; background: #211d19; border: 1.5px solid #b9ab90; }
+#overworldMap .ow-key.ow-tag-key.heard { border-style: dashed; }
 #overworldMap .ow-key.ow-k-city { background: var(--ow-city); }
 #overworldMap .ow-key.ow-k-town { background: var(--ow-town); }
 #overworldMap .ow-key.ow-k-village { background: var(--ow-village); }

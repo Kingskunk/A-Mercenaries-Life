@@ -52,6 +52,8 @@
                              // one switch -- off, the map falls back to nodes, roads and mile labels over the paper's own flat colour
   var milesOn = true;       // the "N mi" text along each road: a clutter toggle more than a performance one, though skipping it also skips the label-placement search (svg(), below) that runs it
   try { milesOn = window.localStorage.getItem("owMapMiles") !== "0"; } catch (e) { milesOn = true; }
+  var tradeOn = true;       // the price tags over the towns whose prices the player remembers (tradeTags, below)
+  try { tradeOn = window.localStorage.getItem("owMapTrade") !== "0"; } catch (e) { tradeOn = true; }
   try { terrainOn = window.localStorage.getItem("owMapTerrain") !== "0"; } catch (e) { terrainOn = true; }
   var userAnimate = null;   // the player's own page-turn animation setting, kept while the map has it switched off (null: not switched off)
 
@@ -321,6 +323,9 @@
     applyPaper(bx, h);
     var far = view.w > FAR_W;
     if (bx.el.classList.contains("ow-far") !== far) bx.el.classList.toggle("ow-far", far);
+    // the price tags stay readable however far out the map is: past a point they stop shrinking with it (overworldmap.css .ow-tag)
+    var ts = Math.max(1, 0.72 * view.w / bx.w).toFixed(2);
+    if (bx.el.style.getPropertyValue("--ow-tag-scale") !== ts) bx.el.style.setProperty("--ow-tag-scale", ts);
     // a name written across the land gives way as you come close to it, when its letters would fill the view, and is left out from so far off that nobody could read it
     [].forEach.call(bx.el.querySelectorAll("[data-ow-letters]"), function (g) {
       var px = Number(g.getAttribute("data-ow-letters")) * bx.w / view.w, show = px < NAME_PX[0] ? 0 : Math.max(0, Math.min(1, (NAME_PX[2] - px) / (NAME_PX[2] - NAME_PX[1])));
@@ -379,6 +384,7 @@
     } catch (e) { return src; }
   }
 
+  function tokenSize(n) { return n.kind === "city" ? 26 : (n.kind === "town" ? 22 : ((n.kind === "village" || n.kind === "fort") ? 18 : 15)); }
   function svg(here, sel) {
     var ids = Object.keys(OW.nodes), onRoute = {}, defs = "";
     if (sel && sel !== here) {
@@ -426,7 +432,8 @@
     // Rectangles the "10 mi" labels must keep clear of: every town circle and every name (as drawn below), then the labels already placed. None of this runs
     // with the Miles button off: nothing it computes is used for anything but placing that text, so the whole search (it runs once per edge, against every
     // rectangle already placed, so cost grows with both) is skipped along with the text itself.
-    var taken = [];
+    var taken = [], tags = tradeTags();
+    if (milesOn) Object.keys(tags).forEach(function (id) { var n = OW.nodes[id], pp = P(n), big = tokenSize(n), w = tagWidth(tags[id]) / 2; taken.push([pp.x - w, pp.y - big - 33, pp.x + w, pp.y - big - 11]); });
     if (milesOn) ids.forEach(function (id) {
       var n = OW.nodes[id], pp = P(n), big = n.kind === "city" ? 26 : (n.kind === "town" ? 22 : ((n.kind === "village" || n.kind === "fort") ? 18 : 15)), half = String(n.name).length * 4.6 + 6;
       taken.push([pp.x - big - 9, pp.y - big - 9, pp.x + big + 9, pp.y + big + 9]);
@@ -496,6 +503,11 @@
       if (pinV) out += "<text class=\"ow-camp-pin\" x=\"" + (x + big * 0.85) + "\" y=\"" + (y + big * 0.95) + "\" text-anchor=\"middle\" aria-label=\"Your " + esc(mountWords(pinV).noun) + "\">\uD83D\uDC0E</text>";
       out += "<text class=\"ow-name\" x=\"" + x + "\" y=\"" + (y + big + 20) + "\" text-anchor=\"middle\">" + esc(n.name) + "</text></g>";
     });
+    // the price tags last, so no name or token covers one
+    Object.keys(tags).forEach(function (id) {
+      var t = tags[id], n = OW.nodes[id], pp = P(n), w = tagWidth(t), top = pp.y - tokenSize(n) - 33;
+      out += "<g class=\"ow-tag " + t.cls + (t.heard ? " ow-tag-heard" : "") + "\" opacity=\"" + t.fade.toFixed(2) + "\"><rect x=\"" + (pp.x - w / 2) + "\" y=\"" + top + "\" width=\"" + w + "\" height=\"22\" rx=\"4\"/><text x=\"" + pp.x + "\" y=\"" + (top + 16) + "\" text-anchor=\"middle\">" + esc(t.text) + "</text></g>";
+    });
     return "<svg class=\"ow-svg\" role=\"img\" aria-label=\"Map of the road\"><defs>" + defs + "</defs>" + out + "</svg>";
   }
 
@@ -513,6 +525,19 @@
 
   // What the player remembers of the prices at a tile they are weighing a trip to (trade.js townNews): how old the news is, what their cargo fetched there, and what was cheap
   // there that another market they know of pays more for. Nothing for a tile whose market they have no word of.
+  // THE PRICE TAGS (2026-12-23). One tag over each tile the player has price news of: what the load they carry should make there (or lose), or, with nothing on them it buys, how old the news is.
+  // A tag fades as its news ages, and has a broken edge when the prices were only heard. Two markets on one tile: the better.
+  function tradeTags() {
+    var all = (tradeOn && window.TradePanel && window.TradePanel.mapNews) ? window.TradePanel.mapNews() : {}, out = {};
+    Object.keys(all).forEach(function (id) {
+      if (!OW.nodes[id] || !all[id].length) return;
+      var m = all[id].slice().sort(function (a, b) { return (b.load ? b.load.profit : -1e9) - (a.load ? a.load.profit : -1e9) || a.age - b.age; })[0];
+      out[id] = { text: m.load ? m.load.text : (m.age === 0 ? "today" : m.age + "d ago"), cls: !m.load ? "ow-tag-age" : (m.load.copper > 0 ? "ow-tag-up" : (m.load.copper < 0 ? "ow-tag-down" : "")), heard: m.heard, age: m.age, fade: Math.max(0.5, 1 - m.age / 40) };
+    });
+    return out;
+  }
+  function tagWidth(t) { return t.text.length * 7.6 + 14; }
+
   var CARGO_ROWS = 4, HAUL_ROWS = 3;
   function tradeLines(id) {
     var news = (window.TradePanel && window.TradePanel.townNews) ? window.TradePanel.townNews(id) : [];
@@ -527,6 +552,7 @@
           h += row(esc(c.title) + (c.q > 1 ? " &times;" + c.q : ""), "<b" + (c.up === null ? "" : " class=\"" + (c.up ? "ow-up" : "ow-down") + "\"") + ">" + c.bid + "</b>" + (c.paid ? " <i>paid " + c.paid + "</i>" : ""));
         });
         h += more(m.cargo.length - CARGO_ROWS);
+        if (m.load) h += row("The whole load, about", "<b class=\"" + (m.load.copper < 0 ? "ow-down" : "ow-up") + "\">" + m.load.text + "</b>");
       }
       if (m.hauls.length) {
         h += "<div class=\"ow-card-line ow-trade-sub\">Sells cheap</div>";
@@ -631,8 +657,14 @@
     return html + "</div>";
   }
 
+  // the edge of a price tag: only while a tag of that kind is on the map
+  function tagKeys() {
+    var tags = tradeTags(), ids = Object.keys(tags), seen = ids.some(function (k) { return !tags[k].heard; }), heard = ids.some(function (k) { return tags[k].heard; });
+    return (seen ? "<span><i class=\"ow-key ow-tag-key\"></i> Prices seen</span>" : "") + (heard ? "<span><i class=\"ow-key ow-tag-key heard\"></i> Prices heard</span>" : "");
+  }
   function legend() {
     return "<div class=\"ow-legend\">" + Object.keys(KIND_NAME).map(function (k) { return "<span><i class=\"ow-key ow-k-" + k + "\"></i> " + KIND_NAME[k] + "</span>"; }).join("") +
+      tagKeys() +
       "<span class=\"ow-spacer\"></span><span class=\"ow-hint\">Drag to move, scroll to zoom, click a tile and press Space to travel.</span></div>";
   }
 
@@ -647,7 +679,8 @@
       "<button type=\"button\" data-ow-act=\"zoomin\" title=\"Zoom in\" aria-label=\"Zoom in\">+</button><button type=\"button\" data-ow-act=\"zoomout\" title=\"Zoom out\" aria-label=\"Zoom out\">&minus;</button>" +
       "<button type=\"button\" data-ow-act=\"rotate\" title=\"Turn the map a quarter turn\" aria-label=\"Turn the map\">&#8635;</button><button type=\"button\" data-ow-act=\"center\" title=\"Back to you (M)\" aria-label=\"Centre on you\">Me</button><button type=\"button\" data-ow-act=\"fit\" title=\"Show the whole map\" aria-label=\"Show the whole map\">All</button>" +
       "<button type=\"button\" data-ow-act=\"terrain\" aria-pressed=\"" + terrainOn + "\" title=\"Show or hide the drawn terrain and the parchment texture, for a plainer, lighter map\" aria-label=\"Art\">Art</button>" +
-      "<button type=\"button\" data-ow-act=\"miles\" aria-pressed=\"" + milesOn + "\" title=\"Show or hide the mile labels along the roads\" aria-label=\"Miles\">Mi</button></div>";
+      "<button type=\"button\" data-ow-act=\"miles\" aria-pressed=\"" + milesOn + "\" title=\"Show or hide the mile labels along the roads\" aria-label=\"Miles\">Mi</button>" +
+      "<button type=\"button\" data-ow-act=\"trade\" aria-pressed=\"" + tradeOn + "\" title=\"Show or hide what your load should make at each market you have prices for\" aria-label=\"Trade\">Tr</button></div>";
   }
 
   function build(opts) {
@@ -739,6 +772,7 @@
     }
     if (!(opts.deliver && opts.deliver.length)) cardTab = "place";
     var sigA = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), String(s.horse_where) + ":" + String(s.horse_state) + ":" + String(s.horse_known) + ":" + String(s.mount_roster || ""), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on];
+    sigA.push(JSON.stringify(tradeTags()));
     // the trade lines are only in the card, so they count toward a redraw of the card and never of the map
     var sig = sigA.join("|") + "|" + (selected && selected !== s.ow_pos ? tradeLines(selected) : ""), mapSig = sigA.filter(function (x, k) { return k < 3 || k > 5; }).join("|");   // 3-5 are selected, selectedFeature and cardTab
     var el = document.getElementById(PANEL_ID);
@@ -875,6 +909,7 @@
     else if (act === "zoomout") zoomAt(1.4, 0.5, 0.5);
     else if (act === "rotate") { rot = (rot + 1) % 4; try { window.localStorage.setItem("owMapRot2", String(rot)); } catch (e2) {} view = null; lastSig = ""; lastMapSig = ""; scan(); }
     else if (act === "terrain") { terrainOn = !terrainOn; if (!terrainOn) selectedFeature = null; try { window.localStorage.setItem("owMapTerrain", terrainOn ? "1" : "0"); } catch (e2) {} lastSig = ""; lastMapSig = ""; scan(); }
+    else if (act === "trade") { tradeOn = !tradeOn; try { window.localStorage.setItem("owMapTrade", tradeOn ? "1" : "0"); } catch (e2) {} lastSig = ""; lastMapSig = ""; scan(); }
     else if (act === "miles") { milesOn = !milesOn; try { window.localStorage.setItem("owMapMiles", milesOn ? "1" : "0"); } catch (e2) {} lastSig = ""; lastMapSig = ""; scan(); }
     else if (act === "center") toggle();
     else if (act === "unpick") { selectedFeature = null; selected = null; scan(); }

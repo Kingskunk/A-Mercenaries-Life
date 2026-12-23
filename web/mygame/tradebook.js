@@ -3,8 +3,8 @@
  * equipment.txt (through *script) and the node checks all use it.
  *
  * The book is one saved string, stats.trade_seen: market@day#order[h]:good=ask/bid,... joined by ";" (ask and bid in tenths of a copper, - for none; day may be before day 1; order counts the entries
- * so the highest is the latest; an "h" marks a market the player HEARD of and never stood in). It holds at most WORLD_DATA.rumor.memory.visited visited and .heard heard markets (3 and 3),
- * the newest by order, so what the hover card lists is exactly what is remembered, and everything that reads the book (the "Elsewhere" line, "Resells higher", the margin sort) reads the same six.
+ * so the highest is the latest; an "h" marks a market the player HEARD of and never stood in). It holds at most WORLD_DATA.rumor.memory.visited visited and .heard heard markets (6 and 8),
+ * the newest by order, and everything that reads the book (the "Elsewhere" line, "Resells higher", the margin sort, the map's price tags) reads the same markets; the hover card lists the three newest of each kind.
  *
  * A RUMOR is a quiet check made once a day at each open market while it is open (equipment.txt market_rumor_check). On a success it teaches the player the prices of the nearest market they hold no
  * data for (road miles, WORLD_DATA.tiles[tile].near), the next nearest when they hold it, and, when they hold every market, it freshens the one with the oldest data. A natural 20 teaches two.
@@ -134,11 +134,27 @@
   }
 
   /* ------------------------------------------------------------------ the map card (overworldmap.js, through trade.js townNews) */
+  // What a load should bring at a remembered price: each unit fetches a little less than the one before (the slope an ordinary shelf there would give, never today's shelf), and a market
+  // spends only its daily share of its purse on one good, so what is over that is taken as not sold. Units with no known cost (found, foraged) count as free.
+  function loadAt(key, cargo, basis) {
+    var M = R().Market, def = (R().MARKET_DEFS || {})[key], take = 0, cost = 0;
+    if (!M || !def || !cargo.length) return null;
+    cargo.forEach(function (c) {
+      var g = def.goods[c.id]; if (!g) return;
+      var st = { day: 0, purse: 0, stock: {}, resv: {}, sp: {} }; st.stock[c.id] = g.target;
+      var steps = M.ladder(st, def, c.id, "sell", 0, c.q), ap = def.appetite, room = ap ? (g.unstocked ? ap.unstocked : ap.stocked) * num(def.purseTarget) * 10 : Infinity, got = 0, n = 0;
+      while (n < c.q) { var p = c.bid * steps[n] / steps[0]; if (got + p > room) break; got += p; n++; }
+      var paid = basis[c.id] ? Math.min(n, basis[c.id].q) * basis[c.id].t : 0;
+      c.profit = got - paid; take += got; cost += paid;
+    });
+    return { take: take, profit: take - cost };
+  }
   // What the player remembers of the open markets on one map tile, for weighing a trip there: only ever the book's own prices, however old, never today's. One entry a remembered market:
-  //   cargo  what they hold that it pays for, the best total first: { id, q, bid }
+  //   cargo  what they hold that it pays for, the most profit on the whole stack first (loadAt, below): { id, q, bid, profit }
   //   hauls  what it sells for less than another remembered market pays (the trade panel's "Resells higher" rule), the best gain for its weight first: { id, ask, bid, place }
-  // held is { good: count }, weights is good -> pounds. Prices are in tenths of a copper, for the first unit.
-  function townNews(o, tile, day, held, weights) {
+  //   load   what the whole of that cargo should bring: { take, profit } in tenths of a copper (loadAt, below), null when they hold nothing it buys
+  // held is { good: count }, weights is good -> pounds, basis is { good: { q, t } } (units bought and what each cost). Prices are in tenths of a copper, for the first unit.
+  function townNews(o, tile, day, held, weights, basis) {
     var D = R().MARKET_DEFS || {}, onTile = function (k) { return !!D[k] && D[k].tile === tile; };
     return Object.keys(o).filter(onTile).sort().map(function (key) {
       var e = o[key], cargo = [], hauls = [];
@@ -149,9 +165,10 @@
         Object.keys(o).sort().forEach(function (k) { var p = !onTile(k) && o[k].p[id]; if (p && p[1] !== null && (!best || p[1] > best.bid)) best = { key: k, bid: p[1] }; });
         if (best && best.bid >= ask * 1.1 && best.bid - ask >= 2) hauls.push({ id: id, ask: ask, bid: best.bid, place: placeName(best.key), gain: (best.bid - ask) / Math.max(0.1, num(weights(id))) });
       });
-      cargo.sort(function (a, b) { return b.q * b.bid - a.q * a.bid; });
+      var load = loadAt(key, cargo, basis || {});
+      cargo.sort(function (a, b) { return num(b.profit) - num(a.profit); });
       hauls.sort(function (a, b) { return b.gain - a.gain; });
-      return { key: key, place: placeName(key), age: Math.max(0, num(day) - e.d), heard: e.h, cargo: cargo, hauls: hauls };
+      return { key: key, place: placeName(key), age: Math.max(0, num(day) - e.d), heard: e.h, cargo: cargo, hauls: hauls, load: load };
     });
   }
 

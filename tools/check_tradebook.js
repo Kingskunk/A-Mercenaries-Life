@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * check_tradebook.js -- the rules of web/mygame/tradebook.js (the trade book and rumors, 2026-10-25): the saved format, the three-and-three memory, which market a rumor teaches, how old the news is,
+ * check_tradebook.js -- the rules of web/mygame/tradebook.js (the trade book and rumors, 2026-10-25): the saved format, the six-and-eight memory, which market a rumor teaches, how old the news is,
  * the once-a-day guard, and that every open market takes part with no hand-written entry. Run: node tools/check_tradebook.js        Exit code 1 if a rule breaks.
  */
 "use strict";
@@ -20,17 +20,17 @@ function ok(c, m) { assert.ok(c, m); n++; }
   const back = TB.parseSeen(TB.serializeSeen(o));
   ok(JSON.stringify(back) === JSON.stringify(o), "round trip " + TB.serializeSeen(o));
 }
-// memory: three visited and three heard, newest kept, the two kinds never crowd each other out
+// memory: six visited and eight heard, newest kept, the two kinds never crowd each other out
 {
   const o = {};
-  for (let i = 1; i <= 8; i++) TB.markVisit(o, "v" + i, i, { x: [1, 1] });
-  for (let i = 1; i <= 5; i++) TB.markHeard(o, "h" + i, i, { x: [1, 1] });
+  for (let i = 1; i <= 11; i++) TB.markVisit(o, "v" + i, i, { x: [1, 1] });
+  for (let i = 1; i <= 10; i++) TB.markHeard(o, "h" + i, i, { x: [1, 1] });
   const v = Object.keys(o).filter((k) => !o[k].h).sort(), h = Object.keys(o).filter((k) => o[k].h).sort();
-  ok(v.join() === "v6,v7,v8", "three newest visited: " + v);
-  ok(h.join() === "h3,h4,h5", "three newest heard: " + h);
+  ok(v.join() === "v10,v11,v6,v7,v8,v9", "six newest visited: " + v);
+  ok(h.join() === "h10,h3,h4,h5,h6,h7,h8,h9", "eight newest heard: " + h);
   // a heard market the player then visits is a visited one (and the oldest visited makes room)
   TB.markVisit(o, "h4", 20, { x: [2, 2] });
-  ok(!o.h4.h && Object.keys(o).filter((k) => !o[k].h).length === 3 && !o.v6, "visiting a heard market promotes it and pushes out the oldest visited");
+  ok(!o.h4.h && Object.keys(o).filter((k) => !o[k].h).length === 6 && !o.v6, "visiting a heard market promotes it and pushes out the oldest visited");
   // a rumor never turns a visited market into a heard one, and only brings newer prices
   TB.markHeard(o, "h4", 19, { x: [9, 9] }); ok(o.h4.p.x[0] === 2 && !o.h4.h, "an older rumor leaves a visited market alone");
 }
@@ -86,8 +86,15 @@ ok(TB.ageFor(0) === 3 && TB.ageFor(1) === 2 && TB.ageFor(4) === 2 && TB.ageFor(5
   const o = { tm_market: { d: 7, q: 1, h: true, p: { wool: [50, 40], salt: [30, 24], grain: [20, null], ale: [null, 60], clay: [20, 16] } }, bw_market: { d: 9, q: 2, h: false, p: { wool: [30, 20], salt: [80, 64], grain: [20, 21], clay: [40, 21] } } };
   const r = TB.townNews(o, tile, 10, { wool: 3, ale: 5, grain: 4, iron_bar: 1 }, w);
   ok(r.length === 1 && r[0].key === "tm_market" && r[0].age === 3 && r[0].heard === true, "one remembered market on the tile, three days old, heard");
-  ok(r[0].cargo.map((c) => c.id + c.q + ":" + c.bid).join() === "ale5:60,wool3:40", "cargo it pays for, best total first; a good it does not buy is left out");
+  ok(r[0].cargo.map((c) => c.id + c.q + ":" + c.bid).join() === "ale5:60,wool3:40", "cargo it pays for, most profit first; a good it does not buy is left out");
   ok(r[0].hauls.map((h) => h.id).join() === "salt" && r[0].hauls[0].bid === 64 && r[0].hauls[0].place === TB.placeName("bw_market"), "a haul names the market that pays; a gain under 0.2c or a tenth is none");
+  const at = (q, basis) => TB.townNews(o, tile, 10, { wool: q }, w, basis || {})[0].load;
+  ok(at(1).take === 40 && at(1).profit === 40, "one found unit brings the remembered price, all of it profit");
+  ok(at(3, { wool: { q: 2, t: 30 } }).profit === at(3).take - 60, "only the units bought have a cost");
+  ok(TB.townNews(o, tile, 10, { wool: 3, ale: 5 }, w, { ale: { q: 5, t: 70 } })[0].cargo.map((c) => c.id).join() === "wool,ale", "a stack sold at a loss drops below a smaller one that pays");
+  ok(at(400).take > at(20).take && at(400).take < 400 * 40, "a big load brings less than its first unit times the count");
+  ok(at(100000).take <= def.tm_market.appetite.stocked * def.tm_market.purseTarget * 10, "never more than the market spends on one good in a day");
+  ok(TB.townNews(o, tile, 10, { iron_bar: 1 }, w)[0].load === null, "nothing it buys, no figure");
   ok(TB.townNews(o, def.pv_market.tile, 10, {}, w).length === 0, "a market the player has no word of says nothing");
   ok(TB.townNews({ tm_market: o.tm_market }, tile, 10, {}, w)[0].hauls.length === 0, "with one market known there is nowhere to haul to");
 }
