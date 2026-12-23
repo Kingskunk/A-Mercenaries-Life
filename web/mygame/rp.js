@@ -2054,20 +2054,6 @@
     return settings.mode === "aistudio" ? "aistudio" : "openrouter";
   }
 
-  // Tense rules for the memory writer (2026-12-23). Sent with every distill and re-distill as memory_rules; server.py adds
-  // them to its MEMORY WRITING instructions (and to the final write after part-by-part notes). Without them the writer
-  // logs the whole visit in the past tense, so a standing fact ("the side stair squeaks, nobody has fixed it") reads as
-  // something that is over. Kept here so the wording can be changed and previewed without touching the server.
-  var MEMORY_WRITER_RULES = [
-    "TENSE AND LASTING FACTS (follow these as part of the memory rules above):",
-    "- Events of this visit are told in the past tense: what was done, said, given, promised or decided (\"she poured cider\", \"he promised a horn comb\").",
-    "- Anything still true when the visit ended is written in the PRESENT tense: how a place is, a standing problem, who runs or owns what, someone's job, an injury, scar or illness, a habit, a like or dislike, a relationship, a standing invitation or rule. Write \"the side stair squeaks and nobody has fixed it\", not \"the side stair squeaked\"; \"her brother runs the store\", not \"her brother ran the store\"; \"she hates having her wrists held\", not \"she hated it\".",
-    "- A fact mentioned in passing is still current unless the scene says it ended. Never put a lasting fact in the past tense only because the conversation about it is over.",
-    "- When the scene shows a lasting fact changed or ended, say what is true now, in the present tense, and what changed it (\"the stair no longer squeaks: her brother fixed it\").",
-    "- If the memory of the visit before states something this visit changed or corrected, write the new state plainly so it replaces the old one (\"she no longer means to marry Tobin\"). Never repeat the old fact as if it still held, and never leave both standing.",
-    "- Open threads stay as they are: things left to do or settle, written as still open."
-  ].join("\n");
-
   // What the knowledge lookup reads: the player's latest words, then the turns before them, newest first (the opening prose last).
   function knowledgeFocusParts(playerText) {
     var texts = (session.turns || []).map(function (t) { return t && t.text; }).filter(Boolean).reverse();
@@ -2229,7 +2215,6 @@
         id: meta.memId,
         text: meta.transcript,
         distill: true,
-        memory_rules: MEMORY_WRITER_RULES,
         npc_name: meta.npcName,
         location: meta.location,
         setting: meta.setting,
@@ -2320,7 +2305,6 @@
   RP.memoryOrder = memoryOrder;
   RP.memoryTranscript = memoryTranscript;
   RP.formatMemoryBlock = formatMemoryBlock;
-  RP.MEMORY_WRITER_RULES = MEMORY_WRITER_RULES;
   RP.formatMemoryDateLabel = formatMemoryDateLabel;
   RP.buildSystemPrompt = buildSystemPrompt;
   RP.buildAdvisorSystemPrompt = buildAdvisorSystemPrompt;
@@ -3576,7 +3560,6 @@
             id: meta.memId,
             text: meta.transcript,
             distill: true,
-            memory_rules: MEMORY_WRITER_RULES,
             preview: true,
             npc_name: meta.npcName,
             location: meta.location,
@@ -4572,7 +4555,6 @@
             id: rdId,
             model: memoryModel(),
             mode: memoryMode(),
-            memory_rules: MEMORY_WRITER_RULES,
             preview: true,
             timeout: 120
           })

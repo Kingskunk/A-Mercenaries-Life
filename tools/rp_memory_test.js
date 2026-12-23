@@ -125,7 +125,7 @@ async function wipe() {
     const transcript = sess.turns.map(([role, text]) => (role === "user" ? "Player: " : "Scene: ") + text).join("\n\n");
     const memId = "msg_" + Math.max(1, RP.memoryOrder(s)) + "_day" + (Number(s.campaign_day) || 1) + "_" + String(cfg.id || "rp").replace(/[^A-Za-z0-9_]/g, "");
     const body = {
-      thread_id: threadId, id: memId, text: RP.memoryTranscript(transcript), distill: true, memory_rules: RP.MEMORY_WRITER_RULES,
+      thread_id: threadId, id: memId, text: RP.memoryTranscript(transcript), distill: true,
       npc_name: evalField(cfg.npcName, s) || "the companion", location: evalField(cfg.title, s) || "the scene",
       date_label: RP.formatMemoryDateLabel(s), mode: "openrouter", model: narratorModel, timeout: 120,
       player_name: RP.companionKnowsName(cfg, s) ? String(s.name || "") : ""
