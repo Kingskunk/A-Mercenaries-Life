@@ -117,9 +117,9 @@
   function serializeBasis(o) { return Object.keys(o).sort().filter(function (k) { return o[k].q > 0; }).map(function (k) { return k + ":" + o[k].q + ":" + Math.round(o[k].t); }).join("|"); }
   // What the player paid, per unit in tenths of a copper, for the units they still hold (never more units than they own).
   function basisFor(id, s) { var b = parseBasis(s.trade_basis)[id]; if (!b) return null; var q = Math.min(b.q, owned(id, s)); return q > 0 ? { q: q, t: b.t } : null; }
-  // stats.trade_seen (web/mygame/tradebook.js holds the format and the rules): the book of what the player remembers of other markets, three they visited and three they heard of.
+  // stats.trade_seen (web/mygame/tradebook.js holds the format and the rules): the book of what the player remembers of other markets, those they visited and those they only heard of.
   function TB() { return window.TradeBook; }
-  function parseSeen(str) { return TB().parseSeen(str); }
+  function parseSeen(str) { return TB().parseSeen(str, today()); }
   function serializeSeen(o) { return TB().serializeSeen(o); }
   // Note what this market asks and pays today (one unit each way), as the player has now seen it, as the latest visited stop.
   function remember(trade, mk) {

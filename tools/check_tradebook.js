@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * check_tradebook.js -- the rules of web/mygame/tradebook.js (the trade book and rumors, 2026-10-25): the saved format, the six-and-eight memory, which market a rumor teaches, how old the news is,
+ * check_tradebook.js -- the rules of web/mygame/tradebook.js (the trade book and rumors, 2026-10-25): the saved format, how long prices are remembered, which market a rumor teaches, how old the news is,
  * the once-a-day guard, and that every open market takes part with no hand-written entry. Run: node tools/check_tradebook.js        Exit code 1 if a rule breaks.
  */
 "use strict";
@@ -20,17 +20,17 @@ function ok(c, m) { assert.ok(c, m); n++; }
   const back = TB.parseSeen(TB.serializeSeen(o));
   ok(JSON.stringify(back) === JSON.stringify(o), "round trip " + TB.serializeSeen(o));
 }
-// memory: six visited and eight heard, newest kept, the two kinds never crowd each other out
+// memory: seen prices last 40 days and heard ones 20, however many markets
 {
   const o = {};
   for (let i = 1; i <= 11; i++) TB.markVisit(o, "v" + i, i, { x: [1, 1] });
   for (let i = 1; i <= 10; i++) TB.markHeard(o, "h" + i, i, { x: [1, 1] });
-  const v = Object.keys(o).filter((k) => !o[k].h).sort(), h = Object.keys(o).filter((k) => o[k].h).sort();
-  ok(v.join() === "v10,v11,v6,v7,v8,v9", "six newest visited: " + v);
-  ok(h.join() === "h10,h3,h4,h5,h6,h7,h8,h9", "eight newest heard: " + h);
-  // a heard market the player then visits is a visited one (and the oldest visited makes room)
+  ok(Object.keys(o).length === 21, "no limit on how many markets are remembered");
+  const at = (d) => Object.keys(TB.parseSeen(TB.serializeSeen(o), d)), n = (d, c) => at(d).filter((k) => k[0] === c).length;
+  ok(n(21, "h") === 10 && n(22, "h") === 9 && n(31, "h") === 0, "heard prices go after 20 days");
+  ok(n(41, "v") === 11 && n(42, "v") === 10 && n(52, "v") === 0, "seen prices go after 40 days");
   TB.markVisit(o, "h4", 20, { x: [2, 2] });
-  ok(!o.h4.h && Object.keys(o).filter((k) => !o[k].h).length === 6 && !o.v6, "visiting a heard market promotes it and pushes out the oldest visited");
+  ok(!o.h4.h && at(60).join() === "h4" && at(61).length === 0, "a heard market the player then visits lasts as a seen one");
   // a rumor never turns a visited market into a heard one, and only brings newer prices
   TB.markHeard(o, "h4", 19, { x: [9, 9] }); ok(o.h4.p.x[0] === 2 && !o.h4.h, "an older rumor leaves a visited market alone");
 }
@@ -110,7 +110,7 @@ ok(TB.ageFor(0) === 3 && TB.ageFor(1) === 2 && TB.ageFor(4) === 2 && TB.ageFor(5
   TB.noteWord(st, "tm_market", day - 1); ok(st.trade_word === "tm_market@" + day, "older news never replaces newer");
   const tile = global.MARKET_DEFS.tm_market.tile;
   st.campaign_day = day + 3; let m = TB.wordOnMap(st); ok(m[tile].length === 1 && m[tile][0].age === 3 && m[tile][0].text === TB.tidbit("tm_market", day, st), "the map tells the same line, three days old");
-  st.campaign_day = day + 30; ok(TB.wordOnMap(st)[tile], "still told at thirty days"); st.campaign_day = day + 31; ok(!TB.wordOnMap(st)[tile], "forgotten after that");
+  st.campaign_day = day + 20; ok(TB.wordOnMap(st)[tile], "still told at twenty days"); st.campaign_day = day + 21; ok(!TB.wordOnMap(st)[tile], "forgotten after that");
   st.campaign_day = day + 1; TB.dropWord(st, "tm_market"); ok(st.trade_word === "", "standing in the market ends the word of it");
   let said = 0; for (let d = 1; d < 200 && !said; d++) { const s2 = { campaign_day: d, world_seed: 4242, trade_seen: "", trade_word: "", rumor_key: "barley_farm", rumor_margin: 6, rumor_nat20: false }; TB.scriptRun(s2); ok((s2.rumor_tidbit !== "") === (s2.trade_word !== ""), "a rumor with news is noted, one without is not"); if (s2.rumor_tidbit) { said = 1; ok(Object.values(TB.wordOnMap(s2))[0][0].text === s2.rumor_tidbit, "and the map repeats what was heard"); } }
   ok(said, "a rumor with news was found");

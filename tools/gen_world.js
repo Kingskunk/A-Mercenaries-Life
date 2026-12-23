@@ -32,7 +32,7 @@ function build() {
   const r4 = (v) => Math.round(v * 10000) / 10000;
   const data = { params: { margin: P.margin, pullExp: P.pullExp, capExp: P.capExp }, tiles: {}, goods: {} };
   const report = [], problems = [];
-  data.rumor = { memory: defs.rumor.memory, age: defs.rumor.age, swing: defs.rumor.swing };
+  data.rumor = { days: defs.rumor.days, age: defs.rumor.age, swing: defs.rumor.swing };
   Object.keys(S).forEach((t) => { if (!OW.nodes[t]) problems.push("settlement " + t + " is not on the map"); data.tiles[t] = { name: S[t].name, anon: S[t].anon || "a settlement", pop: S[t].pop, pull: r4(Math.pow(S[t].pop / 1000, P.pullExp)) }; });
   Object.keys(CAT).forEach((id) => {
     const it = CAT[id]; if (!it.commodity) return;

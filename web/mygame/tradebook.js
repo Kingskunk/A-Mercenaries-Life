@@ -3,8 +3,8 @@
  * equipment.txt (through *script) and the node checks all use it.
  *
  * The book is one saved string, stats.trade_seen: market@day#order[h]:good=ask/bid,... joined by ";" (ask and bid in tenths of a copper, - for none; day may be before day 1; order counts the entries
- * so the highest is the latest; an "h" marks a market the player HEARD of and never stood in). It holds at most WORLD_DATA.rumor.memory.visited visited and .heard heard markets (6 and 8),
- * the newest by order, and everything that reads the book (the "Elsewhere" line, "Resells higher", the margin sort, the map's price tags) reads the same markets; the hover card lists the three newest of each kind.
+ * so the highest is the latest; an "h" marks a market the player HEARD of and never stood in). Prices are forgotten after WORLD_DATA.rumor.days: .visited days for a market
+ * the player stood in, .heard for one they only heard of (40 and 20; 2026-12-23, it was a count of markets before), and everything that reads the book (the "Elsewhere" line, "Resells higher", the margin sort, the map's price tags) reads the same markets; the hover card lists the three newest of each kind.
  *
  * A RUMOR is a quiet check made once a day at each open market while it is open (equipment.txt market_rumor_check). On a success it teaches the player the prices of the nearest market they hold no
  * data for (road miles, WORLD_DATA.tiles[tile].near), the next nearest when they hold it, and, when they hold every market, it freshens the one with the oldest data. A natural 20 teaches two.
@@ -22,7 +22,8 @@
   function param(name, fallback) { var W = R().WORLD_DATA; return W && W.rumor && W.rumor[name] !== undefined ? W.rumor[name] : fallback; }
 
   /* ------------------------------------------------------------------ the saved string */
-  function parseSeen(str) {
+  // Given the day, what is too old to remember is left out; without it, everything saved comes back.
+  function parseSeen(str, day) {
     var o = {};
     String(str || "").split(";").forEach(function (chunk) {
       var m = /^([^@]+)@(-?\d+)#(\d+)(h?):(.*)$/.exec(chunk); if (!m) return;
@@ -30,7 +31,7 @@
       m[5].split(",").forEach(function (g) { var a = g.split("="); if (!a[0] || a.length < 2) return; var p = a[1].split("/"); goods[a[0]] = [p[0] === "-" ? null : num(p[0]), p[1] === "-" ? null : num(p[1])]; });
       o[m[1]] = { d: num(m[2]), q: num(m[3]), h: m[4] === "h", p: goods };
     });
-    return o;
+    return day === undefined ? o : trim(o, day);
   }
   function serializeSeen(o) {
     return Object.keys(o).sort().map(function (k) {
@@ -38,22 +39,16 @@
     }).join(";");
   }
   function top(o) { var t = 0; Object.keys(o).forEach(function (k) { if (o[k].q > t) t = o[k].q; }); return t; }
-  // keep the newest few of each kind
-  function trim(o) {
-    [false, true].forEach(function (heard) {
-      var cap = num(param("memory", { visited: 3, heard: 3 })[heard ? "heard" : "visited"], 3);
-      var keys = Object.keys(o).filter(function (k) { return !!o[k].h === heard; }).sort(function (a, b) { return o[b].q - o[a].q; });
-      keys.slice(cap).forEach(function (k) { delete o[k]; });
-    });
-    return o;
-  }
+  // forget what is too old to go by: what was seen lasts longer than what was only heard
+  function lasts(heard) { return num(param("days", { visited: 40, heard: 20 })[heard ? "heard" : "visited"], heard ? 20 : 40); }
+  function trim(o, day) { Object.keys(o).forEach(function (k) { if (num(day) - o[k].d > lasts(!!o[k].h)) delete o[k]; }); return o; }
   // The player stood in this market and saw these prices (p: good -> [ask, bid] in tenths).
-  function markVisit(o, key, day, p) { o[key] = { d: day, q: top(o) + 1, h: false, p: p }; return trim(o); }
+  function markVisit(o, key, day, p) { o[key] = { d: day, q: top(o) + 1, h: false, p: p }; return trim(o, day); }
   // The player heard these prices (a visited market only takes newer prices and keeps its place; a heard one is moved to the front).
   function markHeard(o, key, day, p) {
     if (o[key] && !o[key].h) { if (day >= o[key].d) { o[key].d = day; o[key].p = p; } return o; }
     o[key] = { d: day, q: top(o) + 1, h: true, p: p };
-    return trim(o);
+    return o;
   }
   // The newest markets of one kind other than exceptKey, newest first.
   function stops(o, heard, exceptKey, n) {
@@ -135,10 +130,9 @@
 
   /* ------------------------------------------------------------------ word on the street (2026-12-23) */
   // stats.trade_word is "market@day;market@day": the day of the last news heard of each market. tidbit() is a pure function of the market and the day, so the line is worked out again when it is
-  // wanted and never saved. Word is dropped after WORD_DAYS, and when the player next stands in that market and sees for themselves (trade.js remember).
-  var WORD_DAYS = 30;
+  // wanted and never saved. Word is dropped when heard prices are (lasts), and when the player next stands in that market and sees for themselves (trade.js remember).
   function parseWord(str) { var o = {}; String(str || "").split(";").forEach(function (x) { var m = /^([^@]+)@(-?\d+)$/.exec(x); if (m) o[m[1]] = num(m[2]); }); return o; }
-  function saveWord(stats, o) { stats.trade_word = Object.keys(o).sort().filter(function (k) { return num(stats.campaign_day) - o[k] <= WORD_DAYS; }).map(function (k) { return k + "@" + o[k]; }).join(";"); }
+  function saveWord(stats, o) { stats.trade_word = Object.keys(o).sort().filter(function (k) { return num(stats.campaign_day) - o[k] <= lasts(true); }).map(function (k) { return k + "@" + o[k]; }).join(";"); }
   // Only a market with something to say is noted; older news of it gives way.
   function noteWord(stats, key, day) { var o = parseWord(stats.trade_word); if (!tidbit(key, day, stats) || o[key] > day) return; o[key] = day; saveWord(stats, o); }
   function dropWord(stats, key) { var o = parseWord(stats.trade_word); if (o[key] === undefined) return; delete o[key]; saveWord(stats, o); }
@@ -146,7 +140,7 @@
   function wordOnMap(stats) {
     var o = parseWord(stats.trade_word), D = R().MARKET_DEFS || {}, out = {};
     Object.keys(o).sort(function (a, b) { return o[b] - o[a] || (a < b ? -1 : 1); }).forEach(function (k) {
-      var age = num(stats.campaign_day) - o[k], tile = D[k] && D[k].tile, text = tile && age <= WORD_DAYS ? tidbit(k, o[k], stats) : "";
+      var age = num(stats.campaign_day) - o[k], tile = D[k] && D[k].tile, text = tile && age <= lasts(true) ? tidbit(k, o[k], stats) : "";
       if (text) (out[tile] = out[tile] || []).push({ text: text, age: Math.max(0, age) });
     });
     return out;
@@ -202,7 +196,7 @@
   }
   // After a success: rumor_margin (check total minus DC) and rumor_nat20 are set; learns one market (two on a natural 20) and sets rumor_found, rumor_place, rumor_tidbit and the _2 pair.
   function scriptRun(stats) {
-    var day = num(stats.campaign_day), key = String(stats.rumor_key || ""), seen = parseSeen(stats.trade_seen), n = (stats.rumor_nat20 === true || stats.rumor_nat20 === "true") ? 2 : 1;
+    var day = num(stats.campaign_day), key = String(stats.rumor_key || ""), seen = parseSeen(stats.trade_seen, day), n = (stats.rumor_nat20 === true || stats.rumor_nat20 === "true") ? 2 : 1;
     var age = ageFor(Math.max(0, num(stats.rumor_margin))), picks = choose(seen, key, n), at = day - age;
     stats.rumor_found = 0; stats.rumor_place = ""; stats.rumor_tidbit = ""; stats.rumor_place_2 = ""; stats.rumor_tidbit_2 = "";
     picks.forEach(function (pk, i) {

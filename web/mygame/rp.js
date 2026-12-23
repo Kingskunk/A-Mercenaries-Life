@@ -649,7 +649,7 @@
     var MD = G.MARKET_DEFS || null;
     var TD = G.TRADE_DATA || null;
     if (!TB || !TB.parseSeen || !TB.choose) return null;
-    var seen = TB.parseSeen(s && s.trade_seen);
+    var seen = TB.parseSeen(s && s.trade_seen, today);
     var picks = TB.choose(seen, fromKey, 1);
     if (!picks || !picks.length) return null;
     var pick = picks[0];
