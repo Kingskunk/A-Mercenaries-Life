@@ -45,6 +45,7 @@ const LINTERS = [
   'lint_slow_healing',
   'lint_replay_guard',
   'lint_startup_parts',
+  'lint_stealable',
 ];
 
 let target = null;

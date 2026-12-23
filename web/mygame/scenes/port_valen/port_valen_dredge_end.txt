@@ -622,19 +622,13 @@ The lane goes quiet. The cord no longer whirrs overhead, and the whistle has sto
       *goto_scene port_valen/port_valen port_valen_walk_picked
 
 *label de_ambush_rescued
-*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
-  *temp de_purse_now (((gold * 100) + (silver * 10)) + copper)
-  *set dredge_ambush_lost ((de_purse_now - (de_purse_now modulo 2)) / 2)
-  *set currency_add_amount (0 - dredge_ambush_lost)
-  *gosub_scene economy currency_add
-  *set currency_txn_locked true
-  *set locked_currency_txn_page_id page_id
-*temp de_lost_silver ((dredge_ambush_lost - (dredge_ambush_lost modulo 10)) / 10)
-*temp de_lost_copper (dredge_ambush_lost modulo 10)
+*comment Half of what the player carries, coin and valuables both (economy theft_take, 2026-12-23; it holds the page's currency lock itself).
+*gosub_scene economy theft_take 50
+*set dredge_ambush_lost theft_taken
 A blow you never see puts you on the planks. The boards are cold against your cheek, and a boot rolls you onto your back. Hands go over you, quick and practiced, taking what they can find, and then the weight is gone from above you and the footsteps fade down the lane. The whistle passes overhead and someone else takes it up. It is a long time before you can get your knees under you.
 *if (dredge_ambush_lost > 0)
   *line_break
-  [b][💰 Lost: ${de_lost_silver} Silver Marks, ${de_lost_copper} Copper][/b]
+  [b][💰 Lost: ${theft_text}][/b]
 *if (has_letter_of_credit)
 
   When you can check your pack, the Gilded Scales letter is still in it. Paper that pays only to your name was no use to them.
