@@ -47,7 +47,8 @@
  *               "whileAvail": true, "optional": true }]  whileAvail repeats the step until its option is gone (attack rounds); optional skips the step
  *               when its option is not on offer, instead of stopping with "pick not found" (one move list can then run through many different fights)
  *             A step may carry "set": {"var": value} to write stats just before its pick, as a sidebar click does (e.g. {"set": {"combat_mm_darts_1": 1, "combat_mm_darts_2": 1}} before "Cast Cause Fear").
- *             A step may instead be { "absent": "text" | ["text", ...] }: it picks nothing, and fails the run if the menu on screen offers an option
+ *             A step may instead be { "input": 25 | "min" | "max" }: it answers an *input_number page with that number (2026-12-23).
+             A step may instead be { "absent": "text" | ["text", ...] }: it picks nothing, and fails the run if the menu on screen offers an option
  *             containing any of those texts (a spell that must be unavailable). The next step then acts on the same menu.
  *   picks     the same steps as one string: "text@high;other text*"  (@word sets rand, a trailing * = whileAvail)
  *   gosub     true: start the label as if a *gosub_scene had called it, so a subroutine label that ends in *return finishes cleanly (see "simend" below)
@@ -323,6 +324,40 @@ Scene.prototype.choice = function (data, isFakeChoice) {
   timeout = function () { self.standardResolution(chosen); };
 };
 
+// *input_number (2026-12-23, the bank's any-amount counters): a step { "input": 25 } types that number and presses Next; "min" and "max" type the
+// bounds the page allows. A number outside the bounds fails the run, as the game itself refuses it. With no input step left, the run stops here.
+Scene.prototype.input_number = function (data) {
+  var stack = this.tokenizeExpr(data);
+  var variable = this.evaluateReference(stack);
+  var minimum = Number(this.evaluateValueToken(stack.shift(), stack));
+  var maximum = Number(this.evaluateValueToken(stack.shift(), stack));
+  this.paragraph();
+  if (D.mode === "replay") { this.finished = true; return; }
+  flush();
+  this.finished = true;
+  if (D.mode === "boot") return;
+  if (D.refreshAll) refreshCheck(this, "input");
+  var step = D.steps[D.stepIdx];
+  if (!step || step.input === undefined) {
+    if (step) D.errors.push("step " + (D.stepIdx + 1) + ": the page asks for a number (" + minimum + " to " + maximum + "), but the step is not an input");
+    D.events.push({ type: "input", min: minimum, max: maximum, value: null });
+    D.events.push({ type: "stop", reason: step ? "input expected" : "no more steps" });
+    return;
+  }
+  var v = step.input === "max" ? maximum : (step.input === "min" ? minimum : Number(step.input));
+  if (isNaN(v) || v < minimum || v > maximum) {
+    D.errors.push("step " + (D.stepIdx + 1) + ": input " + step.input + " is outside " + minimum + " to " + maximum);
+    D.events.push({ type: "input", min: minimum, max: maximum, value: null });
+    D.events.push({ type: "stop", reason: "input refused" });
+    return;
+  }
+  D.stepIdx++;
+  D.log.push("input " + v);
+  D.events.push({ type: "input", min: minimum, max: maximum, value: v });
+  var self = this;
+  timeout = function () { self.finished = false; self.setVar(variable, v); self.resetPage(); };
+};
+
 Scene.prototype.page_break = function (buttonName) {
   if (this.screenEmpty) return;
   if (!buttonName) buttonName = "Next";
@@ -574,6 +609,7 @@ function plainTranscript(events) {
     if (e.type === "prose") out.push(e.text);
     else if (e.type === "menu" && e.picked !== null) out.push("> " + e.options[e.picked].replace(/\s+/g, " ").slice(0, 110));
     else if (e.type === "page_break") out.push("[PAGE BREAK: " + e.button + "]");
+    else if (e.type === "input" && e.value !== null) out.push("[INPUT: " + e.value + "]");
     else if (e.type === "exit") out.push("[GOTO_SCENE: " + e.target + "]");
     else if (e.type === "stop" && e.reason === "no more steps") out.push("[STOP: no more steps; options offered]");
   });
@@ -619,6 +655,7 @@ function formatText(scn, r, opts) {
       } else out.push("> " + e.options[e.picked].replace(/\s+/g, " "));
       out.push("");
     }
+    else if (e.type === "input") out.push("  Number box (" + e.min + " to " + e.max + ")" + (e.value === null ? "" : ": typed " + e.value), "");
     else if (e.type === "page_break") out.push("--- page break: " + e.button + " ---", "");
     else if (e.type === "exit") out.push("--- leaves the scene: " + e.target + " ---", "");
     else if (e.type === "stop") out.push("--- stopped: " + e.reason + " ---", "");

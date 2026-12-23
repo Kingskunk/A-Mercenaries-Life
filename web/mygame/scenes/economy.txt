@@ -38,6 +38,20 @@
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BANK AMOUNT BOUNDS (2026-12-23, the designer): the most a letter-of-credit number box can take, in whole Gold Crowns.
+*comment Input: bank_amount_mode ("open", "deposit" or "draw"). Output: bank_amount_max, what the purse can pay (open, deposit)
+*comment or what the letter holds (draw), rounded down to whole crowns. The counters (prologue/alderford, alderford/factors_hall,
+*comment timbermouth/factors_hall, port_valen/port_valen_civic_heights) ask with *input_number bank_amount_gold 0 bank_amount_max.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label bank_amount_bounds
+*temp bab_purse (((gold * 100) + (silver * 10)) + copper)
+*if (bank_amount_mode = "draw")
+  *set bank_amount_max ((letter_of_credit_value - (letter_of_credit_value modulo 10)) / 10)
+*else
+  *set bank_amount_max ((bab_purse - (bab_purse modulo 100)) / 100)
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment FORMAT SILVER AMOUNT INTO DISPLAY STRING
 *comment Input: silver_amount_to_describe
 *comment Output: coin_amount_desc (e.g. "1 Gold Crown, 2 Silver Marks")

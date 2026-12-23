@@ -1,0 +1,52 @@
+{
+ "scene": "overworld/overworld",
+ "label": "ow_here",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "rand": "low",
+ "refresh": true,
+ "followScenes": true,
+ "notes": "Road robbers (2026-12-23, bank work): handing over half the purse leaves the Gilded Scales letter alone, and the text says so.",
+ "stats": {
+  "ow_on": true,
+  "ow_pos": "bw",
+  "ow_dest": "bx",
+  "campaign_day": 12,
+  "clock_hour": 9,
+  "ow_event_force": "bandits",
+  "name_rolled": 1,
+  "gold": 2,
+  "silver": 0,
+  "copper": 0,
+  "has_letter_of_credit": true,
+  "letter_of_credit_value": 100
+ },
+ "steps": [
+  {
+   "pick": "Travel to the tile",
+   "rand": "low"
+  },
+  {
+   "pick": "Hand it over"
+  }
+ ],
+ "watch": [
+  "gold",
+  "silver",
+  "has_letter_of_credit",
+  "letter_of_credit_value",
+  "ow_event_id"
+ ],
+ "expect": {
+  "text": [
+   "Lost: 1 Gold Crown",
+   "A letter pays out only to the name written on it"
+  ],
+  "vars": {
+   "gold": 1,
+   "silver": 0,
+   "has_letter_of_credit": "true",
+   "letter_of_credit_value": 100
+  }
+ }
+}

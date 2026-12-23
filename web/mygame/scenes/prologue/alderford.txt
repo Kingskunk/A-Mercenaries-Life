@@ -2431,26 +2431,21 @@ A separate teller keeps the vault ledger here, a heavyset woman with ink-black f
 *comment sum already IS 1 Gold Crown at the game's real 10:1 rate (see
 *comment currency_add), so the wording needs to say so.
 *comment Opening minimum (2026-12-23, the designer): a new letter opens only with
-*comment 10 Gold Crowns (100 Silver Marks), shown greyed until the purse holds it;
-*comment the 1/2/5 tiers are for adding to a letter already open. The same rule
+*comment 10 Gold Crowns (100 Silver Marks), shown greyed until the purse holds it.
+*comment Any amount (2026-12-23): the old 1/2/5 tiers are one number box
+*comment (ch_credit_amount, whole Gold Crowns). The same rule
 *comment holds at the Alderford, Timbermouth and Port Valen counters.
 *choice
   *if (not(has_letter_of_credit))
-    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 1000) # Open a letter of credit with 10 Gold Crowns.
-      *set ch_credit_deposit_amount 100
-      *goto ch_credit_deposit
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 1000) # Open a letter of credit. [10 Gold Crowns or more]
+      *set bank_amount_mode "open"
+      *set bank_amount_gold 0
+      *goto ch_credit_amount
   *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 100))
-    # Deposit 1 Gold Crown against the letter.
-      *set ch_credit_deposit_amount 10
-      *goto ch_credit_deposit
-  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 200))
-    # Deposit 2 Gold Crowns against the letter.
-      *set ch_credit_deposit_amount 20
-      *goto ch_credit_deposit
-  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 500))
-    # Deposit 5 Gold Crowns against the letter.
-      *set ch_credit_deposit_amount 50
-      *goto ch_credit_deposit
+    # Deposit Gold Crowns against the letter.
+      *set bank_amount_mode "deposit"
+      *set bank_amount_gold 0
+      *goto ch_credit_amount
   *if (has_letter_of_credit)
     # Void the letter and take the full ${coin_amount_desc} back in coin.
       *goto ch_credit_reclaim
@@ -2480,6 +2475,30 @@ The teller strikes a firm line through your entry in the book and counts the coi
 *set has_letter_of_credit false
 [b][💰 Letter Voided | Refunded: ${coin_amount_desc}][/b]
 *goto counting_house_menu
+
+*comment ── ANY AMOUNT (2026-12-23, the designer): one number box opens, adds to or draws on the letter in whole Gold Crowns. economy bank_amount_bounds
+*comment    sets the most the purse (or the letter, for a draw) allows. 0 steps back; opening takes 10 or more, so 1 to 9 asks again. ──
+*label ch_credit_amount
+*gosub_scene economy bank_amount_bounds
+The teller waits, her pen over the ledger.
+
+*if (bank_amount_mode = "draw")
+  Your letter stands at ${bank_amount_max} @{(bank_amount_max = 1) Gold Crown|Gold Crowns}. How many do you draw?
+*elseif (bank_amount_mode = "open")
+  Your purse holds enough for ${bank_amount_max} Gold Crowns. A new letter opens at ten or more. How many do you put down?
+  *if (bank_amount_gold > 0)
+    ${bank_amount_gold} @{(bank_amount_gold = 1) crown|crowns} would not open one, and the teller leaves the vellum blank.
+*else
+  Your purse holds enough for ${bank_amount_max} @{(bank_amount_max = 1) Gold Crown|Gold Crowns}. How many do you add to the letter?
+
+[i]Type a number of Gold Crowns, or 0 to step back.[/i]
+*input_number bank_amount_gold 0 bank_amount_max
+*if (bank_amount_gold = 0)
+  *goto ch_letters_of_credit
+*if ((bank_amount_mode = "open") and (bank_amount_gold < 10))
+  *goto ch_credit_amount
+*set ch_credit_deposit_amount (bank_amount_gold * 10)
+*goto ch_credit_deposit
 
 *label ch_credit_deposit
 *temp ch_credit_was_new not(has_letter_of_credit)

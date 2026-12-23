@@ -158,6 +158,9 @@ You find a small gold ring half-buried in the scree. The band is worn smooth on 
 *if ((ow_event_id = "share_fire") or (ow_event_id = "camp_beasts"))
   *page_break Settle down for the night…
   *goto_scene overworld/overworld ow_camp
+*if (ow_event_id = "camp_thief")
+  *page_break Settle back down for the night…
+  *goto_scene overworld/overworld ow_camp
 *page_break Back on the ${te_way}…
 *goto_scene overworld/overworld ow_event_done
 
@@ -466,6 +469,9 @@ ${te_look} comes ${te_cover} and stands in the middle of the ${te_way} with ${te
   *gosub te_take_half
 
   [b][💰 Lost: ${te_lost_text}][/b]
+  *if (has_letter_of_credit)
+
+    The folded Gilded Scales letter in your pack never leaves it. A letter pays out only to the name written on it.
 *else
   You hold out your hands, and there is nothing in them worth the walk. ${te_sub_cap} looks at your empty hands and then at you, and jerks ${te_pos} head at the ${te_way}. "Then you're no use to me. Go."
 *set minutes_to_pass 5
@@ -600,6 +606,9 @@ A blow you never see puts you on the ${te_way}. The ground is cold against your 
 *if (te_lost > 0)
 
   [b][💰 Lost: ${te_lost_text}][/b]
+*if (has_letter_of_credit)
+
+  When you go through your pack, the Gilded Scales letter is still there. They had no use for paper that pays only to your name.
 *set minutes_to_pass 45
 *set time_advance_call_id "te_bandits_rescued_time"
 *gosub te_clock
@@ -617,6 +626,9 @@ A blow you never see puts you on the ${te_way}. The ground is cold against your 
   *if (te_lost > 0)
 
     [b][💰 Lost: ${te_lost_text}][/b]
+  *if (has_letter_of_credit)
+
+    They never look at the Gilded Scales letter in your pack. It pays out only to the name written on it.
   *set minutes_to_pass 30
 *set time_advance_call_id "te_bandits_fled_time"
 *gosub te_clock
@@ -2561,3 +2573,64 @@ You come to on the cold dirt, aching from head to heel. Whatever came out of the
   *set te_flat 1
   *set check_flat_bonus_label " | light"
 *return
+
+*comment ====================================================================================
+*comment THE CAMP THIEF (2026-12-23, the designer's bank work: coin carried is at risk, a Gilded Scales Letter of Credit is not). A camp event (Overworld.campEventPlan,
+*comment camp_thief): in the dark, on any open tile but the safest, someone creeps in for the pack while the player sleeps. One Perception check to wake, DC 11 plus the
+*comment tile's danger (14 at most), with advantage when the horse or an Alarm ward gives warning (te_cb_pick_warn). Woken: the thief runs and takes nothing. Asleep: a quarter
+*comment of the coin carried is gone (rounded down, under the page's currency lock, so a replay takes nothing twice). The letter is never taken: it pays only the name on it.
+*comment The event comes before the night's sleep (ow_camp), so it is told as a waking in the small hours, and the page break settles the player back down.
+*comment ====================================================================================
+*label te_camp_thief
+*gosub te_place_set
+*script stats.te_danger = window.Overworld.dangerOf(stats.ow_pos);
+*set te_company "none"
+*gosub te_cb_pick_warn
+*temp ct_dc (11 + te_danger)
+*if (ct_dc > 14)
+  *set ct_dc 14
+[b]◈ THE CAMP[/b]
+*line_break
+You turn in early, with your pack pulled in beside your head.
+
+Some hours later, deep in the night, something brings you halfway up out of sleep: a scuff in the grass, close by, or a tug at the pack strap under your hand.
+*if (te_cb_warn = "horse")
+  Out on the picket line, ${horse_name} shifts and blows hard through ${horse_pos} nose.
+*elseif (te_cb_warn = "alarm")
+  At the back of your mind, the ward you traced around the camp gives a faint, silent tug.
+*page_break Wake up…
+
+*if (not(te_cb_warn = "none"))
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check ct_dc "perception" "" "" "" "" ""
+*if (check_success)
+  You come awake all at once. A crouched figure is bent over your pack with one arm in it up to the elbow. You come up off the ground with a shout, and the figure lets go and bolts into the dark. You hear it crashing away through the brush for a long while, then nothing.
+
+  You go through the pack by what light there is. Everything is where you left it.
+  *set minutes_to_pass 10
+  *set time_advance_call_id "te_camp_thief_woke"
+  *gosub te_clock
+  *goto te_end
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *temp ct_purse (((gold * 100) + (silver * 10)) + copper)
+  *set te_lost ((ct_purse - (ct_purse modulo 4)) / 4)
+  *if (te_lost > 0)
+    *set currency_add_amount (0 - te_lost)
+    *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*script stats.te_lost_text = window.Overworld.coinText(stats.te_lost);
+You turn over and sink back into sleep. When you wake again it is still dark, and cold, and you reach for your pack out of habit. The flap is open, and the pack is lying a hand's width from where you left it.
+*if (te_lost > 0)
+  Your purse is still in it, but lighter. Whoever came took a share of the coin and went without waking you.
+
+  [b][💰 Stolen in the night: ${te_lost_text}][/b]
+*else
+  Whoever came went through it and found nothing worth taking. Everything else is still there.
+*if (has_letter_of_credit)
+
+  The Gilded Scales letter is still folded at the bottom of the pack. It pays out only to the name written on it, so it was worth nothing to the thief.
+*set minutes_to_pass 10
+*set time_advance_call_id "te_camp_thief_lost"
+*gosub te_clock
+*goto te_end
