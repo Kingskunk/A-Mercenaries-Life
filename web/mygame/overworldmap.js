@@ -211,10 +211,9 @@
     var parts = [];
     if (meal > 2160) parts.push("starving"); else if (meal > 1080) parts.push("hungry");
     if (rest > 2400) parts.push("collapsing"); else if (rest > 1200) parts.push("exhausted");
-    if (parts.length) lines.push("You will be " + parts.join(" and ") + " by the time you get there.");
-    if (eaten > 0) lines.push("You will eat " + eatenList.join(" and ") + " on the way.");
-    if (pct > 0) lines.push("Weather and cold wear you down about " + pct + "% faster on the road.");
-    if (loadPct > 0) lines.push("Your load is over what you can carry: it tires you about " + loadPct + "% faster on the road.");
+    if (parts.length) lines.push("You'll arrive " + parts.join(" and ") + ".");
+    if (eaten > 0) lines.push("You'll eat " + eatenList.join(" and ") + ".");
+    if (pct > 0) lines.push("Weather: hunger and fatigue +" + pct + "%.");
     return lines;
   }
 
@@ -645,8 +644,8 @@
         html += tradeLines(show);
         if (plan.duskMiles) html += "<div class=\"ow-card-warn\">" + plan.duskMiles + " mile" + (plan.duskMiles === 1 ? "" : "s") + " at dusk: slower pace.</div>";
         if (plan.nightMiles) html += "<div class=\"ow-card-warn\">" + plan.nightMiles + " mile" + (plan.nightMiles === 1 ? "" : "s") + " in darkness: slow night pace.</div>";
-        if (plan.nightStops) html += "<div class=\"ow-card-warn\">Roadside halt until daylight " + (plan.nightStops === 1 ? "is" : "are") + " expected" + (nightLight(statsNow()) ? " because visibility is poor." : "; bring a lit lantern or torch to continue after dark.") + "</div>";
-        if (plan.loadPct > 0 && !plan.stuck) html += "<div class=\"ow-card-warn\">Overloaded: every mile takes about " + plan.loadPct + "% longer, and tires you as much faster.</div>";
+        if (plan.nightStops) html += "<div class=\"ow-card-warn\">" + (nightLight(statsNow()) ? "Poor visibility: halt until daylight." : "No light: you'll halt until daylight.") + "</div>";
+        if (plan.loadPct > 0 && !plan.stuck) html += "<div class=\"ow-card-warn\">Overloaded: " + plan.loadPct + "% longer, more tiring.</div>";
         outlook(plan.minutes, plan.loadPct).forEach(function (w) { html += "<div class=\"ow-card-warn\">" + esc(w) + "</div>"; });
         if (plan.stuck) html += "<div class=\"ow-card-warn\">You carry more than twice what you can bear (" + esc(window.InventoryPanel.fmtLoad(plan.load.total)) + " of " + esc(window.InventoryPanel.fmtLoad(plan.load.capacity)) + "). Drop, stow or sell some of it before you set out.</div>";
         else html += "<button type=\"button\" class=\"ow-btn ow-go\" data-ow-act=\"go\">Travel to " + esc(n.name) + "</button>";
@@ -657,14 +656,8 @@
     return html + "</div>";
   }
 
-  // the edge of a price tag: only while a tag of that kind is on the map
-  function tagKeys() {
-    var tags = tradeTags(), ids = Object.keys(tags), seen = ids.some(function (k) { return !tags[k].heard; }), heard = ids.some(function (k) { return tags[k].heard; });
-    return (seen ? "<span><i class=\"ow-key ow-tag-key\"></i> Prices seen</span>" : "") + (heard ? "<span><i class=\"ow-key ow-tag-key heard\"></i> Prices heard</span>" : "");
-  }
   function legend() {
     return "<div class=\"ow-legend\">" + Object.keys(KIND_NAME).map(function (k) { return "<span><i class=\"ow-key ow-k-" + k + "\"></i> " + KIND_NAME[k] + "</span>"; }).join("") +
-      tagKeys() +
       "<span class=\"ow-spacer\"></span><span class=\"ow-hint\">Drag to move, scroll to zoom, click a tile and press Space to travel.</span></div>";
   }
 
