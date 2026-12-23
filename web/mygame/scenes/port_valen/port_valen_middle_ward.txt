@@ -2534,6 +2534,21 @@ You walk the shelves. Rope hangs in coils by thickness, from cord thin enough fo
 *comment and speaks of who buys his wares, never assuming the player's role.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+*comment AGING (2026-12-23): Master Ambrose on the ailments of age. He is in his late seventies himself.
+*label mw_amb_age
+Master Ambrose looks at you for a long moment over the counter, the way the old look at each other. "Age," he says. "There is no cure for it, and anyone who sells you one is a liar. But it can be eased."
+*if ((((ail_joints) or (ail_back)) or ((ail_chest) or (ail_mending))) or (ail_hands))
+
+  He taps the row of stoneware pots. "The warming liniment loosens stiff joints and a bad back, and it helps the rest for half a day. A good healer's hands will do the same for a few days."
+*if (ail_eyes)
+
+  "Your eyes," he says. "Lenses, nothing else. The bookshop under the brass lamp by the Inner Gate sells spectacles. They are not cheap, and they are worth it."
+*if (age_warned)
+
+  He is quiet for a while. "And your heart. I hear it in your breathing. I have nothing for that, and neither has anyone. Put your affairs in order while you can."
+
+*goto mw_herb_close
+
 *label mw_herb_close
 *gosub mw_amb_season_check
 *comment The painted sign over the door names the shop the moment the player reaches the close, and
@@ -2628,6 +2643,10 @@ Tucked behind Lantern Lane, this stone dead-end is sheltered by cedar roofs and 
     *if ((amb_order_stage = "active") and ((shadefern >= amb_need_fern) and (acorn_truffle >= amb_need_truffle)))
       # Lay out the shadefern and the acorn truffle he asked for. [~5 min]
         *goto mw_amb_deliver
+    *comment AGING (2026-12-23, aging.txt): an old man's advice on the ailments of age, once there are any or the end is near. Talk only, no time.
+    *if ((ail_count > 0) or (age_warned))
+      # Ask Master Ambrose about the aches of age.
+        *goto mw_amb_age
     *if (mw_herb_talk)
       # Ask Master Ambrose about his liniments.
         Master Ambrose wipes a glass dropper on a clean linen rag. "Carters, quarrymen, and dock porters all swear by it," the old herbalist says, tapping a row of stoppered stoneware pots. "Rendered animal tallow infused with wintergreen, wild thyme, and crushed camphor. Rub it over strained joints or tender arches before you pull your ${feet_prose} on, and it keeps the swelling down through a full day on the cobbles."

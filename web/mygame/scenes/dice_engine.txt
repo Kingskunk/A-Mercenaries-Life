@@ -141,6 +141,10 @@
   *set combat_atk_vex false
   *if ((poisoned_minutes_left > 0) and (adv_label = " (Disadvantage)"))
     *set adv_label " (Disadvantage — Poisoned)"
+  *comment AGING (2026-12-23): an ailment of age that gave this roll its disadvantage (set by roll_skill_check or combat.txt, cleared on every roll).
+  *if ((not(check_age_label = "")) and (adv_label = " (Disadvantage)"))
+    *set adv_label " (Disadvantage: ${check_age_label})"
+  *set check_age_label ""
 
   *comment Guidance helps an ability check, never an attack roll or a save in a fight (and a cast made ahead waits for the check): ignored while combat_engaged.
   *if ((guidance_active) and ((not(combat_engaged)) and (not(check_no_guidance))))
@@ -324,6 +328,7 @@
   *set combat_atk_blinded false
   *set combat_atk_restrained false
   *set combat_atk_frightened false
+  *set check_age_label ""
   *set combat_atk_poisoned false
   *set combat_atk_enfeebled false
   *set combat_atk_sapped false
@@ -359,6 +364,7 @@
   *set combat_atk_blinded false
   *set combat_atk_restrained false
   *set combat_atk_frightened false
+  *set check_age_label ""
   *set combat_atk_poisoned false
   *set combat_atk_enfeebled false
   *set combat_atk_sapped false
@@ -407,6 +413,7 @@
 *set combat_atk_blinded false
 *set combat_atk_restrained false
 *set combat_atk_frightened false
+*set check_age_label ""
 *set combat_atk_poisoned false
 *set combat_atk_enfeebled false
 *set combat_atk_sapped false
@@ -668,6 +675,19 @@
 *comment again after the roll, as at every other caller, so a replayed page that skips the roll cannot leave it set for the next one.
 *if ((feature_jack_of_all_trades) and (not(rsc_best_prof)))
   *set check_flat_bonus ((prof_bonus - (prof_bonus modulo 2)) / 2)
+*comment AGING (2026-12-23, aging.txt): stiff joints put Athletics at disadvantage, shaky hands a crafting check (check_crafting) or Sleight of Hand, and failing
+*comment eyes Perception (spectacles end that one). A liniment or a healer's treatment eases all but the eyes. check_age_label names it on the roll.
+*if ((ail_joints) or ((ail_hands) or (ail_eyes)))
+  *gosub_scene aging ail_eased
+  *if (((ail_joints) and (not(ail_eased_now))) and (rsc_best_skill = "athletics"))
+    *set disadvantage true
+    *set check_age_label "Stiff Joints"
+  *if (((ail_hands) and (not(ail_eased_now))) and ((check_crafting) or (rsc_best_skill = "sleight_of_hand")))
+    *set disadvantage true
+    *set check_age_label "Shaky Hands"
+  *if (((ail_eyes) and (not(has_spectacles))) and (rsc_best_skill = "perception"))
+    *set disadvantage true
+    *set check_age_label "Failing Eyes"
 *comment CRAFTER (the feat, 2026-12-09): a crafting check (check_crafting, set by crafting.txt just before the call) adds the proficiency bonus.
 *if ((check_crafting) and (feat_crafter))
   *set check_flat_bonus + prof_bonus

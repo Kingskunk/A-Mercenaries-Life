@@ -9,7 +9,7 @@
 *comment narrative_guidelines.md Section 23.
 *comment
 *comment Every caller sets `death_cause` ("starvation" | "exhaustion" |
-*comment "combat" | "drowning" | "darts" | "fall") and, for "combat", `death_enemy_epithet`
+*comment "combat" | "drowning" | "darts" | "fall" | "old_age") and, for "combat", `death_enemy_epithet`
 *comment (how the closing line refers to what killed you -- reuse combat_
 *comment enemy_epithet if the fight already set one) before jumping here.
 *comment "drowning" needs no epithet. Also reads `death_location_name`
@@ -42,6 +42,9 @@
 *elseif (death_cause = "fall")
   *comment A fall onto rock (the Ashstone Barrow's waterfall, 2026-12-08).
   The rocks come up faster than you can turn. There is one great blow, and then the roar of the water goes far away. The current takes you and turns you over, gently now, and the cold seeps in until you feel nothing at all.
+*elseif (death_cause = "old_age")
+  *comment Old age (aging.txt sleep_death_check, 2026-12-23): the night's sleep after age_final_day.
+  You lie down tired, the way you have lain down tired for years now. Your breathing slows and grows shallow, your heart keeps its uneven time a while longer, and then, somewhere in the small hours, it stops.
 *elseif (death_cause = "darts")
   *comment A poisoned dart trap (the Ashstone Barrow's lever, 2026-12-06).
   The sting from the darts spreads until your whole body burns with it. Your heart races, then stumbles, and your legs fold under you. The stone floor is cold against your cheek, and the burning slowly gives way to numbness.
@@ -52,6 +55,8 @@
 *comment The last things you sense where you fall: by the kind of place and the light, never the weather (the screen cannot know if it rains).
 *if (death_cause = "drowning")
   The current rolls on above you, carrying silt and weed down into the cold, and the last of the light goes with it.
+*elseif (death_cause = "old_age")
+  There is no pain in it, and no fear. You do not wake.
 *elseif (death_place_kind = "road")
   *if (dz_dark)
     The road is cold and gritty under your cheek. The night wind moves through the verge beside you, and you listen to it, softer each time, until it is all there is.
@@ -96,6 +101,8 @@
   *set final_cause_text "Drowned in the Deep"
 *elseif (death_cause = "darts")
   *set final_cause_text "Poison Darts"
+*elseif (death_cause = "old_age")
+  *set final_cause_text "Died of Old Age, aged ${age}"
 *else
   *set final_cause_text "Fallen in Battle against ${death_enemy_epithet}"
 

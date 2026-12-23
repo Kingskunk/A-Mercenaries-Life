@@ -2151,6 +2151,11 @@ A canvas awning runs off the seawall over a trestle crowded with wicker baskets 
 *gosub_scene economy buy_tavern_item
 *set last_mundane_treatment_day campaign_day
 She points at whatever hurts, then works fast: a splash of sour tincture to clean the grit out, a warm comfrey paste worked into the swelling, and a strip of boiled linen bound tight and pinned with a sliver of bone. Five copper bits go into her apron.
+*comment AGING (2026-12-23, aging.txt): her treatment eases the ailments of age (all but failing eyes) for three days. A fixed-value set, safe to replay.
+*if ((((ail_joints) or (ail_back)) or ((ail_chest) or (ail_mending))) or (ail_hands))
+  *set ail_eased_day (campaign_day + 3)
+
+  She sees how you hold yourself, and works the same warm paste into your knees, your back and your hands without being asked. "That's age, not a wound," she says. "I can't mend it. That'll ease it three days."
 
 *gosub_scene calendar recalc_hp_from_neglect
 *if (hp_current <= 0)

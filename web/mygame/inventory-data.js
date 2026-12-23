@@ -956,6 +956,12 @@
       description: "Leather roll of slim steel picks, tension wrenches and a hooked rake."
     },
     {
+      id: "spectacles", category: "provisions", owned: "has_spectacles",
+      weight: 0.1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_spectacles) || 0); return "Spectacles" + (n > 1 ? " ×" + n : ""); },
+      description: "Brass-framed spectacles that bring far and small things back into focus."
+    },
+    {
       id: "padlock", category: "provisions", owned: "has_padlock",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_padlock) || 0); return "Padlock and Key" + (n > 1 ? " ×" + n : ""); },

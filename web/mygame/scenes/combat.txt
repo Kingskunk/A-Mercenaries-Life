@@ -12455,6 +12455,11 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *if (({(("combat_enemy" & combat_active_target) & "_range")} > combat_throw_normal) and (not(feat_sharpshooter)))
       *set disadvantage true
       *set combat_atk_long_range true
+  *comment AGING (2026-12-23, aging.txt): failing eyes (ail_eyes) put a shot or a throw at a target at range 3 or more at disadvantage, unless the player wears spectacles.
+  *if (((ail_eyes) and (not(has_spectacles))) and ((weapon_type = "ranged") or (combat_throw_on)))
+    *if ({(("combat_enemy" & combat_active_target) & "_range")} >= 3)
+      *set disadvantage true
+      *set check_age_label "Failing Eyes"
   *comment Reckless Attack: advantage on attack rolls made with Strength (a finesse weapon only when STR was the stat used).
   *if ((combat_reckless_active) and (check_stat = "str"))
     *set advantage true

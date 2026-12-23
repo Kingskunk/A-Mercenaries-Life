@@ -1,0 +1,36 @@
+{
+  "scene": "combat",
+  "label": "fight_granary_rats",
+  "preset": "Scout Company Ranger",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Aging (2026-12-23): failing eyes (ail_eyes) put a bow shot at a target at range 3 or more at disadvantage, named on the roll (Disadvantage: Failing Eyes).",
+  "seed": 7,
+  "stats": {
+    "character_level": 1,
+    "ail_eyes": true,
+    "fighting_style": "archery"
+  },
+  "steps": [
+    {
+      "set": {
+        "combat_enemy1_range": 3,
+        "combat_enemy2_range": 3,
+        "combat_enemy3_range": 3
+      },
+      "pick": "Attack with your"
+    }
+  ],
+  "expect": {
+    "text": [
+      "(Disadvantage: Failing Eyes)"
+    ]
+  },
+  "watch": [
+    "combat_enemy1_hp"
+  ]
+}

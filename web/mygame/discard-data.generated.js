@@ -118,6 +118,7 @@ window.DISCARD_DATA = {
   "camp_kit": {"kind":"tool"},
   "waxed_oilcloth": {"kind":"tool"},
   "lockpick_set": {"kind":"tool"},
+  "spectacles": {"kind":"tool"},
   "padlock": {"kind":"tool"},
   "door_bolt": {"kind":"tool"},
   "iron_manacles": {"kind":"tool"},

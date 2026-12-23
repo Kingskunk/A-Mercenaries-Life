@@ -15,8 +15,43 @@
 *line_break
 • [b]Lineage:[/b] ${race_title} (${race_trait_title} — ${race_trait_desc})
 *line_break
-• [b]Age:[/b] ${age_desc}
+• [b]Age:[/b] ${age_desc} (${age_stage_title})
 *line_break
+*comment AGING (2026-12-23, aging.txt): the lasting ailments, what eases them, and the warning that the end is near.
+*if (ail_count > 0)
+  *temp cs_ail ""
+  *temp cs_sep ""
+  *if (ail_joints)
+    *set cs_ail "${cs_ail}${cs_sep}stiff joints"
+    *set cs_sep ", "
+  *if (ail_back)
+    *set cs_ail "${cs_ail}${cs_sep}a bad back"
+    *set cs_sep ", "
+  *if (ail_eyes)
+    *if (has_spectacles)
+      *set cs_ail "${cs_ail}${cs_sep}failing eyes (your spectacles correct them)"
+    *else
+      *set cs_ail "${cs_ail}${cs_sep}failing eyes"
+    *set cs_sep ", "
+  *if (ail_chest)
+    *set cs_ail "${cs_ail}${cs_sep}a weak chest"
+    *set cs_sep ", "
+  *if (ail_mending)
+    *set cs_ail "${cs_ail}${cs_sep}slow mending"
+    *set cs_sep ", "
+  *if (ail_hands)
+    *set cs_ail "${cs_ail}${cs_sep}shaky hands"
+  • [b]Ailments:[/b] $!{cs_ail}
+  *gosub_scene aging ail_eased
+  *if (ail_eased_now)
+    [i](Eased for now.)[/i]
+  *line_break
+*if (age_final_day > 0)
+  • [i]Your time is short. You will not see another winter out.[/i]
+  *line_break
+*elseif (age_warned)
+  • [i]Your heart stumbles on the stairs, and you know you have only a few years left.[/i]
+  *line_break
 • [b]Archetype:[/b] ${class_title}
 *line_break
 • [b]Background:[/b] ${origin_title} — [i]"${origin_desc}"[/i]

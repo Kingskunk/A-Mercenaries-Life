@@ -1730,6 +1730,13 @@ window.MARKET_DEFS = {
     "stock0": 8,
     "buyPct": 0.5,
     "mult": 1
+   },
+   "spectacles": {
+    "base": 250,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1
    }
   }
  },

@@ -18,14 +18,14 @@ Logged 2026-12-21 from The Uncut Coat's fight at the split pine. After a fight, 
 - **An outcome sweep tool.** It runs a play script's fight across many seeds and lists every result combination it reaches: who fell, surrendered or fled, and how hurt each was. It prints the aftermath page for one seed of each combination, so a writer reads every variant. The Uncut Coat found this bug by hand with 12 seeds. It could build on `tools/probe_fight.js` and `scripted_play.js`'s `seed`.
 - **A checklist line.** In `CONTENT_WORKFLOW.md`'s enemy-or-fight section: aftermath prose describes only what the result fields record, and a fight is not done until the sweep's pages have been read.
 
-## Aging: lifespan, complications, natural death
+## Aging: what is left
 
-The player now ages one year every in-game Sagittarius 11th (`calendar.txt`, `age`/`age_desc`). Nothing happens with that yet — age is cosmetic.
+Built 2026-12-23 (`aging.txt`; the rules are under Aging in `GAMEPLAY_MECHANICS_RULES.md` section 13): race lifespans with a hidden rolled end age, race-scaled intake ages with two older starts, age stages and their score changes, six lasting ailments with the liniment, the hedge-doctor and spectacles to ease them, Master Ambrose's advice, and natural death in sleep. The timescale question is settled: the real calendar, one year each birthday. A full playthrough runs a few game years (level 5 needs 120 training days and 70 quests; the Pellam farm runs about two years), so only the older starts meet old age in ordinary play. What was not built:
 
-Idea: give advanced age mechanical weight.
-- Complications past some threshold (penalties to physical stats, slower healing, or similar), balanced against whatever an older character has gained by then (gold, gear, renown, companions).
-- A natural-death end state at an advanced age, separate from combat death.
-- Needs a decision on the game's realistic timescale — how many in-game years a campaign is expected to span — before picking thresholds; check the Pellam Farm / Linnet aging precedent (`lorebook-timbermouth.js`) for how long that quest already expects to run.
+- **Retirement and an epilogue.** Left out on the user's word (2026-12-23: "leave out that epilogue idea, I still don't trust it"). If it ever comes back, the epilogue would read the existing registries (`holdings.js` HOLDINGS, `overworld-data.js` HOMES, the mount roster, lorebook people) so new content needs no edit.
+- **Other healers easing the ailments.** Only the Dredge-End hedge-doctor sets `ail_eased_day`. Any later mundane healer can set it the same way.
+- **An icon for the Spectacles.** Prompt: square 1:1, transparent background, fills the square from edge to edge; a realistic, detailed game inventory icon in soft studio light of a pair of round ground-glass spectacles in a bent brass wire frame, lying open on a slim brown leather case; no text, no border, no person.
+- **The dev menu's Change age** still offers only 19, 24 and 29; testing old age goes through play scripts (`tools/play_scripts/character/aging_*`).
 
 ## Horses and other mounts: what is left
 

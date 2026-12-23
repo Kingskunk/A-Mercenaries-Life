@@ -267,6 +267,9 @@ function compile(){
   // split. Same shape as the other split files: NOT in *scene_list, needs its own line here or a compiled
   // build fails with "scene doesn't exist" the moment a buff or equipment change recalculates.
   verifyFileName("character_buffs.txt");
+  // "aging" holds the aging rules (lifespans, age stages, ailments, natural death; aging.txt's own header), reached only by *gosub_scene aging <label>
+  // from calendar.txt, character_buffs.txt and the dossier. NOT in *scene_list, so it needs its own line here.
+  verifyFileName("aging.txt");
   // "death" is a *goto_scene-only shared death screen (see death.txt's own
   // header comment) and, same as combat.txt above, is deliberately NOT in
   // *scene_list -- it isn't "the next chapter" for anyone's *finish chain,
