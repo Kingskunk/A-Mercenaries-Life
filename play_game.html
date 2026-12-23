@@ -116578,6 +116578,7 @@ RPKnowledge.pool("marlcross", {
   var W = 9;          // bar thickness, CSS pixels
   var MIN_THUMB = 26; // CSS pixels
   var START = ["#main", "#statSidebar"];
+  var NO_BAR = "#overworldMap .ow-card";   // boxes that scroll by the wheel and show no bar (the map's side card, the user, 2026-12-23)
 
   var list = [];      // { el, axis: "y"|"x", bar, thumb }
   var queued = false;
@@ -116614,6 +116615,7 @@ RPKnowledge.pool("marlcross", {
   }
 
   function consider(el) {
+    if (el.matches && el.matches(NO_BAR)) return;
     if (scrolls(el, "y")) add(el, "y");
     if (scrolls(el, "x")) add(el, "x");
   }
