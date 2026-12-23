@@ -20,6 +20,11 @@
 *set minutes_to_pass 5
 *set time_advance_call_id "tm_hall_1"
 *gosub_scene timbermouth/timbermouth tm_walk_time
+*comment ANY QUESTIONS (barleycross/any_questions.txt): on the morning of the hearing, Strickland is on the front steps if he hasn't made his offer yet.
+*gosub_scene timbermouth/timbermouth tm_hours
+*gosub_scene timbermouth/barleycross/any_questions aq_check
+*if ((tm_ok_hall) and (bc_aq_steps_live))
+  *goto_scene timbermouth/barleycross/any_questions aq_steps
 *goto tm_hall_floor
 
 *label tm_hall_floor
@@ -66,6 +71,19 @@ Inside the door the hall is long and cool, with a floor of grey flags and a coun
 *else
   The hall is nearly empty. A woman counts coins into a leather purse at the rail, and a boy in livery sleeps on his feet beside the door.
 
+*comment ANY QUESTIONS (barleycross/any_questions.txt): the day of the hearing, and, three weeks after Judith had every old deed checked, what became of the families.
+*gosub_scene timbermouth/barleycross/any_questions aq_check
+*if (bc_aq_today)
+  A table has been carried out into the middle of the floor, and Emmet Rowe is standing beside it as if it might bite him.
+*if (((bc_aq_deeds = "open") and (not(bc_aq_homes_told))) and (campaign_day >= (bc_aq_day + 21)))
+  *set bc_aq_homes_told true
+
+  The young recorder waves you over to her grille. "They've finished checking the old deeds," she says. "Seventeen of the families could prove that the house was theirs. Two couldn't. There was nobody left alive who remembered."
+
+  "What happened to them?" you ask.
+
+  "They had to go." She turns the brass blank over in her fingers. "One of them was the woman who sells us our bread."
+
 *gosub tm_jt_state
 *temp jt_quick ((has_letter_of_credit) or (met_judith_thorley))
 *if (((hall_insignia_rank_scales = "bonded") or (hall_insignia_rank_scales = "sealed")) or (hall_insignia_rank_scales = "named"))
@@ -79,6 +97,15 @@ Inside the door the hall is long and cool, with a floor of grey flags and a coun
   *if ((tm_jt_show) and (not(jt_quick)))
     # Ask to see the Factor. [~40 min]
       *goto tm_hall_factor
+  *if (bc_aq_today)
+    # Go in to the hearing over Emmet Rowe's house. [~1 Hour]
+      *goto_scene timbermouth/barleycross/any_questions aq_hearing
+  *if ((bc_aq_open) and (not(bc_aq_hall_done)))
+    # Ask the young recorder for the Hall's copy of Emmet Rowe's loan. [~40 min]
+      *goto_scene timbermouth/barleycross/any_questions aq_hall
+  *if ((bc_aq_open) and ((bc_aq_hall_done) and (bc_aq_nance = "none")))
+    # Go through to the records room and see Philippa Nance. [~20 min]
+      *goto_scene timbermouth/barleycross/any_questions aq_nance
   # Approach the counter.
     *goto tm_hall_counter
   # Read the notice board. [~10 min]
@@ -112,16 +139,24 @@ Inside the door the hall is long and cool, with a floor of grey flags and a coun
   *set tm_jt_deed "pasture"
 *if ((tm_sa_ending = "named") and (campaign_day >= (tm_sa_day + 3)))
   *set tm_jt_deed "wheels"
+*comment Any Questions, answered: Judith was there, so there's no wait, and it wins back her trust after Strickland's gold.
+*if (bc_aq_ending = "answered")
+  *set tm_jt_deed "questions"
 *set tm_jt_lied ((bc_sh_ending = "bought") and (campaign_day >= (bc_sh_day + 3)))
 *set tm_jt_ask false
 *if ((hall_insignia_rank_scales = "bonded") and (not(hall_scales_sealed)))
   *if ((tm_jt_refused = "") or (not(tm_jt_deed = "none")))
     *set tm_jt_ask true
 *set tm_jt_show ((tm_jt_ask) or ((not(tm_jt_asked_ox)) or (not(tm_jt_asked_nose))))
+*comment She's busy with the hearing on its day (barleycross/any_questions.txt).
+*if (bc_aq_today)
+  *set tm_jt_show false
 *return
 
 *label tm_hall_factor
-*temp jt_first (not(met_judith_thorley))
+*comment jt_first: the first visit to her office, which is the question of the two guards. jt_known: she has met the player already, at Emmet Rowe's hearing.
+*temp jt_first (tm_jt_guard = "")
+*temp jt_known ((jt_first) and (met_judith_thorley))
 *temp jt_prio ((has_letter_of_credit) or (met_judith_thorley))
 *if (((hall_insignia_rank_scales = "bonded") or (hall_insignia_rank_scales = "sealed")) or (hall_insignia_rank_scales = "named"))
   *set jt_prio true
@@ -133,11 +168,17 @@ Inside the door the hall is long and cool, with a floor of grey flags and a coun
 *gosub_scene timbermouth/timbermouth tm_pass_time
 *gosub_scene timbermouth/timbermouth tm_hours
 *if (not(tm_ok_hall))
-  You ask the grey-haired teller if you can see @{jt_first the Factor|Judith Thorley}, and he points you to the bench under the windows. You're still sitting there when a hand bell rings on the front steps. The teller shuts his book and shakes his head at you, and the guard holds the door open.
+  You ask the grey-haired teller if you can see @{met_judith_thorley Judith Thorley|the Factor}, and he points you to the bench under the windows. You're still sitting there when a hand bell rings on the front steps. The teller shuts his book and shakes his head at you, and the guard holds the door open.
 
   *goto_scene timbermouth/timbermouth timbermouth
 *if (not(jt_first))
   The grey-haired teller nods you toward the bench. After a while he nods you toward the door at the back.
+*elseif (jt_known)
+  You ask the grey-haired teller if you can see Judith Thorley.
+
+  He looks up at once, and so does the young recorder. "There's somebody in with her. You're next." You sit on the bench under the windows. Before long a man comes out of the back, looking very pleased with himself.
+
+  "You can go in," says the teller. "Knock first."
 *elseif (jt_prio)
   You ask the grey-haired teller if you can see the Factor.
 
@@ -160,6 +201,18 @@ Inside the door the hall is long and cool, with a floor of grey flags and a coun
   *goto tm_jt_menu
 It's a plain square room with one small window. There are papers on the shelves, on the floor by the desk, and on both of the spare chairs. A grey ox is painted on a wooden shield over the fireplace.
 
+*if (jt_known)
+  Judith Thorley is behind the desk, eating bread and cheese with one hand and sorting papers with the other. She stops at two of them, looks from one to the other, and forgets to chew.
+
+  "Before you tell me what you need," she says, "you wouldn't mind lending me your opinion?"
+
+  "I've got plenty of opinions," you say. "You've heard some of them."
+
+  "One will do. Move those papers and sit down."
+
+  You pick up the papers from the nearer chair and look for somewhere to put them. There isn't anywhere, so you sit down with them on your lap.
+
+  *goto tm_jt_two_sheets
 The woman behind the desk is in her late forties, tall and wide in the shoulders, with short sandy hair going grey and a nose that's been broken at some point. She's eating bread and cheese with one hand and sorting papers with the other. She stops at two of them, looks from one to the other, and forgets to chew.
 
 "Before you tell me what you need," she says, "you wouldn't mind lending me your opinion?"
@@ -170,6 +223,9 @@ That makes her look up. "One will do. I'm Judith Thorley. I'm the Factor here. M
 
 "${name}." You pick up the papers from the nearer chair and look for somewhere to put them. There isn't anywhere, so you sit down with them on your lap.
 
+*goto tm_jt_two_sheets
+
+*label tm_jt_two_sheets
 "I have to hire a guard for the Hall today, and two people want the job." Judith holds up the first sheet. "Lydia Wray was a guard at the Factor's Hall in Alderford for six years. Factor Morzan says that she was one of his best. She's moved here to look after her father."
 
 She holds up the second. "Conrad Thorley has been a mercenary since he was eighteen. He's honest, he works hard, and he's Sealed with the Gilded Scales. He has extensive experience guarding high value clientele."
@@ -418,7 +474,9 @@ You put it away and get up. Judith has gone back to her papers before you reach 
 *else
   Judith picks it up and reads through your jobs. "I thought I'd heard your name before."
 
-*if (tm_jt_deed = "wheels")
+*if (tm_jt_deed = "questions")
+  "I nearly put Emmet Rowe's family out of their house," she says. "I'd have signed for it myself, and I'd have been wrong. You stopped me."
+*elseif (tm_jt_deed = "wheels")
   "Edda Roan had three more sets of those bad wheels ready to go to Port Valen," she says. "I'd stamped the order myself. If you hadn't spoken up, somebody could have been killed."
 *elseif (tm_jt_deed = "pasture")
   "Wenna Hart wrote to me about you," she says. "She says that Barleycross would have lost its pasture if you hadn't helped."

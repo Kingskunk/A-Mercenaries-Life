@@ -352,6 +352,9 @@
           : s.bc_sh_ending === "exposed" ? ["Emmet Rowe stood against her for village head until you told the Hall what he had signed. Nearly every hand went up for her."]
             : s.bc_sh_ending === "close" ? ["She beat Emmet Rowe by three votes. With no money left for seed, she let Long Meadow to Sefton Strickland for ten years."]
               : s.bc_sh_ending === "bought" ? ["She beat Emmet Rowe by three votes, and nobody was more surprised than she was. With no money left for seed, she let Long Meadow to Sefton Strickland for ten years."] : []
+        ).concat(s.bc_aq_ending === "answered" && truthy(s.bc_aq_wenna) ? ["She went to Timbermouth to speak up for Emmet at his hearing, and asked the whole Hall where the money had gone." + (s.bc_sh_ending === "close" || s.bc_sh_ending === "bought" ? " The village has Long Meadow back." : "")]
+          : s.bc_aq_ending === "answered" ? ["She only heard about Emmet's hearing at Timbermouth afterward." + (s.bc_sh_ending === "close" || s.bc_sh_ending === "bought" ? " The village has Long Meadow back." : "")]
+            : s.bc_aq_ending === "lost" ? ["Emmet and his family have lost their house to Strickland and gone to live in his wife's sister's barn."] : []
         ).concat(s.pf_winter === "fair" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Lane at the autumn price. She called it handsomely said."]
           : s.pf_winter === "lend" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and laughed out loud when you lent it to Tam Garrow."]
             : s.pf_winter === "dear" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Timbermouth carters at double instead. She said it was your right."]
@@ -376,6 +379,10 @@
         else if (s.bc_sh_ending === "exposed") out.push("He borrowed money from [[sefton_strickland|Sefton Strickland]] on a paper he couldn't read, and it would have sold the village's pasture. You told the whole Hall. He still has his farm, and he is working off what he owes.");
         else if (s.bc_sh_ending === "close") out.push("He lost the vote by three. " + (truthy(s.bc_sh_visit) ? "He couldn't pay back what he had borrowed from [[sefton_strickland|Sefton Strickland]], so his farm and his ox are Strickland's. He pays rent on the house, and works on Strickland's fences to do it." : "He owes [[sefton_strickland|Sefton Strickland]] eight gold crowns, and he hasn't got them."));
         else if (s.bc_sh_ending === "bought") out.push("He lost the vote by three, and laughed about it. " + (truthy(s.bc_sh_visit) ? "He couldn't pay back what he had borrowed from [[sefton_strickland|Sefton Strickland]], so his farm and his ox are Strickland's. He pays rent on the house, and thinks Strickland has been very good about it." : ""));
+        if (s.bc_aq_ending === "answered") out.push("Strickland brought a second loan with Emmet's name on it, and Emmet had never signed it. At the hearing in Timbermouth he asked Strickland in front of everybody whether he had. " + (s.bc_sh_ending === "turned" ? "He got eight gold crowns out of it, and he bought Biscuit back." : s.bc_sh_ending === "exposed" ? "He got eight gold crowns out of it, which cleared the first loan, and Biscuit has come home." : "He got eight gold crowns out of it, and he bought his farm back with them. Biscuit had already been sold on."));
+        else if (s.bc_aq_ending === "traded") out.push("Strickland brought a second loan with Emmet's name on it, and then took it back the day before the hearing. Emmet had a question ready for him, and never got to ask it.");
+        else if (s.bc_aq_ending === "lost") out.push("Strickland brought a second loan with Emmet's name on it, and Judith Thorley ruled that he had to pay it. He lost his house, and he and his family have gone to live in his wife's sister's barn.");
+        else if (Number(s.bc_aq_stage) === 1) out.push("Strickland says that Emmet owes him another eight gold crowns. The paper has Emmet's name on it, and he says that he never signed it.");
         return out.map(function (p) { return p.trim(); });
       },
       see: ["wenna_hart", "sefton_strickland", "barleycross"]
@@ -487,10 +494,37 @@
         if (s.tm_jt_guard === "lydia") out.push("She asked you whom to hire as a guard for the Hall. She took Lydia Wray, who had been a guard at Alderford's Factor's Hall for six years, over her own nephew, Conrad Thorley.");
         else if (s.tm_jt_guard === "conrad") out.push("She asked you whom to hire as a guard for the Hall, and she took her nephew, Conrad Thorley. The other choice was Lydia Wray, who had been a guard at Alderford's Factor's Hall for six years.");
         if (truthy(s.tm_jt_asked_nose)) out.push("At twenty-two she drove one of her father's wagons. A wine merchant in Port Valen wouldn't pay for a delivery and slammed his door in her face, which broke her nose. His wife paid. Her father was the Factor before her, and he chose her over her brother because she had never come home without the money.");
-        if (s.tm_jt_refused === "lied") out.push("She knows that the money behind Emmet Rowe was [[sefton_strickland|Sefton Strickland]]'s, and she thinks that you lied to Wenna Hart about it.");
+        if (s.tm_jt_refused === "lied") out.push("She knows that the money behind Emmet Rowe was [[sefton_strickland|Sefton Strickland]]'s, and she " + (s.bc_aq_ending === "answered" ? "thought that you had lied to Wenna Hart about it, until you spoke up for Emmet at his hearing." : "thinks that you lied to Wenna Hart about it."));
+        if (s.bc_aq_ending === "answered") out.push("At Emmet Rowe's hearing she found out that her own records clerk, [[philippa_nance|Philippa Nance]], had forged a loan for Strickland. Nance had taught her how to read a contract. She sent for the watch.");
+        if (s.bc_aq_deeds === "signed") out.push("She is having nineteen old deeds signed again, one family at a time, and telling them that there was some trouble with the damp.");
+        else if (s.bc_aq_deeds === "open") out.push(truthy(s.bc_aq_homes_told) ? "She had every old deed in the Hall checked in the open. Two families couldn't prove that their homes were theirs, and lost them." : "She is having every old deed in the Hall checked in the open.");
+        else if (s.bc_aq_deeds === "hid") out.push("She asked you if there were any more forged papers, and you told her that you didn't know of any.");
         return out;
       },
       see: ["house_thorley", "timbermouth", "gilded_scales"]
+    },
+    {
+      // Philippa Nance (Any Questions, timbermouth/barleycross/any_questions.txt).
+      id: "philippa_nance", category: "people", title: "Philippa Nance",
+      sub: "Records clerk at the Factor's Hall",
+      role: "Records clerk, Timbermouth",
+      link: ["Philippa Nance"],
+      tags: ["Timbermouth", "Gilded Scales"], aliases: ["Nance", "Philippa", "the records clerk", "the forger"],
+      unlock: "met_philippa_nance",
+      body: function (s) {
+        var out = [
+          "A small, very upright human woman in her sixties with white hair pinned flat to her head. For thirty years she has copied and stamped every deed, loan and sale that comes into the Timbermouth Factor's Hall, and written each one in the daybook. She works in the records room at the back."
+        ];
+        if (truthy(s.bc_aq_account)) out.push("Years ago the damp ruined the deeds of nineteen families while she was looking after them. She wrote new ones and forged the names, so that nobody would lose a home over it. [[sefton_strickland|Sefton Strickland]] found out, and he has been asking her for favours ever since. One of them was a loan with [[emmet_rowe|Emmet Rowe]]'s name on it.");
+        else if (truthy(s.bc_aq_nineteen)) out.push("She says that nineteen families are still in their houses because of her, and that she did the same for them as she did for [[sefton_strickland|Sefton Strickland]].");
+        if (s.bc_aq_ending === "answered") {
+          out.push(s.bc_aq_nance === "gone" ? "Strickland named her at Emmet Rowe's hearing. You had told her to leave, and she was out of town before anybody went to look for her."
+            : s.bc_aq_deeds === "signed" ? "Strickland named her at Emmet Rowe's hearing. She works in the records room with a guard on the door now, finding the nineteen deeds for Judith Thorley."
+              : "Strickland named her at Emmet Rowe's hearing, and the watch took her away.");
+        } else if (s.bc_aq_nance === "gone" && s.bc_aq_ending !== "none") out.push("You told her to leave town before Emmet Rowe's hearing, and she did.");
+        return out;
+      },
+      see: ["judith_thorley", "sefton_strickland", "emmet_rowe", "timbermouth"]
     },
     {
       // Jerrold Quayle (Pellam farm Phase 6a, timbermouth/barleycross/pellam_taxman.txt): the Factor's Hall assessor who comes for the land rate every Scorpio.
@@ -523,7 +557,8 @@
           "A thin, sallow human man in his forties, clean-shaven, with dark hair combed flat over a high forehead. He wears a good coat of blue town wool and blacked boots. He clerks for Sefton Strickland of Timbermouth, measures land with a knotted cord, and speaks in short, dry sentences, as if reading out a bill of goods."
         ];
         if (s.bs_stage === "won") out.push("He lost the hearing over Ruddock's strip at the Barleycross Gathering Hall, and took the news back to his master.");
-        else if (s.bs_stage === "lost") out.push("His master's paper held, and Ruddock's strip at Barleycross is Strickland's.");
+        else if (s.bs_stage === "lost") out.push(s.bc_aq_ending === "answered" ? "His master's paper held for a while, and Ruddock's strip at Barleycross was Strickland's." : "His master's paper held, and Ruddock's strip at Barleycross is Strickland's.");
+        if (s.bc_aq_ending === "answered") out.push("Strickland has been taken away in irons, so Tredge is looking for somebody else to clerk for.");
         return out;
       },
       see: ["sefton_strickland", "barleycross"]
@@ -542,13 +577,17 @@
           : "A landholder in Timbermouth, known in Barleycross only through his clerk, Osmund Tredge."];
         if (truthy(s.met_sefton_strickland)) {
           out.push("He lent Emmet Rowe eight gold crowns to stand for village head of Barleycross. If Emmet won, he had to put the common pasture up for sale. If he lost, he owed the money the next day or his farm went with it.");
-          if (s.bc_sh_ending === "close" || s.bc_sh_ending === "bought") out.push("He has Long Meadow, the village's hay field across the brook, for ten years.");
+          if (s.bc_aq_ending !== "answered" && (s.bc_sh_ending === "close" || s.bc_sh_ending === "bought")) out.push("He has Long Meadow, the village's hay field across the brook, for ten years.");
           if (truthy(s.bc_sh_bought)) out.push("He gave you a gold crown to say there was nothing to find.");
         }
-        if (truthy(s.met_osmund)) out.push("He bought Edwy Ruddock's paper claim to his uncle Abner's strip beside the Pellam farm" + (s.bs_stage === "won" || s.bs_stage === "lost" ? "." : ", and means to fence it."));
+        if (truthy(s.met_osmund)) out.push("He bought Edwy Ruddock's paper claim to his uncle Abner's strip beside the Pellam farm" + (s.bs_stage === "won" || s.bs_stage === "lost" ? "." : s.bc_aq_ending === "answered" ? "." : ", and means to fence it."));
         if (s.bs_stage === "won") out.push("Wenna Hart ruled for the village custom, and the strip went to the Pellam farm.");
+        else if (s.bc_aq_ending === "answered") { if (s.bs_stage === "lost") out.push("Judith Thorley tore up his paper for the strip, because the man who witnessed it was dead."); }
         else if (s.bs_field === "leased") out.push("The strip is his, and the Pellam farm works it on a lease of a gold crown a year.");
         else if (s.bs_stage === "lost") out.push("The strip is his, fenced, with his name burned into a board on the rail.");
+        if (s.bc_aq_ending === "answered") out.push("He had [[philippa_nance|Philippa Nance]] forge a second loan with Emmet Rowe's name on it. When Emmet asked him about it at the Factor's Hall, he wouldn't answer, and then he had to. The watch took him away in irons, and everything he owned belongs to the Hall.");
+        else if (s.bc_aq_ending === "traded") out.push("He had a second loan with Emmet Rowe's name on it, and Emmet had never signed it. He burned it, and paid you five gold crowns not to ask about it.");
+        else if (s.bc_aq_ending === "lost") out.push("He brought a second loan with Emmet Rowe's name on it to the Factor's Hall, and he got Emmet's house with it.");
         return out;
       },
       see: ["osmund_tredge", "emmet_rowe", "barleycross"]

@@ -201,6 +201,7 @@
     "timbermouth/barleycross/pellam_farm_deal": "pellam_farm",
     "timbermouth/barleycross/pellam_boundary_stone": "pellam_farm",
     "timbermouth/barleycross/show_of_hands": "generic_village_gathering_hall",
+    "timbermouth/barleycross/any_questions": "village_green",
     "timbermouth/barleycross/pellam_hedge": "pellam_farm",
     "timbermouth/barleycross/pellam_taxman": "pellam_farm",
     "timbermouth/barleycross/pellam_clearing": "pellam_farm",
@@ -531,6 +532,7 @@
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_linnet" && s.scenery_subplace === "pellam_road" ? "overworld_forest_road" : undefined; }, // Linnet Goes Missing: the Crossfield Road to Timbermouth and the wagon tracks past it
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_boundary_stone" && s.scenery_subplace === "bs_hall" ? "generic_village_gathering_hall" : undefined; }, // The Boundary Stone: the Hall board and the hearing
     function (s) { return s.sceneName === "timbermouth/barleycross/show_of_hands" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Show of Hands: the Hall, the village, Emmet Rowe's yard, the pasture and Long Meadow
+    function (s) { return s.sceneName === "timbermouth/barleycross/any_questions" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Any Questions: the common, Emmet Rowe's house, the Factor's Hall, its records room and steps, and the Split Pine
     function (s) { return s.sceneName === "timbermouth/barleycross/harvest_home" && s.scenery_subplace === "hh_common" ? ((window.SCENERY_ART || {}).barleycross_harvest_home ? "barleycross_harvest_home" : "village_green") : undefined; }, // Harvest Home: the bonfire and trestles on the common (the green until Barleycross_Harvest_Home_Day/_Night are in /Wallpaper)
     function (s) { return s.sceneName === "timbermouth/barleycross/harvest_home" && (s.scenery_subplace === "hh_lane" || s.scenery_subplace === "pellam_cottage") ? (s.scenery_subplace === "pellam_cottage" && (window.SCENERY_ART || {}).pellam_cottage ? "pellam_cottage" : "pellam_farm") : undefined; }, // Harvest Home: the walk down the Lane and the night in the player's cottage
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_boundary_stone" && s.scenery_subplace === "bs_common" ? "village_green" : undefined; }, // The Boundary Stone: the old men by the pond on the common

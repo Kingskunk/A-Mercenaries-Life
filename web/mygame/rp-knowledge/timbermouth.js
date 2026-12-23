@@ -42,7 +42,10 @@
       },
       {
         id: "sefton_strickland", title: "Sefton Strickland", aliases: ["Strickland", "Sefton", "the landholder"], see: "sefton_strickland",
-        common: "A calm, grey-bearded landholder in a dark red coat who buys up land around Timbermouth and Barleycross and lends money against farms."
+        common: function (s) {
+          if (s.bc_aq_ending === "answered") return "A calm, grey-bearded landholder in a dark red coat who used to buy up land around Timbermouth and Barleycross and lend money against farms. He brought a false loan to the Factor's Hall with Emmet Rowe's name on it, and Rowe, a Barleycross farmer, asked him about it in front of everybody. The watch took him away in irons, and the Hall has his land now.";
+          return "A calm, grey-bearded landholder in a dark red coat who buys up land around Timbermouth and Barleycross and lends money against farms.";
+        }
       },
       {
         id: "ashstone_barrow", title: "The Ashstone Barrow", aliases: ["Ashstone Barrow", "the barrow", "the scorched tomb"], see: "ashstone_barrow",

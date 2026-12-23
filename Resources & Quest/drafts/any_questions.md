@@ -2,7 +2,7 @@
 
 Play this from the Story Boards server (`/draft#file=drafts/any_questions.md`). The plan is on the board, `boards/any_questions.json`, and in `quests/any_questions.md`.
 
-Emmet Rowe has a loan paper with his name on it that he never signed. Sefton Strickland never lies, so somebody has to ask him the right question.
+Emmet Rowe has a loan paper with his name on it that he never signed. Sefton Strickland is careful never to say that he did, so somebody has to ask him.
 
 ## Stand-ins for things the game tracks
 
@@ -202,11 +202,12 @@ It's a letter.
 
 "Somebody has to go there and look, though," says Emmet.
 
-? bc_sh_ending = turned: "I'd go myself," says Wenna. "But everybody in Timbermouth knows what I think of Sefton Strickland. If I say that it's false, they'll say I would." She looks you over. "There's a reward if you can prove that a contract is false. It's up on their wall. I've never heard of anybody getting it."
+? bc_sh_ending = turned: "I'd go myself," says Wenna. "But everybody in Timbermouth knows what I think of Sefton Strickland. If I say that it's false, they'll say I would." She looks you over. "They don't know what you think of anybody."
 
-? not bc_sh_ending = turned: "If I go, they'll put something in front of me, and I won't know what it says." He lowers his voice. "There's a reward if you can prove that a contract is false. It's up on their wall. I've never heard of anybody getting it."
+? not bc_sh_ending = turned: "If I go, they'll put something in front of me, and I won't know what it says," he tells you. "You would."
 
-- "I'll go. If there's a reward, I'd look for two copies." -> accept
+- "I'll go. Strickland's had things his own way for long enough." -> accept_strickland
+- "I'll go. It never hurts to have friends in Barleycross." -> accept_friends
 - "Sorry, Emmet. You need somebody else." -> say_no
 
 # say_no
@@ -221,6 +222,20 @@ It's a letter.
 - Go back and tell him that you'll do it. -> accept
 - [Draft only] Let the five days go by. -> lost_away
 
+# accept_strickland
+"I'll go," you say. "Strickland's had things his own way for long enough."
+
+"He has," says Emmet. "I helped him."
+
+-> accept
+
+# accept_friends
+"I'll go," you say. "It never hurts to have friends in Barleycross. I might need something one day."
+
+"You can ask me for anything," says Emmet. "As long as I don't have to sign it."
+
+-> accept
+
 # accept
 set aq_accepted
 ? bc_sh_ending = turned: Emmet shakes your hand and forgets to let go of it.
@@ -231,18 +246,33 @@ set aq_accepted
 
 "Nearly?"
 
-"I was sure about the pasture, too."
+"Well..I was sure about the pasture, too and we've seen how that turned out."
 
-? bc_sh_ending = turned: "You signed one," says Wenna. "I'll be there on the day, and I'll tell her so."
+? bc_sh_ending = turned: "You signed one," says Wenna in his defense. "I'll be there on the day, and I'll tell her so."
 
 *(Quest starts: Any Questions. The hearing is in five days. The player is free to go anywhere.)*
 
 - if bc_sh_ending = turned: Set off for Timbermouth. -> hub
-- if not bc_sh_ending = turned: "What does Wenna say about it?" -> ask_wenna
+- if not bc_sh_ending = turned: "What does Wenna say about it?" -> aw_say
+- if not bc_sh_ending = turned: "Wenna must have had a few words for Strickland." -> aw_words
+- if not bc_sh_ending = turned: "I'm surprised that Wenna isn't out here with you." -> aw_here
 
-# ask_wenna
+# aw_say
 "What does Wenna say about it?" you ask.
 
+-> ask_wenna
+
+# aw_words
+"Wenna must have had a few words for Strickland," you say. "I'm sorry that I missed them."
+
+-> ask_wenna
+
+# aw_here
+"I'm surprised that Wenna isn't out here with you," you say. "She doesn't usually miss a chance to be angry with Strickland."
+
+-> ask_wenna
+
+# ask_wenna
 Emmet looks round to see who's near. "I haven't told her."
 
 "She can read, Emmet. She's sitting round the corner."
@@ -317,9 +347,9 @@ set aq_hall_done
 
 The young recorder looks up from behind her grille. "Can I find something for you?"
 
-"I hope not," you say. "It's a loan. Strickland and Rowe, eight gold crowns. If you could come back and tell me that you've never heard of it, you'd make a farmer very happy."
+"I hope not," you say. "It's a loan. Strickland and Rowe, eight gold crowns. If you could come back and tell me that you've never heard of it, and it doesn't exist, you'd make a farmer very happy."
 
-She writes the names down and goes through the door at the back. She's gone for some time. You've started to spend the reward in your head when she comes out again with two sheets of paper.
+She writes the names down and goes through the door at the back. She's gone for some time. You've read every notice on the wall, and you've found two spelling mistakes, when she comes out again with two sheets of paper.
 
 "This is the first one," she says, and she puts it down. "And this is the second. They've both been stamped."
 
@@ -386,7 +416,9 @@ set aq_proof
 
 You look at the small, neat writing on the second loan. "No," you say. "I don't think she did."
 
-"You'll want to show the Factor. But she won't look at it before the hearing. She never listens to one side without the other." She shuts the book. "Philippa's in the records room, if you want to ask her. It's through there."
+"The Factor's hearing Rowe's case soon," you say. "Can I show her this now?"
+
+"She'll make you wait for the hearing. She never listens to one side without the other." She shuts the book. "Philippa's in the records room, if you want to ask her. It's through there."
 
 - Go through to the records room. -> nance
 - Leave it for now. -> hub
@@ -496,14 +528,33 @@ set knows_nineteen
 
 ? bs_flaw: She shuts her eyes. "Yes," she says.
 
-- "And if somebody asks him who made this one?" -> n_choice
+- "And if somebody asks him who made this one?" -> nt_asks
+- "How many favours has it been?" -> nt_many
+- "You copied that name very well." -> nt_copied
 
-# n_choice
+# nt_asks
 "And if somebody asks him who made this one?" you say.
 
-"Then he'll tell them. He's smart with his words, he doesn't lie, atleast not to your face." She looks up at you. "What are you going to do?"
+-> n_choice
 
-You're going to have to ask him. If it works, he'll give them her name straight afterward.
+# nt_many
+"How many favours has it been?" you ask.
+
+"I stopped counting. I didn't like the number." She looks at the box. "This is the first one that's gone to a hearing."
+
+-> n_choice
+
+# nt_copied
+"You copied that name very well," you say. "Emmet can't tell them apart, and it's his."
+
+"That isn't something I want to be good at," says Nance.
+
+-> n_choice
+
+# n_choice
+"If he gets caught, he'll give them my name," she says. "He's smart with his words, and he won't go to a cell to protect me." She looks up at you. "What are you going to do?"
+
+You're going to have to get it out of him at the hearing. If it works, her name comes out with it.
 
 - "Be out of town before the hearing. I won't ask where you're going." -> n_gone
 - "Stay. If this comes out, somebody has to put those papers right." -> n_stay
@@ -564,7 +615,7 @@ Whatever you were hoping for, you don't get it. She gets up, walks round the des
 
 "The same as I did for Strickland," says Philippa Nance. "Mind the step."
 
-You're out in the hall before you've worked it out. She made this paper, and she's made others. If anybody gets Strickland to say who wrote it, he'll tell them, because he doesn't lie. And then they'll start to look at the rest.
+You're out in the hall before you've worked it out. She made this paper, and she's made others. If Strickland gets caught, he'll give them her name to help himself. And then they'll start to look at the rest.
 
 - Go back out into town. -> hub
 
@@ -658,7 +709,7 @@ The guard lets you in and shuts the doors behind you. The grey-haired teller ask
 
 ? not met_judith_thorley and (hall_insignia_rank_scales = sealed or hall_insignia_rank_scales = named): She reads the teller's book, and she sits up. "Judith Thorley," she says. "I'm the Factor. I didn't think Rowe could afford somebody like you. Are you here for him?"
 
-? not (met_judith_thorley and not hall_scales_vouched_by = thorley and tm_jt_refused = lied): "I'm here for the reward," you say. "But he's part of it."
+? not (met_judith_thorley and not hall_scales_vouched_by = thorley and tm_jt_refused = lied): "I am," you say. "He asked nicely."
 
 ? met_judith_thorley and not hall_scales_vouched_by = thorley and tm_jt_refused = lied: "For Rowe," you say. "Strickland's already had his turn."
 
@@ -683,7 +734,25 @@ Emmet is standing on her left, in a clean white shirt. His wife is next to him, 
 "It is," says Emmet, and he looks at the floor.
 
 - if aq_proof or aq_account: "I've brought something, too." -> evidence
-- if not aq_proof and not aq_account: "Can I say something?" -> evidence_none
+- if aq_proof or aq_account: "Nobody's asked me yet." -> ev_asked
+- if aq_proof or aq_account: Clear your throat. -> ev_cough
+- if not aq_proof and not aq_account: "Can I say something?" -> evn_ask
+- if not aq_proof and not aq_account: "Nobody's asked me yet." -> evn_asked
+- if not aq_proof and not aq_account: Clear your throat. -> evn_cough
+
+# ev_asked
+"Nobody's asked me yet," you say.
+
+"I was getting to you," says Judith. "Go on."
+
+-> evidence
+
+# ev_cough
+You clear your throat. It sounds much louder in here than you meant it to, and everybody looks round.
+
+"Go on," says Judith. "Before you hurt yourself."
+
+-> evidence
 
 # evidence
 ? aq_proof: "I've brought something, too," you say. You ask the recorder for the daybook, and you open it at the right day. "Two loans, both stamped. There's a line for one of them."
@@ -702,10 +771,29 @@ Emmet is standing on her left, in a clean white shirt. His wife is next to him, 
 
 -> evidence_rest
 
-# evidence_none
+# evn_ask
 "Can I say something?" you ask.
 
-"That's what you're here for. What have you brought me?"
+"That's what you're here for," says Judith.
+
+-> evidence_none
+
+# evn_asked
+"Nobody's asked me yet," you say.
+
+"I was getting to you," says Judith. "Go on."
+
+-> evidence_none
+
+# evn_cough
+You clear your throat. It sounds much louder in here than you meant it to, and everybody looks round.
+
+"Go on," says Judith. "Before you hurt yourself."
+
+-> evidence_none
+
+# evidence_none
+"What have you brought me?" she asks.
 
 "Only myself," you say. "It's usually enough."
 
@@ -776,24 +864,32 @@ Strickland turns round to him, as polite as ever. "Go on."
 
 "Did I sign that?"
 
-Strickland looks at the paper on the table. Judith has picked up her pen again.
+"It's your name," says Strickland.
 
-"You don't have to answer him," she says. "But I'll write down that you wouldn't."
+"That's not what he asked you," says Judith. "Did you see him sign it?"
 
-He thinks about it. Nobody else in the room is breathing very much.
+"The Hall has a copy. I'd have thought that was enough."
 
-"No," says Strickland. "You didn't."
+? not aq_proof: "So would I." She turns to the recorder. "Bring me the daybook."
 
-"You never said!"
+? not aq_proof: It takes her a minute to find the day. She runs her finger down the page, and then she does it again. "There's one loan here," she says. "I've got copies of two."
 
-"You never asked me," says Strickland.
+? aq_proof: "So would I." Judith pulls the daybook back across the table and puts her finger on the only line. "I thought that somebody had forgotten to write the other one in," she says. "I don't think so now."
+
+She looks up at Strickland. "I'm going to find out who put that copy in my records room. It'll go better for you if I hear it from you."
+
+Strickland looks at the doors. The guard is standing in front of them.
+
+"He didn't sign it," he says.
+
+Emmet stares at him. "I thought I was going insane," he says. "I've been awake for five nights, trying to remember doing it. You tried to ruin my life again. I hope I never have to deal with you for the rest of my days."
 
 - Look at Emmet. -> look_emmet
 - Look at his wife. -> look_wife
 - "Does anybody else have any questions?" -> look_ask
 
 # look_emmet
-Emmet has both hands flat on the table. He's grinning at nobody. "I only signed one," he says. "I only signed one!"
+Emmet has both hands flat on the table, and he's breathing hard. "I only signed one," he says to himself. "I knew I only signed one."
 
 -> who_made
 
@@ -814,15 +910,17 @@ Emmet has both hands flat on the table. He's grinning at nobody. "I only signed 
 # who_made
 "Who made this?" Judith asks him.
 
-"Philippa Nance," says Strickland. "I asked her to."
+"Philippa Nance," says Strickland. "She works for you."
+
+"And who was she working for when she made it?"
+
+He thinks about that one. "Me," he says. "You'd have found out by tonight, so I may as well tell you."
 
 Somewhere behind the counter, the recorder drops something. Judith doesn't move.
 
-"Philippa taught me how to read a contract." She gets up, and she turns round to the guard. "Fetch the watch."
+"Philippa taught me how to read a contract." She gets up, and she turns round to the guard. "Fetch me the watch."
 
 They all wait. Strickland does up the buttons on his coat. When two of the watch come in with the irons, he puts his hands out for them before he's asked.
-
-"That was the right question," he tells Emmet. "You should have started with it."
 
 === Watch them take him out…
 -> nance_after
@@ -843,8 +941,44 @@ They all wait. Strickland does up the buttons on his coat. When two of the watch
 ? aq_nance = gone: "People will talk," you say.
 
 - if aq_wenna and bs_flaw: Look round for Wenna. -> wenna_nance
+- if aq_wenna and bs_flaw: See how Emmet is doing. -> na_emmet_w
+- if aq_wenna and bs_flaw: Stay where you are. -> na_stay_w
 - if knows_nineteen and not (aq_wenna and bs_flaw): See what Judith wants. -> more
+- if knows_nineteen and not (aq_wenna and bs_flaw): See how Emmet is doing. -> na_emmet_m
+- if knows_nineteen and not (aq_wenna and bs_flaw): Stay where you are. -> na_stay_m
 - if not knows_nineteen and not (aq_wenna and bs_flaw): Go back to the table. -> answered
+- if not knows_nineteen and not (aq_wenna and bs_flaw): See how Emmet is doing. -> na_emmet_a
+- if not knows_nineteen and not (aq_wenna and bs_flaw): Stay where you are. -> na_stay_a
+
+# na_emmet_w
+Emmet has picked up the false contract, and he's looking at his name on it. "It's really good," he tells you. "It's better than mine."
+
+-> wenna_nance
+
+# na_stay_w
+You stay where you are. It's the best view in the room, and nobody's tried to charge you for it yet.
+
+-> wenna_nance
+
+# na_emmet_m
+Emmet has picked up the false contract, and he's looking at his name on it. "It's really good," he tells you. "It's better than mine."
+
+-> more
+
+# na_stay_m
+You stay where you are. It's the best view in the room, and nobody's tried to charge you for it yet.
+
+-> more
+
+# na_emmet_a
+Emmet has picked up the false contract, and he's looking at his name on it. "It's really good," he tells you. "It's better than mine."
+
+-> answered
+
+# na_stay_a
+You stay where you are. It's the best view in the room, and nobody's tried to charge you for it yet.
+
+-> answered
 
 # wenna_nance
 Wenna is down off the bench. "Ruddock's strip," she says to Judith. "He had a paper for that, too. I'd like to see it."
@@ -864,7 +998,35 @@ The recorder finds it for her. Wenna goes straight to the bottom of it, where th
 She gives the paper to Judith, who tears it across, and then across again.
 
 - if knows_nineteen: See what Judith wants. -> more
+- if knows_nineteen: "Are you all right?" -> wn_right_m
+- if knows_nineteen: Pick up the pieces for her. -> wn_pieces_m
 - if not knows_nineteen: Go back to the table. -> answered
+- if not knows_nineteen: "Are you all right?" -> wn_right_a
+- if not knows_nineteen: Pick up the pieces for her. -> wn_pieces_a
+
+# wn_right_m
+"Are you all right?" you ask Wenna.
+
+"No," she says. "But I'm better than I was this morning."
+
+-> more
+
+# wn_pieces_m
+You pick up the pieces that have landed on the floor, and you give them to Wenna. She finds the one with her father's name on it and puts it in her pocket. She gives you the rest back.
+
+-> more
+
+# wn_right_a
+"Are you all right?" you ask Wenna.
+
+"No," she says. "But I'm better than I was this morning."
+
+-> answered
+
+# wn_pieces_a
+You pick up the pieces that have landed on the floor, and you give them to Wenna. She finds the one with her father's name on it and puts it in her pocket. She gives you the rest back.
+
+-> answered
 
 # more
 Judith takes you by the elbow and walks you down to the far end of the counter, where nobody else can hear.
@@ -893,6 +1055,20 @@ Judith looks at you. She must get lied to a lot in this job.
 "If I ever find one, I'm going to remember that I asked you." She lets go of your elbow.
 
 - Go back to the table. -> answered
+- "You'd be the second to know." -> hd_second
+- Rub your elbow. -> hd_elbow
+
+# hd_second
+"You'd be the second to know," you say. "I'd have to find it first."
+
+Judith doesn't laugh.
+
+-> answered
+
+# hd_elbow
+You rub your elbow. She's got a grip like a blacksmith.
+
+-> answered
 
 # rewrite
 set aq_rewritten
@@ -917,6 +1093,30 @@ Judith rubs the bend in her nose. "I'll have them in one at a time. They can sig
 ? not aq_nance = gone: "Philippa can find them for me," says Judith. "She can do it with a guard on the door, and she can go on doing it until I say that she's finished. It's better than a cell. It's better than she deserves."
 
 - Go back to the table. -> answered
+- "That's kind of you." -> rw_kind
+- if aq_nance = gone: "Some people are so thoughtless." -> rw_thoughtless
+- if not aq_nance = gone: "She'll be glad to get back to her desk." -> rw_desk
+
+# rw_kind
+"That's kind of you," you say.
+
+"Don't tell anybody," says Judith. "They'll all want it."
+
+-> answered
+
+# rw_thoughtless
+"Some people are so thoughtless," you say.
+
+Judith looks at you until you find something interesting on the ceiling.
+
+-> answered
+
+# rw_desk
+"She'll be glad to get back to her desk," you say.
+
+"I know," says Judith. "I'm trying not to think about that."
+
+-> answered
 
 # two_homes
 set aq_two_homes
@@ -933,6 +1133,20 @@ set aq_two_homes
 *(It takes weeks. Seventeen families prove their claim. Two can't, because there's nobody left alive who remembers, and they lose their homes. The player hears about it on a later visit.)*
 
 - Go back to the table. -> answered
+- "Those families haven't done anything wrong." -> th_wrong
+- Say nothing. -> th_nothing
+
+# th_wrong
+"Those families haven't done anything wrong," you say.
+
+"I know they haven't," says Judith. "I still have to do it."
+
+-> answered
+
+# th_nothing
+You can't think of anything to say. It doesn't happen often, and you don't enjoy it.
+
+-> answered
 
 # answered
 set aq_ending = answered
@@ -959,7 +1173,9 @@ Judith has a cash box open. "If you bring a false contract into my Hall, you pay
 
 ? bc_sh_ending = exposed and not aq_wenna: "I'm going to tell Wenna," Emmet says. "I should have done it before."
 
-? bs_stage = lost: Judith has Strickland's other papers in a pile, and she's stopped at one of them. "Ruddock's strip. The man who witnessed this was dead." She tears it up. "That's gone, too."
+? bs_stage = lost and aq_wenna and bs_flaw: "And Ruddock's strip isn't his any more," says Judith.
+
+? bs_stage = lost and not (aq_wenna and bs_flaw): Judith has Strickland's other papers in a pile, and she's stopped at one of them. "Ruddock's strip. The man who witnessed this was dead." She tears it up. "That's gone, too."
 
 ? bs_field = leased: "I've been paying him a gold crown a year for that," you say.
 
@@ -973,9 +1189,9 @@ Judith has a cash box open. "If you bring a false contract into my Hall, you pay
 
 ? bc_sh_ending = bought and not aq_gold_told: Emmet stops in front of you on his way out. "You should have told me," he says. "I'd still have asked you to come." He doesn't shake your hand.
 
-Last of all, Judith puts three gold crowns down in front of you. "For proving that a contract was false," she says.
+Last of all, Judith puts three gold crowns down in front of you. "Nobody promised you anything for this," she says. "But that contract was in my own records room, and I'd have made him pay it."
 
-"Emmet did that," you say, and you pick them up before she can agree.
+"Emmet did most of it," you say, and you pick them up before she can agree.
 
 *(+3 Gold Crowns. +1 Heroic Inspiration. Counts toward levelling up. Good deed for Judith. Ruddock's strip becomes the farm's if it was leased. If it was lost and not leased, the farm can buy it from the village for 6 gold.)*
 

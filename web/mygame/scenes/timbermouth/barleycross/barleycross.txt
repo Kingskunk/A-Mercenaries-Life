@@ -28,6 +28,13 @@
 *set current_district "barleycross"
 *gosub_scene calendar update_hub_condition
 *set shop_open ""
+*comment ANY QUESTIONS (any_questions.txt): by day, the hearing held without the player, and Emmet's letter the day after an evening deal with Strickland.
+*gosub_scene timbermouth/barleycross/any_questions aq_check
+*temp aq_day ((weather_severity < 3) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+*if ((bc_aq_missed) and (aq_day))
+  *goto_scene timbermouth/barleycross/any_questions aq_lost_away
+*if ((bc_aq_epilogue) and ((aq_day) and (campaign_day > bc_aq_day)))
+  *goto_scene timbermouth/barleycross/any_questions aq_letter_back
 [b]◈ BARLEYCROSS[/b]
 *line_break
 *if (not(bc_seen))
@@ -61,6 +68,9 @@
       *if (bc_sh_ending = "bought")
         *goto_scene timbermouth/barleycross/show_of_hands sh_later_bought
       *goto_scene timbermouth/barleycross/show_of_hands sh_later_close
+  *if ((((bc_aq_open) and (aq_day)) and (bc_sh_ending = "bought")) and (not(bc_aq_gold_told)))
+    # [b]Emmet Rowe's house[/b]: tell him about Strickland's gold crown. [~10 min]
+      *goto_scene timbermouth/barleycross/any_questions aq_gold
   # [b]The farm road[/b]: leave the village.
     *set ow_pos "fv"
     *goto_scene overworld/overworld ow_here

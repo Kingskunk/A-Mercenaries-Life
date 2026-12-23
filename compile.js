@@ -454,6 +454,7 @@ function compile(){
   verifyFileName("timbermouth/barleycross/pellam_farm_deal.txt");
   verifyFileName("timbermouth/barleycross/pellam_boundary_stone.txt");
   verifyFileName("timbermouth/barleycross/show_of_hands.txt");
+  verifyFileName("timbermouth/barleycross/any_questions.txt");
   verifyFileName("timbermouth/ashrun_holt/ashrun_holt.txt");
   verifyFileName("timbermouth/ashrun_holt/longhouse.txt");
   verifyFileName("timbermouth/ashrun_holt/hide_yard.txt");

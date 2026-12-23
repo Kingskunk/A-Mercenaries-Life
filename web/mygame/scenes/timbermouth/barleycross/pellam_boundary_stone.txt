@@ -348,6 +348,14 @@ When he has gone, Merel comes up beside you. She doesn't say anything, and after
 *comment ── PAYING (won) or LEASING (lost): the strip becomes the farm's third field (holdings.js addField). Also reached from bc_hall_menu later. ──
 *label bs_pay
 *set scenery_subplace "bs_hall"
+*comment After Any Questions (answered) there may have been no hearing: bs_stage "told" becomes "settled", so nothing later speaks of one.
+*if (bs_stage = "told")
+  *set bs_stage "settled"
+*if (bs_stage = "settled")
+  "Merel says that Ruddock's strip goes to whoever puts a plough in it next," you tell Wenna.
+
+  "It does," says Wenna. "And six gold crowns go into the village chest. Merel always forgets that part."
+
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount (0 - 600)
   *gosub_scene economy currency_add

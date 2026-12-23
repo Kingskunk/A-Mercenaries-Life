@@ -110,6 +110,8 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
   Past the gap in the hedge, Ruddock's old strip has been cut back and ploughed, and the farm runs all the way to the brook.
 *elseif (bs_field = "leased")
   Past the gap in the hedge, Ruddock's old strip has been cut back and ploughed, though the new post-and-rail fence along it still carries a board with STRICKLAND burned into it.
+*elseif ((bs_stage = "lost") and (bc_aq_ending = "answered"))
+  Past the gap in the hedge, the fence along Ruddock's strip has been pulled up, and Strickland's board has gone with it. The thistles stand as high as ever.
 *elseif (bs_stage = "lost")
   Past the gap in the hedge, a new post-and-rail fence runs along Ruddock's strip, with a board nailed to it that has STRICKLAND burned into it. The thistles stand as high as ever behind it.
 
@@ -222,7 +224,8 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
   *goto_scene timbermouth/barleycross/pellam_hedge ph_rebreak
 *if (((bs_stage = "none") and (pf_bs_day)) and (((pf_first_harvest) or (pf_harvest_in)) and (pf_f2_state = "cleared")))
   *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_hook
-*if (((bs_stage = "told") and (pf_bs_day)) and (campaign_day > bs_told_day))
+*comment Strickland's clerk never comes if Strickland is in irons (any_questions.txt, answered): the strip is bought from Wenna at the Hall instead.
+*if ((((bs_stage = "told") and (pf_bs_day)) and (campaign_day > bs_told_day)) and (not(bc_aq_ending = "answered")))
   *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_clerk
 
 *comment Menu label: everything that comes back to the yard comes back here.

@@ -30,14 +30,45 @@ The Gathering Hall is a single long room under a steep thatch, built of squared 
 *elseif ((ground_state = "wet") and (not(weather_wet)))
   The floor inside the door is still dark from the last rain.
 
+*comment ANY QUESTIONS (any_questions.txt): Emmet's second loan paper, by day. aq_bench is what the bench shows. The menu below reads the flags, not aq_bench: other scenes come straight back to it.
+*gosub_scene timbermouth/barleycross/any_questions aq_check
+*temp aq_bench ""
+*if (bc_aq_live)
+  *set aq_bench "start"
+*if (((bc_aq_stage = 1) and (not(bc_aq_missed))) and (campaign_day < bc_aq_hearing_day))
+  *set aq_bench "wait"
+  *if (not(bc_aq_accepted))
+    *set aq_bench "late"
+*if ((bc_aq_stage = 1) and (campaign_day >= bc_aq_hearing_day))
+  *if (bc_aq_wenna)
+    *set aq_bench "away"
+*temp aq_in ((weather_severity >= 3) or ((weather = "Rain") or ((weather = "Snow") or (weather = "Sleet"))))
 *if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
   *if (not(bc_head_seen))
     *set bc_head_seen true
     A robust, apple-cheeked halfling woman in her early fifties sits on the bench in a worn sheepskin waistcoat and ochre wool skirt, swinging her mud-dusted clogs freely. She has curly honey-brown hair salted with silver, twinkly green eyes, a folded packet of household papers across her knee, and a cold cherrywood pipe between her teeth. She watches you cross the common, then hops down when you are close. "Wenna Hart. Village head, because nobody else would have it." She taps the hall door with her pipe stem. "Business goes in there. Idling goes by the pond. Both keep people busy."
+  *elseif (aq_bench = "away")
+    The bench outside the Hall is empty. Wenna has gone to Timbermouth with Emmet Rowe.
+  *elseif ((aq_bench = "start") and (bc_sh_ending = "turned"))
+    Wenna Hart and Emmet Rowe are @{aq_in just inside the Hall door, out of the weather|on the bench outside the Hall}. The seed book is on the ground @{aq_in by their feet|under it}. Emmet is holding a sheet of paper by its edges, and Wenna is looking at it as if she'd like to set fire to it.
+  *elseif (((aq_bench = "wait") or (aq_bench = "late")) and (bc_sh_ending = "turned"))
+    Wenna Hart and Emmet Rowe are @{aq_in just inside the Hall door|on the bench} with the two papers between them. Neither of them has opened the seed book.
+  *elseif ((bc_aq_ending = "answered") and (bc_sh_ending = "turned"))
+    Wenna Hart sits on the bench with Emmet Rowe beside her and the seed book open across both their knees. He's reading her a line of it out loud. Biscuit the ox is tied to the porch post behind them, breathing on the page.
+  *elseif (bc_aq_ending = "answered")
+    Wenna Hart is on the bench with her papers, and Emmet Rowe is sitting next to her. He's doing the talking.
+  *elseif ((bc_aq_ending = "lost") and (bc_sh_ending = "turned"))
+    Wenna Hart sits on the bench on her own. The seed book is next to her, shut, where Emmet Rowe used to sit.
   *elseif (bc_sh_ending = "turned")
     Wenna Hart sits on the bench with Emmet Rowe beside her and the seed book open across both their knees. He has a finger under one of the lines, and she's waiting for him to get to the end of it.
   *else
     Wenna Hart sits on the bench with household papers across her knee, watching the common.
+  *if ((aq_bench = "start") and (not(bc_sh_ending = "turned")))
+
+    Emmet Rowe is round the side of the Hall, @{aq_in under the eaves, |}where nobody can see him from the bench. He has a sheet of paper in each hand.
+  *if ((aq_bench = "late") and (not(bc_sh_ending = "turned")))
+
+    Emmet Rowe is round the side of the Hall again, looking at the same two papers.
   *comment THE PELLAM FARM sold (pellam_farm_deal.txt): Wenna's one line, the first time the player finds her after the sale.
   *if ((pf_stage = "sold") and (not(pf_sold_wenna_told)))
     *set pf_sold_wenna_told true
@@ -61,6 +92,16 @@ The Gathering Hall is a single long room under a steep thatch, built of squared 
     # @{met_alyndra Speak with Alyndra on the hall bench.|Talk to the elven scout resting on the hall bench with an apple knife.}
       *set aly_start_loc "barleycross"
       *goto_scene overworld/valen_reach_alyndra aly_start
+  *comment ANY QUESTIONS (any_questions.txt): hearing the paper read, and changing your mind after saying no.
+  *if ((bc_aq_live) and (bc_sh_ending = "turned"))
+    # Go over and find out what it's done to her.
+      *goto_scene timbermouth/barleycross/any_questions aq_read_two
+  *if ((bc_aq_live) and (not(bc_sh_ending = "turned")))
+    # Go round and see what Emmet Rowe is hiding from.
+      *goto_scene timbermouth/barleycross/any_questions aq_bench
+  *if ((((bc_aq_stage = 1) and (not(bc_aq_accepted))) and (campaign_day < bc_aq_hearing_day)) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+    # Tell Emmet Rowe that you'll go to the Factor's Hall for him.
+      *goto_scene timbermouth/barleycross/any_questions aq_accept_late
   *comment HARVEST HOME (harvest_home.txt, Pellam farm Phase 6d): the last nights of Scorpio, Dusk and Night, once a year (pf_hh_day) for a partner in the farm.
   *if ((((pf_owned) and (calendar_month = "Scorpio")) and ((calendar_day >= 26) and (campaign_day > (pf_hh_day + 30)))) and ((time_period = "Dusk") or (time_period = "Night")))
     # Go down to the bonfire for Harvest Home.
@@ -79,10 +120,11 @@ The Gathering Hall is a single long room under a steep thatch, built of squared 
   *if (((bs_stage = "disputed") and (campaign_day >= bs_hearing_day)) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
     # Go in to the hearing over Ruddock's strip. [~1 Hour]
       *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_hearing
-  *if (((bs_stage = "won") and (bs_field = "")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+  *comment ANY QUESTIONS, answered: Strickland's claim is gone, so the strip is bought from the village whether the hearing was lost or never held.
+  *if ((((bs_stage = "won") or ((bc_aq_ending = "answered") and ((bs_stage = "lost") or (bs_stage = "told")))) and (bs_field = "")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
     *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 600) # [6 Gold Crowns] Pay Wenna for Ruddock's strip.
       *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_pay
-  *if (((bs_stage = "lost") and (bs_field = "")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+  *if ((((bs_stage = "lost") and (bs_field = "")) and (not(bc_aq_ending = "answered"))) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
     # Take up Strickland's lease on Ruddock's strip. [1 Gold Crown a year, from the takings]
       *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_lease
   # Look over the notice post.

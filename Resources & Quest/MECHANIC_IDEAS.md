@@ -64,25 +64,6 @@ The item, the barrow skeletons' drop and the Myrrhcap were built 2026-12-07, and
 
 - **Whether the price changes once it has a use.** Ambrose and Tomlin still buy the Bone Shard at 10c and the Myrrhcap at 12c (my prices).
 
-## Quest: the forger, and an end to Sefton Strickland's story
-
-Logged 2026-12-22. **Next quest after Show of Hands is built** (the designer): it is meant to bring closure to Strickland's part in the Pellam farm story and Barleycross. It is a quest, not a mechanic, and is here because there is no quest backlog file. Plan it with `prompts/quest_design_prompt.md`.
-
-**The loose end it uses.** In The Boundary Stone, the witness on Strickland's paper, Corran Hart (Wenna's father), had been dead three months when he "signed" (`bs_flaw`). Somebody in Timbermouth forged it, and nobody ever asks who.
-
-**Proposed, not agreed yet:**
-- **The start:** after both Show of Hands and The Boundary Stone. Wenna or Emmet Rowe notices something wrong with another of Strickland's papers.
-- **The middle:** the player goes to Timbermouth to find the forger, and to learn whether Strickland knew. He did. He never lies to anyone's face, but he will buy a lie from somebody else.
-- **The endings:** he is exposed and has to give land back, the player makes a private deal with him, or he gets away with it.
-- **What can be won back:** Emmet's farm, Long Meadow before its ten years are up, and Ruddock's strip if the hearing was lost.
-
-**To settle when planning:**
-- What it reads: `bs_stage`, `bs_field`, `bs_flaw`, `bs_lie_caught` (Wenna remembers a lie), `bc_sh_ending`, `bc_sh_visit` and `pf_stage`. A player can win the hearing without ever finding the forgery, so the quest needs its own way to it.
-- Whether Merel's buyer in `pellam_farm_deal.txt` ("a man in Timbermouth who owns half the strips south of the common already") is Strickland. The game never says so.
-- Osmund Tredge's part. He read the forged paper aloud at the hearing.
-- How it plays for someone who took Strickland's gold in Show of Hands.
-- Whether winning Ruddock's strip back changes the farm's lease and takings.
-
 ## Fishing: what is left
 
 Fishing is built (2026-12-23): the rod is used from the inventory, an hour a go, only at marked water (`EQUIPMENT_AND_ITEMS_REFERENCE.md`, "Fishing"). Left out of the first build on purpose:

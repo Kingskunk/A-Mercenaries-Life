@@ -28,7 +28,10 @@ A track runs out past the last farmsteads to a wide grazing common on the low gr
   Wet snow has settled on the backs of the cattle, and the troughs have been broken free of ice.
 
 *comment SHOW OF HANDS (show_of_hands.txt): Strickland has the hay meadow for ten years after the close and bought endings.
-*if (((bc_sh_ending = "close") or (bc_sh_ending = "bought")) and (campaign_day >= (bc_sh_day + 3)))
+*comment ANY QUESTIONS (any_questions.txt): the village has the meadow back after the answered ending, and the fence comes down.
+*if (((bc_sh_ending = "close") or (bc_sh_ending = "bought")) and (bc_aq_ending = "answered"))
+  Across the brook the fence round Long Meadow has gone. The rails are stacked by the gate for anybody who wants them, and the board with STRICKLAND on it has been turned over and used to mend the footbridge.
+*elseif (((bc_sh_ending = "close") or (bc_sh_ending = "bought")) and (campaign_day >= (bc_sh_day + 3)))
   Across the brook a new fence runs round Long Meadow, with STRICKLAND burned into a board on the gate.
 
 *comment ── WEATHER MEMORY (calendar ground_state, strictly no people) ──

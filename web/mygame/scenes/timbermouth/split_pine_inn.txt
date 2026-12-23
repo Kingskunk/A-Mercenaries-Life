@@ -144,6 +144,11 @@ A long two-storey house of dark timber stands at the road end of the square, wit
 *if ((((tm_sa_ending = "named") or (tm_sa_ending = "lost")) and (not(tm_sa_missed))) and ((sa_hours) and (campaign_day < (tm_sa_day + 30))))
   @{met_garth_pruett Garth Pruett|A big man with grey in his beard} is sitting by the hearth with his splinted leg up on a stool, next to Imke.
 
+*comment ANY QUESTIONS (barleycross/any_questions.txt): the evening before the hearing, Strickland is waiting for the player to sit down to a bowl of stew.
+*gosub_scene timbermouth/barleycross/any_questions aq_check
+*if (bc_aq_offer_live)
+  Sefton Strickland is sitting near the stairs in his dark red coat, with his gloves on the table in front of him. He looks at you, and then he looks at the stew pot, as if he's waiting for you to order.
+
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label tm_inn_hall_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
@@ -190,6 +195,9 @@ A long two-storey house of dark timber stands at the road end of the square, wit
       You sit at the end of a long table and eat. The pork is smoked and falling apart, the barley has taken up the fat, and there are chunks of turnip and onion in it. It is hot enough to burn your tongue, and it settles heavy and warm in your belly.
 
       [b][🍲 Hot Stew Eaten: +2 Temporary HP | Hearty Stew (+1 CON for 4 Hours) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+      *if (bc_aq_offer_live)
+        *page_break Somebody is coming over…
+        *goto_scene timbermouth/barleycross/any_questions aq_offer
       *goto tm_inn_after_meal
   *if ((((gold * 100) + (silver * 10)) + copper) >= 1)
     # [1 Copper Bit] Buy a mug of cellar pine ale. [~10 min]@{show_stat_hints  [+1 WIS for 4h]|}

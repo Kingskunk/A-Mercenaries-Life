@@ -1,0 +1,1681 @@
+*comment ====================================================================================
+*comment ANY QUESTIONS (Barleycross and Timbermouth, any level, no fight): the forger, and the end of Sefton Strickland's story
+*comment Draft: Resources & Quest/drafts/any_questions.md; outline quests/any_questions.md; board boards/any_questions.json. State: startup_parts/95_barleycross_any_questions.txt.
+*comment Emmet Rowe has a second loan paper with his name on it, and he never signed it. Strickland is careful never to say that he did, so somebody has to ask him.
+*comment
+*comment Live hooks (all of them call aq_check first):
+*comment   - green.txt: the start, by day; saying yes later; Emmet and Wenna on the bench afterward; paying for Ruddock's strip
+*comment   - barleycross.txt: Emmet's house (after the bought ending), the missed hearing, and Emmet's letter after an evening deal
+*comment   - timbermouth/factors_hall.txt: the Hall's copy, the records room, the hearing, Strickland on the steps, and the two families who lost their homes
+*comment   - timbermouth/split_pine_inn.txt: Strickland's deal, over the stew, the evening before
+*comment   - pasture.txt, pellam_farm.txt, pellam_farm_deal.txt, harvest_home.txt: lines that change once Strickland has been taken away
+*comment   - pellam_farm.txt, pellam_boundary_stone.txt: with Strickland in irons his clerk never comes, and the strip can be bought from Wenna
+*comment   - character_progression.txt: count_finished_any_questions
+*comment ====================================================================================
+
+*comment Works out every *_live flag. The start stays away while the Pellam farm's sale or Ruddock's strip is open, and from 20 to 30 Scorpio, so the days never run into Harvest Home.
+*label aq_check
+*set bc_aq_live false
+*set bc_aq_open false
+*set bc_aq_today false
+*set bc_aq_missed false
+*set bc_aq_offer_live false
+*set bc_aq_steps_live false
+*if (bc_aq_stage = 2)
+  *return
+*if (bc_aq_stage = 1)
+  *goto aq_check_running
+*if ((bc_sh_stage < 2) or (campaign_day < (bc_sh_day + 7)))
+  *return
+*if (((bc_sh_ending = "close") or (bc_sh_ending = "bought")) and (not(bc_sh_visit)))
+  *return
+*if (((pf_stage = "offered") or (pf_stage = "agreed")) or ((bs_stage = "told") or (bs_stage = "disputed")))
+  *return
+*if ((pf_owned) and (bs_stage = "none"))
+  *return
+*if ((calendar_month = "Scorpio") and (calendar_day >= 20))
+  *return
+*if ((bc_head_seen) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+  *set bc_aq_live true
+*return
+
+*label aq_check_running
+*if ((campaign_day > bc_aq_hearing_day) or ((campaign_day = bc_aq_hearing_day) and (clock_hour >= 18)))
+  *set bc_aq_missed true
+  *return
+*if (not(bc_aq_accepted))
+  *return
+*if (campaign_day = bc_aq_hearing_day)
+  *set bc_aq_today true
+  *if ((not(bc_aq_nance = "none")) and (bc_aq_offer = "none"))
+    *set bc_aq_steps_live true
+  *return
+*set bc_aq_open true
+*if (((campaign_day = (bc_aq_hearing_day - 1)) and (clock_hour >= 18)) and ((not(bc_aq_nance = "none")) and (bc_aq_offer = "none")))
+  *set bc_aq_offer_live true
+*return
+
+*comment The caller sets minutes_to_pass and time_advance_call_id. No settlement event roll, so nothing interrupts the hearing.
+*label aq_time
+*set hours_to_pass 0
+*gosub_scene timbermouth/barleycross/pellam_boundary_stone bs_time
+*return
+
+*label aq_outdoor_time
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*gosub aq_time
+*return
+
+*label aq_done
+*if (bc_aq_stage < 2)
+  *set bc_aq_stage 2
+  *set bc_aq_day campaign_day
+*gosub_scene calendar update_hub_condition
+*return
+
+*label aq_leave_village
+*set scenery_subplace ""
+*goto_scene timbermouth/barleycross/barleycross barleycross
+
+*label aq_leave_hall
+*set scenery_subplace ""
+*goto_scene timbermouth/factors_hall tm_hall_floor
+
+*label aq_leave_square
+*set scenery_subplace ""
+*goto_scene timbermouth/timbermouth timbermouth
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE PAPER
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment From green.txt after every ending but turned: Emmet, round the side of the Hall.
+*label aq_bench
+*set scenery_subplace "village_green"
+*if (bc_sh_ending = "exposed")
+  Two women walk past Emmet. They stop talking until they're round the corner.
+
+  "You told everybody about the last one," he says, when he sees you. "So you may as well see this one."
+
+  "I'll try to be quieter about it," you say.
+*elseif (bc_sh_ending = "close")
+  Emmet sees you, and his ears go red. He looks at the ground for a bit, and then he comes over anyway.
+
+  "You were right last time," he says. "I didn't listen. I'd like to listen now, if you'll still talk to me."
+
+  "I'm always nice about it when I've been right," you say. "I get a lot of practice."
+*else
+  Emmet sees you, and he looks so relieved that you check behind you.
+
+  "I hoped it'd be somebody like you," he says. "You know about things like this."
+
+  "I know more than I'd like to," you say. It's true, and he has no idea how true.
+
+He holds out one of the papers. "Will you read this to me? All of it, out loud. And don't miss anything out to be kind."
+
+*choice
+  # Take it and read it to him.
+    *goto aq_read_one
+  # "Not today, Emmet."
+    "Not today, Emmet," you say. It's a sheet of paper. You've seen one before.
+
+    *set scenery_subplace ""
+    *goto_scene timbermouth/barleycross/green bc_hall_menu
+
+*comment The days start here, whether the player helps or not. If the fifth day is the rest day the Hall is shut, so it's the day after.
+*label aq_start_days
+*if (bc_aq_stage = 0)
+  *set bc_aq_hearing_day (campaign_day + 5)
+  *set bc_aq_days "five"
+  *temp aq_week ((bc_aq_hearing_day - 1) modulo 7)
+  *if (aq_week = 6)
+    *set bc_aq_hearing_day (campaign_day + 6)
+    *set bc_aq_days "six"
+  *set bc_aq_stage 1
+  *if (bc_sh_ending = "turned")
+    *set bc_aq_wenna true
+*set minutes_to_pass 10
+*set time_advance_call_id "aq_read"
+*gosub aq_time
+*return
+
+*comment From green.txt after the turned ending: Wenna and Emmet together on the bench.
+*label aq_read_two
+*set scenery_subplace "village_green"
+*gosub aq_start_days
+"You'll want to hear this," says Wenna. "Emmet, read it to him."
+
+"All of it?"
+
+"All of it."
+
+He puts his finger under the first word. He's slow, but he gets every one of them.
+
+[i]"I, Emmet Rowe, have borrowed a second eight gold crowns from Sefton Strickland of Timbermouth. I will pay it back when he asks for it. If I can't, my family and I will leave our house the same day."[/i]
+
+He turns the paper round so that you can see the bottom. The name is in big, careful letters.
+
+"You read that very well," you tell him. "Though I didn't like what it said much."
+
+"I didn't sign it," says Emmet. "I signed only the first one, and I paid him back."
+
+"It's got the same date on it as the first one," says Wenna. "So he'll say that Emmet signed two."
+
+She hands you a second sheet. "Strickland's man brought them both this morning."
+
+*goto aq_letter
+
+*label aq_read_one
+*set scenery_subplace "village_green"
+*gosub aq_start_days
+You read it to him, and you don't miss anything out.
+
+[i]"I, Emmet Rowe, have borrowed a second eight gold crowns from Sefton Strickland of Timbermouth. I will pay it back when he asks for it. If I can't, my family and I will leave our house the same day."[/i]
+
+"Is that my name at the bottom?" he asks.
+
+"It is. Big, careful letters."
+
+"I didn't sign it. I signed one paper, and I know what's in that one now." He points at the date. "Is that the same day?"
+
+It is. Strickland can say that Emmet signed two.
+
+*if (bc_sh_ending = "exposed")
+  "I've been working the first one off," says Emmet. "I haven't missed a day."
+*elseif (bc_sh_ending = "close")
+  "He's got my farm, and he's got Biscuit," says Emmet. "What does he want with the house?"
+
+  "I expect he'd like it better without you in it," you say.
+*else
+  "He came out here and read the first one to me himself," says Emmet. "He never said that there was another one. I thought we were friends."
+
+  "I think he's like that with everybody," you say.
+
+He gives you the other sheet. "Strickland's man brought them both this morning."
+
+*goto aq_letter
+
+*label aq_letter
+It's a letter.
+
+[i]"Emmet Rowe. Sefton Strickland says that you owe him eight gold crowns and haven't paid. He has asked me to settle it. Come to the Factor's Hall in ${bc_aq_days} days, and I'll hear you both. If you don't come, I can only go by what he tells me. Judith Thorley, Factor of Timbermouth."[/i]
+
+*if (bc_sh_ending = "turned")
+  "The Hall has to have a copy of every loan," says Wenna. "Emmet never signed this one, so there won't be a copy."
+*else
+  "The Hall has to have a copy of every loan," says Emmet. "Strickland told me that the first time. I never signed this one, so there won't be a copy, will there?"
+
+"Then he's got nothing," you say. "I like it when things are simple."
+
+"Somebody has to go there and look, though," says Emmet.
+
+*if (bc_sh_ending = "turned")
+  "I'd go myself," says Wenna. "But everybody in Timbermouth knows what I think of Sefton Strickland. If I say that it's false, they'll say I would." She looks you over. "They don't know what you think of anybody."
+*else
+  "If I go, they'll put something in front of me, and I won't know what it says," he tells you. "You would."
+
+*choice
+  # "I'll go. Strickland's had things his own way for long enough."
+    *goto aq_accept_strickland
+  # "I'll go. It never hurts to have friends in Barleycross."
+    *goto aq_accept_friends
+  # "Sorry, Emmet. You need somebody else."
+    *goto aq_say_no
+
+*label aq_say_no
+"Sorry, Emmet," you say. "You need somebody else."
+
+*if (bc_sh_ending = "turned")
+  "All right," says Emmet. Wenna gives you a look that would curdle milk.
+*else
+  "All right," he says. He folds both papers up very small and puts them inside his shirt.
+
+*page_break Walk back across the common…
+*goto aq_leave_village
+
+*comment From green.txt: the player said no, and has come back before the hearing.
+*label aq_accept_late
+*set scenery_subplace "village_green"
+"I've been thinking about it," you tell Emmet. "I'll go."
+
+"You will?" He looks as if he's worried that you'll think about it again.
+
+*goto aq_accept
+
+*label aq_accept_strickland
+"I'll go," you say. "Strickland's had things his own way for long enough."
+
+"He has," says Emmet. "I helped him."
+
+*goto aq_accept
+
+*label aq_accept_friends
+"I'll go," you say. "It never hurts to have friends in Barleycross. I might need something one day."
+
+"You can ask me for anything," says Emmet. "As long as I don't have to sign it."
+
+*goto aq_accept
+
+*label aq_accept
+*set bc_aq_accepted true
+*set minutes_to_pass 5
+*set time_advance_call_id "aq_accept"
+*gosub aq_time
+*if (bc_sh_ending = "turned")
+  Emmet shakes your hand and forgets to let go of it.
+*else
+  Emmet gives you both papers. His hand isn't very steady.
+
+"There's something else," he says. "I've gone over that day again and again. There were a lot of papers on the table, and he kept turning them over. I'm nearly sure that I only signed one."
+
+"Nearly?"
+
+"Well, I was sure about the pasture too, and we've seen how that turned out."
+
+*if (bc_sh_ending = "turned")
+  "You signed one," says Wenna in his defense. "I'll be there on the day, and I'll tell her so."
+
+[b]Quest started: Any Questions[/b]
+
+*if (bc_sh_ending = "turned")
+  *page_break Walk back across the common…
+  *goto aq_leave_village
+*choice
+  # "What does Wenna say about it?"
+    "What does Wenna say about it?" you ask.
+
+    *goto aq_ask_wenna
+  # "Wenna must have had a few words for Strickland."
+    "Wenna must have had a few words for Strickland," you say. "I'm sorry that I missed them."
+
+    *goto aq_ask_wenna
+  # "I'm surprised that Wenna isn't out here with you."
+    "I'm surprised that Wenna isn't out here with you," you say. "She doesn't usually miss a chance to be angry with Strickland."
+
+    *goto aq_ask_wenna
+
+*comment One try. If she knows, she comes to the hearing.
+*label aq_ask_wenna
+Emmet looks round to see who's near. "I haven't told her."
+
+"She can read, Emmet. She's sitting round the corner."
+
+"I know. But it's happened again." He rubs the back of his neck. "She'd be nice about it. I don't think I could stand that."
+
+*choice
+  # "You've only got one village head. You may as well use her."@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_wenna_talk
+    *goto aq_wenna_fail
+  # Work out what he's really worried about.@{show_stat_hints  [Insight DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_wenna_see
+    *goto aq_wenna_fail
+  # Leave it. It's up to him who he tells.
+    *goto aq_wenna_leave
+
+*label aq_wenna_talk
+"You've only got one village head," you say. "You may as well use her. And she'll find out in ${bc_aq_days} days anyway, when you've got nowhere to live. That's a much worse conversation."
+
+Emmet thinks about that one. "It is, isn't it?"
+
+*goto aq_wenna_yes
+
+*label aq_wenna_see
+He isn't afraid of what Wenna will say about the paper. He's worried about what she'll say about him.
+
+"She won't change her mind about you," you say. "She's a halfling. They're stubborn. It's most of what they weigh."
+
+He laughs, and it surprises him.
+
+*goto aq_wenna_yes
+
+*label aq_wenna_yes
+*set bc_aq_wenna true
+He goes over to her bench and gives her the papers. You can't hear what he says. Wenna reads both of them and takes her pipe out of her mouth. Then she uses a word that you didn't think she knew. It's meant for Strickland.
+
+"I'm an idiot," he tells you when he gets back. "And she's coming with me."
+
+*page_break Walk back across the common…
+*goto aq_leave_village
+
+*label aq_wenna_fail
+You try to talk him into it, but he's shaking his head before you've finished.
+
+"Promise you won't tell her," he says. "Please."
+
+"All right," you say. "I promise. I think you're wrong, though."
+
+"I might be," says Emmet.
+
+*page_break Walk back across the common…
+*goto aq_leave_village
+
+*label aq_wenna_leave
+"It's up to you who you tell," you say.
+
+"Then don't tell her," says Emmet. "Please."
+
+"I won't. I'm very good at not saying things."
+
+*page_break Walk back across the common…
+*goto aq_leave_village
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE FACTOR'S HALL: THE COPY AND THE DAYBOOK
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment From factors_hall.txt, once, before the day of the hearing.
+*label aq_hall
+*set bc_aq_hall_done true
+*set scenery_subplace "shared_factors_hall"
+*set minutes_to_pass 20
+*set time_advance_call_id "aq_hall"
+*gosub aq_time
+The young recorder looks up from behind her grille. "Can I find something for you?"
+
+"I hope not," you say. "It's a loan. Strickland and Rowe, eight gold crowns. If you could come back and tell me that you've never heard of it, and it doesn't exist, you'd make a farmer very happy."
+
+She writes the names down and goes through the door at the back. She's gone for some time. You've read every notice on the wall, and you've found two spelling mistakes, when she comes out again with two sheets of paper.
+
+"This is the first one," she says, and she puts it down. "And this is the second. They've both been stamped."
+
+You pick up the second one. It has the Hall's stamp in the corner, and the same words as Emmet's, in small, neat writing. Emmet's name is at the bottom.
+
+"I'm sorry," says the recorder. "Did you want it to be here, or not?"
+
+"Not," you say.
+
+*choice
+  # "Could somebody have put the wrong stamp on it?"
+    "Could somebody have put the wrong stamp on it?" you ask.
+
+    "We've only got one stamp," she says.
+
+    *goto aq_hall_rules
+  # Hold it up to the window and hope.
+    You hold it up to the window. It's a sheet of paper with writing on it. You can now see a bit of the street as well.
+
+    "People do that," says the recorder. "I don't know what they're looking for."
+
+    "Neither do I," you say. "Could somebody have stamped it by mistake?"
+
+    *goto aq_hall_rules
+
+*comment One try. A player who read Strickland's first paper knows what the line should say (DC 10).
+*label aq_hall_rules
+*temp aq_book_dc 12
+*if (bc_sh_paper)
+  *set aq_book_dc 10
+*set minutes_to_pass 20
+*set time_advance_call_id "aq_daybook"
+*gosub aq_time
+"It wouldn't matter if they had. When a paper comes in, it gets copied and stamped, and it gets a line in the daybook on the same day." She pats a very large book by her elbow. "Every time. Then the copy goes in the back."
+
+*choice
+  # Turn to that day in the daybook and read every line.@{show_stat_hints  [Investigation DC ${aq_book_dc}]|}
+    *gosub_scene dice_engine roll_skill_check aq_book_dc "investigation" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_book_read
+    *goto aq_book_fail
+  # Talk her into going through it with you.@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_book_talk
+    *goto aq_book_fail
+
+*label aq_book_read
+You find the day. A cart of oak planks. Two oxen, sold. A widow's house, going to her son. And then, near the bottom of the page: [i]Strickland to Rowe, 8 gold crowns.[/i]
+
+You read on to the end of the page, and over on to the next one. You go back and start again from the oak planks.
+
+"There's only one line," you say.
+
+*goto aq_book_proof
+
+*label aq_book_talk
+"You must know this book better than anybody," you say. "I'd be here until I was sixty. And I'm told I won't age well."
+
+She smiles, and she turns it round and runs her finger down the page. It stops near the bottom. She goes on to the next page. Then she goes back.
+
+"That's funny," she says. "There's only one line."
+
+*goto aq_book_proof
+
+*label aq_book_proof
+*set bc_aq_proof true
+"Two loans on one day," you say. "There should be two."
+
+"There should." She looks at the book, and then at the two copies. "Somebody must have forgotten to write it in."
+
+"Who makes the copies?"
+
+"Philippa Nance. She does the daybook as well." The recorder shakes her head. "But she's been here for thirty years. She wouldn't make a mistake like that."
+
+You look at the small, neat writing on the second loan. "No," you say. "I don't think she did."
+
+"The Factor's hearing Rowe's case soon," you say. "Can I show her this now?"
+
+"She'll make you wait for the hearing. She never listens to one side without the other." She shuts the book. "Philippa's in the records room, if you want to ask her. It's through there."
+
+*goto aq_hall_next
+
+*label aq_book_fail
+The page is full from top to bottom, and the writing is tiny. There are oxen and oak planks and somebody's grandmother's house. You've found the first loan, and you're looking for the second, when the grey-haired teller leans over and says that he needs the book.
+
+"Who makes all these copies?" you ask the recorder.
+
+"Philippa Nance. She's in the records room, through there. She's been here for thirty years." She takes the two loans back from you. "She doesn't make mistakes."
+
+*goto aq_hall_next
+
+*comment The Hall shuts at Dusk. If the reading ran that late, tm_hall_floor closes up and sends the player out.
+*label aq_hall_next
+*choice
+  *if (clock_hour < 18)
+    # Go through to the records room. [~20 min]
+      *goto aq_nance
+  # Leave it for now.
+    *goto aq_leave_hall
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment PHILIPPA NANCE
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment Straight from the daybook, or later from factors_hall.txt. One visit.
+*label aq_nance
+*if (bc_aq_nance = "none")
+  *set bc_aq_nance "seen"
+*set met_philippa_nance true
+*set scenery_subplace "generic_counting_house_office"
+*set minutes_to_pass 20
+*set time_advance_call_id "aq_nance"
+*gosub aq_time
+[b]◈ THE FACTOR'S HALL: THE RECORDS ROOM[/b]
+*line_break
+There are shelves up to the ceiling on all four walls, and every one of them is full. There's one window and one desk. The woman writing at it is a human in her sixties, small and very upright, with white hair pinned flat to her head.
+
+"Shut the door, please," she says. "It lets the damp in."
+
+You shut it. "Philippa Nance? I'm ${name}. I'm told that you don't make mistakes, so you're just the right person to help me with what I'm looking for."
+
+"I'll do what I can," she says. "What is it?"
+
+"A loan. Strickland and Rowe. There are two of them, and I'm here about the second."
+
+She puts her hand on the right box without looking at it. "Is there something wrong with it?"
+
+"Emmet Rowe says that he never signed it."
+
+She takes her hand off the box again. "People do say that," she says. "When they can't pay."
+
+*choice
+  *if (bc_aq_proof)
+    # "There are two loans in that box, and only one in the daybook."
+      *goto aq_n_book
+  # "He's going to lose his house in a few days."@{show_stat_hints  [Persuasion DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_n_house
+    *goto aq_n_shut
+  # Watch her hands while she talks.@{show_stat_hints  [Insight DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_n_hands
+    *goto aq_n_shut
+
+*label aq_n_book
+"There are two loans in that box," you say. "There's only one in the daybook. You're the one who writes them in."
+
+"I must have forgotten it."
+
+"Your recorder says that you haven't forgotten one in thirty years."
+
+Nance looks at the door. "Have you told the Factor?"
+
+"Judith Thorley? Not yet. She'll see it at the hearing. I thought you might like to tell somebody first."
+
+She gets up and makes sure that the door is shut.
+
+"It's a fake," she says. "I made it, and I put an old date on it. But that day's page in the daybook was already full. If I'd squeezed another line in, somebody would have seen."
+
+"So you left it out, and hoped that nobody would check."
+
+"Yes," says Nance. "Not for a small farmer's loan, in Barleycross of all places."
+
+*goto aq_n_tells
+
+*label aq_n_house
+"He's going to lose his house in a few days," you say. "And he isn't even sure that he didn't sign it. He's gone over that day so many times that he's started to think he might have forgotten."
+
+Her pen stops. "He thinks that he signed it?"
+
+"He's nearly sure that he didn't."
+
+She gets up and makes sure that the door is shut. She stays there for a moment with her hand on it.
+
+"He didn't," says Nance. "Tell him that he didn't. It's a fake, and I made it."
+
+*goto aq_n_tells
+
+*label aq_n_hands
+She has folded her hands on the desk, and she's holding on to them hard. She isn't looking at you, or at the box. She's looking at a bundle of papers on the shelf behind you, and then she sees you notice, and she stops.
+
+"You're frightened," you say. "I don't think it's of me, and I'm a bit hurt. Did somebody make you do something?"
+
+It takes her some time to answer.
+
+"Nobody's ever asked me that," she says. She gets up and makes sure that the door is shut. "It's a fake. I made it."
+
+*goto aq_n_tells
+
+*label aq_n_tells
+*set bc_aq_account true
+*set bc_aq_nineteen true
+"Sefton Strickland asked me to," she says. "I wrote out a loan, and I copied Rowe's name on to it from the first one. It took me most of an evening."
+
+"Why would you do that for him?"
+
+"Because he knows that I've done it before." She sits down again. "Years ago, the damp got into some of the deeds in here and ruined them. They belonged to nineteen families. Without a deed, they couldn't prove that they owned their homes. It was my fault, and I should have told them."
+
+"But you didn't."
+
+"I wrote new ones. I knew what the old ones said, so all of that's true. But they had to be signed, and I couldn't ask anybody to sign again without telling them why. So I forged the names."
+
+"And Strickland found out."
+
+"He bought a house from one of those families, and he saw that the signature was wrong. He's never said that he'd tell anybody. He just comes in sometimes and asks me for a favour."
+
+"And this time the favour was Emmet's house," you say.
+
+"Yes." She straightens her pen on the desk. "If this comes out, I'll go to jail, or worse. And those families will have deeds that aren't worth anything."
+
+*if (bs_flaw)
+  "Was Ruddock's strip one of his favours?" you ask. "There was a dead man's mark on that paper."
+
+  She shuts her eyes. "Yes," she says.
+
+*choice
+  # "And if somebody asks him who made this one?"
+    "And if somebody asks him who made this one?" you say.
+
+    *goto aq_n_choice
+  # "How many favours has it been?"
+    "How many favours has it been?" you ask.
+
+    "I stopped counting. I didn't like the number." She looks at the box. "This is the first one that's gone to a hearing."
+
+    *goto aq_n_choice
+  # "You copied that name very well."
+    "You copied that name very well," you say. "Emmet can't tell them apart, and it's his."
+
+    "That isn't something I want to be good at," says Nance.
+
+    *goto aq_n_choice
+
+*label aq_n_choice
+"If he gets caught, he'll give them my name," she says. "He's smart with his words, and he won't go to a cell to protect me." She looks up at you. "What are you going to do?"
+
+You're going to have to get it out of him at the hearing. If it works, her name comes out with it.
+
+*choice
+  # "Be out of town before the hearing. I won't ask where you're going."
+    *goto aq_n_gone
+  # "Stay. If this comes out, somebody has to put those papers right."
+    *goto aq_n_stay
+  # "I haven't decided yet."
+    *goto aq_n_quiet
+
+*label aq_n_gone
+*set bc_aq_nance "gone"
+"Be out of town before the hearing," you say. "I won't ask where you're going. I'd only have to forget it again."
+
+She looks round at the shelves, all the way up and all the way down.
+
+"Who's going to look after these?"
+
+"Somebody worse," you say.
+
+She thinks so too. "I should tell you which nineteen they are."
+
+"I'd rather you didn't. People keep asking me questions."
+
+She puts the lid on her ink and lines the pen up with the edge of the desk. By the time you've got back to the front of the Hall, she's locking her door.
+
+*page_break Go back to the front of the Hall…
+*goto aq_leave_hall
+
+*label aq_n_stay
+*set bc_aq_nance "stay"
+"Stay," you say. "If this comes out, somebody has to put those papers right, and you're the only one who knows which they are."
+
+"They'll put me in irons."
+
+"They probably will. I didn't say it was good advice for you. It's good advice for the other nineteen."
+
+She picks up her pen, and she finds the line that she'd got to.
+
+"I'm always here," she says.
+
+*page_break Go back to the front of the Hall…
+*goto aq_leave_hall
+
+*label aq_n_quiet
+*set bc_aq_nance "quiet"
+"I haven't decided yet," you say.
+
+"Will you tell me when you have?"
+
+"If I get the chance."
+
+She nods. She's still looking at the door when you shut it behind you.
+
+*page_break Go back to the front of the Hall…
+*goto aq_leave_hall
+
+*label aq_n_shut
+*set bc_aq_nance "shut"
+*set bc_aq_nineteen true
+Whatever you were hoping for, you don't get it. She gets up, walks round the desk and opens the door for you.
+
+"Nineteen families are still living in their houses because of me," she says. "Think about that before you go talking to Judith Thorley."
+
+"What did you do for them?"
+
+"The same as I did for Strickland," says Philippa Nance. "Mind the step."
+
+You're out in the hall before you've worked it out. She made this paper, and she's made others. If Strickland gets caught, he'll give them her name to help himself. And then they'll start to look at the rest.
+
+*page_break Go back to the front of the Hall…
+*goto aq_leave_hall
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment STRICKLAND'S GOLD CROWN (barleycross.txt, after the bought ending only)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label aq_gold
+*set bc_aq_gold_told true
+*set scenery_subplace "village_stable_yard"
+*set minutes_to_pass 10
+*set time_advance_call_id "aq_gold"
+*gosub aq_outdoor_time
+[b]◈ BARLEYCROSS: THE NORTH ROAD[/b]
+*line_break
+Emmet is mending his front step. He's pleased to see you. It would be easier if he weren't.
+
+"I knew about the first paper," you say. "Before the vote. Strickland gave me a gold crown to tell Wenna that there was nothing to find. I took it, and I told her."
+
+He laughs. Then he looks at your face, and he stops.
+
+"One gold crown?" he says.
+
+"One."
+
+"I'd have thought it would be more than that." He turns the hammer over a few times. "You told me that my fence was straight."
+
+"It was straight."
+
+He sits down on the step. It holds. "Are you still coming? On the day?"
+
+"Yes."
+
+"Then I'll be angry with you afterward," says Emmet. "I need you first."
+
+*page_break Leave him to his step…
+*goto aq_leave_village
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment STRICKLAND'S OFFER: only once the player has been to see Nance
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment The evening before the hearing, from the stew at the Split Pine (split_pine_inn.txt).
+*label aq_offer
+*set scenery_subplace "generic_town_inn"
+*set minutes_to_pass 10
+*set time_advance_call_id "aq_offer"
+*gosub aq_time
+You've nearly finished your supper when somebody in a dark red coat sits down across from you. Sefton Strickland puts his gloves on the table, one on top of the other.
+
+*if (bc_aq_nance = "gone")
+  "I went to see Philippa Nance this evening," he says. "Her door was locked. The girl at the counter told me that you'd been in to see her."
+*else
+  "You've been to see Philippa Nance," he says.
+
+"I'm trying to meet more people," you say.
+
+He takes a folded paper out of his pocket and puts it down next to the candle. You know what it is. "I'd like to burn this," he says. "There won't be a hearing. Rowe can stay in his house. Nobody will need to ask who wrote anything. And I'd like to give you five gold crowns."
+
+*gosub aq_offer_talk
+
+"Then why pay me at all? You've got his name on a paper, and a copy in the Hall."
+
+"Because tomorrow," says Strickland, "you might ask me something that I'd rather not have to answer."
+
+*choice
+  # Take the five gold crowns, and let him burn it.
+    *goto aq_traded
+  # "I think I'd rather ask."
+    *goto aq_refused
+
+*label aq_offer_talk
+*if (bc_sh_ending = "bought")
+  "It was one gold crown last time."
+
+  "Last time, nobody had broken the law."
+*else
+  "You offered me one last time, and I said no."
+
+  "That's why it's five."
+
+"It's a lot of money for one sheet of paper," you say.
+
+"It's a serious crime," says Strickland. "The paper, and paying for it, and helping to hide it. I wouldn't want you to say that I hadn't mentioned it."
+*return
+
+*label aq_refused
+*set bc_aq_offer "refused"
+"I think I'd rather ask," you say.
+
+"As you like." He puts the paper away and picks up his gloves. He looks at your plate. "The pie's better. I've told them about the stew."
+
+He nods to you, and he goes out.
+
+*page_break Finish your stew…
+*set scenery_subplace ""
+*goto_scene timbermouth/split_pine_inn tm_inn_hall
+
+*label aq_trade_pay
+*if (not(bc_aq_paid))
+  *set bc_aq_paid true
+  *set currency_add_amount 500
+  *gosub_scene economy currency_add
+*set bc_aq_offer "taken"
+*set bc_aq_ending "traded"
+*gosub aq_done
+*return
+
+*label aq_copy
+"And the copy in the Hall?" you ask.
+
+*if (bc_aq_nance = "gone")
+  "I have a key to that room," he says. "She gave it to me a long time ago. She's never asked for it back."
+*else
+  "Philippa will find that she's lost it," he says. "She'll be glad to."
+*return
+
+*comment The evening deal: Emmet's letter is waiting in Barleycross from the next day (aq_letter_back).
+*label aq_traded
+*set bc_aq_epilogue true
+*gosub aq_trade_pay
+"I'll take the five," you say.
+
+"Thank you." Strickland holds the corner of the paper in the candle. It takes longer to burn than you'd think, and you both sit and watch it. He puts five gold crowns next to your plate, in a neat pile.
+
+*gosub aq_copy
+
+He wishes you a good night, and it sounds as if he means it.
+
+[b]💰 +5 Gold Crowns[/b]
+
+*page_break Finish your stew…
+*set scenery_subplace ""
+*goto_scene timbermouth/split_pine_inn tm_inn_hall
+
+*comment From barleycross.txt: by day, the day after the evening deal or later.
+*label aq_letter_back
+*set bc_aq_epilogue false
+*set scenery_subplace "village_green"
+*set minutes_to_pass 5
+*set time_advance_call_id "aq_letter_back"
+*gosub aq_time
+[b]◈ BARLEYCROSS: GATHERING HALL[/b]
+*line_break
+Emmet comes running across the grass with a letter. "It's from the Factor," he says. "She says there isn't going to be a hearing. He's taken it back!"
+
+*gosub aq_back_talk
+*if (bc_aq_wenna)
+
+  Wenna has come out on to the step. "He just took it back?" she says. "Strickland?"
+
+  "He was in a good mood," you say. She goes on looking at you for some time after that.
+
+"What was it?" you ask him. "Your question?"
+
+"It doesn't matter now," says Emmet, and he goes home to tell his wife.
+
+[b]Quest complete: Any Questions[/b]
+
+*page_break Walk back across the common…
+*goto aq_leave_village
+
+*label aq_back_talk
+"There you are, then," you say.
+
+"Did you do that?"
+
+"I had a word with him."
+
+He pumps your arm up and down with both hands. "I'd practised, and everything. I had a question ready."
+*return
+
+*comment The morning of the hearing, from factors_hall.txt (tm_hall), when the player wasn't at the Split Pine the evening before.
+*label aq_steps
+*set scenery_subplace "timbermouth"
+*set minutes_to_pass 10
+*set time_advance_call_id "aq_steps"
+*gosub aq_time
+[b]◈ THE FACTOR'S HALL: THE FRONT STEPS[/b]
+*line_break
+Sefton Strickland is standing at the top of the steps in his dark red coat, under the lamp by the door. It's daylight, and nobody has put the lamp out.
+
+*if (bc_aq_nance = "gone")
+  "I went to see Philippa Nance yesterday evening," he says. "Her door was locked. The girl at the counter told me that you'd been in to see her."
+*else
+  "You've been to see Philippa Nance," he says.
+
+"I'm trying to meet more people," you say.
+
+He takes a folded paper out of his pocket. You know what it is. "I'd like to burn this," he says. "There won't be a hearing. Rowe can stay in his house. Nobody will need to ask who wrote anything. And I'd like to give you five gold crowns."
+
+*gosub aq_offer_talk
+
+"Then why pay me at all? You've got his name on a paper, and a copy in the Hall."
+
+"Because in there," says Strickland, "you might ask me something that I'd rather not have to answer."
+
+*choice
+  # Take the five gold crowns, and let him burn it.
+    *goto aq_steps_traded
+  # "I think I'd rather ask."
+    *goto aq_steps_refused
+
+*label aq_steps_refused
+*set bc_aq_offer "refused"
+"I think I'd rather ask," you say.
+
+"As you like." He puts the paper away and pulls on his gloves. "I should wipe your feet. They're particular about the floor."
+
+He nods to you, and he goes in.
+
+*page_break Wipe your feet and follow him in…
+*goto aq_leave_hall
+
+*label aq_steps_traded
+*gosub aq_trade_pay
+"I'll take the five," you say.
+
+"Thank you." Strickland opens the glass on the lamp and holds the corner of the paper in the flame. It takes longer to burn than you'd think, and you both stand and watch it. He counts five gold crowns into your hand.
+
+*gosub aq_copy
+
+He wishes you a good day, and it sounds as if he means it. Then he goes in to talk to the Factor.
+
+[b]💰 +5 Gold Crowns[/b]
+
+*page_break Wait on the steps…
+*set minutes_to_pass 15
+*set time_advance_call_id "aq_steps_wait"
+*gosub aq_time
+Emmet comes out of the doors in a clean white shirt, so fast that he nearly misses the top step. "There isn't going to be a hearing," he says. "He's taken it back!"
+
+*gosub aq_back_talk
+*if (bc_aq_wenna)
+
+  Wenna has come out on to the steps behind him. "He just took it back?" she says. "Strickland?"
+
+  "He was in a good mood," you say. She goes on looking at you for some time after that.
+
+"What was it?" you ask him. "Your question?"
+
+"It doesn't matter now," says Emmet, and he goes off to tell his wife.
+
+[b]Quest complete: Any Questions[/b]
+
+*page_break Walk down into the square…
+*goto aq_leave_square
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE HEARING
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment From factors_hall.txt on the day. Judith's greeting goes by how well she knows the player; it never changes the roll. met_judith_thorley is set on the next page.
+*label aq_hearing
+*set scenery_subplace "shared_factors_hall"
+*set minutes_to_pass 15
+*set time_advance_call_id "aq_hearing"
+*gosub aq_time
+*temp aq_ranked ((hall_insignia_rank_scales = "sealed") or (hall_insignia_rank_scales = "named"))
+*temp aq_vouched (hall_scales_vouched_by = "thorley")
+*temp aq_lied ((met_judith_thorley) and ((not(aq_vouched)) and (tm_jt_refused = "lied")))
+[b]◈ THE FACTOR'S HALL[/b]
+*line_break
+*if (tm_jt_guard = "lydia")
+  The new guard lets you in and shuts the doors behind you. "Lydia Wray," she says quietly. "I hear that you put in a word for me."
+*elseif (tm_jt_guard = "conrad")
+  The new guard lets you in and shuts the doors behind you. "Conrad Thorley," he says quietly. "My aunt says that you spoke up for me. I owe you one."
+*else
+  The guard lets you in and shuts the doors behind you.
+
+*if (has_hall_insignia)
+  The grey-haired teller asks for your Insignia, writes your name and rank in his book, and carries the book over to a table in the middle of the floor. Everybody in the room is trying not to stand too near it.
+*else
+  The grey-haired teller asks for your name, writes it in his book, and carries the book over to a table in the middle of the floor. Everybody in the room is trying not to stand too near it.
+
+*if (met_judith_thorley)
+  Judith Thorley is sitting behind it with half a pie at her elbow.
+
+  *if (aq_vouched)
+    "I didn't know it'd be you," she says. "My mark's on your Insignia, so be careful what you say in here. Are you here for Rowe?"
+  *elseif (aq_lied)
+    She doesn't look pleased. "You again," she says. "The last time Strickland's money came up, you told Wenna Hart that you hadn't found anything. Are you here for Rowe, or for him?"
+  *else
+    "I didn't know it'd be you," she says. "Are you here for Rowe?"
+*else
+  The woman behind it is in her late forties, tall and wide in the shoulders, with short sandy hair going grey and a nose that's been broken at some point.
+
+  *if (aq_ranked)
+    She reads the teller's book, and she sits up. "Judith Thorley," she says. "I'm the Factor. I didn't think Rowe could afford somebody like you. Are you here for him?"
+  *elseif (hall_insignia_rank_scales = "bonded")
+    She reads the teller's book. "Judith Thorley," she says. "I'm the Factor. And you're Bonded, so you know what a contract is. Are you here for Rowe?"
+  *else
+    "Judith Thorley," she says. "I'm the Factor. Are you here for Rowe?"
+
+*if (aq_lied)
+  "For Rowe," you say. "Strickland's already had his turn."
+*else
+  "I am," you say. "He asked nicely."
+
+Emmet is standing on her left, in a clean white shirt. His wife is next to him, a small woman with her arms folded. She hasn't taken her eyes off Strickland, who's standing across from them in his red coat with his hands behind his back.
+
+*if ((aq_lied) and (not(bc_aq_gold_told)))
+  Emmet is looking at you as if he's missed something.
+
+*if (bc_aq_wenna)
+  Wenna Hart is on the bench under the windows. Her feet don't reach the floor.
+*else
+  The bench under the windows is empty. Emmet looks at it once.
+
+"Master Strickland," says Judith. "Is this your paper?"
+
+"It is. That's his name on it, and the Hall has a copy. I'd like it paid."
+
+"Is that right?" she asks Emmet. "Is it your name?"
+
+"Yes, but I didn't…"
+
+"Is it, or isn't it?"
+
+"It is," says Emmet, and he looks at the floor.
+
+*temp aq_brought ((bc_aq_proof) or (bc_aq_account))
+*choice
+  *if (aq_brought)
+    # "I've brought something, too."
+      *goto aq_evidence
+  *if (not(aq_brought))
+    # "Can I say something?"
+      "Can I say something?" you ask.
+
+      "That's what you're here for," says Judith.
+
+      *goto aq_evidence_none
+  # "Nobody's asked me yet."
+    "Nobody's asked me yet," you say.
+
+    "I was getting to you," says Judith. "Go on."
+
+    *if (aq_brought)
+      *goto aq_evidence
+    *goto aq_evidence_none
+  # Clear your throat.
+    You clear your throat. It sounds much louder in here than you meant it to, and everybody looks round.
+
+    "Go on," says Judith. "Before you hurt yourself."
+
+    *if (aq_brought)
+      *goto aq_evidence
+    *goto aq_evidence_none
+
+*label aq_evidence
+*if (bc_aq_proof)
+  "I've brought something, too," you say. You ask the recorder for the daybook, and you open it at the right day. "Two loans, both stamped. There's a line for one of them."
+
+  Judith reads the page. She turns it over, and she turns it back. "Did somebody forget to write it in?"
+
+  "You'd have to ask whoever writes in the book," says Strickland.
+
+  *if (bc_aq_account)
+    "There's this as well," you say. "I know how long it took to copy Emmet's name. It took most of an evening."
+*else
+  "I've brought something, too," you say. "I know how long it took to copy Emmet's name. It took most of an evening."
+
+*if (bc_aq_account)
+  "Who told you that?" says Judith.
+
+  "I'd like him to tell you," you say. Strickland turns his head and looks at you properly for the first time.
+
+*goto aq_evidence_rest
+
+*label aq_evidence_none
+"What have you brought me?" she asks.
+
+"Only myself," you say. "It's usually enough."
+
+Judith waits, in case there's any more of it. There isn't.
+
+*goto aq_evidence_rest
+
+*comment One roll, DC 14. The proof, Nance's account and Wenna: one gives advantage, two or more also make it DC 12. After the bought ending, no advantage if Emmet was never told.
+*label aq_evidence_rest
+*set met_judith_thorley true
+*set minutes_to_pass 20
+*set time_advance_call_id "aq_evidence"
+*gosub aq_time
+*temp aq_caught ((bc_sh_ending = "bought") and (not(bc_aq_gold_told)))
+*temp aq_n 0
+*if (bc_aq_proof)
+  *set aq_n (aq_n + 1)
+*if (bc_aq_account)
+  *set aq_n (aq_n + 1)
+*if (bc_aq_wenna)
+  *set aq_n (aq_n + 1)
+*temp aq_dc 14
+*if (aq_n >= 2)
+  *set aq_dc 12
+*temp aq_edge ((aq_n >= 1) and (not(aq_caught)))
+*temp aq_edge_hint ""
+*if (aq_edge)
+  *set aq_edge_hint ", with advantage"
+*if (bc_aq_wenna)
+  "Where did the money go?" says Wenna from the bench. "The first eight gold crowns went on an ox, and a silver mark for every house in Barleycross. I had one myself. Then he borrowed eight more, on the same day, and nobody's seen a copper of it?" She points her pipe at Emmet. "Him?"
+
+  Judith writes that down.
+
+*if (aq_caught)
+  "I ought to say that I've paid this man before," says Strickland, and he means you. "It was before the vote in Barleycross. I gave him a gold crown to say that there was nothing to find. I wouldn't like anybody to think that I was hiding it."
+
+  Emmet turns round. "You knew?" he says. You can't think of anything clever, so you nod. He moves a step further away from you.
+
+  *if (bc_aq_wenna)
+    Wenna has taken the pipe out of her mouth.
+*elseif ((bc_sh_ending = "bought") and (bc_aq_wenna))
+  Wenna gives you a hard look. "He told me about your gold crown," she says. "We'll talk about it after this."
+
+"I've got his name, and I've got a copy," says Judith. "Master Strickland, is there anything else that I should know?"
+
+"The date's on it," says Strickland. "It's the same day as the first one."
+
+It is on it. That's true, and so is everything else he's said.
+
+*choice
+  # "It's Emmet's name. Let Emmet ask him about it."@{show_stat_hints  [Persuasion DC ${aq_dc}${aq_edge_hint}]|}
+    *if (aq_edge)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check aq_dc "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_h_let
+    *goto aq_h_let_fail
+  # "Listen to what he hasn't said."@{show_stat_hints  [Insight DC ${aq_dc}${aq_edge_hint}]|}
+    *if (aq_edge)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check aq_dc "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_h_listen
+    *goto aq_h_listen_fail
+  # "You're choosing your words very carefully, Strickland."@{show_stat_hints  [Intimidation DC ${aq_dc}${aq_edge_hint}]|}
+    *if (aq_edge)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check aq_dc "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_h_press
+    *goto aq_h_press_fail
+
+*label aq_h_let
+"It's Emmet's name," you say. "It's his house, too. You've asked him two questions, and he hasn't been allowed to ask any. Let him have one."
+
+Judith puts her pen down. "That's fair," she says. "Go on, Rowe."
+
+*goto aq_did_i
+
+*label aq_h_listen
+"Listen to what he hasn't said," you tell Judith. "It's Emmet's name, there's a copy, and he's told you what the date is. I could have told you all that, and I wasn't there." You point at the paper. "He hasn't said that Emmet signed it."
+
+Judith looks down at her notes, and you watch her get to the end of them.
+
+"No," she says slowly. "He hasn't. Rowe, is there something you want to ask him?"
+
+*goto aq_did_i
+
+*label aq_h_press
+"You're choosing your words very carefully, Strickland," you say. "You sounded just like that in the pasture at Barleycross. You told me that it was even true."
+
+"It was," says Strickland.
+
+"I know. That's what worries me. What are you hoping that nobody asks you?"
+
+He doesn't answer. Judith looks from him to you, and then she looks at Emmet.
+
+"You'd better ask him, Rowe," she says.
+
+*goto aq_did_i
+
+*label aq_did_i
+Emmet has gone red right up to his hair. His wife unfolds her arms and gives him a push in the back.
+
+"I've got a question," says Emmet.
+
+Strickland turns round to him, as polite as ever. "Go on."
+
+"Did I sign that?"
+
+"It's your name," says Strickland.
+
+"That's not what he asked you," says Judith. "Did you see him sign it?"
+
+"The Hall has a copy. I'd have thought that was enough."
+
+*if (bc_aq_proof)
+  "So would I." Judith pulls the daybook back across the table and puts her finger on the only line. "I thought that somebody had forgotten to write the other one in," she says. "I don't think so now."
+*else
+  "So would I." She turns to the recorder. "Bring me the daybook."
+
+  It takes her a minute to find the day. She runs her finger down the page, and then she does it again. "There's one loan here," she says. "I've got copies of two."
+
+She looks up at Strickland. "I'm going to find out who put that copy in my records room. It'll go better for you if I hear it from you."
+
+Strickland looks at the doors. The guard is standing in front of them.
+
+"He didn't sign it," he says.
+
+Emmet stares at him. "I thought I was going insane," he says. "I've been awake for ${bc_aq_days} nights, trying to remember doing it. You tried to ruin my life again. I hope I never have to deal with you for the rest of my days."
+
+*choice
+  # Look at Emmet.
+    Emmet has both hands flat on the table, and he's breathing hard. "I only signed one," he says to himself. "I knew I only signed one."
+
+    *goto aq_who_made
+  # Look at his wife.
+    "I told him to ask," his wife tells the whole room. "The first time. I told him."
+
+    "She did," says Emmet.
+
+    *goto aq_who_made
+  # "Does anybody else have any questions?"
+    "Does anybody else have any questions?" you say. "He's in a very good mood for it."
+
+    "I've got one," says Judith, and she isn't smiling.
+
+    *goto aq_who_made
+
+*label aq_who_made
+"Who made this?" Judith asks him.
+
+"Philippa Nance," says Strickland. "She works for you."
+
+"And who was she working for when she made it?"
+
+He thinks about that one. "Me," he says. "You'd have found out by tonight, so I may as well tell you."
+
+Somewhere behind the counter, the recorder drops something. Judith doesn't move.
+
+"Philippa taught me how to read a contract." She gets up, and she turns round to the guard. "Fetch me the watch."
+
+They all wait. Strickland does up the buttons on his coat. When two of the watch come in with the irons, he puts his hands out for them before he's asked.
+
+*page_break Watch them take him out…
+*goto aq_nance_after
+
+*label aq_nance_after
+*set minutes_to_pass 15
+*set time_advance_call_id "aq_nance_after"
+*gosub aq_time
+*set met_philippa_nance true
+*if (bc_aq_nance = "stay")
+  They fetch Philippa Nance from the records room next. Through the open door you can see that she's tidied her desk and put the box out on top of it. She nods to you as they take her past.
+*elseif (bc_aq_nance = "shut")
+  They fetch Philippa Nance from the records room next. She stops in front of you, and the watchman lets her. "I asked you to think about it," she says.
+*elseif (bc_aq_nance = "none")
+  They go through to the back, and they come out with a small, upright woman in her sixties with white hair. She doesn't ask what it's about. You've never seen her before, and she looks at you as if she'd like to remember you.
+*elseif (bc_aq_nance = "gone")
+  Judith goes to the records room herself. The door's locked, and when the guard gets it open there's nobody there. There's a pen on the desk, lined up with the edge.
+
+  "Somebody told her," says Judith. She looks round the room, and she gets to you last.
+
+  "People will talk," you say.
+*else
+  They fetch Philippa Nance from the records room next. "You did decide, then," she says, as they take her past you. "You might have told me."
+
+*temp aq_ruddock ((bc_aq_wenna) and (bs_flaw))
+*choice
+  *if (aq_ruddock)
+    # Look round for Wenna.
+      *goto aq_wenna_nance
+  *if ((not(aq_ruddock)) and (bc_aq_nineteen))
+    # See what Judith wants.
+      *goto aq_more
+  *if ((not(aq_ruddock)) and (not(bc_aq_nineteen)))
+    # Go back to the table.
+      *goto aq_answered
+  # See how Emmet is doing.
+    Emmet has picked up the false contract, and he's looking at his name on it. "It's really good," he tells you. "It's better than mine."
+
+    *goto aq_after_route
+  # Stay where you are.
+    You stay where you are. It's the best view in the room, and nobody's tried to charge you for it yet.
+
+    *goto aq_after_route
+
+*label aq_after_route
+*if ((bc_aq_wenna) and (bs_flaw))
+  *goto aq_wenna_nance
+*goto aq_more_route
+
+*label aq_more_route
+*if (bc_aq_nineteen)
+  *goto aq_more
+*goto aq_answered
+
+*comment Wenna's father's mark on Ruddock's paper: only if the player spotted it in The Boundary Stone (bs_flaw) and Wenna is here.
+*label aq_wenna_nance
+Wenna is down off the bench. "Ruddock's strip," she says to Judith. "He had a paper for that, too. I'd like to see it."
+
+The recorder finds it for her. Wenna goes straight to the bottom of it, where there's a cross, and [i]Corran Hart, his mark[/i].
+
+"That's my father. He'd been dead for three months."
+
+*if (bc_aq_nance = "gone")
+  She looks at the open door of the records room. "I'd have liked to ask her why she picked him."
+*else
+  Philippa Nance hasn't gone far. The watch have stopped by the door. Wenna walks over to her and holds the paper up. "Why him?"
+
+  "I needed somebody who'd lived there," says Nance. "I knew that he was dead. I thought nobody would mind."
+
+  "I minded," says Wenna.
+
+She gives the paper to Judith, who tears it across, and then across again.
+
+*choice
+  *if (bc_aq_nineteen)
+    # See what Judith wants.
+      *goto aq_more
+  *if (not(bc_aq_nineteen))
+    # Go back to the table.
+      *goto aq_answered
+  # "Are you all right?"
+    "Are you all right?" you ask Wenna.
+
+    "No," she says. "But I'm better than I was this morning."
+
+    *goto aq_more_route
+  # Pick up the pieces for her.
+    You pick up the pieces that have landed on the floor, and you give them to Wenna. She finds the one with her father's name on it and puts it in her pocket. She gives you the rest back.
+
+    *goto aq_more_route
+
+*comment The nineteen. DC 13, or DC 15 if Nance has left town. Advantage if Wenna is here.
+*label aq_more
+*temp aq_fam_dc 13
+*if (bc_aq_nance = "gone")
+  *set aq_fam_dc 15
+*temp aq_fam_hint ""
+*if (bc_aq_wenna)
+  *set aq_fam_hint ", with advantage"
+Judith takes you by the elbow and walks you down to the far end of the counter, where nobody else can hear.
+
+"Thirty years," she says. "Every deed in this district has been through that woman's hands. People buy land and lend money because they trust what's in that room. If I tell them what happened today, they'll stop." She lowers her voice. "My recorder says that you went in to see her. Are there any more?"
+
+*if (bc_aq_account)
+  There are nineteen. They're all in there, stamped and put away, and every word in them is true except for the names.
+*else
+  There are nineteen. Philippa Nance told you that much before she showed you the door. She didn't tell you why.
+
+*choice
+  # "None that I know of."
+    *goto aq_hide
+  # "Nineteen. But go easy on the families."@{show_stat_hints  [Persuasion DC ${aq_fam_dc}${aq_fam_hint}]|}
+    *if (bc_aq_wenna)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check aq_fam_dc "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto aq_rewrite
+    *goto aq_two_homes
+
+*label aq_hide
+*set bc_aq_deeds "hid"
+"None that I know of," you say.
+
+Judith looks at you. She must get lied to a lot in this job.
+
+"You took your time over that," she says.
+
+"I was being thorough."
+
+"If I ever find one, I'm going to remember that I asked you." She lets go of your elbow.
+
+*choice
+  # Go back to the table.
+    *goto aq_answered
+  # "You'd be the second to know."
+    "You'd be the second to know," you say. "I'd have to find it first."
+
+    Judith doesn't laugh.
+
+    *goto aq_answered
+  # Rub your elbow.
+    You rub your elbow. She's got a grip like a blacksmith.
+
+    *goto aq_answered
+
+*label aq_rewrite
+*set bc_aq_deeds "signed"
+*if (bc_aq_account)
+  "Nineteen," you say. "Their papers got wet, years ago. She wrote them again, and she got every word right, and she made up the names so that nobody would find out. The families don't know. They think that they own their houses."
+*else
+  "Nineteen," you say. "She said that those families are still in their houses because of her. I don't think she was robbing anybody. You could ask her. She's only over there."
+
+  Judith does. It doesn't take long. Some deeds got ruined by the damp, years ago, and Philippa Nance wrote new ones and forged the names. The families don't know.
+
+"So they do own their houses," says Judith.
+
+"Then I'd let them go on thinking so," you say. "It'd be a lot of shouting, and you'd end up in the same place."
+
+*if (bc_aq_wenna)
+  "He's right," says Wenna, who has come up behind you without either of you hearing. "I've paid people's debts for them and never told them. If you're going to help somebody, you don't have to frighten them first."
+
+Judith rubs the bend in her nose. "I'll have them in one at a time. They can sign new ones. I'll say that we had some trouble with the damp."
+
+"It's even true," you say.
+
+*if (bc_aq_nance = "gone")
+  "And I'll have to open every box in that room to find out who they are," says Judith. "Whoever told her to run has cost me a year."
+*else
+  "Philippa can find them for me," says Judith. "She can do it with a guard on the door, and she can go on doing it until I say that she's finished. It's better than a cell. It's better than she deserves."
+
+*choice
+  # Go back to the table.
+    *goto aq_answered
+  # "That's kind of you."
+    "That's kind of you," you say.
+
+    "Don't tell anybody," says Judith. "They'll all want it."
+
+    *goto aq_answered
+  *if (bc_aq_nance = "gone")
+    # "Some people are so thoughtless."
+      "Some people are so thoughtless," you say.
+
+      Judith looks at you until you find something interesting on the ceiling.
+
+      *goto aq_answered
+  *if (not(bc_aq_nance = "gone"))
+    # "She'll be glad to get back to her desk."
+      "She'll be glad to get back to her desk," you say.
+
+      "I know," says Judith. "I'm trying not to think about that."
+
+      *goto aq_answered
+
+*comment It takes weeks. The player hears how it ended in the Hall, three weeks on (factors_hall.txt).
+*label aq_two_homes
+*set bc_aq_deeds "open"
+*if (bc_aq_account)
+  "Nineteen," you say. "But they're all true. She only made up the names."
+*else
+  "Nineteen," you say. "But I think they might be true. She said that she did it to help."
+
+"She said so, did she?" Judith has gone very quiet. "I can't take her word for it. I can't take anybody's word for it now. I'll have to have every old paper in that room checked, and I'll have to do it in the open."
+
+"And if somebody can't prove that it's theirs?"
+
+"Then it isn't," says Judith.
+
+*choice
+  # Go back to the table.
+    *goto aq_answered
+  # "Those families haven't done anything wrong."
+    "Those families haven't done anything wrong," you say.
+
+    "I know they haven't," says Judith. "I still have to do it."
+
+    *goto aq_answered
+  # Say nothing.
+    You can't think of anything to say. It doesn't happen often, and you don't enjoy it.
+
+    *goto aq_answered
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ANSWERED: what everybody gets back
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label aq_answered
+*set bc_aq_ending "answered"
+*comment The lease ends here, once. bc_aq_strip remembers it, because the page's own lines read it.
+*if (bs_field = "leased")
+  *set bc_aq_strip true
+  *set bs_field "owned"
+  *script if (window.Holdings) window.Holdings.addField(stats, "pellam", false);
+*if (not(bc_aq_paid))
+  *set bc_aq_paid true
+  *set currency_add_amount 300
+  *gosub_scene economy currency_add
+  *set bc_aq_success true
+*gosub aq_done
+Judith has a cash box open. "If you bring a false contract into my Hall, you pay the other man what it asked for," she says. "That's eight gold crowns, and it's coming out of Strickland's land." She counts them out in front of Emmet.
+
+*if (bc_sh_ending = "turned")
+  "Is Biscuit part of his land?" says Emmet. "He's an ox." Judith tells him that everything Strickland owned belongs to the Hall now, and that he can have the ox for what he sold it for. Emmet's halfway to the door before his wife catches him by the shirt.
+*elseif (bc_sh_ending = "exposed")
+  Emmet pushes them straight back across the table. "That's what I owe on the first one," he says. "Is that it? Is it finished?" Judith tells him that it is, and that he can go and get his ox back while he's here.
+
+  "They'll all go quiet again when I get home," he tells you.
+
+  "They will," you say. "They'll want to hear what happened, that's all."
+*else
+  Emmet looks at them for a while. Then he pushes them back across the table. "That's what I owed him," he says. "Can I have my farm back?" Judith takes the coins and gives him the deed. "I was rich," Emmet says to his wife. "Did you see?"
+
+  "What about Biscuit?" you ask him.
+
+  "Strickland sold him," says his wife. "He won't talk about it."
+
+*if ((bc_sh_ending = "close") or (bc_sh_ending = "bought"))
+  *if (bc_aq_wenna)
+    "Long Meadow's yours again," Judith tells Wenna. "Get his fence off it." Wenna is already putting her pipe away.
+  *else
+    "Tell Wenna Hart that Long Meadow is hers again," Judith tells Emmet. "I expected to see her here."
+
+    Emmet looks at his boots. "I'll tell her," he says. "I'll tell her all of it."
+*elseif ((bc_sh_ending = "exposed") and (not(bc_aq_wenna)))
+  "I'm going to tell Wenna," Emmet says. "I should have done it before."
+
+*if (bs_stage = "lost")
+  *if ((bc_aq_wenna) and (bs_flaw))
+    "And Ruddock's strip isn't his any more," says Judith.
+  *else
+    Judith has Strickland's other papers in a pile, and she's stopped at one of them. "Ruddock's strip. The man who witnessed this was dead." She tears it up. "That's gone, too."
+
+*if (bc_aq_strip)
+  "I've been paying him a gold crown a year for that," you say.
+
+  "Well, now you can stop. It goes with the Pellam farm."
+
+*if (bc_sh_ending = "bought")
+  *if (bc_aq_gold_told)
+    Emmet shakes your hand, and then he remembers. "I said I'd be angry with you."
+
+    "You did."
+
+    "Can it wait until tomorrow?" says Emmet. "I'm too happy."
+  *else
+    Emmet stops in front of you on his way out. "You should have told me," he says. "I'd still have asked you to come." He doesn't shake your hand.
+
+Last of all, Judith puts three gold crowns down in front of you. "Nobody promised you anything for this," she says. "But that contract was in my own records room, and I'd have made him pay it."
+
+"Emmet did most of it," you say, and you pick them up before she can agree.
+
+[b]💰 +3 Gold Crowns[/b]
+*gosub_scene dice_engine heroic_award_footer "any_questions"
+
+[b]Quest complete: Any Questions[/b]
+
+*page_break Walk out into the square…
+*goto aq_leave_square
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment LOST: the roll fails
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label aq_h_let_fail
+"It's Emmet's name," you say. "Let him ask about it."
+
+"He's had ${bc_aq_days} days to ask about it," says Judith. "Rowe, have you got anything that shows this isn't yours?"
+
+Emmet opens his mouth, and then he looks at the paper, and then he looks at Strickland. "No," he says.
+
+*goto aq_lost_ruling
+
+*label aq_h_listen_fail
+"Listen to what he hasn't said," you tell Judith.
+
+"What hasn't he said?"
+
+You had it a moment ago. You start with the date, and you go back to the copy, and somewhere in the middle you lose hold of it. "Something," you say.
+
+"I can't write that down," says Judith.
+
+*goto aq_lost_ruling
+
+*label aq_h_press_fail
+"You're choosing your words very carefully, Strickland," you say.
+
+"I always do," says Strickland. "I find that it saves trouble."
+
+"He's allowed to be careful," says Judith. "It isn't a crime. I wish that more people would try it."
+
+*goto aq_lost_ruling
+
+*label aq_lost_ruling
+*set bc_aq_ending "lost"
+*gosub aq_done
+*if (bc_aq_proof)
+  "One missing line isn't enough," says Judith. She shuts the daybook. "People forget things."
+*elseif (bc_aq_account)
+  "You won't tell me who you've been talking to," Judith says to you, "so I can't use it."
+
+@{((bc_aq_proof) or (bc_aq_account)) She|Judith} turns the paper round and reads it once more. "It has his name on it, and we have a copy. I haven't been shown anything that says it's false." She signs the bottom. "I'm sorry, Rowe. It's eight gold crowns, or it's the house."
+
+Emmet hasn't got eight gold crowns. Everybody in the room knows it.
+
+"Thank you," says Strickland. He picks up his gloves. On his way to the door he stops next to Emmet, and he waits until Emmet looks at him.
+
+"Did you have any questions?" he asks.
+
+Emmet goes red. "No," he says.
+
+*page_break Go back to Barleycross with them…
+*comment Six miles of road, about two and a half hours on foot. The horse and wagon come with the player.
+*set ow_pos "fv"
+*set current_district "barleycross"
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "village_stable_yard"
+*set minutes_to_pass 145
+*set time_advance_call_id "aq_walk_back"
+*gosub aq_outdoor_time
+*gosub_scene calendar update_hub_condition
+[b]◈ BARLEYCROSS: THE NORTH ROAD[/b]
+*line_break
+There's a borrowed cart outside Emmet's house. It has a bed on it, and a table with its legs in the air. His wife is tying it all down, and she pulls every knot twice.
+
+"We're going to my sister's," she tells you. "She's got a barn."
+
+*if (bc_sh_ending = "turned")
+  Emmet comes out with the seed book under his arm. He gives it back to Wenna. "I'd got as far as the oats," he says.
+*elseif (bc_aq_wenna)
+  Wenna is carrying their chairs out, one at a time. They're nearly as big as she is.
+*else
+  Wenna Hart is coming up the road as fast as she can walk. "Why didn't you tell me?" she's saying, long before she gets there. "Emmet! Why didn't you tell me?"
+
+*if (bc_sh_ending = "bought")
+  *if (bc_aq_gold_told)
+    "I'm still going to be angry with you," Emmet says to you. "I just haven't got time today."
+  *else
+    Emmet walks round you to get to the cart. He says "excuse me" while he does it.
+*else
+  "You tried," Emmet says to you. "I should have asked him. I had it all ready, and then he looked at me."
+
+He gets up next to his wife. The cart goes off up the road, and one of the table legs waves at you until it's round the corner.
+
+[b]Quest ended: Any Questions[/b]
+
+*page_break Walk back to the common…
+*goto aq_leave_village
+
+*comment The hearing was held without the player: from barleycross.txt, by day, the next time they come.
+*label aq_lost_away
+*set bc_aq_ending "lost"
+*set scenery_subplace "village_stable_yard"
+*set minutes_to_pass 5
+*set time_advance_call_id "aq_lost_away"
+*gosub aq_time
+*gosub aq_done
+[b]◈ BARLEYCROSS: THE NORTH ROAD[/b]
+*line_break
+There's a board on the gate of Emmet Rowe's house with STRICKLAND burned into it. The door is open, and there's nothing inside but a broken chair.
+
+*if (bc_aq_wenna)
+  "They've gone to his wife's sister," says Wenna Hart, behind you. "I went to Timbermouth with him. I told them where the money went, and I told them what I think of Strickland, and it wasn't enough." She pulls the gate shut. "He kept looking at the door."
+*else
+  "They've gone to his wife's sister," says Wenna Hart, behind you. "He never told me about it. He stood up there on his own." She pulls the gate shut. "I found out from the man who came to put that board up."
+
+*if (bc_aq_accepted)
+  You told Emmet that you'd go.
+
+"Did he ask Strickland anything?" you say.
+
+"Who? Emmet?" She shakes her head. "I don't think that anybody did."
+
+*if (bc_aq_accepted)
+  [b]Quest ended: Any Questions[/b]
+
+*page_break Walk back to the common…
+*goto aq_leave_village
+
+*comment Level-up pool: only answered counts. Taking Strickland's money doesn't.
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call.
+*label count_finished_any_questions
+*if (bc_aq_success)
+  *set quests_finished (quests_finished + 1)
+*return
+
+*label dev_reset_any_questions
+*set bc_aq_stage 0
+*set bc_aq_ending "none"
+*set bc_aq_success false
+*set bc_aq_accepted false
+*set bc_aq_live false
+*set bc_aq_open false
+*set bc_aq_today false
+*set bc_aq_missed false
+*set bc_aq_offer_live false
+*set bc_aq_steps_live false
+*set bc_aq_hearing_day 0
+*set bc_aq_days "five"
+*set bc_aq_day 0
+*set bc_aq_wenna false
+*set bc_aq_hall_done false
+*set bc_aq_proof false
+*set bc_aq_account false
+*set bc_aq_nineteen false
+*set bc_aq_nance "none"
+*set met_philippa_nance false
+*set bc_aq_gold_told false
+*set bc_aq_offer "none"
+*set bc_aq_epilogue false
+*set bc_aq_deeds "none"
+*set bc_aq_homes_told false
+*set bc_aq_strip false
+*set bc_aq_paid false
+*script stats.heroic_awarded = String(stats.heroic_awarded || "").split(/\s+/).filter(function (id) { return id && id !== "any_questions"; }).join(" ");
+*return

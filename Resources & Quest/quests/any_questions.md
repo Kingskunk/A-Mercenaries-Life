@@ -1,14 +1,22 @@
 # Any Questions: outline
 
-Step 2 of `prompts/quest_design_prompt.md`. The story board is `boards/any_questions.json`. Nothing is built yet. It started as the idea "the forger, and an end to Sefton Strickland's story" in `MECHANIC_IDEAS.md`.
+Step 2 of `prompts/quest_design_prompt.md`. The story board is `boards/any_questions.json`. Built 2026-12-23 in `timbermouth/barleycross/any_questions.txt`; the live game is the source from here on. It started as the idea "the forger, and an end to Sefton Strickland's story" in `MECHANIC_IDEAS.md`.
+
+## How the live game differs from the draft
+
+- **Strickland's deal** comes to the table when the player orders the stew at the Split Pine on the evening before the hearing. If the player isn't there that evening, Strickland is on the Hall's front steps on the day.
+- **Emmet's letter** after an evening deal comes the next time the player is in Barleycross by day. After a deal on the steps, Emmet comes out of the doors with the news.
+- **The leads** (the Hall's copy, the daybook, Nance) close on the day of the hearing.
+- **The two families** in `bc_aq_deeds "open"` are told by the young recorder, three weeks later.
+- **Ruddock's strip:** after `answered` it can be bought from Wenna for six gold crowns, whether The Boundary Stone was lost or never reached a hearing (`bs_stage "settled"`, no quest credit for that one). A leased strip becomes the farm's own.
 
 ## What it's about
 
 Emmet Rowe lost out in *Show of Hands* because he was too embarrassed to ask Sefton Strickland a question. This time he asks one, in front of everybody.
 
-Strickland has a second loan paper with Emmet's name on it. Emmet never signed it. Strickland never tells a lie, so he will never say that Emmet did. He'll only say, "That's his name on it." The player's job is to get him to the one question he can't step around: **"Did I sign that?"**
+Strickland has a second loan paper with Emmet's name on it. Emmet never signed it. Strickland is careful. He cheats people with half-truths, because nobody can prove that he lied. So he never says that Emmet signed it. He only says, "That's his name on it." The player's job is to get Emmet to the one question he can't answer safely: **"Did I sign that?"**
 
-**The catch:** Strickland will tell the truth about everything else too. The Hall's own records clerk, Philippa Nance, made the paper and put a copy in the Hall's records. Years ago she did the same for nineteen poor families, so that they could keep their homes. If he names her, those homes are in danger.
+**The catch:** once he's caught, Strickland will give up anybody he can to help himself. The Hall's own records clerk, Philippa Nance, made the paper and put a copy in the Hall's records. Years ago she did the same for nineteen poor families, so that they could keep their homes. If he names her, those homes are in danger.
 
 **How bad it is:** forging a paper is one of the worst crimes in the Gilded Scales. Everything they do rests on people trusting what's written down. Paying for a forgery is just as bad as making one.
 
@@ -38,7 +46,7 @@ Strickland has a second loan paper with Emmet's name on it. Emmet never signed i
 
 **What he asks:** come to the Hall and help him prove that he never signed it. Nobody believes him, because he's already signed one paper he hadn't read.
 
-**What's in it for the player:** the Hall gives a reward to anybody who proves that a contract is false. Nobody says how much, because a fixed price would tempt people to fake contracts and then "find" them. Judith decides the amount afterward. It's up on the Hall's wall. Wenna mentions it after `turned`, and Emmet does after the others.
+**What's in it for the player:** people who'll owe him one. Emmet and Wenna are worth having as friends, and so is a Factor. Nobody offers him any money for it. If he wins, Judith gives him 3 gold crowns of her own accord, and he doesn't know that beforehand.
 
 **What he's hiding:** he isn't completely sure. He's gone over that day so often that he's started to wonder if he did sign two.
 
@@ -150,7 +158,7 @@ Judith asks about the paper, and he answers: "That's his name on it." "The Hall 
 | Two or more | DC 12 with advantage |
 | Took the gold and never told Emmet | No advantage, but the DC still drops |
 
-**Success:** Emmet asks him, "Did I sign that?" Strickland knows what the answer will cost him. He could refuse, but Judith would take that as his answer, and he won't lie. "No," he says.
+**Success:** Emmet asks him, "Did I sign that?" Strickland dodges it: "It's your name." Judith notices, asks if he saw Emmet sign it, and he dodges that too. She checks her daybook and finds one loan where there should be two (if the player already showed her, it's open in front of her). He's caught, the guard is at the doors, and it'll go better for him if he talks. "He didn't sign it," he says. Then he names Nance to help himself. He isn't unable to lie. He admits it because he has no way out.
 
 **Failure:** Strickland answers a different question, politely, and Judith has a signed paper in front of her.
 
@@ -195,11 +203,11 @@ In `traded` and `lost`, none of this comes back.
 
 ## Reward
 
-- **`answered`:** 3 gold crowns from the Hall (Judith decides it on the day) and Heroic Inspiration. It counts toward levelling up and as a good deed when Judith is asked about Sealed. After `bought`, it also wins back her trust.
+- **`answered`:** Emmet and Judith both think well of him, 3 gold crowns that Judith gives him unasked, and Heroic Inspiration. It counts toward levelling up and as a good deed when Judith is asked about Sealed. After `bought`, it also wins back her trust.
 - **`traded`:** 5 gold crowns from Strickland. It doesn't count toward levelling up.
 - **`lost`:** nothing.
 
-The honest ending pays less, as it did in *Show of Hands*.
+The honest ending pays less, as it did in *Show of Hands*. Strickland's 5 gold crowns are the only money anybody offers the player before the hearing.
 
 ## What it touches
 
@@ -212,13 +220,13 @@ The honest ending pays less, as it did in *Show of Hands*.
 - **People:** Philippa Nance. The name is free. Emmet's wife is on the page but isn't named.
 - **Portrait:** Philippa Nance.
 - **Backdrops:** no new pictures. `village_green`, `generic_village_gathering_hall`, `shared_factors_hall`, `generic_counting_house_office` (the records room) and `generic_town_inn` all exist.
-- **History:** how the Hall records papers, the ruined chest, the reward for proving a contract false, the rule that a false paper costs the man who brought it, and forgery as a serious crime for whoever makes it or pays for it.
+- **History:** how the Hall records papers, the ruined chest, the rule that a false paper costs the man who brought it, and forgery as a serious crime for whoever makes it or pays for it.
 - **Items:** none. The papers are flags.
 - **Size:** about 26 pages, 10 to 12 in one run.
 
 ## Self-audit
 
-- **Sources.** The reward is up on the Hall's wall, and Barleycross has heard about it. Strickland's man brought the paper and Judith's letter together. The letter only says that Strickland wants to be paid, and when the hearing is. The recorder names Nance when the player asks about the copy. Strickland knows about the visit to Nance because he asked her.
+- **Sources.** Strickland's man brought the paper and Judith's letter together. The letter only says that Strickland wants to be paid, and when the hearing is. The recorder names Nance when the player asks about the copy. Strickland knows about the visit to Nance because he asked her.
 - **Time.** Five days from the talk, with no day names. The rest day and Harvest Home are allowed for.
 - **Weather.** The start has an indoor version. Everything else is indoors.
 - **Who knows what.** Judith, Strickland and Emmet each need a version for a player who hasn't met them. Nance's name comes from the recorder.

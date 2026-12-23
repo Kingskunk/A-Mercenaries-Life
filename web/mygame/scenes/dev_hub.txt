@@ -989,6 +989,8 @@ Jump into a quest:
     *goto dev_start_sound_ash
   # ✋ Show of Hands (Barleycross) -- the notice post, Wenna's notice up
     *goto dev_start_show_of_hands
+  # 📜 Any Questions (Barleycross) -- the bench, after Show of Hands (turned)
+    *goto dev_start_any_questions
   # 🧿 Marlow's Amulet (Timbermouth) -- the store counter, amulet in the pack
     *gosub dev_town_morning
     *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter
@@ -1135,6 +1137,26 @@ Jump into a quest:
 *set bc_seen true
 *set bc_hall_seen true
 *set bc_head_seen true
+*gosub_scene calendar update_hub_condition
+*goto_scene timbermouth/barleycross/green bc_hall
+
+*comment The starting state for Any Questions: Show of Hands ended "turned" eight days ago, a clear Morning in Barleycross.
+*label dev_start_any_questions
+*gosub dev_town_morning
+*gosub_scene timbermouth/barleycross/show_of_hands dev_reset_show_of_hands
+*gosub_scene timbermouth/barleycross/any_questions dev_reset_any_questions
+*set current_district "barleycross"
+*set ow_pos "fv"
+*set wx_zone "reach"
+*set bc_seen true
+*set bc_hall_seen true
+*set bc_head_seen true
+*set met_emmet_rowe true
+*set met_sefton_strickland true
+*set bc_sh_stage 2
+*set bc_sh_ending "turned"
+*set bc_sh_success true
+*set bc_sh_day (campaign_day - 8)
 *gosub_scene calendar update_hub_condition
 *goto_scene timbermouth/barleycross/green bc_hall
 

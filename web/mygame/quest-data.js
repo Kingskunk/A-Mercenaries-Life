@@ -357,12 +357,12 @@
       id: "pellam_boundary_stone", title: "The Boundary Stone",
       giver: "Merel Pellam, the farm at the end of the Barleycross Lane",
       place: function (s) {
-        if (s.bs_stage === "told") return "Barleycross · the Pellam farm";
+        if (s.bs_stage === "told") return s.bc_aq_ending === "answered" ? "Barleycross · the Gathering Hall, by day" : "Barleycross · the Pellam farm";
         if (s.bs_stage === "won") return "Barleycross · the Gathering Hall, by day";
         return "Barleycross · the Gathering Hall and the Pellam farm";
       },
       goal: function (s) {
-        if (s.bs_stage === "told") return "Ruddock's strip beside the farm has lain unsown four harvests. Merel wants to work it.";
+        if (s.bs_stage === "told") return "Ruddock's strip beside the farm has lain unsown four harvests. Merel wants to work it." + (s.bc_aq_ending === "answered" ? " Pay six gold into the village chest for it." : "");
         if (s.bs_stage === "won") return "Wenna ruled for the custom. Pay six gold into the village chest for the strip.";
         var left = Math.max(0, (Number(s.bs_hearing_day) || 0) - (Number(s.campaign_day) || 0));
         return left > 0
@@ -1250,6 +1250,34 @@
         return c;
       },
       active: function (s) { return Number(s.bc_sh_stage) === 1; }
+    },
+    {
+      // Any Questions (timbermouth/barleycross/any_questions.txt): Emmet Rowe's second loan paper. Listed from the yes to the end; after an evening deal with Strickland, until Emmet's letter.
+      id: "any_questions", title: "Any Questions",
+      giver: "Emmet Rowe, Barleycross",
+      place: function (s) { return (truthy(s.bc_aq_missed) || truthy(s.bc_aq_epilogue)) ? "Barleycross" : "Timbermouth · the Factor's Hall"; },
+      goal: function (s) {
+        if (truthy(s.bc_aq_epilogue)) return "Strickland has burned his paper. Go back to Barleycross and see Emmet Rowe.";
+        var left = (Number(s.bc_aq_hearing_day) || 0) - (Number(s.campaign_day) || 0);
+        if (truthy(s.bc_aq_missed) || left < 0) return "The hearing went ahead without you. Go to Barleycross and find out what happened.";
+        if (left === 0) return "Judith Thorley hears Emmet Rowe's case at the Factor's Hall today, before the Hall shuts.";
+        return "Help Emmet Rowe prove that he never signed Strickland's second loan. The hearing is " + (left === 1 ? "tomorrow." : "in " + left + " days.");
+      },
+      clues: function (s) {
+        var c = [];
+        if (truthy(s.bc_aq_epilogue)) return c;
+        if (!truthy(s.bc_aq_hall_done)) c.push("The Factor's Hall has to have a copy of every loan. Emmet says that he only signed one, so there shouldn't be a copy of the second.");
+        else c.push("The Hall has copies of both loans, and they've both been stamped.");
+        if (truthy(s.bc_aq_proof)) c.push("There's only one loan in the daybook for that day. There should be two.");
+        if (truthy(s.bc_aq_hall_done) && s.bc_aq_nance === "none") c.push("Philippa Nance makes the copies and writes the daybook. She works in the records room at the back of the Hall.");
+        if (truthy(s.bc_aq_account)) c.push("Philippa Nance forged the second loan because Strickland asked her to.");
+        if (truthy(s.bc_aq_nineteen)) c.push("If Strickland gets caught, he'll name her, and nineteen families could lose their homes.");
+        if (truthy(s.bc_aq_wenna)) c.push("Wenna Hart is coming to the hearing.");
+        else c.push("Emmet hasn't told Wenna Hart about the second loan.");
+        if (s.bc_sh_ending === "bought" && !truthy(s.bc_aq_gold_told)) c.push("Emmet doesn't know that you took Strickland's gold crown.");
+        return c;
+      },
+      active: function (s) { return (Number(s.bc_aq_stage) === 1 && truthy(s.bc_aq_accepted)) || truthy(s.bc_aq_epilogue); }
     },
     {
       id: "sound_ash", title: "Sound Ash",

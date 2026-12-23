@@ -64,7 +64,7 @@
     Tam Garrow and his family have the far end of the trestles. He nods to you when you catch his eye, civilly, and goes back to his cheese.
   *else
     Tam Garrow and his family have the far end of the trestles, and he lifts his cup to you across the fire.
-*if (bs_stage = "lost")
+*if ((bs_stage = "lost") and (not(bc_aq_ending = "answered")))
   Osmund Tredge stands near the Hall steps in his good coat with a cup he has not drunk from, being pleasant to anyone who will let him. He has come out from Timbermouth with a cask of Master Strickland's ale for the tables, and the Lane is drinking it.
 *goto hh_menu
 
@@ -143,7 +143,9 @@ The three old men have carried their bench nearer the fire, and they are watchin
 "I'd have brought a bigger one," you say, "but I wasn't sure I'd get it past the fiddler."
 
 The one with the stick laughs and fills his cup. "Sit down, then."
-*if (bs_stage = "lost")
+*if ((bc_aq_ending = "answered") and (not(bs_stage = "won")))
+  They talk about the year. The barley was fair and the beans were poor. Then they get on to Sefton Strickland being taken off in irons, and the one with the stick says that he never trusted the man. "You said that he had lovely boots," says the second. "He did," says the one with the stick.
+*elseif (bs_stage = "lost")
   They talk about the year. The barley was fair and the beans were poor. Ruddock's strip is under Strickland's plough now, and the one with the stick says Barleycross will be sorry for that in twenty years, when nobody remembers there was ever a custom. "That clerk's ale is good, mind," he says, and drinks it.
 *elseif (bs_stage = "won")
   They talk about the year. The barley was fair and the beans were poor. Then the one with the stick tells the whole story of the hearing over Ruddock's strip, with you in it, and makes his own part a good deal larger than you remember.
