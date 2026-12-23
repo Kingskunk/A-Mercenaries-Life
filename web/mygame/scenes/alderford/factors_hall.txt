@@ -135,22 +135,26 @@ The guard at the rail gives the counter space to work but keeps an eye on every 
   *gosub_scene economy describe_silver_amount
   Orlov draws your entry from a locked drawer, checks the Gilded Scales stamp in its corner, and turns it so you can read the standing balance: ${coin_amount_desc}.
 *else
-  Orlov finds no entry under your name and lays a blank square of vellum on the rail. A letter opens at one Gold Crown or more.
+  Orlov finds no entry under your name and lays a blank square of vellum on the rail. A letter opens at ten Gold Crowns or more.
 
 The brass plate above the counter reads: [i]"Deposits and letters. Seals. Contracts by appointment."[/i]
 
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label af_hall_counter_menu
 *choice
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 100)
+  *if (not(has_letter_of_credit))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 1000) # Open a letter of credit with 10 Gold Crowns.
+      *set ch_credit_deposit_amount 100
+      *goto af_hall_bank_deposit
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 100))
     # Deposit 1 Gold Crown against a letter of credit.
       *set ch_credit_deposit_amount 10
       *goto af_hall_bank_deposit
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 200)
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 200))
     # Deposit 2 Gold Crowns against a letter of credit.
       *set ch_credit_deposit_amount 20
       *goto af_hall_bank_deposit
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 500)
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 500))
     # Deposit 5 Gold Crowns against a letter of credit.
       *set ch_credit_deposit_amount 50
       *goto af_hall_bank_deposit

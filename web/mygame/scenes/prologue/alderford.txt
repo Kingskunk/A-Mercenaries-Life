@@ -2415,7 +2415,7 @@ A separate teller keeps the vault ledger here, a heavyset woman with ink-black f
   *gosub_scene economy describe_silver_amount
   She doesn't need to ask why you've come back; she's already drawing your entry from the locked drawer, thumbing the Gilded Scales' wax stamp to confirm it's yours. "Standing balance of ${coin_amount_desc} on your letter. Add to it, redeem it proper at the Civic Heights head house once you're in Port Valen, or I can void the whole balance back to coin here and now, if you'd rather carry the weight yourself."
 *else
-  "Deposit against a Gilded Scales Letter of Credit," she says without looking up, "redeemable at the Gilded Scales' head house on Port Valen's Civic Heights, or voided back to coin here if you change your mind before the company ships out. This isn't a coin-purse we're talking about, mind: the vault deals in Gold Crowns, minimum one, certified against river mishaps, camp thieves, or a swamp skirmish taking your purse along with everything else."
+  "Deposit against a Gilded Scales Letter of Credit," she says without looking up, "redeemable at the Gilded Scales' head house on Port Valen's Civic Heights, or voided back to coin here if you change your mind before the company ships out. This isn't a coin-purse we're talking about, mind: the vault deals in Gold Crowns, minimum ten, certified against river mishaps, camp thieves, or a swamp skirmish taking your purse along with everything else."
 
 *comment One running balance per player rather than separate note
 *comment instances -- it's a single ledger entry at the vault the clerk
@@ -2430,16 +2430,24 @@ A separate teller keeps the vault ledger here, a heavyset woman with ink-black f
 *comment instrument, not pocket change, and at exactly 10 Silver Marks the
 *comment sum already IS 1 Gold Crown at the game's real 10:1 rate (see
 *comment currency_add), so the wording needs to say so.
+*comment Opening minimum (2026-12-23, the designer): a new letter opens only with
+*comment 10 Gold Crowns (100 Silver Marks), shown greyed until the purse holds it;
+*comment the 1/2/5 tiers are for adding to a letter already open. The same rule
+*comment holds at the Alderford, Timbermouth and Port Valen counters.
 *choice
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 100)
+  *if (not(has_letter_of_credit))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 1000) # Open a letter of credit with 10 Gold Crowns.
+      *set ch_credit_deposit_amount 100
+      *goto ch_credit_deposit
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 100))
     # Deposit 1 Gold Crown against the letter.
       *set ch_credit_deposit_amount 10
       *goto ch_credit_deposit
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 200)
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 200))
     # Deposit 2 Gold Crowns against the letter.
       *set ch_credit_deposit_amount 20
       *goto ch_credit_deposit
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 500)
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 500))
     # Deposit 5 Gold Crowns against the letter.
       *set ch_credit_deposit_amount 50
       *goto ch_credit_deposit

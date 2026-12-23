@@ -1,0 +1,65 @@
+{
+ "scene": "port_valen/port_valen_civic_heights",
+ "label": "pv_ch_bank",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "notes": "Bank opening minimum (2026-12-23): 10 Gold Crowns opens the letter; once open, the 1 Gold Crown deposit is offered and the open option is gone.",
+ "stats": {
+  "name": "Corin",
+  "intake_completed": true,
+  "vane_independent_operative": true,
+  "current_district": "civic_heights",
+  "civic_heights_open": true,
+  "upper_wharves_open": true,
+  "dredge_end_open": true,
+  "middle_ward_open": true,
+  "pv_re_last_day": 1,
+  "campaign_day": 1,
+  "met_ysolde": true,
+  "ch_head_seen": true,
+  "ch_head_named": true,
+  "gold": 12,
+  "silver": 0,
+  "copper": 0,
+  "has_letter_of_credit": false,
+  "letter_of_credit_value": 0
+ },
+ "steps": [
+  {
+   "absent": "Deposit 1 Gold Crown"
+  },
+  {
+   "pick": "Open a letter of credit with 10 Gold Crowns"
+  },
+  {
+   "pick": "Step back from the counter"
+  },
+  {
+   "absent": "Open a letter of credit"
+  },
+  {
+   "pick": "Deposit 1 Gold Crown"
+  }
+ ],
+ "watch": [
+  "has_letter_of_credit",
+  "letter_of_credit_value",
+  "gold",
+  "silver",
+  "copper"
+ ],
+ "expect": {
+  "text": [
+   "Letter of Credit Issued: 10 Gold Crowns",
+   "Letter of Credit Increased: 11 Gold Crowns Total"
+  ],
+  "vars": {
+   "has_letter_of_credit": "true",
+   "letter_of_credit_value": 110,
+   "gold": 1
+  }
+ }
+}

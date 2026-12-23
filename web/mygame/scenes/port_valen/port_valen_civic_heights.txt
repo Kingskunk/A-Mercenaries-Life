@@ -898,18 +898,22 @@ Two Scales house guards in black coats hold the public floor: one watches the br
   *gosub_scene economy describe_silver_amount
   Quillon draws your entry from the book, checks the Scales' stamp in its corner, and turns the page so you can read it. "Standing balance of ${coin_amount_desc}," she says. "Deposit against it, draw on it, or redeem the whole letter."
 *else
-  "There is no entry under your name," Quillon says. "A deposit opens one. Gold Crowns only, one at the least, certified against river mishaps, camp thieves, and whatever else takes a purse."
+  "There is no entry under your name," Quillon says. "A deposit opens one. Gold Crowns only, ten at the least, certified against river mishaps, camp thieves, and whatever else takes a purse."
 
 *choice
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 100)
+  *if (not(has_letter_of_credit))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 1000) # Open a letter of credit with 10 Gold Crowns.
+      *set ch_credit_deposit_amount 100
+      *goto pv_ch_bank_deposit
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 100))
     # Deposit 1 Gold Crown against the letter.
       *set ch_credit_deposit_amount 10
       *goto pv_ch_bank_deposit
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 200)
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 200))
     # Deposit 2 Gold Crowns against the letter.
       *set ch_credit_deposit_amount 20
       *goto pv_ch_bank_deposit
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 500)
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 500))
     # Deposit 5 Gold Crowns against the letter.
       *set ch_credit_deposit_amount 50
       *goto pv_ch_bank_deposit
