@@ -201,7 +201,8 @@ RPKnowledge.pool("grey_marches", {
     },
     {
       id: "oatcroft", title: "Oatcroft", aliases: [], commonIn: ["western_vale", "hartwell", "millstow", "harwick"],
-      common: "A small farming village among broad grain fields, with old woods crowding one side and Azure Lake at its back. The road from Harwick runs to it by Caldby, and its skiffs cross to Millstow's landing."
+      common: "A grain and fishing village on the southwestern shore of Azure Lake, where the Vale's rich families have summer villas along the water. The villas are full in summer and shuttered in winter. The road from Harwick runs to it by Caldby, and its skiffs cross to Millstow's landing.",
+      learned: "A village of about six hundred on the southwestern shore of Azure Lake, held by Countess Avelina Gault herself with no lord in between. Her summer house stands in the middle of a row of noble villas, and families who want her favor take houses beside it. They come in spring and summer, hunt boar in the autumn and leave before winter. The villas pay the villagers good wages in season and nothing after it. They have pushed up the price of bread and fish, and their railings have closed off all but one of the old boat landings."
     },
     {
       id: "harwick", title: "Harwick", aliases: ["the Viscounty of Harwick", "Harwick Hall"], see: "harwick", commonIn: ["grey_marches", "western_vale", "harwick"],

@@ -230,7 +230,7 @@
     grey_river_barge: "boat_travel",
     smuggler_barque_deck: "boat_travel",
     port_valen_weigh_house: "civic_indoor",
-    alderford: "village", whitefold: "village", redvein: "village", marlcross: "village", brinewick: "village", barleycross: "village", oxworth: "village", esthorpe: "village", addercombe: "village", caldby: "village", reedmere: "village", oatcroft: "village", dennholt: "village", oxworth_market: "village", oxworth_salting_yard: "village", village: "village",
+    alderford: "village", whitefold: "village", redvein: "village", marlcross: "village", brinewick: "village", barleycross: "village", oxworth: "village", esthorpe: "village", addercombe: "village", caldby: "village", reedmere: "village", oatcroft: "village", oatcroft_lakefront: "village", dennholt: "village", oxworth_market: "village", oxworth_salting_yard: "village", village: "village",
     dunmow: "city",
     redvein_south_tunnel: "mine_tunnel",
     redvein_stone_lookout: "open_road",
@@ -332,6 +332,7 @@
     millstow: [{ all: "small_waves_river", level: 0.24 }],
     millstow_market: [{ all: "small_waves_river", level: 0.18 }],
     millstow_lake_landing: [{ all: "small_waves_river", level: 0.30 }],
+    oatcroft_lakefront: [{ all: "small_waves_river", level: 0.30 }],
     millstow_southern_cove: [{ all: "small_waves_river", level: 0.32 }],
     prologue_camp_night: [{ all: "marsh_insects", level: 0.24 }],
     kestrel_watchtower_room: [{ all: "shore_tide", level: 0.12 }, { all: "hill_breeze_stone", level: 0.22 }],
@@ -405,7 +406,7 @@
       if (s.sceneName === "hartwell/oxworth/oxworth") return FARMS.oxworth;
       return null;
     }
-    if (name === "fallowmere_pond_green" || name === "fallowmere_market") return FARMS.fallowmere;
+    if (name === "fallowmere_pond_green" || name === "fallowmere_market" || name === "oatcroft") return FARMS.fallowmere;
     if (name === "oxworth_market") return FARMS.oxworth;
     if (name === "esthorpe_market") return FARMS.esthorpe;
     if (name === "caldby_market") return FARMS.caldby;
@@ -423,6 +424,7 @@
     brinewick: waterfront("generic_village", "generic_village_night", ["gull"], false, "shore_tide", 0.29),
     millstow: lake, millstow_market: lake,
     millstow_lake_landing: waterfront("generic_village", "nature_outdoors_night", ["ducks", "mooring"], true),
+    oatcroft_lakefront: waterfront("generic_village", "nature_outdoors_night", ["ducks", "mooring"], true),
     millstow_southern_cove: waterfront("grassland_openfields_meadows_daytime", "nature_outdoors_night", ["ducks"], false),
     harbor: quay, city_harbour: quay, port_valen_iron_wharves: quay, rudge_shipping_yard: quay,
     port_valen_fishmongers_slip: waterfront("medieval_harbour", "city_night", ["gull", "nets", "mooring"], true, "shore_pilings", 0.38),

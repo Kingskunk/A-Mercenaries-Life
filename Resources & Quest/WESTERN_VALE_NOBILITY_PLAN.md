@@ -98,7 +98,7 @@ Public house summaries, seats, overlords, and heraldry are canonical in `web/myg
 
 ### The Countess's Own Demesne
 
-**Countess Avelina Gault**, Dunmow (city). Her two direct villages: **Reedmere** and **Oatcroft**.
+**Countess Avelina Gault**, Dunmow (city). Her two direct villages: **Reedmere** and **Oatcroft** (a grain and fishing village with a row of noble summer villas on its lakefront, 2026-12-23: `OATCROFT_SETTLEMENT_PLAN.md`).
 
 ### Viscounty of Harwick — House Reyner (the martial, border-facing viscounty)
 

@@ -96,7 +96,7 @@
   };
   var DEFAULT_WEATHER_ZONE = "reach";
   // A district (stats.current_district) the player is in while NOT on the overworld, where it is not the default zone. Langston is a town, not a tile; a Vale dungeon or farm would be listed here too.
-  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", dennholt: "vale" };
+  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", oatcroft: "vale", dennholt: "vale" };
   // The fields a zone owns: its key in a parked slot -> the stat it is swapped with. day/dayWet is the zone's actual rolled condition for today (calendar.txt weather_day/weather_day_wet); weather itself
   // is the live value calendar.txt's weather_now derives from day/winStart/winLen/winFiller and the clock, re-derived right after a swap, so parking it here is only a belt-and-braces copy.
   var WEATHER_FIELDS = { weather: "weather", day: "weather_day", dayWet: "weather_day_wet", tomorrow: "weather_tomorrow", missed: "forecast_missed", rain: "rain_streak", dry: "dry_streak", winStart: "wx_window_start", winLen: "wx_window_len", winFiller: "wx_window_filler" };
@@ -690,9 +690,9 @@
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The road runs between broad fields of grain, a dark line of woods close along the west and the lake glinting beyond, toward a cluster of thatched roofs.",
-      info: "A small farming village among broad grain fields, old woods crowding close on one side and the lake at its back.",
-      here: "Thatched roofs stand among broad fields of grain, open ground to the east and the wood's dark eaves close along the west."
+      walk: "The road runs between broad fields of grain, a dark line of woods close along the west, toward thatched roofs with the lake behind them and a row of tall, pale villas along its shore.",
+      info: "A farming and fishing village among broad grain fields, with a row of grand stone villas along its lakeshore.",
+      here: "Thatched roofs stand among broad fields of grain, with the wood's dark eaves close along the west. Behind them a row of pale villas looks out over the lake."
     },
     cb: {
       name: "Caldby", kind: "village", x: -12.75153, y: -9.616526153846154,

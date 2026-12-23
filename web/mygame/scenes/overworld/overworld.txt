@@ -684,6 +684,12 @@ ${ow_here_text}
       # Market [10m]
         *set ow_direct_entry "cb_market"
         *goto ow_direct_entry
+  *comment Oatcroft (oc): grain and fishing village with a row of noble summer villas on Azure Lake, held directly by the Countess.
+  *if (ow_entry_pos = "oc")
+    # Go into Oatcroft.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene dunmow/oatcroft/oatcroft oc_arrive
   *comment Harwick (hk): walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner.
   *comment A prisoner in tow at Harwick: the one way in is up to the castle gate, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "hk"))

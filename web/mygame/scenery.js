@@ -46,7 +46,6 @@
     oxworth: "village_green",
     dunmow: "generic_city_street",     // Dunmow map tile stand-in until Dunmow_Day/_Night.png exists
     reedmere: "village_green",         // Reedmere map tile stand-in until Reedmere_Day/_Night.png exists
-    oatcroft: "village_green",         // Oatcroft map tile stand-in until Oatcroft_Day/_Night.png exists
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
     addercombe: "addercombe",           // Addercombe tile and district: its own fold (Wallpaper/Addercombe_Day.png, _Night.png)
     caldby: "caldby",                   // Caldby tile and district: its own crossroads (Wallpaper/Caldby_Day.png, _Night.png)
@@ -122,6 +121,8 @@
     "harwick/addercombe/old_stirrup": "generic_village_inn",
     "harwick/addercombe/reeves_hall": "generic_village_gathering_hall",
     "harwick/addercombe/uncut_coat": "generic_trade_shop",
+    "dunmow/oatcroft/oatcroft": "oatcroft",
+    "dunmow/oatcroft/lakefront": "oatcroft_lakefront",
     "harwick/caldby/caldby": "caldby",
     "harwick/caldby/caldby_gathering_hall": "generic_village_gathering_hall",
     "harwick/caldby/caldby_market": "caldby_market",

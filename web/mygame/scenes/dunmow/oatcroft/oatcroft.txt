@@ -1,0 +1,207 @@
+*comment ====================================================================================
+*comment OATCROFT: a grain and fishing village on the southwestern shore of Azure Lake, held directly by the Countess, with a row of noble summer villas on its lakefront (overworld tile "oc").
+*comment Design: Resources & Quest/OATCROFT_SETTLEMENT_PLAN.md. The village and above all its lakefront change with current_season.
+*comment Wired stops:
+*comment   - lakefront.txt (The Lakefront: the villas and the last public landing)
+*comment Still to build: the lakeside inn, the fishermen's alehouse, the village head's hall (notice board) and the market. The sidebar Town card (tools/gen_city_settlements.js) needs the hall and the inn first.
+*comment Backdrop: village_green (scenery.js ALIAS and SCENE_PLACES), a stand-in until Oatcroft_Day/_Night.png exists; ambience: "village".
+*comment ====================================================================================
+
+*label oatcroft
+*gosub oc_enter
+*gosub oc_header
+*gosub oc_layers
+*goto oc_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. oc_first_hub is true only on the first visit.
+*label oc_enter
+*temp oc_first_hub false
+*if (not(oc_seen))
+  *set oc_first_hub true
+*set current_district "oatcroft"
+*set scenery_subplace ""
+*set oc_seen true
+*gosub_scene calendar update_hub_condition
+*gosub oc_lakefront_hours
+*return
+
+*comment The lakefront is open ground at every hour; only dangerous weather shuts it.
+*label oc_lakefront_hours
+*set oc_ok_lakefront true
+*set oc_lakefront_closed_reason ""
+*if (street_life = "empty")
+  *set oc_ok_lakefront false
+  *set oc_lakefront_closed_reason "waves breaking over the walk"
+*return
+
+*comment The overworld's Oatcroft tile (oc) enters here. The last stretch of road costs five minutes once per arrival.
+*label oc_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "oc_arrive_1"
+*gosub oc_walk_time
+*temp oc_first_arrival false
+*if (not(oc_arrival_seen))
+  *set oc_first_arrival true
+*set oc_arrival_seen true
+*gosub oc_enter
+*gosub oc_header
+*if (oc_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The road runs between black fields until thatched roofs rise ahead. A few cottage windows show a low yellow light. Past the last of them you can hear water lapping.
+  *elseif (time_period = "Dusk")
+    The road runs between broad fields toward a cluster of thatched roofs. Behind the cottages the lake holds the last of the light, and a row of tall, pale houses stands along its edge, far too grand for the road you came in on.
+  *else
+    The road runs between broad fields toward a cluster of thatched roofs. Behind the cottages lies the lake, and along its edge stands a row of tall, pale houses with columns and long windows. They look as if somebody picked up a street from a rich city and set it down behind a farm.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You follow the dark road in between the fields to Oatcroft.
+  *elseif (time_period = "Dusk")
+    You come into Oatcroft as the evening settles over the fields.
+  *else
+    You follow the field road into Oatcroft.
+
+*gosub oc_layers
+*goto oc_menu
+
+*label oc_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label oc_header
+[b]◈ OATCROFT[/b]
+*line_break
+*return
+
+*label oc_layers
+*gosub oc_place
+*gosub oc_sky
+*gosub oc_street
+*return
+
+*comment Places return here without repeating the full village description.
+*label oc_return
+*gosub oc_enter
+*gosub oc_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You walk back between the gateposts to the dark green.
+*elseif (time_period = "Dusk")
+  You walk back between the gateposts to the green as the light goes.
+*else
+  You walk back between the gateposts to the village green.
+*goto oc_menu
+
+*label oc_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The roofed well on the green gives fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if (oc_ok_lakefront)
+    # [b]The Lakefront[/b]: the villas along the shore and the boat landing. [~5 min]
+      *goto_scene dunmow/oatcroft/lakefront oc_lf
+  *else
+    # [b]The Lakefront[/b] (${oc_lakefront_closed_reason}).
+      *goto_scene dunmow/oatcroft/lakefront oc_lf_closed
+  # [b]The road out of Oatcroft[/b]: leave the village.
+    *set ow_pos "oc"
+    *goto_scene overworld/overworld ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
+*label oc_place
+*if (oc_first_hub)
+  Oatcroft sits around a rough green with a roofed stone well and one big spreading tree. The cottages are timber and patched plaster under heavy thatch, each with a vegetable plot fenced in split wood. Rutted cart tracks run off between them to the grain fields, and a dark wood closes in the western side.
+
+  On the lake side everything changes at once. Two carved stone gateposts, each taller than a cottage door, stand where the ruts end, and from there a smooth gravel drive runs down toward the water. The green smells of straw and smoked fish.
+*else
+  Oatcroft's thatched cottages stand around the green with its roofed well and spreading tree, the fields on one side and the dark wood on the other. The two carved gateposts mark where the ruts end and the gravel drive runs down to the lake.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
+*label oc_sky
+*temp oc_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set oc_dark true
+*if (weather = "Rain")
+  Rain runs off the thatch in long drips and fills the cart ruts until they shine.
+*elseif (weather = "Storm")
+  Wind comes straight off the lake and drives the rain flat across the green. The big tree heaves and creaks, and loose straw tears off the roofs.
+*elseif (weather = "Fog")
+  Fog has rolled in from the lake and filled the green. The well is a grey shape, and the gateposts seem to stand at the edge of nothing.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow settles on the thatch and the well roof and turns to slush in the ruts.
+*elseif (weather = "Blizzard")
+  Snow drives in off the lake so thickly that the cottages across the green come and go. Drifts are building against the doors.
+*elseif (weather = "Clear")
+  *if (oc_dark)
+    The sky is clear and full of stars, and the pale gateposts are the easiest thing to see in the village.
+  *elseif (time_period = "Dusk")
+    Low orange light comes through the wood and stretches the tree's shadow right across the green.
+  *else
+    The sky is clear, and bright water shows between the gateposts at the bottom of the drive.
+*else
+  *if (oc_dark)
+    Cloud covers the stars, and the green is black outside the few lit windows.
+  *else
+    Flat grey cloud hangs over the fields, and the lake shows dull as pewter between the gateposts.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  The ruts are deep in brown water, and the mud stops in a neat line where the gravel begins.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The ground is still soft from the last rain, and the thatch has dried in patches.
+*return
+
+*comment ── LAYER 3: STREET ── Current village activity. The daytime line follows the season's work and wages; the rotating vignette follows the clock.
+*label oc_street
+*temp oc_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*if (street_life = "empty")
+  Every door is shut and the green is deserted.
+  *return
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *if (oc_vignette <= 2)
+    A dog barks twice behind one of the cottages and is told to shut up.
+  *elseif (oc_vignette <= 4)
+    A man crosses the green with a covered lantern and lets himself in at a cottage door.
+  *else
+    The well rope knocks softly against its post, and nobody is about.
+  *return
+*if (time_period = "Dusk")
+  *if (current_season = "Summer")
+    Tired people in clean aprons and borrowed livery come up the drive in twos and threes, some with their shoes in their hands. Another group in fresh aprons is on its way down.
+  *elseif (current_season = "Winter")
+    Smoke thickens over the thatch, and the last few people outside hurry in with armfuls of firewood.
+  *else
+    Field hands come in along the cart tracks with their tools on their shoulders, and doors open and close around the green.
+  *return
+*if (weather_wet)
+  A few people hurry between the cottages with sacking over their heads. Nobody stops to talk.
+  *return
+*if (day_of_week = "Hallowday")
+  Nobody is working the fields. Families sit out on their doorsteps, and children have the green to themselves.
+  *return
+*if (current_season = "Spring")
+  A woman with a good cloak and a list is standing by the well, pointing at people. The ones she picks go down the drive to work. The rest pretend they were only drawing water.
+*elseif (current_season = "Summer")
+  Handcarts go down the drive loaded with eggs, bread and fish, and come back empty. Two women by the well are complaining about what a loaf costs now.
+*elseif (current_season = "Autumn")
+  Threshing thumps out of the barns. Carts of grain stand along the tracks, and more people are walking up the drive with their bundles than down it.
+*else
+  Men sit mending baskets in the doorways, well wrapped, with the look of people who have already mended all the baskets.
+*if (oc_vignette = 1)
+  A boy leads a cow around the edge of the green, taking care to stop it short of the gravel.
+*elseif (oc_vignette = 2)
+  A girl goes by with a pole of split fish over her shoulder, bound for a smoking shed behind the cottages.
+*elseif (oc_vignette = 3)
+  An old man on a ladder pushes fresh straw into a hole in his roof.
+*elseif (oc_vignette = 4)
+  Hens scatter out of the ruts ahead of a cart, then stroll straight back.
+*elseif (oc_vignette = 5)
+  Two neighbors argue over a fence that leans into both their gardens.
+*else
+  A woman fills two buckets at the well and carries them off without spilling a drop.
+*return

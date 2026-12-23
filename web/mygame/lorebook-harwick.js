@@ -510,6 +510,26 @@
     },
 
     {
+      id: "oatcroft", category: "places", title: "Oatcroft",
+      sub: "A grain and fishing village with a row of noble summer villas on Azure Lake",
+      tags: ["Oatcroft", "Western Vale"],
+      aliases: ["Oatcroft", "The Lakefront", "villas"],
+      link: ["Oatcroft"],
+      unlock: function (s) { return truthy(s.oc_seen) || truthy(s.oc_arrival_seen); },
+      body: function (s) {
+        var out = [
+          "A village of thatched cottages around a rough green, with grain fields on one side, a dark wood on the other and Azure Lake behind. Two carved stone gateposts mark where the cart ruts end and a gravel drive runs down to the water."
+        ];
+        if (truthy(s.oc_lakefront_seen)) out.push("The Lakefront is a row of pale stone villas with columns, lawns, boathouses and iron railings. The village fishermen share the single plank landing at the near end. Old mooring posts run on from it, under the first railing and across the lawn.");
+        if (truthy(s.oc_lf_asked_villas)) out.push("The largest villa is the Countess's summer house, and she holds the village directly. Families who want her favor take the houses beside it. They come in summer, some stay for the boar hunting in autumn, and the villas are shut up for the winter.");
+        if (truthy(s.oc_lf_asked_shore)) out.push("The village once had four landings. Each new villa's papers said the shore went with the land.");
+        if (truthy(s.oc_lf_asked_village)) out.push("Villagers who work in the villas earn well in summer and nothing in winter. The villas pay double for bread without asking, so double is what everyone pays.");
+        return out;
+      },
+      see: ["western_vale", "house_gault", "caldby", "millstow"]
+    },
+
+    {
       id: "colm_wetherby", category: "people", title: "Colm Wetherby",
       sub: "Village head of Caldby",
       role: "Village Head, The Gathering Hall (Caldby)",

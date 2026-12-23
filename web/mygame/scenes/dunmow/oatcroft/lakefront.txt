@@ -1,0 +1,299 @@
+*comment ====================================================================================
+*comment THE LAKEFRONT (Oatcroft): the row of noble summer villas on Azure Lake, the Countess's summer house among them, and the last boat landing the village still has.
+*comment The place that changes most with the seasons: spring opens the villas, summer fills them, autumn packs them up after the hunting, winter shutters them.
+*comment Open at every hour; shut only while dangerous weather has emptied the shore (hours helper: oatcroft.txt oc_lakefront_hours).
+*comment Unnamed villager: the net-mender, a wiry human woman of about seventy, cropped white hair, nose broken long ago; at the landing Morning to Afternoon in fair weather, never on the rest day.
+*comment Backdrop: generic_manor_grounds (scenery.js SCENE_PLACES), a stand-in until Oatcroft_Lakefront_Day/_Night.png exists; ambience: "village" with small_waves_river.
+*comment ====================================================================================
+
+*label oc_lf
+*set minutes_to_pass 5
+*set time_advance_call_id "oc_lf_walk_1"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+*gosub_scene dunmow/oatcroft/oatcroft oc_lakefront_hours
+*if (not(oc_ok_lakefront))
+  *goto oc_lf_closed
+*temp lf_first false
+*if (not(oc_lakefront_seen))
+  *set lf_first true
+*set oc_lakefront_seen true
+
+[b]◈ THE LAKEFRONT[/b]
+*line_break
+*gosub lf_place
+*gosub lf_sky
+*gosub lf_villas
+*gosub lf_street
+
+*label oc_lf_menu
+*temp lf_key (current_season & calendar_year)
+*comment Daylight working hours in fair weather on a working day: the net-mender is out, and the villa walk has something to show.
+*temp lf_fair false
+*if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *if ((not(weather_wet)) and ((not(day_of_week = "Hallowday")) and (not(weather_visibility = "poor"))))
+    *set lf_fair true
+*temp lf_talk_left ((not(oc_lf_asked_shore)) or ((not(oc_lf_asked_villas)) or (not(oc_lf_asked_village))))
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The lake gives fresh water, and the fishing rod works off the landing (equipment.txt fish_cast).
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*set fish_ok_page page_id
+*set fish_here "lake"
+*choice
+  *if ((lf_fair) and (lf_talk_left))
+    # Talk to the old woman mending nets on the landing.
+      *goto oc_lf_talk
+  *if ((lf_fair) and (not(oc_lf_walk_key = lf_key)))
+    # Walk the length of the villas and back. [~15 min]
+      *goto oc_lf_stroll
+  # Walk back up the drive to the village.
+    *goto_scene dunmow/oatcroft/oatcroft oc_return
+
+*label oc_lf_closed
+[b]◈ THE LAKEFRONT[/b]
+*line_break
+You get as far as the bottom of the drive. Waves are breaking over the gravel walk and throwing spray against the villa railings, and the fishing skiffs have been dragged up and tied down. You turn back.
+
+*goto_scene dunmow/oatcroft/oatcroft oc_return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once.
+*label lf_place
+*if (lf_first)
+  The drive ends at a broad gravel walk along the shore of Azure Lake. Pale stone villas stand in a row behind it, with columns, long windows and clipped green hedges, and a carved fountain wide enough to bathe a horse in. Each villa has its own lawn down to the water, its own boathouse, and its own iron railing to show where the neighbors stop. The largest, in the middle, has a tall flagpole on its roof.
+
+  At the near end is what's left for everybody else: one plank landing, half a dozen fishing skiffs, and nets hung on poles. A line of old mooring posts leads away from it along the shore. The posts go straight under the first railing and carry on across somebody's lawn.
+*else
+  The gravel walk runs along the lake past the row of pale villas, with their hedges, lawns and boathouses. At the near end the village skiffs crowd around their one plank landing, and the old mooring posts still march off under the railing and across the first lawn.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
+*label lf_sky
+*temp lf_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set lf_dark true
+*if (weather = "Rain")
+  Rain pocks the lake from here to the far shore and streams off the villa roofs into carved stone gutters.
+*elseif (weather = "Fog")
+  Fog lies on the water and across the lawns. You can see the first villa and the near end of the landing, and after that only grey.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow falls into the lake and vanishes. It settles evenly on the hedges, the railings and the upturned skiffs.
+*elseif (weather = "Clear")
+  *if (lf_dark)
+    Stars show in the lake as clearly as in the sky, broken up wherever a ripple crosses them.
+  *elseif (time_period = "Dusk")
+    The lake has turned copper, and the pale house fronts have turned with it.
+  *else
+    The lake is blue and wide, and light off the water moves on the undersides of the porches.
+*else
+  *if (lf_dark)
+    There is no moon to see by. The lake is a black space with small waves at the edge of it.
+  *else
+    The sky is low and grey, and the lake matches it all the way out.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  The lake is high, and water stands on the lower lawns.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The gravel is dark and damp underfoot.
+*return
+
+*comment ── THE VILLAS THIS SEASON ── What the row looks like now. Skipped when nobody could see along it.
+*label lf_villas
+*if (weather_visibility = "poor")
+  *return
+*if (current_season = "Spring")
+  *if (lf_dark)
+    Lamps show in two or three of the villas. The rest are dark, and the night air smells of new paint.
+  *else
+    The villas are waking up. Shutters lean in stacks against the walls, half the railings have fresh paint on them, and squares of new turf show bright green on the lawns.
+*elseif (current_season = "Summer")
+  *if (lf_dark)
+    Lanterns hang in strings along the private landings, and light spills from the long windows across the lawns.
+  *else
+    Every villa is open. Striped awnings shade the porches, painted pleasure boats are tied up at every private landing, and a blue flag with a golden horse flies over the largest house.
+*elseif (current_season = "Autumn")
+  *if (lf_dark)
+    Half the villas are dark. In the others a few windows are lit, and you can see bare walls where the pictures have come down.
+  *else
+    About half the villas are already shuttered. Travelling trunks are piled on the steps of the rest, and most of the pleasure boats have gone into the boathouses for the year.
+*else
+  *if (lf_dark)
+    The whole row is dark, apart from one small window at the back of one house.
+  *else
+    The villas are shut from one end to the other. Boards cover the long windows, the fountain is tied up in canvas, and the flagpole on the largest house is bare. You count two chimneys with smoke coming out of them.
+*return
+
+*comment ── LAYER 3: STREET ── Who is about, by season and hour.
+*label lf_street
+*temp lf_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*if (lf_dark)
+  *if ((current_season = "Summer") and ((time_period = "Night") and (not(weather_wet))))
+    *if (lf_vignette <= 2)
+      Somebody is playing a fiddle badly behind one of the hedges, and a great many people are laughing about it.
+    *else
+      A rowing boat drifts offshore with a lantern in the bow and two people in it who aren't rowing.
+  *elseif (lf_vignette <= 2)
+    The skiffs bump gently against the landing. You have the shore to yourself.
+  *else
+    Something splashes among the skiffs, a fish or a rat, and then it's quiet again.
+  *return
+*if (weather_wet)
+  *if (current_season = "Summer")
+    A footman runs from a porch to a waiting carriage with a canopy held over nobody, gets there, and runs back for whoever it was meant for.
+  *else
+    There's nobody on the walk. A few villagers are down at the landing, bailing out the skiffs.
+  *return
+*if (time_period = "Dusk")
+  *if (current_season = "Summer")
+    Couples in fine clothes stroll the gravel to be looked at. The fishermen coming in with their catch go around them by way of the mud.
+  *else
+    The last skiffs come in to the landing, and their crews lift out the baskets without much talk.
+  *return
+*if (day_of_week = "Hallowday")
+  *if (current_season = "Summer")
+    The skiffs are all tied up for the rest day. The villa guests are out on their lawns, where it's hard to tell the difference.
+  *else
+    The skiffs are all tied up for the rest day, and a few children are fishing off the end of the landing.
+  *return
+*comment The net-mender is on the landing in fair daylight on a working day (the menu's lf_fair); fog hides everything but the landing itself.
+*if (weather_visibility = "poor")
+  Voices carry from skiffs you can't see. Somewhere out on the water a man is calling, and somebody on the landing bangs a pot so he can find his way in.
+  *return
+*if (current_season = "Spring")
+  *if (lf_vignette = 1)
+    Four men carry a stone lion across a lawn, set it down, and are told to carry it back.
+  *elseif (lf_vignette = 2)
+    A gardener is planting flowers in a row so straight that he has a string to follow.
+  *elseif (lf_vignette = 3)
+    Two workmen dig post holes for a longer railing. A fisherman stands and watches every shovelful.
+  *else
+    Girls from the village lean out of upstairs windows, beating a winter's dust out of the carpets.
+*elseif (current_season = "Summer")
+  *if (lf_vignette = 1)
+    Guests lie about on the lawns in linen and silk. A boy in livery walks among them with a tray of cherries.
+  *elseif (lf_vignette = 2)
+    Two rowers from the village take a party of six out on the lake. The six agree that rowing is very restful.
+  *elseif (lf_vignette = 3)
+    A small white dog has got off its ribbon. Three servants are chasing it around the fountain.
+  *else
+    A lady under a parasol asks a fisherman to move his skiff, because it's in her view. He moves it.
+*elseif (current_season = "Autumn")
+  *if (lf_vignette = 1)
+    Riders in mud to the thigh come back along the walk with a boar slung between two poles. The men carrying the poles are on foot.
+  *elseif (lf_vignette = 2)
+    Servants load a wagon with rolled carpets while a housekeeper counts them aloud.
+  *elseif (lf_vignette = 3)
+    A line of village people waits at a kitchen gate. They go in one at a time and come out looking at the coins in their hands.
+  *else
+    Men haul a painted pleasure boat up the slip into its boathouse and pull the doors shut on it.
+*else
+  *if (lf_vignette = 1)
+    A caretaker with a ring of keys walks along the row, tries each front door, and moves on to the next.
+  *elseif (lf_vignette = 2)
+    Two fishermen come in with a single basket between them, and it isn't heavy.
+  *elseif (lf_vignette = 3)
+    A heron stands on the end of the best private landing as if it has paid for it.
+  *else
+    Children from the village are sliding down the balustrade of an empty villa, with one posted at the corner to watch for the caretaker.
+*if (day_of_week = "Hallowday")
+  *return
+*if (not(((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+  *return
+*if ((not(oc_lf_asked_shore)) or ((not(oc_lf_asked_villas)) or (not(oc_lf_asked_village))))
+
+  *if (not(oc_lf_met_mender))
+    On the village landing an old woman sits on an upturned basket with a net across her knees. She is thin and wiry, about seventy, with cropped white hair and a nose that was broken a long time ago. She works the cord without looking at it, which leaves her free to look at you.
+  *else
+    The old woman is on her upturned basket at the village landing, with another net across her knees.
+*return
+
+*comment ── THE NET-MENDER ── Three one-time topics; the talk menu follows each answer, and the lakefront menu follows the talk.
+*label oc_lf_talk
+*if (not(oc_lf_met_mender))
+  *set oc_lf_met_mender true
+  You walk out along the landing. "Is that a day's work," you say, nodding at the net, "or a year's?"
+
+  "Depends how many pleasure boats go through it," she says. "They cut across the nets because it's quicker. Then they send a boy down to say sorry." She hooks a foot around a second basket and pushes it toward you. "Sit, if you're stopping. The villa people don't come out this far. It smells of fish."
+
+  "I've smelled worse on people who paid for it," you say, and sit.
+*else
+  You take the spare basket again. The old woman shifts the net along her knees to make room for your feet.
+*label oc_lf_talk_menu
+*if ((oc_lf_asked_shore) and ((oc_lf_asked_villas) and (oc_lf_asked_village)))
+  She bites off the end of the cord and pulls the next torn stretch into her lap. "That's all my talk used up," she says. "Go and look at the pretty houses. Looking's free."
+
+  *goto oc_lf_menu
+*choice
+  *if (not(oc_lf_asked_shore))
+    # "Somebody's built a lawn on top of your landing."
+      *set oc_lf_asked_shore true
+      "Either those posts are lost," you say, looking along the shore, "or somebody's built a lawn on top of your landing."
+
+      "Four landings, we had, when I was a girl. My father tied up at that post there, by the rose bush." She points with the netting needle. "A house goes up, the railing goes up, and there's always a paper that says the shore went with the land. Nobody took it off us. That's what they tell you. It was just never ours."
+
+      "Handy, finding that out after the roses go in."
+
+      "Isn't it?" She pulls a knot tight. "So now it's six skiffs at one landing. If you're last in, you stand in the lake and wait."
+
+      *goto oc_lf_talk_menu
+  *if (not(oc_lf_asked_villas))
+    # "Who needs a house that size next to a lake?"
+      *set oc_lf_asked_villas true
+      "Who needs a house that size next to a lake?" you ask. "You could lose a cousin in there."
+
+      "They do. They bring forty and go home with thirty-nine." She doesn't smile, but it's close. "The big one with the flagpole is the Countess's. She has the village as well, so there's no lord in between to complain to. She comes across from Dunmow by boat in summer, and everybody who wants something from her takes a house along the row. That's all it is, that row. It's a queue with columns."
+
+      "And when she goes home?"
+
+      "They remember they've got homes too. There's some boar hunting in the autumn, then up go the shutters. You could walk from one end to the other in winter and meet a cat."
+
+      *goto oc_lf_talk_menu
+  *if (not(oc_lf_asked_village))
+    # "All that money must be good for the village, at least."
+      *set oc_lf_asked_village true
+      "All that money must be good for the village, at least," you say. "Some of it has to fall off the table."
+
+      "Ask my granddaughter and she'll say yes. She cooks for one of the houses. She makes more in a summer than her father gets for a harvest, and she's got shoes for every day of the week." The needle goes in and out. "Ask her father and he'll tell you what bread costs in a village that grows the grain. The houses pay double without asking, so double's the price."
+
+      "Then who's right?"
+
+      "In summer, she is. Come winter there's no wages, the bread's still dear, and she's sat at his table eating it." She shrugs. "They don't talk about it at supper anymore. I put a stop to that."
+
+      *goto oc_lf_talk_menu
+  # Leave her to her net.
+    "I'll let you get on," you say, and get up off the basket.
+
+    She lifts the needle an inch by way of goodbye.
+
+    *goto oc_lf_menu
+
+*comment ── THE WALK ALONG THE VILLAS ── Once a season (oc_lf_walk_key), in fair daylight. Fixed text for the season.
+*label oc_lf_stroll
+*set oc_lf_walk_key (current_season & calendar_year)
+*set minutes_to_pass 15
+*set time_advance_call_id "oc_lf_stroll_1"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+*if (current_season = "Spring")
+  You follow the gravel along the front of the villas. Every door is propped open, and the houses are being aired like bedding. Through the windows you see chairs coming out from under sheets, and a chandelier being lowered on its chain so a girl can wash it, one glass drop at a time.
+
+  Farther along, a steward and a fisherman are arguing over a stake with a rag tied to it. The steward has a drawing of where the new railing goes. The fisherman has a skiff, which is sitting on the wrong side of it. "It's only six more yards," the steward says. "It was only six yards last year," says the fisherman.
+
+  You leave them to it. By the time you come back the skiff has been moved, and so has the stake. It's hard to say which of them is pleased.
+*elseif (current_season = "Summer")
+  You stroll the length of the row with your chin up, which turns out to be all the invitation you need. A garden party is going on behind one of the hedges. There are musicians, a table of ices in a tub of straw, and a whole roast swan with its feathers put back on. It looks surprised about it.
+
+  "The lake is so much more *honest* than the city," a man in yellow silk is telling his friends. A village girl holding a tray stands at his elbow and studies the grass.
+
+  At the far end the music fades. Behind the last villa's kitchen, a cook is scraping plates into a pail, and three small children are waiting politely for him to finish.
+*elseif (current_season = "Autumn")
+  You walk down the row past open doors and echoing rooms. In one hall a boar hangs by its back feet over a tin bath, waiting for somebody to decide who gets the head. In the next, two footmen are wrapping wine glasses in straw. They have been told how many there were, and they're not happy about it.
+
+  Outside the kitchen of the third villa, a woman from the village is folding her apron. "Same time next year," the housekeeper tells her. "If they come."
+
+  "If they come," the woman agrees. She hands the apron back, since it belongs to the house, and walks off toward the drive in the cold with her arms wrapped around herself.
+*else
+  You have the gravel to yourself. Without the people, the villas look like scenery left behind by a troupe of actors. Dead leaves have blown up against the front doors. Through a gap between two boards you can make out a dining table under a sheet, long enough to seat thirty.
+
+  Halfway along, a caretaker comes around a corner with a dog and a stick. He takes a good look at you, and you take a good look at the fountain. "Admiring the houses," you tell him.
+
+  "They look better in summer," he says. He waits, with the dog, until you've started back.
+
+*goto oc_lf_menu

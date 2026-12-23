@@ -116,6 +116,9 @@ const expectedScenes = [
   // Caldby
   { file: 'web/mygame/scenes/harwick/caldby/caldby.txt', label: 'Caldby hill-runnel trough' },
   { file: 'web/mygame/scenes/harwick/caldby/bellwether.txt', label: 'The Bellwether counter, yard & room' },
+  // Oatcroft
+  { file: 'web/mygame/scenes/dunmow/oatcroft/oatcroft.txt', label: 'Oatcroft green well' },
+  { file: 'web/mygame/scenes/dunmow/oatcroft/lakefront.txt', label: 'Oatcroft lakefront shore' },
   // Longshade Forest
   { file: 'web/mygame/scenes/longshade/longshade_forest.txt', label: 'Longshade Hidden Spring & Clear Pool' }
 ];

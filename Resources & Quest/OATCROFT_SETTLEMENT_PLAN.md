@@ -1,0 +1,38 @@
+# Oatcroft: settlement plan
+
+Agreed with the designer on 2026-12-23. Tile `oc`, prefix `oc_`, scenes in `web/mygame/scenes/dunmow/oatcroft/`, variables in `startup_parts/96_oatcroft.txt`.
+
+## The idea
+
+A grain and fishing village of 600 on the southwestern shore of Azure Lake, held by the Countess herself. Noble families have summer villas along the lakefront, with the Countess's summer house among them. The gap between the villas and the village is the widest in the Vale. The nobles are seasonal guests, not residents, so the population stays at 600.
+
+- **Villagers are divided.** Some earn more in a summer at the villas than from a harvest. Others have lost their boat landings to villa railings and pay summer prices for their own bread. This is about money and shoreline, so it stays apart from Broadmead (paper against custom).
+- **It changes with `current_season`.** The game starts on the 14th of Scorpio, so most players first see it in autumn. Autumn and winter must be as good as summer.
+
+| Season | Villas | Village |
+| --- | --- | --- |
+| Spring | Shutters down, repairs, railings extended | Hiring, arguments over the shore |
+| Summer | Full, the Countess's flag up | Wages good, food dear |
+| Autumn | Boar hunting, then packing up | Threshing, workers paid off |
+| Winter | Shuttered, a caretaker or two | No wages, little work |
+
+## Places
+
+| Place | State | Notes |
+| --- | --- | --- |
+| Hub | Built | `oatcroft.txt` |
+| The Lakefront | Built | `lakefront.txt`: full text for each season, a walk along the villas once a season, the unnamed net-mender, fishing |
+| Lakeside inn | To build | Expensive; half shut and cheaper in winter. Full text for each season |
+| Fishermen's alehouse | To build | Cheap, open all year, where people talk |
+| Village head's hall | To build | Notice board, complaints about the shore |
+| Market | To build | Grain and fish all year, luxury buyers in summer |
+
+Seasonal changes in the last three are a few lines each. The sidebar Town card (`tools/gen_city_settlements.js`) needs the hall's notice board and the inn, so it is registered when both exist.
+
+## The main story, built last
+
+Smuggling. The villas want untaxed wine and silk, the fishermen need winter money, and shuttered boathouses are ideal for hiding goods. It picks up from *Tar and Teeth* in Millstow (`ml_tt_sabine_alive`, the lanterns toward the Oatcroft reeds).
+
+## Pictures
+
+Made with ElevenLabs on 2026-12-23 and approved by the designer: `Oatcroft_Day/_Night` (hub and map tile) and `Oatcroft_Lakefront_Day/_Night`. The night pictures show the villas dark, apart from one small lit window on the lakefront, because one picture serves every season. The text describes the summer lanterns.
