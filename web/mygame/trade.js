@@ -131,7 +131,7 @@
       var a = (g.sells !== false && num(mk.st.stock[id]) > 0) ? ladderOf(mk, "buy", id, 0, 1)[0] : undefined, b = g.buys !== false ? ladderOf(mk, "sell", id, 0, 1)[0] : undefined;
       p[id] = [a === undefined ? null : Math.round(a * 10), b === undefined ? null : Math.round(b * 10)];
     });
-    TB().markVisit(seen, trade.key, today(), p);
+    TB().markVisit(seen, trade.key, today(), p); TB().dropWord(s, trade.key);
     s.trade_seen = serializeSeen(seen);
   }
   // The markets the player stood in most recently before this one (the newest first), or, with heard, the ones they heard of.
@@ -891,6 +891,14 @@
     });
     newsKey = key; newsAll = out;
     return out;
+  };
+  // The rumors still going round about each tile's market, { tile: [{ text, age }] } (tradebook.js wordOnMap), kept the same way.
+  var wordKey = null, wordAll = {};
+  TP.mapWord = function () {
+    var s = statsNow(); if (!TB() || !s.trade_word) return {};
+    var key = [today(), s.trade_word, s.world_seed].join("~");
+    if (key !== wordKey) { wordAll = TB().wordOnMap(s); wordKey = key; }
+    return wordAll;
   };
   TP.townNews = function (tile) { return TP.mapNews()[tile] || []; };
   TP.open = open;

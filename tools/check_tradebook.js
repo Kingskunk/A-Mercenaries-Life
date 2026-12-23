@@ -101,4 +101,18 @@ ok(TB.ageFor(0) === 3 && TB.ageFor(1) === 2 && TB.ageFor(4) === 2 && TB.ageFor(5
   ok(TB.townNews(o, def.pv_market.tile, 10, {}, w).length === 0, "a market the player has no word of says nothing");
   ok(TB.townNews({ tm_market: o.tm_market }, tile, 10, {}, w)[0].hauls.length === 0, "with one market known there is nowhere to haul to");
 }
+// word on the street: saved by market and day, worked out again as the same line, gone when old or seen
+{
+  const st = { campaign_day: 40, world_seed: 4242, trade_word: "" }; let day = 40; while (!TB.tidbit("tm_market", day, st)) day--;
+  let quiet = 40; while (TB.tidbit("tm_market", quiet, st)) quiet--;
+  TB.noteWord(st, "tm_market", quiet); ok(st.trade_word === "", "a market with nothing to say leaves no word");
+  st.campaign_day = day; TB.noteWord(st, "tm_market", day); ok(st.trade_word === "tm_market@" + day, "word is a market and a day");
+  TB.noteWord(st, "tm_market", day - 1); ok(st.trade_word === "tm_market@" + day, "older news never replaces newer");
+  const tile = global.MARKET_DEFS.tm_market.tile;
+  st.campaign_day = day + 3; let m = TB.wordOnMap(st); ok(m[tile].length === 1 && m[tile][0].age === 3 && m[tile][0].text === TB.tidbit("tm_market", day, st), "the map tells the same line, three days old");
+  st.campaign_day = day + 30; ok(TB.wordOnMap(st)[tile], "still told at thirty days"); st.campaign_day = day + 31; ok(!TB.wordOnMap(st)[tile], "forgotten after that");
+  st.campaign_day = day + 1; TB.dropWord(st, "tm_market"); ok(st.trade_word === "", "standing in the market ends the word of it");
+  let said = 0; for (let d = 1; d < 200 && !said; d++) { const s2 = { campaign_day: d, world_seed: 4242, trade_seen: "", trade_word: "", rumor_key: "barley_farm", rumor_margin: 6, rumor_nat20: false }; TB.scriptRun(s2); ok((s2.rumor_tidbit !== "") === (s2.trade_word !== ""), "a rumor with news is noted, one without is not"); if (s2.rumor_tidbit) { said = 1; ok(Object.values(TB.wordOnMap(s2))[0][0].text === s2.rumor_tidbit, "and the map repeats what was heard"); } }
+  ok(said, "a rumor with news was found");
+}
 console.log("tradebook: " + n + " checks passed");

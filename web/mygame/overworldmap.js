@@ -38,7 +38,7 @@
   var FAR_W = 1500;         // past this width the names of tiles you are not on or selecting are hidden
   var selected = null;      // the tile whose card is showing (null: the tile the player stands on)
   var selectedFeature = null;   // the drawn feature (a mountain range) whose card is showing, instead of a tile's; null for none
-  var cardTab = "place";    // "place" (default: geography & known places) or "contracts" (deliveries/turn-ins on current tile)
+  var cardTab = "place";    // "place" (default: geography & known places) "trade" (what the player knows of its market) or "contracts" (deliveries/turn-ins), on the current tile
   var expanded = false;     // full-viewport expanded map mode (toggled by the corner Expand button; Escape closes)
   var lastPos = null;       // where the player stood when the view was last placed: a move to a new tile clears the selection and recentres
   var lastSig = "";
@@ -505,7 +505,7 @@
     // the price tags last, so no name or token covers one
     Object.keys(tags).forEach(function (id) {
       var t = tags[id], n = OW.nodes[id], pp = P(n), w = tagWidth(t), top = pp.y - tokenSize(n) - 33;
-      out += "<g class=\"ow-tag " + t.cls + (t.heard ? " ow-tag-heard" : "") + "\" opacity=\"" + t.fade.toFixed(2) + "\"><rect x=\"" + (pp.x - w / 2) + "\" y=\"" + top + "\" width=\"" + w + "\" height=\"22\" rx=\"4\"/><text x=\"" + pp.x + "\" y=\"" + (top + 16) + "\" text-anchor=\"middle\">" + esc(t.text) + "</text></g>";
+      out += "<g class=\"ow-tag " + t.cls + (t.heard ? " ow-tag-heard" : "") + "\" opacity=\"" + t.fade.toFixed(2) + "\"><rect x=\"" + (pp.x - w / 2) + "\" y=\"" + top + "\" width=\"" + w + "\" height=\"22\" rx=\"4\"/><text x=\"" + pp.x + "\" y=\"" + (top + 16) + "\" text-anchor=\"middle\">" + (t.word ? "<tspan class=\"ow-tag-word\">!</tspan>" + (t.text ? " " : "") : "") + esc(t.text) + "</text></g>";
     });
     return "<svg class=\"ow-svg\" role=\"img\" aria-label=\"Map of the road\"><defs>" + defs + "</defs>" + out + "</svg>";
   }
@@ -528,36 +528,45 @@
   // how old the news is. A tag fades as its news ages, and has a broken edge when the prices were only heard. Two markets on one tile: the better.
   function tradeTags() {
     var all = (tradeOn && window.TradePanel && window.TradePanel.mapNews) ? window.TradePanel.mapNews() : {}, out = {};
+    var word = tradeOn ? tradeWord() : {};
     Object.keys(all).forEach(function (id) {
       if (!OW.nodes[id] || !all[id].length) return;
       var m = all[id].slice().sort(function (a, b) { return b.profit - a.profit || a.age - b.age; })[0];
       out[id] = { text: m.profit > 0 ? m.profitText : (m.age === 0 ? "today" : m.age + "d ago"), cls: m.profit > 0 ? "ow-tag-up" : "ow-tag-age", heard: m.heard, age: m.age, fade: Math.max(0.5, 1 - m.age / 40) };
     });
+    // news of a town puts a "!" in its tag, or stands alone when its prices have been forgotten
+    Object.keys(word).forEach(function (id) {
+      if (!OW.nodes[id]) return;
+      if (!out[id]) out[id] = { text: "", cls: "ow-tag-age", heard: true, age: word[id][0].age, fade: Math.max(0.5, 1 - word[id][0].age / 40) };
+      out[id].word = true;
+    });
     return out;
   }
-  function tagWidth(t) { return t.text.length * 7.6 + 14; }
+  function tradeWord() { return (window.TradePanel && window.TradePanel.mapWord) ? window.TradePanel.mapWord() : {}; }
+  function tagWidth(t) { return (t.text.length + (t.word ? (t.text ? 2 : 1) : 0)) * 7.6 + 14; }
 
-  // THE TRADE TAB (2026-12-23) on the card of a tile the player is weighing a trip to: what they bought that is worth selling there, what is worth buying there, and what else of theirs it buys
-  // (trade.js townNews). The tab is there only for a tile they have price news of, and stays picked from one town to the next so towns can be compared.
+  // THE TRADE TAB (2026-12-23) on the card of a market tile, the one they stand on or one they might travel to: what they bought that is worth selling there, what is worth buying there, and what else of theirs it buys
+  // (trade.js townNews). The tab is there only for a tile they have news of.
   var tradeTab = false, SELL_ROWS = 8, HAUL_ROWS = 8, ALSO_ROWS = 6;
   function tradeNews(id) { return (window.TradePanel && window.TradePanel.townNews) ? window.TradePanel.townNews(id) : []; }
-  function tradeLines(news) {
+  function ago(d) { return d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; }
+  function tradeLines(news, word) {
     function row(name, val) { return "<div class=\"ow-card-line ow-trade-row\"><span>" + name + "</span><span>" + val + "</span></div>"; }
     function sub(text) { return "<div class=\"ow-card-line ow-trade-sub\">" + text + "</div>"; }
     function part(title, list, max, fn, none) {
       if (!list.length && !none) return "";
       return "<div class=\"ow-card-line ow-known-title\">" + title + "</div>" + (list.length ? list.slice(0, max).map(fn).join("") + (list.length > max ? sub("and " + (list.length - max) + " more") : "") : sub(none));
     }
-    return news.map(function (m) {
-      var when = m.age === 0 ? "today" : m.age === 1 ? "yesterday" : m.age + " days ago";
-      return "<div class=\"ow-trade\">" + sub((news.length > 1 ? esc(m.place) + ": prices " : "Prices ") + (m.heard ? "heard " : "seen ") + when) +
+    return (word.length ? "<div class=\"ow-trade\"><div class=\"ow-card-line ow-known-title\">Word on the street</div>" + word.map(function (w) { return "<div class=\"ow-card-line\">" + esc(w.text) + " <i>heard " + ago(w.age) + "</i></div>"; }).join("") + "</div>" : "") + news.map(function (m) {
+      return "<div class=\"ow-trade\">" + sub((news.length > 1 ? esc(m.place) + ": prices " : "Prices ") + (m.heard ? "heard " : "seen ") + ago(m.age)) +
         part("Worth selling", m.sells, SELL_ROWS, function (c) { return row(esc(c.title) + " &times;" + c.n + (c.n < c.have ? " of " + c.have : ""), "<i>" + c.bid + " each</i> <b class=\"ow-up\">" + c.gain + "</b>"); }, "Nothing you bought.") +
         part("Worth buying", m.hauls, HAUL_ROWS, function (x) { return row(esc(x.title) + " <b>" + x.ask + "</b>", "<b class=\"ow-up\">" + x.bid + "</b> <i>at " + esc(x.place) + "</i>"); }, "Nothing you know a better price for.") +
         part("Also buys", m.also, ALSO_ROWS, function (c) { return row(esc(c.title) + (c.q > 1 ? " &times;" + c.q : ""), "<b>" + c.bid + "</b>"); }) + "</div>";
     }).join("");
   }
   // The one line the Place tab gives it: the best of the tile's markets.
-  function tradeSummary(news) {
+  function tradeSummary(news, word) {
+    if (!news.length) return "<div class=\"ow-card-line\"><b>Trade:</b> word heard " + (word[0].age === 0 ? "today" : word[0].age + "d ago") + ".</div>";
     var m = news.slice().sort(function (a, b) { return b.profit - a.profit || a.age - b.age; })[0];
     return "<div class=\"ow-card-line\"><b>Trade:</b> " + (m.profit > 0 ? "about " + m.profitText + ", " : "prices ") + (m.heard ? "heard " : "seen ") + (m.age === 0 ? "today" : m.age + "d ago") + ".</div>";
   }
@@ -568,14 +577,22 @@
     var hkN = 0;
     function hk() { hkN++; return hkN <= 9 ? "<span class=\"ow-hk\" aria-hidden=\"true\">" + hkN + "</span>" : ""; }
     var delivers = (show === here && opts.deliver && opts.deliver.length) ? opts.deliver : [];
-    var tab = (delivers.length && cardTab === "contracts") ? "contracts" : "place";
+    // Trade: on the tile the player stands on, and on one they can travel to, when they have news of its market. Where they stand the card opens on Place each time (cardTab), so its numbered
+    // actions are there on arrival; on other tiles the Trade tab stays picked (tradeTab), so towns can be compared.
+    var news = (show === here || (OW.isOpen(show) && OW.route(here, show).ok)) ? tradeNews(show) : null;
+    var word = news ? (tradeWord()[show] || []) : [], trades = !!news && news.length + word.length > 0;
+    var tab = "place";
+    if (show === here) { if ((cardTab === "contracts" && delivers.length) || (cardTab === "trade" && trades)) tab = cardTab; }
+    else if (trades && tradeTab) tab = "trade";
     html += "<div class=\"ow-card-head\"><i class=\"ow-key ow-k-" + esc(n.kind) + "\"></i><b>" + esc(n.name) + "</b></div>";
     html += "<div class=\"ow-card-sub\">" + esc((KIND_NAME[n.kind] || n.kind) + (n.also && KIND_NAME[n.also] ? " and " + KIND_NAME[n.also].toLowerCase() : "")) + " &middot; " + esc((OW.territories[n.territory] || {}).name || "") + "</div>";
-    if (delivers.length) {
-      html += "<div class=\"ow-tabs\" role=\"tablist\">" +
-        "<button type=\"button\" role=\"tab\" class=\"ow-tab" + (tab === "place" ? " active" : "") + "\" aria-selected=\"" + (tab === "place") + "\" data-ow-act=\"tab-place\">Place</button>" +
-        "<button type=\"button\" role=\"tab\" class=\"ow-tab ow-tab-contracts" + (tab === "contracts" ? " active" : "") + "\" aria-selected=\"" + (tab === "contracts") + "\" data-ow-act=\"tab-contracts\">Contracts <span class=\"ow-tab-badge\">" + delivers.length + "</span></button>" +
-        "</div>";
+    var tabs = [["place", "Place"]];
+    if (trades) tabs.push(["trade", "Trade"]);
+    if (delivers.length) tabs.push(["contracts", "Contracts <span class=\"ow-tab-badge\">" + delivers.length + "</span>"]);
+    if (tabs.length > 1) {
+      html += "<div class=\"ow-tabs\" role=\"tablist\">" + tabs.map(function (b) {
+        return "<button type=\"button\" role=\"tab\" class=\"ow-tab ow-tab-" + b[0] + (tab === b[0] ? " active" : "") + "\" aria-selected=\"" + (tab === b[0]) + "\" data-ow-act=\"tab-" + b[0] + "\">" + b[1] + "</button>";
+      }).join("") + "</div>";
     }
     if (show === here && tab === "contracts") {
       html += "<div class=\"ow-card-line ow-known-title\">Active contracts here</div>";
@@ -584,12 +601,7 @@
       });
       return html + "</div>";
     }
-    var news = (show !== here && OW.isOpen(show) && OW.route(here, show).ok) ? tradeNews(show) : [];
-    if (news.length) {
-      html += "<div class=\"ow-tabs\" role=\"tablist\">" + [["info", "Place", !tradeTab], ["trade", "Trade", tradeTab]].map(function (b) {
-        return "<button type=\"button\" role=\"tab\" class=\"ow-tab" + (b[2] ? " active" : "") + "\" aria-selected=\"" + b[2] + "\" data-ow-act=\"tab-" + b[0] + "\">" + b[1] + "</button>";
-      }).join("") + "</div>";
-    }
+    if (show === here && tab === "trade") return html + tradeLines(news, word) + "</div>";
     var head = html;   // the Trade tab carries only this, the distance, the prices and the Travel button
     html += "<p>" + esc((!OW.isOpen(show) && n.lockedInfo) ? n.lockedInfo : n.info) + "</p>";
     var cs = campStash(statsNow());
@@ -636,7 +648,7 @@
         if (plan.stuck) goButton = "<div class=\"ow-card-warn\">You carry more than twice what you can bear (" + esc(window.InventoryPanel.fmtLoad(plan.load.total)) + " of " + esc(window.InventoryPanel.fmtLoad(plan.load.capacity)) + "). Drop, stow or sell some of it before you set out.</div>";
         else goButton = "<button type=\"button\" class=\"ow-btn ow-go\" data-ow-act=\"go\">Travel to " + esc(n.name) + "</button>";
         var distance = "<div class=\"ow-card-line\"><b>" + r.miles + " miles</b>, " + esc(OW.duration(plan.minutes).replace("a day and a half", "1.5 days").replace(" and a half days", ".5 days")) + modeNote + ".</div>";
-        if (news.length && tradeTab) return head + distance + tradeLines(news) + goButton + "</div>";
+        if (tab === "trade") return head + distance + tradeLines(news, word) + goButton + "</div>";
         html += distance;
         // ground that is not road, by terrain: how far it runs and how much slower it is (a mile of it takes this many road miles' time)
         var rough = {};
@@ -653,7 +665,7 @@
             : "<div class=\"ow-card-warn\">Toll at " + esc(toll.gate) + ": " + toll.fee + "c for the " + esc(mountWords(ts).noun) + ", more than you have. The gate will turn you back.</div>";
         }
         html += "<div class=\"ow-card-line\"><b>Arrive:</b> " + esc(arrivalDate(statsNow(), plan.arrivalDayOffset) + ", " + clockText(plan.arrivalMinute)) + ".</div>";
-        if (news.length) html += tradeSummary(news);
+        if (trades) html += tradeSummary(news, word);
         if (plan.duskMiles) html += "<div class=\"ow-card-warn\">" + plan.duskMiles + " mile" + (plan.duskMiles === 1 ? "" : "s") + " at dusk: slower pace.</div>";
         if (plan.nightMiles) html += "<div class=\"ow-card-warn\">" + plan.nightMiles + " mile" + (plan.nightMiles === 1 ? "" : "s") + " in darkness: slow night pace.</div>";
         if (plan.nightStops) html += "<div class=\"ow-card-warn\">" + (nightLight(statsNow()) ? "Poor visibility: halt until daylight." : "No light: you'll halt until daylight.") + "</div>";
@@ -774,11 +786,11 @@
         if (mx < view.cx - view.w / 2 + 60 || mx > view.cx + view.w / 2 - 60 || my < view.cy - h0 / 2 + 60 || my > view.cy + h0 / 2 - 60) { view.cx = mx; view.cy = my; }
       }
     }
-    if (!(opts.deliver && opts.deliver.length)) cardTab = "place";
+    if (cardTab === "contracts" && !(opts.deliver && opts.deliver.length)) cardTab = "place";
     var sigA = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), String(s.horse_where) + ":" + String(s.horse_state) + ":" + String(s.horse_known) + ":" + String(s.mount_roster || ""), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on];
     sigA.push(JSON.stringify(tradeTags()));
     // the trade lines are only in the card, so they count toward a redraw of the card and never of the map
-    var sig = sigA.join("|") + "|" + (selected && selected !== s.ow_pos ? tradeTab + tradeLines(tradeNews(selected)) : ""), mapSig = sigA.filter(function (x, k) { return k < 3 || k > 5; }).join("|");   // 3-5 are selected, selectedFeature and cardTab
+    var sig = sigA.join("|") + "|" + tradeTab + tradeLines(tradeNews(selected || s.ow_pos), tradeWord()[selected || s.ow_pos] || []), mapSig = sigA.filter(function (x, k) { return k < 3 || k > 5; }).join("|");   // 3-5 are selected, selectedFeature and cardTab
     var el = document.getElementById(PANEL_ID);
     if (el && sig === lastSig) return;
     if (sig !== lastSig) pressed = false; // a new page of options: the old press is over
@@ -905,9 +917,10 @@
     else if (act === "direct") { var xi = Number(t.getAttribute("data-ow-i")); if (o && o.direct && o.direct[xi]) { quiet(false); press(o.direct[xi].radio); } }
     else if (act === "camp") { if (o && o.camp) { quiet(true); press(o.camp); } }
     else if (act === "deliver") { var di = Number(t.getAttribute("data-ow-i")); if (o && o.deliver && o.deliver[di]) { quiet(true); press(o.deliver[di].radio); } }
-    else if (act === "tab-place") { cardTab = "place"; scan(); }
-    else if (act === "tab-info") { tradeTab = false; scan(); }
-    else if (act === "tab-trade") { tradeTab = true; scan(); }
+    else if (act === "tab-place" || act === "tab-trade") {
+      if (selected && selected !== statsNow().ow_pos) tradeTab = act === "tab-trade"; else cardTab = act.slice(4);
+      scan();
+    }
     else if (act === "tab-contracts") { cardTab = "contracts"; scan(); }
     else if (act === "expand") { expanded = !expanded; scan(); applyView(); }
     else if (act === "dawn") { if (o && o.dawn) { quiet(true); press(o.dawn.radio); } }

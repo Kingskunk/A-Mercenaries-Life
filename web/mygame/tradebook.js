@@ -133,6 +133,25 @@
     return v ? "At " + place + ", the price of " + nm + " has come down." : "Prices for " + nm + " at " + place + " have been sliding.";
   }
 
+  /* ------------------------------------------------------------------ word on the street (2026-12-23) */
+  // stats.trade_word is "market@day;market@day": the day of the last news heard of each market. tidbit() is a pure function of the market and the day, so the line is worked out again when it is
+  // wanted and never saved. Word is dropped after WORD_DAYS, and when the player next stands in that market and sees for themselves (trade.js remember).
+  var WORD_DAYS = 30;
+  function parseWord(str) { var o = {}; String(str || "").split(";").forEach(function (x) { var m = /^([^@]+)@(-?\d+)$/.exec(x); if (m) o[m[1]] = num(m[2]); }); return o; }
+  function saveWord(stats, o) { stats.trade_word = Object.keys(o).sort().filter(function (k) { return num(stats.campaign_day) - o[k] <= WORD_DAYS; }).map(function (k) { return k + "@" + o[k]; }).join(";"); }
+  // Only a market with something to say is noted; older news of it gives way.
+  function noteWord(stats, key, day) { var o = parseWord(stats.trade_word); if (!tidbit(key, day, stats) || o[key] > day) return; o[key] = day; saveWord(stats, o); }
+  function dropWord(stats, key) { var o = parseWord(stats.trade_word); if (o[key] === undefined) return; delete o[key]; saveWord(stats, o); }
+  // What the map shows: { tile: [{ text, age }] }, the freshest first.
+  function wordOnMap(stats) {
+    var o = parseWord(stats.trade_word), D = R().MARKET_DEFS || {}, out = {};
+    Object.keys(o).sort(function (a, b) { return o[b] - o[a] || (a < b ? -1 : 1); }).forEach(function (k) {
+      var age = num(stats.campaign_day) - o[k], tile = D[k] && D[k].tile, text = tile && age <= WORD_DAYS ? tidbit(k, o[k], stats) : "";
+      if (text) (out[tile] = out[tile] || []).push({ text: text, age: Math.max(0, age) });
+    });
+    return out;
+  }
+
   /* ------------------------------------------------------------------ the map card (overworldmap.js, through trade.js townNews) */
   // How much of one good to sell at a remembered price, and what it makes: { n, profit } (tenths of a copper). Each unit fetches a little less than the one before (the slope an ordinary shelf
   // there would give, never today's shelf), so it stops at the first unit that would not beat what was paid, and at the market's daily spend on one good.
@@ -187,12 +206,12 @@
     var age = ageFor(Math.max(0, num(stats.rumor_margin))), picks = choose(seen, key, n), at = day - age;
     stats.rumor_found = 0; stats.rumor_place = ""; stats.rumor_tidbit = ""; stats.rumor_place_2 = ""; stats.rumor_tidbit_2 = "";
     picks.forEach(function (pk, i) {
-      markHeard(seen, pk.key, at, priceEntry(pk.key, at, stats));
+      markHeard(seen, pk.key, at, priceEntry(pk.key, at, stats)); noteWord(stats, pk.key, at);
       stats["rumor_place" + (i ? "_2" : "")] = placeName(pk.key); stats["rumor_tidbit" + (i ? "_2" : "")] = tidbit(pk.key, at, stats); stats.rumor_found = i + 1;
     });
     stats.trade_seen = serializeSeen(seen);
   }
 
   return { parseSeen: parseSeen, serializeSeen: serializeSeen, trim: trim, markVisit: markVisit, markHeard: markHeard, stops: stops, top: top, placeName: placeName, openMarkets: openMarkets, nearOrder: nearOrder,
-    choose: choose, ageFor: ageFor, priceEntry: priceEntry, tidbit: tidbit, townNews: townNews, scriptDue: scriptDue, scriptRun: scriptRun };
+    choose: choose, ageFor: ageFor, priceEntry: priceEntry, tidbit: tidbit, townNews: townNews, noteWord: noteWord, dropWord: dropWord, wordOnMap: wordOnMap, scriptDue: scriptDue, scriptRun: scriptRun };
 });
