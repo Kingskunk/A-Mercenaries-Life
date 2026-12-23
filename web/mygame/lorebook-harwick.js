@@ -513,8 +513,8 @@
       id: "oatcroft", category: "places", title: "Oatcroft",
       sub: "A grain and fishing village with a row of noble summer villas on Azure Lake",
       tags: ["Oatcroft", "Western Vale"],
-      aliases: ["Oatcroft", "The Lakefront", "villas"],
-      link: ["Oatcroft"],
+      aliases: ["Oatcroft", "The Lakefront", "villas", "Blue Heron", "inn"],
+      link: ["Oatcroft", "The Blue Heron", "the Blue Heron"],
       unlock: function (s) { return truthy(s.oc_seen) || truthy(s.oc_arrival_seen); },
       body: function (s) {
         var out = [
@@ -522,12 +522,35 @@
         ];
         if (truthy(s.oc_lakefront_seen)) out.push("The Lakefront is a row of pale stone villas with columns, lawns, boathouses and iron railings. The village fishermen share the single plank landing at the near end. Old mooring posts run on from it, under the first railing and across the lawn.");
         if (truthy(s.oc_market_seen)) out.push("Oatcroft Market is two rows of trestles at the lake end of the green. The front row, by the gateposts, sells the best cheese, butter and eggs to the villas. The back row sells grain, fish, firewood and everything else to the village. Prices for good food and wine climb in summer, when the villas are full.");
+        if (truthy(s.oc_bh_seen)) out.push("The Blue Heron is the lakeside inn, the first house past the gateposts, run by [[honora_lisle|Honora Lisle]] in what was once her family's villa. It is always open. A room costs 8 copper bits a day in spring and autumn, 12 in summer for the attic, and 4 in winter, when most of the house is shut up.");
         if (truthy(s.oc_lf_asked_villas)) out.push("The largest villa is the Countess's summer house, and she holds the village directly. Families who want her favor take the houses beside it. They come in summer, some stay for the boar hunting in autumn, and the villas are shut up for the winter.");
         if (truthy(s.oc_lf_asked_shore)) out.push("The village once had four landings. Each new villa's papers said the shore went with the land.");
         if (truthy(s.oc_lf_asked_village)) out.push("Villagers who work in the villas earn well in summer and nothing in winter. The villas pay double for bread without asking, so double is what everyone pays.");
         return out;
       },
-      see: ["western_vale", "house_gault", "caldby", "millstow"]
+      see: ["western_vale", "house_gault", "caldby", "millstow", "honora_lisle"]
+    },
+
+    {
+      id: "honora_lisle", category: "people", title: "Honora Lisle",
+      sub: "Innkeeper of the Blue Heron",
+      role: "Innkeeper, The Blue Heron (Oatcroft)",
+      tags: ["Oatcroft", "Lodging"],
+      aliases: ["Honora", "Lisle", "innkeeper", "Blue Heron"],
+      link: ["Honora Lisle", "Honora"],
+      unlock: "met_honora",
+      body: function (s) {
+        var out = [
+          "The innkeeper of the [[oatcroft|Blue Heron]] in Oatcroft, a tall, straight-backed human woman of about fifty with grey in her brown hair, in a very good dress that is ten years old and carefully looked after. She was raised as a lady in the house she now runs as an inn. She is formal and exact, and takes jokes at face value."
+        ];
+        if (truthy(s.oc_bh_asked_pictures)) out.push("Her father died owing four hundred crowns. Selling the pictures, the silver, the carriage and the horses raised three hundred and ten, so fifteen years ago she began letting the bedrooms to pay the rest. She made the last payment six years ago. One of the pictures was of her mother, and she was never able to buy it back.");
+        if (truthy(s.oc_bh_asked_guests)) out.push("She says people come to Oatcroft in summer for connections, because a chance meeting on the shore can save a year of waiting to be heard in Dunmow. The well-established families rent villas. Those hoping to be known stay with her.");
+        if (truthy(s.oc_bh_asked_lady)) out.push("Her grandfather railed off one of the village's boat landings to make a lawn. She took the railing down when she opened the inn, but the landing had rotted away and she can't afford to build another. The village still blames her family. Her kitchen boy, Dickon, is the grandson of a fisherman who had to sell his boat because of it.");
+        if (truthy(s.oc_bh_asked_countess)) out.push("The Countess dines at the inn once each summer. Her guards search the house and the cellar an hour ahead, and she pays for their meals as well as her own.");
+        if (truthy(s.oc_bh_asked_winter)) out.push("The inn lives through the winter on what it earned in the summer. Its cellar has a door of its own onto the lake and room for sixty barrels. She has four, and would like to meet an honest wine merchant who needs dry storage.");
+        return out;
+      },
+      see: ["oatcroft", "house_gault"]
     },
 
     {

@@ -1,0 +1,492 @@
+*comment ====================================================================================
+*comment THE BLUE HERON (Oatcroft): the lakeside inn, a former noble villa, first house past the gateposts, before the villas and their railings. The only place to sleep in Oatcroft.
+*comment Innkeeper: Honora Lisle (human woman, about fifty, tall and straight-backed, grey in brown hair). Formal, exact, proud, honest to a fault; she never jokes. The humor is the player's.
+*comment Dickon is her kitchen boy, a village fisherman's grandson.
+*comment Always open (severe-weather shelter), so the hub has a button for it as well as the Lakefront. Dirt changes where you are seated and nothing else.
+*comment Seasons: the room is 8 copper in spring and autumn, 12 in summer (attic only), 4 in winter. oc_bh_room_season is the season it was rented in, so the room itself never changes under the player.
+*comment The cellar has its own door onto the lake and room for sixty barrels: it is there for the smuggling quest. Nothing here starts it.
+*comment Indoors: one muffled weather line only.
+*comment Draft: Resources & Quest/drafts/blue_heron.md.
+*comment Backdrops: oatcroft_blue_heron (big room), generic_town_inn_room (bedroom, subplace oc_bh_room). Ambience: "tavern" and "lodgings".
+*comment ====================================================================================
+
+*label oc_bh
+*set minutes_to_pass 5
+*set time_advance_call_id "oc_bh_walk_1"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+
+*label oc_bh_hall
+*set scenery_subplace ""
+*temp bh_first false
+*if (not(oc_bh_seen))
+  *set bh_first true
+*set oc_bh_seen true
+*set met_honora true
+*temp bh_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set bh_dark true
+
+[b]◈ THE BLUE HERON[/b]
+*line_break
+*gosub bh_place
+
+*gosub bh_sky
+*gosub bh_room_now
+
+*gosub bh_honora
+
+*label oc_bh_menu
+*set scenery_subplace ""
+*gosub_scene crafting cook_site_set "blue_heron"
+*temp bh_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*temp bh_purse (((gold * 100) + (silver * 10)) + copper)
+*temp bh_rate 8
+*temp bh_meal "Lake Perch in Butter"
+*temp bh_meal_order "Order the lake perch in butter."
+*if (current_season = "Summer")
+  *set bh_rate 12
+  *set bh_meal "Cold Trout and New Bread"
+  *set bh_meal_order "Order the cold trout and new bread."
+*elseif (current_season = "Autumn")
+  *set bh_meal "Roast Boar with Apples"
+  *set bh_meal_order "Order the roast boar with apples."
+*elseif (current_season = "Winter")
+  *set bh_rate 4
+  *set bh_meal "Fish and Barley"
+  *set bh_meal_order "Order a bowl of whatever's in the pot."
+*gosub_scene dunmow/oatcroft/oatcroft oc_lakefront_hours
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. Honora's kitchen gives fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if (bh_purse >= 4)
+    # [4 Copper Bits] ${bh_meal_order} [~30 min]@{show_stat_hints  [+3 Temp HP, +1 CON for 4h]|}
+      *goto oc_bh_meal
+  *if (bh_purse >= 2)
+    # [2 Copper Bits] Order a glass of wine. [~15 min]@{show_stat_hints  [+1 CHA for 4h]|}
+      *goto oc_bh_wine
+  *if (not((oc_bh_asked_pictures and oc_bh_asked_guests) and ((oc_bh_asked_lady and oc_bh_asked_countess) and oc_bh_asked_winter)))
+    # Talk with Honora.
+      *goto oc_bh_talk
+  *if (bh_now < oc_bh_room_until)
+    # Go up to your room.
+      *goto oc_bh_room
+  *elseif (bh_purse >= bh_rate)
+    # [${bh_rate} Copper Bits] Take @{(current_season = "Summer") the attic room|a room on the lake} for 24 hours.
+      *goto oc_bh_rent
+  *if (oc_ok_lakefront)
+    # Go back out to the lakefront.
+      *goto_scene dunmow/oatcroft/lakefront oc_lf_return
+  # Walk back up the drive to the village.
+    *goto_scene dunmow/oatcroft/oatcroft oc_return
+
+*comment ── LAYER 1: PLACE ── Fixed features only. The long description prints once.
+*label bh_place
+*if (bh_first)
+  The Blue Heron is the first house past the gateposts, and you'd take it for another villa if it weren't for the sign. Somebody has hung a painted blue bird between two very fine columns. Inside, the hall has a black and white stone floor and a staircase wide enough for a wedding.
+
+  The big room beyond it has a row of tall windows on the lake side and a painted ceiling, all clouds and fat pink children. The tables are plain wood, and look as if they came in by the wrong door. Dark squares on the walls show where pictures used to hang. It smells of beeswax and frying butter.
+*else
+  The big room runs along the lake side of the house, with its tall windows, its plain tables and its painted ceiling. The fat pink children are still up there, enjoying their clouds.
+*return
+
+*comment ── LAYER 2: SKY ── One muffled weather line. The shutters are closed on winter nights, and the windows are open on dry summer nights.
+*label bh_sky
+*if ((current_season = "Winter") and bh_dark)
+  *if (weather_severity >= 3)
+    Wind throws itself at the shutters, and every one of them rattles against its bar.
+  *elseif (weather_wet)
+    Rain beats on the shutters, and a bucket on the stairs is catching some of it.
+*elseif (weather_severity >= 3)
+  Wind booms against the tall windows, and past the glass there's only grey water and spray.
+*elseif (weather = "Rain")
+  Rain runs down outside the long windows, and a bucket on the stairs is catching some of it.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow slides down the tall windows and gathers along the bottom of the frames.
+*elseif (weather = "Fog")
+  Fog stands against the tall windows, and there's no telling where the lake begins.
+*elseif (time_period = "Dusk")
+  The lake is losing the light outside the tall windows, and the lamps are being lit.
+*elseif (weather = "Clear")
+  *if (not(bh_dark))
+    Light comes up off the lake and wobbles across the painted clouds.
+*else
+  *if (not(bh_dark))
+    The lake lies flat and grey outside the tall windows.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Sacking has been laid inside the front door, and it has stopped about half the mud.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp footprints cross the black and white floor of the hall.
+*return
+
+*comment ── LAYER 3: THE ROOM ── Guests and work, by season and hour.
+*label bh_room_now
+*temp bh_shore ((not(weather_wet)) and (weather_visibility = "clear"))
+*if (current_season = "Spring")
+  *if (bh_dark)
+    The chairs are up on the tables for the night, and somebody has hung a coat on the ladder in the middle of the floor. One lamp is burning by the stairs.
+  *elseif (weather_severity >= 1)
+    Half the chairs are upside down on the tables, and there's a ladder in the middle of the floor. The windows have to stay shut in this weather, so two early guests are eating in the doorway to get away from the smell of paint.
+  *else
+    Half the chairs are upside down on the tables, and there's a ladder in the middle of the floor. Two early guests are eating beside an open window, because of the smell of paint.
+*elseif (current_season = "Summer")
+  *if (bh_dark)
+    *if (bh_shore)
+      The windows are open to the lake, and every table has a candle and an argument. Two girls from the village are still carrying bottles out and empty bottles back.
+    *else
+      The windows are shut against the weather, and every table has a candle and an argument. Two girls from the village are still carrying bottles out and empty bottles back.
+  *elseif (bh_shore)
+    Every table is taken. These are the guests who couldn't get a villa, and they've turned their chairs to look along the shore at the people who could. Two girls from the village edge between them with trays held over their heads.
+  *else
+    Every table is taken. These are the guests who couldn't get a villa, and today they can't even look at one, so they're looking at each other. Two girls from the village edge between them with trays held over their heads.
+*elseif (current_season = "Autumn")
+  *if (bh_dark)
+    A hunting party has gone up to bed, apart from one man asleep in his chair with his boots on. Somebody has put a cloth under the boots.
+  *else
+    A hunting party has the middle of the room. They are killing a boar all over again, with a fork, and it gets bigger as you listen. There's mud up the good stairs to the first landing.
+*else
+  *if (bh_dark)
+    The shutters are closed and the sheeted tables look like a small range of hills. The fire at the far end has been banked for the night, and it's the only warm place in the room.
+  *else
+    Most of the room is shut up for the winter. The tables are stacked along the wall under sheets, and the last three have been pulled close to the one lit fireplace. A pair of travelers are eating there in their coats.
+*return
+
+*comment ── HONORA ── The first meeting is quoted once; later visits describe her greeting.
+*label bh_honora
+*if (not(bh_first))
+  *if (bh_dark)
+    Honora Lisle is still up, going over the day's bills by the light of one candle. She greets you by name and puts down her pen.
+  *else
+    Honora Lisle crosses the floor to meet you, straight-backed as ever, and greets you by name.
+  *if (not(hygiene_stage = "Clean"))
+    She sees the dirt on you and shows you, politely, to the wooden chair by the kitchen door.
+  *return
+A woman of about fifty comes down the staircase to meet you. She is tall and straight-backed, with grey in her brown hair, and her dress was a very good one ten years ago and has been looked after ever since.
+
+"Welcome to the Blue Heron," she says. "I am Honora Lisle. This is my house. If anything in it is not as it should be, please tell me and nobody else."
+
+"That's a lot of staircase for an inn," you say.
+
+"My grandfather gave dances," she says, as if that were the ordinary reason. She stops on the bottom step with her hands folded. "May I have your name?"
+
+"${name}. I don't dance, but I come down stairs beautifully."
+
+"Then you are welcome here, ${name}," she says, quite seriously.
+*if (not(hygiene_stage = "Clean"))
+
+  She looks at the dirt on you, and then at her chairs. "I will ask you to sit by the kitchen door," she says. "The other chairs are covered in cloth, and I can't afford to replace them. There is a basin in every room, if you are staying."
+
+  "That's the politest anybody's ever been about it," you say.
+*return
+
+*comment ── MEAL AND WINE ──
+*label oc_bh_meal
+*set tavern_item_cost_copper 4
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 3
+*set tavern_item_type "food"
+*set tavern_item_buff_name bh_meal
+*set tavern_item_buff_desc "+1 CON"
+*set tavern_item_buff_stat "con"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set minutes_to_pass 30
+*set time_advance_call_id "oc_bh_meal"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+*if (bh_meal = "Lake Perch in Butter")
+  The perch comes whole on a blue plate, in more butter than you'd have dared to ask for. The plate has a crest on it and a chip out of the crest.
+*elseif (bh_meal = "Cold Trout and New Bread")
+  The trout comes cold on a silver dish, under slices of cucumber laid like scales. The man at the next table has the same thing, and he's sent his back for being too much like a fish.
+*elseif (bh_meal = "Roast Boar with Apples")
+  The boar comes in thick slices, with the skin crackling and the apples cooked down to a sauce. At least two of the hunters say they killed it.
+*else
+  It's fish and barley, and it's very good. Honora cooks in the winter, and she sits down at the same table to eat, with her elbows in and a napkin on her knee.
+
+[b][Meal Eaten: +3 Temporary HP | ${bh_meal} (+1 CON for 4 Hours) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto oc_bh_menu
+
+*label oc_bh_wine
+*set tavern_item_cost_copper 2
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "drink"
+*set tavern_item_buff_name "Glass of Red Wine"
+*set tavern_item_buff_desc "+1 CHA"
+*set tavern_item_buff_stat "cha"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set minutes_to_pass 15
+*set time_advance_call_id "oc_bh_wine"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+*if (current_season = "Winter")
+  Honora warms the wine by the fire before she pours it. The glass is old and very thin, and she doesn't look away from it until it's back on the table.
+*else
+  The wine is red and soft, and it comes in a glass so thin that you put it down with both hands.
+
+[b][Wine Drunk: +1 CHA for 4 Hours | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto oc_bh_menu
+
+*comment ── TALKING WITH HONORA ── Five one-time topics.
+*label oc_bh_talk
+*if (not(oc_bh_heard_boy))
+  *set oc_bh_heard_boy true
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    Honora has just drawn out a chair when a boy puts his head around the kitchen door. "I've banked the kitchen fire, my lady," he says.
+
+    "Thank you, Dickon. Go to bed now." She waits until the door has closed, and then she sits.
+  *else
+    Honora has just drawn out a chair when a boy puts his head around the kitchen door. "The man's here with the firewood, my lady," he says.
+
+    "Thank you, Dickon. Count it before you sign for it." She waits until the door has closed, and then she sits.
+*else
+  Honora takes the chair across from you and folds her hands on the table.
+
+*label oc_bh_talk_menu
+*if ((oc_bh_asked_pictures and oc_bh_asked_guests) and ((oc_bh_asked_lady and oc_bh_asked_countess) and oc_bh_asked_winter))
+  A bell rings upstairs. Honora excuses herself and goes to see to it.
+
+  *goto oc_bh_menu
+*choice
+  *if (not(oc_bh_asked_pictures))
+    # "Who took the pictures?"
+      *set oc_bh_asked_pictures true
+      "Somebody's been at your walls," you say, looking at the dark squares. "Did you at least get a good look at them?"
+
+      "I sold them," says Honora. "My father died owing four hundred crowns. I sold the pictures, then the silver, then the carriage and the horses. Sadly, it came to three hundred and ten."
+
+      "That's still ninety short."
+
+      "Yes. So I let the bedrooms. That was fifteen years ago. I made the last payment six years ago, in the spring." She looks at the square above the fireplace for a moment. "That one was my mother. I would have liked to buy her back, but the man had already sold the painting."
+
+      "I'm sorry," you say.
+
+      "It was a good likeness," says Honora, and she moves the salt an inch to the left.
+
+      *goto oc_bh_talk_menu
+  *if (not(oc_bh_asked_guests))
+    # "What does everybody come here for? It can't just be the water."
+      *set oc_bh_asked_guests true
+      "What does everybody come here for?" you ask. "It can't just be the water. There's water everywhere. I've been rained on by it."
+
+      "They come for connections. If you want a post for your son, or a judgment looked at again, you may wait a year in Dunmow to be heard. Here, at the right time of year, you could pass by just the person you're looking for on the street, and be invited to a banquet."
+
+      "So they rent a whole villa on the chance of bumping into somebody."
+
+      "The villas are for the well-established families. The people who stay with me are hoping to be known." She lowers her voice, although nobody is listening. "There was a couple last summer who had sold a farm to come. They had one good coat each. They stood on that walk every morning for six weeks."
+
+      "Did they get who they were looking for?"
+
+      "Last time I saw them, they had someone else waiting for a few weeks, so I guess they did."
+
+      *goto oc_bh_talk_menu
+  *if (not(oc_bh_asked_lady))
+    # "That boy called you 'my lady'."
+      *set oc_bh_asked_lady true
+      "That boy called you 'my lady'," you say. "Do I have to? I've only just learned to say Honora."
+
+      "Mistress Lisle will do. Dickon gets it from his mother, and she doesn't mean it kindly." Honora looks down at her hands. "The village used to have a boat landing outside that window. My grandfather wanted a lawn there, so he put up a railing and shut the fishermen out. Dickon's grandfather was one of them. He had nowhere to tie up his boat, and in the end he had to sell it."
+
+      "That was your grandfather, though. It wasn't you."
+
+      "I had the lawn to play on, and Dickon's mother had no supper." It comes out sharp, and she waits a moment before she goes on. "When I opened the inn I took the railing down, so the boats could come back. But the landing had rotted away by then, and I can't afford to build another. That same month, my neighbor put up a longer railing and closed off the next stretch of shore. The village is worse off than before, and they still blame my family for it."
+
+      "And you gave Dickon a job."
+
+      "He's a good worker," says Honora, and stands up to straighten a chair that was already straight. After a moment she sits down again.
+
+      *goto oc_bh_talk_menu
+  *if (not(oc_bh_asked_countess))
+    # "Does the Countess ever come in here?"
+      *set oc_bh_asked_countess true
+      "Does the Countess ever come in here?" you ask. "Or does she send somebody to be fed for her?"
+
+      "She dines here once each summer. Her guards come an hour before her and go through the house, the cellar as well. Then two stand at each door, and two more behind her chair, and she has the trout."
+
+      "I'd choke, with that many people watching me chew."
+
+      "She has had it all her life. I don't think she sees them." Honora considers. "She pays for the meal, and for the guards' meals. Nobody else on this row has ever asked me for the bill. I have to send it, and then send it again."
+
+      "You must be tempted to ask her for something. You've got her sitting down."
+
+      "I bet that's her life story, being asked to do something. For me, I ask her if the fish is to her liking."
+
+      *goto oc_bh_talk_menu
+  *if (not(oc_bh_asked_winter))
+    # "What do you live on when they all go home?"
+      *set oc_bh_asked_winter true
+      "What do you live on when they all go home?" you ask.
+
+      "What I have put by. The summer pays for the roof, and the winter costs what it costs. Last year I ended eleven crowns ahead. The year before, I was six behind."
+
+      "You could shut the place up and go somewhere warm. Your neighbors do."
+
+      "I have nowhere else," says Honora. She says it the way she'd tell you the time. "I have looked at everything the house could earn. There's a cellar with its own door onto the lake, because my grandfather had his wine brought by boat. It would hold sixty barrels. I have four. If you should meet a wine merchant who needs dry storage, ${name}, I would be grateful for the introduction."
+
+      "I'll ask around," you say. "I tend to meet people who need things stored."
+
+      "Honest ones, please," says Honora.
+
+      *goto oc_bh_talk_menu
+  # Leave her to her work.
+    "I'll let you get on," you say. "Thanks for the company."
+
+    "Not at all," says Honora. She pushes her chair back in, and then yours.
+
+    *goto oc_bh_menu
+
+*comment ── THE ROOM ── Twenty-four hours from the moment it is paid for.
+*label oc_bh_rent
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - bh_rate)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set oc_bh_room_until (bh_now + 1440)
+*set oc_bh_room_season current_season
+*if (oc_bh_room_season = "Summer")
+  "I have one room left, and you should know what it is before you pay," says Honora. "It is in the attic. It is small, it is hot, and the ceiling is low over the bed. The price is more than it deserves, because it is summer. I'm sorry about that."
+
+  You pay, and she gives you a key with a blue ribbon on it.
+*elseif (oc_bh_room_season = "Spring")
+  Honora takes your coins and gives you a key with a blue ribbon on it. "First floor, on the lake," she says. "One wall is freshly painted. Please don't lean on it, and leave the window open."
+*elseif (oc_bh_room_season = "Autumn")
+  Honora takes your coins and gives you a key with a blue ribbon on it. "First floor, on the lake," she says. "I have asked the hunting party not to sing after midnight. I don't expect it to work, and I apologize."
+*else
+  Honora takes your coins and gives you a key with a blue ribbon on it. "First floor, on the lake," she says. "There are bricks warming on the hearth. Take two for the bed. The room is cold, and I won't pretend otherwise."
+*page_break Climb the stairs to your room…
+*goto oc_bh_room
+
+*label oc_bh_room
+*gosub bh_expire
+*if (bh_expired)
+  *goto oc_bh_hall
+*set scenery_subplace "oc_bh_room"
+*temp bh_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set bh_dark true
+
+[b]◈ YOUR ROOM: THE BLUE HERON[/b]
+*line_break
+*if (oc_bh_room_season = "Summer")
+  The attic room is just wide enough for a narrow bed, a washstand and somebody careful. The roof comes down to the floor on one side. A round window looks along the whole shore, over the lawns, the boathouses and the railings between them.
+*else
+  The room was somebody's best bedroom once. It has a high ceiling, a bed with carved posts and no curtains, a washstand with a marble top, and a tall window that opens onto the lake. The wardrobe is big enough to rent out separately.
+
+*if (oc_bh_room_season = "Spring")
+  One wall is a brighter blue than the others, and the room smells of paint.
+*elseif (oc_bh_room_season = "Summer")
+  *if (weather_severity >= 1)
+    It's hot under the tiles, even with the weather outside. Voices come up through the floor from the big room.
+  *elseif (bh_dark)
+    It's still hot under the tiles. Lanterns are strung along the private landings below, and somebody is singing on the water.
+  *else
+    It's hot under the tiles. Laughter comes up from the lawns, and a spoon being tapped on a glass.
+*elseif (oc_bh_room_season = "Autumn")
+  A trail of dried mud leads to the wardrobe and stops, left by the last man to stay here.
+*else
+  There's frost on the inside of the window. The bed has four blankets on it, and one of them is a curtain.
+
+*if (weather_severity >= 3)
+  The wind leans on the house, and somewhere above you a loose tile taps.
+*elseif (weather = "Rain")
+  *if (oc_bh_room_season = "Summer")
+    Rain rattles on the tiles an arm's length from your head.
+  *else
+    Rain blows against the tall window and finds a way in at one corner, where a folded cloth is waiting for it.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow brushes against the glass and hushes everything outside.
+*elseif (weather = "Fog")
+  Fog has covered the glass, and you can hear the lake without seeing it.
+
+*label oc_bh_room_menu
+*gosub bh_expire
+*if (bh_expired)
+  *goto oc_bh_hall
+*gosub_scene crafting cook_site_set "blue_heron"
+*gosub_scene dunmow/oatcroft/oatcroft oc_lakefront_hours
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # Train in your room. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "blue_heron"
+
+    *goto oc_bh_room_menu
+  # Bar the door and sleep in the bed. [~8 Hours]
+    *goto oc_bh_sleep
+  # Wash at the basin. [~10 min]
+    *goto oc_bh_wash
+  # Go back down to the big room.
+    *goto oc_bh_hall
+  *if (oc_ok_lakefront)
+    # Go back out to the lakefront.
+      *goto_scene dunmow/oatcroft/lakefront oc_lf_return
+  # Walk back up the drive to the village.
+    *goto_scene dunmow/oatcroft/oatcroft oc_return
+
+*comment Sets bh_expired, and says so, once the twenty-four hours are up.
+*label bh_expire
+*temp bh_expired false
+*temp bh_room_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (bh_room_now >= oc_bh_room_until)
+  *set bh_expired true
+  Your twenty-four hours are up. You gather your things and take the key with the blue ribbon back downstairs.
+
+*return
+
+*comment The hunters and the time of waking agree: waking at Dusk or Night means the player slept through the day.
+*label oc_bh_sleep
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "oc_bh_sleep"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "oatcroft_blue_heron"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn true
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*if (oc_bh_room_season = "Spring")
+  You sleep well, and dream that you're being painted.
+*elseif (oc_bh_room_season = "Summer")
+  You sleep on top of the sheet with the round window open. You sit up when you wake, and the ceiling is exactly as low as Honora said it was.
+*elseif (oc_bh_room_season = "Autumn")
+  *if ((time_period = "Dusk") or (time_period = "Night"))
+    The hunters come in singing while you're asleep. You bang on the wall and they take a bow. You can hear the floorboards. After that you sleep like a stone.
+  *else
+    The hunters sing twice in the night. The second time, you bang on the wall and they take a bow. You can hear the floorboards. After that you sleep like a stone.
+*else
+  You sleep in a warm hollow the shape of yourself and two bricks. When you wake, the rest of the bed is as cold as the lake.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+
+*goto oc_bh_room_menu
+
+*label oc_bh_wash
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "oc_bh_wash"
+*gosub_scene calendar advance_time
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+*if (oc_bh_room_season = "Winter")
+  You break the ice in the jug with your knuckles and wash very fast. The soap smells of lavender. You smell of lavender too, and you're wide awake.
+*else
+  The jug is painted with herons and the soap smells of lavender. By the time you've finished, the water has gone grey and you haven't.
+
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+
+*goto oc_bh_room_menu

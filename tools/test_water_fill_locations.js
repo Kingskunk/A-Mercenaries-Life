@@ -119,6 +119,7 @@ const expectedScenes = [
   // Oatcroft
   { file: 'web/mygame/scenes/dunmow/oatcroft/oatcroft.txt', label: 'Oatcroft green well' },
   { file: 'web/mygame/scenes/dunmow/oatcroft/lakefront.txt', label: 'Oatcroft lakefront shore' },
+  { file: 'web/mygame/scenes/dunmow/oatcroft/blue_heron.txt', label: 'The Blue Heron big room and bedroom' },
   // Longshade Forest
   { file: 'web/mygame/scenes/longshade/longshade_forest.txt', label: 'Longshade Hidden Spring & Clear Pool' }
 ];

@@ -25,6 +25,25 @@
 *gosub lf_villas
 *gosub lf_street
 
+*goto oc_lf_menu
+
+*comment The Blue Heron stands on this shore, so walking out of it has its own line and no walk time.
+*label oc_lf_return
+*set scenery_subplace ""
+[b]◈ THE LAKEFRONT[/b]
+*line_break
+*if (not(oc_lakefront_seen))
+  *temp lf_first true
+  *set oc_lakefront_seen true
+  You go out between the columns, under the painted bird, and walk a little way along the shore.
+
+  *gosub lf_place
+  *gosub lf_sky
+  *gosub lf_villas
+  *gosub lf_street
+  *goto oc_lf_menu
+You go out between the columns, under the painted bird. The gravel walk runs along the shore in front of you.
+
 *label oc_lf_menu
 *temp lf_key (current_season & calendar_year)
 *comment Daylight working hours in fair weather on a working day: the net-mender is out, and the villa walk has something to show.
@@ -45,6 +64,8 @@
   *if ((lf_fair) and (not(oc_lf_walk_key = lf_key)))
     # Walk the length of the villas and back. [~15 min]
       *goto oc_lf_stroll
+  # Go into the Blue Heron. [~5 min]
+    *goto_scene dunmow/oatcroft/blue_heron oc_bh
   # Walk back up the drive to the village.
     *goto_scene dunmow/oatcroft/oatcroft oc_return
 
@@ -60,9 +81,11 @@ You get as far as the bottom of the drive. Waves are breaking over the gravel wa
 *if (lf_first)
   The drive ends at a broad gravel walk along the shore of Azure Lake. Pale stone villas stand in a row behind it, with columns, long windows and clipped green hedges, and a carved fountain wide enough to bathe a horse in. Each villa has its own lawn down to the water, its own boathouse, and its own iron railing to show where the neighbors stop. The largest, in the middle, has a tall flagpole on its roof.
 
+  The first house past the gateposts has no railing, and a painted blue bird hangs between its columns. It's an inn, the Blue Heron.
+
   At the near end is what's left for everybody else: one plank landing, half a dozen fishing skiffs, and nets hung on poles. A line of old mooring posts leads away from it along the shore. The posts go straight under the first railing and carry on across somebody's lawn.
 *else
-  The gravel walk runs along the lake past the row of pale villas, with their hedges, lawns and boathouses. At the near end the village skiffs crowd around their one plank landing, and the old mooring posts still march off under the railing and across the first lawn.
+  The gravel walk runs along the lake past the Blue Heron and the row of pale villas, with their hedges, lawns and boathouses. At the near end the village skiffs crowd around their one plank landing, and the old mooring posts still march off under the railing and across the first lawn.
 *return
 
 *comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
@@ -116,7 +139,7 @@ You get as far as the bottom of the drive. Waves are breaking over the gravel wa
     About half the villas are already shuttered. Travelling trunks are piled on the steps of the rest, and most of the pleasure boats have gone into the boathouses for the year.
 *else
   *if (lf_dark)
-    The whole row is dark, apart from one small window at the back of one house.
+    The villas are dark, apart from one small window at the back of one house. A lamp burns under the Blue Heron's painted bird.
   *else
     The villas are shut from one end to the other. Boards cover the long windows, the fountain is tied up in canvas, and the flagpole on the largest house is bare. You count two chimneys with smoke coming out of them.
 *return

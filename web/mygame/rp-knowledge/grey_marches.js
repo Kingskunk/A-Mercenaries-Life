@@ -200,9 +200,9 @@ RPKnowledge.pool("grey_marches", {
       common: "A small village on a damp, reed-grown meadow by Azure Lake. Its flat-bottomed skiffs put in at Millstow's landing."
     },
     {
-      id: "oatcroft", title: "Oatcroft", aliases: [], commonIn: ["western_vale", "hartwell", "millstow", "harwick"],
+      id: "oatcroft", title: "Oatcroft", aliases: ["the Blue Heron"], commonIn: ["western_vale", "hartwell", "millstow", "harwick"],
       common: "A grain and fishing village on the southwestern shore of Azure Lake, where the Vale's rich families have summer villas along the water. The villas are full in summer and shuttered in winter. The road from Harwick runs to it by Caldby, and its skiffs cross to Millstow's landing.",
-      learned: "A village of about six hundred on the southwestern shore of Azure Lake, held by Countess Avelina Gault herself with no lord in between. Her summer house stands in the middle of a row of noble villas, and families who want her favor take houses beside it. They come in spring and summer, hunt boar in the autumn and leave before winter. The villas pay the villagers good wages in season and nothing after it. They have pushed up the price of bread and fish, and their railings have closed off all but one of the old boat landings."
+      learned: "A village of about six hundred on the southwestern shore of Azure Lake, held by Countess Avelina Gault herself with no lord in between. Her summer house stands in the middle of a row of noble villas, and families who want her favor take houses beside it. They come in spring and summer, hunt boar in the autumn and leave before winter. The villas pay the villagers good wages in season and nothing after it. They have pushed up the price of bread and fish, and their railings have closed off all but one of the old boat landings. Honora Lisle rents rooms and serves meals at the Blue Heron, the lakeside inn, which was her family's villa until the money ran out."
     },
     {
       id: "harwick", title: "Harwick", aliases: ["the Viscounty of Harwick", "Harwick Hall"], see: "harwick", commonIn: ["grey_marches", "western_vale", "harwick"],
