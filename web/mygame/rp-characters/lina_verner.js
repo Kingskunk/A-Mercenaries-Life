@@ -152,6 +152,7 @@
     // so being grabbed by the wrist, or anything that turns the night into a debt or a payment, shuts her down.
     // The grade stretches her boon past its 24 hours: formatBoon below, mirrored in lina_verner.txt lv_tryst_after.
     lina_verner: {
+      voiceGender: "female", bedFrame: true,
       id: "lina_verner",
       kind: "intimate",
       character: "lina_verner",

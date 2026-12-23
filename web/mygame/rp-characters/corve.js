@@ -147,6 +147,7 @@
     /* ------------------------------------------------------------------ WIDOW CORVE'S */
 
     corve_generic: {
+      voiceGender: "female", bedFrame: true,
       id: "corve_generic",
       kind: "intimate",
       supportsEvaluation: true,
@@ -210,6 +211,7 @@
     },
 
     corve_sable: {
+      voiceGender: "female", bedFrame: true,
       id: "corve_sable",
       kind: "intimate",
       character: "sable",
@@ -236,6 +238,7 @@
     },
 
     corve_brinna: {
+      voiceGender: "female", bedFrame: true,
       id: "corve_brinna",
       kind: "intimate",
       character: "brinna",

@@ -129,6 +129,7 @@
     /* ------------------------------------------------------------------ CLARA MARLOW (TIMBERMOUTH) */
 
     clara_loft: {
+      voiceGender: "female", bedFrame: true,
       id: "clara_loft",
       kind: "intimate",
       character: "clara_marlow",

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RP audio | Listening room</title>
+<style>
+body{margin:auto;max-width:760px;padding:4vw;color:#f7ebd6;background:#171721;font:16px/1.5 system-ui}
+h1{font:normal 2.4rem Georgia;margin:0}p,output{color:#c6c4d4}section{padding:1.2em;background:#242432;border-radius:14px;margin:1em 0}
+button,select{color:inherit;background:#383848;cursor:pointer;border:1px solid #55546c;font:inherit;padding:.4em .8em;border-radius:9px;margin:4px}
+button[aria-pressed=true],#stop{color:#20161a;background:#efbd96}b{display:inline-block;min-width:108px}
+label{display:inline-block;margin-right:.6em}output{display:block;white-space:pre-line;font:14px/1.8 monospace}input{accent-color:#efbd96}
+</style>
+<h1>Listening room</h1><p>Test the in-game mixes with quiet room ambience. Choose a sound to begin. Pace adjusts body contact, bed and kissing loops in 10% steps. New takes reshuffles the active recordings.</p>
+<section><label>Partner <select id="npc"><option>Female</option><option>Male</option></select></label>
+<label>Player <select id="pc"><option>Male</option><option>Female</option></select></label>
+<label><input id="both" type="checkbox" checked> My voice</label>
+<br><label><input id="bed" type="checkbox" checked> Bed frame</label>
+<label>Volume <input type="range" id="volume" min="0" max="100" value="50"></label></section>
+<section id="controls"></section>
+<button id="stop">Stop all</button> <button id="shuffle">New takes</button>
+<section><output id="tracks">No active RP loops</output></section>
+<script>
+window.stats={rp_active_scene:"preview",ambience_force_kind:"village_room",clock_hour:22};
+window.Scenery={placeNames:()=>[],daylight:()=>0,storyScene:()=>"preview"};
+</script>
+<script src="../web/mygame/ambience-data.js"></script>
+<script src="../web/mygame/rp-audio.js"></script>
+<script src="../web/mygame/ambience.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+let state=null;
+Ambience.config.mute=true;
+function play(cues=[],reset=false){
+  stats.gender=el("pc").value;
+  const cfg={voiceGender:el("npc").value,bedFrame:el("bed").checked};
+  state=RPAudio.apply(reset?null:state,cues,cfg,stats,el("both").checked);
+  stats.ambience_intimacy=Object.keys(RPAudio.mix()).length>0;
+  Ambience.config.vol=el("volume").value/100;
+  Ambience.config.mute=false;
+  Ambience.update();
+  el("tempo").textContent=(100+state.pace*10)+"%";
+  el("tracks").textContent=Object.keys(RPAudio.mix()).join("\n")||"No active RP loops";
+  for(const b of document.querySelectorAll("[data-key]")){
+    if(b.dataset.key==="pace") { b.disabled=b.value==="slower"?state.pace<=-3:b.value==="faster"?state.pace>=3:false; continue; }
+    if(b.dataset.key!=="sfx")b.setAttribute("aria-pressed",(state.loops[b.dataset.key]||"off")===b.value);
+    const voice=b.dataset.key.split("_")[0];
+    b.disabled=b.dataset.key.startsWith("bed_")&&!cfg.bedFrame ||
+      (b.dataset.key.endsWith("_moans") && voice!==cfg.voiceGender.toLowerCase() &&
+       (!el("both").checked || voice!==stats.gender.toLowerCase()) && b.value!=="off");
+  }
+}
+for(const [key,label,values] of [["breathing","Breathing","soft heavy off"],["female_moans","Female moans","soft intense muffled off"],["male_moans","Male moans","soft intense muffled off"],["kissing","Kissing","on off"],["bed_creak","Bed creak","slow fast off"],["bed_squeak","Bed squeak","slow fast off"],["body_slap","Body slap","slow fast off"],["pace","Pace","slower normal faster"],["sfx","One-shots","kiss gasp"]]){
+  let row=document.createElement("div");
+  row.innerHTML="<b>"+label+"</b>";
+  for(const value of values.split(" ")){
+    const b=document.createElement("button");
+    b.textContent=value[0].toUpperCase()+value.slice(1);
+    b.dataset.key=key;b.value=value;b.onclick=()=>play([[key,value]]);
+    row.append(b);
+  }
+  if(key==="pace") row.insertAdjacentHTML("beforeend",'<span id="tempo">100%</span>');
+  el("controls").append(row);
+}
+for(const id of ["both","bed","pc","npc"])el(id).onchange=()=>play();
+el("volume").oninput=()=>Ambience.config.vol=el("volume").value/100;
+el("stop").onclick=()=>{RPAudio.stop();play([],true);Ambience.config.mute=true;Ambience.update()};
+el("shuffle").onclick=()=>play(Object.entries(state?.loops||{}),true);
+</script></html>

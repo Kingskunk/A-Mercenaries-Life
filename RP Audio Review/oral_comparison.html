@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RP audio | Oral takes</title>
+<style>
+body{max-width:840px;margin:auto;padding:5vw;background:#171721;color:#f7ebd6;font:16px/1.5 system-ui}h1,h2{font:normal 2rem Georgia}h2{color:#efbd96;font-size:1.5rem}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:20px}section{background:#242432;border-radius:16px;padding:0 20px 20px}
+audio{width:100%;margin:8px 0 15px}p{color:#cbc6d4}details{border-top:1px solid #55546c;padding-top:15px}summary{cursor:pointer;margin-bottom:12px}button{font:inherit;color:#20161a;background:#efbd96;border:0;border-radius:8px;padding:8px 18px}header{display:flex;align-items:center;justify-content:space-between}
+</style>
+<header><h1>Oral audio review</h1><button onclick="stopAll()">Stop all</button></header>
+<p>Play one take at a time. Each loops until you stop it or choose another. Expand the original recordings below each group to compare.</p>
+<main></main>
+<script>
+function stopAll(except){for(const a of document.querySelectorAll('audio'))if(a!==except)a.pause()}
+for(const speed of ['Slow','Fast']){
+ const section=document.createElement('section');
+ section.innerHTML='<h2>'+speed+'</h2>';
+ const old=document.createElement('details');
+ old.innerHTML='<summary>Original game recordings</summary>';
+ for(const original of [false,true])for(let i=1;i<=3;i++){
+  const audio=document.createElement('audio');
+  audio.src=(original?'rp_oral_':'oral_v2_')+speed.toLowerCase()+'_'+i+'.ogg';
+  audio.volume=.3;audio.controls=true;audio.loop=true;audio.onplay=()=>stopAll(audio);
+  const name=(original?'Original ':'New ')+speed.toLowerCase()+' '+i;
+  audio.setAttribute('aria-label',name);
+  (original?old:section).append(name,audio)
+ }
+ section.append(old);document.querySelector('main').append(section)
+}
+</script></html>

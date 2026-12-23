@@ -155,6 +155,7 @@
     /* ------------------------------------------------------------------ OXWORTH */
 
     vera_marsh: {
+      voiceGender: "female", bedFrame: true,
       id: "vera_marsh",
       kind: "intimate",
       character: "vera_marsh",

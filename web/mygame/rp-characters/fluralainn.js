@@ -128,6 +128,7 @@
     /* ------------------------------------------------------------------ FLÙRÀLAINN (LONGSHADE GROVE) */
 
     fluralainn_grove: {
+      voiceGender: "female", bedFrame: false,
       id: "fluralainn_grove",
       kind: "intimate",
       character: "fluralainn",

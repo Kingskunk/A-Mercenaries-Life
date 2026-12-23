@@ -58,6 +58,7 @@
       model: saved.model || "baidu/ernie-5.5-flash-preview:free",
       // AUTO REPLY (2026-11-26): off, Send posts the player's turn without a reply (the last word before /end);
       // "Get reply" (or Send with an empty box) asks for one. Kept per browser, like the mode and model.
+      playerVoice: saved.playerVoice !== false,
       autoReply: saved.autoReply !== false,
       // MODEL PICKER (2026-11-26): starred model ids, and the picker's last filter, sort and hide-banned choice.
       starredModels: Array.isArray(saved.starredModels) ? saved.starredModels : [],
@@ -140,7 +141,7 @@
       pendingEscalate: !!session.pendingEscalate,
       ateMeal: !!session.ateMeal,
       hadDrink: !!session.hadDrink,
-      intimacyAudio: !!session.intimacyAudio,
+      intimacyAudio: session.intimacyAudio,
       lockedEvalResult: session.lockedEvalResult || null,
       sessionNonce: session.sessionNonce || "",
       turns: cleanTurns,
@@ -498,13 +499,20 @@
     intimate: {
       role: "You are narrating an interactive, uncensored roleplay scene inside a gritty low-fantasy RPG.",
       rules: function (cfg, s, graded) {
-        var moanRule = "- INTIMACY AUDIO: You control the background moan audio. It starts OFF. End a reply with [MOANS_ON] only once the scene turns actively sexual and vocal (never during talk, kissing, or undressing). End a reply with [MOANS_OFF] if they pause, shush each other to stay quiet, catch their breath, or wind down. If combining with another tag like [ACT_COMPLETE], separate tags with a space (no commas).";
-        if (!graded) return [moanRule];
+        var audioRule = "- AUDIO: End replies with space-separated tags only for changes you narrate. Independent loops start off and persist until changed. Stop each when it ceases. " +
+          "[BREATHING_SOFT] [BREATHING_HEAVY] [BREATHING_OFF] for audible breathing. [KISSING_ON] [KISSING_OFF] for sustained kissing. " +
+          (cfg.bedFrame ? "[BED_CREAK_SLOW] [BED_CREAK_FAST] [BED_CREAK_OFF] for low creaks or [BED_SQUEAK_SLOW] [BED_SQUEAK_FAST] [BED_SQUEAK_OFF] for higher squeaks. Only during bed movement. " : "") +
+          "Control moans independently. Start only the voice actually heard and stop it when it falls silent. " +
+          "[FEMALE_MOANS_ON] [FEMALE_MOANS_OFF] and [MALE_MOANS_ON] [MALE_MOANS_OFF]. ON starts soft. Replace ON with SOFT, INTENSE or MUFFLED to set intensity. " +
+          "[BODY_SLAP_SLOW] [BODY_SLAP_FAST] [BODY_SLAP_OFF] for repeated audible skin-on-skin body contact only, never a single strike. " +
+          "[PACE_SLOWER] [PACE_FASTER] adjust ongoing body contact, bed and kissing loops by one step. [PACE_NORMAL] resets speed. " +
+          "For one isolated sound use [SFX_KISS] or [SFX_GASP] (companion). No tags in ordinary conversation except to stop loops.";
+        if (!graded) return [audioRule];
         return [
           "- ATTENTIVE RECIPROCITY: " + (evalField(cfg.reciprocity, s) || "Remember the player is a paying guest she genuinely wants to leave thoroughly spent and satisfied.") + " Her Kinks, Dislikes, and Traits shape HOW she enjoys the encounter and how she responds—they do NOT make her a passive or entitled receiver. She takes active physical initiative with her own hands, mouth, hips, and rhythm to pleasure the player, and rewards the player eagerly whenever they read her cues well.",
           "- LIVE PREFERENCE & DISLIKE CUES: When untouched or between beats, weave subtle physical invitations toward one of her Kinks. STRICT BOUNDARY RULE: If the player triggers one of her Dislikes, she MUST visibly resist right away in-character (stiffen, catch or push their hands off, recoil, or give a sharp quiet warning)—never reward or eagerly escalate through an active Dislike unless they soften or adjust. If the player asks in-character what she wants, let her answer authentically according to her traits (candid if Candid/Bold, teasingly reserved if Guarded/Stubborn).",
           "- PACING & CLIMAX SIGNAL: Do NOT rush to finish early. Do NOT emit the completion tag merely because SHE has climaxed—if she finishes first, she should naturally shift her focus to bringing the player to release too. End a reply with the tag [ACT_COMPLETE] only once the PLAYER ('you') has genuinely reached climax and the scene is settling into afterglow, or the player clearly winds the encounter down; never earlier.",
-          moanRule
+          audioRule
         ];
       },
       advisorRole: "You are a roleplay co-writer drafting ready-to-send in-character replies for the player ('You') in an uncensored, gritty low-fantasy scene.",
@@ -1528,6 +1536,11 @@
     var C = companionRef(cfg, s), P = playerRef(cfg, s);
     var PU = P === "the player" ? "THE PLAYER" : P.toUpperCase() + " (THE PLAYER)";
     var out = [];
+    if (session.intimacyAudio && sceneKind(cfg) === SCENE_KINDS.intimate) {
+      var playing = Object.keys(session.intimacyAudio.loops);
+      if (session.intimacyAudio.pace) out.push("Pace adjustment " + (session.intimacyAudio.pace * 10) + "% (limits -30% to +30%).");
+      out.push("Current audio loops: " + (playing.map(function (k) { return k + "_" + session.intimacyAudio.loops[k]; }).join(", ") || "none"));
+    }
     var known = knowledgeMatches(cfg, s, focusParts, semanticIds);
     if (known.length) {
       out.push("WHAT " + C.toUpperCase() + " KNOWS ABOUT WHO AND WHAT IS BEING TALKED ABOUT (beyond these lines and her notes in the system prompt, she does not know more about them):\n" + known.map(function (m) { return formatKnowledgeMatch(m, C); }).join("\n"));
@@ -1791,6 +1804,13 @@
     return assemble(fitted);
   }
 
+  var moanModes = ["soft", "intense", "muffled", "off"];
+  var audioModes = {
+    breathing: ["soft", "heavy", "off"], female_moans: moanModes, male_moans: moanModes,
+    kissing: ["on", "off"], bed_creak: ["slow", "fast", "off"], bed_squeak: ["slow", "fast", "off"],
+    body_slap: ["slow", "fast", "off"], pace: ["slower", "normal", "faster"], sfx: ["kiss", "gasp"]
+  };
+
   function parseSceneReadyResponse(rawText) {
     var s = String(rawText || "");
     var actRe = /\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE[\s.!]*\\?\]{1,2}/i;
@@ -1801,12 +1821,18 @@
     var escalateIntimate = escRe.test(s);
     var ateMeal = ateRe.test(s);
     var hadDrink = drinkRe.test(s);
-    var moans = null;
-    var moanRe = /\\?\[{1,2}\s*MOANS?[\s_:\\-]+(ON|OFF)[\s.!]*\\?\]{1,2}/gi;
-    var mm;
-    while ((mm = moanRe.exec(s))) {
-      moans = mm[1].toUpperCase() === "ON" ? "on" : "off";
-    }
+    var cues = [];
+    var cueRe = /\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*((?:(?:FEMALE|MALE)[\s_\\-]+)?MOANS?|BREATHING|KISSING|BED[\s_\\-]+(?:CREAK|SQUEAK)|BODY[\s_\\-]+SLAP|ORAL|PACE|SFX)[\s_:\\-]+([A-Z]+)[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi;
+    s = s.replace(cueRe, function (raw, channel, mode) {
+      channel = channel.toLowerCase().replace(/[\s_\\-]+/g, "_").replace(/moan$/, "moans");
+      mode = mode.toLowerCase();
+      // Strip retired cues from older model replies without starting any audio.
+      if (channel === "oral" || channel === "moans") return "\n";
+      if (audioModes[channel] === moanModes && mode === "on") mode = "soft";
+      if (audioModes[channel].indexOf(mode) === -1) return raw;
+      cues.push([channel, mode]);
+      return "\n";
+    });
     var sold = [];
     var soldRe = /\\?\[{1,2}\s*SOLD\s*[:=\-]\s*([^\[\]]+?)\s*\\?\]{1,2}/gi;
     var sm;
@@ -1842,13 +1868,12 @@
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ESCALATE[\s_\\-]+INTIMATE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ATE[\s_\\-]+MEAL[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*HAD[\s_\\-]+DRINK[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
-      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*MOANS?[\s_:\\-]+(?:ON|OFF)[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SOLD\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*TOOK\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*GAVE\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SLEPT[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .trim();
-    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, moans: moans, sold: sold, took: took, gave: gave };
+    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, cues: cues, sold: sold, took: took, gave: gave };
   }
 
   function shortenChipLabel(promptText) {
@@ -2291,6 +2316,7 @@
   }
 
   function resetMemorySessionState() {
+    if (window.RPAudio) window.RPAudio.stop();
     session.active = false;
     session.id = null;
     session.originId = null;
@@ -2679,6 +2705,7 @@
       '</div>' +
       '<div class="rp-actions-right">' +
       '<label class="rp-mem-check rp-auto-reply-check" title="When unchecked, Send posts your turn without a reply, so you can have the last word"><input type="checkbox" class="rp-auto-reply-cb"' + (settings.autoReply ? ' checked' : '') + '><span>Auto reply</span></label>' +
+      '<label class="rp-mem-check rp-voice-option" title="Uncheck to hear only your partner and shared sounds"><input type="checkbox" class="rp-player-voice"' + (settings.playerVoice ? ' checked' : '') + '><span>My voice</span></label>' +
       (hasMem ? '<label class="rp-mem-check" title="When checked, this scene will be distilled into a memory for this companion when you leave"><input type="checkbox" class="rp-save-mem-cb" checked><span>Save as memory</span></label>' : '') +
       '<span class="rp-status">Scene in progress. Type &quot;/end&quot; anytime to wrap up early.</span>' +
       '</div>' +
@@ -2703,15 +2730,22 @@
     var composerEl = box.querySelector(".rp-composer");
     var settleBarEl = box.querySelector(".rp-settle-bar");
     // SETTLED (2026-11-28): a talk the AI ended with [ACT_COMPLETE] swaps the composer for "Keep talking"; the exit stays shown.
-    function setIntimacyAudio(on) {
-      var next = !!on && sceneKind(cfg) === SCENE_KINDS.intimate;
-      session.intimacyAudio = next;
+    var voiceOption = box.querySelector(".rp-voice-option");
+    var voiceCb = box.querySelector(".rp-player-voice");
+    function setIntimacyAudio(state, cues) {
       var st = statsNow();
-      st.ambience_intimacy = next;
-      if (window.Ambience && typeof window.Ambience.refresh === "function") {
-        try { window.Ambience.refresh(); } catch (e) { }
-      }
+      var enabled = sceneKind(cfg) === SCENE_KINDS.intimate && !session.sceneReady && session.phase !== "pillow_talk";
+      if ((!state || !enabled) && window.RPAudio) window.RPAudio.stop();
+      session.intimacyAudio = enabled && window.RPAudio ?
+        window.RPAudio.apply(state, cues || [], cfg, st, settings.playerVoice) : false;
+      st.ambience_intimacy = !!(session.intimacyAudio && Object.keys(window.RPAudio.mix()).length);
+      if (window.Ambience) window.Ambience.update();
     }
+    voiceCb.addEventListener("change", function () {
+      settings.playerVoice = voiceCb.checked;
+      saveSettings();
+      setIntimacyAudio(session.intimacyAudio);
+    });
 
     function setSettled(on) {
       session.settled = !!on;
@@ -2746,6 +2780,7 @@
     }
 
     function updateHeaderForCfg() {
+      voiceOption.style.display = sceneKind(cfg) === SCENE_KINDS.intimate ? "" : "none";
       var st = statsNow();
       var t = evalField(cfg.title, st) || "Roleplay Session";
       var sub = evalField(cfg.subtitle, st) || "";
@@ -3256,6 +3291,7 @@
     }
 
     function runPostSceneEvaluation(nextBtn) {
+      setIntimacyAudio(false);
       if (session.lockedEvalResult) {
         var lockedVal = !session.lockedEvalResult.fallback ? (Number(session.lockedEvalResult.rating) || 0) : 0;
         statsNow().rp_encounter_rating = lockedVal;
@@ -3576,6 +3612,7 @@
 
     function runMemoryPreview(nextBtn, fromEval) {
       if (session.busy) return;
+      setIntimacyAudio(false);
       var st = statsNow();
       var wantMem = needsMemoryReview();
       var spec = resolveSceneOutcomesSpec(baseCfg, cfg, st);
@@ -3894,8 +3931,7 @@
     if (restored && typeof restored.naturalComplete === "boolean") {
       session.naturalComplete = restored.naturalComplete;
     }
-    var restoredMoans = (restored && typeof restored.intimacyAudio === "boolean") ? restored.intimacyAudio : false;
-    setIntimacyAudio(restoredMoans && !session.sceneReady && session.phase !== "pillow_talk");
+    setIntimacyAudio(restored && restored.intimacyAudio);
     if (restored && restored.settled && !session.evalResult && !session.memReview) {
       setSettled(true);
     }
@@ -4229,10 +4265,11 @@
         );
       }).then(function (res) {
         session.busy = false;
+        if (session.boxEl !== box || !session.active) return;
         if (res && res.status === "SUCCESS" && res.text && res.text !== "...") {
           var readyInfo = parseSceneReadyResponse(res.text);
-          var aiTextClean = readyInfo.text || res.text;
-          var aiTurn = createTurnBlock("ai", aiTextClean, box);
+          var aiTextClean = readyInfo.text;
+          var aiTurn = aiTextClean && createTurnBlock("ai", aiTextClean, box);
           if (aiTurn) {
             if (readyInfo.sold && readyInfo.sold.length) aiTurn.sold = readyInfo.sold;
             session.turns.push(aiTurn);
@@ -4243,8 +4280,7 @@
             session.naturalComplete = true;
             setIntimacyAudio(false);
           } else if (sceneKind(cfg) === SCENE_KINDS.intimate) {
-            if (readyInfo.moans === "on") setIntimacyAudio(true);
-            else if (readyInfo.moans === "off") setIntimacyAudio(false);
+            setIntimacyAudio(session.intimacyAudio, readyInfo.cues);
           }
           var escCheck = (session.phase === "base" && readyInfo.escalateIntimate) ? resolveEscalation(baseCfg, statsNow()) : null;
           if (escCheck && escCheck.allowed) {

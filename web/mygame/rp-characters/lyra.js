@@ -260,6 +260,7 @@
 
     // The loft, reached from lyra_supper. The grade stretches her boon: formatBoon below, mirrored in lyra_evenings.txt le_rp_night.
     lyra_loft: {
+      voiceGender: "female", bedFrame: true,
       id: "lyra_loft",
       kind: "intimate",
       character: "lyra",

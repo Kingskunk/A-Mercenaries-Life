@@ -1031,7 +1031,12 @@
     }
     // Never attach this to a romance, a room, or a person: it is only set for an explicit,
     // player-selected intimacy passage, and is deliberately quiet beneath the local bed.
-    if (s.ambience_intimacy && p) put("female_moans", 0.18);
+    if (s.ambience_intimacy && forced !== "none") {
+      if (s.rp_active_scene && s.rp_active_scene !== "none" && window.RPAudio) {
+        const mix = window.RPAudio.mix();
+        Object.keys(mix).forEach(name => put(name, mix[name].gain));
+      } else if (p) put("female_moans", 0.18);
+    }
     // A performance is opt-in and short-lived. ChoiceScript picks a track per set/listen so
     // regular taverns keep their room tone instead of acquiring a permanent bard loop.
     if (s.ambience_lute_active) put(LUTE_TRACKS[Number(s.ambience_lute_track)] || LUTE_TRACKS[1], 0.34);
@@ -1231,7 +1236,7 @@
       // Start somewhere in the loop, not always at its beginning, so the same storm or forest is never the same twice. Only when the length is a real number: a server with no partial downloads
       // (the simple test servers, possibly serve.js) makes the browser report an UNKNOWN length (Infinity), and a seek to a random point of that froze the page (found in testing). Once only,
       // in case a seek reloads the file and fires the event again.
-      el.addEventListener("loadedmetadata", function () { if (!LUTE_SONG[name] && isFinite(el.duration) && el.duration > 20 && el.seekable && el.seekable.length) el.currentTime = Math.random() * (el.duration - 10); }, { once: true });
+      el.addEventListener("loadedmetadata", function () { if (!LUTE_SONG[name] && isFinite(el.duration) && el.duration > (name.indexOf("rp_") === 0 ? 12 : 20) && el.seekable && el.seekable.length) el.currentTime = Math.random() * (el.duration - 10); }, { once: true });
       L = layers[name] = { el: el, level: 0, target: 0 };
     }
     return L;
@@ -1248,12 +1253,22 @@
     duck += Math.max(want < duck ? -0.08 : -0.02, Math.min(want < duck ? 0.08 : 0.02, want - duck));   // 0.5 s down, 2 s back up
     var volume = unlocked && !cfg.mute && !document.hidden ? duck * cfg.vol * cfg.vol : 0;
     tickAccent(volume);
+    if (window.RPAudio) window.RPAudio.tick(base, window.stats && window.stats.ambience_force_kind !== "none" ? volume : 0);
     if (window.CombatAudio) {
       var siege = (layers.siege_battle && layers.siege_battle.target) || (layers.siege_with_magic && layers.siege_with_magic.target);
       window.CombatAudio.tick(window.stats, base, volume, siege);
     }
     for (var n in layers) if (layers.hasOwnProperty(n)) {
       var L = layers[n], step = 0.1 / FADE;
+      if (n.indexOf("rp_") === 0) {
+        if (L.target && Date.now() < L.startAt) continue;
+        step = .016;
+        if (!L.target && L.level <= step) {
+          L.el.pause();
+          delete layers[n];
+          continue;
+        }
+      }
       L.level += Math.max(-step, Math.min(step, L.target - L.level));
       apply(L);
       if (L.target > 0 && L.el.paused && unlocked) { var p = L.el.play(); if (p && p.catch) p.catch(function () { }); }
@@ -1279,7 +1294,18 @@
     }
     var context = {}, want = targets(s, context), n;
     setSurroundings(context);
-    for (n in want) if (want.hasOwnProperty(n)) layer(n).target = want[n];
+    for (n in want) if (want.hasOwnProperty(n)) {
+      var sound = layer(n);
+      if (n.indexOf("rp_") === 0) {
+        var track = window.RPAudio.mix()[n];
+        if (!sound.target) sound.startAt = Date.now() + track.delay;
+        if (Math.abs(sound.el.playbackRate - track.rate) > .001) {
+          sound.el.preservesPitch = true;
+          sound.el.playbackRate = track.rate;
+        }
+      }
+      sound.target = want[n];
+    }
     for (n in layers) if (layers.hasOwnProperty(n) && !want.hasOwnProperty(n)) layers[n].target = 0;
   }
 

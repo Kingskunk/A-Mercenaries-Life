@@ -122,6 +122,7 @@
     /* ------------------------------------------------------------------ MARLCROSS */
 
     hanna_windmill: {
+      voiceGender: "female", bedFrame: false,
       id: "hanna_windmill",
       kind: "intimate",
       character: "hanna_croft",

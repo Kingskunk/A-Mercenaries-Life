@@ -117,6 +117,7 @@
     /* ------------------------------------------------------------------ REDVEIN */
 
     ilyra_fen: {
+      voiceGender: "female", bedFrame: true,
       id: "ilyra_fen",
       kind: "intimate",
       character: "ilyra_fen",
