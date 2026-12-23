@@ -63,7 +63,8 @@
       useLabel: evalField(item.useLabel, s) || "Use",
       equip: item.equip || null,
       alchemy: item.alchemy || null,
-      book: item.book || null
+      book: item.book || null,
+      fishing: !!item.fishing
     };
   }
 
@@ -160,7 +161,7 @@
     silverleaf: "silverleaf", oakheart_balsam: "oakheart_balsam", shadefern: "shadefern", acorn_truffle: "acorn_truffle", brambleberry: "brambleberry", fire_resistance_potion: "fire_resistance_potion", cold_resistance_potion: "cold_resistance_potion", heroism_potion: "heroism_potion",
     talia_oiled_cloak: "cloak_talia", rorik_grip_wraps: "gloves", rorik_campaign_belt: "belt", talia_deck_boots: "boots_talia", brant_iron_heel_boots: "boots_iron_heel", wooden_clogs: "wooden_clogs",
     althea_votive_ring: "althea_votive_ring", night_eye_ring: "night_eye_ring", slipknife_ring: "slipknife_ring", janna_forged_ring: "janna_forged_ring", talia_cord_ring: "talia_cord_ring", hearthstone_talisman: "hearthstone_talisman", odessa_salve: "odessa_salve", fish_cache: "fish", kestrel_dispatch: "letter", ysolde_requisition: "letter",
-    vanguard_grease_chit: "note", customs_vellum: "ledger", herbalists_field_notes: "note", book_hearth_book: "book_hearth", book_primer_of_wards: "book_wards", waterproof_gear: "jug", talia_provisions: "food", rotten_rib_splinter: "splinter",
+    vanguard_grease_chit: "note", customs_vellum: "ledger", herbalists_field_notes: "note", book_hearth_book: "book_hearth", book_primer_of_wards: "book_wards", fishing_rod: "fishing_rod", grey_pike: "fish_grey_pike", lake_trout: "fish_lake_trout", brook_trout: "fish_brook_trout", silver_eel: "fish_silver_eel", waterproof_gear: "jug", talia_provisions: "food", rotten_rib_splinter: "splinter",
     gem_agate: "gem_agate", gem_citrine: "gem_citrine", gem_quartz: "gem_quartz", gem_aquamarine: "gem_aquamarine", gem_opal: "gem_opal", gem_pearl: "gem_pearl", gem_sapphire: "gem_sapphire", gem_ruby: "gem_ruby", gem_emerald: "gem_emerald", gem_diamond: "gem_diamond",
     jewelry_silver_ring: "jewelry_silver_ring", jewelry_gold_ring: "jewelry_gold_ring", jewelry_crescent_earrings: "jewelry_crescent_earrings", jewelry_drop_pendant: "jewelry_drop_pendant", jewelry_gold_necklace: "jewelry_gold_necklace",
     jewelry_emerald_pearl_necklace: "jewelry_emerald_pearl_necklace", jewelry_ruby_pearl_necklace: "jewelry_ruby_pearl_necklace", jewelry_sapphire_gold_ring: "jewelry_sapphire_gold_ring", jewelry_ruby_gold_ring: "jewelry_ruby_gold_ring", jewelry_diamond_gold_ring: "jewelry_diamond_gold_ring", ressa_hale_ring: "ressa_hale_ring",
@@ -953,8 +954,8 @@
           : (sel.equip ? '<button type="button" class="inv-use" data-equip-sel>Equip</button>' : "")) +
         (sel.id === "hall_insignia" ? '<button type="button" class="inv-use" data-act="service">View service record</button>' : "") +
         (sel.id === "water_jug" ? jugActionButtons(s) :
-          (sel.use ? '<button type="button" class="inv-use" data-use="' + esc(sel.id) + '"' + (canUse() && !view.pending && !bookWhy(sel, s) ? "" : " disabled") + ">" + esc(sel.useLabel) + "</button>" : "")) +
-        "</div>" + (bookWhy(sel, s) && !view.useMsg ? '<div class="inv-craft-why">' + esc(bookWhy(sel, s)) + "</div>" : "");
+          (sel.use ? '<button type="button" class="inv-use" data-use="' + esc(sel.id) + '"' + (canUse() && !view.pending && !useWhy(sel, s) ? "" : " disabled") + ">" + esc(sel.useLabel) + "</button>" : "")) +
+        "</div>" + (useWhy(sel, s) && !view.useMsg ? '<div class="inv-craft-why">' + esc(useWhy(sel, s)) + "</div>" : "");
     } else if (view.note || view.useMsg) {
       /* the notice above is all there is to say */
     } else if (view.slot) {
@@ -1073,8 +1074,11 @@
   function canBox(r) {
     if (!r) return false;
     if (craftKey() === "alchemy") return !!r.alchemy;
-    return craftTable().some(function (x) { return x.ingredients.indexOf(r.id) >= 0; });
+    var id = cookId(r.id);
+    return craftTable().some(function (x) { return x.ingredients.indexOf(id) >= 0; });
   }
+  // COOKS AS (2026-12-23, the prize fish): an ingredient the catalog marks cooksAs (inventory-data.js) stands in for that ingredient in every cooking recipe, so a grey pike cooks wherever a dish asks for fish.
+  function cookId(id) { var it = stowItem(id); return (it && it.cooksAs) || id; }
   // How many of an ingredient the character carries in the pack: a has_/spare_ item counts by its stack, a forage item by its own count.
   function countOf(id, s) {
     var it = stowItem(id);
@@ -1226,7 +1230,16 @@
     }
     s.craft_burner = !!bst;
     // a failed dish loses its MAIN ingredient (the recipe's first), so a dish goes by the recipe's order, not the boxes'
-    var order = cook ? res.recipe.ingredients.slice() : ids, ra = findOwned(order[0]), rb = findOwned(order[1]);
+    // the boxes hold the real ingredients: a prize fish (cooksAs) is spent in the place of the fish its recipe names
+    var order = ids;
+    if (cook) {
+      var left = ids.slice();
+      order = res.recipe.ingredients.map(function (want) {
+        for (var k = 0; k < left.length; k++) if (cookId(left[k]) === want) return left.splice(k, 1)[0];
+        return want;
+      });
+    }
+    var ra = findOwned(order[0]), rb = findOwned(order[1]);
     s.craft_mode = craftKey(); s.craft_minutes = cook ? cookInfo(res.recipe).minutes : 30;
     s.craft_potion = res.recipe.id; s.craft_potion_name = res.recipe.name; s.craft_dc = res.recipe.dc;
     s.craft_a = order[0]; s.craft_b = order[1];
@@ -1284,7 +1297,7 @@
     if (ids.length === 0) return { text: "Put two ingredients in the boxes to see the result." };
     if (ids.length === 1) return { text: "Add a second ingredient." };
     if (ids.length === 3) return { text: cook ? "A dish takes two ingredients for now." : "Three ingredients are for stronger brews later. For now, a brew takes two." };
-    var a = ids[0], b = ids[1];
+    var a = cook ? cookId(ids[0]) : ids[0], b = cook ? cookId(ids[1]) : ids[1];
     for (var i = 0; i < table.length; i++) {
       var p = table[i].ingredients;
       // A TAUGHT recipe (crafting-data.js discovery "taught", 2026-12-21) the character has not learned from its book is not a recipe yet: the pair falls through to the same words as a pair with none.
@@ -1723,6 +1736,24 @@
     return "";
   }
   INV.bookWhy = bookWhy;
+  // FISHING (2026-12-23, the user): the rod (item.fishing) works only at marked water and only where the Wait menu is open, so the open world keeps its rules. The water is an overworld tile with a
+  // fish kind (ow_fish, from overworld-data.js) or a town page that marked itself (fish_ok_page = page_id, fish_here). Returns why the Fish button is grey, or "". equipment.txt use_consumable checks the
+  // water and the weather again, and rolls the catch (fish_cast).
+  function fishWhere(s) {
+    if (truthyS(s.ow_on) && String(s.ow_fish || "")) return String(s.ow_fish);
+    if (Number(s.fish_ok_page) > 0 && Number(s.fish_ok_page) === Number(s.page_id) && String(s.fish_here || "")) return String(s.fish_here);
+    return "";
+  }
+  function fishWhy(r, s) {
+    if (!r || !r.fishing) return "";
+    if (truthyS(s.combat_engaged)) return "Not in the middle of a fight.";
+    if (window.PageGate && window.PageGate.waitReason()) return "You can fish only where you could stop and wait, at a river, a lake, a stream or the shore.";
+    if (!fishWhere(s)) return "There is no water here worth casting a line into.";
+    if (Number(s.weather_severity) >= 3) return "The water is too wild in this weather to stand at its edge with a line.";
+    return "";
+  }
+  INV.fishWhy = fishWhy;
+  function useWhy(r, s) { return bookWhy(r, s) || fishWhy(r, s); }
   // What two (or three) ingredients would make in a mode, without touching the open panel's boxes: for tools/test_books.js.
   INV.craftPreview = function (mode, ids) {
     var keep = { craft: view.craft, box: view.box };
@@ -1732,7 +1763,7 @@
   function useItem(id, act) {
     if (!canUse() || view.pending) return;
     var br = findOwned(id);
-    if (br && br.book && bookWhy(br, statsNow())) { note(bookWhy(br, statsNow())); render(); return; }
+    if (br && (br.book || br.fishing) && useWhy(br, statsNow())) { note(useWhy(br, statsNow())); render(); return; }
     statsNow().use_item_id = id;
     if (act) statsNow().jug_action = act;
     // The panel STAYS OPEN and the page behind it is left alone (2026-10-26, the user: eating and drinking should not close the inventory or replay the page). The same one-shot as before

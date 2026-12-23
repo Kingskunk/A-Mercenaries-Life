@@ -1114,6 +1114,45 @@ window.MARKET_DEFS = {
       }
      ]
     }
+   },
+   "fishing_rod": {
+    "base": 10,
+    "target": 30,
+    "stock0": 30,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "grey_pike": {
+    "base": 20,
+    "target": 27,
+    "stock0": 27,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "lake_trout": {
+    "base": 20,
+    "target": 27,
+    "stock0": 27,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "brook_trout": {
+    "base": 20,
+    "target": 27,
+    "stock0": 27,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "silver_eel": {
+    "base": 20,
+    "target": 27,
+    "stock0": 27,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
    }
   }
  },
@@ -2885,6 +2924,45 @@ window.MARKET_DEFS = {
       }
      ]
     }
+   },
+   "fishing_rod": {
+    "base": 10,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "grey_pike": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "lake_trout": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "brook_trout": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "silver_eel": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
    }
   }
  },
@@ -3019,6 +3097,45 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1,
     "buys": false
+   },
+   "fishing_rod": {
+    "base": 10,
+    "target": 20,
+    "stock0": 20,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "grey_pike": {
+    "base": 20,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "lake_trout": {
+    "base": 20,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "brook_trout": {
+    "base": 20,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "silver_eel": {
+    "base": 20,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
    }
   }
  },
@@ -4234,6 +4351,45 @@ window.MARKET_DEFS = {
     "stock0": 38,
     "buyPct": 0.5,
     "mult": 1
+   },
+   "fishing_rod": {
+    "base": 10,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "grey_pike": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "lake_trout": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "brook_trout": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "silver_eel": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
    }
   }
  },

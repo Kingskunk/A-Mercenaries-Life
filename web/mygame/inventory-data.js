@@ -442,6 +442,34 @@
       description: "A whole fish, salted and packed for the road, for the pan or the pot."
     },
     {
+      id: "grey_pike", category: "provisions", owned: "has_grey_pike",
+      weight: 3, stow: true, stack: true,
+      cooksAs: "fish",
+      name: function (s) { var n = 1 + (Number(s.spare_grey_pike) || 0); return "Grey Pike" + (n > 1 ? " ×" + n : ""); },
+      description: "Long, green-mottled river pike wrapped in wet reeds, for the pan or the pot."
+    },
+    {
+      id: "lake_trout", category: "provisions", owned: "has_lake_trout",
+      weight: 1.5, stow: true, stack: true,
+      cooksAs: "fish",
+      name: function (s) { var n = 1 + (Number(s.spare_lake_trout) || 0); return "Lake Trout" + (n > 1 ? " ×" + n : ""); },
+      description: "Fat, speckled trout from still water, wrapped in wet reeds, for the pan or the pot."
+    },
+    {
+      id: "brook_trout", category: "provisions", owned: "has_brook_trout",
+      weight: 0.75, stow: true, stack: true,
+      cooksAs: "fish",
+      name: function (s) { var n = 1 + (Number(s.spare_brook_trout) || 0); return "Brook Trout" + (n > 1 ? " ×" + n : ""); },
+      description: "Small, red-spotted brook trout wrapped in a dock leaf, for the pan or the pot."
+    },
+    {
+      id: "silver_eel", category: "provisions", owned: "has_silver_eel",
+      weight: 1.5, stow: true, stack: true,
+      cooksAs: "fish",
+      name: function (s) { var n = 1 + (Number(s.spare_silver_eel) || 0); return "Silver Eel" + (n > 1 ? " ×" + n : ""); },
+      description: "Thick silver eel coiled in a twist of wet sacking, for the pan or the pot."
+    },
+    {
       id: "cabbage", category: "provisions", owned: "has_cabbage",
       weight: 1.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cabbage) || 0); return "Cabbage" + (n > 1 ? " ×" + n : ""); },
@@ -803,6 +831,16 @@
       badge: function (s) { var r = Number(s.book_primer_of_wards_read) || 0; return r >= 7 ? "Finished: its recipes are learned" : (r === 0 ? "Read an hour a day for 7 days" : "Read " + r + " of 7 days" + (Number(s.book_primer_of_wards_day) === Number(s.campaign_day) ? ", today's reading done" : "")); },
       useLabel: "Read",
       book: { days: 7, minutes: 60, read: "book_primer_of_wards_read", day: "book_primer_of_wards_day" },
+      use: true
+    },
+    {
+      id: "fishing_rod", category: "misc", owned: "has_fishing_rod",
+      weight: 1.5, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_fishing_rod) || 0); return "Fishing Rod" + (n > 1 ? " ×" + n : ""); },
+      description: "Jointed ash rod with a reel of waxed line and a tin of hooks.",
+      badge: "Fish for an hour at a river, lake, stream or the shore: a Survival check for a catch",
+      useLabel: "Fish",
+      fishing: true,
       use: true
     },
     {

@@ -64,6 +64,10 @@ Three dishes are `discovery: "taught"` in `crafting-data.js`: they cannot be fou
 
 The book is **The Hearth Book** (`book_hearth_book`, 30 copper at the Ink & Lamp, sells back at half). How books are read: `EQUIPMENT_AND_ITEMS_REFERENCE.md`, "Books".
 
+### Prize fish cook as fish (2026-12-23)
+
+The four prize fish caught with the fishing rod (Grey Pike, Lake Trout, Brook Trout, Silver Eel) carry `cooksAs: "fish"` in the catalog. In the Cook view each one fits any box a recipe wants fish for, and the dish spends it in the fish's place (Riverfish and Barley Pottage, Tomato Riverfish Broth). Two fish of any kind together still make nothing. How fishing works: `EQUIPMENT_AND_ITEMS_REFERENCE.md`, "Fishing".
+
 **Balance notes (checked against the game's bought meals, 2026-10-26).** Bought meals are a 4-hour +1 boon with 1–2 temporary HP at 1–2 c in the country inns (stew 2 c, lunch or herring 1 c), 2–4 c in Port Valen, and they clear hunger; a trail ration is 2 c and holds off hunger for 36 hours with no boon. A cooked dish costs 3–9 c, so **cooking cannot win on coin** and is not meant to. Its value is where no inn is (the road, camp, a dungeon), turning hunted and foraged goods into a long boon, a full waking day instead of four hours, and the CHA boon no inn sells. A cooked meal must still not be strictly worse than a bought one, so each tier carries at least the temporary HP of the bought meal it replaces (decided 2026-10-26). Per boon-hour a cooked dish now runs 0.33–0.75 c against an inn's 0.25–0.5 c, with the same temporary HP and two to three times the length.
 
 **Dripping-Roasted Boar** uses animal fat in place of coast salt (the user, 2026-10-26). With whole-unit cooking a salt sack would be spent on every meal, and salt keeps its curing role. The fat comes off the same boar when it is skinned, so a hunter can make the dish from one kill. This also gives animal fat its first recipe.

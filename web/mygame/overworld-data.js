@@ -19,6 +19,8 @@
  * climate (optional, default 0) is how many steps colder (negative) or hotter (positive) the tile runs than Port Valen. The scene feeds it to climate_shift before it charges the exposure of a leg
  * and before the temperature is read, so a cold night in the uplands costs more than the same night on the coast. It moves temperature only: rain, storms, fog and snow are still one weather for
  * every tile. water (optional) is a short phrase ("the river") for a tile with fresh water at hand; the scene's ow_water flag turns the lye soap on there (equipment.txt water_at_hand).
+ * fish (optional, 2026-12-23) marks a tile whose water is worth a line: "river", "lake" or "stream" (a spring or a ditch has water but no fish). overworld.txt ow_here copies it into
+ * ow_fish, and the inventory's fishing rod works only there (equipment.txt fish_cast, inventory.js fishWhy). A town's own fishing spot is marked on its page instead (fish_ok_page).
  * here is the line shown when the player stands on the tile. A tile may also carry hereNight (shown at Night and Pre-Dawn) and hereStorm (shown in dangerous weather, which wins over the
  * night line), so the approach to a town looks different by lamplight or in a gale; overworld.txt ow_here picks one. Each is a plain sentence or two, no people to be named.
  * also (optional) is a second terrain for a tile that is two things at once (a road through hills, wooded hills): one of the same kinds, drawn as a ring of its colour round the tile's own colour, and named
@@ -156,6 +158,7 @@
       walk: "The cuttings climb and fall, the river shows between the trees and goes again, and the road comes down to a place where two rivers meet.",
       camp: "The Ashrun comes down from the west over a bar of grey stones and winds its brown water into the green of the Grey for a stretch before the two run as one. The road keeps to the bank, with flat ground beside it and the shingle running down to the water.",
       water: "the river",
+      fish: "river",
       ford: true,
       info: "The road runs along the bank here, where the Ashrun comes down from the west and meets the Grey River. The two make one river, and the road runs alongside",
       here: "The river runs broad and slow beside the road, and the Ashrun comes in from the west over a bar of grey stones, its brown water running beside the clearer water of the Grey for a stretch before the two run as one. A track branches off up the Ashrun's bank into the trees, and a rougher road climbs away north-east across the middle country toward the Crossfield Road."
@@ -191,6 +194,7 @@
       walk: "The road runs along the long shoulder above the Grey. Low stone markers keep the wagons to the firm ground where the old paving has broken into packed gravel.",
       camp: "A low shelf above the river gives enough level ground for a small camp. The road lies open to the wind, but the Grey can be heard below and the stone markers keep the track clear by daylight.",
       water: "the Grey River",
+      fish: "river",
       info: "A high stretch of the High Grey Road, where the old paving climbs above the Grey and the colder upland air begins.",
       here: "The road climbs above the Grey on a broad, stony shoulder. A worn track drops to a shingle inlet below, where the river is a dark line under the bank, and the wind has a colder edge than it did near Port Valen."
     },
@@ -366,6 +370,7 @@
       territory: "scales",
       danger: 2,
       water: "the Ashrun",
+      fish: "river",
       walk: "The track winds between close trunks until the ground opens around a great ash and the stream can be heard over the stones.",
       info: "A forest village in a clearing where the Ashrun runs out from under the trees, nine miles from Timbermouth. It lives by the Longshade: cutters, sawyers and charcoal burners.",
       here: "Bark-roofed log houses stand apart around a great old ash, with strips of cloth and knotted cords hanging from its lower boughs. Hard paths run between the houses and the stream, and the air smells of wet bark and charcoal.",
@@ -396,6 +401,7 @@
       danger: 3,
       climate: -1,
       water: "a feeder brook",
+      fish: "stream",
       walk: "The ground lifts and the trees close in, and there is no path: the way keeps to a stony brook, picking a line over wet roots and along its gravel bars.",
       camp: "A gravel bar under an overhang of ash roots gives flat, dry ground a few steps from the water. The brook is loud enough to cover any sound, including your own.",
       info: "Thick forest west of Ashrun Holt, cut by a stony feeder brook of the Ashrun. There is no road, only the gravel bars and the hunters' blazes cut into the bark.",
@@ -409,6 +415,7 @@
       danger: 2,
       climate: -1,
       water: "the Ashrun",
+      fish: "river",
       walk: "The road climbs out of the lower forest on packed earth and root, rutted by timber sledges, with the Ashrun heard before it is seen: a cold, fast stream coming down from the foothills beside the way.",
       camp: "A flat shelf above the road where a timber sledge has turned, with dry ground under an ash and the young Ashrun running cold a few steps below.",
       info: "The upper end of the Longshade, where the Ashrun rises in springs under the first slopes of the Coldspine. A rutted timber road runs through it, with the trees close on both sides.",
@@ -454,6 +461,7 @@
       danger: 2,
       climate: -1,
       water: "a clear stream",
+      fish: "stream",
       walk: "The way follows deer runs and the low places between great roots, over moss and leaf mould, under trunks that two people together could not reach round.",
       camp: "A hollow among the roots of an old ash, floored with dry leaf mould and screened by ferns, with a clear stream running a few steps away.",
       info: "The oldest part of the Longshade, where the trees stand wide apart and the canopy closes high overhead. A clear stream runs through it to Flùràlainn's Grove.",
@@ -470,6 +478,7 @@
       danger: 1,
       climate: -1,
       water: "a stream",
+      fish: "stream",
       walk: "The track is two ruts and a strip of grass, hardly more than a farm lane, and it narrows to a footpath where the trees close in.",
       camp: "A patch of level ground beside the track under old trees, with leaf litter underfoot and a stream within earshot.",
       info: "The southern reach of Westwood, south-west of Langston off the Western Vale's wagon road. Seldom-used dirt tracks wind through old timber from the town and from Western Vale Road.",
@@ -485,6 +494,7 @@
       danger: 0,
       climate: -1,
       water: "a stream",
+      fish: "stream",
       walk: "The forest paths leave the farm fields as a footpath between hedgerow oaks, then wind among old trunks where the last of the farm tracks give out.",
       camp: "A level spot between two broad roots, with dry leaf litter underfoot and a stream within earshot.",
       info: "A stretch of woodland west of Langston, past the last farm fields. Footpaths run in from the town and wind among old oaks and ash.",
@@ -717,6 +727,7 @@
       danger: 1,
       climate: -1,
       water: "the lake",
+      fish: "lake",
       walk: "The road turns to gravel and earth between leaning fence posts and the reedy shallows of Azure Lake, with two windmills on the knoll ahead.",
       info: "A lakeside milling village on the southeastern shore of Azure Lake, its cottages strung along the water beneath two wind-driven grain mills on the rise.",
       here: "Low cottages line the southeastern shore of Azure Lake, their thatch and shingles below two stone-and-timber windmills on a grassy knoll.",
@@ -730,6 +741,7 @@
       climate: -1,
       walk: "The road crosses open grassland here, cut by a scatter of sheepfolds, with ways splitting toward Millstow, Reedmere, Dunmow's walls and on along Verdant Way.",
       water: "the lake", // close enough to Dunmow's shore to reach it (the user's geography, 2026-11-14)
+      fish: "lake",
       info: "A crossing on open grassland, named for the sheepfolds scattered along it, where the road splits toward Millstow, Reedmere, Dunmow and Verdant Way.",
       here: "The road crosses open grassland dotted with sheepfolds, with no roof close by but tracks running off toward the mill, the reeds, the city wall and the green way beyond."
     },
@@ -758,6 +770,7 @@
     climate: -1,
     walk: "The track runs damp and shaded here, moss thickening the stones along its edge, forking toward Harwick, Oatcroft, and the road east to Maple Turn.",
     water: "the lake", // close enough to Dunmow's shore to reach it (the user's geography, 2026-11-14)
+    fish: "lake",
     info: "A junction on open ground, named for the moss greening the stones along it, where the way splits toward Harwick, Oatcroft and Maple Turn.",
     here: "The road forks here, moss greening the stones at its edge, with open ground stretching away on every side."
   },
@@ -768,6 +781,7 @@
     climate: -1,
     walk: "The road bends here beneath a stand of maples, with ways running on toward Oxworth, Esthorpe, Millstow, and west along Mossy Road.",
     water: "the lake", // close enough to Dunmow's shore to reach it (the user's geography, 2026-11-14)
+    fish: "lake",
     info: "A bend in the road beneath a stand of maples, where the way splits toward Oxworth, Esthorpe, Millstow and Mossy Road to the west.",
     here: "The road bends here under a stand of maples, open grass rolling away on every side."
   },
@@ -804,6 +818,7 @@
       patrol: 0,
       climate: -1,
       water: "a moorland stream",
+      fish: "stream",
       walk: "A sheep track climbs out of the rye fields onto open moor. The field walls fall behind, and the track thins to a line through heather and grey stone before it fades out altogether.",
       camp: "A hollow among the heather, behind a tumble of grey rocks, breaks the worst of the wind. A small stream runs peat brown close by.",
       info: "Bare upland moor on the high ground of the Valen Hills, all heather, wind and grey outcrops. The limestone underneath is riddled with sinkholes and hollows, and the sheep tracks across it fade out after a mile or two.",
@@ -857,6 +872,7 @@
       patrol: 0,
       climate: -1,
       water: "the lake",
+      fish: "lake",
       walk: "There is no path, only the lakeshore meadows giving way to trees. Within a few hundred paces the forest closes in, and the way goes on between thick trunks, fallen timber and moss.",
       camp: "A clearing beside a fallen giant gives room to sleep, roofed by the branches above. The ground is soft with moss and old leaves, and the lake laps somewhere beyond the trees.",
       info: "Old, close forest along the north shore of Azure Lake, where the trees grow so thick the light turns green. Its lakeward edge is drowned and boggy, and inland the ground rises into mossy stone and fallen timber.",
@@ -871,6 +887,7 @@
       patrol: 0,
       climate: -2,
       water: "the stream",
+      fish: "stream",
       walk: "A path leaves the grazing land and follows a stream into the mountains. The valley narrows step by step until rock walls close in on either side, and the stream runs loud beside the way.",
       camp: "A gravel bar beside the stream, under a bend in the gorge wall, gives a level place to sleep. The rock breaks the wind, and the stream runs clean and cold.",
       info: "A deep cleft in the range east of Broadmead, its walls narrowing as it climbs, with side ravines branching off into the mountain. A stream runs loud along the bottom between walls of bare rock.",

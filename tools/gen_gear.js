@@ -199,7 +199,7 @@ function effectSummary(it) {
   if (ef.type === "dressing") return "+" + ef.bonus + " HP from your next sleep";
   if (ef.type === "ration") return ef.food && ef.food < 2160 ? "Holds off about " + Math.round(ef.food / 60) + " hours of hunger" : "Clears hunger, like a meal";
   if (ef.type === "meal") return "A full meal: +" + ef.bonus + " " + ef.stat.toUpperCase() + " for " + ef.minutes / 60 + " hours, +" + ef.tempHp + " temporary HP";
-  if (ef.type === "throw" || ef.type === "arrow" || ef.type === "scroll" || ef.type === "training" || ef.type === "brew" || ef.type === "draught" || ef.type === "brewed" || ef.type === "soul_rest" || ef.type === "book") return ef.summary;
+  if (ef.type === "throw" || ef.type === "arrow" || ef.type === "scroll" || ef.type === "training" || ef.type === "brew" || ef.type === "draught" || ef.type === "brewed" || ef.type === "soul_rest" || ef.type === "book" || ef.type === "fishing") return ef.summary;
   var h = ef.minutes % 60 === 0 ? (ef.minutes / 60) + " hours" : ef.minutes + " minutes";
   return "+" + ef.bonus + " " + ef.stat.toUpperCase() + " for " + h;
 }
@@ -267,6 +267,9 @@ function genGearInfo() {
         // a book (2026-12-21, read from the inventory): the minutes one sitting takes and the sittings, one a day, it takes to finish. What it teaches is in book_teach (genBookTeach), progress in <id>_read / <id>_day.
         L.push('  *set gear_eff_minutes ' + ef.minutes);
         L.push('  *set gear_eff_bonus ' + ef.days);
+      } else if (ef.type === "fishing") {
+        // a fishing rod (2026-12-23, used from the inventory): the minutes one go at the water takes. Where it works, and what it catches, are equipment.txt use_consumable (fish_cast) and inventory.js fishWhy.
+        L.push('  *set gear_eff_minutes ' + ef.minutes);
       } else if (ef.type === "soul_rest") {
         // no fields: a filled Soul Gem (2026-12-15) gives a free short rest, and use_consumable (equipment.txt) hands back an empty gem
       } else if (ef.type === "brew") {
@@ -592,6 +595,8 @@ function genInventory() {
     L.push('  id: ' + q(it.id) + ', category: ' + q(cat) + ', owned: ' + q(flag(it)) + ',' + (slotLabel(it) ? ' slot: ' + q(slotLabel(it)) + ',' : ''));
     if (typeof it.weight !== "number") throw new Error("item '" + it.id + "' has no weight (a number of pounds, 0.05 and up)");
     L.push('  weight: ' + it.weight + ', stow: true, stack: ' + (stackable(it) ? "true" : "false") + ',');
+    // cooksAs (2026-12-23, the prize fish): an ingredient that stands in for another in every cooking recipe (inventory.js craftResult), so a pike cooks wherever a recipe asks for fish.
+    if (it.cooksAs) L.push('  cooksAs: ' + q(it.cooksAs) + ',');
     if (it.holds) {
       // HOLDS (2026-10-19, the user's water jug): ONE item whose copies are each empty or full. holds.var is the count of full ones (never above the copies owned), holds.extra the pounds a full one adds to its own weight; the hover line says how many of each
       // (a stowed stack reads its own count, stow_<container>_<var>). inventory.js reads `held` for the load, the containers and the hover.
@@ -621,6 +626,11 @@ function genInventory() {
         L.push('  badge: function (s) { var r = Number(' + rv + ') || 0; return r >= ' + days + ' ? "Finished: its recipes are learned" : (r === 0 ? ' + q("Read an hour a day for " + days + " days") + ' : "Read " + r + " of ' + days + ' days" + (Number(' + dv + ') === Number(s.campaign_day) ? ", today\'s reading done" : "")); },');
         L.push('  useLabel: "Read",');
         L.push('  book: { days: ' + days + ', minutes: ' + it.effect.minutes + ', read: "' + it.id + '_read", day: "' + it.id + '_day" },');
+      } else if (it.effect.type === "fishing") {
+        // A rod (2026-12-23): inventory.js reads `fishing` to grey the Fish button away from marked water, where the Wait menu is closed, and in dangerous weather.
+        L.push('  badge: ' + q(effectSummary(it)) + ',');
+        L.push('  useLabel: "Fish",');
+        L.push('  fishing: true,');
       } else {
         L.push('  badge: ' + q(effectSummary(it)) + (isNoUse(it) ? '' : ','));
       }

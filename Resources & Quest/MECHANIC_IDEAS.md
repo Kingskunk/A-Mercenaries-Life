@@ -82,3 +82,11 @@ Logged 2026-12-22. **Next quest after Show of Hands is built** (the designer): i
 - Osmund Tredge's part. He read the forged paper aloud at the hearing.
 - How it plays for someone who took Strickland's gold in Show of Hands.
 - Whether winning Ruddock's strip back changes the farm's lease and takings.
+
+## Fishing: what is left
+
+Fishing is built (2026-12-23): the rod is used from the inventory, an hour a go, only at marked water (`EQUIPMENT_AND_ITEMS_REFERENCE.md`, "Fishing"). Left out of the first build on purpose:
+
+- **Bait:** a cheap bought or dug bait that eases the check. Left out because there is no bait icon yet, and it would be one more purchase before every trip.
+- **A fishing log:** the fish caught, each kind, and the biggest, in the dossier or the lorebook. `fish_caught` already counts every fish landed; nothing reads it yet.
+- **Something happening while you fish:** a fight or a road event during the hour, on a dangerous tile. None happens now: the hour passes quietly.

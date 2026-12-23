@@ -203,6 +203,11 @@ const MAP = {
   cooking_pork_potato_hash: "FOOD_Potato_Wedges_Unfaded_Icon.png",
   book_hearth: "Miscellaneous_item/Book/Book_Generic_G_Unfaded.png",       // The Hearth Book: a plain brown cookbook (2026-12-21)
   book_wards: "Miscellaneous_item/Book/Book_Generic_H_Unfaded.png",        // A Primer of Wards: a plain green herbal (2026-12-21)
+  fishing_rod: "Miscellaneous_item/Clutter/Fishing_Rod_Unfaded_Icon.png",   // the fishing rod (2026-12-23): the user's rod icon
+  fish_grey_pike: "FOOD_Fish_(Big)_Unfaded_Icon.png",                       // the four prize fish (2026-12-23): a river pike, a lake trout, a brook trout and a silver eel
+  fish_lake_trout: "FOOD_Fish_C_Unfaded_Icon.png",
+  fish_brook_trout: "FOOD_Fish_D_Unfaded_Icon.png",
+  fish_silver_eel: "FOOD_Fish_E_Unfaded_Icon.png",
   alch_fire: "GRN_Alchemist's_Fire_Unfaded_Icon.png",
   elixir: "ELX_Elixir_of_Darkvision_Unfaded_Icon.png",
   salve: "Clutter_Bottle_Small_Flowers_Unfaded_Icon.webp",
