@@ -17,6 +17,10 @@
  *   see      the lorebook entry on the same subject, for the writer only. Never sent.
  *   Any text may be a function (stats) -> string, so it can change with the story; "" means not known.
  * Rumors: { <entry id>: { common, learned } }: what this pool's folk say about an entry, sent beside it as "folk say".
+ * A local pool's id is its place entry's id (pool "langston", entry "langston"). A character's knowledge.home names one such
+ * entry: she gets it and its local pool at learned, and the places her home's caravans run to (caravan-data.js) at common,
+ * with their local pools' common texts (rp.js knowledgeReach). tools/rp_knowledge_check.js fails when a settlement, fort or
+ * ruin on the overworld map has no entry, or a roleplay scene has no knowledge.home.
  * Ids are unique across every pool (tools/rp_knowledge_check.js checks).
  *
  * Writing: short plain facts, neutral, never one character's point of view; two to four sentences a text; no em dashes.

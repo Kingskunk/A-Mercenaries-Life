@@ -100,7 +100,7 @@ RPKnowledge.pool("western_vale", {
       title: "House Gault",
       aliases: ["the Gaults", "the Countess"],
       common: "The great lords of the Vale, at Dunmow. Their riders pass on the Hartwell road. Taxes go to them in the end.",
-      learned: "Countess Avelina Gault holds the Vale from Dunmow, with two viscounties under her: Harwick (House Reyner) and Falmere (House Falwick). ...",
+      learned: "Countess Avelina Gault holds the Vale from Dunmow, with two viscounties under her: Harwick (House Reyner) and Hartwell (House Falwick). ...",
       secret: "...",
       see: "house_gault"            // the lorebook entry on the same subject, for the writer only
     }

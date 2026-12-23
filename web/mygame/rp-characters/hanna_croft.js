@@ -106,6 +106,7 @@
       },
       worldKnowledge: "Home: Marlcross, an eastern rye and milling village on the High Grey Road between Port Valen and Alderford. Sella Morren holds the elder's chair at the Cross Hall, Tamsin Pike runs The Wayfarer's Rest, and two Gilded Scales guards watch the Grain Green's beam scale and storehouses without patrolling the village lanes. Hanna has ridden as far as Alderford once on a grain cart and dreams of seeing Port Valen's harbor and sea wall someday once Old Bess no longer needs her at the cottage.",
       knowledge: {
+        home: "marlcross",
         pools: { grey_marches: "common", valen_reach: "common", "trade.farming": "learned" },
         max: 3
       },

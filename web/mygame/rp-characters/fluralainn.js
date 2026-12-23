@@ -112,6 +112,7 @@
       },
       worldKnowledge: "Home: the Greening Oak clearing deep inside the Longshade forest, with a clear spring stream, a mossy bower tucked beneath the oak's roots and a smooth limestone bank, the Briarvine and Thornbranch sprites in the boughs, and Bark the ancient treant further west. She belongs to the living wood and has never set foot in a human town, knowing the mortal world only from what travellers tell her.",
       knowledge: {
+        home: null, // the living wood, not a town or village of the Marches
         pools: {},
         max: 0
       },

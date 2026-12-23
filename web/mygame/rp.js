@@ -1238,38 +1238,88 @@
     return idx;
   }
   var STANDING_RANK = { common: 1, learned: 2, insider: 3 };
+  var STANDING_NAME = { 1: "common", 2: "learned", 3: "insider" };
+  function lowerTerm(t) { return String(t || "").replace(/^the\s+/i, "").trim().toLowerCase(); }
+  // The entry whose title or an alias is this name ("Langston", "The Longshade"), or null.
+  function knowledgeEntryNamed(idx, name) {
+    var want = lowerTerm(name);
+    if (!want) return null;
+    var ids = Object.keys(idx);
+    for (var i = 0; i < ids.length; i++) {
+      var e = idx[ids[i]];
+      if ([e.title].concat(e.aliases || []).some(function (t) { return lowerTerm(t) === want; })) return e;
+    }
+    return null;
+  }
+  // knowledge.home: the entry id of the character's own town or village (or a function of the stats returning one; null for
+  // a character with no home in the Marches). Their home and its local pool (the pool with the same id) come at learned.
+  function knowledgeHome(scope, s) {
+    var h = scope && scope.home;
+    if (typeof h === "function") { try { h = h(s || {}); } catch (err) { h = ""; } }
+    return h ? String(h) : "";
+  }
+  // The wagon lines of the home's yard (caravan-data.js, Overworld.caravanLines), read from the game's own data so a new
+  // line needs nothing here: [{ name, entry, out, back, days }]. The yard is the overworld node named like the home entry.
+  function homeWagonLines(idx, homeEntry) {
+    var O = typeof window !== "undefined" && window.Overworld;
+    if (!O || !O.caravanLines || !O.nodes || !homeEntry) return [];
+    var names = [homeEntry.title].concat(homeEntry.aliases || []).map(lowerTerm);
+    var code = Object.keys(O.nodes).filter(function (k) { return names.indexOf(lowerTerm(O.nodes[k].name)) !== -1; })[0];
+    if (!code) return [];
+    var by = {}, order = [];
+    O.caravanLines.forEach(function (l) {
+      var other = l.from === code ? l.to : l.to === code ? l.from : "";
+      if (!other || !O.nodes[other]) return;
+      if (!by[other]) { by[other] = { name: O.nodes[other].name, entry: knowledgeEntryNamed(idx, O.nodes[other].name), out: false, back: false, days: "" }; order.push(other); }
+      if (l.from === code) by[other].out = true; else by[other].back = true;
+      if (!by[other].days) by[other].days = String(l.days || "Two").toLowerCase();
+    });
+    return order.map(function (k) { return by[k]; });
+  }
+  function wagonLineText(home, line) {
+    var road = ", " + line.days + " days on the road.";
+    if (line.out && line.back) return "Caravans run every week between " + home + " and " + line.name + ", both ways" + road;
+    if (line.out) return "A caravan leaves " + home + " for " + line.name + " every week" + road;
+    return "A caravan comes into " + home + " from " + line.name + " every week" + road;
+  }
+  function namesList(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
   // Every entry the character can reach: { id: { entry, pool, standing, text, rumors: [..], hearsay } }.
   function knowledgeReach(cfg, s) {
     var scope = cfg && cfg.knowledge;
     if (!scope || !scope.pools) return {};
-    var pools = knowledgePools(), skip = scope.skip || [], reach = {}, folk = {};
-    Object.keys(scope.pools).forEach(function (pid) {
-      var pool = pools[pid], st = scope.pools[pid], rank = STANDING_RANK[st] || 1;
+    var pools = knowledgePools(), skip = scope.skip || [], reach = {}, folk = {}, idx = knowledgeIndex();
+    var homeId = knowledgeHome(scope, s), scopePools = {};
+    Object.keys(scope.pools).forEach(function (pid) { scopePools[pid] = scope.pools[pid]; });
+    if (homeId && pools[homeId] && (STANDING_RANK[scopePools[homeId]] || 0) < 2) scopePools[homeId] = "learned";
+    function addEntry(e, pid, rank, extra) {
+      if (!e || !e.id || skip.indexOf(e.id) !== -1) return;
+      if (typeof e.when === "function") {
+        var ok = false;
+        try { ok = !!e.when(s || {}); } catch (err) { ok = false; }
+        if (!ok) return;
+      }
+      var common = knowledgeText(e.common, s), er = rank;
+      if (e.id === homeId && er < 2) er = 2;
+      // commonIn: a small place's common text is known only to people of the listed pools (its own region and its
+      // local pool), at their standing there; anyone else needs learned standing to know it at all.
+      if (Array.isArray(e.commonIn)) {
+        var local = 0;
+        e.commonIn.forEach(function (p) {
+          var r2 = Object.prototype.hasOwnProperty.call(scopePools, p) ? (STANDING_RANK[scopePools[p]] || 1) : 0;
+          if (r2 > local) local = r2;
+        });
+        if (!local && er < 2 && !extra) common = "";
+        if (local > er) er = local;
+      }
+      var text = er >= 2 ? (knowledgeText(e.learned, s) || common) : (common || (extra ? knowledgeText(e.learned, s) : ""));
+      if (er >= 3) { var sec = knowledgeText(e.secret, s); if (sec) text = text ? text + " " + sec : sec; }
+      if (!text) return;
+      if (!reach[e.id] || er > reach[e.id].rank) reach[e.id] = { entry: e, pool: pid, standing: STANDING_NAME[er], rank: er, text: text, rumors: [], hearsay: false };
+    }
+    Object.keys(scopePools).forEach(function (pid) {
+      var pool = pools[pid], st = scopePools[pid], rank = STANDING_RANK[st] || 1;
       if (!pool) return;
-      (pool.entries || []).forEach(function (e) {
-        if (!e || !e.id || skip.indexOf(e.id) !== -1) return;
-        if (typeof e.when === "function") {
-          var ok = false;
-          try { ok = !!e.when(s || {}); } catch (err) { ok = false; }
-          if (!ok) return;
-        }
-        var common = knowledgeText(e.common, s), er = rank, est = st;
-        // commonIn: a small place's common text is known only to people of the listed pools (its own region and its
-        // local pool), at their standing there; anyone else needs learned standing to know it at all.
-        if (Array.isArray(e.commonIn)) {
-          var local = 0;
-          e.commonIn.forEach(function (p) {
-            var r2 = Object.prototype.hasOwnProperty.call(scope.pools, p) ? (STANDING_RANK[scope.pools[p]] || 1) : 0;
-            if (r2 > local) local = r2;
-          });
-          if (!local && er < 2) common = "";
-          if (local > er) { er = local; est = Object.keys(STANDING_RANK).filter(function (k) { return STANDING_RANK[k] === local; })[0]; }
-        }
-        var text = er >= 2 ? (knowledgeText(e.learned, s) || common) : common;
-        if (er >= 3) { var sec = knowledgeText(e.secret, s); if (sec) text = text ? text + " " + sec : sec; }
-        if (!text) return;
-        if (!reach[e.id] || er > reach[e.id].rank) reach[e.id] = { entry: e, pool: pid, standing: est, rank: er, text: text, rumors: [], hearsay: false };
-      });
+      (pool.entries || []).forEach(function (e) { addEntry(e, pid, rank, false); });
       var rumors = pool.rumors || {};
       Object.keys(rumors).forEach(function (eid) {
         if (skip.indexOf(eid) !== -1) return;
@@ -1278,7 +1328,22 @@
         if (rt) (folk[eid] = folk[eid] || []).push(rt);
       });
     });
-    var idx = knowledgeIndex(), own = scope.rumors || {};
+    // The home entry at learned even when its pool is not among the character's (a village entry in the realm pool).
+    if (homeId && idx[homeId]) addEntry(idx[homeId], reach[homeId] ? reach[homeId].pool : "home", 2, true);
+    // Wagon lines: what the carters bring home. Each place the home's yard runs a caravan to or from is known at least at
+    // common, with a line saying so, and so is the common text of that place's own local pool.
+    if (homeId && reach[homeId]) {
+      var lines = homeWagonLines(idx, idx[homeId]), homeName = idx[homeId].title;
+      var linked = lines.filter(function (l) { return l.entry; });
+      linked.forEach(function (l) {
+        var d = l.entry;
+        addEntry(d, "wagons", 1, true);
+        if (pools[d.id] && !scopePools[d.id]) (pools[d.id].entries || []).forEach(function (e) { if (!reach[e.id]) addEntry(e, "wagons", 1, false); });
+        if (reach[d.id]) reach[d.id].text = endStop(reach[d.id].text) + " " + wagonLineText(homeName, l);
+      });
+      if (linked.length) reach[homeId].text = endStop(reach[homeId].text) + " Caravans from " + homeName + "'s wagon lot go to " + namesList(linked.map(function (l) { return l.name; })) + ".";
+    }
+    var own = scope.rumors || {};
     Object.keys(folk).concat(Object.keys(own)).forEach(function (eid) {
       var mine = own[eid] ? knowledgeText(own[eid], s) : "", said = folk[eid] || [];
       if (!mine && !said.length) return;

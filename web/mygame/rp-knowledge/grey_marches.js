@@ -37,6 +37,26 @@ RPKnowledge.pool("grey_marches", {
       learned: "The Broken Crown War was a series of overlapping revolts for independence across the Empire's territories thirty years ago. Local lords and cities fought under their own leaders. The Crown lacked the money and troops to put the revolts down, and fighting reached the Meridian heartland before imperial rule collapsed."
     },
 
+    {
+      id: "church_true_sun", title: "The Church of the True Sun", aliases: ["the Church", "the True Sun", "the Sun-Father", "Sun-Father", "the High Prelate"], see: "church_true_sun",
+      common: "The church of the Marches. It honors many gods and saints and gives the high altar to the Sun-Father, god of oaths, rulers and high justice. Its cathedral stands above the Council Hall in Port Valen, and chapels and roadside shrines keep their own devotions. Out in the country, folk often pray first to his daughter, Saint Althea.",
+      learned: "The recognized church of Port Valen and the parishes round it. It honors many gods and saints and holds the Sun-Father highest in oaths, rulers and high justice. High Prelate Odran Marrow speaks for it before the Council, the merchant houses and visiting lords; deacons keep its records and rites, and sisters and friars do the work of its chapels. Within it, Veyra the Dawn-Warden guards the threshold of the dead, and the Order of Radiant Light keeps old wards in her name."
+    },
+    {
+      id: "saint_althea", title: "Saint Althea", aliases: ["Althea", "the Mender", "Althea of the Shroud"], see: "saint_althea",
+      common: "Saint Althea the Mender, daughter of the Sun-Father and the frontier's own saint: patroness of needle, loom, herb and bandage, and of those who mend what violence tears. Weavers, watermen and common folk pray to her first, and rivermen leave pebbles polished by the current at her altar before the downriver run."
+    },
+    {
+      id: "contractors_insignia", title: "The Contractor's Insignia", aliases: ["Insignia", "the Insignia", "an Insignia", "contractor's disc"], see: "contractors_insignia",
+      common: "The palm-sized brass disc that halls in the Reach and the Vale sell to hired hands for a silver mark. It is bound to its bearer and cannot be forged, and it shows their name, their standing with each realm or house that registered them, and any open contract. Clerks read and sign it with a touch of gold or a gemstone.",
+      learned: "The enchanted credential used across most of the civilized world to track hired hands; in the Reach and the Vale it is a brass disc sold for a silver mark. It binds to the bearer's soul, so not even magic that changes a face can forge it, and it carries their name, their standing with each realm or institution that registered them, and the terms of any open contract. Officials wake and read it with a gold or gemstone focus; mages need none."
+    },
+    {
+      id: "letters_of_credit", title: "Letters of Credit", aliases: ["Letter of Credit", "a letter of credit", "the bank", "banking", "the counting house", "a deposit"], see: "letters_of_credit",
+      common: "The Gilded Scales keep money for anyone with ten Gold Crowns or more to put down. The sum goes in their book and on a sealed Letter of Credit, and the head house in Port Valen and the Factor's Halls at Alderford and Timbermouth all pay out and take in against the same letter. A robber can take a purse, but not what is on a letter.",
+      learned: "The Gilded Scales' banking, built so river trade can move without coin chests on roads full of bandits. Merchants and companies leave coin at a counting house and take a wax-sealed Letter of Credit, opened at ten Gold Crowns or more, and the sum is kept in the counter's book. The head house in Port Valen and the Factor's Halls at Alderford and Timbermouth pay out and take in against the same letter."
+    },
+
     /* ------------------------------------------------------------------ THE FOUR REGIONS */
 
     {
@@ -73,32 +93,32 @@ RPKnowledge.pool("grey_marches", {
       learned: "A small salt-and-plank town built around an imperial limestone weir at the head of the Grey, where the highland road comes down from the Crags. Salt comes up the High Grey Road from Valen; the river catch is cured and packed into firkins for the barges. The Scales' barges and freight rates carry the power there, not the town."
     },
     {
-      id: "whitefold", title: "Whitefold", aliases: [], see: "whitefold", commonIn: ["valen_reach"],
+      id: "whitefold", title: "Whitefold", aliases: [], see: "whitefold", commonIn: ["valen_reach", "redvein"],
       common: "A sheep-and-quarry village at the southern foot of the Coldspine, north of Alderford: fold yards and lambing sheds, and lime kilns under a pale quarry face.",
       learned: "Low stone steadings on the pale ground under the Coldspine, where the Limestone Cut road meets the foothill road to Redvein. Its work is split between the flocks, baled at the shared Fleecefold, and the quarry's cut stone and lime."
     },
     {
-      id: "redvein", title: "Redvein", aliases: [], see: "redvein", commonIn: ["valen_reach"],
+      id: "redvein", title: "Redvein", aliases: [], see: "redvein", commonIn: ["valen_reach", "redvein"],
       common: "A mining village in the Coldspine foothills north of Alderford, under red spoil heaps. Ore goes down to Alderford by wagon.",
       learned: "A mining village in a fold of the Coldspine's southern foothills on the Eastcut Road. Ore is sorted, weighed and sold at the yard before the mine mouths; the Gather House handles its public business and the Red Lantern is its inn."
     },
     {
-      id: "timbermouth", title: "Timbermouth", aliases: [], see: "timbermouth", commonIn: ["grey_marches", "valen_reach"],
+      id: "timbermouth", title: "Timbermouth", aliases: [], see: "timbermouth", commonIn: ["grey_marches", "valen_reach", "timbermouth"],
       common: "A timber road town at the edge of the Longshade forest, on the Ashrun. Sawmill, ash timber and a Scales factor's hall.",
       learned: "A road town of timber houses around a paved square at the edge of the Longshade, with roads toward the river, the forest and the farm country. The Ashrun turns its sawmill, graded ash stands under open sheds, and the Gilded Scales keep a factor's hall on the square."
     },
     {
-      id: "barleycross", title: "Barleycross", aliases: [], see: "barleycross", commonIn: ["valen_reach"],
+      id: "barleycross", title: "Barleycross", aliases: [], see: "barleycross", commonIn: ["valen_reach", "timbermouth"],
       common: "A farming village near Timbermouth where four farm roads meet: barley, oats, hay and a grain mill on the brook.",
       learned: "An unwalled village of some forty farmsteads around a broad common, with a grain mill on the brook and a timber Gathering Hall. Households sell farm goods from baskets at their gates."
     },
     {
-      id: "ashrun_holt", title: "Ashrun Holt", aliases: ["the Holt"], see: "ashrun_holt", commonIn: ["valen_reach"],
+      id: "ashrun_holt", title: "Ashrun Holt", aliases: ["the Holt"], see: "ashrun_holt", commonIn: ["valen_reach", "timbermouth"],
       common: "A village of log houses in a clearing in the Longshade, where cutters, charcoal burners and trappers live. A great old ash hung with ribbons stands at its middle.",
       learned: "A village of log houses in a clearing in the Longshade, where cutters, charcoal burners and trappers live. A great old ash hung with ribbons stands at its middle. A forest village where the Ashrun comes out from under the trees. Families stack marked log decks on the stream bank and send timber down to Timbermouth; carters wait by the stream to buy."
     },
     {
-      id: "longshade", title: "The Longshade", aliases: ["the forest"], see: "longshade", commonIn: ["valen_reach"],
+      id: "longshade", title: "The Longshade", aliases: ["the forest"], see: "longshade", commonIn: ["valen_reach", "timbermouth"],
       common: "The great dark forest west of Timbermouth, where the Ashrun begins. Folk keep to its edge.",
       learned: "A vast, dense forest of pine, oak and ash fed by the Ashrun's headwaters. Cutters, charcoal burners and trappers work its outer edge around Ashrun Holt; few go deep under the canopy."
     },
@@ -108,14 +128,23 @@ RPKnowledge.pool("grey_marches", {
       learned: "A village inside an earthen bank where the road meets the tidal flats. It makes salt by standing brine in shallow beds and boiling it in peat-fired pan sheds; salt and fish trade at its loading slip, and the raised Tide House is its refuge and council room."
     },
     {
-      id: "marlcross", title: "Marlcross", aliases: ["the Milling Fair"], see: "marlcross", commonIn: ["valen_reach"],
+      id: "marlcross", title: "Marlcross", aliases: ["the Milling Fair"], see: "marlcross", commonIn: ["valen_reach", "marlcross"],
       common: "A rye village on the eastern high ground where the High Grey Road meets three farm tracks. Its yearly Milling Fair is known for pies, prizes and a very public contest.",
       learned: "A rye village on the eastern high ground where the High Grey Road meets three farm tracks. Its yearly Milling Fair is known for pies, prizes and a very public contest. A village around an old stone cross and the Cross Hall. Its rye is weighed on the Grain Green and goes on to the drying floors, the windmill and raised storehouses."
     },
     {
-      id: "black_sinks", title: "The Black Sinks Causeway", aliases: ["the causeway", "the Black Sinks", "the Sinks"], see: "black_sinks", commonIn: ["valen_reach", "great_sedge"],
-      common: "The old imperial road across the Sinks, between the bog and the range: the only ground there that still carries wheels.",
-      learned: "An imperial dike-road across the Sinks with a squat gatehouse at its eastern end. The Iron Carrion company took the gatehouse for Valen and holds it."
+      id: "black_sinks", title: "The Black Sinks Causeway", aliases: ["the causeway", "the Black Sinks", "the Sinks", "Black Sinks Gatehouse", "the gatehouse"], see: "black_sinks", commonIn: ["valen_reach", "great_sedge"],
+      common: "The old imperial road across the Sinks, between the bog and the range: the only ground there that still carries wheels. Gilded Scales militia keep the gatehouse at its eastern end and check the wagons that pass.",
+      learned: "An imperial dike-road across the Sinks with a squat gatehouse at its eastern end. The Iron Carrion company took the gatehouse back from an Aruaca war party for Valen, and Gilded Scales militia hold it now, checking cargo, toll papers and wagons before they pass to the eastern tracks."
+    },
+
+    {
+      id: "stonewatch", title: "Stonewatch", aliases: [], commonIn: ["valen_reach", "stenmark"],
+      common: "The Gilded Scales' fort across the one gap in the Coldspine that wagons can use, north of the Crossfield Road. Everything that goes between the highlands and the lowlands passes under its walls, and Scales militia check cargo, toll papers and travellers."
+    },
+    {
+      id: "fellgate", title: "Fellgate", aliases: [], commonIn: ["valen_reach", "western_vale", "timbermouth"],
+      common: "A Gilded Scales fort at the western end of the Longshade, where the forest runs up against the foot of the Coldspine and leaves a wagon one narrow strip of ground. The timber road ends under its walls, Scales militia check travellers going on west, and the caravans between Timbermouth and Langston spend a night in its yard."
     },
 
     /* ------------------------------------------------------------------ THE WESTERN VALE */
@@ -126,9 +155,9 @@ RPKnowledge.pool("grey_marches", {
       learned: "House Gault's walled seat on the shore of Azure Lake, with a wood along the lake's southwest side. Gault kept its storehouses shut and its gates manned when the legions left, and has held it since."
     },
     {
-      id: "langston", title: "Langston", aliases: ["Langston Hall"], see: "langston", commonIn: ["grey_marches", "western_vale"],
-      common: "A walled market town on the Vale's wagon road, with a market square, a fountain and a hall up the steps.",
-      learned: "A walled trading town on the Vale's wagon road, held directly by the Countess rather than any viscount; Gault's arms hang over Langston Hall, where the mayor hears disputes. The villages of Fallowmere, Barolo and Broadmead lie around it."
+      id: "langston", title: "Langston", aliases: ["Langston Hall"], see: "langston", commonIn: ["grey_marches", "western_vale", "langston"],
+      common: "A walled market town on the Vale's wagon road, held for the Countess: timber-framed houses with jutting upper floors around a cobbled market square and an old stone fountain, with a chapel tower above the roofs. Its mayor, a scarred half-orc woman, hears disputes in Langston Hall up the steps from the square. The Pickled Hen is its inn, a pale limestone Sun Temple stands on its eastern edge, and wool, hemp and grain wagons make up at the lot outside its gate.",
+      learned: "A walled trading town on the Vale's wagon road, held directly by the Countess rather than any viscount; Gault's arms hang over Langston Hall, where Mayor Tanya Anathram, a half-orc, hears disputes. The Pickled Hen is its inn, the Order of Radiant Light keeps its Sun Temple, and wool, hemp and grain wagons make up at the lot outside its gate. The villages of Fallowmere, Barolo and Broadmead lie around it, and the Countess's Remount Yard is across the stream from Broadmead."
     },
     {
       id: "fallowmere", title: "Fallowmere", aliases: [], see: "fallowmere", commonIn: ["western_vale", "fallowmere"],
@@ -143,7 +172,7 @@ RPKnowledge.pool("grey_marches", {
     {
       id: "broadmead", title: "Broadmead", aliases: [], see: "broadmead", commonIn: ["western_vale"],
       common: "A sheep and cattle village on a damp meadow under a bare down, north-west of Langston. Drovers move flocks and wool carts from it to the Vale road.",
-      learned: "A stone-and-thatch village along one lane and a humped bridge, its meadows cut up by fences of every age: branded post-and-rail around the best grass, older walls and hedges up toward the common on the down. Who may graze where is a running quarrel there."
+      learned: "A stone-and-thatch village along one rutted street and a humped bridge, its meadows cut up by fences of every age: branded post-and-rail around the best grass, older walls and hedges up toward the common on the down. Who may graze where is a running quarrel there."
     },
     {
       id: "hartwell", title: "Hartwell", aliases: ["the Viscountess", "Viscountess Odile", "Odile Falwick", "the patrol"], commonIn: ["grey_marches", "western_vale", "hartwell"],
@@ -164,6 +193,45 @@ RPKnowledge.pool("grey_marches", {
       id: "millstow", title: "Millstow", aliases: ["Azure Lake", "the milling village", "the windmills", "Turning Sail", "The Turning Sail"], see: "millstow", commonIn: ["western_vale", "hartwell", "millstow"],
       common: "The lakeside milling village on Azure Lake north-west of Hartwell: two windmills on the grassy rise, low cottages along the shore, a boat landing and an inn called The Turning Sail. It grinds grain and sends flour, barley loaves and lake perch down the Hartwell road.",
       learned: "A lakeside milling village on the southeastern shore of Azure Lake under Hartwell. Merrit Appleby, a halfling woman, is its village head; Willem Halstead keeps The Turning Sail, and Orik the boatwright patches flat-bottomed skiffs at the Lake Landing for Millstow, Oatcroft and Reedmere."
+    },
+
+    {
+      id: "reedmere", title: "Reedmere", aliases: [], commonIn: ["western_vale", "hartwell", "millstow"],
+      common: "A small village on a damp, reed-grown meadow by Azure Lake. Its flat-bottomed skiffs put in at Millstow's landing."
+    },
+    {
+      id: "oatcroft", title: "Oatcroft", aliases: [], commonIn: ["western_vale", "hartwell", "millstow", "harwick"],
+      common: "A small farming village among broad grain fields, with old woods crowding one side and Azure Lake at its back. The road from Harwick runs to it by Caldby, and its skiffs cross to Millstow's landing."
+    },
+    {
+      id: "harwick", title: "Harwick", aliases: ["the Viscounty of Harwick", "Harwick Hall"], see: "harwick", commonIn: ["grey_marches", "western_vale", "harwick"],
+      common: "A walled wool and leather town on rising ground in the north of the Vale, under an old castle on a crag of its own. The Viscount of Harwick, of House Reyner, holds it. Hides dry on frames and fleece waits in bales in its yards, and an old arena below the castle holds bouts every day and a tournament each season.",
+      learned: "The seat of the Viscounty of Harwick, held by Viscount Baldric Reyner under Countess Gault, with Lord Aldric Penn of House Penn keeping the castle and its levy. Caldby, Esthorpe and the manor of Addercombe answer to it, and its musters man the Crown castles at Carrowmark and Dennholt. It lives on wool, leather and the levy, and is poorer than Hartwell and prouder of it."
+    },
+    {
+      id: "esthorpe", title: "Esthorpe", aliases: ["the Archery Lodge", "the Bent Bow"], see: "esthorpe", commonIn: ["western_vale", "harwick", "oxworth"],
+      common: "A small hamlet of fieldstone cottages around a green and a roofed well on the open grassland between Harwick and Oxworth. It raises laying hens, eggs and geese for the road and the garrisons, and is known for its archers: bow matches are shot at its Archery Lodge from spring to autumn.",
+      learned: "A hamlet under Harwick, six miles from both Harwick and Oxworth, whose bowmen have shot for House Reyner for three generations. Halfway to Oxworth, a boundary stone by the Old Shearing Barn shows Reyner's silver hawk on one face and Falwick's gold stag on the other. Hugh Carver is its village head, Petra Larkin keeps the Bent Bow, and Orla Finch, a bowyer, runs the Archery Lodge."
+    },
+    {
+      id: "addercombe", title: "Addercombe", aliases: ["Thorne Hall", "House Thorne", "Sir Gervase Thorne", "the Old Stirrup"], see: "addercombe", commonIn: ["western_vale", "harwick"],
+      common: "A manor village in a sheltered fold at the foot of the mountain ridge south of Harwick: apple terraces, straw beehives and a walled muster yard, under a stone manor on the shoulder above. Levy recruits are counted and fitted out in its yard.",
+      learned: "A true manor, held from House Reyner by Sir Gervase Thorne of Thorne Hall by knight-service rather than coin, with its own manor court; the householders choose their reeve at the autumn court for the knight to confirm. Marion Cole is reeve, Mabel Pryor keeps the Old Stirrup, and Rafe Sutton buys and sells old levy kit at the Old Levy Store."
+    },
+    {
+      id: "caldby", title: "Caldby", aliases: ["the Bellwether"], see: "caldby", commonIn: ["western_vale", "harwick"],
+      common: "A hill-farming and wool village stepped up a slope in the bare foothills, where the road from Harwick bends north toward Oatcroft, with the Azure Lake woods right against its fences. It sells raw wool, ash staves, charcoal, hides and salted hill meat.",
+      learned: "A hill-farming and wool village under Harwick, stepped up a slope where the road bends north toward Oatcroft, with the Azure Lake woods against its fences. Colm Wetherby is its village head and Dagna Copperpot keeps the Bellwether. Its flocks have grazed the high pasture by custom for four generations, though the Viscount's parchment claims those slopes for Harwick."
+    },
+    {
+      id: "carrowmark", title: "Carrowmark", aliases: ["Lord Ashdown", "House Ashdown"], see: "carrowmark", commonIn: ["western_vale", "harwick", "stenmark"],
+      common: "The Countess's great stone fortress at the mouth of Iron Gap, where the Vale's downs give way to the Crags. Its far gate is shut to everyone but the Gilded Scales' convoys, iron coming down the pass and grain going up.",
+      learned: "A marcher fortress held directly for Countess Gault by Lord Corin Ashdown, whose white tower on rust red flies beside Gault's golden horse. Gault household men and seasonal levies from the Vale's houses hold it. Only Scales convoys pass the far gate, bar iron down from Stenmark and sealed grain back up, under Crown and Scales inspection."
+    },
+    {
+      id: "dennholt", title: "Dennholt", aliases: ["Lady Hollis", "House Hollis", "the Pick and Bridle", "the penal quarry"], see: "dennholt", commonIn: ["western_vale", "harwick"],
+      common: "A small grey stone castle where the downs meet the highland rock, over a white limestone quarry worked by prisoners sent from across the realm. Carters, quarrymen and off-duty guards live in the village below its walls.",
+      learned: "A Crown marcher castle held for Countess Gault by Lady Perrin Hollis, whose black heron on ash-grey flies beside the golden horse. Prisoners cut building stone on its quarry benches under armed warders, and its riders patrol the rough highland edge, crossed by shepherds and smugglers rather than armies. Otis Harrow, a dwarf, keeps the Pick and Bridle."
     },
 
     /* ------------------------------------------------------------------ STENMARK AND THE SEDGE */

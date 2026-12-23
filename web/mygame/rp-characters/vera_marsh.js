@@ -126,6 +126,7 @@
       // What she knows of the world (rp-knowledge/*.js): a Hartwell townswoman married to a tax collector, so learned about
       // Hartwell and the Vale's lords, common about the rest. Daven is left out: her notes above cover him.
       knowledge: {
+        home: "oxworth",
         pools: { grey_marches: "common", western_vale: "learned", hartwell: "learned", oxworth: "common", millstow: "common" },
         skip: ["daven_marsh"],
         max: 3

@@ -34,6 +34,10 @@
           if (e === "raided") return t + " He was found dead in the pressing house beside hidden oil casks, his cashbox emptied. The estate steward calls it road robbers.";
           return t + " Pickers grumble that their baskets weigh light at his scale.";
         }
+      },
+      {
+        id: "olive_work", title: "Olives", aliases: ["olive", "olives", "picking", "pressing", "oil", "the press"],
+        common: "Olives are picked into baskets, carried to the press and crushed for oil; the best oil comes from fruit pressed fast. Picking is long, stooping work for the whole family, and the oil is sold down in the market towns."
       }
     ]
   });

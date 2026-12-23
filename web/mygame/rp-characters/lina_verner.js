@@ -126,6 +126,7 @@
       // and Hartwell; Palmcote and farm work she knows inside out. Two old-history lines are in her own words. Kelm is left
       // out: her notes above already tell his story as she lived it.
       knowledge: {
+        home: "palmcote",
         pools: { grey_marches: "common", western_vale: "common", hartwell: "common", palmcote: "learned", millstow: "common", "trade.farming": "learned" },
         rumors: {
           meridian_empire: "the Empire's soldiers left when her mother was young",

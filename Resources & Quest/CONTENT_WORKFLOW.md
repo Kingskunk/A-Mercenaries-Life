@@ -116,6 +116,7 @@ A place can pass every check and still be missing one of these, because no tool 
 | Sound | `ALIAS` in `web/mygame/ambience.js` | When the place should sound like another kind of place |
 | Named people | `RESERVED` in `web/mygame/names-data.js`: first and last name of each | When someone is named |
 | Lorebook | No entry of its own: a gated paragraph in its town's or village's entry (in a city, its district's entry), unlocked by the place's first-visit flag. See "Which lorebook entries to make" below. | Always |
+| Roleplay knowledge | If its keeper or its business is common talk in the settlement, an entry in the settlement's local pool `web/mygame/rp-knowledge/<settlement id>.js` (see `ROLEPLAY_SYSTEM.md` section 5). |
 | Notice board | The board's tile entry in `COURIER_TILES` in `web/mygame/contracts-data.js` | When the place holds the settlement's board |
 | Water audit | The list of scenes in `tools/test_water_fill_locations.js` | When the place has water |
 
@@ -260,6 +261,7 @@ Build each one with section 1.
 | Notice board | A `COURIER_TILES` entry in `contracts-data.js` |
 | Wagon lines, if it has a yard | Search the mechanics rules for "To add a town" |
 | Lorebook | One place entry in the region's `lorebook-*.js`; its inn, hall, shops and other places of interest are gated paragraphs inside it, never entries of their own |
+| Roleplay knowledge | What the companions know of it. One entry in `web/mygame/rp-knowledge/grey_marches.js` (the realm pool) titled with the map tile's name, with `commonIn` naming its region and local pool; its people and places go in a local pool `rp-knowledge/<settlement id>.js` (loaded in `index.html` after `registry.js`). `node tools/rp_knowledge_check.js` fails until the map tile has an entry. Its wagon lines reach the companions on their own (rp.js reads `caravan-data.js`). See `ROLEPLAY_SYSTEM.md` section 5. |
 | Water audit | `tools/test_water_fill_locations.js`, for the hub and any yard with water |
 
 ### 2.7 Run the generators
@@ -391,6 +393,7 @@ Read first, in the narrative guidelines: "Describe NPCs on Introduction" and "Na
 | --- | --- |
 | The name | `RESERVED` in `web/mygame/names-data.js`, first and last name |
 | Lorebook | A people entry unlocked by the `met_` flag. `link` phrases are full proper names only. Follow [Writing lore](#8-writing-lore) when adapting the first meeting into an entry. |
+| Roleplay knowledge | If the town's own people would know them (a keeper, a village head, an official), an entry in the settlement's local pool `web/mygame/rp-knowledge/<settlement id>.js`, written as what locals know, story changes behind the quest's flags. A roleplay companion's `knowledge` needs `home` (see `ROLEPLAY_SYSTEM.md` section 5); `node tools/rp_knowledge_check.js` fails without it. |
 | Portrait (optional) | `portraits/<id>.webp` (`512×768`). `web/mygame/lorebook.js` loads it automatically by entry `id`; `tools/build_app.js` copies `portraits/` into `dist/`. |
 
 To generate Lorebook portraits through the free MemPalace ↔ Perchance bridge (`server.py` + open Perchance tab):
