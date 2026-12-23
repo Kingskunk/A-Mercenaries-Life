@@ -12,13 +12,13 @@ I'm designing a side quest for my ChoiceScript game. The planning bundle holds m
 - WESTERN_VALE_NOBILITY_PLAN.md, the lorebook files, and names-data.js (factions, economy, RESERVED names, and local tone)
 - For a sequel: the earlier part's scene file itself, not only its board. List each of its endings with the flags it leaves set, who the player met, and who saw the player's face or heard their name.
 
-INSPIRATION: <where to draw from, e.g. any quest from popular games, books, web novels, movies or TV series that doesn't overlap significantly with one of my current quests>
+INSPIRATION: Any quest from popular games, books, web novels, movies or TV series that doesn't overlap significantly with one of my current quests
 
 GOAL: <what this quest is for, e.g. design and continue the Sour Casks quest chain in Barolo>
 
 ## STEP 1: PITCHES
 
-Pitch 6 ideas. Mix the types:
+Pitch 6 ideas. Mix the types or not:
 - **Fetch / Gather:** retrieve an item, clue, or person and bring it back (often wrapped in heists, recoveries, or revenge hooks).
 - **Delivery:** reverse a fetch quest by carrying goods, messages, or sealed packages to a specific person or settlement; good for introducing new places, people and intrigue.
 - **Kill / Assassinate / Destroy:** clear out a set number of threats or take down a named target, for a lawful quest giver or for a criminal one.
@@ -34,7 +34,8 @@ Pitch 6 ideas. Mix the types:
 For each pitch:
 - **Source:** which quest it draws on, and the ONE thing worth taking from it (the twist, the moral knot or the mechanic), not its plot.
 - **Reskin:** how it becomes ours: new names, our factions, lore and economy.
-- **One-line hook:** how the player comes into it: a notice board contract, coincidence, the end of another quest, a person met in an inn or shop, or someone who happens to be at a place.
+-**Story** What story is it attempting to tell, what is the goal of the player? What is the quest's completion point?
+- **One-line hook:** how the player triggers into it and where does he trigger it? A notice board contract, coincidence being at the right place in the wrong time or vice versa, triggered by the events at the end of another quest, a person met in an inn or shop.
 - **Rule flags:** any tension with my rules that would need solving if picked.
 
 Write hooks in plain modern wording: no jargon, no confusing job titles (the generic "clerk" trap), no archaic medieval terms, no made-up hyphenated nouns.

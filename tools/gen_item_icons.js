@@ -216,6 +216,7 @@ const MAP = {
   rope: "Rope_Unfaded_Icon.png",
   torch: "Torch_Unfaded_Icon.png",
   lantern: "../Generic/Hooded_Lantern_Generated_Source.png",
+  spectacles: "../Generic/Spectacles.png",
   oil: "../Generic/Lamp_Oil_Generated_Source.png",
   toolkit: "Trap_Disarm_Toolkit_Unfaded_Icon.png",
   lute: "Equipment/Instrument/Instrument_Lute_Unfaded_Icon.png",
