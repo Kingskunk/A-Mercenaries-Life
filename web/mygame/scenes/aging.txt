@@ -1,0 +1,315 @@
+*comment ══════════════════════════════════════════════════════════════
+*comment AGING (2026-12-23, the user's design: Resources & Quest/MECHANIC_IDEAS.md "Aging", built without the retirement epilogue on the user's word)
+*comment The player ages one year each Sagittarius the 11th (calendar.txt check_calendar_month), on the real calendar: nothing speeds time up.
+*comment
+*comment LIFESPANS. Each race has a range, from 5e lore (PHB 2014): age_end is rolled once from it at intake and never shown (roll_lifespan). The stage thresholds are
+*comment 45, 65 and 85 percent of the range's average: middle age, old, venerable (age_span_mid/old/ven).
+*comment   human            70 + 2d10   (average 81)   middle 36, old 52, venerable 68
+*comment   half_orc         55 + 2d10   (average 66)   middle 29, old 42, venerable 56
+*comment   tiefling/hexblood 75 + 2d10  (average 86)   middle 38, old 55, venerable 73
+*comment   halfling        120 + 3d10   (average 136)  middle 61, old 88, venerable 115
+*comment   dwarf           300 + 5d10   (average 327)  middle 147, old 212, venerable 278
+*comment   elf             650 + 10d10  (average 705)  middle 317, old 458, venerable 599
+*comment
+*comment STAGES (refresh_age_stage, derived from age, so safe to repeat). Middle age: +1 WIS. Old: also -1 STR, DEX and CON, +1 INT. Venerable: another -1 STR,
+*comment DEX and CON. The changes are their own layer (age_<stat>_mod): character_buffs.txt adds them to each score beside the boons and the gear, so base_<stat>
+*comment never changes, and a lower CON lowers max HP through update_dnd_stats as any CON change does. Every score-rebuilding site (character_buffs.txt twice,
+*comment feats.txt) adds them.
+*comment
+*comment AILMENTS (birthday). From old age on, each birthday has a chance to bring one lasting ailment the character does not have yet: 20 percent while old,
+*comment 40 percent while venerable. Each is a flag kept for good (no cure, as nobody is brought back):
+*comment   ail_joints   stiff joints     disadvantage on Athletics checks (dice_engine.txt roll_skill_check)
+*comment   ail_back     a bad back       carry a fifth less (inventory.js loadOf)
+*comment   ail_eyes     failing eyes     disadvantage on Perception checks and on a ranged attack at range 3 or more (combat.txt); spectacles (has_spectacles) end it
+*comment   ail_chest    a weak chest     the rest clock runs 15 percent faster (calendar.txt advance_time)
+*comment   ail_mending  slow mending     a private room heals no more than a shared bunk (calendar.txt resolve_sleep)
+*comment   ail_hands    shaky hands      disadvantage on crafting and Sleight of Hand checks (dice_engine.txt roll_skill_check)
+*comment Every ailment but failing eyes is EASED (has no effect) while a Warming Liniment boon runs (ail_liniment_on) or for three days after a healer's
+*comment treatment (ail_eased_day; the Dredge-End hedge-doctor sets it). ail_eased reads both.
+*comment
+*comment NATURAL DEATH. From three years before age_end the birthday says so plainly and the dossier carries a warning (age_warned). The birthday that reaches
+*comment age_end sets age_final_day a season ahead (90 days); from that day the first night's sleep is the last (sleep_death_check, called by resolve_sleep):
+*comment death_cause "old_age". Never in a fight.
+*comment
+*comment A *gosub_scene-only library like character_buffs.txt: NOT in *scene_list, listed in compile.js by verifyFileName("aging.txt").
+*comment ══════════════════════════════════════════════════════════════
+
+*comment set_lifespan: the race's stage thresholds and lifespan range (fixed-value sets). Until the intake page rolls the character's own end age
+*comment (roll_lifespan, age_end_rolled), age_end is the range's average, so a dev preset or a play script gets a sensible end without a dice roll
+*comment (no *rand here: this runs inside recalculate_buff_stats, and a roll would shift every seeded script's dice). An average already past is put a year ahead.
+*label set_lifespan
+*set age_span_mid 36
+*set age_span_old 52
+*set age_span_ven 68
+*set age_end_base 70
+*set age_end_dice 2
+*if (race = "half_orc")
+  *set age_span_mid 29
+  *set age_span_old 42
+  *set age_span_ven 56
+  *set age_end_base 55
+*if ((race = "tiefling") or (race = "hexblood"))
+  *set age_span_mid 38
+  *set age_span_old 55
+  *set age_span_ven 73
+  *set age_end_base 75
+*if (race = "halfling")
+  *set age_span_mid 61
+  *set age_span_old 88
+  *set age_span_ven 115
+  *set age_end_base 120
+  *set age_end_dice 3
+*if (race = "dwarf")
+  *set age_span_mid 147
+  *set age_span_old 212
+  *set age_span_ven 278
+  *set age_end_base 300
+  *set age_end_dice 5
+*if (race = "elf")
+  *set age_span_mid 317
+  *set age_span_old 458
+  *set age_span_ven 599
+  *set age_end_base 650
+  *set age_end_dice 10
+*if (not(age_end_rolled))
+  *comment The average of Nd10 is 5.5 a die, rounded down.
+  *set age_end (age_end_base + (((age_end_dice * 11) - ((age_end_dice * 11) modulo 2)) / 2))
+  *if (age_end <= age)
+    *set age_end (age + 1)
+*return
+
+*comment roll_lifespan: the character's own end age, rolled once from the race's range (base + Nd10). Called by the intake page after the age is picked;
+*comment age_end_rolled keeps a replay or a second call from rolling again.
+*label roll_lifespan
+*gosub set_lifespan
+*if (age_end_rolled)
+  *return
+*temp rl_total age_end_base
+*temp rl_dice age_end_dice
+*temp rl_die 0
+*label roll_lifespan_die
+*if (rl_dice > 0)
+  *rand rl_die 1 10
+  *set rl_total + rl_die
+  *set rl_dice - 1
+  *goto roll_lifespan_die
+*set age_end rl_total
+*if (age_end <= age)
+  *set age_end (age + 1)
+*set age_end_rolled true
+*return
+
+*comment refresh_age_stage: the stage and its score changes from age, the stage's word, how many ailments there are, and whether a Warming Liniment is
+*comment running. Fixed-value sets from saved stats, so safe to call any number of times. character_buffs.txt recalculate_buff_stats calls it first.
+*label refresh_age_stage
+*gosub set_lifespan
+*set age_stage 0
+*if (age >= age_span_mid)
+  *set age_stage 1
+*if (age >= age_span_old)
+  *set age_stage 2
+*if (age >= age_span_ven)
+  *set age_stage 3
+*set age_str_mod 0
+*set age_dex_mod 0
+*set age_con_mod 0
+*set age_int_mod 0
+*set age_wis_mod 0
+*set age_stage_title "In your prime"
+*if (age_stage >= 1)
+  *set age_wis_mod 1
+  *set age_stage_title "Middle-aged"
+*if (age_stage >= 2)
+  *set age_str_mod (0 - 1)
+  *set age_dex_mod (0 - 1)
+  *set age_con_mod (0 - 1)
+  *set age_int_mod 1
+  *set age_stage_title "Old"
+*if (age_stage >= 3)
+  *set age_str_mod (0 - 2)
+  *set age_dex_mod (0 - 2)
+  *set age_con_mod (0 - 2)
+  *set age_stage_title "Venerable"
+*set ail_count 0
+*if (ail_joints)
+  *set ail_count + 1
+*if (ail_back)
+  *set ail_count + 1
+*if (ail_eyes)
+  *set ail_count + 1
+*if (ail_chest)
+  *set ail_count + 1
+*if (ail_mending)
+  *set ail_count + 1
+*if (ail_hands)
+  *set ail_count + 1
+*set ail_liniment_on false
+*if ((unique_buff1_active) and (unique_buff1_name = "Warming Liniment"))
+  *set ail_liniment_on true
+*if ((unique_buff2_active) and (unique_buff2_name = "Warming Liniment"))
+  *set ail_liniment_on true
+*if ((unique_buff3_active) and (unique_buff3_name = "Warming Liniment"))
+  *set ail_liniment_on true
+*return
+
+*comment ail_eased: true while a Warming Liniment runs or a healer's treatment holds (output ail_eased_now). Failing eyes is never eased.
+*label ail_eased
+*set ail_eased_now ((ail_liniment_on) or (ail_eased_day >= campaign_day))
+*return
+
+*comment set_age_desc: age_desc from age, in words for 10 to 99 and as the number outside that span (moved here from calendar.txt's birthday, 2026-12-23,
+*comment so the intake page uses it too). Fixed-value sets, safe to repeat.
+*label set_age_desc
+*temp aw_tens ((age - (age modulo 10)) / 10)
+*temp aw_ones (age modulo 10)
+*temp aw_word ""
+*comment Word forms only cover 10-99 (every age a mercenary's birthday can plausibly reach); outside that span, spell out nothing and just show the number.
+*if ((aw_tens < 1) or (aw_tens > 9))
+  *set aw_word ("" & age)
+*elseif (aw_tens = 1)
+  *if (aw_ones = 0)
+    *set aw_word "Ten"
+  *elseif (aw_ones = 1)
+    *set aw_word "Eleven"
+  *elseif (aw_ones = 2)
+    *set aw_word "Twelve"
+  *elseif (aw_ones = 3)
+    *set aw_word "Thirteen"
+  *elseif (aw_ones = 4)
+    *set aw_word "Fourteen"
+  *elseif (aw_ones = 5)
+    *set aw_word "Fifteen"
+  *elseif (aw_ones = 6)
+    *set aw_word "Sixteen"
+  *elseif (aw_ones = 7)
+    *set aw_word "Seventeen"
+  *elseif (aw_ones = 8)
+    *set aw_word "Eighteen"
+  *else
+    *set aw_word "Nineteen"
+*else
+  *temp aw_tens_word ""
+  *if (aw_tens = 2)
+    *set aw_tens_word "Twenty"
+  *elseif (aw_tens = 3)
+    *set aw_tens_word "Thirty"
+  *elseif (aw_tens = 4)
+    *set aw_tens_word "Forty"
+  *elseif (aw_tens = 5)
+    *set aw_tens_word "Fifty"
+  *elseif (aw_tens = 6)
+    *set aw_tens_word "Sixty"
+  *elseif (aw_tens = 7)
+    *set aw_tens_word "Seventy"
+  *elseif (aw_tens = 8)
+    *set aw_tens_word "Eighty"
+  *elseif (aw_tens = 9)
+    *set aw_tens_word "Ninety"
+  *if (aw_ones = 0)
+    *set aw_word aw_tens_word
+  *else
+    *temp aw_ones_word ""
+    *if (aw_ones = 1)
+      *set aw_ones_word "one"
+    *elseif (aw_ones = 2)
+      *set aw_ones_word "two"
+    *elseif (aw_ones = 3)
+      *set aw_ones_word "three"
+    *elseif (aw_ones = 4)
+      *set aw_ones_word "four"
+    *elseif (aw_ones = 5)
+      *set aw_ones_word "five"
+    *elseif (aw_ones = 6)
+      *set aw_ones_word "six"
+    *elseif (aw_ones = 7)
+      *set aw_ones_word "seven"
+    *elseif (aw_ones = 8)
+      *set aw_ones_word "eight"
+    *else
+      *set aw_ones_word "nine"
+    *set aw_word ((aw_tens_word & "-") & aw_ones_word)
+*set age_desc aw_word
+*return
+
+*comment birthday: called by calendar.txt check_calendar_month right after age goes up, inside its own once-a-year guard (age_birthday_year), so the rolls
+*comment here happen once per birthday and a replay finds the guard already past. Rebuilds the scores for the new stage, rolls an ailment, sets the warnings,
+*comment and posts one line through horse_toast (the day tick's notice, shown by index.html after the page; it is not only the stable's any more).
+*label birthday
+*gosub refresh_age_stage
+*gosub_scene character_buffs recalculate_buff_stats
+*temp bd_msg (("You turn " & age) & " today.")
+*temp bd_new ""
+*if (age_stage = 1)
+  *if (age = age_span_mid)
+    *set bd_msg "${bd_msg} You are middle-aged now, and the years have taught you patience."
+*if (age_stage >= 2)
+  *if (age = age_span_old)
+    *set bd_msg "${bd_msg} Your body is getting old: you are slower and weaker than you were, and wiser for it."
+  *if (age = age_span_ven)
+    *set bd_msg "${bd_msg} You are very old now, and every year takes more strength than the last."
+  *gosub birthday_ailment
+*if (not(bd_new = ""))
+  *set bd_msg "${bd_msg} ${bd_new}"
+*if ((not(age_warned)) and (age >= (age_end - 3)))
+  *set age_warned true
+  *set bd_msg "${bd_msg} Your heart stumbles on the stairs now, and you know you have only a few years left."
+*if ((age >= age_end) and (age_final_day = 0))
+  *set age_final_day (campaign_day + 90)
+  *set bd_msg "${bd_msg} Your time is short. You will not see another winter out."
+*if (horse_toast = "")
+  *set horse_toast bd_msg
+*else
+  *set horse_toast "${horse_toast} ${bd_msg}"
+*return
+
+*comment birthday_ailment: from old age on, 20 percent (40 venerable) for one ailment not had yet, picked at random and stepping on to the next free one.
+*comment Output bd_new, the line that names it ("" for none). Called only from birthday, inside its once-a-year guard.
+*label birthday_ailment
+*temp bd_new ""
+*if (ail_count >= 6)
+  *return
+*temp ba_chance 20
+*if (age_stage >= 3)
+  *set ba_chance 40
+*temp ba_roll 0
+*rand ba_roll 1 100
+*if (ba_roll > ba_chance)
+  *return
+*temp ba_pick 0
+*temp ba_tries 0
+*rand ba_pick 1 6
+*label birthday_ailment_pick
+*if ((ba_pick = 1) and (not(ail_joints)))
+  *set ail_joints true
+  *set bd_new "Your joints have stiffened, and climbing and lifting come hard."
+*elseif ((ba_pick = 2) and (not(ail_back)))
+  *set ail_back true
+  *set bd_new "Your back has gone bad, and you can carry less than you could."
+*elseif ((ba_pick = 3) and (not(ail_eyes)))
+  *set ail_eyes true
+  *set bd_new "Your eyes are failing, and far things blur."
+*elseif ((ba_pick = 4) and (not(ail_chest)))
+  *set ail_chest true
+  *set bd_new "Your chest has grown weak, and you tire sooner."
+*elseif ((ba_pick = 5) and (not(ail_mending)))
+  *set ail_mending true
+  *set bd_new "Your body mends more slowly than it did."
+*elseif ((ba_pick = 6) and (not(ail_hands)))
+  *set ail_hands true
+  *set bd_new "Your hands have started to shake."
+*if ((bd_new = "") and (ba_tries < 6))
+  *set ba_tries + 1
+  *set ba_pick + 1
+  *if (ba_pick > 6)
+    *set ba_pick 1
+  *goto birthday_ailment_pick
+*gosub refresh_age_stage
+*return
+
+*comment sleep_death_check: resolve_sleep (calendar.txt) calls this first. From age_final_day on, the night's sleep is the last one. Never during a fight.
+*label sleep_death_check
+*if ((age_final_day > 0) and (campaign_day >= age_final_day))
+  *if (not(combat_engaged))
+    *set death_cause "old_age"
+    *goto_scene death death_screen
+*return

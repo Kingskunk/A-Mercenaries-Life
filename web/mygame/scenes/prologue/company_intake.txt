@@ -274,25 +274,109 @@ He sets his pen down for a moment, studying your face and frame. "Summer scribe 
     *goto_scene prologue/class_select choose_class
 
 *label intake_profile
+*comment AGE (2026-12-23, aging.txt). The three young picks and two older ones scale by race (middle age plus three, and old age less three, for the older
+*comment two), so every race starts as a young adult of its own kind. An older start brings 6 or 12 silver more in savings and one skill the years taught
+*comment (intake_age_skill), and is closer to the ailments of age. Ages are fixed-value sets, so a replay of the page changes nothing.
+*temp ip_a1 19
+*temp ip_a2 24
+*temp ip_a3 29
+*temp ip_a4 39
+*temp ip_a5 49
+*if (race = "half_orc")
+  *set ip_a1 16
+  *set ip_a2 20
+  *set ip_a3 24
+  *set ip_a4 32
+  *set ip_a5 39
+*if ((race = "tiefling") or (race = "hexblood"))
+  *set ip_a4 41
+  *set ip_a5 52
+*if (race = "halfling")
+  *set ip_a1 22
+  *set ip_a2 30
+  *set ip_a3 38
+  *set ip_a4 64
+  *set ip_a5 85
+*if (race = "dwarf")
+  *set ip_a1 50
+  *set ip_a2 60
+  *set ip_a3 70
+  *set ip_a4 150
+  *set ip_a5 209
+*if (race = "elf")
+  *set ip_a1 110
+  *set ip_a2 130
+  *set ip_a3 150
+  *set ip_a4 320
+  *set ip_a5 455
 His pen hovers above the page as he squints at you through the candlelight, sizing up your face.
 
 "Pay roll needs your age and description so nobody claims a dead man's share at Alderford," he says, shivering as drizzle drips from his wool hood. "How many winters have you seen?"
 
 *choice
-  # [b]Nineteen winters[/b]: young and lean, hardened early.
-    *set age 19
-    *set age_desc "Nineteen"
-    "Nineteen," you tell him. He writes it down without looking up.
+  # [b]${ip_a1} winters[/b]: young and lean, hardened early.
+    *set age ip_a1
+    *gosub intake_set_age 0
+    "${age_desc}," you tell him. He writes it down without looking up.
     *goto choose_build
-  # [b]Twenty-four winters[/b]: in your prime, hardened by toil.
-    *set age 24
-    *set age_desc "Twenty-four"
-    "Twenty-four," you say. He scratches the figure into the margin.
+  # [b]${ip_a2} winters[/b]: in your prime, hardened by toil.
+    *set age ip_a2
+    *gosub intake_set_age 0
+    "${age_desc}," you say. He scratches the figure into the margin.
     *goto choose_build
-  # [b]Twenty-nine winters[/b]: weathered and watchful.
-    *set age 29
-    *set age_desc "Twenty-nine"
-    "Twenty-nine," you say. He gives a brief grunt and marks it down.
+  # [b]${ip_a3} winters[/b]: weathered and watchful.
+    *set age ip_a3
+    *gosub intake_set_age 0
+    "${age_desc}," you say. He gives a brief grunt and marks it down.
+    *goto choose_build
+  # [b]${ip_a4} winters[/b]: a veteran with some savings and a skill the years taught you.
+    *set age ip_a4
+    *gosub intake_set_age 18
+    "${age_desc}," you say. He looks up at that, then marks it down. "Old hands are welcome. Old hands know where to stand."
+    *goto intake_age_skill
+  # [b]${ip_a5} winters[/b]: a grey campaigner, richer and wiser, with the aches of age not far off.
+    *set age ip_a5
+    *gosub intake_set_age 24
+    "${age_desc}," you say. His pen stops. "You'll not be the youngest in the line, then." He writes it down all the same.
+    *goto intake_age_skill
+
+*comment intake_set_age: age_desc from age, the purse (12 silver is the default; an older start sets 18 or 24, a young one puts back 12), and no extra skill
+*comment until intake_age_skill picks one. Fixed-value sets, safe to replay. isa_silver 0 means the default purse.
+*label intake_set_age
+*params isa_silver
+*gosub_scene aging set_age_desc
+*comment The character's own end age, rolled once (aging.txt roll_lifespan; a replay rolls nothing).
+*gosub_scene aging roll_lifespan
+*if (isa_silver = 0)
+  *set silver 12
+*else
+  *set silver isa_silver
+*set age_extra_skill ""
+*return
+
+*comment The older starts' skill: what the years taught, one of six the class and origin may not give. Granted by character_stats.txt apply_background_skills
+*comment from age_extra_skill, so it holds through every later update_dnd_stats.
+*label intake_age_skill
+He taps the pen against the ledger. "And what have all those years taught you, then?"
+
+*choice
+  # [b]Insight[/b]: you know when someone is lying to you.
+    *set age_extra_skill "insight"
+    *goto choose_build
+  # [b]Medicine[/b]: you have bound enough wounds to know how.
+    *set age_extra_skill "medicine"
+    *goto choose_build
+  # [b]History[/b]: you remember the old wars and who fought them.
+    *set age_extra_skill "history"
+    *goto choose_build
+  # [b]Survival[/b]: you have slept rough on every road in the Vale.
+    *set age_extra_skill "survival"
+    *goto choose_build
+  # [b]Perception[/b]: you have learned to watch the tree line.
+    *set age_extra_skill "perception"
+    *goto choose_build
+  # [b]Persuasion[/b]: you have talked your way out of worse than this.
+    *set age_extra_skill "persuasion"
     *goto choose_build
 
 *label choose_build

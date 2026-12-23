@@ -58,7 +58,12 @@
 *gosub bs_add unique_buff3_active unique_buff3_stat unique_buff3_bonus
 *gosub bs_add sleep_buff1_active sleep_buff1_stat sleep_buff1_bonus
 *gosub bs_add sleep_buff2_active sleep_buff2_stat sleep_buff2_bonus
+*comment AGING (2026-12-23): the age stage's score changes (age_<stat>_mod, aging.txt) are their own layer, added to every score below beside the boons and
+*comment the gear. refresh_age_stage derives them from age; a stage the scores were not yet rebuilt for (age_stage_applied) counts as a change.
+*gosub_scene aging refresh_age_stage
 *temp bs_changed false
+*if (not(age_stage = age_stage_applied))
+  *set bs_changed true
 *if (not(bs_str = buff_str_bonus))
   *set bs_changed true
 *if (not(bs_dex = buff_dex_bonus))
@@ -72,17 +77,18 @@
 *if (not(bs_cha = buff_cha_bonus))
   *set bs_changed true
 *if ((bs_changed) and (loadout_initialized))
+  *set age_stage_applied age_stage
   *set buff_str_bonus bs_str
   *set buff_dex_bonus bs_dex
   *set buff_con_bonus bs_con
   *set buff_int_bonus bs_int
   *set buff_wis_bonus bs_wis
   *set buff_cha_bonus bs_cha
-  *set strength ((base_strength + buff_str_bonus) + equip_str_bonus)
-  *set dexterity ((base_dexterity + buff_dex_bonus) + equip_dex_bonus)
-  *set constitution ((base_constitution + buff_con_bonus) + equip_con_bonus)
-  *set intelligence ((base_intelligence + buff_int_bonus) + equip_int_bonus)
-  *set wisdom ((base_wisdom + buff_wis_bonus) + equip_wis_bonus)
+  *set strength (((base_strength + buff_str_bonus) + equip_str_bonus) + age_str_mod)
+  *set dexterity (((base_dexterity + buff_dex_bonus) + equip_dex_bonus) + age_dex_mod)
+  *set constitution (((base_constitution + buff_con_bonus) + equip_con_bonus) + age_con_mod)
+  *set intelligence (((base_intelligence + buff_int_bonus) + equip_int_bonus) + age_int_mod)
+  *set wisdom (((base_wisdom + buff_wis_bonus) + equip_wis_bonus) + age_wis_mod)
   *set charisma ((base_charisma + buff_cha_bonus) + equip_cha_bonus)
   *gosub_scene character_stats update_dnd_stats
 *gosub refresh_boon_flags
@@ -207,11 +213,11 @@
   *set equip_int_bonus eb_int
   *set equip_wis_bonus eb_wis
   *set equip_cha_bonus eb_cha
-  *set strength ((base_strength + buff_str_bonus) + equip_str_bonus)
-  *set dexterity ((base_dexterity + buff_dex_bonus) + equip_dex_bonus)
-  *set constitution ((base_constitution + buff_con_bonus) + equip_con_bonus)
-  *set intelligence ((base_intelligence + buff_int_bonus) + equip_int_bonus)
-  *set wisdom ((base_wisdom + buff_wis_bonus) + equip_wis_bonus)
+  *set strength (((base_strength + buff_str_bonus) + equip_str_bonus) + age_str_mod)
+  *set dexterity (((base_dexterity + buff_dex_bonus) + equip_dex_bonus) + age_dex_mod)
+  *set constitution (((base_constitution + buff_con_bonus) + equip_con_bonus) + age_con_mod)
+  *set intelligence (((base_intelligence + buff_int_bonus) + equip_int_bonus) + age_int_mod)
+  *set wisdom (((base_wisdom + buff_wis_bonus) + equip_wis_bonus) + age_wis_mod)
   *set charisma ((base_charisma + buff_cha_bonus) + equip_cha_bonus)
   *gosub_scene character_stats update_dnd_stats
 *return

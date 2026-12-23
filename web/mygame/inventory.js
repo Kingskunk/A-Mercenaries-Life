@@ -317,7 +317,12 @@
     // A horse carries a share (cfg.capacityHorse) while it is with the character; inside a dungeon run it waits outside.
     var horse = truthy(s.has_horse) && !truthy(s.dg_in_run) ? (cfg.capacityHorse || 0) : 0;
     var belt = BELT_CAPACITY[s.equipped_waist_id] || 0;
-    var capacity = (cfg.capacityBase || 0) + (cfg.capacityPerStr || 0) * (Number(s.strength) || 0) + horse + belt;
+    // AGING (2026-12-23, scenes/aging.txt): a bad back (ail_back) takes a fifth off what the body itself carries, unless a Warming Liniment runs or a
+    // healer's treatment holds (ail_liniment_on, ail_eased_day). The horse's share and the belt are not the back's.
+    var backEased = truthy(s.ail_liniment_on) || (Number(s.ail_eased_day) || 0) >= (Number(s.campaign_day) || 0);
+    var bodyCap = (cfg.capacityPerStr || 0) * (Number(s.strength) || 0);
+    if (truthy(s.ail_back) && !backEased) bodyCap = Math.floor(bodyCap * 0.8);
+    var capacity = (cfg.capacityBase || 0) + bodyCap + horse + belt;
     // Over the limit, every point over adds a few percent to how fast the rest clock runs while moving, and the same percent to how long an overworld mile takes (calendar.txt calc_load reads this,
     // so the game and the pack cannot disagree). Past the ceiling (cfg.ceilingMult x capacity) the character cannot travel or take a dungeon step at all: `stuck`.
     var total = gear + coin + kit, ceiling = capacity * (Number(cfg.ceilingMult) || 2);

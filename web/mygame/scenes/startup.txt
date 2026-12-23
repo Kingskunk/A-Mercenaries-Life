@@ -420,6 +420,47 @@
 *create gender "man"
 *create age 19
 *create age_desc "Nineteen"
+*comment AGING (2026-12-23, the user's design; aging.txt holds the rules). age_end is the age this character dies of old age, rolled once at intake (aging.txt
+*comment roll_lifespan) from the race's range and never shown. age_span_mid/old/ven are the race's stage thresholds, derived from race. age_stage 0 prime, 1 middle age,
+*comment 2 old, 3 venerable, derived from age (refresh_age_stage); age_stage_title is its word. age_<stat>_mod is the stage's change to that ability score, added
+*comment to the score beside the boons and gear (character_buffs.txt); age_stage_applied is the stage the scores were last rebuilt for.
+*create age_end 81
+*comment age_end_rolled: the intake page has rolled age_end (aging.txt roll_lifespan); until then age_end is the race's average. age_end_base and
+*comment age_end_dice are the race's range (base + Nd10), set by set_lifespan.
+*create age_end_rolled false
+*create age_end_base 70
+*create age_end_dice 2
+*create age_span_mid 36
+*create age_span_old 52
+*create age_span_ven 68
+*create age_stage 0
+*create age_stage_title "In your prime"
+*create age_stage_applied 0
+*create age_str_mod 0
+*create age_dex_mod 0
+*create age_con_mod 0
+*create age_int_mod 0
+*create age_wis_mod 0
+*comment The lasting ailments of age (aging.txt birthday): each is one flag, kept for good once it comes. ail_eased_day is the last day a healer's treatment eases
+*comment them; ail_liniment_on is derived (a Warming Liniment boon running) and eases them too. Neither eases failing eyes; the spectacles do (has_spectacles).
+*create ail_joints false
+*create ail_back false
+*create ail_eyes false
+*create ail_chest false
+*create ail_mending false
+*create ail_hands false
+*create ail_count 0
+*create ail_eased_day 0
+*create ail_liniment_on false
+*comment ail_eased_now: aging.txt ail_eased's output, read straight after the call.
+*create ail_eased_now false
+*comment Natural death: age_warned from three years before age_end; age_final_day is the campaign_day from which the next night's sleep is the last (set on the
+*comment birthday that reaches age_end, a season ahead). age_extra_skill is the skill an older starting age brings (company_intake.txt), granted in update_dnd_stats.
+*create age_warned false
+*create age_final_day 0
+*create age_extra_skill ""
+*comment The ailment's name on a check or attack it puts at disadvantage, read and cleared by dice_engine.txt roll_d20_check for the roll's label.
+*create check_age_label ""
 *create origin "runaway"
 *create origin_title "Fugitive"
 *create origin_desc "A desperate runaway fleeing debts and the noose."
@@ -10036,6 +10077,7 @@
 *create has_camp_kit false
 *create has_waxed_oilcloth false
 *create has_lockpick_set false
+*create has_spectacles false
 *create has_padlock false
 *create has_door_bolt false
 *create has_iron_manacles false
@@ -10305,6 +10347,7 @@
 *create spare_camp_kit 0
 *create spare_waxed_oilcloth 0
 *create spare_lockpick_set 0
+*create spare_spectacles 0
 *create spare_padlock 0
 *create spare_door_bolt 0
 *create spare_iron_manacles 0
@@ -10615,6 +10658,7 @@
 *create stow_saddlebags_camp_kit 0
 *create stow_saddlebags_waxed_oilcloth 0
 *create stow_saddlebags_lockpick_set 0
+*create stow_saddlebags_spectacles 0
 *create stow_saddlebags_padlock 0
 *create stow_saddlebags_door_bolt 0
 *create stow_saddlebags_iron_manacles 0
@@ -10883,6 +10927,7 @@
 *create stow_lead_bags_camp_kit 0
 *create stow_lead_bags_waxed_oilcloth 0
 *create stow_lead_bags_lockpick_set 0
+*create stow_lead_bags_spectacles 0
 *create stow_lead_bags_padlock 0
 *create stow_lead_bags_door_bolt 0
 *create stow_lead_bags_iron_manacles 0
@@ -11151,6 +11196,7 @@
 *create stow_lantern_lane_camp_kit 0
 *create stow_lantern_lane_waxed_oilcloth 0
 *create stow_lantern_lane_lockpick_set 0
+*create stow_lantern_lane_spectacles 0
 *create stow_lantern_lane_padlock 0
 *create stow_lantern_lane_door_bolt 0
 *create stow_lantern_lane_iron_manacles 0
@@ -11419,6 +11465,7 @@
 *create stow_camp_camp_kit 0
 *create stow_camp_waxed_oilcloth 0
 *create stow_camp_lockpick_set 0
+*create stow_camp_spectacles 0
 *create stow_camp_padlock 0
 *create stow_camp_door_bolt 0
 *create stow_camp_iron_manacles 0
@@ -11689,6 +11736,7 @@
 *create cart_buy_camp_kit 0
 *create cart_buy_waxed_oilcloth 0
 *create cart_buy_lockpick_set 0
+*create cart_buy_spectacles 0
 *create cart_buy_padlock 0
 *create cart_buy_door_bolt 0
 *create cart_buy_iron_manacles 0
@@ -11963,6 +12011,7 @@
 *create cart_sell_camp_kit 0
 *create cart_sell_waxed_oilcloth 0
 *create cart_sell_lockpick_set 0
+*create cart_sell_spectacles 0
 *create cart_sell_padlock 0
 *create cart_sell_door_bolt 0
 *create cart_sell_iron_manacles 0
