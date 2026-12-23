@@ -6,7 +6,7 @@
  "time": "Morning",
  "day": "Ironday",
  "refresh": true,
- "notes": "Bank opening minimum (2026-12-23): the minimum is only to open. A letter drawn under 10 Gold Crowns stays open and still takes 1 Gold Crown deposits.",
+ "notes": "Bank (2026-12-23): 3 crowns typed are drawn from a 5-crown letter, which stays open under 10; a 0 at the next draw steps back and draws nothing.",
  "stats": {
   "name": "Corin",
   "intake_completed": true,
@@ -29,7 +29,10 @@
  },
  "steps": [
   {
-   "pick": "Draw 1 Gold Crown"
+   "pick": "Draw Gold Crowns"
+  },
+  {
+   "input": 3
   },
   {
    "pick": "Step back from the counter"
@@ -38,7 +41,13 @@
    "absent": "Open a letter of credit"
   },
   {
-   "pick": "Deposit 1 Gold Crown"
+   "pick": "Draw Gold Crowns"
+  },
+  {
+   "input": 0
+  },
+  {
+   "pick": "Step back from the counter"
   }
  ],
  "watch": [
@@ -49,10 +58,15 @@
   "copper"
  ],
  "expect": {
+  "text": [
+   "Your letter stands at 5 Gold Crowns",
+   "Drawn from the Letter: 3 Gold Crowns",
+   "Your letter stands at 2 Gold Crowns"
+  ],
   "vars": {
    "has_letter_of_credit": "true",
-   "letter_of_credit_value": 50,
-   "gold": 1
+   "letter_of_credit_value": 20,
+   "gold": 4
   }
  }
 }

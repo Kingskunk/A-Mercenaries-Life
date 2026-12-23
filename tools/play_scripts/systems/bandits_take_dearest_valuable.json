@@ -1,0 +1,64 @@
+{
+ "scene": "overworld/overworld",
+ "label": "ow_here",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "rand": "low",
+ "refresh": true,
+ "followScenes": true,
+ "notes": "Shared theft (2026-12-23): robbers take half the worth carried, dearest first. The diamond goes; the worn gold ring, the quest's soul gem (keep tag), the sword and the letter stay, and so does the coin.",
+ "stats": {
+  "ow_on": true,
+  "ow_pos": "bw",
+  "ow_dest": "bx",
+  "campaign_day": 12,
+  "clock_hour": 9,
+  "ow_event_force": "bandits",
+  "name_rolled": 1,
+  "gold": 1,
+  "silver": 0,
+  "copper": 0,
+  "has_letter_of_credit": true,
+  "letter_of_credit_value": 100,
+  "has_gem_diamond": true,
+  "spare_gem_diamond": 0,
+  "has_jewelry_gold_ring": true,
+  "equipped_ring1_id": "jewelry_gold_ring",
+  "has_soul_gem_empty": true,
+  "spare_soul_gem_empty": 0
+ },
+ "steps": [
+  {
+   "pick": "Travel to the tile",
+   "rand": "low"
+  },
+  {
+   "pick": "Hand it over"
+  }
+ ],
+ "watch": [
+  "gold",
+  "silver",
+  "has_letter_of_credit",
+  "letter_of_credit_value",
+  "ow_event_id",
+  "has_gem_diamond",
+  "has_jewelry_gold_ring",
+  "has_soul_gem_empty",
+  "equipped_ring1_id"
+ ],
+ "expect": {
+  "text": [
+   "Lost: Diamond",
+   "A letter pays out only to the name written on it"
+  ],
+  "vars": {
+   "gold": 1,
+   "has_gem_diamond": "false",
+   "has_jewelry_gold_ring": "true",
+   "equipped_ring1_id": "jewelry_gold_ring",
+   "has_soul_gem_empty": "true",
+   "letter_of_credit_value": 100
+  }
+ }
+}

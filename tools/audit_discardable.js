@@ -47,6 +47,8 @@ function mentions(id) {
   return out;
 }
 
+const CHECK = process.argv.includes("--check-steal");
+if (CHECK) { const _log = console.log; console.log = function () {}; process.on("exit", () => { console.log = _log; }); }
 const rows = items.map((i) => {
   const s = Discard.status(i.id, {});
   return { id: i.id, category: i.category, status: s, hand: !global.DISCARD_DATA[i.id], kind: (global.DISCARD_DATA[i.id] || {}).kind || "(hand-written)" };
@@ -75,3 +77,20 @@ const other = flagged.filter((x) => !quest.some((q) => q.r.id === x.r.id));
 const quiet = drop.filter((r) => !flagged.some((x) => x.r.id === r.id));
 console.log("\n== DROPPABLE, used only by town, shop or general scenes (" + other.length + ") and not used by any story logic (" + quiet.length + ") ==");
 console.log(process.argv.includes("--all") ? other.map((x) => "  " + x.r.id + "  [" + x.r.kind + "]  " + x.scenes.slice(0, 2).join(", ")).concat(quiet.map((r) => "  " + r.id + "  [" + r.kind + "]")).join("\n") : "  (run with --all to list them)");
+// THEFT (2026-12-23): what a robber or thief may take (discard.js theftPlan). Nothing is kept by hand here: an item is stealable only when the catalog already calls it a gem or jewelry
+// (kind or tradeGroup "valuable", and not magic) or tags it "steal": true; a keep tag protects it at play time. So a new item is safe unless it is made a valuable or tagged.
+// The risk is a quest gem or jewel with no keep tag: these list the stealable items a quest, hunt or dungeon scene tests, grants or spends, to read and tag.
+const steal = items.filter((i) => (global.DISCARD_DATA[i.id] || {}).steal).map((i) => ({ id: i.id, kept: Discard.status(i.id, {}).code === "keep", value: global.DISCARD_DATA[i.id].value }));
+const stealQuest = steal.filter((r) => !r.kept).map((r) => ({ r, scenes: mentions(r.id).filter((s) => QUEST_RE.test(s)) })).filter((x) => x.scenes.length);
+console.log("\n== STEALABLE by robbers and thieves (" + steal.filter((r) => !r.kept).length + ", plus " + steal.filter((r) => r.kept).length + " held by a keep tag) ==");
+console.log(steal.map((r) => "  " + r.id.padEnd(32) + String(r.value).padStart(5) + "c" + (r.kept ? "  (keep tag: safe while it holds)" : "")).join("\n"));
+console.log("\n== STEALABLE, but a QUEST, HUNT OR DUNGEON scene tests, grants or spends them (" + stealQuest.length + "): give these a keep tag if the quest needs them ==");
+console.log(stealQuest.map((x) => "  " + x.r.id.padEnd(32) + x.scenes.slice(0, 3).join(", ")).join("\n") || "  (none)");
+if (CHECK) {
+  console.log = (...a) => process.stdout.write(a.join(" ") + "\n");
+  if (stealQuest.length) {
+    console.log("STEALABLE QUEST ITEMS (" + stealQuest.length + "): a robber or thief could take these, and a quest, hunt or dungeon scene uses them. Give each a keep tag in tools/gear_catalog.json (or \"steal\": false), then run node tools/gen_gear.js:");
+    stealQuest.forEach((x) => console.log("  " + x.r.id + "  " + x.scenes.slice(0, 3).join(", ")));
+    process.exitCode = 1;
+  } else console.log("lint_stealable: " + steal.length + " stealable item(s), none used by a quest scene without a keep tag. OK.");
+}

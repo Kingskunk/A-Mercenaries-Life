@@ -74,5 +74,51 @@
     return WORN_VARS.some(function (v) { return stats[v] === id; });
   }
 
-  return { status: status, worn: worn, WORN_VARS: WORN_VARS, OK_KINDS: OK_KINDS, entryOf: entryOf };
+  // THEFT (2026-12-23, the designer: a robber or a thief takes what is worth taking, not only the coin). One rule for every thief, present and future. A thief takes a share
+  // (pct, a whole percent) of the WORTH the character carries: the purse plus every stealable item on the person. An item is stealable when the catalog marks it so (DISCARD_DATA
+  // steal, from tools/gen_gear.js: gems and jewelry unless magic, or an item tagged "steal": true), its keep tag is not holding it (a quest piece), and it is not the copy being
+  // worn. Items in a container (saddlebags, the camp stash) are not on the person. The Gilded Scales letter, weapons, armor, magic items and story pieces are never taken.
+  // The thief takes the dearest items first, one at a time, until the share is reached (the last one can go past it), and the coin covers what is left of the share.
+  // Returns { worth, coin, items: [{ id, n, title, value }], taken, text } where taken is the copper value of it all and text reads "Diamond, Agate ×2, 3 Silver Marks".
+  function coinText(c) {
+    var f = Math.max(0, Math.floor(Number(c) || 0)), g = Math.floor(f / 100), sv = Math.floor((f % 100) / 10), cp = f % 10, parts = [];
+    if (g) parts.push(g + (g === 1 ? " Gold Crown" : " Gold Crowns"));
+    if (sv) parts.push(sv + (sv === 1 ? " Silver Mark" : " Silver Marks"));
+    if (cp) parts.push(cp + (cp === 1 ? " Copper Bit" : " Copper Bits"));
+    return parts.join(", ");
+  }
+  function onPerson(id, stats) {
+    var n = truthy(stats["has_" + id]) ? 1 + Math.max(0, Math.floor(Number(stats["spare_" + id]) || 0)) : 0;
+    if (n > 0 && worn(id, stats)) n -= 1;
+    return n;
+  }
+  function stealable(id, stats) {
+    var data = (R().DISCARD_DATA || {})[id];
+    if (!data || !data.steal) return false;
+    return status(id, stats || {}).code !== "keep";
+  }
+  function theftPlan(stats, pct) {
+    stats = stats || {};
+    var data = R().DISCARD_DATA || {}, purse = Math.max(0, (Number(stats.gold) || 0) * 100 + (Number(stats.silver) || 0) * 10 + (Number(stats.copper) || 0)), goods = [];
+    Object.keys(data).forEach(function (id) {
+      if (!stealable(id, stats)) return;
+      var n = onPerson(id, stats);
+      if (n > 0) goods.push({ id: id, n: n, value: Math.max(0, Number(data[id].value) || 0), title: String(data[id].title || id) });
+    });
+    goods.sort(function (a, b) { return b.value - a.value || (a.id < b.id ? -1 : 1); });
+    var worth = purse + goods.reduce(function (t, g) { return t + g.n * g.value; }, 0);
+    var left = Math.floor(worth * Math.max(0, Math.min(100, Number(pct) || 0)) / 100), items = [], taken = 0;
+    goods.forEach(function (g) {
+      var k = 0;
+      while (k < g.n && left > 0) { k++; left -= g.value; }
+      if (k > 0) { items.push({ id: g.id, n: k, title: g.title, value: g.value }); taken += k * g.value; }
+    });
+    var coin = Math.min(purse, Math.max(0, left));
+    taken += coin;
+    var words = items.map(function (it) { return it.title + (it.n > 1 ? " ×" + it.n : ""); });
+    if (coin > 0) words.push(coinText(coin));
+    return { worth: worth, coin: coin, items: items, taken: taken, text: words.join(", ") };
+  }
+
+  return { status: status, worn: worn, stealable: stealable, theftPlan: theftPlan, WORN_VARS: WORN_VARS, OK_KINDS: OK_KINDS, entryOf: entryOf };
 });

@@ -143,25 +143,20 @@ The brass plate above the counter reads: [i]"Deposits and letters. Seals. Contra
 *label af_hall_counter_menu
 *choice
   *if (not(has_letter_of_credit))
-    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 1000) # Open a letter of credit with 10 Gold Crowns.
-      *set ch_credit_deposit_amount 100
-      *goto af_hall_bank_deposit
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 1000) # Open a letter of credit. [10 Gold Crowns or more]
+      *set bank_amount_mode "open"
+      *set bank_amount_gold 0
+      *goto af_hall_bank_amount
   *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 100))
-    # Deposit 1 Gold Crown against a letter of credit.
-      *set ch_credit_deposit_amount 10
-      *goto af_hall_bank_deposit
-  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 200))
-    # Deposit 2 Gold Crowns against a letter of credit.
-      *set ch_credit_deposit_amount 20
-      *goto af_hall_bank_deposit
-  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 500))
-    # Deposit 5 Gold Crowns against a letter of credit.
-      *set ch_credit_deposit_amount 50
-      *goto af_hall_bank_deposit
+    # Deposit Gold Crowns against a letter of credit.
+      *set bank_amount_mode "deposit"
+      *set bank_amount_gold 0
+      *goto af_hall_bank_amount
   *if (letter_of_credit_value >= 10)
-    # Draw 1 Gold Crown from the letter.
-      *set ch_credit_withdraw_amount 10
-      *goto af_hall_bank_withdraw
+    # Draw Gold Crowns from the letter.
+      *set bank_amount_mode "draw"
+      *set bank_amount_gold 0
+      *goto af_hall_bank_amount
   *if (has_letter_of_credit)
     # Redeem the whole letter for coin.
       *goto af_hall_bank_redeem
@@ -189,6 +184,33 @@ The brass plate above the counter reads: [i]"Deposits and letters. Seals. Contra
       *goto af_hall_counter_menu
   # Step back from the counter.
     *goto af_hall_floor
+
+*comment ── ANY AMOUNT (2026-12-23, the designer): one number box opens, adds to or draws on the letter in whole Gold Crowns. economy bank_amount_bounds
+*comment    sets the most the purse (or the letter, for a draw) allows. 0 steps back; opening takes 10 or more, so 1 to 9 asks again. ──
+*label af_hall_bank_amount
+*gosub_scene economy bank_amount_bounds
+Orlov waits with his pen over your entry.
+
+*if (bank_amount_mode = "draw")
+  Your letter stands at ${bank_amount_max} @{(bank_amount_max = 1) Gold Crown|Gold Crowns}. How many do you draw?
+*elseif (bank_amount_mode = "open")
+  Your purse holds enough for ${bank_amount_max} Gold Crowns. A new letter opens at ten or more. How many do you put down?
+  *if (bank_amount_gold > 0)
+    ${bank_amount_gold} @{(bank_amount_gold = 1) crown|crowns} would not open one, and Orlov leaves the vellum blank.
+*else
+  Your purse holds enough for ${bank_amount_max} @{(bank_amount_max = 1) Gold Crown|Gold Crowns}. How many do you add to the letter?
+
+[i]Type a number of Gold Crowns, or 0 to step back.[/i]
+*input_number bank_amount_gold 0 bank_amount_max
+*if (bank_amount_gold = 0)
+  *goto af_hall_counter
+*if ((bank_amount_mode = "open") and (bank_amount_gold < 10))
+  *goto af_hall_bank_amount
+*if (bank_amount_mode = "draw")
+  *set ch_credit_withdraw_amount (bank_amount_gold * 10)
+  *goto af_hall_bank_withdraw
+*set ch_credit_deposit_amount (bank_amount_gold * 10)
+*goto af_hall_bank_deposit
 
 *label af_hall_bank_deposit
 *temp hall_was_new not(has_letter_of_credit)
@@ -219,7 +241,7 @@ You lay the coin on the rail. "Put this against my letter."
 *goto af_hall_counter_menu
 
 *label af_hall_bank_withdraw
-You tap the stamped entry. "One crown back in coin."
+You tap the stamped entry. "I'll draw some of this in coin."
 
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set silver_amount_to_describe ch_credit_withdraw_amount

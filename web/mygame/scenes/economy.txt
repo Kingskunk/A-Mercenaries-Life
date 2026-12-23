@@ -38,6 +38,56 @@
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THEFT (2026-12-23, the designer): the one routine every robber and thief calls, so a new thief is one *gosub_scene and a new valuable needs no code.
+*comment *gosub_scene economy theft_take <percent>   takes that share of what the character carries on their person: the purse AND every stealable item
+*comment (web/mygame/discard.js theftPlan: gems and jewelry from the catalog unless magic, or anything tagged "steal": true; never a keep-tagged quest piece, the copy
+*comment being worn, anything in a container, a weapon, armor, a magic item, a story piece or the Gilded Scales letter). Dearest items go first; the coin covers the rest.
+*comment Planned and taken once under the page's currency lock, so a refresh shows the same loss and takes nothing twice.
+*comment Outputs: theft_taken (copper value of it all, 0 when nothing was worth taking), theft_text ("Diamond, Agate ×2, 3 Silver Marks"), theft_coin, theft_items.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label theft_take
+*params tt_pct
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *comment Without the discard rules loaded (the quicktest harness), only coin is taken.
+  *script var D = window.Discard, pc = Number(temps.tt_pct), pu = Number(stats.gold) * 100 + Number(stats.silver) * 10 + Number(stats.copper); var p = D ? D.theftPlan(stats, pc) : { coin: Math.floor(pu * pc / 100), taken: Math.floor(pu * pc / 100), items: [], text: (window.Overworld ? window.Overworld.coinText(Math.floor(pu * pc / 100)) : "") }; stats.theft_coin = p.coin; stats.theft_taken = p.taken; stats.theft_text = p.text; stats.theft_items = p.items.map(function (i) { return i.id + ":" + i.n; }).join(",");
+  *if (theft_coin > 0)
+    *set currency_add_amount (0 - theft_coin)
+    *gosub currency_add
+  *set theft_rest theft_items
+  *gosub theft_take_items
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*return
+
+*comment One item kind at a time off theft_rest ("id:n,id:n"), each copy through equipment sell_gear, which clears an item's flags the way a sale does.
+*comment replay-ok: called only from inside theft_take's currency lock; theft_one_n is a loop counter.
+*label theft_take_items
+*if (theft_rest = "")
+  *return
+*script var parts = String(stats.theft_rest).split(","); var first = String(parts.shift()).split(":"); stats.theft_one_id = first[0]; stats.theft_one_n = Number(first[1]) || 0; stats.theft_rest = parts.join(",");
+*comment replay-ok: the loop inside theft_take_items, under theft_take's currency lock.
+*label theft_take_unit
+*if (theft_one_n > 0)
+  *gosub_scene equipment sell_gear theft_one_id
+  *set theft_one_n (theft_one_n - 1)
+  *goto theft_take_unit
+*goto theft_take_items
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BANK AMOUNT BOUNDS (2026-12-23, the designer): the most a letter-of-credit number box can take, in whole Gold Crowns.
+*comment Input: bank_amount_mode ("open", "deposit" or "draw"). Output: bank_amount_max, what the purse can pay (open, deposit)
+*comment or what the letter holds (draw), rounded down to whole crowns. The counters (prologue/alderford, alderford/factors_hall,
+*comment timbermouth/factors_hall, port_valen/port_valen_civic_heights) ask with *input_number bank_amount_gold 0 bank_amount_max.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label bank_amount_bounds
+*temp bab_purse (((gold * 100) + (silver * 10)) + copper)
+*if (bank_amount_mode = "draw")
+  *set bank_amount_max ((letter_of_credit_value - (letter_of_credit_value modulo 10)) / 10)
+*else
+  *set bank_amount_max ((bab_purse - (bab_purse modulo 100)) / 100)
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment FORMAT SILVER AMOUNT INTO DISPLAY STRING
 *comment Input: silver_amount_to_describe
 *comment Output: coin_amount_desc (e.g. "1 Gold Crown, 2 Silver Marks")

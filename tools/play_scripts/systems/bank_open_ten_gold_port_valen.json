@@ -6,7 +6,7 @@
  "time": "Morning",
  "day": "Ironday",
  "refresh": true,
- "notes": "Bank opening minimum (2026-12-23): 10 Gold Crowns opens the letter; once open, the 1 Gold Crown deposit is offered and the open option is gone.",
+ "notes": "Bank (2026-12-23): opening with 5 is asked again, 10 opens the letter; once open, a typed deposit of the whole purse adds to it and the open option is gone.",
  "stats": {
   "name": "Corin",
   "intake_completed": true,
@@ -29,10 +29,16 @@
  },
  "steps": [
   {
-   "absent": "Deposit 1 Gold Crown"
+   "absent": "Deposit Gold Crowns"
   },
   {
-   "pick": "Open a letter of credit with 10 Gold Crowns"
+   "pick": "Open a letter of credit"
+  },
+  {
+   "input": 5
+  },
+  {
+   "input": 10
   },
   {
    "pick": "Step back from the counter"
@@ -41,7 +47,10 @@
    "absent": "Open a letter of credit"
   },
   {
-   "pick": "Deposit 1 Gold Crown"
+   "pick": "Deposit Gold Crowns"
+  },
+  {
+   "input": "max"
   }
  ],
  "watch": [
@@ -53,13 +62,14 @@
  ],
  "expect": {
   "text": [
+   "5 crowns would not open one",
    "Letter of Credit Issued: 10 Gold Crowns",
-   "Letter of Credit Increased: 11 Gold Crowns Total"
+   "Letter of Credit Increased: 12 Gold Crowns Total"
   ],
   "vars": {
    "has_letter_of_credit": "true",
-   "letter_of_credit_value": 110,
-   "gold": 1
+   "letter_of_credit_value": 120,
+   "gold": 0
   }
  }
 }

@@ -1101,6 +1101,12 @@ function genDiscardData() {
   items.forEach(function (it, i) {
     var e = { kind: it.kind };
     if (it.keep) e.keep = it.keep;
+    // THEFT (2026-12-23, the designer): what a robber or a thief may take (discard.js theftPlan). A gem or a piece of jewelry (kind "valuable" or tradeGroup "valuable") may be taken,
+    // unless it is magic; "steal": true adds any other item (a gold candlestick, a trade good worth lifting), "steal": false protects one. A keep tag still protects at play time, so a
+    // quest piece is never taken while its quest needs it. Weapons, armor, tools, food and magic items are never on the list unless tagged.
+    var magic = !!(it.magic || (it.loadout && it.loadout.magic) || /^scroll_/.test(it.id));
+    var steal = it.steal === true || (it.steal !== false && !magic && (it.kind === "valuable" || it.tradeGroup === "valuable"));
+    if (steal) { e.steal = true; e.value = it.retail || 0; e.title = it.title || it.name; }
     L.push("  " + q(it.id) + ": " + JSON.stringify(e) + (i < items.length - 1 ? "," : ""));
   });
   L.push("};");

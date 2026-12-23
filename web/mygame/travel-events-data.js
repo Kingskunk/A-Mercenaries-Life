@@ -109,7 +109,9 @@
   var CAMP_CHANCE = [6, 8, 12, 16];
   var CAMP_EVENTS = [
     { id: "share_fire", kinds: ["road", "forest", "hills", "marsh", "plains"], territories: [], weight: [2, 2, 2, 2], when: ["dusk", "dark"] },
-    { id: "camp_beasts", kinds: ["road", "forest", "hills"], territories: [], weight: [1, 2, 3, 4], when: ["dusk", "dark"] }
+    { id: "camp_beasts", kinds: ["road", "forest", "hills"], territories: [], weight: [1, 2, 3, 4], when: ["dusk", "dark"] },
+    // A thief at the camp while the player sleeps (2026-12-23, the designer's bank work: coin carried is at risk, a Gilded Scales letter is not). Dark only; never on the safest ground.
+    { id: "camp_thief", kinds: ["road", "forest", "hills", "marsh", "plains"], territories: [], weight: [0, 1, 2, 2], when: ["dark"] }
   ];
   function campEventPlan(pos, seed, day, lastDay, force, nowMinute) {
     var n = NODES[pos];

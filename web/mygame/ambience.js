@@ -1050,7 +1050,7 @@
     var O = window.Overworld, n = s.ow_on && O && O.nodes ? O.nodes[s.ow_pos] : null;
     var story = window.Scenery.storyScene ? window.Scenery.storyScene(s) : s.sceneName;
     var camping = story === "overworld/camp" ||
-      (story === "overworld/travel_events" && /^(share_fire|camp_beasts)$/.test(s.ow_event_id)) ||
+      (story === "overworld/travel_events" && /^(share_fire|camp_beasts|camp_thief)$/.test(s.ow_event_id)) ||
       (story === "forts/bounty_hunt" && /^prisoner_(ropes|bribe|mates)$/.test(s.ow_event_id)) ||
       (story === "overworld/overworld" && s.ow_camp_locked && s.ow_camp_ok && s.page_id != null && s.page_id === s.locked_ow_camp_page_id);
     if (camping && n && !forced && !s.combat_engaged && !s.scenery_suppressed && !s.dg_in_run) {
