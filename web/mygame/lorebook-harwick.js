@@ -190,7 +190,7 @@
       body: function (s) {
         var out = [
           "A small manor village tucked into a sheltered fold at the foot of the southern mountain ridge, six miles south of Harwick and seven miles northwest of Dennholt. Plain fieldstone cottages crowd the lower lane beside a stone-walled muster yard lined with iron cart rings, backed by terraced apple trees and straw beehives rising toward a weathered stone manor house on the rocky shoulder above.",
-          "House Thorne holds Addercombe from House Reyner by knight-service, sending household men-at-arms rather than coin. Unlike other Vale villages, Addercombe is a manor governed through Thorne Hall's manor court, where Sir Roland Thorne's old armour and a torn imperial cohort banner from the [[grey_rising|Grey Rising]] hang on the wall. Once a year at the autumn court, the village householders choose their reeve by show of hands for the knight to confirm."
+          "House Thorne holds Addercombe from House Reyner by knight-service, sending household men-at-arms rather than coin. Unlike other Vale villages, Addercombe is a manor governed through Thorne Hall's manor court, where Sir Gervase Thorne's old armour and a torn imperial cohort banner from the [[grey_rising|Grey Rising]] hang on the wall. Once a year at the autumn court, the village householders choose their reeve by show of hands for the knight to confirm."
         ];
         if (truthy(s.adc_market_seen)) {
           out.push("Addercombe Market fills the cobbled muster yard behind the stone wall and roofed well, where canvas-awning trestles trade orchard apples, clay jars of honey, grain, and passing road provisions in front of the wide stone storehouse.");
@@ -237,7 +237,7 @@
           out.push("When Viscount Baldric Reyner calls the muster out of Harwick, recruits come through Addercombe's walled yard to be counted and fitted out. Between musters, Rafe buys back worn kit from discharged men, mends what holds, and sells it from his racks.");
         }
         if (truthy(s.adc_lv_asked_service)) {
-          out.push("He served thirty years ago as baggage and kit master under Sir Roland Thorne in the Grey Rising, taking an imperial wagon wheel across his left knee in the battle that broke Emperor Cassivar's army. He remembers that three Addercombe tenants died holding the wagon line so Sir Roland could take the torn imperial banner hanging in Thorne Hall.");
+          out.push("He served thirty years ago as baggage and kit master under Sir Gervase Thorne in the Grey Rising, taking an imperial wagon wheel across his left knee in the battle that broke Emperor Cassivar's army. He remembers that three Addercombe tenants died holding the wagon line so Sir Gervase could take the torn imperial banner hanging in Thorne Hall.");
         }
         if (truthy(s.adc_lv_asked_books)) {
           out.push("Because Sir Gervase Thorne refuses merchant money and counting-house credit, he lets Rafe handle Thorne Hall's accounts: selling surplus apples, honey, and old kit, and quietly squaring what the Hall owes the village against tenant dues with the reeve before open court.");

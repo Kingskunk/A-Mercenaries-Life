@@ -1257,7 +1257,7 @@
           if (!truthy(s.codex_marsh_squatters)) {
             out.push("This autumn the gatehouse is held by an Aruaca war party that came down from the mountains to reclaim the crossing. The Gilded Scales hold the debt-paper on the road, and the Council has put its reopening under Valen's war charter.");
           } else {
-            out.push("After the Carrion's assault, the company holds the gatehouse for Valen. The surviving Aruaca withdrew into the reeds.");
+            out.push("After the Carrion's assault, the Gilded Scales took the gatehouse back into their own hands. Their militia hold it now and check cargo, toll papers and wagons at the toll-house, and the surviving Aruaca withdrew into the reeds.");
           }
           return out;
         },

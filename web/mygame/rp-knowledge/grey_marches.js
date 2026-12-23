@@ -134,8 +134,8 @@ RPKnowledge.pool("grey_marches", {
     },
     {
       id: "black_sinks", title: "The Black Sinks Causeway", aliases: ["the causeway", "the Black Sinks", "the Sinks", "Black Sinks Gatehouse", "the gatehouse"], see: "black_sinks", commonIn: ["valen_reach", "great_sedge"],
-      common: "The old imperial road across the Sinks, between the bog and the range: the only ground there that still carries wheels.",
-      learned: "An imperial dike-road across the Sinks with a squat gatehouse at its eastern end. The Iron Carrion company took the gatehouse for Valen and holds it."
+      common: "The old imperial road across the Sinks, between the bog and the range: the only ground there that still carries wheels. Gilded Scales militia keep the gatehouse at its eastern end and check the wagons that pass.",
+      learned: "An imperial dike-road across the Sinks with a squat gatehouse at its eastern end. The Iron Carrion company took the gatehouse back from an Aruaca war party for Valen, and Gilded Scales militia hold it now, checking cargo, toll papers and wagons before they pass to the eastern tracks."
     },
 
     {
