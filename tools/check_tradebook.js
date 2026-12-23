@@ -84,17 +84,20 @@ ok(TB.ageFor(0) === 3 && TB.ageFor(1) === 2 && TB.ageFor(4) === 2 && TB.ageFor(5
 {
   const def = global.MARKET_DEFS, tile = def.tm_market.tile, w = () => 2;
   const o = { tm_market: { d: 7, q: 1, h: true, p: { wool: [50, 40], salt: [30, 24], grain: [20, null], ale: [null, 60], clay: [20, 16] } }, bw_market: { d: 9, q: 2, h: false, p: { wool: [30, 20], salt: [80, 64], grain: [20, 21], clay: [40, 21] } } };
+  const look = (held, basis) => TB.townNews(o, tile, 10, held, w, basis || {})[0], names = (l) => l.map((c) => c.id).join();
   const r = TB.townNews(o, tile, 10, { wool: 3, ale: 5, grain: 4, iron_bar: 1 }, w);
   ok(r.length === 1 && r[0].key === "tm_market" && r[0].age === 3 && r[0].heard === true, "one remembered market on the tile, three days old, heard");
-  ok(r[0].cargo.map((c) => c.id + c.q + ":" + c.bid).join() === "ale5:60,wool3:40", "cargo it pays for, most profit first; a good it does not buy is left out");
+  ok(r[0].sells.length === 0 && r[0].also.map((c) => c.id + c.q).join() === "ale5,wool3", "goods with no recorded cost are never profit: listed apart, best price first; one it does not buy is left out");
   ok(r[0].hauls.map((h) => h.id).join() === "salt" && r[0].hauls[0].bid === 64 && r[0].hauls[0].place === TB.placeName("bw_market"), "a haul names the market that pays; a gain under 0.2c or a tenth is none");
-  const at = (q, basis) => TB.townNews(o, tile, 10, { wool: q }, w, basis || {})[0].load;
-  ok(at(1).take === 40 && at(1).profit === 40, "one found unit brings the remembered price, all of it profit");
-  ok(at(3, { wool: { q: 2, t: 30 } }).profit === at(3).take - 60, "only the units bought have a cost");
-  ok(TB.townNews(o, tile, 10, { wool: 3, ale: 5 }, w, { ale: { q: 5, t: 70 } })[0].cargo.map((c) => c.id).join() === "wool,ale", "a stack sold at a loss drops below a smaller one that pays");
-  ok(at(400).take > at(20).take && at(400).take < 400 * 40, "a big load brings less than its first unit times the count");
-  ok(at(100000).take <= def.tm_market.appetite.stocked * def.tm_market.purseTarget * 10, "never more than the market spends on one good in a day");
-  ok(TB.townNews(o, tile, 10, { iron_bar: 1 }, w)[0].load === null, "nothing it buys, no figure");
+  const two = look({ wool: 3, ale: 5 }, { wool: { q: 3, t: 20 }, ale: { q: 5, t: 30 } });
+  ok(names(two.sells) === "ale,wool" && two.sells[0].profit > two.sells[1].profit, "worth selling, most profit first");
+  const loss = look({ wool: 3, ale: 5 }, { wool: { q: 3, t: 20 }, ale: { q: 5, t: 70 } });
+  ok(names(loss.sells) === "wool" && loss.also.length === 0, "a good that would lose is in neither list");
+  ok(look({ wool: 1 }, { wool: { q: 1, t: 35 } }).sells.length === 0, "a gain under a copper is none");
+  const part = look({ wool: 9 }, { wool: { q: 4, t: 20 } }).sells[0]; ok(part.have === 4 && part.n <= 4, "only the units bought are counted");
+  const big = look({ wool: 100000 }, { wool: { q: 100000, t: 20 } }).sells[0];
+  ok(big.n < 100000 && big.profit > 0 && big.n * 20 + big.profit <= def.tm_market.appetite.stocked * def.tm_market.purseTarget * 10 + 1, "a huge stack stops at the market's daily spend on one good");
+  const thin = look({ wool: 100000 }, { wool: { q: 100000, t: 39 } }).sells[0]; ok(!thin || thin.n <= big.n, "a thin margin stops no later than a wide one");
   ok(TB.townNews(o, def.pv_market.tile, 10, {}, w).length === 0, "a market the player has no word of says nothing");
   ok(TB.townNews({ tm_market: o.tm_market }, tile, 10, {}, w)[0].hauls.length === 0, "with one market known there is nowhere to haul to");
 }

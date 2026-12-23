@@ -867,7 +867,7 @@
   function close() { if (dlg && dlg.open) dlg.close(); }
   function toggle() { if (dlg && dlg.open) close(); else open(); }
 
-  // The map's trade news (overworldmap.js: the price tags and the card's trade lines): what the player remembers of the markets on each tile, in the panel's own prices and names, as
+  // The map's trade news (overworldmap.js: the price tags and the card's Trade tab): what the player remembers of the markets on each tile, in the panel's own prices and names, as
   // { tile: [market, ...] }. Rules in tradebook.js townNews. The map asks on every look at the page, so the last answer is kept until the book, the goods held or the day change.
   var newsKey = null, newsAll = {};
   TP.mapNews = function () {
@@ -881,9 +881,11 @@
     Object.keys(seen).forEach(function (k) {
       var tile = defs[k] && defs[k].tile; if (!tile || out[tile]) return;
       out[tile] = TB().townNews(seen, tile, today(), held, wt, basis).map(function (m) {
-        m.cargo = m.cargo.filter(function (c) { return items[c.id]; }).map(function (c) { var b = basis[c.id]; return { title: items[c.id].title, q: c.q, bid: fmtUnit(c.bid / 10, "sell"), paid: b ? fmtUnit(b.t / 10, "buy") : "", up: b ? c.bid > b.t : null }; });
+        m.profit = 0;   // whole coppers, the sum of the rows shown
+        m.sells = m.sells.filter(function (c) { return items[c.id]; }).map(function (c) { var cu = Math.floor(c.profit / 10 + 1e-9); m.profit += cu; return { title: items[c.id].title, n: c.n, have: c.have, bid: fmtUnit(c.bid / 10, "sell"), gain: signed(cu) }; });
+        m.profitText = signed(m.profit);
+        m.also = m.also.filter(function (c) { return items[c.id]; }).map(function (c) { return { title: items[c.id].title, q: c.q, bid: fmtUnit(c.bid / 10, "sell") }; });
         m.hauls = m.hauls.filter(function (h) { return items[h.id]; }).map(function (h) { return { title: items[h.id].title, ask: fmtUnit(h.ask / 10, "buy"), bid: fmtUnit(h.bid / 10, "sell"), place: h.place }; });
-        if (m.load) { m.load.copper = Math.round(m.load.profit / 10); m.load.text = signed(m.load.copper); }
         return m;
       });
     });

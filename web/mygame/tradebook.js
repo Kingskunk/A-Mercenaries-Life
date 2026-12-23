@@ -134,41 +134,40 @@
   }
 
   /* ------------------------------------------------------------------ the map card (overworldmap.js, through trade.js townNews) */
-  // What a load should bring at a remembered price: each unit fetches a little less than the one before (the slope an ordinary shelf there would give, never today's shelf), and a market
-  // spends only its daily share of its purse on one good, so what is over that is taken as not sold. Units with no known cost (found, foraged) count as free.
-  function loadAt(key, cargo, basis) {
-    var M = R().Market, def = (R().MARKET_DEFS || {})[key], take = 0, cost = 0;
-    if (!M || !def || !cargo.length) return null;
-    cargo.forEach(function (c) {
-      var g = def.goods[c.id]; if (!g) return;
-      var st = { day: 0, purse: 0, stock: {}, resv: {}, sp: {} }; st.stock[c.id] = g.target;
-      var steps = M.ladder(st, def, c.id, "sell", 0, c.q), ap = def.appetite, room = ap ? (g.unstocked ? ap.unstocked : ap.stocked) * num(def.purseTarget) * 10 : Infinity, got = 0, n = 0;
-      while (n < c.q) { var p = c.bid * steps[n] / steps[0]; if (got + p > room) break; got += p; n++; }
-      var paid = basis[c.id] ? Math.min(n, basis[c.id].q) * basis[c.id].t : 0;
-      c.profit = got - paid; take += got; cost += paid;
-    });
-    return { take: take, profit: take - cost };
+  // How much of one good to sell at a remembered price, and what it makes: { n, profit } (tenths of a copper). Each unit fetches a little less than the one before (the slope an ordinary shelf
+  // there would give, never today's shelf), so it stops at the first unit that would not beat what was paid, and at the market's daily spend on one good.
+  function sellAt(key, id, bid, q, paid) {
+    var M = R().Market, def = (R().MARKET_DEFS || {})[key], g = def && def.goods[id], out = { n: 0, profit: 0 };
+    if (!M || !g) return out;
+    var st = { day: 0, purse: 0, stock: {}, resv: {}, sp: {} }; st.stock[id] = g.target;
+    var steps = M.ladder(st, def, id, "sell", 0, q), ap = def.appetite, room = ap ? (g.unstocked ? ap.unstocked : ap.stocked) * num(def.purseTarget) * 10 : Infinity, got = 0;
+    while (out.n < q) { var p = bid * steps[out.n] / steps[0]; if (p <= paid || got + p > room) break; got += p; out.n++; out.profit += p - paid; }
+    return out;
   }
   // What the player remembers of the open markets on one map tile, for weighing a trip there: only ever the book's own prices, however old, never today's. One entry a remembered market:
-  //   cargo  what they hold that it pays for, the most profit on the whole stack first (loadAt, below): { id, q, bid, profit }
+  //   sells  what they bought and would sell there for at least a copper more in all, the most profit first (sellAt, above): { id, n, have, bid, profit }. A good that would lose is left out.
+  //   also   what it buys that the player holds with no recorded cost (found, foraged, made), the best price first: { id, q, bid }. Never counted as profit.
   //   hauls  what it sells for less than another remembered market pays (the trade panel's "Resells higher" rule), the best gain for its weight first: { id, ask, bid, place }
-  //   load   what the whole of that cargo should bring: { take, profit } in tenths of a copper (loadAt, below), null when they hold nothing it buys
   // held is { good: count }, weights is good -> pounds, basis is { good: { q, t } } (units bought and what each cost). Prices are in tenths of a copper, for the first unit.
   function townNews(o, tile, day, held, weights, basis) {
     var D = R().MARKET_DEFS || {}, onTile = function (k) { return !!D[k] && D[k].tile === tile; };
     return Object.keys(o).filter(onTile).sort().map(function (key) {
-      var e = o[key], cargo = [], hauls = [];
+      var e = o[key], sells = [], also = [], hauls = [];
       Object.keys(e.p).sort().forEach(function (id) {
         var ask = e.p[id][0], bid = e.p[id][1], best = null;
-        if (bid > 0 && num(held[id]) > 0) cargo.push({ id: id, q: num(held[id]), bid: bid });
+        if (bid > 0 && num(held[id]) > 0) {
+          var b = basis && basis[id], bought = b ? Math.min(b.q, num(held[id])) : 0, s = bought ? sellAt(key, id, bid, bought, b.t) : null;
+          if (s && s.profit >= 10) sells.push({ id: id, n: s.n, have: bought, bid: bid, profit: s.profit });
+          else if (num(held[id]) > bought) also.push({ id: id, q: num(held[id]) - bought, bid: bid });
+        }
         if (!(ask > 0)) return;
         Object.keys(o).sort().forEach(function (k) { var p = !onTile(k) && o[k].p[id]; if (p && p[1] !== null && (!best || p[1] > best.bid)) best = { key: k, bid: p[1] }; });
         if (best && best.bid >= ask * 1.1 && best.bid - ask >= 2) hauls.push({ id: id, ask: ask, bid: best.bid, place: placeName(best.key), gain: (best.bid - ask) / Math.max(0.1, num(weights(id))) });
       });
-      var load = loadAt(key, cargo, basis || {});
-      cargo.sort(function (a, b) { return num(b.profit) - num(a.profit); });
+      sells.sort(function (a, b) { return b.profit - a.profit; });
+      also.sort(function (a, b) { return b.bid - a.bid; });
       hauls.sort(function (a, b) { return b.gain - a.gain; });
-      return { key: key, place: placeName(key), age: Math.max(0, num(day) - e.d), heard: e.h, cargo: cargo, hauls: hauls, load: load };
+      return { key: key, place: placeName(key), age: Math.max(0, num(day) - e.d), heard: e.h, sells: sells, also: also, hauls: hauls };
     });
   }
 
