@@ -100,7 +100,9 @@
       },
       worldKnowledge: "Redvein is an iron mining village in the southern Coldspine foothills above Alderford, under the Gilded Scales' customs district. North over the mountain passes lies Baron Aldous Karr's Stenmark.",
       knowledge: {
+        home: "redvein", // her own inn is in her notes
         pools: { grey_marches: "common", valen_reach: "common", stenmark: "learned" },
+        skip: ["red_lantern"],
         max: 3
       },
       persona: [

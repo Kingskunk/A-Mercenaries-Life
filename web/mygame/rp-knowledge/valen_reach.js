@@ -30,6 +30,22 @@ RPKnowledge.pool("valen_reach", {
       id: "harbor_quayside", title: "The harbor quays", aliases: ["the Quayside", "the quays", "the docks", "the Cargo Quay", "the Weigh House", "the Cleaved Keel", "the Fishmongers' Slip"], see: "harbor_quayside",
       common: "One long line of stone and timber along the estuary: the fish market, low taverns like the Cleaved Keel, the Cargo Quay with its great cranes and the Weigh House, the customs tower, the shipyards and the breakwater.",
       learned: "One long line of stone and timber along the estuary: the fish market, low taverns like the Cleaved Keel, the Cargo Quay with its great cranes and the Weigh House, the customs tower, the shipyards and the breakwater. Merchant ships ride in the outer roadstead while barges and fishing smacks crowd the inner docks. Every cargo is weighed and taxed at the Weigh House under the customs tower; the harbor's outer boom chains close the main channel."
+    },
+    {
+      id: "scales_head_house", title: "The Gilded Scales head house", aliases: ["the head house", "the Scales' head house", "Deposits and Letters"], see: "scales_head_house",
+      common: "The Gilded Scales' seat on Civic Heights, facing the Council Hall, with brass balance-scales over its bronze-banded doors and a gilded river-serpent along the lintel. Its vaulted counting floor has four windows: deposits and Letters of Credit, writs and registers, dispatches, and a shuttered window for contracts let by appointment."
+    },
+    {
+      id: "ink_and_lamp", title: "The Ink & Lamp", aliases: ["Ink & Lamp", "Aldren Saye", "Saye", "the bookshop", "the bookseller", "scrollwork"], see: "ink_and_lamp",
+      common: "A narrow bookshop near the Inner Gate in the Patrician Quarter, under a brass lamp, kept by Aldren Saye, a careful scholar in brass spectacles. It sells road guides, tide tables, house histories and copied records, and keeps licensed scrollwork, magic written on paper, in a three-locked glass cabinet. Saye tests a scroll before he will sell it, because a bad copy can hurt someone. He also sells spectacles, a cookery book for the road called The Hearth Book, and the Primer of Wards, a book of protective brews."
+    },
+    {
+      id: "gilt_needle", title: "The Gilt Needle", aliases: ["Gilt Needle", "the tailor"], see: "gilt_needle",
+      common: "A narrow tailor's shop of dark wood and bow glass near the Inner Gate, under a gilt needle threaded with red silk. Everything is cut to the wearer, and the finest single pieces kept under the skylight cost a great deal more than the rest."
+    },
+    {
+      id: "wagoners_rest", title: "The Wagoner's Rest", aliases: ["Wagoner's Rest", "Oswin Hale", "Oswin"], see: "wagoners_rest",
+      common: "A long inn of grey stone and dark timber on the trunk road, with a white wagon wheel over its door and a yard with a stable range and a cart shed. Oswin Hale, a burly former carter, keeps it for carters, drovers and bookkeepers who stay one night. He drove freight on the river road for eleven years with his sister Ressa, who keeps the Split Pine at Timbermouth."
     }
   ]
 });

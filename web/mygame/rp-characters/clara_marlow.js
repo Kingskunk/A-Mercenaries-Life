@@ -103,9 +103,18 @@
         lines.push("She knows nothing of " + p + "'s wider contracts, secrets, or travels beyond what " + p + " tells her.");
         return lines.join("\n");
       },
-      worldKnowledge: "Home: Timbermouth, a busy timber and road town at the edge of the Longshade forest. Edda Roan runs the wheelwright's shop in Workshops' Lane, Ressa Hale keeps The Split Pine Inn, and the Gilded Scales keep a Factor's Hall on the square.",
+      worldKnowledge: function (s) {
+        var edda = Number(s.tm_sa_day) > 0 && s.tm_sa_ending === "lost"
+          ? "Edda Roan keeps the wheelwright's counter in Workshops' Lane but makes no wheels now"
+          : "Edda Roan runs the wheelwright's shop in Workshops' Lane";
+        return "Home: Timbermouth, a busy timber and road town at the edge of the Longshade forest. " + edda + ", Ressa Hale keeps The Split Pine Inn, and the Gilded Scales keep a Factor's Hall on the square.";
+      },
+      // home: Timbermouth's own pool at learned, and the towns its wagon lot sends caravans to (rp.js knowledgeReach).
+      // Her own store is in her notes.
       knowledge: {
+        home: "timbermouth",
         pools: { grey_marches: "common", valen_reach: "common" },
+        skip: ["marlows_store"],
         max: 3
       },
       persona: [

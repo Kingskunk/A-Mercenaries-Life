@@ -17,6 +17,7 @@
       // What she knows of the world (rp-knowledge/*.js): Dredge-End inside out, the rest of the city and the realm as common
       // folk do. Corve's is her own house; the parlor itself is in her notes.
       knowledge: {
+        home: "dredge_end",
         pools: { grey_marches: "common", valen_reach: "common", dredge_end: "learned" },
         skip: ["widow_corves"],
         max: 3
@@ -82,6 +83,7 @@
       // What she knows of the world (rp-knowledge/*.js): Dredge-End inside out, the rest of the city and the realm as common
       // folk do. Corve's is her own house; the parlor itself is in her notes.
       knowledge: {
+        home: "dredge_end",
         pools: { grey_marches: "common", valen_reach: "common", dredge_end: "learned" },
         skip: ["widow_corves"],
         max: 3
@@ -158,6 +160,13 @@
       // between different unnamed women, and she does not know the player's name.
       memory: false,
       knowsName: false,
+      // She lives and works in the house on Lamp Stair, as Sable and Brinna do, so she knows what they know of the world.
+      knowledge: {
+        home: "dredge_end",
+        pools: { grey_marches: "common", valen_reach: "common", dredge_end: "learned" },
+        skip: ["widow_corves"],
+        max: 3
+      },
       setting: function (s) {
         var temp = s.temperature_band || "temperate";
         var weatherLine = "The room is temperate, sheltered from both wind and rain by the massive seawall foundations.";

@@ -105,11 +105,14 @@ What a character knows of the world comes from **knowledge pools** (`web/mygame/
 - **Pools:**
   - The realm (`grey_marches`) holds every town and village in the Marches.
   - One pool per region (`western_vale`, `valen_reach`, `stenmark`, `great_sedge`) holds what its own people know beyond that: lords, Port Valen's quarters.
-  - Local pools (`hartwell`, `palmcote`, `oxworth`, `dredge_end`, `fallowmere`, `barolo`) hold a place's people and its own business.
+  - Local pools (`hartwell`, `palmcote`, `oxworth`, `millstow`, `dredge_end`, `fallowmere`, `barolo`, `timbermouth`, `langston`, `harwick`, `marlcross`, `redvein`) hold a place's people and its own business. A local pool's id is its place entry's id, so `home` and the wagon lines can find it.
   - Trade pools (`trade.farming`).
   - Faction pools (`faction.iron_carrion`: the company, its officers and the Black Sinks campaign; learned is what anybody in the ranks knows).
   - A character's own pool (`own.lyra`): her past with the player in detail, each entry following the quests' flags, sent only when it comes up. The always-sent outline stays in `npcKnowledge`. These reach the loft scenes too, so they never name the children.
 - **Places:** a place entry with `commonIn` (its region and local pool) is common knowledge only there. Anyone else needs learned standing to know it. Port Valen and Dunmow have no `commonIn`, so everyone knows them. A character gets their own region's places at their standing in that region. Add faction pools (`faction.<name>`) and new realms the same way. Each pool file needs a `<script>` tag in `index.html`, after `registry.js` and before `rp-data.js`.
+- **Home (2026-12-23):** every character's `knowledge` names `home`, the entry id of her own town or village (`null` for one with no home in the Marches, as Fluralainn). rp.js gives her that entry and its local pool (the pool with the same id, if there is one) at learned, whatever her `pools` say.
+- **Wagon lines (2026-12-23):** rp.js reads the home's caravan lines from `caravan-data.js` (the yard is the overworld node named like the home entry). Each place a line runs to or from is known at least at common, with a sentence saying so ("Caravans run every week between Timbermouth and Langston, both ways, two days on the road."), and so are the common texts of that place's own local pool: what the carters bring home. A new line needs nothing here.
+- **Coverage:** `tools/rp_knowledge_check.js` fails when a town, village, city, fort or ruin on the overworld map has no entry by title or alias, and when a roleplay scene has no `knowledge` or no `home`. It warns about lorebook places with no entry.
 - **Entry texts:**
   - `common` is what an ordinary person knows or believes. An entry with no common text is unknown to common folk.
   - `learned` is what a lord, scholar or officer knows. Write it whole: it replaces the common text rather than adding to it.
@@ -121,6 +124,7 @@ A character's `knowledge`:
 
 ```js
 knowledge: {
+  home: "palmcote",                                 // her own town or village (an entry id), or null
   pools: { grey_marches: "common", western_vale: "common", palmcote: "learned" }, // standing: common, learned or insider
   rumors: { broken_crown_war: "her own version" }, // only where hers differs from the pool's
   skip: ["bailiff_kelm"],                           // never: an entry her notes already cover
@@ -188,7 +192,7 @@ knowledge: {
 
 1. **Character & scene file:** create (or reuse) `web/mygame/rp-characters/<name>.js`, calling `RP_DATA_HELPERS.add({ characters: { ... }, scenes: { ... } })`, and add its `<script src="rp-characters/<name>.js"></script>` tag in `web/mygame/index.html` after `rp-data.js` and before `rp.js`. Give the character `npcName`, `memory`/`threadId`, `knowsName`, `companion`, `persona`, `npcKnowledge` (third person, branched on quest flags), `worldKnowledge` (the few facts sent every turn) and `knowledge` (pools and standing), plus `profile` only if a graded scene uses it.
 2. **Scenes:** in the same file's `scenes`, add each `RP_DATA` entry with `kind`, `character`, `title`, `subtitle`, `setting`, `starters` and `beats`, plus `scenePersona`/`sceneKnowledge` for this visit's own facts.
-3. **Knowledge:** link her pools and standing. Write a local pool for her place if none exists, and put entries her notes already cover in `skip`. Run `node tools/rp_knowledge_check.js <character>`.
+3. **Knowledge:** set `home` and link her pools and standing. Write a local pool for her place if none exists, and put entries her notes already cover in `skip`. Run `node tools/rp_knowledge_check.js <character>`.
 4. **Scene file:** the `[Roleplay]` choice and its written twin, the marker page with its `*page_break`, and the page afterwards that clears `rp_active_scene` (and reads `rp_encounter_rating` if the scene is graded).
 5. **Flags:** any fact she must remember from a quest needs a flag recorded where the quest decides it.
 6. **Checks:** section 8, offline first. For memory tests, add a sample in `tools/rp_memory_samples/`.

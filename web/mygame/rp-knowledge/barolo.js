@@ -20,8 +20,8 @@ RPKnowledge.pool("barolo", {
     },
     {
       id: "house_durnell", title: "House Durnell", aliases: ["the Durnells", "Cellan Durnell", "Master Cellan", "Margot Durnell", "the freight yard"], see: "barolo",
-      common: "The house at the big yard on the cart lane. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Margot runs the yard and its teams.",
-      learned: "The house at the big yard on the cart lane. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Margot runs the yard and its teams. Cellan quietly wants the recognition to match his money: to see 'landed gentry' written beside his name in the Hall's posting book."
+      common: "The house at the big yard on the cart road. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Margot runs the yard and its teams.",
+      learned: "The house at the big yard on the cart road. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Margot runs the yard and its teams. Cellan quietly wants the recognition to match his money: to see 'landed gentry' written beside his name in the Hall's posting book."
     },
     {
       id: "house_avenel", title: "House Avenel", aliases: ["the Avenels", "Tressa Avenel", "Mistress Tressa", "Garran Avenel", "the lower farm"], see: "barolo",

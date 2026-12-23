@@ -15,7 +15,7 @@ RPKnowledge.pool("fallowmere", {
     },
     {
       id: "fallowmere_work", title: "Feeding Langston", aliases: ["the green", "the goose pond", "the geese", "the strips", "the carts"],
-      common: "Fallowmere's work is feeding Langston: hedged strips of wheat, barley and beans, and farm carts rolling out along the lane at first light. The green, the reed-fringed pond and its grey geese are the middle of the village."
+      common: "Fallowmere's work is feeding Langston: hedged strips of wheat, barley and beans, and farm carts rolling out along the street at first light. The green, the reed-fringed pond and its grey geese are the middle of the village."
     }
   ]
 });

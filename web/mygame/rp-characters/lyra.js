@@ -135,6 +135,7 @@
       // The Oath's present leaders are insider knowledge she doesn't have: she left before they rose.
       knowledge: {
         // faction.iron_carrion: she served in its ranks. own.lyra: her past with the player in detail, and nobody else has it.
+        home: "dredge_end",
         pools: { grey_marches: "common", valen_reach: "common", dredge_end: "learned", "faction.iron_carrion": "learned", "own.lyra": "insider" },
         max: 5
       },
