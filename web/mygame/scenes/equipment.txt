@@ -7161,6 +7161,8 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
 *comment the market's own title and the tidbit is worked out from the data. The check is made once per page (rumor_page_id): the same page running again reprints from the saved result and rolls nothing.
 *label market_rumor_check
 *params mr_key
+*comment The prices a rumor teaches, and the ones this market's panel shows and remembers, carry the player's sell bonus, so it is worked out first (2026-12-23: before anything had been priced it was still 0).
+*gosub sell_bonus_percent
 *if (rumor_page_id = page_id)
   *goto market_rumor_print
 *set rumor_key mr_key
@@ -7675,6 +7677,7 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
   *return
 *set rp_exch_day_var rst_day_var
 *set rp_exch_allowed false
+*gosub sell_bonus_percent
 *script var k = String(stats.rp_trade_tip_key || ""), dv = String(stats.rp_exch_day_var || ""), day = Number(stats.campaign_day) || 1, TB = (typeof window !== "undefined" && window.TradeBook) ? window.TradeBook : (typeof globalThis !== "undefined" ? globalThis.TradeBook : null); if (k && k !== "none") { if (TB && TB.parseSeen && TB.priceEntry && TB.markHeard && TB.serializeSeen) { var seen = TB.parseSeen(stats.trade_seen, day); var p = TB.priceEntry(k, day, stats); TB.markHeard(seen, k, day, p); stats.trade_seen = TB.serializeSeen(seen); if (TB.noteWord) TB.noteWord(stats, k, day); if (TB.placeName) stats.rp_trade_tip_place = TB.placeName(k); } if (dv && Object.prototype.hasOwnProperty.call(stats, dv)) stats[dv] = day; stats.rp_exch_allowed = true; }
 *if ((rp_exch_allowed) and (not(rp_trade_tip_place = "")))
   [b][Tradebook updated: ${rp_trade_tip_place} prices][/b]
