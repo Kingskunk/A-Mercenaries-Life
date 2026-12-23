@@ -690,6 +690,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene dunmow/oatcroft/oatcroft oc_arrive
+    *if (oc_seen)
+      # Market [10m]
+        *set ow_direct_entry "oc_market"
+        *goto ow_direct_entry
   *comment Harwick (hk): walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner.
   *comment A prisoner in tow at Harwick: the one way in is up to the castle gate, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "hk"))
@@ -1164,6 +1168,17 @@ ${ow_here_text}
   *if (cb_ok_market)
     *goto_scene harwick/caldby/caldby_market cb_market
   *goto_scene harwick/caldby/caldby_market cb_market_closed
+*if (ow_direct_entry = "oc_market")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_oc"
+  *gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+  *set current_district "oatcroft"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene dunmow/oatcroft/oatcroft oc_market_hours
+  *if (oc_ok_market)
+    *goto_scene dunmow/oatcroft/oatcroft_market oc_market
+  *goto_scene dunmow/oatcroft/oatcroft_market oc_market_closed
 *if (ow_direct_entry = "hk_market")
   *set ow_direct_entry ""
   *set minutes_to_pass 5

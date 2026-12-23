@@ -79,7 +79,7 @@
    * A merchant listed in PILOT is priced by web/mygame/market.js (finite stock and purse, slippage, buy-back) instead of by the flat prices above. The market is one saved string per merchant
    * (stats.market_<key>); the panel reads it brought up to today, prices the cart against it, and writes the new state only when the trade is confirmed, together with the totals it agreed
    * (market_cost, market_credit, market_on), which equipment.txt shop_check then takes in place of its own. */
-  var PILOT = { halda: true, ambrose: true, hollis: true, inklamp: true, vael: true, works: true, tmstore: true, afstore: true, afdraper: true, pawn: true, torvald: true, tailor: true, jeweler: true, trapper: true, hideyard: true, tomlin: true, lgstore: true, htstore: true, htsmith: true, hkstore: true, hksmith: true, htclothier: true, barley_farm: true, tm_market: true, bw_market: true, ah_market: true, mc_market: true, af_market: true, rv_market: true, wf_market: true, pv_market: true, lg_market: true, hk_market: true, fm_market: true, ox_market: true, pc_market: true, ml_market: true, eth_market: true, adc_market: true, cb_market: true, dnh_market: true, adc_levy: true, eth_lodge: true, ht_market: true, bm_fair: true, ba_market: true };
+  var PILOT = { halda: true, ambrose: true, hollis: true, inklamp: true, vael: true, works: true, tmstore: true, afstore: true, afdraper: true, pawn: true, torvald: true, tailor: true, jeweler: true, trapper: true, hideyard: true, tomlin: true, lgstore: true, htstore: true, htsmith: true, hkstore: true, hksmith: true, htclothier: true, barley_farm: true, tm_market: true, bw_market: true, ah_market: true, mc_market: true, af_market: true, rv_market: true, wf_market: true, pv_market: true, lg_market: true, hk_market: true, fm_market: true, ox_market: true, pc_market: true, ml_market: true, eth_market: true, adc_market: true, cb_market: true, oc_market: true, dnh_market: true, adc_levy: true, eth_lodge: true, ht_market: true, bm_fair: true, ba_market: true };
   function marketOn(trade) { return !!(trade && PILOT[trade.key] && window.Market && window.MARKET_DEFS && window.MARKET_DEFS[trade.key]); }
   // The trade book (stats.trade_seen, "at your last stops", rumors) is about OTHER OPEN MARKETS, never a counter shop's own curated stock (tradebook.js's own words: "what the player remembers of
   // other markets' prices"). marketOn is true for every PILOT shop, counter shops included, so it is not enough on its own: a counter-shop visit must not evict a real market from the remembered 3.
@@ -540,7 +540,7 @@
     if (G) { var c = G.consumers.filter(function (x) { return x.tile === g.world.tile; })[0], best = 0; if (c) Object.keys(c.s).forEach(function (t) { if (c.s[t] > best) { best = c.s[t]; maker = t; } }); }
     var ev = (maker && eventWhy(id, maker)) || eventWhy(id, g.world && g.world.tile);
     if (ev) return ev;
-    var lv = g.mult / (wr || 1), distFar = Math.abs(lv - 1) >= Math.abs(wr - 1);
+    var lv = g.mult / ((wr || 1) * (g.guest || 1)), distFar = Math.abs(lv - 1) >= Math.abs(wr - 1);
     if (distFar) return lv > 1 ? "far from the source" : "near the source";
     return wr > 1 ? "the town's own demand" : "a local glut";
   }
@@ -554,7 +554,7 @@
       if (first !== undefined && base > 0) {
         if (kind === "buy") out += '<div class="tRow"><span>Costs now</span><span><b>' + fmtUnit(first, "buy") + "</b> · " + stray(Math.round((first / base - 1) * 100), false) + " base</span></div>";
         else {
-          var usual = base * (g.mult / (g.worldRatio || 1)) * num(g.buyPct, 0.5);
+          var usual = base * (g.mult / ((g.worldRatio || 1) * (g.guest || 1))) * num(g.buyPct, 0.5);
           out += '<div class="tRow"><span>Pays now</span><span><b>' + fmtUnit(first, "sell") + "</b> · " + Math.round(first / base * 100) + "% of base</span></div>";
           if (usual > 0) out += '<div class="tRow"><span>Its usual rate here</span><span><b>' + fmtUnit(usual, "sell") + "</b> · now " + stray(Math.round((first / usual - 1) * 100), true) + "</span></div>";
         }
@@ -564,7 +564,8 @@
       var dearC = kind === "buy" ? "tBad" : "tGood", cheapC = kind === "buy" ? "tGood" : "tBad";
       if (wr > 1.1) out += '<div class="tRow"><span>Supply</span><span class="' + dearC + '">short · higher than usual</span></div>';
       else if (wr < 0.9) out += '<div class="tRow"><span>Supply</span><span class="' + cheapC + '">plentiful · lower than usual</span></div>';
-      var lv = g.mult / wr; // the Why row covers BOTH causes (distance alone can push the price a long way with no world-supply swing at all, e.g. a good that is simply far from its source)
+      if (g.guest > 1.05) out += '<div class="tRow"><span>Demand</span><span class="' + dearC + '">high · rich visitors are buying</span></div>';
+      var lv = g.mult / (wr * (g.guest || 1)); // the Why row covers BOTH causes (distance alone can push the price a long way with no world-supply swing at all, e.g. a good that is simply far from its source)
       if (wr > 1.1 || wr < 0.9 || lv > 1.1 || lv < 0.9) out += '<div class="tRow"><span>Why</span><span>' + esc(priceWhy(id, g, wr)) + "</span></div>";
       if (!g.fixed) out += '<div class="tRow"><span>' + (kind === "buy" ? "On the shelf" : "Held here") + "</span><span><b>" + num(mk.st.stock[id]) + "</b></span></div>";
       if (sf > 1.1) out += '<div class="tRow"><span>Shelf</span><span class="' + dearC + '">thin</span></div>';

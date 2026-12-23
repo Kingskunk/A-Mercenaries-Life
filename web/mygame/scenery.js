@@ -122,6 +122,7 @@
     "harwick/addercombe/reeves_hall": "generic_village_gathering_hall",
     "harwick/addercombe/uncut_coat": "generic_trade_shop",
     "dunmow/oatcroft/oatcroft": "oatcroft",
+    "dunmow/oatcroft/oatcroft_market": "oatcroft",   // the market is on the green
     "dunmow/oatcroft/lakefront": "oatcroft_lakefront",
     "harwick/caldby/caldby": "caldby",
     "harwick/caldby/caldby_gathering_hall": "generic_village_gathering_hall",

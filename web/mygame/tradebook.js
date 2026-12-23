@@ -119,7 +119,7 @@
     var def = Wd.derive(def0, day, seed), then = Wd.derive(def0, day - 30, seed), swing = num(param("swing", 0.4)), list = [], items = (Rt.TRADE_DATA && Rt.TRADE_DATA.items) || {};
     Object.keys(def.goods).sort().forEach(function (id) {
       var g = def.goods[id], o = then.goods[id]; if (!items[id] || !o) return;
-      var r = num(g.worldRatio, 1), r0 = num(o.worldRatio, 1), move = Math.log((r > 0 ? r : 1) / (r0 > 0 ? r0 : 1));
+      var r = num(g.worldRatio, 1) * num(g.guest, 1), r0 = num(o.worldRatio, 1) * num(o.guest, 1), move = Math.log((r > 0 ? r : 1) / (r0 > 0 ? r0 : 1));
       if (Math.abs(move) >= Math.log(1 + swing)) list.push({ id: id, move: move });
     });
     if (!list.length) return "";

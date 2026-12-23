@@ -114,6 +114,7 @@ This file records current mechanics, variables, subroutines, and architectural c
 * **Recipes:**
   * **Adding a trade good:** Add `commodity` (`makers`, `reach`, `need`, `store`, `tradeGroup`, etc.) and `retail` in `tools/gear_catalog.json`, then run `node tools/gen_gear.js`, `node tools/gen_markets.js`, `node compile.js`, and `node tools/gen_gear.js` again.
   * **Adding a settlement market:** Add a `trades` entry (`commodities: true`, `menu: false` buy/sell shops) in `tools/gear_catalog.json`, create a scene with the panel and settle labels (copy `timbermouth/market.txt`), add its entry (`tile`, `purse`, `depthMult`) in `tools/market_defs.json`, register its key in `PILOT` in `web/mygame/trade.js`, and add `*create market_<key> ""` in `startup_parts/48_market.txt`.
+  * **Seasonal visitors (2026-12-23):** a good in a market's `goods` in `tools/market_defs.json` can carry `"guests": [spring, summer, autumn, winter]`, which multiplies its price there (`world.js` `guestLevel`), inside the usual price band. The buy-back rises with it in full. The trade panel's hover card shows it on its own Demand line ("rich visitors are buying"). Oatcroft's market uses it.
   * **To add a merchant:** Add its key to `PILOT` in `web/mygame/trade.js`, set `menu: false` on its shops in `tools/gear_catalog.json`, remove hand-written menu rows/labels from the scene, and run `node tools/gen_markets.js`.
 
 ---

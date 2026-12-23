@@ -25,7 +25,7 @@ A grain and fishing village of 600 on the southwestern shore of Azure Lake, held
 | Lakeside inn | To build | Expensive; half shut and cheaper in winter. Full text for each season |
 | Fishermen's alehouse | To build | Cheap, open all year, where people talk |
 | Village head's hall | To build | Notice board, complaints about the shore |
-| Market | To build | Grain and fish all year, luxury buyers in summer |
+| Market | Built | `oatcroft_market.txt`: a front row for the villas and a back row for the village. Ten goods the villas buy are dear in summer and back to normal in winter (the `guests` numbers in `tools/market_defs.json`); bread stays a little dear |
 
 Seasonal changes in the last three are a few lines each. The sidebar Town card (`tools/gen_city_settlements.js`) needs the hall's notice board and the inn, so it is registered when both exist.
 
@@ -36,3 +36,5 @@ Smuggling. The villas want untaxed wine and silk, the fishermen need winter mone
 ## Pictures
 
 Made with ElevenLabs on 2026-12-23 and approved by the designer: `Oatcroft_Day/_Night` (hub and map tile) and `Oatcroft_Lakefront_Day/_Night`. The night pictures show the villas dark, apart from one small lit window on the lakefront, because one picture serves every season. The text describes the summer lanterns.
+
+The market uses the hub's picture, since it stands on the same green.

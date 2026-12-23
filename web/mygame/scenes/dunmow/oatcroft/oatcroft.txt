@@ -3,8 +3,9 @@
 *comment Design: Resources & Quest/OATCROFT_SETTLEMENT_PLAN.md. The village and above all its lakefront change with current_season.
 *comment Wired stops:
 *comment   - lakefront.txt (The Lakefront: the villas and the last public landing)
-*comment Still to build: the lakeside inn, the fishermen's alehouse, the village head's hall (notice board) and the market. The sidebar Town card (tools/gen_city_settlements.js) needs the hall and the inn first.
-*comment Backdrop: village_green (scenery.js ALIAS and SCENE_PLACES), a stand-in until Oatcroft_Day/_Night.png exists; ambience: "village".
+*comment   - oatcroft_market.txt (Oatcroft Market; trade hub oc_market)
+*comment Still to build: the lakeside inn, the fishermen's alehouse and the village head's hall (notice board). The sidebar Town card (tools/gen_city_settlements.js) needs the hall and the inn first.
+*comment Backdrop: oatcroft (Wallpaper/Oatcroft_Day.png, _Night.png); ambience: "village".
 *comment ====================================================================================
 
 *label oatcroft
@@ -23,6 +24,19 @@
 *set oc_seen true
 *gosub_scene calendar update_hub_condition
 *gosub oc_lakefront_hours
+*gosub oc_market_hours
+*return
+
+*comment Oatcroft Market hours: Morning through Dusk, shut at night and while dangerous weather has emptied the green.
+*label oc_market_hours
+*set oc_ok_market false
+*set oc_market_closed_reason "packed up for the night"
+*if (street_life = "empty")
+  *set oc_market_closed_reason "empty in the weather"
+  *return
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set oc_ok_market true
+  *set oc_market_closed_reason ""
 *return
 
 *comment The lakefront is open ground at every hour; only dangerous weather shuts it.
@@ -85,6 +99,13 @@
 *gosub oc_street
 *return
 
+*comment The market stands on the green, so walking back from it has its own line.
+*label oc_market_return
+*gosub oc_enter
+*gosub oc_header
+You leave the trestles and walk back across the green to the well.
+*goto oc_menu
+
 *comment Places return here without repeating the full village description.
 *label oc_return
 *gosub oc_enter
@@ -108,6 +129,12 @@
   *else
     # [b]The Lakefront[/b] (${oc_lakefront_closed_reason}).
       *goto_scene dunmow/oatcroft/lakefront oc_lf_closed
+  *if (oc_ok_market)
+    # [b]Oatcroft Market[/b]: two rows of trestles by the gateposts. [~5 min]
+      *goto_scene dunmow/oatcroft/oatcroft_market oc_market
+  *else
+    # [b]Oatcroft Market[/b] (${oc_market_closed_reason}).
+      *goto_scene dunmow/oatcroft/oatcroft_market oc_market_closed
   # [b]The road out of Oatcroft[/b]: leave the village.
     *set ow_pos "oc"
     *goto_scene overworld/overworld ow_here

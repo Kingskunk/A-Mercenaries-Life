@@ -280,6 +280,12 @@
     return clamp(f, PRICE_MIN, PRICE_MAX);
   }
 
+  // What a market's rich seasonal visitors do to a good's price on a day (Oatcroft's villas): the good's "guests" numbers for spring, summer, autumn and winter, blended like the seasons (1 is no effect).
+  function guestLevel(g, day) {
+    if (!g.guests) return 1;
+    return Math.round(seasonMult(g.guests, day) * (g.guests[0] + g.guests[1] + g.guests[2] + g.guests[3]) / 4 * 1000) / 1000;
+  }
+
   // A copy of a market definition for one day: each good that carries world data gets its price level scaled (mult) and its settling shelf (supply) set; a ware worked from inputs gets its price level
   // from them. Goods without world data are untouched.
   function derive(def, day, seed) {
@@ -299,9 +305,10 @@
           // The price band (2026-10-27, the user: a day's walk from a chicken farm must not pay double): the good's FINAL level here, the distance level times the world's scarcity ratio, stays between
           // PRICE_MIN and PRICE_MAX of the base (a far good's own top, g.hi, widens with the miles to its nearest maker: tools/commodity_range.js). Both parts used to multiply freely, and a market at the edge of a good's reach was charged for its distance twice (the road miles, then the thin shelf).
           // worldRatio is kept as the final level over the distance level, so the buy-back's shortage damping (market.js bid) still sees what the world did.
-          var sp = supplyAt(seed, id, g.world.tile, day, 0), ra = ratioOf(sp), lv = num(g.mult, 1), fin = clamp(lv * ra, PRICE_MIN, g.hi || PRICE_MAX);
+          var sp = supplyAt(seed, id, g.world.tile, day, 0), ra = ratioOf(sp), lv = num(g.mult, 1) * guestLevel(g, day), fin = clamp(lv * ra, PRICE_MIN, g.hi || PRICE_MAX);
           c.mult = Math.round(fin * 1000) / 1000;
           c.supply = Math.round(sp * 1000) / 1000;
+          if (g.guests) c.guest = guestLevel(g, day);
           c.worldRatio = Math.round(fin / lv * 1000) / 1000;
         }
       }

@@ -1,0 +1,190 @@
+*comment ====================================================================================
+*comment OATCROFT MARKET (Oatcroft): two rows of trestles on the lake end of the green. The gatepost row sells the best of everything to the villas; the back row sells the rest to the village.
+*comment Open trade hub "oc_market" (tile "oc", trade.js PILOT, market_defs.json, startup_parts/48_market.txt).
+*comment The villas' appetite is in the prices: market_defs.json oc_market "goods" gives each luxury a "guests" curve (dear in summer, ordinary in winter), read by world.js derive.
+*comment Closed at night and while dangerous weather has emptied the green (oatcroft.txt oc_market_hours).
+*comment Backdrop: oatcroft (the green itself) until the market has its own pair; ambience: "village".
+*comment ====================================================================================
+
+*label oc_market
+*set minutes_to_pass 5
+*set time_advance_call_id "oc_market_walk_1"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+*gosub_scene dunmow/oatcroft/oatcroft oc_market_hours
+*if (not(oc_ok_market))
+  *set shop_open ""
+  *goto oc_market_closed
+*goto oc_market_ground
+
+*label oc_market_ground
+*gosub_scene dunmow/oatcroft/oatcroft oc_market_hours
+*if (not(oc_ok_market))
+  *set shop_open ""
+  *goto oc_market_closed
+*temp mk_first false
+*if (not(oc_market_seen))
+  *set mk_first true
+*set oc_market_seen true
+*temp mk_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+
+[b]◈ OATCROFT MARKET[/b]
+*line_break
+*gosub oc_mk_layers
+
+*label oc_market_menu
+*gosub oc_market_open_panel
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with the sellers.
+    *goto oc_market_settle
+  # Walk back across the green.
+    *set shop_open ""
+    *goto_scene dunmow/oatcroft/oatcroft oc_market_return
+
+*comment The trade panel's home: one open market for the square, every commodity bought and the shelf sold from what it holds. Settling takes the panel's agreed totals (equipment.txt shop_check).
+*label oc_market_open_panel
+*set shop_open "oc_market"
+*set shop_rows ""
+*comment GEN:BEGIN oc_market_panel_rows
+*gosub_scene equipment market_rumor_check "oc_market"
+*comment GEN:END oc_market_panel_rows
+*return
+
+*label oc_market_cart_pass
+*comment GEN:BEGIN oc_market_cart_pass
+*gosub_scene equipment shop_cart_run "market" "oc_market_sell" "oc_market"
+*comment GEN:END oc_market_cart_pass
+*return
+
+*label oc_market_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub oc_market_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub oc_market_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub oc_market_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (shop_verdict = "empty")
+  You have nothing set aside to buy or sell, and the seller nearest you goes back to her other customers.
+  *page_break Back to the market…
+  *goto oc_market_ground
+*if (shop_verdict = "short")
+  You count your coin and come up short. The seller moves the goods back to her own side of the boards, politely, but she does move them.
+  *page_break Back to the market…
+  *goto oc_market_ground
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  You go from one trestle to the next, handing some goods over and picking others up, until the sums on both sides are settled.
+*elseif (shop_tot_bought > 0)
+  You go from one trestle to the next, counting out coin and collecting your goods as you go.
+*else
+  You set your goods down on one trestle after another, and the sellers look them over and count out your coin.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "oc_market_trade"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*page_break Back to the market…
+*goto oc_market_ground
+
+*label oc_market_closed
+*if (street_life = "empty")
+  The trestles have been carried in, and there is nothing at the lake end of the green but flattened grass and rain blowing through it.
+*else
+  The trestles stand bare in two rows at the lake end of the green, with their canvas folded and tied down for the night.
+
+*goto_scene dunmow/oatcroft/oatcroft oc_market_return
+
+*comment ── LAYERS ── The market on the green.
+*label oc_mk_layers
+*gosub oc_mk_place
+*gosub oc_mk_sky
+*gosub oc_mk_street
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only: the two rows. What is on them by season is the street layer's.
+*label oc_mk_place
+*if (mk_first)
+  Oatcroft's market is two rows of trestles at the lake end of the green, and you can tell which is which from across the grass. The front row stands by the carved gateposts, where the gravel begins. It has striped canvas, clean cloths on the boards, and nothing on show with a bruise on it.
+
+  The back row stands in the ruts under patched sailcloth. That's where the grain is, in sacks as high as your hip, along with split fish, firewood, charcoal, and all the eggs and turnips that weren't pretty enough for the front.
+*else
+  The two rows of trestles stand at the lake end of the green. The front one, by the gateposts, has striped canvas and clean cloths. The back one has patched sailcloth, and the grain, fish and firewood.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then ground state. No people here.
+*label oc_mk_sky
+*if (weather = "Rain")
+  Rain drums on the canvas and runs off the low corners in strings.
+*elseif (weather = "Fog")
+  Fog off the lake has swallowed the gateposts, and the far end of each row fades out into grey.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow slumps off the canvas in lumps and melts into the ruts.
+*elseif (weather = "Clear")
+  *if (time_period = "Dusk")
+    Low orange light comes in under the canvas and shines on the fish scales.
+  *else
+    Sunlight comes through the striped canvas and lays the stripes across the boards.
+*else
+  Under the flat grey cloud, even the striped canvas looks tired.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Straw has been thrown down over the mud between the rows, and most of it has sunk.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The grass between the rows is still wet and well trodden.
+*return
+
+*comment ── LAYER 3: STREET ── The trade of the season, then a vignette that follows the clock (daytime, dry, clear enough to see).
+*label oc_mk_street
+*if (time_period = "Dusk")
+  Sellers are packing up. The back row waits to see what the front row hasn't sold, and what it will take for it now.
+  *return
+*if (current_season = "Spring")
+  The front row is filling up again. Sellers are setting out butter and the first young cheeses, and watching the drive for cooks.
+*elseif (current_season = "Summer")
+  Cooks and housekeepers from the villas crowd the front row, pointing at what they want and leaving the prices to somebody else. The village shops at the back and pays more than it did in spring.
+*elseif (current_season = "Autumn")
+  New grain has filled the back row to the edges. At the front there are gaps between the sellers, and the last few cooks have started asking what things cost.
+*else
+  Half the front row is bare boards. The people who sell there have moved to the back, where they get a certain amount of advice about it.
+*if ((weather_wet) or (weather_visibility = "poor"))
+  *return
+*if (day_of_week = "Marketday")
+  It's Marketday, and carts from the outlying farms are parked all along the edge of the green.
+  *return
+*if (mk_vignette = 1)
+  A woman sorts eggs into two baskets, holding each one up to the light. The large brown ones go to the front row.
+*elseif (mk_vignette = 2)
+  A boy runs up from the lake with a dripping basket of fish and gets sent back for the one he dropped.
+*elseif (mk_vignette = 3)
+  Two farmers have been agreeing on the price of a sack of grain for some time, and it's getting louder.
+*else
+  A cat sits under the fish trestle, looking at nothing in particular.
+*return
