@@ -443,7 +443,7 @@ node tools/gen_gear.js
 node tools/build_startup.js
 ```
 
-`gen_gear.js` is listed twice because the recipe in the mechanics rules runs it again after the markets are rebuilt. That recipe also runs `node compile.js` between the two. Compiling is the designer's step, so ask before running it.
+`gen_gear.js` is listed twice because the recipe in the mechanics rules runs it again after the markets are rebuilt. That recipe also runs `node compile.js` between the two.
 
 ### 5.4 Check
 

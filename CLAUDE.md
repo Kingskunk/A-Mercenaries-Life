@@ -25,7 +25,7 @@ This file only says where to look. The rules are in the files it names. Read the
 - Edit `web/mygame/scenes/startup_parts/`, never the built `startup.txt`. Rebuild with `node tools/build_startup.js`.
 - A `.generated.` file, or a generated block inside a scene file, comes from a `tools/gen_*.js` tool. Change the source data and run the tool. Never edit the output by hand.
 - Never write tool output or a shortened copy of a file back to disk. After a large edit, run `git diff --numstat` and account for every deleted line.
-- The designer compiles and commits. Make no commit and do not rebuild `play_game.html` unless asked.
+- After a change to the live game passes its checks, compile it with `node compile.js` and read the output for errors. Make no commit unless asked.
 - Compare against an older commit with a git worktree, never with `git stash`.
 - A tool that starts Chrome stops only the process it started, never Chrome by name.
 - Old saves need no support. Write no migration code.

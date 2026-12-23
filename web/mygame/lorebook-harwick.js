@@ -861,7 +861,7 @@
         if (truthy(s.hk_hs_asked_money)) {
           out.push("House Reyner's soldiers garrison the Crown castles at Carrowmark and Dennholt, and Dunmow pays late and short for them, so the Viscount owes money to half the shops on the market square.");
         }
-        if (truthy(s.hall_gault_vouched)) {
+        if (s.hall_gault_vouched_by === "garside") {
           out.push("He can speak for a Proven contractor toward Vouched with House Gault.");
         }
         return out;

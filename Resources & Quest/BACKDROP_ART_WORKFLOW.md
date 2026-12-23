@@ -83,7 +83,7 @@ If a run times out, ChatGPT has probably changed its page. The selectors are at 
 2. `SCENE_PLACES` in `web/mygame/scenery.js`: the scene path and the picture key (`"hartwell/palmcote/palmcote": "palmcote"`). If the picture has a different name, add a line to `ALIAS`.
 3. A hub tile name is matched by `ALIAS` as well (`oxworth: "village_green"` is the example), so give the Palmcote tile its own line when the hub gets a picture of its own.
 4. **Sound (`web/mygame/ambience.js`):** Add the place key to `ALIAS` pointing at its chosen bed (e.g. `palmcote: "village"`), or add a new `SOUND` entry and run `node tools/make_ambience.js` if a new `.mp3` was placed in `Sounds/`.
-5. Run `node tools/gen_ui_art.js --scenery`, which writes `scenery/*.webp` and `scenery-data.js`. Then `node compile.js` (ask the designer first, compiling is their step).
+5. Run `node tools/gen_ui_art.js --scenery`, which writes `scenery/*.webp` and `scenery-data.js`. Then `node compile.js`.
 6. Run `node tools/check_ambience.js` for a quick sound check. The compiler also runs it before publishing. Every registered backdrop and scenery alias needs a playable background at midday and night, even without a district, weather or travel sounds. Map new keys in `web/mygame/ambience.js`. For an intentionally silent story beat use `ambience_force_kind "none"` and clear it on exit.
 7. Open the place, watch the transition through dusk and listen for the intended sound. The build checks file availability and mixer output. It cannot judge whether a recording suits the scene.
 

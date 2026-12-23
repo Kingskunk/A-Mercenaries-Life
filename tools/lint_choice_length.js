@@ -13,6 +13,9 @@
  * *set name ("text" & var), each variable counted as 3 characters), which is how the stat hints are filled in. If the file never sets it to a plain string it is a guess: 12 characters, or 60 for a name with "hint". The bracketed hint written straight into the
  * button, such as [Lyra Bond / Dialogue / Advantage on Gatehouse Melee], is counted: the player reads it.
  *
+ * An emoji counts as 5 characters. It is drawn about 3 letters wide, and the designer saw a Dev Hub button of 105 characters
+ * plus one emoji wrap (2026-12-23), so it is counted high on purpose.
+ *
  * Three signals:
  *   WRAPS    the button is over 109 characters: on the game screen it breaks onto a second line (the designer, 2026-11-25:
  *            109 fits, 110 wraps). Fix these.
@@ -24,7 +27,7 @@
  *
  *   path - optional single file or directory to lint (default: web/mygame/scenes/)
  *
- * Skipped: combat buttons (a different rule, 15 words, tools/lint_choice_labels.js) and the developer menu. The level-up
+ * Skipped: combat buttons (a different rule, 15 words, tools/lint_choice_labels.js). The Dev Hub is checked since 2026-12-23. The level-up
  * pick lists in character_progression.txt are checked too (2026-11-25): a spell or invocation name plus its description
  * still has to fit on one line.
  * Report-only: always exits 0. On a directory it also prints a per-file table, most over-long buttons first.
@@ -47,8 +50,8 @@ if (!target) target = path.resolve(__dirname, '..', 'web', 'mygame', 'scenes');
 
 const { collectSceneFiles: collectScenes } = require('./lib/collect_scene_files');
 
-// Files whose buttons follow the combat rule instead, and the developer menu (the level-up lists are checked since 2026-11-25).
-const SKIP_FILES = /(^|[\\/])(combat[a-z_]*|dev_hub|dungeon)\.txt$/i;
+// Files whose buttons follow the combat rule instead.
+const SKIP_FILES = /(^|[\\/])(combat[a-z_]*|dungeon)\.txt$/i;
 
 // The button text of a choice line, or null when the line is not a choice. Handles the option prefixes
 // (*selectable_if (...) #text, *hide_reuse #text, *disable_reuse #text, *allow_reuse #text).
@@ -147,6 +150,12 @@ function bracketHint(text) {
   return m ? m[0] : '';
 }
 
+// The length on screen: an emoji (with any joiner or variation mark) counts as EMOJI_WIDTH characters.
+const EMOJI_WIDTH = 5;
+function shownLength(text) {
+  return text.replace(/\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]*(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu, 'x'.repeat(EMOJI_WIDTH)).length;
+}
+
 function analyse(file, limits) {
   const lim = limits || opts;
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
@@ -158,12 +167,13 @@ function analyse(file, limits) {
     if (raw === null || raw === '') continue;
     buttons++;
     const shown = rendered(raw, varLengths);
+    const width = shownLength(shown);
     const hint = bracketHint(shown);
     const problems = [];
-    if (shown.length > lim.wrap) problems.push('wraps');
-    if (shown.length > lim.max) problems.push('long');
+    if (width > lim.wrap) problems.push('wraps');
+    if (width > lim.max) problems.push('long');
     if (hint.length > lim.hintmax) problems.push('hint');
-    if (problems.length) found.push({ line: i + 1, length: shown.length, hintLength: hint.length, problems, text: raw });
+    if (problems.length) found.push({ line: i + 1, length: width, hintLength: hint.length, problems, text: raw });
   }
   return { file, buttons, found };
 }
