@@ -2918,6 +2918,50 @@
   *set gear_hint "Raw cooking ingredient"
   *set gear_blurb "A whole fish, silver-scaled and heavy in the hand, packed in salt and damp straw for the road."
   *set gear_minutes 5
+*if (gi_item = "grey_pike")
+  *set gear_name "grey pike"
+  *set gear_retail 20
+  *set gear_kind "ingredient"
+  *set gear_group "meats"
+  *set gear_title "Grey Pike"
+  *set gear_stack true
+  *set gear_hint "Raw cooking ingredient: cooks as fish"
+  *set gear_blurb "A long, green-mottled pike from the Grey, all jaw and teeth, wrapped in wet reeds."
+  *set gear_minutes 5
+  *set gear_pct_general 50
+*if (gi_item = "lake_trout")
+  *set gear_name "lake trout"
+  *set gear_retail 20
+  *set gear_kind "ingredient"
+  *set gear_group "meats"
+  *set gear_title "Lake Trout"
+  *set gear_stack true
+  *set gear_hint "Raw cooking ingredient: cooks as fish"
+  *set gear_blurb "A fat, silver-sided trout from still water, its back speckled dark, wrapped in wet reeds."
+  *set gear_minutes 5
+  *set gear_pct_general 50
+*if (gi_item = "brook_trout")
+  *set gear_name "brook trout"
+  *set gear_retail 20
+  *set gear_kind "ingredient"
+  *set gear_group "meats"
+  *set gear_title "Brook Trout"
+  *set gear_stack true
+  *set gear_hint "Raw cooking ingredient: cooks as fish"
+  *set gear_blurb "A small, bright brook trout with red spots along its flank, wrapped in a dock leaf."
+  *set gear_minutes 5
+  *set gear_pct_general 50
+*if (gi_item = "silver_eel")
+  *set gear_name "silver eel"
+  *set gear_retail 20
+  *set gear_kind "ingredient"
+  *set gear_group "meats"
+  *set gear_title "Silver Eel"
+  *set gear_stack true
+  *set gear_hint "Raw cooking ingredient: cooks as fish"
+  *set gear_blurb "A thick silver eel from salt water, still slick, coiled in a twist of wet sacking."
+  *set gear_minutes 5
+  *set gear_pct_general 50
 *if (gi_item = "cabbage")
   *set gear_name "cabbage"
   *set gear_retail 2
@@ -3675,6 +3719,21 @@
   *set gear_eff_bonus 7
   *set gear_hint "Read an hour a day for 7 days to learn 3 potions"
   *set gear_blurb "A slim green herbal, hand-copied, with drawings of the ingredients in faded ink."
+  *set gear_minutes 5
+  *set gear_pct_general 50
+*if (gi_item = "fishing_rod")
+  *set gear_name "fishing rod"
+  *set gear_retail 10
+  *set gear_kind "consumable"
+  *set gear_title "Fishing Rod"
+  *set gear_stack true
+  *set gear_effect "fishing"
+  *set gear_use_text "You bait a hook, cast out and settle in to wait."
+  *set gear_use_verb "Fish"
+  *set gear_eff_summary "Fish for an hour at a river, lake, stream or the shore: a Survival check for a catch"
+  *set gear_eff_minutes 60
+  *set gear_hint "Fish for an hour where there is water worth a line"
+  *set gear_blurb "A jointed ash rod with a cork grip, a wooden reel of waxed line and a tin of hooks tied to the butt."
   *set gear_minutes 5
   *set gear_pct_general 50
 *if (gi_item = "cooking_pot")
@@ -6737,6 +6796,32 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
           *set use_banner (((("📖 " & gear_title) & ": finished. You learn ") & book_teach_names) & ".")
         *else
           *set use_banner (((("📖 " & gear_title) & ": ") & ub_done) & ((" of " & gear_eff_bonus) & " days read. An hour passes."))
+    *comment FISHING (2026-12-23, the user's design): the rod is used from the inventory, an hour a go (gear_eff_minutes), and kept. It works only at marked water: an overworld tile with a fish
+    *comment kind (ow_fish, from overworld-data.js) or a town page that set fish_ok_page and fish_here; the inventory also wants the Wait menu open (inventory.js fishWhy). fish_cast rolls and grants the catch.
+    *if (gear_effect = "fishing")
+      *temp uf_water ""
+      *if ((ow_on) and (not(ow_fish = "")))
+        *set uf_water ow_fish
+      *elseif ((fish_ok_page = page_id) and (not(fish_here = "")))
+        *set uf_water fish_here
+      *if (uf_water = "")
+        *set use_result "limit"
+        *set use_text "There is no water here worth casting a line into."
+      *elseif (weather_severity >= 3)
+        *set use_result "limit"
+        *set use_text "The water is too wild in this weather to stand at its edge with a line."
+      *elseif (((hunger_stage = "Starving") or (fatigue_stage = "Collapsing")) and (hp_current <= 2))
+        *set use_result "limit"
+        *set use_text "You are too starved and spent to sit an hour at the water. Eat, or sleep, first."
+      *else
+        *temp uf_minutes gear_eff_minutes
+        *gosub fish_cast uf_water
+        *comment grant_gear reads the catch's own gear_info: read the rod's again, so the spend test below and codex_use_now see the rod.
+        *gosub gear_info uc_item
+        *set hours_to_pass 0
+        *set minutes_to_pass uf_minutes
+        *set time_advance_call_id "fish_cast_time"
+        *gosub_scene calendar advance_time
     *comment A spell scroll read outside a fight (the user's scrolls, 2026-10-19): only the two that make sense out of one. The cast routines spend the scroll themselves (combat_scroll_id), inside their own replay locks, so the generic spend below is skipped for a scroll.
     *if (gear_effect = "scroll")
       *set combat_scroll_id uc_item
@@ -6761,12 +6846,88 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
         *set use_result "limit"
         *set use_text "You are free of any curse, so the script stays rolled."
       *set combat_scroll_id ""
-    *if (((use_result = "ok") and (not(gear_effect = "scroll"))) and (not(gear_effect = "book")))
+    *if ((((use_result = "ok") and (not(gear_effect = "scroll"))) and (not(gear_effect = "book"))) and (not(gear_effect = "fishing")))
       *gosub spend_consumable uc_item
     *if ((use_result = "ok") and (gear_effect = "soul_rest"))
       *gosub grant_gear "soul_gem_empty" 1
   *set use_locked true
   *set locked_use_page_id page_id
+*return
+
+*comment FISHING (2026-12-23): *gosub fish_cast <water kind> rolls one hour at the water and grants the catch. The kind is "river", "lake", "stream", "pond" or "sea".
+*comment A Survival check against the water's DC (stream and pond 10, river and lake 12, sea 13), made easier at dawn (Pre-Dawn) and dusk (+2) and in the rain (+1), and harder at night
+*comment and in winter (-2 each). A natural 1 is a snag (nothing); a natural 20 is a trophy hour (the water's prize fish and two fish); beating the DC by 5 is the prize fish; a pass is one fish.
+*comment Writes fish_water, fish_catch ("none", "snag", "fish", "prize", "trophy"), fish_prize and use_banner. The prize fish cook as fish (catalog cooksAs).
+*label fish_cast
+*params fc_water
+*set fish_water fc_water
+*set fish_catch "none"
+*set fish_prize ""
+*temp fc_dc 12
+*temp fc_where "the river"
+*if ((fc_water = "stream") or (fc_water = "pond"))
+  *set fc_dc 10
+*if (fc_water = "sea")
+  *set fc_dc 13
+*if (fc_water = "river")
+  *set fish_prize "grey_pike"
+*if ((fc_water = "lake") or (fc_water = "pond"))
+  *set fish_prize "lake_trout"
+*if (fc_water = "stream")
+  *set fish_prize "brook_trout"
+*if (fc_water = "sea")
+  *set fish_prize "silver_eel"
+*if (fc_water = "lake")
+  *set fc_where "the lake"
+*if (fc_water = "stream")
+  *set fc_where "the stream"
+*if (fc_water = "pond")
+  *set fc_where "the pond"
+*if (fc_water = "sea")
+  *set fc_where "the salt water"
+*if ((time_period = "Pre-Dawn") or (time_period = "Dusk"))
+  *set fc_dc - 2
+*if (time_period = "Night")
+  *set fc_dc + 2
+*if (weather_wet)
+  *set fc_dc - 1
+*if (current_season = "Winter")
+  *set fc_dc + 2
+*gosub_scene dice_engine roll_skill_check fc_dc "survival" "" "" "" "" ""
+*temp fc_n 0
+*if (d20_roll = 1)
+  *set fish_catch "snag"
+  *set use_banner "🎣 An hour at ${fc_where}: the hook snags on something below, and you lose the hour working it free. Nothing to show for it."
+*elseif (d20_roll = 20)
+  *set fish_catch "trophy"
+  *gosub grant_gear fish_prize 1
+  *gosub grant_gear "fish" 2
+  *set fc_n 3
+*elseif (check_total >= (fc_dc + 5))
+  *set fish_catch "prize"
+  *gosub grant_gear fish_prize 1
+  *set fc_n 1
+*elseif (check_success)
+  *set fish_catch "fish"
+  *gosub grant_gear "fish" 1
+  *set fc_n 1
+*else
+  *set use_banner (("🎣 An hour at " & fc_where) & ": not a bite worth the name.")
+*set fish_caught (fish_caught + fc_n)
+*if ((fish_catch = "fish") or ((fish_catch = "prize") or (fish_catch = "trophy")))
+  *temp fc_prize_name "grey pike"
+  *if (fish_prize = "lake_trout")
+    *set fc_prize_name "lake trout"
+  *if (fish_prize = "brook_trout")
+    *set fc_prize_name "brook trout"
+  *if (fish_prize = "silver_eel")
+    *set fc_prize_name "silver eel"
+  *if (fish_catch = "fish")
+    *set use_banner (("🎣 An hour at " & fc_where) & ": one fish for the pot.")
+  *elseif (fish_catch = "prize")
+    *set use_banner (((("🎣 An hour at " & fc_where) & ": a fine ") & fc_prize_name) & ".")
+  *else
+    *set use_banner (((("🎣 The best hour you'll have at " & fc_where) & ": a big ") & fc_prize_name) & " and two more fish.")
 *return
 
 *comment BOOK TEACHING (2026-12-21): *gosub book_teach <book id> sets every recipe_<id> flag the book teaches and leaves their names, joined for a sentence, in book_teach_names.

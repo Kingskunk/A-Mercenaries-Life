@@ -2341,6 +2341,136 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "fishing_rod": {
+   "name": "fishing rod",
+   "title": "Fishing Rod",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 10,
+   "weight": 1.5,
+   "minutes": 5,
+   "hint": "Fish for an hour where there is water worth a line",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "grey_pike": {
+   "name": "grey pike",
+   "title": "Grey Pike",
+   "kind": "ingredient",
+   "group": "meats",
+   "tier": "",
+   "retail": 20,
+   "weight": 3,
+   "minutes": 5,
+   "hint": "Raw cooking ingredient: cooks as fish",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "lake_trout": {
+   "name": "lake trout",
+   "title": "Lake Trout",
+   "kind": "ingredient",
+   "group": "meats",
+   "tier": "",
+   "retail": 20,
+   "weight": 1.5,
+   "minutes": 5,
+   "hint": "Raw cooking ingredient: cooks as fish",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "brook_trout": {
+   "name": "brook trout",
+   "title": "Brook Trout",
+   "kind": "ingredient",
+   "group": "meats",
+   "tier": "",
+   "retail": 20,
+   "weight": 0.75,
+   "minutes": 5,
+   "hint": "Raw cooking ingredient: cooks as fish",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "silver_eel": {
+   "name": "silver eel",
+   "title": "Silver Eel",
+   "kind": "ingredient",
+   "group": "meats",
+   "tier": "",
+   "retail": 20,
+   "weight": 1.5,
+   "minutes": 5,
+   "hint": "Raw cooking ingredient: cooks as fish",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "lockpick_set": {
    "name": "lockpick set",
    "title": "Lockpick Set",
@@ -7810,7 +7940,8 @@ window.TRADE_DATA = {
     "trail_rations",
     "grease_flask",
     "water_jug",
-    "dart"
+    "dart",
+    "fishing_rod"
    ],
    "sell": [
     "hemp_rope",
@@ -7829,7 +7960,12 @@ window.TRADE_DATA = {
     "trail_rations",
     "grease_flask",
     "water_jug",
-    "dart"
+    "dart",
+    "fishing_rod",
+    "grey_pike",
+    "lake_trout",
+    "brook_trout",
+    "silver_eel"
    ]
   },
   "vael": {
@@ -8188,7 +8324,8 @@ window.TRADE_DATA = {
     "lye_soap",
     "trail_rations",
     "handaxe",
-    "sickle"
+    "sickle",
+    "fishing_rod"
    ],
    "sell": [
     "hemp_rope",
@@ -8207,7 +8344,12 @@ window.TRADE_DATA = {
     "lye_soap",
     "trail_rations",
     "handaxe",
-    "sickle"
+    "sickle",
+    "fishing_rod",
+    "grey_pike",
+    "lake_trout",
+    "brook_trout",
+    "silver_eel"
    ]
   },
   "tomlin": {
@@ -8324,7 +8466,8 @@ window.TRADE_DATA = {
     "waxed_oilcloth",
     "lye_soap",
     "trail_rations",
-    "fish"
+    "fish",
+    "fishing_rod"
    ],
    "sell": [
     "hemp_rope",
@@ -8341,7 +8484,12 @@ window.TRADE_DATA = {
     "camp_kit",
     "waxed_oilcloth",
     "lye_soap",
-    "trail_rations"
+    "trail_rations",
+    "fishing_rod",
+    "grey_pike",
+    "lake_trout",
+    "brook_trout",
+    "silver_eel"
    ]
   },
   "torvald": {
@@ -9671,7 +9819,8 @@ window.TRADE_DATA = {
     "camp_kit",
     "waxed_oilcloth",
     "lye_soap",
-    "trail_rations"
+    "trail_rations",
+    "fishing_rod"
    ],
    "sell": [
     "hemp_rope",
@@ -9687,7 +9836,12 @@ window.TRADE_DATA = {
     "camp_kit",
     "waxed_oilcloth",
     "lye_soap",
-    "trail_rations"
+    "trail_rations",
+    "fishing_rod",
+    "grey_pike",
+    "lake_trout",
+    "brook_trout",
+    "silver_eel"
    ]
   },
   "htsmith": {
@@ -10987,6 +11141,10 @@ window.TRADE_DATA = {
     "tomatoes",
     "dressed_chicken",
     "fish",
+    "grey_pike",
+    "lake_trout",
+    "brook_trout",
+    "silver_eel",
     "cabbage",
     "pumpkin",
     "hemp_rope",
@@ -11039,6 +11197,7 @@ window.TRADE_DATA = {
     "scroll_expeditious_retreat",
     "book_hearth_book",
     "book_primer_of_wards",
+    "fishing_rod",
     "cooking_pot",
     "dripping_roasted_boar",
     "onion_seared_venison",

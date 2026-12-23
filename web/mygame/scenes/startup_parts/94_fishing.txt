@@ -1,0 +1,12 @@
+*comment FISHING (2026-12-23, the user's design): the fishing rod (catalog id fishing_rod) is used from the inventory, an hour a go, only where the water is marked worth a line.
+*comment ow_fish: the kind of fishing water on the overworld tile ("river", "lake", "stream", or "" for none), copied from overworld-data.js `fish` by overworld.txt ow_here beside ow_water.
+*create ow_fish ""
+*comment fish_ok_page / fish_here: a town page with fishing water marks itself as the cook site and fresh water pages do: *set fish_ok_page page_id and *set fish_here "<river|lake|stream|pond|sea>" on the page that offers its menu.
+*create fish_ok_page 0
+*create fish_here ""
+*comment The last go at the water (equipment.txt fish_cast), written inside use_consumable's page lock: fish_water is the kind fished, fish_catch what came of it ("none", "snag", "fish", "prize", "trophy") and fish_prize the prize fish's catalog id.
+*create fish_water ""
+*create fish_catch ""
+*create fish_prize ""
+*comment fish_caught: every fish landed, prize fish included (for a later fishing log; nothing reads it yet).
+*create fish_caught 0

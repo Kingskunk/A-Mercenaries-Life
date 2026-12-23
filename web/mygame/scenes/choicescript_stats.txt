@@ -178,7 +178,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set use_locked false
 *set mage_armor_cast_locked false
 *set false_life_cast_locked false
-*comment A book's sitting passes an hour (2026-12-21): advance_time's lock is keyed on the page underneath, so it is taken off for this use and put back as found, the same as codex_craft_now does for a brew.
+*comment A book's sitting (2026-12-21) and an hour's fishing (2026-12-23) pass time: advance_time's lock is keyed on the page underneath, so it is taken off for this use and put back as found, the same as codex_craft_now does for a brew.
 *temp cun_time_locked time_advance_locked
 *temp cun_time_page locked_time_advance_page_id
 *temp cun_time_id locked_time_advance_id
@@ -203,7 +203,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *set spell_cast_toast use_text
 *else
   *set spell_cast_toast "You have none of that left."
-*if ((use_result = "ok") and (gear_effect = "book"))
+*if ((use_result = "ok") and ((gear_effect = "book") or (gear_effect = "fishing")))
   *gosub_scene calendar recalc_hp_from_neglect
 *finish
 
