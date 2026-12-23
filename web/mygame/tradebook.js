@@ -133,6 +133,28 @@
     return v ? "At " + place + ", the price of " + nm + " has come down." : "Prices for " + nm + " at " + place + " have been sliding.";
   }
 
+  /* ------------------------------------------------------------------ the map card (overworldmap.js, through trade.js townNews) */
+  // What the player remembers of the open markets on one map tile, for weighing a trip there: only ever the book's own prices, however old, never today's. One entry a remembered market:
+  //   cargo  what they hold that it pays for, the best total first: { id, q, bid }
+  //   hauls  what it sells for less than another remembered market pays (the trade panel's "Resells higher" rule), the best gain for its weight first: { id, ask, bid, place }
+  // held is { good: count }, weights is good -> pounds. Prices are in tenths of a copper, for the first unit.
+  function townNews(o, tile, day, held, weights) {
+    var D = R().MARKET_DEFS || {}, onTile = function (k) { return !!D[k] && D[k].tile === tile; };
+    return Object.keys(o).filter(onTile).sort().map(function (key) {
+      var e = o[key], cargo = [], hauls = [];
+      Object.keys(e.p).sort().forEach(function (id) {
+        var ask = e.p[id][0], bid = e.p[id][1], best = null;
+        if (bid > 0 && num(held[id]) > 0) cargo.push({ id: id, q: num(held[id]), bid: bid });
+        if (!(ask > 0)) return;
+        Object.keys(o).sort().forEach(function (k) { var p = !onTile(k) && o[k].p[id]; if (p && p[1] !== null && (!best || p[1] > best.bid)) best = { key: k, bid: p[1] }; });
+        if (best && best.bid >= ask * 1.1 && best.bid - ask >= 2) hauls.push({ id: id, ask: ask, bid: best.bid, place: placeName(best.key), gain: (best.bid - ask) / Math.max(0.1, num(weights(id))) });
+      });
+      cargo.sort(function (a, b) { return b.q * b.bid - a.q * a.bid; });
+      hauls.sort(function (a, b) { return b.gain - a.gain; });
+      return { key: key, place: placeName(key), age: Math.max(0, num(day) - e.d), heard: e.h, cargo: cargo, hauls: hauls };
+    });
+  }
+
   /* ------------------------------------------------------------------ the daily guard and the rumor itself (called from ChoiceScript through *script) */
   // stats.rumor_log is "market@day;market@day" for today only. Sets stats.rumor_due (true the first time a market asks on a day), stats.rumor_dc, and notes the ask.
   function scriptDue(stats) {
@@ -156,5 +178,5 @@
   }
 
   return { parseSeen: parseSeen, serializeSeen: serializeSeen, trim: trim, markVisit: markVisit, markHeard: markHeard, stops: stops, top: top, placeName: placeName, openMarkets: openMarkets, nearOrder: nearOrder,
-    choose: choose, ageFor: ageFor, priceEntry: priceEntry, tidbit: tidbit, scriptDue: scriptDue, scriptRun: scriptRun };
+    choose: choose, ageFor: ageFor, priceEntry: priceEntry, tidbit: tidbit, townNews: townNews, scriptDue: scriptDue, scriptRun: scriptRun };
 });

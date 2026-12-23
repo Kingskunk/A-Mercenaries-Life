@@ -80,4 +80,15 @@ ok(TB.ageFor(0) === 3 && TB.ageFor(1) === 2 && TB.ageFor(4) === 2 && TB.ageFor(5
   for (let d = 1; d <= 720; d += 3) TB.openMarkets().forEach((mk) => { seen++; const t = TB.tidbit(mk, d, st); if (t) said++; if (t) ok(/^[A-Z].*\.$/.test(t) && !/undefined/.test(t), "tidbit is a finished sentence: " + t); });
   ok(said > 0 && said < seen, "some markets have something to say and some do not (" + said + " of " + seen + ")");
 }
+// the map card's trade lines: the remembered prices only, what the player holds, and the hauls that pay
+{
+  const def = global.MARKET_DEFS, tile = def.tm_market.tile, w = () => 2;
+  const o = { tm_market: { d: 7, q: 1, h: true, p: { wool: [50, 40], salt: [30, 24], grain: [20, null], ale: [null, 60], clay: [20, 16] } }, bw_market: { d: 9, q: 2, h: false, p: { wool: [30, 20], salt: [80, 64], grain: [20, 21], clay: [40, 21] } } };
+  const r = TB.townNews(o, tile, 10, { wool: 3, ale: 5, grain: 4, iron_bar: 1 }, w);
+  ok(r.length === 1 && r[0].key === "tm_market" && r[0].age === 3 && r[0].heard === true, "one remembered market on the tile, three days old, heard");
+  ok(r[0].cargo.map((c) => c.id + c.q + ":" + c.bid).join() === "ale5:60,wool3:40", "cargo it pays for, best total first; a good it does not buy is left out");
+  ok(r[0].hauls.map((h) => h.id).join() === "salt" && r[0].hauls[0].bid === 64 && r[0].hauls[0].place === TB.placeName("bw_market"), "a haul names the market that pays; a gain under 0.2c or a tenth is none");
+  ok(TB.townNews(o, def.pv_market.tile, 10, {}, w).length === 0, "a market the player has no word of says nothing");
+  ok(TB.townNews({ tm_market: o.tm_market }, tile, 10, {}, w)[0].hauls.length === 0, "with one market known there is nowhere to haul to");
+}
 console.log("tradebook: " + n + " checks passed");

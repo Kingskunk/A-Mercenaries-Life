@@ -511,6 +511,32 @@
   }
   function featureById(id) { var r = null; featureList().forEach(function (f) { if (f.id === id) r = f; }); return r; }
 
+  // What the player remembers of the prices at a tile they are weighing a trip to (trade.js townNews): how old the news is, what their cargo fetched there, and what was cheap
+  // there that another market they know of pays more for. Nothing for a tile whose market they have no word of.
+  var CARGO_ROWS = 4, HAUL_ROWS = 3;
+  function tradeLines(id) {
+    var news = (window.TradePanel && window.TradePanel.townNews) ? window.TradePanel.townNews(id) : [];
+    return news.map(function (m) {
+      var when = m.age === 0 ? "today" : m.age === 1 ? "yesterday" : m.age + " days ago";
+      var h = "<div class=\"ow-trade\"><div class=\"ow-card-line ow-known-title\">" + (news.length > 1 ? esc(m.place) + " prices" : "Prices") + "<i>" + (m.heard ? "heard " : "seen ") + when + "</i></div>";
+      function row(name, val) { return "<div class=\"ow-card-line ow-trade-row\"><span>" + name + "</span><span>" + val + "</span></div>"; }
+      function more(n) { return n > 0 ? "<div class=\"ow-card-line ow-trade-sub\">and " + n + " more</div>" : ""; }
+      if (m.cargo.length) {
+        h += "<div class=\"ow-card-line ow-trade-sub\">Buys what you have</div>";
+        m.cargo.slice(0, CARGO_ROWS).forEach(function (c) {
+          h += row(esc(c.title) + (c.q > 1 ? " &times;" + c.q : ""), "<b" + (c.up === null ? "" : " class=\"" + (c.up ? "ow-up" : "ow-down") + "\"") + ">" + c.bid + "</b>" + (c.paid ? " <i>paid " + c.paid + "</i>" : ""));
+        });
+        h += more(m.cargo.length - CARGO_ROWS);
+      }
+      if (m.hauls.length) {
+        h += "<div class=\"ow-card-line ow-trade-sub\">Sells cheap</div>";
+        m.hauls.slice(0, HAUL_ROWS).forEach(function (x) { h += row(esc(x.title) + " <b>" + x.ask + "</b>", "<b class=\"ow-up\">" + x.bid + "</b> <i>at " + esc(x.place) + "</i>"); });
+      }
+      if (!m.cargo.length && !m.hauls.length) h += "<div class=\"ow-card-line ow-trade-sub\">Nothing there worth the haul.</div>";
+      return h + "</div>";
+    }).join("");
+  }
+
   function card(here, sel, opts) {
     var show = sel || here, n = OW.nodes[show], html = "<div class=\"ow-card\">";
     // The card's actions are numbered in the order they are drawn: 1-9 press them and Space presses the first (cardActions and the keydown handler below read the same buttons).
@@ -590,6 +616,7 @@
             : "<div class=\"ow-card-warn\">Toll at " + esc(toll.gate) + ": " + toll.fee + "c for the " + esc(mountWords(ts).noun) + ", more than you have. The gate will turn you back.</div>";
         }
         html += "<div class=\"ow-card-line\"><b>Estimated arrival:</b> " + esc(arrivalDate(statsNow(), plan.arrivalDayOffset) + " at " + clockText(plan.arrivalMinute)) + ".</div>";
+        html += tradeLines(show);
         if (plan.duskMiles) html += "<div class=\"ow-card-warn\">" + plan.duskMiles + " mile" + (plan.duskMiles === 1 ? "" : "s") + " at dusk: slower pace.</div>";
         if (plan.nightMiles) html += "<div class=\"ow-card-warn\">" + plan.nightMiles + " mile" + (plan.nightMiles === 1 ? "" : "s") + " in darkness: slow night pace.</div>";
         if (plan.nightStops) html += "<div class=\"ow-card-warn\">Roadside halt until daylight " + (plan.nightStops === 1 ? "is" : "are") + " expected" + (nightLight(statsNow()) ? " because visibility is poor." : "; bring a lit lantern or torch to continue after dark.") + "</div>";
@@ -712,7 +739,8 @@
     }
     if (!(opts.deliver && opts.deliver.length)) cardTab = "place";
     var sigA = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), String(s.horse_where) + ":" + String(s.horse_state) + ":" + String(s.horse_known) + ":" + String(s.mount_roster || ""), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on];
-    var sig = sigA.join("|"), mapSig = sigA.filter(function (x, k) { return k < 3 || k > 5; }).join("|");   // 3-5 are selected, selectedFeature and cardTab
+    // the trade lines are only in the card, so they count toward a redraw of the card and never of the map
+    var sig = sigA.join("|") + "|" + (selected && selected !== s.ow_pos ? tradeLines(selected) : ""), mapSig = sigA.filter(function (x, k) { return k < 3 || k > 5; }).join("|");   // 3-5 are selected, selectedFeature and cardTab
     var el = document.getElementById(PANEL_ID);
     if (el && sig === lastSig) return;
     if (sig !== lastSig) pressed = false; // a new page of options: the old press is over

@@ -867,6 +867,17 @@
   function close() { if (dlg && dlg.open) dlg.close(); }
   function toggle() { if (dlg && dlg.open) close(); else open(); }
 
+  // The map card's trade lines (overworldmap.js): what the player remembers of the markets on a tile, in the panel's own prices and names. Rules in tradebook.js townNews.
+  TP.townNews = function (tile) {
+    var s = statsNow(), items = data().items, held = {};
+    if (!TB() || !s.trade_seen) return [];
+    Object.keys(items).forEach(function (id) { var n = owned(id, s); if (n > 0) held[id] = n; });
+    return TB().townNews(parseSeen(s.trade_seen), tile, today(), held, wt).map(function (m) {
+      m.cargo = m.cargo.filter(function (c) { return items[c.id]; }).map(function (c) { var b = basisFor(c.id, s); return { title: items[c.id].title, q: c.q, bid: fmtUnit(c.bid / 10, "sell"), paid: b ? fmtUnit(b.t / 10, "buy") : "", up: b ? c.bid > b.t : null }; });
+      m.hauls = m.hauls.filter(function (h) { return items[h.id]; }).map(function (h) { return { title: items[h.id].title, ask: fmtUnit(h.ask / 10, "buy"), bid: fmtUnit(h.bid / 10, "sell"), place: h.place }; });
+      return m;
+    });
+  };
   TP.open = open;
   TP.close = close;
   TP.toggle = toggle;
