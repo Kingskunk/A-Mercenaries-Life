@@ -2158,6 +2158,11 @@
   function formatMemoryBlock(d) {
     if (!d || !Array.isArray(d.memories) || !d.memories.length) return "";
     var lines = d.memories.map(function (m) { return "- " + m.content; });
+    // LASTING FACTS (server.py, 2026-12-23): the companion's list of what is true now, rebuilt after every saved visit, so it
+    // goes first and wins over an older memory that says otherwise.
+    if (Array.isArray(d.lasting) && d.lasting.length) {
+      lines.unshift("- WHAT IS TRUE NOW (kept up to date after every visit; where an older memory below says otherwise, this holds): " + d.lasting.join("; "));
+    }
     if (d.threads) {
       var when = d.threads_elapsed ? ("from " + d.threads_elapsed) : "from the last visit";
       lines.push("- UNRESOLVED PROMISES & PLANS (" + when + " — bring up only if still relevant, and never assume temporary details from that night still apply today): " + d.threads);
@@ -2202,32 +2207,87 @@
     };
   }
 
+  // A notice that stays on screen after the roleplay has closed, for a background memory save that failed (2026-12-23).
+  // It used to fail without a word. "Try again" resends the same visit.
+  function showMemorySaveNotice(npcName, reason, retry) {
+    if (typeof document === "undefined" || !document.body || !document.createElement) return;
+    var old = document.getElementById("rpMemSaveNotice");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement("div");
+    box.id = "rpMemSaveNotice";
+    box.setAttribute("role", "alert");
+    box.style.cssText = "position:fixed;right:16px;bottom:16px;max-width:340px;z-index:9999;padding:12px 14px;border-radius:8px;" +
+      "background:#2b2320;color:#f3e9dc;border:1px solid #8a5a44;box-shadow:0 4px 16px rgba(0,0,0,.4);font:14px/1.4 Georgia,serif;";
+    var msg = document.createElement("div");
+    msg.textContent = npcName + "'s memory of this visit was not saved (" + reason + "). Earlier memories are unchanged.";
+    box.appendChild(msg);
+    var row = document.createElement("div");
+    row.style.cssText = "margin-top:8px;text-align:right;";
+    function btn(label, fn) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.style.cssText = "margin-left:8px;padding:3px 10px;cursor:pointer;";
+      b.addEventListener("click", fn);
+      row.appendChild(b);
+      return b;
+    }
+    if (retry) {
+      var again = btn("Try again", function () {
+        again.disabled = true;
+        again.textContent = "Saving\u2026";
+        retry();
+      });
+    }
+    btn("Dismiss", function () { if (box.parentNode) box.parentNode.removeChild(box); });
+    box.appendChild(row);
+    document.body.appendChild(box);
+  }
+
+  function sendBackgroundMemory(baseUrl, body, npcName) {
+    var memoryOk = function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (r.ok && d && d.status !== "failed") {
+          var n = document.getElementById("rpMemSaveNotice");
+          if (n && n.parentNode) n.parentNode.removeChild(n);
+          return;
+        }
+        throw new Error((d && (d.error || d.reason)) || ("HTTP " + r.status));
+      });
+    };
+    fetch(baseUrl + "/append_memory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+      body: JSON.stringify(body)
+    }).then(memoryOk).catch(function (err) {
+      var reason = (err && err.message) || "the memory server did not answer";
+      if (/Failed to fetch|NetworkError|Load failed/i.test(reason)) reason = "the memory server did not answer";
+      showMemorySaveNotice(npcName, reason, function () { sendBackgroundMemory(baseUrl, body, npcName); });
+    });
+  }
+
   function commitSessionToMemPalace() {
     var baseUrl = getServerUrl();
     if (!baseUrl || !session.cfg || session.cfg.memory === false || session.saveMemory === false || session.turns.length === 0 || session.memoryCommitted) return;
     var meta = buildSessionMemoryMeta(session.cfg, statsNow());
     if (!meta) return;
-    fetch(baseUrl + "/append_memory", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
-      body: JSON.stringify({
-        thread_id: meta.threadId,
-        id: meta.memId,
-        text: meta.transcript,
-        distill: true,
-        npc_name: meta.npcName,
-        location: meta.location,
-        setting: meta.setting,
-        date_label: meta.dateLabel,
-        player_name: meta.playerName,
-        character: meta.character,
-        class_name: meta.class_name,
-        device: meta.device,
-        mode: memoryMode(),
-        model: memoryModel(),
-        timeout: 120
-      })
-    }).catch(function () { });
+    sendBackgroundMemory(baseUrl, {
+      thread_id: meta.threadId,
+      id: meta.memId,
+      text: meta.transcript,
+      distill: true,
+      npc_name: meta.npcName,
+      location: meta.location,
+      setting: meta.setting,
+      date_label: meta.dateLabel,
+      player_name: meta.playerName,
+      character: meta.character,
+      class_name: meta.class_name,
+      device: meta.device,
+      mode: memoryMode(),
+      model: memoryModel(),
+      timeout: 120
+    }, meta.npcName);
   }
 
   function resetMemorySessionState() {
@@ -2305,6 +2365,7 @@
   RP.memoryOrder = memoryOrder;
   RP.memoryTranscript = memoryTranscript;
   RP.formatMemoryBlock = formatMemoryBlock;
+  RP.sendBackgroundMemory = sendBackgroundMemory;
   RP.formatMemoryDateLabel = formatMemoryDateLabel;
   RP.buildSystemPrompt = buildSystemPrompt;
   RP.buildAdvisorSystemPrompt = buildAdvisorSystemPrompt;
@@ -3718,7 +3779,9 @@
           player_name: rev.playerName !== undefined ? rev.playerName : ((meta && meta.playerName) || ""),
           character: (meta && meta.character) || String(statsNow().name || ""),
           class_name: (meta && meta.class_name) || String(statsNow().class_name || statsNow().character_class || ""),
-          device: (meta && meta.device) || ""
+          device: (meta && meta.device) || "",
+          model: memoryModel(),
+          mode: memoryMode()
         })
       }).then(function (r) {
         return r.json().catch(function () { return null; }).then(function (d) {
@@ -4593,10 +4656,17 @@
             distill: false,
             character: String(stSave.name || ""),
             class_name: String(stSave.class_name || stSave.character_class || ""),
-            device: devSave
+            device: devSave,
+            model: memoryModel(),
+            mode: memoryMode()
           })
-        }).then(function () {
+        }).then(function (r) {
           actBtn.disabled = false;
+          if (!r.ok) {
+            actBtn.textContent = "Error";
+            setStatus("Could not save that memory (HTTP " + r.status + "). Your edit is still in the box.");
+            return;
+          }
           actBtn.textContent = "Saved \u2713";
           setTimeout(function () { actBtn.textContent = "Save"; }, 1500);
         }).catch(function () {

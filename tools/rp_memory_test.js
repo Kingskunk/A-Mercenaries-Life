@@ -5,7 +5,9 @@
  *      always OpenRouter, with the --model given), and prints the memory the model wrote and how long it took;
  *   2. checks each planted fact survived into the saved memories (by its words), and, where the sample lists "not" words,
  *      that it was not put in the past tense or left in its old state;
- *   3. checks two sessions on one day kept two files, and that loading an earlier save hides the later memory;
+ *   2b. where the sample lists "lasting", waits for the companion's lasting-facts list and checks it (what is true now);
+ *   3. checks two sessions on one day kept two files, and that loading an earlier save hides the later memory (and its
+ *      lasting facts);
  *   4. builds the narrator prompt the game would send later (rp.js buildSystemPrompt, then buildTurnContext with the fetched memories) and asks
  *      the sample's questions, printing each reply and whether it used the memory.
  * It writes to a test room of its own (the character's thread id + "_memtest"), never a real save's room, and deletes
@@ -158,6 +160,30 @@ async function wipe() {
     console.log((!hit ? "  LOST    " : bad.length ? "  WRONG   " : "  kept    ") + f.fact + (bad.length ? "   <- found: " + bad.join(", ") : ""));
   });
 
+  // 2b. The lasting-facts list (server.py LASTING FACTS): rebuilt in the background after each save, so wait for it.
+  if (sample.lasting) {
+    hr("lasting facts (what is true now)");
+    const later0 = stateAt(sample.later);
+    // Done once the list has been built up to the last saved visit (lasting_visit).
+    const lastOrder = RP.memoryOrder(stateAt({ page_id: sample.sessions[sample.sessions.length - 1].page_id }));
+    let facts = [], waited = 0;
+    while (waited < 300) {
+      const body = (await memories(later0)).body || {};
+      facts = body.lasting || [];
+      if (body.lasting_visit === lastOrder) break;
+      await new Promise((r) => setTimeout(r, 3000));
+      waited += 3;
+    }
+    console.log(facts.length ? facts.map((f) => "  - " + f).join("\n") : "  (none after " + waited + "s)");
+    const text = facts.join(" ");
+    sample.lasting.forEach((f) => {
+      const hit = f.words.some((w) => has(text, w));
+      const bad = (f.not || []).filter((w) => has(text, w));
+      if (!hit || bad.length) failures++;
+      console.log((!hit ? "  LOST    " : bad.length ? "  WRONG   " : "  kept    ") + f.fact + (bad.length ? "   <- found: " + bad.join(", ") : ""));
+    });
+  }
+
   // 3. Files and the rewind guard.
   hr("files and rewind");
   const later = stateAt(sample.later);
@@ -170,6 +196,12 @@ async function wipe() {
     const okBack = back.length === sample.rewind.expect_sessions;
     if (!okBack) failures++;
     console.log("  an earlier save (page " + sample.rewind.page_id + ") sees " + back.length + " memory(ies)" + (okBack ? "" : "   <- expected " + sample.rewind.expect_sessions));
+    if (sample.rewind.lasting_words) {
+      const backFacts = ((await memories(stateAt({ page_id: sample.rewind.page_id, campaign_day: sample.later.campaign_day }))).body || {}).lasting || [];
+      const okLast = sample.rewind.lasting_words.some((w) => has(backFacts.join(" "), w));
+      if (!okLast) failures++;
+      console.log("  its lasting facts: " + (backFacts.join("; ") || "(none)") + (okLast ? "" : "   <- expected " + sample.rewind.lasting_words.join(" or ")));
+    }
   }
 
   // 4. Later: does the narrator use them?
