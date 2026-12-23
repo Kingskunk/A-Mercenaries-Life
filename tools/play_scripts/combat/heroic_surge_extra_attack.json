@@ -1,0 +1,77 @@
+{
+  "_why": "Heroic Surge (2026-12-23): offered only once the action is gone, costs one Heroic Inspiration point, gives a whole Attack action, once a turn, and closes Action Surge.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "feature_extra_attack": true,
+    "combat_lib_1": "young_frost_giant",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "fighter_action_surge_uses": 1,
+    "fighter_action_surge_max": 1,
+    "heroic_inspiration": 2,
+    "heroic_inspiration_armed": true
+  },
+  "steps": [
+    {
+      "absent": "[Heroic Surge]"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Heroic Surge]"
+    },
+    {
+      "absent": [
+        "[Heroic Surge]",
+        "[Action Surge]"
+      ]
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "absent": [
+        "[Heroic Surge]",
+        "[Action Surge]"
+      ]
+    }
+  ],
+  "watch": [
+    "heroic_inspiration",
+    "combat_player_attacks_left",
+    "combat_player_actions_left",
+    "combat_heroic_surge_used",
+    "combat_action_surge_used",
+    "combat_round"
+  ],
+  "expect": {
+    "text": [
+      "Heroic Inspiration 1 / 4"
+    ],
+    "vars": {
+      "heroic_inspiration": 1,
+      "combat_player_attacks_left": 0,
+      "combat_player_actions_left": 0,
+      "fighter_action_surge_uses": 1,
+      "heroic_inspiration_armed": true
+    }
+  }
+}

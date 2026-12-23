@@ -46,6 +46,7 @@ Darkvision and Devil's Sight both set `sees_in_dark`. In dungeon travel this pre
 | Class | Feature | Current mechanic |
 |---|---|---|
 | Fighter | Second Wind | Bonus action; heals `1d10 + level`; a Short Rest returns one use and a Long Rest all uses. |
+| Any | Heroic Surge | In a fight, 1 Heroic Inspiration point; no action cost; grants one additional action; once a turn, never with Action Surge; one spell slot at most on that turn. |
 | Fighter | Action Surge | From level 2; no action cost; grants one additional action; Short or Long Rest restores uses. |
 | Fighter/Ranger | Fighting Style | `fighting_style_info` is the display source. Styles alter AC, attack, damage, reactions, or attack options as described there. |
 | Barbarian | Rage | Bonus action; eligible Strength-based melee hits gain the rage bonus and incoming bludgeoning, piercing and slashing damage is halved for the fight. Starting a Rage ends any concentration (a Hexblood's Hex, say), and no spell can be cast while it lasts. Strength-check advantage is not implemented. |

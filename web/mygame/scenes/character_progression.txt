@@ -56,6 +56,23 @@
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment EVERY CLASS: HEROIC SURGE (2026-12-23, the user's design: one hero has no party to share the turns with)
+*comment Spends one Heroic Inspiration point in a fight. The action itself is granted in combat.txt (the Heroic Surge option), as Action Surge's is.
+*comment The last point spent also puts away an armed Use, so a point earned later is not taken by surprise.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label heroic_surge
+*if (not(heroic_surge_locked)) or (not(locked_heroic_surge_page_id = page_id))
+  *if (heroic_inspiration > 0)
+    *set heroic_inspiration - 1
+    *if (heroic_inspiration <= 0)
+      *set heroic_inspiration_armed false
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "player_surge", 0, 0.68);
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "heroic_surge", "player0");
+  *set heroic_surge_locked true
+  *set locked_heroic_surge_page_id page_id
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment BARBARIAN: RAGE
 *comment Bonus action, 2 uses per long rest at level 1, +2 melee STR damage
 *comment while raging, resistance to bludgeoning/piercing/slashing (halved

@@ -67,6 +67,7 @@
     no_slot_2: "No 2nd-level slot left",
     no_slot_3: "No 3rd-level slot left",
     no_slot: "No spell slot left",
+    one_slot: "One spell slot on a surged turn",
     no_hm_resource: "No Favored Enemy use or 1st-level slot left",
     no_favored_use: "No Favored Enemy use left",
     no_free_use: "Free cast already used",
@@ -95,7 +96,7 @@
     no_reaction: "Reaction already used this round"
   };
   var WHY_RANK = [
-    "armor", "no_slot_1", "no_slot_2", "no_slot_3", "no_slot", "no_hm_resource", "no_favored_use", "no_free_use",
+    "armor", "no_slot_1", "no_slot_2", "no_slot_3", "no_slot", "one_slot", "no_hm_resource", "no_favored_use", "no_free_use",
     "cannot_see", "no_engaged_foe", "already_active", "already_armed", "already_marked",
     "already_frightened", "not_humanoid", "already_paralyzed", "no_soul_target", "already_captured", "already_greased", "already_temp_hp", "already_hidden", "no_room", "nothing_burning", "wearing_armor", "no_hurt_target",
     "no_metal", "no_valid_weapon", "out_of_reach", "no_action", "no_bonus", "no_reaction"
@@ -112,7 +113,7 @@
     "thunderwave", "arms_of_hadar", "bane", "healing_word", "cure_wounds",
     "read", "help", "break_free", "dodge", "intimidate", "hide",
     "lucky", "hew", "chefs_treat", "shield", "hellish_rebuke", "absorb_elements", "riposte", "combat_inspiration", "steady_aim", "off_hand_attack", "second_wind", "hunters_mark",
-    "ensnaring_strike", "hail_of_thorns", "action_surge", "rage", "eagles_flight", "expeditious_dash", "arcane_ward", "magical_cunning",
+    "ensnaring_strike", "hail_of_thorns", "action_surge", "heroic_surge", "rage", "eagles_flight", "expeditious_dash", "arcane_ward", "magical_cunning",
     "throw", "potions", "items", "flee", "end_turn"
   ];
   // The attack buttons name the weapon; no weapon is "unarmed" in the stats, which the button reads as bare fists (combat.txt fight_round_hub).

@@ -1,0 +1,73 @@
+{
+  "_why": "Action Surge closes Heroic Surge for the same turn, and it is back on the next one (2026-12-23).",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "feature_extra_attack": true,
+    "combat_lib_1": "young_frost_giant",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "fighter_action_surge_uses": 1,
+    "fighter_action_surge_max": 1,
+    "heroic_inspiration": 1,
+    "heroic_inspiration_armed": true
+  },
+  "steps": [
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Action Surge]"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "absent": "[Heroic Surge]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Heroic Surge]"
+    }
+  ],
+  "watch": [
+    "heroic_inspiration",
+    "combat_player_attacks_left",
+    "combat_player_actions_left",
+    "combat_heroic_surge_used",
+    "combat_action_surge_used",
+    "combat_round"
+  ],
+  "expect": {
+    "text": [
+      "Heroic Inspiration 0 / 4"
+    ],
+    "vars": {
+      "heroic_inspiration": 0,
+      "heroic_inspiration_armed": false,
+      "combat_heroic_surge_used": true,
+      "combat_action_surge_used": false
+    }
+  }
+}

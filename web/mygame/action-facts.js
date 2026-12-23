@@ -43,6 +43,17 @@
       area: "Self",
       effect: "+1 additional action this turn"
     },
+    heroic_surge: {
+      name: "Heroic Surge",
+      kind: "Heroic Inspiration",
+      cost: "free",
+      resolution: "effect",
+      uses_stat: "heroic_inspiration",
+      max_stat: "heroic_inspiration_max",
+      duration: "This turn",
+      area: "Self",
+      effect: "+1 additional action this turn; only one spell slot can be spent on a surged turn"
+    },
     rage: {
       name: "Rage",
       kind: "Class feature",

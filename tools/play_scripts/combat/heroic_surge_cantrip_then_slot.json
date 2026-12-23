@@ -1,0 +1,68 @@
+{
+  "_why": "A cantrip first, then Heroic Surge, leaves the turn's one slot free (2026-12-23).",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Force-Weaver",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "combat_lib_1": "young_frost_giant",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "heroic_inspiration": 1,
+    "prepared_magic_missile": true,
+    "held_magic_missile": true,
+    "held_shield": true,
+    "prepared_shield": true,
+    "held_fire_bolt": true,
+    "spell_slots_1": 4,
+    "spell_slots_max_1": 4,
+    "spell_slots_2": 3,
+    "spell_slots_max_2": 3,
+    "known_shield": true,
+    "wizard_spell_2": "shield"
+  },
+  "steps": [
+    {
+      "pick": "[Fire Bolt]"
+    },
+    {
+      "pick": "[Heroic Surge]"
+    },
+    {
+      "pick": "[Magic Missile"
+    },
+    {
+      "pick": "Cast Magic Missile",
+      "set": {
+        "combat_mm_darts_1": 3
+      }
+    }
+  ],
+  "watch": [
+    "heroic_inspiration",
+    "combat_player_attacks_left",
+    "combat_player_actions_left",
+    "combat_heroic_surge_used",
+    "combat_action_surge_used",
+    "combat_round",
+    "spell_slots_1",
+    "combat_slot_cast_this_turn"
+  ],
+  "expect": {
+    "text": [
+      "Heroic Surge: one additional action"
+    ],
+    "vars": {
+      "heroic_inspiration": 0,
+      "spell_slots_1": 3
+    }
+  }
+}

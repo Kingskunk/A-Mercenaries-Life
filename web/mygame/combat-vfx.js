@@ -160,7 +160,7 @@
     misty_step:["mist","#dfe8f2"], invisibility:["mist","#cfd8e6"], expeditious_retreat:["aura","#cfeeb0"],
     blur:["phantoms","#b9c9ff"], mirror_image:["phantoms","#cbb4ff"],
     web:["strands","#ece6da"], web_launch:["strands","#ece6da"], grease:["sheen","#8f8040"],
-    rage:["aura","#ff4a3a"], action_surge:["aura","#ffd36b"], bardic_inspiration:["notes","#ffe6a6"],
+    rage:["aura","#ff4a3a"], action_surge:["aura","#ffd36b"], heroic_surge:["aura","#ffe9a0"], bardic_inspiration:["notes","#ffe6a6"],
     hex:["sigil","#b06cff"], hunters_mark:["sigil","#9be37a"]
   };
   // Effects that settle on a token rather than strike it. They linger a little longer.

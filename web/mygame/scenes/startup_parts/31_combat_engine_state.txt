@@ -964,6 +964,8 @@
 *create combat_enemy0_bleeding 0
 *create combat_enemy0_bleeding_dc 0
 *create combat_enemy0_bleeding_src ""
+*create combat_enemy0_bleed_page ""
+*create combat_enemy0_bleed_dealt 0
 *create combat_enemy1_dazed 0
 *create combat_enemy1_dazed_dc 0
 *create combat_enemy1_dazed_src ""
@@ -1203,6 +1205,12 @@
 *comment combat_grant_action / combat_grant_bonus. Options spend through fight_action_spent / fight_bonus_spent, never by hand. Every spend
 *comment and every grant has its own replay lock (a bare +1 or -1 would run twice when the page is replayed).
 *create combat_player_actions_max 1
+*comment HEROIC SURGE (2026-12-23): a Heroic Inspiration point spent in a fight for one more action, once a turn and never on an Action Surge turn. All three
+*comment are cleared as the player's turn starts (combat_next_turn) and by fight_cleanup. combat_slot_cast_this_turn is set by every slot the player spends
+*comment (combat_spells.txt); on a Heroic Surge turn it closes the other leveled spells (the hub's "one_slot" reason).
+*create combat_heroic_surge_used false
+*create combat_action_surge_used false
+*create combat_slot_cast_this_turn false
 *create combat_player_bonus_max 1
 *create combat_player_actions_left 1
 *create combat_player_bonus_left 1

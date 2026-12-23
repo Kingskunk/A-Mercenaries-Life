@@ -1374,6 +1374,9 @@
 *comment oa_used reset below -- combat_begin_round already covers this at the start of every fight (via
 *comment fight_setup), but double-coverage matches that field's own established pattern.
 *set player_oa_used false
+*set combat_heroic_surge_used false
+*set combat_action_surge_used false
+*set combat_slot_cast_this_turn false
 *set combat_engaged false
 *set combat_hub_shown_once false
 *comment THROWN WEAPONS: what a win did not take back (fight_thrown_return) is lost with a flight, a rescue or a death, and the hands stay as the throws left them.
@@ -2923,7 +2926,8 @@
 *if (spells_blocked)
   *set combat_why_res "armor"
   *return
-*if (cesw_slot_why != "")
+*comment A held reaction (Shield, Absorb Elements, Hellish Rebuke) fires on somebody else's turn, so the surged turn's one-slot rule leaves it open.
+*if ((cesw_slot_why != "") and (not((cesw_slot_why = "one_slot") and (cesw_cost = "reaction"))))
   *set combat_why_res cesw_slot_why
   *return
 *if ((cesw_sight_need) and (not(combat_player_can_see)))
@@ -5774,8 +5778,12 @@
 *comment Action Surge (2026-10-01): free (no action, no bonus), once the action is spent. Offered only after the action is gone, so the
 *comment extra one is never wasted, and the turn does not auto-end while it is still available (see the auto-end test below).
 *temp combat_can_action_surge false
-*if (((character_class = "fighter") and (fighter_action_surge_uses > 0)) and (combat_player_actions_left <= 0))
+*if ((((character_class = "fighter") and (fighter_action_surge_uses > 0)) and (combat_player_actions_left <= 0)) and (not(combat_heroic_surge_used)))
   *set combat_can_action_surge true
+*comment Heroic Surge (2026-12-23): the same extra action for any class, for one Heroic Inspiration point; once a turn, and never on the same turn as Action Surge.
+*temp combat_can_heroic_surge false
+*if (((heroic_inspiration > 0) and (combat_player_actions_left <= 0)) and ((not(combat_heroic_surge_used)) and (not(combat_action_surge_used))))
+  *set combat_can_heroic_surge true
 *comment Shield is a reaction, not an action. It remains available after Ray of Frost or any other action, provided
 *comment the wizard still knows it and has both a spell slot and their reaction. shield_active is excluded because
 *comment the existing cast already lasts until the start of the wizard's next turn.
@@ -6617,6 +6625,20 @@
 *temp cw_slot_any ""
 *if (slot_left_any <= 0)
   *set cw_slot_any "no_slot"
+*comment ONE SLOT ON A SURGED TURN (2026-12-23): once Heroic Surge is used, a turn that has spent a spell slot can spend no other. Cantrips, scrolls and free casts stay open.
+*comment The spells below that work out their own slot reason (Hex, Hunter's Mark, Mage Armor, False Life) read combat_one_slot_closed themselves.
+*temp combat_one_slot_closed ((combat_heroic_surge_used) and (combat_slot_cast_this_turn))
+*if (combat_one_slot_closed)
+  *if (cw_slot_1 = "")
+    *set cw_slot_1 "one_slot"
+  *if (cw_slot_2 = "")
+    *set cw_slot_2 "one_slot"
+  *if (cw_slot_3 = "")
+    *set cw_slot_3 "one_slot"
+  *if (cw_slot_2up = "")
+    *set cw_slot_2up "one_slot"
+  *if (cw_slot_any = "")
+    *set cw_slot_any "one_slot"
 *gosub combat_hadar_check
 *temp combat_why_magic_missile "unowned"
 *temp combat_why_magic_missile_2 "unowned"
@@ -6655,6 +6677,8 @@
         *set cw_hex_slot "no_free_use"
       *else
         *set cw_hex_slot "no_slot"
+    *elseif (combat_one_slot_closed)
+      *set cw_hex_slot "one_slot"
   *temp cw_hex_spec ""
   *if ((not(combat_hex_orphaned)) and (hex_active))
     *set cw_hex_spec "already_active"
@@ -6819,6 +6843,8 @@
         *set cw_hm_slot "no_hm_resource"
       *else
         *set cw_hm_slot "no_favored_use"
+    *elseif ((favored_foe_uses <= 0) and (combat_one_slot_closed))
+      *set cw_hm_slot "one_slot"
   *temp cw_hm_spec ""
   *if (not(combat_hm_orphaned))
     *if ((combat_hm_live) and (favored_foe_target_slot = combat_active_target))
@@ -7025,6 +7051,8 @@
       *set cw_ma_slot "no_slot"
     *elseif ((not(character_class = "warlock")) and (spell_slots_1 <= 0))
       *set cw_ma_slot "no_slot_1"
+    *elseif ((combat_one_slot_closed) and (mage_armor_cost = "slot"))
+      *set cw_ma_slot "one_slot"
   *temp cw_ma_spec ""
   *if ((not(armor_type = "cloth")) or (head_is_armor))
     *set cw_ma_spec "wearing_armor"
@@ -7198,6 +7226,8 @@
         *set cw_fl1_slot "no_slot"
       *elseif ((not(character_class = "warlock")) and (spell_slots_1 <= 0))
         *set cw_fl1_slot "no_slot_1"
+      *elseif (combat_one_slot_closed)
+        *set cw_fl1_slot "one_slot"
     *gosub combat_eval_spell_why "action" cw_fl1_slot false cw_fl_spec true
     *set combat_why_false_life combat_why_res
   *if ((not(inv_fiendish_vigor)) and ((combat_has_pool_2) or (slot_left_2 > 0)))
@@ -7209,6 +7239,8 @@
         *set cw_fl2_slot "no_slot_2"
       *elseif ((not(character_class = "warlock")) and (spell_slots_2 <= 0))
         *set cw_fl2_slot "no_slot_2"
+      *elseif (combat_one_slot_closed)
+        *set cw_fl2_slot "one_slot"
     *gosub combat_eval_spell_why "action" cw_fl2_slot false cw_fl_spec true
     *set combat_why_false_life_2 combat_why_res
     *set combat_cast_at_level 1
@@ -7221,6 +7253,8 @@
         *set cw_fl3_slot "no_slot_3"
       *elseif ((not(character_class = "warlock")) and (spell_slots_3 <= 0))
         *set cw_fl3_slot "no_slot_3"
+      *elseif (combat_one_slot_closed)
+        *set cw_fl3_slot "one_slot"
     *gosub combat_eval_spell_why "action" cw_fl3_slot false cw_fl_spec true
     *set combat_why_false_life_3 combat_why_res
     *set combat_cast_at_level 1
@@ -7437,7 +7471,7 @@
 *comment the same plain moves_left <= 0 check covers it and no separate flag is needed in that *if. Disengage is
 *comment gated on the ACTION budget instead, which keeps the turn alive on its own -- and correctly so, since the
 *comment *if already refuses to auto-end while actions_left > 0.
-*if ((((((combat_player_actions_left <= 0) and (not(combat_can_attack))) and ((combat_player_bonus_left <= 0) or (not(combat_bonus_available)))) and (combat_player_moves_left <= 0)) and (not(combat_can_action_surge))) and (not(combat_can_shield)))
+*if ((((((combat_player_actions_left <= 0) and (not(combat_can_attack))) and ((combat_player_bonus_left <= 0) or (not(combat_bonus_available)))) and (combat_player_moves_left <= 0)) and ((not(combat_can_action_surge)) and (not(combat_can_heroic_surge)))) and (not(combat_can_shield)))
   *set combat_turn_advanced_this_page false
   *comment Ends the player's turn for Blade Ward's duration too, exactly like the End your turn option
   *comment -- running out of things to spend on IS a turn-end, so the ward must not sit un-aged.
@@ -9392,6 +9426,7 @@
   *if (combat_can_action_surge)
     # [b][NO ACTION][/b] [b][Action Surge][/b] Push past your limit and take one more action this turn.
       *gosub_scene character_progression action_surge
+      *set combat_action_surge_used true
       *gosub combat_grant_action
       *comment If the attack was already spent, grant one back too, or the new action could not be used to swing. Granting it while attacks
       *comment are still unspent would push attacks_left over its maximum and make the next swing skip spending the action.
@@ -9400,6 +9435,20 @@
       You set your jaw and call on everything you have left, and the moment stretches, giving you room for one more move.
       *line_break
       [b][⚡ Action Surge: one additional action this turn | ${fighter_action_surge_uses} / ${fighter_action_surge_max} left][/b]
+      *line_break
+      *goto fight_round_hub
+
+  *if (combat_can_heroic_surge)
+    # [b][NO ACTION][/b] [b][Heroic Surge][/b] Carry straight on while they wait for you to tire, and take one more action this turn.
+      *gosub_scene character_progression heroic_surge
+      *set combat_heroic_surge_used true
+      *gosub combat_grant_action
+      *comment The attacks come back on Action Surge's rule, just above.
+      *if (combat_player_attacks_left < combat_player_attacks_max)
+        *gosub combat_grant_attack
+      Everyone here expects you to stop for breath. You carry straight on, and the next move is yours before they have answered the last.
+      *line_break
+      [b][🌟 Heroic Surge: one additional action this turn | Heroic Inspiration ${heroic_inspiration} / ${heroic_inspiration_max}][/b]
       *line_break
       *goto fight_round_hub
 
@@ -15198,6 +15247,10 @@ ${fes_banner}
   *set combat_reckless_active false
   *set shield_armed false
   *set shield_active false
+  *comment Heroic Surge's once-a-turn state (31_combat_engine_state.txt).
+  *set combat_heroic_surge_used false
+  *set combat_action_surge_used false
+  *set combat_slot_cast_this_turn false
   *comment Dodge ends here too (2026-11-15): it was only ever cleared by fight setup and cleanup, so one Dodge gave +5 AC, and no movement, for the rest of the fight.
   *set dodge_active false
   *comment BLEEDING (3.3): the player bleeds at the start of their turn, and may drop from it.
