@@ -1591,7 +1591,7 @@
       out.push("HER USUAL ROUTINE ON THE DAY MENTIONED:\n" + namedSched);
     }
     if (memBlock) {
-      out.push("WHAT " + C.toUpperCase() + " REMEMBERS ABOUT " + PU + " FROM PAST VISITS (these happened on earlier days — treat temporary logistics like travel, meals, or stabling a horse as past events unless repeated today; if the player's name or a personal detail is recorded here, " + C + " now knows it):\n" + memBlock);
+      out.push("WHAT " + C.toUpperCase() + " REMEMBERS ABOUT " + PU + " FROM PAST VISITS (these visits happened on earlier days. What was done or said in them is past, and temporary logistics like travel, meals, or stabling a horse are over unless repeated today. Lasting facts in them still hold now unless this scene or a later memory says they changed: how a place is, a standing problem, who runs what, an injury, a habit, a standing invitation. A lasting fact written in the past tense is still true unless the memory says it ended. Where two memories disagree, the one from the later day holds. If the player's name or a personal detail is recorded here, " + C + " now knows it):\n" + memBlock);
     }
     return out.join("\n\n");
   }
