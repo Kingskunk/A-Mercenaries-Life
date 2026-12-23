@@ -3,7 +3,8 @@
  * rp_memory_test.js -- tests roleplay memory end to end against the real Mempalace server and real models:
  *   1. saves each sample session the way the game does (rp.js commitSessionToMemPalace: same id, transcript, date label,
  *      always OpenRouter, with the --model given), and prints the memory the model wrote and how long it took;
- *   2. checks each planted fact survived into the saved memories (by its words);
+ *   2. checks each planted fact survived into the saved memories (by its words), and, where the sample lists "not" words,
+ *      that it was not put in the past tense or left in its old state;
  *   3. checks two sessions on one day kept two files, and that loading an earlier save hides the later memory;
  *   4. builds the narrator prompt the game would send later (rp.js buildSystemPrompt, then buildTurnContext with the fetched memories) and asks
  *      the sample's questions, printing each reply and whether it used the memory.
@@ -124,7 +125,7 @@ async function wipe() {
     const transcript = sess.turns.map(([role, text]) => (role === "user" ? "Player: " : "Scene: ") + text).join("\n\n");
     const memId = "msg_" + Math.max(1, RP.memoryOrder(s)) + "_day" + (Number(s.campaign_day) || 1) + "_" + String(cfg.id || "rp").replace(/[^A-Za-z0-9_]/g, "");
     const body = {
-      thread_id: threadId, id: memId, text: RP.memoryTranscript(transcript), distill: true,
+      thread_id: threadId, id: memId, text: RP.memoryTranscript(transcript), distill: true, memory_rules: RP.MEMORY_WRITER_RULES,
       npc_name: evalField(cfg.npcName, s) || "the companion", location: evalField(cfg.title, s) || "the scene",
       date_label: RP.formatMemoryDateLabel(s), mode: "openrouter", model: narratorModel, timeout: 120,
       player_name: RP.companionKnowsName(cfg, s) ? String(s.name || "") : ""
@@ -148,9 +149,13 @@ async function wipe() {
   hr("facts kept in the saved memories");
   const allText = saved.join(" ");
   (sample.facts || []).forEach((f) => {
-    const hit = f.words.some((w) => has(allText, w));
-    if (!hit) failures++;
-    console.log((hit ? "  kept    " : "  LOST    ") + f.fact);
+    // "in": look only in one saved memory, by its place in "sessions" (0 is the first) or "last". "not": words that must not
+    // appear in that text, such as a standing fact put in the past tense ("squeaked") or the old state of a changed fact.
+    const text = f.in === undefined ? allText : (saved[f.in === "last" ? saved.length - 1 : f.in] || "");
+    const hit = f.words.some((w) => has(text, w));
+    const bad = (f.not || []).filter((w) => has(text, w));
+    if (!hit || bad.length) failures++;
+    console.log((!hit ? "  LOST    " : bad.length ? "  WRONG   " : "  kept    ") + f.fact + (bad.length ? "   <- found: " + bad.join(", ") : ""));
   });
 
   // 3. Files and the rewind guard.
