@@ -532,7 +532,7 @@
         if (truthy(s.oc_lf_asked_village)) out.push("Villagers who work in the villas earn well in summer and nothing in winter. The villas pay double for bread without asking, so double is what everyone pays.");
         return out;
       },
-      see: ["western_vale", "house_gault", "caldby", "millstow", "honora_lisle", "garrick_tench", "tilda_oatcroft", "marta_berrin"]
+      see: ["western_vale", "house_gault", "caldby", "millstow", "honora_lisle", "garrick_tench", "tilda_oatcroft", "marta_berrin", "constance_amory"]
     },
 
     {
@@ -615,6 +615,98 @@
         return out;
       },
       see: ["oatcroft", "house_gault"]
+    },
+
+    // The Empty Chair (dunmow/oatcroft/the_empty_chair.txt): the people at Lady Constance's table.
+    {
+      id: "constance_amory", category: "people", title: "Lady Constance Amory",
+      sub: "Owner of the fourth villa at Oatcroft",
+      role: "Noblewoman (Oatcroft)",
+      tags: ["Oatcroft"],
+      aliases: ["Constance", "Amory", "fourth villa"],
+      link: ["Lady Constance Amory", "Lady Constance"],
+      unlock: "met_constance_amory",
+      body: function (s) {
+        var out = ["The owner of the fourth villa along the lakefront at [[oatcroft|Oatcroft]]. She has never sat down to dinner with thirteen at the table since the night her husband was lost on the lake, nineteen years ago. When Honora Lisle had to sell her father's pictures, Lady Constance was the only neighbor who came to call."];
+        if (truthy(s.met_jessamy_lorimer)) out.push("A small, very upright old human woman with white hair pinned up with combs, and grey, clouded eyes. She was born in the house, and she sang in all the great houses of the Vale when she was twenty. She can steady every candle in a room with a turn of her wrist.");
+        if (s.oc_ec_ending === "read_out") out.push("She has been losing her sight for two years and hid it from everybody. Her nephew tried to have her sign the house away, and told her that the paper was for the roof. You read it out in front of the whole table, and she tore it up. There's a chair for you at her table in spring, summer and autumn, at dusk.");
+        if (s.oc_ec_ending === "owned_up") out.push("Her nephew tried to have her sign the house away, and told her that the paper was for the roof. You made him tell her the truth himself, and they burned the paper together. There's a chair for you at her table in spring, summer and autumn, at dusk.");
+        if (s.oc_ec_ending === "wrong_name") out.push("She signed the house away without knowing it. You signed as Felix Drury, so the paper was worthless, and she still knows nothing about it. There's a chair for Master Drury at her table in spring, summer and autumn, at dusk.");
+        if ((s.oc_ec_ending === "lost" || s.oc_ec_ending === "sold") && truthy(s.oc_ec_honora_told)) out.push("She has lost the house, and lives in two rooms over a shop in Dunmow. She tells people that it's only until the roof is finished.");
+        return out;
+      },
+      see: ["oatcroft", "wilmot_oatcroft", "peregrine_amory", "rosalind_harcourt", "jessamy_lorimer", "honora_lisle"]
+    },
+
+    {
+      id: "wilmot_oatcroft", category: "people", title: "Wilmot",
+      sub: "Steward to Lady Constance Amory",
+      role: "Steward (Oatcroft)",
+      tags: ["Oatcroft"],
+      aliases: ["Wilmot", "steward"],
+      link: ["Wilmot"],
+      unlock: "met_wilmot",
+      body: function (s) {
+        var out = ["Steward to [[constance_amory|Lady Constance Amory]] at [[oatcroft|Oatcroft]], a thin human man close to sixty with light brown skin and a long, mournful face. When a guest dropped out of a dinner for fourteen, he went looking for somebody to take the empty chair."];
+        if (s.oc_ec_prep === "lady" || s.oc_ec_ending === "wrong_name") out.push("He has worked for her for twenty-six years.");
+        if (truthy(s.oc_ec_told_debt)) out.push("He writes all of her letters now, and she only signs them.");
+        if ((s.oc_ec_ending === "lost" || s.oc_ec_ending === "sold") && truthy(s.oc_ec_honora_told)) out.push("He lost his place when she lost the house.");
+        return out;
+      },
+      see: ["oatcroft", "constance_amory"]
+    },
+
+    {
+      id: "peregrine_amory", category: "people", title: "Peregrine Amory",
+      sub: "Lady Constance's nephew",
+      role: "Nobleman (Oatcroft)",
+      tags: ["Oatcroft"],
+      aliases: ["Peregrine", "Amory"],
+      link: ["Peregrine Amory", "Peregrine"],
+      unlock: "met_peregrine_amory",
+      body: function (s) {
+        var out = ["The nephew of [[constance_amory|Lady Constance Amory]], and all the family she's got."];
+        if (truthy(s.met_jessamy_lorimer)) out.push("A human man of about thirty with fair skin, sandy hair and a round, friendly face. He greeted you as his old friend Felix Drury, and he had never met Felix Drury in his life.");
+        if (truthy(s.oc_ec_told_debt)) out.push("He tried to borrow two hundred crowns from Lady Harcourt, and half of Dunmow has refused him. He went to [[jessamy_lorimer|Jessamy Lorimer]] instead.");
+        if (s.oc_ec_ending === "owned_up") out.push("He owed six hundred crowns, mostly from cards. He told his aunt the truth himself, sold his horses, his boat and his house, and came to live with her at Oatcroft.");
+        return out;
+      },
+      see: ["oatcroft", "constance_amory", "jessamy_lorimer"]
+    },
+
+    {
+      id: "rosalind_harcourt", category: "people", title: "Lady Rosalind Harcourt",
+      sub: "Lady Constance's neighbor at Oatcroft",
+      role: "Noblewoman (Oatcroft)",
+      tags: ["Oatcroft"],
+      aliases: ["Rosalind", "Harcourt", "Lady Harcourt"],
+      link: ["Lady Harcourt"],
+      unlock: "met_rosalind_harcourt",
+      body: function (s) {
+        var out = ["She has the villa next door to [[constance_amory|Lady Constance Amory]] at [[oatcroft|Oatcroft]], and she asks a lot of questions."];
+        if (truthy(s.met_jessamy_lorimer)) out.push("A human woman of sixty or so with dark brown skin, a heavy silver braid and a ring on nearly every finger.");
+        if (truthy(s.oc_ec_told_debt)) out.push("Lady Constance used to write to her every week. Now she talks about her garden whenever Lady Harcourt asks what's wrong.");
+        if (s.oc_ec_ending === "read_out") out.push("She read the paper out to her friend by the light of one of her rings, twice. She goes over in the mornings to read her the letters.");
+        return out;
+      },
+      see: ["oatcroft", "constance_amory"]
+    },
+
+    {
+      id: "jessamy_lorimer", category: "people", title: "Jessamy Lorimer",
+      sub: "Moneylender",
+      role: "Moneylender",
+      tags: ["Oatcroft", "Dunmow"],
+      aliases: ["Jessamy", "Lorimer", "moneylender"],
+      link: ["Jessamy Lorimer", "Jessamy"],
+      unlock: "met_jessamy_lorimer",
+      body: function (s) {
+        var out = ["A half-elf woman of about forty with brown skin, green eyes and black hair cut level with her jaw. She paid Felix Drury three gold crowns to witness a paper at [[constance_amory|Lady Constance Amory's]] dinner. She says that one false name makes a whole paper worthless."];
+        if (truthy(s.oc_ec_told_debt)) out.push("She lends money to people that nobody else will lend to, and [[peregrine_amory|Peregrine Amory]] is one of them.");
+        if (s.oc_ec_ending === "read_out" || s.oc_ec_ending === "owned_up") out.push("He owes her six hundred crowns. She meant to be paid with his aunt's house.");
+        return out;
+      },
+      see: ["oatcroft", "peregrine_amory"]
     },
 
     {

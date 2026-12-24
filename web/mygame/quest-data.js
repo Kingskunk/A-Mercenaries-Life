@@ -1232,6 +1232,26 @@
       active: function (s) { return Number(s.sp_home_day) > 0 && !(Number(s.sp_research_day) > 0); }
     },
     {
+      // The Empty Chair (dunmow/oatcroft/the_empty_chair.txt): Wilmot at the Blue Heron in Oatcroft. Listed while he waits for an answer, and through the one evening.
+      id: "empty_chair", title: "The Empty Chair",
+      giver: "Wilmot, steward to Lady Constance Amory",
+      place: function (s) { return Number(s.oc_ec_stage) === 1 ? "Oatcroft · the Blue Heron" : "Oatcroft · the Amory villa"; },
+      goal: function (s) {
+        if (Number(s.oc_ec_stage) === 1) return "Wilmot needs a fourteenth guest at Lady Constance Amory's table. Give him an answer at the Blue Heron before dusk.";
+        return "Sit at Lady Constance's table as Felix Drury, a timber buyer from Dunmow, until the evening is over.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (Number(s.oc_ec_stage) === 1) return c;
+        if (truthy(s.met_jessamy_lorimer)) c.push("Jessamy Lorimer is paying Felix Drury three gold crowns to witness a paper after dessert. One false name makes the whole paper worthless.");
+        if (truthy(s.oc_ec_told_debt)) c.push("Peregrine owes money to Jessamy, who lends to people that nobody else will lend to.");
+        if (truthy(s.oc_ec_told_roof)) c.push("Lady Constance thinks that the paper is to get the roof mended. Peregrine read it to her.");
+        if (truthy(s.oc_ec_knows_paper)) c.push("The paper gives the house and everything in it to Peregrine, from today.");
+        return c;
+      },
+      active: function (s) { return Number(s.oc_ec_stage) === 2 || (Number(s.oc_ec_stage) === 1 && s.oc_ec_offer === "think"); }
+    },
+    {
       // Show of Hands (timbermouth/barleycross/show_of_hands.txt): Wenna Hart's notice in Barleycross. One contained day, from the yes to the vote.
       id: "show_of_hands", title: "Show of Hands",
       giver: "Wenna Hart, the Gathering Hall", place: "Barleycross",

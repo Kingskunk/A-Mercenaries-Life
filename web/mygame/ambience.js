@@ -256,6 +256,7 @@
     generic_village_inn_room: "village_room",
     generic_coaching_inn: "tavern",
     oatcroft_blue_heron: "tavern",
+    oatcroft_amory_dining_room: "private_supper", oatcroft_amory_study: "private_supper", oatcroft_amory_hall: "private_supper", oatcroft_amory_kitchen_room: "lodgings",   // The Empty Chair: the rooms of the fourth villa
     generic_coaching_inn_room: "village_room",
     dredge_ede_room: "lodgings", dredge_anneth_rooms: "lodgings", dredge_lyra_loft: "lodgings",   // Three Crowns
     generic_quiet_lodgings: "lodgings",

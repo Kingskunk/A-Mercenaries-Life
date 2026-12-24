@@ -496,6 +496,8 @@ Preset loaded successfully for [b]${name}[/b] (${race_title} ${class_title}, ${s
     *goto dev_menu_quests
   # 🧪 Systems tests 
     *goto dev_menu_systems
+  # 🌦️ Weather viewer -- every weather, time of day and place, one click each
+    *goto dev_weather_viewer
   # 🛒 Dev Store -- every item in the game, free
     *set dev_store_back "select"
     *goto dev_store
@@ -503,6 +505,129 @@ Preset loaded successfully for [b]${name}[/b] (${race_title} ${class_title}, ${s
     *goto dev_customize_appearance
   # 🔄 Change character preset
     *goto dev_jump_menu
+
+*comment The weather viewer (2026-12-24): every weather, hour and place over the real backdrop, with its sound. It sets the live weather only while it is open and puts the save's own weather and clock back on the way out.
+*comment dev_wx_pic names the picture: it is the one thing that lets a dev_hub page wear a backdrop (scenery.js placeNames), so it must be "" everywhere else.
+*label dev_weather_viewer
+*comment dev_wx_pic is still "" only the first time through, so redrawing the page cannot save the viewer's own clock over the real one.
+*if (dev_wx_pic = "")
+  *set dev_wx_hour clock_hour
+  *set dev_wx_minute clock_minute
+  *set dev_wx_time clock_time
+  *set dev_wx_period time_period
+*temp wv_step ""
+*temp wv_page 0
+*temp wv_weather 4
+*temp wv_hour 1
+*temp wv_place 1
+*label dev_weather_page
+*comment One step a page: a redraw of the same page must not step again.
+*if (wv_page != page_id)
+  *set wv_page page_id
+  *if (wv_step = "weather")
+    *set wv_weather + 1
+    *if (wv_weather > 8)
+      *set wv_weather 1
+  *if (wv_step = "hour")
+    *set wv_hour + 1
+    *if (wv_hour > 4)
+      *set wv_hour 1
+  *if (wv_step = "place")
+    *set wv_place + 1
+    *if (wv_place > 7)
+      *set wv_place 1
+*temp wv_next ""
+*temp wv_place_name ""
+*if (wv_weather = 1)
+  *set weather "Clear"
+  *set wv_next "Overcast"
+*elseif (wv_weather = 2)
+  *set weather "Overcast"
+  *set wv_next "Fog"
+*elseif (wv_weather = 3)
+  *set weather "Fog"
+  *set wv_next "Rain"
+*elseif (wv_weather = 4)
+  *set weather "Rain"
+  *set wv_next "Storm"
+*elseif (wv_weather = 5)
+  *set weather "Storm"
+  *set wv_next "Sleet"
+*elseif (wv_weather = 6)
+  *set weather "Sleet"
+  *set wv_next "Snow"
+*elseif (wv_weather = 7)
+  *set weather "Snow"
+  *set wv_next "Blizzard"
+*elseif (wv_weather = 8)
+  *set weather "Blizzard"
+  *set wv_next "Clear"
+*if (wv_place = 1)
+  *set dev_wx_pic "oatcroft_lakefront"
+  *set wv_place_name "Oatcroft lakefront"
+*elseif (wv_place = 2)
+  *set dev_wx_pic "western_vale_road"
+  *set wv_place_name "Western Vale road"
+*elseif (wv_place = 3)
+  *set dev_wx_pic "forest"
+  *set wv_place_name "Forest"
+*elseif (wv_place = 4)
+  *set dev_wx_pic "harwick"
+  *set wv_place_name "Harwick"
+*elseif (wv_place = 5)
+  *set dev_wx_pic "port_valen_river_gate"
+  *set wv_place_name "Port Valen River Gate"
+*elseif (wv_place = 6)
+  *set dev_wx_pic "heather_moors"
+  *set wv_place_name "Heather Moors"
+*elseif (wv_place = 7)
+  *set dev_wx_pic "oatcroft_blue_heron"
+  *set wv_place_name "The Blue Heron, indoors (no weather)"
+*if (wv_hour = 1)
+  *set clock_hour 12
+  *set clock_time "12:00"
+  *set time_period "Midday"
+*elseif (wv_hour = 2)
+  *set clock_hour 19
+  *set clock_time "19:00"
+  *set time_period "Dusk"
+*elseif (wv_hour = 3)
+  *set clock_hour 23
+  *set clock_time "23:00"
+  *set time_period "Night"
+*elseif (wv_hour = 4)
+  *set clock_hour 6
+  *set clock_time "06:00"
+  *set time_period "Pre-Dawn"
+*set clock_minute 0
+*gosub_scene calendar weather_flags_basic
+*gosub_scene calendar wx_street_life
+[b]🛠️ DEVELOPER TESTING: WEATHER[/b]
+*line_break
+[b]${weather}[/b], ${time_period}. ${wv_place_name}.
+
+Press H to hide the interface, and H again to bring it back.
+
+*choice
+  # 🌦️ Next weather: ${wv_next}
+    *set wv_step "weather"
+    *goto dev_weather_page
+  # 🕓 Next time of day
+    *set wv_step "hour"
+    *goto dev_weather_page
+  # 🏞️ Next place
+    *set wv_step "place"
+    *goto dev_weather_page
+  # ← Back to the categories
+    *set dev_wx_pic ""
+    *set clock_hour dev_wx_hour
+    *set clock_minute dev_wx_minute
+    *set clock_time dev_wx_time
+    *set time_period dev_wx_period
+    *gosub_scene calendar weather_now
+    *gosub_scene calendar weather_flags_basic
+    *gosub_scene calendar wx_street_life
+    *goto dev_scene_select
 
 *label dev_customize_appearance
 [b]🛠️ DEVELOPER TESTING: CUSTOMIZE APPEARANCE[/b]
@@ -996,6 +1121,8 @@ Jump into a quest:
     *goto dev_start_show_of_hands
   # 📜 Any Questions (Barleycross) -- the bench, after Show of Hands (turned)
     *goto dev_start_any_questions
+  # 🍽 The Empty Chair (Oatcroft) -- the Blue Heron, Midday in autumn, Honora already met
+    *goto dev_start_empty_chair
   # 🧿 Marlow's Amulet (Timbermouth) -- the store counter, amulet in the pack
     *gosub dev_town_morning
     *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter
@@ -1164,6 +1291,26 @@ Jump into a quest:
 *set bc_sh_day (campaign_day - 8)
 *gosub_scene calendar update_hub_condition
 *goto_scene timbermouth/barleycross/green bc_hall
+
+*comment The starting state for The Empty Chair: a clear Midday in autumn at the Blue Heron, with Honora Lisle already met.
+*label dev_start_empty_chair
+*gosub dev_town_morning
+*gosub_scene dunmow/oatcroft/the_empty_chair dev_reset_empty_chair
+*set current_district "oatcroft"
+*set ow_pos "oc"
+*set wx_zone "vale"
+*set oc_seen true
+*set oc_arrival_seen true
+*set oc_lakefront_seen true
+*set oc_bh_seen true
+*set met_honora true
+*set current_season "Autumn"
+*set clock_hour 12
+*set clock_minute 0
+*set clock_time "12:00"
+*set time_period "Midday"
+*gosub_scene calendar update_hub_condition
+*goto_scene dunmow/oatcroft/blue_heron oc_bh
 
 *comment The starting state for Sound Ash: a clear Morning in Timbermouth, with Ressa Hale and Edda Roan already met.
 *label dev_start_sound_ash

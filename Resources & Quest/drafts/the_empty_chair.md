@@ -1,6 +1,6 @@
 # The Empty Chair: playable draft
 
-Step 4 of `prompts/quest_design_prompt.md`. Outline: `quests/the_empty_chair.md`. Board: `boards/the_empty_chair.json`. Nothing here is in the game yet.
+Step 4 of `prompts/quest_design_prompt.md`. Outline: `quests/the_empty_chair.md`. Board: `boards/the_empty_chair.json`. Built on 2026-12-24 from this text: the live scene is `dunmow/oatcroft/the_empty_chair.txt`.
 
 ## How to play it
 

@@ -1,6 +1,6 @@
 # The Empty Chair: outline
 
-Step 2 of `prompts/quest_design_prompt.md`. The story board is `boards/the_empty_chair.json`. The playable draft is `drafts/the_empty_chair.md`. Nothing is built yet.
+Step 2 of `prompts/quest_design_prompt.md`. The story board is `boards/the_empty_chair.json`. The playable draft is `drafts/the_empty_chair.md`. Built on 2026-12-24 in `web/mygame/scenes/dunmow/oatcroft/the_empty_chair.txt`, with its variables in `startup_parts/97_oatcroft_empty_chair.txt`.
 
 ## What it's about
 
@@ -203,7 +203,7 @@ If he knows what the paper is, he gets one chance to say so, at DC 16. Otherwise
 
 ### A. The house stays hers: `read_out`
 
-The candles sink almost to nothing. She asks him to read it again, slowly. Then:
+The candles sink almost to nothing. She asks Lady Harcourt to read it to her, twice, by the light of one of her rings. Then:
 
 > "Sit down, Peregrine. If you leave, we'll be thirteen."
 

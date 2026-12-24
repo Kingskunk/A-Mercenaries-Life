@@ -24,6 +24,10 @@
 *gosub lf_sky
 *gosub lf_villas
 *gosub lf_street
+*gosub_scene dunmow/oatcroft/the_empty_chair ec_after_check
+
+*if (oc_ec_lf_live)
+  *gosub_scene dunmow/oatcroft/the_empty_chair ec_lakefront_after
 
 *goto oc_lf_menu
 
@@ -43,6 +47,10 @@
   *gosub lf_street
   *goto oc_lf_menu
 You go out between the columns, under the painted bird. The gravel walk runs along the shore in front of you.
+*gosub_scene dunmow/oatcroft/the_empty_chair ec_after_check
+
+*if (oc_ec_lf_live)
+  *gosub_scene dunmow/oatcroft/the_empty_chair ec_lakefront_after
 
 *label oc_lf_menu
 *temp lf_key (current_season & calendar_year)
@@ -57,7 +65,12 @@ You go out between the columns, under the painted bird. The gravel walk runs alo
 *set fresh_water_page page_id
 *set fish_ok_page page_id
 *set fish_here "lake"
+*comment The fourteenth chair (The Empty Chair): Dusk, once each spring, summer and autumn.
+*gosub_scene dunmow/oatcroft/the_empty_chair ec_after_check
 *choice
+  *if (oc_ec_chair_live)
+    # Go to dinner at Lady Constance's villa. [~2 hours]@{show_stat_hints  [+1 CON, +1 CHA for 4h]|}
+      *goto_scene dunmow/oatcroft/the_empty_chair ec_chair
   *if ((lf_fair) and (lf_talk_left))
     # Talk to the old woman mending nets on the landing.
       *goto oc_lf_talk

@@ -1,0 +1,1960 @@
+*comment ====================================================================================
+*comment THE EMPTY CHAIR (Oatcroft, any level, no fight): a dinner for fourteen at the Amory villa, and a paper that isn't about the roof.
+*comment Draft (approved, the prose is copied from it): Resources & Quest/drafts/the_empty_chair.md; outline quests/the_empty_chair.md; board boards/the_empty_chair.json. State: startup_parts/97_oatcroft_empty_chair.txt.
+*comment Lady Constance Amory is nearly blind and hides it. Her nephew Peregrine owes 600 crowns to Jessamy Lorimer, and the paper he calls the roof paper gives him the house. The player sits in for the second witness.
+*comment
+*comment Live hooks (each calls ec_check or ec_after_check first):
+*comment   - blue_heron.txt: the start, walking in at Midday or Afternoon once Honora is known, never in winter; the offer on the menu until Dusk that day; Honora's line a week later
+*comment   - lakefront.txt: the changed line a week later, and the fourteenth chair at Dusk, once each spring, summer and autumn
+*comment   - character_progression.txt: count_finished_empty_chair
+*comment One contained evening from ec_accept to the end: 18:00 at the walk, 20:00 when dinner is cleared, 21:00 or later at the door.
+*comment Backdrops (scenery_subplace): the Blue Heron by default, oatcroft_lakefront, oatcroft_amory_kitchen_room (where he washes and changes), oatcroft_amory_dining_room, oatcroft_amory_study, oatcroft_amory_hall. The study picture has the folder on the desk, so it is not used while Peregrine is holding it.
+*comment ====================================================================================
+
+*comment Works out the *_live flags for the inn, and closes the quest once Dusk has passed on the day it was heard.
+*label ec_check
+*set oc_ec_live false
+*set oc_ec_back false
+*set oc_ec_offer_live false
+*set oc_ec_shut_now false
+*comment Never on the page where Honora introduces herself: redrawing it would start the quest on the first visit.
+*if (oc_ec_stage = 0)
+  *if (((met_honora) and (not(oc_ec_met_page = page_id))) and (not(current_season = "Winter")))
+    *if ((time_period = "Midday") or (time_period = "Afternoon"))
+      *set oc_ec_live true
+  *return
+*comment The page that closed it shows its line again when the page is redrawn.
+*if ((oc_ec_stage = 9) and (oc_ec_shut_page = page_id))
+  *set oc_ec_shut_now true
+*if (not(oc_ec_stage = 1))
+  *return
+*if ((campaign_day > oc_ec_day) or (clock_hour >= 18))
+  *if (campaign_day = oc_ec_day)
+    *set oc_ec_shut_now true
+    *set oc_ec_shut_page page_id
+  *set oc_ec_stage 9
+  *return
+*if (oc_ec_hook_page = page_id)
+  *set oc_ec_live true
+*elseif (oc_ec_offer = "left")
+  *set oc_ec_back true
+*else
+  *set oc_ec_offer_live true
+*return
+
+*comment A week after the dinner, never in winter: the villas are shut, so both lines wait for spring. The fourteenth chair skips the season the quest was played in.
+*comment A line stays live on the page that first showed it, so it is still there when the page is redrawn.
+*label ec_after_check
+*set oc_ec_lf_live false
+*set oc_ec_honora_live false
+*set oc_ec_chair_live false
+*if ((not(oc_ec_stage = 3)) or (current_season = "Winter"))
+  *return
+*if (campaign_day >= (oc_ec_done_day + 7))
+  *if ((not(oc_ec_honora_told)) or (oc_ec_honora_page = page_id))
+    *set oc_ec_honora_live true
+  *if (((not(oc_ec_lf_told)) or (oc_ec_lf_page = page_id)) and (not(weather_visibility = "poor")))
+    *if (oc_ec_ending = "wrong_name")
+      *if ((time_period = "Dusk") or (time_period = "Night"))
+        *set oc_ec_lf_live true
+    *elseif (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+      *set oc_ec_lf_live true
+*if ((oc_ec_won) and (time_period = "Dusk"))
+  *if (not(oc_ec_chair_key = (current_season & calendar_year)))
+    *set oc_ec_chair_live true
+*return
+
+*comment The weather in one word for this scene's own lines.
+*label ec_wx
+*set oc_ec_sky "grey"
+*if (weather = "Clear")
+  *set oc_ec_sky "clear"
+*if (weather = "Fog")
+  *set oc_ec_sky "fog"
+*if (weather_wet)
+  *set oc_ec_sky "rain"
+*if ((weather = "Snow") or (weather = "Sleet"))
+  *set oc_ec_sky "snow"
+*if (weather_severity >= 3)
+  *set oc_ec_sky "storm"
+*return
+
+*comment replay-ok: both counts start from 0 and are rebuilt from flags on every call.
+*label ec_count
+*set oc_ec_doubt 0
+*if (oc_ec_oak_bad)
+  *set oc_ec_doubt (oc_ec_doubt + 1)
+*if (oc_ec_study_bad)
+  *set oc_ec_doubt (oc_ec_doubt + 1)
+*if (oc_ec_jess_bad)
+  *set oc_ec_doubt (oc_ec_doubt + 1)
+*set oc_ec_breaks 0
+*if (oc_ec_did_study)
+  *set oc_ec_breaks (oc_ec_breaks + 1)
+*if (oc_ec_did_jess)
+  *set oc_ec_breaks (oc_ec_breaks + 1)
+*if (oc_ec_did_harcourt)
+  *set oc_ec_breaks (oc_ec_breaks + 1)
+*if ((oc_ec_did_lady) and (not(oc_ec_prep = "lady")))
+  *set oc_ec_breaks (oc_ec_breaks + 1)
+*return
+
+*comment Moves the clock to a minute of the day, or five minutes on if it's already past it.
+*label ec_clock_to
+*params ect_target ect_id
+*temp ect_minutes (ect_target - ((clock_hour * 60) + clock_minute))
+*if (ect_minutes < 5)
+  *set ect_minutes 5
+*set minutes_to_pass ect_minutes
+*set time_advance_call_id ect_id
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+*return
+
+*comment The evening's money, all at once at the door, in copper.
+*label ec_pay
+*params ecp_copper
+*if (not(oc_ec_paid))
+  *set oc_ec_paid true
+  *set currency_add_amount ecp_copper
+  *gosub_scene economy currency_add
+*return
+
+*label ec_done
+*if (not(oc_ec_stage = 3))
+  *set oc_ec_stage 3
+  *set oc_ec_done_day campaign_day
+  *set oc_ec_chair_key (current_season & calendar_year)
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE HOOK: the foot of the stairs at the Blue Heron
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ec_hook
+*set scenery_subplace ""
+*set oc_ec_stage 1
+*set oc_ec_hook_page page_id
+*set oc_ec_day campaign_day
+*set oc_ec_offer "left"
+[b]◈ THE BLUE HERON[/b]
+*line_break
+Honora Lisle is standing at the foot of the stairs with a man you haven't seen before. He's close to sixty, a thin man in a plain dark coat, with light brown skin and a long, mournful face, and he's turning his hat round and round in his hands. He's trying to talk quietly. The stone floor carries every word to you anyway.
+
+"I laid the table for fourteen, Mistress Lisle. Now one of them's sent a note to say that he isn't coming, and that leaves thirteen." The hat goes round again. "I need one more man. All he has to do is sit down and eat."
+
+"Couldn't you use one of the footmen, Wilmot?"
+
+"She'd know his voice."
+
+"Then I'm sorry for your trouble," says Honora. "But I won't ask a guest of mine to sit at a lady's table under another man's name."
+
+"No," he says. "No, of course." He stays where he is, looking at the floor.
+
+*goto ec_hook_menu
+
+*comment The same afternoon, walking in again after leaving them to it.
+*label ec_hook_again
+*set scenery_subplace ""
+[b]◈ THE BLUE HERON[/b]
+*line_break
+Wilmot is back at the foot of the stairs with his hat in his hands. Honora Lisle is shaking her head.
+
+"I've asked everybody I can think of, Mistress Lisle," he says. "I still need one more man. All he has to do is sit down and eat."
+
+*label ec_hook_menu
+*choice
+  # "What's for dinner?"
+    *goto ec_hook_dinner
+  # "I could be somebody else for an evening. What does it pay?"
+    *goto ec_hook_pay
+  # Leave them to it.
+    You leave them to it. After a while Wilmot puts his hat on and goes out, walking fast.
+
+    *goto_scene dunmow/oatcroft/blue_heron oc_bh_menu
+
+*label ec_hook_dinner
+"What's for dinner?" you ask.
+
+They both turn round.
+
+*if (current_season = "Autumn")
+  "Roast boar," says Wilmot. "With pears."
+*elseif (current_season = "Summer")
+  "Cold trout," says Wilmot. "With cucumber."
+*else
+  "Perch," says Wilmot. "In butter."
+
+"Then you can stop looking. I've been sitting down and eating for years."
+
+*goto ec_hook_meet
+
+*label ec_hook_pay
+*set oc_ec_asked_pay true
+"I could be somebody else for an evening," you say. "What does it pay?"
+
+They both turn round.
+
+"Five silver marks," says Wilmot. "And the dinner."
+
+"That's most of a week's wages, just for eating."
+
+"I've already been to six houses, sir."
+
+*goto ec_hook_meet
+
+*label ec_hook_meet
+*set met_wilmot true
+*set met_constance_amory true
+Honora looks from him to you, and she doesn't look happy about it. "This is ${name}," she tells him. "What he does with his evening is up to him. ${name}, this is Wilmot. He is steward to Lady Constance Amory, at the fourth house along."
+
+Wilmot gives you a small bow. "It'd only be the one evening, sir."
+
+*label ec_ask
+*choice
+  *if (not(oc_ec_asked_thirteen))
+    # "What's wrong with thirteen?"
+      *set oc_ec_asked_thirteen true
+      "What's wrong with thirteen?" you ask. "There'd be more for everybody."
+
+      Wilmot's face stays just as it was. "There were thirteen at the table the night her husband died, sir. He took a boat out after dinner, the way he often did. They found it the next morning on the far shore, with nobody in it."
+
+      You wish that you'd asked it differently. "How long ago was that?"
+
+      "Nineteen years. She's never sat down with thirteen since. Last summer somebody was taken ill on the day, and she sent the rest of them home after the soup."
+
+      "I'm sorry," you say. "I think I'd count the chairs, too."
+
+      *goto ec_ask
+  *if (not(oc_ec_asked_name))
+    # "Why can't I go as myself?"
+      *set oc_ec_asked_name true
+      "Why can't I go as myself?" you ask. "I'm much better at that."
+
+      "I read her the guest list this morning, sir, and she remembers every name. If there's a new one at the table, she'll know that somebody stayed away." Wilmot lowers his voice. "She'd mind that as much as the empty chair."
+
+      *goto ec_ask
+  *if (not(oc_ec_asked_pay))
+    # "What does it pay?"
+      *set oc_ec_asked_pay true
+      "What does it pay?" you ask. "Apart from the dinner."
+
+      "Five silver marks, sir."
+
+      "That's a lot of money for a man to eat his dinner."
+
+      "I've already been to six houses," says Wilmot.
+
+      *goto ec_ask
+  # "I'll do it."
+    *goto ec_accept
+  # "Let me think about it."
+    *goto ec_think
+  # "Sorry. You'll have to find somebody else."
+    *goto ec_no
+
+*comment Wilmot waits in the big room until Dusk. The two answers are on the inn's own menu (blue_heron.txt).
+*label ec_think
+*set oc_ec_offer "think"
+"Let me think about it," you say.
+
+"Of course, sir. We sit down at dusk." Wilmot looks at the window to see how much of the day is left.
+
+*goto_scene dunmow/oatcroft/blue_heron oc_bh_menu
+
+*label ec_no
+*set oc_ec_stage 9
+*set oc_ec_offer "refused"
+"Sorry," you say. "You'll have to find somebody else."
+
+"I'll try next door," says Wilmot. He thanks you for your time, and he thanks Honora, and then he hurries out.
+
+*goto_scene dunmow/oatcroft/blue_heron oc_bh_menu
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE WALK AND THE GREEN COAT
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ec_accept
+*set scenery_subplace ""
+*set oc_ec_stage 2
+*set oc_ec_offer "yes"
+"I'll do it," you say. "But if there's a second helping going, I want it."
+
+Wilmot shuts his eyes for a moment. "Thank you, sir. You can have mine."
+
+"I can't approve of this," says Honora. "But when I had to sell the pictures, Lady Constance came to call on me that same week. Nobody else on the row did. Please be kind to her."
+
+"I'll be on my best behavior," you tell her.
+
+"Thank you," says Honora. She seems to believe you.
+
+*label ec_ready
+*page_break Walk along the lakefront with Wilmot at dusk…
+
+*label ec_walk
+*set scenery_subplace "oatcroft_lakefront"
+*gosub ec_clock_to 1080 "oc_ec_walk"
+*gosub ec_wx
+*set met_peregrine_amory true
+*set met_rosalind_harcourt true
+[b]◈ THE LAKEFRONT[/b]
+*line_break
+*if (oc_ec_sky = "clear")
+  The light is going, and the lake has turned the color of copper.
+*elseif (oc_ec_sky = "grey")
+  The light is going, and the lake is the same grey as the sky.
+*elseif (oc_ec_sky = "fog")
+  Fog has come in off the lake. Wilmot walks close to the railings and counts the gates under his breath.
+*elseif (oc_ec_sky = "rain")
+  Rain hisses down on the lake and runs off the villa roofs. Wilmot walks fast, with his collar turned up.
+*elseif (oc_ec_sky = "snow")
+  Wet snow is falling into the lake. Wilmot walks fast, with his collar turned up.
+*else
+  The wind is throwing the lake halfway up the lawns. Wilmot holds his hat on with both hands, and he has to shout.
+
+*if ((current_season = "Autumn") and (not(oc_ec_sky = "fog")))
+  Half the villas are already shuttered for the year, and there are trunks piled on the steps of the others.
+
+*comment The ground remembers: the same line as lakefront.txt.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  The lake is high, and water stands on the lower lawns.
+
+"You're Felix Drury, of Dunmow," he tells you. "You buy timber, and you're a friend of Master Peregrine's. That's her nephew, Peregrine Amory. He put you on the list himself."
+
+"Won't he notice that I'm not his friend?"
+
+"I'll have a quiet word with him before the soup, sir. He'll understand. He's a kind young man."
+
+"What else do I know about Felix Drury?"
+
+"That's all I've got. I've never set eyes on him."
+
+"I'll be mysterious, then."
+
+"Lady Harcourt will be sitting across from you," says Wilmot. "She has the house next door, and she asks a lot of questions." He stops with his hand on a gate. "And when my lady holds out her hand, please take it. Don't wait for her to find yours."
+
+"To find it?"
+
+"Just take it, sir. Please."
+
+*page_break Go up the back stairs…
+
+*comment Washing here is real. The coat is only lent, and changes nothing he owns.
+*label ec_prep
+*set scenery_subplace "oatcroft_amory_kitchen_room"
+*gosub ec_clock_to 1105 "oc_ec_wash"
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+[b]◈ THE AMORY VILLA[/b]
+*line_break
+There's a jug of hot water waiting in a small room over the kitchen, and a clean shirt, and a dark green coat that was made for a bigger man. By the time you've washed and dressed, you look like somebody who might own a tree.
+
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+
+Wilmot takes a folded note out of his waistcoat. "This came late in the morning. I thought you should see it before you sit in his chair."
+
+[i]"I've thought better of it. Please don't ask me why, and please burn this. F. Drury"[/i]
+
+"That's a strange way to turn down a free dinner," you say. "And you haven't burned it."
+
+"No, sir. It worried me." He puts it back in his waistcoat. "They'll be sitting down soon. Is there anything you'd like to know first?"
+
+*choice
+  # "What does a man who buys timber talk about?"
+    *set oc_ec_prep "timber"
+    "What does a man who buys timber talk about?" you ask.
+
+    "My brother used to cut it, sir, over by Caldby. He said the buyers always complained. The trees were too young, or too wet, or too far from the road." Wilmot thinks back. "They'd look at the trunk and shake their heads, and then they'd buy the lot."
+
+    "So I should look disappointed."
+
+    "Very disappointed, sir."
+
+    *goto ec_prep_done
+  # "Tell me about Lady Constance."
+    *set oc_ec_prep "lady"
+    "Tell me about Lady Constance," you say. "What does she like?"
+
+    "Music, sir. She sang in all the great houses of the Vale when she was twenty, and people still talk about it. She likes people who speak up, and she can't bear to be helped." He folds your towel. "If she takes to your voice, she'll want to talk to you after the plates go out. She won't send for you. You'd have to go over."
+
+    "You're fond of her."
+
+    "I've been here for twenty-six years," says Wilmot. He goes on folding the towel, though there isn't much left of it to fold. "I'm glad there'll be somebody at the table tonight who doesn't know any of them."
+
+    *goto ec_prep_done
+  # "Show me round on the way down. I like to know where the doors are."
+    *set oc_ec_prep "rooms"
+    "Show me round on the way down," you say. "I like to know where the doors are."
+
+    He takes you down by the passage behind the dining room. The kitchen is at the far end of it, and there's a study halfway along.
+
+    "Nobody uses the study now, apart from Master Peregrine," he says. He opens the door to show you, and it squeals. He tries it again, lifting it a little by the handle, and this time it opens without a sound. "I've been meaning to see to that."
+
+    *goto ec_prep_done
+
+*label ec_prep_done
+*page_break Go down to dinner…
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment DINNER
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ec_table
+*set scenery_subplace "oatcroft_amory_dining_room"
+*gosub ec_clock_to 1115 "oc_ec_table"
+*gosub ec_wx
+[b]◈ THE DINING ROOM[/b]
+*line_break
+The table runs the whole length of the room, with fourteen chairs and more candles than you can count. Behind it, tall glass doors look out on a terrace and the lake.
+
+*if (oc_ec_sky = "rain")
+  Rain is running down the glass.
+*elseif (oc_ec_sky = "snow")
+  Wet snow is sliding down the glass.
+*elseif (oc_ec_sky = "fog")
+  Tonight the glass is grey with fog.
+*elseif (oc_ec_sky = "storm")
+  The wind is rattling every pane in them.
+
+A small, very upright old woman is waiting at the head of the table. Her white hair is pinned up with combs. Her eyes are grey and clouded, and they settle on a spot just beside your left ear.
+
+"Master Drury, my lady," says Wilmot. His voice cracks on the name.
+
+She holds out her hand, into the empty air next to you. You take it.
+
+"Good evening, Lady Constance," you say. "I've been looking forward to this all afternoon."
+
+"Have you? Peregrine's friends don't usually say so." She holds on to your hand and tilts her head, listening. "You sound like trouble, Master Drury."
+
+*choice
+  # "Only before dinner. I'm very good afterward."
+    "Only before dinner," you say. "I'm very good afterward."
+
+    "We'll see," says Lady Constance, and she lets go of your hand. She looks pleased.
+
+    *goto ec_table_magic
+  # "You have a beautiful house."
+    "You have a beautiful house," you say.
+
+    "I was born in it. My brother and I used to slide down the stairs on a tray." She lets go of your hand. "He broke his arm. I didn't."
+
+    *goto ec_table_magic
+
+*comment Control Flames, and then Message.
+*label ec_table_magic
+She turns her wrist over, as if she were smoothing a cloth. All the way down the table, every candle stands up straight and stops flickering. The other guests go on talking.
+
+Then she points down the room, and her lips move. At the far end, a servant who can't possibly have heard her nods and goes to fetch the wine.
+
+*label ec_friend
+Your chair is halfway down the table. Wilmot draws it out for you and looks at the door. The place on Lady Constance's right is still empty.
+
+"He isn't down yet, sir," he whispers. "I haven't been able to tell him."
+
+Across the table, a lady of sixty or so is looking you over. She has dark brown skin, a heavy silver braid and a ring on nearly every finger. Wilmot said that Lady Harcourt would be sitting there, so this must be her.
+
+The soup is already coming round when a man of about thirty hurries in. He has fair skin, sandy hair and a round, friendly face. "Sorry, Aunt. Sorry, everybody." He kisses Lady Constance on the cheek. Then he looks down the table and sees who's sitting in your chair.
+
+"Drury!" he says. "Good to see you again!"
+
+Behind you, Wilmot drops the ladle in the soup.
+
+You've never met this man in your life. He's coming round the table to shake your hand.
+
+*choice
+  # "Peregrine! You haven't changed a bit."
+    "Peregrine!" you say. "You haven't changed a bit."
+
+    "Nor have you!" he says. He laughs before he's finished saying it.
+
+    *goto ec_friend_done
+  # "It's been too long. Remind me, where was it?"
+    "It's been too long," you say. "Remind me, where was it?"
+
+    "Oh, you know. That dinner." He laughs a little too soon. "In Dunmow."
+
+    "That was a good dinner."
+
+    "Wasn't it?" says Peregrine.
+
+    *goto ec_friend_done
+  # Shake his hand and let him do the talking.
+    You shake his hand. It's damp.
+
+    "You look well," he says. "Doesn't he look well, Aunt? How's the timber? Good, I hope. Good." He laughs, and pats you on the arm.
+
+    *goto ec_friend_done
+
+*label ec_friend_done
+He goes back up the table to his place. So he's never met Felix Drury either, and he's just lied about it in front of his aunt.
+
+Peregrine points at the candle by his plate, showing off for the young woman beside him. The flame jumps a foot high and singes the flowers. Lady Constance turns her wrist, and it shrinks back down.
+
+"You never did practice," she says.
+
+"No, Aunt," says Peregrine fondly.
+
+*choice
+  # Try the soup.
+    It's leek, with a lot of cream in it, and you've finished the bowl before Wilmot has stopped shaking.
+
+    *goto ec_purse
+  # Have a look at the woman on your left.
+    She knows that you're looking. She finishes her spoonful first, and then she turns her head and gives you a small, polite smile.
+
+    *goto ec_purse
+
+*label ec_purse
+*set met_jessamy_lorimer true
+The woman on your left has hardly said a word. She looks about forty, with brown skin, green eyes, black hair cut level with her jaw, and the slightly pointed ears of a half-elf. She waits until the people around you are all talking.
+
+"Master Drury," she says quietly. "I'm Jessamy Lorimer. It's good to meet you after all those letters."
+
+"Your letters didn't do you justice," you say.
+
+"They weren't meant to." Something drops into your lap under the table. It's a small leather purse. "Three gold crowns, as we agreed. There's a paper to sign after dessert. I sign it first, and you sign it second. Write your whole name, and write it clearly." She breaks a piece of bread in half. "Last year I had one thrown out in Dunmow. The witness had signed for his brother. One false name, and the whole paper was worthless."
+
+Three gold crowns is a month's wages for a laborer.
+
+"That's a lot of money for a signature," you say.
+
+"It's for a man who signs his name and goes home," says Jessamy.
+
+*comment The purse isn't his money until the evening is over: ec_pay counts it at the door.
+*choice
+  # Put the purse away.
+    *set oc_ec_purse "taken"
+    You put the purse away. She eats her bread, and for the next few minutes she seems to forget that you're there.
+
+    *goto ec_oak
+  # Pass it back to her. "Pay me when it's done."
+    *set oc_ec_purse "left"
+    "Pay me when it's done," you say, and you pass it back under the table.
+
+    "Most people want it first." She puts it away. "As you like."
+
+    *goto ec_oak
+
+*label ec_oak
+*if (current_season = "Autumn")
+  The soup goes out, and the boar comes in on a dish that takes two men to carry.
+*elseif (current_season = "Summer")
+  The soup goes out, and the trout comes in, laid out on a long silver dish.
+*else
+  The soup goes out, and the perch comes in, still hissing in its butter.
+
+You've just picked up your fork when a man with a big grey beard leans across the table to you.
+
+"Peregrine says that you buy timber, Drury. I've got sixty oaks behind my house, and my wife wants me to sell them. What would you give me for them?"
+
+People stop talking to listen. Next to you, Jessamy puts down her fork.
+
+*temp ec_adv ""
+*if (oc_ec_prep = "timber")
+  *set ec_adv ", Adv"
+*choice
+  # Look disappointed, and talk him down.@{show_stat_hints  [Deception DC 12${ec_adv}]|}
+    *set advantage (oc_ec_prep = "timber")
+    *gosub_scene dice_engine roll_skill_check 12 "deception" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_oak_price
+    *goto ec_oak_fail
+  # Ask him about the trees.@{show_stat_hints  [Nature DC 12${ec_adv}]|}
+    *set advantage (oc_ec_prep = "timber")
+    *gosub_scene dice_engine roll_skill_check 12 "nature" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_oak_trees
+    *goto ec_oak_fail
+  # Tell him about the last man who sold you sixty oaks.@{show_stat_hints  [Performance DC 12${ec_adv}]|}
+    *set advantage (oc_ec_prep = "timber")
+    *gosub_scene dice_engine roll_skill_check 12 "performance" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_oak_story
+    *goto ec_oak_fail
+
+*label ec_oak_price
+"Sixty," you say, and you sigh. "How far are they from the road?"
+
+"Half a mile."
+
+"Uphill?"
+
+"Well, yes," he says. "A bit."
+
+"Then I'd have to build you a road before I could cut one down." You shake your head. "I couldn't give you half of what they're worth, and you'd be right to say no. Tell your wife that I tried."
+
+"I'll tell her exactly that," says the man with the beard. He looks delighted.
+
+*goto ec_break
+
+*label ec_oak_trees
+"How old are they?" you ask.
+
+"My great-grandfather planted them."
+
+"Have any of them got dead branches at the top?"
+
+He has to think about it. "Four or five."
+
+"Then those ones are dying. Sell them now, before they go hollow, and leave the rest for your grandchildren. They'll be worth twice as much."
+
+"Nobody's ever told me that," says the man with the beard. He turns to the woman beside him and tells her all of it again.
+
+*goto ec_break
+
+*label ec_oak_story
+You tell him about the last man who sold you sixty oaks. They were beautiful trees. You'd been cutting for two days when his neighbor came out in his nightshirt and asked what you were doing in his wood.
+
+By the time you get to the neighbor's dog, half the table is laughing, and the man with the beard has forgotten that he asked you anything.
+
+*goto ec_break
+
+*label ec_oak_fail
+*set oc_ec_oak_bad true
+You're doing quite well until you say something about the leaves.
+
+"The leaves?" says the man with the beard. "What have the leaves got to do with it?"
+
+"It's how we do it in Dunmow," you say.
+
+"I live in Dunmow," says the woman beside him.
+
+Somebody coughs. The man with the beard goes back to his dinner. Jessamy looks at you for longer than you'd like.
+
+*goto ec_break
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEFORE DESSERT: time for two of the four. Lady Constance doesn't count if he asked Wilmot about her.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ec_break
+*page_break Finish your dinner…
+*set scenery_subplace "oatcroft_amory_dining_room"
+*comment A free dinner with no bonus: it only counts as a meal.
+*set tavern_item_cost_copper 0
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "food"
+*set tavern_item_buff_bonus 0
+*gosub_scene economy buy_tavern_item
+*gosub ec_clock_to 1200 "oc_ec_dinner"
+*gosub_scene calendar update_hub_condition
+*gosub ec_wx
+When the plates are empty, Lady Constance stands up, with her fingertips on the edge of the table, and everybody gets up with her.
+
+"Go and stretch your legs," she tells them. "Wilmot wants to lay the table again, and I'll ring for dessert."
+
+*if ((oc_ec_sky = "clear") or (oc_ec_sky = "grey"))
+  Somebody opens the glass doors, and half the guests go out on the terrace to look at the lake.
+*else
+  The guests wander off in twos and threes, some to the hall, and some to look at the weather through the glass.
+
+Peregrine picks up a flat leather folder from beside his chair and sets off down the passage with it. Jessamy watches him go. Then she takes her glass over to the window, by herself.
+
+There's a paper to sign after dessert. You'd like to know what it says before you put a name to it.
+
+*label ec_break_menu
+*gosub ec_count
+
+*if (oc_ec_breaks = 1)
+  You've still got a few minutes before dessert.
+*elseif (oc_ec_breaks >= 2)
+  The servants are bringing in the dessert plates.
+
+*choice
+  *if ((oc_ec_breaks < 2) and (not(oc_ec_did_study)))
+    # Go after the folder.
+      *goto ec_study
+  *if ((oc_ec_breaks < 2) and (not(oc_ec_did_jess)))
+    # Join Jessamy at the window.
+      *goto ec_jessamy
+  *if ((oc_ec_breaks < 2) and (not(oc_ec_did_harcourt)))
+    # Talk to Lady Harcourt.
+      *goto ec_harcourt
+  *if ((not(oc_ec_did_lady)) and ((oc_ec_breaks < 2) or (oc_ec_prep = "lady")))
+    # Go over and talk to Lady Constance.
+      *goto ec_lady
+  # Go back to your chair and wait for dessert.
+    *goto ec_pen
+
+*comment ── THE STUDY ── Peregrine is still in the passage if this is the first thing the player does.
+*label ec_study
+*set oc_ec_did_study true
+*gosub ec_count
+*set minutes_to_pass 10
+*set time_advance_call_id "oc_ec_study"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+*gosub ec_wx
+
+*label ec_study_look
+*if (oc_ec_breaks < 2)
+  Peregrine is still in the passage. He's stopped to talk to a footman, with the folder under his arm. The study is behind him, halfway along, and the servants are going past it to the kitchen with the dirty plates.
+*else
+  *set scenery_subplace "oatcroft_amory_study"
+  Peregrine is on his way back, and he hasn't got the folder with him. He's left it in the study, halfway along the passage. The servants are going past the door to the kitchen with the dirty plates.
+
+*temp ec_adv ""
+*if (oc_ec_prep = "rooms")
+  *set ec_adv ", Adv"
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*temp ec_can_hand dg_ss_can
+*temp ec_tag_hand dg_ss_tag
+*gosub_scene dungeon dg_spell_source "unseen_servant" "Unseen Servant" 0 "spell"
+*temp ec_can_servant dg_ss_can
+*temp ec_tag_servant dg_ss_tag
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp ec_can_illusion dg_ss_can
+*temp ec_tag_illusion dg_ss_tag
+*choice
+  *if (oc_ec_breaks < 2)
+    # Bump into him, and come away with the folder.@{show_stat_hints  [Sleight of Hand DC 13${ec_adv}]|}
+      *set advantage (oc_ec_prep = "rooms")
+      *gosub_scene dice_engine roll_skill_check 13 "sleight_of_hand" "" "" "" "" ""
+      *if (check_success)
+        *goto ec_study_lift
+      *goto ec_study_fail_lift
+  # Pick up some plates and follow the servants down the passage.@{show_stat_hints  [Stealth DC 13${ec_adv}]|}
+    *set advantage (oc_ec_prep = "rooms")
+    *gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_study_plates
+    *goto ec_study_fail
+  # Go round by the terrace and climb in at the study window.@{show_stat_hints  [Athletics DC 13${ec_adv}]|}
+    *set advantage (oc_ec_prep = "rooms")
+    *gosub_scene dice_engine roll_skill_check 13 "athletics" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_study_window
+    *goto ec_study_fail_window
+  *if (ec_can_hand)
+    # [${ec_tag_hand}] Wait until he's put it down, and bring it out to you.
+      *gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+      *if (not(dg_ss_can))
+        *goto ec_study_look
+      *gosub_scene dungeon dg_spell_cast "mage_hand"
+      *goto ec_study_hand
+  *if (ec_can_servant)
+    # [${ec_tag_servant}] Wait until he's put it down, and send your servant for it.
+      *gosub_scene dungeon dg_spell_source "unseen_servant" "Unseen Servant" 0 "spell"
+      *if (not(dg_ss_can))
+        *goto ec_study_look
+      *gosub_scene dungeon dg_spell_cast "unseen_servant"
+      *goto ec_study_servant
+  *if (ec_can_illusion)
+    # [${ec_tag_illusion}] Make a tray of glasses fall over in the kitchen.
+      *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+      *if (not(dg_ss_can))
+        *goto ec_study_look
+      *gosub_scene dungeon dg_spell_cast "minor_illusion"
+      *goto ec_study_crash
+
+*label ec_study_lift
+*set scenery_subplace "oatcroft_amory_hall"
+You walk straight into him. You're very sorry about it. You brush down his sleeve and tell him that he looks tired, and when he goes on his way, he's holding a folded napkin under his arm.
+
+You've got about a minute before he notices. You step behind the hall curtain and open the folder.
+
+*goto ec_study_words
+
+*label ec_study_plates
+*set scenery_subplace "oatcroft_amory_study"
+Nobody looks at a man with dirty plates. You follow the others down the passage. When you get to the study, you step inside, put your stack down on the floor, and shut the door behind you.
+
+The folder is lying on the desk.
+
+*goto ec_study_words
+
+*label ec_study_window
+*set scenery_subplace "oatcroft_amory_study"
+*if ((oc_ec_sky = "clear") or (oc_ec_sky = "grey"))
+  You stroll along the terrace as if you wanted a better view, and then you pull yourself up over the sill.
+*elseif (oc_ec_sky = "fog")
+  You walk along the terrace until the fog has closed behind you, and then you pull yourself up over the sill.
+*else
+  The terrace is streaming with water, and your sleeves are soaked by the time you've pulled yourself up over the sill. You wipe your hands on the curtain before you touch anything.
+
+The folder is lying on the desk.
+
+*goto ec_study_words
+
+*label ec_study_hand
+*set scenery_subplace "oatcroft_amory_study"
+You wait until the passage is empty and push the study door open a crack. A pale hand slides in through the gap, picks up the folder from the desk, and floats back to you with it.
+
+*goto ec_study_words
+
+*label ec_study_servant
+*set scenery_subplace "oatcroft_amory_study"
+You whisper to the empty air beside you. The study door swings open, and a moment later the folder comes out through it at about waist height and stops in front of you.
+
+*goto ec_study_words
+
+*label ec_study_crash
+*set scenery_subplace "oatcroft_amory_study"
+A tray of glasses falls over in the kitchen, or it sounds like one. Everybody in the passage runs to see how bad it is. You walk into the study while they're looking for the pieces.
+
+The folder is lying on the desk.
+
+*goto ec_study_words
+
+*label ec_study_words
+*set oc_ec_knows_paper true
+There's one sheet of paper inside it.
+
+[i]"I, Constance Amory, give my house at Oatcroft, and everything in it, to my nephew Peregrine Amory, from today. This has been read to me, and I understand it. Signed in front of two witnesses, who are not my family or my servants, and who give their true names."[/i]
+
+So that's what the three gold crowns are for.
+
+*if (oc_ec_told_roof)
+  You read it a second time. There isn't a word in it about a roof.
+
+You put the paper back the way you found it, and the folder back where he'll expect it to be. You're among the other guests again before anybody has missed you.
+*goto ec_break_menu
+
+*label ec_study_fail
+*set scenery_subplace "oatcroft_amory_study"
+You hear footsteps before you've got your hands on the folder. You take a sudden interest in a painting of a cow, and nod to the footman who comes in, and he stands there politely until you've gone.
+
+*goto ec_study_back
+
+*label ec_study_fail_lift
+*set scenery_subplace "oatcroft_amory_dining_room"
+You walk straight into him, but he's holding on to that folder much harder than you thought.
+
+"Steady on, Drury!" he says. He laughs, and moves it to his other arm. Then he goes into the study with it, and you hear the key turn.
+
+*goto ec_study_back
+
+*label ec_study_fail_window
+*set scenery_subplace "oatcroft_amory_study"
+You're hanging from the sill by your elbows when a footman looks out and asks if he can help you with anything, sir. You tell him that you've dropped a button. He comes outside and helps you look for it.
+
+*goto ec_study_back
+
+*label ec_study_back
+*set oc_ec_study_bad true
+When you get back, some of the guests have sat down again. Wilmot is sitting in your chair with his hands on his knees. He jumps up as soon as he sees you.
+
+"She asked me if everybody was here, sir," he whispers. "I said yes."
+
+Across the table, Lady Harcourt has seen the whole thing.
+
+*choice
+  # "I'll take it from here."
+    *goto ec_slip
+  # Give Lady Harcourt your best smile.
+    *goto ec_slip
+
+*comment A slip: the second one gets him found out.
+*label ec_slip
+*set scenery_subplace "oatcroft_amory_dining_room"
+*gosub ec_count
+*if (oc_ec_doubt >= 2)
+  *goto ec_caught
+The talk picks up again all around you, and nobody comes over.
+*goto ec_break_menu
+
+*comment ── JESSAMY ──
+*label ec_jessamy
+*set scenery_subplace "oatcroft_amory_dining_room"
+*set oc_ec_did_jess true
+*gosub ec_count
+*set minutes_to_pass 10
+*set time_advance_call_id "oc_ec_jessamy"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+
+*label ec_jess_look
+Jessamy is watching the room in the reflection on the window. She moves her glass along the sill to make space for yours.
+
+"You're doing well," she says. "He told me that you were quiet."
+
+"I'm saving it up," you say.
+
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*temp ec_can_charm dg_ss_can
+*temp ec_tag_charm dg_ss_tag
+*choice
+  # "You can speak freely. Peregrine's told me everything."@{show_stat_hints  [Deception DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_jess_bluff
+    *goto ec_jess_fail
+  # "I think three gold crowns is too low."@{show_stat_hints  [Persuasion DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_jess_price
+    *goto ec_jess_fail
+  # Chat with her, and notice what she won't talk about.@{show_stat_hints  [Insight DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_jess_chat
+    *goto ec_jess_fail
+  *if (ec_can_charm)
+    # [${ec_tag_charm}] Smile at her, and cast it.
+      *gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+      *if (not(dg_ss_can))
+        *goto ec_jess_look
+      *gosub_scene dungeon dg_spell_cast "charm_person"
+      *comment Her Wisdom save, seeded by the day so a refresh rolls the same. She has +1.
+      *script stats.oc_ec_charm_save = 2 + (Number(stats.campaign_day) * 7 + 11) % 20;
+      *if (oc_ec_charm_save < spell_save_dc)
+        [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${oc_ec_charm_save} (Failed)][/b]
+        *line_break
+        *goto ec_jess_charm
+      [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${oc_ec_charm_save} (Saved)][/b]
+      *line_break
+      *goto ec_jess_fail
+
+*label ec_jess_bluff
+"You can speak freely," you say. "Peregrine's told me everything."
+
+"Has he?" She looks across the room at him. He's laughing at something, with his hand on his aunt's shoulder. "Then he's a bigger fool than I thought. Did he tell you about the buyers?"
+
+"Only that you had some."
+
+"They're a family from Langston. She gives him the house tonight, and he sells it to them tomorrow. I'd like it if you didn't mention it to anybody."
+
+"I won't say a word to them," you say.
+
+*goto ec_jess_knows
+
+*label ec_jess_price
+"I think three gold crowns is too low," you say. "You need this paper signed tonight, and I'm the only one here who can do it."
+
+"Three is what we agreed."
+
+"That was before I saw how worried Peregrine is."
+
+"I can find another witness, Master Drury. I can't find another buyer for a house like this one, and mine won't wait." She stops. She's just told you more than she meant to. "Three," she says.
+
+"Three's fine," you tell her.
+
+*goto ec_jess_knows
+
+*label ec_jess_chat
+You talk to her about the lake, and the wine, and what people pay for a room in Dunmow. She's good company, and she has an opinion about all of it.
+
+"Lady Constance must love this house," you say.
+
+"She had a long time here," says Jessamy.
+
+She hears it as soon as she's said it. She picks up her glass. "A family from Langston has asked about the place," she says. "For one day. That's all."
+
+It isn't all. She's already talking about Lady Constance as if she'd moved out.
+
+*goto ec_jess_knows
+
+*comment When it wears off, she knows: see ec_offer.
+*label ec_jess_charm
+*set oc_ec_charmed true
+She looks at you, and her shoulders come down, and she smiles as if she's known you for years.
+
+"I'll be glad when this one's over," she says. "I don't like the ones with old ladies. But he signs the house over to my buyers tomorrow, and then we're all finished with each other."
+
+"His house?"
+
+"It will be, after dessert," says Jessamy.
+
+*goto ec_jess_knows
+
+*label ec_jess_knows
+*set oc_ec_knows_paper true
+So the paper is for the house. Lady Constance is giving it away tonight, and somebody has already bought it.
+
+*if (oc_ec_told_roof)
+  And she thinks it's for the roof.
+*goto ec_break_menu
+
+*label ec_jess_fail
+*set oc_ec_jess_bad true
+She hears you out, and she takes her time about it.
+
+"Enjoy your dessert, Master Drury," she says. Then she goes out to find Peregrine, and when they come back in, they're both looking at you.
+
+*choice
+  # Raise your glass to them.
+    *goto ec_slip
+  # Go and look at the flowers.
+    *goto ec_slip
+
+*comment ── LADY HARCOURT ──
+*label ec_harcourt
+*set scenery_subplace "oatcroft_amory_dining_room"
+*set oc_ec_did_harcourt true
+*set oc_ec_told_debt true
+*set minutes_to_pass 10
+*set time_advance_call_id "oc_ec_harcourt"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+Lady Harcourt is standing by the sideboard with a glass in her hand. She's been watching you since the soup, and she doesn't mind if you know it.
+
+"You aren't the sort that Peregrine usually brings," she says.
+
+"I'll take that as a compliment. What sort does he bring?"
+
+"The sort who borrow money. So does he. He came to me for two hundred crowns, and I said no. Half of Dunmow has said no." She points her glass at Jessamy. "So he went to her. She lends to the people that nobody else will lend to. Now she's sitting at Constance's table, and I'd like to know why."
+
+"Have you asked Lady Constance?"
+
+"You can't ask Constance things like that. She'd tell me about her garden." Lady Harcourt looks across the room at her, and her voice drops. "She used to write to me every week. It's Wilmot who writes the letters now, and all she does is sign them. When I ask her if her hand hurts, I get the garden again."
+
+"Maybe it isn't her hand," you say.
+
+Lady Harcourt turns one of her rings round. "No," she says. "I don't think it is."
+*goto ec_break_menu
+
+*comment ── LADY CONSTANCE ──
+*label ec_lady
+*set scenery_subplace "oatcroft_amory_dining_room"
+*set oc_ec_did_lady true
+*set oc_ec_told_roof true
+*set minutes_to_pass 10
+*set time_advance_call_id "oc_ec_lady"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+Lady Constance is standing beside an old harp in the corner, with one hand on the back of a chair. You're still six feet away when she turns her head.
+
+"Master Drury. Come and talk to me."
+
+"How did you know that it was me?"
+
+"Everybody else here walks as if somebody's watching them." She smiles at a point over your shoulder. "Are they giving you enough to eat?"
+
+"More than enough. You don't look as if you're enjoying it, though."
+
+"There's business after dessert, and I can't bear business. It's only the roof. Peregrine says that it's in a terrible state. I sign a paper tonight, and then he can get it mended." She lowers her voice. "He read me the whole thing this morning, poor boy. I'd have done it myself, but I haven't got my reading glass by me."
+
+"Does the roof leak?"
+
+"I've never heard it," says Lady Constance. "But he worries about me. He's all the family I've got."
+
+She has a cup in her other hand. Her fingers walk along the edge of the table until they find a clear space, and then she puts it down.
+*goto ec_break_menu
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment FOUND OUT, before anything has been signed. The folder is in the study.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ec_caught
+You've only just got back to your chair when it happens.
+
+*if (oc_ec_oak_bad)
+  "I've been thinking about it all through dinner," says the man with the beard. "This fellow's never bought a tree in his life."
+*else
+  "Constance, who is that man?" says Lady Harcourt. "He's been creeping about your house, and those two have been whispering about him."
+
+Everybody stops talking. All down the table, the candles dip, and then they steady again.
+
+Lady Constance turns her face toward you. "Master Drury?" she says, quite gently. "Who are you?"
+
+*choice
+  *if (oc_ec_knows_paper)
+    # "The man they hired to help take your house."@{show_stat_hints  [Persuasion DC 16]|}
+      *gosub_scene dice_engine roll_skill_check 16 "persuasion" "" "" "" "" ""
+      *if (check_success)
+        *goto ec_caught_true
+      *goto ec_caught_false
+  *if (oc_ec_knows_paper)
+    # "Nobody, my lady. I'll see myself out."
+      *goto ec_thrown
+  *if (not(oc_ec_knows_paper))
+    # "Somebody who wanted a good dinner. I'm sorry."
+      *goto ec_thrown
+  *if (not(oc_ec_knows_paper))
+    # "The wrong man, I'm afraid. Goodnight, my lady."
+      *goto ec_thrown
+
+*label ec_caught_true
+"The man they hired to help take your house," you say. "There's a paper in the study. It isn't what he told you it is."
+
+"That's ridiculous," says Peregrine. He laughs, and nobody joins in.
+
+"Then you won't mind if I fetch it," says Lady Harcourt. She's out of the door before he can get up, and she comes back with the folder open in her hands. She isn't walking fast anymore.
+
+*goto ec_candles
+
+*label ec_caught_false
+"The man they hired to help take your house," you say. "There's a paper in the study. It isn't what he told you it is."
+
+"He'll say anything now, Aunt," says Peregrine. He sounds sorry for you. "He's been caught, that's all."
+
+Lady Constance listens to one of you and then the other. "I've known my nephew for thirty-one years," she says. "Goodnight, sir."
+
+*goto ec_thrown
+
+*label ec_thrown
+*set scenery_subplace "oatcroft_amory_hall"
+*set oc_ec_ending "lost"
+*set oc_ec_lost_how "thrown"
+Two footmen walk you to the hall. Behind you, there's a scrape of chairs.
+
+"That's thirteen," says Lady Constance. "Everybody up, please. We've finished."
+
+*if (oc_ec_purse = "taken")
+  Jessamy gets to the front door before you do. She holds out her hand, and you give her back her three gold crowns.
+
+Wilmot takes the green coat and gives you back your own things. "I can't pay you, sir. She'll ask me what it was for."
+
+*if (oc_ec_knows_paper)
+  "That paper gives him the house," you tell him. "All of it."
+
+  Wilmot looks back at the dining room for a long time. "I've tried to talk to her about Master Peregrine," he says. "She tells me that I'm getting old."
+*else
+  "I'm sorry I made a mess of it," you say.
+
+  "You got us through dinner, sir," says Wilmot. "I didn't think that we'd get through the soup."
+
+*page_break Walk back along the lake…
+*goto ec_end_lost
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE PEN
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ec_pen
+*set scenery_subplace "oatcroft_amory_dining_room"
+*gosub ec_clock_to 1240 "oc_ec_pen"
+*gosub ec_count
+Lady Constance rings a little bell, and everybody sits down to plums in brandy. They're very good, and they're gone much too soon.
+
+Then Peregrine opens the leather folder. "It's just the paper for the roof, Aunt," he says. "It'll only take a minute."
+
+He puts it down in front of her, with his palm spread out over the top half of the page. He gives her the pen and guides it to the right place. She signs, in big letters that slope downhill. Jessamy signs next, small and neat.
+
+Then the paper comes to you. Peregrine leans over your shoulder, and he still hasn't let go of it.
+
+"And you, Drury," he says. "Just there." He laughs, though nobody's said anything funny.
+
+*if (oc_ec_knows_paper)
+  You know what's under his hand.
+*elseif ((oc_ec_told_debt) and (oc_ec_told_roof))
+  He owes money to the woman on your left. His aunt has never heard the roof leak, and she hasn't read a word of what she's just signed. You're fairly sure that you know what's under his hand.
+*else
+  Three gold crowns is a lot to pay for a roof, and he's hiding half the page.
+
+*if (oc_ec_doubt >= 1)
+  Jessamy is watching your face.
+
+*label ec_pen_menu
+*choice
+  *if (oc_ec_knows_paper)
+    # Pick up the paper and read it out loud.
+      *goto ec_read
+  *if (not(oc_ec_knows_paper))
+    # Pull it out from under his hand.@{show_stat_hints  [Sleight of Hand / Athletics DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "sleight_of_hand" "" "athletics" "" "" ""
+      *if (check_success)
+        *goto ec_grab
+      *goto ec_grab_part
+  *if ((not(oc_ec_peregrine_warned)) and ((oc_ec_knows_paper) or ((oc_ec_told_debt) and (oc_ec_told_roof))))
+    # "Could I have a word outside, Peregrine?"
+      *goto ec_aside
+  *if (not(oc_ec_jessamy_warned))
+    # Sign it "Felix Drury".
+      *goto ec_sign_false
+  *if (not(oc_ec_jessamy_warned))
+    # Tell Jessamy quietly that you aren't Felix Drury.
+      *goto ec_offer
+  # Put the pen down, say goodnight and leave.
+    *goto ec_down
+
+*label ec_grab
+*set oc_ec_knows_paper true
+You lean in as if you're going to sign. Then you take hold of the bottom of the page, and pull. It comes out from under his hand all in one go.
+
+There isn't a word about a roof on it. You stand up, so that everybody can hear you, and you start at the top.
+
+*goto ec_read_words
+
+*label ec_grab_part
+*set oc_ec_knows_paper true
+*set oc_ec_grab_bad true
+You take hold of the page and pull, and his hand clamps down on it. For a moment you're both pulling. You can see three lines of writing between his fingers, and you read them out. [i]"My house at Oatcroft, and everything in it. To my nephew Peregrine Amory. From today."[/i]
+
+He lets go then, because everybody's staring at him. They're staring at you, too. It looked a lot like a fight.
+
+*goto ec_read_doubt
+
+*label ec_read
+You take hold of the paper as if you're about to sign it, and then you stand up with it. Peregrine makes a grab for it, a moment too late.
+
+*label ec_read_words
+[i]"I, Constance Amory,"[/i] you read, [i]"give my house at Oatcroft, and everything in it, to my nephew Peregrine Amory, from today."[/i]
+
+*label ec_read_doubt
+The room goes very quiet. All down the table, the candles dip.
+
+"He's had too much wine, Aunt," says Peregrine. "Sit down, Drury, there's a good fellow. It's for the roof. I read it to you this morning."
+
+Lady Constance has turned toward your voice. "I've known my nephew all his life," she says. "I met you this evening. Why should I believe you?"
+
+*comment DC 14. 2 lower for the purse on the table and for Lady Harcourt speaking up. 2 higher for each of: any slip, Peregrine warned, Jessamy warned, the scuffle over the page. Never above 18.
+*label ec_read_menu
+*gosub ec_count
+*temp ec_dc 14
+*if (oc_ec_doubt >= 1)
+  *set ec_dc (ec_dc + 2)
+*if (oc_ec_peregrine_warned)
+  *set ec_dc (ec_dc + 2)
+*if (oc_ec_jessamy_warned)
+  *set ec_dc (ec_dc + 2)
+*if (oc_ec_grab_bad)
+  *set ec_dc (ec_dc + 2)
+*if (oc_ec_purse = "shown")
+  *set ec_dc (ec_dc - 2)
+*if (oc_ec_spoke)
+  *set ec_dc (ec_dc - 2)
+*if (ec_dc > 18)
+  *set ec_dc 18
+*choice
+  *if (oc_ec_purse = "taken")
+    # Put the purse on the table. "Because they paid me not to tell you."
+      *set oc_ec_purse "shown"
+      You put the purse down in the middle of the table. It chinks, and everybody can hear what's in it.
+
+      "Because they paid me not to tell you," you say. "That's three gold crowns. I'm told that it's a lot for a roof."
+
+      Lady Constance puts out her hand. Somebody passes her the purse, and she counts the coins through the leather.
+
+      *gosub_scene dice_engine heroic_award "empty_chair"
+      *goto ec_read_menu
+  *if ((oc_ec_told_debt) and (not(oc_ec_spoke)))
+    # Look at Lady Harcourt. "Tell her who Mistress Lorimer is."
+      *set oc_ec_spoke true
+      "Tell her who Mistress Lorimer is," you say.
+
+      Lady Harcourt looks as if she'd sooner be anywhere else. "She lends money, Constance," she says at last. "He owes her a great deal of it. He tried to borrow it from me first. I should have told you. I didn't like to."
+
+      *goto ec_read_menu
+  # "Ask him to read it to you again. In front of everybody."@{show_stat_hints  [Persuasion DC ${ec_dc}]|}
+    *gosub_scene dice_engine roll_skill_check ec_dc "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_win_ask
+    *goto ec_unbelieved
+  # Read it again from the top, slowly and clearly.@{show_stat_hints  [Performance DC ${ec_dc}]|}
+    *gosub_scene dice_engine roll_skill_check ec_dc "performance" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_win_read
+    *goto ec_unbelieved
+  # "Go on, Peregrine. Tell her that I'm lying."@{show_stat_hints  [Intimidation DC ${ec_dc}]|}
+    *gosub_scene dice_engine roll_skill_check ec_dc "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_win_dare
+    *goto ec_unbelieved
+
+*label ec_win_ask
+"Ask him to read it to you again," you say, and you hold the paper out to him. "Here. In front of everybody."
+
+Peregrine takes it. He looks at the paper, and at his aunt. He opens his mouth, and closes it.
+
+"Peregrine?" says Lady Constance.
+
+*goto ec_candles
+
+*label ec_win_read
+You read it again from the top. You give every word plenty of room, and you stop for a moment after [i]"everything in it"[/i]. By the end, there isn't a sound from anybody.
+
+"That's not what you read to me, Peregrine," says Lady Constance.
+
+*goto ec_candles
+
+*label ec_win_dare
+"Go on, Peregrine," you say. "Tell her that I'm lying. Use those words."
+
+He looks at you, and then he looks at her, and all the friendliness goes out of his face. What's left looks about twelve years old.
+
+"Aunt," he says. "I was going to tell you."
+
+*comment Control Flames, Lady Harcourt's Light, and then Message.
+*label ec_candles
+*set oc_ec_ending "read_out"
+The candles sink. One after another, all the way down the table, they shrink to little blue beads, until you can hardly see the faces.
+
+"Rosalind," says Lady Constance. "Read it to me, please."
+
+A clear white light comes up across the table. One of Lady Harcourt's rings is shining. She holds it over the paper and reads the whole page, down to the line about the two witnesses.
+
+"Again," says Lady Constance.
+
+Lady Harcourt reads it again. Somebody's chair scrapes back.
+
+"Sit down, Peregrine," says Lady Constance. "If you leave, we'll be thirteen."
+
+He sits. She points at him in the dark, and her lips move. Nobody else hears a word of it. The color goes out of his face, and he puts both his hands flat on the table and looks at them.
+
+"Wilmot," she says, "I think we'll have the brandy now."
+
+*choice
+  # Drink your brandy.
+    You drink your brandy. It's excellent, and it's the longest glass you've ever had. Nobody dares to go home until Lady Constance has finished hers.
+
+    *goto ec_read_out_late
+  # Offer some to Jessamy.
+    You fill Jessamy's glass for her.
+
+    "That was six hundred crowns," she says quietly.
+
+    "Does he still owe it to you?"
+
+    "Every copper." She takes a sip. "It'll just be slower."
+
+    *goto ec_read_out_late
+
+*label ec_read_out_late
+*page_break Stay behind when the others have gone…
+
+*label ec_end_read_out
+*set scenery_subplace "oatcroft_amory_dining_room"
+*gosub ec_clock_to 1310 "oc_ec_end_read_out"
+*set oc_ec_won true
+*if (oc_ec_purse = "taken")
+  *gosub ec_pay 550
+*else
+  *gosub ec_pay 250
+*gosub ec_done
+By the end of the evening there are only four of you left in the dining room. Peregrine has gone up to pack. The candles have come back, a little lower than they were.
+
+"I can't see," says Lady Constance. "I suppose you noticed that."
+
+"I did," you say. "I think most of the table has. They like you too much to say it."
+
+"Two years, Constance," says Lady Harcourt. "I've been talking about your garden for two years." She pulls her chair closer. "I'm coming over in the morning, and I'm going to read you your letters. All of them."
+
+Lady Constance finds her friend's hand and holds on to it. Then she turns to you. "You aren't Felix Drury, are you?"
+
+"My name's ${name}. Drury thought better of it, and Wilmot needed a fourteenth."
+
+"Then I had fourteen after all." She tears the paper across, and across again. "Come back and see me, ${name}. That's your chair now."
+
+*if (oc_ec_purse = "shown")
+  The purse is still on the table. Nobody has come back for it. "Then it's Wilmot's," says Lady Constance.
+*elseif (oc_ec_purse = "taken")
+  You've still got Jessamy's three gold crowns. She looked at you on her way out, and she decided not to mention it.
+
+Wilmot takes back the green coat and counts five silver marks into your hand. Then he adds two gold crowns. "From my lady. It's what she'd have paid to a lawyer."
+
+[b]💰 +@{(oc_ec_purse = "taken") 5|2} Gold Crowns, +5 Silver Marks[/b]
+
+[b]Quest complete: The Empty Chair[/b]
+
+*goto ec_go_home
+
+*comment Not believed. Without the second signature the paper is no good yet, and Peregrine finds another witness within the week.
+*label ec_unbelieved
+*set oc_ec_ending "lost"
+*set oc_ec_lost_how "unbelieved"
+*gosub ec_pay 50
+You can hear that it isn't working. Everybody is looking at Lady Constance, and she knows that they are.
+
+"I know what I signed," she says. Her voice shakes, and the candles shake with it. "I won't be told in my own house, at my own table, that I don't know what I signed."
+
+"Constance," says Lady Harcourt.
+
+"Not now." She stands up. "This gentleman is leaving, so that's thirteen, and we've finished. Wilmot, see him out."
+
+*if (oc_ec_purse = "shown")
+  Jessamy picks her purse up off the table as you go past.
+*elseif (oc_ec_purse = "taken")
+  Jessamy holds out her hand as you go past, and you give her back her three gold crowns.
+
+In the hall, Wilmot takes the green coat and pays you your five silver marks. "It was true, wasn't it?" he says. "What you read out."
+
+"Every word."
+
+"I've tried to talk to her about him, sir. She tells me that I'm getting old."
+
+[b]💰 +5 Silver Marks[/b]
+
+*page_break Walk back along the lake…
+*goto ec_end_lost
+
+*comment ── A WORD WITH PEREGRINE ──
+*label ec_aside
+*set scenery_subplace "oatcroft_amory_hall"
+"Could I have a word outside, Peregrine?" you ask.
+
+"What, now?" He looks at his aunt, and at the paper, and at Jessamy. Then he picks up the paper and follows you out.
+
+It's dark in the passage after all those candles. He pulls the door shut behind him.
+
+*if (oc_ec_knows_paper)
+  "I know what it says," you tell him. "She's giving you the house."
+*else
+  "There's nothing wrong with the roof," you say. "She's never heard it leak. That paper's for the house, isn't it?"
+
+Peregrine laughs, but it doesn't last. "You're being paid to write your name," he says. "That's all you have to do. Please."
+
+*choice
+  # "You're fond of her. Anybody can see it. So go in and tell her."@{show_stat_hints  [Persuasion DC 14]|}
+    *gosub_scene dice_engine roll_skill_check 14 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_aside_fond
+    *goto ec_aside_fail
+  # Let him talk, and find out what he's really afraid of.@{show_stat_hints  [Insight DC 14]|}
+    *gosub_scene dice_engine roll_skill_check 14 "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_aside_afraid
+    *goto ec_aside_fail
+  # "She's going to hear it tonight. It can be from you or from me."@{show_stat_hints  [Intimidation DC 14]|}
+    *gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *goto ec_aside_push
+    *goto ec_aside_fail
+
+*label ec_aside_fond
+"You're fond of her," you say. "Anybody can see it. So go in and tell her."
+
+He leans back against the wall. "She taught me to swim," he says. "Off that landing, out there."
+
+*goto ec_aside_truth
+
+*label ec_aside_afraid
+You wait, and he can't stand it. He starts to talk about Jessamy, and what she'll do to him, but he's looking at the dining room door the whole time.
+
+"It isn't Jessamy that you're scared of," you say.
+
+"No," says Peregrine. "I can't bear for her to know."
+
+*goto ec_aside_truth
+
+*label ec_aside_push
+"She's going to hear it tonight," you say. "It can be from you or from me. I think it'd be better from you."
+
+He looks at you to see if you mean it. You do.
+
+"All right," he says. "All right."
+
+*label ec_aside_truth
+"I owe six hundred crowns," he tells you. "It was cards, mostly. I kept thinking that I'd win it back. And the house will be mine one day, so I told myself that it was only early."
+
+"Where was she going to live?"
+
+He doesn't have an answer. He looks down at the paper in his hand. "She'll never speak to me again."
+
+"She might not," you say. "But she'll be in her own house."
+
+He wipes his face on his sleeve, and he goes back in.
+
+*page_break Go in after him…
+*goto ec_owned
+
+*label ec_aside_fail
+*set scenery_subplace "oatcroft_amory_dining_room"
+*set oc_ec_peregrine_warned true
+"You don't understand," says Peregrine. He's sweating. "I owe that woman six hundred crowns. If this isn't signed tonight, I'm finished."
+
+He pushes past you, back into the dining room, and by the time you've caught up with him, he's got the paper flat on the table again. His hand is on top of it, and he won't look at you.
+
+"Drury's ready now, Aunt," he says.
+
+*goto ec_pen_menu
+
+*label ec_owned
+*set scenery_subplace "oatcroft_amory_dining_room"
+*set oc_ec_ending "owned_up"
+Peregrine sits down beside his aunt and takes her hand. "It isn't for the roof," he says. After that he talks too quietly for anybody else to hear.
+
+The candles sink as he goes on. People look into their glasses. It takes him a long time.
+
+At the end, she asks him a question. He shakes his head. Then he remembers, and he says it out loud. "No, Aunt. Nobody else."
+
+The candles come slowly back up. Lady Constance holds the paper out to him. He sets fire to one corner of it, and they both wait until it's burned away on her plate.
+
+"The roof can wait," she tells the table. "Has everybody had enough to eat?"
+
+On your left, Jessamy folds her napkin. "That was an expensive conversation, Master Drury."
+
+*choice
+  # "I'm sorry about your money."
+    "I'm sorry about your money," you say.
+
+    "No, you aren't," says Jessamy. She doesn't seem to hold it against you.
+
+    *goto ec_owned_late
+  # "You'll get your money. He's going to work for it now."
+    "You'll get your money," you say. "He's going to work for it now."
+
+    "I've seen him work," says Jessamy. She doesn't sound hopeful.
+
+    *goto ec_owned_late
+
+*label ec_owned_late
+*page_break Stay behind when the others have gone…
+
+*label ec_end_owned_up
+*set scenery_subplace "oatcroft_amory_dining_room"
+*gosub ec_clock_to 1310 "oc_ec_end_owned_up"
+*set oc_ec_won true
+*if (oc_ec_purse = "taken")
+  *gosub ec_pay 350
+*else
+  *gosub ec_pay 50
+*gosub ec_done
+Lady Constance waits until the last of the guests has left. She looks tired. Peregrine is sitting next to her with his eyes red.
+
+"He's going to sell the horses," she says. "And the boat, and his house in Dunmow. Then he's going to live here, where I can hear him." She holds out her hand, and this time it's nearly in the right place. "He says that you made him tell me. What's your name? It isn't Drury. He's admitted that, too."
+
+"It's ${name}. Wilmot needed a fourteenth."
+
+"He should have told me."
+
+"He thought that you'd send everybody home," you say.
+
+"I would have," says Lady Constance. "Then I'd have signed it tomorrow, wouldn't I?" She lets go of your hand. "That's your chair now, ${name}. Please come and sit in it."
+
+In the hall, Wilmot takes back the green coat and gives you your five silver marks. Then he shakes your hand, which seems to surprise both of you.
+
+[b]💰 @{(oc_ec_purse = "taken") +3 Gold Crowns, |}+5 Silver Marks[/b]
+
+[b]Quest complete: The Empty Chair[/b]
+
+*goto ec_go_home
+
+*comment ── THE WRONG NAME ──
+*label ec_sign_false
+You take the pen and write [i]Felix Drury[/i], all of it, as clearly as you can. It's a good signature. It just isn't anybody's.
+
+Peregrine lets out a long breath and lifts his hand off the page. Wilmot comes round with the sand to dry the ink, and he's still bending over it when Lady Constance gets up and says goodnight to everybody.
+
+*if (oc_ec_purse = "left")
+  Jessamy puts the purse into your hand on her way past. "It was a pleasure, Master Drury," she says.
+*else
+  "It was a pleasure, Master Drury," says Jessamy, on her way past.
+
+*page_break Fetch your things from the hall…
+
+*label ec_hall
+*set scenery_subplace "oatcroft_amory_hall"
+*gosub ec_clock_to 1270 "oc_ec_hall"
+Wilmot helps you out of the green coat and gives you back your own things, one at a time. His face is the same color as the tablecloth.
+
+"I read it, sir," he says. "When I dried the ink. I shouldn't have, but I did. It isn't for the roof. She's given him the house."
+
+*if (oc_ec_knows_paper)
+  "I know," you say.
+*elseif ((oc_ec_told_debt) and (oc_ec_told_roof))
+  "I thought that it might be something like that," you say.
+*else
+  So that's what Peregrine had under his hand.
+
+"And you signed it," says Wilmot. He counts five silver marks into your palm. He isn't angry. He only sounds tired.
+
+*choice
+  # "I signed it Felix Drury. What's my name, Wilmot?"
+    *goto ec_wilmot_note
+  # Take your money, and go without telling him.
+    *goto ec_silent
+
+*label ec_wilmot_note
+"I signed it Felix Drury," you say. "What's my name, Wilmot?"
+
+He stares at you. "It said that the witnesses have to give their true names," he says slowly.
+
+"And there's a note in your waistcoat from the real one. He wrote it himself, to say that he wasn't coming."
+
+Wilmot puts his hand over the pocket. "He asked me to burn it."
+
+"I'm very glad you didn't."
+
+"Somebody will have to send it to Dunmow." He looks at the dining room door. "If she finds out that I went against Master Peregrine, she'll think I've turned on the family. I've been here for twenty-six years, sir."
+
+*choice
+  # "You've been looking after her all that time. This is the same thing."@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    "You've been looking after her all that time," you say. "This is the same thing."
+
+    *if (check_success)
+      He takes out the note and reads it again. Then he puts it back, much more carefully.
+
+      "There's a boat across in the morning," he says. "My sister lives in Dunmow. Nobody will wonder why I've gone."
+
+      *goto ec_end_wrong_name
+    "I can't, sir," says Wilmot. "I'm sorry. I'd have to look her in the face afterward."
+
+    "Then give it to me. I'll write to them."
+
+    *goto ec_note_write
+  # "Then give it to me. I'll write to them."
+    "Then give it to me," you say. "I'll write to them."
+
+    He holds the note out before you've finished saying it.
+
+    *goto ec_note_write
+
+*label ec_note_write
+*set oc_ec_fined true
+You write it at the hall table, on Lady Constance's own paper. [i]"The man who signed as Felix Drury wasn't Felix Drury. I know, because it was me."[/i] This time you sign your own name. You put Drury's note in with it.
+
+"They'll fine you for that, sir," says Wilmot. "It's a gold crown for signing another man's name."
+
+"I've spent more on worse evenings," you say.
+
+*label ec_end_wrong_name
+*set oc_ec_ending "wrong_name"
+*set oc_ec_won true
+*if (oc_ec_fined)
+  *gosub ec_pay 250
+*else
+  *gosub ec_pay 350
+*gosub ec_done
+"Will you tell her?" you ask him.
+
+Wilmot takes a while to answer. "No, sir. He's all the family she's got. He'll be here again next month, and he'll kiss her on the cheek, and I'll serve him his soup."
+
+"I don't envy you that."
+
+"No, sir," says Wilmot.
+
+The dining room door opens. Lady Constance is standing in it, looking at the wrong side of the hall. "Is that Master Drury? I'm so glad that you came. You must come again."
+
+"I'd like that very much, my lady," you say.
+
+"You see?" she tells Wilmot. "I said that he was trouble, and he's been as good as gold."
+
+[b]💰 +3 Gold Crowns, +5 Silver Marks[/b]
+*if (oc_ec_fined)
+  *line_break
+  [b]💰 -1 Gold Crown, for the fine[/b]
+
+[b]Quest complete: The Empty Chair[/b]
+
+*goto ec_go_home
+
+*label ec_silent
+*set oc_ec_ending "lost"
+*set oc_ec_lost_how "silent"
+*gosub ec_pay 350
+You take your money and wish him goodnight.
+
+"Goodnight, sir," says Wilmot, and he holds the door open for you.
+
+He doesn't know that the name on the paper is worthless. You're the only one who does.
+
+[b]💰 +3 Gold Crowns, +5 Silver Marks[/b]
+
+*page_break Walk back along the lake…
+*goto ec_end_lost
+
+*comment ── JESSAMY'S OFFER ──
+*label ec_offer
+You lean over to your left. "There's a small problem," you say quietly. "I'm not Felix Drury."
+
+Jessamy goes on looking at the paper. "Where is he?"
+
+"He never came. I'm here for the dinner."
+
+She thinks about it for about as long as it takes to put down her glass. "Then his name's no use to me, and yours is. I'll give you five more gold crowns. You write your own name, clearly, and you go home tonight and forget the way here."
+
+*if (oc_ec_charmed)
+  "That's generous of me," she adds. "I know what you did to me at the window. We'll call it business."
+
+*if (not(oc_ec_knows_paper))
+  "What am I signing?" you ask.
+
+  "It gives him this house," says Jessamy. "I'd sooner that you knew. People who find out afterward make trouble."
+
+At the head of the table, Lady Constance has her head on one side, listening to somebody's story. She's smiling.
+
+*choice
+  # Take the five gold crowns, and sign your own name.
+    *goto ec_sold
+  # "No. I don't think I will."
+    *set oc_ec_jessamy_warned true
+    *set oc_ec_knows_paper true
+    "No," you say. "I don't think I will."
+
+    "That's a pity." She looks up at Peregrine and gives him a small shake of her head. His smile goes stiff. The paper is still in front of you, with the pen lying on top of it.
+
+    *goto ec_pen_menu
+
+*label ec_sold
+*set oc_ec_ending "sold"
+You pull the paper toward you and write [i]${name}[/i]. It looks small, next to hers.
+
+Five gold crowns go into your hand under the table, one at a time.
+
+*if (oc_ec_purse = "left")
+  The purse comes after them.
+
+"Is that everybody?" asks Lady Constance. "Thank you, Master Drury. It'll be a weight off my mind, having that roof done."
+
+Peregrine folds up the paper. He's got everything that he wanted, and he can't look at you.
+
+*page_break Fetch your things from the hall…
+
+*label ec_end_sold
+*set scenery_subplace "oatcroft_amory_hall"
+*gosub ec_clock_to 1270 "oc_ec_end_sold"
+*gosub ec_pay 850
+*gosub ec_done
+Wilmot helps you out of the green coat. He dried the ink, so he's seen the paper, and he's seen the name at the bottom of it.
+
+"That's your own name, sir," he says.
+
+"It is."
+
+He counts your five silver marks into your hand, one after another, and opens the door for you.
+
+[b]💰 +8 Gold Crowns, +5 Silver Marks[/b]
+
+[b]Quest ended: The Empty Chair[/b]
+
+*goto ec_go_home
+
+*label ec_down
+*set oc_ec_ending "lost"
+*set oc_ec_lost_how "down"
+*gosub ec_pay 50
+You put the pen down. "I've changed my mind," you say. "Goodnight, Lady Constance. It was a lovely dinner."
+
+"Drury?" says Peregrine. "It's one name. It'll take you a second."
+
+*if (oc_ec_purse = "taken")
+  You pass the purse back to Jessamy under the table. She takes it, and looks at you as if you were a sum that won't come out right.
+*else
+  Jessamy looks at you as if you were a sum that won't come out right.
+
+Lady Constance is on her feet before you've pushed your chair in. "Then that's thirteen," she says. "Everybody up, please. We've finished."
+
+In the hall, Wilmot takes the green coat and pays you what he promised. "Was something wrong, sir?" he asks.
+
+*if (oc_ec_knows_paper)
+  "That paper gives him the house," you tell him.
+
+  He looks back at the dining room for a long time. "I've tried to talk to her about Master Peregrine," he says. "She tells me that I'm getting old."
+*else
+  "I'd read that paper, if I were her," you say.
+
+  "She'd like to, sir," says Wilmot. It seems to slip out. He says goodnight very quickly after that.
+
+[b]💰 +5 Silver Marks[/b]
+
+*page_break Walk back along the lake…
+*goto ec_end_lost
+
+*comment Every lost ending comes here: thrown, unbelieved, silent and down. None of them counts toward leveling up.
+*label ec_end_lost
+*set scenery_subplace "oatcroft_lakefront"
+*gosub ec_clock_to 1265 "oc_ec_end_lost"
+*gosub ec_done
+*gosub ec_wx
+[b]◈ THE LAKEFRONT[/b]
+*line_break
+*if (oc_ec_sky = "clear")
+  The lake is flat and black, and full of stars.
+*elseif (oc_ec_sky = "grey")
+  The lake is flat and black, and there isn't a star in it.
+*elseif (oc_ec_sky = "fog")
+  Fog lies out on the lake, but it hasn't reached the houses yet.
+*elseif (oc_ec_sky = "rain")
+  The rain has set in for the night.
+*elseif (oc_ec_sky = "snow")
+  Wet snow is still coming down, and it's settling on the railings.
+*else
+  The wind has gone round, and it's at your back now.
+
+The windows of the fourth house are still lit when you look round. You can see Wilmot going along the table, putting out the candles one by one.
+
+*if (oc_ec_lost_how = "silent")
+  You've got three gold crowns that you didn't have this afternoon, and you know exactly what they were for.
+
+[b]Quest ended: The Empty Chair[/b]
+
+*label ec_go_home
+*choice
+  # Walk along the lake to the Blue Heron. [~5 min]
+    *set scenery_subplace ""
+    *goto_scene dunmow/oatcroft/blue_heron oc_bh
+  # Walk back up the drive to the village.
+    *set scenery_subplace ""
+    *goto_scene dunmow/oatcroft/oatcroft oc_return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment A WEEK LATER: called with *gosub_scene when ec_after_check says so. Each prints once.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ec_lakefront_after
+*set oc_ec_lf_told true
+*set oc_ec_lf_page page_id
+*if (oc_ec_ending = "read_out")
+  *if (weather = "Clear")
+    Lady Constance and Lady Harcourt are sitting on the terrace of the fourth villa with rugs over their knees. Lady Harcourt is reading a letter out loud, and Lady Constance keeps telling her to slow down.
+  *else
+    Lady Constance and Lady Harcourt are sitting in the window of the fourth villa. Lady Harcourt is reading a letter out loud, and Lady Constance keeps telling her to slow down.
+*elseif (oc_ec_ending = "owned_up")
+  *if (weather = "Clear")
+    On the lawn of the fourth villa, Peregrine is reading to his aunt, who's in a garden chair with her eyes shut. He's doing all the voices.
+  *else
+    In the window of the fourth villa, Peregrine is reading to his aunt. He's doing all the voices.
+*elseif (oc_ec_ending = "wrong_name")
+  The fourth villa looks just the way it did. There's a light on in the dining room, and somebody is playing a harp, very well.
+*else
+  There are new curtains in the windows of the fourth villa. Two children you've never seen are fighting over the window seat, and a harp is standing in the porch, waiting to be taken away.
+*return
+
+*label ec_honora_after
+*set oc_ec_honora_told true
+*set oc_ec_honora_page page_id
+*if (oc_ec_ending = "read_out")
+  "The whole row is talking about that dinner," says Honora. "You promised me that you'd be on your best behavior."
+
+  "That was it," you say.
+
+  "Lady Constance called here yesterday. She told me how much she owes you, and then she asked me to describe the ceiling to her." Honora looks up at it. "I had never really looked at it before."
+*elseif (oc_ec_ending = "owned_up")
+  "Peregrine Amory has come to live with his aunt," says Honora. "He has sold his horses. Nobody seems to know why."
+
+  "Perhaps he likes the lake," you say.
+
+  She gives you a long look. "Perhaps he does. Were you kind to her?"
+
+  "I did my best."
+
+  "Then I'm glad that you went," says Honora.
+*elseif (oc_ec_ending = "wrong_name")
+  "One of my guests works at the records office in Dunmow," says Honora. "He told us a story at breakfast. Somebody brought in a paper last week, and the witness on it had never been there. They threw it out in front of a full room. The man who brought it has been told not to come back with another. My guest wouldn't tell us who he was."
+
+  *if (oc_ec_fined)
+    "The false witness wrote in himself, to own up to it," she adds. "He even paid the fine. They had never seen that before."
+
+  "Some people have no luck," you say.
+*else
+  "Lady Constance has moved to Dunmow," says Honora. "She has two rooms, over a shop. She told everybody that it was only until the roof was finished."
+
+  You ask about Wilmot.
+
+  "He came here to look for work. I had to tell him that I couldn't afford him." Honora moves the salt an inch to the left. "She let all of them go. The new people have brought their own servants."
+
+  *if (oc_ec_ending = "sold")
+    You've still got the money. You say that you're sorry to hear it.
+  *elseif (oc_ec_lost_how = "silent")
+    You think about the name at the bottom of that paper, and you say that you're sorry to hear it.
+  *else
+    "I'm sorry," you say. "I wish that I'd done it better."
+
+    "I don't know what happened in that house, ${name}," says Honora. "But you went when he asked."
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE FOURTEENTH CHAIR: from the Lakefront at Dusk, once each spring, summer and autumn
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ec_chair
+*set scenery_subplace "oatcroft_amory_dining_room"
+*set minutes_to_pass 120
+*set time_advance_call_id "oc_ec_chair"
+*gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+*comment The food and the wine fill one bonus slot each. The key is the once-a-season guard, so nothing is served twice.
+*if (not(oc_ec_chair_key = (current_season & calendar_year)))
+  *set oc_ec_chair_key (current_season & calendar_year)
+  *set tavern_item_hp_heal 0
+  *set tavern_item_temp_hp 0
+  *set tavern_item_type "food"
+  *set tavern_item_buff_name "Perch in Butter"
+  *if (current_season = "Autumn")
+    *set tavern_item_buff_name "Roast Boar with Pears"
+  *if (current_season = "Summer")
+    *set tavern_item_buff_name "Cold Trout with Cucumber"
+  *set tavern_item_buff_desc "+1 CON"
+  *set tavern_item_buff_stat "con"
+  *set tavern_item_buff_bonus 1
+  *set tavern_item_buff_minutes 240
+  *gosub_scene economy apply_tavern_item_effects
+  *set tavern_item_type "drink"
+  *set tavern_item_buff_name "Lady Constance's Wine"
+  *set tavern_item_buff_desc "+1 CHA"
+  *set tavern_item_buff_stat "cha"
+  *gosub_scene economy apply_tavern_item_effects
+*gosub_scene character_buffs recalculate_buff_stats
+*gosub_scene calendar update_hub_condition
+[b]◈ THE DINING ROOM[/b]
+*line_break
+*if (oc_ec_ending = "wrong_name")
+  "Master Drury!" says Lady Constance, as soon as you've said good evening to Wilmot. "I'd know that voice anywhere. How's the timber?"
+
+  "Very disappointing, my lady," you say. Behind you, Wilmot makes a noise and turns it into a cough.
+
+  Peregrine is sitting on her right. When he sees you, he gets very interested in his soup.
+*else
+  "That's ${name}," says Lady Constance, before you've said a word. "I told you that he'd come. Fourteen, Wilmot."
+
+  "Fourteen, my lady," says Wilmot. He's already drawn out your chair.
+
+  *if (oc_ec_ending = "read_out")
+    Lady Harcourt has the place at her right hand now. She tells her friend what's on every dish as it goes by, and Lady Constance lets her.
+  *else
+    Peregrine is sitting on her right in a plain brown coat. He cuts up her dinner without being asked, and she pretends not to notice. He catches your eye, and lifts his glass an inch.
+
+*if (current_season = "Autumn")
+  The talk tonight is about a man at the end of the row, who told everybody that he'd killed a boar. It turns out that he bought it in the market.
+
+  You have a second helping, and Wilmot brings you a third.
+*elseif (current_season = "Summer")
+  The talk tonight is about two neighbors who hired the same singer for the same evening. She sang at one house until the soup, and then she ran to the other.
+
+  You have a second helping, and Wilmot brings you a third.
+*else
+  The talk tonight is about a family who came back to their villa after the winter and found a heron living in the bath. They're waiting for it to leave.
+
+  You have a second helping.
+
+[b][Meal Eaten: +1 CON and +1 CHA for 4 Hours | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+
+*goto ec_go_home
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment Level-up pool: read_out, owned_up and wrong_name count. Selling the name and every lost ending don't.
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call.
+*label count_finished_empty_chair
+*if (oc_ec_won)
+  *set quests_finished (quests_finished + 1)
+*return
+
+*label dev_reset_empty_chair
+*set oc_ec_stage 0
+*set oc_ec_day 0
+*set oc_ec_offer "none"
+*set oc_ec_asked_thirteen false
+*set oc_ec_asked_name false
+*set oc_ec_asked_pay false
+*set oc_ec_prep "none"
+*set oc_ec_purse "none"
+*set oc_ec_did_study false
+*set oc_ec_did_jess false
+*set oc_ec_did_harcourt false
+*set oc_ec_did_lady false
+*set oc_ec_breaks 0
+*set oc_ec_oak_bad false
+*set oc_ec_study_bad false
+*set oc_ec_jess_bad false
+*set oc_ec_doubt 0
+*set oc_ec_told_debt false
+*set oc_ec_told_roof false
+*set oc_ec_knows_paper false
+*set oc_ec_charm_save 0
+*set oc_ec_charmed false
+*set oc_ec_grab_bad false
+*set oc_ec_spoke false
+*set oc_ec_peregrine_warned false
+*set oc_ec_jessamy_warned false
+*set oc_ec_fined false
+*set oc_ec_ending "none"
+*set oc_ec_lost_how "none"
+*set oc_ec_won false
+*set oc_ec_paid false
+*set oc_ec_done_day 0
+*set oc_ec_lf_told false
+*set oc_ec_honora_told false
+*set oc_ec_lf_page 0
+*set oc_ec_honora_page 0
+*set oc_ec_shut_page 0
+*set oc_ec_met_page 0
+*set oc_ec_hook_page 0
+*set oc_ec_chair_key ""
+*set met_wilmot false
+*set met_constance_amory false
+*set met_peregrine_amory false
+*set met_rosalind_harcourt false
+*set met_jessamy_lorimer false
+*script stats.heroic_awarded = String(stats.heroic_awarded || "").split(/\s+/).filter(function (id) { return id && id !== "empty_chair"; }).join(" ");
+*return

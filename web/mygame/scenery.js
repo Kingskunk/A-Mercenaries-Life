@@ -4,7 +4,9 @@
  * Reads only the game's own state (window.stats), the same way the sidebar does, so no scene has to know it exists. The dossier is an overlay, not a place: while it is open, it keeps the backdrop it inherited from the story beneath it.
  *   where     placeNames(): the names the rules below give for where the player is (a scene, a shop, a dungeon, an overworld tile, a Port Valen district), most specific first
  *   the hour  clock_hour + clock_minute  ->  how much of the DAY picture shows over the NIGHT one (the two pictures are the same view, so blending them reads as the light changing)
- *   weather   weather_wet / weather_visibility / weather (Overcast): a greyer, dimmer picture and a haze. No rain or snow is drawn (judged not worth the cost, 2026-10-15); the sound carries it. dg_dark dims a dungeon with no light.
+ *   weather   weather_wet / weather_cold / weather_visibility / weather_severity / weather (Overcast): softer colour and a mist that is thick far off and clear underfoot, darker at night (WEATHER_LOOKS). Faint rain and snow fall over it (2026-12-24: see FALLING WEATHER). dg_dark dims a dungeon with no light.
+ *
+ *             Indoors none of that is drawn: see indoorPicture() below.
  *
  * TO ADD A PLACE: put <Name>_Day.png and <Name>_Night.png (the same view) in /Wallpaper and run  node tools/gen_ui_art.js  then  node compile.js.  The key is the name in lower case with
  * underscores ("Silt Conduits_Day.png" -> silt_conduits). A picture with no partner (an interior, the same at every hour) is a SINGLE: one file, darkened at night by the page.
@@ -26,6 +28,24 @@
   // flicker caused by the picture/place logic from one caused by the lighting overlay riding on top of it.
   var effectsOff = false;
   try { effectsOff = window.localStorage.getItem("sceneryEffects") === "off"; } catch (e) { effectsOff = false; }
+
+  // WEATHER STAYS OUTSIDE (2026-12-24): a picture of a room gets no haze, greying or dimming from the weather. It goes by what the PICTURE shows, not by the place (the Grey Gander's is its front, from the road).
+  // A single is a room unless it is in OUTDOOR_SINGLES, and a pair is outdoors unless it is in INDOOR_PAIRS. So a new room with day and night pictures needs its key here; check_ambience.js says so if it is missing.
+  var INDOOR_PAIRS = wordSet(
+    "7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
+    "broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
+    "generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed " +
+    "generic_parlour generic_quiet_lodgings generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
+    "generic_village_gathering_hall generic_village_inn generic_village_inn_room generic_warehouse_undercroft generic_workshop_smithy " +
+    "janna_hearth_alcove kestrel_watchtower_room langston_hall langston_true_sun_temple_rotunda langston_watch_room marlcross_windmill " +
+    "middle_ward_bakehouse middle_ward_bathhouse oatcroft_blue_heron oxworth_yoke_and_horn palmcote_pressing_house palmcote_verner_cottage " +
+    "pellam_cottage port_valen_weigh_house redvein_red_lantern rois_grove_shelter saint_althea_chapel shared_factors_hall talia_loft " +
+    "timbermouth_watch_post tomlin_herbalist_workroom town_warehouse_loft vane_contract_office varren_armory_shed village_shrine whitefold_fleecefold " +
+    "ysolde_workroom ");
+  var OUTDOOR_SINGLES = wordSet(
+    "black_sinks_captured_gatehouse_bivouac generic_watch_post_night langston_town_square_accusation prologue_camp_night smuggler_barque_deck ");
+  function wordSet(text) { var set = {}; text.trim().split(/\s+/).forEach(function (k) { set[k] = true; }); return set; }
+  function indoorPicture(key) { return have()[key] === "single" ? !OUTDOOR_SINGLES[key] : !!INDOOR_PAIRS[key]; }
 
   // a place name that should wear another key's picture: name -> key (a name that is already a picture key needs no line)
   var ALIAS = {
@@ -125,6 +145,7 @@
     "dunmow/oatcroft/oatcroft_market": "oatcroft",   // the market is on the green
     "dunmow/oatcroft/lakefront": "oatcroft_lakefront",
     "dunmow/oatcroft/blue_heron": "oatcroft_blue_heron",
+    "dunmow/oatcroft/the_empty_chair": "oatcroft_blue_heron",
     "dunmow/oatcroft/upturned_skiff": "generic_village_inn",
     "dunmow/oatcroft/oatcroft_hall": "generic_village_gathering_hall",
     "harwick/caldby/caldby": "caldby",
@@ -569,6 +590,7 @@
     function (s) { return s.sceneName === "hartwell/hartwell/room_fours_baggage" && s.scenery_subplace === "rb_yard" ? "generic_town_stable" : undefined; }, // the Golden Press stable yard
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard
+    function (s) { return s.sceneName === "dunmow/oatcroft/the_empty_chair" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Empty Chair: the Lakefront, and the Amory villa's room over the kitchen, dining room, study and front hall
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_room" ? "generic_town_inn_room" : undefined; }, // a bedroom at the Blue Heron
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_yard" ? "oatcroft_stable" : undefined; }, // the Blue Heron's old coach house and stable yard
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_room" ? "generic_coaching_inn_room" : undefined; }, // a room at the Grey Ram
@@ -714,6 +736,7 @@
     // A Dev Hub combat fixture sets this explicitly before entering combat.txt.  Do not infer any fiction
     // from the current or recently visited scene while it remains true.
     if (s.scenery_suppressed) return [];
+    if (s.dev_wx_pic && s.sceneName === "dev_hub") return [String(s.dev_wx_pic)];   // the weather viewer names its own picture
     // Dev Hub choices also call reusable mechanics libraries such as character_stats.txt with *gosub_scene.
     // The child scene temporarily becomes sceneName, and would otherwise fall through to the initial
     // "compound" district before it returns. The call stack is the durable indication that it is still a
@@ -825,12 +848,77 @@
     // its own lighting) over the old one, and the old one goes when the new is fully in. Each stage keeps its own look (2026-11-02): while the old place fades out it must not pick up the new place's fog,
     // dimming or colour, and the incoming stage must not slide from whatever lighting it held last (so a place never fades in as the wrong time of day).
     var stage = '<div class="sc-stage"><div class="sc-layer sc-night"></div><div class="sc-layer sc-day"></div><div class="sc-glow"></div><div class="sc-haze"></div><div class="sc-dim"></div></div>';
-    el.innerHTML = stage + stage;
+    el.innerHTML = stage + stage + '<div class="sc-fall"><i></i><i></i></div>';
     stages = el.querySelectorAll(".sc-stage");
     document.body.insertBefore(el, document.body.firstChild);
   }
 
   function smooth(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+  // What each weather does to an outdoor picture, by day and by night; the hours between blend the two, so nothing jumps at dusk (2026-12-24: the old flat grey sheet was too heavy, and brighter than a clear night).
+  //   sat, bright  the picture's own colour and light, 1 = untouched
+  //   mist, k      the colour of the mist and how much of it (0 to 1); scenery.css shapes it, thick at the horizon and clear underfoot
+  //   glow         how much of the warm dawn and dusk light gets through
+  //   fall         how plainly the falling rain or snow shows; the look's name is the kind (scenery.css), and a look without it has none
+  var WEATHER_LOOKS = {
+    clear:    { sat: 1,    bright: [1, 1],       mist: [[206, 213, 217], [92, 104, 122]],  k: [0, 0], glow: 1 },
+    overcast: { sat: 0.88, bright: [0.95, 0.97], mist: [[206, 213, 217], [92, 104, 122]],  k: [0, 0], glow: 0.5 },
+    fog:      { sat: 0.85, bright: [0.97, 0.95], mist: [[206, 213, 217], [92, 104, 122]],  k: [1, 0.8], glow: 0.25 },
+    rain:     { sat: 0.82, bright: [0.9, 0.92],  mist: [[170, 180, 190], [70, 80, 95]],    k: [0.35, 0.25], glow: 0.3, fall: [0.62, 0.45] },
+    sleet:    { sat: 0.8,  bright: [0.9, 0.92],  mist: [[200, 208, 214], [84, 94, 110]],   k: [0.45, 0.35], glow: 0.3, fall: [0.75, 0.55] },
+    storm:    { sat: 0.8,  bright: [0.76, 0.85], mist: [[130, 138, 148], [50, 58, 70]],    k: [0.35, 0.25], glow: 0.15, fall: [0.85, 0.6] },
+    snow:     { sat: 0.8,  bright: [1.02, 1],    mist: [[226, 232, 238], [104, 114, 130]], k: [0.55, 0.45], glow: 0.3, fall: [0.95, 0.7] },
+    blizzard: { sat: 0.68, bright: [0.95, 0.92], mist: [[226, 232, 238], [104, 114, 130]], k: [1, 0.9], glow: 0.15, fall: [1, 0.75] }
+  };
+  // which look the live weather flags mean (calendar.txt, weather_flags_basic)
+  function weatherLook(s) {
+    if (Number(s.weather_severity) >= 3) return s.weather_cold && !s.weather_wet ? "blizzard" : "storm";
+    if (s.weather_wet) return s.weather_cold ? "sleet" : "rain";
+    if (s.weather_cold) return "snow";
+    if (s.weather_visibility === "poor") return "fog";
+    return s.weather === "Overcast" ? "overcast" : "clear";
+  }
+
+  // FALLING WEATHER (2026-12-24). October's version moved a background image, which repaints the whole screen on every frame, under a blurred panel. Here two small sheets of streaks and two of
+  // flakes are drawn ONCE, and only a transform moves them, which the graphics card does without repainting. To take it out: this function, .sc-fall in build(), the fall lines in update(), and the block in scenery.css.
+  function fallSheets(box) {
+    var seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }   // its own numbers: the page must not use up Math.random, which the dice share
+    function sheet(w, h, count, draw) {
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      var g = c.getContext("2d"); if (!g) return "none";
+      for (var i = 0; i < count; i++) draw(g, rnd() * w, rnd() * h, w, h);
+      return 'url("' + c.toDataURL("image/png") + '")';
+    }
+    // a streak or a flake over an edge is drawn again on the other side, so the sheet repeats without a seam
+    function streaks(minLen, maxLen, width, minA, maxA) {
+      return function (g, x, y, w, h) {
+        var len = minLen + rnd() * (maxLen - minLen), a = minA + rnd() * (maxA - minA);
+        [0, -h].forEach(function (dy) {
+          var tail = g.createLinearGradient(0, y + dy, 0, y + dy + len);
+          tail.addColorStop(0, "rgba(226, 233, 241, 0)"); tail.addColorStop(1, "rgba(226, 233, 241, " + a + ")");
+          g.fillStyle = tail; g.fillRect(x, y + dy, width, len);
+        });
+      };
+    }
+    function flakes(minR, maxR, minA, maxA) {
+      return function (g, x, y, w, h) {
+        var r = minR + rnd() * (maxR - minR);
+        g.fillStyle = "rgba(244, 247, 251, " + (minA + rnd() * (maxA - minA)) + ")";
+        [0, -w].forEach(function (dx) { [0, -h].forEach(function (dy) { g.beginPath(); g.arc(x + dx + r, y + dy + r, r, 0, 7); g.fill(); }); });
+      };
+    }
+    box.style.setProperty("--sc-rain-far", sheet(480, 640, 170, streaks(18, 42, 1, 0.3, 0.65)));
+    box.style.setProperty("--sc-rain-near", sheet(480, 640, 55, streaks(48, 110, 1.5, 0.4, 0.8)));
+    box.style.setProperty("--sc-snow-far", sheet(640, 480, 150, flakes(0.9, 1.7, 0.5, 0.9)));
+    box.style.setProperty("--sc-snow-near", sheet(640, 480, 50, flakes(1.8, 3.4, 0.6, 1)));
+  }
+  function setFall(kind, strength) {
+    var box = el && el.querySelector(".sc-fall"); if (!box) return;
+    if (kind && !box.style.getPropertyValue("--sc-rain-far")) fallSheets(box);   // drawn the first time it is needed
+    if ((box.getAttribute("data-fall") || "") !== kind) box.setAttribute("data-fall", kind);
+    box.style.setProperty("--sc-fall", strength);
+  }
 
   // how much of the day picture shows: 0 at night, 1 by day, rising through the dawn and falling through the dusk
   function daylight(h) { return Math.min(smooth(5, 7.5, h), 1 - smooth(17.5, 20.5, h)); }
@@ -870,6 +958,7 @@
           stages[i].removeAttribute("data-scene");
         }
       }
+      setFall("", "0");
       root.classList.remove("hasScenery");
       curKey = null;
       // We have deliberately removed the image.  Clear the render signature too: returning to the same
@@ -882,13 +971,15 @@
     var single = have()[key] === "single";
     var h = (Number(s.clock_hour) || 0) + (Number(s.clock_minute) || 0) / 60;
     var day = daylight(h);
-    var wet = !!s.weather_wet, poor = s.weather_visibility === "poor", storm = Number(s.weather_severity) >= 3, over = s.weather === "Overcast";
+    var look = WEATHER_LOOKS[indoorPicture(key) ? "clear" : weatherLook(s)];
+    function byHour(pair) { return pair[1] + (pair[0] - pair[1]) * day; }   // [by day, by night]
     var dark = !!(s.dg_in_run && s.dg_dark);
-    var shared = effectsOff ? { "--sc-glow": "0", "--sc-sat": "1", "--sc-bright": "1", "--sc-haze": "0", "--sc-dim": "0" } : {
-      "--sc-glow": single ? "0" : (0.55 * Math.sin(Math.PI * Math.max(0.001, Math.min(0.999, day)))).toFixed(3),   // the dawn and dusk warmth, strongest half way
-      "--sc-sat": (wet || over || poor ? 0.7 : 1).toFixed(2),
-      "--sc-bright": (storm ? 0.62 : wet ? 0.78 : over ? 0.85 : 1).toFixed(2),
-      "--sc-haze": poor && !storm ? "0.55" : (over ? "0.15" : "0"),
+    var shared = effectsOff ? { "--sc-glow": "0", "--sc-sat": "1", "--sc-bright": "1", "--sc-haze": "0", "--sc-mist": "0, 0, 0", "--sc-dim": "0" } : {
+      "--sc-glow": single ? "0" : (0.55 * look.glow * Math.sin(Math.PI * Math.max(0.001, Math.min(0.999, day)))).toFixed(3),   // the dawn and dusk warmth, strongest half way
+      "--sc-sat": look.sat.toFixed(2),
+      "--sc-bright": byHour(look.bright).toFixed(3),
+      "--sc-haze": byHour(look.k).toFixed(3),
+      "--sc-mist": [0, 1, 2].map(function (i) { return Math.round(byHour([look.mist[0][i], look.mist[1][i]])); }).join(", "),
       "--sc-dim": dark ? "0.55" : (single ? (0.5 * (1 - day)).toFixed(2) : "0")   // a single picture is darkened at night instead of swapped
     };
     var blend = { "--sc-day": single ? "1" : day.toFixed(3) };
@@ -901,8 +992,10 @@
       "--sc-img-day": 'url("' + urlOf(key, "day") + '")',
       "--sc-img-night": 'url("' + urlOf(key, "night") + '")'
     };
-    var sig = key + JSON.stringify(shared) + JSON.stringify(blend);
+    var fall = look.fall && !effectsOff ? weatherLook(s) : "", strength = fall ? byHour(look.fall).toFixed(2) : "0";
+    var sig = key + JSON.stringify(shared) + JSON.stringify(blend) + fall + strength;
     if (sig === last) return; last = sig;
+    setFall(fall, strength);
     // the lighting (shared) and the day/night blend (blend) both belong to one stage, so a place that is fading out keeps the look it had
     function paint(st) {
       var n;
@@ -962,7 +1055,8 @@
     // Art keys and the additional location names that share their pictures.
     backdropNames: function () { return Object.keys(have()).concat(Object.keys(ALIAS)); },
     tables: function () { return { ALIAS: ALIAS, SCENE_PLACES: SCENE_PLACES, CONTEXT_CHILD_SCENES: CONTEXT_CHILD_SCENES }; },
-    update: update, daylight: daylight, placeNames: placeNames,
+    update: update, daylight: daylight, placeNames: placeNames, indoorPicture: indoorPicture, weatherLook: weatherLook,
+    weatherLists: function () { return { INDOOR_PAIRS: INDOOR_PAIRS, OUTDOOR_SINGLES: OUTDOOR_SINGLES }; },
     storyScene: function (s) { return storyContext(s, s.choice_subscene_stack || []).sceneName; },
     key: function () { return window.stats ? sceneKey(window.stats) : null; },
     setOff: function (b) { off = !!b; try { window.localStorage.setItem("scenery", b ? "off" : "on"); } catch (e) { } update(); },

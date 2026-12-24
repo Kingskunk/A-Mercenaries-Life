@@ -15,12 +15,19 @@
 *set minutes_to_pass 5
 *set time_advance_call_id "oc_bh_walk_1"
 *gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+*comment The Empty Chair starts here, walking in at Midday or Afternoon once Honora is known.
+*gosub_scene dunmow/oatcroft/the_empty_chair ec_check
+*if (oc_ec_live)
+  *goto_scene dunmow/oatcroft/the_empty_chair ec_hook
+*if (oc_ec_back)
+  *goto_scene dunmow/oatcroft/the_empty_chair ec_hook_again
 
 *label oc_bh_hall
 *set scenery_subplace ""
 *temp bh_first false
 *if (not(oc_bh_seen))
   *set bh_first true
+  *set oc_ec_met_page page_id
 *set oc_bh_seen true
 *set met_honora true
 *temp bh_dark false
@@ -35,9 +42,25 @@
 *gosub bh_room_now
 
 *gosub bh_honora
+*gosub_scene dunmow/oatcroft/the_empty_chair ec_check
+*gosub_scene dunmow/oatcroft/the_empty_chair ec_after_check
+
+*if (oc_ec_offer_live)
+  Wilmot is sitting by the door with his hat on his knees. He gets up when he sees you, and then he sits down again.
+*if (oc_ec_honora_live)
+  *gosub_scene dunmow/oatcroft/the_empty_chair ec_honora_after
 
 *label oc_bh_menu
 *set scenery_subplace ""
+*comment The Empty Chair: Wilmot waits for an answer until Dusk, and then the quest closes.
+*gosub_scene dunmow/oatcroft/the_empty_chair ec_check
+
+*if (oc_ec_shut_now)
+  *if (oc_ec_offer = "think")
+    Dusk comes. Wilmot looks across at you once, and then he puts his hat on and goes out.
+  *else
+    Dusk comes, and Wilmot doesn't come back.
+
 *gosub_scene crafting cook_site_set "blue_heron"
 *temp bh_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
 *temp bh_purse (((gold * 100) + (silver * 10)) + copper)
@@ -60,6 +83,12 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  *if (oc_ec_offer_live)
+    # Tell Wilmot: "All right, I've thought about it. I'll do it."
+      *goto_scene dunmow/oatcroft/the_empty_chair ec_accept
+  *if (oc_ec_offer_live)
+    # Tell Wilmot: "Sorry. You'll have to find somebody else."
+      *goto_scene dunmow/oatcroft/the_empty_chair ec_no
   *if (bh_purse >= 4)
     # [4 Copper Bits] ${bh_meal_order} [~30 min]@{show_stat_hints  [+3 Temp HP, +1 CON for 4h]|}
       *goto oc_bh_meal

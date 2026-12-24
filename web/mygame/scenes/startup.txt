@@ -3123,6 +3123,13 @@
 *create scenery_combat_place ""
 *comment Developer combat fixtures deliberately have no fictional location, so presentation layers suppress their inherited backdrop for the whole test.
 *create scenery_suppressed false
+*comment The picture the Dev Hub's weather viewer is showing, "" everywhere else (dev_hub.txt dev_weather_viewer).
+*create dev_wx_pic ""
+*comment The real clock, held while the weather viewer borrows it.
+*create dev_wx_hour 0
+*create dev_wx_minute 0
+*create dev_wx_time ""
+*create dev_wx_period ""
 *comment A transient sound cue for explicitly selected intimacy passages. Individual scenes set it only
 *comment while the passage is on screen, then clear it before aftercare or a normal location menu.
 *create ambience_intimacy false
@@ -16072,6 +16079,75 @@
 *create oc_hl_asked_ropes false
 *create oc_hl_asked_countess false
 *create oc_hl_asked_chisel false
+*comment The Empty Chair (dunmow/oatcroft/the_empty_chair.txt): Oatcroft's first quest. Every variable starts oc_ec_.
+*comment oc_ec_stage: 0 not started, 1 heard (open until Dusk that day), 2 the evening itself, 3 finished, 9 closed for good. oc_ec_day is the day it was heard.
+*create oc_ec_stage 0
+*create oc_ec_day 0
+*comment While stage is 1: "left" (walked away) or "think" (Wilmot is waiting for an answer).
+*create oc_ec_offer "none"
+*comment Worked out by ec_check and ec_after_check every time. Never read them without calling the check first.
+*create oc_ec_live false
+*create oc_ec_back false
+*create oc_ec_offer_live false
+*create oc_ec_shut_now false
+*create oc_ec_lf_live false
+*create oc_ec_honora_live false
+*create oc_ec_chair_live false
+*comment The weather in one word, set by ec_wx: clear, grey, fog, rain, snow or storm.
+*create oc_ec_sky "clear"
+*comment The questions for Wilmot.
+*create oc_ec_asked_thirteen false
+*create oc_ec_asked_name false
+*create oc_ec_asked_pay false
+*comment What he asked before dinner ("none", "timber", "lady" or "rooms") and what happened to Jessamy's purse ("none", "taken", "left" or "shown").
+*create oc_ec_prep "none"
+*create oc_ec_purse "none"
+*comment The free time before dessert. oc_ec_breaks and oc_ec_doubt are counted from the flags by ec_count, so a refresh never adds to them twice.
+*create oc_ec_did_study false
+*create oc_ec_did_jess false
+*create oc_ec_did_harcourt false
+*create oc_ec_did_lady false
+*create oc_ec_breaks 0
+*create oc_ec_oak_bad false
+*create oc_ec_study_bad false
+*create oc_ec_jess_bad false
+*create oc_ec_doubt 0
+*comment What he has found out.
+*create oc_ec_told_debt false
+*create oc_ec_told_roof false
+*create oc_ec_knows_paper false
+*create oc_ec_charm_save 0
+*create oc_ec_charmed false
+*comment The signing.
+*create oc_ec_grab_bad false
+*create oc_ec_spoke false
+*create oc_ec_peregrine_warned false
+*create oc_ec_jessamy_warned false
+*create oc_ec_fined false
+*comment oc_ec_ending: "none", "read_out", "owned_up", "wrong_name", "sold" or "lost". oc_ec_lost_how: "thrown", "unbelieved", "silent" or "down". oc_ec_won counts toward leveling up and opens the fourteenth chair.
+*create oc_ec_ending "none"
+*create oc_ec_lost_how "none"
+*create oc_ec_won false
+*create oc_ec_paid false
+*create oc_ec_done_day 0
+*comment A week later: the line on the Lakefront and Honora's, each once.
+*create oc_ec_lf_told false
+*create oc_ec_honora_told false
+*comment The page each one-time line was shown on, so a redrawn page shows it again.
+*create oc_ec_lf_page 0
+*create oc_ec_honora_page 0
+*create oc_ec_shut_page 0
+*comment The page where Honora introduced herself, and the page the quest was heard on: the hook must not start on the first, or change on the second, when a page is redrawn.
+*create oc_ec_met_page 0
+*create oc_ec_hook_page 0
+*comment The season and year of the last dinner at the villa.
+*create oc_ec_chair_key ""
+*comment The people at the table.
+*create met_wilmot false
+*create met_constance_amory false
+*create met_peregrine_amory false
+*create met_rosalind_harcourt false
+*create met_jessamy_lorimer false
 *comment --- GAME START ---
 *comment Reached the instant the *create preamble above finishes. The start menu (Begin Campaign vs. Developer,
 *comment the character presets, the combat dev-test hub) lives in dev_hub.txt, reached one-way with *goto_scene.

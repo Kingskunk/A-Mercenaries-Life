@@ -1,8 +1,8 @@
 /*
  * SCENERY (2026-10-14) -- the backdrop layers scenery.js drives. See that file. Everything is behind the page (z-index -2, under the shell's vignette at -1),
  * and nothing is drawn unless html.hasScenery is set, so a place with no picture looks exactly as before.
- * No moving weather is drawn (the user tried animated rain and snow and judged them not worth the work or the cost, 2026-10-15): the weather shows as a greyer, dimmer picture and a haze,
- * which cost nothing, and the sound (ambience.js) carries the rest.
+ * The weather shows as softer colour, a mist, and faint falling rain or snow (.sc-fall, 2026-12-24). The first animated rain (2026-10-15) was dropped for its cost: it moved a background
+ * image, which repaints the screen on every frame. Move the sheets with a transform only, and put no backdrop-filter over them.
  */
 #scenery { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.3s ease; }
 html.hasScenery #scenery { opacity: 1; }
@@ -23,12 +23,41 @@ html.hasScenery #scenery { opacity: 1; }
 #scenery .sc-glow { position: absolute; inset: 0; z-index: 3; opacity: var(--sc-glow, 0); mix-blend-mode: soft-light; transition: opacity 0.4s linear;
   background: linear-gradient(to top, rgba(255, 150, 60, 0.95), rgba(255, 110, 50, 0.55) 55%, rgba(255, 190, 110, 0.15)); }
 
-/* fog, and a flat grey light under cloud */
+/* mist: thickest at the horizon and gone by the player's feet. Its colour (--sc-mist, "r, g, b") and strength (--sc-haze) come from WEATHER_LOOKS in scenery.js, darker at night. */
 #scenery .sc-haze { position: absolute; inset: 0; z-index: 3; opacity: var(--sc-haze, 0); transition: opacity 0.4s ease;
-  background: radial-gradient(ellipse at 50% 60%, rgba(220, 228, 232, 0.85), rgba(190, 200, 206, 0.55) 60%, rgba(170, 180, 188, 0.4)); }
+  background: linear-gradient(to bottom, rgba(var(--sc-mist, 206, 213, 217), 0.34), rgba(var(--sc-mist, 206, 213, 217), 0.62) 38%, rgba(var(--sc-mist, 206, 213, 217), 0.56) 52%,
+    rgba(var(--sc-mist, 206, 213, 217), 0.2) 74%, rgba(var(--sc-mist, 206, 213, 217), 0)); }
 
 /* a dungeon with no light, or an interior at night: the scene is there, but you cannot see it well */
 #scenery .sc-dim { position: absolute; inset: 0; z-index: 3; background: #000; opacity: var(--sc-dim, 0); transition: opacity 0.3s ease; }
+
+/* falling weather: two sheets, far (slow and fine) and near (fast and larger), over both stages and under the story panel. The sheets come from scenery.js; each slides by exactly its own height, so it loops without a jump. */
+#scenery .sc-fall { position: absolute; inset: 0; z-index: 4; display: none; opacity: var(--sc-fall, 0); }
+#scenery .sc-fall[data-fall]:not([data-fall=""]) { display: block; }
+#scenery .sc-fall i { position: absolute; will-change: transform; animation: scRain 0.8s linear infinite; }
+#scenery .sc-fall[data-fall="rain"] i, #scenery .sc-fall[data-fall="storm"] i, #scenery .sc-fall[data-fall="sleet"] i { inset: -15vw calc(-14vh - 100px) calc(-15vw - 640px); background-image: var(--sc-rain-far); }
+#scenery .sc-fall[data-fall="rain"] i + i, #scenery .sc-fall[data-fall="storm"] i + i { background-image: var(--sc-rain-near); }
+#scenery .sc-fall[data-fall="rain"] { --sc-slant: 8deg; }
+#scenery .sc-fall[data-fall="rain"] i + i { animation-duration: 0.5s; }
+#scenery .sc-fall[data-fall="storm"] { --sc-slant: 16deg; }
+#scenery .sc-fall[data-fall="storm"] i { animation-duration: 0.5s; }
+#scenery .sc-fall[data-fall="storm"] i + i { animation-duration: 0.32s; }
+#scenery .sc-fall[data-fall="sleet"] { --sc-slant: 11deg; }
+#scenery .sc-fall[data-fall="sleet"] i + i { background-image: var(--sc-snow-near); animation: scSleet 0.75s linear infinite; }
+#scenery .sc-fall[data-fall="snow"] i, #scenery .sc-fall[data-fall="blizzard"] i { inset: -20px -660px -500px -20px; background-image: var(--sc-snow-far); }
+#scenery .sc-fall[data-fall="snow"] i + i, #scenery .sc-fall[data-fall="blizzard"] i + i { background-image: var(--sc-snow-near); }
+#scenery .sc-fall[data-fall="snow"] { animation: scSway 7s ease-in-out infinite alternate; }
+#scenery .sc-fall[data-fall="snow"] i { animation: scSnow 14s linear infinite; }
+#scenery .sc-fall[data-fall="snow"] i + i { animation-duration: 8s; }
+#scenery .sc-fall[data-fall="blizzard"] i { animation: scBlizzard 1.3s linear infinite; }
+#scenery .sc-fall[data-fall="blizzard"] i + i { animation-duration: 0.85s; }
+@keyframes scRain { from { transform: rotate(var(--sc-slant, 8deg)) translate3d(0, -640px, 0); } to { transform: rotate(var(--sc-slant, 8deg)) translate3d(0, 0, 0); } }
+@keyframes scSleet { from { transform: rotate(var(--sc-slant, 8deg)) translate3d(0, -480px, 0); } to { transform: rotate(var(--sc-slant, 8deg)) translate3d(0, 0, 0); } }
+@keyframes scSnow { from { transform: translate3d(0, -480px, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes scBlizzard { from { transform: translate3d(-640px, -480px, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes scSway { from { transform: translate3d(-8px, 0, 0); } to { transform: translate3d(8px, 0, 0); } }
+/* still streaks would only look like scratches, so a player who asks for less motion sees none */
+@media (prefers-reduced-motion: reduce) { #scenery .sc-fall[data-fall]:not([data-fall=""]) { display: none; } }
 
 /* With a backdrop, the story panel is nearly opaque so scenery only registers as a subdued mood behind the prose. */
 html.hasScenery body[data-theme] .container::before {
