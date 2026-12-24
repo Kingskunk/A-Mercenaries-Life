@@ -102,6 +102,7 @@ const MAP = {
   read_bane_scroll: "Item/Consumable/Scroll/Scroll_of_Bane_Unfaded_Icon.png",
   read_false_life_scroll: "Item/Consumable/Scroll/Scroll_of_False_Life_Unfaded_Icon.png",   // the user's own jug art (2026-10-19)
   read_grease_scroll: "Item/Consumable/Scroll/Scroll_of_Grease_Unfaded_Icon.png",
+  read_burning_hands_scroll: "Item/Consumable/Scroll/Scroll_of_Burning_Hands_Unfaded_Icon.png",
   read_thunderwave_scroll: "Item/Consumable/Scroll/Scroll_of_Thunderwave_Unfaded_Icon.png",
   read_shatter_scroll: "Item/Consumable/Scroll/Scroll_of_Shatter_Unfaded_Icon.png",
   read_web_scroll: "Item/Consumable/Scroll/Scroll_of_Web_Unfaded_Icon.png",

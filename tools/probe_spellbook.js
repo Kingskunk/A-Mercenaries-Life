@@ -32,7 +32,7 @@ const SCENARIOS = {
       scene: "dev_hub", label: "dev_scene_select", preset: "Cadre Combat Skald",
       weather: "Clear", time: "Morning", day: "Ironday",
       steps: [{ pick: "Systems tests" }, { pick: "Test a Combat Fight" }, { pick: "Take Level 2" },
-              { pick: "Performance" }, { pick: "Persuasion" }, { learn: "bane" }]
+              { sharpen: "performance" }, { sharpen: "persuasion" }, { learn: "bane" }]
     },
     expect: ["Comprehend Languages", "Bane"]        // bard_spell_4 and bard_spell_5
   },

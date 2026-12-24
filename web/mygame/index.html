@@ -843,7 +843,9 @@ button#statSidebar .turnRow,
 #statSidebar .sbFold > summary .sbSum { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font: 600 12px var(--ch-font-ui); letter-spacing: 0; text-transform: none; color: var(--ch-text); }
 #statSidebar .sbFold > summary .sbSum .sbSumStack { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
 #statSidebar .sbFold > summary .sbSum .sbSumStack small { font: 11px var(--ch-font-ui); color: var(--ch-dim); }
-#statSidebar .sbFold > summary .sbSum .orb { width: 11px; height: 11px; }
+#statSidebar .sbFold > summary .sbSum > span { white-space: nowrap; }
+#statSidebar .sbFold > summary .sbSum .orb.count { width: 19px; height: 19px; display: inline-flex; align-items: center; justify-content: center; font: 700 12px/1 var(--ch-font-ui); color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
+#statSidebar .sbFold > summary .sbSum .orb.count.used { color: var(--ch-dim); }
 #statSidebar .sbFold[open] > summary .sbSum { display: none; }          /* the detail is on show, so the one-line summary is not needed */
 #statSidebar .sbFold:not([open]) > summary { padding-bottom: 0; }
 /* the spellbook keeps its tabs, icons, detail and Cast button; it only loses its own divider and gets a panel header */
@@ -977,12 +979,11 @@ button#statSidebar .turnRow,
     var summary = list.length === 1 ? esc(qVal(list[0].title, s)) : list.length + " active";
     return "<div class=\"sbPanel\">" + foldHtml("quests", list.length > 1 ? "Quests" : "Active quest", summary, body) + "</div>";
   }
+  // The folded Resources header: one orb per slot level with the slots left written in it (2026-12-24). An orb per slot outgrew the line at level 5.
   function miniOrbs(now, max, extra) {
     now = Number(now) || 0; max = Number(max) || 0;
-    if (max <= 0 || max > 9) return "";
-    var h = "<span class=\"orbs\" data-tip=\"" + now + " / " + max + "\">";
-    for (var i = 0; i < max; i++) h += "<i class=\"orb" + (extra || "") + (i < now ? "" : " used") + "\"></i>";
-    return h + "</span>";
+    if (max <= 0) return "";
+    return "<i class=\"orb count" + (extra || "") + (now > 0 ? "" : " used") + "\" data-tip=\"" + now + " / " + max + "\">" + now + "</i>";
   }
   var SB_CLASSES = { fighter: 1, barbarian: 1, bard: 1, ranger: 1, rogue: 1, warlock: 1, wizard: 1 };
   // Terrain remains data-driven: the same terrain slots that drive combat mechanics are read here, so no
@@ -2321,14 +2322,15 @@ button#statSidebar .turnRow,
         hpBarHtml +
         tempHpHtml +
         condChipsHtml +
-        foldHtml("stats", "Resources", "AC " + effectiveAc(s) + (statsOrbs ? " " + statsOrbs : ""),
+        foldHtml("stats", "Resources", "<span>AC " + effectiveAc(s) + "</span>" + (statsOrbs ? "<span class=\"orbs\">" + statsOrbs + "</span>" : ""),
           "<div class=\"statRow\"><span>Armor Class</span><span>" + effectiveAc(s) + mageArmorTag(s) + barkskinTag(s) + shieldAcTag(s) + "</span></div>" +
           nonprofHtml +
           resourceHtml) +
       "</div>" +
       (inCombat ? "<div class=\"sbPanel\"><div class=\"shead\">Turn order</div>" + (stageWanted(s) && stageShowing() ? "" : battlefieldStripHtml(s)) + foldHtml("turnorder", "Combatants", orderSummaryHtml, bottomSectionHtml) + "</div>"
                 : "<div class=\"sbPanel\">" + foldHtml("today", "Today", "<span class=\"sbSumStack\"><span>" + fmt(s.clock_time) + " &middot; " + dayDisplay + "</span><small>" + fmt(s.time_period) + " &middot; " + weatherDisplay + "</small><small>" + esc(dateShort) + " &middot; " + esc(purseDisplay) + "</small></span>", bottomSectionHtml) + "</div>") +
-      "<div class=\"sbPanel sbSpells\">" + spellSectionHtml() + "</div>" +
+      // Not in a fight (2026-12-24): nothing can be cast from here then, and the battle bar holds every spell.
+      (inCombat ? "" : "<div class=\"sbPanel sbSpells\">" + spellSectionHtml() + "</div>") +
       activeQuestHtml +
       (isTruthy(s.food_buff_active) || isTruthy(s.drink_buff_active) || isTruthy(s.unique_buff1_active) || isTruthy(s.unique_buff2_active) || isTruthy(s.unique_buff3_active) || isTruthy(s.sleep_buff1_active) || isTruthy(s.sleep_buff2_active) || isTruthy(s.guidance_active) || isTruthy(s.heroic_inspiration_armed) ?
         "<div class=\"sbPanel\">" + foldHtml("effects", "Effects", effectsSummary(s),

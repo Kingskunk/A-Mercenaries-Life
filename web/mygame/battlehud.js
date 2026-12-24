@@ -46,17 +46,25 @@
   // The grids of the bar, left to right. Advance and Retreat alone own the tall movement rail; chokepoint
   // commands live on the relevant ally's sidebar card, where they can scale to a larger party.
   var SECTIONS = [
-    { id: "action", groups: ["action"], cols: 6 },
-    { id: "bonus", groups: ["bonus", "free"], cols: 4 },
-    { id: "other", groups: ["other"], cols: 4 }
+    { id: "action", groups: ["action"], cols: 6, tight: 4 },
+    { id: "bonus", groups: ["bonus", "free"], cols: 2, tight: 1 }
   ];
-  // Read, Items and Potions still cost an action, but they are utility menus rather than attacks or spells.
-  // Lay their parent buttons out with Flee and End turn without changing their action colouring,
-  // availability checks, or the ChoiceScript options their fly-outs submit.
+  // Read, Items and Potions still cost an action, but they are utility menus rather than attacks or spells. They sit with Flee in a block of
+  // fixed places beside the End Turn button, so none of them moves when another arrives. Flee is the place furthest from End Turn. Their
+  // action colouring, availability checks and the ChoiceScript options their fly-outs submit are unchanged.
+  var UTILITY_PLACES = ["flee", "read", "potions", "items"];
   var UTILITY_ACTIONS = { read: true, items: true, potions: true };
+  // The bar's sizes, largest slots first (2026-12-24): scan() takes the first that fits the story column. A section adds columns before it adds rows.
+  // "tight" is for a narrow window (a tablet): fewer spare columns and a slimmer End Turn, so the slots stay large enough to tap.
+  var LAYOUTS = [{ size: 66, rows: 2 }, { size: 56, rows: 2 }, { size: 60, rows: 2, tight: true }, { size: 56, rows: 2, tight: true },
+    { size: 50, rows: 3, tight: true }, { size: 46, rows: 3, tight: true }, { size: 44, rows: 4, tight: true },
+    { size: 44, rows: 5, tight: true }, { size: 44, rows: 7, tight: true }];
+  var SHOWN_ROWS = 4;     // past this a section scrolls (battlehud.css max-height), so a huge spell list never pushes End Turn off the bar
+  var layout = LAYOUTS[0];
+  var GIVES = /^Give /;   // a Potions choice that hands the potion to an ally
+  var FLY_COLS = 9;       // a fly-out with more buttons than this wraps into even rows
   // The fly-outs that hold items. Each button is its art alone, and its hover card is built from the Pack's own entry for the item (INVENTORY in inventory-data.js).
   var ITEM_MENUS = { potions: "Potion", read: "Scroll", items: "Item", throw: "Thrown", shoot: "Arrow" };
-  var MIN_ROWS = 3;       // empty cells fill each grid to at least this many rows
   var KIND = { action: "Action", bonus: "Bonus action", free: "Free", move: "Movement", tactic: "Tactical movement", other: "" };
 
   // Reason texts keyed by combat_why_* codes emitted by fight_round_hub (combat.txt). Short factual phrases only, zero control hints.
@@ -499,8 +507,9 @@
       var tactical = /^(Trade places|Call .* back)/i.test(t);
       return { group: tactical ? "tactic" : "move", name: /^Push forward/i.test(t) ? "Push forward" : (/^Fall back/i.test(t) ? "Fall back" : (/^Trade places/i.test(t) ? "Trade places" : (/^Call /i.test(t) ? "Call ally back" : "Move"))), blurb: t };
     }
-    var name = /^End your turn/i.test(t) ? "End turn" : (/^Break off and run/i.test(t) ? "Flee" : (/^Use an item/i.test(t) ? "Use item" : t.split(/[.,;:]/)[0].slice(0, 24)));
-    return { group: "other", name: name, blurb: t };
+    var name = /^End your turn/i.test(t) ? "End turn" : (/^Break off and run/i.test(t) ? "Flee" : (/^Use an item/i.test(t) ? "Items: Satchel" : t.split(/[.,;:]/)[0].slice(0, 24)));
+    // The satchel page is one more choice in the Items fly-out, not a button of its own.
+    return { group: name === "Items: Satchel" ? "action" : "other", name: name, blurb: t };
   }
 
   function hubItems() {
@@ -738,22 +747,51 @@
     // the bar: the companion card in the sidebar owns them, avoiding an ever-growing combat action grid.
     var moves = seen.filter(function (e) { return e.group === "move"; });
     if (moves.length) html += "<div class=\"bhud-moves\">" + moves.map(moveHtml).join("") + "</div>";
+    function grid(rows, minCols) {
+      var cols = Math.max(minCols, Math.ceil(rows.length / layout.rows)), h = "<div class=\"bhud-grid\" style=\"grid-template-columns: repeat(" + cols + ", var(--bh-slot-size))\">";
+      for (var i = 0; i < cols * Math.max(Math.min(layout.rows, SHOWN_ROWS), Math.ceil(rows.length / cols)); i++) {
+        if (rows[i]) { pos++; h += slotHtml(rows[i], pos <= 9 ? pos : ""); }
+        else h += "<span class=\"bhud-empty\"></span>";
+      }
+      return h + "</div>";
+    }
     SECTIONS.forEach(function (sec) {
       var rows = seen.filter(function (e) {
-        if (UTILITY_ACTIONS[e.id]) return sec.id === "other";
-        return sec.groups.indexOf(e.group) >= 0;
+        return !UTILITY_ACTIONS[e.id] && e.id !== "primary_attack" && e.id !== "sidearm_attack" && sec.groups.indexOf(e.group) >= 0;
       });
-      rows = rows.filter(function (e) { return e.id !== "primary_attack" && e.id !== "sidearm_attack"; });
-      if (!rows.length) return;
-      var cells = Math.max(sec.cols * MIN_ROWS, Math.ceil(rows.length / sec.cols) * sec.cols);
-      html += "<div class=\"bhud-section\"><div class=\"bhud-grid\" style=\"grid-template-columns: repeat(" + sec.cols + ", var(--bh-slot-size))\">";
-      for (var i = 0; i < cells; i++) {
-        if (i < rows.length) { pos++; html += slotHtml(rows[i], pos <= 9 ? pos : ""); }
-        else html += "<span class=\"bhud-empty\"></span>";
-      }
-      html += "</div></div>";
+      if (rows.length) html += "<div class=\"bhud-section\">" + grid(rows, layout.tight ? sec.tight : sec.cols) + "</div>";
     });
+    var places = UTILITY_PLACES.map(function () { return null; }), end = null;
+    seen.forEach(function (e) {
+      var at = UTILITY_PLACES.indexOf(e.id);
+      if (e.id === "end_turn") end = e;
+      else if (at >= 0) places[at] = e;
+      else if (e.group === "other") places.push(e);
+    });
+    html += "<div class=\"bhud-section bhud-last\">" + grid(places, 2) + (end ? endHtml(end) : "") + "</div>";
     return html + "</div>";
+  }
+
+  // End Turn: a slot like the others to the rest of this file (hover card, press, stage preview), drawn as the large crimson button at the end of the bar.
+  function endHtml(e) {
+    var on = !!offered[e.id], icon = iconFor(e.name);
+    return "<button type=\"button\" class=\"bhud-slot bhud-end" + (on ? "" : " off") + "\" data-bhud=\"pick\" data-id=\"" + esc(e.id) + "\"" + (on ? "" : " aria-disabled=\"true\"") +
+      " aria-label=\"" + esc(e.name) + "\">" + (icon ? "<img src=\"" + icon + "\" alt=\"\">" : "") + "<span>End Turn</span></button>";
+  }
+
+  // Draws the bar at the largest size that fits its column. The column narrows when the sidebar arrives or is unfolded, which is no window
+  // resize, so scan() compares the room the bar was drawn for with the room it has now (a tablet reload in a fight drew it too wide, 2026-12-24).
+  var drawnRoom = "";
+  function room(el) { return window.getComputedStyle(el).maxWidth; }
+  function draw(el) {
+    drawnRoom = room(el);
+    for (var i = 0; i < LAYOUTS.length; i++) {
+      layout = LAYOUTS[i];
+      el.style.setProperty("--bh-slot-size", layout.size + "px");
+      el.classList.toggle("bhud-tight", !!layout.tight);
+      el.innerHTML = build();
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+    }
   }
 
   function pick(id) {
@@ -839,22 +877,35 @@
       placeFly(el, slot);
       return;
     }
-    el.innerHTML = "<div class=\"bfly-title\">" + esc(e.name) + "</div><div class=\"bfly-row\">" + e.variants.map(function (v) {
+    el.innerHTML = "<div class=\"bfly-title\">" + esc(e.name) + "</div><div class=\"bfly-row\"" + flyCols(e.variants.length) + ">" + e.variants.map(function (v) {
       var on = !!offered[v.id];
       var icon = variantArt(e, v) || iconFor(e.name);
       // The item menus (Potions, Read, Items, Throw, Shoot) show the art alone: the name and what the item does are on the hover card, the same card the Pack gives it.
       var iconOnly = !!(icon && ITEM_MENUS[e.id]);
-      return "<button type=\"button\" class=\"bfly-btn bhud-" + e.group + (iconOnly ? " bfly-icon" : "") + (on ? "" : " off") + "\" data-bhud=\"pick\" data-id=\"" + esc(v.id) + "\" data-parent=\"" + esc(e.id) + "\"" +
+      return "<button type=\"button\" class=\"bfly-btn bhud-" + e.group + (iconOnly ? " bfly-icon" : "") + (e.id === "potions" && GIVES.test(v.label) ? " bfly-give" : "") + (on ? "" : " off") + "\" data-bhud=\"pick\" data-id=\"" + esc(v.id) + "\" data-parent=\"" + esc(e.id) + "\"" +
         (on ? "" : " aria-disabled=\"true\"") + " aria-label=\"" + esc(v.label) + "\"" + ">" +   // no title attribute: the browser drew its own plain tooltip (the option's blurb) beside the styled card
         (icon ? "<img class=\"bhud-icon\" src=\"" + icon + "\" alt=\"\">" : "") + (iconOnly ? "" : "<span>" + esc(v.label) + "</span>") + "</button>";
     }).join("") + "</div>";
     el.className = "on";
     placeFly(el, slot);
   }
+  // A full bag (every potion, every scroll) wraps into even rows instead of one strip across the window.
+  function flyCols(n) {
+    if (n <= FLY_COLS) return "";
+    return " style=\"display: grid; grid-template-columns: repeat(" + Math.ceil(n / Math.ceil(n / FLY_COLS)) + ", max-content)\"";
+  }
+  // Fly-outs and hover cards stop at the sidebar, whose cards are drawn over them.
+  function rightEdge() {
+    var side = document.getElementById("statSidebar"), sr = side ? side.getBoundingClientRect() : null;
+    return sr && sr.width && sr.left > window.innerWidth / 2 ? sr.left : window.innerWidth;
+  }
   function placeFly(el, slot) {
     var z = window.UI_ZOOM || 1;
-    var r = slot.getBoundingClientRect(), fr = el.getBoundingClientRect();
-    var left = Math.min(Math.max(8, r.left + r.width / 2 - fr.width / 2), window.innerWidth - fr.width - 8);
+    var r = slot.getBoundingClientRect(), dock = document.getElementById(HUD_ID);
+    if (dock) r = { left: r.left, width: r.width, top: dock.getBoundingClientRect().top };   // above the whole bar, so it never covers the row over the slot
+    el.style.maxHeight = Math.max(80, (r.top - 16) / z) + "px";
+    var fr = el.getBoundingClientRect();
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - fr.width / 2, rightEdge() - fr.width - 8));
     el.style.left = (left / z) + "px";
     el.style.top = (Math.max(8, r.top - fr.height - 8) / z) + "px";
   }
@@ -869,7 +920,8 @@
     // Items: Bramble Heart / future unique combat items -- one backpack button, each fly-out choice wearing its own art.
     if (e.id === "items") return (window.ACTION_ICONS || {})["items_" + slug(v.label)] || "";
     // Potions: Potion of Barkskin / Clear-Head Draught ... -- one Potions button, each drinkable wearing its own art (ACTION_ICONS potions_<slug of its title>).
-    if (e.id === "potions") return (window.ACTION_ICONS || {})["potions_" + slug(v.label)] || "";
+    // "Give Healing Potion" (to an ally beside you) wears the same potion's art; its button carries a mark (GIVES, .bfly-give).
+    if (e.id === "potions") return (window.ACTION_ICONS || {})["potions_" + slug(String(v.label).replace(GIVES, ""))] || "";
     // Read: Magic Missile Scroll / Bane Scroll ... -- each spell scroll wears its own art (ACTION_ICONS read_<slug of its title>).
     if (e.id === "read") return (window.ACTION_ICONS || {})["read_" + slug(v.label)] || "";
     // Hex: Strength .. Charisma -- each ability wears its own art, the Reapply art while the curse waits to be moved (combat_hex_orphaned).
@@ -1220,11 +1272,13 @@
       var card = spellCard(e.id, e.group, v.label) || actionCard(e, v.label);
       if (card) return card + (on ? "" : "<div class=\"bt-off\">" + esc(reasonFor({ id: vid, group: e.group, parentId: pid })) + "</div>");
     }
-    var item = packItemFor(v.label), s = statsNow(), name = v.label, badge = "", desc = "";
+    var gives = e.id === "potions" && GIVES.test(v.label);
+    var item = packItemFor(gives ? v.label.replace(GIVES, "") : v.label), s = statsNow(), name = v.label, badge = "", desc = "";
     if (item) {
       try {
         var nn = typeof item.name === "function" ? item.name(s) : item.name;
         name = String(nn || v.label).replace(/\s*\u00d7\s*\d+$/, "");
+        if (gives && !GIVES.test(name)) name = "Give " + name;
         badge = typeof item.badge === "function" ? item.badge(s) : (item.badge || "");
         desc = typeof item.description === "function" ? item.description(s) : (item.description || "");
       } catch (err) { /* the label alone will do */ }
@@ -1235,7 +1289,7 @@
     return "<div class=\"bt-name\">" + esc(name) + "</div>" +
       "<div class=\"bt-kind\">" + esc([KIND[e.group], ITEM_MENUS[e.id]].filter(Boolean).join(" \u00b7 ")) + "</div>" +
       (badge ? "<div class=\"bt-meta\">" + esc(badge) + "</div>" : "") +
-      (desc ? "<div class=\"bt-text\">" + esc(desc) + "</div>" : "") +
+      (desc || !item ? "<div class=\"bt-text\">" + esc(desc || v.blurb) + "</div>" : "") +
       (on ? "" : "<div class=\"bt-off\">" + esc(reasonFor({ id: vid, group: e.group })) + "</div>");
   }
 
@@ -1248,7 +1302,7 @@
       fel.innerHTML = fc;
       fel.className = full ? "on full" : "on";
       var fz = window.UI_ZOOM || 1, fr = slot.getBoundingClientRect(), ft = fel.getBoundingClientRect();
-      var fleft = Math.min(Math.max(8, fr.left + fr.width / 2 - ft.width / 2), window.innerWidth - ft.width - 8);
+      var fleft = Math.max(8, Math.min(fr.left + fr.width / 2 - ft.width / 2, rightEdge() - ft.width - 8));
       // above the whole fly-out, so its title and its other buttons stay in view
       var fbox = document.getElementById(FLY_ID), fbr = fbox ? fbox.getBoundingClientRect() : fr;
       var ftop = fbr.top - ft.height - 6;
@@ -1278,7 +1332,7 @@
     // everything in viewport pixels, then divide by the zoom to set left/top.
     var z = window.UI_ZOOM || 1;
     var r = slot.getBoundingClientRect(), tr = el.getBoundingClientRect();
-    var left = Math.min(Math.max(8, r.left + r.width / 2 - tr.width / 2), window.innerWidth - tr.width - 8);
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - tr.width / 2, rightEdge() - tr.width - 8));
     el.style.left = (left / z) + "px";
     el.style.top = (Math.max(8, r.top - tr.height - 10) / z) + "px";
     tipFor = id;
@@ -1352,14 +1406,17 @@
     var form = items.length && items[0].radio ? items[0].radio.form : null;
     if (form !== lastForm) { lastForm = form; pressed = false; }
     var el = document.getElementById(HUD_ID);
-    if (el && sig === lastSig) return;
+    if (el && sig === lastSig) {
+      if (room(el) !== drawnRoom) { closeFly(); hideTip(); draw(el); dockHeight(); }
+      return;
+    }
     if (sig !== lastSig) { pressed = false; closeFly(); } // a new page of options: the old press is over
     if (!el) {
       el = document.createElement("div");
       el.id = HUD_ID;
       document.body.appendChild(el);
     }
-    el.innerHTML = build();
+    draw(el);
     el.classList.remove("bhud-idle");
     el.removeAttribute("aria-hidden");
     document.body.classList.add("battleHudOn");
@@ -1411,7 +1468,7 @@
       if (slot.getAttribute("data-bhud") === "fly") toggleFly(slot.getAttribute("data-id")); else pick(slot.getAttribute("data-id"));
     }
   });
-  window.addEventListener("resize", dockHeight);
+  window.addEventListener("resize", function () { lastSig = ""; dockHeight(); queueScan(); });   // the slots may need another size
 
   function start() {
     if (window.MutationObserver) new MutationObserver(queueScan).observe(document.body, { childList: true, subtree: true });

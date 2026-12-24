@@ -303,7 +303,9 @@
     if (mapLab && mapLab.hidden === haveMap) mapLab.hidden = !haveMap;
     // the spellbook button shows as soon as the character knows anything castable (spellbook.js reads the slots; an item that grants a spell counts)
     var spBtn = rail.querySelector("[data-open=\"spellbook\"]"), spLab = rail.querySelector(".rlabel[data-for=\"spellbook\"]");
-    var haveSpells = !!(window.SpellBook && window.SpellBook.available());
+    // and stands down in a fight, where the battle bar casts (2026-12-24); the B key still opens the book to read
+    var inFight = !!(window.stats && (window.stats.combat_engaged === true || window.stats.combat_engaged === "true"));
+    var haveSpells = !inFight && !!(window.SpellBook && window.SpellBook.available());
     if (spBtn && spBtn.hidden === haveSpells) spBtn.hidden = !haveSpells;
     if (spLab && spLab.hidden === haveSpells) spLab.hidden = !haveSpells;
     // its badge: the spells, cantrips and invocations waiting to be chosen

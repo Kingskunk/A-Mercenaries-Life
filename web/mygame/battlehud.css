@@ -17,7 +17,7 @@
   --bh-move: var(--ch-info);
   --bh-other: var(--ch-dim);
 
-  --bh-slot-size: 44px;
+  --bh-slot-size: 66px;   /* battlehud.js draw() sets the size that fits */
   --bh-gap: 4px;
 
   /* A compact box centred under the story, not a bar across the window: it keeps clear of the TTS button at the bottom right and leaves
@@ -45,7 +45,7 @@
 #battleHud .bhud-bar { display: flex; align-items: stretch; gap: 12px; }
 
 /* left cluster: turn budget and the classic-list switch */
-#battleHud .bhud-side { flex: 0 0 112px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+#battleHud .bhud-side { flex: 0 0 auto; min-width: 112px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 #battleHud .bhud-budget { display: flex; align-items: center; justify-content: space-between; color: var(--bh-muted); font-size: 12px; }
 #battleHud .bhud-budget b { font-weight: 600; color: var(--bh-text); }
 #battleHud .bhud-pip { display: inline-block; width: 10px; height: 10px; margin-left: 3px; border-radius: 50%; border: 2px solid var(--bh-muted); }
@@ -116,9 +116,9 @@
 #battleHud .bhud-slot.bhud-free { border-bottom-color: var(--bh-free); }
 #battleHud .bhud-slot:hover, #battleHud .bhud-slot:focus-visible { background: var(--bh-hover); outline: none; }
 #battleHud .bhud-slot:active { transform: translateY(1px); }
-#battleHud .bhud-icon { width: 36px; height: 36px; border-radius: 4px; object-fit: cover; pointer-events: none; }
+#battleHud .bhud-icon { width: calc(var(--bh-slot-size) - 9px); height: calc(var(--bh-slot-size) - 9px); border-radius: 4px; object-fit: cover; pointer-events: none; }
 #battleHud .bhud-glyph { font-size: 19px; font-weight: 600; color: var(--bh-muted); pointer-events: none; }
-#battleHud .bhud-key { position: absolute; top: 1px; left: 3px; font-size: 9px; color: var(--bh-muted); text-shadow: 0 0 3px #000; z-index: 1; pointer-events: none; }
+#battleHud .bhud-key { position: absolute; top: 2px; left: 4px; font-size: 12px; font-weight: 600; color: var(--bh-text); text-shadow: 0 0 3px #000, 0 0 3px #000; z-index: 1; pointer-events: none; }
 
 /* an action the hub is not offering right now: kept in its place, dimmed, cannot be pressed */
 #battleHud .bhud-slot.off { cursor: not-allowed; filter: grayscale(1); opacity: 0.38; }
@@ -173,6 +173,23 @@ body.battleHudOn #main button.next { display: none; }
 /* the slot frames reach 2px past each slot: the grid makes room for them so they do not count as overflow (and grow scrollbars) */
 #battleHud .bhud-grid { padding: 2px; margin: -2px; overflow-x: hidden; max-height: calc(var(--bh-slot-size) * 4 + var(--bh-gap) * 3 + 6px); }
 
+/* End Turn: the Level Up button's bronze-framed crimson plate, the full height of the bar, at its right end */
+#battleHud .bhud-last { display: flex; gap: 12px; }
+#battleHud .bhud-grid { align-content: start; }
+#battleHud .bhud-slot.bhud-end {
+  flex: 0 0 auto; width: 112px; height: auto; padding: 0; flex-direction: column; gap: 8px;
+  background: none; border: 8px solid transparent; border-image: var(--art-btn2on) 15 fill / 8px stretch; border-radius: 0;
+  color: var(--ch-brass, #d9a441); font: 700 16px/1.25 var(--ch-font-head, Georgia, serif); letter-spacing: 0.05em; text-shadow: 0 1px 2px #000;
+}
+#battleHud.bhud-tight .bhud-slot.bhud-end { width: 88px; font-size: 14px; }
+#battleHud.bhud-tight .bhud-bar, #battleHud.bhud-tight .bhud-last { gap: 9px; }
+#battleHud.bhud-tight .bhud-section { padding-left: 9px; }
+#battleHud .bhud-slot.bhud-end::before, #battleHud .bhud-slot.bhud-end::after { content: none; }
+#battleHud .bhud-end img { width: 38px; height: 38px; pointer-events: none; }
+#battleHud .bhud-end span { pointer-events: none; }
+#battleHud .bhud-slot.bhud-end:hover, #battleHud .bhud-slot.bhud-end:focus-visible { background: none; filter: brightness(1.35) saturate(1.15); color: #f3d98a; }
+#battleHud .bhud-slot.bhud-end.off:hover { background: none; filter: grayscale(1); }
+
 /* ---------------------------------------------------------------- variant pop-up (True Strike: Weapon / Radiant): a row of buttons floating above the slot */
 #battleHud .bhud-slot.open { background: var(--bh-hover); }
 #battleHudFly {
@@ -180,6 +197,7 @@ body.battleHudOn #main button.next { display: none; }
   background: var(--ch-bg-deep); color: var(--ch-head-text); border: 1px solid var(--ch-crimson); border-radius: 8px;
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
   font-family: Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.2;
+  overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ch-line) transparent;
   opacity: 0; visibility: hidden;
 }
 #battleHudFly.on { opacity: 1; visibility: visible; }
@@ -204,6 +222,12 @@ body.battleHudOn #main button.next { display: none; }
 /* the item menus: the art alone, a little larger (the name and effect are on the hover card) */
 #battleHudFly .bfly-btn.bfly-icon { width: 52px; height: 52px; padding: 4px; justify-content: center; }
 #battleHudFly .bfly-btn.bfly-icon .bhud-icon { width: 38px; height: 38px; }
+/* a potion handed to an ally: the potion's own art with a brass arrow in the corner */
+#battleHudFly .bfly-btn.bfly-give { position: relative; }
+#battleHudFly .bfly-btn.bfly-give::after {
+  content: "\2192"; position: absolute; top: 2px; right: 2px; width: 17px; height: 17px; border-radius: 50%; pointer-events: none;
+  background: var(--ch-brass); color: #1a120a; font: 700 13px/16px var(--ch-font-ui, Arial, sans-serif); text-align: center; box-shadow: 0 0 3px #000;
+}
 
 /* the weapon buttons carry the tile for the hand and the weapon kind, no word (2026-10-11). Same size, gap and bronze frame as every other slot, so the two read as one set;
    the frame reaches 2px past the tile, as it does on the slots, so the pair keeps a 2px margin and the row is the same height as a slot row. */
@@ -216,7 +240,7 @@ body.battleHudOn #main button.next { display: none; }
 #battleHud .bhud-weapon.art:active { transform: translateY(1px); }
 #battleHud .bhud-weapon.art.off { filter: grayscale(1); opacity: 0.38; }
 #battleHud .bhud-weapon.art.off:hover { background: var(--ch-bg-deep); filter: grayscale(1); }
-#battleHud .bhud-weapon.art .bhud-key { z-index: 4; top: 1px; left: 3px; padding: 0; background: none; color: var(--bh-muted); text-shadow: 0 0 3px #000; }
+#battleHud .bhud-weapon.art .bhud-key { z-index: 4; top: 2px; left: 4px; padding: 0; background: none; font-size: 12px; color: var(--bh-text); text-shadow: 0 0 3px #000, 0 0 3px #000; }
 
 /* Between the hub's pages the dock stays docked but dimmed and inert (battlehud.js idle()), so nothing above it moves. The dimming waits a
    moment, so the brief gap while a page turns after a click does not flicker; coming back to the hub brightens at once. */

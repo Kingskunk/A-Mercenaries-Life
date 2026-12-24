@@ -201,13 +201,13 @@ html.railHidden #rail > * { pointer-events: none; }
 /* ---------------------------------------------------------------- the HUD docks under the story column, not the middle of the window */
 #battleHud {
   left: calc(var(--rail-w) + ((100vw / var(--z, 1)) - var(--rail-w) - var(--side-w)) / 2);
-  max-width: min(1060px, (100vw / var(--z, 1)) - var(--rail-w) - var(--side-w) - 28px);
+  box-sizing: border-box; max-width: calc((100vw / var(--z, 1)) - var(--rail-w) - var(--side-w) - 16px);
 }
 
 /* ---------------------------------------------------------------- narrow windows: no room for the sidebar column or the rail's labels */
 @media (max-width: 1100px) {
   html.hasSidebar { --side-w: 0px; }
-  #battleHud { left: calc(var(--rail-w) + ((100vw / var(--z, 1)) - var(--rail-w)) / 2); max-width: calc((100vw / var(--z, 1)) - var(--rail-w) - 28px); }
+  #battleHud { left: calc(var(--rail-w) + ((100vw / var(--z, 1)) - var(--rail-w)) / 2); max-width: calc((100vw / var(--z, 1)) - var(--rail-w) - 16px); }
 }
 @media (max-width: 760px) {
   html { --rail-w: 0px; }
