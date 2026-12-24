@@ -682,10 +682,14 @@
     return "Not available right now";
   }
 
-  function pips(n, max, cls) {
-    var h = "";
-    for (var i = 0; i < max; i++) h += "<span class=\"bhud-pip " + cls + (i < n ? " on" : "") + "\"></span>";
-    return h;
+  // The turn budget as three gems (2026-12-24): lit while there is some left, dark once it is spent. The count is written in the gem only when there can be more than one.
+  function gem(label, n, max, cls) {
+    return "<span class=\"bhud-budget\" role=\"img\" aria-label=\"" + label + ": " + n + " left\"><i class=\"bhud-gem " + cls + (n > 0 ? " on" : "") + "\">" + (max > 1 ? n : "") + "</i><b>" + label + "</b></span>";
+  }
+  // End Turn lights up once the page offers nothing that costs an action or a bonus action, and no surge that would buy another action.
+  // Movement may be left: the scene ends the turn by itself once that is gone too.
+  function turnSpent() {
+    return !seen.some(function (e) { return offered[e.id] && (/^(action|bonus)$/.test(e.group) || /surge/i.test(e.name)); });
   }
 
   function slotHtml(e, key) {
@@ -699,12 +703,12 @@
       "</button>";
   }
 
-  // Advance / Retreat: tall, narrow, stacked, lettered top to bottom like the reference bar's ADV / DIS.
+  // Advance / Retreat: tall, narrow, stacked, each an arrow pointing the way it goes on the battlefield strip (ahead is right, 2026-12-24).
   function moveHtml(e) {
     var on = !!offered[e.id];
-    var word = /^Push forward/i.test(e.name) ? "ADV" : (/^Fall back/i.test(e.name) ? "RET" : "MOVE");
+    var back = /^Fall back/i.test(e.name);
     return "<button type=\"button\" class=\"bhud-adv bhud-move" + (on ? "" : " off") + "\" data-bhud=\"pick\" data-id=\"" + esc(e.id) + "\"" +
-      (on ? "" : " aria-disabled=\"true\"") + " aria-label=\"" + esc(e.name) + "\"><span>" + word + "</span></button>";
+      (on ? "" : " aria-disabled=\"true\"") + " aria-label=\"" + esc(e.name) + "\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"" + (back ? "M21 12H5M11 5l-7 7 7 7" : "M3 12h16M13 5l7 7-7 7") + "\"/></svg></button>";
   }
 
   // The two dedicated weapon buttons, above the turn budget: the weapon in hand, and the sidearm.
@@ -739,9 +743,7 @@
       (primary && primary.name ? weaponHtml(primary, ++pos, "Primary", "&#9876;&#65039;") : "") +
       (hasSidearm ? weaponHtml(sidearm, ++pos, "Sidearm", "&#128481;&#65039;") : "") +
       "</div>" +
-      "<div class=\"bhud-budget\"><b>Action</b>" + pips(actions, Math.max(1, actions), "act") + "</div>" +
-      "<div class=\"bhud-budget\"><b>Bonus</b>" + pips(bonus, Math.max(1, bonus), "bon") + "</div>" +
-      "<div class=\"bhud-budget\"><b>Move</b>" + pips(moveLeft, moveMax, "mov") + "</div>" +
+      "<div class=\"bhud-gems\">" + gem("Action", actions, actions, "act") + gem("Bonus", bonus, bonus, "bon") + gem("Move", moveLeft, moveMax, "mov") + "</div>" +
       "</div>";
     // The rail is deliberately only Advance / Retreat. Tactical ally orders are intentionally not rendered in
     // the bar: the companion card in the sidebar owns them, avoiding an ever-growing combat action grid.
@@ -775,7 +777,7 @@
   // End Turn: a slot like the others to the rest of this file (hover card, press, stage preview), drawn as the large crimson button at the end of the bar.
   function endHtml(e) {
     var on = !!offered[e.id], icon = iconFor(e.name);
-    return "<button type=\"button\" class=\"bhud-slot bhud-end" + (on ? "" : " off") + "\" data-bhud=\"pick\" data-id=\"" + esc(e.id) + "\"" + (on ? "" : " aria-disabled=\"true\"") +
+    return "<button type=\"button\" class=\"bhud-slot bhud-end" + (on ? (turnSpent() ? " ready" : "") : " off") + "\" data-bhud=\"pick\" data-id=\"" + esc(e.id) + "\"" + (on ? "" : " aria-disabled=\"true\"") +
       " aria-label=\"" + esc(e.name) + "\">" + (icon ? "<img src=\"" + icon + "\" alt=\"\">" : "") + "<span>End Turn</span></button>";
   }
 
@@ -1462,7 +1464,7 @@
     }
     if (!document.body.classList.contains("battleHudOn")) return;
     if (!/^[1-9]$/.test(ev.key)) return;
-    var slot = document.querySelector("#" + HUD_ID + " .bhud-slot[data-key=\"" + ev.key + "\"]");
+    var slot = document.querySelector("#" + HUD_ID + " [data-key=\"" + ev.key + "\"]");   // the weapon buttons are numbered too
     if (slot) {
       ev.preventDefault();
       if (slot.getAttribute("data-bhud") === "fly") toggleFly(slot.getAttribute("data-id")); else pick(slot.getAttribute("data-id"));
