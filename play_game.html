@@ -31262,7 +31262,7 @@ isCogPublished = true;
         tags: ["Empire", "Magic"], aliases: ["nobility", "noble magic", "imperial blood", "bloodline", "casters"],
         body: [
           "Across [[caldren|Caldren]], every noble house carries magic in its blood. The [[meridian_empire|Meridian Empire]] lasted long enough for imperial blood to marry down into lesser lines again and again. Those branch families split off and became the lords, houses, and local rulers of every territory.",
-          "This inherited gift is ordinary magic, distinct from the [[first_dynasty|First Dynasty]]'s Voice, which drew on a separate power and died with the last emperor who could speak it. Common folk can still learn magic through study, craft, or pact, though noble houses treat the gift as a birthright.",
+          "This inherited gift is the same magic that any bard, wizard or other spellcaster uses. Most nobles can manage a cantrip or two, and those who train can go much further. It has nothing to do with the [[first_dynasty|First Dynasty]]'s Voice, which drew on a separate power and died with the last emperor who could speak it. Common folk can still learn magic through study, craft, or pact, though noble houses treat the gift as a birthright.",
           "Nowhere is that pride stronger than in [[meridian|Meridian]]. Its old houses guarded their pedigrees closely and treat those outside the nobility as lesser, pointing to the magic in their blood as proof that birth sets them apart."
         ],
         see: ["meridian_empire", "first_dynasty", "meridian", "caldren"]
@@ -96405,8 +96405,9 @@ window.CITY_SETTLEMENTS = {
         }).join("") + "</div>";
     }
 
-    var left = "<h3 class=\"sb-pagetitle\">" + esc(levelWord(tab)) + "</h3>" + filterHtml +
-               (all.length === 0 ? "<div class=\"sb-empty\">This book is empty. You know no workings yet.</div>"
+    // The heading and the filters stand above the sheet, so they stay put while the list scrolls.
+    var leftHead = "<div class=\"sb-pagehead\"><h3 class=\"sb-pagetitle\">" + esc(levelWord(tab)) + "</h3>" + filterHtml + "</div>";
+    var left = (all.length === 0 ? "<div class=\"sb-empty\">This book is empty. You know no workings yet.</div>"
                 : shown.length ? "<div class=\"sb-list\">" + rows + "</div>"
                 : page.length ? "<div class=\"sb-empty\">Nothing of that kind on this page.</div>"
                 : tab === PACT ? "<div class=\"sb-empty\">Your pact has taught you nothing yet.</div>"
@@ -96543,13 +96544,19 @@ window.CITY_SETTLEMENTS = {
       "<div class=\"sb-head\"><h2>" + (many ? "Learn " + countWords(learn.cantrips, learn.leveled, learn.invocations) : learning ? "Learn " + (learn.cantrips ? "a cantrip" : learn.leveled ? "a spell" : "an invocation") : "Spellbook") + "</h2><span class=\"sb-who\">" + esc(who) + "</span>" +
         "<span class=\"sb-spacer\"></span><button type=\"button\" class=\"sb-close\" data-close=\"1\" title=\"Close (Esc)\">×</button></div>" +
       "<div class=\"sb-board\"><div class=\"sb-book\">" +
-        "<div class=\"sb-page left\"><div class=\"sb-sheet\">" + left + "</div>" + leftFoot + "</div>" +
+        "<div class=\"sb-page left\"><div class=\"sb-side\">" + leftHead + "<div class=\"sb-sheet\">" + left + "</div></div>" + leftFoot + "</div>" +
         "<div class=\"sb-page right\"><div class=\"sb-sheet\">" + ribbon + right + "</div>" + tray + rightFoot + "</div>" +
         "<div class=\"sb-tabs\">" + tabs + "</div>" +
       "</div></div>";
     // The entry scrolls above the Learn button.
-    if (tray) dlg.querySelector(".sb-page.right .sb-sheet").style.bottom = (84 + dlg.querySelector(".sb-tray").offsetHeight) + "px";
+    fitTray();
     if (keepTop) dlg.querySelector(".sb-page.left .sb-sheet").scrollTop = keepTop;
+  }
+
+  // Measured, so it is run again once the book is on screen: before that everything is 0 high.
+  function fitTray() {
+    var t = dlg.querySelector(".sb-tray");
+    if (t) dlg.querySelector(".sb-page.right .sb-sheet").style.bottom = (84 + t.offsetHeight) + "px";
   }
 
   /* ------------------------------------------------------------------ the panel */
@@ -96624,7 +96631,7 @@ window.CITY_SETTLEMENTS = {
     if (!pending) chosen = [];
     render();
     if (!dlg.showModal) { window.alert("This browser is too old to show the spellbook."); return; }
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) { dlg.showModal(); fitTray(); }
   }
   function close() { if (dlg && dlg.open) dlg.close(); }
   function toggle() { if (dlg && dlg.open) close(); else open(); }
@@ -121382,13 +121389,17 @@ body.dgMapOnly #container1 form, body.dgMapOnly #container1 #main > button.next 
    keeps its outer margin clear of the level tabs, which hang off that edge. */
 #spellBook .sb-page.left .sb-sheet { padding-right: calc(var(--sb-spine) + 14px); }
 #spellBook .sb-page.right .sb-sheet { padding-right: 84px; }
+/* The left leaf: its heading and filters stay put, and only the list under them scrolls. */
+#spellBook .sb-side { position: absolute; left: 0; right: 0; top: 0; bottom: 84px; display: flex; flex-direction: column; }
+#spellBook .sb-pagehead { flex: 0 0 auto; padding: 30px calc(var(--sb-spine) + 14px) 0 26px; }
+#spellBook .sb-side .sb-sheet { position: static; flex: 1 1 auto; min-height: 0; padding-top: 2px; }
 #spellBook .sb-sheet::-webkit-scrollbar { width: 9px; }
 #spellBook .sb-sheet::-webkit-scrollbar-thumb { background: rgba(80, 56, 28, 0.42); border-radius: 5px; }
 
 /* ---------------------------------------------------------------- the left page: the list */
 #spellBook .sb-pagetitle {
-  margin: 0 0 0.6em; font: 600 13px var(--ch-font-head); letter-spacing: 0.15em; text-transform: uppercase;
-  color: #6a4a1f; border-bottom: 1px solid rgba(106, 74, 31, 0.4); padding-bottom: 0.45em; text-align: center;
+  margin: 0 0 0.5em; font: 700 16px var(--ch-font-head); letter-spacing: 0.15em; text-transform: uppercase;
+  color: #3f2a10; border-bottom: 1px solid rgba(106, 74, 31, 0.4); padding-bottom: 0.45em; text-align: center;
 }
 /* The filters are words printed under the heading, not boxes: the one in force is in red ink and underlined. */
 #spellBook .sb-filters { margin: -0.2em 0 0.7em; padding-bottom: 0.35em; border-bottom: 1px solid rgba(106, 74, 31, 0.25); }

@@ -358,8 +358,9 @@
         }).join("") + "</div>";
     }
 
-    var left = "<h3 class=\"sb-pagetitle\">" + esc(levelWord(tab)) + "</h3>" + filterHtml +
-               (all.length === 0 ? "<div class=\"sb-empty\">This book is empty. You know no workings yet.</div>"
+    // The heading and the filters stand above the sheet, so they stay put while the list scrolls.
+    var leftHead = "<div class=\"sb-pagehead\"><h3 class=\"sb-pagetitle\">" + esc(levelWord(tab)) + "</h3>" + filterHtml + "</div>";
+    var left = (all.length === 0 ? "<div class=\"sb-empty\">This book is empty. You know no workings yet.</div>"
                 : shown.length ? "<div class=\"sb-list\">" + rows + "</div>"
                 : page.length ? "<div class=\"sb-empty\">Nothing of that kind on this page.</div>"
                 : tab === PACT ? "<div class=\"sb-empty\">Your pact has taught you nothing yet.</div>"
@@ -496,13 +497,19 @@
       "<div class=\"sb-head\"><h2>" + (many ? "Learn " + countWords(learn.cantrips, learn.leveled, learn.invocations) : learning ? "Learn " + (learn.cantrips ? "a cantrip" : learn.leveled ? "a spell" : "an invocation") : "Spellbook") + "</h2><span class=\"sb-who\">" + esc(who) + "</span>" +
         "<span class=\"sb-spacer\"></span><button type=\"button\" class=\"sb-close\" data-close=\"1\" title=\"Close (Esc)\">×</button></div>" +
       "<div class=\"sb-board\"><div class=\"sb-book\">" +
-        "<div class=\"sb-page left\"><div class=\"sb-sheet\">" + left + "</div>" + leftFoot + "</div>" +
+        "<div class=\"sb-page left\"><div class=\"sb-side\">" + leftHead + "<div class=\"sb-sheet\">" + left + "</div></div>" + leftFoot + "</div>" +
         "<div class=\"sb-page right\"><div class=\"sb-sheet\">" + ribbon + right + "</div>" + tray + rightFoot + "</div>" +
         "<div class=\"sb-tabs\">" + tabs + "</div>" +
       "</div></div>";
     // The entry scrolls above the Learn button.
-    if (tray) dlg.querySelector(".sb-page.right .sb-sheet").style.bottom = (84 + dlg.querySelector(".sb-tray").offsetHeight) + "px";
+    fitTray();
     if (keepTop) dlg.querySelector(".sb-page.left .sb-sheet").scrollTop = keepTop;
+  }
+
+  // Measured, so it is run again once the book is on screen: before that everything is 0 high.
+  function fitTray() {
+    var t = dlg.querySelector(".sb-tray");
+    if (t) dlg.querySelector(".sb-page.right .sb-sheet").style.bottom = (84 + t.offsetHeight) + "px";
   }
 
   /* ------------------------------------------------------------------ the panel */
@@ -577,7 +584,7 @@
     if (!pending) chosen = [];
     render();
     if (!dlg.showModal) { window.alert("This browser is too old to show the spellbook."); return; }
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) { dlg.showModal(); fitTray(); }
   }
   function close() { if (dlg && dlg.open) dlg.close(); }
   function toggle() { if (dlg && dlg.open) close(); else open(); }

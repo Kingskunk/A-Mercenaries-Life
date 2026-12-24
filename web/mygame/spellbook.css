@@ -107,13 +107,17 @@
    keeps its outer margin clear of the level tabs, which hang off that edge. */
 #spellBook .sb-page.left .sb-sheet { padding-right: calc(var(--sb-spine) + 14px); }
 #spellBook .sb-page.right .sb-sheet { padding-right: 84px; }
+/* The left leaf: its heading and filters stay put, and only the list under them scrolls. */
+#spellBook .sb-side { position: absolute; left: 0; right: 0; top: 0; bottom: 84px; display: flex; flex-direction: column; }
+#spellBook .sb-pagehead { flex: 0 0 auto; padding: 30px calc(var(--sb-spine) + 14px) 0 26px; }
+#spellBook .sb-side .sb-sheet { position: static; flex: 1 1 auto; min-height: 0; padding-top: 2px; }
 #spellBook .sb-sheet::-webkit-scrollbar { width: 9px; }
 #spellBook .sb-sheet::-webkit-scrollbar-thumb { background: rgba(80, 56, 28, 0.42); border-radius: 5px; }
 
 /* ---------------------------------------------------------------- the left page: the list */
 #spellBook .sb-pagetitle {
-  margin: 0 0 0.6em; font: 600 13px var(--ch-font-head); letter-spacing: 0.15em; text-transform: uppercase;
-  color: #6a4a1f; border-bottom: 1px solid rgba(106, 74, 31, 0.4); padding-bottom: 0.45em; text-align: center;
+  margin: 0 0 0.5em; font: 700 16px var(--ch-font-head); letter-spacing: 0.15em; text-transform: uppercase;
+  color: #3f2a10; border-bottom: 1px solid rgba(106, 74, 31, 0.4); padding-bottom: 0.45em; text-align: center;
 }
 /* The filters are words printed under the heading, not boxes: the one in force is in red ink and underlined. */
 #spellBook .sb-filters { margin: -0.2em 0 0.7em; padding-bottom: 0.35em; border-bottom: 1px solid rgba(106, 74, 31, 0.25); }

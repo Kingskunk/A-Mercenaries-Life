@@ -150,6 +150,7 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     }
     await levelTo(2);
     check("level 2: the book opens by itself", await until(OPEN) && (await ev(HEAD)) === "Learn 2 spells");
+    check("opened, the entry already ends above the Learn button", await ev("(function(){var b=" + BOOK + ";return b.querySelector('.sb-page.right .sb-sheet').getBoundingClientRect().bottom<=b.querySelector('.sb-tray').getBoundingClientRect().top+1})()"));
     // The filters: checked against spell-data.js for every one of them, then two rows together.
     const ROWS = "[].map.call(" + BOOK + ".querySelectorAll('.sb-row'),function(r){return r.getAttribute('data-spell')}).sort().join()";
     const wantIds = (test) => ev("SpellBook.offers().spells.filter(function(p){var m=p.meta;return " + test + "}).map(function(p){return p.id}).sort().join()");
@@ -163,6 +164,8 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     check("the two rows narrow each other", (await ev(ROWS)) === await wantIds("m.kinds.indexOf('control')>=0&&(SPELL_CONCENTRATION[m.id]||m.duration.indexOf('Concentration')===0)"));
     await press("[data-filter=control]"); await press("[data-filter=concentration]"); check("taken off, the whole list is back", (await ev(ROWS)) === everything);
     await ev(BOOK + ".querySelector('[data-spell=shield]').scrollIntoView();1"); const LIST = BOOK + ".querySelector('.sb-page.left .sb-sheet').scrollTop", was = await ev(LIST);
+    check("the heading and filters stay in place above the scrolled list", await ev("(function(){var b=" + BOOK + ",h=b.querySelector('.sb-pagehead').getBoundingClientRect(),p=b.querySelector('.sb-page.left').getBoundingClientRect(),s=b.querySelector('.sb-page.left .sb-sheet').getBoundingClientRect();return h.top===p.top&&h.height>60&&s.top>=h.bottom-1&&!!b.querySelector('.sb-pagehead .sb-filters')})()"));
+    await sleep(300); await shot("learn_1_scrolled");
     await press("[data-spell=shield]"); check("the list stays put when a low row is clicked, and nothing is ticked", was > 0 && (await ev(LIST)) === was && (await ev("SpellBook.chosen().length")) === 0, was);
     check("three ribbons for a wizard: Learn, In your book, Carried", (await ev(BOOK + ".querySelectorAll('.sb-rib').length")) === 3 && await ev("(function(){var r=" + BOOK + ".querySelector('.sb-ribbon');return r.scrollWidth<=r.clientWidth&&[].every.call(r.children,function(b){return b.offsetHeight===r.children[0].offsetHeight})})()"));
     await press("[data-mode=carry]"); check("Carried opens while picks are owed", (await ev(BOOK + ".querySelectorAll('.sb-box').length")) > 0 && (await ev(HEAD)) === "Spellbook"); await sleep(300); await shot("learn_1_carried");
