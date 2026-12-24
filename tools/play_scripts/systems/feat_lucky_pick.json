@@ -1,1 +1,32 @@
-{"scene": "feats", "label": "feat_from_dossier", "seed": 3, "refresh": true, "refreshText": true, "preset": "Vanguard Line Fighter", "_why": "Lucky (2026-12-09): taking the feat fills the luck points to the proficiency bonus.", "stats": {"character_level": 4, "feats_due": 1, "feats_taken": 0}, "steps": [{"pick": "Lucky"}], "watch": ["feat_lucky", "lucky_points", "prof_bonus"], "expect": {"text": ["Feat: Lucky"], "vars": {"feat_lucky": true, "lucky_points": 2}}, "followScenes": true}
+{
+  "scene": "choicescript_stats",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Vanguard Line Fighter",
+  "_why": "Lucky (2026-12-09): taking the feat fills the luck points to the proficiency bonus. Taken in the Training Manual since 2026-12-24.",
+  "stats": {
+    "character_level": 4,
+    "feats_due": 1,
+    "feats_taken": 0
+  },
+  "steps": [
+    {
+      "feat": "lucky"
+    }
+  ],
+  "watch": [
+    "feat_lucky",
+    "lucky_points",
+    "prof_bonus",
+    "feat_last_text"
+  ],
+  "expect": {
+    "vars": {
+      "feat_lucky": true,
+      "lucky_points": 2,
+      "feat_last_title": "Lucky"
+    }
+  },
+  "followScenes": true
+}

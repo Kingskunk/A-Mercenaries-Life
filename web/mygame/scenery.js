@@ -277,15 +277,8 @@
     return s;
   }
 
-  // The Dev Hub's "Take Level 4" leaves dev_hub by *goto_scene feats, so no dev_hub frame is on the stack; this flag is
-  // the only sign that the feat page belongs to the developer flow. (A save/restore may hand the boolean back as a string.)
-  function devFeat(s) { return String(s.sceneName || "") === "feats" && String(s.feat_back_to_dev) === "true"; }
-
   function isStatsOverlay(s, subscenes) {
     if (String(s.sceneName || "") === "choicescript_stats") return true;
-    // The level-up feat pages (feats.txt) are the dossier's own pages, reached by *goto_scene from choicescript_stats and
-    // back to it. Like the dossier, they keep the backdrop already showing instead of falling through to current_district.
-    if (String(s.sceneName || "") === "feats" && !devFeat(s)) return true;
     for (var i = 0; i < subscenes.length; i++) {
       if (String(subscenes[i].name || "") === "choicescript_stats") return true;
     }
@@ -733,7 +726,7 @@
     // has to run before EVERY location rule, not merely before the final district fallback below. Combat tests
     // enter combat.txt with *gosub_scene, so they need the same exemption without muting real story combat.
     var sn = String(s.sceneName || "");
-    if (/^dev_hub(?:\/|$)/.test(sn) || (sn === "combat" && /^fight_/.test(String(s.dctest_label || ""))) || devFeat(s)) return [];
+    if (/^dev_hub(?:\/|$)/.test(sn) || (sn === "combat" && /^fight_/.test(String(s.dctest_label || "")))) return [];
     // Mechanics helpers have no world location of their own.  Keep their caller's backdrop during the
     // transaction/calculation, including nested helpers such as economy -> calendar -> character_buffs.
     s = storyContext(s, subscenes);

@@ -1,0 +1,47 @@
+{
+  "scene": "choicescript_stats",
+  "label": "codex_levelup",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "preset": "Vanguard Line Fighter",
+  "_why": "A feat still owed holds back the next level (2026-12-24), as spells do; once it is taken the level can be. A level 1 fighter with feats_taken -1 owes one feat, and stands in for level 4, whose next level asks for 70 finished quests.",
+  "stats": {
+    "character_level": 1,
+    "training_sessions": 500,
+    "janna_pins_forged": true,
+    "maura_cellar_cleared": true,
+    "granary_rats_resolved": true,
+    "delivered_chapel_grain": true,
+    "torvald_wheel_saved": true,
+    "talia_casks_saved": true,
+    "morzan_vellum_delivered": true,
+    "alder_river_chain_cleared": true,
+    "wol_chapter_2_complete": true,
+    "wol_chapter_4_complete": true,
+    "feats_taken": -1
+  },
+  "steps": [
+    {
+      "feat": "tough"
+    },
+    {
+      "pick": "Level Up: You Have Earned It"
+    }
+  ],
+  "watch": [
+    "feats_taken",
+    "level_up_ready"
+  ],
+  "expect": {
+    "text": [
+      "You still have a feat to choose",
+      "Level: 1 to 2"
+    ],
+    "vars": {
+      "feats_taken": 0,
+      "feat_tough": true
+    }
+  }
+}

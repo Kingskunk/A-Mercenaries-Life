@@ -1,1 +1,36 @@
-{"scene":"feats","label":"feat_from_dossier","seed":3,"refresh":true,"refreshText":true,"preset":"Vanguard Line Fighter","_why":"Weapon Master (PHB'24): taking the feat from the dossier sets it with its +1, then opens the mastery pick for the extra place.","stats":{"character_level":4,"feats_due":1,"feats_taken":0},"steps":[{"pick":"Weapon Master"},{"pick":"+1 Dexterity"}],"watch":["feat_weapon_master","feats_taken","dexterity"],"expect":{"vars":{"feat_weapon_master":true,"feats_taken":1}},"followScenes":true}
+{
+  "scene": "choicescript_stats",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Vanguard Line Fighter",
+  "_why": "Weapon Master (PHB'24): taking the feat from the dossier sets it with its +1, then opens the mastery pick for the extra place. Taken in the Training Manual since 2026-12-24.",
+  "stats": {
+    "character_level": 4,
+    "feats_due": 1,
+    "feats_taken": 0
+  },
+  "steps": [
+    {
+      "feat": "weapon_master",
+      "with": {
+        "half_pick": "dex",
+        "weapon_pick": "longbow"
+      }
+    }
+  ],
+  "watch": [
+    "feat_weapon_master",
+    "feats_taken",
+    "dexterity",
+    "feat_last_text"
+  ],
+  "expect": {
+    "vars": {
+      "feat_weapon_master": true,
+      "feats_taken": 1,
+      "feat_last_title": "Weapon Master"
+    }
+  },
+  "followScenes": true
+}

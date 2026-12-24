@@ -66,6 +66,7 @@ const ART = [
   ["i_read",    "Interface/Antique Bronze Speaker Emblem.png", 72, 72, 0.92],   // read aloud (the TTS reader)
   ["i_map",     "Item/Miscellaneous_item/Book/Map_World_A_Item_Icon.png", 72, 72, 0.92],   // the dungeon map button
   ["i_spells",  "Interface/Spellbook_Icon.png",          72,   72,  0.92],   // the spellbook button
+  ["i_manual",  "HUD/Feat_CC_Icon.png",                  72,   72,  0.92],   // the Training Manual button (manual.js)
   ["i_holdings", "Interface/Antique Gold Manor Courtyard.png", 72, 72, 0.92],   // the Holdings panel button (holdingspanel.js)
 
   // the spellbook panel (web/mygame/spellbook.css), from the Cartography set. book_page is ONE page with its leather spine down the left edge, so the

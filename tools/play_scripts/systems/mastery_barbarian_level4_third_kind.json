@@ -1,1 +1,49 @@
-{"scene": "dev_hub", "label": "dev_combat_test_hub", "seed": 3, "refresh": true, "refreshText": true, "followScenes": true, "preset": "Vanguard Berserker", "_why": "Weapon mastery (2026-12-24, PHB'24): a Barbarian reaching level 4 masters a third kind of weapon (melee only), then takes the feat.", "stats": {"character_level": 3}, "steps": [{"pick": "Take Level 4"}, {"pick": "Maul: Topple"}, {"pick": "Tough"}], "watch": ["mastery_slots", "mastery_kind_1", "mastery_kind_2", "mastery_kind_3", "mastery_kind_4", "mastery_kind_5"], "expect": {"text": ["You master a third kind of weapon.", "Feat: Tough"], "noText": ["Longbow: Slow"], "vars": {"character_level": 4, "mastery_slots": 3, "mastery_kind_3": "maul", "mastery_kind_4": "", "feat_tough": true}}}
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "preset": "Vanguard Berserker",
+  "_why": "Weapon mastery (2026-12-24, PHB'24): a Barbarian reaching level 4 masters a third kind of weapon (melee only), then takes the feat. Taken in the Training Manual since 2026-12-24.",
+  "stats": {
+    "character_level": 3
+  },
+  "steps": [
+    {
+      "pick": "Take Level 4"
+    },
+    {
+      "pick": "Maul: Topple"
+    },
+    {
+      "feat": "tough"
+    }
+  ],
+  "watch": [
+    "mastery_slots",
+    "mastery_kind_1",
+    "mastery_kind_2",
+    "mastery_kind_3",
+    "mastery_kind_4",
+    "mastery_kind_5",
+    "feat_last_text"
+  ],
+  "expect": {
+    "text": [
+      "You master a third kind of weapon."
+    ],
+    "noText": [
+      "Longbow: Slow"
+    ],
+    "vars": {
+      "character_level": 4,
+      "mastery_slots": 3,
+      "mastery_kind_3": "maul",
+      "mastery_kind_4": "",
+      "feat_tough": true,
+      "feat_last_title": "Tough"
+    }
+  }
+}

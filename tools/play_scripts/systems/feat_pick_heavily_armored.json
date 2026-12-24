@@ -1,1 +1,34 @@
-{"scene": "feats", "label": "feat_from_dossier", "seed": 3, "refresh": true, "refreshText": true, "preset": "Scout Company Ranger", "_why": "Heavily Armored (2026-12-09, PHB'24): taking the feat from the dossier sets it, with its +1 or choices, and returns to the dossier.", "stats": {"character_level": 4, "feats_due": 1, "feats_taken": 0}, "steps": [{"pick": "Heavily Armored"}, {"pick": "+1 Strength"}], "watch": ["feat_heavily_armored", "feats_taken"], "expect": {"text": ["Feat: Heavily Armored"], "vars": {"feat_heavily_armored": true, "feats_taken": 1}}, "followScenes": true}
+{
+  "scene": "choicescript_stats",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Scout Company Ranger",
+  "_why": "Heavily Armored (2026-12-09, PHB'24): taking the feat from the dossier sets it, with its +1 or choices, and returns to the dossier. Taken in the Training Manual since 2026-12-24.",
+  "stats": {
+    "character_level": 4,
+    "feats_due": 1,
+    "feats_taken": 0
+  },
+  "steps": [
+    {
+      "feat": "heavily_armored",
+      "with": {
+        "half_pick": "str"
+      }
+    }
+  ],
+  "watch": [
+    "feat_heavily_armored",
+    "feats_taken",
+    "feat_last_text"
+  ],
+  "expect": {
+    "vars": {
+      "feat_heavily_armored": true,
+      "feats_taken": 1,
+      "feat_last_title": "Heavily Armored"
+    }
+  },
+  "followScenes": true
+}

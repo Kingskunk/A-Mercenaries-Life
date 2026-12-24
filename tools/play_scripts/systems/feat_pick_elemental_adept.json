@@ -1,1 +1,37 @@
-{"scene": "feats", "label": "feat_from_dossier", "seed": 3, "refresh": true, "refreshText": true, "preset": "Cadre Battle-Abjurer", "_why": "Elemental Adept (2026-12-09, PHB'24): taking the feat from the dossier sets it, with its +1 or choices, and returns to the dossier.", "stats": {"character_level": 4, "feats_due": 1, "feats_taken": 0}, "steps": [{"pick": "Elemental Adept"}, {"pick": "+1 Intelligence"}, {"pick": "Fire"}], "watch": ["feat_elemental_adept", "feats_taken", "feat_ea_fire"], "expect": {"text": ["Feat: Elemental Adept"], "vars": {"feat_elemental_adept": 1, "feats_taken": 1, "feat_ea_fire": true}}, "followScenes": true}
+{
+  "scene": "choicescript_stats",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Cadre Battle-Abjurer",
+  "_why": "Elemental Adept (2026-12-09, PHB'24): taking the feat from the dossier sets it, with its +1 or choices, and returns to the dossier. Taken in the Training Manual since 2026-12-24.",
+  "stats": {
+    "character_level": 4,
+    "feats_due": 1,
+    "feats_taken": 0
+  },
+  "steps": [
+    {
+      "feat": "elemental_adept",
+      "with": {
+        "half_pick": "int",
+        "ea_pick": "fire"
+      }
+    }
+  ],
+  "watch": [
+    "feat_elemental_adept",
+    "feats_taken",
+    "feat_ea_fire",
+    "feat_last_text"
+  ],
+  "expect": {
+    "vars": {
+      "feat_elemental_adept": 1,
+      "feats_taken": 1,
+      "feat_ea_fire": true,
+      "feat_last_title": "Elemental Adept"
+    }
+  },
+  "followScenes": true
+}

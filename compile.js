@@ -29,6 +29,8 @@ if (typeof process != "undefined") {
   // shop menus) from tools/gear_catalog.json into the scenes that gen_equipment_data.js then parses.
   require(path.join(__dirname, 'tools', 'gen_gear.js'));
   require(path.join(__dirname, 'tools', 'gen_equipment_data.js'));
+  // The feats' rules and the Training Manual's data (tools/feat_book.json). After gen_gear.js, whose weapon kinds it reads.
+  require(path.join(__dirname, 'tools', 'gen_feats.js'));
   // The district table the sidebar's Travel button reads (minutes come from the scene's own distances).
   require(path.join(__dirname, 'tools', 'gen_city_data.js'));
   // startup.txt is built from web/mygame/scenes/startup_parts/ (the source); join them before anything reads it. gen_gear.js above already did after writing its part.

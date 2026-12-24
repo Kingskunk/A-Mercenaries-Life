@@ -1,0 +1,138 @@
+{
+  "_why": "The Training Manual (2026-12-24): feat_take_now checks everything again. A wizard with no armor training: a feat out of reach, a choice missing, a score the feat does not raise, a skill already known, the same skill twice, Expertise in a skill not held, and no such feat are all refused and change nothing; then one is taken, and there is no second.",
+  "scene": "choicescript_stats",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Cadre Battle-Abjurer",
+  "stats": {
+    "character_level": 4,
+    "feats_due": 1,
+    "feats_taken": 0,
+    "strength": 10
+  },
+  "steps": [
+    {
+      "feat": "heavily_armored",
+      "with": {
+        "half_pick": "str"
+      },
+      "result": "needs"
+    },
+    {
+      "feat": "great_weapon_master",
+      "with": {
+        "half_pick": "str"
+      },
+      "result": "needs"
+    },
+    {
+      "feat": "war_caster",
+      "result": "choose"
+    },
+    {
+      "feat": "war_caster",
+      "with": {
+        "half_pick": "str"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "asi",
+      "result": "choose"
+    },
+    {
+      "feat": "asi",
+      "with": {
+        "asi_first": "int",
+        "asi_pick": "int"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "skilled",
+      "with": {
+        "skill_1": "arcana",
+        "skill_2": "stealth",
+        "skill_3": "nature"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "skilled",
+      "with": {
+        "skill_1": "stealth",
+        "skill_2": "stealth",
+        "skill_3": "nature"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "skill_expert",
+      "with": {
+        "half_pick": "int",
+        "skill_1": "stealth",
+        "expert_pick": "survival"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "elemental_adept",
+      "with": {
+        "half_pick": "int",
+        "ea_pick": "force"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "fey_touched",
+      "with": {
+        "half_pick": "int",
+        "spell_pick": "fireball"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "weapon_master",
+      "with": {
+        "half_pick": "str",
+        "weapon_pick": "spoon"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "flying",
+      "result": "unknown"
+    },
+    {
+      "feat": "skill_expert",
+      "with": {
+        "half_pick": "int",
+        "skill_1": "stealth",
+        "expert_pick": "stealth"
+      }
+    },
+    {
+      "feat": "tough",
+      "result": "none_due"
+    }
+  ],
+  "watch": [
+    "feats_taken",
+    "skill_stealth",
+    "expertise_4",
+    "feat_skill_expert_text"
+  ],
+  "expect": {
+    "vars": {
+      "feats_taken": 1,
+      "skill_stealth": true,
+      "feat_tough": false,
+      "feat_skilled": false,
+      "feat_war_caster": false,
+      "feat_asi_count": 0,
+      "feat_fey_touched": false,
+      "feat_weapon_master": false
+    }
+  }
+}

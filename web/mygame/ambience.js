@@ -1285,9 +1285,6 @@
     // The dossier is a UI overlay, not a new place. Keep the story's existing sound alive
     // while it is open instead of re-resolving it from the bookkeeping scene name.
     if (String(s.sceneName || "") === "choicescript_stats") return;
-    // The level-up feat pages (feats.txt) are the dossier's own pages, reached from it by *goto_scene, so they keep its sound too.
-    // Not on the Dev Hub's level-4 step (feat_back_to_dev): there placeNames() gives nothing, as on the rest of the Dev Hub.
-    if (String(s.sceneName || "") === "feats" && String(s.feat_back_to_dev) !== "true") return;
     // A cue is a newly chosen song, not a change of place. Rewind only that song, so it
     // begins at its first note rather than resuming halfway through a prior booking.
     var cue = Number(s.ambience_lute_cue) || 0;

@@ -357,6 +357,23 @@
   *set mastery_pick_slot 1
 *return
 
+*comment Puts a kind into the first empty place (the Weapon Master feat, feats.txt feat_apply). Nothing when every place is full.
+*label mastery_put_empty
+*params mpe_kind
+*gosub mastery_first_empty
+*if (mastery_pick_slot = 1)
+  *set mastery_kind_1 mpe_kind
+*if (mastery_pick_slot = 2)
+  *set mastery_kind_2 mpe_kind
+*if (mastery_pick_slot = 3)
+  *set mastery_kind_3 mpe_kind
+*if (mastery_pick_slot = 4)
+  *set mastery_kind_4 mpe_kind
+*if (mastery_pick_slot = 5)
+  *set mastery_kind_5 mpe_kind
+*gosub mastery_refresh_hands
+*return
+
 *comment THE PICK PAGE (reached by *goto, never an in-scene *gosub, so a refresh of the page finds its way back): puts a kind into place mastery_pick_slot. A Barbarian masters melee weapons only; a Rogue simple weapons and martial ones that are
 *comment Finesse or Light; a Fighter or a Ranger any of them. The Weapon Master feat opens every kind (PHB'24: a simple or martial weapon).
 *label mastery_pick

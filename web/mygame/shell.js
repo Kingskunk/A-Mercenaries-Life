@@ -77,6 +77,9 @@
     // pick, a racial grant, a worn item), so a fighter never meets an empty book. The sidebar keeps its own Spellbook section either way.
     html += "<button type=\"button\" class=\"rbtn\" data-open=\"spellbook\" data-i=\"spells\" title=\"Spellbook (B)\" hidden><i></i><span class=\"rbadge\" hidden></span></button>" +
             "<div class=\"rlabel\" data-for=\"spellbook\" hidden>Spells</div>";
+    // The Training Manual (manual.js): feats. Hidden until a level gives the first one.
+    html += "<button type=\"button\" class=\"rbtn\" data-open=\"manual\" data-i=\"manual\" title=\"Training Manual (G)\" hidden><i></i><span class=\"rbadge\" hidden></span></button>" +
+            "<div class=\"rlabel\" data-for=\"manual\" hidden>Feats</div>";
     html += "<div class=\"rspacer\"></div>" +
             "<button type=\"button\" class=\"rlevel\" data-real=\"levelUpButton\" title=\"You have earned a level\" hidden>&#9733;<br>LEVEL<br>UP</button>" +
             "<button type=\"button\" class=\"rbtn\" data-real=\"menuButton\" data-i=\"menu\" title=\"Menu\"><i></i><span class=\"rbadge\" hidden></span></button>" +
@@ -105,6 +108,9 @@
         }
         else if (t.getAttribute("data-open") === "spellbook") {
           if (window.SpellBook && window.SpellBook.available()) window.SpellBook.toggle();
+        }
+        else if (t.getAttribute("data-open") === "manual") {
+          if (window.TrainingManual && window.TrainingManual.available()) window.TrainingManual.toggle();
         }
         else if (t.getAttribute("data-open") === "holdings") {
           if (window.HoldingsPanel && window.HoldingsPanel.available()) window.HoldingsPanel.toggle();
@@ -303,6 +309,13 @@
     // its badge: the spells, cantrips and invocations waiting to be chosen
     var spBadge = spBtn && spBtn.querySelector(".rbadge"), spN = haveSpells && window.SpellBook.waiting ? window.SpellBook.waiting() : 0;
     if (spBadge) { var spTxt = spN ? String(spN) : ""; if (spBadge.textContent !== spTxt) spBadge.textContent = spTxt; if (spBadge.hidden === !!spN) spBadge.hidden = !spN; }
+    // the Training Manual's button shows once a feat is owed or taken; its badge counts the feats owed
+    var tmBtn = rail.querySelector("[data-open=\"manual\"]"), tmLab = rail.querySelector(".rlabel[data-for=\"manual\"]");
+    var haveManual = !!(window.TrainingManual && window.TrainingManual.available());
+    if (tmBtn && tmBtn.hidden === haveManual) tmBtn.hidden = !haveManual;
+    if (tmLab && tmLab.hidden === haveManual) tmLab.hidden = !haveManual;
+    var tmBadge = tmBtn && tmBtn.querySelector(".rbadge"), tmN = haveManual ? window.TrainingManual.waiting() : 0;
+    if (tmBadge) { var tmTxt = tmN ? String(tmN) : ""; if (tmBadge.textContent !== tmTxt) tmBadge.textContent = tmTxt; if (tmBadge.hidden === !!tmN) tmBadge.hidden = !tmN; }
     // the holdings button shows once the player owns a holding (holdingspanel.js)
     var hoBtn = rail.querySelector("[data-open=\"holdings\"]"), hoLab = rail.querySelector(".rlabel[data-for=\"holdings\"]");
     var haveHold = !!(window.HoldingsPanel && window.HoldingsPanel.available());

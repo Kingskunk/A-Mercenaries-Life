@@ -81,6 +81,8 @@ either express or implied.
 <script src="battlehud.js"></script>
 <script src="dungeonmap.js"></script>
 <script src="spellbook.js"></script>
+<script src="feat-data.js"></script>
+<script src="manual.js"></script>
 <script src="overworld-data.js"></script>
 <script src="contracts-data.js"></script>
 <script src="caravan-data.js"></script>
@@ -3404,6 +3406,7 @@ button#statSidebar .turnRow,
     clearTimeout(el._t);
     el._t = setTimeout(function () { el.className = ""; }, 5000);
   }
+  window.ShowSpellToast = showSpellToast;   // manual.js says at once what a feat gave, before the page behind is drawn again
   // The stable's repossession notice: calendar.txt horse_upkeep sets stats.horse_toast the instant the third unpaid day
   // keeps the horse. Its own variable and element (not spell_cast_toast/#spellCastToast) because that day-tick can land
   // inside a Wait or Rest call that is about to overwrite spell_cast_toast with its own result right after this returns.
@@ -5684,6 +5687,8 @@ if (window.location.hostname === 'localhost') {
   <div><span class="key">T</span></div>
   <div>Rest (a Short Rest, One Hour)</div>
   <div><span class="key">R</span></div>
+  <div>Training Manual</div>
+  <div><span class="key">G</span></div>
   <div>Mute / Unmute Sound</div>
   <div><span class="key">S</span></div>
   <div>Story to Top / Bottom</div>

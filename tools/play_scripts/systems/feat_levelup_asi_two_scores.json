@@ -1,1 +1,49 @@
-{"scene": "choicescript_stats", "label": "codex_levelup_do", "seed": 3, "refresh": true, "refreshText": true, "preset": "Cadre Battle-Abjurer", "_why": "Feats (2026-12-08, PHB'24): Ability Score Improvement as +1 to two scores; the first score cannot be picked again, and going back to the feat list changes nothing. A wizard reaching level 4 first picks a cantrip and two spells (2026-12-09).", "stats": {"character_level": 3, "level_up_from": 3}, "steps": [{ "learn": "light" }, { "learn": "misty_step" }, { "learn": "invisibility" }, {"pick": "Ability Score Improvement"}, {"pick": "+1 to two"}, {"pick": "Intelligence"}, {"pick": "Constitution"}], "watch": ["base_intelligence", "base_constitution", "int_mod", "con_mod", "hp_max", "spell_save_dc", "feats_taken", "feat_asi_text"], "expect": {"text": ["Feat: Ability Score Improvement"], "vars": {"feats_taken": 1}}, "followScenes": true}
+{
+  "scene": "choicescript_stats",
+  "label": "codex_levelup_do",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Cadre Battle-Abjurer",
+  "_why": "Feats (2026-12-08, PHB'24): Ability Score Improvement as +1 to two scores; the first score cannot be picked again, and going back to the feat list changes nothing. A wizard reaching level 4 first picks a cantrip and two spells (2026-12-09). Taken in the Training Manual since 2026-12-24.",
+  "stats": {
+    "character_level": 3,
+    "level_up_from": 3
+  },
+  "steps": [
+    {
+      "learn": "light"
+    },
+    {
+      "learn": "misty_step"
+    },
+    {
+      "learn": "invisibility"
+    },
+    {
+      "feat": "asi",
+      "with": {
+        "asi_first": "int",
+        "asi_pick": "con"
+      }
+    }
+  ],
+  "watch": [
+    "base_intelligence",
+    "base_constitution",
+    "int_mod",
+    "con_mod",
+    "hp_max",
+    "spell_save_dc",
+    "feats_taken",
+    "feat_asi_text",
+    "feat_last_text"
+  ],
+  "expect": {
+    "vars": {
+      "feats_taken": 1,
+      "feat_last_title": "Ability Score Improvement"
+    }
+  },
+  "followScenes": true
+}

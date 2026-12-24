@@ -1001,7 +1001,7 @@
 *create sidearm_mastery_on ""
 *comment FEATS (2026-12-08, PHB'24; feats.txt, COMBAT_ENGINE_PLAN.md 3.3). feats_due is derived (refresh_features: 1 from level 4); feats_taken counts the
 *comment feats taken, so feats_taken < feats_due means one is owed. A taken feat is feat_<id> true (feat_weapon_master above). An ability score increase goes
-*comment onto base_<score>; feat_asi_count and feat_asi_text record the Ability Score Improvements for the Abilities page. The rest are the pick pages' scratch.
+*comment onto base_<score>; feat_asi_count and feat_asi_text record the Ability Score Improvements for the Abilities page. The rest is what the Training Manual asks for.
 *comment LEVEL CHOICES LEFT HALFWAY (character_progression.txt level_choices_refresh): how many are owed, the earliest of them, and whether a menu was opened to finish one.
 *comment fighter_lore_pick: the skill Tactician's Lore taught ("none" until it is chosen).
 *create level_choices_left 0
@@ -1010,8 +1010,30 @@
 *create fighter_lore_pick "none"
 *create feats_due 0
 *create feats_taken 0
-*comment feat_back_to_dev: the feat was owed on the dev hub's "Take Level 4", so its last page goes back there (feats.txt).
-*create feat_back_to_dev false
+*comment THE TRAINING MANUAL (2026-12-24, feats.txt feat_take_now; web/mygame/manual.js): feat_take_result is its answer. feat_book_open asks the panel to open once;
+*comment feat_book_level is the last level it was opened for. feat_can_*: what the character is trained in (feat_refresh). feat_rule_* and the rest: the check's scratch.
+*create feat_take_result ""
+*create feat_book_open false
+*create feat_book_level 0
+*create feat_can_light false
+*create feat_can_medium false
+*create feat_can_heavy false
+*create feat_can_martial false
+*create feat_rule_known false
+*create feat_rule_taken false
+*create feat_rule_ready false
+*create feat_rule_points false
+*create feat_rule_skills 0
+*create feat_rule_expert false
+*create feat_rule_element false
+*create feat_rule_spell false
+*create feat_rule_spell_ok false
+*create feat_rule_weapon false
+*create feat_choices_ok false
+*create feat_room false
+*create feat_skill_has false
+*create feat_skill_sharp false
+*create feat_weapon_pick ""
 *create feat_tough false
 *create feat_asi_count 0
 *create feat_asi_text ""
@@ -1026,7 +1048,7 @@
 *comment The rest of the feats (2026-12-09, COMBAT_ENGINE_PLAN.md 3.3): feat_<id> true when taken. Elemental Adept is a count (repeatable) with one
 *comment feat_ea_<element> per element. A feat's own choices and pools sit beside it: the Skilled and Skill Expert lines for the Abilities page, the
 *comment Fey- and Shadow-Touched spells (and their once-a-day free casts), Lucky's points (lucky_armed: the sidebar's Use), Chef's treats, and
-*comment mage_slayer_ready (the once-between-rests save). The rest are the pick pages' scratch.
+*comment mage_slayer_ready (the once-between-rests save). The rest is what is chosen with a feat.
 *create feat_alert false
 *create feat_martial_weapon_training false
 *create feat_lightly_armored false
@@ -1085,8 +1107,6 @@
 *create feat_spell_pick ""
 *create feat_skill_name ""
 *create feat_spell_name ""
-*create feat_commit_locked false
-*create locked_feat_commit_page_id 0
 *comment Calendar, weather, time, and settlement-event state.
 *create calendar_date "14th of Scorpio, 428 IR"
 *create calendar_month "Scorpio"

@@ -400,6 +400,8 @@
 *set feats_due 0
 *if (character_level >= 4)
   *set feats_due 1
+*if (feats_taken < feats_due)
+  *gosub_scene feats feat_refresh
 *return
 
 *comment A long rest: temp hit points go, every pool refills to its maximum, and the Hexblood's Hex is ready again. Hit points are NOT
@@ -3572,6 +3574,11 @@
   [b][⭐ New: Reckless Attack][/b] Before your first attack of a turn you can throw caution aside: your Strength attacks have advantage until your next turn, but so do all attacks against you. It appears in a fight as a free option.
   *line_break
   [b][⭐ New: Danger Sense][/b] An uncanny sense of when things are not as they should be gives you advantage on Dexterity saving throws.
+*comment The feat (feats.txt) is chosen in the Training Manual, which the dossier's first page opens. By level, not by what is owed, so a page seen again reads the same.
+*comment Said before the weapon kinds, whose menu ends the page.
+*if (character_level = 4)
+  *line_break
+  [b][⭐ New: Feat][/b] Long work has given you something more to lean on: a feat of your own choosing.
 *if ((character_class = "fighter") and (character_level = 4))
   *line_break
   [b][⭐ New: Weapon Mastery][/b] You master a fourth kind of weapon.

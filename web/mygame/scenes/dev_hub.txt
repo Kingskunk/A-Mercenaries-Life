@@ -479,6 +479,7 @@ Select an archetype to automatically initialize stats, inventory, squad assignme
 *gosub_scene character_progression prepare_auto_fill
 *gosub_scene character_progression spell_picks_refresh
 *set spell_book_level character_level
+*set feat_book_level character_level
 *goto dev_scene_select
 
 *label dev_scene_select
@@ -2192,7 +2193,7 @@ HP and every class resource are refilled to full before each one, so every fight
       *page_break Back to the combat tests...
       *goto dev_combat_test_hub
   *if (character_level = 3)
-    # ⭐ Take Level 4 -- runs the real level-up (HP, slots, new spells and cantrips), then the feat
+    # ⭐ Take Level 4 -- runs the real level-up (HP, slots, new spells and cantrips, a feat) for this class
       *set level_up_from 3
       *gosub_scene character_progression do_level_up
       [b]LEVEL ${character_level}[/b]
@@ -2200,12 +2201,6 @@ HP and every class resource are refilled to full before each one, so every fight
       [b][⭐ Level ${character_level} | Max HP ${hp_max} | Proficiency +${prof_bonus}][/b]
       *gosub_scene character_progression level_up_banner
       *gosub_scene character_progression level_up_features
-      *comment The feat (feats.txt) is taken on its own page, as in the dossier's level-up (choicescript_stats.txt codex_levelup_do), and comes back here.
-      *if (feats_taken < feats_due)
-        *set feat_back_to_dev true
-        *if (not((character_class = "fighter") or (character_class = "barbarian")))
-          *page_break On to the feat…
-        *goto_scene feats feat_from_levelup
       *page_break Back to the combat tests...
       *goto dev_combat_test_hub
   *if (character_level = 4)

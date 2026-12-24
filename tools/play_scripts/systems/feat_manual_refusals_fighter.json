@@ -1,0 +1,59 @@
+{
+  "_why": "The Training Manual (2026-12-24): a fighter is trained in every armor and weapon, so the training feats are not theirs to take; a score at 20 cannot rise; a kind of weapon already mastered cannot be mastered twice; nothing is learned in a fight.",
+  "scene": "choicescript_stats",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Vanguard Line Fighter",
+  "stats": {
+    "character_level": 4,
+    "feats_due": 1,
+    "feats_taken": 0,
+    "base_strength": 20
+  },
+  "steps": [
+    {
+      "feat": "martial_weapon_training",
+      "with": {
+        "half_pick": "str"
+      },
+      "result": "known"
+    },
+    {
+      "feat": "moderately_armored",
+      "with": {
+        "half_pick": "str"
+      },
+      "result": "known"
+    },
+    {
+      "feat": "crusher",
+      "with": {
+        "half_pick": "str"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "weapon_master",
+      "with": {
+        "half_pick": "dex",
+        "weapon_pick": "longsword"
+      },
+      "result": "choose"
+    },
+    {
+      "feat": "crusher",
+      "with": {
+        "half_pick": "con"
+      }
+    }
+  ],
+  "expect": {
+    "vars": {
+      "feats_taken": 1,
+      "feat_crusher": true,
+      "base_strength": 20,
+      "feat_weapon_master": false
+    }
+  }
+}
