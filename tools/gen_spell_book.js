@@ -12,10 +12,9 @@
  *   startup_parts/02_character_profile.txt   spell_book_creates   slots 2..N with their descriptions, the held_/known_ flags and the learn result
  *   choicescript_stats.txt      spell_book_cards     the dossier's spell cards, one call per class
  *   spell-data.js               spell_book_js_slots  BOOK_SLOTS: the slot field names the sidebar panel reads (a JS file, so its markers are // comments)
- *   spell-data.js               spell_book_js_copy   SPELL_LISTS / SPELL_LEVELS / SPELL_SCROLLS / COPY_*: what the book panel needs to show the loose leaves
- *   prologue/class_select.txt and character_progression.txt   the PICK MENUS (2026-11-04) -- the options in every "choose a spell" *choice at
- *     creation and on a level-up, one marker per menu (see the MENUS array below, and spell_book.json's readme). Adding a spell to a class's
- *     `lists` is enough: it appears in every menu for that class whose maxLevel covers the spell's level with no other edit.
+ *   spell-data.js               spell_book_js_copy   SPELL_LISTS / SPELL_LEVELS / SPELL_SCROLLS / COPY_* and SPELL_OFFERS: what the book panel needs to show the loose leaves and the spells to learn
+ * There are no pick pages (2026-12-24): a class or a level gives picks ("picks" in spell_book.json), and the spellbook panel spends them through learn_now. Adding a spell to a
+ * class's `lists` is enough for the book to offer it.
  *
  * Usage: node tools/gen_spell_book.js [--check]      --check exits 1 if any block is stale. After a change run node tools/build_startup.js too.
  */
@@ -46,6 +45,7 @@ var classes = Object.keys(BOOK.classes);
 // entry written when a copying class writes it in. The generated order follows the key order here.
 var ids = Object.keys(BOOK.learnable);
 var COST_PER_LEVEL = BOOK.copy_cost_per_level;
+var cantripPicks = Object.keys(BOOK.cantrip_picks);
 if (!(COST_PER_LEVEL >= 1)) throw new Error("copy_cost_per_level must be a positive number of training sessions");
 var ABILITY = { int: "int_mod", wis: "wis_mod", cha: "cha_mod" };
 classes.forEach(function (c) {
@@ -65,26 +65,17 @@ ids.forEach(function (id) {
   // A spell no class may pick, only granted by a feature (Command, the Fiend's patron spell), says so with granted_only and has an empty lists.
   if (!sp.lists || (!sp.lists.length && !sp.granted_only)) throw new Error("spell " + id + " needs a lists array naming the classes that may learn it (or granted_only: true and an empty lists)");
   sp.lists.forEach(function (c) { if (classes.indexOf(c) < 0) throw new Error("spell " + id + " lists unknown class " + c); });
-  if (!sp.pitch) throw new Error("spell " + id + " needs a pitch (the short line a pick menu shows)");
+  if (!sp.pitch) throw new Error("spell " + id + " needs a pitch (the short line the book shows)");
   // desc is the long book entry, passed to learn_spell and shown when a copying class writes the spell in. Usually one string
   // shared by every class that can learn it; a few spells are flavoured differently per class (see spell_book.json's readme),
   // so it can instead be an object keyed by class name -- but every class in `lists` needs a resolvable entry either way, because
-  // the pick menus are generated from this now too, not only a copying class's copy-in text.
-  sp.lists.forEach(function (c) { descOf(id, c); });
+  // learn_now writes it for a pick too, not only a copying class's copy-in text.
   (sp.race_exclude || []).forEach(function (r) {
     if (typeof r !== "string" || !r) throw new Error("spell " + id + " has a bad race_exclude entry");
   });
 });
 function listOf(c) { return ids.filter(function (id) { return BOOK.learnable[id].lists.indexOf(c) >= 0; }); }
 function costOf(id) { return BOOK.learnable[id].level * COST_PER_LEVEL; }
-// The long book entry for a spell AS THAT CLASS would write or read it (see spell_book.json's readme on per-class desc).
-function descOf(id, cls) {
-  var d = BOOK.learnable[id].desc;
-  if (typeof d === "string") return d;
-  if (d && typeof d === "object" && typeof d[cls] === "string") return d[cls];
-  throw new Error("spell " + id + " needs a desc for class " + cls + " (a single string, or an object keyed by class)");
-}
-
 function q(s) { return JSON.stringify(String(s)); }
 function prefix(c) { return c + "_spell"; }
 function slotVar(c, i) { return i === 1 ? prefix(c) : prefix(c) + "_" + i; }
@@ -279,25 +270,22 @@ function genSubs() {
   L.push("*return");
   L.push("");
 
-  L.push("*comment SPELL DESC: the entry written into the book when a spell is copied in. Only a spell a COPYING class may learn needs one, since nothing");
-  L.push("*comment else calls this. desc is usually one string, but a few spells (see spell_book.json's readme) are flavoured differently per class, so");
-  L.push("*comment this branches on character_class ONLY for those -- descOf below picks the right one at generation time either way.");
+  L.push("*comment SPELL DESC: the entry written into the book when a spell or cantrip is learned or copied in. desc is usually one string, but a few (see spell_book.json's readme) are");
+  L.push("*comment flavoured differently per class, so this branches on character_class ONLY for those.");
   L.push("*label spell_desc");
   L.push("*params sd_id");
   L.push("*set spell_desc_text \"\"");
-  ids.forEach(function (id) {
-    var copyClasses = BOOK.learnable[id].lists.filter(function (c) { return copiers.indexOf(c) >= 0; });
-    if (!copyClasses.length) return; // nobody who could copy this spell may learn it, so copy_spell never reaches it
+  function descLines(id, sp) {
     L.push("*if (sd_id = " + q(id) + ")");
-    if (typeof BOOK.learnable[id].desc === "string") {
-      L.push("  *set spell_desc_text " + q(descOf(id, copyClasses[0])));
-    } else {
-      copyClasses.forEach(function (c, i) {
-        L.push("  " + (i === 0 ? "*if" : "*elseif") + " (character_class = " + q(c) + ")");
-        L.push("    *set spell_desc_text " + q(descOf(id, c)));
-      });
-    }
-  });
+    if (typeof sp.desc === "string") { L.push("  *set spell_desc_text " + q(sp.desc)); return; }
+    sp.lists.forEach(function (c, i) {
+      if (typeof sp.desc[c] !== "string") throw new Error("spell " + id + " needs a desc for class " + c + " (a single string, or an object keyed by class)");
+      L.push("  " + (i === 0 ? "*if" : "*elseif") + " (character_class = " + q(c) + ")");
+      L.push("    *set spell_desc_text " + q(sp.desc[c]));
+    });
+  }
+  ids.forEach(function (id) { descLines(id, BOOK.learnable[id]); });
+  cantripPicks.forEach(function (id) { descLines(id, BOOK.cantrip_picks[id]); });
   L.push("*return");
   L.push("");
 
@@ -372,7 +360,7 @@ function genSubs() {
   L.push("*return");
   L.push("");
 
-  L.push("*comment LEARN SPELL: puts a spell in the class's first free slot, with its description, then recomputes held_ and known_. A pick menu calls it and nothing else, for any level.");
+  L.push("*comment LEARN SPELL: puts a spell in the class's first free slot, with its description, then recomputes held_ and known_. learn_now and copy_spell come through here, for any level.");
   L.push("*comment learn_spell \"wizard\" \"magic_missile\" \"Magic Missile—three darts of force.\"   Output spell_learn_result: \"learned\", \"known\" (already in the book, nothing changed) or \"full\" (no free slot).");
   L.push("*comment Repeating a call changes nothing, so a page that replays it is safe.");
   L.push("*label learn_spell");
@@ -414,9 +402,9 @@ function genSubs() {
   L.push("  *gosub prepare_auto_fill");
   L.push("*return");
   L.push("");
-  L.push("*comment LEARN SPELL PICK: learn_spell for a pick a LEVEL gave, which also counts it in spell_picks_taken. Every level-up menu and the dossier's owed-pick page call this; creation,");
-  L.push("*comment a feature's granted spell and a copied scroll call learn_spell itself, because no level owes them.");
-  L.push("*comment replay-ok: only a spell that was not in the book counts, and a replayed page finds it there (\"known\"). A pick that found no room (\"full\") is not counted, so it stays owed.");
+  L.push("*comment LEARN SPELL PICK: learn_spell for a pick the class or a level gave, which also counts it in spell_picks_taken. Only learn_now calls it; a feature's granted spell and a copied");
+  L.push("*comment scroll call learn_spell itself, because no pick pays for them.");
+  L.push("*comment replay-ok: only a spell that was not in the book counts. A pick that found no room (\"full\") is not counted, so it stays owed.");
   L.push("*label learn_spell_pick");
   L.push("*params lsp_class lsp_id lsp_desc");
   L.push("*gosub learn_spell lsp_class lsp_id lsp_desc");
@@ -424,30 +412,42 @@ function genSubs() {
   L.push("  *set spell_picks_taken + 1");
   L.push("*return");
   L.push("");
-  L.push("*comment SPELL PICKS REFRESH: spell_picks_due is every pick this class's levels have given so far, counted from the level-up menus themselves (MENUS in tools/gen_spell_book.js);");
-  L.push("*comment spell_picks_left is how many are still owed (a level-up page left halfway, or a full book); spell_pick_level is the highest spell level the character may pick.");
+  genLearnNow(L);
+  L.push("*comment SPELL PICKS REFRESH: spell_picks_due is every spell pick the class and its levels have given so far (picks in tools/spell_book.json, and spell_picks_create for the ones character");
+  L.push("*comment creation gave; a dev preset writes its own spells, so it is given none). spell_picks_left and cantrip_picks_left are how many are still to be spent; a cantrip is owed for each cantrip");
+  L.push("*comment slot the level has opened that is still empty. spell_pick_level is the highest spell level the character may pick.");
   L.push("*label spell_picks_refresh");
-  L.push("*set spell_picks_due 0");
+  L.push("*set spell_picks_due spell_picks_create");
+  L.push("*set cantrip_picks_left 0");
   L.push("*set spell_pick_level 1");
   classes.forEach(function (c) {
-    var top = 1;
+    var top = 1, slot = 0, P = BOOK.picks[c];
     L.push("*if (character_class = " + q(c) + ")");
-    levelMenus(c).forEach(function (g) {
+    for (; slot < P.create.cantrips; slot++) {
+      L.push("  *if (" + cantripVar(c, slot + 1) + " = \"none\")");
+      L.push("    *set cantrip_picks_left + 1");
+    }
+    levelPicks(c).forEach(function (g) {
       L.push("  *if (character_level >= " + g.level + ")");
-      L.push("    *set spell_picks_due + " + g.picks);
-      if (g.maxLevel > top) { top = g.maxLevel; L.push("    *set spell_pick_level " + top); }
+      if (g.spells) L.push("    *set spell_picks_due + " + g.spells);
+      if (g.reach > top) { top = g.reach; L.push("    *set spell_pick_level " + top); }
+      for (var i = 0; i < g.cantrips; i++) {
+        slot++;
+        L.push("    *if (" + cantripVar(c, slot) + " = \"none\")");
+        L.push("      *set cantrip_picks_left + 1");
+      }
     });
   });
   L.push("*set spell_picks_left (spell_picks_due - spell_picks_taken)");
   L.push("*if (spell_picks_left < 0)");
   L.push("  *set spell_picks_left 0");
-  L.push("*comment spell_pick_any: a pick is owed AND can be made (a free slot, and a spell of a level in reach that is not in the book). The dossier offers the picks and holds the next level back on this,");
-  L.push("*comment never on spell_picks_left, so a caster with nothing left to learn is not stuck.");
-  L.push("*set spell_pick_any false");
-  L.push("*if (spell_picks_left < 1)");
+  L.push("*comment spell_pick_any: a pick is owed AND can be made (a cantrip slot to fill; or a free spell slot, and a spell of a level in reach that is not in the book). The next level is held back on");
+  L.push("*comment this, never on spell_picks_left, so a caster with nothing left to learn is not stuck.");
+  L.push("*set spell_pick_any (cantrip_picks_left > 0)");
+  L.push("*if ((spell_picks_left < 1) or (spell_pick_any))");
   L.push("  *return");
   classes.forEach(function (c) {
-    var top = Math.max.apply(null, levelMenus(c).map(function (g) { return g.maxLevel; }));
+    var top = Math.max.apply(null, levelPicks(c).map(function (g) { return g.reach; }));
     L.push("*if (character_class = " + q(c) + ")");
     L.push("  *gosub book_free_count " + q(prefix(c)) + " " + BOOK.classes[c].slots);
     L.push("  *if (book_room_left < 1)");
@@ -460,24 +460,94 @@ function genSubs() {
   L.push("*return");
   return L;
 }
-// The level-up menus of one class, grouped by the character level in the marker (<class>_lvl<N>_pick...): [{ level, picks, maxLevel }], lowest first.
-function levelMenus(c) {
-  var by = {};
-  MENUS.forEach(function (m) {
-    var hit = /_lvl(\d+)_pick/.exec(m.marker);
-    if (!hit || m.cls !== c) return;
-    var g = by[hit[1]] = by[hit[1]] || { level: Number(hit[1]), picks: 0, maxLevel: 1 };
-    g.picks++;
-    g.maxLevel = Math.max(g.maxLevel, m.maxLevel || 1);
+// LEARN NOW: the one way a pick is spent. The spellbook panel names a spell or cantrip and this checks every rule before anything is written.
+function genLearnNow(L) {
+  L.push("*comment LEARN NOW: spends one pick on a spell or cantrip (learn_now \"shield\"). The spellbook panel asks through choicescript_stats.txt codex_learn_now; every rule is checked here.");
+  L.push("*comment Output spell_learn_result: \"learned\", \"known\", \"full\", \"no_pick\" (none left of that kind), \"too_high\" (a level out of reach) or \"not_on_list\".");
+  L.push("*label learn_now");
+  L.push("*params ln_id");
+  L.push("*gosub spell_picks_refresh");
+  L.push("*gosub learn_level_of ln_id");
+  L.push("*set spell_learn_result \"not_on_list\"");
+  L.push("*if (learn_level = 0)");
+  L.push("  *set spell_learn_result \"no_pick\"");
+  L.push("  *if (cantrip_picks_left > 0)");
+  L.push("    *gosub learn_cantrip ln_id");
+  L.push("*if (learn_level > 0)");
+  L.push("  *set spell_learn_result \"no_pick\"");
+  L.push("  *if (spell_picks_left > 0)");
+  L.push("    *set spell_learn_result \"too_high\"");
+  L.push("    *if (learn_level <= spell_pick_level)");
+  L.push("      *gosub spell_desc ln_id");
+  L.push("      *gosub learn_spell_pick character_class ln_id spell_desc_text");
+  L.push("*gosub spell_picks_refresh");
+  L.push("*return");
+  L.push("");
+  L.push("*comment LEARN LEVEL OF: learn_level ends as the spell's level (0 for a cantrip) if this character's class may learn it, or -1. A spell the character's race already grants is not theirs to pick.");
+  L.push("*label learn_level_of");
+  L.push("*params ll_id");
+  L.push("*set learn_level (0 - 1)");
+  classes.forEach(function (c) {
+    L.push("*if (character_class = " + q(c) + ")");
+    var by = {};
+    cantripPicks.forEach(function (id) { if (BOOK.cantrip_picks[id].lists.indexOf(c) >= 0) (by[0] = by[0] || []).push(id); });
+    listOf(c).forEach(function (id) { var l = BOOK.learnable[id].level; (by[l] = by[l] || []).push(id); });
+    Object.keys(by).forEach(function (l) {
+      L.push("  *if (" + orAll(by[l].map(function (id) { return "(ll_id = " + q(id) + ")"; })) + ")");
+      L.push("    *set learn_level " + l);
+    });
   });
-  return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.level - b.level; });
+  ids.forEach(function (id) {
+    (BOOK.learnable[id].race_exclude || []).forEach(function (r) {
+      L.push("*if ((ll_id = " + q(id) + ") and (race = " + q(r) + "))");
+      L.push("  *set learn_level (0 - 1)");
+    });
+  });
+  L.push("*return");
+  L.push("");
+  L.push("*comment LEARN CANTRIP: puts a cantrip in the class's first empty cantrip slot, with its description. learn_now has already checked that a cantrip is owed.");
+  L.push("*label learn_cantrip");
+  L.push("*params lc_id");
+  L.push("*set spell_learn_result \"full\"");
+  L.push("*if ((race_cantrip = lc_id) or (race_cantrip_2 = lc_id))");
+  L.push("  *set spell_learn_result \"known\"");
+  L.push("*gosub spell_desc lc_id");
+  classes.forEach(function (c) {
+    var n = cantripSlots(c), i;
+    if (!n) return;
+    L.push("*if (character_class = " + q(c) + ")");
+    for (i = 1; i <= n; i++) {
+      L.push("  *if (" + cantripVar(c, i) + " = lc_id)");
+      L.push("    *set spell_learn_result \"known\"");
+    }
+    for (i = 1; i <= n; i++) {
+      L.push("  *if ((" + cantripVar(c, i) + " = \"none\") and (spell_learn_result = \"full\"))");
+      L.push("    *set " + cantripVar(c, i) + " lc_id");
+      L.push("    *set " + cantripVar(c, i) + "_desc spell_desc_text");
+      L.push("    *set spell_learn_result \"learned\"");
+    }
+  });
+  L.push("*if (spell_learn_result = \"learned\")");
+  L.push("  *gosub refresh_known_spells");
+  L.push("*return");
+  L.push("");
 }
-// Spells a class is handed into a slot without a pick menu (the ranger's Hunter's Mark, character_progression.txt level_up_ranger_2).
+// What each level gives a class, lowest first: [{ level, spells, cantrips, reach }]. reach is the highest spell level it may pick from then on.
+function levelPicks(c) {
+  var P = BOOK.picks[c].levels, reach = 1;
+  return Object.keys(P).map(Number).sort(function (a, b) { return a - b; }).map(function (l) {
+    reach = Math.max(reach, P[l].reach || 1);
+    return { level: l, spells: P[l].spells || 0, cantrips: P[l].cantrips || 0, reach: reach };
+  });
+}
+function cantripVar(c, i) { return c + "_cantrip" + (i === 1 ? "" : "_" + i); }
+function cantripSlots(c) { return levelPicks(c).reduce(function (n, g) { return n + g.cantrips; }, BOOK.picks[c].create.cantrips); }
+// Spells a class is handed into a slot without a pick (the ranger's Hunter's Mark, character_progression.txt level_up_ranger_2).
 var GIVEN_IN_SLOTS = { ranger: 1 };
 function checkSlots() {
   classes.forEach(function (c) {
-    var need = MENUS.filter(function (m) { return m.cls === c && !m.owed; }).length + (GIVEN_IN_SLOTS[c] || 0);
-    if (BOOK.classes[c].slots < need) throw new Error("class " + c + " has " + BOOK.classes[c].slots + " slots but its menus fill " + need + ": raise classes." + c + ".slots in tools/spell_book.json");
+    var need = levelPicks(c).reduce(function (n, g) { return n + g.spells; }, BOOK.picks[c].create.spells) + (GIVEN_IN_SLOTS[c] || 0);
+    if (BOOK.classes[c].slots < need) throw new Error("class " + c + " has " + BOOK.classes[c].slots + " slots but its picks fill " + need + ": raise classes." + c + ".slots in tools/spell_book.json");
   });
 }
 
@@ -486,14 +556,21 @@ function genCreates() {
   var L = [
     "*comment Slots 2 and up of each class's leveled spells, with the flags learn_spell and refresh_known_spells keep. Slot 1 is created with the class above. Generated by tools/gen_spell_book.js from tools/spell_book.json.",
     "*create spell_learn_result \"none\"",
-    "*comment SPELL PICKS A LEVEL OWES: taken is counted by learn_spell_pick; due, left and spell_pick_level are worked out by spell_picks_refresh (character_progression.txt).",
+    "*comment SPELL PICKS: a class and its levels give picks, and the spellbook spends them whenever the player likes outside a fight. create is what character creation gave (class_select.txt);",
+    "*comment taken is counted by learn_spell_pick; due, both lefts, spell_pick_level and spell_pick_any are worked out by spell_picks_refresh (character_progression.txt).",
+    "*create spell_picks_create 0",
     "*create spell_picks_taken 0",
     "*create spell_picks_due 0",
     "*create spell_picks_left 0",
+    "*create cantrip_picks_left 0",
     "*create spell_pick_level 1",
     "*create spell_pick_any false",
-    "*comment spell_pick_run is how many picks of one kind come in a row from the page being shown, set just above each pick menu: the spellbook offers that many at once.",
-    "*create spell_pick_run 1",
+    "*create learn_level 0",
+    "*comment The spellbook panel names the spell to learn here, then runs the one-shot codex_learn_now (choicescript_stats.txt).",
+    "*create learn_target_id \"none\"",
+    "*comment spell_book_open asks the panel to open once; spell_book_level is the last level it was opened for (spell_book_call, character_progression.txt).",
+    "*create spell_book_open false",
+    "*create spell_book_level 0",
     "*comment PREPARATION: class_prepares says whether this character chooses a set each morning (a wizard) or simply knows their spells (a bard, warlock,",
     "*comment ranger). prepared_max is how many may be carried, prepared_count how many are, and prepared_<id> which. See tools/spell_book.json.",
     "*create class_prepares false",
@@ -538,114 +615,21 @@ function genCards() {
   return classes.map(function (c) { return "*gosub book_print_cards " + q(prefix(c)) + " " + BOOK.classes[c].slots; });
 }
 
-// ---------------------------------------------------------------- pick menus (prologue/class_select.txt, character_progression.txt)
-// Every "choose a spell" *choice a player sees, generated from spell_book.json so a new spell never needs a hand-edited menu
-// (see the readme's PICK MENUS section). Each option is guarded by `not(held_<id>))`, plus a `not(race = "<r>"))` for every
-// race_exclude -- always, regardless of where the option falls in a sequence, so a spell a race already grants innately
-// (Hex and Disguise Self, for a hexblood) is correctly never offered without the menu needing to know that separately.
-// guardFor returns that boolean expression; MENUS below says which marker gets which class, in which file, in which format.
+// ---------------------------------------------------------------- expressions
 function andAll(parts) { return parts.length === 1 ? parts[0] : parts.reduceRight(function (acc, p) { return acc === null ? p : "(" + p + " and " + acc + ")"; }, null); }
 function orAll(parts) { return parts.length === 1 ? parts[0] : parts.reduceRight(function (acc, p) { return acc === null ? p : "(" + p + " or " + acc + ")"; }, null); }
+// True while this spell is not in the book and is not one the character's race already grants.
 function guardFor(id) {
   var parts = ["not(held_" + id + ")"];
   (BOOK.learnable[id].race_exclude || []).forEach(function (r) { parts.push("not(race = " + q(r) + ")"); });
   return andAll(parts);
 }
-// The complement of guardFor: true when this spell could NOT be offered (already held, or excluded for this character's
-// race) -- held OR (for each race_exclude) race = r, by De Morgan's rather than a doubled not(not(...)) that would just
-// read as noise on held_<id> alone.
-function cannotOfferFor(id) {
-  var parts = ["held_" + id];
-  // Each operand an `or` combines must be a complete, self-contained expression, so a bare comparison
-  // needs its own parens -- `(race = "x") or held_y` parses, `race = "x" or held_y` does not (ChoiceScript
-  // read it as `(... or race) = "x"` and choked on race's string value where a boolean was expected).
-  (BOOK.learnable[id].race_exclude || []).forEach(function (r) { parts.push("(race = " + q(r) + ")"); });
-  return orAll(parts);
-}
-// guardFor for an owed pick, which serves every level at once: a spell above 1st level also asks how high the character may pick.
+// guardFor for a pick: a spell above 1st level also asks how high the character may pick.
 function owedGuard(id) {
   var guard = guardFor(id), level = BOOK.learnable[id].level;
   return level > 1 ? "(spell_pick_level >= " + level + ") and " + (guard.charAt(0) === "(" ? guard : "(" + guard + ")") : guard;
 }
-// format "A" (prologue/class_select.txt, creation): "# [b]Name[/b]: pitch[@hint]", falls through, no *goto.
-// format "B" (character_progression.txt, level-up): "# Name. pitch@{show_stat_hints  [hint or "Spell: Name"]|}", always a *goto.
-function genPickMenu(cfg) {
-  var maxLevel = cfg.maxLevel == null ? 1 : cfg.maxLevel;
-  if (!(maxLevel >= 1)) throw new Error("menu " + cfg.marker + " needs maxLevel >= 1");
-  var cls = cfg.cls, pool = listOf(cls).filter(function (id) { return BOOK.learnable[id].level <= maxLevel; }), L = [];
-  if (!pool.length) throw new Error("menu " + cfg.marker + " has no spells at or below level " + maxLevel + " for " + cls);
-  pool.forEach(function (id) {
-    var sp = BOOK.learnable[id];
-    L.push("*if (" + (cfg.owed ? owedGuard(id) : guardFor(id)) + ")");
-    if (cfg.format === "A") {
-      var tagA = sp.hint ? ("@{show_stat_hints  [" + sp.hint + "]|}") : "";
-      L.push("  # [b]" + sp.name + "[/b]: " + sp.pitch + tagA);
-      L.push("    *gosub_scene character_progression learn_spell " + q(cls) + " " + q(id) + " " + q(descOf(id, cls)));
-    } else {
-      var tagB = "@{show_stat_hints  [" + (sp.hint || ("Spell: " + sp.name)) + "]|}";
-      L.push("  # " + sp.name + ". " + sp.pitch + tagB);
-      L.push("    *gosub_scene character_progression learn_spell_pick " + q(cls) + " " + q(id) + " " + q(descOf(id, cls)));
-      L.push("    *goto " + cfg.goto);
-    }
-  });
-  // The owed-pick page has its own "Not yet" beside the menu, so it can never be empty.
-  if (cfg.owed) return L;
-  // A fallback, guarded to show ONLY when nothing else in the pool could be offered (every spell is either held, or
-  // excluded for this character's race) -- the complement of every guard above, ANDed together -- so a *choice can never
-  // resolve to zero visible options as the list grows, without an always-visible "skip" button showing up alongside real
-  // choices the rest of the time.
-  var noneLeft = andAll(pool.map(cannotOfferFor));
-  L.push("*if (" + noneLeft + ")");
-  L.push("  # You have learned all you can for now.");
-  if (cfg.format === "B") L.push("    *goto " + cfg.goto);
-  return L;
-}
-// The manifest: marker name -> {file, cls, maxLevel, format, goto}. This is scene WIRING (which label a menu's *goto needs), not spell
-// data, so it lives here as code rather than in spell_book.json. maxLevel is the highest spell level offered (defaults to 1 when
-// omitted): each menu's pool is listOf(cls) filtered to records with level <= maxLevel, so creation and level 2 menus stay
-// 1st-level only while level 3 menus (maxLevel: 2) offer up to 2nd-level spells.
-var CLASS_SELECT = path.join(SCENES, "prologue", "class_select.txt");
 var PROGRESSION_FILE = path.join(SCENES, "character_progression.txt");
-var MENUS = [
-  { marker: "bard_create_1", file: CLASS_SELECT, cls: "bard", maxLevel: 1, format: "A" },
-  { marker: "bard_create_2", file: CLASS_SELECT, cls: "bard", maxLevel: 1, format: "A" },
-  { marker: "bard_create_3", file: CLASS_SELECT, cls: "bard", maxLevel: 1, format: "A" },
-  { marker: "bard_create_4", file: CLASS_SELECT, cls: "bard", maxLevel: 1, format: "A" },
-  { marker: "wizard_create_1", file: CLASS_SELECT, cls: "wizard", maxLevel: 1, format: "A" },
-  { marker: "wizard_create_2", file: CLASS_SELECT, cls: "wizard", maxLevel: 1, format: "A" },
-  { marker: "wizard_create_3", file: CLASS_SELECT, cls: "wizard", maxLevel: 1, format: "A" },
-  { marker: "wizard_create_4", file: CLASS_SELECT, cls: "wizard", maxLevel: 1, format: "A" },
-  { marker: "warlock_create_1", file: CLASS_SELECT, cls: "warlock", maxLevel: 1, format: "A" },
-  { marker: "warlock_create_2", file: CLASS_SELECT, cls: "warlock", maxLevel: 1, format: "A" },
-  { marker: "bard_lvl2_pick", file: PROGRESSION_FILE, cls: "bard", maxLevel: 1, format: "B", goto: "level_up_bard_2_done" },
-  { marker: "bard_lvl3_pick", file: PROGRESSION_FILE, cls: "bard", maxLevel: 2, format: "B", goto: "level_up_bard_3_done" },
-  { marker: "ranger_lvl2_pick_1", file: PROGRESSION_FILE, cls: "ranger", maxLevel: 1, format: "B", goto: "level_up_ranger_2_second" },
-  { marker: "ranger_lvl2_pick_2", file: PROGRESSION_FILE, cls: "ranger", maxLevel: 1, format: "B", goto: "level_up_ranger_2_style" },
-  { marker: "warlock_lvl2_pick", file: PROGRESSION_FILE, cls: "warlock", maxLevel: 1, format: "B", goto: "level_up_warlock_2_done" },
-  { marker: "warlock_lvl3_pick", file: PROGRESSION_FILE, cls: "warlock", maxLevel: 2, format: "B", goto: "level_up_warlock_3_done" },
-  { marker: "wizard_lvl2_pick_1", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 1, format: "B", goto: "level_up_wizard_2_spell_second" },
-  { marker: "wizard_lvl2_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 1, format: "B", goto: "level_up_wizard_2_done" },
-  { marker: "wizard_lvl3_pick_1", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_3_second" },
-  { marker: "wizard_lvl3_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_3_done" },
-  // Level 4 (2026-12-09, RAW class tables): two book spells for a wizard, one for a bard, warlock or ranger (a ranger has no 2nd-level slot until 5).
-  { marker: "wizard_lvl4_pick_1", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_4_second" },
-  { marker: "wizard_lvl4_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_4_done" },
-  { marker: "bard_lvl4_pick", file: PROGRESSION_FILE, cls: "bard", maxLevel: 2, format: "B", goto: "level_up_bard_4_done" },
-  { marker: "warlock_lvl4_pick", file: PROGRESSION_FILE, cls: "warlock", maxLevel: 2, format: "B", goto: "level_up_warlock_4_done" },
-  { marker: "ranger_lvl4_pick", file: PROGRESSION_FILE, cls: "ranger", maxLevel: 1, format: "B", goto: "level_up_ranger_4_done" },
-  // Level 5 (2026-12-09, RAW 2024 class tables): two book spells for a wizard, one for a bard, warlock or ranger. 3rd-level spells open to the
-  // three full and pact casters; a ranger's highest slot is 2nd until level 9.
-  { marker: "wizard_lvl5_pick_1", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 3, format: "B", goto: "level_up_wizard_5_second" },
-  { marker: "wizard_lvl5_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 3, format: "B", goto: "level_up_wizard_5_done" },
-  { marker: "bard_lvl5_pick", file: PROGRESSION_FILE, cls: "bard", maxLevel: 3, format: "B", goto: "level_up_bard_5_done" },
-  { marker: "warlock_lvl5_pick", file: PROGRESSION_FILE, cls: "warlock", maxLevel: 3, format: "B", goto: "level_up_warlock_5_done" },
-  { marker: "ranger_lvl5_pick", file: PROGRESSION_FILE, cls: "ranger", maxLevel: 2, format: "B", goto: "level_up_ranger_5_done" },
-  // The dossier's owed picks (character_progression.txt spell_owed_pick): one menu per class for every level, capped by spell_pick_level. Raise maxLevel with the class's highest level-up menu.
-  { marker: "wizard_owed_pick", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 3, format: "B", goto: "spell_owed_pick", owed: true },
-  { marker: "bard_owed_pick", file: PROGRESSION_FILE, cls: "bard", maxLevel: 3, format: "B", goto: "spell_owed_pick", owed: true },
-  { marker: "warlock_owed_pick", file: PROGRESSION_FILE, cls: "warlock", maxLevel: 3, format: "B", goto: "spell_owed_pick", owed: true },
-  { marker: "ranger_owed_pick", file: PROGRESSION_FILE, cls: "ranger", maxLevel: 2, format: "B", goto: "spell_owed_pick", owed: true }
-];
 
 // ---------------------------------------------------------------- spell_book_js_slots
 // The panel in web/mygame/spell-data.js reads a spell id straight out of window.stats by field name, so it needs the
@@ -667,12 +651,21 @@ function genJsSlots() {
 function genJsCopy() {
   var scrolls = scrollMap();
   var L = [];
-  L.push("// Which classes may learn each spell, from tools/spell_book.json. The pick menus and the copying rule read the same lists.");
+  L.push("// Which classes may learn each spell, from tools/spell_book.json. learn_now and the copying rule read the same lists.");
   L.push("var SPELL_LISTS = {");
   L.push(ids.map(function (id) { return "    " + JSON.stringify(id) + ": " + JSON.stringify(BOOK.learnable[id].lists); }).join(",\n"));
   L.push("  };");
   L.push("var SPELL_LEVELS = {");
   L.push(ids.map(function (id) { return "    " + JSON.stringify(id) + ": " + BOOK.learnable[id].level; }).join(",\n"));
+  L.push("  };");
+  L.push("// Every spell and cantrip a pick can be spent on: its level, whose list it is on, and the line the book shows. learn_now checks every rule again.");
+  L.push("var SPELL_OFFERS = {");
+  L.push(cantripPicks.concat(ids).map(function (id) {
+    var sp = BOOK.learnable[id] || BOOK.cantrip_picks[id], o = { level: BOOK.learnable[id] ? sp.level : 0, lists: sp.lists, pitch: sp.pitch };
+    if (sp.hint) o.hint = sp.hint;
+    if (sp.race_exclude) o.not = sp.race_exclude;
+    return "    " + JSON.stringify(id) + ": " + JSON.stringify(o);
+  }).join(",\n"));
   L.push("  };");
   var cantripIds = Object.keys(BOOK.cantrips || {});
   var concIds = cantripIds.filter(function (id) { return Boolean(BOOK.cantrips[id] && BOOK.cantrips[id].concentration); })
@@ -751,21 +744,21 @@ checkSlots();
     if (!sp.kinds || !sp.kinds.length || sp.kinds.some(function (k) { return KINDS.indexOf(k) < 0; })) throw new Error("spell-data.js: " + sp.id + " needs kinds, from " + KINDS.join(", "));
   });
 })();
-// Every pick menu has its *set spell_pick_run right above the *choice, or the spellbook would offer the wrong number at once.
-(function checkRuns() {
-  var last = {};
-  MENUS.forEach(function (m) { var k = /^(.*)_(\d)$/.exec(m.marker); if (k) last[k[1]] = Math.max(last[k[1]] || 0, Number(k[2])); });
-  MENUS.forEach(function (m) {
-    var rows = fileText(m.file).split(/\r?\n/), at = markerIndex(rows, "BEGIN", m.marker), k = /^(.*)_(\d)$/.exec(m.marker);
-    var want = "*set spell_pick_run " + (/_owed_/.test(m.marker) ? "spell_picks_left" : k ? last[k[1]] - Number(k[2]) + 1 : 1);
-    if (rows[at - 1].trim() !== "*choice" || rows[at - 2].trim() !== want) throw new Error(path.basename(m.file) + ": the " + m.marker + " menu needs \"" + want + "\" on the line above its *choice");
+// Every spell and cantrip that can be picked has a panel entry, or the spellbook would offer nothing for it.
+(function checkPicks() {
+  var win = {}, have = {};
+  new Function("window", fs.readFileSync(path.join(ROOT, "web", "mygame", "spell-data.js"), "utf8"))(win);
+  win.SPELL_DATA.forEach(function (sp) { have[sp.id] = sp.level; });
+  ids.concat(cantripPicks).forEach(function (id) {
+    var lvl = BOOK.learnable[id] ? BOOK.learnable[id].level : 0, sp = BOOK.learnable[id] || BOOK.cantrip_picks[id];
+    if (have[id] !== lvl) throw new Error("spell-data.js: " + id + " needs an entry at level " + lvl);
+    if (!sp.pitch || !sp.desc) throw new Error("spell_book.json: " + id + " needs a pitch and a desc");
   });
 })();
 setRegion(PROGRESSION, "spell_book_refresh", genRefresh());
 setRegion(PROGRESSION, "spell_book_subs", genSubs());
 setRegion(path.join(SCENES, "startup_parts", "02_character_profile.txt"), "spell_book_creates", genCreates());
 setRegion(path.join(SCENES, "choicescript_stats.txt"), "spell_book_cards", genCards());
-MENUS.forEach(function (m) { setRegion(m.file, m.marker, genPickMenu(m)); });
 setRegion(path.join(ROOT, "web", "mygame", "spell-data.js"), "spell_book_js_slots", genJsSlots());
 setRegion(path.join(ROOT, "web", "mygame", "spell-data.js"), "spell_book_js_copy", genJsCopy());
 

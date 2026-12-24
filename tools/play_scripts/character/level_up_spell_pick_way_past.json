@@ -1,5 +1,5 @@
 {
-  "_why": "LEVEL-UP SPELL PICKS (way-past fallback): a Hexblood Bard who already holds every Bard spell (Disguise Self race-excluded) reaches 'You have learned all you can for now.' at level 3. Invisibility joined the bard list 2026-12-09, so it is held too. Faerie Fire and Hideous Laughter joined it the same day, so they are held too. Heroism, Sleep, Cloud of Daggers and Heat Metal joined it 2026-12-09 as well.",
+  "_why": "SPELL PICKS (nothing left to learn): a Hexblood Bard who already holds every Bard spell in reach (Disguise Self comes with the race) takes level 3 and is not left owing a pick that cannot be spent.",
   "scene": "dev_hub",
   "label": "dev_combat_test_hub",
   "preset": "Cadre Combat Skald",
@@ -30,7 +30,12 @@
       "pick": "Take Level 3"
     },
     {
-      "pick": "You have learned all you can for now."
+      "learn": "bane",
+      "result": "known"
+    },
+    {
+      "learn": "disguise_self",
+      "result": "not_on_list"
     }
   ],
   "watch": [
@@ -39,6 +44,13 @@
     "held_thunderwave",
     "known_thunderwave",
     "held_shatter",
-    "held_hold_person"
-  ]
+    "held_hold_person",
+    "spell_pick_any"
+  ],
+  "expect": {
+    "vars": {
+      "spell_pick_any": false,
+      "character_level": 3
+    }
+  }
 }

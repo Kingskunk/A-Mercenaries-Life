@@ -309,7 +309,7 @@
   // each would cost in training. Display only -- copy_spell (character_progression.txt) re-checks every rule before anything is written.
   // Generated from tools/spell_book.json and tools/gear_catalog.json. Run: node tools/gen_spell_book.js      Never edit inside the block.
   // GEN:BEGIN spell_book_js_copy
-  // Which classes may learn each spell, from tools/spell_book.json. The pick menus and the copying rule read the same lists.
+  // Which classes may learn each spell, from tools/spell_book.json. learn_now and the copying rule read the same lists.
   var SPELL_LISTS = {
       "absorb_elements": ["wizard","ranger"],
     "ray_of_sickness": ["wizard"],
@@ -425,6 +425,85 @@
     "hypnotic_pattern": 3,
     "stinking_cloud": 3,
     "hunger_of_hadar": 3
+    };
+  // Every spell and cantrip a pick can be spent on: its level, whose list it is on, and the line the book shows. learn_now checks every rule again.
+  var SPELL_OFFERS = {
+      "acid_splash": {"level":0,"lists":["wizard"],"pitch":"A bubble of acid that bursts over a foe."},
+    "blade_ward": {"level":0,"lists":["bard","warlock","wizard"],"pitch":"A shifting ward that spoils incoming attacks."},
+    "booming_blade": {"level":0,"lists":["warlock","wizard"],"pitch":"A melee strike that thunders if the foe moves."},
+    "chill_touch": {"level":0,"lists":["warlock"],"pitch":"A ghostly hand that saps warmth and blocks healing."},
+    "control_flames": {"level":0,"lists":["bard","warlock","wizard"],"pitch":"Bend a nearby flame: spread it, bank it, feed it."},
+    "eldritch_blast": {"level":0,"lists":["warlock"],"pitch":"A crackling bolt of raw force."},
+    "fire_bolt": {"level":0,"lists":["wizard"],"pitch":"A mote of fire hurled at a foe."},
+    "guidance": {"level":0,"lists":["wizard"],"pitch":"A murmured boost to your next ability check."},
+    "light": {"level":0,"lists":["wizard"],"pitch":"A steady light, bright as a torch."},
+    "mage_hand": {"level":0,"lists":["bard","wizard"],"pitch":"A spectral hand that lifts and carries things."},
+    "mending": {"level":0,"lists":["bard","wizard"],"pitch":"Mends clean breaks and torn cord with a touch."},
+    "message": {"level":0,"lists":["bard"],"pitch":"A whisper only one chosen listener hears."},
+    "minor_illusion": {"level":0,"lists":["bard","warlock"],"pitch":"A false sound or image to fool the senses."},
+    "poison_spray": {"level":0,"lists":["warlock","wizard"],"pitch":"A puff of poison gas that sickens a foe."},
+    "prestidigitation": {"level":0,"lists":["warlock","wizard"],"pitch":"Small tricks: sparks, smoke, a cleaned stain."},
+    "ray_of_frost": {"level":0,"lists":["wizard"],"pitch":"A ray of cold that chills and slows."},
+    "shocking_grasp": {"level":0,"lists":["wizard"],"pitch":"A touch of lightning that ignores metal armor."},
+    "toll_the_dead": {"level":0,"lists":["warlock","wizard"],"pitch":"A bell's toll that hurts the wounded most."},
+    "true_strike": {"level":0,"lists":["bard","warlock","wizard"],"pitch":"A weapon attack guided by your casting ability."},
+    "vicious_mockery": {"level":0,"lists":["bard"],"pitch":"A cutting insult that wounds and rattles a foe."},
+    "absorb_elements": {"level":1,"lists":["wizard","ranger"],"pitch":"Turn an element back on your foe.","hint":"Reaction: resist it, +1d6 on your next hit"},
+    "ray_of_sickness": {"level":1,"lists":["wizard"],"pitch":"A green ray that leaves its target sick.","hint":"Spell attack: 2d8 Poison, Poisoned a turn"},
+    "alarm": {"level":1,"lists":["wizard","ranger"],"pitch":"A silent ward that wakes you at a breach."},
+    "arms_of_hadar": {"level":1,"lists":["warlock"],"pitch":"Black arms of force lash every foe beside you."},
+    "hellish_rebuke": {"level":1,"lists":["warlock"],"pitch":"Scorch whoever wounds you, as a reaction."},
+    "cause_fear": {"level":1,"lists":["wizard","warlock"],"pitch":"Frighten one foe into keeping its distance."},
+    "command": {"level":1,"lists":[],"pitch":"Speak one word a foe must obey on its next turn."},
+    "armor_of_agathys": {"level":1,"lists":["warlock"],"pitch":"A frost shell that bites back at attackers."},
+    "bane": {"level":1,"lists":["bard"],"pitch":"Sour the attacks and saves of up to three foes."},
+    "charm_person": {"level":1,"lists":["bard"],"pitch":"A persuasive spell that makes a listener friendly."},
+    "comprehend_languages": {"level":1,"lists":["wizard","warlock","bard"],"pitch":"Understand any tongue, spoken or written."},
+    "cure_wounds": {"level":1,"lists":["bard","ranger"],"pitch":"A hand on a wound: 2d8 healing at arm’s length."},
+    "detect_magic": {"level":1,"lists":["wizard","bard","ranger"],"pitch":"Sense the magic nearby."},
+    "disguise_self": {"level":1,"lists":["bard"],"pitch":"Change your face and voice for a while.","not":["hexblood"]},
+    "dissonant_whispers": {"level":1,"lists":["bard"],"pitch":"A whisper of agony that makes a foe flee."},
+    "false_life": {"level":1,"lists":["wizard","warlock"],"pitch":"Temporary hit points drawn from death itself.","hint":"1d4+4 Temp HP for 12 Hours"},
+    "feather_fall": {"level":1,"lists":["wizard"],"pitch":"Soften a fall that would break bone."},
+    "grease": {"level":1,"lists":["wizard"],"pitch":"A slick of conjured grease: foes in it fall."},
+    "healing_word": {"level":1,"lists":["bard"],"pitch":"A word that heals and rallies, at range."},
+    "hex": {"level":1,"lists":["warlock"],"pitch":"Curse a foe so your hits deal extra damage.","not":["hexblood"]},
+    "ensnaring_strike": {"level":1,"lists":["ranger"],"pitch":"Vines burst from your next blow and bind the foe.","hint":"Bonus action"},
+    "hail_of_thorns": {"level":1,"lists":["ranger"],"pitch":"Your next shot bursts into a spray of thorns.","hint":"Bonus action"},
+    "hunters_mark": {"level":1,"lists":["ranger"],"pitch":"Mark one foe as your quarry: your hits on it land truer."},
+    "identify": {"level":1,"lists":["wizard"],"pitch":"Learn what an object or working truly is."},
+    "jump": {"level":1,"lists":["wizard","ranger"],"pitch":"Triple your jump distance."},
+    "mage_armor": {"level":1,"lists":["wizard"],"pitch":"A shell of force: AC 13 + Dex with no armor."},
+    "magic_missile": {"level":1,"lists":["wizard"],"pitch":"Three darts of force that never miss."},
+    "shield": {"level":1,"lists":["wizard"],"pitch":"A reflex barrier: +5 AC against one attack."},
+    "speak_with_animals": {"level":1,"lists":["bard","ranger"],"pitch":"Understand beasts for a short while."},
+    "burning_hands": {"level":1,"lists":["wizard"],"pitch":"A thin sheet of flame that catches everything close."},
+    "thunderwave": {"level":1,"lists":["wizard","bard"],"pitch":"A wave of thunder that throws back what is close."},
+    "unseen_servant": {"level":1,"lists":["warlock"],"pitch":"An invisible servant that fetches and carries."},
+    "chromatic_orb": {"level":1,"lists":["wizard"],"pitch":"An orb of the element you choose, hurled at one foe.","hint":"Spell attack: 3d8, six elements"},
+    "ice_knife": {"level":1,"lists":["wizard"],"pitch":"A shard of ice that bursts in frost.","hint":"Spell attack: 1d10, then a 2d6 Cold burst"},
+    "faerie_fire": {"level":1,"lists":["bard"],"pitch":"Pale light that clings to foes at one spot.","hint":"Dexterity save; advantage against them"},
+    "hideous_laughter": {"level":1,"lists":["bard","wizard"],"pitch":"Drop one foe in helpless laughter.","hint":"Wisdom save; Prone, loses its turns"},
+    "blindness": {"level":2,"lists":["bard","wizard"],"pitch":"Strike one foe blind until they shake it off."},
+    "hold_person": {"level":2,"lists":["wizard","bard","warlock"],"pitch":"Lock one person rigid where they stand."},
+    "web": {"level":2,"lists":["wizard"],"pitch":"Cast a mass of sticky webbing over one foe and the ground around them."},
+    "shatter": {"level":2,"lists":["wizard","bard","warlock"],"pitch":"Burst a ringing crack of sound over one foe and everything beside them."},
+    "scorching_ray": {"level":2,"lists":["wizard"],"pitch":"Fling three rays of fire, each at a foe you choose."},
+    "misty_step": {"level":2,"lists":["warlock","wizard"],"pitch":"Vanish in silver mist and step out elsewhere.","hint":"Bonus action teleport"},
+    "invisibility": {"level":2,"lists":["bard","warlock","wizard"],"pitch":"Fade from sight until you strike or cast.","hint":"Concentration"},
+    "blur": {"level":2,"lists":["wizard"],"pitch":"Your outline wavers, hard to strike.","hint":"Attacks against you have disadvantage"},
+    "mirror_image": {"level":2,"lists":["warlock","wizard"],"pitch":"Three copies of you share the blows.","hint":"Three duplicates; a hit may strike one"},
+    "heroism": {"level":1,"lists":["bard"],"pitch":"Courage, and fresh grit every turn.","hint":"Immune to fear; temporary HP each turn"},
+    "ray_of_enfeeblement": {"level":2,"lists":["warlock","wizard"],"pitch":"Drain the strength from a foe's blows.","hint":"Constitution save; its blows weaken"},
+    "witch_bolt": {"level":1,"lists":["warlock","wizard"],"pitch":"A lightning arc that holds to its target.","hint":"Spell attack: 2d12 Lightning, 1d12 each turn"},
+    "expeditious_retreat": {"level":1,"lists":["warlock","wizard"],"pitch":"Quick feet and a Dash every turn.","hint":"Bonus action; Dash now and each turn"},
+    "sleep": {"level":1,"lists":["bard","wizard"],"pitch":"A drowsy hush over every foe at one spot.","hint":"Wisdom save; drowsy, then asleep"},
+    "cloud_of_daggers": {"level":2,"lists":["bard","warlock","wizard"],"pitch":"A whirl of blades that cuts whoever stands in it.","hint":"4d4 Slashing, again at each turn's end"},
+    "heat_metal": {"level":2,"lists":["bard"],"pitch":"Make a foe's weapon or armor glow red-hot.","hint":"2d8 Fire, Constitution save; again each turn"},
+    "fireball": {"level":3,"lists":["wizard"],"pitch":"A burst of flame hitting every foe at one spot.","hint":"DEX save; 8d6 Fire, half on save"},
+    "hypnotic_pattern": {"level":3,"lists":["bard","warlock","wizard"],"pitch":"A weave of colour holding foes at one spot.","hint":"Wisdom save; spellbound until hurt"},
+    "stinking_cloud": {"level":3,"lists":["bard","wizard"],"pitch":"A choking yellow fog over every foe at one spot.","hint":"CON save each turn or lose turn"},
+    "hunger_of_hadar": {"level":3,"lists":["warlock"],"pitch":"A bitter black void that blinds and slows.","hint":"2d6 Cold; Dexterity save, 2d6 Acid"}
     };
   var SPELL_CONCENTRATION = {
       "blade_ward": true,
@@ -584,6 +663,7 @@
   window.BOOK_SLOTS = BOOK_SLOTS;
   window.SPELL_LISTS = SPELL_LISTS;
   window.SPELL_LEVELS = SPELL_LEVELS;
+  window.SPELL_OFFERS = SPELL_OFFERS;
   window.SPELL_CONCENTRATION = SPELL_CONCENTRATION;
   window.SPELL_FACTS = SPELL_FACTS;
   window.SPELL_SCROLLS = SPELL_SCROLLS;

@@ -67,6 +67,8 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *gosub_scene character_progression refresh_level_up_progress
 *gosub_scene character_progression spell_picks_refresh
 *gosub_scene character_progression level_choices_refresh
+*if (not(combat_engaged))
+  *gosub_scene character_progression spell_book_call
 *choice
   *if (level_up_ready)
     # [★ Level Up: You Have Earned It]
@@ -82,9 +84,6 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *if ((level_choices_left > 0) and (not(combat_engaged)))
     # [Level Up: Finish the Choices You Left (${level_choices_left} left)]
       *goto codex_level_choices
-  *if ((spell_pick_any) and (not(combat_engaged)))
-    # [Spells: Choose What Your Level Has Earned (${spell_picks_left} left)]
-      *goto codex_spell_picks
   *if ((feats_taken < feats_due) and (not(combat_engaged)))
     # [Feat: Choose the Feat Your Level Has Earned]
       *goto_scene feats feat_from_dossier
@@ -475,6 +474,27 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *set spell_cast_toast "It would take ${copy_cost} training sessions and you have ${training_budget_left}."
 *finish
 
+*comment SPENDING A SPELL PICK (2026-12-24). The spellbook panel sets learn_target_id, then runs this through quietRun, so the book stays open and the page behind it never turns.
+*comment The panel only ASKS: every rule lives in learn_now (character_progression.txt). A fight is no time to learn something new, so it is refused there.
+*label codex_learn_now
+*if (combat_engaged)
+  *set spell_cast_toast "You cannot learn something new in the middle of a fight."
+  *finish
+*gosub_scene character_progression learn_now learn_target_id
+*if (spell_learn_result = "learned")
+  *set spell_cast_toast ""
+*if (spell_learn_result = "known")
+  *set spell_cast_toast "You know that one already."
+*if (spell_learn_result = "full")
+  *set spell_cast_toast "Every page of your book is written on."
+*if (spell_learn_result = "no_pick")
+  *set spell_cast_toast "You have nothing more to learn for now."
+*if (spell_learn_result = "too_high")
+  *set spell_cast_toast "That working is still beyond you."
+*if (spell_learn_result = "not_on_list")
+  *set spell_cast_toast "That working is not one you can learn, however long you study it."
+*finish
+
 *label codex_prepare_now
 *if (combat_engaged)
   *set spell_cast_toast "There is no time to study in the middle of a fight."
@@ -774,7 +794,14 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *comment So do spells, or a pick could be saved until it could take a stronger one (the designer, 2026-12-24).
 *gosub_scene character_progression spell_picks_refresh
 *if (spell_pick_any)
-  *goto codex_spell_picks
+  *set spell_book_open true
+  [b]LEVEL UP[/b]
+  *line_break
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  You still have workings of your own to choose. Settle on them before you reach for more.
+  *page_break Back to the dossier…
+  *goto_scene choicescript_stats
 *set level_up_from character_level
 *temp lu_next (character_level + 1)
 *temp lu_hp_gain (hit_die_max + con_mod)
@@ -806,15 +833,6 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *page_break Back to the dossier…
   *goto_scene choicescript_stats
 *gosub_scene character_progression level_choice_owed
-*goto_scene choicescript_stats
-
-*comment The spell picks a level gave that were never made (character_progression.txt spell_owed_pick).
-*label codex_spell_picks
-*if (combat_engaged)
-  You cannot learn something new in the middle of a fight.
-  *page_break Back to the dossier…
-  *goto_scene choicescript_stats
-*gosub_scene character_progression spell_owed_pick
 *goto_scene choicescript_stats
 
 *label codex_levelup_do

@@ -1,0 +1,71 @@
+{
+  "scene": "prologue/class_select",
+  "label": "pick_wizard",
+  "preset": "Scout Company Rogue",
+  "weather": "Rain",
+  "time": "Night",
+  "day": "Ironday",
+  "followScenes": true,
+  "refresh": true,
+  "refreshText": true,
+  "_why": "Character creation (2026-12-24): a new wizard is given picks and no pick page; the book spends them on the page after, and one more of each kind is refused.",
+  "stats": {
+    "name": "Corin",
+    "origin": "disgraced",
+    "race": "human",
+    "spell_book_level": 0
+  },
+  "steps": [
+    {
+      "learn": [
+        "fire_bolt",
+        "light",
+        "mage_hand",
+        "shield",
+        "magic_missile",
+        "sleep",
+        "grease"
+      ]
+    },
+    {
+      "learn": "blade_ward",
+      "result": "no_pick"
+    },
+    {
+      "learn": "comprehend_languages",
+      "result": "no_pick"
+    },
+    {
+      "pick": 1
+    }
+  ],
+  "watch": [
+    "spell_picks_left",
+    "cantrip_picks_left"
+  ],
+  "expect": {
+    "vars": {
+      "spell_picks_create": 4,
+      "spell_picks_taken": 4,
+      "spell_picks_left": 0,
+      "cantrip_picks_left": 0,
+      "spell_pick_any": false,
+      "spell_book_open": true,
+      "wizard_cantrip": "fire_bolt",
+      "wizard_cantrip_2": "light",
+      "wizard_cantrip_3": "mage_hand",
+      "wizard_spell": "shield",
+      "wizard_spell_2": "magic_missile",
+      "wizard_spell_3": "sleep",
+      "wizard_spell_4": "grease",
+      "prepared_max": 4,
+      "prepared_shield": true,
+      "prepared_magic_missile": true,
+      "prepared_sleep": true,
+      "prepared_grease": true
+    },
+    "noText": [
+      "Choose your first"
+    ]
+  }
+}

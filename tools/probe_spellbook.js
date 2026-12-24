@@ -32,7 +32,7 @@ const SCENARIOS = {
       scene: "dev_hub", label: "dev_scene_select", preset: "Cadre Combat Skald",
       weather: "Clear", time: "Morning", day: "Ironday",
       steps: [{ pick: "Systems tests" }, { pick: "Test a Combat Fight" }, { pick: "Take Level 2" },
-              { pick: "Performance" }, { pick: "Persuasion" }, { pick: "Bane" }]
+              { pick: "Performance" }, { pick: "Persuasion" }, { learn: "bane" }]
     },
     expect: ["Comprehend Languages", "Bane"]        // bard_spell_4 and bard_spell_5
   },
@@ -45,7 +45,7 @@ const SCENARIOS = {
       // carries a spell that exists only as an invocation flag and the entry has to say it comes from the pact. (Fiendish
       // Vigor would not test it: the Dread Warlock already has False Life in a slot, so the grant is a duplicate.)
       steps: [{ pick: "Systems tests" }, { pick: "Test a Combat Fight" }, { pick: "Take Level 2" },
-              { pick: "Armor of Shadows" }, { pick: "Devil's Sight" }, { pick: "Hellish Rebuke" }]
+              { pick: "Armor of Shadows" }, { pick: "Devil's Sight" }, { learn: "hellish_rebuke" }]
     },
     expect: ["Hellish Rebuke", "Mage Armor"],       // warlock_spell_3, and the invocation's grant
     origin: { spell: "Mage Armor", match: "pact", clipped: false }
@@ -57,7 +57,7 @@ const SCENARIOS = {
       scene: "dev_hub", label: "dev_combat_test_hub", preset: "Cadre Dread Warlock",
       weather: "Clear", time: "Morning", day: "Ironday",
       stats: { character_level: 2, warlock_patron: "fiend", warlock_patron_title: "The Fiend" },
-      steps: [{ pick: "Take Level 3" }, { pick: "Armor of Agathys" }]
+      steps: [{ pick: "Take Level 3" }, { learn: "armor_of_agathys" }]
     },
     expect: ["Burning Hands", "Scorching Ray", "Command"]
   },
@@ -246,10 +246,10 @@ async function run(name) {
 
     // Every level tab's rows, so a spell filed under any tab counts as shown.
     const shown = await ev(`(function(){
-      var tabs = document.querySelectorAll('#statSidebar .spellTab'), out = [];
+      var out = [], n = document.querySelectorAll('#statSidebar .spellTab').length;   // re-queried for each tab: a click redraws them
       function rows(){ var r = document.querySelectorAll('#statSidebar .spellRow .spellName'); for (var i=0;i<r.length;i++) out.push(r[i].textContent.trim()); }
       rows();
-      for (var t=0;t<tabs.length;t++) { tabs[t].click(); rows(); }
+      for (var t=0;t<n;t++) { var tab = document.querySelectorAll('#statSidebar .spellTab')[t]; if (tab) tab.click(); rows(); }
       var seen = {}; return out.filter(function(n){ if (seen[n]) return false; seen[n]=true; return true; }).join("|");
     })()`);
     const shownList = shown ? shown.split("|") : [];
@@ -271,6 +271,8 @@ async function run(name) {
     await ev("document.querySelector('#rail [data-open=\"spellbook\"]').click()");
     await sleep(900);
     check("the book opens", await ev("(function(){var d=document.getElementById('spellBook'); return !!d && d.open;})()"));
+    // With picks to spend the book opens on what can be learned; this probe is about what is already in it.
+    await ev("(function(){var b=document.querySelector('#spellBook .sb-rib[data-mode=\"read\"]'); if(b) b.click();})()");
     // The book re-renders synchronously on every click, so a cached NodeList is detached after the first one: re-query each tab by index.
     const bookShown = await ev(`(function(){
       var out = [], n = document.querySelectorAll('#spellBook .sb-tab').length;
@@ -334,7 +336,7 @@ async function run(name) {
     }
 
     // A class that does not prepare must never see the carried page: it knows its spells and casts them all.
-    const ribbon = await ev("!!document.querySelector('#spellBook .sb-rib')");
+    const ribbon = await ev("!!document.querySelector('#spellBook .sb-rib[data-mode=\"carry\"]')");
     const classPrepares = await ev("!!window.stats.class_prepares");
     check("the carried page is offered only to a class that prepares", ribbon === classPrepares,
       "ribbon=" + ribbon + " class_prepares=" + classPrepares);

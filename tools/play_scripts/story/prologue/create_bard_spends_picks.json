@@ -1,0 +1,68 @@
+{
+  "scene": "prologue/class_select",
+  "label": "pick_bard",
+  "preset": "Scout Company Rogue",
+  "weather": "Rain",
+  "time": "Night",
+  "day": "Ironday",
+  "followScenes": true,
+  "refresh": true,
+  "refreshText": true,
+  "_why": "Character creation (2026-12-24): a new bard is given picks and no pick page; the book spends them on the page after, and one more of each kind is refused.",
+  "stats": {
+    "name": "Corin",
+    "origin": "disgraced",
+    "race": "hexblood",
+    "spell_book_level": 0
+  },
+  "steps": [
+    {
+      "learn": "hex",
+      "result": "not_on_list"
+    },
+    {
+      "learn": [
+        "vicious_mockery",
+        "minor_illusion",
+        "healing_word",
+        "charm_person",
+        "bane",
+        "faerie_fire"
+      ]
+    },
+    {
+      "learn": "blade_ward",
+      "result": "no_pick"
+    },
+    {
+      "learn": "comprehend_languages",
+      "result": "no_pick"
+    },
+    {
+      "pick": 1
+    }
+  ],
+  "watch": [
+    "spell_picks_left",
+    "cantrip_picks_left"
+  ],
+  "expect": {
+    "vars": {
+      "spell_picks_create": 4,
+      "spell_picks_taken": 4,
+      "spell_picks_left": 0,
+      "cantrip_picks_left": 0,
+      "spell_pick_any": false,
+      "spell_book_open": true,
+      "bard_cantrip": "vicious_mockery",
+      "bard_cantrip_2": "minor_illusion",
+      "bard_spell": "healing_word",
+      "bard_spell_2": "charm_person",
+      "bard_spell_3": "bane",
+      "bard_spell_4": "faerie_fire"
+    },
+    "noText": [
+      "Choose your first"
+    ]
+  }
+}

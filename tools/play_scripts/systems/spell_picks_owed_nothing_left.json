@@ -1,14 +1,14 @@
 {
   "scene": "choicescript_stats",
-  "label": "codex_spell_picks",
+  "label": "codex_levelup",
   "seed": 3,
   "refresh": true,
   "refreshText": true,
   "followScenes": true,
   "preset": "Scout Company Ranger",
-  "_why": "Owed spell picks (2026-12-24): a ranger who holds every ranger spell still has picks counted as left, but nothing to learn, so the dossier offers none and the next level is not held back.",
+  "_why": "Spell picks (2026-12-24): a ranger who holds every ranger spell still has picks counted as left, but nothing to learn, so the book is not opened and the next level is not held back.",
   "stats": {
-    "character_level": 5,
+    "character_level": 4,
     "spell_picks_taken": 0,
     "ranger_spell": "absorb_elements",
     "ranger_spell_2": "alarm",
@@ -27,21 +27,22 @@
     "held_hail_of_thorns": true,
     "held_hunters_mark": true,
     "held_jump": true,
-    "held_speak_with_animals": true
+    "held_speak_with_animals": true,
+    "training_sessions": 500
   },
-  "steps": [
-    {
-      "absent": "Choose What Your Level Has Earned"
-    }
-  ],
+  "steps": [],
   "watch": [
     "spell_pick_any",
     "spell_picks_left"
   ],
   "expect": {
+    "noText": [
+      "workings of your own to choose"
+    ],
     "vars": {
       "spell_pick_any": false,
-      "spell_picks_left": 4
+      "spell_picks_left": 3,
+      "spell_book_open": false
     }
   }
 }

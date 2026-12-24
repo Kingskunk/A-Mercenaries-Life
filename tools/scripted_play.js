@@ -50,6 +50,9 @@
  *             A step may instead be { "input": 25 | "min" | "max" }: it answers an *input_number page with that number (2026-12-23).
              A step may instead be { "absent": "text" | ["text", ...] }: it picks nothing, and fails the run if the menu on screen offers an option
  *             containing any of those texts (a spell that must be unavailable). The next step then acts on the same menu.
+ *             A step may instead be { "learn": "shield" | ["shield", "grease"], "result": "learned" }: it spends a spell or cantrip pick as the spellbook does, on whatever menu is
+ *             showing, and fails the run unless learn_now answers with result (default "learned"; also "known", "full", "no_pick", "too_high", "not_on_list", or "fight").
+ *             The menu on screen is not redrawn, so an option the new spell opens shows from the next page.
  *   picks     the same steps as one string: "text@high;other text*"  (@word sets rand, a trailing * = whileAvail)
  *   gosub     true: start the label as if a *gosub_scene had called it, so a subroutine label that ends in *return finishes cleanly (see "simend" below)
  *   followScenes  true: follow *goto_scene transitions so one route can cross multiple files
@@ -292,6 +295,8 @@ Scene.prototype.choice = function (data, isFakeChoice) {
       });
       D.stepIdx++; idx = -1; continue;
     }
+    // A "learn" step spends a spell pick the way the spellbook does (2026-12-24), then goes on to the next step on the same menu.
+    if (step.learn !== undefined) { [].concat(step.learn).forEach(function (id) { learnFromBook(id, step.result || "learned"); }); D.stepIdx++; idx = -1; continue; }
     idx = typeof step.pick === "number" ? step.pick - 1 : names.findIndex(function (n) { return n.indexOf(step.pick) !== -1; });
     if (idx >= names.length) idx = -1;
     if (idx >= 0) break;
@@ -439,6 +444,26 @@ function refreshCheck(sc, where) {
     if (IGNORE[k] || /^page_replay_/.test(k) || D.replaySet.hasOwnProperty(k)) return;
     if (JSON.stringify(snapStats[k]) !== JSON.stringify(replayStats[k])) D.refreshDiffs.push(where + " @ " + startScene + ":" + line + ": " + k + " " + JSON.stringify(snapStats[k]) + " -> " + JSON.stringify(replayStats[k]));
   });
+}
+
+// What the spellbook panel's Learn button does (spellbook.js learnChosen, inventory.js quietRun): run the dossier's one-shot codex_learn_now for one spell without
+// touching the page on screen. want is the answer it must give (spell_learn_result); any other fails the run.
+function learnFromBook(id, want) {
+  var savedPrinted = printed.slice(), savedTimeout = timeout, savedMode = D.mode, keep = {};
+  ["scene", "sceneName", "page_id", "choice_page_start_scene", "choice_page_start_line", "choice_page_start_indent"].forEach(function (k) { keep[k] = stats[k]; });
+  stats.learn_target_id = id;
+  printed.length = 0; timeout = null; D.mode = "replay";
+  var sc = new Scene("choicescript_stats", stats, nav, { debugMode: false }), prevQ = sceneQueue, prevR = sceneRunning;
+  sc.targetLabel = { label: "codex_learn_now", origin: "learn", originLine: 0 };
+  sceneQueue = []; sceneRunning = false;
+  try { runScene(sc); } catch (e) { D.errors.push("learn " + id + ": EXCEPTION " + e.message); }
+  finally { sceneQueue = prevQ; sceneRunning = prevR; }
+  D.mode = savedMode; timeout = savedTimeout;
+  printed.length = 0; Array.prototype.push.apply(printed, savedPrinted);
+  Object.keys(keep).forEach(function (k) { stats[k] = keep[k]; });
+  var got = stats.combat_engaged === true || stats.combat_engaged === "true" ? "fight" : String(stats.spell_learn_result);
+  if (got !== want) D.errors.push("step " + (D.stepIdx + 1) + ": learning " + id + " gave '" + got + "', not '" + want + "'");
+  D.log.push("learn " + id + ": " + got);
 }
 
 function runLoop(sc) {

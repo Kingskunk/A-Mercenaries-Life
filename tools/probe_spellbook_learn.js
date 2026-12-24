@@ -1,16 +1,16 @@
-// probe_spellbook_learn.js -- headless-Chrome check of the Spellbook's learn mode (2026-12-24): a level 1 wizard takes level 2 in the real game, the book opens by itself on
-// each spell pick, Learn presses the page's own option, and a pick left for later is offered again, and before the next level. No scene test can see this: scripted_play never
-// loads spellbook.js.
-// Run (after `node compile.js`):  node tools/probe_spellbook_learn.js [folder for screenshots]     (CHROME=... if Chrome is not in the usual place)
-//      node tools/probe_spellbook_learn.js <folder> warlock|bard|ranger     that class from level 1 to 5, taking every spell pick in the book
-//      node tools/probe_spellbook_learn.js <folder> create-wizard|create-warlock|create-bard     character creation: the cantrips together, then the spells together
+// probe_spellbook_learn.js -- headless-Chrome check of learning in the Spellbook (2026-12-24): a class or a level gives picks, the book opens by itself once for them, and they are spent
+// there at any time outside a fight. No scene test can see this: scripted_play never loads spellbook.js (its "learn" step runs the same one-shot without the panel).
+// Run (after `node compile.js`):  node tools/probe_spellbook_learn.js [folder for screenshots]     a wizard: level-up in the dossier, picks held back, filters, the next level blocked, a fight
+//      node tools/probe_spellbook_learn.js <folder> warlock|bard|ranger     that class from level 1 to 5, spending every pick in the book      (CHROME=... if Chrome is not in the usual place)
+//      node tools/probe_spellbook_learn.js <folder> create-wizard|create-warlock|create-bard     character creation: cantrips and spells learned together
+// The seven runs are independent and can go side by side.
 // It starts its own Chrome profile and stops only its own process.
 const { spawn, spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const ROOT = path.resolve(__dirname, "..").split(path.sep).join("/"), SHOTS = process.argv[2] || os.tmpdir();
 const CHROME = process.env.CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const PRESETS = { wizard: "Cadre Force-Weaver", warlock: "Cadre Dread Warlock", bard: "Cadre Combat Skald", ranger: "Scout Company Ranger" };
-// Spell picks each level gives (the menus in tools/gen_spell_book.js).
-const PICKS = { warlock: { 2: 1, 3: 1, 4: 1, 5: 1 }, bard: { 2: 1, 3: 1, 4: 1, 5: 1 }, ranger: { 2: 2, 4: 1, 5: 1 } };
+// The picks each level gives: [cantrips, spells] ("picks" in tools/spell_book.json).
+const PICKS = { warlock: { 2: [0, 1], 3: [0, 1], 4: [1, 1], 5: [0, 1] }, bard: { 2: [0, 1], 3: [0, 1], 4: [1, 1], 5: [0, 1] }, ranger: { 2: [0, 2], 3: [0, 0], 4: [0, 1], 5: [0, 1] } };
 const CREATE = /^create-/.test(process.argv[3] || ""), CLS = (process.argv[3] || "wizard").replace(/^create-/, "");
 // What character creation gives: cantrips, then 1st-level spells.
 const CREATES = { wizard: [3, 4], warlock: [2, 2], bard: [2, 4] };
@@ -36,7 +36,8 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     await new Promise((y, n) => { ws.onopen = y; ws.onerror = n; });
     let id = 0; const wait = {};
     ws.onmessage = (e) => { const m = JSON.parse(e.data); if (wait[m.id]) { wait[m.id](m); delete wait[m.id]; } };
-    const cmd = (method, params) => new Promise((y, n) => { const i = ++id; wait[i] = (m) => (m.error || m.result.exceptionDetails) ? n(new Error(JSON.stringify(m).slice(0, 500))) : y(m.result); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
+    const cmd = (method, params) => new Promise((y, n) => { const i = ++id, late = setTimeout(() => { delete wait[i]; n(new Error("no answer from the page in 20 s: " + JSON.stringify(params).slice(0, 200))); }, 20000);
+      wait[i] = (m) => { clearTimeout(late); (m.error || m.result.exceptionDetails) ? n(new Error(JSON.stringify(m).slice(0, 500))) : y(m.result); }; ws.send(JSON.stringify({ id: i, method, params })); });
     const ev = async (expression) => (await cmd("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
     const until = async (expression) => { for (let i = 0; i < 40; i++) { if (await ev(expression)) return true; await sleep(200); } return false; };
     const shot = async (name) => { const f = path.join(SHOTS, name + ".png"); fs.writeFileSync(f, Buffer.from((await cmd("Page.captureScreenshot", { format: "png" })).data, "base64")); console.log("  shot " + f); };
@@ -49,137 +50,138 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     const earn = () => ev("(function(){stats.training_sessions=500;Object.defineProperty(stats,'quests_finished',{get:function(){return 99},set:function(){},enumerable:true,configurable:true});return 1})()");
 
     await until("!!(window.stats&&window.Scene&&window.nav&&window.SPELL_SLOTS&&window.SpellBook)"); await sleep(3500);
-    // Several picks at once: tick the last n rows the book lists, then learn them together. Returns their ids.
-    const chooseMany = async (n, shotName) => {
-      check("Learn waits until all " + n + " are chosen", await ev(BOOK + ".querySelector('[data-learnall]').disabled&&" + BOOK + ".querySelectorAll('.sb-tick').length===" + BOOK + ".querySelectorAll('.sb-row').length"));
-      const ids = await ev("[].slice.call(" + BOOK + ".querySelectorAll('.sb-row'),-" + (n + 1) + ").map(function(r){return r.getAttribute('data-spell')})"), extra = ids.shift();
-      const choose = (x) => press("[data-choose=" + x + "]");
-      await press("[data-spell=" + extra + "]"); check("opening an entry ticks nothing", (await ev("SpellBook.chosen().length")) === 0);
-      await choose(extra); const one = await ev("SpellBook.chosen().join()"); await choose(extra);
-      check("a second click takes the tick off", one === extra && (await ev("SpellBook.chosen().length")) === 0);
-      for (const x of ids) await choose(x);
-      check("ticked: " + ids.join(", "), (await ev("SpellBook.chosen().join()")) === ids.join() && (await ev(BOOK + ".querySelectorAll('.sb-pickrow.sb-chosen').length")) === n);
-      check("with all " + n + " ticked, no more can be", await ev(BOOK + ".querySelector('[data-choose=" + extra + "]').disabled&&" + BOOK + ".querySelector('.sb-tabPicked')!==null"));
-      check("the Learn button sits clear of the entry and the foot line", await ev("(function(){var b=" + BOOK + ",t=b.querySelector('.sb-tray').getBoundingClientRect(),e=b.querySelector('.sb-page.right .sb-sheet').getBoundingClientRect(),f=b.querySelector('.sb-page.right .sb-foot').getBoundingClientRect(),r=b.querySelector('.sb-tray .sb-learnrow');return e.bottom<=t.top+1&&t.bottom<=f.top+1&&r.scrollWidth<=r.clientWidth})()"));
-      await sleep(400); await shot(shotName);
-      const t0 = Date.now(); await press("[data-learnall]"); ids.t0 = t0; return ids;
+    // An alert would block the page and hang the probe: record it instead.
+    await ev("window.probeAlerts=[];window.alert=function(m){window.probeAlerts.push(String(m))};1");
+    const words = (c, s) => [c ? c + (c === 1 ? " cantrip" : " cantrips") : "", s ? s + (s === 1 ? " spell" : " spells") : ""].filter(Boolean).join(" and ");
+    const BADGE = "(function(){var b=document.querySelector('[data-open=spellbook] .rbadge');return b&&!b.hidden?b.textContent:''})()";
+    const owed = () => ev("Number(stats.cantrip_picks_left)+Number(stats.spell_picks_left)");
+    const heldAll = (ids) => until(JSON.stringify(ids) + ".every(function(x){return SpellBook.known().some(function(k){return k.id===x})})");
+    // Tick the last n rows on a tab; returns their ids.
+    const tick = async (tab, n) => {
+      await press("[data-tab='" + tab + "']");
+      const ids = await ev("[].slice.call(" + BOOK + ".querySelectorAll('.sb-row'),-" + n + ").map(function(r){return r.getAttribute('data-spell')})");
+      for (const x of ids) await press("[data-choose=" + x + "]");
+      return ids;
+    };
+    // Spend c cantrips and s spells in the open book, on its strongest page for the spells.
+    const spend = async (c, s, shotName) => {
+      const total = c + s, want = total > 1 ? "Learn " + words(c, s) : "Learn a " + (c ? "cantrip" : "spell");
+      check("the heading says what is owed", (await ev(HEAD)) === want, await ev(HEAD));
+      let ids = [];
+      if (total === 1) {
+        const id2 = await ev("(function(){var r=" + BOOK + ".querySelectorAll('.sb-row');return r[r.length-1].getAttribute('data-spell')})()");
+        await press("[data-spell=" + id2 + "]"); if (shotName) { await sleep(300); await shot(shotName); } await press("[data-learn=" + id2 + "]"); ids = [id2];
+      } else {
+        check("Learn waits for a tick", await ev(BOOK + ".querySelector('[data-learnall]').disabled"));
+        const top = await ev("Math.max.apply(null,SpellBook.offers().spells.map(function(p){return p.meta.level}))");
+        if (c) ids = ids.concat(await tick(0, c));
+        if (s) ids = ids.concat(await tick(top, s));
+        check("with all " + total + " ticked, no more of the kind can be", await ev("[].every.call(" + BOOK + ".querySelectorAll('.sb-tick'),function(b){return b.disabled||b.getAttribute('aria-checked')==='true'})"));
+        check("the button counts them", (await ev(BOOK + ".querySelector('[data-learnall]').textContent")) === "Learn " + words(c, s));
+        check("the Learn button sits clear of the entry and the foot line", await ev("(function(){var b=" + BOOK + ",t=b.querySelector('.sb-tray').getBoundingClientRect(),e=b.querySelector('.sb-page.right .sb-sheet').getBoundingClientRect(),f=b.querySelector('.sb-page.right .sb-foot').getBoundingClientRect();return e.bottom<=t.top+1&&t.bottom<=f.top+1})()"));
+        await sleep(300); if (shotName) await shot(shotName);
+        await press("[data-learnall]");
+      }
+      const t0 = Date.now(); check("learned: " + ids.join(", "), await heldAll(ids), (Date.now() - t0) + " ms");
+      return ids;
     };
     if (CREATE) {
-      const n = CREATES[CLS], cap = CLS + "_cantrip", held = (key, want) => until("(function(){var g=[];for(var i=1;i<9;i++){var v=stats['" + key + "'+(i>1?'_'+i:'')];if(v&&v!=='none')g.push(v)}return g.sort().join()==='" + want.slice().sort().join() + "'})()");
+      const n = CREATES[CLS];
       await ev("(function(){clearScreen(function(){stats.race='human';var c=new Scene('prologue/class_select',stats,nav,{});c.targetLabel={label:'pick_" + CLS + "',origin:'url',originLine:0};c.execute()});return 1})()");
-      check("the book opens on the cantrips", await until(OPEN) && (await ev(HEAD)) === "Learn " + n[0] + " cantrips", await ev(HEAD));
-      let ids = await chooseMany(n[0], "create_" + CLS + "_cantrips");
-      check("all " + n[0] + " cantrips are learned", await held(cap, ids), (Date.now() - ids.t0) + " ms");
-      check("the book turns to the spells", await until(OPEN + "&&" + HEAD + "==='Learn " + n[1] + " spells'"));
-      check("the page's own fade is back on", await ev("window.animateEnabled!==false"));
-      ids = await chooseMany(n[1], "create_" + CLS + "_spells");
-      check("all " + n[1] + " spells are learned", await held(CLS + "_spell", ids), (Date.now() - ids.t0) + " ms");
-      check("the book closes and creation goes on", await until("!(" + OPEN + ")&&document.querySelectorAll('#main form').length>0"), (await ev("document.getElementById('main').innerText")).slice(0, 60).replace(/\n/g, " / "));
-      check("no level-up pick was counted", (await ev("Number(stats.spell_picks_taken)")) === 0);
+      if (CLS === "warlock") { check("the invocation page comes first, with the book shut", (await until("document.getElementById('main').innerText.indexOf('Repelling Blast')>=0")) && !(await ev(OPEN))); await sleep(900); await option("Agonizing Blast"); }
+      check("the book opens on the cantrips", await until(OPEN) && (await ev(BOOK + ".querySelector('.sb-tab[aria-pressed=true]').getAttribute('data-tab')")) === "0");
+      const behind = await ev("document.getElementById('main').innerText.slice(0,60)");
+      const ids = await spend(n[0], n[1], "create_" + CLS);
+      check("the book closes and nothing is owed", await until("!(" + OPEN + ")") && (await owed()) === 0);
+      await sleep(1500);
+      check("the page behind is the same one", (await ev("document.getElementById('main').innerText.slice(0,60)")) === behind, behind.replace(/\n/g, " / "));
+      check("the badge is gone, and the book stays shut", (await ev(BADGE)) === "" && !(await ev(OPEN)));
+      check("a new wizard carries what was learned", CLS !== "wizard" || await ev(JSON.stringify(ids.slice(n[0])) + ".every(function(x){return String(stats['prepared_'+x])==='true'})"));
       return;
     }
-    await ev("(function(){clearScreen(function(){var s=window.stats,q=" + JSON.stringify(seed) + ";Object.keys(q).forEach(function(k){s[k]=q[k]});var c=new Scene('dev_hub',s,nav,{});c.targetLabel={label:'dev_scene_select',origin:'url',originLine:0};c.execute()});return 1})()");
+    await ev("(function(){clearScreen(function(){var s=window.stats,q=" + JSON.stringify(seed) + ";Object.keys(q).forEach(function(k){s[k]=q[k]});delete s.choice_page_start_scene;delete s.choice_page_start_line;delete s.choice_page_start_indent;var c=new Scene('dev_hub',s,nav,{});c.targetLabel={label:'dev_scene_select',origin:'url',originLine:0};c.execute()});return 1})()");
     await sleep(2000);
+    // Leaving the dossier resumes the last save, so the seeded page has to be in it (a page the probe starts by hand is not).
+    await ev("stats.scene.refreshSavedProgress();1");
+    check("a preset owes nothing", !(await ev(OPEN)) && (await ev(BADGE)) === "");
+    // Take the next level in the dossier, answering any other choice with its first option, until the dossier's own page is back.
+    const levelTo = async (lvl) => {
+      await ev("stats.level_up_from=" + (lvl - 1) + ";1"); await dossier("codex_levelup_do"); await until("Number(stats.character_level)===" + lvl); await sleep(900);
+      const HOME = "document.getElementById('main').innerText.indexOf('MERCENARY RECORD')>=0";
+      // A page is ready when the old one has faded out and nothing on it has been pressed yet. A page break has a button and no form.
+      const READY = "(function(){var f=document.querySelectorAll('#main form'),e=f[0]||document.querySelector('#main button');return !document.getElementById('container2')&&f.length<2&&!!e&&!e.hasAttribute('data-done')})()";
+      for (let i = 0; i < 14; i++) {
+        await until(OPEN + "||" + HOME + "||" + READY);
+        if (await ev(OPEN + "||" + HOME)) break;
+        await ev("(function(){var l=document.querySelector('#main form'),b=(l||document.getElementById('main')).querySelector('button'),r=l&&l.querySelector('input[type=radio]:not([disabled])');(l||b).setAttribute('data-done','1');if(r)r.checked=true;if(l&&l.onsubmit)l.onsubmit();else b.click();return 1})()");
+        await sleep(300);
+      }
+    };
+    const backToGame = async () => { await ev("SpellBook.close();returnFromStats();1"); await sleep(1800); };
 
     if (CLS !== "wizard") {
       check("the character is a " + CLS, (await ev("stats.character_class")) === CLS);
-      let total = 0;
-      // The next page is up when the newest form is one not yet answered (a page fades out beside the new one).
-      const turned = () => until("(function(){var f=document.querySelectorAll('#main form');return f.length&&!f[f.length-1].hasAttribute('data-done')})()");
       for (let lvl = 2; lvl <= 5; lvl++) {
-        const want = PICKS[CLS][lvl] || 0; let got = 0;
-        // The last page must have finished fading (ui.js #container2), or the next one is drawn into the same page beside it.
-        for (let calm = 0, i = 0; calm < 5 && i < 60; i++) { calm = await ev("!document.getElementById('container2')&&document.querySelectorAll('#main form').length===1&&!SpellBook.learnPage()") ? calm + 1 : 0; await sleep(200); }
-        await ev("stats.level_up_from=" + (lvl - 1) + ";[].forEach.call(document.querySelectorAll('#main form'),function(f){f.setAttribute('data-done','1')});1"); await dossier("codex_levelup_do");
-        await until("Number(stats.character_level)===" + lvl); await turned(); await sleep(700);
-        for (let page = 0; page < 12 && got < want; page++) {
-          // The book follows the page on a timer, so wait for the two to agree: open on a pick, shut on anything else.
-          await until("!!SpellBook.learnPage()===" + OPEN);
-          if (await ev(OPEN) && await ev("SpellBook.learnPage().spells[0].meta.level===0")) {
-            // A cantrip a level gives, with the book open on it.
-            const cid = await ev(BOOK + ".querySelector('.sb-row').getAttribute('data-spell')"); await press("[data-learn=" + cid + "]");
-            check("level " + lvl + " cantrip: " + cid + " is learned through the book", await until("[2,3,4].some(function(i){return stats['" + CLS + "_cantrip_'+i]==='" + cid + "'})"));
-            await until("(function(){var p=SpellBook.learnPage();return p&&p.spells[0].meta.level>0&&" + BOOK + ".querySelector('[data-learn]:not([disabled]),[data-choose]')})()"); await sleep(300);
-          } else if (await ev(OPEN) && await ev("SpellBook.learnPage().run>1")) {
-            const n = await ev("SpellBook.learnPage().run"), ids = await chooseMany(n, "learn_" + CLS + "_" + lvl + "_many");
-            got += n; total += n;
-            check("level " + lvl + ": " + ids.join(" and ") + " are learned together", await until(JSON.stringify(ids) + ".every(function(x){return window.SPELL_SLOTS.some(function(k){return k.indexOf('" + CLS + "_spell')===0&&stats[k]===x})})&&Number(stats.spell_picks_taken)===" + total));
-          } else if (await ev(OPEN)) {
-            const rows = await ev(BOOK + ".querySelectorAll('.sb-row').length"), all = await ev("SpellBook.learnPage().spells.length"), top = await ev("Math.max.apply(null,SpellBook.learnPage().spells.map(function(p){return p.meta.level}))");
-            const labels = await ev("(function(){var f=document.querySelectorAll('#main form');return f[f.length-1].querySelectorAll('.choice label').length})()"), tabNow = Number(await ev(BOOK + ".querySelector('.sb-tab[aria-pressed=true]').getAttribute('data-tab')"));
-            const id2 = await ev("(function(){var r=" + BOOK + ".querySelectorAll('.sb-row');return r[r.length-1].getAttribute('data-spell')})()");
-            await press("[data-spell=" + id2 + "]");
-            if (!got && (lvl === 2 || lvl === 5)) await shot("learn_" + CLS + "_" + lvl);
-            await press("[data-learn=" + id2 + "]");
-            got++; total++;
-            const landed = await until("window.SPELL_SLOTS.some(function(k){return k.indexOf('" + CLS + "_spell')===0&&stats[k]==='" + id2 + "'})&&Number(stats.spell_picks_taken)===" + total);
-            check("level " + lvl + " pick " + got + ": " + id2 + " is learned through the book", landed && all === labels && tabNow === top && rows > 0, all + " offered, opened at spell level " + tabNow);
-            // The book has turned when it no longer offers the spell just learned.
-            if (got < want) { await until(OPEN + "&&!!" + BOOK + ".querySelector('[data-learn]:not([disabled])')&&!" + BOOK + ".querySelector('[data-spell=" + id2 + "]')"); await sleep(300); }
-          } else {
-            await ev("(function(){var f=document.querySelectorAll('#main form'),r=f.length&&f[f.length-1].querySelector('input[type=radio]:not([disabled])');if(r)r.checked=true;if(f.length)f[f.length-1].setAttribute('data-done','1');var b=document.querySelectorAll('#main button.next');if(b.length)b[b.length-1].click();return 1})()");
-            await turned(); await sleep(700);
-          }
+        const [c, s] = PICKS[CLS][lvl];
+        await levelTo(lvl);
+        if (c + s === 0) { await sleep(700); check("level " + lvl + " gives no pick, and the book stays shut", !(await ev(OPEN)) && (await owed()) === 0); }
+        else {
+          check("level " + lvl + ": the book opens by itself", await until(OPEN)); await sleep(300);
+          await spend(c, s, "learn_" + CLS + "_" + lvl);
+          check("the book closes, nothing owed", await until("!(" + OPEN + ")") && (await owed()) === 0);
         }
-        check("level " + lvl + " gave its spell picks", got === want, got + " of " + want);
-        if (got < want) console.log("       stopped on: " + await ev("JSON.stringify([stats.scene.name,stats.scene.secondaryMode,stats.character_level,document.querySelectorAll('#main form').length,document.getElementById('main').innerText.slice(0,500)])"));
-        check("the book is closed after them", await until("!(" + OPEN + ")"));
+        await backToGame();
+        check("back in the game it is shut, with no badge", !(await ev(OPEN)) && (await ev(BADGE)) === "" && (await owed()) === 0);
       }
-    } else {
-    await dossier("codex_levelup_do"); await sleep(1800);
-    check("the book stays shut on the Scholar skill choice", !(await ev(OPEN)));
-    await option("Arcana");
-    check("it opens by itself on the first spell pick", await until(OPEN) && (await ev(HEAD)) === "Learn 2 spells");
-    const offered = await ev(BOOK + ".querySelectorAll('.sb-row').length"), onPage = await ev("document.querySelectorAll('#main .choice label').length");
-    check("it lists every spell the page offers", offered === onPage && offered > 0, offered + " in the book, " + onPage + " on the page");
+      return;
+    }
+    await levelTo(2);
+    check("level 2: the book opens by itself", await until(OPEN) && (await ev(HEAD)) === "Learn 2 spells");
     // The filters: checked against spell-data.js for every one of them, then two rows together.
     const ROWS = "[].map.call(" + BOOK + ".querySelectorAll('.sb-row'),function(r){return r.getAttribute('data-spell')}).sort().join()";
-    const wantIds = (test) => ev("SpellBook.learnPage().spells.filter(function(p){var m=p.meta;return " + test + "}).map(function(p){return p.id}).sort().join()");
+    const wantIds = (test) => ev("SpellBook.offers().spells.filter(function(p){var m=p.meta;return " + test + "}).map(function(p){return p.id}).sort().join()");
     const everything = await ev(ROWS);
     for (const [key, test] of [["damage", "m.kinds.indexOf('damage')>=0"], ["control", "m.kinds.indexOf('control')>=0"], ["defence", "m.kinds.indexOf('defence')>=0"], ["utility", "m.kinds.indexOf('utility')>=0"],
       ["concentration", "SPELL_CONCENTRATION[m.id]||m.duration.indexOf('Concentration')===0"], ["reaction", "m.time.indexOf('Reaction')===0"], ["bonus", "m.time.indexOf('Bonus action')===0"]]) {
       const want = await wantIds(test); await press("[data-filter=" + key + "]"); const got = await ev(ROWS);
       check("filter " + key, got === want && got !== everything && got !== "", got); await press("[data-filter=" + key + "]");
     }
-    check("no wizard spell heals, so Healing is dimmed", await ev(BOOK + ".querySelector('[data-filter=healing]').disabled"));
     await press("[data-filter=control]"); await press("[data-filter=concentration]");
-    check("the two rows narrow each other", (await ev(ROWS)) === await wantIds("m.kinds.indexOf('control')>=0&&(SPELL_CONCENTRATION[m.id]||m.duration.indexOf('Concentration')===0)"), await ev(ROWS));
-    await sleep(400); await shot("learn_1_filtered");
+    check("the two rows narrow each other", (await ev(ROWS)) === await wantIds("m.kinds.indexOf('control')>=0&&(SPELL_CONCENTRATION[m.id]||m.duration.indexOf('Concentration')===0)"));
     await press("[data-filter=control]"); await press("[data-filter=concentration]"); check("taken off, the whole list is back", (await ev(ROWS)) === everything);
     await ev(BOOK + ".querySelector('[data-spell=shield]').scrollIntoView();1"); const LIST = BOOK + ".querySelector('.sb-page.left .sb-sheet').scrollTop", was = await ev(LIST);
-    await press("[data-spell=shield]"); check("the list stays put when a low row is clicked", was > 0 && (await ev(LIST)) === was, was); await sleep(600); await shot("learn_1_first_pick");
-    await press("[data-mode=read]"); check("the ribbon turns to the spells already held", (await ev(BOOK + ".querySelectorAll('.sb-row').length")) > 0 && (await ev(HEAD)) === "Spellbook");
+    await press("[data-spell=shield]"); check("the list stays put when a low row is clicked, and nothing is ticked", was > 0 && (await ev(LIST)) === was && (await ev("SpellBook.chosen().length")) === 0, was);
+    check("three ribbons for a wizard: Learn, In your book, Carried", (await ev(BOOK + ".querySelectorAll('.sb-rib').length")) === 3 && await ev("(function(){var r=" + BOOK + ".querySelector('.sb-ribbon');return r.scrollWidth<=r.clientWidth&&[].every.call(r.children,function(b){return b.offsetHeight===r.children[0].offsetHeight})})()"));
+    await press("[data-mode=carry]"); check("Carried opens while picks are owed", (await ev(BOOK + ".querySelectorAll('.sb-box').length")) > 0 && (await ev(HEAD)) === "Spellbook"); await sleep(300); await shot("learn_1_carried");
+    await press("[data-mode=read]"); check("so does the book itself", (await ev(BOOK + ".querySelectorAll('.sb-row').length")) > 0);
     await press("[data-mode=learn]");
-    // With the book closed the page's own buttons do the picking, one at a time, and the book opens on the one that is left.
-    await ev("SpellBook.close();1"); await option("Shield.");
-    check("a pick made on the page is learned", await until("stats.wizard_spell_5==='shield'"));
-    check("the book opens on the one still due, without that spell", await until(OPEN + "&&" + HEAD + "==='Learn a spell'&&!!" + BOOK + ".querySelector('[data-learn]:not([disabled])')&&!" + BOOK + ".querySelector('[data-spell=shield]')"));
-    await ev("SpellBook.close();1"); await sleep(1200);
-    check("closed, it stays closed and the page's buttons are there", !(await ev(OPEN)) && (await ev("document.querySelectorAll('#main .choice label').length")) > 0);
-    await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'b',bubbles:true}));1"); check("B opens it again", await until(OPEN)); await ev("SpellBook.close();1");
-
-    await ev("returnFromStats();1"); await sleep(2300); await earn(); await dossier("codex_levelup");
-    check("asking for the next level brings the owed pick first", await until(OPEN) && (await ev("Number(stats.character_level)")) === 2 && (await ev("document.getElementById('main').innerText.indexOf('One more spell is yours')>=0")));
-    await shot("learn_2_owed_pick");
-    await press("[data-spell=expeditious_retreat]"); await sleep(400); await shot("learn_2_long_name");
-    check("the longest Learn button fits its page", await ev("(function(){var r=" + BOOK + ".querySelector('.sb-learnrow'),b=r.querySelectorAll('button');return b.length===1&&r.scrollWidth<=r.clientWidth})()"));
-    await ev("SpellBook.close();1"); await option("[Not yet]"); await sleep(1200); check("closing the book reaches the page's Not yet, which leaves the pick owed", await until("!(" + OPEN + ")&&Number(stats.spell_picks_left)===1"));
-    await dossier("codex_spell_picks"); await until(OPEN + "&&!!" + BOOK + ".querySelector('[data-spell=grease]')");
+    // One of the two: the other is held back.
+    await press("[data-choose=shield]"); check("one tick is enough, and the button names it", (await ev(BOOK + ".querySelector('[data-learnall]').textContent")) === "Learn Shield" && !(await ev(BOOK + ".querySelector('[data-learnall]').disabled")));
+    await sleep(300); await shot("learn_1_one_of_two"); await press("[data-learnall]");
+    check("Shield is learned and the book stays for the other", await heldAll(["shield"]) && await until(HEAD + "==='Learn a spell'") && !(await ev(BOOK + ".querySelector('[data-spell=shield]')!==null")));
+    await press("[data-spell=expeditious_retreat]"); await sleep(300); await shot("learn_1_long_name");
+    check("the longest Learn button fits its page", await ev("(function(){var r=" + BOOK + ".querySelector('.sb-learnrow');return r.scrollWidth<=r.clientWidth})()"));
+    await ev("SpellBook.close();1"); await sleep(900); check("closed, it stays closed", !(await ev(OPEN)));
+    await ev("returnFromStats();1"); await sleep(2300);
+    check("back in the game: still shut, one waiting on the rail, Shield kept", !(await ev(OPEN)) && (await ev(BADGE)) === "1" && (await ev("String(stats.held_shield)")) === "true"); await shot("learn_2_badge");
+    // The next level waits for it.
+    await earn(); await dossier("codex_levelup");
+    check("asking for the next level opens the book instead", await until(OPEN) && (await ev("Number(stats.character_level)")) === 2 && !(await ev("document.getElementById('main').innerText.indexOf('Take the level')>=0")));
+    await sleep(500); await ev("SpellBook.close();1"); await sleep(400); await shot("learn_2_level_waits"); await backToGame();
+    // Not in a fight.
+    await ev("stats.combat_engaged=true;1"); await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'b',bubbles:true}));1"); await sleep(400);
+    check("in a fight the book opens to read, and offers nothing", await ev(OPEN) && (await ev(HEAD)) === "Spellbook" && !(await ev(BOOK + ".querySelector('[data-mode=learn]')!==null"))); await ev("SpellBook.close();stats.combat_engaged=false;1");
+    // Any time after, from the page itself.
+    const pageWas = await ev("document.getElementById('main').innerText.slice(0,60)");
+    await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'b',bubbles:true}));1"); check("B opens it on what is owed", await until(OPEN + "&&" + HEAD + "==='Learn a spell'"));
     await press("[data-spell=grease]"); await press("[data-learn=grease]");
-    check("the last pick lands and the book closes", await until("stats.wizard_spell_6==='grease'&&Number(stats.spell_picks_taken)===2&&!(" + OPEN + ")"));
-    await ev("returnFromStats();1"); await sleep(2000);
-    check("both spells are still there back in the game", await ev("stats.wizard_spell_5==='shield'&&stats.wizard_spell_6==='grease'"));
-    await earn(); await dossier("codex_levelup"); await sleep(2000);
-    check("the next level is open now", await ev("document.getElementById('main').innerText.indexOf('Take the level')>=0"));
-    await ev("stats.level_up_from=2;1"); await dossier("codex_levelup_do"); await until(OPEN); await sleep(600);
-    check("at level 3 it opens on the 2nd-level spells", (await ev(BOOK + ".querySelector('.sb-tab[aria-pressed=true]').getAttribute('data-tab')")) === "2");
-    const three = await chooseMany(2, "learn_3_level_3");
-    check("both level 3 picks land and the book closes", await until(JSON.stringify(three) + ".every(function(x){return stats['held_'+x]===true||stats['held_'+x]==='true'})&&Number(stats.spell_picks_taken)===4&&!(" + OPEN + ")"));
-    // Two owed at once: a level 4 whose picks were never made, taken from the dossier.
-    await ev("returnFromStats();1"); await sleep(2000); await ev("stats.character_level=4;1"); await dossier("codex_spell_picks");
-    check("two owed picks are offered together", await until(OPEN) && (await ev(HEAD)) === "Learn 2 spells" && await ev(BOOK + ".querySelectorAll('.sb-tray button').length===1"));
-    const owed = await chooseMany(2, "learn_4_two_owed");
-    check("both owed picks land and the book closes", await until("Number(stats.spell_picks_taken)===6&&Number(stats.spell_picks_left)===0&&!(" + OPEN + ")"), owed.join(", "));
+    check("the last pick lands and the book closes", await heldAll(["grease"]) && await until("!(" + OPEN + ")") && (await ev("Number(stats.spell_picks_taken)")) === 2); await sleep(1800);
+    check("the page behind is the same one, and both spells are held", (await ev("document.getElementById('main').innerText.slice(0,60)")) === pageWas && await heldAll(["shield", "grease"]) && (await ev(BADGE)) === "");
+    await earn(); await dossier("codex_levelup"); check("the next level is open now", await until("document.getElementById('main').innerText.indexOf('Take the level')>=0")); await sleep(900);
+    for (const [lvl, c, s] of [[3, 0, 2], [4, 1, 2], [5, 0, 2]]) {
+      await levelTo(lvl); check("level " + lvl + ": the book opens by itself", await until(OPEN)); await sleep(300);
+      check("on the cantrips if one is owed, else the strongest spells", (await ev(BOOK + ".querySelector('.sb-tab[aria-pressed=true]').getAttribute('data-tab')")) === String(c ? 0 : { 3: 2, 5: 3 }[lvl]));
+      await spend(c, s, "learn_wizard_" + lvl); check("the book closes, nothing owed", await until("!(" + OPEN + ")") && (await owed()) === 0); await backToGame();
     }
   } finally {
     spawnSync("taskkill", ["/PID", String(chrome.pid), "/T", "/F"], { stdio: "ignore" });

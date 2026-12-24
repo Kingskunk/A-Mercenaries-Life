@@ -75,7 +75,7 @@
             "<div class=\"rlabel\" data-for=\"dungeonmap\" hidden>Map</div>";
     // The spellbook: also not a mirror of a page button, it opens spellbook.js. Hidden until the character has some magic, however they came by it (a class
     // pick, a racial grant, a worn item), so a fighter never meets an empty book. The sidebar keeps its own Spellbook section either way.
-    html += "<button type=\"button\" class=\"rbtn\" data-open=\"spellbook\" data-i=\"spells\" title=\"Spellbook (B)\" hidden><i></i></button>" +
+    html += "<button type=\"button\" class=\"rbtn\" data-open=\"spellbook\" data-i=\"spells\" title=\"Spellbook (B)\" hidden><i></i><span class=\"rbadge\" hidden></span></button>" +
             "<div class=\"rlabel\" data-for=\"spellbook\" hidden>Spells</div>";
     html += "<div class=\"rspacer\"></div>" +
             "<button type=\"button\" class=\"rlevel\" data-real=\"levelUpButton\" title=\"You have earned a level\" hidden>&#9733;<br>LEVEL<br>UP</button>" +
@@ -300,6 +300,9 @@
     var haveSpells = !!(window.SpellBook && window.SpellBook.available());
     if (spBtn && spBtn.hidden === haveSpells) spBtn.hidden = !haveSpells;
     if (spLab && spLab.hidden === haveSpells) spLab.hidden = !haveSpells;
+    // its badge: the spells and cantrips waiting to be chosen
+    var spBadge = spBtn && spBtn.querySelector(".rbadge"), spN = haveSpells && window.SpellBook.waiting ? window.SpellBook.waiting() : 0;
+    if (spBadge) { var spTxt = spN ? String(spN) : ""; if (spBadge.textContent !== spTxt) spBadge.textContent = spTxt; if (spBadge.hidden === !!spN) spBadge.hidden = !spN; }
     // the holdings button shows once the player owns a holding (holdingspanel.js)
     var hoBtn = rail.querySelector("[data-open=\"holdings\"]"), hoLab = rail.querySelector(".rlabel[data-for=\"holdings\"]");
     var haveHold = !!(window.HoldingsPanel && window.HoldingsPanel.available());

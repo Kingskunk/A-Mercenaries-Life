@@ -4,16 +4,36 @@
   "refresh": true,
   "refreshText": true,
   "followScenes": true,
-  "label": "codex_spell_picks",
+  "label": "",
   "preset": "Cadre Battle-Abjurer",
-  "_why": "Owed spell picks (2026-12-24): a level 3 wizard who left the dossier after one level-3 pick of four in all is offered one spell, up to 2nd level, and none after it.",
+  "_why": "Spell picks (2026-12-24): a level 3 wizard with one pick of four left learns one spell, up to 2nd level: a 3rd-level one is out of reach, and there is no second.",
   "stats": {
     "character_level": 3,
     "spell_picks_taken": 3
   },
   "steps": [
     {
-      "pick": "Misty Step"
+      "learn": "fireball",
+      "result": "too_high"
+    },
+    {
+      "learn": "cure_wounds",
+      "result": "not_on_list"
+    },
+    {
+      "learn": "shield",
+      "result": "known"
+    },
+    {
+      "learn": "misty_step"
+    },
+    {
+      "learn": "web",
+      "result": "no_pick"
+    },
+    {
+      "learn": "light",
+      "result": "no_pick"
     }
   ],
   "watch": [
@@ -23,14 +43,14 @@
     "spell_pick_level"
   ],
   "expect": {
-    "text": [
-      "One more spell is yours to learn."
-    ],
     "vars": {
       "held_misty_step": true,
+      "held_fireball": false,
+      "held_web": false,
       "spell_picks_taken": 4,
       "spell_picks_left": 0,
-      "spell_pick_level": 2
+      "spell_pick_level": 2,
+      "spell_pick_any": false
     }
   }
 }
