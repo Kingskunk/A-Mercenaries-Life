@@ -32,11 +32,13 @@ Pitch 6 ideas. Mix the types or not:
 - **Heist, Skullduggery & Espionage:** breaking into a vault, spying, smuggling, swapping an object, theft, running goods across borders, usually for criminals.
 
 For each pitch:
-- **Source:** which quest it draws on, and the ONE thing worth taking from it (the twist, the moral knot or the mechanic), not its plot.
-- **Reskin:** how it becomes ours: new names, our factions, lore and economy.
--**Story** What story is it attempting to tell, what is the goal of the player? What is the quest's completion point?
-- **One-line hook:** how the player triggers into it and where does he trigger it? A notice board contract, coincidence being at the right place in the wrong time or vice versa, triggered by the events at the end of another quest, a person met in an inn or shop.
-- **Rule flags:** any tension with my rules that would need solving if picked.
+
+**Premise** Lay Out the Premise. Determine the situation or conflict that underscores the Quest. Also think about the Quest setting and what is unique or fun about it.
+**Draw In the Player** How the quest draws me In. Think about how I the player would get drawn into the situation you've established.
+**Hook:** how the player triggers into it and where does he trigger it? A notice board contract, coincidence being at the right place in the wrong time or vice versa, triggered by the events at the end of another quest, a person met in an inn or shop.
+**Objectives** In second person, as though you are speaking to me, and in order, list the current objectives, what I have to do, from the moment I accept the quest, where I have to go etc to the end of it to acheve said objective for the best outcome.
+**Bring It to an End** How do you expect the Quest will end? Think about possible endings as well as rewards for the player. Not all rewards are gold or silver or copper, but it is the easiest and simpliest. Rewards can be items, new ones we create or ones already created etc. Rewards can be social, a discount, access to something / someone or somewhere. Rewards can be reaccuring Boons or Services.  
+
 
 Write hooks in plain modern wording: no jargon, no confusing job titles (the generic "clerk" trap), no archaic medieval terms, no made-up hyphenated nouns.
 
@@ -47,13 +49,13 @@ Then stop and wait for me to pick.
 Write a complete outline covering:
 - **Trigger & level:** recommended player level, organic entry, and a delayed-visit trigger if it fits. No save-safety triggers or fallback flags: there are no old saves.
 - **Start:** the hook, who asks, what they want, and what they are hiding.
-- **Dramatis Personae:** the named characters, their purpose in the story, their goals, and the challenges they present to the player.
+- **Dramatis Personae:** the named characters, their purpose in the story, their goals, and the challenges they present to the player. Briefly describe the NPC's physical features. skin, hair, and eye colors, as well as the NPC's species and any distinctive physical features.
 - **Flow choice:** a contained loop once committed OR open-world free roam, and why.
-- **Middle:** 2–3 beats, each with at least two archetype-balanced ways through (talk, skill check, stealth, magic, tools, fight, or paying) and fail-forward consequences (never penalizing prep).
+- **Middle:** 2–3 beats, each with at least two archetype-balanced ways through (talk, skill check, stealth, magic, tools, fight, or paying etc) and fail-forward consequences (never penalizing prep).
 - **End:** distinct endings that differ in what happens to the people, not only the pay.
 - **What it touches:** exact systems used (combat/allies/terrain, calendar/weather, food clock, Heroic Inspiration, level-up pool, market/harvesting) and existing places and people reused.
 - **What's new:** new characters (checked against RESERVED), items (if any), and exact backdrop keys (existing keys from scenery-data.js or new Day/Night pairs to generate).
-- **Reward:** in my 10:1 coin scale, strictly from people with a real stake, with reasoning.
+- **Reward:** With reasoning.
 - **Size:** approximate page count.
 
 Follow the outline with a brief self-audit:
