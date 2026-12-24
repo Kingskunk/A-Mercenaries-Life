@@ -169,7 +169,7 @@ A **leucrotta**: a stag's body the size of a cart horse, a badger's long head, a
 
 ## Flow
 
-**Contained from the wagon to the end of Carrowmark**, with a free choice of what to do by day. A man on watch can't wander off to market. The wagon takes two days (thirty-two miles, with a night at Esthorpe), and the player stands three nights.
+**Contained from the wagon to the end of Carrowmark**, with a free choice of what to do by day. A man on watch can't wander off to market. The wagon takes two days, and the player stands three nights.
 
 **Then open again.** He goes to Harwick Castle to swear to it when he likes.
 
@@ -186,6 +186,15 @@ Sir Gervase won't have a hired sword in his colors. **One roll, DC 13:**
 
 *Success:* he gets Toby's empty place, the white thorn badge, and **a letter under Sir Gervase's own seal** saying that he's Thorne's man and answers to Thorne's court.
 *Failure:* he goes anyway, on Marion's word, with no letter. That matters when he faces Ashdown.
+
+## The road to Carrowmark
+
+The player rides up on a supply wagon with Bennet. It's one or two pages, and he doesn't click through each road on the map. The whole way is thirty-two miles:
+
+- **Day 1, twelve miles:** Addercombe to **Harwick**, where the wagon loads up and **Hew Sayer** climbs on. Then Harwick to **Esthorpe**, where they sleep.
+- **Day 2, twenty miles:** Esthorpe to **Oxworth**, over the open hills on the **Downs Road**, then up into the mountains to **Carrowmark**. They get there at dusk, just before the first night on the wall.
+
+Bennet talks about Toby. At dusk in Esthorpe, Hew stuffs wool in his ears and offers the player some.
 
 ## Beat 2. The first night
 
