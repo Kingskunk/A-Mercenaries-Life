@@ -1,0 +1,55 @@
+{
+  "_why": "A surged Eldritch Blast: both beams hit, only the first is a critical (2026-12-23)",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Dread Warlock",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "low",
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "character_level": 5,
+    "combat_no_flee": true,
+    "combat_lib_1": "young_frost_giant",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 400,
+    "heroic_inspiration": 1
+  },
+  "steps": [
+    {
+      "pick": "[Eldritch Blast]"
+    },
+    {
+      "pick": "Cast Eldritch Blast",
+      "set": {
+        "combat_mm_darts_1": 2
+      }
+    },
+    {
+      "pick": "[Heroic Surge]"
+    },
+    {
+      "pick": "[Eldritch Blast]"
+    },
+    {
+      "pick": "Cast Eldritch Blast",
+      "set": {
+        "combat_mm_darts_1": 2
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "SUCCESS (Heroic Surge)",
+      "Damage (Critical)"
+    ],
+    "vars": {
+      "combat_player_crit": false,
+      "check_success": true
+    }
+  }
+}

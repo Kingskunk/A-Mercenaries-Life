@@ -1,0 +1,53 @@
+{
+  "_why": "A surged spell from a slot hits but is no critical (2026-12-23)",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Force-Weaver",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "low",
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "character_level": 5,
+    "combat_no_flee": true,
+    "combat_lib_1": "young_frost_giant",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 400,
+    "heroic_inspiration": 1,
+    "held_fire_bolt": true,
+    "spell_slots_1": 4,
+    "spell_slots_max_1": 4,
+    "spell_slots_2": 3,
+    "spell_slots_max_2": 3,
+    "spell_slots_3": 2,
+    "spell_slots_max_3": 2,
+    "held_chromatic_orb": true,
+    "prepared_chromatic_orb": true,
+    "wizard_spell_2": "chromatic_orb"
+  },
+  "steps": [
+    {
+      "pick": "[Fire Bolt]"
+    },
+    {
+      "pick": "[Heroic Surge]"
+    },
+    {
+      "pick": "[Chromatic Orb: 1st level, Fire]"
+    }
+  ],
+  "expect": {
+    "text": [
+      "SUCCESS (Heroic Surge)",
+      "Chromatic Orb: 1+1+1 "
+    ],
+    "vars": {
+      "combat_player_crit": false,
+      "spell_slots_1": 3
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "_why": "A surged Fireball: every foe at the spot fails its save, and takes the whole roll (2026-12-23)",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Force-Weaver",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "low",
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "character_level": 5,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 400,
+    "heroic_inspiration": 1,
+    "held_fire_bolt": true,
+    "spell_slots_1": 4,
+    "spell_slots_max_1": 4,
+    "spell_slots_2": 3,
+    "spell_slots_max_2": 3,
+    "spell_slots_3": 2,
+    "spell_slots_max_3": 2,
+    "combat_lib_2": "swordsman",
+    "wizard_spell_2": "fireball",
+    "held_fireball": true,
+    "prepared_fireball": true
+  },
+  "steps": [
+    {
+      "pick": "[Fire Bolt]"
+    },
+    {
+      "pick": "[Heroic Surge]"
+    },
+    {
+      "pick": "[Fireball]",
+      "rand": "high"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Heroic Surge — FAILED"
+    ],
+    "noText": [
+      "(half)",
+      "SAVED"
+    ]
+  }
+}

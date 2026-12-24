@@ -290,7 +290,7 @@
   *comment Bardic Inspiration (the Bard's own die, see startup.txt): added to ANY roll through here (attack roll, ability check or saving throw) that would
   *comment otherwise fail, deciding after the d20 like 5e. Never on a natural 1 (an automatic failure) or a natural 20 (already a success). It is rolled and
   *comment lost whether or not it is enough. This sits inside the roll's own lock, so a page refresh can neither re-roll it nor spend a second one.
-  *if ((combat_inspired_self) and (check_total < check_dc))
+  *if (((combat_inspired_self) and (not(combat_atk_surge))) and (check_total < check_dc))
     *if ((not(d20_roll = 1)) and (not(d20_roll = 20)))
       *set combat_inspired_self false
       *temp ins_die 0
@@ -339,9 +339,11 @@
   *set combat_atk_baned false
   *set combat_reach_pinned false
   *set combat_atk_vs_enemy 0
+  *set combat_atk_surge false
   *return
 
-*if (d20_roll = 1)
+*comment HEROIC SURGE (combat_atk_surge, set just before a surged attack rolls): it hits whatever the die says, a natural 1 included, and no Shield can turn it.
+*if ((d20_roll = 1) and (not(combat_atk_surge)))
   *set is_nat_1 true
   *set is_nat_20 false
   *set check_success false
@@ -375,21 +377,26 @@
   *set combat_atk_baned false
   *set combat_reach_pinned false
   *set combat_atk_vs_enemy 0
+  *set combat_atk_surge false
   *return
 
 *set is_nat_20 false
 *set is_nat_1 false
 
 *comment An enemy's Shield (3.9a 4c): an attack at it that would hit by less than 5 lets it raise one (enemy_shield_check), and one already up adds its +5.
-*if (combat_atk_vs_enemy > 0)
+*if ((combat_atk_vs_enemy > 0) and (not(combat_atk_surge)))
   *gosub_scene combat_spells enemy_shield_check combat_atk_vs_enemy
-*if (check_total >= check_dc)
+*temp rdc_hit ((check_total >= check_dc) or (combat_atk_surge))
+*temp rdc_word "SUCCESS"
+*if ((combat_atk_surge) and (check_total < check_dc))
+  *set rdc_word "SUCCESS (Heroic Surge)"
+*if (rdc_hit)
   *set check_success true
   *if (check_mod >= 0)
-    *set check_last_banner "[b][🎲 D20 Check: ${check_skill} (DC ${check_dc}${check_dc_label}) | Roll: ${d20_roll} +${check_mod}${adv_label} = ${check_total} — SUCCESS][/b]"
+    *set check_last_banner "[b][🎲 D20 Check: ${check_skill} (DC ${check_dc}${check_dc_label}) | Roll: ${d20_roll} +${check_mod}${adv_label} = ${check_total} — ${rdc_word}][/b]"
   *if (check_mod < 0)
-    *set check_last_banner "[b][🎲 D20 Check: ${check_skill} (DC ${check_dc}${check_dc_label}) | Roll: ${d20_roll} ${check_mod}${adv_label} = ${check_total} — SUCCESS][/b]"
-*if (check_total < check_dc)
+    *set check_last_banner "[b][🎲 D20 Check: ${check_skill} (DC ${check_dc}${check_dc_label}) | Roll: ${d20_roll} ${check_mod}${adv_label} = ${check_total} — ${rdc_word}][/b]"
+*if (not(rdc_hit))
   *set check_success false
   *script if (typeof window !== "undefined" && window.CombatVFX && stats.combat_atk_vs_enemy > 0 && !temps.roll_is_replay) window.CombatVFX.playerMiss(stats);
   *if (check_mod >= 0)
@@ -424,6 +431,7 @@
 *set combat_atk_baned false
 *set combat_reach_pinned false
 *set combat_atk_vs_enemy 0
+*set combat_atk_surge false
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

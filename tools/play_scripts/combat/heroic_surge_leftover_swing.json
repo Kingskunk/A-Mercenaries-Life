@@ -1,0 +1,48 @@
+{
+  "_why": "Surging after one of two swings: the swing left over from the first action still misses (2026-12-23)",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "low",
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "character_level": 5,
+    "combat_no_flee": true,
+    "combat_lib_1": "young_frost_giant",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 400,
+    "heroic_inspiration": 1,
+    "feature_extra_attack": true
+  },
+  "steps": [
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Heroic Surge]"
+    },
+    {
+      "pick": "[Attack with your"
+    }
+  ],
+  "watch": [
+    "combat_player_attacks_left"
+  ],
+  "expect": {
+    "noText": [
+      "SUCCESS (Heroic Surge)"
+    ],
+    "vars": {
+      "combat_player_attacks_left": 2,
+      "combat_player_actions_left": 1,
+      "combat_enemy1_hp": 400,
+      "combat_surge_crit_spent": false
+    }
+  }
+}

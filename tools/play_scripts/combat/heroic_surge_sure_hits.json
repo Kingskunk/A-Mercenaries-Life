@@ -1,0 +1,56 @@
+{
+  "_why": "A surged swing hits on a natural 1; the first is a critical, the second a plain hit (2026-12-23)",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "low",
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "character_level": 5,
+    "combat_no_flee": true,
+    "combat_lib_1": "young_frost_giant",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 400,
+    "heroic_inspiration": 1,
+    "feature_extra_attack": true
+  },
+  "steps": [
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Heroic Surge]"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Attack with your"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_hp",
+    "combat_surge_crit_spent"
+  ],
+  "expect": {
+    "text": [
+      "Natural 1!",
+      "SUCCESS (Heroic Surge)",
+      "Weapon Damage (Critical)"
+    ],
+    "vars": {
+      "combat_player_attacks_left": 0,
+      "combat_player_crit": false,
+      "check_success": true
+    }
+  }
+}

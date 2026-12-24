@@ -43,6 +43,35 @@
 *comment keyed off it, Ray of Sickness's own shape) would break if this cleared it first; each caller resets it
 *comment itself, once everything that needs it this cast has already read it.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label surge_live
+*comment HEROIC SURGE'S CERTAINTY (2026-12-23, the user's design: a point earned by a quest is never lost to a bad roll). The rules are under "Heroic Surge" in
+*comment GAMEPLAY_MECHANICS_RULES.md. True while the action a Heroic Surge bought is still to be spent: it is spent as the action's page ends, so every roll of that action
+*comment reads true, and a bonus action, a reaction or a rider on a weapon hit simply does not ask. (A weapon swing has its own test, in combat.txt.)
+*set combat_surge_live ((combat_heroic_surge_used) and (combat_player_actions_left > 0))
+*return
+
+*comment Arms the surged action's one critical hit for the attack roll about to be made (crit_check spends it): weapon swings and cantrips. A spell from a slot never calls it.
+*label surge_crit_arm
+*gosub surge_live
+*set combat_surge_crit_ready ((combat_surge_live) and (not(combat_surge_crit_spent)))
+*return
+
+*comment Called just before one enemy's save against the player's own action. "damage" and "cantrip": the save fails. "control": it fails, except that the fight's boss
+*comment (combat_leader_slot or combat_boss_slot) rolls with disadvantage. resolve_save reads and clears it, so it covers that one save and never a later one.
+*label surge_save
+*params sgs_kind
+*gosub surge_live
+*set combat_save_surge ""
+*if (combat_surge_live)
+  *set combat_save_surge sgs_kind
+*return
+
+*comment A cantrip that asks for a save: it lands, and rolls twice the dice (the next damage roll reads combat_surge_double and clears it).
+*label surge_cantrip
+*gosub surge_save "cantrip"
+*set combat_surge_double combat_surge_live
+*return
+
 *label spend_spell_slot
 *params ssl_level
 *comment Casting a spell ends the player's Invisibility (RAW). Every leveled spell spends here; a cantrip's attack breaks it through the hidden attack instead.
@@ -1066,6 +1095,9 @@
   *if (rsd_upcast < 0)
     *set rsd_upcast 0
 *temp rsd_dice_count (spell_fact_dice_count + (spell_fact_upcast_dice * rsd_upcast))
+*if (combat_surge_double)
+  *set combat_surge_double false
+  *set rsd_dice_count (rsd_dice_count * 2)
 *comment CRITICAL HIT: an attack-roll spell (Ray of Sickness) that hit crits like any attack (combat_dice.txt crit_check), rolling its dice twice. A save or area spell never crits, and clears the flag so a rider (the Poisoner's Robes) cannot read a stale one.
 *set combat_player_crit false
 *set combat_crit_tag ""
@@ -1369,6 +1401,7 @@ ${fsh}
   *temp aoh_hp {(aoh_p & "hp")}
   *temp aoh_range {(aoh_p & "range")}
   *if ((aoh_hp > 0) and (aoh_range <= 0))
+    *gosub surge_save "damage"
     *gosub_scene combat_dice resolve_save aoh_p "strength" "Strength" spell_save_dc aoh_i
     *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "arms_of_hadar", "player0", "enemy" + temps.aoh_i);
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
@@ -1434,6 +1467,7 @@ ${combat_player_dmg_roll_banner}
 *rand combat_throw_v 1 3
 You pull the stopper with your teeth and hurl the flask at ${combat_enemy_epithet}.
 *line_break
+*gosub surge_save "damage"
 *gosub_scene combat_dice resolve_save rti_p "dexterity" "Dexterity" spell_save_dc combat_active_target
 *set spell_save_dc rti_old
 *set combat_throw_failed check_success
@@ -1484,6 +1518,7 @@ You pull the stopper with your teeth and hurl the flask at ${combat_enemy_epithe
 *temp rcf_any_frightened false
 *if (combat_cast_at_level <= 1)
   *temp rcf_p (("combat_enemy" & combat_active_target) & "_")
+  *gosub surge_save "control"
   *gosub_scene combat_dice resolve_save rcf_p "wisdom" "Wisdom" spell_save_dc combat_active_target
   *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
   *if (check_success)
@@ -1510,6 +1545,7 @@ You pull the stopper with your teeth and hurl the flask at ${combat_enemy_epithe
       *temp rcf_hp {(rcf_p2 & "hp")}
       *temp rcf_now {(rcf_p2 & "frightened")}
       *if ((rcf_hp > 0) and (rcf_now <= 0))
+        *gosub surge_save "control"
         *gosub_scene combat_dice resolve_save rcf_p2 "wisdom" "Wisdom" spell_save_dc rcf_i
         *if (check_success)
           *set rcf_any_frightened true
@@ -1571,6 +1607,7 @@ You pull the stopper with your teeth and hurl the flask at ${combat_enemy_epithe
       [b][— ${combat_enemy_name} is too far away to hear the word][/b]
       *line_break
     *else
+      *gosub surge_save "control"
       *gosub_scene combat_dice resolve_save rcc_p "wisdom" "Wisdom" spell_save_dc rcc_i
       *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
       *if (check_success)
@@ -1607,6 +1644,7 @@ You pull the stopper with your teeth and hurl the flask at ${combat_enemy_epithe
       *gosub_scene combat fight_sync_target_in
       *temp rcb_hp {((("combat_enemy" & rcb_i) & "_") & "hp")}
       *if (rcb_hp > 0)
+        *gosub surge_save "control"
         *gosub_scene combat_dice spell_effect_condition "combat_player_" (("combat_enemy" & rcb_i) & "_") spell_save_dc rcb_i "blindness"
         ${combat_spell_effect_banner}
       *else
@@ -1619,6 +1657,7 @@ You pull the stopper with your teeth and hurl the flask at ${combat_enemy_epithe
 *gosub spend_slot_from 2
 *gosub_scene combat_prose flavor_blindness
 *temp rcb_p (("combat_enemy" & combat_active_target) & "_")
+*gosub surge_save "control"
 *gosub_scene combat_dice spell_effect_condition "combat_player_" rcb_p spell_save_dc combat_active_target "blindness"
 *set combat_blindness_banner combat_spell_effect_banner
 ${fsh}
@@ -1685,6 +1724,7 @@ ${combat_blindness_banner}
       [b][🕷️ ${rcw_name} walks across the strands untouched][/b]
       *line_break
     *else
+      *gosub surge_save "control"
       *gosub web_catch rcw_i
   *set rcw_i + 1
   *goto resolve_cast_web_enemy_loop
@@ -2525,6 +2565,7 @@ You reach for ${combat_enemy_epithet} with something that isn't your hand, and c
 *label hold_person_one
 *params hpo_slot
 *temp rhp_p (("combat_enemy" & hpo_slot) & "_")
+*gosub surge_save "control"
 *gosub_scene combat_dice resolve_save rhp_p "wisdom" "Wisdom" spell_save_dc hpo_slot
 *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "hold_person", "player0", temps.rhp_p, {hit:stats.check_success, save:true});
 *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
@@ -2559,6 +2600,7 @@ You reach for ${combat_enemy_epithet} with something that isn't your hand, and c
 A black beam leaps from your hand to ${combat_enemy_epithet}.
 *line_break
 *temp roe_p (("combat_enemy" & combat_active_target) & "_")
+*gosub surge_save "control"
 *gosub_scene combat_dice resolve_save roe_p "constitution" "Constitution" spell_save_dc combat_active_target
 *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "ray_of_enfeeblement", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, save:true});
 *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
@@ -2594,6 +2636,7 @@ A black beam leaps from your hand to ${combat_enemy_epithet}.
   *temp rff_here {(rff_p & "position")}
   *if ((rff_hp > 0) and (rff_here = rff_pos))
     *temp rff_name {(rff_p & "name")}
+    *gosub surge_save "control"
     *gosub_scene combat_dice resolve_save rff_p "dexterity" "Dexterity" spell_save_dc rff_i
     *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "faerie_fire", "player0", temps.rff_p, {hit:stats.check_success, save:true});
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
@@ -2637,6 +2680,7 @@ A hush rolls out from your fingers, soft as a held breath, and settles over ${co
     *if ((rsl_kind = "undead") or (rsl_kind = "construct"))
       [b][🛡️ ${rsl_name} does not sleep][/b]
     *else
+      *gosub surge_save "control"
       *gosub_scene combat_dice resolve_save rsl_p "wisdom" "Wisdom" spell_save_dc rsl_i
       *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "sleep", "player0", temps.rsl_p, {hit:stats.check_success, save:true});
       *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
@@ -2680,6 +2724,7 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
     *if ((rhp_kind = "undead") or (rhp_kind = "construct"))
       [b][🛡️ ${rhp_name} pays the colours no mind][/b]
     *else
+      *gosub surge_save "control"
       *gosub_scene combat_dice resolve_save rhp_p "wisdom" "Wisdom" spell_save_dc rhp_i
       *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
       *if (check_success)
@@ -2738,6 +2783,7 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
 *label hideous_laughter_one
 *params hlo_slot
 *temp rhl_p (("combat_enemy" & hlo_slot) & "_")
+*gosub surge_save "control"
 *gosub_scene combat_dice resolve_save rhl_p "wisdom" "Wisdom" spell_save_dc hlo_slot
 *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "hideous_laughter", "player0", temps.rhl_p, {hit:stats.check_success, save:true});
 *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
@@ -2768,6 +2814,8 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_spot_burst
 *params sbu_id sbu_emoji
+*if (sbu_id = "acid_splash")
+  *gosub surge_cantrip
 *gosub roll_spell_damage sbu_id true
 *temp sbu_total combat_player_dmg_dealt
 *temp sbu_save spell_fact_save_ability
@@ -2795,6 +2843,10 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
   *temp sbu_hp {(sbu_p & "hp")}
   *temp sbu_here {(sbu_p & "position")}
   *if ((sbu_hp > 0) and (sbu_here = sbu_pos))
+    *if (sbu_id = "acid_splash")
+      *gosub surge_save "cantrip"
+    *elseif (not(sbu_id = "hail_of_thorns"))
+      *gosub surge_save "damage"
     *gosub_scene combat_dice resolve_save sbu_p sbu_save sbu_word spell_save_dc sbu_i
     *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, temps.sbu_id, "player0", "enemy" + temps.sbu_i, {burst:temps.sbu_i !== temps.sbu_center || temps.sbu_id === "ice_knife" || temps.sbu_id === "hail_of_thorns"});
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
@@ -3171,6 +3223,7 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
   *if ((sh_hp > 0) and (sh_here = sh_pos))
     *temp sh_kind {(sh_p & "creature_type")}
     *set combat_save_disadv (sh_kind = "construct")
+    *gosub surge_save "damage"
     *gosub_scene combat_dice resolve_save sh_p sh_save "Constitution" spell_save_dc sh_i
     *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "shatter", "player0", "enemy" + temps.sh_i);
     *set combat_save_disadv false
@@ -4257,6 +4310,7 @@ ${nwz_ban}
   *temp rcb_range {(rcb_p & "range")}
   *if ((rcb_hp > 0) and (rcb_range <= rcb_reach))
     *set rcb_targeted + 1
+    *gosub surge_save "control"
     *gosub_scene combat_dice resolve_save rcb_p "charisma" "Charisma" spell_save_dc rcb_i
     *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "bane", "player0", temps.rcb_p, {hit:stats.check_success, save:true});
     *if (check_success)
@@ -5343,7 +5397,10 @@ ${ndm_ban}
 *if (gln_i <= combat_enemy_slot_cap)
   *temp gln_ep (("combat_enemy" & gln_i) & "_")
   *if (({(gln_ep & "hp")} > 0) and ({(gln_ep & "position")} = gln_pos))
+    *if (gln_owner = "combat_player_")
+      *gosub surge_save "control"
     *gosub grease_save gln_ep gln_i
+    *set combat_save_surge ""
   *set gln_i + 1
   *goto grease_land_enemy_loop
 *set gln_i 1
@@ -5636,6 +5693,7 @@ ${combat_grease_land_banner}
 *if (bh_i <= combat_enemy_count)
   *temp bh_p (("combat_enemy" & bh_i) & "_")
   *if ({("combat_cone_caught_" & bh_i)})
+    *gosub surge_save "damage"
     *gosub_scene combat_dice resolve_save bh_p spell_fact_save_ability "Dexterity" spell_save_dc bh_i
     *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "burning_hands", "player0", "enemy" + temps.bh_i);
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
@@ -5809,6 +5867,7 @@ ${combat_grease_land_banner}
 *if (tw_i <= combat_enemy_count)
   *temp tw_p (("combat_enemy" & tw_i) & "_")
   *if ({("combat_cone_caught_" & tw_i)})
+    *gosub surge_save "damage"
     *gosub_scene combat_dice resolve_save tw_p "constitution" "Constitution" spell_save_dc tw_i
     *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "thunderwave", "player0", "enemy" + temps.tw_i);
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).

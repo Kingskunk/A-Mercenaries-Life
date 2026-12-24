@@ -1377,6 +1377,11 @@
 *set combat_heroic_surge_used false
 *set combat_action_surge_used false
 *set combat_slot_cast_this_turn false
+*set combat_surge_crit_spent false
+*set combat_surge_crit_ready false
+*set combat_surge_double false
+*set combat_atk_surge false
+*set combat_save_surge ""
 *set combat_engaged false
 *set combat_hub_shown_once false
 *comment THROWN WEAPONS: what a win did not take back (fight_thrown_return) is lost with a flight, a rescue or a death, and the hands stay as the throws left them.
@@ -1502,6 +1507,7 @@
 *set combat_summon_n 0
 *set combat_dubhar_blights 0
 *set combat_leader_slot 0
+*set combat_boss_slot 0
 *set combat_nonlethal_slot 0
 *comment Same reason for hiding: cover from one fight must not arm advantage in the next.
 *set combat_player_hidden false
@@ -2708,6 +2714,10 @@
 *set combat_attack_tag ""
 *comment The enemy this roll is aimed at, for its Shield and Blade Ward (roll_d20_check, 3.9a 4c/4d).
 *set combat_atk_vs_enemy combat_active_target
+*comment HEROIC SURGE: an attack roll that is the surged action cannot miss (combat_atk_surge, read by roll_d20_check). A weapon swing decides for itself just after this call.
+*gosub_scene combat_spells surge_live
+*set combat_atk_surge combat_surge_live
+*set combat_surge_crit_ready false
 *gosub_scene combat_dice condition_has "combat_player_" "blinded"
 *if (condition_result)
   *set disadvantage true
@@ -5179,6 +5189,8 @@
 
 *label fight_round_hub
 *set combat_ea_type ""
+*set combat_save_surge ""
+*set combat_surge_double false
 *gosub combat_weapon_tags
 *comment A spell scroll's id (combat_scroll_id) lives only from the Read option to the end of its page; the hub clears it, so an ordinary cast never spends a scroll.
 *set combat_scroll_id ""
@@ -7962,6 +7974,7 @@
         *set combat_reach_pinned true
       *set combat_attack_tag "fire"
       *gosub combat_hidden_attack_roll
+      *gosub_scene combat_spells surge_crit_arm
       *gosub_scene dice_engine roll_d20_check
       *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "fire_bolt", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, roll:true});
       *if (check_success)
@@ -8003,6 +8016,7 @@
         *set disadvantage true
         *set combat_reach_pinned true
       *gosub combat_hidden_attack_roll
+      *gosub_scene combat_spells surge_crit_arm
       *gosub_scene dice_engine roll_d20_check
       *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "ray_of_frost", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, roll:true});
       *if (check_success)
@@ -8213,6 +8227,7 @@
       *set check_add_prof_bonus true
       *gosub spell_range_of
       *gosub combat_hidden_attack_roll
+      *gosub_scene combat_spells surge_crit_arm
       *gosub_scene dice_engine roll_d20_check
       *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "shocking_grasp", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, roll:true});
       *if (check_success)
@@ -8269,6 +8284,7 @@
         *set disadvantage true
         *set combat_reach_pinned true
       *gosub combat_hidden_attack_roll
+      *gosub_scene combat_spells surge_crit_arm
       *gosub_scene dice_engine roll_d20_check
       *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.projectile(stats, "player0", "eldritch_blast", "enemy" + stats.combat_active_target, stats.check_success);
       *if (check_success)
@@ -8315,6 +8331,7 @@
         *set disadvantage true
         *set combat_reach_pinned true
       *gosub combat_hidden_attack_roll
+      *gosub_scene combat_spells surge_crit_arm
       *gosub_scene dice_engine roll_d20_check
       *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "chill_touch", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, roll:true});
       *if (check_success)
@@ -8359,6 +8376,7 @@
       *gosub_scene combat_prose pick_spell_flavor
       *comment Enemy saving throw against the player's own spell_save_dc -- Vicious Mockery is a Wisdom save, RAW.
       *comment The target rolls here (resolve_save, combat_dice.txt), not the player.
+      *gosub_scene combat_spells surge_cantrip
       *gosub_scene combat_dice resolve_save "combat_enemy_" "wisdom" "Wisdom" spell_save_dc 0
       *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "vicious_mockery", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, save:true});
       *if (check_success)
@@ -8392,6 +8410,7 @@
       *set combat_current_spell_id "poison_spray"
       *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
+      *gosub_scene combat_spells surge_cantrip
       *gosub_scene combat_dice resolve_save "combat_enemy_" "constitution" "Constitution" spell_save_dc 0
       *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "poison_spray", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, save:true});
       *if (check_success)
@@ -8447,6 +8466,7 @@
       *set combat_current_spell_id "toll_the_dead"
       *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
+      *gosub_scene combat_spells surge_cantrip
       *gosub_scene combat_dice resolve_save "combat_enemy_" "wisdom" "Wisdom" spell_save_dc 0
       *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "toll_the_dead", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, save:true});
       *if (check_success)
@@ -9439,16 +9459,17 @@
       *goto fight_round_hub
 
   *if (combat_can_heroic_surge)
-    # [b][NO ACTION][/b] [b][Heroic Surge][/b] Carry straight on while they wait for you to tire, and take one more action this turn.
+    # [b][NO ACTION][/b] [b][Heroic Surge][/b] Carry straight on and take one more action this turn.@{show_stat_hints  [Attacks hit, the first a critical]|}
       *gosub_scene character_progression heroic_surge
       *set combat_heroic_surge_used true
+      *set combat_surge_crit_spent false
       *gosub combat_grant_action
       *comment The attacks come back on Action Surge's rule, just above.
       *if (combat_player_attacks_left < combat_player_attacks_max)
         *gosub combat_grant_attack
       Everyone here expects you to stop for breath. You carry straight on, and the next move is yours before they have answered the last.
       *line_break
-      [b][🌟 Heroic Surge: one additional action this turn | Heroic Inspiration ${heroic_inspiration} / ${heroic_inspiration_max}][/b]
+      [b][🌟 Heroic Surge: one additional action this turn, and its attacks cannot miss | Heroic Inspiration ${heroic_inspiration} / ${heroic_inspiration_max}][/b]
       *line_break
       *goto fight_round_hub
 
@@ -11569,6 +11590,7 @@ You unroll the pale sheet and read it aloud. A numb, leathery vitality spreads b
 *set combat_save_quiet true
 *comment Enemy saving throw against the player's own spell_save_dc -- Dissonant Whispers is a Wisdom save,
 *comment RAW. The target rolls here (resolve_save, combat_dice.txt), not the player.
+*gosub_scene combat_spells surge_save "damage"
 *gosub_scene combat_dice resolve_save "combat_enemy_" "wisdom" "Wisdom" spell_save_dc 0
 *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "dissonant_whispers", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, save:true});
 *comment Slot spent on cast, RAW, win or miss -- same as Ray of Sickness/Grease (combat_spells.txt).
@@ -11929,6 +11951,7 @@ The light bends round you and slides away, and you are gone from every eye.
 *set combat_cast_at_level 1
 You point, and the metal ${combat_enemy_epithet} carries begins to glow, dull red and then bright.
 *line_break
+*gosub_scene combat_spells surge_save "control"
 *gosub_scene combat_spells heat_metal_burn
 *gosub fight_tail_break
 *goto fight_check_enemy_hp
@@ -12255,6 +12278,8 @@ ${fsh}
         *set combat_reach_pinned true
       *set combat_attack_tag frpa_type
       *gosub combat_hidden_attack_roll
+      *if (frpa_id = "eldritch_blast")
+        *gosub_scene combat_spells surge_crit_arm
       *gosub_scene dice_engine roll_d20_check
       *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.projectile(stats, "player0", temps.frpa_id, "enemy" + temps.frpa_i, stats.check_success);
       *if (check_success)
@@ -12526,6 +12551,15 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *set rwa_vexed true
   *gosub combat_apply_weapon_magic_attack
   *gosub combat_hidden_attack_roll
+  *comment HEROIC SURGE: only the surged action's own swings are sure. Swings left over from the turn's first action are spent first, while combat_player_attacks_left is
+  *comment above its maximum (combat_grant_attack), and roll as usual; so do the off-hand attack, Hew, Cleave's second swing and Dual Shot's second arrow.
+  *set combat_atk_surge ((combat_heroic_surge_used) and (combat_player_attacks_left <= combat_player_attacks_max))
+  *if (((combat_offhand_on) or (combat_hew_on)) or (combat_cleave_on))
+    *set combat_atk_surge false
+  *if ((combat_dual_shot_active) and (combat_dual_second_slot <= 0))
+    *set combat_atk_surge false
+  *if ((combat_atk_surge) and (not(combat_surge_crit_spent)))
+    *set combat_surge_crit_ready true
   *gosub_scene dice_engine roll_d20_check
   *set check_flat_bonus 0
   *if (rwa_vexed)
@@ -13124,6 +13158,9 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *if ((not(weapon_crit_stun)) or (not(combat_player_crit)))
   *return
 *if ((combat_throw_on) or (combat_offhand_on))
+  *return
+*comment Heroic Surge's own critical (no natural 20 behind it) does not stun: a hoard of points must not hold a boss still.
+*if (combat_crit_surged)
   *return
 *if (combat_enemy_hp <= 0)
   *return
@@ -15251,6 +15288,11 @@ ${fes_banner}
   *set combat_heroic_surge_used false
   *set combat_action_surge_used false
   *set combat_slot_cast_this_turn false
+  *set combat_surge_crit_spent false
+  *set combat_surge_crit_ready false
+  *set combat_surge_double false
+  *set combat_atk_surge false
+  *set combat_save_surge ""
   *comment Dodge ends here too (2026-11-15): it was only ever cleared by fight setup and cleanup, so one Dodge gave +5 AC, and no movement, for the rest of the fight.
   *set dodge_active false
   *comment BLEEDING (3.3): the player bleeds at the start of their turn, and may drop from it.
@@ -17321,6 +17363,7 @@ ${fes_banner}
 *set combat_terrain3_type "difficult_terrain"
 *set combat_terrain3_position 5
 *set combat_lib_1 "young_mimic"
+*set combat_boss_slot 1
 *set combat_enemy_range 1
 *goto fight_library
 
@@ -17337,6 +17380,7 @@ ${fes_banner}
 *set combat_terrain3_position 5
 *set combat_no_morale true
 *set combat_lib_1 "young_frost_giant"
+*set combat_boss_slot 1
 *set combat_enemy_range 1
 *goto fight_library
 

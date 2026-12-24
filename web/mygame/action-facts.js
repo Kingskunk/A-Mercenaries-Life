@@ -52,7 +52,7 @@
       max_stat: "heroic_inspiration_max",
       duration: "This turn",
       area: "Self",
-      effect: "+1 additional action this turn; only one spell slot can be spent on a surged turn"
+      effect: "+1 additional action this turn. Its attacks hit, and the first weapon or cantrip hit is a critical. Foes fail their saves; a boss resists control spells at disadvantage. Only one spell slot can be spent on a surged turn"
     },
     rage: {
       name: "Rage",

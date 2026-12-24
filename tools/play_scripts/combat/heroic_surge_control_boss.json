@@ -1,0 +1,57 @@
+{
+  "_why": "A boss rolls against a surged control spell with disadvantage, and can still resist it (2026-12-23)",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Force-Weaver",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "low",
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "character_level": 5,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 400,
+    "heroic_inspiration": 1,
+    "held_fire_bolt": true,
+    "spell_slots_1": 4,
+    "spell_slots_max_1": 4,
+    "spell_slots_2": 3,
+    "spell_slots_max_2": 3,
+    "spell_slots_3": 2,
+    "spell_slots_max_3": 2,
+    "wizard_spell_2": "hold_person",
+    "held_hold_person": true,
+    "prepared_hold_person": true
+  },
+  "steps": [
+    {
+      "pick": "[Fire Bolt]"
+    },
+    {
+      "pick": "[Heroic Surge]",
+      "set": {
+        "combat_boss_slot": 1
+      }
+    },
+    {
+      "pick": "[Hold Person: 2nd level]",
+      "rand": "high"
+    }
+  ],
+  "expect": {
+    "text": [
+      "(disadvantage, Heroic Surge)",
+      "SAVED"
+    ],
+    "vars": {
+      "combat_enemy1_paralyzed": 0,
+      "combat_save_surge": ""
+    }
+  }
+}

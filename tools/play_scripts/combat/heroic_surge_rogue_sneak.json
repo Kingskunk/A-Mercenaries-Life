@@ -1,0 +1,58 @@
+{
+  "_why": "A rogue's first surged hit carries Sneak Attack already used this turn, with no advantage (2026-12-23)",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "low",
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "character_level": 5,
+    "combat_no_flee": true,
+    "combat_lib_1": "young_frost_giant",
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 400,
+    "heroic_inspiration": 1
+  },
+  "steps": [
+    {
+      "pick": "Swap Weapons"
+    },
+    {
+      "pick": "[Attack with your",
+      "set": {
+        "combat_round": 3,
+        "combat_vex_target": 1,
+        "combat_vex_round": 9
+      },
+      "rand": "high"
+    },
+    {
+      "pick": "[Heroic Surge]"
+    },
+    {
+      "pick": "[Attack with your",
+      "rand": "low"
+    }
+  ],
+  "watch": [
+    "combat_sneak_spent",
+    "combat_enemy1_hp",
+    "rogue_sneak_dice"
+  ],
+  "expect": {
+    "text": [
+      "SUCCESS (Heroic Surge)",
+      "(Sneak Attack 3d6)"
+    ],
+    "vars": {
+      "combat_sneak_attack_triggered": true,
+      "roll_had_advantage": false
+    }
+  }
+}

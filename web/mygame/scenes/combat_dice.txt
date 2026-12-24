@@ -396,6 +396,17 @@
   *set cc_para 1
 *if ((cc_para > 0) and (combat_enemy_range <= 0))
   *set combat_player_crit true
+*comment HEROIC SURGE: the surged action's first weapon or cantrip hit is a critical (combat_surge_crit_ready). combat_crit_surged marks one that would not have been a critical
+*comment on its own; combat_surge_first_hit lets a rogue's Sneak Attack ride on it (resolve_player_weapon_hit).
+*set combat_crit_surged false
+*set combat_surge_first_hit false
+*if (combat_surge_crit_ready)
+  *set combat_surge_crit_ready false
+  *set combat_surge_crit_spent true
+  *set combat_surge_first_hit true
+  *if (not(combat_player_crit))
+    *set combat_crit_surged true
+    *set combat_player_crit true
 *set combat_crit_tag ""
 *if (combat_player_crit)
   *set combat_crit_tag " (Critical)"
@@ -443,6 +454,12 @@
   *temp cph_n combat_player_dmg_dice_count
   *if (combat_player_crit)
     *set cph_n (cph_n * 2)
+  *comment Heroic Surge: a surged save cantrip rolls twice the dice (combat_spells.txt surge_cantrip).
+  *if (combat_surge_double)
+    *set combat_surge_double false
+    *if (not(combat_player_crit))
+      *set cph_n (cph_n * 2)
+      *set combat_crit_tag " (Heroic Surge, double dice)"
   *comment Elemental Adept: a spell (not a weapon) of the chosen element ignores resistance and counts a 1 on its dice as a 2 (ea_spell_begin).
   *gosub ea_spell_begin combat_player_dmg_type
   *if (cph_n > 1)
@@ -718,6 +735,9 @@ ${combat_player_dmg_roll_banner}
         *set cwh_sneak_ok true
         *set combat_sneak_via_ally true
         *set combat_sneak_ally_name {(("combat_ally" & combat_flank_ally) & "_epithet")}
+  *comment HEROIC SURGE: the first surged hit always carries Sneak Attack, even one already used this turn, and with no advantage or ally needed.
+  *if (((character_class = "rogue") and ((weapon_type = "finesse") or (weapon_type = "ranged"))) and (combat_surge_first_hit))
+    *set cwh_sneak_ok true
   *if (cwh_sneak_ok)
     *set combat_sneak_spent true
     *set combat_sneak_attack_triggered true
@@ -3276,6 +3296,9 @@ ${combat_player_dmg_roll_banner}
 *temp res_bannername ("combat_save_banner_" & res_lock_index)
 *temp res_successname ("combat_save_success_" & res_lock_index)
 *temp res_banner ""
+*comment Heroic Surge (combat_spells.txt surge_save): read and cleared here, so it covers this one save.
+*temp res_surge combat_save_surge
+*set combat_save_surge ""
 *comment Per-page reset of every slot's "already rolled" flag (2026-10-02, a real bug): the flags were never cleared, so a slot that saved on an earlier page read as already rolled on a later one the
 *comment moment ANOTHER slot stamped the current page id (locked_combat_save_page_id), returning that slot's stale roll. Bane and Arms of Hadar (several targets in one cast) hit it. Same shape
 *comment as resolve_ally_attack's own reset.
@@ -3405,6 +3428,16 @@ ${combat_player_dmg_roll_banner}
     *if ((res_enfeebled > 0) and (not(res_dis)))
       *set res_dis true
       *set res_cond_dis "Enfeebled"
+  *comment Heroic Surge's control spells: a boss rolls with disadvantage instead of simply failing (res_surge is cleared, so the automatic failure below passes it by).
+  *if (res_surge = "control")
+    *temp res_slot res_lock_index
+    *if (res_prefix = "combat_enemy_")
+      *set res_slot combat_active_target
+    *if ((res_slot > 0) and ((res_slot = combat_leader_slot) or (res_slot = combat_boss_slot)))
+      *set res_surge ""
+      *if (not(res_dis))
+        *set res_dis true
+        *set res_cond_dis "Heroic Surge"
   *temp res_roll 0
   *rand res_roll 1 20
   *temp res_roll_b 0
@@ -3454,6 +3487,9 @@ ${combat_player_dmg_roll_banner}
   *if ((res_paralyzed > 0) and ((res_stat = "strength") or (res_stat = "dexterity")))
     *set check_success true
     *set res_banner "[b][🎲 ${res_name} Saving Throw: ${res_stat_label} (DC ${res_dc}) | Paralyzed — FAILED][/b]"
+  *if (not(res_surge = ""))
+    *set check_success true
+    *set res_banner "[b][🎲 ${res_name} Saving Throw: ${res_stat_label} (DC ${res_dc}) | Heroic Surge — FAILED][/b]"
   *comment Mage Slayer (the feat, PHB'24; automatic, the designer 2026-12-09): the player's first failed Intelligence, Wisdom or Charisma save after a rest
   *comment succeeds instead (mage_slayer_ready, set again by every short and long rest). Inside the roll's lock, so a refresh keeps the same answer.
   *if (((res_prefix = "combat_player_") and (check_success)) and ((feat_mage_slayer) and (mage_slayer_ready)))
