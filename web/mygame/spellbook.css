@@ -200,7 +200,8 @@
   content: ""; width: 18px; height: 18px; display: grid; place-items: center; border: 1.5px solid #6a4a1f; border-radius: 3px;
   background: rgba(255, 250, 235, 0.75); color: #f6e6c4; font: 700 14px/1 "Segoe UI Symbol", sans-serif;
 }
-:is(#spellBook, #trainingManual) .sb-tick:hover:not(:disabled)::before { border-color: #7a2020; background: #fffaeb; }
+:is(#spellBook, #trainingManual) .sb-tick:hover:not(:disabled):not([aria-checked="true"])::before { border-color: #7a2020; background: #fffaeb; }
+:is(#spellBook, #trainingManual) .sb-tick[aria-checked="true"]:hover:not(:disabled)::before { background: #8f2828; }
 :is(#spellBook, #trainingManual) .sb-tick[aria-checked="true"]::before { content: "\2713"; background: #7a2020; border-color: #5a1515; }
 :is(#spellBook, #trainingManual) .sb-tick:disabled { cursor: default; }
 :is(#spellBook, #trainingManual) .sb-tick:disabled:not([aria-checked="true"])::before { opacity: 0.35; }

@@ -91,7 +91,7 @@
 }
 #battleHud .bhud-adv svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #000); pointer-events: none; }
 #battleHud .bhud-adv:hover, #battleHud .bhud-adv:focus-visible { background: none; filter: brightness(1.35) saturate(1.15); color: #f3d98a; outline: none; }
-#battleHud .bhud-adv:active { filter: brightness(0.9); }
+#battleHud .bhud-adv:active { transform: scale(0.94); }
 #battleHud .bhud-adv.off { cursor: not-allowed; filter: grayscale(0.85) brightness(0.7); opacity: 0.55; color: var(--bh-muted); }
 #battleHud .bhud-adv.off:hover { background: none; filter: grayscale(0.85) brightness(0.7); }
 
@@ -123,7 +123,7 @@
 #battleHud .bhud-slot.bhud-bonus { border-bottom-color: var(--bh-bonus); }
 #battleHud .bhud-slot.bhud-free { border-bottom-color: var(--bh-free); }
 #battleHud .bhud-slot:hover, #battleHud .bhud-slot:focus-visible { background: var(--bh-hover); outline: none; }
-#battleHud .bhud-slot:active { transform: translateY(1px); }
+#battleHud .bhud-slot:active { transform: scale(0.94); }
 #battleHud .bhud-icon { width: calc(var(--bh-slot-size) - 9px); height: calc(var(--bh-slot-size) - 9px); border-radius: 4px; object-fit: cover; pointer-events: none; }
 #battleHud .bhud-glyph { font-size: 19px; font-weight: 600; color: var(--bh-muted); pointer-events: none; }
 #battleHud .bhud-key { position: absolute; top: 2px; left: 4px; font-size: 12px; font-weight: 600; color: var(--bh-text); text-shadow: 0 0 3px #000, 0 0 3px #000; z-index: 1; pointer-events: none; }
@@ -138,15 +138,15 @@
   position: fixed; z-index: 50; max-width: 300px; padding: 8px 11px;
   background: var(--ch-bg-deep); color: var(--ch-head-text); border: 1px solid var(--ch-crimson); border-radius: 7px;
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
-  font-family: Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.35;
+  font-family: var(--ch-font-ui); font-size: 13px; line-height: 1.35;
   pointer-events: none; opacity: 0; visibility: hidden;
 }
 #battleHudTip.on { opacity: 1; visibility: visible; }
 /* The name alone first; the rest of the card opens once the pointer has rested on the slot (battlehud.js TIP_FULL_MS). */
 #battleHudTip:not(.full) > :not(.bt-name) { display: none; }
-#battleHudTip .bt-name { font-weight: 700; font-size: 14px; }
+#battleHudTip .bt-name { font: 700 15px/1.3 var(--ch-font-head); letter-spacing: 0.02em; color: var(--ch-brass); }
 #battleHudTip .bt-kind { color: var(--ch-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
-#battleHudTip .bt-meta { color: var(--ch-brass); font-size: 12px; }
+#battleHudTip .bt-meta { color: var(--ch-head-text); font-size: 12px; }
 #battleHudTip .bt-text { color: var(--ch-text); margin-top: 3px; }
 #battleHudTip .bt-off { margin-top: 5px; color: var(--ch-bad); font-weight: 600; }
 
@@ -162,11 +162,19 @@ body.battleHudOn #main button.next { display: none; }
 /* ---------------------------------------------------------------- bronze HUD (2026-10-02, from the design mock): the framed slots and a stone panel */
 #battleHud {
   background: linear-gradient(rgba(33, 29, 26, 0.96), rgba(22, 19, 17, 0.97)), var(--art-stone) center / cover;
-  border: 1px solid var(--ch-line-hi); border-top: 2px solid var(--ch-crimson); box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.5);
+  font-family: var(--ch-font-ui); box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.5);
 }
 #battleHud .bhud-slot, #battleHud .bhud-empty { position: relative; border: none; border-radius: 5px; background: var(--ch-bg-deep); overflow: visible; }
 #battleHud .bhud-slot::after, #battleHud .bhud-empty::after {
   content: ""; position: absolute; inset: -2px; background: var(--art-slot) center / 100% 100% no-repeat; pointer-events: none;
+}
+/* the bronze is tinted by what the slot costs: the art keeps its light and dark, the colour comes from --cost */
+#battleHud .bhud-action { --cost: #96463e; }
+#battleHud .bhud-bonus { --cost: #a98238; }
+#battleHud .bhud-free { --cost: #5b8f69; }
+#battleHud .bhud-tactic, #battleHud .bhud-move { --cost: #5a80a6; }
+#battleHud :is(.bhud-action, .bhud-bonus, .bhud-free, .bhud-tactic, .bhud-move):is(.bhud-slot, .bhud-weapon.art)::after {
+  background-color: var(--cost); background-blend-mode: luminosity; mask: var(--art-slot) center / 100% 100% no-repeat;
 }
 #battleHud .bhud-slot::before {
   content: ""; position: absolute; left: 5px; right: 5px; bottom: 3px; height: 3px; border-radius: 2px; z-index: 2; background: var(--bh-other);
@@ -203,17 +211,24 @@ body.battleHudOn #main button.next { display: none; }
 #battleHud .bhud-slot.bhud-end.off:hover { background: none; filter: grayscale(1); }
 
 /* ---------------------------------------------------------------- variant pop-up (True Strike: Weapon / Radiant): a row of buttons floating above the slot */
-#battleHud .bhud-slot.open { background: var(--bh-hover); }
+#battleHud .bhud-slot.open { background: var(--bh-hover); box-shadow: 0 0 8px 2px rgba(240, 180, 70, 0.75); }
+/* a press lights up where it landed (battlehud.js flash): laid over the page, so it outlives the button when the bar is redrawn */
+.bhud-flash {
+  position: fixed; z-index: 60; pointer-events: none; border-radius: 6px; opacity: 0;
+  background: rgba(255, 226, 150, 0.45); box-shadow: 0 0 0 2px #ffe3a0, 0 0 16px 5px rgba(240, 180, 70, 0.85); animation: bhudFlash 0.45s ease-out;
+}
+@keyframes bhudFlash { 0% { opacity: 1; transform: scale(0.94); } 35% { opacity: 1; transform: scale(1.04); } 100% { opacity: 0; transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .bhud-flash { animation-name: bhudFlashStill; } @keyframes bhudFlashStill { 0%, 35% { opacity: 1; } } }
 #battleHudFly {
   position: fixed; z-index: 45; padding: 6px 8px 8px;
   background: var(--ch-bg-deep); color: var(--ch-head-text); border: 1px solid var(--ch-crimson); border-radius: 8px;
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
-  font-family: Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.2;
+  font-family: var(--ch-font-ui); font-size: 12px; line-height: 1.2;
   overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ch-line) transparent;
   opacity: 0; visibility: hidden;
 }
 #battleHudFly.on { opacity: 1; visibility: visible; }
-#battleHudFly .bfly-title { margin-bottom: 5px; text-align: center; color: var(--ch-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+#battleHudFly .bfly-title { margin-bottom: 5px; text-align: center; color: var(--ch-brass); font: 700 12px/1.2 var(--ch-font-head); letter-spacing: 0.06em; }
 #battleHudFly .bfly-row { display: flex; gap: 6px; }
 /* a two-step fly-out (Chromatic Orb): the choices at the picked level sit in a row above the levels; the picked level stays lit */
 #battleHudFly .bfly-row.bfly-sub { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--ch-line-hi); }
@@ -227,7 +242,7 @@ body.battleHudOn #main button.next { display: none; }
 #battleHudFly .bfly-btn.bhud-action { border-bottom-color: var(--ch-crimson-hi); }
 #battleHudFly .bfly-btn.bhud-free { border-bottom-color: var(--ch-good); }
 #battleHudFly .bfly-btn:hover, #battleHudFly .bfly-btn:focus-visible { background: var(--ch-hover); outline: none; }
-#battleHudFly .bfly-btn:active { transform: translateY(1px); }
+#battleHudFly .bfly-btn:active { transform: scale(0.94); }
 #battleHudFly .bfly-btn.off { cursor: not-allowed; filter: grayscale(1); opacity: 0.38; }
 #battleHudFly .bfly-btn .bhud-icon { width: 30px; height: 30px; border-radius: 4px; object-fit: cover; pointer-events: none; }
 #battleHudFly .bfly-btn span { pointer-events: none; }
@@ -249,7 +264,7 @@ body.battleHudOn #main button.next { display: none; }
 #battleHud .bhud-weapon.art::before { content: ""; position: absolute; left: 5px; right: 5px; bottom: 3px; height: 3px; border-radius: 2px; z-index: 3; background: var(--bh-action); }
 #battleHud .bhud-weapon .bhud-wart { display: block; width: 100%; height: 100%; border-radius: 4px; object-fit: cover; pointer-events: none; position: relative; z-index: 1; }
 #battleHud .bhud-weapon.art:hover, #battleHud .bhud-weapon.art:focus-visible { background: var(--bh-hover); filter: brightness(1.2); outline: none; }
-#battleHud .bhud-weapon.art:active { transform: translateY(1px); }
+#battleHud .bhud-weapon.art:active { transform: scale(0.94); }
 #battleHud .bhud-weapon.art.off { filter: grayscale(1); opacity: 0.38; }
 #battleHud .bhud-weapon.art.off:hover { background: var(--ch-bg-deep); filter: grayscale(1); }
 #battleHud .bhud-weapon.art .bhud-key { z-index: 4; top: 2px; left: 4px; padding: 0; background: none; font-size: 12px; color: var(--bh-text); text-shadow: 0 0 3px #000, 0 0 3px #000; }
@@ -259,5 +274,12 @@ body.battleHudOn #main button.next { display: none; }
 #battleHud { transition: opacity 0.15s, filter 0.15s; }
 #battleHud.bhud-idle { opacity: 0.45; filter: grayscale(0.7); pointer-events: none; transition-delay: 0.35s; }
 @media (prefers-reduced-motion: reduce) { #battleHud, #battleHud.bhud-idle { transition: none; } }
+
+/* the story panel's carved bronze frame, on the bar, its fly-outs and its cards (2026-12-24) */
+#battleHud, #battleHudFly, #battleHudTip { border: 9px solid transparent; border-radius: 0; background-clip: border-box; background-origin: border-box; border-image: var(--art-frame) 55 / 22px stretch; }
+#battleHud { padding: 3px 5px; }
+#battleHudFly { padding: 1px 4px 3px; }
+#battleHudTip { padding: 2px 6px 3px; }
+#battleHudFly, #battleHudTip { border-image-width: 16px; }
 
 #battleHudTip .bt-school { margin-top: 4px; color: var(--ch-dim); font-size: 11px; }

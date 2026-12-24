@@ -796,7 +796,18 @@
     }
   }
 
-  function pick(id) {
+  // The press lights up where it landed. The mark sits on the body, over the button: the bar is redrawn, or the fly-out closed, before it has faded.
+  function flash(btn) {
+    if (!btn) return;
+    var z = window.UI_ZOOM || 1, r = btn.getBoundingClientRect(), el = document.createElement("div");
+    if (!r.width) return;
+    el.className = "bhud-flash";
+    el.style.cssText = "left:" + (r.left / z) + "px;top:" + (r.top / z) + "px;width:" + (r.width / z) + "px;height:" + (r.height / z) + "px";
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+  }
+
+  function pick(id, btn) {
     var radio = offered[id];
     // A sidebar ally order must still work in Classic List mode, where the HUD has deliberately put its own
     // buttons away. Find the live ChoiceScript radio by the same parsed id in that case; this executes the
@@ -811,6 +822,7 @@
     }
     if (!radio || pressed || !radio.form) return;
     pressed = true;
+    flash(btn);
     closeFly();
     hideTip();
     radio.checked = true;
@@ -1439,7 +1451,7 @@
     if (act === "none") return;
     if (act === "fly") toggleFly(t.getAttribute("data-id"));
     else if (flyFor && act !== "pick") closeFly();
-    if (act === "pick") pick(t.getAttribute("data-id"));
+    if (act === "pick") pick(t.getAttribute("data-id"), t);
   });
 
   function slotOf(el) { return el && el.closest ? el.closest("#" + HUD_ID + " .bhud-slot, #" + HUD_ID + " .bhud-adv, #" + HUD_ID + " .bhud-weapon, #" + FLY_ID + " .bfly-btn") : null; }
@@ -1467,7 +1479,7 @@
     var slot = document.querySelector("#" + HUD_ID + " [data-key=\"" + ev.key + "\"]");   // the weapon buttons are numbered too
     if (slot) {
       ev.preventDefault();
-      if (slot.getAttribute("data-bhud") === "fly") toggleFly(slot.getAttribute("data-id")); else pick(slot.getAttribute("data-id"));
+      if (slot.getAttribute("data-bhud") === "fly") toggleFly(slot.getAttribute("data-id")); else pick(slot.getAttribute("data-id"), slot);
     }
   });
   window.addEventListener("resize", function () { lastSig = ""; dockHeight(); queueScan(); });   // the slots may need another size
