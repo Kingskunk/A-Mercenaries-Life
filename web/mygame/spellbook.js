@@ -12,9 +12,10 @@
  * STATE: which level tab is showing and which spell is being read, in module scope. They are deliberately NOT in the save: a book
  * left open at Cantrips is not a fact about the character. The panel is rebuilt from the live stats every time it opens.
  *
- * LEARN MODE (2026-12-24): while the page is a spell pick (a level-up's, or the dossier's owed picks), the book opens on the spells that page offers, and Learn
+ * LEARN MODE (2026-12-24): while the page is a spell or cantrip pick (character creation, a level-up's, or the dossier's owed picks), the book opens on the spells that page offers, and Learn
  * presses that page's own option. The options are read off the page, never worked out here, so what may be learned stays ChoiceScript's to say, and with the book
  * closed the page's buttons still do the job. See learnPage.
+ * Picks of one kind that come one page after another (spell_pick_run, set above each pick menu) are ticked together in the list and pressed in turn. See learnChosen.
  *
  * PREPARATION is not built. When it is, the left page keeps the known list and the right page becomes the prepared set; the rule
  * layer belongs in ChoiceScript (a prepared_<id> flag family beside held_ and known_), not here. See tools/spell_book.json.
@@ -40,6 +41,25 @@
   // resets to the reading each time the book is opened. pending is true while a one-shot is in flight, so a double click cannot
   // run two of them; toast is the one-line answer ChoiceScript sent back.
   var mode = "read", pending = false, toast = "", toastSide = "right";
+
+  // THE FILTERS on the left page: what a spell is for (its kinds in spell-data.js), and what casting it costs. Choices in the same row widen the list, the two rows
+  // narrow each other. They show only on a page long enough to need them, and are cleared each time the book is opened.
+  var FILTER_ROWS = [
+    [["damage", "Damage"], ["control", "Control"], ["defence", "Defence"], ["healing", "Healing"], ["utility", "Utility"]],
+    [["concentration", "Concentration"], ["reaction", "Reaction"], ["bonus", "Bonus action"]]
+  ];
+  var FILTER_FROM = 6, filters = {};
+  function hasTrait(sp, key) {
+    var m = sp.meta;
+    if (key === "concentration") return !!(window.SPELL_CONCENTRATION || {})[m.id] || /^Concentration/.test(m.duration || "");
+    if (key === "reaction") return /^Reaction/.test(m.time || "");
+    if (key === "bonus") return /^Bonus action/.test(m.time || "");
+    return (m.kinds || []).indexOf(key) >= 0;
+  }
+  function passesRow(sp, row) {
+    var on = row.filter(function (f) { return filters[f[0]]; });
+    return !on.length || on.some(function (f) { return hasTrait(sp, f[0]); });
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -100,25 +120,26 @@
     return out;
   }
 
-  // THE SPELL PICK ON THE PAGE, or null: { form, spells, later }. Each spell is one of the page's own options ("Name. Pitch. [Hint]", tools/gen_spell_book.js format B),
-  // and later is its "[Not yet]" when it has one. Only the newest form counts: while ChoiceScript fades a page out, the old one is still in the document.
+  // THE SPELL PICK ON THE PAGE, or null: { form, spells, run }. Each spell is one of the page's own options ("Name. Pitch. [Hint]" or "Name: Pitch.", the two formats of
+  // tools/gen_spell_book.js), and run is how many picks of this kind come in a row from here. A page's "[Not yet]" stays on the page: closing the book is how to reach it. Only the newest form counts: while ChoiceScript fades a page out, the old one is still in the document.
+  var LEARN_SCENES = { "character_progression": 1, "prologue/class_select": 1 };
   function learnPage() {
     var s = statsNow();
-    if (!s.scene || s.scene.name !== "character_progression") return null;
+    if (!s.scene || !LEARN_SCENES[s.scene.name]) return null;
     var forms = document.querySelectorAll("#main form"), form = forms[forms.length - 1];
     if (!form) return null;
-    var labels = form.querySelectorAll(".choice label"), out = [], later = null;
+    var labels = form.querySelectorAll(".choice label"), out = [];
     for (var i = 0; i < labels.length; i++) {
       var radio = labels[i].querySelector("input[type=radio]"), text = (labels[i].textContent || "").replace(/\s+/g, " ").trim();
       if (!radio) return null;
-      if (text === "[Not yet]") { later = radio; continue; }
-      var meta = (window.SPELL_DATA || []).filter(function (sp) { return sp.level > 0 && text.indexOf(sp.name + ". ") === 0; })[0];
-      if (!meta) return null;                               // some other choice (a cantrip, a skill): the page keeps it
+      if (text === "[Not yet]") continue;
+      var meta = (window.SPELL_DATA || []).filter(function (sp) { return text.indexOf(sp.name + ". ") === 0 || text.indexOf(sp.name + ": ") === 0; })[0];
+      if (!meta) return null;                               // some other choice (a skill, an invocation): the page keeps it
       out.push({ id: meta.id, meta: meta, desc: "", source: "learn", radio: radio, pitch: text.slice(meta.name.length + 2).replace(" [Spell: " + meta.name + "]", "") });
     }
     if (!out.length) return null;
     out.sort(function (a, b) { return a.meta.name < b.meta.name ? -1 : 1; });
-    return { form: form, spells: out, later: later };
+    return { form: form, spells: out, run: Math.max(1, Math.min(Number(s.spell_pick_run) || 1, out.length)) };
   }
 
   // The button and the B key are offered only to a character who has some magic, so a fighter never meets an empty book.
@@ -226,6 +247,10 @@
   function render() {
     if (!dlg) return;
     var s = statsNow(), learn = learnPage(), learning = !!learn && mode === "learn", all = learning ? learn.spells : known();
+    // While the chosen ones are being pressed in turn the ticks all stay; otherwise only what this page offers can be ticked.
+    if (learning && !pressed) chosen = chosen.filter(function (id) { return learn.spells.some(function (sp) { return sp.id === id; }); }).slice(0, learn.run);
+    var many = learning && (learn.run > 1 || chosen.length > 1), room = many ? Math.max(learn.run, chosen.length) : 1;
+    var kind = learning && learn.spells.every(function (sp) { return sp.meta.level === 0; }) ? "cantrip" : "spell";
     var byLevel = {}, i;
     tabLevels().forEach(function (l) { byLevel[l] = all.filter(function (sp) { return sp.meta.level === l; }); });
     // A tab that has nothing is dimmed, never hidden: the row keeps one shape, so it does not reflow as spells are learned.
@@ -235,7 +260,16 @@
       if (learning) lv.reverse();
       for (i = 0; i < lv.length; i++) if (byLevel[lv[i]].length) { tab = lv[i]; break; }
     }
-    var shown = byLevel[tab] || [];
+    var page = byLevel[tab] || [], filterable = page.length >= FILTER_FROM;
+    var shown = !filterable ? page : page.filter(function (sp) { return FILTER_ROWS.every(function (row) { return passesRow(sp, row); }); });
+    // A filter that would leave nothing, given the other row, is dimmed; one already on can always be taken off.
+    var filterHtml = !filterable ? "" : "<div class=\"sb-filters\">" + FILTER_ROWS.map(function (row, r) {
+      var others = page.filter(function (sp) { return passesRow(sp, FILTER_ROWS[1 - r]); });
+      return "<div class=\"sb-filterrow\">" + row.map(function (f) {
+        var on = !!filters[f[0]], any = others.some(function (sp) { return hasTrait(sp, f[0]); });
+        return "<button type=\"button\" class=\"sb-filter\" data-filter=\"" + f[0] + "\" aria-pressed=\"" + on + "\"" + (on || any ? "" : " disabled") + ">" + f[1] + "</button>";
+      }).join("") + "</div>";
+    }).join("") + "</div>";
     if (picked && shown.every(function (sp) { return sp.id !== picked; })) picked = null;
     if (!picked && shown.length) picked = shown[0].id;
     var pick = null;
@@ -244,7 +278,7 @@
     var orbs = window.SPELL_TAB_ORBS || {};
     var tabs = tabLevels().map(function (l) {
       var orb = orbs[l] ? "<img src=\"" + orbs[l] + "\" alt=\"\">" : "<span class=\"sb-tabword\">" + (l === 0 ? "C" : l) + "</span>";
-      return "<button type=\"button\" class=\"sb-tab" + (byLevel[l].length ? "" : " sb-tabEmpty") + "\" data-tab=\"" + l + "\"" +
+      return "<button type=\"button\" class=\"sb-tab" + (byLevel[l].length ? "" : " sb-tabEmpty") + (many && byLevel[l].some(function (sp) { return chosen.indexOf(sp.id) >= 0; }) ? " sb-tabPicked" : "") + "\" data-tab=\"" + l + "\"" +
              " aria-pressed=\"" + (l === tab) + "\" title=\"" + esc(levelWord(l)) + "\" aria-label=\"" + esc(levelWord(l)) + "\">" +
              (l === 0 ? "<span class=\"sb-tabword\">Cant</span>" : orb) + "</button>";
     }).join("");
@@ -252,12 +286,16 @@
     var rows = shown.map(function (sp) {
       var drag = (prepares() && carriable(sp)) ? " draggable=\"true\" data-drag=\"" + esc(sp.id) + "\"" : "";
       var carryCls = (prepares() && carriable(sp)) ? (sp.prepared ? " sb-carried" : " sb-inbook") : "";
-      return "<button type=\"button\" class=\"sb-row" + (sp.source === "item" ? " sb-clipped" : "") + carryCls + "\" data-spell=\"" + esc(sp.id) + "\"" + drag + " aria-pressed=\"" + (sp.id === picked) + "\">" +
+      // Several picks: a checkbox beside each row. The row itself still only opens the entry.
+      var isIn = many && chosen.indexOf(sp.id) >= 0;
+      var tick = !many ? "" : "<button type=\"button\" class=\"sb-tick\" role=\"checkbox\" data-choose=\"" + esc(sp.id) + "\" aria-checked=\"" + isIn + "\" aria-label=\"" + esc(sp.meta.name) + "\"" +
+                 (pressed || (!isIn && chosen.length >= room) ? " disabled" : "") + "></button>";
+      return (many ? "<div class=\"sb-pickrow" + (isIn ? " sb-chosen" : "") + "\">" + tick : "") + "<button type=\"button\" class=\"sb-row" + (sp.source === "item" ? " sb-clipped" : "") + carryCls + "\" data-spell=\"" + esc(sp.id) + "\"" + drag + " aria-pressed=\"" + (sp.id === picked) + "\">" +
              art(sp.id, "sb-rowart") +
              "<span class=\"sb-name\">" + esc(sp.meta.name) + "</span>" +
              "<span class=\"sb-leader\" aria-hidden=\"true\"></span>" +
              (sp.meta.schools ? "<span class=\"sb-school\">" + esc(sp.meta.schools) + "</span>" : "") +
-             "</button>";
+             "</button>" + (many ? "</div>" : "");
     }).join("");
     // The loose leaves sit under the written spells, on the left page: slips you carry, which you could write in.
     // Not while a pick is on the page: a spell copied in then would leave the page offering it.
@@ -277,9 +315,10 @@
         }).join("") + "</div>";
     }
 
-    var left = "<h3 class=\"sb-pagetitle\">" + esc(levelWord(tab)) + "</h3>" +
+    var left = "<h3 class=\"sb-pagetitle\">" + esc(levelWord(tab)) + "</h3>" + filterHtml +
                (all.length === 0 ? "<div class=\"sb-empty\">This book is empty. You know no workings yet.</div>"
                 : shown.length ? "<div class=\"sb-list\">" + rows + "</div>"
+                : page.length ? "<div class=\"sb-empty\">Nothing of that kind on this page.</div>"
                 : "<div class=\"sb-empty\">Nothing written at " + esc(levelWord(tab).toLowerCase()) + " yet.</div>") + leafHtml;
 
     // THE CARRIED PAGE: one box per spell that may be carried today, which is what prepared_max means, so the limit is seen rather than
@@ -320,13 +359,14 @@
       // "Thaumaturgy -- small, innate parlor tricks..." loses its capital when the name comes off, so the sentence gets one back.
       if (body) body = body.charAt(0).toUpperCase() + body.slice(1);
       var castLabel = CASTABLE_OUT_OF_COMBAT[pick.id], castBtn = "";
-      if (learning) {
-        castBtn = "<div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-learn=\"" + esc(pick.id) + "\"" + (pressed ? " disabled" : "") + ">Learn " + esc(pick.meta.name) + "</button>" +
-                  (learn.later ? "<button type=\"button\" class=\"sb-later\" data-later=\"1\"" + (pressed ? " disabled" : "") + ">Not yet</button>" : "") + "</div>";
+      if (many) {
+        castBtn = "";                                       // the ticks and the one Learn button at the foot do it
+      } else if (learning) {
+        castBtn = "<div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-learn=\"" + esc(pick.id) + "\"" + (pressed ? " disabled" : "") + ">Learn " + esc(pick.meta.name) + "</button>" + "</div>";
       } else if (castLabel && !learn) {
         var can = canOpenDossier();
-        castBtn = "<button type=\"button\" class=\"sb-cast\" data-cast=\"" + esc(castLabel) + "\"" + (can ? "" : " disabled") + ">" +
-                  (can ? "Cast…" : (truthy(s.combat_engaged) ? "Not from here, in a fight" : "Close the dossier to cast")) + "</button>";
+        castBtn = "<div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-cast=\"" + esc(castLabel) + "\"" + (can ? "" : " disabled") + ">" +
+                  (can ? "Cast…" : (truthy(s.combat_engaged) ? "Not from here, in a fight" : "Close the dossier to cast")) + "</button></div>";
       }
       // The reference block. Each line is dropped when the entry has nothing for it, so a spell that has not been written up yet
       // reads as a shorter entry rather than a row of blanks.
@@ -369,7 +409,7 @@
     var owner = String(s.name || "").trim();
     var leftFoot = "<div class=\"sb-foot\"><span class=\"sb-runhead\">" +
                      esc(owner ? owner + "'s book" : "A book of workings") + "</span>" +
-                     "<span class=\"sb-folio\">" + all.length + (learning ? " to choose from" : all.length === 1 ? " working" : " workings") + "</span></div>";
+                     "<span class=\"sb-folio\">" + (many ? chosen.length + " of " + room + " chosen" : all.length + (learning ? " to choose from" : all.length === 1 ? " working" : " workings")) + "</span></div>";
     // The folio line says where you are on whichever page the right leaf is showing: an entry within a level, or the carried set.
     var place = pick ? (shown.indexOf(pick) + 1) : 0;
     var carryMode = (mode === "carry" && prepares() && !learn);
@@ -395,23 +435,31 @@
             all.filter(function (sp) { return carriable(sp) && sp.prepared; }).length + "/" + carryMax() + ")</button>" +
         "</div>"
       : "";
+    // The one button for several picks stands at the foot of the right page, whatever entry is open above it.
+    var tray = "";
+    if (many) {
+      tray = "<div class=\"sb-tray\"><div class=\"sb-learnrow\">" +
+               "<button type=\"button\" class=\"sb-cast\" data-learnall=\"1\"" + (pressed || chosen.length < room ? " disabled" : "") + ">Learn " + room + " " + kind + "s</button>" + "</div></div>";
+    }
     if (toast) {
       if (toastSide === "left") left += "<div class=\"sb-toast\">" + esc(toast) + "</div>";
       else right += "<div class=\"sb-toast\">" + esc(toast) + "</div>";
     }
 
     // The list stays where it was scrolled to while its own page is redrawn (a click on a row low down must not jump it back to the top).
-    var listKey = (learning ? "learn" : "own") + tab, oldSheet = dlg.querySelector(".sb-page.left .sb-sheet");
+    var listKey = (learning ? "learn" : "own") + tab + Object.keys(filters).filter(function (k) { return filters[k]; }).join(), oldSheet = dlg.querySelector(".sb-page.left .sb-sheet");
     var keepTop = oldSheet && dlg.getAttribute("data-list") === listKey ? oldSheet.scrollTop : 0;
     dlg.setAttribute("data-list", listKey);
     dlg.innerHTML =
-      "<div class=\"sb-head\"><h2>" + (learning ? "Learn a spell" : "Spellbook") + "</h2><span class=\"sb-who\">" + esc(who) + "</span>" +
+      "<div class=\"sb-head\"><h2>" + (many ? "Learn " + room + " " + kind + "s" : learning ? "Learn a " + kind : "Spellbook") + "</h2><span class=\"sb-who\">" + esc(who) + "</span>" +
         "<span class=\"sb-spacer\"></span><button type=\"button\" class=\"sb-close\" data-close=\"1\" title=\"Close (Esc)\">×</button></div>" +
       "<div class=\"sb-board\"><div class=\"sb-book\">" +
         "<div class=\"sb-page left\"><div class=\"sb-sheet\">" + left + "</div>" + leftFoot + "</div>" +
-        "<div class=\"sb-page right\"><div class=\"sb-sheet\">" + ribbon + right + "</div>" + rightFoot + "</div>" +
+        "<div class=\"sb-page right\"><div class=\"sb-sheet\">" + ribbon + right + "</div>" + tray + rightFoot + "</div>" +
         "<div class=\"sb-tabs\">" + tabs + "</div>" +
       "</div></div>";
+    // The entry scrolls above the Learn button.
+    if (tray) dlg.querySelector(".sb-page.right .sb-sheet").style.bottom = (84 + dlg.querySelector(".sb-tray").offsetHeight) + "px";
     if (keepTop) dlg.querySelector(".sb-page.left .sb-sheet").scrollTop = keepTop;
   }
 
@@ -424,12 +472,14 @@
     // Delegated, because render() replaces everything inside on every click.
     dlg.addEventListener("click", function (ev) {
       var el = ev.target && ev.target.closest
-        ? ev.target.closest("[data-tab],[data-spell],[data-cast],[data-close],[data-mode],[data-carry],[data-uncarry],[data-copy],[data-learn],[data-later]") : null;
+        ? ev.target.closest("[data-tab],[data-spell],[data-cast],[data-close],[data-mode],[data-carry],[data-uncarry],[data-copy],[data-learn],[data-filter],[data-choose],[data-learnall]") : null;
       if (!el) return;
       if (el.getAttribute("data-close")) { close(); return; }
       if (el.hasAttribute("data-tab")) { tab = Number(el.getAttribute("data-tab")); picked = null; render(); return; }
+      if (el.hasAttribute("data-filter")) { var fk = el.getAttribute("data-filter"); filters[fk] = !filters[fk]; render(); return; }
+      if (el.hasAttribute("data-choose")) { toggleChosen(el.getAttribute("data-choose")); return; }
+      if (el.hasAttribute("data-learnall")) { learnChosen(); return; }
       if (el.hasAttribute("data-learn")) { pressOption(el.getAttribute("data-learn")); return; }
-      if (el.hasAttribute("data-later")) { pressOption(null); return; }
       if (el.hasAttribute("data-mode")) { mode = el.getAttribute("data-mode"); toast = ""; render(); return; }
       if (el.hasAttribute("data-copy")) { copyLeaf(el.getAttribute("data-copy")); return; }
       if (el.hasAttribute("data-carry")) { setCarried(el.getAttribute("data-carry"), true); return; }
@@ -480,7 +530,8 @@
     if (!SB.available()) return;
     if (!dlg) build();
     if (learnPage()) { mode = "learn"; tab = -1; } else mode = "read";
-    toast = "";
+    toast = ""; filters = {};
+    if (!pressed) chosen = [];
     render();
     if (!dlg.showModal) { window.alert("This browser is too old to show the spellbook."); return; }
     if (!dlg.open) dlg.showModal();
@@ -488,14 +539,42 @@
   function close() { if (dlg && dlg.open) dlg.close(); }
   function toggle() { if (dlg && dlg.open) close(); else open(); }
 
-  // LEARNING: press the page's own option for this spell (null: its "[Not yet]"), exactly as a click on it and Next would. The page then turns behind the open book,
+  // LEARNING: press the page's own option for this spell, exactly as a click on it and Next would. The page then turns behind the open book,
   // and followPage puts the next pick in front of the player, or closes the book when there is none.
   var pressed = null, pressedGone = 0, offered = null;
+  // chosen is what is ticked; queue is what is left of it to press once Learn is clicked, one page each. The page's own fade is off while that runs, as it is for the city travel runner.
+  var chosen = [], queue = [], fade = null;
+  function toggleChosen(id) {
+    var page = learnPage(), at = chosen.indexOf(id);
+    if (!page || pressed) return;
+    if (at >= 0) chosen.splice(at, 1);
+    else if (chosen.length < page.run) chosen.push(id);
+    picked = id;                                            // the entry follows the tick
+    render();
+  }
+  function learnChosen() {
+    var page = learnPage();
+    if (!page || pressed || chosen.length < page.run) return;
+    queue = chosen.slice();
+    fade = window.animateEnabled;
+    window.animateEnabled = false;
+    pressNext();
+  }
+  function pressNext() {
+    pressed = null;
+    var id = queue.shift();
+    pressOption(id);
+    if (!pressed) endQueue();                               // the page would not take it: the player goes on from what it offers
+  }
+  function endQueue() {
+    queue = []; chosen = [];
+    if (fade !== null) { window.animateEnabled = fade; fade = null; }
+  }
   function pressOption(id) {
     var page = learnPage();
     if (!page || pressed) return;
-    var hit = id === null ? null : page.spells.filter(function (sp) { return sp.id === id; })[0];
-    var radio = id === null ? page.later : hit && hit.radio;
+    var hit = page.spells.filter(function (sp) { return sp.id === id; })[0];
+    var radio = hit && hit.radio;
     if (!radio || radio.disabled || typeof page.form.onsubmit !== "function") return;
     pressed = page.form;
     pressedGone = 0;
@@ -507,9 +586,13 @@
   function followPage() {
     var page = learnPage();
     if (page && page.form !== pressed) {
+      if (pressed && queue.length) {
+        if (page.spells.some(function (sp) { return sp.id === queue[0]; })) { offered = page.form; pressNext(); if (pressed) return; offered = null; }
+      }
+      if (offered !== page.form) endQueue();
       pressed = null;
       if (offered === page.form) return;
-      if (dlg && dlg.open) { offered = page.form; mode = "learn"; picked = null; render(); return; }
+      if (dlg && dlg.open) { offered = page.form; mode = "learn"; picked = null; tab = -1; filters = {}; render(); return; }
       if (document.querySelector("dialog[open]")) return;
       offered = page.form;
       open();
@@ -519,6 +602,7 @@
     // The page has turned to something else. Between two pages there is a moment with no form at all, so it has to stay that way before the book closes.
     if (++pressedGone < 4) return;
     pressed = null;
+    endQueue();
     close();
   }
   window.setInterval(followPage, 250);
@@ -526,6 +610,7 @@
   SB.open = open; SB.close = close; SB.toggle = toggle;
   SB.known = known;              // the browser probes read these
   SB.learnPage = learnPage;
+  SB.chosen = function () { return chosen.slice(); };
 
   // B opens the book, the way L opens the lorebook. It never steals a keystroke from text entry, another open panel, or a fight.
   document.addEventListener("keydown", function (ev) {

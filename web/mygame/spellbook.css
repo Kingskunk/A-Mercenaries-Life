@@ -113,8 +113,19 @@
 /* ---------------------------------------------------------------- the left page: the list */
 #spellBook .sb-pagetitle {
   margin: 0 0 0.6em; font: 600 13px var(--ch-font-head); letter-spacing: 0.15em; text-transform: uppercase;
-  color: #6a4a1f; border-bottom: 1px solid rgba(106, 74, 31, 0.4); padding-bottom: 0.45em;
+  color: #6a4a1f; border-bottom: 1px solid rgba(106, 74, 31, 0.4); padding-bottom: 0.45em; text-align: center;
 }
+/* The filters are words printed under the heading, not boxes: the one in force is in red ink and underlined. */
+#spellBook .sb-filters { margin: -0.2em 0 0.7em; padding-bottom: 0.35em; border-bottom: 1px solid rgba(106, 74, 31, 0.25); }
+#spellBook .sb-filterrow { display: flex; justify-content: center; gap: 0.3em; }
+#spellBook .sb-filter {
+  padding: 0.3em 0.55em; background: none; border: 0; color: #6a4a1f; white-space: nowrap;
+  font: 600 10.5px var(--ch-font-head); letter-spacing: 0.06em; text-transform: uppercase;
+  text-decoration: underline transparent 2px; text-underline-offset: 4px;
+}
+#spellBook .sb-filter:hover:not(:disabled) { color: #7a2020; text-decoration-color: rgba(122, 32, 32, 0.4); }
+#spellBook .sb-filter[aria-pressed="true"] { color: #7a2020; text-decoration-color: #7a2020; }
+#spellBook .sb-filter:disabled { opacity: 0.38; cursor: default; }
 #spellBook .sb-list { display: flex; flex-direction: column; gap: 2px; }
 #spellBook .sb-row {
   display: flex; align-items: center; gap: 0.6em; width: 100%; text-align: left;
@@ -159,18 +170,36 @@
   padding: 0.06em 0.09em 0 0; color: #7a2020;
 }
 #spellBook .sb-read .sb-art { float: right; width: 72px; height: 72px; margin: 0 0 0.6em 0.8em; border-radius: 4px; }
+/* The same leather plate as the level tabs, so it reads as a thing on the page and not a tint over it. */
 #spellBook .sb-cast {
-  margin-top: 1.1em; padding: 0.5em 1.2em; background: rgba(140, 36, 36, 0.14);
-  border: 1px solid rgba(140, 36, 36, 0.55); border-radius: 3px; color: #4a1f1f; font-weight: 600;
+  min-width: 150px; min-height: 42px; margin-top: 1.3em; padding: 0 1.8em; white-space: nowrap; background: none;
+  border: 0; border-image: var(--art-book_tab) 26 fill / 17px stretch;
+  color: #f0dcb4; font: 600 14px var(--ch-font-head); letter-spacing: 0.05em;
+  filter: drop-shadow(0 2px 4px rgba(40, 24, 10, 0.5)); transition: filter 0.12s ease;
 }
-#spellBook .sb-cast:hover:not(:disabled) { background: rgba(140, 36, 36, 0.25); }
-#spellBook .sb-cast:disabled { opacity: 0.45; cursor: not-allowed; }
-/* Learning: the option's own short pitch over the entry, and the two ways off the page. */
+#spellBook .sb-cast:hover:not(:disabled) { filter: drop-shadow(0 3px 6px rgba(40, 24, 10, 0.6)) brightness(1.25); }
+#spellBook .sb-cast:active:not(:disabled) { transform: translateY(1px); }
+#spellBook .sb-cast:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Learning: the option's own short pitch over the entry, and the button under it. */
 #spellBook .sb-pitch { margin: -0.2em 0 0.8em; font-style: italic; color: #4a3a22; }
-#spellBook .sb-learnrow { display: flex; align-items: center; gap: 0.8em; clear: both; }
-#spellBook .sb-later { margin-top: 1.1em; padding: 0.5em 1em; background: none; border: 1px solid rgba(106, 74, 31, 0.45); border-radius: 3px; color: #6a4a1f; }
-#spellBook .sb-later:hover:not(:disabled) { background: rgba(120, 86, 40, 0.13); }
-#spellBook .sb-later:disabled { opacity: 0.45; }
+#spellBook .sb-learnrow { display: flex; align-items: center; justify-content: center; gap: 0.8em; clear: both; }
+/* Several picks at once: a checkbox by each row, the ticked ones tinted, and one Learn button on the foot line (the entry scrolls above it; render sets how far).
+   Ticked is a tint, being read is an outline, so a row can show both. */
+#spellBook .sb-tray { position: absolute; left: 26px; right: 84px; bottom: 84px; padding: 0.2em 0 0.7em; }
+#spellBook .sb-tray .sb-cast { margin-top: 0.4em; }
+#spellBook .sb-pickrow { display: flex; align-items: center; border-radius: 3px; }
+#spellBook .sb-pickrow .sb-row { flex: 1 1 auto; min-width: 0; padding-left: 0.2em; }
+#spellBook .sb-pickrow .sb-row[aria-pressed="true"] { background: none; border-color: rgba(106, 74, 31, 0.6); }
+#spellBook .sb-pickrow.sb-chosen { background: rgba(140, 36, 36, 0.2); }
+#spellBook .sb-tick { flex: 0 0 auto; align-self: stretch; width: 34px; display: grid; place-items: center; padding: 0; background: none; border: 0; }
+#spellBook .sb-tick::before {
+  content: ""; width: 18px; height: 18px; display: grid; place-items: center; border: 1.5px solid #6a4a1f; border-radius: 3px;
+  background: rgba(255, 250, 235, 0.75); color: #f6e6c4; font: 700 14px/1 "Segoe UI Symbol", sans-serif;
+}
+#spellBook .sb-tick:hover:not(:disabled)::before { border-color: #7a2020; background: #fffaeb; }
+#spellBook .sb-tick[aria-checked="true"]::before { content: "\2713"; background: #7a2020; border-color: #5a1515; }
+#spellBook .sb-tick:disabled { cursor: default; }
+#spellBook .sb-tick:disabled:not([aria-checked="true"])::before { opacity: 0.35; }
 #spellBook .sb-note { margin-top: 1.2em; font-size: 0.86em; color: #6a4a1f; opacity: 0.85; font-style: italic; }
 #spellBook .sb-blocked { color: #7a2020; font-style: normal; }
 
@@ -227,6 +256,12 @@
 #spellBook .sb-tab:hover { transform: translateX(4px); }
 #spellBook .sb-tab[aria-pressed="true"] { transform: translateX(8px); }
 #spellBook .sb-tab.sb-tabEmpty { opacity: 0.4; }
+/* A level with something ticked on it, so a pick on another page is not forgotten. */
+#spellBook .sb-tab.sb-tabPicked { position: relative; }
+#spellBook .sb-tab.sb-tabPicked::after {
+  content: "\2713"; position: absolute; right: 3px; top: -4px; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%;
+  background: #f0dcb4; color: #7a2020; font: 700 11px/1 "Segoe UI Symbol", sans-serif;
+}
 
 /* ---------------------------------------------------------------- carrying spells for the day */
 /* THE CARRIED PAGE. A preparing class (the wizard) chooses each morning which of the book it carries; the right page becomes that set,

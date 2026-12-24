@@ -492,6 +492,8 @@ function genCreates() {
     "*create spell_picks_left 0",
     "*create spell_pick_level 1",
     "*create spell_pick_any false",
+    "*comment spell_pick_run is how many picks of one kind come in a row from the page being shown, set just above each pick menu: the spellbook offers that many at once.",
+    "*create spell_pick_run 1",
     "*comment PREPARATION: class_prepares says whether this character chooses a set each morning (a wizard) or simply knows their spells (a bard, warlock,",
     "*comment ranger). prepared_max is how many may be carried, prepared_count how many are, and prepared_<id> which. See tools/spell_book.json.",
     "*create class_prepares false",
@@ -741,6 +743,24 @@ function setRegion(file, name, lines) {
 
 var PROGRESSION = PROGRESSION_FILE;
 checkSlots();
+// Every spell says what it is for, or the spellbook's filters would hide it without a word.
+(function checkKinds() {
+  var win = {}, KINDS = ["damage", "control", "defence", "healing", "utility"];
+  new Function("window", fs.readFileSync(path.join(ROOT, "web", "mygame", "spell-data.js"), "utf8"))(win);
+  win.SPELL_DATA.forEach(function (sp) {
+    if (!sp.kinds || !sp.kinds.length || sp.kinds.some(function (k) { return KINDS.indexOf(k) < 0; })) throw new Error("spell-data.js: " + sp.id + " needs kinds, from " + KINDS.join(", "));
+  });
+})();
+// Every pick menu has its *set spell_pick_run right above the *choice, or the spellbook would offer the wrong number at once.
+(function checkRuns() {
+  var last = {};
+  MENUS.forEach(function (m) { var k = /^(.*)_(\d)$/.exec(m.marker); if (k) last[k[1]] = Math.max(last[k[1]] || 0, Number(k[2])); });
+  MENUS.forEach(function (m) {
+    var rows = fileText(m.file).split(/\r?\n/), at = markerIndex(rows, "BEGIN", m.marker), k = /^(.*)_(\d)$/.exec(m.marker);
+    var want = "*set spell_pick_run " + (/_owed_/.test(m.marker) ? "spell_picks_left" : k ? last[k[1]] - Number(k[2]) + 1 : 1);
+    if (rows[at - 1].trim() !== "*choice" || rows[at - 2].trim() !== want) throw new Error(path.basename(m.file) + ": the " + m.marker + " menu needs \"" + want + "\" on the line above its *choice");
+  });
+})();
 setRegion(PROGRESSION, "spell_book_refresh", genRefresh());
 setRegion(PROGRESSION, "spell_book_subs", genSubs());
 setRegion(path.join(SCENES, "startup_parts", "02_character_profile.txt"), "spell_book_creates", genCreates());
