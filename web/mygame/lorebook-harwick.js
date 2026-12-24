@@ -513,8 +513,8 @@
       id: "oatcroft", category: "places", title: "Oatcroft",
       sub: "A grain and fishing village with a row of noble summer villas on Azure Lake",
       tags: ["Oatcroft", "Western Vale"],
-      aliases: ["Oatcroft", "The Lakefront", "villas", "Blue Heron", "inn"],
-      link: ["Oatcroft", "The Blue Heron", "the Blue Heron"],
+      aliases: ["Oatcroft", "The Lakefront", "villas", "Blue Heron", "inn", "Upturned Skiff", "alehouse"],
+      link: ["Oatcroft", "The Blue Heron", "the Blue Heron", "The Upturned Skiff", "the Upturned Skiff"],
       unlock: function (s) { return truthy(s.oc_seen) || truthy(s.oc_arrival_seen); },
       body: function (s) {
         var out = [
@@ -523,12 +523,55 @@
         if (truthy(s.oc_lakefront_seen)) out.push("The Lakefront is a row of pale stone villas with columns, lawns, boathouses and iron railings. The village fishermen share the single plank landing at the near end. Old mooring posts run on from it, under the first railing and across the lawn.");
         if (truthy(s.oc_market_seen)) out.push("Oatcroft Market is two rows of trestles at the lake end of the green. The front row, by the gateposts, sells the best cheese, butter and eggs to the villas. The back row sells grain, fish, firewood and everything else to the village. Prices for good food and wine climb in summer, when the villas are full.");
         if (truthy(s.oc_bh_seen)) out.push("The Blue Heron is the lakeside inn, the first house past the gateposts, run by [[honora_lisle|Honora Lisle]] in what was once her family's villa. It is always open. A room costs 8 copper bits a day in spring and autumn, 12 in summer for the attic, and 4 in winter, when most of the house is shut up.");
+        if (truthy(s.met_garrick)) out.push("The Upturned Skiff is the fishermen's alehouse, an old net store beside the smoking sheds with a holed skiff nailed over the door, run by [[garrick_tench|Garrick Tench]]. It opens at midday and closes before dawn. It sells ale and smoked fish, and there's a dice game from dusk. It has no beds.");
+        if (truthy(s.oc_us_asked_tables)) out.push("The villagers who work at the villas and the ones who fish sit at separate tables in the Skiff. They fought there two summers ago, and every summer more railings go up along the shore and leave less room for the boats.");
         if (truthy(s.oc_lf_asked_villas)) out.push("The largest villa is the Countess's summer house, and she holds the village directly. Families who want her favor take the houses beside it. They come in summer, some stay for the boar hunting in autumn, and the villas are shut up for the winter.");
         if (truthy(s.oc_lf_asked_shore)) out.push("The village once had four landings. Each new villa's papers said the shore went with the land.");
         if (truthy(s.oc_lf_asked_village)) out.push("Villagers who work in the villas earn well in summer and nothing in winter. The villas pay double for bread without asking, so double is what everyone pays.");
         return out;
       },
-      see: ["western_vale", "house_gault", "caldby", "millstow", "honora_lisle"]
+      see: ["western_vale", "house_gault", "caldby", "millstow", "honora_lisle", "garrick_tench", "tilda_oatcroft"]
+    },
+
+    {
+      id: "garrick_tench", category: "people", title: "Garrick Tench",
+      sub: "Landlord of the Upturned Skiff",
+      role: "Landlord, The Upturned Skiff (Oatcroft)",
+      tags: ["Oatcroft"],
+      aliases: ["Garrick", "Tench", "alehouse", "Upturned Skiff"],
+      link: ["Garrick Tench", "Garrick"],
+      unlock: "met_garrick",
+      body: function (s) {
+        var out = [
+          "The landlord of the [[oatcroft|Upturned Skiff]] in Oatcroft, a very large half-orc man of about forty with small, worried eyes, a soft face, and two fingers missing from his left hand. He is kind and answers questions honestly. He always warns people about the low beam inside his door a moment too late."
+        ];
+        if (truthy(s.oc_us_asked_boat)) out.push("He fished for eleven years, until a pleasure boat from one of the villas ran into his skiff and sank it. He lost the fingers in the same accident. The owner, a lord, sent him two silver marks for a boat worth about sixty. He and his wife sold his nets and opened the alehouse, with the sunk skiff over the door.");
+        if (truthy(s.oc_us_asked_villas)) out.push("A villa owner wants to buy the alehouse and knock it down for a boathouse. Garrick has refused, but the man keeps writing and offers more each time.");
+        if (truthy(s.oc_us_asked_winter)) out.push("Asked what people do for money in the winter, he said some of them go out at night. Then a fisherman turned round to look at him, and he wouldn't say any more.");
+        return out;
+      },
+      see: ["oatcroft"]
+    },
+
+    {
+      id: "tilda_oatcroft", category: "people", title: "Tilda",
+      sub: "Dickon's mother, of Oatcroft",
+      role: "Villager (Oatcroft)",
+      tags: ["Oatcroft"],
+      aliases: ["Tilda", "Dickon"],
+      link: ["Tilda"],
+      unlock: "met_tilda",
+      body: function (s) {
+        var out = [
+          "A thin, strong human woman of about forty-five who drinks at the fishermen's table in the [[oatcroft|Upturned Skiff]], with her hair tied up in a red cloth and small white scars on her knuckles. She is blunt and serious. Her son Dickon works in the kitchen of the Blue Heron.",
+          "Her father tied up his boat at the landing beside the Lisle house until [[honora_lisle|Honora Lisle's]] grandfather closed it off for a lawn. He had to sell the boat, and the family went hungry for two winters."
+        ];
+        if (s.oc_us_tilda_answer === "admitted") out.push("You told her that Honora admits what was done to them. She said it was the first time she'd heard of a Lisle admitting it.");
+        if (s.oc_us_tilda_answer === "posts") out.push("She says only the planks of the old landing rotted. The oak posts are still sound, and she doesn't think Honora knows.");
+        if (s.oc_us_tilda_answer === "ask") out.push("You told her to go and talk to Honora herself. She said she would think about it.");
+        return out;
+      },
+      see: ["oatcroft", "honora_lisle"]
     },
 
     {

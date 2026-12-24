@@ -125,6 +125,7 @@
     "dunmow/oatcroft/oatcroft_market": "oatcroft",   // the market is on the green
     "dunmow/oatcroft/lakefront": "oatcroft_lakefront",
     "dunmow/oatcroft/blue_heron": "oatcroft_blue_heron",
+    "dunmow/oatcroft/upturned_skiff": "generic_village_inn",
     "harwick/caldby/caldby": "caldby",
     "harwick/caldby/caldby_gathering_hall": "generic_village_gathering_hall",
     "harwick/caldby/caldby_market": "caldby_market",

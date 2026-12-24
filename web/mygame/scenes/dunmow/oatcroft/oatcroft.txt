@@ -5,7 +5,8 @@
 *comment   - lakefront.txt (The Lakefront: the villas and the last public landing)
 *comment   - oatcroft_market.txt (Oatcroft Market; trade hub oc_market)
 *comment   - blue_heron.txt (The Blue Heron, the lakeside inn; always open, the severe-weather shelter)
-*comment Still to build: the fishermen's alehouse and the village head's hall (notice board). The sidebar Town card (tools/gen_city_settlements.js) needs the hall first.
+*comment   - upturned_skiff.txt (The Upturned Skiff, the fishermen's alehouse; no beds)
+*comment Still to build: the village head's hall (notice board). The sidebar Town card (tools/gen_city_settlements.js) needs the hall first.
 *comment Backdrop: oatcroft (Wallpaper/Oatcroft_Day.png, _Night.png); ambience: "village".
 *comment ====================================================================================
 
@@ -26,6 +27,16 @@
 *gosub_scene calendar update_hub_condition
 *gosub oc_lakefront_hours
 *gosub oc_market_hours
+*gosub oc_alehouse_hours
+*return
+
+*comment The Upturned Skiff's hours: Midday through Night, in any weather.
+*label oc_alehouse_hours
+*set oc_ok_alehouse true
+*set oc_alehouse_closed_reason ""
+*if ((time_period = "Pre-Dawn") or (time_period = "Morning"))
+  *set oc_ok_alehouse false
+  *set oc_alehouse_closed_reason "shut until midday"
 *return
 
 *comment Oatcroft Market hours: Morning through Dusk, shut at night and while dangerous weather has emptied the green.
@@ -107,6 +118,13 @@
 You leave the trestles and walk back across the green to the well.
 *goto oc_menu
 
+*comment The Upturned Skiff stands behind the cottages, on the village side of the gateposts, so walking back from it has its own line.
+*label oc_us_return
+*gosub oc_enter
+*gosub oc_header
+You walk back between the cottages to the village green.
+*goto oc_menu
+
 *comment Places return here without repeating the full village description.
 *label oc_return
 *gosub oc_enter
@@ -132,6 +150,12 @@ You leave the trestles and walk back across the green to the well.
       *goto_scene dunmow/oatcroft/lakefront oc_lf_closed
   # [b]The Blue Heron[/b]: the lakeside inn, first house past the gateposts. [~5 min]
     *goto_scene dunmow/oatcroft/blue_heron oc_bh
+  *if (oc_ok_alehouse)
+    # [b]The Upturned Skiff[/b]: the fishermen's alehouse, by the smoking sheds. [~5 min]
+      *goto_scene dunmow/oatcroft/upturned_skiff oc_us
+  *else
+    # [b]The Upturned Skiff[/b] (${oc_alehouse_closed_reason}).
+      *goto_scene dunmow/oatcroft/upturned_skiff oc_us_closed
   *if (oc_ok_market)
     # [b]Oatcroft Market[/b]: two rows of trestles by the gateposts. [~5 min]
       *goto_scene dunmow/oatcroft/oatcroft_market oc_market

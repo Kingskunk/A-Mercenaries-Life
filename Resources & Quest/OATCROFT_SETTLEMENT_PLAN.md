@@ -23,7 +23,7 @@ A grain and fishing village of 600 on the southwestern shore of Azure Lake, held
 | Hub | Built | `oatcroft.txt` |
 | The Lakefront | Built | `lakefront.txt`: full text for each season, a walk along the villas once a season, the unnamed net-mender, fishing |
 | The Blue Heron (lakeside inn) | Built | `blue_heron.txt`, from the approved draft `drafts/blue_heron.md`: Honora Lisle, full text for each season, room 8/12/8/4 copper (spring to winter), always open and the severe-weather shelter, reached from both the hub and the lakefront. Its cellar has a lake door for the smuggling quest |
-| Fishermen's alehouse | To build | Cheap ale, dice and gossip, open all year. No beds (designer, 2026-12-23): the inn is the only place to sleep |
+| The Upturned Skiff (fishermen's alehouse) | Built | `upturned_skiff.txt`, from the approved draft `drafts/upturned_skiff.md`: Garrick Tench, ale 1 copper, smoked fish 2 (3 in summer), dice from dusk, open Midday through Night in any weather. No beds (designer, 2026-12-23): the inn is the only place to sleep. Tilda, Dickon's mother, talks once Honora has told the player about the old landing, and `oc_us_tilda_answer` remembers the reply for a later quest to rebuild it. Garrick's winter answer is a smuggling hint and starts nothing. Uses the shared village inn picture |
 | Village head's hall | To build | Notice board, complaints about the shore |
 | Market | Built | `oatcroft_market.txt`: a front row for the villas and a back row for the village. Ten goods the villas buy are dear in summer and back to normal in winter (the `guests` numbers in `tools/market_defs.json`); bread stays a little dear |
 
