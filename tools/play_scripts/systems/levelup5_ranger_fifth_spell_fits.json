@@ -1,0 +1,37 @@
+{
+  "scene": "choicescript_stats",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "label": "codex_levelup_do",
+  "preset": "Scout Company Ranger",
+  "_why": "The ranger's fifth spell (2026-12-24): Hunter's Mark and three picks filled the old four slots, so the level 5 pick was lost. It must land in slot 5.",
+  "stats": {
+    "character_level": 4,
+    "level_up_from": 4,
+    "feats_taken": 1,
+    "spell_picks_taken": 3,
+    "ranger_spell": "hunters_mark",
+    "ranger_spell_2": "alarm",
+    "ranger_spell_3": "cure_wounds",
+    "ranger_spell_4": "detect_magic"
+  },
+  "steps": [
+    {
+      "pick": "Jump"
+    }
+  ],
+  "watch": [
+    "ranger_spell_5",
+    "held_jump",
+    "spell_picks_taken"
+  ],
+  "expect": {
+    "vars": {
+      "ranger_spell_5": "jump",
+      "held_jump": true,
+      "spell_picks_taken": 4
+    }
+  }
+}

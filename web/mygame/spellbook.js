@@ -12,6 +12,10 @@
  * STATE: which level tab is showing and which spell is being read, in module scope. They are deliberately NOT in the save: a book
  * left open at Cantrips is not a fact about the character. The panel is rebuilt from the live stats every time it opens.
  *
+ * LEARN MODE (2026-12-24): while the page is a spell pick (a level-up's, or the dossier's owed picks), the book opens on the spells that page offers, and Learn
+ * presses that page's own option. The options are read off the page, never worked out here, so what may be learned stays ChoiceScript's to say, and with the book
+ * closed the page's buttons still do the job. See learnPage.
+ *
  * PREPARATION is not built. When it is, the left page keeps the known list and the right page becomes the prepared set; the rule
  * layer belongs in ChoiceScript (a prepared_<id> flag family beside held_ and known_), not here. See tools/spell_book.json.
  */
@@ -96,8 +100,29 @@
     return out;
   }
 
+  // THE SPELL PICK ON THE PAGE, or null: { form, spells, later }. Each spell is one of the page's own options ("Name. Pitch. [Hint]", tools/gen_spell_book.js format B),
+  // and later is its "[Not yet]" when it has one. Only the newest form counts: while ChoiceScript fades a page out, the old one is still in the document.
+  function learnPage() {
+    var s = statsNow();
+    if (!s.scene || s.scene.name !== "character_progression") return null;
+    var forms = document.querySelectorAll("#main form"), form = forms[forms.length - 1];
+    if (!form) return null;
+    var labels = form.querySelectorAll(".choice label"), out = [], later = null;
+    for (var i = 0; i < labels.length; i++) {
+      var radio = labels[i].querySelector("input[type=radio]"), text = (labels[i].textContent || "").replace(/\s+/g, " ").trim();
+      if (!radio) return null;
+      if (text === "[Not yet]") { later = radio; continue; }
+      var meta = (window.SPELL_DATA || []).filter(function (sp) { return sp.level > 0 && text.indexOf(sp.name + ". ") === 0; })[0];
+      if (!meta) return null;                               // some other choice (a cantrip, a skill): the page keeps it
+      out.push({ id: meta.id, meta: meta, desc: "", source: "learn", radio: radio, pitch: text.slice(meta.name.length + 2).replace(" [Spell: " + meta.name + "]", "") });
+    }
+    if (!out.length) return null;
+    out.sort(function (a, b) { return a.meta.name < b.meta.name ? -1 : 1; });
+    return { form: form, spells: out, later: later };
+  }
+
   // The button and the B key are offered only to a character who has some magic, so a fighter never meets an empty book.
-  SB.available = function () { return known().length > 0; };
+  SB.available = function () { return known().length > 0 || !!learnPage(); };
 
   function art(id, cls) {
     var uri = window.SPELL_ICONS && window.SPELL_ICONS[id];
@@ -200,12 +225,14 @@
 
   function render() {
     if (!dlg) return;
-    var s = statsNow(), all = known();
+    var s = statsNow(), learn = learnPage(), learning = !!learn && mode === "learn", all = learning ? learn.spells : known();
     var byLevel = {}, i;
     tabLevels().forEach(function (l) { byLevel[l] = all.filter(function (sp) { return sp.meta.level === l; }); });
     // A tab that has nothing is dimmed, never hidden: the row keeps one shape, so it does not reflow as spells are learned.
-    if (!byLevel[tab].length) {
+    if (!byLevel[tab] || !byLevel[tab].length) {
       var lv = tabLevels();
+      // Learning opens on the strongest spells in reach; reading, on the first page with anything on it.
+      if (learning) lv.reverse();
       for (i = 0; i < lv.length; i++) if (byLevel[lv[i]].length) { tab = lv[i]; break; }
     }
     var shown = byLevel[tab] || [];
@@ -233,7 +260,8 @@
              "</button>";
     }).join("");
     // The loose leaves sit under the written spells, on the left page: slips you carry, which you could write in.
-    var leaves = looseLeaves();
+    // Not while a pick is on the page: a spell copied in then would leave the page offering it.
+    var leaves = learn ? [] : looseLeaves();
     var leafHtml = "";
     if (leaves.length) {
       leafHtml = "<div class=\"sb-leaves\"><h4 class=\"sb-leafhead\">Loose leaves</h4>" +
@@ -257,7 +285,7 @@
     // THE CARRIED PAGE: one box per spell that may be carried today, which is what prepared_max means, so the limit is seen rather than
     // explained. A spell is dragged from the facing page into a box, or clicked; a carried one is clicked to put it back.
     var right;
-    if (mode === "carry" && prepares()) {
+    if (mode === "carry" && prepares() && !learn) {
       var max = carryMax(), held = all.filter(carriable), carried = held.filter(function (sp) { return sp.prepared; });
       var boxes = "", bi;
       for (bi = 0; bi < max; bi++) {
@@ -292,7 +320,10 @@
       // "Thaumaturgy -- small, innate parlor tricks..." loses its capital when the name comes off, so the sentence gets one back.
       if (body) body = body.charAt(0).toUpperCase() + body.slice(1);
       var castLabel = CASTABLE_OUT_OF_COMBAT[pick.id], castBtn = "";
-      if (castLabel) {
+      if (learning) {
+        castBtn = "<div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-learn=\"" + esc(pick.id) + "\"" + (pressed ? " disabled" : "") + ">Learn " + esc(pick.meta.name) + "</button>" +
+                  (learn.later ? "<button type=\"button\" class=\"sb-later\" data-later=\"1\"" + (pressed ? " disabled" : "") + ">Not yet</button>" : "") + "</div>";
+      } else if (castLabel && !learn) {
         var can = canOpenDossier();
         castBtn = "<button type=\"button\" class=\"sb-cast\" data-cast=\"" + esc(castLabel) + "\"" + (can ? "" : " disabled") + ">" +
                   (can ? "Cast…" : (truthy(s.combat_engaged) ? "Not from here, in a fight" : "Close the dossier to cast")) + "</button>";
@@ -321,11 +352,12 @@
       right = "<div class=\"sb-read" + (pick.source === "item" ? " sb-readClipped" : "") + "\">" + art(pick.id, "sb-art") +
                 "<h3>" + esc(pick.meta.name) + "</h3>" +
                 "<div class=\"sb-meta\">" + esc(levelWord(pick.meta.level)) + (pick.meta.schools ? " · " + esc(pick.meta.schools) : "") + "</div>" +
+                (pick.pitch ? "<div class=\"sb-pitch\">" + esc(pick.pitch) + "</div>" : "") +
                 (block ? "<dl class=\"sb-facts\">" + block + "</dl>" : "") +
                 "<div class=\"sb-body\">" + esc(prose) + "</div>" + origin + castBtn +
               "</div>";
     }
-    if (all.length && truthy(s.spells_blocked)) {
+    if (all.length && !learning && truthy(s.spells_blocked)) {
       right += "<div class=\"sb-note sb-blocked\">" + esc(String(s.spells_blocked_why || "")) + " Scrolls and what an item grants still work.</div>";
     }
 
@@ -337,10 +369,10 @@
     var owner = String(s.name || "").trim();
     var leftFoot = "<div class=\"sb-foot\"><span class=\"sb-runhead\">" +
                      esc(owner ? owner + "'s book" : "A book of workings") + "</span>" +
-                     "<span class=\"sb-folio\">" + all.length + (all.length === 1 ? " working" : " workings") + "</span></div>";
+                     "<span class=\"sb-folio\">" + all.length + (learning ? " to choose from" : all.length === 1 ? " working" : " workings") + "</span></div>";
     // The folio line says where you are on whichever page the right leaf is showing: an entry within a level, or the carried set.
     var place = pick ? (shown.indexOf(pick) + 1) : 0;
-    var carryMode = (mode === "carry" && prepares());
+    var carryMode = (mode === "carry" && prepares() && !learn);
     var footHead = carryMode ? "Carried today" : levelWord(tab);
     var footFolio = carryMode
       ? (all.filter(function (sp) { return carriable(sp) && sp.prepared; }).length + " of " + carryMax())
@@ -350,7 +382,13 @@
                     "</div><div class=\"sb-seal\" aria-hidden=\"true\"></div>";
 
     // The ribbon only appears for a class that prepares; for everyone else the right page is always the reading.
-    var ribbon = prepares()
+    // While a pick is on the page it turns between the spells on offer and the ones already in the book.
+    var ribbon = learn
+      ? "<div class=\"sb-ribbon\">" +
+          "<button type=\"button\" class=\"sb-rib\" data-mode=\"learn\" aria-pressed=\"" + learning + "\">New spells (" + learn.spells.length + ")</button>" +
+          "<button type=\"button\" class=\"sb-rib\" data-mode=\"read\" aria-pressed=\"" + !learning + "\">In your book (" + known().length + ")</button>" +
+        "</div>"
+      : prepares()
       ? "<div class=\"sb-ribbon\">" +
           "<button type=\"button\" class=\"sb-rib\" data-mode=\"read\" aria-pressed=\"" + (mode !== "carry") + "\">The entry</button>" +
           "<button type=\"button\" class=\"sb-rib\" data-mode=\"carry\" aria-pressed=\"" + (mode === "carry") + "\">Carried (" +
@@ -362,14 +400,19 @@
       else right += "<div class=\"sb-toast\">" + esc(toast) + "</div>";
     }
 
+    // The list stays where it was scrolled to while its own page is redrawn (a click on a row low down must not jump it back to the top).
+    var listKey = (learning ? "learn" : "own") + tab, oldSheet = dlg.querySelector(".sb-page.left .sb-sheet");
+    var keepTop = oldSheet && dlg.getAttribute("data-list") === listKey ? oldSheet.scrollTop : 0;
+    dlg.setAttribute("data-list", listKey);
     dlg.innerHTML =
-      "<div class=\"sb-head\"><h2>Spellbook</h2><span class=\"sb-who\">" + esc(who) + "</span>" +
+      "<div class=\"sb-head\"><h2>" + (learning ? "Learn a spell" : "Spellbook") + "</h2><span class=\"sb-who\">" + esc(who) + "</span>" +
         "<span class=\"sb-spacer\"></span><button type=\"button\" class=\"sb-close\" data-close=\"1\" title=\"Close (Esc)\">×</button></div>" +
       "<div class=\"sb-board\"><div class=\"sb-book\">" +
         "<div class=\"sb-page left\"><div class=\"sb-sheet\">" + left + "</div>" + leftFoot + "</div>" +
         "<div class=\"sb-page right\"><div class=\"sb-sheet\">" + ribbon + right + "</div>" + rightFoot + "</div>" +
         "<div class=\"sb-tabs\">" + tabs + "</div>" +
       "</div></div>";
+    if (keepTop) dlg.querySelector(".sb-page.left .sb-sheet").scrollTop = keepTop;
   }
 
   /* ------------------------------------------------------------------ the panel */
@@ -381,17 +424,19 @@
     // Delegated, because render() replaces everything inside on every click.
     dlg.addEventListener("click", function (ev) {
       var el = ev.target && ev.target.closest
-        ? ev.target.closest("[data-tab],[data-spell],[data-cast],[data-close],[data-mode],[data-carry],[data-uncarry],[data-copy]") : null;
+        ? ev.target.closest("[data-tab],[data-spell],[data-cast],[data-close],[data-mode],[data-carry],[data-uncarry],[data-copy],[data-learn],[data-later]") : null;
       if (!el) return;
       if (el.getAttribute("data-close")) { close(); return; }
       if (el.hasAttribute("data-tab")) { tab = Number(el.getAttribute("data-tab")); picked = null; render(); return; }
+      if (el.hasAttribute("data-learn")) { pressOption(el.getAttribute("data-learn")); return; }
+      if (el.hasAttribute("data-later")) { pressOption(null); return; }
       if (el.hasAttribute("data-mode")) { mode = el.getAttribute("data-mode"); toast = ""; render(); return; }
       if (el.hasAttribute("data-copy")) { copyLeaf(el.getAttribute("data-copy")); return; }
       if (el.hasAttribute("data-carry")) { setCarried(el.getAttribute("data-carry"), true); return; }
       if (el.hasAttribute("data-uncarry")) { setCarried(el.getAttribute("data-uncarry"), false); return; }
       if (el.hasAttribute("data-spell")) {
         // While the carried page is open a click on the book carries that spell, which is the no-drag way to do it.
-        if (mode === "carry" && prepares()) { setCarried(el.getAttribute("data-spell"), true); return; }
+        if (mode === "carry" && prepares() && !learnPage()) { setCarried(el.getAttribute("data-spell"), true); return; }
         picked = el.getAttribute("data-spell"); render(); return;
       }
       if (el.hasAttribute("data-cast")) {
@@ -434,7 +479,7 @@
   function open() {
     if (!SB.available()) return;
     if (!dlg) build();
-    mode = "read";
+    if (learnPage()) { mode = "learn"; tab = -1; } else mode = "read";
     toast = "";
     render();
     if (!dlg.showModal) { window.alert("This browser is too old to show the spellbook."); return; }
@@ -443,8 +488,44 @@
   function close() { if (dlg && dlg.open) dlg.close(); }
   function toggle() { if (dlg && dlg.open) close(); else open(); }
 
+  // LEARNING: press the page's own option for this spell (null: its "[Not yet]"), exactly as a click on it and Next would. The page then turns behind the open book,
+  // and followPage puts the next pick in front of the player, or closes the book when there is none.
+  var pressed = null, pressedGone = 0, offered = null;
+  function pressOption(id) {
+    var page = learnPage();
+    if (!page || pressed) return;
+    var hit = id === null ? null : page.spells.filter(function (sp) { return sp.id === id; })[0];
+    var radio = id === null ? page.later : hit && hit.radio;
+    if (!radio || radio.disabled || typeof page.form.onsubmit !== "function") return;
+    pressed = page.form;
+    pressedGone = 0;
+    render();
+    radio.checked = true;
+    page.form.onsubmit();
+  }
+  // Opens the book once for each new pick page. Closing it leaves the page's own buttons, and B or the rail opens it again.
+  function followPage() {
+    var page = learnPage();
+    if (page && page.form !== pressed) {
+      pressed = null;
+      if (offered === page.form) return;
+      if (dlg && dlg.open) { offered = page.form; mode = "learn"; picked = null; render(); return; }
+      if (document.querySelector("dialog[open]")) return;
+      offered = page.form;
+      open();
+      return;
+    }
+    if (!pressed || page) return;
+    // The page has turned to something else. Between two pages there is a moment with no form at all, so it has to stay that way before the book closes.
+    if (++pressedGone < 4) return;
+    pressed = null;
+    close();
+  }
+  window.setInterval(followPage, 250);
+
   SB.open = open; SB.close = close; SB.toggle = toggle;
-  SB.known = known;              // the browser probes read this
+  SB.known = known;              // the browser probes read these
+  SB.learnPage = learnPage;
 
   // B opens the book, the way L opens the lorebook. It never steals a keystroke from text entry, another open panel, or a fight.
   document.addEventListener("keydown", function (ev) {

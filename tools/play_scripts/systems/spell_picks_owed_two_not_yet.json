@@ -1,0 +1,38 @@
+{
+  "scene": "choicescript_stats",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "label": "codex_spell_picks",
+  "preset": "Cadre Battle-Abjurer",
+  "_why": "Owed spell picks (2026-12-24): two owed, one taken, then Not yet: the other stays owed.",
+  "stats": {
+    "character_level": 2,
+    "spell_picks_taken": 0
+  },
+  "steps": [
+    {
+      "pick": "Grease"
+    },
+    {
+      "pick": "[Not yet]"
+    }
+  ],
+  "watch": [
+    "held_grease",
+    "spell_picks_taken",
+    "spell_picks_left"
+  ],
+  "expect": {
+    "text": [
+      "2 more spells are yours to learn.",
+      "One more spell is yours to learn."
+    ],
+    "vars": {
+      "held_grease": true,
+      "spell_picks_taken": 1,
+      "spell_picks_left": 1
+    }
+  }
+}

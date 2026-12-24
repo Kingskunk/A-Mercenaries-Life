@@ -295,10 +295,10 @@
   // Run: node tools/gen_spell_book.js      Never edit inside the block.
   // GEN:BEGIN spell_book_js_slots
   var BOOK_SLOTS = [
-    "wizard_spell", "wizard_spell_2", "wizard_spell_3", "wizard_spell_4", "wizard_spell_5", "wizard_spell_6", "wizard_spell_7", "wizard_spell_8", "wizard_spell_9", "wizard_spell_10", "wizard_spell_11", "wizard_spell_12",
-    "warlock_spell", "warlock_spell_2", "warlock_spell_3", "warlock_spell_4", "warlock_spell_5", "warlock_spell_6",
-    "bard_spell", "bard_spell_2", "bard_spell_3", "bard_spell_4", "bard_spell_5", "bard_spell_6", "bard_spell_7", "bard_spell_8",
-    "ranger_spell", "ranger_spell_2", "ranger_spell_3", "ranger_spell_4"
+    "wizard_spell", "wizard_spell_2", "wizard_spell_3", "wizard_spell_4", "wizard_spell_5", "wizard_spell_6", "wizard_spell_7", "wizard_spell_8", "wizard_spell_9", "wizard_spell_10", "wizard_spell_11", "wizard_spell_12", "wizard_spell_13", "wizard_spell_14", "wizard_spell_15", "wizard_spell_16", "wizard_spell_17", "wizard_spell_18", "wizard_spell_19", "wizard_spell_20", "wizard_spell_21", "wizard_spell_22", "wizard_spell_23", "wizard_spell_24", "wizard_spell_25", "wizard_spell_26", "wizard_spell_27", "wizard_spell_28", "wizard_spell_29", "wizard_spell_30", "wizard_spell_31", "wizard_spell_32",
+    "warlock_spell", "warlock_spell_2", "warlock_spell_3", "warlock_spell_4", "warlock_spell_5", "warlock_spell_6", "warlock_spell_7", "warlock_spell_8", "warlock_spell_9", "warlock_spell_10",
+    "bard_spell", "bard_spell_2", "bard_spell_3", "bard_spell_4", "bard_spell_5", "bard_spell_6", "bard_spell_7", "bard_spell_8", "bard_spell_9", "bard_spell_10", "bard_spell_11", "bard_spell_12", "bard_spell_13", "bard_spell_14", "bard_spell_15",
+    "ranger_spell", "ranger_spell_2", "ranger_spell_3", "ranger_spell_4", "ranger_spell_5", "ranger_spell_6", "ranger_spell_7", "ranger_spell_8", "ranger_spell_9"
   ];
   // GEN:END spell_book_js_slots
 
