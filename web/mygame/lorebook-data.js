@@ -1416,7 +1416,7 @@
         tags: ["Empire", "Magic"], aliases: ["nobility", "noble magic", "imperial blood", "bloodline", "casters"],
         body: [
           "Across [[caldren|Caldren]], every noble house carries magic in its blood. The [[meridian_empire|Meridian Empire]] lasted long enough for imperial blood to marry down into lesser lines again and again. Those branch families split off and became the lords, houses, and local rulers of every territory.",
-          "This inherited gift is ordinary magic, distinct from the [[first_dynasty|First Dynasty]]'s Voice, which drew on a separate power and died with the last emperor who could speak it. Common folk can still learn magic through study, craft, or pact, though noble houses treat the gift as a birthright.",
+          "This inherited gift is the same magic that any bard, wizard or other spellcaster uses. Most nobles can manage a cantrip or two, and those who train can go much further. It has nothing to do with the [[first_dynasty|First Dynasty]]'s Voice, which drew on a separate power and died with the last emperor who could speak it. Common folk can still learn magic through study, craft, or pact, though noble houses treat the gift as a birthright.",
           "Nowhere is that pride stronger than in [[meridian|Meridian]]. Its old houses guarded their pedigrees closely and treat those outside the nobility as lesser, pointing to the magic in their blood as proof that birth sets them apart."
         ],
         see: ["meridian_empire", "first_dynasty", "meridian", "caldren"]
