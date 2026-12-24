@@ -24,17 +24,17 @@ const OUT = path.join(ROOT, "web", "mygame", "action-icons.js");
 const checkOnly = process.argv.includes("--check");
 
 const MAP = {
-  // The standard actions.
-  dash: "Action/Dash_Icon.webp",
-  disengage: "Action/Disengage_Icon.webp",
+  // The standard actions. The "_Steel_" ones are the library's plain white line art in Dodge's steel-blue glow (tools/make_steel_icons.py, 2026-12-24).
+  dash: "Action/Dash_Steel_Icon.webp",
+  disengage: "Action/Disengage_Steel_Icon.webp",
   dodge: "Passive_feature/Uncanny_Dodge_Icon.webp",       // no plain Dodge art in the library; a figure slipping a blow reads right
-  hide: "Action/Hide_Icon.webp",
+  hide: "Action/Hide_Steel_Icon.webp",
   intimidate: "Action/Intimidating_Presence_Icon.webp",   // the morale action (combat.txt MORALE)
-  shove: "Action/Shove_Icon.webp",
-  help: "Action/Help_Unfaded_Icon.webp",   // Help: <ally> (combat.txt, 2026-11-24): one button, each ally in its fly-out; a reaching hand, the user's pick
+  shove: "Action/Shove_Steel_Icon.webp",
+  help: "Action/Help_Steel_Icon.webp",   // Help: <ally> (combat.txt, 2026-11-24): one button, each ally in its fly-out; a reaching hand, the user's pick
   break_free: "Spell/Freedom_of_Movement_Unfaded_Icon.webp",   // the restrained player's Break Free (2026-11-24): a boot breaking loose, the user's pick
   put_out_the_flames: "Action/Self_Immolation_Icon.webp",   // the burning player's action (combat.txt, 2026-11-23); a figure wreathed in flame, the user's pick
-  throw: "Action/Throw_Icon.webp",   // the one Throw button on the bar; its fly-out shows each item in its own art (below)
+  throw: "Action/Throw_Steel_Icon.webp",   // the one Throw button on the bar; its fly-out shows each item in its own art (below)
   // Each thrown item's own art, keyed throw_<slug of its title>: battlehud.js variantArt reads "Throw: Grease Flask" as throw_grease_flask.
   // Hex's six abilities (battlehud.js variantArt: "Hex: Strength" reads hex_strength, or reapply_hex_strength while the curse waits to move).
   hex_strength: "Spell/Hex_Strength_Icon.webp",
