@@ -552,6 +552,7 @@
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bc" ? "generic_village_pasture" : undefined; }, // Barleycross's working-horse rail stands at the common pasture
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "mw" ? "village_stable_yard" : undefined; }, // Port Valen's dealer works from the Middle Ward yard
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bm" ? "remount_yard" : undefined; }, // Broadmead's Countess's Remount Yard
+    function (s) { return s.sceneName === "stable_yard" && s.current_district === "oatcroft" ? "oatcroft_stable" : undefined; }, // the stalls at the Blue Heron, which has its own picture (the map tile finds it by name)
     function (s) { return s.sceneName === "stable_yard" ? (Number(s.horse_rate) === 1 ? "village_stable_yard" : "generic_town_stable") : undefined; }, // shared interactive stable stall view matches village vs town stable backdrop
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_stable" ? overworldStable(s) : undefined; }, // overworld stabling matches the settlement's stable automatically
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_home_stable" ? (s.ow_pos === "fv" ? "pellam_farm" : "7_lantern_lane") : undefined; }, // stalling or collecting a mount at the player's own home
@@ -576,6 +577,7 @@
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_room" ? "generic_town_inn_room" : undefined; }, // a bedroom at the Blue Heron
+    function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_yard" ? "oatcroft_stable" : undefined; }, // the Blue Heron's old coach house and stable yard
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_room" ? "generic_coaching_inn_room" : undefined; }, // a room at the Grey Ram
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_bath" ? "middle_ward_bathhouse" : undefined; }, // the Grey Ram's bath house (Port Valen's Conduit Baths picture)
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_yard" ? "generic_town_stable" : undefined; }, // the Grey Ram's cobbled yard

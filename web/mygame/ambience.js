@@ -126,7 +126,7 @@
     langston_bandit_camp: "forest", langston_dryads_clearing: "forest",
     rois_grove: "forest", rois_grove_shelter: "quiet_dwelling",
     generic_camp_tent_interior: "tent", village_shrine: "village_room",
-    forrest_village_stable: "village_stable_yard",
+    forrest_village_stable: "village_stable_yard", oatcroft_stable: "village_stable_yard",
     whitefold_cut_road_collapse: "highland", whitefold_fleecefold: "fleecefold",
     longshade_forest: "forest", woodroad: "open_road", forest: "forest",
     longshade_watchtower: "forest", longshade_barks_glade: "forest", longshade_root_hollow: "forest", longshade_trampled_clearing: "forest",
