@@ -45,6 +45,7 @@
     es: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Esthorpe: its notice rack is in the Gathering Hall (harwick/esthorpe/esthorpe_gathering_hall.txt eth_gh_board)
     ad: { place: "the Reeve's Hall", setting: "village", region: "marches" },     // Addercombe: its notice rack is in the Reeve's Hall (harwick/addercombe/reeves_hall.txt adc_rh_board)
     cb: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Caldby: its notice rack is in the Gathering Hall (harwick/caldby/caldby_gathering_hall.txt cb_gh_board)
+    oc: { place: "the Village Head's Hall", setting: "village", region: "marches" },   // Oatcroft (2026-12-24): its notice board is in the Village Head's Hall (dunmow/oatcroft/oatcroft_hall.txt oc_hl_board)
     hk: { place: "Harwick Hall", setting: "town", region: "marches" },   // Harwick (2026-12-18): its Contract Board is in Harwick Hall (harwick/harwick/harwick_hall.txt hk_hall_board); town count [1, 3]
     ht: { place: "Hartwell Hall", setting: "town", region: "marches" }   // Hartwell: its Contract Board is in Hartwell Hall (hartwell/hartwell/hartwell_hall.txt ht_hall_board); town count [1, 3]
   };

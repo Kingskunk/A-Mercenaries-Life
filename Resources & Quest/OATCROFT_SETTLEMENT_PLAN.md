@@ -24,10 +24,10 @@ A grain and fishing village of 600 on the southwestern shore of Azure Lake, held
 | The Lakefront | Built | `lakefront.txt`: full text for each season, a walk along the villas once a season, the unnamed net-mender, fishing |
 | The Blue Heron (lakeside inn) | Built | `blue_heron.txt`, from the approved draft `drafts/blue_heron.md`: Honora Lisle, full text for each season, room 8/12/8/4 copper (spring to winter), always open and the severe-weather shelter, reached from both the hub and the lakefront. Its cellar has a lake door for the smuggling quest |
 | The Upturned Skiff (fishermen's alehouse) | Built | `upturned_skiff.txt`, from the approved draft `drafts/upturned_skiff.md`: Garrick Tench, ale 1 copper, smoked fish 2 (3 in summer), dice from dusk, open Midday through Night in any weather. No beds (designer, 2026-12-23): the inn is the only place to sleep. Tilda, Dickon's mother, talks once Honora has told the player about the old landing, and `oc_us_tilda_answer` remembers the reply for a later quest to rebuild it. Garrick's winter answer is a smuggling hint and starts nothing. Uses the shared village inn picture |
-| Village head's hall | To build | Notice board, complaints about the shore |
+| The Village Head's Hall | Built | `oatcroft_hall.txt`, from the approved draft `drafts/oatcroft_hall.md`: Marta Berrin, a complaint settled on the first visit, nine measuring ropes, a line for each season, and the notice board (`oc`). Open Morning through Afternoon, shut on the rest day and in dangerous weather. No quest starts here. Uses the shared gathering hall picture |
 | Market | Built | `oatcroft_market.txt`: a front row for the villas and a back row for the village. Ten goods the villas buy are dear in summer and back to normal in winter (the `guests` numbers in `tools/market_defs.json`); bread stays a little dear |
 
-Seasonal changes in the last three are a few lines each. The sidebar Town card (`tools/gen_city_settlements.js`) needs the hall's notice board and the inn. The inn is built, so it is registered with the hall.
+Seasonal changes in the last three are a few lines each. The sidebar Town card (`tools/gen_city_settlements.js`) lists the hall's notice board, the inn and the way out.
 
 ## The main story, built last
 

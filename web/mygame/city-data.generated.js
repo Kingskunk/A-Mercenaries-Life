@@ -1273,6 +1273,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "oatcroft": {
+  "name": "Oatcroft",
+  "keys": [
+   "oc_menu:oc_hl",
+   "oc_hl_menu:oc_hl_board",
+   "oc_menu:oc_bh",
+   "oc_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "met_marta",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "oc_menu:oc_hl",
+     "oc_hl_menu:oc_hl_board"
+    ],
+    "stepMin": [
+     5,
+     5
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Blue Heron",
+    "seen": "oc_bh_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Blue Heron.",
+    "steps": [
+     "oc_menu:oc_bh"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Oatcroft",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Oatcroft.",
+    "steps": [
+     "oc_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "harwick": {
   "name": "Harwick",
   "keys": [

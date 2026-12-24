@@ -513,7 +513,7 @@
       id: "oatcroft", category: "places", title: "Oatcroft",
       sub: "A grain and fishing village with a row of noble summer villas on Azure Lake",
       tags: ["Oatcroft", "Western Vale"],
-      aliases: ["Oatcroft", "The Lakefront", "villas", "Blue Heron", "inn", "Upturned Skiff", "alehouse"],
+      aliases: ["Oatcroft", "The Lakefront", "villas", "Blue Heron", "inn", "Upturned Skiff", "alehouse", "Village Head's Hall", "notice board"],
       link: ["Oatcroft", "The Blue Heron", "the Blue Heron", "The Upturned Skiff", "the Upturned Skiff"],
       unlock: function (s) { return truthy(s.oc_seen) || truthy(s.oc_arrival_seen); },
       body: function (s) {
@@ -524,13 +524,34 @@
         if (truthy(s.oc_market_seen)) out.push("Oatcroft Market is two rows of trestles at the lake end of the green. The front row, by the gateposts, sells the best cheese, butter and eggs to the villas. The back row sells grain, fish, firewood and everything else to the village. Prices for good food and wine climb in summer, when the villas are full.");
         if (truthy(s.oc_bh_seen)) out.push("The Blue Heron is the lakeside inn, the first house past the gateposts, run by [[honora_lisle|Honora Lisle]] in what was once her family's villa. It is always open. A room costs 8 copper bits a day in spring and autumn, 12 in summer for the attic, and 4 in winter, when most of the house is shut up.");
         if (truthy(s.met_garrick)) out.push("The Upturned Skiff is the fishermen's alehouse, an old net store beside the smoking sheds with a holed skiff nailed over the door, run by [[garrick_tench|Garrick Tench]]. It opens at midday and closes before dawn. It sells ale and smoked fish, and there's a dice game from dusk. It has no beds.");
+        if (truthy(s.met_marta)) out.push("The village head's hall is the biggest building on the green. [[marta_berrin|Marta Berrin]] hears complaints there from the village and the villas, and the notice board hangs on the back wall. It is open from morning until late afternoon, except on the rest day and in dangerous weather.");
+        if (truthy(s.oc_hl_asked_ropes)) out.push("Nine knotted ropes hang in the hall, one for each year the shore has been measured, with a knot for every ten yards where the village can still bring in a boat. The village has lost ninety yards since the first.");
         if (truthy(s.oc_us_asked_tables)) out.push("The villagers who work at the villas and the ones who fish sit at separate tables in the Skiff. They fought there two summers ago, and every summer more railings go up along the shore and leave less room for the boats.");
         if (truthy(s.oc_lf_asked_villas)) out.push("The largest villa is the Countess's summer house, and she holds the village directly. Families who want her favor take the houses beside it. They come in summer, some stay for the boar hunting in autumn, and the villas are shut up for the winter.");
         if (truthy(s.oc_lf_asked_shore)) out.push("The village once had four landings. Each new villa's papers said the shore went with the land.");
         if (truthy(s.oc_lf_asked_village)) out.push("Villagers who work in the villas earn well in summer and nothing in winter. The villas pay double for bread without asking, so double is what everyone pays.");
         return out;
       },
-      see: ["western_vale", "house_gault", "caldby", "millstow", "honora_lisle", "garrick_tench", "tilda_oatcroft"]
+      see: ["western_vale", "house_gault", "caldby", "millstow", "honora_lisle", "garrick_tench", "tilda_oatcroft", "marta_berrin"]
+    },
+
+    {
+      id: "marta_berrin", category: "people", title: "Marta Berrin",
+      sub: "Village head of Oatcroft",
+      role: "Village head (Oatcroft)",
+      tags: ["Oatcroft"],
+      aliases: ["Marta", "Berrin", "village head"],
+      link: ["Marta Berrin"],
+      unlock: "met_marta",
+      body: function (s) {
+        var out = [
+          "The village head of [[oatcroft|Oatcroft]], a short, solid dwarf woman of about sixty with a thick grey braid. She is patient and speaks slowly, and she lets people finish before she answers. On your first visit she made a fisherman pay for the paint he'd scraped off a villa's railing, and then told the villa's man in writing that the railing was four yards too long."
+        ];
+        if (truthy(s.oc_hl_asked_countess)) out.push("Every spring she writes to the Countess about the shore and sends her measurements. A secretary always answers, in the same words, that the Countess is considering it.");
+        if (truthy(s.oc_hl_asked_chisel)) out.push("She is a stonecutter. She came to Oatcroft thirty years ago to make the two gateposts at the top of the drive, met her husband and stayed. The villas later paid her by the yard to cut the stone under three of their railings, and she told the village so before they chose her.");
+        return out;
+      },
+      see: ["oatcroft", "house_gault"]
     },
 
     {

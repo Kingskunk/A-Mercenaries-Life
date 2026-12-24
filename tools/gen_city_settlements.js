@@ -148,6 +148,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Caldby", steps: [S("cb_menu", "ow_here", "harwick/caldby/caldby.txt")], done: "You take the road out of Caldby." }
     }
   },
+  // Oatcroft (2026-12-24): the Notice Board is in the Village Head's Hall, the inn is The Blue Heron, and the way out is the road out of the village. The board counts as seen once the player has met Marta, because the first visit opens on a scene.
+  oatcroft: {
+    name: "Oatcroft", start: "oatcroft", startScene: "dunmow/oatcroft/oatcroft", hubFile: "dunmow/oatcroft/oatcroft.txt", hubLabels: ["oatcroft", "oc_menu", "oc_return"],
+    files: ["dunmow/oatcroft/blue_heron.txt", "dunmow/oatcroft/oatcroft_hall.txt", "dunmow/oatcroft/oatcroft_market.txt", "dunmow/oatcroft/upturned_skiff.txt", "dunmow/oatcroft/lakefront.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "met_marta", steps: [S("oc_menu", "oc_hl", "dunmow/oatcroft/oatcroft.txt"), S("oc_hl_menu", "oc_hl_board", "dunmow/oatcroft/oatcroft_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The Blue Heron", seen: "oc_bh_seen", steps: [S("oc_menu", "oc_bh", "dunmow/oatcroft/oatcroft.txt")], done: "You are at the Blue Heron." },
+      leave: { name: "Leave Oatcroft", steps: [S("oc_menu", "ow_here", "dunmow/oatcroft/oatcroft.txt")], done: "You take the road out of Oatcroft." }
+    }
+  },
   // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.
   harwick: {
     name: "Harwick", start: "harwick", startScene: "harwick/harwick/harwick", hubFile: "harwick/harwick/harwick.txt", hubLabels: ["harwick", "hk_menu", "hk_return"],

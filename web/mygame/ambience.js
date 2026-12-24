@@ -580,7 +580,8 @@
     "hartwell/millstow/millstow_gathering_hall": "ml_ok_hall",
     "harwick/esthorpe/esthorpe_gathering_hall": "eth_ok_hall",
     "harwick/addercombe/reeves_hall": "adc_ok_hall",
-    "harwick/caldby/caldby_gathering_hall": "cb_ok_hall"
+    "harwick/caldby/caldby_gathering_hall": "cb_ok_hall",
+    "dunmow/oatcroft/oatcroft_hall": "oc_ok_hall"
   };
   var concourse = { accents: ["steps", "bench", "papers"] };
   var publicGallery = { accents: ["papers", "bench"] };

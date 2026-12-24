@@ -77,7 +77,7 @@
 *line_break
 *if (cr_origin = "lg")
   [i]Patron: Langston Hall, under the mayor's counterseal. Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Open to: contractors registered with House Gault at Listed rank or above. Apply: this frame.[/i]
-*elseif ((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "es"))
+*elseif ((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or ((cr_origin = "es") or (cr_origin = "oc")))
   [i]Patron: the Village Head's Hall, under the village head's countersign. Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Credit: every fifth delivery counts as one House Gault job. Apply: this frame.[/i]
 *else
   [i]Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Apply: this frame.[/i]
@@ -164,7 +164,7 @@ You reach for the posting and stop. Three parcels is what the satchel and the Ha
 [b]◈ THE COURIER POSTING[/b]
 *line_break
 *script stats.cr_need_text = window.Insignia.needText(stats.cr_gov);
-*if ((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "es"))
+*if ((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or ((cr_origin = "es") or (cr_origin = "oc")))
   *set cr_need_text "You reach for the posting. The village head's countersign marks it as House Gault's work. This posting requires a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered."
 ${cr_need_text}
 *return
@@ -226,6 +226,8 @@ ${cr_need_text}
   *goto_scene harwick/addercombe/reeves_hall adc_rh_front
 *if (cr_origin = "cb")
   *goto_scene harwick/caldby/caldby_gathering_hall cb_gh_front
+*if (cr_origin = "oc")
+  *goto_scene dunmow/oatcroft/oatcroft_hall oc_hl_front
 *if (cr_origin = "ht")
   *goto_scene hartwell/hartwell/hartwell_hall ht_hall_front
 *if (cr_origin = "hk")
