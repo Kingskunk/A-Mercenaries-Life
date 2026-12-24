@@ -397,6 +397,12 @@
   *set mastery_slots 5
 *comment FEATS (2026-12-08, PHB'24; feats.txt): one feat at level 4. Later feat levels (8, 12, 16, 19; the Fighter also 6 and 14, the Rogue 10) wait for
 *comment the level cap (the designer, 2026-12-08) and are one *if each here.
+*comment Expertise the player chooses: two skills for a Bard, one for a Wizard (Scholar), from level 2. A Rogue's and a Ranger's are set at creation (class_select.txt).
+*set expertise_slots 0
+*if ((character_class = "bard") and (character_level >= 2))
+  *set expertise_slots 2
+*if ((character_class = "wizard") and (character_level >= 2))
+  *set expertise_slots 1
 *set feats_due 0
 *if (character_level >= 4)
   *set feats_due 1
@@ -3732,263 +3738,12 @@ Two more workings come to you from long hours reading the wild.
   *set fs_desc "Impose Disadvantage on an attack against a nearby ally when you're wielding a shield."
 *return
 
-*comment BARD LEVEL 2: Expertise in two skills the Bard is already proficient in (5e: Performance and Persuasion are the usual picks). One *choice per pick; the second leaves out the
-*comment first, and a Bard with nothing left to pick is offered a way past instead of an empty menu. Each pick is a plain *set, so a refresh of the page changes nothing.
+*comment BARD LEVEL 2: Expertise in two skills the Bard is already proficient in, chosen in the Training Manual (feats.txt expertise_learn_now).
 *label level_up_bard_2
 *line_break
 [b][⭐ New: A Fifth Verse][/b] Your repertoire widens by one more working, five in all.
 
-[b][⭐ New: Expertise][/b] You choose two skills you already know well and sharpen them until your proficiency counts double. Choose the first.
-
-*label level_up_bard_2_menu
-*temp lbe_n 0
-*if (skill_acrobatics)
-  *set lbe_n + 1
-*if (skill_animal_handling)
-  *set lbe_n + 1
-*if (skill_arcana)
-  *set lbe_n + 1
-*if (skill_athletics)
-  *set lbe_n + 1
-*if (skill_deception)
-  *set lbe_n + 1
-*if (skill_history)
-  *set lbe_n + 1
-*if (skill_insight)
-  *set lbe_n + 1
-*if (skill_intimidation)
-  *set lbe_n + 1
-*if (skill_investigation)
-  *set lbe_n + 1
-*if (skill_medicine)
-  *set lbe_n + 1
-*if (skill_nature)
-  *set lbe_n + 1
-*if (skill_perception)
-  *set lbe_n + 1
-*if (skill_performance)
-  *set lbe_n + 1
-*if (skill_persuasion)
-  *set lbe_n + 1
-*if (skill_religion)
-  *set lbe_n + 1
-*if (skill_sleight_of_hand)
-  *set lbe_n + 1
-*if (skill_stealth)
-  *set lbe_n + 1
-*if (skill_survival)
-  *set lbe_n + 1
-*choice
-  *if (skill_acrobatics)
-    # Acrobatics. Double your proficiency bonus on Acrobatics.@{show_stat_hints  [Expertise: Acrobatics]|}
-      *set expertise_1 "Acrobatics"
-      *goto level_up_bard_2_second
-  *if (skill_animal_handling)
-    # Animal Handling. Double your proficiency bonus on Animal Handling.@{show_stat_hints  [Expertise: Animal Handling]|}
-      *set expertise_1 "Animal Handling"
-      *goto level_up_bard_2_second
-  *if (skill_arcana)
-    # Arcana. Double your proficiency bonus on Arcana.@{show_stat_hints  [Expertise: Arcana]|}
-      *set expertise_1 "Arcana"
-      *goto level_up_bard_2_second
-  *if (skill_athletics)
-    # Athletics. Double your proficiency bonus on Athletics.@{show_stat_hints  [Expertise: Athletics]|}
-      *set expertise_1 "Athletics"
-      *goto level_up_bard_2_second
-  *if (skill_deception)
-    # Deception. Double your proficiency bonus on Deception.@{show_stat_hints  [Expertise: Deception]|}
-      *set expertise_1 "Deception"
-      *goto level_up_bard_2_second
-  *if (skill_history)
-    # History. Double your proficiency bonus on History.@{show_stat_hints  [Expertise: History]|}
-      *set expertise_1 "History"
-      *goto level_up_bard_2_second
-  *if (skill_insight)
-    # Insight. Double your proficiency bonus on Insight.@{show_stat_hints  [Expertise: Insight]|}
-      *set expertise_1 "Insight"
-      *goto level_up_bard_2_second
-  *if (skill_intimidation)
-    # Intimidation. Double your proficiency bonus on Intimidation.@{show_stat_hints  [Expertise: Intimidation]|}
-      *set expertise_1 "Intimidation"
-      *goto level_up_bard_2_second
-  *if (skill_investigation)
-    # Investigation. Double your proficiency bonus on Investigation.@{show_stat_hints  [Expertise: Investigation]|}
-      *set expertise_1 "Investigation"
-      *goto level_up_bard_2_second
-  *if (skill_medicine)
-    # Medicine. Double your proficiency bonus on Medicine.@{show_stat_hints  [Expertise: Medicine]|}
-      *set expertise_1 "Medicine"
-      *goto level_up_bard_2_second
-  *if (skill_nature)
-    # Nature. Double your proficiency bonus on Nature.@{show_stat_hints  [Expertise: Nature]|}
-      *set expertise_1 "Nature"
-      *goto level_up_bard_2_second
-  *if (skill_perception)
-    # Perception. Double your proficiency bonus on Perception.@{show_stat_hints  [Expertise: Perception]|}
-      *set expertise_1 "Perception"
-      *goto level_up_bard_2_second
-  *if (skill_performance)
-    # Performance. Double your proficiency bonus on Performance.@{show_stat_hints  [Expertise: Performance]|}
-      *set expertise_1 "Performance"
-      *goto level_up_bard_2_second
-  *if (skill_persuasion)
-    # Persuasion. Double your proficiency bonus on Persuasion.@{show_stat_hints  [Expertise: Persuasion]|}
-      *set expertise_1 "Persuasion"
-      *goto level_up_bard_2_second
-  *if (skill_religion)
-    # Religion. Double your proficiency bonus on Religion.@{show_stat_hints  [Expertise: Religion]|}
-      *set expertise_1 "Religion"
-      *goto level_up_bard_2_second
-  *if (skill_sleight_of_hand)
-    # Sleight of Hand. Double your proficiency bonus on Sleight of Hand.@{show_stat_hints  [Expertise: Sleight of Hand]|}
-      *set expertise_1 "Sleight of Hand"
-      *goto level_up_bard_2_second
-  *if (skill_stealth)
-    # Stealth. Double your proficiency bonus on Stealth.@{show_stat_hints  [Expertise: Stealth]|}
-      *set expertise_1 "Stealth"
-      *goto level_up_bard_2_second
-  *if (skill_survival)
-    # Survival. Double your proficiency bonus on Survival.@{show_stat_hints  [Expertise: Survival]|}
-      *set expertise_1 "Survival"
-      *goto level_up_bard_2_second
-  *if (lbe_n = 0)
-    # You have no skill left to sharpen.
-      *set expertise_1 "none"
-      *set expertise_2 "none"
-      *goto level_up_bard_2_spell
-  *if (level_choice_resume)
-    # [Not yet]
-      *return
-
-*label level_up_bard_2_second
-*gosub refresh_known_spells
-*if (level_choice_resume)
-  *goto level_choice_next
-And a second.
-
-*label level_up_bard_2_second_menu
-*temp lbe_m 0
-*if ((skill_acrobatics) and (not(expertise_1 = "Acrobatics")))
-  *set lbe_m + 1
-*if ((skill_animal_handling) and (not(expertise_1 = "Animal Handling")))
-  *set lbe_m + 1
-*if ((skill_arcana) and (not(expertise_1 = "Arcana")))
-  *set lbe_m + 1
-*if ((skill_athletics) and (not(expertise_1 = "Athletics")))
-  *set lbe_m + 1
-*if ((skill_deception) and (not(expertise_1 = "Deception")))
-  *set lbe_m + 1
-*if ((skill_history) and (not(expertise_1 = "History")))
-  *set lbe_m + 1
-*if ((skill_insight) and (not(expertise_1 = "Insight")))
-  *set lbe_m + 1
-*if ((skill_intimidation) and (not(expertise_1 = "Intimidation")))
-  *set lbe_m + 1
-*if ((skill_investigation) and (not(expertise_1 = "Investigation")))
-  *set lbe_m + 1
-*if ((skill_medicine) and (not(expertise_1 = "Medicine")))
-  *set lbe_m + 1
-*if ((skill_nature) and (not(expertise_1 = "Nature")))
-  *set lbe_m + 1
-*if ((skill_perception) and (not(expertise_1 = "Perception")))
-  *set lbe_m + 1
-*if ((skill_performance) and (not(expertise_1 = "Performance")))
-  *set lbe_m + 1
-*if ((skill_persuasion) and (not(expertise_1 = "Persuasion")))
-  *set lbe_m + 1
-*if ((skill_religion) and (not(expertise_1 = "Religion")))
-  *set lbe_m + 1
-*if ((skill_sleight_of_hand) and (not(expertise_1 = "Sleight of Hand")))
-  *set lbe_m + 1
-*if ((skill_stealth) and (not(expertise_1 = "Stealth")))
-  *set lbe_m + 1
-*if ((skill_survival) and (not(expertise_1 = "Survival")))
-  *set lbe_m + 1
-*choice
-  *if ((skill_acrobatics) and (not(expertise_1 = "Acrobatics")))
-    # Acrobatics. Double your proficiency bonus on Acrobatics.@{show_stat_hints  [Expertise: Acrobatics]|}
-      *set expertise_2 "Acrobatics"
-      *goto level_up_bard_2_spell
-  *if ((skill_animal_handling) and (not(expertise_1 = "Animal Handling")))
-    # Animal Handling. Double your proficiency bonus on Animal Handling.@{show_stat_hints  [Expertise: Animal Handling]|}
-      *set expertise_2 "Animal Handling"
-      *goto level_up_bard_2_spell
-  *if ((skill_arcana) and (not(expertise_1 = "Arcana")))
-    # Arcana. Double your proficiency bonus on Arcana.@{show_stat_hints  [Expertise: Arcana]|}
-      *set expertise_2 "Arcana"
-      *goto level_up_bard_2_spell
-  *if ((skill_athletics) and (not(expertise_1 = "Athletics")))
-    # Athletics. Double your proficiency bonus on Athletics.@{show_stat_hints  [Expertise: Athletics]|}
-      *set expertise_2 "Athletics"
-      *goto level_up_bard_2_spell
-  *if ((skill_deception) and (not(expertise_1 = "Deception")))
-    # Deception. Double your proficiency bonus on Deception.@{show_stat_hints  [Expertise: Deception]|}
-      *set expertise_2 "Deception"
-      *goto level_up_bard_2_spell
-  *if ((skill_history) and (not(expertise_1 = "History")))
-    # History. Double your proficiency bonus on History.@{show_stat_hints  [Expertise: History]|}
-      *set expertise_2 "History"
-      *goto level_up_bard_2_spell
-  *if ((skill_insight) and (not(expertise_1 = "Insight")))
-    # Insight. Double your proficiency bonus on Insight.@{show_stat_hints  [Expertise: Insight]|}
-      *set expertise_2 "Insight"
-      *goto level_up_bard_2_spell
-  *if ((skill_intimidation) and (not(expertise_1 = "Intimidation")))
-    # Intimidation. Double your proficiency bonus on Intimidation.@{show_stat_hints  [Expertise: Intimidation]|}
-      *set expertise_2 "Intimidation"
-      *goto level_up_bard_2_spell
-  *if ((skill_investigation) and (not(expertise_1 = "Investigation")))
-    # Investigation. Double your proficiency bonus on Investigation.@{show_stat_hints  [Expertise: Investigation]|}
-      *set expertise_2 "Investigation"
-      *goto level_up_bard_2_spell
-  *if ((skill_medicine) and (not(expertise_1 = "Medicine")))
-    # Medicine. Double your proficiency bonus on Medicine.@{show_stat_hints  [Expertise: Medicine]|}
-      *set expertise_2 "Medicine"
-      *goto level_up_bard_2_spell
-  *if ((skill_nature) and (not(expertise_1 = "Nature")))
-    # Nature. Double your proficiency bonus on Nature.@{show_stat_hints  [Expertise: Nature]|}
-      *set expertise_2 "Nature"
-      *goto level_up_bard_2_spell
-  *if ((skill_perception) and (not(expertise_1 = "Perception")))
-    # Perception. Double your proficiency bonus on Perception.@{show_stat_hints  [Expertise: Perception]|}
-      *set expertise_2 "Perception"
-      *goto level_up_bard_2_spell
-  *if ((skill_performance) and (not(expertise_1 = "Performance")))
-    # Performance. Double your proficiency bonus on Performance.@{show_stat_hints  [Expertise: Performance]|}
-      *set expertise_2 "Performance"
-      *goto level_up_bard_2_spell
-  *if ((skill_persuasion) and (not(expertise_1 = "Persuasion")))
-    # Persuasion. Double your proficiency bonus on Persuasion.@{show_stat_hints  [Expertise: Persuasion]|}
-      *set expertise_2 "Persuasion"
-      *goto level_up_bard_2_spell
-  *if ((skill_religion) and (not(expertise_1 = "Religion")))
-    # Religion. Double your proficiency bonus on Religion.@{show_stat_hints  [Expertise: Religion]|}
-      *set expertise_2 "Religion"
-      *goto level_up_bard_2_spell
-  *if ((skill_sleight_of_hand) and (not(expertise_1 = "Sleight of Hand")))
-    # Sleight of Hand. Double your proficiency bonus on Sleight of Hand.@{show_stat_hints  [Expertise: Sleight of Hand]|}
-      *set expertise_2 "Sleight of Hand"
-      *goto level_up_bard_2_spell
-  *if ((skill_stealth) and (not(expertise_1 = "Stealth")))
-    # Stealth. Double your proficiency bonus on Stealth.@{show_stat_hints  [Expertise: Stealth]|}
-      *set expertise_2 "Stealth"
-      *goto level_up_bard_2_spell
-  *if ((skill_survival) and (not(expertise_1 = "Survival")))
-    # Survival. Double your proficiency bonus on Survival.@{show_stat_hints  [Expertise: Survival]|}
-      *set expertise_2 "Survival"
-      *goto level_up_bard_2_spell
-  *if (lbe_m = 0)
-    # That is all you can sharpen for now.
-      *set expertise_2 "none"
-      *goto level_up_bard_2_spell
-  *if (level_choice_resume)
-    # [Not yet]
-      *return
-
-*label level_up_bard_2_spell
-*gosub refresh_known_spells
-*if (level_choice_resume)
-  *goto level_choice_next
+[b][⭐ New: Expertise][/b] Two skills you already know well are ready to be sharpened until your proficiency counts double.
 
 *label level_up_bard_2_done
 *return
@@ -4005,66 +3760,13 @@ And a second.
 *label level_up_bard_3_done
 *return
 
-*comment WIZARD LEVEL 2: Scholar. Expertise in one of Arcana, History, Investigation, Medicine, Nature or Religion that the Wizard is already proficient in. A single *choice, each option a plain *set,
-*comment so a refresh of the page changes nothing; a Wizard proficient in none of the six is offered a way past instead of an empty menu.
+*comment WIZARD LEVEL 2: Scholar. Expertise in one of Arcana, History, Investigation, Medicine, Nature or Religion that the Wizard is already proficient in, chosen in the
+*comment Training Manual (feats.txt expertise_learn_now).
 *label level_up_wizard_2
 *line_break
 [b][⭐ New: Spellbook Additions][/b] Two more workings sit ready in your notes to enter into your spellbook.
 
-[b][⭐ New: Scholar][/b] Your studies led you into a second field, and you know it better than most who study it for a living. Choose one skill to sharpen until your proficiency counts double.
-
-*label level_up_wizard_2_menu
-*temp lws_n 0
-*if (skill_arcana)
-  *set lws_n + 1
-*if (skill_history)
-  *set lws_n + 1
-*if (skill_investigation)
-  *set lws_n + 1
-*if (skill_medicine)
-  *set lws_n + 1
-*if (skill_nature)
-  *set lws_n + 1
-*if (skill_religion)
-  *set lws_n + 1
-*choice
-  *if (skill_arcana)
-    # Arcana. Double your proficiency bonus on Arcana.@{show_stat_hints  [Expertise: Arcana]|}
-      *set expertise_1 "Arcana"
-      *goto level_up_wizard_2_spell
-  *if (skill_history)
-    # History. Double your proficiency bonus on History.@{show_stat_hints  [Expertise: History]|}
-      *set expertise_1 "History"
-      *goto level_up_wizard_2_spell
-  *if (skill_investigation)
-    # Investigation. Double your proficiency bonus on Investigation.@{show_stat_hints  [Expertise: Investigation]|}
-      *set expertise_1 "Investigation"
-      *goto level_up_wizard_2_spell
-  *if (skill_medicine)
-    # Medicine. Double your proficiency bonus on Medicine.@{show_stat_hints  [Expertise: Medicine]|}
-      *set expertise_1 "Medicine"
-      *goto level_up_wizard_2_spell
-  *if (skill_nature)
-    # Nature. Double your proficiency bonus on Nature.@{show_stat_hints  [Expertise: Nature]|}
-      *set expertise_1 "Nature"
-      *goto level_up_wizard_2_spell
-  *if (skill_religion)
-    # Religion. Double your proficiency bonus on Religion.@{show_stat_hints  [Expertise: Religion]|}
-      *set expertise_1 "Religion"
-      *goto level_up_wizard_2_spell
-  *if (lws_n = 0)
-    # You have no skill of that kind to sharpen.
-      *set expertise_1 "none"
-      *goto level_up_wizard_2_spell
-  *if (level_choice_resume)
-    # [Not yet]
-      *return
-
-*comment WIZARD LEVEL 2 SPELLS: after Scholar, two 1st-level spells into the spellbook.
-*label level_up_wizard_2_spell
-*gosub refresh_known_spells
-*if (level_choice_resume)
-  *goto level_choice_next
+[b][⭐ New: Scholar][/b] Your studies led you into a second field, and you know it better than most who study it for a living. One skill is ready to be sharpened until your proficiency counts double.
 
 *comment A level 2 Wizard holds six 1st-level spells in the spellbook (four from creation in class_select.txt plus these two), along with any copied from scrolls.
 *label level_up_wizard_2_done
@@ -4149,76 +3851,13 @@ And a second.
 *label level_up_ranger_5_done
 *return
 
-*comment LEVEL CHOICES STILL OWED (2026-12-24): the choices a level gave, other than the spellbook's picks (spells, cantrips, invocations) and feats, that were never made because the dossier was closed halfway through a level-up.
+*comment LEVEL CHOICES STILL OWED (2026-12-24): the choices a level gave, other than the spellbook's picks and what the Training Manual holds (feats, weapon masteries, Expertise), that were never made because the dossier was closed halfway through a level-up.
 *comment Nothing is counted: a choice is owed when the level that gives it is reached and what it fills is still empty, so a replay works out the same answer. Written latest level
 *comment first, so level_choice_id ends as the EARLIEST one owed. The next level cannot be taken while any is left (choicescript_stats.txt codex_levelup), so a later level's
-*comment picks never come before an earlier level's. A new level-up choice adds its line here, its route in level_choice_next, and a _menu label at its menu. A Fighter's or
-*comment Barbarian's empty mastery place is filled from the dossier's Weapon Mastery page instead.
+*comment picks never come before an earlier level's. A new level-up choice adds its line here, its route in level_choice_next, and a _menu label at its menu.
 *label level_choices_refresh
 *set level_choices_left 0
 *set level_choice_id "none"
-*comment Expertise is owed only while there is a trained skill to put it in.
-*if ((character_class = "bard") and (character_level >= 2))
-  *temp lcr_b 0
-  *if (skill_acrobatics)
-    *set lcr_b + 1
-  *if (skill_animal_handling)
-    *set lcr_b + 1
-  *if (skill_arcana)
-    *set lcr_b + 1
-  *if (skill_athletics)
-    *set lcr_b + 1
-  *if (skill_deception)
-    *set lcr_b + 1
-  *if (skill_history)
-    *set lcr_b + 1
-  *if (skill_insight)
-    *set lcr_b + 1
-  *if (skill_intimidation)
-    *set lcr_b + 1
-  *if (skill_investigation)
-    *set lcr_b + 1
-  *if (skill_medicine)
-    *set lcr_b + 1
-  *if (skill_nature)
-    *set lcr_b + 1
-  *if (skill_perception)
-    *set lcr_b + 1
-  *if (skill_performance)
-    *set lcr_b + 1
-  *if (skill_persuasion)
-    *set lcr_b + 1
-  *if (skill_religion)
-    *set lcr_b + 1
-  *if (skill_sleight_of_hand)
-    *set lcr_b + 1
-  *if (skill_stealth)
-    *set lcr_b + 1
-  *if (skill_survival)
-    *set lcr_b + 1
-  *if ((expertise_2 = "none") and (lcr_b > 1))
-    *set level_choices_left + 1
-    *set level_choice_id "bard_expertise_2"
-  *if ((expertise_1 = "none") and (lcr_b > 0))
-    *set level_choices_left + 1
-    *set level_choice_id "bard_expertise_1"
-*if ((character_class = "wizard") and (character_level >= 2))
-  *temp lcr_w 0
-  *if (skill_arcana)
-    *set lcr_w + 1
-  *if (skill_history)
-    *set lcr_w + 1
-  *if (skill_investigation)
-    *set lcr_w + 1
-  *if (skill_medicine)
-    *set lcr_w + 1
-  *if (skill_nature)
-    *set lcr_w + 1
-  *if (skill_religion)
-    *set lcr_w + 1
-  *if ((expertise_1 = "none") and (lcr_w > 0))
-    *set level_choices_left + 1
-    *set level_choice_id "wizard_expertise"
 *if ((character_class = "ranger") and (character_level >= 2))
   *if (fighting_style = "none")
     *set level_choices_left + 1
@@ -4242,15 +3881,6 @@ And a second.
 *line_break
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-*if (level_choice_id = "bard_expertise_1")
-  One of your skills is ready to be sharpened until your proficiency counts double. Choose it.
-  *goto level_up_bard_2_menu
-*if (level_choice_id = "bard_expertise_2")
-  One of your skills is ready to be sharpened until your proficiency counts double. Choose it.
-  *goto level_up_bard_2_second_menu
-*if (level_choice_id = "wizard_expertise")
-  One of your skills is ready to be sharpened until your proficiency counts double. Choose it.
-  *goto level_up_wizard_2_menu
 *if (level_choice_id = "style")
   Years on the trail have settled into a habit. Choose how you fight.
   *goto level_up_ranger_2_style_menu

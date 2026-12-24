@@ -21,13 +21,95 @@
 *set feat_can_martial wpc_ok
 *return
 
-*comment Asks the manual to open by itself, once for each level that gave a feat or a kind of weapon to master (manual.js reads manual_open and clears it). Called after
+*comment Asks the manual to open by itself, once for each level that gave a feat, a kind of weapon to master or Expertise (manual.js reads manual_open and clears it). Called after
 *comment character creation and by the dossier's first page. replay-ok: manual_level remembers the level it was last opened for, so a page seen again does not open it again.
 *label manual_call
 *gosub_scene weapon_mastery mastery_first_empty
-*if (((feats_taken < feats_due) or (mastery_pick_slot > 0)) and (manual_level < character_level))
+*gosub expertise_refresh
+*if (((feats_taken < feats_due) or ((mastery_pick_slot > 0) or (expertise_left > 0))) and (manual_level < character_level))
   *set manual_level character_level
   *set manual_open true
+*return
+
+*comment EXPERTISE (2026-12-24): a skill the character is trained in, whose proficiency then counts twice (dice_engine.txt roll_d20_check). It goes into expertise_1, then _2;
+*comment slots 3 and 4 belong to the Skill Expert feat. expertise_left is how many are owed: the empty slots, and no more than there are skills to put in them.
+*label expertise_refresh
+*set expertise_left 0
+*if ((expertise_slots > 0) and (expertise_1 = "none"))
+  *set expertise_left + 1
+*if ((expertise_slots > 1) and (expertise_2 = "none"))
+  *set expertise_left + 1
+*if (expertise_left < 1)
+  *return
+*set expertise_fit_count 0
+*gosub expertise_can "acrobatics"
+*gosub expertise_can "animal_handling"
+*gosub expertise_can "arcana"
+*gosub expertise_can "athletics"
+*gosub expertise_can "deception"
+*gosub expertise_can "history"
+*gosub expertise_can "insight"
+*gosub expertise_can "intimidation"
+*gosub expertise_can "investigation"
+*gosub expertise_can "medicine"
+*gosub expertise_can "nature"
+*gosub expertise_can "perception"
+*gosub expertise_can "performance"
+*gosub expertise_can "persuasion"
+*gosub expertise_can "religion"
+*gosub expertise_can "sleight_of_hand"
+*gosub expertise_can "stealth"
+*gosub expertise_can "survival"
+*if (expertise_fit_count < expertise_left)
+  *set expertise_left expertise_fit_count
+*return
+
+*comment Can this skill be given Expertise? expertise_fit, and one more in expertise_fit_count. Trained, with none yet; for a Wizard, one of Scholar's six.
+*label expertise_can
+*params exc_id
+*gosub feat_skill_state exc_id
+*set expertise_fit ((feat_skill_has) and (not(feat_skill_sharp)))
+*if ((expertise_fit) and (character_class = "wizard"))
+  *set expertise_fit false
+  *if (exc_id = "arcana")
+    *set expertise_fit true
+  *if (exc_id = "history")
+    *set expertise_fit true
+  *if (exc_id = "investigation")
+    *set expertise_fit true
+  *if (exc_id = "medicine")
+    *set expertise_fit true
+  *if (exc_id = "nature")
+    *set expertise_fit true
+  *if (exc_id = "religion")
+    *set expertise_fit true
+*if (expertise_fit)
+  *set expertise_fit_count + 1
+*return
+
+*comment EXPERTISE LEARN NOW: the manual sets expertise_target (a skill id). Every rule is checked here.
+*comment Output expertise_learn_result: "sharpened", "unknown", "known" (it has Expertise), "none_due", "barred" (not trained, or outside Scholar's six).
+*label expertise_learn_now
+*gosub expertise_refresh
+*gosub expertise_can expertise_target
+*set expertise_learn_result "barred"
+*if (feat_skill_name = "")
+  *set expertise_learn_result "unknown"
+  *return
+*if (feat_skill_sharp)
+  *set expertise_learn_result "known"
+  *return
+*if (expertise_left < 1)
+  *set expertise_learn_result "none_due"
+  *return
+*if (not(expertise_fit))
+  *return
+*if (expertise_1 = "none")
+  *set expertise_1 feat_skill_name
+*elseif (expertise_2 = "none")
+  *set expertise_2 feat_skill_name
+*set expertise_learn_result "sharpened"
+*gosub expertise_refresh
 *return
 
 *comment FEAT TAKE NOW: spends the feat a level gave. The manual sets feat_pick_id and what goes with it: feat_half_pick (the +1), feat_asi_first and feat_asi_pick

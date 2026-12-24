@@ -98,4 +98,26 @@ window.WEAPON_MASTERIES = {
     "text": "Vex. A hit that deals damage gives you advantage on your next attack at that foe, until the end of the next round."
   }
 };
+// What Expertise can go into.
+window.SKILL_DATA = [
+  {"id":"acrobatics","name":"Acrobatics","ability":"dex","pitch":"You land on your feet.","text":"Keeping your balance on wet stone or a narrow beam, tumbling out of trouble, slipping a grip."},
+  {"id":"animal_handling","name":"Animal Handling","ability":"wis","pitch":"Beasts settle under your hand.","text":"Calming a frightened horse, reading what an animal means to do, keeping a mount steady."},
+  {"id":"arcana","name":"Arcana","ability":"int","pitch":"You know magic when you see it.","text":"Naming a spell by its signs, reading runes and wards, working out what an enchanted thing is for."},
+  {"id":"athletics","name":"Athletics","ability":"str","pitch":"Your body does what you ask of it.","text":"Climbing, swimming, jumping, hauling, and holding on to someone who wants to get away."},
+  {"id":"deception","name":"Deception","ability":"cha","pitch":"You can lie with a straight face.","text":"Passing off a false name or a false story, and hiding what you really think."},
+  {"id":"history","name":"History","ability":"int","pitch":"You remember what came before.","text":"Old wars, old families, old laws, and how places came to be as they are."},
+  {"id":"insight","name":"Insight","ability":"wis","pitch":"You read people well.","text":"Telling a lie from the truth, and seeing what someone wants before they say it."},
+  {"id":"intimidation","name":"Intimidation","ability":"cha","pitch":"People give way to you.","text":"Threats, hard looks, and getting answers out of someone who would rather keep quiet."},
+  {"id":"investigation","name":"Investigation","ability":"int","pitch":"You find what others walk past.","text":"Searching a room, piecing together what happened there, spotting a false wall or a forged page."},
+  {"id":"medicine","name":"Medicine","ability":"wis","pitch":"You know what a body can take.","text":"Steadying the dying, naming a sickness, and telling how someone was hurt or killed."},
+  {"id":"nature","name":"Nature","ability":"int","pitch":"You know the land and what lives on it.","text":"Plants, beasts, weather and seasons, and which berries are safe to eat."},
+  {"id":"perception","name":"Perception","ability":"wis","pitch":"Little gets past you.","text":"Hearing a step behind the door, seeing a shape in the trees, smelling smoke before the fire shows."},
+  {"id":"performance","name":"Performance","ability":"cha","pitch":"A room turns to watch you.","text":"Music, song, stories and acting, for coin or for cover."},
+  {"id":"persuasion","name":"Persuasion","ability":"cha","pitch":"People like to say yes to you.","text":"Asking well, bargaining, and talking someone round with good manners and good reasons."},
+  {"id":"religion","name":"Religion","ability":"int","pitch":"You know the gods and those who serve them.","text":"Rites, prayers and holy signs, and the habits of temples and cults."},
+  {"id":"sleight_of_hand","name":"Sleight of Hand","ability":"dex","pitch":"Your fingers are quicker than their eyes.","text":"Picking a pocket, palming a coin, slipping something into a stranger's coat."},
+  {"id":"stealth","name":"Stealth","ability":"dex","pitch":"You pass unseen.","text":"Moving quietly, keeping to the shadows, and getting by a guard who is looking the other way."},
+  {"id":"survival","name":"Survival","ability":"wis","pitch":"You can live off the land.","text":"Following tracks, finding the way, making camp, and judging the weather to come."},
+  {"id":"thieves_tools","name":"Thieves' Tools","ability":"dex","tool":true,"pitch":"Locks open for you.","text":"Picking locks and disarming traps with a set of fine tools."}
+];
 window.FEAT_SPELL_NAMES = {"command":"Command","charm_person":"Charm Person","dissonant_whispers":"Dissonant Whispers","bane":"Bane","hex":"Hex","comprehend_languages":"Comprehend Languages","detect_magic":"Detect Magic","identify":"Identify","hunters_mark":"Hunter's Mark","speak_with_animals":"Speak with Animals","cause_fear":"Cause Fear","false_life":"False Life","ray_of_sickness":"Ray of Sickness","disguise_self":"Disguise Self"};

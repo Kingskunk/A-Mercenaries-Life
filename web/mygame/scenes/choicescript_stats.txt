@@ -534,6 +534,24 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *set spell_cast_toast "There is no such weapon."
 *finish
 
+*comment EXPERTISE (2026-12-24), the manual's third page: it sets expertise_target. expertise_learn_now (feats.txt) holds every rule.
+*label codex_expertise_now
+*set expertise_learn_result "fight"
+*if (combat_engaged)
+  *set spell_cast_toast "You cannot learn something new in the middle of a fight."
+  *finish
+*gosub_scene feats expertise_learn_now
+*set spell_cast_toast ""
+*if (expertise_learn_result = "known")
+  *set spell_cast_toast "That skill is as sharp as you can make it."
+*if (expertise_learn_result = "none_due")
+  *set spell_cast_toast "You have no skill to sharpen for now."
+*if (expertise_learn_result = "barred")
+  *set spell_cast_toast "That is still beyond you."
+*if (expertise_learn_result = "unknown")
+  *set spell_cast_toast "There is no such skill."
+*finish
+
 *label codex_prepare_now
 *if (combat_engaged)
   *set spell_cast_toast "There is no time to study in the middle of a fight."
@@ -860,6 +878,17 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   You still have a kind of weapon to master. Settle on it before you reach for more.
+  *page_break Back to the dossier…
+  *goto_scene choicescript_stats
+*comment And Expertise.
+*gosub_scene feats expertise_refresh
+*if (expertise_left > 0)
+  *set manual_open true
+  [b]LEVEL UP[/b]
+  *line_break
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  You still have a skill to sharpen. Settle on it before you reach for more.
   *page_break Back to the dossier…
   *goto_scene choicescript_stats
 *set level_up_from character_level

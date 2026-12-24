@@ -1,15 +1,16 @@
 /*
  * TRAINING MANUAL (2026-12-24) -- what a level lets the character choose that is not a spell, as an open book: the Spellbook's own pages and controls (spellbook.css),
- * opened from the rail or the G key. Two pages, on the tabs down its edge: FEATS, and ARMS, the kinds of weapon the character has mastered. Expertise can join them later.
+ * opened from the rail or the G key. Three pages, on the tabs down its edge: FEATS; ARMS, the kinds of weapon the character has mastered; and SKILLS, those with Expertise.
  *
- * WHAT IT READS: FEAT_DATA, WEAPON_KINDS, WEAPON_MASTERIES and FEAT_SPELL_NAMES (feat-data.js, generated from tools/feat_book.json and the gear catalog) against window.stats.
+ * WHAT IT READS: FEAT_DATA, WEAPON_KINDS, WEAPON_MASTERIES, SKILL_DATA and FEAT_SPELL_NAMES (feat-data.js, generated from tools/feat_book.json and the gear catalog) against window.stats.
  * feat_can_* says what the character is trained in (feats.txt feat_refresh). What is greyed out here is display only.
  *
- * WHAT IT WRITES: feat_pick_id and what is chosen with the feat, or mastery_target_kind and mastery_target_place; then it runs the dossier's one-shot codex_feat_now or
- * codex_mastery_now through window.GameQuietRun. feat_take_now (feats.txt) and mastery_learn_now (weapon_mastery.txt) check every rule again and make the change.
+ * WHAT IT WRITES: feat_pick_id and what is chosen with the feat, or mastery_target_kind and mastery_target_place, or expertise_target; then it runs the dossier's one-shot
+ * codex_feat_now, codex_mastery_now or codex_expertise_now through window.GameQuietRun. feat_take_now and expertise_learn_now (feats.txt) and mastery_learn_now
+ * (weapon_mastery.txt) check every rule again and make the change.
  *
- * A feat is owed while feats_taken < feats_due, a weapon while one of the mastery_slots places is empty. Either can be settled at any time outside a fight, and the next level
- * waits for both. ChoiceScript sets manual_open when a level gives one, and the manual opens by itself once for it, after the Spellbook if that has picks of its own.
+ * A feat is owed while feats_taken < feats_due, a weapon while one of the mastery_slots places is empty, and Expertise while one of the class's expertise_slots is.
+ * Each can be settled at any time outside a fight, and the next level waits for all of them. ChoiceScript sets manual_open when a level gives one, and the manual opens by itself once for it, after the Spellbook if that has picks of its own.
  * With every place full, one kind of weapon can be changed for another after each long rest (mastery_swap_ready).
  */
 (function () {
@@ -37,8 +38,17 @@
 
   function places() { return Math.min(5, Number(s().mastery_slots) || 0); }
   function owedArms() { var n = 0, i; if (fighting()) return 0; for (i = 1; i <= places(); i++) if (!s()["mastery_kind_" + i]) n++; return n; }
-  function owed() { return owedFeats() + owedArms(); }
+  function owed() { return owedFeats() + owedArms() + owedSkills(); }
   function hasFeats() { return owedFeats() > 0 || held().length > 0; }
+  // The pages this character has something on: [id, tab, owed].
+  function pages() {
+    return [["feats", "Feats", owedFeats(), hasFeats()], ["arms", "Arms", owedArms(), places() > 0], ["skills", "Skills", owedSkills(), openSlots() > 0 || sharpened().length > 0]].filter(function (p) { return p[3]; });
+  }
+  // The first page with something owed; failing that the one last read, if it is still there.
+  function firstPage() {
+    var all = pages(), due = all.filter(function (p) { return p[2]; })[0];
+    return due ? due[0] : all.some(function (p) { return p[0] === tab; }) ? tab : all.length ? all[0][0] : "feats";
+  }
 
   // What a feat still needs, in words; "" when it can be taken.
   function lacks(f) {
@@ -146,11 +156,12 @@
     return (c === "barbarian" && w.ranged) || (c === "rogue" && w.martial && !w.fineLight) ? "Weapon Master" : "";
   }
   function mastered() { var out = [], i, k; for (i = 1; i <= places(); i++) { k = kindOf(String(s()["mastery_kind_" + i] || "")); if (k) out.push({ place: i, kind: k }); } return out; }
-  function kindRow(w, note, barred) {
-    return "<button type=\"button\" class=\"sb-row" + (barred ? " tm-barred" : "") + "\" data-kind=\"" + esc(w.id) + "\" aria-pressed=\"" + (w.id === picked) + "\">" +
+  function row(attr, w, note, barred) {
+    return "<button type=\"button\" class=\"sb-row" + (barred ? " tm-barred" : "") + "\" data-" + attr + "=\"" + esc(w.id) + "\" aria-pressed=\"" + (w.id === picked) + "\">" +
       "<span class=\"sb-ini\" aria-hidden=\"true\">" + esc(initials(w.name)) + "</span><span class=\"sb-name\">" + esc(w.name) + "</span>" +
       "<span class=\"sb-leader\" aria-hidden=\"true\"></span><span class=\"sb-school\">" + esc(note) + "</span></button>";
   }
+  function kindRow(w, note, barred) { return row("kind", w, note, barred); }
   // The Arms page: { filters, left, right, tray, count, at }.
   function armsPage() {
     var due = owedArms(), mine = mastered(), on = Object.keys(window.WEAPON_MASTERIES || {}).filter(function (m) { return filters[m]; });
@@ -184,6 +195,48 @@
         (rest.length ? "<h4 class=\"sb-leafhead tm-leafhead\">Other weapons</h4><div class=\"sb-list\">" + open.map(function (x) { return kindRow(x, cap(x.mastery)); }).join("") +
           shut.map(function (x) { return kindRow(x, "needs " + weaponLacks(x), true); }).join("") + "</div>" : ""),
       right: right, tray: tray, count: all.length + " weapons", at: w ? (all.indexOf(w) + 1) + " of " + all.length : ""
+    };
+  }
+
+  /* ------------------------------------------------------------------ Expertise */
+
+  var SCHOLAR = ["arcana", "history", "investigation", "medicine", "nature", "religion"];
+  function skillOf(id) { return (window.SKILL_DATA || []).filter(function (k) { return k.id === id; })[0] || null; }
+  function trained(k) { return truthy(s()["skill_" + k.id]); }
+  function sharpened() { return (window.SKILL_DATA || []).filter(function (k) { return sharp(k.name); }); }
+  // A Wizard's Scholar covers six skills; a Bard's Expertise covers any (expertise_can).
+  function beyond(k) { return String(s().character_class) === "wizard" && SCHOLAR.indexOf(k.id) < 0; }
+  function openSlots() {
+    var st = s(), n = Math.min(2, Number(st.expertise_slots) || 0), free = 0, i, fit;
+    for (i = 1; i <= n; i++) if (String(st["expertise_" + i]) === "none") free++;
+    fit = free ? (window.SKILL_DATA || []).filter(function (k) { return trained(k) && !sharp(k.name) && !beyond(k); }).length : 0;
+    return Math.min(free, fit);
+  }
+  function owedSkills() { return fighting() ? 0 : openSlots(); }
+  // The same sum as the sidebar's Skills list (index.html skillsHtml).
+  function bonus(k, twice) {
+    var n = (Number(s()[k.ability + "_mod"]) || 0) + (Number(s().prof_bonus) || 0) * (twice ? 2 : 1);
+    return (n < 0 ? "−" : "+") + Math.abs(n);
+  }
+  function skillsPage() {
+    var due = owedSkills(), top = sharpened(), rest = (window.SKILL_DATA || []).filter(function (k) { return trained(k) && !sharp(k.name); });
+    var shutOut = function (k) { return due > 0 && beyond(k); }, open = rest.filter(function (k) { return !shutOut(k); }), shut = rest.filter(shutOut), all = top.concat(open, shut), k, right = "", tray = "";
+    if (picked && all.every(function (x) { return x.id !== picked; })) picked = null;
+    if (!picked && all.length) picked = (due && open.length ? open : all)[0].id;
+    k = all.filter(function (x) { return x.id === picked; })[0] || null;
+    if (k) {
+      right = "<div class=\"sb-read\"><h3>" + esc(k.name) + "</h3><div class=\"sb-meta\">" + esc(nameIn(SCORES, k.ability)) + " · " + bonus(k, sharp(k.name)) + "</div>" +
+        "<div class=\"sb-pitch\">" + esc(k.pitch) + "</div><div class=\"sb-body\">" + esc(k.text) + "</div>" +
+        (sharp(k.name) ? "<div class=\"sb-origin\">Your proficiency counts twice.</div>" : shutOut(k) ? "<div class=\"sb-origin\">Scholar covers Arcana, History, Investigation, Medicine, Nature and Religion.</div>" :
+          due ? "<div class=\"sb-origin\">" + bonus(k) + " becomes " + bonus(k, true) + ".</div>" : "") + "</div>";
+      if (due && !sharp(k.name) && !shutOut(k)) tray = "<div class=\"sb-tray\"><div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-sharpen=\"1\"" + (pending ? " disabled" : "") + ">Sharpen this skill</button></div></div>";
+    }
+    return {
+      left: "<h4 class=\"sb-leafhead tm-leafhead\">Sharpened <span class=\"tm-count\">" + top.length + " of " + (top.length + openSlots()) + "</span></h4>" +
+        (top.length ? "<div class=\"sb-list\">" + top.map(function (x) { return row("skill", x, bonus(x, true)); }).join("") + "</div>" : "") +
+        (rest.length ? "<h4 class=\"sb-leafhead tm-leafhead\">" + (top.length ? "Other skills" : "Your skills") + "</h4><div class=\"sb-list\">" + open.map(function (x) { return row("skill", x, bonus(x)); }).join("") +
+          shut.map(function (x) { return row("skill", x, "outside Scholar", true); }).join("") + "</div>" : ""),
+      right: right, tray: tray, count: all.length + (all.length === 1 ? " skill" : " skills"), at: k ? (all.indexOf(k) + 1) + " of " + all.length : ""
     };
   }
 
@@ -240,11 +293,12 @@
 
   function render() {
     if (!dlg) return;
-    if (tab === "arms" ? !places() : !hasFeats() && places()) tab = tab === "arms" ? "feats" : "arms";
-    var arms = tab === "arms", page = arms ? armsPage() : featsPage();
+    var all = pages(); if (all.length && all.every(function (p) { return p[0] !== tab; })) tab = firstPage();
+    var page = tab === "arms" ? armsPage() : tab === "skills" ? skillsPage() : featsPage();
     var foot = function (a, b) { return "<div class=\"sb-foot\"><span class=\"sb-runhead\">" + esc(a) + "</span><span class=\"sb-folio\">" + esc(b) + "</span></div>"; };
-    var owner = String(s().name || "").trim(), title = arms ? "Weapon Mastery" : "Feats", heading = arms ? (owedArms() ? "Master a weapon" : "") : (page.choosing ? "Take a feat" : "");
-    var tabs = !places() || !hasFeats() ? "" : "<div class=\"sb-tabs\">" + [["feats", "Feats", owedFeats()], ["arms", "Arms", owedArms()]].map(function (t) {
+    var owner = String(s().name || "").trim(), title = { feats: "Feats", arms: "Weapon Mastery", skills: "Expertise" }[tab];
+    var heading = tab === "arms" ? (owedArms() ? "Master a weapon" : "") : tab === "skills" ? (owedSkills() ? "Sharpen a skill" : "") : (page.choosing ? "Take a feat" : "");
+    var tabs = all.length < 2 ? "" : "<div class=\"sb-tabs\">" + all.map(function (t) {
       return "<button type=\"button\" class=\"sb-tab\" data-tab=\"" + t[0] + "\" aria-pressed=\"" + (t[0] === tab) + "\"><span class=\"sb-tabword\">" + t[1] + "</span>" + (t[2] ? "<b class=\"tm-due\">" + t[2] + "</b>" : "") + "</button>";
     }).join("") + "</div>";
 
@@ -294,13 +348,19 @@
     st.mastery_target_place = old ? old.place : 0;
     ask("codex_mastery_now", "mastery_learn_result", function () { return w.name + (old ? " mastered in place of " + old.kind.name : " mastered") + ". " + masteryOf(w).text; });
   }
+  function sharpen() {
+    var k = skillOf(picked), was;
+    if (!k || pending || !owedSkills() || !trained(k) || sharp(k.name) || beyond(k)) return;
+    s().expertise_target = k.id; was = bonus(k);
+    ask("codex_expertise_now", "expertise_learn_result", function () { return k.name + " sharpened: " + was + " becomes " + bonus(k, true) + "."; });
+  }
   // Runs a one-shot and reads its answer. Once nothing more is owed the manual shuts, and what was gained is said on the page behind; a change of weapon leaves it open.
   function ask(label, answer, gained) {
     var due = owed();
     if (!window.GameQuietRun) { toast = "Training needs the game page open."; render(); return; }
     pending = true; toast = ""; render();
     window.GameQuietRun(label, function (ok) {
-      var now = s(), got = String(now[answer]), done = ok && ["taken", "mastered", "changed"].indexOf(got) >= 0;
+      var now = s(), got = String(now[answer]), done = ok && ["taken", "mastered", "changed", "sharpened"].indexOf(got) >= 0;
       pending = false;
       toast = String(now.spell_cast_toast || "") || (done ? "" : "That did not finish. Try again.");
       now.spell_cast_toast = "";
@@ -308,7 +368,7 @@
       taken = true; plans = {}; swapFor = 0;
       if (dlg.open && (owed() > 0 || !due)) {
         toast = gained(now);
-        if (due) { picked = null; filters = {}; tab = owedFeats() ? "feats" : "arms"; }
+        if (due) { picked = null; filters = {}; tab = firstPage(); }
         render(); return;
       }
       picked = null;
@@ -333,15 +393,17 @@
     document.body.appendChild(dlg);
     // Delegated, because render() replaces everything inside on every click.
     dlg.addEventListener("click", function (ev) {
-      var el = ev.target && ev.target.closest ? ev.target.closest("[data-close],[data-tab],[data-filter],[data-feat],[data-kind],[data-chip],[data-swap],[data-take],[data-master],button[data-mode]") : null, at;
+      var el = ev.target && ev.target.closest ? ev.target.closest("[data-close],[data-tab],[data-filter],[data-feat],[data-kind],[data-skill],[data-chip],[data-swap],[data-take],[data-master],[data-sharpen],button[data-mode]") : null, at;
       if (!el || el.disabled) return;
       if (el.hasAttribute("data-close")) { close(); return; }
       if (el.hasAttribute("data-take")) { take(); return; }
       if (el.hasAttribute("data-master")) { master(); return; }
+      if (el.hasAttribute("data-sharpen")) { sharpen(); return; }
       if (pending) return;
       toast = "";
       if (el.hasAttribute("data-tab")) { tab = el.getAttribute("data-tab"); filters = {}; picked = null; render(); return; }
       if (el.hasAttribute("data-kind")) { picked = el.getAttribute("data-kind"); render(); return; }
+      if (el.hasAttribute("data-skill")) { picked = el.getAttribute("data-skill"); render(); return; }
       if (el.hasAttribute("data-swap")) { at = Number(el.getAttribute("data-swap")); swapFor = swapFor === at ? 0 : at; render(); return; }
       if (el.hasAttribute("data-filter")) { at = el.getAttribute("data-filter"); filters[at] = !filters[at]; render(); return; }
       if (el.hasAttribute("data-mode")) { mode = el.getAttribute("data-mode"); picked = null; render(); return; }
@@ -351,11 +413,11 @@
     });
     dlg.addEventListener("close", refreshBehind);
   }
-  function available() { return hasFeats() || places() > 0; }
+  function available() { return pages().length > 0; }
   function open() {
     if (!available()) return;
     if (!dlg) build();
-    if (!pending) { mode = "choose"; picked = null; filters = {}; toast = ""; plans = {}; swapFor = 0; tab = owedFeats() || !places() || (!owedArms() && tab === "feats" && hasFeats()) ? "feats" : "arms"; }
+    if (!pending) { mode = "choose"; picked = null; filters = {}; toast = ""; plans = {}; swapFor = 0; tab = firstPage(); }
     render();
     if (!dlg.showModal) { window.alert("This browser is too old to show the manual."); return; }
     if (!dlg.open) { dlg.showModal(); fitTray(); }

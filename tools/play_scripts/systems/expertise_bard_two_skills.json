@@ -1,0 +1,53 @@
+{
+  "scene": "choicescript_stats",
+  "label": "codex_abilities",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "preset": "Cadre Combat Skald",
+  "_why": "Expertise in the Training Manual (2026-12-24): a level 4 bard sharpens two skills. One already sharp, an untrained one, one that does not exist and a third are refused.",
+  "stats": {
+    "character_level": 4,
+    "skill_performance": true,
+    "skill_persuasion": true,
+    "skill_insight": true,
+    "skill_arcana": false
+  },
+  "steps": [
+    {
+      "sharpen": "arcana",
+      "result": "barred"
+    },
+    {
+      "sharpen": "juggling",
+      "result": "unknown"
+    },
+    {
+      "sharpen": "performance"
+    },
+    {
+      "sharpen": "performance",
+      "result": "known"
+    },
+    {
+      "sharpen": "persuasion"
+    },
+    {
+      "sharpen": "insight",
+      "result": "none_due"
+    }
+  ],
+  "watch": [
+    "expertise_left",
+    "expertise_slots"
+  ],
+  "expect": {
+    "vars": {
+      "expertise_1": "Performance",
+      "expertise_2": "Persuasion",
+      "expertise_slots": 2,
+      "expertise_left": 0
+    }
+  }
+}

@@ -1,14 +1,16 @@
 // probe_training_manual.js -- headless-Chrome check of the Training Manual (manual.js, 2026-12-24): level 4 gives a feat, the manual opens by itself once for it, and it is taken there
 // with everything it asks for. No scene test can see this: scripted_play never loads manual.js (its "feat" step runs the same one-shot without the panel).
-// Run (after `node compile.js`):  node tools/probe_training_manual.js [folder for screenshots] [fighter|wizard|create]     (CHROME=... if Chrome is not in the usual place)
+// Run (after `node compile.js`):  node tools/probe_training_manual.js [folder for screenshots] [fighter|wizard|bard|create]     (CHROME=... if Chrome is not in the usual place)
 // The fighter run: filters, feats out of reach, choices, the next level blocked, a fight, taking one. The wizard run: the Spellbook goes first, then a feat with skills and Expertise.
 // The fighter also masters a weapon at level 4 and changes one later. The create run: a new Fighter chooses the third kind of weapon.
-// The three runs are independent and can go side by side. It starts its own Chrome profile and stops only its own process.
+// The bard run: level 2 gives Expertise in two skills, chosen on the third page; a Wizard's six; the next level blocked.
+// The runs are independent; two or three can go side by side. It starts its own Chrome profile and stops only its own process.
 const { spawn, spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const ROOT = path.resolve(__dirname, "..").split(path.sep).join("/"), SHOTS = process.argv[2] || os.tmpdir(), CLS = process.argv[3] || "fighter";
 const CHROME = process.env.CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
-const PRESETS = { fighter: "Vanguard Line Fighter", wizard: "Cadre Force-Weaver", create: "Vanguard Line Fighter" };
+const PRESETS = { fighter: "Vanguard Line Fighter", wizard: "Cadre Force-Weaver", bard: "Cadre Combat Skald", create: "Vanguard Line Fighter" };
 if (!PRESETS[CLS]) { console.error("No such class: " + CLS); process.exit(1); }
+const FROM = CLS === "bard" ? 1 : 3;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const freePort = () => new Promise((y, n) => { const s = require("net").createServer(); s.on("error", n); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => y(p)); }); });
 let fails = 0;
@@ -16,11 +18,11 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
 
 (async () => {
   const port = await freePort();
-  const res = require("./scripted_play.js").play({ scene: "dev_hub", label: "dev_scene_select", preset: PRESETS[CLS], weather: "Clear", time: "Morning", day: "Ironday", stats: { character_level: 3, level_up_from: 3 }, steps: [] });
+  const res = require("./scripted_play.js").play({ scene: "dev_hub", label: "dev_scene_select", preset: PRESETS[CLS], weather: "Clear", time: "Morning", day: "Ironday", stats: { character_level: FROM, level_up_from: FROM }, steps: [] });
   if (res.error) throw new Error(res.error);
   const seed = {};
   Object.keys(res.s).forEach((k) => { const v = res.s[k]; if (v !== null && typeof v !== "object" && typeof v !== "function" && !/^(scene|sceneName|choice_user_restored|choice_page_start.*)$/.test(k)) seed[k] = v; });
-  seed.level_up_from = 3; seed.character_level = 3; seed.fighter_lore_pick = "history";   // no other choice left over
+  seed.level_up_from = FROM; seed.character_level = FROM; if (CLS === "wizard") { seed.skill_arcana = true; seed.expertise_1 = "Arcana"; } seed.fighter_lore_pick = "history";   // no other choice left over
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--no-first-run", "--window-size=1500,1000", "--remote-debugging-port=" + port,
     "--user-data-dir=" + path.join(os.tmpdir(), "cs-manual-" + CLS + "-" + Date.now()), "file:///" + ROOT + "/play_game.html"], { stdio: "ignore" });
   try {
@@ -45,6 +47,8 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     const rail = () => ev("(function(){var b=document.querySelector('[data-open=manual]');return !!b&&!b.hidden})()");
     const backToGame = async () => { await ev("if(" + OPEN + ")TrainingManual.close();returnFromStats();1"); await sleep(1800); };
     const levelTo = async (lvl) => {
+      // The page being left counts as pressed: one with only a page break would otherwise look ready while the old options are still there.
+      await ev("[].forEach.call(document.querySelectorAll('#main form,#main button'),function(e){e.setAttribute('data-done','1')});1");
       await ev("stats.level_up_from=" + (lvl - 1) + ";1"); await dossier("codex_levelup_do"); await until("Number(stats.character_level)===" + lvl); await sleep(900);
       const HOME = "document.getElementById('main').innerText.indexOf('MERCENARY RECORD')>=0";
       // A page is ready when the old one has faded out and nothing on it has been pressed yet. A page break has a button and no form.
@@ -84,7 +88,38 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     }
     await ev("(function(){clearScreen(function(){var s=window.stats,q=" + JSON.stringify(seed) + ";Object.keys(q).forEach(function(k){s[k]=q[k]});delete s.choice_page_start_scene;delete s.choice_page_start_line;delete s.choice_page_start_indent;var c=new Scene('dev_hub',s,nav,{});c.targetLabel={label:'dev_scene_select',origin:'url',originLine:0};c.execute()});return 1})()");
     await sleep(2000); await ev("stats.scene.refreshSavedProgress();1");
-    if (CLS === "wizard") check("level 3 has nothing in it: no button, and G does nothing", !(await rail()) && !(await ev(OPEN)) && (await key("g")) === 1 && !(await ev(OPEN)));
+    if (CLS === "bard") {
+      const SKILL_ROWS = "[].map.call(" + BOOK + ".querySelectorAll('.sb-row'),function(r){return r.getAttribute('data-skill')})", COUNT = BOOK + ".querySelector('.tm-count').textContent", num = (t) => Number(String(t).replace("−", "-"));
+      const sk = (k) => ev("(" + BOOK + ".querySelector('[data-skill=\"" + k + "\"] .sb-school')||{}).textContent");
+      check("level 1 has nothing in it: no button, and G does nothing", !(await rail()) && !(await ev(OPEN)) && (await key("g")) === 1 && !(await ev(OPEN)));
+      await levelTo(2);
+      check("the Spellbook opens first", await until("!!(document.getElementById('spellBook')&&document.getElementById('spellBook').open)") && !(await ev(OPEN))); await ev("SpellBook.close();1");
+      check("then the manual, on Expertise, with no tabs", await until(OPEN) && (await ev(HEAD)) === "Sharpen a skill" && !(await ev("!!" + BOOK + ".querySelector('.sb-tab')"))); await sleep(500); await shot("manual_bard_open");
+      const list = await ev(SKILL_ROWS), had = await ev("SKILL_DATA.filter(function(k){return String(stats['skill_'+k.id])==='true'}).map(function(k){return k.id})");
+      check("it lists every trained skill and no other", list.length > 2 && list.join() === had.join() && (await ev(COUNT)) === "0 of 2", list.join());
+      check("nothing is cut off at the side", await ev("[].every.call(" + BOOK + ".querySelectorAll('.sb-sheet,.sb-row'),function(e){return e.scrollWidth<=e.clientWidth+1})"));
+      await ev("stats.character_class='wizard';1"); await press("[data-skill=" + list[0] + "]"); const six = "arcana history investigation medicine nature religion".split(" "), notes = {}; for (const k of list) notes[k] = await sk(k);
+      check("a Wizard is offered only Scholar's six", list.every((k) => (notes[k] === "outside Scholar") !== six.includes(k)), JSON.stringify(notes));
+      const out = list.find((k) => !six.includes(k)); await press("[data-skill=" + out + "]"); if (list.some((k) => six.includes(k))) check("and has no button for the rest", !(await ev("!!" + BOOK + ".querySelector('[data-sharpen]')"))); await sleep(300); await shot("manual_scholar_barred"); await ev("stats.character_class='bard';1");
+      await press("[data-skill=" + list[0] + "]"); const was = num(await sk(list[0])), prof = await ev("Number(stats.prof_bonus)"); await press("[data-sharpen]");
+      check("the first is sharpened, and the manual stays for the second", await until(COUNT + "==='1 of 2'") && await ev(OPEN) && num(await sk(list[0])) === was + prof, await ev(TOAST)); await sleep(300); await shot("manual_bard_second");
+      await ev("TrainingManual.close();1"); await backToGame(); check("the badge says one", (await ev(BADGE)) === "1");
+      for (let i = 0; i < 4 && await ev("SpellBook.waiting()"); i++) {
+        await ev("SpellBook.close();SpellBook.open();1"); await sleep(400);
+        await ev("(function(){var b=document.getElementById('spellBook'),r=[].slice.call(b.querySelectorAll('.sb-row')),l;for(var n=0;n<r.length;n++){b.querySelectorAll('.sb-row')[n].click();l=b.querySelector('[data-learn]:not([disabled]),[data-learnall]:not([disabled])');if(l){l.click();return 1}}return 0})()"); await sleep(1800);
+      }
+      await ev("(function(){stats.training_sessions=500;Object.defineProperty(stats,'quests_finished',{get:function(){return 99},set:function(){},enumerable:true,configurable:true});return 1})()");
+      console.log("       spells left to choose: " + await ev("SpellBook.waiting()")); await ev("SpellBook.close();1"); await dossier("codex_levelup"); await sleep(1500);
+      check("level 3 waits for the skill, and the manual opens", await ev("document.getElementById('main').innerText.indexOf('You still have a skill to sharpen')>=0") && await until(OPEN), (await ev("document.getElementById('main').innerText.slice(0,200)")).replace(/\n+/g, " / "));
+      await ev("if(document.querySelector('dialog[open]'))document.querySelector('dialog[open]').close();1"); await backToGame(); await ev("if(document.querySelector('dialog[open]'))document.querySelector('dialog[open]').close();1");
+      await ev("stats.combat_engaged=true;1"); await key("g"); await sleep(300); check("in a fight it opens to read, and offers nothing", await ev(OPEN) && (await ev(HEAD)) === "Training Manual" && !(await ev("!!" + BOOK + ".querySelector('.sb-cast')"))); await ev("TrainingManual.close();stats.combat_engaged=false;1");
+      await key("g"); await press("[data-skill=" + list[1] + "]"); await press("[data-sharpen]");
+      check("the second closes it, with nothing owed", await until("[stats.expertise_1,stats.expertise_2].indexOf('none')<0") && await until("!(" + OPEN + ")") && (await sleep(1800), await ev(BADGE)) === "" && await rail());
+      await key("g"); check("it now lists two of two, with no button", await until(OPEN) && (await ev(COUNT)) === "2 of 2" && !(await ev("!!" + BOOK + ".querySelector('.sb-cast')"))); await sleep(300); await shot("manual_bard_own");
+      check("no alert was raised", (await ev("window.probeAlerts.length")) === 0);
+      return;
+    }
+    if (CLS === "wizard") check("a wizard has the button at level 3 for Expertise, with nothing owed", await rail() && !(await ev(OPEN)) && (await ev(BADGE)) === "");
     else check("a fighter has the button at level 3, with nothing owed", await rail() && !(await ev(OPEN)) && (await ev(BADGE)) === "");
     await levelTo(4);
     if (CLS === "wizard") {

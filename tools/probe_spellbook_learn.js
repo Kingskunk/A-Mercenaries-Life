@@ -27,6 +27,7 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
   const seed = {};
   Object.keys(res.s).forEach((k) => { const v = res.s[k]; if (v !== null && typeof v !== "object" && typeof v !== "function" && !/^(scene|sceneName|choice_user_restored|choice_page_start.*)$/.test(k)) seed[k] = v; });
   seed.level_up_from = 1;
+  if (CLS === "wizard") { seed.skill_arcana = true; seed.expertise_1 = "Arcana"; }   // Scholar is settled: the Training Manual (probe_training_manual.js) stays out of this run
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--no-first-run", "--window-size=1500,1000", "--remote-debugging-port=" + port,
     "--user-data-dir=" + path.join(os.tmpdir(), "cs-learn-" + (CREATE ? "create-" : "") + CLS + "-" + Date.now()), "file:///" + ROOT + "/play_game.html"], { stdio: "ignore" });
   try {
@@ -119,6 +120,8 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     if (CLS !== "ranger") check("the sidebar marks the spell being read", await ev("(function(){var q='#statSidebar .spellRow',r=document.querySelectorAll(q),id;if(!r.length)return false;r=r[r.length-1];id=r.getAttribute('data-spell');r.click();return [].some.call(document.querySelectorAll(q),function(x){return x.getAttribute('data-spell')===id&&x.getAttribute('aria-pressed')==='true'})})()"));
     // Take the next level in the dossier, answering any other choice with its first option, until the dossier's own page is back.
     const levelTo = async (lvl) => {
+      // The page being left counts as pressed: one with only a page break would otherwise look ready while the old options are still there.
+      await ev("[].forEach.call(document.querySelectorAll('#main form,#main button'),function(e){e.setAttribute('data-done','1')});1");
       await ev("stats.level_up_from=" + (lvl - 1) + ";1"); await dossier("codex_levelup_do"); await until("Number(stats.character_level)===" + lvl); await sleep(900);
       const HOME = "document.getElementById('main').innerText.indexOf('MERCENARY RECORD')>=0";
       // A page is ready when the old one has faded out and nothing on it has been pressed yet. A page break has a button and no form.
@@ -143,7 +146,7 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
         await levelTo(lvl);
         if (c + s + v === 0) { await sleep(700); check("level " + lvl + " gives no pick, and the book stays shut", !(await ev(OPEN)) && (await owed()) === 0); }
         else {
-          check("level " + lvl + ": the book opens by itself", await until(OPEN)); await sleep(300);
+          check("level " + lvl + ": the book opens by itself", await until(OPEN), await ev("document.getElementById('main').innerText.slice(0,50).replace(/\\s+/g,' ')")); await sleep(300);
           await spend(c, s, v, "learn_" + CLS + "_" + lvl);
           check("the book closes, nothing owed", await until("!(" + OPEN + ")") && (await owed()) === 0);
         }
@@ -190,7 +193,7 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     await sleep(500); await ev("SpellBook.close();1"); await sleep(400); await shot("learn_2_level_waits"); await backToGame();
     // Not in a fight.
     await ev("stats.combat_engaged=true;1"); await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'b',bubbles:true}));1"); await sleep(400);
-    check("in a fight the book opens to read, and offers nothing", await ev(OPEN) && (await ev(HEAD)) === "Spellbook" && !(await ev(BOOK + ".querySelector('[data-mode=learn]')!==null"))); await ev("SpellBook.close();stats.combat_engaged=false;1");
+    check("in a fight the book opens to read, and offers nothing", await ev(OPEN) && (await ev(HEAD)) === "Spellbook" && !(await ev(BOOK + ".querySelector('[data-mode=learn]')!==null"))); await ev("SpellBook.close();stats.combat_engaged=false;1"); await sleep(300);   // its close event comes a moment later, and would reset a book opened before it
     // Any time after, from the page itself.
     const pageWas = await ev("document.getElementById('main').innerText.slice(0,60)");
     await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'b',bubbles:true}));1"); check("B opens it on what is owed", await until(OPEN + "&&" + HEAD + "==='Learn a spell'"));
