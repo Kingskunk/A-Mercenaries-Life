@@ -213,7 +213,7 @@ Unlike everything above, this part is **live, not just planned** — the 11 new 
 | Dunmow (city) | 4500 | direct demesne | **Linen** (major, woven from Reedmere's flax), **Pottery** (major, fired from Reedmere's clay), fish (minor, Azure Lake) |
 | Harwick (town) | 2000 | Viscounty seat | **Wool Cloth** (major, woven from Caldby's wool) + **Leather** (major, tanned from the Vale's raw hide) |
 | Hartwell (town) | 2600 | Viscounty seat | **Oil** (major, pressed from Palmcote's olives) |
-| Reedmere | 450 | Dunmow's own | **Flax** (major), **Clay** (major, dug from the lake shallows), fish (minor) |
+| Reedmere | 800 (raised from 450 on 2026-12-24: pulling, soaking and beating the flax and digging the clay take a lot of hands; the largest village) | Dunmow's own | **Flax** (major), **Clay** (major, dug from the lake shallows), fish (minor) |
 | Oatcroft | 600 | Dunmow's own | Grain (major), timber/charcoal/raw hide/furs/boar meat (all minor, forest edge), fish (minor, Azure Lake) |
 | Caldby | 500 | Harwick's | Wool (major), timber/charcoal/raw hide/furs/boar meat (all minor, forest edge) |
 | Esthorpe | 300 | Harwick's | **Hemp** (major, bowstring fibre), farm eggs (minor), dressed chicken (minor) — a small hamlet behind Dennholt, kept thin but no longer eggs-with-no-chickens |

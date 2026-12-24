@@ -682,7 +682,7 @@
       danger: 1,
       climate: -1,
       walk: "The road dips across damp meadow toward low roofs beside a reed-filled inlet of Azure Lake.",
-      info: "A small village on a damp, reed-grown meadow.",
+      info: "A large village on a damp, reed-grown meadow.",
       here: "Low roofs stand just above the wet meadow, with reeds thick in the shallows where Azure Lake reaches into the low ground."
     },
     oc: {

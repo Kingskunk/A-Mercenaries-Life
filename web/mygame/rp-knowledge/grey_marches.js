@@ -197,7 +197,7 @@ RPKnowledge.pool("grey_marches", {
 
     {
       id: "reedmere", title: "Reedmere", aliases: [], commonIn: ["western_vale", "hartwell", "millstow"],
-      common: "A small village on a damp, reed-grown meadow by Azure Lake. Its flat-bottomed skiffs put in at Millstow's landing."
+      common: "A large village on a damp, reed-grown meadow by Azure Lake. Its flat-bottomed skiffs put in at Millstow's landing."
     },
     {
       id: "oatcroft", title: "Oatcroft", aliases: ["the Blue Heron", "the Upturned Skiff"], commonIn: ["western_vale", "hartwell", "millstow", "harwick"],
