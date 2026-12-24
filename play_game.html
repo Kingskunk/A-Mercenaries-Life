@@ -94228,10 +94228,10 @@ window.CITY_SETTLEMENTS = {
   var UTILITY_PLACES = ["flee", "read", "potions", "items"];
   var UTILITY_ACTIONS = { read: true, items: true, potions: true };
   // The bar's sizes, largest slots first (2026-12-24): scan() takes the first that fits the story column. A section adds columns before it adds rows.
-  // "tight" is for a narrow window (a tablet): fewer spare columns and a slimmer End Turn, so the slots stay large enough to tap.
-  var LAYOUTS = [{ size: 66, rows: 2 }, { size: 56, rows: 2 }, { size: 60, rows: 2, tight: true }, { size: 56, rows: 2, tight: true },
-    { size: 50, rows: 3, tight: true }, { size: 46, rows: 3, tight: true }, { size: 44, rows: 4, tight: true },
-    { size: 44, rows: 5, tight: true }, { size: 44, rows: 7, tight: true }];
+  // "tight" is for a narrow window (a tablet): fewer spare columns, so the slots stay large enough to tap. One look for every screen (the user, 2026-12-24).
+  // Never fewer than three rows, the empty ones drawn as dead slots: spare room belongs to the bar, not under the story.
+  var LAYOUTS = [{ size: 46, rows: 3 }, { size: 46, rows: 3, tight: true },
+    { size: 44, rows: 4, tight: true }, { size: 44, rows: 5, tight: true }, { size: 44, rows: 7, tight: true }];
   var SHOWN_ROWS = 4;     // past this a section scrolls (battlehud.css max-height), so a huge spell list never pushes End Turn off the bar
   var layout = LAYOUTS[0];
   var GIVES = /^Give /;   // a Potions choice that hands the potion to an ally
@@ -121925,7 +121925,7 @@ body.nightmode #levelUpButton {
   --bh-move: var(--ch-info);
   --bh-other: var(--ch-dim);
 
-  --bh-slot-size: 66px;   /* battlehud.js draw() sets the size that fits */
+  --bh-slot-size: 46px;   /* battlehud.js draw() sets the size that fits */
   --bh-gap: 4px;
 
   /* A compact box centred under the story, not a bar across the window: it keeps clear of the TTS button at the bottom right and leaves
@@ -121953,17 +121953,17 @@ body.nightmode #levelUpButton {
 #battleHud .bhud-bar { display: flex; align-items: stretch; gap: 12px; }
 
 /* left cluster: turn budget and the classic-list switch */
-#battleHud .bhud-side { flex: 0 0 auto; min-width: 112px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+#battleHud .bhud-side { flex: 0 0 auto; min-width: 100px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
 #battleHud .bhud-gems { display: flex; justify-content: space-around; gap: 2px; }
-#battleHud .bhud-budget { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 38px; }
-#battleHud .bhud-budget b { font: 600 11px/1.2 var(--ch-font-ui, Arial, sans-serif); color: var(--bh-text); }
+#battleHud .bhud-budget { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 34px; }
+#battleHud .bhud-budget b { font: 600 10px/1.2 var(--ch-font-ui, Arial, sans-serif); color: var(--bh-text); }
 /* a gem in the rail buttons' bronze ring */
 #battleHud .bhud-gem {
-  position: relative; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; z-index: 0;
-  font: 700 14px/1 var(--ch-font-ui, Arial, sans-serif); color: var(--bh-muted); text-shadow: 0 0 3px #000, 0 1px 2px #000;
+  position: relative; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; z-index: 0;
+  font: 700 12px/1 var(--ch-font-ui, Arial, sans-serif); color: var(--bh-muted); text-shadow: 0 0 3px #000, 0 1px 2px #000;
   background: var(--art-round) center / 100% 100% no-repeat;
 }
-#battleHud .bhud-gem::before { content: ""; position: absolute; inset: 7px; z-index: -1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3431, #1b1715 65%, #0d0b0a); box-shadow: inset 0 0 4px #000; }
+#battleHud .bhud-gem::before { content: ""; position: absolute; inset: 5px; z-index: -1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3431, #1b1715 65%, #0d0b0a); box-shadow: inset 0 0 4px #000; }
 #battleHud .bhud-gem.on { color: #fff; }
 #battleHud .bhud-gem.act.on::before { background: radial-gradient(circle at 35% 28%, #ffc2b5, #d63b2f 42%, #5c0f0b); box-shadow: 0 0 7px rgba(224, 70, 55, 0.75); }
 #battleHud .bhud-gem.bon.on::before { background: radial-gradient(circle at 35% 28%, #fff3c4, #dfa42b 42%, #6b4708); box-shadow: 0 0 7px rgba(224, 168, 48, 0.75); }
@@ -121988,7 +121988,7 @@ body.nightmode #levelUpButton {
 #battleHud .bhud-weapon .bhud-key { position: absolute; top: 1px; left: 3px; font-size: 9px; color: var(--bh-muted); }
 
 /* Advance / Retreat: a tall pair, one above the other */
-#battleHud .bhud-moves { flex: 0 0 40px; display: flex; flex-direction: column; gap: var(--bh-gap); }
+#battleHud .bhud-moves { flex: 0 0 32px; display: flex; flex-direction: column; gap: var(--bh-gap); }
 /* The same bronze-framed crimson button as the Level Up button (uiart.css --art-btn2on), stretched tall, with a brass arrow. */
 #battleHud .bhud-adv {
   flex: 1 1 0; min-height: 0; padding: 0; box-sizing: border-box;
@@ -121997,7 +121997,7 @@ body.nightmode #levelUpButton {
   color: var(--ch-brass, #d9a441); cursor: pointer; text-shadow: 0 1px 2px #000;
   font: 700 11px var(--ch-font-head, Georgia, serif); letter-spacing: 0.08em;
 }
-#battleHud .bhud-adv svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #000); pointer-events: none; }
+#battleHud .bhud-adv svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #000); pointer-events: none; }
 #battleHud .bhud-adv:hover, #battleHud .bhud-adv:focus-visible { background: none; filter: brightness(1.35) saturate(1.15); color: #f3d98a; outline: none; }
 #battleHud .bhud-adv:active { transform: scale(0.94); }
 #battleHud .bhud-adv.off { cursor: not-allowed; filter: grayscale(0.85) brightness(0.7); opacity: 0.55; color: var(--bh-muted); }
@@ -122034,7 +122034,7 @@ body.nightmode #levelUpButton {
 #battleHud .bhud-slot:active { transform: scale(0.94); }
 #battleHud .bhud-icon { width: calc(var(--bh-slot-size) - 9px); height: calc(var(--bh-slot-size) - 9px); border-radius: 4px; object-fit: cover; pointer-events: none; }
 #battleHud .bhud-glyph { font-size: 19px; font-weight: 600; color: var(--bh-muted); pointer-events: none; }
-#battleHud .bhud-key { position: absolute; top: 2px; left: 4px; font-size: 12px; font-weight: 600; color: var(--bh-text); text-shadow: 0 0 3px #000, 0 0 3px #000; z-index: 1; pointer-events: none; }
+#battleHud .bhud-key { position: absolute; top: 1px; left: 3px; font-size: 10px; font-weight: 600; color: var(--bh-text); text-shadow: 0 0 3px #000, 0 0 3px #000; z-index: 1; pointer-events: none; }
 
 /* an action the hub is not offering right now: kept in its place, dimmed, cannot be pressed */
 #battleHud .bhud-slot.off { cursor: not-allowed; filter: grayscale(1); opacity: 0.38; }
@@ -122101,15 +122101,14 @@ body.battleHudOn #main button.next { display: none; }
 #battleHud .bhud-last { display: flex; gap: 12px; }
 #battleHud .bhud-grid { align-content: start; }
 #battleHud .bhud-slot.bhud-end {
-  flex: 0 0 auto; width: 112px; height: auto; padding: 0; flex-direction: column; gap: 8px;
+  flex: 0 0 auto; width: 84px; height: auto; padding: 0; flex-direction: column; gap: 4px;
   background: none; border: 8px solid transparent; border-image: var(--art-btn2on) 15 fill / 8px stretch; border-radius: 0;
-  color: var(--ch-brass, #d9a441); font: 700 16px/1.25 var(--ch-font-head, Georgia, serif); letter-spacing: 0.05em; text-shadow: 0 1px 2px #000;
+  color: var(--ch-brass, #d9a441); font: 700 13px/1.25 var(--ch-font-head, Georgia, serif); letter-spacing: 0.05em; text-shadow: 0 1px 2px #000;
 }
-#battleHud.bhud-tight .bhud-slot.bhud-end { width: 88px; font-size: 14px; }
 #battleHud.bhud-tight .bhud-bar, #battleHud.bhud-tight .bhud-last { gap: 9px; }
 #battleHud.bhud-tight .bhud-section { padding-left: 9px; }
 #battleHud .bhud-slot.bhud-end::before, #battleHud .bhud-slot.bhud-end::after { content: none; }
-#battleHud .bhud-end img { width: 38px; height: 38px; pointer-events: none; }
+#battleHud .bhud-end img { width: 28px; height: 28px; pointer-events: none; }
 #battleHud .bhud-end span { pointer-events: none; }
 #battleHud .bhud-slot.bhud-end:hover, #battleHud .bhud-slot.bhud-end:focus-visible { background: none; filter: brightness(1.35) saturate(1.15); color: #f3d98a; }
 /* nothing left to spend this turn */
@@ -122175,7 +122174,7 @@ body.battleHudOn #main button.next { display: none; }
 #battleHud .bhud-weapon.art:active { transform: scale(0.94); }
 #battleHud .bhud-weapon.art.off { filter: grayscale(1); opacity: 0.38; }
 #battleHud .bhud-weapon.art.off:hover { background: var(--ch-bg-deep); filter: grayscale(1); }
-#battleHud .bhud-weapon.art .bhud-key { z-index: 4; top: 2px; left: 4px; padding: 0; background: none; font-size: 12px; color: var(--bh-text); text-shadow: 0 0 3px #000, 0 0 3px #000; }
+#battleHud .bhud-weapon.art .bhud-key { z-index: 4; top: 1px; left: 3px; padding: 0; background: none; font-size: 10px; color: var(--bh-text); text-shadow: 0 0 3px #000, 0 0 3px #000; }
 
 /* Between the hub's pages the dock stays docked but dimmed and inert (battlehud.js idle()), so nothing above it moves. The dimming waits a
    moment, so the brief gap while a page turns after a click does not flicker; coming back to the hub brightens at once. */

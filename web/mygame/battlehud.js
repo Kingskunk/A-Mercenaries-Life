@@ -55,10 +55,10 @@
   var UTILITY_PLACES = ["flee", "read", "potions", "items"];
   var UTILITY_ACTIONS = { read: true, items: true, potions: true };
   // The bar's sizes, largest slots first (2026-12-24): scan() takes the first that fits the story column. A section adds columns before it adds rows.
-  // "tight" is for a narrow window (a tablet): fewer spare columns and a slimmer End Turn, so the slots stay large enough to tap.
-  var LAYOUTS = [{ size: 66, rows: 2 }, { size: 56, rows: 2 }, { size: 60, rows: 2, tight: true }, { size: 56, rows: 2, tight: true },
-    { size: 50, rows: 3, tight: true }, { size: 46, rows: 3, tight: true }, { size: 44, rows: 4, tight: true },
-    { size: 44, rows: 5, tight: true }, { size: 44, rows: 7, tight: true }];
+  // "tight" is for a narrow window (a tablet): fewer spare columns, so the slots stay large enough to tap. One look for every screen (the user, 2026-12-24).
+  // Never fewer than three rows, the empty ones drawn as dead slots: spare room belongs to the bar, not under the story.
+  var LAYOUTS = [{ size: 46, rows: 3 }, { size: 46, rows: 3, tight: true },
+    { size: 44, rows: 4, tight: true }, { size: 44, rows: 5, tight: true }, { size: 44, rows: 7, tight: true }];
   var SHOWN_ROWS = 4;     // past this a section scrolls (battlehud.css max-height), so a huge spell list never pushes End Turn off the bar
   var layout = LAYOUTS[0];
   var GIVES = /^Give /;   // a Potions choice that hands the potion to an ally
