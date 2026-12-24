@@ -131,13 +131,14 @@ Choose your fighting style.
 
 *label class_done
 *gosub assign_class_stats
-*comment WEAPON MASTERY (2026-12-08): the kit's two kinds, and the Fighter's third on a page of its own (weapon_mastery.txt mastery_new_character).
+*comment WEAPON MASTERY (2026-12-08): the kit's two kinds; the Fighter's third is chosen in the Training Manual (weapon_mastery.txt mastery_new_character).
 *gosub_scene weapon_mastery mastery_new_character
 *comment How many spells a Wizard carries comes from the Intelligence modifier, which nothing has worked out yet: without it the first spells learned would leave all but one behind.
 *gosub_scene startup score_to_mod intelligence
 *set int_mod sm_mod
-*comment The spellbook opens by itself, once, on the next page.
+*comment The spellbook, or the Training Manual, opens by itself, once, on the next page.
 *gosub_scene character_progression spell_book_call
+*gosub_scene feats manual_call
 *goto_scene prologue/company_intake intake_profile
 
 *label assign_class_stats

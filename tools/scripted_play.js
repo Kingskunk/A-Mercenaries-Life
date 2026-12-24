@@ -54,6 +54,8 @@
  *             showing, and fails the run unless learn_now answers with result (default "learned"; also "known", "full", "no_pick", "too_high", "not_on_list", or "fight").
  *             Or { "feat": "crusher", "with": { "half_pick": "str" }, "result": "taken" }: it takes a feat as the Training Manual does. "with" sets feat_<key>: half_pick, asi_first,
  *             asi_pick, skill_1 to skill_3, expert_pick, ea_pick, spell_pick, weapon_pick. Other results: "none_due", "unknown", "known", "needs", "choose", "fight".
+ *             Or { "master": "warhammer", "place": 2, "result": "changed" }: it masters a kind of weapon the same way. Without "place" it fills an empty one (result "mastered", the
+ *             default). Other results: "unknown", "known", "barred", "rest", "choose", "fight".
  *             The menu on screen is not redrawn, so an option the new spell opens shows from the next page.
  *   picks     the same steps as one string: "text@high;other text*"  (@word sets rand, a trailing * = whileAvail)
  *   gosub     true: start the label as if a *gosub_scene had called it, so a subroutine label that ends in *return finishes cleanly (see "simend" below)
@@ -300,6 +302,7 @@ Scene.prototype.choice = function (data, isFakeChoice) {
     // A "learn" step spends a spell pick the way the spellbook does (2026-12-24), then goes on to the next step on the same menu.
     if (step.learn !== undefined) { [].concat(step.learn).forEach(function (id) { learnFromBook(id, step.result || "learned"); }); D.stepIdx++; idx = -1; continue; }
     if (step.feat !== undefined) { takeFeat(step.feat, step.with || {}, step.result || "taken"); D.stepIdx++; idx = -1; continue; }
+    if (step.master !== undefined) { masterKind(step.master, step.place || 0, step.result || "mastered"); D.stepIdx++; idx = -1; continue; }
     idx = typeof step.pick === "number" ? step.pick - 1 : names.findIndex(function (n) { return n.indexOf(step.pick) !== -1; });
     if (idx >= names.length) idx = -1;
     if (idx >= 0) break;
@@ -468,6 +471,15 @@ function takeFeat(id, choices, want) {
   var got = String(stats.feat_take_result);
   if (got !== want) D.errors.push("step " + (D.stepIdx + 1) + ": taking " + id + " gave '" + got + "', not '" + want + "'");
   D.log.push("feat " + id + ": " + got);
+}
+
+// The manual's other page (manual.js master): one kind of weapon, into an empty place or in place of another. want is mastery_learn_result.
+function masterKind(kind, place, want) {
+  stats.mastery_target_kind = kind; stats.mastery_target_place = place;
+  quietOneShot("codex_mastery_now", "master " + kind);
+  var got = String(stats.mastery_learn_result);
+  if (got !== want) D.errors.push("step " + (D.stepIdx + 1) + ": mastering " + kind + " gave '" + got + "', not '" + want + "'");
+  D.log.push("master " + kind + ": " + got);
 }
 
 // Runs one of the dossier's one-shot labels the way inventory.js quietRun does: the page on screen, and the record of where it began, are left as they were.

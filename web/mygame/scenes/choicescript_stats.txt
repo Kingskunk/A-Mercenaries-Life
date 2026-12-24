@@ -69,7 +69,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *gosub_scene character_progression level_choices_refresh
 *if (not(combat_engaged))
   *gosub_scene character_progression spell_book_call
-  *gosub_scene feats feat_book_call
+  *gosub_scene feats manual_call
 *choice
   *if (level_up_ready)
     # [★ Level Up: You Have Earned It]
@@ -79,9 +79,6 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
       *goto codex_cast
   # [Abilities & Grimoire: Spells, Traits & Mechanics]
     *goto codex_abilities
-  *if ((mastery_slots > 0) and (not(combat_engaged)))
-    # [Weapon Mastery: The Kinds of Weapon You Have Mastered]
-      *goto_scene weapon_mastery mastery_change
   *if ((level_choices_left > 0) and (not(combat_engaged)))
     # [Level Up: Finish the Choices You Left (${level_choices_left} left)]
       *goto codex_level_choices
@@ -516,6 +513,27 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *set spell_cast_toast "There is no such feat."
 *finish
 
+*comment MASTERING A KIND OF WEAPON (2026-12-24), the manual's other page: it sets mastery_target_kind and mastery_target_place (the place to change, 0 for an empty one).
+*comment mastery_learn_now (weapon_mastery.txt) holds every rule.
+*label codex_mastery_now
+*set mastery_learn_result "fight"
+*if (combat_engaged)
+  *set spell_cast_toast "You cannot change how you fight in the middle of a fight."
+  *finish
+*gosub_scene weapon_mastery mastery_learn_now
+*set spell_cast_toast ""
+*if (mastery_learn_result = "known")
+  *set spell_cast_toast "You have mastered that one already."
+*if (mastery_learn_result = "barred")
+  *set spell_cast_toast "That weapon does not suit the way you were trained."
+*if (mastery_learn_result = "rest")
+  *set spell_cast_toast "You can change one after your next long rest."
+*if (mastery_learn_result = "choose")
+  *set spell_cast_toast "Choose which weapon it takes the place of."
+*if (mastery_learn_result = "unknown")
+  *set spell_cast_toast "There is no such weapon."
+*finish
+
 *label codex_prepare_now
 *if (combat_engaged)
   *set spell_cast_toast "There is no time to study in the middle of a fight."
@@ -825,12 +843,23 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *goto_scene choicescript_stats
 *comment And the feat, for the same reason.
 *if (feats_taken < feats_due)
-  *set feat_book_open true
+  *set manual_open true
   [b]LEVEL UP[/b]
   *line_break
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   You still have a feat to choose. Settle on it before you reach for more.
+  *page_break Back to the dossier…
+  *goto_scene choicescript_stats
+*comment And a kind of weapon to master.
+*gosub_scene weapon_mastery mastery_first_empty
+*if (mastery_pick_slot > 0)
+  *set manual_open true
+  [b]LEVEL UP[/b]
+  *line_break
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  You still have a kind of weapon to master. Settle on it before you reach for more.
   *page_break Back to the dossier…
   *goto_scene choicescript_stats
 *set level_up_from character_level

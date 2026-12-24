@@ -133,7 +133,7 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     const MANUAL = "!!(document.getElementById('trainingManual')&&document.getElementById('trainingManual').open)";
     const backToGame = async () => { await ev("SpellBook.close();1");
       // Level 4 also opens the Training Manual, after the book (probe_training_manual.js checks it). Let it, and shut it.
-      if (await ev("String(stats.feat_book_open)==='true'||" + MANUAL)) { await until(MANUAL); await ev("TrainingManual.close();1"); }
+      if (await ev("String(stats.manual_open)==='true'||" + MANUAL)) { await until(MANUAL); await ev("TrainingManual.close();1"); }
       await ev("returnFromStats();1"); await sleep(1800); };
 
     if (CLS !== "wizard") {

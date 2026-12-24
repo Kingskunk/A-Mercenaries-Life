@@ -1,12 +1,13 @@
 // probe_training_manual.js -- headless-Chrome check of the Training Manual (manual.js, 2026-12-24): level 4 gives a feat, the manual opens by itself once for it, and it is taken there
 // with everything it asks for. No scene test can see this: scripted_play never loads manual.js (its "feat" step runs the same one-shot without the panel).
-// Run (after `node compile.js`):  node tools/probe_training_manual.js [folder for screenshots] [fighter|wizard]     (CHROME=... if Chrome is not in the usual place)
+// Run (after `node compile.js`):  node tools/probe_training_manual.js [folder for screenshots] [fighter|wizard|create]     (CHROME=... if Chrome is not in the usual place)
 // The fighter run: filters, feats out of reach, choices, the next level blocked, a fight, taking one. The wizard run: the Spellbook goes first, then a feat with skills and Expertise.
-// The two runs are independent and can go side by side. It starts its own Chrome profile and stops only its own process.
+// The fighter also masters a weapon at level 4 and changes one later. The create run: a new Fighter chooses the third kind of weapon.
+// The three runs are independent and can go side by side. It starts its own Chrome profile and stops only its own process.
 const { spawn, spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const ROOT = path.resolve(__dirname, "..").split(path.sep).join("/"), SHOTS = process.argv[2] || os.tmpdir(), CLS = process.argv[3] || "fighter";
 const CHROME = process.env.CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
-const PRESETS = { fighter: "Vanguard Line Fighter", wizard: "Cadre Force-Weaver" };
+const PRESETS = { fighter: "Vanguard Line Fighter", wizard: "Cadre Force-Weaver", create: "Vanguard Line Fighter" };
 if (!PRESETS[CLS]) { console.error("No such class: " + CLS); process.exit(1); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const freePort = () => new Promise((y, n) => { const s = require("net").createServer(); s.on("error", n); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => y(p)); }); });
@@ -57,9 +58,34 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     };
     await until("!!(window.stats&&window.Scene&&window.nav&&window.FEAT_DATA&&window.TrainingManual)"); await sleep(3000);
     await ev("window.probeAlerts=[];window.alert=function(m){window.probeAlerts.push(String(m))};1");
+    const KIND_ROWS = "[].map.call(" + BOOK + ".querySelectorAll('.sb-row'),function(r){return r.getAttribute('data-kind')})", TOAST = "(" + BOOK + ".querySelector('.sb-toast')||{}).textContent";
+    const note = (k) => ev("(" + BOOK + ".querySelector('[data-kind=\"" + k + "\"] .sb-school')||{}).textContent");
+    if (CLS === "create") {
+      await ev("(function(){clearScreen(function(){stats.race='human';var c=new Scene('prologue/class_select',stats,nav,{});c.targetLabel={label:'pick_fighter',origin:'url',originLine:0};c.execute()});return 1})()");
+      await until("document.querySelectorAll('#main input[type=radio]').length===5"); await sleep(900);
+      await ev("(function(){var f=document.querySelector('#main form');f.querySelector('input[type=radio]').checked=true;f.onsubmit();return 1})()");
+      check("a new Fighter: the manual opens by itself on a third weapon", await until(OPEN) && (await ev(HEAD)) === "Master a weapon"); await sleep(500); await shot("manual_create_fighter");
+      check("one tab's worth: no tabs, no feats", !(await ev("!!" + BOOK + ".querySelector('.sb-tab')")));
+      const behind = await ev("document.getElementById('main').innerText.slice(0,60)");
+      check("the kit's two kinds are listed as mastered", (await ev(KIND_ROWS)).slice(0, 2).join() === "longsword,spear" && (await ev(BOOK + ".querySelector('.tm-count').textContent")) === "2 of 3");
+      check("every kind is open to a Fighter", (await ev(BOOK + ".querySelectorAll('.tm-barred').length")) === 0 && (await ev(KIND_ROWS)).length === (await ev("WEAPON_KINDS.length")));
+      let ok = true; for (const m of await ev("Object.keys(WEAPON_MASTERIES)")) {
+        await press("[data-filter=" + m + "]"); const got = (await ev(KIND_ROWS)).slice().sort().join(), want = (await ev("WEAPON_KINDS.filter(function(w){return w.mastery==='" + m + "'}).map(function(w){return w.id})")).sort().join();
+        if (got !== want || !got) { ok = false; console.log("       " + m + ": " + got); } await press("[data-filter=" + m + "]");
+      }
+      check("each of the eight filters shows its own weapons", ok);
+      check("nothing is cut off at the side", await ev("[].every.call(" + BOOK + ".querySelectorAll('.sb-sheet,.sb-row,.sb-filters'),function(e){return e.scrollWidth<=e.clientWidth+1})"));
+      await ev("stats.character_class='rogue';1"); await press("[data-kind=club]"); check("to a Rogue the greatsword is barred, the rapier is not", (await note("greatsword")) === "needs Weapon Master" && (await note("rapier")) === "Vex");
+      await press("[data-kind=greatsword]"); check("and has no button", !(await ev("!!" + BOOK + ".querySelector('[data-master]')"))); await sleep(300); await shot("manual_rogue_barred"); await ev("stats.character_class='fighter';1");
+      await press("[data-kind=warhammer]"); await press("[data-master]"); check("the warhammer is mastered and the manual closes", await until("stats.mastery_kind_3==='warhammer'") && await until("!(" + OPEN + ")")); await sleep(1800);
+      check("the page behind is the same one, nothing owed, the button stays", (await ev("document.getElementById('main').innerText.slice(0,60)")) === behind && (await ev(BADGE)) === "" && await rail(), behind.replace(/\n/g, " / "));
+      check("no alert was raised", (await ev("window.probeAlerts.length")) === 0);
+      return;
+    }
     await ev("(function(){clearScreen(function(){var s=window.stats,q=" + JSON.stringify(seed) + ";Object.keys(q).forEach(function(k){s[k]=q[k]});delete s.choice_page_start_scene;delete s.choice_page_start_line;delete s.choice_page_start_indent;var c=new Scene('dev_hub',s,nav,{});c.targetLabel={label:'dev_scene_select',origin:'url',originLine:0};c.execute()});return 1})()");
     await sleep(2000); await ev("stats.scene.refreshSavedProgress();1");
-    check("level 3 owes nothing: no button, and G does nothing", !(await rail()) && !(await ev(OPEN)) && (await key("g")) === 1 && !(await ev(OPEN)));
+    if (CLS === "wizard") check("level 3 has nothing in it: no button, and G does nothing", !(await rail()) && !(await ev(OPEN)) && (await key("g")) === 1 && !(await ev(OPEN)));
+    else check("a fighter has the button at level 3, with nothing owed", await rail() && !(await ev(OPEN)) && (await ev(BADGE)) === "");
     await levelTo(4);
     if (CLS === "wizard") {
       check("the Spellbook opens first", await until("!!(document.getElementById('spellBook')&&document.getElementById('spellBook').open)") && !(await ev(OPEN)));
@@ -76,6 +102,9 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
     check("nothing is cut off at the side", await ev("[].every.call(" + BOOK + ".querySelectorAll('.sb-sheet,.sb-row,.sb-filters'),function(e){return e.scrollWidth<=e.clientWidth+1})"));
 
     if (CLS === "fighter") {
+      check("two tabs, each with one owed", (await ev("[].map.call(" + BOOK + ".querySelectorAll('.sb-tab'),function(b){return b.textContent}).join()")) === "Feats1,Arms1");
+      await press("[data-tab=arms]"); check("the Arms tab asks for a fourth weapon", (await ev(HEAD)) === "Master a weapon"); await press("[data-kind=warhammer]"); await sleep(300); await shot("manual_arms_owed"); await press("[data-master]");
+      check("it is mastered, and the manual goes back to the feat", await until("stats.mastery_kind_4==='warhammer'") && await until(HEAD + "==='Take a feat'") && await ev(OPEN), await ev(TOAST));
       check("training a fighter has is not offered", !everything.some((x) => /armored$|martial_weapon/.test(x)));
       await press("[data-feat=war_caster]"); await sleep(200); check("War Caster is greyed and says why, with nothing to choose", (await ev(BOOK + ".querySelector('[data-feat=war_caster] .sb-school').textContent")) === "needs spellcasting" && !(await ready()) && !(await ev("!!" + BOOK + ".querySelector('.tm-chip')")));
       await shot("manual_barred");
@@ -90,7 +119,7 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
       await backToGame(); check("back in the game: shut, the button shown with 1", !(await ev(OPEN)) && await rail() && (await ev(BADGE)) === "1"); await shot("manual_rail");
       await ev("(function(){stats.training_sessions=500;Object.defineProperty(stats,'quests_finished',{get:function(){return 99},set:function(){},enumerable:true,configurable:true});return 1})()");
       await dossier("codex_levelup"); check("asking for level 5 opens the manual instead", await until(OPEN) && (await ev("Number(stats.character_level)")) === 4 && !(await ev("document.getElementById('main').innerText.indexOf('Take the level')>=0"))); await sleep(400); await backToGame();
-      await ev("stats.combat_engaged=true;1"); await key("g"); await sleep(300); check("in a fight, with no feat yet, it does not open", !(await ev(OPEN))); await ev("stats.combat_engaged=false;1");
+      await ev("stats.combat_engaged=true;1"); await key("g"); await sleep(300); check("in a fight it opens to read, and offers nothing", await ev(OPEN) && (await ev(HEAD)) === "Training Manual" && !(await ev("!!" + BOOK + ".querySelector('.sb-cast')"))); await press("[data-kind=club]"); check("not even a change of weapon", !(await ev("!!" + BOOK + ".querySelector('.sb-cast,.tm-chip')"))); await ev("TrainingManual.close();1"); await ev("stats.combat_engaged=false;1");
       const was = await ev("document.getElementById('main').innerText.slice(0,60)"), str = await ev("Number(stats.base_strength)");
       await key("g"); check("G opens it", await until(OPEN));
       await press("[data-feat=weapon_master]"); await press("[data-chip='score:str']"); await press("[data-chip='weapon:longbow']"); await press("[data-take]");
@@ -98,6 +127,10 @@ const check = (label, ok, detail) => { console.log((ok ? "  ok   " : "  FAIL ") 
       check("Strength rose by 1 and the longbow is mastered", (await ev("Number(stats.base_strength)")) === str + 1 && await ev("[1,2,3,4,5].some(function(i){return stats['mastery_kind_'+i]==='longbow'})"));
       check("the page behind is the same one, and the badge is gone", (await ev("document.getElementById('main').innerText.slice(0,60)")) === was && (await ev(BADGE)) === "" && await rail());
       await key("g"); check("it now lists the feat", await until(OPEN) && (await ev(HEAD)) === "Training Manual" && (await ev(ROWS)).join() === "weapon_master"); await sleep(300); await shot("manual_own");
+      await press("[data-tab=arms]"); check("five of five mastered", (await ev(BOOK + ".querySelector('.tm-count').textContent")) === "5 of 5" && (await ev(HEAD)) === "Training Manual");
+      await press("[data-kind=club]"); check("a change waits for what it replaces", await ev(BOOK + ".querySelector('[data-master]').disabled")); await press("[data-swap='2']"); await sleep(300); await shot("manual_arms_swap"); await press("[data-master]");
+      check("the club takes the spear's place, and the manual stays open", await until("stats.mastery_kind_2==='club'") && await until("!!" + BOOK + ".querySelector('.sb-toast')") && await ev(OPEN), await ev(TOAST));
+      await press("[data-kind=spear]"); check("no second change before a long rest", !(await ev("!!" + BOOK + ".querySelector('.sb-cast')")) && (await ev(BOOK + ".querySelector('.sb-origin').textContent")) === "You can change one after your next long rest."); await sleep(300); await shot("manual_arms_rest");
     } else {
       check("heavier armor is out of reach", (await ev(BOOK + ".querySelector('[data-feat=heavily_armored] .sb-school').textContent")) === "needs medium armor training");
       await press("[data-feat=skilled]"); const three = await ev("[].slice.call(" + BOOK + ".querySelectorAll('.tm-chip'),0,3).map(function(c){return c.getAttribute('data-chip')})");

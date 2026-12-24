@@ -30,38 +30,72 @@ window.FEAT_DATA = [
   {"id":"fey_touched","name":"Fey-Touched","kinds":["magic"],"pitch":"Something of the fey has rubbed off on you.","text":"You know Misty Step and one more spell of your choice. You also gain one 1st-level and one 2nd-level spell slot, back after each long rest. A warlock casts them with Pact Magic instead and gains no slots.","scores":["int","wis","cha"],"extra":["spell"],"spells":["bane","charm_person","command","comprehend_languages","detect_magic","dissonant_whispers","hex","hunters_mark","identify","speak_with_animals"]},
   {"id":"shadow_touched","name":"Shadow-Touched","kinds":["magic"],"pitch":"Something of the dark has rubbed off on you.","text":"You know Invisibility and one more spell of your choice. You also gain one 1st-level and one 2nd-level spell slot, back after each long rest. A warlock casts them with Pact Magic instead and gains no slots.","scores":["int","wis","cha"],"extra":["spell"],"spells":["cause_fear","disguise_self","false_life","ray_of_sickness"]}
 ];
-// Every kind of weapon and its mastery, for the feat that masters one more.
-window.FEAT_WEAPONS = [
-  {"id":"battleaxe","name":"Battleaxe","mastery":"Topple","text":"a hit can knock the foe prone"},
-  {"id":"club","name":"Club","mastery":"Slow","text":"a hit keeps the foe from dashing next turn"},
-  {"id":"dagger","name":"Dagger","mastery":"Nick","text":"the off-hand attack costs no bonus action"},
-  {"id":"dart","name":"Dart","mastery":"Vex","text":"a hit gives your next attack on it advantage"},
-  {"id":"flail","name":"Flail","mastery":"Sap","text":"a hit gives the foe's next attack disadvantage"},
-  {"id":"glaive","name":"Glaive","mastery":"Graze","text":"a miss still deals your ability modifier"},
-  {"id":"greataxe","name":"Greataxe","mastery":"Cleave","text":"a hit lets you swing at a second foe beside it"},
-  {"id":"greatclub","name":"Greatclub","mastery":"Push","text":"a hit drives the foe back a step"},
-  {"id":"greatsword","name":"Greatsword","mastery":"Graze","text":"a miss still deals your ability modifier"},
-  {"id":"halberd","name":"Halberd","mastery":"Cleave","text":"a hit lets you swing at a second foe beside it"},
-  {"id":"handaxe","name":"Handaxe","mastery":"Vex","text":"a hit gives your next attack on it advantage"},
-  {"id":"heavy crossbow","name":"Heavy Crossbow","mastery":"Push","text":"a hit drives the foe back a step"},
-  {"id":"javelin","name":"Javelin","mastery":"Slow","text":"a hit keeps the foe from dashing next turn"},
-  {"id":"light crossbow","name":"Light Crossbow","mastery":"Slow","text":"a hit keeps the foe from dashing next turn"},
-  {"id":"light hammer","name":"Light Hammer","mastery":"Nick","text":"the off-hand attack costs no bonus action"},
-  {"id":"longbow","name":"Longbow","mastery":"Slow","text":"a hit keeps the foe from dashing next turn"},
-  {"id":"longsword","name":"Longsword","mastery":"Sap","text":"a hit gives the foe's next attack disadvantage"},
-  {"id":"mace","name":"Mace","mastery":"Sap","text":"a hit gives the foe's next attack disadvantage"},
-  {"id":"maul","name":"Maul","mastery":"Topple","text":"a hit can knock the foe prone"},
-  {"id":"morningstar","name":"Morningstar","mastery":"Sap","text":"a hit gives the foe's next attack disadvantage"},
-  {"id":"pike","name":"Pike","mastery":"Push","text":"a hit drives the foe back a step"},
-  {"id":"quarterstaff","name":"Quarterstaff","mastery":"Topple","text":"a hit can knock the foe prone"},
-  {"id":"rapier","name":"Rapier","mastery":"Vex","text":"a hit gives your next attack on it advantage"},
-  {"id":"scimitar","name":"Scimitar","mastery":"Nick","text":"the off-hand attack costs no bonus action"},
-  {"id":"shortbow","name":"Shortbow","mastery":"Vex","text":"a hit gives your next attack on it advantage"},
-  {"id":"shortsword","name":"Shortsword","mastery":"Vex","text":"a hit gives your next attack on it advantage"},
-  {"id":"sickle","name":"Sickle","mastery":"Nick","text":"the off-hand attack costs no bonus action"},
-  {"id":"sling","name":"Sling","mastery":"Slow","text":"a hit keeps the foe from dashing next turn"},
-  {"id":"spear","name":"Spear","mastery":"Sap","text":"a hit gives the foe's next attack disadvantage"},
-  {"id":"war pick","name":"War Pick","mastery":"Sap","text":"a hit gives the foe's next attack disadvantage"},
-  {"id":"warhammer","name":"Warhammer","mastery":"Push","text":"a hit drives the foe back a step"}
+// Every kind of weapon a character can master, and what each mastery does.
+window.WEAPON_KINDS = [
+  {"id":"battleaxe","name":"Battleaxe","mastery":"topple","ranged":false,"martial":true,"fineLight":false},
+  {"id":"club","name":"Club","mastery":"slow","ranged":false,"martial":false,"fineLight":false},
+  {"id":"dagger","name":"Dagger","mastery":"nick","ranged":false,"martial":false,"fineLight":true},
+  {"id":"dart","name":"Dart","mastery":"vex","ranged":false,"martial":false,"fineLight":true},
+  {"id":"flail","name":"Flail","mastery":"sap","ranged":false,"martial":true,"fineLight":false},
+  {"id":"glaive","name":"Glaive","mastery":"graze","ranged":false,"martial":true,"fineLight":false},
+  {"id":"greataxe","name":"Greataxe","mastery":"cleave","ranged":false,"martial":true,"fineLight":false},
+  {"id":"greatclub","name":"Greatclub","mastery":"push","ranged":false,"martial":false,"fineLight":false},
+  {"id":"greatsword","name":"Greatsword","mastery":"graze","ranged":false,"martial":true,"fineLight":false},
+  {"id":"halberd","name":"Halberd","mastery":"cleave","ranged":false,"martial":true,"fineLight":false},
+  {"id":"handaxe","name":"Handaxe","mastery":"vex","ranged":false,"martial":false,"fineLight":true},
+  {"id":"heavy crossbow","name":"Heavy Crossbow","mastery":"push","ranged":true,"martial":true,"fineLight":false},
+  {"id":"javelin","name":"Javelin","mastery":"slow","ranged":false,"martial":false,"fineLight":false},
+  {"id":"light crossbow","name":"Light Crossbow","mastery":"slow","ranged":true,"martial":false,"fineLight":false},
+  {"id":"light hammer","name":"Light Hammer","mastery":"nick","ranged":false,"martial":false,"fineLight":true},
+  {"id":"longbow","name":"Longbow","mastery":"slow","ranged":true,"martial":true,"fineLight":false},
+  {"id":"longsword","name":"Longsword","mastery":"sap","ranged":false,"martial":true,"fineLight":false},
+  {"id":"mace","name":"Mace","mastery":"sap","ranged":false,"martial":false,"fineLight":false},
+  {"id":"maul","name":"Maul","mastery":"topple","ranged":false,"martial":true,"fineLight":false},
+  {"id":"morningstar","name":"Morningstar","mastery":"sap","ranged":false,"martial":true,"fineLight":false},
+  {"id":"pike","name":"Pike","mastery":"push","ranged":false,"martial":true,"fineLight":false},
+  {"id":"quarterstaff","name":"Quarterstaff","mastery":"topple","ranged":false,"martial":false,"fineLight":false},
+  {"id":"rapier","name":"Rapier","mastery":"vex","ranged":false,"martial":true,"fineLight":true},
+  {"id":"scimitar","name":"Scimitar","mastery":"nick","ranged":false,"martial":true,"fineLight":true},
+  {"id":"shortbow","name":"Shortbow","mastery":"vex","ranged":true,"martial":false,"fineLight":false},
+  {"id":"shortsword","name":"Shortsword","mastery":"vex","ranged":false,"martial":true,"fineLight":true},
+  {"id":"sickle","name":"Sickle","mastery":"nick","ranged":false,"martial":false,"fineLight":true},
+  {"id":"sling","name":"Sling","mastery":"slow","ranged":true,"martial":false,"fineLight":false},
+  {"id":"spear","name":"Spear","mastery":"sap","ranged":false,"martial":false,"fineLight":false},
+  {"id":"war pick","name":"War Pick","mastery":"sap","ranged":false,"martial":true,"fineLight":false},
+  {"id":"warhammer","name":"Warhammer","mastery":"push","ranged":false,"martial":true,"fineLight":false}
 ];
+window.WEAPON_MASTERIES = {
+  "cleave": {
+    "pitch": "One swing, two foes.",
+    "text": "Cleave. Once a turn, a melee hit carries on into a second foe within your reach. That second swing leaves your ability modifier off its damage."
+  },
+  "graze": {
+    "pitch": "Even a miss hurts.",
+    "text": "Graze. When you miss, the foe still takes damage equal to your ability modifier."
+  },
+  "nick": {
+    "pitch": "Your off hand strikes for free.",
+    "text": "Nick. Once a turn, your off-hand attack with a Light weapon is part of your attack and leaves your bonus action free."
+  },
+  "push": {
+    "pitch": "Your blows drive foes back.",
+    "text": "Push. A hit drives a Large or smaller foe one step away from you."
+  },
+  "sap": {
+    "pitch": "Your blows take the sting out of the answer.",
+    "text": "Sap. A hit gives the foe disadvantage on its next attack, if it makes one before your next turn."
+  },
+  "slow": {
+    "pitch": "Your blows take the run out of a foe.",
+    "text": "Slow. A hit that deals damage leaves the foe slowed until its next turn ends. It cannot Dash."
+  },
+  "topple": {
+    "pitch": "Your blows put foes on their backs.",
+    "text": "Topple. A foe you hit must make a Constitution save or fall prone."
+  },
+  "vex": {
+    "pitch": "One hit opens the way for the next.",
+    "text": "Vex. A hit that deals damage gives you advantage on your next attack at that foe, until the end of the next round."
+  }
+};
 window.FEAT_SPELL_NAMES = {"command":"Command","charm_person":"Charm Person","dissonant_whispers":"Dissonant Whispers","bane":"Bane","hex":"Hex","comprehend_languages":"Comprehend Languages","detect_magic":"Detect Magic","identify":"Identify","hunters_mark":"Hunter's Mark","speak_with_animals":"Speak with Animals","cause_fear":"Cause Fear","false_life":"False Life","ray_of_sickness":"Ray of Sickness","disguise_self":"Disguise Self"};

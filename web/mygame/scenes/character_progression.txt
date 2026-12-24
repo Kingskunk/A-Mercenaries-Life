@@ -417,7 +417,7 @@
 *set false_life_minutes_left 0
 *set false_life_hp 0
 *set short_rests_left short_rests_max
-*comment Weapon mastery (PHB'24): one chosen kind may be changed for another after a long rest (weapon_mastery.txt mastery_change).
+*comment Weapon mastery (PHB'24): one chosen kind may be changed for another after a long rest (weapon_mastery.txt mastery_learn_now).
 *set mastery_swap_ready true
 *comment The feats' long-rest pools (COMBAT_ENGINE_PLAN.md 3.3): Lucky's points, Chef's treats, Mage Slayer's save and Musician's Heroic Inspiration
 *comment (the Fey- and Shadow-Touched casts are slots, refilled with the rest below). Inside this label's own page lock, so the +1 cannot land twice.
@@ -3575,20 +3575,16 @@
   *line_break
   [b][⭐ New: Danger Sense][/b] An uncanny sense of when things are not as they should be gives you advantage on Dexterity saving throws.
 *comment The feat (feats.txt) is chosen in the Training Manual, which the dossier's first page opens. By level, not by what is owed, so a page seen again reads the same.
-*comment Said before the weapon kinds, whose menu ends the page.
+*comment So is a new kind of weapon to master (weapon_mastery.txt).
 *if (character_level = 4)
   *line_break
   [b][⭐ New: Feat][/b] Long work has given you something more to lean on: a feat of your own choosing.
 *if ((character_class = "fighter") and (character_level = 4))
   *line_break
-  [b][⭐ New: Weapon Mastery][/b] You master a fourth kind of weapon.
-  *line_break
-  *gosub_scene weapon_mastery mastery_fill_empty
+  [b][⭐ New: Weapon Mastery][/b] You are ready to master a fourth kind of weapon.
 *if ((character_class = "barbarian") and (character_level = 4))
   *line_break
-  [b][⭐ New: Weapon Mastery][/b] You master a third kind of weapon.
-  *line_break
-  *gosub_scene weapon_mastery mastery_fill_empty
+  [b][⭐ New: Weapon Mastery][/b] You are ready to master a third kind of weapon.
 *if ((character_class = "rogue") and (character_level = 2))
   *line_break
   [b][⭐ New: Cunning Action][/b] Dash, Disengage and Hide are now bonus actions, so you can slip away or vanish and still strike in the same turn.

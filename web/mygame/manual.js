@@ -1,15 +1,16 @@
 /*
  * TRAINING MANUAL (2026-12-24) -- what a level lets the character choose that is not a spell, as an open book: the Spellbook's own pages and controls (spellbook.css),
- * opened from the rail or the G key. Feats are its first page; weapon masteries and Expertise can join them later.
+ * opened from the rail or the G key. Two pages, on the tabs down its edge: FEATS, and ARMS, the kinds of weapon the character has mastered. Expertise can join them later.
  *
- * WHAT IT READS: FEAT_DATA, FEAT_WEAPONS and FEAT_SPELL_NAMES (feat-data.js, generated from tools/feat_book.json) against window.stats. feat_can_* says what the
- * character is trained in (feats.txt feat_refresh). What is greyed out here is display only.
+ * WHAT IT READS: FEAT_DATA, WEAPON_KINDS, WEAPON_MASTERIES and FEAT_SPELL_NAMES (feat-data.js, generated from tools/feat_book.json and the gear catalog) against window.stats.
+ * feat_can_* says what the character is trained in (feats.txt feat_refresh). What is greyed out here is display only.
  *
- * WHAT IT WRITES: feat_pick_id and what is chosen with the feat, then it runs the dossier's one-shot codex_feat_now through window.GameQuietRun. feat_take_now
- * (feats.txt) checks every rule again and makes the change, so every rule stays in ChoiceScript.
+ * WHAT IT WRITES: feat_pick_id and what is chosen with the feat, or mastery_target_kind and mastery_target_place; then it runs the dossier's one-shot codex_feat_now or
+ * codex_mastery_now through window.GameQuietRun. feat_take_now (feats.txt) and mastery_learn_now (weapon_mastery.txt) check every rule again and make the change.
  *
- * A feat is owed while feats_taken < feats_due. It can be taken at any time outside a fight, and the next level waits for it. ChoiceScript sets feat_book_open when
- * a level gives one, and the manual opens by itself once for it, after the Spellbook if that has picks of its own.
+ * A feat is owed while feats_taken < feats_due, a weapon while one of the mastery_slots places is empty. Either can be settled at any time outside a fight, and the next level
+ * waits for both. ChoiceScript sets manual_open when a level gives one, and the manual opens by itself once for it, after the Spellbook if that has picks of its own.
+ * With every place full, one kind of weapon can be changed for another after each long rest (mastery_swap_ready).
  */
 (function () {
   "use strict";
@@ -20,7 +21,7 @@
   var SKILLS = ["Acrobatics", "Animal Handling", "Arcana", "Athletics", "Deception", "History", "Insight", "Intimidation", "Investigation", "Medicine", "Nature",
     "Perception", "Performance", "Persuasion", "Religion", "Sleight of Hand", "Stealth", "Survival"].map(function (n) { return [n.toLowerCase().replace(/ /g, "_"), n]; });
   var ELEMENTS = [["acid", "Acid"], ["cold", "Cold"], ["fire", "Fire"], ["lightning", "Lightning"], ["thunder", "Thunder"]];
-  var dlg = null, mode = "choose", picked = null, filters = {}, pending = false, toast = "", taken = false;
+  var dlg = null, tab = "feats", swapFor = 0, mode = "choose", picked = null, filters = {}, pending = false, toast = "", taken = false;
   // What is chosen with each feat, kept while the manual is open, so reading another feat does not lose it.
   var plans = {};
 
@@ -31,7 +32,13 @@
   function base(id) { return Number(s()["base_" + nameIn(SCORES, id).toLowerCase()]) || 0; }
   function has(f, extra) { return (f.extra || []).indexOf(extra) >= 0; }
 
-  function owed() { return truthy(s().combat_engaged) ? 0 : Math.max(0, (Number(s().feats_due) || 0) - (Number(s().feats_taken) || 0)); }
+  function fighting() { return truthy(s().combat_engaged); }
+  function owedFeats() { return fighting() ? 0 : Math.max(0, (Number(s().feats_due) || 0) - (Number(s().feats_taken) || 0)); }
+
+  function places() { return Math.min(5, Number(s().mastery_slots) || 0); }
+  function owedArms() { var n = 0, i; if (fighting()) return 0; for (i = 1; i <= places(); i++) if (!s()["mastery_kind_" + i]) n++; return n; }
+  function owed() { return owedFeats() + owedArms(); }
+  function hasFeats() { return owedFeats() > 0 || held().length > 0; }
 
   // What a feat still needs, in words; "" when it can be taken.
   function lacks(f) {
@@ -49,7 +56,7 @@
   }
   function byName(a, b) { return a.id === "asi" ? -1 : b.id === "asi" ? 1 : a.name < b.name ? -1 : 1; }
   function offers() {
-    if (!owed()) return [];
+    if (!owedFeats()) return [];
     return (window.FEAT_DATA || []).filter(function (f) {
       if (f.id === "elemental_adept") return Number(s().feat_elemental_adept) < 5;
       return (f.repeat || !mine(f)) && !(f.grants && truthy(s()["feat_can_" + f.grants]));
@@ -97,8 +104,8 @@
     if (has(f, "element")) out.push({ key: "element", title: "Element", room: 1, items: ELEMENTS.filter(function (e) { return !truthy(st["feat_ea_" + e[0]]); }) });
     if (has(f, "spell")) out.push({ key: "spell", title: "Spell", room: 1, items: f.spells.map(function (id) { return [id, (window.FEAT_SPELL_NAMES || {})[id] || id]; })
       .sort(function (a, b) { return a[1] < b[1] ? -1 : 1; }) });
-    if (has(f, "weapon")) out.push({ key: "weapon", title: "Kind of weapon", room: 1, items: (window.FEAT_WEAPONS || []).filter(function (w) { return !masters(w.id); })
-      .map(function (w) { return [w.id, w.name + " (" + w.mastery + ")", w.mastery + ": " + w.text]; }) });
+    if (has(f, "weapon")) out.push({ key: "weapon", title: "Kind of weapon", room: 1, items: (window.WEAPON_KINDS || []).filter(function (w) { return !masters(w.id); })
+      .map(function (w) { return [w.id, w.name + " (" + cap(w.mastery) + ")", masteryOf(w).text]; }) });
     return out;
   }
   function ready(f) { return !lacks(f) && !openGroups(f).length; }
@@ -127,23 +134,77 @@
     if (over > 0) sheet.scrollTop += Math.min(over + 8, el.offsetTop - sheet.scrollTop);
   }
 
+  /* ------------------------------------------------------------------ the kinds of weapon */
+
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function masteryOf(w) { return (window.WEAPON_MASTERIES || {})[w.mastery] || { pitch: "", text: "" }; }
+  function kindOf(id) { return (window.WEAPON_KINDS || []).filter(function (w) { return w.id === id; })[0] || null; }
+  // A Barbarian masters melee weapons, a Rogue simple ones and those that are Finesse or Light; the Weapon Master feat opens the rest (mastery_learn_now).
+  function weaponLacks(w) {
+    var c = String(s().character_class);
+    if (truthy(s().feat_weapon_master)) return "";
+    return (c === "barbarian" && w.ranged) || (c === "rogue" && w.martial && !w.fineLight) ? "Weapon Master" : "";
+  }
+  function mastered() { var out = [], i, k; for (i = 1; i <= places(); i++) { k = kindOf(String(s()["mastery_kind_" + i] || "")); if (k) out.push({ place: i, kind: k }); } return out; }
+  function kindRow(w, note, barred) {
+    return "<button type=\"button\" class=\"sb-row" + (barred ? " tm-barred" : "") + "\" data-kind=\"" + esc(w.id) + "\" aria-pressed=\"" + (w.id === picked) + "\">" +
+      "<span class=\"sb-ini\" aria-hidden=\"true\">" + esc(initials(w.name)) + "</span><span class=\"sb-name\">" + esc(w.name) + "</span>" +
+      "<span class=\"sb-leader\" aria-hidden=\"true\"></span><span class=\"sb-school\">" + esc(note) + "</span></button>";
+  }
+  // The Arms page: { filters, left, right, tray, count, at }.
+  function armsPage() {
+    var due = owedArms(), mine = mastered(), on = Object.keys(window.WEAPON_MASTERIES || {}).filter(function (m) { return filters[m]; });
+    var pass = function (w) { return !on.length || on.indexOf(w.mastery) >= 0; };
+    var top = mine.map(function (x) { return x.kind; }).filter(pass);
+    var rest = (window.WEAPON_KINDS || []).filter(function (w) { return !masters(w.id) && pass(w); });
+    var open = rest.filter(function (w) { return !weaponLacks(w); }), shut = rest.filter(weaponLacks), all = top.concat(open, shut), w, why, tray = "", right = "", canSwap;
+    if (picked && all.every(function (x) { return x.id !== picked; })) picked = null;
+    if (!picked && all.length) picked = (due && open.length ? open : all)[0].id;
+    w = all.filter(function (x) { return x.id === picked; })[0] || null;
+    if (w) {
+      why = weaponLacks(w); canSwap = !due && !fighting() && truthy(s().mastery_swap_ready);
+      right = "<div class=\"sb-read\"><h3>" + esc(w.name) + "</h3><div class=\"sb-meta\">" + (w.martial ? "Martial" : "Simple") + " weapon · " + (w.ranged ? "Ranged" : "Melee") + "</div>" +
+        "<div class=\"sb-pitch\">" + esc(masteryOf(w).pitch) + "</div><div class=\"sb-body\">" + esc(masteryOf(w).text) + "</div>";
+      if (!masters(w.id)) {
+        if (why) right += "<div class=\"sb-origin\">Needs the " + esc(why) + " feat.</div>";
+        else if (!due && !canSwap && !fighting()) right += "<div class=\"sb-origin\">You can change one after your next long rest.</div>";
+      }
+      right += "</div>";
+      if (!masters(w.id) && !why && (due || canSwap)) {
+        if (!due) right += "<div class=\"tm-group\" data-group=\"swap\"><h4 class=\"sb-leafhead\">In place of</h4><div class=\"tm-chips\">" + mine.map(function (x) {
+          return "<button type=\"button\" class=\"tm-chip\" data-swap=\"" + x.place + "\" aria-pressed=\"" + (swapFor === x.place) + "\"" + (pending ? " disabled" : "") + ">" + esc(x.kind.name + " (" + cap(x.kind.mastery) + ")") + "</button>";
+        }).join("") + "</div></div>";
+        tray = "<div class=\"sb-tray\"><div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-master=\"1\"" + (pending || (!due && !swapFor) ? " disabled" : "") + ">Master this weapon</button></div></div>";
+      }
+    }
+    return {
+      filters: Object.keys(window.WEAPON_MASTERIES || {}).map(function (m) { return [m, cap(m)]; }),
+      left: (top.length || (due && !on.length) ? "<h4 class=\"sb-leafhead tm-leafhead\">Mastered <span class=\"tm-count\">" + mine.length + " of " + places() + "</span></h4>" : "") +
+        (top.length ? "<div class=\"sb-list\">" + top.map(function (x) { return kindRow(x, cap(x.mastery)); }).join("") + "</div>" : "") +
+        (rest.length ? "<h4 class=\"sb-leafhead tm-leafhead\">Other weapons</h4><div class=\"sb-list\">" + open.map(function (x) { return kindRow(x, cap(x.mastery)); }).join("") +
+          shut.map(function (x) { return kindRow(x, "needs " + weaponLacks(x), true); }).join("") + "</div>" : ""),
+      right: right, tray: tray, count: all.length + " weapons", at: w ? (all.indexOf(w) + 1) + " of " + all.length : ""
+    };
+  }
+
   /* ------------------------------------------------------------------ drawing */
 
   function initials(name) { return name.replace(/[^A-Za-z \-]/g, "").split(/[\s\-]+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase(); }
   function kindWords(f) { return f.kinds.map(function (k) { return nameIn(KINDS, k); }).join(", "); }
 
-  function render() {
-    if (!dlg) return;
-    var due = owed() || (pending ? 1 : 0), choosing = due > 0 && mode === "choose", all = choosing ? offers() : held();
+  function filterRow(list) {
+    return "<div class=\"sb-filters\"><div class=\"sb-filterrow\">" + list.map(function (k) {
+      return "<button type=\"button\" class=\"sb-filter\" data-filter=\"" + k[0] + "\" aria-pressed=\"" + !!filters[k[0]] + "\">" + k[1] + "</button>";
+    }).join("") + "</div></div>";
+  }
+  function featsPage() {
+    var due = owedFeats() || (pending ? 1 : 0), choosing = due > 0 && mode === "choose", all = choosing ? offers() : held();
     var on = KINDS.filter(function (k) { return filters[k[0]]; });
     var shown = !choosing || !on.length ? all : all.filter(function (f) { return on.some(function (k) { return f.kinds.indexOf(k[0]) >= 0; }); });
     if (picked && shown.every(function (f) { return f.id !== picked; })) picked = null;
     if (!picked && shown.length) picked = shown[0].id;
     var f = shown.filter(function (x) { return x.id === picked; })[0] || null;
 
-    var filterHtml = !choosing ? "" : "<div class=\"sb-filters\"><div class=\"sb-filterrow\">" + KINDS.map(function (k) {
-      return "<button type=\"button\" class=\"sb-filter\" data-filter=\"" + k[0] + "\" aria-pressed=\"" + !!filters[k[0]] + "\">" + k[1] + "</button>";
-    }).join("") + "</div></div>";
     var rows = shown.map(function (x) {
       var why = choosing ? lacks(x) : "";
       return "<button type=\"button\" class=\"sb-row" + (why ? " tm-barred" : "") + "\" data-feat=\"" + x.id + "\" aria-pressed=\"" + (x.id === picked) + "\">" +
@@ -170,25 +231,34 @@
       if (choosing) tray = "<div class=\"sb-tray\"><div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-take=\"1\"" + (pending || !ready(f) ? " disabled" : "") +
         (!why && openGroups(f).length ? " title=\"Still to choose: " + esc(openGroups(f).map(function (g) { return g.title.toLowerCase(); }).join(", ")) + "\"" : "") + ">Take this feat</button></div></div>";
     }
-    if (toast) right += "<div class=\"sb-toast\">" + esc(toast) + "</div>";
-
     var ribbon = due < 1 ? "" : "<div class=\"sb-ribbon\">" + [["choose", "Choose (" + due + ")"], ["own", "Your feats (" + held().length + ")"]].map(function (r) {
       return "<button type=\"button\" class=\"sb-rib\" data-mode=\"" + r[0] + "\" aria-pressed=\"" + (r[0] === (choosing ? "choose" : "own")) + "\">" + r[1] + "</button>";
     }).join("") + "</div>";
+    return { filters: choosing ? KINDS : null, left: left, right: ribbon + right, tray: tray, choosing: choosing,
+      count: all.length + (choosing ? " to choose from" : all.length === 1 ? " feat" : " feats"), at: f ? (shown.indexOf(f) + 1) + " of " + shown.length : "" };
+  }
+
+  function render() {
+    if (!dlg) return;
+    if (tab === "arms" ? !places() : !hasFeats() && places()) tab = tab === "arms" ? "feats" : "arms";
+    var arms = tab === "arms", page = arms ? armsPage() : featsPage();
     var foot = function (a, b) { return "<div class=\"sb-foot\"><span class=\"sb-runhead\">" + esc(a) + "</span><span class=\"sb-folio\">" + esc(b) + "</span></div>"; };
-    var owner = String(s().name || "").trim();
+    var owner = String(s().name || "").trim(), title = arms ? "Weapon Mastery" : "Feats", heading = arms ? (owedArms() ? "Master a weapon" : "") : (page.choosing ? "Take a feat" : "");
+    var tabs = !places() || !hasFeats() ? "" : "<div class=\"sb-tabs\">" + [["feats", "Feats", owedFeats()], ["arms", "Arms", owedArms()]].map(function (t) {
+      return "<button type=\"button\" class=\"sb-tab\" data-tab=\"" + t[0] + "\" aria-pressed=\"" + (t[0] === tab) + "\"><span class=\"sb-tabword\">" + t[1] + "</span>" + (t[2] ? "<b class=\"tm-due\">" + t[2] + "</b>" : "") + "</button>";
+    }).join("") + "</div>";
 
     // The list, and the entry while its own choices are being made, stay where they were scrolled to.
     var keep = function (side, key) { var el = dlg.querySelector(".sb-page." + side + " .sb-sheet"), was = dlg.getAttribute("data-" + side); dlg.setAttribute("data-" + side, key); return el && was === key ? el.scrollTop : 0; };
-    var topL = keep("left", choosing + on.join()), topR = keep("right", choosing + String(picked));
+    var view = tab + mode + Object.keys(filters).filter(function (k) { return filters[k]; }).join(), topL = keep("left", view), topR = keep("right", view + picked);
     dlg.innerHTML =
-      "<div class=\"sb-head\"><h2>" + (choosing ? "Take a feat" : "Training Manual") + "</h2><span class=\"sb-who\">" + esc([s().name, s().class_name].filter(Boolean).join(" · ")) + "</span>" +
+      "<div class=\"sb-head\"><h2>" + (heading || "Training Manual") + "</h2><span class=\"sb-who\">" + esc([s().name, s().class_name].filter(Boolean).join(" · ")) + "</span>" +
         "<span class=\"sb-spacer\"></span><button type=\"button\" class=\"sb-close\" data-close=\"1\" title=\"Close (Esc)\">×</button></div>" +
       "<div class=\"sb-board\"><div class=\"sb-book\">" +
-        "<div class=\"sb-page left\"><div class=\"sb-side\"><div class=\"sb-pagehead\"><h3 class=\"sb-pagetitle\">Feats</h3>" + filterHtml + "</div><div class=\"sb-sheet\">" + left + "</div></div>" +
-          foot(owner ? owner + "'s manual" : "A manual of arms", all.length + (choosing ? " to choose from" : all.length === 1 ? " feat" : " feats")) + "</div>" +
-        "<div class=\"sb-page right\"><div class=\"sb-sheet\">" + ribbon + right + "</div>" + tray + foot("Feats", f ? (shown.indexOf(f) + 1) + " of " + shown.length : "") +
-          "<div class=\"sb-seal\" aria-hidden=\"true\"></div></div>" +
+        "<div class=\"sb-page left\"><div class=\"sb-side\"><div class=\"sb-pagehead\"><h3 class=\"sb-pagetitle\">" + title + "</h3>" + (page.filters ? filterRow(page.filters) : "") + "</div><div class=\"sb-sheet\">" + page.left + "</div></div>" +
+          foot(owner ? owner + "'s manual" : "A manual of arms", page.count) + "</div>" +
+        "<div class=\"sb-page right\"><div class=\"sb-sheet\">" + page.right + (toast ? "<div class=\"sb-toast\">" + esc(toast) + "</div>" : "") + "</div>" + page.tray + foot(title, page.at) +
+          "<div class=\"sb-seal\" aria-hidden=\"true\"></div></div>" + tabs +
       "</div></div>";
     fitTray();
     if (topL) dlg.querySelector(".sb-page.left .sb-sheet").scrollTop = topL;
@@ -205,7 +275,6 @@
   function take() {
     var f = offers().filter(function (x) { return x.id === picked; })[0], st = s(), p;
     if (!f || pending || !ready(f)) return;
-    if (!window.GameQuietRun) { toast = "Training needs the game page open."; render(); return; }
     p = planOf(f);
     st.feat_pick_id = f.id;
     st.feat_half_pick = p.score[0] || "";
@@ -216,17 +285,34 @@
     st.feat_ea_pick = p.element[0] || "";
     st.feat_spell_pick = p.spell[0] || "";
     st.feat_weapon_pick = p.weapon[0] || "";
+    ask("codex_feat_now", "feat_take_result", function (now) { return now.feat_last_title + ": " + now.feat_last_text; });
+  }
+  function master() {
+    var w = kindOf(picked), st = s(), full = !owedArms(), old = full ? mastered().filter(function (x) { return x.place === swapFor; })[0] : null;
+    if (!w || pending || masters(w.id) || weaponLacks(w) || (full && !old)) return;
+    st.mastery_target_kind = w.id;
+    st.mastery_target_place = old ? old.place : 0;
+    ask("codex_mastery_now", "mastery_learn_result", function () { return w.name + (old ? " mastered in place of " + old.kind.name : " mastered") + ". " + masteryOf(w).text; });
+  }
+  // Runs a one-shot and reads its answer. Once nothing more is owed the manual shuts, and what was gained is said on the page behind; a change of weapon leaves it open.
+  function ask(label, answer, gained) {
+    var due = owed();
+    if (!window.GameQuietRun) { toast = "Training needs the game page open."; render(); return; }
     pending = true; toast = ""; render();
-    window.GameQuietRun("codex_feat_now", function (ok) {
-      var now = s(), done = ok && String(now.feat_take_result) === "taken";
+    window.GameQuietRun(label, function (ok) {
+      var now = s(), got = String(now[answer]), done = ok && ["taken", "mastered", "changed"].indexOf(got) >= 0;
       pending = false;
       toast = String(now.spell_cast_toast || "") || (done ? "" : "That did not finish. Try again.");
       now.spell_cast_toast = "";
       if (!done) { render(); return; }
-      taken = true; plans = {}; picked = null;
-      // What was gained is said on the page behind, once the manual is shut.
-      if (owed() > 0 && dlg.open) { render(); return; }
-      now.spell_cast_toast = now.feat_last_title + ": " + now.feat_last_text;
+      taken = true; plans = {}; swapFor = 0;
+      if (dlg.open && (owed() > 0 || !due)) {
+        toast = gained(now);
+        if (due) { picked = null; filters = {}; tab = owedFeats() ? "feats" : "arms"; }
+        render(); return;
+      }
+      picked = null;
+      now.spell_cast_toast = gained(now);
       if (window.ShowSpellToast) window.ShowSpellToast();
       if (dlg.open) dlg.close(); else refreshBehind();
     });
@@ -247,12 +333,16 @@
     document.body.appendChild(dlg);
     // Delegated, because render() replaces everything inside on every click.
     dlg.addEventListener("click", function (ev) {
-      var el = ev.target && ev.target.closest ? ev.target.closest("[data-close],[data-filter],[data-feat],[data-chip],[data-take],button[data-mode]") : null, at;
+      var el = ev.target && ev.target.closest ? ev.target.closest("[data-close],[data-tab],[data-filter],[data-feat],[data-kind],[data-chip],[data-swap],[data-take],[data-master],button[data-mode]") : null, at;
       if (!el || el.disabled) return;
       if (el.hasAttribute("data-close")) { close(); return; }
       if (el.hasAttribute("data-take")) { take(); return; }
+      if (el.hasAttribute("data-master")) { master(); return; }
       if (pending) return;
       toast = "";
+      if (el.hasAttribute("data-tab")) { tab = el.getAttribute("data-tab"); filters = {}; picked = null; render(); return; }
+      if (el.hasAttribute("data-kind")) { picked = el.getAttribute("data-kind"); render(); return; }
+      if (el.hasAttribute("data-swap")) { at = Number(el.getAttribute("data-swap")); swapFor = swapFor === at ? 0 : at; render(); return; }
       if (el.hasAttribute("data-filter")) { at = el.getAttribute("data-filter"); filters[at] = !filters[at]; render(); return; }
       if (el.hasAttribute("data-mode")) { mode = el.getAttribute("data-mode"); picked = null; render(); return; }
       if (el.hasAttribute("data-feat")) { picked = el.getAttribute("data-feat"); render(); return; }
@@ -261,24 +351,24 @@
     });
     dlg.addEventListener("close", refreshBehind);
   }
-  function available() { return owed() > 0 || held().length > 0; }
+  function available() { return hasFeats() || places() > 0; }
   function open() {
     if (!available()) return;
     if (!dlg) build();
-    if (!pending) { mode = "choose"; picked = null; filters = {}; toast = ""; plans = {}; }
+    if (!pending) { mode = "choose"; picked = null; filters = {}; toast = ""; plans = {}; swapFor = 0; tab = owedFeats() || !places() || (!owedArms() && tab === "feats" && hasFeats()) ? "feats" : "arms"; }
     render();
     if (!dlg.showModal) { window.alert("This browser is too old to show the manual."); return; }
     if (!dlg.open) { dlg.showModal(); fitTray(); }
   }
   function close() { if (dlg && dlg.open) dlg.close(); }
 
-  // A level just gave a feat (feat_book_open, set by feat_book_call): the manual opens by itself, once. The flag is cleared in the save too. Spells go first.
+  // A level just gave something (manual_open, set by manual_call): the manual opens by itself, once. The flag is cleared in the save too. Spells go first.
   function answerCall() {
     var st = s(), sc = st.scene;
-    if (!truthy(st.feat_book_open) || truthy(st.spell_book_open) || truthy(st.combat_engaged) || document.querySelector("dialog[open]") || document.getElementById("container2")) return;
+    if (!truthy(st.manual_open) || truthy(st.spell_book_open) || truthy(st.combat_engaged) || document.querySelector("dialog[open]") || document.getElementById("container2")) return;
     if (!document.querySelector("#main form, #main button")) return;       // no page is up yet
-    st.feat_book_open = false;
-    if (window.tempStatWrites && "feat_book_open" in window.tempStatWrites) window.tempStatWrites.feat_book_open = false;
+    st.manual_open = false;
+    if (window.tempStatWrites && "manual_open" in window.tempStatWrites) window.tempStatWrites.manual_open = false;
     if (sc && typeof sc.refreshSavedProgress === "function") { try { sc.refreshSavedProgress(); } catch (e) { /* the next page saves it */ } }
     if (owed()) open();
   }
@@ -287,7 +377,7 @@
   TM.available = available; TM.open = open; TM.close = close;
   TM.toggle = function () { if (dlg && dlg.open) close(); else open(); };
   TM.waiting = owed;             // for the rail button's badge
-  TM.offers = offers; TM.held = held; TM.lacks = lacks;   // the browser probe reads these
+  TM.offers = offers; TM.held = held; TM.mastered = mastered;   // the browser probe reads these
 
   // G opens the manual, the way B opens the Spellbook. It never steals a keystroke from text entry, another open panel, or a fight's own keys.
   document.addEventListener("keydown", function (ev) {

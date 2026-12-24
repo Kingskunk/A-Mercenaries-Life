@@ -21,12 +21,13 @@
 *set feat_can_martial wpc_ok
 *return
 
-*comment Asks the manual to open by itself, once for each level that gave a feat (manual.js reads feat_book_open and clears it). Called by the dossier's first page.
-*comment replay-ok: feat_book_level remembers the level it was last opened for, so a page seen again does not open it again.
-*label feat_book_call
-*if ((feats_taken < feats_due) and (feat_book_level < character_level))
-  *set feat_book_level character_level
-  *set feat_book_open true
+*comment Asks the manual to open by itself, once for each level that gave a feat or a kind of weapon to master (manual.js reads manual_open and clears it). Called after
+*comment character creation and by the dossier's first page. replay-ok: manual_level remembers the level it was last opened for, so a page seen again does not open it again.
+*label manual_call
+*gosub_scene weapon_mastery mastery_first_empty
+*if (((feats_taken < feats_due) or (mastery_pick_slot > 0)) and (manual_level < character_level))
+  *set manual_level character_level
+  *set manual_open true
 *return
 
 *comment FEAT TAKE NOW: spends the feat a level gave. The manual sets feat_pick_id and what goes with it: feat_half_pick (the +1), feat_asi_first and feat_asi_pick

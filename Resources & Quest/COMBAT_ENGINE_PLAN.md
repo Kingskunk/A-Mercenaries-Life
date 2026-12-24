@@ -130,11 +130,11 @@ All seven subclasses are built (table in section 1). What each one left behind:
 
 ### 3.2c Weapon masteries (PHB'24): built 2026-12-08
 
-M1 to M5 are built: the data, the picks (class page, dossier, level 4), the battle bar card and all eight properties. The rules are in `GAMEPLAY_MECHANICS_RULES.md` (Weapon mastery); the check is `node tools/check_masteries.js`. Added 2026-12-24: the Barbarian's third kind at level 4, a fifth place for a Fighter with Weapon Master, and the kit kinds on every Dev Hub preset. The places RAW gives at level 10 and up wait for the level cap. Notes:
+M1 to M5 are built: the data, the picks (since 2026-12-24 in the Training Manual, `manual.js`), the battle bar card and all eight properties. The rules are in `GAMEPLAY_MECHANICS_RULES.md` (Weapon mastery); the check is `node tools/check_masteries.js`. Added 2026-12-24: the Barbarian's third kind at level 4, a fifth place for a Fighter with Weapon Master, and the kit kinds on every Dev Hub preset. The places RAW gives at level 10 and up wait for the level cap. Notes:
 
-- **M6, the Weapon Master feat** (PHB'24 general feat, level 4: +1 STR or DEX, one more mastery kind, swapped on a long rest). Built with the feats (3.3): `feats.txt` sets `feat_weapon_master` and the +1, then opens the mastery pick for the new place; `feat_weapon_master` adds the place (`refresh_features`) and opens every kind. Script: `feat_pick_weapon_master.json`.
+- **M6, the Weapon Master feat** (PHB'24 general feat, level 4: +1 STR or DEX, one more mastery kind, swapped on a long rest). Built with the feats (3.3): `feats.txt` sets `feat_weapon_master` and the +1, and puts the weapon chosen with it in the new place; `feat_weapon_master` adds the place (`refresh_features`) and opens every kind. Script: `feat_pick_weapon_master.json`.
 - **Not done, on purpose for now:** Cleave from an opportunity attack or a Riposte (RAW allows it on any melee hit; here it is the player's own turn only); masteries for allies and enemies (the designer's call, 2026-12-08: none); Dev Hub fights per property (the play scripts use `fight_library`, which covers the same ground).
-- **The older hand crossbow** (id `hand_crossbow`, name "crossbow") has the Vex mastery but its kind is not on the pick page, since no shop sells one.
+- **The older hand crossbow** (id `hand_crossbow`, name "crossbow") has the Vex mastery but its kind cannot be mastered, since no shop sells one.
 
 ### 3.3 Feats (level 4; PHB'24; drafted 2026-12-08; F1 built 2026-12-08; F2 to F4 built 2026-12-09)
 
@@ -157,7 +157,7 @@ M1 to M5 are built: the data, the picks (class page, dossier, level 4), the batt
 | Heavy Armor Master (+1 STR or CON; heavy training) | A weapon hit's bludgeoning, piercing and slashing damage cut by the proficiency bonus while in heavy armor. | `resolve_enemy_attack` damage, beside the resistances |
 | Skilled (origin) / Skill Expert (+1 any) | Three skill proficiencies / one proficiency and one Expertise. | `skill_*`, `expertise_*` |
 | War Caster (+1 INT, WIS or CHA; a caster) | Advantage on Constitution saves to keep concentration, and nothing else (as in BG3, the designer 2026-12-08). Reactive Spell and the somatic-components clause are left out: there is no spell-as-reaction page, and the engine never asks for a free hand. | `concentration_damage_check` |
-| Weapon Master (+1 STR or DEX) | One more weapon mastery place; every kind may be picked. Already wired (`feat_weapon_master`, 3.2c); the page only sets the flag and the +1, then opens the mastery pick. | `weapon_mastery.txt mastery_fill_empty` |
+| Weapon Master (+1 STR or DEX) | One more weapon mastery place; every kind may be picked. Already wired (`feat_weapon_master`, 3.2c); the kind is chosen with the feat. | `weapon_mastery.txt mastery_put_empty` |
 
 **Tier 2, the weapon feats (attack and damage hooks, mastery-sized):**
 

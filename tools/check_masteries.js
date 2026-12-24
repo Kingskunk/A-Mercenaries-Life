@@ -5,7 +5,7 @@
  *   - every catalog weapon has one of the eight masteries (gen_gear.js refuses the catalog otherwise; checked again here);
  *   - every weapon name a scene sets by hand (equipment.txt outside its generated blocks, dev_hub.txt, the prologue kits) is known to
  *     weapon_mastery.txt mastery_lookup, so no weapon in the game silently has no mastery ("unarmed" and "none" excepted);
- *   - the class kits' kinds in mastery_kit_kinds are kinds the pick page offers, and each class could pick its own kit's kinds;
+ *   - the class kits' kinds in mastery_kit_kinds are kinds that can be mastered, and by that class;
  *   - each mastery has its icon (tools/gen_action_icons.js MAP, the file under ICONS/) and its line on the battle bar (battlehud.js MASTERY_TEXT);
  *   - gen_gear.js's blocks are up to date.
  *
@@ -47,17 +47,20 @@ handFiles.forEach(function (f) {
   }
 });
 
-// The pick page's kinds, with the class gates gen_gear.js wrote.
-var pickBlock = (wm.match(/GEN:BEGIN mastery_pick_options[\s\S]*?GEN:END mastery_pick_options/) || [""])[0];
+// Every kind that can be mastered, with the facts gen_gear.js wrote.
 var pick = {};
-var pr = /(?:\*if \(([^)]*)\)\n\s*)?\*selectable_if [^#]+# [^\n]*\n\s*\*set mastery_picked "([^"]+)"/g, y;
-while ((y = pr.exec(pickBlock))) pick[y[2]] = y[1] || "";
-var gateFor = { fighter: [], ranger: [], barbarian: ["mp_ranged_ok"], rogue: ["mp_martial_ok"] };
+var pr = /\*if \(wmi_kind = "([^"]+)"\)((?:\n\s+\*set [^\n]+)+)/g, y;
+while ((y = pr.exec(wm))) pick[y[1]] = y[2];
+// What mastery_learn_now refuses a class.
+var refused = {
+  barbarian: function (f) { return /wm_ranged true/.test(f); },
+  rogue: function (f) { return /wm_martial true/.test(f) && !/wm_fine_light true/.test(f); }
+};
 var kits = { fighter: ["longsword", "spear"], barbarian: ["greataxe", "spear"], rogue: ["shortbow", "dagger"], ranger: ["shortbow", "dagger"] };
 Object.keys(kits).forEach(function (c) {
   kits[c].forEach(function (k) {
-    if (!(k in pick)) { fail(c + " kit kind \"" + k + "\" is not on the pick page"); return; }
-    gateFor[c].forEach(function (g) { if (pick[k].indexOf(g) !== -1) fail(c + " kit kind \"" + k + "\" is one the " + c + " could not pick (" + pick[k] + ")"); });
+    if (!(k in pick)) { fail(c + " kit kind \"" + k + "\" is not a kind that can be mastered"); return; }
+    if (refused[c] && refused[c](pick[k])) fail(c + " kit kind \"" + k + "\" is one the " + c + " could not master");
   });
 });
 var newChar = (wm.match(/\*label mastery_kit_kinds[\s\S]*?\n\*return/) || [""])[0];
@@ -78,4 +81,4 @@ try { cp.execFileSync(process.execPath, [path.join(__dirname, "gen_gear.js"), "-
 catch (e) { fail("gen_gear.js blocks are stale: run node tools/gen_gear.js"); }
 
 if (bad.length) { console.error("check_masteries: " + bad.length + " problem(s):\n  " + bad.join("\n  ")); process.exit(1); }
-console.log("check_masteries: OK (" + weapons.length + " catalog weapons, " + Object.keys(known).length + " names, " + Object.keys(pick).length + " kinds on the pick page, " + MASTERIES.length + " masteries with icons).");
+console.log("check_masteries: OK (" + weapons.length + " catalog weapons, " + Object.keys(known).length + " names, " + Object.keys(pick).length + " kinds to master, " + MASTERIES.length + " masteries with icons).");
