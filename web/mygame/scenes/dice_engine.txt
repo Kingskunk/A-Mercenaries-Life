@@ -630,6 +630,11 @@
     *comment Jack of All Trades (Bard, level 2): half the proficiency bonus, rounded down, on a skill the Bard is NOT proficient in. Counted here so the best-of-three
     *comment pick sees it, and carried into the roll itself below (check_flat_bonus), because roll_d20_check rebuilds the modifier from the ability score.
     *set rsc_mod + ((prof_bonus - (prof_bonus modulo 2)) / 2)
+  *comment Expertise counts here too, so a sharpened skill is the one picked (2026-12-24). roll_d20_check adds it to the roll itself, by the same rule.
+  *if (((skill_lookup_display = expertise_1) or (skill_lookup_display = expertise_2)) or ((skill_lookup_display = expertise_3) or (skill_lookup_display = expertise_4)))
+    *set rsc_mod + prof_bonus
+    *if (not(rsc_prof))
+      *set rsc_mod + prof_bonus
   *comment Fail loudly instead of rolling garbage. A typo'd ability override ("st") sets
   *comment rsc_ability to something none of the six branches above match, so rsc_mod stays 0 and
   *comment rsc_best_ability reaches roll_d20_check as a value it has no branch for. check_mod is

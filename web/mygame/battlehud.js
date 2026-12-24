@@ -966,10 +966,11 @@
   function skillBonus(s, skill) {
     var stat = SKILL_STAT[skill];
     var mod = stat ? num(s[stat + "_mod"]) : 0;
-    var prof = truthy(s["skill_" + skill]) ? num(s.prof_bonus) : 0;
-    var exp = (s.expertise_1 === skill || s.expertise_2 === skill || s.expertise_3 === skill || s.expertise_4 === skill) ? num(s.prof_bonus) : 0;
+    // As roll_skill_check rolls it: proficiency, twice with Expertise (kept by the skill's display name, "Sleight of Hand"), or half of it for Jack of All Trades.
+    var pb = num(s.prof_bonus), sharp = [s.expertise_1, s.expertise_2, s.expertise_3, s.expertise_4].some(function (n) { return String(n).toLowerCase().replace(/ /g, "_") === skill; });
+    var prof = sharp ? 2 * pb : truthy(s["skill_" + skill]) ? pb : truthy(s.feature_jack_of_all_trades) ? Math.floor(pb / 2) : 0;
     var ring = (skill === "athletics" && (s.equipped_ring1_id === "janna_forged_ring" || s.equipped_ring2_id === "janna_forged_ring")) ? 1 : 0;
-    return mod + prof + exp + ring;
+    return mod + prof + ring;
   }
   function weaponStats(s, pre, opts) {
     opts = opts || {};
