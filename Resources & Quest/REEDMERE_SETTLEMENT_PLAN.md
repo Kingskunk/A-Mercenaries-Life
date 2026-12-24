@@ -1,6 +1,6 @@
 # Reedmere: settlement plan
 
-Approved by the designer on 2026-12-24. Only the pictures of the hub and the Clay Landing are made so far.
+Approved by the designer on 2026-12-24. The hub and the Clay Landing are built, with their pictures (2026-12-24).
 
 Tile `rm`, prefix `rm_`, scenes in `web/mygame/scenes/dunmow/reedmere/`, variables in `startup_parts/98_reedmere.txt`.
 
@@ -49,14 +49,14 @@ Oatcroft empties in winter. Reedmere is as busy then as in summer, only indoors.
 | **Hub** (`reedmere.txt`) | One long street of brick houses, all built in the same few years, running down from the flax fields to the lake. Older villages are a jumble. This one is straight. |
 | **The Flax Hall** (`flax_hall.txt`) | The village head's hall, and the long brick barn where flax is beaten in winter. Benches down both sides, a drying loft overhead, the notice board (`rm`) by the door. Ysanne works at a bench with everybody else and has no desk. |
 | **The Dry Step** (`dry_step.txt`) | The inn. It stands on the highest ground, and its doorstep is the only one in the village the lake has never reached. Beds, meals, a stable yard with the shared stalls. |
-| **The Clay Landing** (`clay_landing.txt`) | The outdoor place: flooded old pits, the working pit, a jetty, and barges loading for Dunmow. The soaking ponds are at the far end. Fishing from the jetty. |
+| **The Clay Landing** (`clay_landing.txt`) | The outdoor place: flooded old pits, the working pit, a pier, and barges loading for Dunmow. The soaking ponds are at the far end. Fishing from the pier. |
 | **Market** (`reedmere_market.txt`) | Stalls on the wide middle of the street. Flax and clay cheap, fish fair, everything else brought in. |
 
 ### Decisions for each place
 
 | | Flax Hall | Dry Step | Clay Landing | Market |
 | --- | --- | --- | --- | --- |
-| Open | Morning through Afternoon, shut on the rest day | Always | Morning through Dusk | Morning through Afternoon, shut on the rest day |
+| Open | Morning through Afternoon, shut on the rest day | Always | Always (work stops at dusk) | Morning through Afternoon, shut on the rest day |
 | Dangerous weather | Shut | Open: this is the village's shelter | Shut | Shut |
 | Indoors | Yes | Yes | No | No |
 | Wait here | Yes | Yes | Yes | No |
@@ -160,7 +160,7 @@ Nothing is settled and no quest starts. It shows the player both sides and how s
 
 ## Pictures
 
-Reedmere needs its own art now that its lore is written. Wanted, each by day and by night from the same view: the hub and map tile (`Reedmere_Day/_Night`, **done 2026-12-24** and used by the map tile) and the Clay Landing (`Reedmere_Landing_Day/_Night`, **done 2026-12-24**, waiting for its scene). The old flooded pits hardly show in the landing's picture, so the scene should say that they are under the lake now. One picture of the Flax Hall's inside would be worth having, since no shared hall looks like a working barn. The inn can use the shared village inn, and the stable the shared village stable.
+Reedmere needs its own art now that its lore is written. Wanted, each by day and by night from the same view: the hub and map tile (`Reedmere_Day/_Night`, **done 2026-12-24** and used by the map tile) and the Clay Landing (`Reedmere_Landing_Day/_Night`, **done 2026-12-24**, used by its scene). The old flooded pits hardly show in the landing's picture, so the scene says that they are under the lake now. One picture of the Flax Hall's inside would be worth having, since no shared hall looks like a working barn. The inn can use the shared village inn, and the stable the shared village stable.
 
 One picture serves every season, so the fields shouldn't be in flower and the ground should be dry (`BACKDROP_ART_WORKFLOW.md`).
 
@@ -174,7 +174,10 @@ One picture serves every season, so the fields shouldn't be in flower and the gr
 ## Build order
 
 1. Pictures for the hub and the landing (done)
-2. Hub and Clay Landing
+2. Hub and Clay Landing, from the draft `drafts/reedmere_street_and_landing.md` (done 2026-12-24)
+   - The hub's menu lists only what exists. Each new place adds its button in `reedmere.txt` `rm_menu`, its shut version, and its own line back to the street.
+   - The Dry Step and the Flax Hall also add the Town card (`tools/gen_city_settlements.js`), the notice board's `rm` entry in `contracts-data.js`, and the map's shortcut buttons in `overworld.txt`.
+   - The Flax Hall's first visit needs lines for a player who has already met Tobiah at the landing (`met_tobiah`)
 3. The Dry Step, from an approved draft
 4. The Flax Hall, from an approved draft
 5. Market

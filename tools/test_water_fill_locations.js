@@ -121,6 +121,8 @@ const expectedScenes = [
   { file: 'web/mygame/scenes/dunmow/oatcroft/lakefront.txt', label: 'Oatcroft lakefront shore' },
   { file: 'web/mygame/scenes/dunmow/oatcroft/blue_heron.txt', label: 'The Blue Heron big room, bedroom and stable yard' },
   { file: 'web/mygame/scenes/dunmow/oatcroft/upturned_skiff.txt', label: 'The Upturned Skiff taproom' },
+  // Reedmere
+  { file: 'web/mygame/scenes/dunmow/reedmere/reedmere.txt', label: 'Reedmere street pump' },
   // Longshade Forest
   { file: 'web/mygame/scenes/longshade/longshade_forest.txt', label: 'Longshade Hidden Spring & Clear Pool' }
 ];

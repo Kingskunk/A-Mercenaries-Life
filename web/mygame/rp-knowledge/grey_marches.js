@@ -197,7 +197,8 @@ RPKnowledge.pool("grey_marches", {
 
     {
       id: "reedmere", title: "Reedmere", aliases: [], commonIn: ["western_vale", "hartwell", "millstow"],
-      common: "A large village on a damp, reed-grown meadow by Azure Lake. Its flat-bottomed skiffs put in at Millstow's landing."
+      common: "A large flax and clay village on Azure Lake: one long, straight street of matching brick houses, running down from the flax fields to the water. It smells terrible in autumn, when the flax is left to rot in ponds. Its flat-bottomed skiffs put in at Millstow's landing.",
+      learned: "A village of about eight hundred on Azure Lake, held by Countess Avelina Gault herself with no lord in between. It grows flax for linen and digs clay for Dunmow. After the Grey Rising, Dunmow gave houses and work in the clay pits to some of its old soldiers, and their children dig there now. The best clay is gone, and the pits that have been dug out fill with water and become part of the lake. The clay goes to Dunmow by barge from the Clay Landing, where Tobiah Loomis, a digger and a soldier's son, speaks for the others."
     },
     {
       id: "oatcroft", title: "Oatcroft", aliases: ["the Blue Heron", "the Upturned Skiff"], commonIn: ["western_vale", "hartwell", "millstow", "harwick"],

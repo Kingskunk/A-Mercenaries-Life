@@ -555,6 +555,44 @@
     },
 
     {
+      id: "reedmere", category: "places", title: "Reedmere",
+      sub: "A flax and clay village on Azure Lake",
+      tags: ["Reedmere", "Western Vale"],
+      aliases: ["Reedmere", "The Clay Landing", "clay pits", "flax"],
+      link: ["Reedmere"],
+      unlock: function (s) { return truthy(s.rm_seen); },
+      body: function (s) {
+        var out = [
+          "A large village on one long, straight street, which runs down from the flax fields to Azure Lake. Its brick houses are all the same and look about the same age. A long barn stands halfway down beside the village pump, and the inn is at the top of the hill. In autumn the flax rots in ponds by the lake, and you can smell the village before you see it."
+        ];
+        if (truthy(s.rm_landing_seen)) out.push("The Clay Landing is the shore at the bottom of the street, where clay is dug out of the bank and loaded onto barges at a wooden pier. The flax ponds are farther along. You can fish from the pier, but the water isn't fit to drink.");
+        if (truthy(s.rm_cl_asked_pits)) out.push("Nine old clay pits have flooded and are part of the lake now. The good clay lies so low that every pit has to be pumped while it's dug, and once the clay runs out, the lake takes it.");
+        if (truthy(s.rm_cl_asked_father)) out.push("After the war, soldiers from Dunmow were promised houses here and work in the clay pits, and they got both. The clay has been getting worse ever since, and it pays less.");
+        return out;
+      },
+      see: ["western_vale", "house_gault", "oatcroft", "millstow", "tobiah_loomis"]
+    },
+
+    {
+      id: "tobiah_loomis", category: "people", title: "Tobiah Loomis",
+      sub: "Clay digger who speaks for the others",
+      role: "Clay digger, Reedmere",
+      tags: ["Reedmere"],
+      aliases: ["Tobiah", "Loomis", "digger", "Clay Landing"],
+      link: ["Tobiah Loomis", "Tobiah"],
+      unlock: "met_tobiah",
+      body: function (s) {
+        var out = [
+          "A clay digger at the [[reedmere|Clay Landing]] in Reedmere, a thickset human man in his late twenties with dark brown skin, a shaved head, a short black beard and a very loud voice. He is warm and impatient, starts sentences he doesn't finish, and talks for the other diggers when something needs saying."
+        ];
+        if (truthy(s.rm_cl_asked_father)) out.push("His father was a soldier from Dunmow who was given a house and work in the pits after the war. He died four years ago, still digging. Tobiah is angry about it and can't think of anybody to be angry with.");
+        if (truthy(s.rm_cl_asked_boys)) out.push("He has two sons, six and four. The older one wants to dig, and Tobiah has promised him there'll still be clay when he's grown up.");
+        return out;
+      },
+      see: ["reedmere"]
+    },
+
+    {
       id: "garrick_tench", category: "people", title: "Garrick Tench",
       sub: "Landlord of the Upturned Skiff",
       role: "Landlord, The Upturned Skiff (Oatcroft)",

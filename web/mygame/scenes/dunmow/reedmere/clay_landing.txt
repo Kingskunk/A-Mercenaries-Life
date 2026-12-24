@@ -1,0 +1,296 @@
+*comment ====================================================================================
+*comment THE CLAY LANDING (Reedmere): the shore at the bottom of the street. A pier with two barges, the working clay pit cut into the bank, the old pits that are part of the lake now, and the ponds where the flax soaks.
+*comment Open at every hour, but the work stops at dusk; shut only while dangerous weather has emptied the shore (hours helper: reedmere.txt rm_landing_hours).
+*comment Tobiah Loomis (profile: Resources & Quest/REEDMERE_SETTLEMENT_PLAN.md) is on the pier in fair daylight on working days until his three questions are used up.
+*comment When the Flax Hall is built and he can be met there first, rm_cl_talk needs a second opening for a player who already knows him.
+*comment No drinking water here: the ponds foul it. Fishing works off the pier.
+*comment Backdrop: reedmere_landing (Wallpaper/Reedmere_Landing_Day.png, _Night.png); ambience: "village" by day with small_waves_river.
+*comment ====================================================================================
+
+*label rm_cl
+*set minutes_to_pass 5
+*set time_advance_call_id "rm_cl_walk_1"
+*gosub_scene dunmow/reedmere/reedmere rm_walk_time
+*gosub_scene dunmow/reedmere/reedmere rm_landing_hours
+*if (not(rm_ok_landing))
+  *goto rm_cl_closed
+*temp cl_first false
+*if (not(rm_landing_seen))
+  *set cl_first true
+*set rm_landing_seen true
+
+[b]◈ THE CLAY LANDING[/b]
+*line_break
+*gosub cl_times
+*gosub cl_place
+
+*gosub cl_sky
+
+*gosub cl_shore
+
+*goto rm_cl_menu
+
+*comment The hour and the weather, worked out once. cl_work is fair daylight on a working day: the digging is going on, Tobiah is on the pier, and the ponds have something to show.
+*label cl_times
+*temp cl_dark ((time_period = "Night") or (time_period = "Pre-Dawn"))
+*temp cl_day (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+*temp cl_rest (day_of_week = "Hallowday")
+*temp cl_foul ((weather_wet) or (weather_cold))
+*temp cl_blind (weather_visibility = "poor")
+*temp cl_work ((cl_day) and ((not(cl_rest)) and ((not(cl_foul)) and (not(cl_blind)))))
+*temp cl_talk_left ((not(rm_cl_asked_pits)) or ((not(rm_cl_asked_father)) or (not(rm_cl_asked_boys))))
+*return
+
+*label rm_cl_menu
+*gosub cl_times
+*temp cl_key (current_season & calendar_year)
+*comment Open-world free time: the sidebar's Wait and Rest work on this page, and the fishing rod works off the pier (equipment.txt fish_cast). No fresh_water_page: the ponds foul the water.
+*set wait_ok_page page_id
+*set fish_ok_page page_id
+*set fish_here "lake"
+*choice
+  *if ((cl_work) and (cl_talk_left))
+    *if (not(met_tobiah))
+      # Talk to the man on the pier.
+        *goto rm_cl_talk
+    *else
+      # Talk with Tobiah.
+        *goto rm_cl_talk
+  *if ((cl_work) and (not(rm_cl_pond_key = cl_key)))
+    # Walk along the shore to the ponds. [~15 min]
+      *goto rm_cl_ponds
+  # Walk back up to the street.
+    *goto_scene dunmow/reedmere/reedmere rm_return
+
+*comment The shut notice prints no title of its own and runs into the street's menu. It costs no time.
+*label rm_cl_closed
+You get as far as the reeds. They're lying flat in the wind, and behind them the lake is breaking right over the pier. The barges have been dragged up the shore and roped down. You turn back.
+
+*goto_scene dunmow/reedmere/reedmere rm_closed_return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once.
+*label cl_place
+*if (cl_first)
+  The path comes out of the reeds onto the shore. A plank pier goes straight out into the lake, with two flat barges tied up beside it. On the right, the bank has been cut away into a wall of smooth clay, twice the height of a man, in two big steps with a ladder up them. Blocks of clay stand in neat rows by a small brick shed, each one about the size of a big loaf of bread.
+
+  *if (not(cl_blind))
+    To the left there's something odd about the lake. Its edge is straight there, and it has corners. Lines of old stakes stick up out of the water with nothing to hold up. Farther along the shore there's a row of square ponds with low banks around them.
+*elseif (cl_blind)
+  The pier runs out between the two barges, with the clay wall on one side and the reeds on the other.
+*else
+  The pier runs out between the two barges, with the clay wall on one side and the reeds on the other. Out past the reeds, the old stakes stand in the water.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
+*label cl_sky
+*if (weather = "Rain")
+  Rain hisses on the lake and runs down the clay wall in brown strings. The cut blocks have been covered with sacking.
+*elseif (weather = "Fog")
+  Fog lies on the water. The pier goes out into it, and you can't see the end.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow lies along the pier and the sides of the barges, and the lake looks black beside it.
+*elseif (weather = "Clear")
+  *if (cl_dark)
+    It's a clear night, and the water is so still that the pier seems to run out into the stars.
+  *elseif (time_period = "Dusk")
+    The sun is going down across the water, and the clay wall glows orange in the last of it.
+  *else
+    The lake is blue and almost flat. You can pick out single trees on the far shore.
+*else
+  *if (cl_dark)
+    There's no moon. You can see the first few planks of the pier, and you can hear the rest.
+  *else
+    The sky is grey, and so are the lake, the clay and the pier.
+
+*if ((ground_state = "sodden") and ((not(weather_wet)) and (not(weather_cold))))
+  The lake is high, and the path to the pier has turned to grey mud.
+*elseif ((ground_state = "wet") and ((not(weather_wet)) and (not(weather_cold))))
+  The planks of the pier are still dark from the last rain.
+*return
+
+*comment ── LAYER 3: SHORE ── Who is about, by season and hour. The small moments follow the clock.
+*label cl_shore
+*temp cl_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*if (cl_dark)
+  *if ((cl_vignette modulo 2) = 1)
+    The barges creak against their ropes, and a duck complains about something in the reeds.
+  *else
+    Something slides into the water off the end of the pier, and the ripples come all the way in.
+  *if (current_season = "Autumn")
+
+    The smell is worse down here. You could find where it's coming from with your eyes shut.
+  *return
+*if (time_period = "Dusk")
+  *if (cl_rest)
+    There's nobody on the shore, and the spades are all stacked in the shed.
+  *else
+    The diggers scrape the clay off their spades, lean them against the wall and start up the path for home.
+  *return
+*if (cl_foul)
+  *if (cl_rest)
+    There's nobody on the shore, and the spades are all stacked in the shed.
+  *else
+    Nobody's digging in this. A few people are sitting in the doorway of the shed, looking out at it.
+  *return
+*if (cl_rest)
+  The spades are all stacked in the shed for the rest day. Two old men are fishing off the pier, and one of them says a word now and then.
+  *return
+*if (cl_blind)
+  *if (current_season = "Winter")
+    You can hear mallets, somewhere along the shore. You can't see anyone past the shed.
+  *else
+    You can hear spades, and somebody counting blocks onto a barge. You can't see anyone past the shed.
+  *return
+*if (current_season = "Spring")
+  Four people are working a long wooden pump at the foot of the clay wall, two on each handle, and brown water pours away down a ditch to the lake. Behind them, blocks of clay go out to the barges from hand to hand along a line of people.
+*elseif (current_season = "Summer")
+  The digging is going at full speed. One row of people cuts the clay into squares and throws each block up to the row above, who catch it against their chests.
+*elseif (current_season = "Autumn")
+  The ponds are full of flax, sunk under the water in bundles with stones on top. The people turning it with poles have tied cloths over their faces, and the smell is so thick you could lean on it. The diggers are all working at the other end of the shore, and you can't blame them.
+*else
+  The clay has been spread along the shore in heaps, and the frost has cracked it. People are going from heap to heap with mallets, breaking up the biggest lumps.
+
+*if (current_season = "Winter")
+  *if ((cl_vignette modulo 2) = 1)
+    Somebody has made a fire of old planks by the shed, and people take turns to stand at it.
+  *else
+    A woman gives one of the heaps a kick, and half of it falls away in crumbs. She nods and goes on to the next.
+*elseif ((cl_vignette = 1) or (cl_vignette = 5))
+  Three diggers are eating bread and cheese on a stack of planks, with their boots off.
+*elseif ((cl_vignette = 2) or (cl_vignette = 6))
+  A block of clay slips off the pier and goes in with a splash. Everybody stops to look at the man who dropped it.
+*elseif (cl_vignette = 3)
+  The man on the nearest barge leans over to see how low it's sitting, and shakes his head at the next block.
+*else
+  A woman chalks a line on a board for every row of clay that goes aboard.
+*if (not(cl_talk_left))
+  *return
+
+*if (not(met_tobiah))
+  A man is standing at the near end of the pier, calling out to the others. He's a thickset human, somewhere in his late twenties by the look of him, with dark brown skin, a shaved head and a short black beard. His sleeveless leather jerkin is unlaced, and his voice is a good deal bigger than he is.
+*else
+  Tobiah Loomis is at the near end of the pier. He waves you over as soon as he sees you.
+*return
+
+*comment ── TOBIAH LOOMIS ── Three one-time topics; his talk menu follows each answer, and the landing's menu follows the talk.
+*label rm_cl_talk
+*if (not(met_tobiah))
+  *set met_tobiah true
+  "They can probably hear you in Dunmow," you say, walking up to him.
+
+  "Good! They're the ones buying it." He laughs and sticks out his hand. "Tobiah. Tobiah Loomis. I dig here, same as my father did. And I talk for the others when something needs saying, because... well, you've heard me."
+
+  You shake his hand. "${name}. And I can see why they picked you."
+
+  "Are you after somebody? No, you're not, you've come for a look. Nobody comes down here for a look! Here, stand by me, or you'll get a block on your foot." He's already turned to shout past you. "Get down off the clay, the pair of you! I won't tell you again!"
+
+  Two small boys are sitting on top of the nearest stack. They look at him with interest and stay where they are.
+*else
+  You join Tobiah on the pier. He shakes your hand again and asks how you are, and he waits for the answer.
+
+*label rm_cl_talk_menu
+*if ((rm_cl_asked_pits) and ((rm_cl_asked_father) and (rm_cl_asked_boys)))
+  Somebody yells for him from the clay. "Coming! I'm coming!" Tobiah shakes your hand again and jumps down off the pier. "Come and find me if you need anything," he tells you over his shoulder. "Anything!"
+
+  *goto rm_cl_menu
+*choice
+  *if (not(rm_cl_asked_pits))
+    # "Who puts fence posts in the middle of a lake?"
+      *set rm_cl_asked_pits true
+      "Who puts fence posts in the middle of a lake?" You nod at the old stakes. "I've met some stubborn farmers, but I've never seen one try to fence in the fish."
+
+      "That's not the lake, that's the old pits." Tobiah comes round beside you to point. "See the corner there? And the next one, behind the reeds? There's nine of them. When I was a boy you could've walked right across there."
+
+      "And now you'd need a boat. What happened?"
+
+      "We dug them, that's all. The good clay's right down low, so the water comes in from the first day, and you have to pump it out. Then the clay runs out. Well, nobody's going to stand there pumping an empty hole, are they? So by spring it's a pond. Then the bank goes soft, and one morning you come down here and it's just... lake."
+
+      "So the lake gets bigger every year, and you're the ones doing it."
+
+      "No, listen, it's not..." He looks at the corners in the water and rubs the back of his neck. "Well. Yes. A bit."
+
+      *goto rm_cl_talk_menu
+  *if (not(rm_cl_asked_father))
+    # "Your father dug here too?"
+      *set rm_cl_asked_father true
+      "Your father dug here too?" you ask. "You'd think he'd have warned you."
+
+      "He did warn me! Get a trade, he said. I said, this is a trade." Tobiah folds his arms and looks at the clay wall. "He was a soldier, one of Dunmow's. They promised him a house when the war was over, and work, and he got both. I'll fight anyone who says he didn't. We're still in the house. Fifth one up from the reeds."
+
+      "A soldier got what he was promised? I'd have lost money on that."
+
+      "It was good money, too. We had meat twice a week. He bought my mother a mirror, this big." He holds out his hands to show you, and then drops them. "But you dig the best clay first, don't you? Anybody would. After that it gets worse, and they pay you less for it, so you have to dig twice as much. He was still at it when he died. Four years ago, now."
+
+      "I'm sorry," you say. "He should've had a few easy years at the end of all that."
+
+      "He never got angry about it. It's me that's angry."
+
+      "Who are you angry with?"
+
+      Tobiah opens his mouth, and then shuts it again. "That's the trouble," he says. "I can't think of anybody."
+
+      *goto rm_cl_talk_menu
+  *if (not(rm_cl_asked_boys))
+    # "Those two on the clay. Are they yours?"
+      *set rm_cl_asked_boys true
+      "Those two on the clay," you say. "Are they yours, or did they come with the load?"
+
+      "They're mine. Six and four. It's the little one you've got to watch." He cups his hands to his mouth. "I said off!"
+
+      The boys climb down about a foot.
+
+      "Very obedient," you say.
+
+      "They listen to their mother." He's smiling, though. "The big one wants to dig. I cut a spade down for him, and now he sleeps with it. So I told him there'd still be clay here when he's grown up. I promised him."
+
+      You look at the wall. There isn't much of the bank left behind it. "And will there be?"
+
+      "There's got to be. Ten years, that's all I need. He'd be sixteen by then, he'd have..." He stops, and tries again. "Otherwise he'll go to Dunmow. They all do, when there's no work here. Then you see them once a year, at midwinter, if the road's clear."
+
+      "He's six. By next week he'll want to be a pirate."
+
+      Tobiah laughs, louder than the joke deserves. "That's what his mother says. Well, no. She says a baker."
+
+      *goto rm_cl_talk_menu
+  # Let him get back to work.
+    "I'll let you get back to it," you say.
+
+    Tobiah claps you on the arm. He's shouting at somebody again before you've gone ten steps.
+
+    *goto rm_cl_menu
+
+*comment ── THE WALK TO THE PONDS ── Once a season (rm_cl_pond_key), in fair daylight on a working day. Fixed text for the season.
+*label rm_cl_ponds
+*set rm_cl_pond_key (current_season & calendar_year)
+*set minutes_to_pass 15
+*set time_advance_call_id "rm_cl_ponds_1"
+*temp cl_pond_season current_season
+*gosub_scene dunmow/reedmere/reedmere rm_walk_time
+*if (cl_pond_season = "Spring")
+  The ponds have been drained, and they turn out to be only waist deep. Two women are down in the nearest one with garden forks, throwing black muck up onto the bank. It steams a little.
+
+  "It goes on the fields," one of them says, when she sees you looking. "Come round this side, or you'll be wearing it."
+
+  You move just before the next forkful lands.
+*elseif (cl_pond_season = "Summer")
+  The ponds are full of clean water and children. A dozen of them are jumping in off the bank, and one little girl stands on the edge telling everybody else what they did wrong.
+
+  You sit on the grass for a while and watch. The water is clear to the bottom. Beside each pond there's a heap of flat stones, though nobody seems to be using them for anything.
+*elseif (cl_pond_season = "Autumn")
+  Up close, the smell makes your eyes water. The nearest pond is brown and bubbling. An old dwarf woman with a cloth over her nose pulls a single stalk out from under the stones, bends it until it cracks, and tries to peel a thread off it with her thumbnail.
+
+  "Is that how you know when it's done?" you ask, breathing through your mouth.
+
+  "The thread ought to come off in one long piece." This one comes off in three, and she drops the stalk back in. "It needs another four days. Take it out too early and you'll never get the thread off. Leave it too long and it rots as well."
+
+  "It's hard to believe that somebody's going to wear that."
+
+  "Somebody rich," she says.
+*else
+  The ponds are frozen over. A boy tries the ice on the nearest one with a stick, and then with one foot. Then he stops, and calls a smaller boy over to go first.
+
+  You clear your throat. The bigger boy looks round. "We were just going," he says.
+
+You walk back along the shore to the pier.
+
+*goto rm_cl_menu

@@ -142,6 +142,8 @@
     "harwick/addercombe/reeves_hall": "generic_village_gathering_hall",
     "harwick/addercombe/uncut_coat": "generic_trade_shop",
     "dunmow/oatcroft/oatcroft": "oatcroft",
+    "dunmow/reedmere/reedmere": "reedmere",
+    "dunmow/reedmere/clay_landing": "reedmere_landing",
     "dunmow/oatcroft/oatcroft_market": "oatcroft",   // the market is on the green
     "dunmow/oatcroft/lakefront": "oatcroft_lakefront",
     "dunmow/oatcroft/blue_heron": "oatcroft_blue_heron",

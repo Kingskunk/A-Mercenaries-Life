@@ -694,6 +694,12 @@ ${ow_here_text}
       # Market [10m]
         *set ow_direct_entry "oc_market"
         *goto ow_direct_entry
+  *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
+  *if (ow_entry_pos = "rm")
+    # Go into Reedmere.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene dunmow/reedmere/reedmere rm_arrive
   *comment Harwick (hk): walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner.
   *comment A prisoner in tow at Harwick: the one way in is up to the castle gate, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "hk"))

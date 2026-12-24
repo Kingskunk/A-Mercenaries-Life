@@ -1,0 +1,254 @@
+*comment ====================================================================================
+*comment REEDMERE: a flax and clay village of about eight hundred on Azure Lake, held directly by the Countess (overworld tile "rm").
+*comment Design: Resources & Quest/REEDMERE_SETTLEMENT_PLAN.md. The fields, the smell and what people are doing change with current_season.
+*comment Wired stops:
+*comment   - clay_landing.txt (The Clay Landing: the pier, the working pit, the flooded pits and the ponds)
+*comment Still to build, from the plan: the Dry Step (inn), the Flax Hall (village head and notice board) and the market. Each gets its menu button here when it exists.
+*comment Backdrop: reedmere (Wallpaper/Reedmere_Day.png, _Night.png); ambience: "village".
+*comment ====================================================================================
+
+*label reedmere
+*gosub rm_enter
+*gosub rm_header
+*gosub rm_layers
+*goto rm_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. rm_first_hub is true only on the first visit.
+*label rm_enter
+*temp rm_first_hub false
+*if (not(rm_seen))
+  *set rm_first_hub true
+*set current_district "reedmere"
+*set scenery_subplace ""
+*set rm_seen true
+*gosub_scene calendar update_hub_condition
+*gosub rm_landing_hours
+*return
+
+*comment The Clay Landing is open ground at every hour; only dangerous weather shuts it.
+*label rm_landing_hours
+*set rm_ok_landing true
+*set rm_landing_closed_reason ""
+*if (street_life = "empty")
+  *set rm_ok_landing false
+  *set rm_landing_closed_reason "waves breaking over the shore"
+*return
+
+*comment The overworld's Reedmere tile (rm) enters here. The last stretch of road costs five minutes once per arrival.
+*label rm_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "rm_arrive_1"
+*gosub rm_walk_time
+*temp rm_first_hub (not(rm_seen))
+*gosub rm_enter
+*gosub rm_header
+*if (rm_first_hub)
+  *if (current_season = "Autumn")
+    You smell Reedmere before you see it. It's like cabbage that somebody boiled a week ago and forgot about.
+
+  *if (weather_visibility = "poor")
+    The road tips downhill, and brick houses loom up on both sides of you, one after another.
+  *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The road comes over a rise between dark fields. Two straight rows of lit windows run away below you, and stop where a lake begins.
+  *elseif (time_period = "Dusk")
+    The road comes over a rise between the fields. Below you, smoke is going up from two straight rows of chimneys, with a lake behind them.
+  *else
+    The road comes over a rise between the fields, and a street of brick houses runs away below you to a lake. It's so straight that it could have been drawn with a ruler.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You follow the dark road over the rise and down into Reedmere.
+  *elseif (time_period = "Dusk")
+    You come over the rise into Reedmere as the evening settles.
+  *else
+    You follow the road over the rise and down into Reedmere.
+
+*gosub rm_layers
+*goto rm_menu
+
+*label rm_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label rm_header
+[b]◈ REEDMERE[/b]
+*line_break
+*return
+
+*label rm_layers
+*gosub rm_place
+
+*gosub rm_sky
+
+*gosub rm_street
+*return
+
+*comment The Clay Landing returns here without repeating the village description.
+*label rm_return
+*gosub rm_enter
+*gosub rm_header
+You walk back up through the reeds to the bottom of the street.
+*goto rm_menu
+
+*comment The landing's shut notice comes back here. It has already turned the player around, so it adds no line and no second title.
+*label rm_closed_return
+*gosub rm_enter
+
+*label rm_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The street pump gives fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if (rm_ok_landing)
+    # [b]The Clay Landing[/b]: down through the reeds to the shore. [~5 min]
+      *goto_scene dunmow/reedmere/clay_landing rm_cl
+  *else
+    # [b]The Clay Landing[/b] (${rm_landing_closed_reason}).
+      *goto_scene dunmow/reedmere/clay_landing rm_cl_closed
+  # [b]The road out of Reedmere[/b]: leave the village.
+    *set ow_pos "rm"
+    *goto_scene overworld/overworld ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
+*label rm_place
+*if (rm_first_hub)
+  The houses are all the same: two floors, small windows, a plank door and a tiled roof. They all look about as old as each other, too. People have tried to make their own look different, with ivy, benches and shutters painted in every color.
+
+  On one side stands a brick barn six houses long, with a slatted loft under its roof. The street widens in front of it to make room for a wooden pump and a stone trough. Bundles of dry flax lean against the walls. That's what linen is made from, but you'd take it for straw.
+
+  *if ((weather_visibility = "poor") or ((time_period = "Night") or (time_period = "Pre-Dawn")))
+    The inn stands by itself at the top of the hill.
+  *else
+    The inn stands by itself at the top of the hill. Past it, an old milestone leans in the grass, with no road anywhere near it.
+*else
+  The one long street runs down from the inn to the reeds and the lake, between two rows of matching brick houses. The pump stands in the wide part, in front of the barn.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state and the fields above the inn. No people here.
+*label rm_sky
+*temp rm_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set rm_dark true
+*if (weather = "Rain")
+  Rain drips the whole length of the barn roof and runs away down both sides of the street toward the lake.
+*elseif (weather = "Storm")
+  The wind comes straight up the street from the lake and throws the rain against the doors. All along the barn, the roof tiles are rattling.
+*elseif (weather = "Fog")
+  Fog has come up from the lake. The street goes down into it, and you can't see past the fifth house.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow is settling on the roofs and the rim of the trough, and turning to slush in the street.
+*elseif (weather = "Blizzard")
+  Snow drives up the street from the lake, so thick that you can only just see the houses on the other side. It's piling up against the doors.
+*elseif (weather = "Clear")
+  *if (rm_dark)
+    The sky is clear and full of stars. There are more of them in the lake.
+  *elseif (time_period = "Dusk")
+    The sun is going down over the lake, right at the end of the street, and the bricks on both sides have turned deep red.
+  *else
+    The sky is clear, and the lake is bright blue at the bottom of the street.
+*else
+  *if (rm_dark)
+    Cloud covers the stars, and the street is black between one lit window and the next.
+  *else
+    Grey cloud hangs low over the roofs, and the lake is the same grey at the bottom of the street.
+
+*if ((ground_state = "sodden") and ((not(weather_wet)) and (not(weather_cold))))
+  The street is thick with mud, and brown water stands in the wheel ruts.
+*elseif ((ground_state = "wet") and ((not(weather_wet)) and (not(weather_cold))))
+  The street is still soft from the last rain.
+
+*comment The fields above the inn: skipped in the dark, under snow and when nobody could see that far. Flax flowers in Cancer and is pulled in Leo and Virgo.
+*comment A new paragraph, so the fields never run on from the weather.
+
+*if (current_season = "Autumn")
+  *if (not(rm_first_hub))
+    The rotten smell from the lake hangs over the whole street.
+  *return
+*if ((rm_dark) or ((weather_visibility = "poor") or (weather_cold)))
+  *return
+*if (current_season = "Spring")
+  Above the inn, the fields are bare brown earth, raked smooth for sowing.
+*elseif (current_season = "Summer")
+  *if (not(calendar_month = "Cancer"))
+    Above the inn, the flax has been pulled up. It stands drying all over the fields, in bundles propped together like small tents.
+  *elseif (time_period = "Dusk")
+    Above the inn, the flax has dropped its petals, and the ground between the rows is blue with them.
+  *else
+    Above the inn, the flax is in flower, and the whole hillside has turned pale blue.
+*else
+  Above the inn, there's nothing in the fields but crows.
+*return
+
+*comment ── LAYER 3: STREET ── Who is about. The daytime line follows the season's work; the rotating vignette follows the clock.
+*label rm_street
+*temp rm_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*comment Weather that sends people indoors without emptying the village: rain, sleet or snow. Fog has its own line.
+*temp rm_foul ((weather_wet) or (weather_cold))
+*if (street_life = "empty")
+  Every door is shut, and the street is empty.
+  *return
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *if ((rm_vignette = 1) or (rm_vignette = 4))
+    A man comes up the street with a lantern. He holds it up to one door, then to the next, and goes in at the third.
+  *elseif ((rm_vignette = 2) or (rm_vignette = 5))
+    Behind one of the shutters, somebody is singing a child to sleep. By the sound of it, the child is winning.
+  *else
+    A cat is sitting on top of the pump. It watches you all the way past.
+  *return
+*if (time_period = "Dusk")
+  *if (day_of_week = "Hallowday")
+    *if ((rm_foul) or (weather_visibility = "poor"))
+      Nobody is out. Lamps are being lit behind the shutters, one house after another.
+    *else
+      People are getting up off the benches one at a time and going in, and lamps are being lit behind the shutters.
+    *return
+  *if ((rm_foul) or (weather_visibility = "poor"))
+    People come up from the lake with their collars turned up, and the doors open and shut along the street.
+  *elseif (current_season = "Spring")
+    People come up from the lake with spades on their shoulders. They stop at the pump to wash their arms, and there's a queue for it halfway down the street.
+  *elseif (current_season = "Summer")
+    Everybody is still outside. They're eating supper on the benches and doorsteps the whole length of the street, and talking across it.
+  *elseif (current_season = "Autumn")
+    People come up from the lake in twos and threes, soaked to the elbow. They wash at the pump, and it doesn't help with the smell.
+  *else
+    The barn doors open and let everybody out at once. They come out grey with dust, coughing and talking, and hurry off to their own doors.
+  *return
+*if (rm_foul)
+  The benches are empty and the doors are shut. A woman runs out to the pump with a bucket, fills it, and runs back in.
+  *return
+*if (weather_visibility = "poor")
+  Voices and footsteps go up and down the street, and now and then a person comes with them.
+  *return
+*if (day_of_week = "Hallowday")
+  Nobody is working. The benches are full, and the children have marked out a game that seems to need the whole street.
+  *return
+*if (current_season = "Spring")
+  Half the village is going down to the lake with spades, and the other half is going up to the fields with sacks of seed. They meet in the middle and get in each other's way.
+*elseif ((current_season = "Summer") and (calendar_month = "Cancer"))
+  People slow down at the top of the street to look at the fields, even the ones who are carrying something heavy.
+*elseif (current_season = "Summer")
+  Whole families come down from the fields with their arms full of flax, roots and all. The smallest children have a stalk each.
+*elseif (current_season = "Autumn")
+  Carts stand nose to tail outside the inn. People in good coats walk along the bundles by the barn, pull out a strand here and there, and hold it up to the light. Some of them are breathing through a handkerchief.
+*else
+  A steady thumping comes out of the barn, as if a hundred people were knocking to be let out. The street is nearly empty, so that must be where everybody is.
+
+*if (rm_vignette = 1)
+  A man gets down off his cart, knocks at a door and asks for somebody. He's sent four doors down, and counts them out loud as he goes.
+*elseif (rm_vignette = 2)
+  Two small boys push a smaller one past in a barrow. He's the one giving the orders.
+*elseif (rm_vignette = 3)
+  An old man oils the pump handle, works it twice, listens to it, and oils it again.
+*elseif (rm_vignette = 4)
+  On one of the benches, a woman is combing a bunch of flax. The part she's finished looks like long, fair hair.
+*elseif (rm_vignette = 5)
+  Two people are having a conversation across the street, each from their own bench, at the top of their voices.
+*else
+  A girl leads a donkey up the hill with a basket of bricks on each side. The donkey seems to be in charge.
+*return
