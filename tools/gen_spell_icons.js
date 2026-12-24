@@ -112,6 +112,12 @@ const INVOCATIONS = {
   repelling_blast: "Passive_feature/Repelling_Blast_Icon.webp",
   devils_sight: "Passive_feature/Devils_Sight_Icon.webp",
   beguiling_influence: "Passive_feature/Beguiling_Influence_Icon.webp",
+  armor_of_shadows: "Passive_feature/Armor_of_Shadows_Icon.webp",
+  fiendish_vigor: "Passive_feature/Fiendish_Vigor_Icon.webp",
+  mask_of_many_faces: "Passive_feature/Mask_of_Many_Faces_Icon.webp",
+  otherworldly_leap: "Passive_feature/Otherworldly_Leap_Icon.webp",
+  eldritch_mind: "Passive_feature/Eldritch_Mind_Icon.webp",
+  thief_of_five_fates: "Passive_feature/Thief_of_Five_Fates_Icon.webp",
   maddening_hex: "Spell/Maddening_Hex_Icon.webp"
 };
 
