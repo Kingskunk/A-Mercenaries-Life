@@ -1,6 +1,6 @@
 # Reedmere: settlement plan
 
-Approved by the designer on 2026-12-24. Only the hub's pictures are made so far.
+Approved by the designer on 2026-12-24. Only the pictures of the hub and the Clay Landing are made so far.
 
 Tile `rm`, prefix `rm_`, scenes in `web/mygame/scenes/dunmow/reedmere/`, variables in `startup_parts/98_reedmere.txt`.
 
@@ -160,7 +160,7 @@ Nothing is settled and no quest starts. It shows the player both sides and how s
 
 ## Pictures
 
-Reedmere needs its own art now that its lore is written. Wanted, each by day and by night from the same view: the hub and map tile (`Reedmere_Day/_Night`, **done 2026-12-24** and used by the map tile) and the Clay Landing (`Reedmere_Landing_Day/_Night`). One picture of the Flax Hall's inside would be worth having, since no shared hall looks like a working barn. The inn can use the shared village inn, and the stable the shared village stable.
+Reedmere needs its own art now that its lore is written. Wanted, each by day and by night from the same view: the hub and map tile (`Reedmere_Day/_Night`, **done 2026-12-24** and used by the map tile) and the Clay Landing (`Reedmere_Landing_Day/_Night`, **done 2026-12-24**, waiting for its scene). The old flooded pits hardly show in the landing's picture, so the scene should say that they are under the lake now. One picture of the Flax Hall's inside would be worth having, since no shared hall looks like a working barn. The inn can use the shared village inn, and the stable the shared village stable.
 
 One picture serves every season, so the fields shouldn't be in flower and the ground should be dry (`BACKDROP_ART_WORKFLOW.md`).
 
@@ -173,7 +173,7 @@ One picture serves every season, so the fields shouldn't be in flower and the gr
 
 ## Build order
 
-1. Pictures for the hub (done) and the landing
+1. Pictures for the hub and the landing (done)
 2. Hub and Clay Landing
 3. The Dry Step, from an approved draft
 4. The Flax Hall, from an approved draft
