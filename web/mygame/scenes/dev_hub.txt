@@ -2390,35 +2390,11 @@ Early story encounters archived here for retesting.
     *goto dev_combat_test_hub
 
 *label dev_reset_level_state
-*set mage_armor_minutes_left 0
-*comment Developer testing only (2026-10-02). Every preset is a LEVEL 1 character, and presets never touched the level or what level 2 grants, so picking one
-*comment after taking level 2 would leave a level 2 character with a level 1 loadout. This puts the level and every level 2 grant back to the level 1 default each
-*comment time the preset menu is shown; the preset then sets its own class, and update_dnd_stats re-derives the maxima from level 1.
-*set character_level 1
-*set wizard_subclass "none"
-*set fighting_style "none"
-*set fighter_action_surge_uses 0
-*gosub_scene character_progression book_clear_extra
-*set ranger_spell "none"
-*set spell_slots_1 0
-*set expertise_1 "none"
-*set expertise_2 "none"
-*set expertise_3 "none"
-*set expertise_4 "none"
-*set warlock_invocation_1 "none"
-*set warlock_invocation_2 "none"
-*set warlock_invocation_3 "none"
-*set warlock_invocation_4 "none"
-*set warlock_invocation_5 "none"
-*set wizard_cantrip_4 "none"
-*set bard_cantrip_3 "none"
-*set warlock_cantrip_3 "none"
-*set fighter_lore_pick "none"
-*set level_choice_resume false
-*comment The feat an earlier preset took at level 4 is not this one's, and Weapon Master would leave it an extra mastery place.
-*set feats_taken 0
-*set feat_weapon_master false
-*set favored_foe_target_slot 0
+*comment Developer testing only (2026-10-02; rewritten 2026-12-24). A preset is a NEW level 1 character. Each one only sets what makes it itself, so picking one after another used to
+*comment leave the first one's armor, weapon, base scores, skills, spells and feat on it. Every variable the game creates now goes back to its *create value, so nothing has to be listed here
+*comment when a variable is added. Kept: the engine's own page and save fields, and the player's settings (the dossier's Settings choices). Runs only once a preset has been chosen.
+*if (class_assigned)
+  *script (function (s, from) { var keep = /^(page_|choice_|save_|implicit_|mature_content$|show_stat_hints$|rp_direct_bed$)/; Object.keys(from).forEach(function (k) { if (keep.test(k)) return; var v = from[k]; s[k] = v === "true" ? true : (v === "false" ? false : v); }); })(stats, this.nav.startingStats);
 *return
 
 *label dev_combat_test_run
@@ -2518,7 +2494,10 @@ Early story encounters archived here for retesting.
 *if (dctest_label = "fight_hedge_mage_blindness")
   *gosub_scene combat fight_hedge_mage_blindness
 *comment GEN:END encounter_run
-*temp dctest_hp_after hp_current
+*comment A refresh of the result page runs from here with HP already healed, so the HP the fight ended at is noted once a page.
+*if (not(dctest_result_page = page_id))
+  *set dctest_result_page page_id
+  *set dctest_hp_after hp_current
 *set scenery_suppressed false
 *set scenery_combat_place ""
 *set hp_current hp_max
