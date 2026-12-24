@@ -178,7 +178,7 @@ One picture serves every season, so the fields shouldn't be in flower and the gr
    - The hub's menu lists only what exists. Each new place adds its button in `reedmere.txt` `rm_menu`, its shut version, and its own line back to the street.
    - The Dry Step and the Flax Hall also add the Town card (`tools/gen_city_settlements.js`), the notice board's `rm` entry in `contracts-data.js`, and the map's shortcut buttons in `overworld.txt`.
    - The Flax Hall's first visit needs lines for a player who has already met Tobiah at the landing (`met_tobiah`)
-3. The Dry Step, from an approved draft
+3. The Dry Step, from the draft `drafts/dry_step.md` (written 2026-12-24, waiting for approval)
 4. The Flax Hall, from an approved draft
 5. Market
 6. A first quest, designed afterward

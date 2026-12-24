@@ -8,7 +8,7 @@ Add an entry when an idea comes up mid-task that is out of scope for the piece a
 
 ## Fight aftermath: what the story can know about each foe
 
-Logged 2026-12-21 from The Uncut Coat's fight at the split pine. After a fight, the story learns only each foe's outcome (`combat_resultN_outcome`: down, fled, surrendered, standing). When a foe surrenders, the engine sets its HP to 0 (`combat_enemy_broken_act` in `combat.txt`) and prints one of three random surrender lines (throws the weapon down and backs off, sinks to one knee, steps back with empty hands). An aftermath page therefore cannot tell how hurt a leader was or which line the player just read. A foe who surrenders on morale at full HP, then "bleeds" on the next page, reads wrong. For now, aftermath prose states only the recorded facts (see `adc_uc_fight_clean` / `adc_uc_fight_blood` in `harwick/addercombe/uncut_coat.txt`).
+Logged 2026-12-21 from The Uncut Coat's fight at the split pine. After a fight, the story learns only each foe's outcome (`combat_resultN_outcome`: down, fled, surrendered, standing). When a foe surrenders, the engine sets its HP to 0 (`combat_enemy_broken_act` in `combat.txt`) and prints one of three random surrender lines (throws the weapon down and backs off, sinks to one knee, steps back with empty hands). An aftermath page therefore cannot tell how hurt a leader was or which line the player just read. A foe who surrenders on morale at full HP, then "bleeds" on the next page, reads wrong. For now, aftermath prose states only the recorded facts (see `adc_uc_fight_clean` in `harwick/addercombe/uncut_coat.txt`).
 
 - **Exit state in the results.** Two more fields per foe beside `_outcome`:
   - `combat_resultN_hurt`: "unhurt", "hurt" or "badly", from HP before it is zeroed.

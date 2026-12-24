@@ -55,11 +55,11 @@ Rafe keeps his mouth flat. He hooks two fingers under the left sleeve and turns 
 *if (uc_heard_toby)
   "Toby Barker," you repeat, and the name lands at once. "The levy boy who went to Carrowmark and never came back. His mother got a knife and a short note."
 
-  Rafe nods once, his mouth tight. "Two months back. Note said he died on watch."
+  Rafe nods once, his mouth tight. "The note said he died on watch."
 *else
   "Toby Barker?" you ask, studying the patch. "One of the village lads who marched out of here?"
 
-  Rafe nods once, his mouth tight. "Went up with Harwick's last levy, wearing Thorne's badge, and got pulled into Carrowmark's garrison. Two months ago they sent his mother his belt-knife and a three-line note saying he died on watch."
+  Rafe nods once, his mouth tight. "Went up with Harwick's last levy, wearing Thorne's badge, and got pulled into Carrowmark's garrison. All they sent his mother was his belt-knife and a three-line note saying he died on watch."
 
 Rafe flattens the front of the gambeson with one broad palm. "Now look at the cloth, ${name}. Not a blade cut on it. Not a drop of blood. Somebody picked Thorne's white-thorn badge off the shoulder with a knife tip. And look at both cuffs."
 
@@ -275,7 +275,7 @@ He swallows hard. "One freezing night he pulled off his coat so nobody would see
 
 "Pryce wrote it himself," Corbin says grimly. "Sent Toby's knife home and wrote him down as lost on watch, kit not recovered. Told us it spared the boy's mother the shame of the rope and spared Thorne Hall a scandal. Really it spared Pryce. If Harwick asked why a Thorne lad snapped, somebody would ask why Harwick's lads stood three watches for every one the garrison stood."
 
-He glances toward the front window. "Pryce left my squad at Harwick yesterday. Now he's riding down to Dennholt with two of his own to hand in the watch book. They meant to rest the horses a mile south of here before the climb. Every double watch he put us on is in that book, right beside a line scratched out for Toby."
+He glances toward the front window. "Pryce left my squad at Harwick yesterday. Now he's riding down to Dennholt with two of his own to collect our wages. The paymaster there pays us by the night, so Pryce has to show him the watch book. They meant to rest the horses a mile south of here before the climb. Every double watch he put us on is in that book, right beside a line scratched out for Toby."
 
 Corbin hoists his pack and gets to his feet. "That's every word I know. I'm taking the orchard path round the bend before Pryce sees me talking to anybody."
 
@@ -846,23 +846,22 @@ You step down the bank into the clearing with your ${weapon} ready. The man in m
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-*comment THE FIGHT AT THE SPLIT PINE (lethal for the player; Pryce yields)
+*comment THE FIGHT AT THE SPLIT PINE (non-lethal on both sides, the designer's ruling 2026-12-24: nobody dies here)
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-*comment Slot 1 Pryce (leader and the only non-lethal slot: dropping him ends the fight and he yields). Slot 2 the spearman,
+*comment Slot 1 Pryce (leader: dropping him ends the fight and he yields). Slot 2 the spearman,
 *comment slot 3 the bowman unless he was drawn off. The fallen log is cover at 4; the campfire burns at 5 in dry weather.
 *comment adc_uc_ambush_edge opens Pryce wounded (18 of 24); adc_uc_enemy_adv gives the camp the first move.
 
 *label adc_uc_fight
 *set scenery_combat_place "camp_hill_road"
-*set combat_player_can_die true
-*set combat_is_nonlethal false
+*set combat_player_can_die false
+*set combat_is_nonlethal true
 *set combat_open_sky true
 *set combat_opens_engaged false
 *set combat_no_morale false
 *set combat_no_flee false
 *set combat_enemy_advantage adc_uc_enemy_adv
 *set combat_leader_slot 1
-*set combat_nonlethal_slot 1
 *set combat_lib_1 "guard"
 *if (adc_uc_knows_pryce_name)
   *set combat_enemy_name_override "Sergeant Pryce"
@@ -905,30 +904,30 @@ You step down the bank into the clearing with your ${weapon} ready. The man in m
 *set scenery_combat_place ""
 *set scenery_subplace "camp_hill_road"
 *set adc_uc_met_pryce true
-*if (combat_outcome = "player_died")
-  *set death_cause "combat"
-  *if (adc_uc_knows_pryce_name)
-    *set death_enemy_epithet "Sergeant Pryce's men"
-  *else
-    *set death_enemy_epithet "the Carrowmark sergeant's men"
-  *set death_location_name "The Dennholt Road"
-  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  *goto adc_uc_fight_beaten
 *if (not(combat_outcome = "victory"))
   *goto adc_uc_fight_fled
-*if (((combat_result2_outcome = "down") or (combat_result3_outcome = "down")))
-  *set adc_uc_blood_spilled true
 *set adc_uc_has_roster true
 *set adc_uc_roster_pages false
 *set adc_uc_knows_hanging true
-*if (adc_uc_blood_spilled)
-  *goto adc_uc_fight_blood
 *goto adc_uc_fight_clean
 
-*comment Both win pages state only what the fight results record: Pryce is out of the fight (surrendered or beaten),
+*comment The win page states only what the fight results record: Pryce is out of the fight (surrendered or beaten),
 *comment and each escort is down, fled, surrendered or standing. Nothing here describes his posture or wounds,
 *comment because the engine's surrender line is one of three and the story cannot tell how hurt he was.
 *label adc_uc_fight_clean
 *temp uc_men_left 0
+*temp uc_men_down 0
+*temp uc_men_fled 0
+*if (combat_result2_outcome = "down")
+  *set uc_men_down + 1
+*if (combat_result2_outcome = "fled")
+  *set uc_men_fled + 1
+*if ((not(adc_uc_bowman_lured)) and (combat_result3_outcome = "down"))
+  *set uc_men_down + 1
+*if ((not(adc_uc_bowman_lured)) and (combat_result3_outcome = "fled"))
+  *set uc_men_fled + 1
 *if ((combat_result2_outcome = "surrendered") or (combat_result2_outcome = "standing"))
   *set uc_men_left + 1
 *if ((not(adc_uc_bowman_lured)) and ((combat_result3_outcome = "surrendered") or (combat_result3_outcome = "standing")))
@@ -936,7 +935,15 @@ You step down the bank into the clearing with your ${weapon} ready. The man in m
 
 "Hold! Stand down!" @{(adc_uc_knows_pryce_name) Pryce|the sergeant} calls out, his sword in the needles beside the log.
 
-*if (uc_men_left = 0)
+*if (uc_men_down = 2)
+  Both of his men are down on the needles, winded and groaning.
+*elseif ((uc_men_down = 1) and (uc_men_left = 1))
+  One of his men is down on the needles, holding his ribs. The other lowers his weapon fast and backs toward the horses, eyes on you.
+*elseif ((uc_men_down = 1) and (uc_men_fled = 1))
+  One of his men is down on the needles, holding his ribs. The other has already crashed off through the pines.
+*elseif (uc_men_down = 1)
+  His spearman is down on the needles, holding his ribs.
+*elseif (uc_men_left = 0)
   Nobody answers him. His men have already crashed off through the pines.
 *elseif (uc_men_left = 2)
   His men lower their weapons fast and back toward the horses, eyes on you.
@@ -952,25 +959,18 @@ You pick it up and thumb to the last sheet. Every page is signed [i]Sgt. Halden 
 *page_break Carry the book north to Addercombe…
 *goto adc_uc_return
 
-*label adc_uc_fight_blood
-*temp uc_men_dead 0
-*if (combat_result2_outcome = "down")
-  *set uc_men_dead + 1
-*if ((not(adc_uc_bowman_lured)) and (combat_result3_outcome = "down"))
-  *set uc_men_dead + 1
+*comment The fight kills nobody (combat_outcome "rescued" means the player was beaten down). The coat is gone, so this lands on empty hands.
+*label adc_uc_fight_beaten
+*set adc_uc_has_coat false
 
-*if (uc_men_dead = 2)
-  @{(adc_uc_knows_pryce_name) Pryce's|The sergeant's} sword lies in the needles, and he is staring past you. Both of his men lie still beside the log in torn blue and gold.
-*else
-  @{(adc_uc_knows_pryce_name) Pryce's|The sergeant's} sword lies in the needles, and he is staring past you. One of his men lies still beside the log in torn blue and gold.
+When the trees stop spinning, you're on your back in the pine needles. @{(adc_uc_knows_pryce_name) Pryce|The sergeant} stands over you with the wrapped coat under his arm.
 
-"Gods damn you," @{(adc_uc_knows_pryce_name) Pryce|he} says hoarsely, without taking his eyes off @{(uc_men_dead = 2) the bodies|the body}. "You killed @{(uc_men_dead = 2) two Gault soldiers|a Gault soldier} on the Countess's road over a deserter's coat. Take the bloody pages and get out of my sight."
+"Leave him," he tells his men. "A dead stranger on this road only brings more questions." He looks down at you. "Go home. And tell whoever sent you that it was a mix-up."
 
-You pull the bound pages out of the satchel and check the last sheet: every page signed [i]Sgt. Halden Pryce, Carrowmark,[/i] the counts, and the line scored through twice, [i]Barker, T. (Thorne levy). Deserted post, Iron Gap. Hanged in yard.[/i] It's the proof Rafe wanted, and now there's Gault blood on the road a mile from Addercombe.
-*set adc_uc_knows_pryce_name true
+You get up in stages and limp north, holding your ribs. Behind you, he drops Toby's coat on the fire.
 
-*page_break Carry the book north to Addercombe…
-*goto adc_uc_return
+*page_break Limp north to Addercombe…
+*goto adc_uc_end_lost
 
 *label adc_uc_fight_fled
 
@@ -1041,9 +1041,6 @@ Then you tell him all of it: the double night shifts Harwick's levy stood at Iro
 
 Rafe goes very still for a long minute, his thumb resting on the armpit patch he stitched himself.
 
-*if (adc_uc_blood_spilled)
-  When you tell him how the fight at the split pine ended, his jaw sets hard. "Bloody hell, ${name}," he says under his breath. "A dead Gault soldier a mile off our lane. @{(met_marion) Marion|The reeve} can't wave those counts in Harwick's face if Dennholt's riders come asking who did it. Still. You brought me the truth."
-
 "Your call, ${name}," Rafe says quietly, one broad hand flat beside the @{adc_uc_roster_pages sheets|book}. "We burn this coat in my stove, give @{(met_marion) Marion|the reeve} the counts, and let Edith keep believing he fell at his post. Or we take the whole of it to the Reeve's Hall, rope and all."
 
 *choice
@@ -1064,9 +1061,6 @@ Rafe goes very still for a long minute, his thumb resting on the armpit patch he
 Rafe lets out a slow breath and nods once. "A soldier's answer, ${name}. Right by the living and right by the dead."
 
 He slides the @{adc_uc_roster_pages sheets|book} inside his shirt for @{(met_marion) Marion Cole's|the reeve's} oak chest, rolls Toby's gambeson tight for the stove, and counts four silver marks out of his dented tin into your palm.
-*if (adc_uc_blood_spilled)
-
-  "@{(met_marion) Marion|The reeve} will have to use those counts quietly, with blood on the road," he adds. "It'll still keep the next Addercombe boy off double winter nights."
 *line_break
 [b][💰 Reward: 4 Silver Marks][/b]
 *gosub_scene dice_engine heroic_award_footer "adc_uncut_coat"
@@ -1084,9 +1078,6 @@ He slides the @{adc_uc_roster_pages sheets|book} inside his shirt for @{(met_mar
 Rafe's face goes hard as old oak, but he doesn't argue. "Your call, ${name}. You did the walking, so you get the say."
 
 He gathers up the coat and the @{adc_uc_roster_pages sheets|book}. "I'll take it all to @{(met_marion) Marion|the reeve} myself. She'll strike his name off the muster sheet before supper, and the lower lane will have the rest by morning. Edith will hear it from somebody. Better it's me."
-*if (adc_uc_blood_spilled)
-
-  "And with a Gault man dead on the Dennholt road," he adds grimly, "@{(met_marion) Marion|the reeve} will sit on Pryce's counts instead of sending them up to Harwick. For a while, anyway."
 
 He counts four silver marks onto the @{adc_uc_turnin_inn table|planks} without smiling. "Done and paid, ${name}."
 *line_break
@@ -1119,7 +1110,7 @@ You spread empty hands. "It was a mix-up out of Harwick. Some other village's su
 [b][💰 From Pryce: 6 Silver Marks][/b]
 *goto adc_uc_leave
 
-*comment ── EMPTY HANDS ── reached by backing down, walking off a failed parley, dropping the coat when caught, or fleeing the fight.
+*comment ── EMPTY HANDS ── reached by backing down, walking off a failed parley, dropping the coat when caught, fleeing the fight or losing it.
 *label adc_uc_end_lost
 *if (not(adc_uc_finished))
   *set adc_uc_ending "lost"
@@ -1160,9 +1151,6 @@ Rafe lets out a heavy grunt and stares at the door. "Then all we've got is a bad
 *else
 
   Rafe glances up and shrugs. "Nothing more to say about that coat, ${name}," he says flatly, and bends to his work again.
-*if ((adc_uc_blood_spilled) and ((adc_uc_ending = "quiet_roster") or (adc_uc_ending = "exposed_all")))
-
-  "Two Dennholt riders were asking at the Stirrup about a dead man on the road," he adds, lower. "Nobody here had seen a thing."
 *return
 
 *label adc_uc_marion_remark
@@ -1172,9 +1160,6 @@ Rafe lets out a heavy grunt and stares at the door. "Then all we've got is a bad
 *else
 
   Marion looks up as you come in and gives you a slow nod. "Rafe brought me some watch counts from Carrowmark, ${name}. He didn't say where they came from, and I didn't ask." She rests a hand on the oak lid. "Next muster, Harwick will hear about them."
-*if (adc_uc_blood_spilled)
-
-  "Once the Dennholt riders stop asking questions," she adds.
 *return
 
 *comment ── LEVEL-UP POOL COUNTING LABEL ── Called from character_progression.txt refresh_quests_finished.
@@ -1214,7 +1199,6 @@ Rafe lets out a heavy grunt and stares at the door. "Then all we've got is a bad
 *set adc_uc_roster_pages false
 *set adc_uc_enemy_adv false
 *set adc_uc_ambush_edge false
-*set adc_uc_blood_spilled false
 *set adc_uc_turnin_inn false
 *set adc_uc_reward_paid false
 *set adc_uc_ready false

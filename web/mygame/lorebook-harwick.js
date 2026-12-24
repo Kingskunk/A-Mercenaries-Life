@@ -237,7 +237,7 @@
           out.push("When Viscount Baldric Reyner calls the muster out of Harwick, recruits come through Addercombe's walled yard to be counted and fitted out. Between musters, Rafe buys back worn kit from discharged men, mends what holds, and sells it from his racks.");
         }
         if (truthy(s.adc_lv_asked_service)) {
-          out.push("He served thirty years ago as baggage and kit master under Sir Gervase Thorne in the Grey Rising, taking an imperial wagon wheel across his left knee in the battle that broke Emperor Cassivar's army. He remembers that three Addercombe tenants died holding the wagon line so Sir Gervase could take the torn imperial banner hanging in Thorne Hall.");
+          out.push("He served thirty years ago as baggage and kit master under Sir Roland Thorne, Sir Gervase's father, in the Grey Rising, taking an imperial wagon wheel across his left knee in the battle that broke Emperor Cassivar's army. He remembers that Sir Gervase was twenty-four when he took the torn imperial banner hanging in Thorne Hall. Six of his father's men-at-arms, all from Addercombe, charged with him, and three of them died getting him to it.");
         }
         if (truthy(s.adc_lv_asked_books)) {
           out.push("Because Sir Gervase Thorne refuses merchant money and counting-house credit, he lets Rafe handle Thorne Hall's accounts: selling surplus apples, honey, and old kit, and quietly squaring what the Hall owes the village against tenant dues with the reeve before open court.");
@@ -309,7 +309,7 @@
           }
         }
         if (s.adc_uc_ending === "quiet_roster" || s.adc_uc_ending === "exposed_all") {
-          out.push("She keeps [[halden_pryce|Sergeant Halden Pryce]]'s watch counts from Iron Gap in her oak chest, proof that Harwick's levy stood three night watches for every one Carrowmark's garrison stood, and means to put them before Harwick at the next muster" + (truthy(s.adc_uc_blood_spilled) ? ", once the Dennholt riders stop asking about a dead man on the road." : "."));
+          out.push("She keeps [[halden_pryce|Sergeant Halden Pryce]]'s watch counts from Iron Gap in her oak chest, proof that Harwick's levy stood three night watches for every one Carrowmark's garrison stood, and means to put them before Harwick at the next muster.");
         }
         if (truthy(s.adc_rh_asked_son)) {
           out.push("Her son Bennet Cole serves as one of Sir Gervase's six household men-at-arms and grew up sparring with Elinor Thorne in the manor yard, making every muster argument personal for her.");
@@ -359,8 +359,6 @@
         }
         if (s.adc_uc_ending === "hush_silver") {
           out.push("He paid six silver marks out of his own purse to see Toby's coat burn on his campfire, and rode on to Dennholt.");
-        } else if (truthy(s.adc_uc_blood_spilled)) {
-          out.push("He lost a man in a fight at his camp by the split pine on the Dennholt road and gave up his watch book.");
         }
         return out;
       },

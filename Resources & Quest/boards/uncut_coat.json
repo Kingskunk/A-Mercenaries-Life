@@ -345,7 +345,7 @@
       "title": "Optional Fight · Split Pine Camp [Lvl 2, Open Sky]",
       "status": "built",
       "full": true,
-      "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true`. **Enemies:** Slot 1 **Sergeant Halden Pryce** (`guard`, 24 HP or 18 ambushed, AC 14, +4 atk, r1; `combat_leader_slot 1` and `combat_nonlethal_slot 1` so dropping Pryce forces his yield and ends the fight immediately); Slot 2 **Carrowmark Spearman** (`spearman`, 15 HP, AC 13, +3 atk, r1); Slot 3 **Carrowmark Bowman** (`archer`, 12 HP, AC 12, +3 atk, r2, omitted if `adc_uc_bowman_lured`). **Terrain:** `cover` at pos 4 (fallen pine log), `fire` at pos 5 (campfire, dry weather only). After `fight_cleanup`, reads `combat_enemy2_hp <= 0` / `combat_enemy3_hp <= 0` to set `adc_uc_blood_spilled = true`. Victory yields the rotation roll (`adc_uc_has_roster = true`); `fled` goes to `end_lost`; `player_died` goes to `death_screen`.",
+      "text": "`fight_library`, **non-lethal on both sides** (2026-12-24: `combat_is_nonlethal true`, `combat_player_can_die false`), `combat_open_sky true`. **Enemies:** Slot 1 **Sergeant Halden Pryce** (`guard`, 24 HP or 18 ambushed, AC 14, +4 atk, r1; `combat_leader_slot 1`, so dropping Pryce makes him yield and ends the fight immediately); Slot 2 **Carrowmark Spearman** (`spearman`, 15 HP, AC 13, +3 atk, r1); Slot 3 **Carrowmark Bowman** (`archer`, 12 HP, AC 12, +3 atk, r2, omitted if `adc_uc_bowman_lured`). **Terrain:** `cover` at pos 4 (fallen pine log), `fire` at pos 5 (campfire, dry weather only). Victory yields the rotation roll (`adc_uc_has_roster = true`); `fled` goes to `end_lost`, and so does `rescued` (the player is beaten, and Pryce burns the coat).",
       "links": [
         {
           "type": "scene",
@@ -356,11 +356,6 @@
           "type": "draft",
           "file": "drafts/uncut_coat.md",
           "section": "adc_uc_fight"
-        },
-        {
-          "type": "flag",
-          "name": "adc_uc_blood_spilled",
-          "value": "true"
         },
         {
           "type": "flag",
@@ -377,7 +372,7 @@
       "title": "Beat 3 · Return to Addercombe [~20 min]",
       "status": "built",
       "full": true,
-      "text": "Clears `wait_lock_reason` on completion. Time-of-day safe turn-in: if still Morning through Dusk in navigable weather, you meet **Rafe Sutton** at **The Old Levy Store** (`generic_trade_shop`); if evening rolled into Night on the road, Rafe waits at a corner table inside **The Old Stirrup** (`generic_village_inn`). With the rotation roll in hand, choose the moral reckoning: keep Toby's hanging buried while handing Marion and Rafe the unequal watch-shift pages (`end_quiet_roster`), or lay the whole truth out publicly (`end_exposed_all`). Note: if `adc_uc_blood_spilled` is true, Rafe and Marion react sharply to uniformed Gault blood spilled on the Dennholt road.",
+      "text": "Clears `wait_lock_reason` on completion. Time-of-day safe turn-in: if still Morning through Dusk in navigable weather, you meet **Rafe Sutton** at **The Old Levy Store** (`generic_trade_shop`); if evening rolled into Night on the road, Rafe waits at a corner table inside **The Old Stirrup** (`generic_village_inn`). With the rotation roll in hand, choose the moral reckoning: keep Toby's hanging buried while handing Marion and Rafe the unequal watch-shift pages (`end_quiet_roster`), or lay the whole truth out publicly (`end_exposed_all`).",
       "links": [
         {
           "type": "scene",
@@ -404,7 +399,7 @@
       "title": "Ending · The Quiet Weapon",
       "status": "built",
       "full": true,
-      "text": "`adc_uc_ending = quiet_roster`. Counts toward `quests_finished`. **Reward:** **4 Silver Marks** from Rafe Sutton's shop tin + **+1 Heroic Inspiration** (`dice_engine heroic_award \"adc_uc\"`). Edith Barker keeps her peace believing Toby fell honorably. Rafe burns the uncut gambeson in his stove, and Marion Cole locks the unequal watch-shift pages in her oak chest as clean proof to push back against Harwick's levies (quietly if `adc_uc_blood_spilled`).",
+      "text": "`adc_uc_ending = quiet_roster`. Counts toward `quests_finished`. **Reward:** **4 Silver Marks** from Rafe Sutton's shop tin + **+1 Heroic Inspiration** (`dice_engine heroic_award \"adc_uc\"`). Edith Barker keeps her peace believing Toby fell honorably. Rafe burns the uncut gambeson in his stove, and Marion Cole locks the unequal watch-shift pages in her oak chest as clean proof to push back against Harwick's levies.",
       "links": [
         {
           "type": "scene",
@@ -441,7 +436,7 @@
       "title": "Ending · The Whole Truth",
       "status": "built",
       "full": true,
-      "text": "`adc_uc_ending = exposed_all`. Counts toward `quests_finished`. **Reward:** **4 Silver Marks** from Rafe Sutton (paid grimly; no Heroic Inspiration). You lay Toby's hanging and Pryce's cover-up out openly. Word hits the lower lane by morning: Edith Barker bolts her shutters, Sir Gervase's pride takes a bitter hit, and Marion strikes Toby's name off the top of her muster-cost sheet while still holding Pryce's watch roll over Harwick (unless `adc_uc_blood_spilled` forces her to bury it).",
+      "text": "`adc_uc_ending = exposed_all`. Counts toward `quests_finished`. **Reward:** **4 Silver Marks** from Rafe Sutton (paid grimly; no Heroic Inspiration). You lay Toby's hanging and Pryce's cover-up out openly. Word hits the lower lane by morning: Edith Barker bolts her shutters, Sir Gervase's pride takes a bitter hit, and Marion strikes Toby's name off the top of her muster-cost sheet while still holding Pryce's watch roll over Harwick.",
       "links": [
         {
           "type": "scene",
@@ -796,7 +791,7 @@
       "id": "t_fight_lost",
       "from": "road_fight",
       "to": "end_lost",
-      "label": "fled",
+      "label": "fled or beaten",
       "dashed": true,
       "dir": "to"
     },

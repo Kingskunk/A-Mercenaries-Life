@@ -489,7 +489,7 @@ You step straight down the bank into the clearing with your ${weapon_prose} read
 # adc_uc_fight
 [b]◈ ROADSIDE FIGHT · SPLIT PINE CAMP[/b]
 
-*(Live combat runs via `fight_library`, `combat_player_can_die true`, `combat_open_sky true`, `combat_leader_slot 1`, `combat_nonlethal_slot 1`.)*
+*(Live combat runs via `fight_library`, `combat_is_nonlethal true`, `combat_player_can_die false`, `combat_open_sky true`, `combat_leader_slot 1`. Nobody dies in it.)*
 
 ? weather_wet: **Weather:** Open sky in rain (everyone starts Wet; no campfire hazard tile).
 ? not weather_wet: **Weather:** Open sky, dry air (live Fire tile at pos 5, Cover pine log at pos 4).
@@ -501,8 +501,8 @@ You step straight down the bank into the clearing with your ${weapon_prose} read
 
 Pick the fight outcome to test:
 
-- Victory: Sergeant Pryce yields, escort soldiers survive -> adc_uc_fight_clean
-- Victory: Sergeant Pryce yields, an escort soldier died -> adc_uc_fight_blood
+- Victory: Sergeant Pryce yields -> adc_uc_fight_clean
+- Beaten down by the camp -> adc_uc_fight_beaten
 - Break off and flee back up the Addercombe track -> adc_uc_fight_fled
 
 # adc_uc_fight_clean
@@ -519,18 +519,16 @@ You pick up the rotation roll, confirm the lopsided shift counts and the scratch
 === Walk back to Addercombe...
 -> adc_uc_return
 
-# adc_uc_fight_blood
-set adc_uc_has_roster
-set adc_uc_knows_hanging
-set adc_uc_blood_spilled
-Sergeant Halden Pryce hits the gravel on one knee, clutching his ribs and spitting blood, while one of his uniformed escort lies motionless beside the pine log in torn Gault blue.
+# adc_uc_fight_beaten
+set adc_uc_has_coat = false
+When the trees stop spinning, you're on your back in the pine needles. The sergeant stands over you with the wrapped coat under his arm.
 
-"Gods damn you," Pryce wheezes, tossing his weapon aside as his pale eyes flick to his fallen soldier. "You killed a Crown man on the Countess's road over a deserter's coat. Take the bloody book and get out of my sight before I bleed out here."
+"Leave him," he tells his men. "A dead stranger on this road only brings more questions." He looks down at you. "Go home. And tell whoever sent you that it was a mix-up."
 
-You pull the leather rotation roll from his satchel and confirm the shift counts and the scratched-over hanging line inside: *Barker, T. - deserted post, Iron Gap. Hanged in yard.* Carrying that paper back into Addercombe with Gault blood on the track changes what anyone in the village can safely do with it.
+You get up in stages and limp north, holding your ribs. Behind you, he drops Toby's coat on the fire.
 
-=== Walk back to Addercombe...
--> adc_uc_return
+=== Limp north to Addercombe...
+-> adc_uc_end_lost
 
 # adc_uc_fight_fled
 You break back into the uphill pines and run north along the Dennholt road as arrows clip the branches behind you. By the time you catch your breath above Addercombe's orchard fence, hooves drum south down the lane. Pryce has broken camp and ridden on toward Dennholt with the rotation roll intact.
@@ -550,9 +548,6 @@ You set the wrapped gambeson and Sergeant Pryce's watch-shift pages across the w
 
 Rafe sits utterly still for a long minute, staring down at the double-stitched armpit patch he sewed with his own hands.
 
-? adc_uc_blood_spilled and met_marion: His jaw tightens when you tell him a uniformed Gault soldier died at the split pine. "Bloody hell, ${name}," he mutters low. "Marion can't wave that book in Harwick's face if Dennholt's riders start asking who killed a Carrowmark man a mile off our lane. Still, you brought me the truth."
-? adc_uc_blood_spilled and not met_marion: His jaw tightens when you tell him a uniformed Gault soldier died at the split pine. "Bloody hell, ${name}," he mutters low. "The reeve can't wave that book in Harwick's face if Dennholt's riders start asking who killed a Carrowmark man a mile off our lane. Still, you brought me the truth."
-
 ? met_marion: "Your call, ${name}," Rafe says quietly, resting a hand on the pages. "We burn this coat in my stove and give Marion only the watch sheets so Edith keeps her peace. Or we lay the whole mess out in The Reeve's Hall, rope and all."
 ? not met_marion: "Your call, ${name}," Rafe says quietly, resting a hand on the pages. "We burn this coat in my stove and give the reeve only the watch sheets so Edith keeps her peace. Or we lay the whole mess out in The Reeve's Hall, rope and all."
 
@@ -571,8 +566,6 @@ Rafe lets out a slow breath and nods once, real respect warming his gruff eyes. 
 
 ? met_marion: He tucks the pages cleanly into his leather apron pocket for Marion Cole's oak chest, rolls Toby's uncut gambeson tight for the iron stove, and counts four bright silver marks out of his dented tin box into your palm.
 ? not met_marion: He tucks the pages cleanly into his leather apron pocket for the reeve's oak chest, rolls Toby's uncut gambeson tight for the iron stove, and counts four bright silver marks out of his dented tin box into your palm.
-? adc_uc_blood_spilled and met_marion: "Marion will have to use those counts quietly with the road blood on them," he adds softly, "but it'll still keep the next Addercombe boy off double winter watch."
-? adc_uc_blood_spilled and not met_marion: "The reeve will have to use those counts quietly with the road blood on them," he adds softly, "but it'll still keep the next Addercombe boy off double winter watch."
 
 [b][Reward: 4 Silver Marks | +1 Heroic Inspiration | Quest Completed][/b]
 
@@ -590,8 +583,6 @@ Rafe's face goes hard as weathered oak, though he does not argue. "Your call, ${
 
 ? met_marion: By morning, the truth has run down the lower lane from The Reeve's Hall. Edith Barker hooks her cottage shutters tight from the inside and stops coming to the stone well. Up on the ridge, Thorne Hall's pride takes a quiet, stinging blow, and Marion Cole draws a clean ink line through Toby Barker's name at the top of her muster sheet before locking Pryce's shift pages inside her oak chest.
 ? not met_marion: By morning, the truth has run down the lower lane from The Reeve's Hall. Edith Barker hooks her cottage shutters tight from the inside and stops coming to the stone well. Up on the ridge, Thorne Hall's pride takes a quiet, stinging blow, and the reeve draws a clean ink line through Toby Barker's name at the top of her muster sheet before locking Pryce's shift pages inside her oak chest.
-? adc_uc_blood_spilled and met_marion: With Gault blood spilled on the Dennholt track, Marion can only hold the watch rolls in reserve rather than sending them straight to Harwick Castle.
-? adc_uc_blood_spilled and not met_marion: With Gault blood spilled on the Dennholt track, the reeve can only hold the watch rolls in reserve rather than sending them straight to Harwick Castle.
 
 Rafe counts four silver marks onto the wood without smiling. "Done and paid, ${name}."
 
