@@ -47,6 +47,9 @@
     "learnable.<id>.pitch     the short line the book shows under the name of a spell that can be learned. Required for every spell.",
     "learnable.<id>.hint      optional. The bracket text after the pitch while stat hints are on (False Life's temp-HP math, Ensnaring",
     "                         Strike's bonus-action note).",
+    "invocations.<id>         an Eldritch Invocation a warlock may pick: name, level (the lowest warlock level), needs (a cantrip or spell that must",
+    "                         be known first, optional) and desc. picks.<class>.create/levels say how many (invocations). A new one also needs its",
+    "                         inv_<id> flag: a create, and a line in character_progression.txt refresh_invocations.",
     "cantrip_picks.<id>       a cantrip a class may pick: lists, pitch and desc (one string, or one for each class).",
     "learnable.<id>.race_exclude   optional array of race ids. Adds `and (not(race = \"<r>\"))` to every menu guard for this spell, for one",
     "                         a race already grants innately (Disguise Self and Hex, both excluded for \"hexblood\") so it is never offered",
@@ -128,9 +131,22 @@
   },
   "picks": {
     "wizard": {"create":{"cantrips":3,"spells":4},"levels":{"2":{"spells":2},"3":{"spells":2,"reach":2},"4":{"cantrips":1,"spells":2},"5":{"spells":2,"reach":3}}},
-    "warlock": {"create":{"cantrips":2,"spells":2},"levels":{"2":{"spells":1},"3":{"spells":1,"reach":2},"4":{"cantrips":1,"spells":1},"5":{"spells":1,"reach":3}}},
+    "warlock": {"create":{"cantrips":2,"spells":2,"invocations":1},"levels":{"2":{"spells":1,"invocations":2},"3":{"spells":1,"reach":2},"4":{"cantrips":1,"spells":1},"5":{"spells":1,"reach":3,"invocations":2}}},
     "bard": {"create":{"cantrips":2,"spells":4},"levels":{"2":{"spells":1},"3":{"spells":1,"reach":2},"4":{"cantrips":1,"spells":1},"5":{"spells":1,"reach":3}}},
     "ranger": {"create":{"cantrips":0,"spells":0},"levels":{"2":{"spells":2},"4":{"spells":1},"5":{"spells":1,"reach":2}}}
+  },
+  "invocations": {
+    "agonizing_blast": {"name":"Agonizing Blast","level":1,"needs":"eldritch_blast","desc":"Add your Charisma modifier to the damage of Eldritch Blast."},
+    "repelling_blast": {"name":"Repelling Blast","level":1,"needs":"eldritch_blast","desc":"When your Eldritch Blast hits a Large or smaller creature, it is pushed one range step away from you."},
+    "armor_of_shadows": {"name":"Armor of Shadows","level":1,"desc":"You can cast Mage Armor on yourself at will: while you wear no armor, your base Armor Class is 13 + your Dexterity modifier."},
+    "fiendish_vigor": {"name":"Fiendish Vigor","level":1,"desc":"You can cast False Life on yourself at will, without a spell slot."},
+    "mask_of_many_faces": {"name":"Mask of Many Faces","level":1,"desc":"You can cast Disguise Self at will, without a spell slot."},
+    "devils_sight": {"name":"Devil's Sight","level":1,"desc":"You count as able to see in dungeon darkness: darkness does not impose disadvantage, consume a light source, or hide explored rooms from the map."},
+    "otherworldly_leap": {"name":"Otherworldly Leap","level":2,"desc":"You can cast Jump on yourself without expending a spell slot."},
+    "eldritch_mind": {"name":"Eldritch Mind","level":1,"desc":"You have advantage on the Constitution saves you make to keep concentrating on a spell."},
+    "beguiling_influence": {"name":"Beguiling Influence","level":1,"desc":"You gain proficiency in Deception and Persuasion."},
+    "thief_of_five_fates": {"name":"Thief of Five Fates","level":1,"desc":"You can cast Bane once with a Pact Magic slot, and again after a long rest."},
+    "maddening_hex": {"name":"Maddening Hex","level":5,"needs":"hex","desc":"As a bonus action, the creature you have Hexed takes psychic damage equal to your Charisma modifier (at least 1), and so does every foe beside it."}
   },
   "cantrip_picks": {
     "acid_splash": {"lists":["wizard"],"pitch":"A bubble of acid that bursts over a foe.","desc":"Acid Splash: a bead of acid thrown from your fingers that bursts where it lands, splashing the foe there and anyone beside them."},

@@ -1,0 +1,65 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Dread Warlock",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "_why": "Eldritch Invocations are picks spent in the spellbook (2026-12-24): a level 5 warlock with all five open. A Blast waits for Eldritch Blast, none is taken twice, a sixth is refused, and what they grant is there at once.",
+  "stats": {
+    "character_level": 5,
+    "warlock_cantrip": "none",
+    "warlock_invocation_1": "none"
+  },
+  "steps": [
+    {
+      "learn": "repelling_blast",
+      "result": "needs"
+    },
+    {
+      "learn": [
+        "eldritch_blast",
+        "repelling_blast"
+      ]
+    },
+    {
+      "learn": "repelling_blast",
+      "result": "known"
+    },
+    {
+      "learn": [
+        "maddening_hex",
+        "devils_sight",
+        "beguiling_influence",
+        "otherworldly_leap"
+      ]
+    },
+    {
+      "learn": "fiendish_vigor",
+      "result": "no_pick"
+    }
+  ],
+  "watch": [
+    "invocation_picks_left"
+  ],
+  "expect": {
+    "vars": {
+      "invocation_picks_left": 0,
+      "warlock_invocation_1": "repelling_blast",
+      "warlock_invocation_2": "maddening_hex",
+      "warlock_invocation_3": "devils_sight",
+      "warlock_invocation_4": "beguiling_influence",
+      "warlock_invocation_5": "otherworldly_leap",
+      "inv_repelling_blast": true,
+      "inv_maddening_hex": true,
+      "sees_in_dark": true,
+      "skill_deception": true,
+      "skill_persuasion": true,
+      "level_choices_left": 0
+    }
+  }
+}

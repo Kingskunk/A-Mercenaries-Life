@@ -14,16 +14,22 @@
     "warlock_patron_title": "The Fiend",
     "feature_fiend_spells": true,
     "feats_taken": 1,
-    "held_hex": true
+    "held_hex": true,
+    "warlock_invocation_2": "armor_of_shadows",
+    "warlock_invocation_3": "eldritch_mind"
   },
   "steps": [
     {
-      "pick": "Maddening Hex"
+      "learn": [
+        "maddening_hex",
+        "thief_of_five_fates",
+        "misty_step"
+      ]
     },
     {
-      "pick": "Thief of Five Fates"
-    },
-    { "learn": "misty_step" }
+      "learn": "fiendish_vigor",
+      "result": "no_pick"
+    }
   ],
   "watch": [
     "character_level",
@@ -34,7 +40,8 @@
     "warlock_invocation_4",
     "warlock_invocation_5",
     "inv_maddening_hex",
-    "inv_thief_of_five_fates"
+    "inv_thief_of_five_fates",
+    "invocation_picks_left"
   ],
   "expect": {
     "text": [
@@ -51,7 +58,11 @@
       "warlock_invocation_4": "maddening_hex",
       "warlock_invocation_5": "thief_of_five_fates",
       "inv_maddening_hex": true,
-      "inv_thief_of_five_fates": true
-    }
+      "inv_thief_of_five_fates": true,
+      "invocation_picks_left": 0
+    },
+    "noText": [
+      "Choose the first"
+    ]
   }
 }

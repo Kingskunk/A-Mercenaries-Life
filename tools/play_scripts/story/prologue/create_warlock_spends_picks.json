@@ -8,7 +8,7 @@
   "followScenes": true,
   "refresh": true,
   "refreshText": true,
-  "_why": "Character creation (2026-12-24): a new warlock is given picks and no pick page; the book spends them on the page after, and one more of each kind is refused.",
+  "_why": "Character creation (2026-12-24): a new warlock is given picks and no pick page; the book spends them on the page after. Agonizing Blast waits for Eldritch Blast, Otherworldly Leap for level 2, and one more of each kind is refused.",
   "stats": {
     "name": "Corin",
     "origin": "disgraced",
@@ -17,15 +17,25 @@
   },
   "steps": [
     {
-      "pick": "Agonizing Blast"
+      "learn": "agonizing_blast",
+      "result": "needs"
+    },
+    {
+      "learn": "otherworldly_leap",
+      "result": "too_high"
     },
     {
       "learn": [
         "eldritch_blast",
         "chill_touch",
         "hex",
-        "arms_of_hadar"
+        "arms_of_hadar",
+        "agonizing_blast"
       ]
+    },
+    {
+      "learn": "armor_of_shadows",
+      "result": "no_pick"
     },
     {
       "learn": "blade_ward",
@@ -41,7 +51,8 @@
   ],
   "watch": [
     "spell_picks_left",
-    "cantrip_picks_left"
+    "cantrip_picks_left",
+    "invocation_picks_left"
   ],
   "expect": {
     "vars": {
@@ -54,10 +65,14 @@
       "warlock_cantrip": "eldritch_blast",
       "warlock_cantrip_2": "chill_touch",
       "warlock_spell": "hex",
-      "warlock_spell_2": "arms_of_hadar"
+      "warlock_spell_2": "arms_of_hadar",
+      "invocation_picks_left": 0,
+      "warlock_invocation_1": "agonizing_blast",
+      "inv_agonizing_blast": true
     },
     "noText": [
-      "Choose your first"
+      "Choose your first",
+      "Choose your invocation"
     ]
   }
 }

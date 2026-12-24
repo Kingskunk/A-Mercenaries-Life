@@ -45,7 +45,7 @@ const SCENARIOS = {
       // carries a spell that exists only as an invocation flag and the entry has to say it comes from the pact. (Fiendish
       // Vigor would not test it: the Dread Warlock already has False Life in a slot, so the grant is a duplicate.)
       steps: [{ pick: "Systems tests" }, { pick: "Test a Combat Fight" }, { pick: "Take Level 2" },
-              { pick: "Armor of Shadows" }, { pick: "Devil's Sight" }, { learn: "hellish_rebuke" }]
+              { learn: ["armor_of_shadows", "devils_sight", "hellish_rebuke"] }]
     },
     expect: ["Hellish Rebuke", "Mage Armor"],       // warlock_spell_3, and the invocation's grant
     origin: { spell: "Mage Armor", match: "pact", clipped: false }

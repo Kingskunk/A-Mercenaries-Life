@@ -15,7 +15,8 @@
  * LEARNING (2026-12-24): a class or a level gives PICKS (cantrip_picks_left, spell_picks_left: spell_picks_refresh in character_progression.txt), and this book is
  * the only place they are spent, at any time outside a fight. What is on offer is SPELL_OFFERS (spell-data.js, generated) less what is known: see offers. Each
  * Learn runs codex_learn_now (choicescript_stats.txt), which checks the pick again before it writes. ChoiceScript sets spell_book_open when picks are given, and
- * the book opens by itself once for it (answerCall). The rail button counts the picks waiting.
+ * the book opens by itself once for it (answerCall). The rail button counts the picks waiting. A warlock's Eldritch Invocations are picks of a third kind
+ * (invocation_picks_left), on a page of their own: WARLOCK_INVOCATIONS (spell-data.js, generated), read as entries whose level is PACT.
  *
  * PREPARATION is not built. When it is, the left page keeps the known list and the right page becomes the prepared set; the rule
  * layer belongs in ChoiceScript (a prepared_<id> flag family beside held_ and known_), not here. See tools/spell_book.json.
@@ -32,8 +33,30 @@
     (window.SPELL_DATA || []).forEach(function (sp) { if (sp.level > top) top = sp.level; });
     var out = [];
     for (var i = 0; i <= top; i++) out.push(i);
+    if (String(statsNow().character_class || "") === "warlock") out.push(PACT);
     return out;
   }
+  // ELDRITCH INVOCATIONS stand in the book beside the spells, as entries whose level is PACT, so they get a tab and nothing takes them for a spell level.
+  var PACT = "pact", gifts = null;
+  function giftMeta(id) {
+    if (!gifts) {
+      gifts = {};
+      (window.WARLOCK_INVOCATIONS || []).forEach(function (v) {
+        gifts[v.id] = { id: v.id, name: v.name, level: PACT, text: v.text, needs: v.needs || "", needsName: v.needsName || "" };
+      });
+    }
+    return gifts[id] || null;
+  }
+  function metaOf(id) { return giftMeta(id) || (window.spellById && window.spellById(id)); }
+  function heldGifts() {
+    var s = statsNow(), out = [], i, id;
+    for (i = 1; i <= 5; i++) { id = String(s["warlock_invocation_" + i] || "none"); if (id !== "none") out.push(id); }
+    return out;
+  }
+  // The three kinds of pick, and how many of each an offer holds.
+  function kindOf(id) { var l = metaOf(id).level; return l === PACT ? "invocations" : l === 0 ? "cantrips" : "leveled"; }
+  function kindOfTab(t) { return t === PACT ? "invocations" : t === 0 ? "cantrips" : "leveled"; }
+  function totalOf(o) { return o.cantrips + o.leveled + o.invocations; }
   var dlg = null, tab = 0, picked = null;
   // THE SPREAD IS ALWAYS TWO PAGES (the user, 2026-11-04: they do not play on a phone). There was a one-page-at-a-time mode for narrow
   // screens, with a back arrow and state tracking which leaf was showing; it is gone, and the book is simply the spread.
@@ -117,15 +140,17 @@
       seen[gid] = true;
       out.push({ id: gid, meta: meta, desc: g.desc, source: "pact", origin: g.origin });
     });
+    heldGifts().forEach(function (id) { if (giftMeta(id)) out.push({ id: id, meta: giftMeta(id), desc: "", source: "gift" }); });
     return out;
   }
 
-  // WHAT CAN BE LEARNED NOW, or null: { spells, cantrips, leveled }. The spells are this class's own, in reach and not yet known; cantrips and leveled are how many of
+  // WHAT CAN BE LEARNED NOW, or null: { spells, cantrips, leveled, invocations }. The spells are this class's own, in reach and not yet known; the other three are how many of
   // each kind may still be chosen. Display only: learn_now checks the pick, the list and the level again.
   function offers() {
     var s = statsNow(), cls = String(s.character_class || ""), top = Number(s.spell_pick_level) || 1, race = String(s.race || ""), have = {}, out = [];
     var cantrips = Number(s.cantrip_picks_left) || 0, leveled = Math.min(Number(s.spell_picks_left) || 0, bookRoom());
-    if ((cantrips < 1 && leveled < 1) || truthy(s.combat_engaged)) return null;
+    var pact = cls === "warlock" ? Number(s.invocation_picks_left) || 0 : 0, mine = heldGifts(), pactOut = [];
+    if ((cantrips < 1 && leveled < 1 && pact < 1) || truthy(s.combat_engaged)) return null;
     [cls + "_cantrip", cls + "_cantrip_2", cls + "_cantrip_3", cls + "_cantrip_4", "race_cantrip", "race_cantrip_2"].forEach(function (k) { have[String(s[k] || "")] = true; });
     (window.SPELL_DATA || []).forEach(function (meta) {
       var o = (window.SPELL_OFFERS || {})[meta.id];
@@ -133,30 +158,44 @@
       if (o.level === 0 ? cantrips < 1 || have[meta.id] : leveled < 1 || o.level > top || truthy(s["held_" + meta.id])) return;
       out.push({ id: meta.id, meta: meta, desc: "", source: "learn", pitch: o.pitch + (o.hint && truthy(s.show_stat_hints) ? " [" + o.hint + "]" : "") });
     });
-    var small = out.filter(function (sp) { return sp.meta.level === 0; }).length;
+    var small = out.filter(function (sp) { return sp.meta.level === 0; }).length, big = out.length - small;
+    // An invocation that builds on a cantrip or spell is listed with what it lacks (needs), so it can be ticked together with it.
+    if (pact > 0) (window.WARLOCK_INVOCATIONS || []).forEach(function (v) {
+      if (mine.indexOf(v.id) >= 0 || v.level > (Number(s.character_level) || 1)) return;
+      var from = (window.SPELL_OFFERS || {})[v.needs] || {};
+      var ready = !v.needs || have[v.needs] || truthy(s["held_" + v.needs]) || (from.not || []).indexOf(race) >= 0;
+      pactOut.push({ id: v.id, meta: giftMeta(v.id), desc: "", source: "learn", needs: ready ? "" : v.needs });
+    });
+    out = out.concat(pactOut);
     if (!out.length) return null;
     out.sort(function (a, b) { return a.meta.name < b.meta.name ? -1 : 1; });
-    return { spells: out, cantrips: Math.max(0, Math.min(cantrips, small)), leveled: Math.max(0, Math.min(leveled, out.length - small)) };
+    return { spells: out, cantrips: Math.max(0, Math.min(cantrips, small)), leveled: Math.max(0, Math.min(leveled, big)), invocations: Math.min(pact, pactOut.length) };
   }
-  // "2 cantrips and 1 spell"
-  function countWords(small, big) {
-    return [small ? small + (small === 1 ? " cantrip" : " cantrips") : "", big ? big + (big === 1 ? " spell" : " spells") : ""].filter(Boolean).join(" and ");
+  // "2 cantrips, 1 spell and 1 invocation"
+  function countWords(small, big, pact) {
+    var parts = [[small, "cantrip"], [big, "spell"], [pact, "invocation"]].filter(function (p) { return p[0]; }).map(function (p) { return p[0] + " " + p[1] + (p[0] === 1 ? "" : "s"); });
+    return parts.length > 2 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts.join(" and ");
+  }
+  // What an offered invocation still lacks: nothing, once the cantrip or spell it builds on is known or ticked beside it.
+  function lacks(sp) { return sp.needs && chosen.indexOf(sp.needs) < 0 ? sp.meta.needsName : ""; }
+  function dropBarred(o) {
+    chosen = chosen.filter(function (id) { return o.spells.some(function (sp) { return sp.id === id && !lacks(sp); }); });
   }
 
   // The button and the B key are offered only to a character who has some magic, so a fighter never meets an empty book.
   SB.available = function () { return known().length > 0 || !!offers(); };
   // How many picks can be spent now, for the rail button's badge.
-  SB.waiting = function () { var o = offers(); return o ? o.cantrips + o.leveled : 0; };
+  SB.waiting = function () { var o = offers(); return o ? totalOf(o) : 0; };
 
   function art(id, cls) {
     var uri = window.SPELL_ICONS && window.SPELL_ICONS[id];
     if (uri) return "<img class=\"" + cls + "\" src=\"" + uri + "\" alt=\"\">";
-    var meta = window.spellById && window.spellById(id);
+    var meta = metaOf(id);
     var nm = (meta ? meta.name : id).replace(/[^A-Za-z ]/g, "");
-    var ini = nm.split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
+    var ini = nm.split(/\s+/).filter(function (w) { return !/^(of|the)$/i.test(w); }).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
     return "<span class=\"sb-ini\" aria-hidden=\"true\">" + esc(ini || "?") + "</span>";
   }
-  function levelWord(lvl) { return lvl === 0 ? "Cantrips" : "Level " + lvl; }
+  function levelWord(lvl) { return lvl === PACT ? "Invocations" : lvl === 0 ? "Cantrips" : "Level " + lvl; }
 
   // A spell the fight knows gets its range from the fight: tools/spell_book.json owns reach, gen_spells.js writes it to
   // window.SPELL_REACH, and this turns that class into the range tiers the combat log already calls them. Only a spell with no
@@ -252,20 +291,20 @@
     if (!dlg) return;
     // While what was chosen is being written in, the page stays as it was when Learn was pressed.
     var s = statsNow(), learn = writing || offers(), learning = !!learn && mode === "learn", all = learning ? learn.spells : known();
-    if (learning) chosen = chosen.filter(function (id) { return learn.spells.some(function (sp) { return sp.id === id; }); });
-    // More than one pick: a checkbox beside each row, and one Learn button at the foot. Cantrips and spells are counted apart.
-    var many = learning && learn.cantrips + learn.leveled > 1;
+    if (learning) dropBarred(learn);
+    // More than one pick: a checkbox beside each row, and one Learn button at the foot. Cantrips, spells and invocations are counted apart.
+    var many = learning && totalOf(learn) > 1;
     var byLevel = {}, i;
     tabLevels().forEach(function (l) { byLevel[l] = all.filter(function (sp) { return sp.meta.level === l; }); });
     // A tab that has nothing is dimmed, never hidden: the row keeps one shape, so it does not reflow as spells are learned.
     if (!byLevel[tab] || !byLevel[tab].length) {
       var lv = tabLevels();
       // Learning opens on the cantrips if any are owed, else on the strongest spells in reach; reading, on the first page with anything on it.
-      if (learning) lv = [0].concat(lv.slice(1).reverse());
-      for (i = 0; i < lv.length; i++) if (byLevel[lv[i]].length) { tab = lv[i]; break; }
+      if (learning) lv = [0].concat(lv.filter(function (l) { return l > 0; }).reverse(), [PACT]);
+      for (i = 0; i < lv.length; i++) if ((byLevel[lv[i]] || []).length) { tab = lv[i]; break; }
     }
-    var small = tab === 0, room = many ? (small ? learn.cantrips : learn.leveled) : 1, taken = many ? chosenOf(small).length : 0;
-    var page = byLevel[tab] || [], filterable = page.length >= FILTER_FROM;
+    var kind = kindOfTab(tab), room = many ? learn[kind] : 1, taken = many ? chosenOf(kind).length : 0;
+    var page = byLevel[tab] || [], filterable = page.length >= FILTER_FROM && tab !== PACT;
     var shown = !filterable ? page : page.filter(function (sp) { return FILTER_ROWS.every(function (row) { return passesRow(sp, row); }); });
     // A filter that would leave nothing, given the other row, is dimmed; one already on can always be taken off.
     var filterHtml = !filterable ? "" : "<div class=\"sb-filters\">" + FILTER_ROWS.map(function (row, r) {
@@ -285,7 +324,7 @@
       var orb = orbs[l] ? "<img src=\"" + orbs[l] + "\" alt=\"\">" : "<span class=\"sb-tabword\">" + (l === 0 ? "C" : l) + "</span>";
       return "<button type=\"button\" class=\"sb-tab" + (byLevel[l].length ? "" : " sb-tabEmpty") + (many && byLevel[l].some(function (sp) { return chosen.indexOf(sp.id) >= 0; }) ? " sb-tabPicked" : "") + "\" data-tab=\"" + l + "\"" +
              " aria-pressed=\"" + (l === tab) + "\" title=\"" + esc(levelWord(l)) + "\" aria-label=\"" + esc(levelWord(l)) + "\">" +
-             (l === 0 ? "<span class=\"sb-tabword\">Cant</span>" : orb) + "</button>";
+             (l === 0 ? "<span class=\"sb-tabword\">Cant</span>" : l === PACT ? "<span class=\"sb-tabword\">Pact</span>" : orb) + "</button>";
     }).join("");
 
     var rows = shown.map(function (sp) {
@@ -294,7 +333,7 @@
       // Several picks: a checkbox beside each row. The row itself still only opens the entry.
       var isIn = many && chosen.indexOf(sp.id) >= 0;
       var tick = !many ? "" : "<button type=\"button\" class=\"sb-tick\" role=\"checkbox\" data-choose=\"" + esc(sp.id) + "\" aria-checked=\"" + isIn + "\" aria-label=\"" + esc(sp.meta.name) + "\"" +
-                 (pending || (!isIn && taken >= room) ? " disabled" : "") + "></button>";
+                 (pending || (!isIn && (taken >= room || lacks(sp))) ? " disabled" : "") + "></button>";
       return (many ? "<div class=\"sb-pickrow" + (isIn ? " sb-chosen" : "") + "\">" + tick : "") + "<button type=\"button\" class=\"sb-row" + (sp.source === "item" ? " sb-clipped" : "") + carryCls + "\" data-spell=\"" + esc(sp.id) + "\"" + drag + " aria-pressed=\"" + (sp.id === picked) + "\">" +
              art(sp.id, "sb-rowart") +
              "<span class=\"sb-name\">" + esc(sp.meta.name) + "</span>" +
@@ -323,6 +362,7 @@
                (all.length === 0 ? "<div class=\"sb-empty\">This book is empty. You know no workings yet.</div>"
                 : shown.length ? "<div class=\"sb-list\">" + rows + "</div>"
                 : page.length ? "<div class=\"sb-empty\">Nothing of that kind on this page.</div>"
+                : tab === PACT ? "<div class=\"sb-empty\">Your pact has taught you nothing yet.</div>"
                 : "<div class=\"sb-empty\">Nothing written at " + esc(levelWord(tab).toLowerCase()) + " yet.</div>") + leafHtml;
 
     // THE CARRIED PAGE: one box per spell that may be carried today, which is what prepared_max means, so the limit is seen rather than
@@ -366,7 +406,7 @@
       if (many) {
         castBtn = "";                                       // the ticks and the one Learn button at the foot do it
       } else if (learning) {
-        castBtn = "<div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-learn=\"" + esc(pick.id) + "\"" + (pending ? " disabled" : "") + ">Learn " + esc(pick.meta.name) + "</button></div>";
+        castBtn = "<div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-learn=\"" + esc(pick.id) + "\"" + (pending || lacks(pick) ? " disabled" : "") + ">Learn " + esc(pick.meta.name) + "</button></div>";
       } else if (castLabel) {
         var can = canOpenDossier();
         castBtn = "<div class=\"sb-learnrow\"><button type=\"button\" class=\"sb-cast\" data-cast=\"" + esc(castLabel) + "\"" + (can ? "" : " disabled") + ">" +
@@ -391,11 +431,12 @@
         if (pdice !== pc.damage_dice) prose = prose.replace(pc.damage_dice, pdice);
       }
       // A spell that is not the character's own says so, under the entry: it is the item's, and it leaves with the item.
-      var origin = pick.source === "item" ? "<div class=\"sb-origin sb-clipped\">Clipped in, not written: this working is the item's, and goes with it.</div>"
+      var origin = learning && lacks(pick) ? "<div class=\"sb-origin\">Needs " + esc(lacks(pick)) + ".</div>"
+                 : pick.source === "item" ? "<div class=\"sb-origin sb-clipped\">Clipped in, not written: this working is the item's, and goes with it.</div>"
                  : pick.source === "pact" ? "<div class=\"sb-origin\">" + esc(pick.origin || "Granted by your pact. It costs you no spell slot.") + "</div>" : "";
-      right = "<div class=\"sb-read" + (pick.source === "item" ? " sb-readClipped" : "") + "\">" + art(pick.id, "sb-art") +
+      right = "<div class=\"sb-read" + (pick.source === "item" ? " sb-readClipped" : "") + "\">" + ((window.SPELL_ICONS || {})[pick.id] ? art(pick.id, "sb-art") : "") +
                 "<h3>" + esc(pick.meta.name) + "</h3>" +
-                "<div class=\"sb-meta\">" + esc(levelWord(pick.meta.level)) + (pick.meta.schools ? " · " + esc(pick.meta.schools) : "") + "</div>" +
+                "<div class=\"sb-meta\">" + esc(pick.meta.level === PACT ? "Eldritch Invocation" : levelWord(pick.meta.level)) + (pick.meta.schools ? " · " + esc(pick.meta.schools) : "") + "</div>" +
                 (pick.pitch ? "<div class=\"sb-pitch\">" + esc(pick.pitch) + "</div>" : "") +
                 (block ? "<dl class=\"sb-facts\">" + block + "</dl>" : "") +
                 "<div class=\"sb-body\">" + esc(prose) + "</div>" + origin + castBtn +
@@ -428,7 +469,7 @@
     // The ribbon turns the book between what can be learned, what is written in it, and (for a class that prepares) what is carried today. With only one of
     // those there is no ribbon.
     var ribs = [];
-    if (learn) ribs.push(["learn", "Learn (" + (learn.cantrips + learn.leveled) + ")"]);
+    if (learn) ribs.push(["learn", "Learn (" + totalOf(learn) + ")"]);
     if (learn || prepares()) ribs.push(["read", learn ? "In your book (" + known().length + ")" : "The entry"]);
     if (prepares()) ribs.push(["carry", "Carried (" + known().filter(function (sp) { return carriable(sp) && sp.prepared; }).length + "/" + carryMax() + ")"]);
     var now = learning || carryMode ? mode : "read";
@@ -438,7 +479,7 @@
     // The one button for several picks stands at the foot of the right page, whatever entry is open above it.
     var tray = "";
     if (many) {
-      var one = chosen.length === 1 ? window.spellById(chosen[0]).name : countWords(chosenOf(true).length, chosenOf(false).length);
+      var one = chosen.length === 1 ? metaOf(chosen[0]).name : countWords(chosenOf("cantrips").length, chosenOf("leveled").length, chosenOf("invocations").length);
       tray = "<div class=\"sb-tray\"><div class=\"sb-learnrow\">" +
                "<button type=\"button\" class=\"sb-cast\" data-learnall=\"1\"" + (pending || !chosen.length ? " disabled" : "") + ">Learn" + (one ? " " + esc(one) : "") + "</button></div></div>";
     }
@@ -452,7 +493,7 @@
     var keepTop = oldSheet && dlg.getAttribute("data-list") === listKey ? oldSheet.scrollTop : 0;
     dlg.setAttribute("data-list", listKey);
     dlg.innerHTML =
-      "<div class=\"sb-head\"><h2>" + (many ? "Learn " + countWords(learn.cantrips, learn.leveled) : learning ? "Learn a " + (learn.cantrips ? "cantrip" : "spell") : "Spellbook") + "</h2><span class=\"sb-who\">" + esc(who) + "</span>" +
+      "<div class=\"sb-head\"><h2>" + (many ? "Learn " + countWords(learn.cantrips, learn.leveled, learn.invocations) : learning ? "Learn " + (learn.cantrips ? "a cantrip" : learn.leveled ? "a spell" : "an invocation") : "Spellbook") + "</h2><span class=\"sb-who\">" + esc(who) + "</span>" +
         "<span class=\"sb-spacer\"></span><button type=\"button\" class=\"sb-close\" data-close=\"1\" title=\"Close (Esc)\">×</button></div>" +
       "<div class=\"sb-board\"><div class=\"sb-book\">" +
         "<div class=\"sb-page left\"><div class=\"sb-sheet\">" + left + "</div>" + leftFoot + "</div>" +
@@ -476,7 +517,7 @@
         ? ev.target.closest("[data-tab],[data-spell],[data-cast],[data-close],[data-mode],[data-carry],[data-uncarry],[data-copy],[data-learn],[data-filter],[data-choose],[data-learnall]") : null;
       if (!el) return;
       if (el.getAttribute("data-close")) { close(); return; }
-      if (el.hasAttribute("data-tab")) { tab = Number(el.getAttribute("data-tab")); picked = null; render(); return; }
+      if (el.hasAttribute("data-tab")) { tab = el.getAttribute("data-tab"); if (tab !== PACT) tab = Number(tab); picked = null; render(); return; }
       if (el.hasAttribute("data-filter")) { var fk = el.getAttribute("data-filter"); filters[fk] = !filters[fk]; render(); return; }
       if (el.hasAttribute("data-choose")) { toggleChosen(el.getAttribute("data-choose")); return; }
       if (el.hasAttribute("data-learnall")) { learnNow(chosen); return; }
@@ -544,17 +585,18 @@
   // LEARNING. chosen is what is ticked. Learn runs the one-shot once for each, in turn; the first refusal stops it and says why. writing holds the offers as they
   // stood, so the list does not shrink under the player while that runs. The book closes when nothing is left to learn, and stays for the rest otherwise.
   var chosen = [], writing = null, learned = false;
-  function chosenOf(small) { return chosen.filter(function (id) { return (window.spellById(id).level === 0) === small; }); }
+  function chosenOf(kind) { return chosen.filter(function (id) { return kindOf(id) === kind; }); }
   function toggleChosen(id) {
-    var o = offers(), at = chosen.indexOf(id), small = window.spellById(id).level === 0;
+    var o = offers(), at = chosen.indexOf(id);
     if (!o || pending) return;
     if (at >= 0) chosen.splice(at, 1);
-    else if (chosenOf(small).length < (small ? o.cantrips : o.leveled)) chosen.push(id);
+    else if (chosenOf(kindOf(id)).length < o[kindOf(id)]) chosen.push(id);
     picked = id;                                            // the entry follows the tick
     render();
   }
   function learnNow(ids) {
-    var queue = ids.slice();
+    // Invocations last: one may build on a cantrip or spell learned in the same go.
+    var queue = ids.filter(function (id) { return kindOf(id) !== "invocations"; }).concat(ids.filter(function (id) { return kindOf(id) === "invocations"; }));
     if (pending || !queue.length) return;
     toast = ""; toastSide = "right";
     if (!window.GameQuietRun) { toast = "Learning needs the game page open."; render(); return; }

@@ -300,7 +300,7 @@
     var haveSpells = !!(window.SpellBook && window.SpellBook.available());
     if (spBtn && spBtn.hidden === haveSpells) spBtn.hidden = !haveSpells;
     if (spLab && spLab.hidden === haveSpells) spLab.hidden = !haveSpells;
-    // its badge: the spells and cantrips waiting to be chosen
+    // its badge: the spells, cantrips and invocations waiting to be chosen
     var spBadge = spBtn && spBtn.querySelector(".rbadge"), spN = haveSpells && window.SpellBook.waiting ? window.SpellBook.waiting() : 0;
     if (spBadge) { var spTxt = spN ? String(spN) : ""; if (spBadge.textContent !== spTxt) spBadge.textContent = spTxt; if (spBadge.hidden === !!spN) spBadge.hidden = !spN; }
     // the holdings button shows once the player owns a holding (holdingspanel.js)

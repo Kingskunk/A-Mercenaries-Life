@@ -106,6 +106,15 @@ const RENAMES = {
   cause_fear: "Spell/Fear_Icon.webp"
 };
 
+// Eldritch Invocations (the book's Pact page), by the ids in tools/spell_book.json. Only art made for that very invocation: one without shows its initials.
+const INVOCATIONS = {
+  agonizing_blast: "Passive_feature/Agonising_Blast_Icon.webp",
+  repelling_blast: "Passive_feature/Repelling_Blast_Icon.webp",
+  devils_sight: "Passive_feature/Devils_Sight_Icon.webp",
+  beguiling_influence: "Passive_feature/Beguiling_Influence_Icon.webp",
+  maddening_hex: "Spell/Maddening_Hex_Icon.webp"
+};
+
 // The level-orb tab icons, by level. 0 is the cantrip row. The library ships Ico_knownSpells_lvl_01
 // through _09, so any level the game's pools ever reach can be added here without new art.
 const ORBS = {
@@ -209,6 +218,13 @@ for (const id of ids) {
   if (!found) { missing.push(id); continue; }
   icons[id] = dataUri(found);
   bytes += fs.statSync(found).size;
+}
+
+for (const [id, file] of Object.entries(INVOCATIONS)) {
+  const p = path.join(ICONS, file);
+  if (!fs.existsSync(p)) throw new Error("missing invocation art: " + p);
+  icons[id] = dataUri(p);
+  bytes += fs.statSync(p).size;
 }
 
 const orbs = {};

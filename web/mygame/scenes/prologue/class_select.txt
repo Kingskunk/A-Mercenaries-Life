@@ -125,39 +125,9 @@ Choose your fighting style.
 *set warlock_patron_title "The Fiend"
 *set warlock_patron_desc "An unnamed, contractual devil coiled somewhere beneath the marsh. It speaks the language of debts and due dates, and it is scrupulously, terrifyingly fair about collecting exactly what was promised, no more and no less."
 
-*comment SPELLS AND CANTRIPS (2026-12-24): the class only gives the picks; the spellbook spends them, now or whenever the player likes outside a fight. How many is in tools/spell_book.json (picks).
+*comment SPELLS, CANTRIPS AND THE FIRST INVOCATION (2026-12-24): the class only gives the picks; the spellbook spends them, now or whenever the player likes outside a fight. How many is in tools/spell_book.json (picks).
 *set spell_picks_create 2
-*comment ELDRITCH INVOCATION, level 1 (2026-10-02): the Warlock's first invocation, picked here. The two Blast invocations are always listed, because the cantrip they need may not be chosen yet.
-Choose your invocation.
-
-*choice
-  # [b]Agonizing Blast[/b]: Needs Eldritch Blast. Adds your Charisma to its damage.
-    *set warlock_invocation_1 "agonizing_blast"
-    *goto class_done
-  # [b]Repelling Blast[/b]: Needs Eldritch Blast. It shoves Large or smaller foes back.
-    *set warlock_invocation_1 "repelling_blast"
-    *goto class_done
-  # [b]Armor of Shadows[/b]: Mage Armor at will: AC 13 + Dex with no armor.
-    *set warlock_invocation_1 "armor_of_shadows"
-    *goto class_done
-  # [b]Fiendish Vigor[/b]: False Life at will, with no spell slot.
-    *set warlock_invocation_1 "fiendish_vigor"
-    *goto class_done
-  # [b]Mask of Many Faces[/b]: Disguise Self at will, with no spell slot.
-    *set warlock_invocation_1 "mask_of_many_faces"
-    *goto class_done
-  # [b]Devil's Sight[/b]: Ignore dungeon darkness penalties and light consumption.
-    *set warlock_invocation_1 "devils_sight"
-    *goto class_done
-  # [b]Eldritch Mind[/b]: Advantage on Constitution saves to hold concentration.
-    *set warlock_invocation_1 "eldritch_mind"
-    *goto class_done
-  # [b]Beguiling Influence[/b]: Proficiency in Deception and Persuasion.
-    *set warlock_invocation_1 "beguiling_influence"
-    *goto class_done
-  # [b]Thief of Five Fates[/b]: Cast Bane once per long rest with a pact slot.
-    *set warlock_invocation_1 "thief_of_five_fates"
-    *goto class_done
+*goto class_done
 
 *label class_done
 *gosub assign_class_stats

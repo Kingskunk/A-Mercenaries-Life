@@ -12,7 +12,7 @@
  *   startup_parts/02_character_profile.txt   spell_book_creates   slots 2..N with their descriptions, the held_/known_ flags and the learn result
  *   choicescript_stats.txt      spell_book_cards     the dossier's spell cards, one call per class
  *   spell-data.js               spell_book_js_slots  BOOK_SLOTS: the slot field names the sidebar panel reads (a JS file, so its markers are // comments)
- *   spell-data.js               spell_book_js_copy   SPELL_LISTS / SPELL_LEVELS / SPELL_SCROLLS / COPY_* and SPELL_OFFERS: what the book panel needs to show the loose leaves and the spells to learn
+ *   spell-data.js               spell_book_js_copy   SPELL_LISTS / SPELL_LEVELS / SPELL_SCROLLS / COPY_* , SPELL_OFFERS and WARLOCK_INVOCATIONS: what the book panel needs to show the loose leaves and what can be learned
  * There are no pick pages (2026-12-24): a class or a level gives picks ("picks" in spell_book.json), and the spellbook panel spends them through learn_now. Adding a spell to a
  * class's `lists` is enough for the book to offer it.
  *
@@ -46,6 +46,7 @@ var classes = Object.keys(BOOK.classes);
 var ids = Object.keys(BOOK.learnable);
 var COST_PER_LEVEL = BOOK.copy_cost_per_level;
 var cantripPicks = Object.keys(BOOK.cantrip_picks);
+var invocations = Object.keys(BOOK.invocations);
 if (!(COST_PER_LEVEL >= 1)) throw new Error("copy_cost_per_level must be a positive number of training sessions");
 var ABILITY = { int: "int_mod", wis: "wis_mod", cha: "cha_mod" };
 classes.forEach(function (c) {
@@ -413,19 +414,25 @@ function genSubs() {
   L.push("*return");
   L.push("");
   genLearnNow(L);
+  genInvocations(L);
   L.push("*comment SPELL PICKS REFRESH: spell_picks_due is every spell pick the class and its levels have given so far (picks in tools/spell_book.json, and spell_picks_create for the ones character");
   L.push("*comment creation gave; a dev preset writes its own spells, so it is given none). spell_picks_left and cantrip_picks_left are how many are still to be spent; a cantrip is owed for each cantrip");
   L.push("*comment slot the level has opened that is still empty. spell_pick_level is the highest spell level the character may pick.");
   L.push("*label spell_picks_refresh");
   L.push("*set spell_picks_due spell_picks_create");
   L.push("*set cantrip_picks_left 0");
+  L.push("*set invocation_picks_left 0");
   L.push("*set spell_pick_level 1");
   classes.forEach(function (c) {
-    var top = 1, slot = 0, P = BOOK.picks[c];
+    var top = 1, slot = 0, gift = 0, P = BOOK.picks[c];
     L.push("*if (character_class = " + q(c) + ")");
     for (; slot < P.create.cantrips; slot++) {
       L.push("  *if (" + cantripVar(c, slot + 1) + " = \"none\")");
       L.push("    *set cantrip_picks_left + 1");
+    }
+    for (; gift < (P.create.invocations || 0); gift++) {
+      L.push("  *if (" + invocationVar(gift + 1) + " = \"none\")");
+      L.push("    *set invocation_picks_left + 1");
     }
     levelPicks(c).forEach(function (g) {
       L.push("  *if (character_level >= " + g.level + ")");
@@ -436,14 +443,19 @@ function genSubs() {
         L.push("    *if (" + cantripVar(c, slot) + " = \"none\")");
         L.push("      *set cantrip_picks_left + 1");
       }
+      for (var j = 0; j < g.invocations; j++) {
+        gift++;
+        L.push("    *if (" + invocationVar(gift) + " = \"none\")");
+        L.push("      *set invocation_picks_left + 1");
+      }
     });
   });
   L.push("*set spell_picks_left (spell_picks_due - spell_picks_taken)");
   L.push("*if (spell_picks_left < 0)");
   L.push("  *set spell_picks_left 0");
-  L.push("*comment spell_pick_any: a pick is owed AND can be made (a cantrip slot to fill; or a free spell slot, and a spell of a level in reach that is not in the book). The next level is held back on");
+  L.push("*comment spell_pick_any: a pick is owed AND can be made (a cantrip or invocation slot to fill; or a free spell slot, and a spell of a level in reach that is not in the book). The next level is held back on");
   L.push("*comment this, never on spell_picks_left, so a caster with nothing left to learn is not stuck.");
-  L.push("*set spell_pick_any (cantrip_picks_left > 0)");
+  L.push("*set spell_pick_any ((cantrip_picks_left > 0) or (invocation_picks_left > 0))");
   L.push("*if ((spell_picks_left < 1) or (spell_pick_any))");
   L.push("  *return");
   classes.forEach(function (c) {
@@ -463,12 +475,14 @@ function genSubs() {
 // LEARN NOW: the one way a pick is spent. The spellbook panel names a spell or cantrip and this checks every rule before anything is written.
 function genLearnNow(L) {
   L.push("*comment LEARN NOW: spends one pick on a spell or cantrip (learn_now \"shield\"). The spellbook panel asks through choicescript_stats.txt codex_learn_now; every rule is checked here.");
-  L.push("*comment Output spell_learn_result: \"learned\", \"known\", \"full\", \"no_pick\" (none left of that kind), \"too_high\" (a level out of reach) or \"not_on_list\".");
+  L.push("*comment Output spell_learn_result: \"learned\", \"known\", \"full\", \"no_pick\" (none left of that kind), \"too_high\" (a level out of reach), \"needs\" (an invocation whose cantrip or spell is not known) or \"not_on_list\".");
   L.push("*label learn_now");
   L.push("*params ln_id");
   L.push("*gosub spell_picks_refresh");
   L.push("*gosub learn_level_of ln_id");
   L.push("*set spell_learn_result \"not_on_list\"");
+  L.push("*if ((learn_level < 0) and (character_class = \"warlock\"))");
+  L.push("  *gosub learn_invocation ln_id");
   L.push("*if (learn_level = 0)");
   L.push("  *set spell_learn_result \"no_pick\"");
   L.push("  *if (cantrip_picks_left > 0)");
@@ -532,12 +546,76 @@ function genLearnNow(L) {
   L.push("*return");
   L.push("");
 }
-// What each level gives a class, lowest first: [{ level, spells, cantrips, reach }]. reach is the highest spell level it may pick from then on.
+// Eldritch Invocations: warlock_invocation_1..n hold ids, and refresh_invocations (hand-written, character_progression.txt) turns them into inv_<id> flags.
+function invocationVar(i) { return "warlock_invocation_" + i; }
+var invocationSlots = levelPicks("warlock").reduce(function (n, g) { return n + g.invocations; }, BOOK.picks.warlock.create.invocations || 0);
+function needsName(id) { var n = BOOK.invocations[id].needs; return n ? (BOOK.learnable[n] || BOOK.cantrips[n] || {}).name || n.split("_").map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(" ") : ""; }
+function needsTest(id) {
+  var n = BOOK.invocations[id].needs, parts = [], i;
+  if (!n) return "true";
+  if (BOOK.learnable[n]) {
+    parts.push("held_" + n);
+    (BOOK.learnable[n].race_exclude || []).forEach(function (r) { parts.push("(race = " + q(r) + ")"); });   // the race already grants it
+  } else {
+    for (i = 1; i <= cantripSlots("warlock"); i++) parts.push("(" + cantripVar("warlock", i) + " = " + q(n) + ")");
+    parts.push("(race_cantrip = " + q(n) + ")", "(race_cantrip_2 = " + q(n) + ")");
+  }
+  return orAll(parts);
+}
+function genInvocations(L) {
+  var i;
+  L.push("*comment LEARN INVOCATION: spends an invocation pick, for learn_now. It leaves spell_learn_result alone (\"not_on_list\") if the id is no invocation.");
+  L.push("*label learn_invocation");
+  L.push("*params li_id");
+  L.push("*temp li_level 0");
+  L.push("*temp li_ready true");
+  invocations.forEach(function (id) {
+    L.push("*if (li_id = " + q(id) + ")");
+    L.push("  *set li_level " + BOOK.invocations[id].level);
+    if (BOOK.invocations[id].needs) L.push("  *set li_ready (" + needsTest(id) + ")");
+  });
+  L.push("*if (li_level = 0)");
+  L.push("  *return");
+  L.push("*set spell_learn_result \"open\"");
+  L.push("*if (not(li_ready))");
+  L.push("  *set spell_learn_result \"needs\"");
+  L.push("*if (li_level > character_level)");
+  L.push("  *set spell_learn_result \"too_high\"");
+  L.push("*if (invocation_picks_left < 1)");
+  L.push("  *set spell_learn_result \"no_pick\"");
+  for (i = 1; i <= invocationSlots; i++) {
+    L.push("*if (" + invocationVar(i) + " = li_id)");
+    L.push("  *set spell_learn_result \"known\"");
+  }
+  for (i = 1; i <= invocationSlots; i++) {
+    L.push("*if ((" + invocationVar(i) + " = \"none\") and (spell_learn_result = \"open\"))");
+    L.push("  *set " + invocationVar(i) + " li_id");
+    L.push("  *set spell_learn_result \"learned\"");
+  }
+  L.push("*if (spell_learn_result = \"learned\")");
+  L.push("  *gosub refresh_known_spells");
+  L.push("*return");
+  L.push("");
+  L.push("*comment INVOCATION NAMES AND DESCRIPTIONS: fills inv_label and inv_desc for the invocation id passed in (\"\" for none), for the dossier.");
+  L.push("*label invocation_info");
+  L.push("*params inf_id");
+  L.push("*set inv_label \"\"");
+  L.push("*set inv_desc \"\"");
+  invocations.forEach(function (id) {
+    var v = BOOK.invocations[id], req = [v.level > 1 ? "level " + v.level : "", needsName(id)].filter(Boolean).join(" and ");
+    L.push("*if (inf_id = " + q(id) + ")");
+    L.push("  *set inv_label " + q(v.name));
+    L.push("  *set inv_desc " + q(v.desc + (req ? " (Requires " + req + ".)" : "")));
+  });
+  L.push("*return");
+  L.push("");
+}
+// What each level gives a class, lowest first: [{ level, spells, cantrips, invocations, reach }]. reach is the highest spell level it may pick from then on.
 function levelPicks(c) {
   var P = BOOK.picks[c].levels, reach = 1;
   return Object.keys(P).map(Number).sort(function (a, b) { return a - b; }).map(function (l) {
     reach = Math.max(reach, P[l].reach || 1);
-    return { level: l, spells: P[l].spells || 0, cantrips: P[l].cantrips || 0, reach: reach };
+    return { level: l, spells: P[l].spells || 0, cantrips: P[l].cantrips || 0, invocations: P[l].invocations || 0, reach: reach };
   });
 }
 function cantripVar(c, i) { return c + "_cantrip" + (i === 1 ? "" : "_" + i); }
@@ -563,6 +641,7 @@ function genCreates() {
     "*create spell_picks_due 0",
     "*create spell_picks_left 0",
     "*create cantrip_picks_left 0",
+    "*create invocation_picks_left 0",
     "*create spell_pick_level 1",
     "*create spell_pick_any false",
     "*create learn_level 0",
@@ -667,6 +746,14 @@ function genJsCopy() {
     return "    " + JSON.stringify(id) + ": " + JSON.stringify(o);
   }).join(",\n"));
   L.push("  };");
+  L.push("// The Eldritch Invocations a warlock can pick. needs is a cantrip or spell that must be known first.");
+  L.push("var WARLOCK_INVOCATIONS = [");
+  L.push(invocations.map(function (id) {
+    var v = BOOK.invocations[id], o = { id: id, name: v.name, level: v.level, text: v.desc };
+    if (v.needs) { o.needs = v.needs; o.needsName = needsName(id); }
+    return "    " + JSON.stringify(o);
+  }).join(",\n"));
+  L.push("  ];");
   var cantripIds = Object.keys(BOOK.cantrips || {});
   var concIds = cantripIds.filter(function (id) { return Boolean(BOOK.cantrips[id] && BOOK.cantrips[id].concentration); })
     .concat(ids.filter(function (id) { return Boolean(BOOK.learnable[id].concentration); }));
@@ -754,6 +841,18 @@ checkSlots();
     if (have[id] !== lvl) throw new Error("spell-data.js: " + id + " needs an entry at level " + lvl);
     if (!sp.pitch || !sp.desc) throw new Error("spell_book.json: " + id + " needs a pitch and a desc");
   });
+})();
+// An invocation with no inv_ flag would be learned and do nothing; one named after a spell would never be reached by learn_now.
+(function checkInvocations() {
+  var prog = fs.readFileSync(PROGRESSION, "utf8"), prof = fs.readFileSync(path.join(SCENES, "startup_parts", "02_character_profile.txt"), "utf8"), i;
+  invocations.forEach(function (id) {
+    var v = BOOK.invocations[id];
+    if (!v.name || !v.desc || !(v.level >= 1)) throw new Error("invocation " + id + " needs a name, a desc and a level");
+    if (BOOK.learnable[id] || BOOK.cantrip_picks[id]) throw new Error("invocation " + id + " has the id of a spell");
+    if (v.needs && !BOOK.learnable[v.needs] && !BOOK.cantrip_picks[v.needs]) throw new Error("invocation " + id + " needs " + v.needs + ", which nobody can learn");
+    if (prog.indexOf("*set inv_" + id + " ") < 0 || prof.indexOf("*create inv_" + id + " ") < 0) throw new Error("invocation " + id + " needs a *create inv_" + id + " and a line in refresh_invocations");
+  });
+  for (i = 1; i <= invocationSlots; i++) if (prof.indexOf("*create " + invocationVar(i) + " ") < 0) throw new Error("picks give " + invocationSlots + " invocations: create " + invocationVar(i));
 })();
 setRegion(PROGRESSION, "spell_book_refresh", genRefresh());
 setRegion(PROGRESSION, "spell_book_subs", genSubs());

@@ -505,6 +505,20 @@
     "stinking_cloud": {"level":3,"lists":["bard","wizard"],"pitch":"A choking yellow fog over every foe at one spot.","hint":"CON save each turn or lose turn"},
     "hunger_of_hadar": {"level":3,"lists":["warlock"],"pitch":"A bitter black void that blinds and slows.","hint":"2d6 Cold; Dexterity save, 2d6 Acid"}
     };
+  // The Eldritch Invocations a warlock can pick. needs is a cantrip or spell that must be known first.
+  var WARLOCK_INVOCATIONS = [
+      {"id":"agonizing_blast","name":"Agonizing Blast","level":1,"text":"Add your Charisma modifier to the damage of Eldritch Blast.","needs":"eldritch_blast","needsName":"Eldritch Blast"},
+    {"id":"repelling_blast","name":"Repelling Blast","level":1,"text":"When your Eldritch Blast hits a Large or smaller creature, it is pushed one range step away from you.","needs":"eldritch_blast","needsName":"Eldritch Blast"},
+    {"id":"armor_of_shadows","name":"Armor of Shadows","level":1,"text":"You can cast Mage Armor on yourself at will: while you wear no armor, your base Armor Class is 13 + your Dexterity modifier."},
+    {"id":"fiendish_vigor","name":"Fiendish Vigor","level":1,"text":"You can cast False Life on yourself at will, without a spell slot."},
+    {"id":"mask_of_many_faces","name":"Mask of Many Faces","level":1,"text":"You can cast Disguise Self at will, without a spell slot."},
+    {"id":"devils_sight","name":"Devil's Sight","level":1,"text":"You count as able to see in dungeon darkness: darkness does not impose disadvantage, consume a light source, or hide explored rooms from the map."},
+    {"id":"otherworldly_leap","name":"Otherworldly Leap","level":2,"text":"You can cast Jump on yourself without expending a spell slot."},
+    {"id":"eldritch_mind","name":"Eldritch Mind","level":1,"text":"You have advantage on the Constitution saves you make to keep concentrating on a spell."},
+    {"id":"beguiling_influence","name":"Beguiling Influence","level":1,"text":"You gain proficiency in Deception and Persuasion."},
+    {"id":"thief_of_five_fates","name":"Thief of Five Fates","level":1,"text":"You can cast Bane once with a Pact Magic slot, and again after a long rest."},
+    {"id":"maddening_hex","name":"Maddening Hex","level":5,"text":"As a bonus action, the creature you have Hexed takes psychic damage equal to your Charisma modifier (at least 1), and so does every foe beside it.","needs":"hex","needsName":"Hex"}
+    ];
   var SPELL_CONCENTRATION = {
       "blade_ward": true,
     "cause_fear": true,
@@ -664,6 +678,7 @@
   window.SPELL_LISTS = SPELL_LISTS;
   window.SPELL_LEVELS = SPELL_LEVELS;
   window.SPELL_OFFERS = SPELL_OFFERS;
+  window.WARLOCK_INVOCATIONS = WARLOCK_INVOCATIONS;
   window.SPELL_CONCENTRATION = SPELL_CONCENTRATION;
   window.SPELL_FACTS = SPELL_FACTS;
   window.SPELL_SCROLLS = SPELL_SCROLLS;
