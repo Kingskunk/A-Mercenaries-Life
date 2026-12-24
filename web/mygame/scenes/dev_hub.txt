@@ -472,6 +472,8 @@ Select an archetype to automatically initialize stats, inventory, squad assignme
 *set met_lyra true
 *set codex_black_sinks true
 *gosub_scene character_stats update_dnd_stats
+*comment The class's starting mastered kinds, every place filled with no page of its own (update_dnd_stats above has set mastery_slots). Clears an earlier preset's picks.
+*gosub_scene weapon_mastery mastery_preset_kinds
 *comment A preset writes its spells straight into the slots instead of going through learn_spell, so nothing has chosen what a preparing
 *comment class is carrying. This hands it a full set, the way waking from a long rest would.
 *gosub_scene character_progression prepare_auto_fill
@@ -2199,7 +2201,7 @@ HP and every class resource are refilled to full before each one, so every fight
       *comment The feat (feats.txt) is taken on its own page, as in the dossier's level-up (choicescript_stats.txt codex_levelup_do), and comes back here.
       *if (feats_taken < feats_due)
         *set feat_back_to_dev true
-        *if (not(character_class = "fighter"))
+        *if (not((character_class = "fighter") or (character_class = "barbarian")))
           *page_break On to the feat…
         *goto_scene feats feat_from_levelup
       *page_break Back to the combat tests...
@@ -2413,6 +2415,9 @@ Early story encounters archived here for retesting.
 *set warlock_cantrip_3 "none"
 *set fighter_lore_pick "none"
 *set level_choice_resume false
+*comment The feat an earlier preset took at level 4 is not this one's, and Weapon Master would leave it an extra mastery place.
+*set feats_taken 0
+*set feat_weapon_master false
 *set favored_foe_target_slot 0
 *return
 

@@ -5,7 +5,7 @@
  *   - every catalog weapon has one of the eight masteries (gen_gear.js refuses the catalog otherwise; checked again here);
  *   - every weapon name a scene sets by hand (equipment.txt outside its generated blocks, dev_hub.txt, the prologue kits) is known to
  *     weapon_mastery.txt mastery_lookup, so no weapon in the game silently has no mastery ("unarmed" and "none" excepted);
- *   - the class kits' kinds in mastery_new_character are kinds the pick page offers, and each class could pick its own kit's kinds;
+ *   - the class kits' kinds in mastery_kit_kinds are kinds the pick page offers, and each class could pick its own kit's kinds;
  *   - each mastery has its icon (tools/gen_action_icons.js MAP, the file under ICONS/) and its line on the battle bar (battlehud.js MASTERY_TEXT);
  *   - gen_gear.js's blocks are up to date.
  *
@@ -60,8 +60,8 @@ Object.keys(kits).forEach(function (c) {
     gateFor[c].forEach(function (g) { if (pick[k].indexOf(g) !== -1) fail(c + " kit kind \"" + k + "\" is one the " + c + " could not pick (" + pick[k] + ")"); });
   });
 });
-var newChar = (wm.match(/\*label mastery_new_character[\s\S]*?\n\*return/) || [""])[0];
-Object.keys(kits).forEach(function (c) { kits[c].forEach(function (k) { if (newChar.indexOf('"' + k + '"') === -1) fail("mastery_new_character does not give the " + c + " kit kind \"" + k + "\""); }); });
+var newChar = (wm.match(/\*label mastery_kit_kinds[\s\S]*?\n\*return/) || [""])[0];
+Object.keys(kits).forEach(function (c) { kits[c].forEach(function (k) { if (newChar.indexOf('"' + k + '"') === -1) fail("mastery_kit_kinds does not give the " + c + " kit kind \"" + k + "\""); }); });
 
 // Icons and the battle bar's lines.
 var icons = read(path.join(__dirname, "gen_action_icons.js"));

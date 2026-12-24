@@ -516,7 +516,7 @@ function genMasteryPickOptions() {
     var i = W.kinds[k], gate = [];
     if (i.ranged) gate.push("mp_ranged_ok");
     if (i.martial && !i.fineLight) gate.push("mp_martial_ok");
-    var taken = '(((not(mastery_kind_1 = ' + q(k) + ')) and (not(mastery_kind_2 = ' + q(k) + '))) and ((not(mastery_kind_3 = ' + q(k) + ')) and (not(mastery_kind_4 = ' + q(k) + '))))';
+    var taken = '((((not(mastery_kind_1 = ' + q(k) + ')) and (not(mastery_kind_2 = ' + q(k) + '))) and ((not(mastery_kind_3 = ' + q(k) + ')) and (not(mastery_kind_4 = ' + q(k) + ')))) and (not(mastery_kind_5 = ' + q(k) + ')))';
     var text = kindTitle(k) + ': ' + capFirst(i.mastery) + ', ' + MASTERY_TEXT[i.mastery] + '.';
     var ind = "";
     if (gate.length) { L.push('*if ' + (gate.length === 1 ? '(' + gate[0] + ')' : '((' + gate[0] + ') and (' + gate[1] + '))')); ind = "  "; }

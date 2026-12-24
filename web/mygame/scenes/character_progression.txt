@@ -380,7 +380,7 @@
   *set feature_assassinate true
 *comment 4. From feats, origin and items.
 *comment A grant from a chosen feat is written here as a test of the feat_ variable; this routine never sets or resets a feat_.
-*comment WEAPON MASTERY (2026-12-08, PHB'24, weapon_mastery.txt): the places for chosen kinds. Fighter 3 (4 from level 4), Barbarian, Ranger and Rogue 2,
+*comment WEAPON MASTERY (2026-12-08, PHB'24, weapon_mastery.txt): the places for chosen kinds. Fighter 3 (4 from level 4), Barbarian 2 (3 from level 4), Ranger and Rogue 2,
 *comment and the Weapon Master feat one more. The kinds themselves are chosen and kept, never reset here.
 *set mastery_slots 0
 *if (character_class = "fighter")
@@ -389,10 +389,12 @@
     *set mastery_slots 4
 *if (((character_class = "barbarian") or (character_class = "ranger")) or (character_class = "rogue"))
   *set mastery_slots 2
+  *if ((character_class = "barbarian") and (character_level >= 4))
+    *set mastery_slots 3
 *if (feat_weapon_master)
   *set mastery_slots + 1
-*if (mastery_slots > 4)
-  *set mastery_slots 4
+*if (mastery_slots > 5)
+  *set mastery_slots 5
 *comment FEATS (2026-12-08, PHB'24; feats.txt): one feat at level 4. Later feat levels (8, 12, 16, 19; the Fighter also 6 and 14, the Rogue 10) wait for
 *comment the level cap (the designer, 2026-12-08) and are one *if each here.
 *set feats_due 0
@@ -3480,6 +3482,11 @@ And the second.
   [b][⭐ New: Weapon Mastery][/b] You master a fourth kind of weapon.
   *line_break
   *gosub_scene weapon_mastery mastery_fill_empty
+*if ((character_class = "barbarian") and (character_level = 4))
+  *line_break
+  [b][⭐ New: Weapon Mastery][/b] You master a third kind of weapon.
+  *line_break
+  *gosub_scene weapon_mastery mastery_fill_empty
 *if ((character_class = "rogue") and (character_level = 2))
   *line_break
   [b][⭐ New: Cunning Action][/b] Dash, Disengage and Hide are now bonus actions, so you can slip away or vanish and still strike in the same turn.
@@ -6087,8 +6094,8 @@ And the second.
 *comment LEVEL CHOICES STILL OWED (2026-12-24): the choices a level gave, other than spells and feats, that were never made because the dossier was closed halfway through a level-up.
 *comment Nothing is counted: a choice is owed when the level that gives it is reached and what it fills is still empty, so a replay works out the same answer. Written latest level
 *comment first, so level_choice_id ends as the EARLIEST one owed. The next level cannot be taken while any is left (choicescript_stats.txt codex_levelup), so a later level's
-*comment picks never come before an earlier level's. A new level-up choice adds its line here, its route in level_choice_next, and a _menu label at its menu. A Fighter's
-*comment empty mastery place is filled from the dossier's Weapon Mastery page instead.
+*comment picks never come before an earlier level's. A new level-up choice adds its line here, its route in level_choice_next, and a _menu label at its menu. A Fighter's or
+*comment Barbarian's empty mastery place is filled from the dossier's Weapon Mastery page instead.
 *label level_choices_refresh
 *set level_choices_left 0
 *set level_choice_id "none"

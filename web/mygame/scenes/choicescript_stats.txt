@@ -827,9 +827,9 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *gosub_scene character_progression level_up_features
 *comment FEATS (2026-12-08, feats.txt): a feat owed is taken last, after the class's own features. *goto_scene, not *gosub_scene, so the feat pages
 *comment begin and end in feats.txt and a refresh replays each cleanly; they come back to the dossier themselves. The feat starts a page of its own (a refresh
-*comment resumes from the start of the scene the page began in), except after the Fighter's mastery pick, which has already turned the page.
+*comment resumes from the start of the scene the page began in), except after the Fighter's or Barbarian's mastery pick, which has already turned the page.
 *if (feats_taken < feats_due)
-  *if (not(character_class = "fighter"))
+  *if (not((character_class = "fighter") or (character_class = "barbarian")))
     *page_break On to the feat…
   *goto_scene feats feat_from_levelup
 *page_break Back to the dossier…
