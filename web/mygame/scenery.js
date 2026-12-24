@@ -65,7 +65,7 @@
     barleycross: "village_green",
     oxworth: "village_green",
     dunmow: "generic_city_street",     // Dunmow map tile stand-in until Dunmow_Day/_Night.png exists
-    reedmere: "village_green",         // Reedmere map tile stand-in until Reedmere_Day/_Night.png exists
+    reedmere: "reedmere",               // Reedmere tile and district: its own street (Wallpaper/Reedmere_Day.png, _Night.png)
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
     addercombe: "addercombe",           // Addercombe tile and district: its own fold (Wallpaper/Addercombe_Day.png, _Night.png)
     caldby: "caldby",                   // Caldby tile and district: its own crossroads (Wallpaper/Caldby_Day.png, _Night.png)
