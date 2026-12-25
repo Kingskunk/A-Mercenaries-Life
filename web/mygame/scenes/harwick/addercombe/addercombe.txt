@@ -4,6 +4,7 @@
 *comment   - reeves_hall.txt (The Reeve's Hall + notice board; reeve Marion Cole)
 *comment   - old_stirrup.txt (The Old Stirrup inn; innkeeper Mabel Pryor)
 *comment   - addercombe_market.txt (Addercombe Market; trade hub adc_market; doorway to levy_store.txt)
+*comment   - thorne_hall.txt (Thorne Hall, up the hill: only after an honest ending of Double Watch, adc_dw_halls_open; Sir Gervase, Lady Cecily and Elinor Thorne, Bennet Cole)
 *comment Backdrop: addercombe (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
 *comment ====================================================================================
 
@@ -160,6 +161,12 @@
   *else
     # [b]Addercombe Market[/b] (${adc_market_closed_reason}).
       *goto_scene harwick/addercombe/addercombe_market adc_market_closed
+  *if ((adc_dw_halls_open) and (not(bty_towing)))
+    # [b]Thorne Hall[/b]: up the hill to your room, the yard and the Thornes. [~10 min]
+      *goto_scene harwick/addercombe/thorne_hall adc_th
+  *if ((adc_dw_halls_open) and (bty_towing))
+    # [b]Thorne Hall[/b] (your prisoner can't come in).
+      *goto adc_thorne_no
   # [b]The road out of the village[/b]: leave Addercombe.
     *set ow_pos "ad"
     *goto_scene overworld/overworld ow_here
@@ -176,6 +183,11 @@
 
 *label adc_wagon_no
 The driver of the supply wagon leans down from her seat for a look at your prisoner. "Not on my wagon," she says. "Get rid of that one first."
+
+*goto adc_menu
+
+*label adc_thorne_no
+The man at the gate of Thorne Hall looks past you at your prisoner. "You can come in," he says. "That one can't. Sir Gervase won't have anybody tied up in the house."
 
 *goto adc_menu
 

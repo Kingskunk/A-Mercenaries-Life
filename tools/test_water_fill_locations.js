@@ -55,6 +55,8 @@ const expectedScenes = [
   { file: 'web/mygame/scenes/port_valen/port_valen_middle_ward.txt', label: 'Conduit Square / Inn / Baths' },
   // Holdings
   { file: 'web/mygame/scenes/port_valen/port_valen_holdings.txt', label: 'Lantern Lane holding' },
+  // Thorne Hall
+  { file: 'web/mygame/scenes/harwick/addercombe/thorne_hall.txt', label: 'Thorne Hall yard & room' },
   // Brinewick
   { file: 'web/mygame/scenes/port_valen/brinewick/reedhouse.txt', label: 'Reedhouse yard & room' },
   // Marlcross

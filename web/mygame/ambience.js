@@ -243,7 +243,7 @@
     generic_village_gathering_hall: "village_hall",
     reedmere_flax_hall: "village_hall",
     generic_farm_hayloft: "lodgings",
-    thorne_hall: "lodgings",   // Double Watch
+    thorne_hall: "lodgings", thorne_hall_room: "lodgings", thorne_hall_yard: "village",   // Sir Gervase's manor above Addercombe
     carrowmark_keep_room: "lodgings", harwick_castle_hall: "village_hall", iron_gap_low_post: "fort",   // Double Watch
     timbermouth: "village",   // a working town: talk, wagons and smithing (woodland_village is all nature)
     ashrun_holt: "woodland",

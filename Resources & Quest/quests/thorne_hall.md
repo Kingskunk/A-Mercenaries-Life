@@ -1,6 +1,6 @@
 # Thorne Hall: outline
 
-Written on 2026-12-25. **Approved 2026-12-25.** The whole place is drafted in `drafts/thorne_hall.md`. Nothing is built yet. It's a place to visit, not a quest: the player's reward for finishing *Double Watch* honestly.
+Written on 2026-12-25. **Approved 2026-12-25.** The whole place is drafted in `drafts/thorne_hall.md`. **Built into the live game 2026-12-25** (`web/mygame/scenes/harwick/addercombe/thorne_hall.txt`). It's a place to visit, not a quest: the player's reward for finishing *Double Watch* honestly.
 
 You asked for my suggestions on every open question. They're all listed in **The decisions**, near the end, so you can go straight there and strike out what you don't like.
 
@@ -154,7 +154,7 @@ One short scene, played once.
 | | *Personal:* whether he has always been this formal | He stands up and greets the player properly every time | He was a shy boy with a stammer. He learned to speak slowly and choose each word first, and he never stopped. |
 | **Elinor** | *The Hall:* what she'd change first if it were hers | She frowns at how empty the big room is | She'd fill it with people. She'd take in anybody who wanted to learn to fight, whether they were born here or not. |
 | | *Personal:* whether magic came easily to her | She practices a spell between bouts, and gets it wrong once | It didn't. The sword was easy, but she was fourteen before she could light a candle, and she cried about it where nobody could see. |
-| | *Personal:* where she'd go if she could go anywhere | She told him before Carrowmark that she'd trade places with him | She has never been farther than Harwick. She wants to see the sea, and she's embarrassed by how much. |
+| | *Personal:* where she'd go if she could go anywhere | She told him before Carrowmark that she'd trade places with him | The sea. Her father has taken her to every lord's hall in the Vale, but always on duty. She has never gone anywhere just because she wanted to, and she's embarrassed by how much she wants this. |
 | **Lady Cecily** | *The Hall:* how she feeds so many people on so little | Everybody eats at one table, and the bowls are full | She plans the whole winter's food before the harvest is in, and she eats last. |
 | | *Personal:* where she grew up | She doesn't sound like anybody else in the village | In Dunmow, on a loud street. Her first winter here, the quiet kept her awake. |
 | | *Personal:* what she did before she was married | The first thing she does is look at his eyes and feel his forehead, quickly, the way a nurse would | She nursed the sick for three years and was good at it. She nearly stayed for good, and she still wonders about it. |

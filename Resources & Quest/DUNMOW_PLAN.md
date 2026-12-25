@@ -11,7 +11,7 @@ Planning document only (work in progress). Nothing below is final canon until ap
 Before building out the districts, here is everything already set in the game and in [WESTERN_VALE_NOBILITY_PLAN.md](WESTERN_VALE_NOBILITY_PLAN.md):
 
 - **Scale:** Population **~4,500** (`tools/market_defs.json`). Not a sprawling metropolis like Port Valen — Dunmow is a **feudal capital and large walled town**, tight enough to cross on foot in 10 to 15 minutes, with steep roofs crowded inside a high pale-stone wall.
-- **Ruler & Government:** Held **directly** by **Countess Avelina Gault** (House Gault: golden horse on deep blue). Countess Avelina sits at **Dunmow Castle** and handles Vale-wide rule, vassals, and high court, while an appointed **Mayor** (or **City Steward**) runs the city's day-to-day affairs from **Dunmow Hall** across the plaza (same pattern as Langston Hall, Hartwell Hall, and Harwick Hall). The hall's **Records & Deeds Office** is notoriously slow: petitioners can wait a year for a hearing, and papers get thrown out over a single false witness.
+- **Ruler & Government:** Held **directly** by **Countess Avelina Gault** (House Gault: golden horse on deep blue). Countess Avelina sits at **Dunmow Castle** and handles Vale-wide rule, vassals, and high court, while appointed **Mayor Eamon Balfour** runs the city's day-to-day affairs from **Dunmow Hall** across the plaza (same direct-demesne Mayor pattern as Langston Hall). The hall's **Records & Deeds Office** and **Magistrates' Court** are famously strict and slow: petitioners can wait a year for a castle appeal, and papers get thrown out over a single false witness.
 - **Geography:** Built on the **eastern shore of Azure Lake** with open grassland stretching east and south.
   - **Roads:** Northeast to **Reedmere** (flax & clay village); southeast to **Fold Crossing** (toward Millstow, Hartwell, and the wider Vale).
   - **Lake Traffic:** No sea harbor and no fleet — only flat-bottomed barges bringing flax and clay down from Reedmere, fishing boats, and lake ferries crossing southwest to **Oatcroft** (where the Countess and court families keep summer villas).
@@ -36,24 +36,24 @@ Before building out the districts, here is everything already set in the game an
 A feudal lakeside town of 4,500 naturally stacks by **elevation, wind, and access**: the Countess takes the high stone rise; the nobility takes the breezy, clean-air ridge overlooking the lake; the guilds and markets anchor the flat ground behind the main land gates; and the smoky kilns, wet clay yards, and cramped tenements sit downhill and downwind along the working shore.
 
 ```text
-                      [ North / Reedmere Gate ]
+                      [ Kiln Gate -> Reedmere ]
                                   |
          AZURE             +------+------+
-          LAKE             |  POOR WARD  |  <-- Clay barges, kilns,
-                           | (Kilns &    |      bleaching yards, smoke
-     [Pleasure/Ferry       |  Mudshore)  |      (downwind / low flats)
-        Jetties]           +------+------+
+          LAKE             |  KILNSHORE  |  <-- Clay barges, kilns,
+                           | (Poor Ward) |      bleaching yards, smoke
+     [Pleasure/Ferry       +------+------+      (downwind / low flats)
+        Landing]                  |
            |                      |
      +-----+-------+       +------+------+
-     | WEALTHY WARD|       | MIDDLE WARD |  <-- Main Market Square,
-     | (Lake Ridge |-------| (Looms &    |--- [ East / Vale Gate ]
-     |  Townhouses)|       |  Market)    |      (Fold Crossing road)
+     |  LARKRIDGE  |       |  LOOMGATE   |  <-- Loom Square, Weaver's Row,
+     | (Wealthy    |-------| (Middle     |--- [ Vale Gate -> Fold Crossing ]
+     |  Ridge)     |       |  Ward)      |
      +-----+-------+       +------+------+
            |                      |
      +-----+----------------------+------+
-     |            CIVIC WARD             |  <-- High stone rise:
-     |   (Dunmow Castle, Courts,         |      Castle, Chancery,
-     |    Records Office, Garrison Yard) |      Temple, Granaries
+     |            CASTLE HILL            |  <-- High stone rise:
+     |   (Dunmow Castle, Dunmow Hall,    |      Minster of the True Sun,
+     |    Gilded Scales Exchange)        |      Radiant Cloister
      +-----------------------------------+
 ```
 
@@ -76,8 +76,7 @@ A medieval walled town doesn't separate "homes" from "work" into suburbs — alm
 
 ## 3. The Four Districts
 
-### A. The Civic District
-**Working Name Ideas:** *Castle Hill* · *The Bail* · *The High Yard* · *Gault's Rise*
+### A. Castle Hill (Civic District)
 
 - **Setting & Architecture:** The highest, oldest ground inside the walls, paved in pale dressed stone and separated from the lower town by an inner gatehouse and a broad forecourt. **Dunmow Castle** dominates the skyline — thick pale-stone curtain walls, corner watchtowers, blue-and-gold banners snapping in the lake wind, and long slate-roofed stables built for House Gault's cavalry. Clustered around the castle's outer square sit the heavy stone buildings of feudal administration.
 - **Who Lives & Works Here:** Countess Avelina Gault and her household, court stewards, bailiffs, scribes, heralds, judges, temple clergy, and the standing Gault garrison (knights, riders, archers, and warders).
@@ -97,10 +96,9 @@ A medieval walled town doesn't separate "homes" from "work" into suburbs — alm
 
 ---
 
-### B. The Wealthy District
-**Working Name Ideas:** *The West Terrace* · *Lakeward* · *Stonewall* · *Crownwalk*
+### B. Larkridge (Wealthy District)
 
-- **Setting & Architecture:** Set along the clean, breezy ridge overlooking Azure Lake, just below the castle and well upwind of the kilns. Instead of showy seaside palaces, this is old feudal comfort: tall **pale-stone townhouses with steep slate roofs**, walled carriage yards, iron-studded gates, small private orchards, and stone steps leading down to guarded lake jetties where private skiffs and the Oatcroft summer boats moor.
+- **Setting & Architecture:** Set along the clean, breezy ridge overlooking Azure Lake, just below the castle and well upwind of the kilns. Instead of showy seaside palaces, this is old feudal comfort: tall **pale-stone townhouses with steep slate roofs**, walled carriage yards, iron-studded gates, small private orchards, and stone steps leading down to guarded lake landings where private skiffs and the Oatcroft summer boats moor.
 - **Who Lives & Works Here:** Landed Vale gentry and minor noble families keeping a winter house in the capital (plus visiting Reyner, Falwick, Ashdown, or Veyre retainers), wealthy wool/linen/wine merchants trying to buy social standing, senior court officers, private financiers, and master artisans serving the upper class.
 - **Housing:** Roughly 500–600 people across 40–60 walled stone townhouses and their back-lanes. Each big house holds a full household — family on the main floors, cooks, maids, grooms, and retainers in the attics or rooms over the stables. Narrow **mews lanes** behind the big houses hold smaller stone cottages for married retainers, laundresses, and private tutors, alongside a few respectable townhouses split into let apartments for visiting country nobles attending court.
 - **What You Find Here:**
@@ -113,10 +111,9 @@ A medieval walled town doesn't separate "homes" from "work" into suburbs — alm
 
 ---
 
-### C. The Middle Class District
-**Working Name Ideas:** *The Loomward* · *Marketgate* · *Broadstreet* · *The Shambles & Looms*
+### C. Loomgate (Middle Class District)
 
-- **Setting & Architecture:** The crowded, noisy heart of Dunmow, stretching from the main **East / Vale Gate** across the level ground toward the castle ramp. Timber-framed two- and three-story buildings with plaster walls, overhanging upper floors ("two rooms over a shop"), steep shingled roofs, and painted wooden trade signs creaking over cobbled streets and tight alleys.
+- **Setting & Architecture:** The crowded, noisy heart of Dunmow, stretching from the main **Vale Gate** across the level ground toward the castle ramp. Timber-framed two- and three-story buildings with plaster walls, overhanging upper floors ("two rooms over a shop"), steep shingled roofs, and painted wooden trade signs creaking over cobbled streets and tight alleys.
 - **Who Lives & Works Here:** Guild masters and journeymen (weavers, tailors, potters' factors, smiths, wheelwrights, coopers, bakers, brewers), shopkeepers, innkeepers, clerks, carters, independent merchants (like timber buyer Felix Drury), and traveling traders from Langston, Hartwell, Harwick, and Port Valen.
 - **Housing:** The residential bulk of the city (~2,000–2,200 people). On the main streets, nearly every craftsman **lives above their shop** — workshop or loom on the ground floor, family rooms on the second, apprentices and journeymen under the rafters (and spare upper flats rented out, like *"two rooms, over a shop"*). Behind the noisy market lanes sit quieter **residential side-streets and gated courtyards** lined with narrow timber-and-plaster row-houses for clerks, married journeymen, carters, and widows, with small back yards for herbs, chickens, or a pig. Coaching inns and taprooms provide rooms for travelers and mercenaries.
 - **What You Find Here:**
@@ -130,10 +127,9 @@ A medieval walled town doesn't separate "homes" from "work" into suburbs — alm
 
 ---
 
-### D. The Poor District
-**Working Name Ideas:** *Kilnshore* · *Sootbank* · *The Clayflats* · *Lower Shore*
+### D. Kilnshore (Poor District)
 
-- **Setting & Architecture:** Low, damp ground tucked against the outer wall and the **working shore of Azure Lake**, downwind from the rest of the city so the smoke blows out over the reeds and water. Rutted mud-and-gravel lanes, sagging timber tenements leaned right up against the inner city wall, blackened brick **pottery kilns**, long wooden drying sheds, and weathered timber jetties jutting into shallow grey water.
+- **Setting & Architecture:** Low, damp ground tucked against the outer wall and the **working shore of Azure Lake**, downwind from the rest of the city so the smoke blows out over the reeds and water. Rutted mud-and-gravel lanes, sagging timber tenements leaned right up against the inner city wall, blackened brick **pottery kilns**, long wooden drying sheds, and weathered timber piers jutting into shallow grey water.
 - **Who Lives & Works Here:** Kiln-stokers, clay-haulers, flax-beaters, bleachers, lake fishermen, barge hands from Reedmere, washwomen, day-laborers, rural young folk who came to Dunmow looking for work, discharged soldiers and widows from the Grey Rising or border levies, beggars, and quiet street-level operators.
 - **Housing:** Roughly 1,400–1,600 people packed tight. Old timber-and-plaster **tenements** lean right against the inside of the outer curtain wall, subdivided into single-room family rentals sharing courtyard wells and privies. Between the kilns and fish jetties sit rows of small, damp **brick-and-timber cottages** (often owned by kiln-masters who dock rent from wages, or by landlords living up on the Wealthy Ridge). Along the barge landing sit cheap **straw-tick bunkhouses, attic lofts, and cellar rooms** rented by the night or week to seasonal hands, visiting barge crews, and village youth just off the road.
 - **What You Find Here:**
@@ -174,19 +170,16 @@ Suggested placement for Dunmow's core playable shops and services so every distr
 - **Middle Class:** **Coaching Inn**, **Bakehouse & Cookshop**, **General Store**, **Blacksmith**, **Linen Draper**, **Still-Room & Physic**, Market Square & Weaver's Row
 - **Poor:** **Pawn Shop / Fence**, **Brothel / Parlor House**, Kilnyards, Barge Slips & Tenements *(+ optional cheap bunkhouse/taproom or small Saint Althea charity shrine if desired)*
 
-### Proposed Names (Cross-Referenced for Zero Collisions)
+### Locked-In Names (Cross-Referenced for Zero Collisions)
 
-Every name below was checked against all existing districts, overworld tiles, lorebook entries, inns, taverns, and shops across Port Valen, Timbermouth, Alderford, Langston, Harwick, Hartwell, and all Vale villages.
+Every district, gate, plaza, and business name below was checked against all existing districts, overworld tiles, lorebook entries, inns, taverns, and shops across Port Valen, Timbermouth, Alderford, Langston, Harwick, Hartwell, and all Vale villages.
 
-#### Districts
-*(Avoids Port Valen's Heights / Quarter / Ward / Terrace / Dredge / Wharves and overworld names like Greybank Rise, Fellgate, Stonewatch.)*
+#### Districts, Gates & Main Plaza
+*(Avoids Port Valen's Heights / Quarter / Ward / Terrace / Dredge / Wharves, overworld names like Greybank Rise / Fellgate / Stonewatch, and generic names like East Gate / North Gate / Market Square.)*
 
-| Role | Primary Pick | Runner-Up | Notes |
-|---|---|---|---|
-| **Civic District** | **Castle Hill** | **Crown Hill** | Plain, feudal, anchored on Dunmow Castle. |
-| **Wealthy District** | **Larkridge** | **Highshore** | Breeze-and-ridge feel above Azure Lake; **Larkridge** avoids sharing "-shore" with Kilnshore, while **Highshore / Kilnshore** creates a deliberate high-vs-low pair. |
-| **Middle Class District** | **Loomgate** | **Broadmarket** | Ties directly to Dunmow's linen trade and main land gate. |
-| **Poor District** | **Kilnshore** | **Sootbank** | Grounds the ward in Dunmow's pottery kilns and lakeshore. |
+- **Districts:** **Castle Hill** *(Civic)* · **Larkridge** *(Wealthy)* · **Loomgate** *(Middle Class)* · **Kilnshore** *(Poor)*
+- **City Gates:** **Vale Gate** *(southeast road to Fold Crossing)* · **Kiln Gate** *(north road to Reedmere)*
+- **Main Plaza & Craft Lane:** **Loom Square** · **Weaver's Row**
 
 #### Landmarks, Shops & Businesses
 
@@ -221,63 +214,126 @@ The primary NPC the player deals with at each store or business. Every name, sur
 
 ### Castle Hill (Civic District)
 
-- **Gilded Scales Exchange (Bank) — Dallin Breck** *(Dwarf man, late 40s)*
+- **Gilded Scales Exchange (Bank) — Dallin Breck, Chief Teller** *(Dwarf man, late 40s)*
   A broad, compact dwarf man in his late forties with fair freckled skin, pale blue eyes, and a thick copper beard braided into two neat tails tucked inside his coat. He wears a dark green wool vest over crisp white sleeves with two thick silver rings on his right hand, and rests a thumb missing its nail along the edge of his brass scale.
+  - **Role Note:** Dallin runs the public **Deposits & Letters** counter (the person the player deals with day-to-day, like Teller Maris Quillon in Port Valen). Above him, **Factor Laurence Vernet** (background character — an appointed Gilded Scales merchant lord from a lesser Scales house, holding a private upstairs office and a townhouse in Larkridge) oversees the Vale's wholesale grain-for-iron trade with House Gault and rarely comes down to the public counter.
+  - **Backstory:** Spent fifteen years running Gilded Scales bar-iron convoys down from Stenmark through Iron Gap. Eight years ago, while unloading in Dunmow, a stack of iron bars shifted and pinned his right hand; a young half-orc striker riding down on the wagon, **Gorm Taggart**, heaved the load off before it took more than Dallin's thumbnail. Too battered for the road afterward, Dallin took the Dunmow Exchange desk and signed Gorm's sponsorship slip to stay inside the walls. He is strictly by-the-book on weights and ledgers, and bickers warmly over Sunday supper with his younger cousin **Hilda Griggs**, who insists on letting Loomgate neighbors run a chalk tab.
+  - **Personality & Voice:** Methodical, stubbornly literal, and politely unmovable. Treats rules and weights like load-bearing walls, immune to flattery or noble bluster, and respects anyone who brings clean numbers and honors a deal. Speaks in even, clipped sentences with no small talk until the coin is counted. *(Sample: "Count it again. Doesn't matter whose signet is on the wax if the silver is two bits light.")*
   *(Distinct from Port Valen's Maris Quillon & Corwin Ashe, and from older grey-bearded dwarf smiths.)*
 
 - **Telford Books & Paper (Bookstore & Stationer) — Barnaby Telford** *(Halfling man, early 30s)*
   A slight, quick-moving halfling man in his early thirties with a sharp chin, bright hazel eyes, and a mop of unruly dark red hair sticking up at the crown. He wears a worn brown wool jacket with leather patches at the elbows, a flat ivory bookmark tucked into his breast pocket.
+  - **Backstory:** Worked through his twenties as a junior copyist inside Dunmow Hall's records wing until his bookbinder aunt died five years ago and left him the cramped shop leaning against the hall's east wall. Realizing there was more silver in selling parchment, wax, legal sheets, and maps to petitioners waiting in line than copying writs for a copper a page, he never looked back. He stays friendly with the junior scribes inside Dunmow Hall (making him quick to hear about delayed appeals and thrown-out papers) and quietly buys water-stained ledgers, old maps, and estate volumes that wash into **Niles Fisk's** pawnshop without asking how they got there.
+  - **Personality & Voice:** Fast-talking, nosy, and cheerfully cynical about bureaucracy. Loves knowing how the city's paperwork works without having to sit in the basement anymore, gets easily sidetracked by odd maps or fresh rumors, and talks quickly with conspiratorial side remarks. *(Sample: "Oh, you want the blue wax for a land appeal, not the red. Use red and the registrar won't even break the string until autumn.")*
   *(Distinct from Port Valen bookseller Aldren Saye and older halfling draper Tobias Selby.)*
 
 ### Larkridge (Wealthy District)
 
 - **Hargrave & Son, Goldsmiths (Jeweler & Signet-Cutter) — Gilbert Hargrave** *(Human man, late 50s)*
   A compact, immaculate human man in his late fifties with a smooth bald head, bushy white eyebrows, calm brown eyes, and a wide, neatly waxed white mustache over a bare chin. He wears a spotless dark slate wool coat with silver buttons and clean white cuffs, holding a small folding brass magnifying glass in his palm rather than on his eye.
+  - **Backstory:** Third-generation Larkridge goldsmith, proud of the `"& Son"` painted on his sign even though his only son walked away from the bench six years ago to enlist as a Gault household escort rider up at Carrowmark. Gilbert refuses to paint over the sign, telling himself the boy will come home once the border quiets down. Having watched too many old-blood Larkridge families run short of coin behind closed gates, he maintains a quiet, mutually useful understanding with **Niles Fisk** in Kilnshore: when a gentleman needs heirloom silver turned into coin without the ridge gossiping, Gilbert weighs it honestly and sends the servant downhill to Niles. He also trades steady referrals with **Bastian Crewe** next door whenever a noble orders matching silver cloak clasps for a new coat.
+  - **Personality & Voice:** Formal, quietly proud, old-fashioned, and deeply private about his own hurt. Carries a soft-spoken dignity that makes loud customers drop their voices, and stiffens or changes the subject if anyone brings up Carrowmark or his son. Speaks in measured, mostly uncontracted sentences without ever raising his voice. *(Sample: "That clasp is solid silver, sir, not plated pewter. If you want it priced like scrap, there are shops downhill that will oblige you.")*
   *(Distinct from Port Valen jeweler Cassia Rell and bald bearded smith Ivo Thwaite.)*
 
 - **Velvet Cuff Tailors (Fine Tailor) — Bastian Crewe** *(Tiefling man, mid-30s)*
   A slim, upright tiefling man in his mid-thirties with warm amber skin, straight pale horns sweeping cleanly back from his brow, wavy dark brown hair cut neatly at the collar, and steady dark eyes. He wears a tailored burgundy linen shirt with tight buttoned cuffs and a row of thin brass tailoring pins stuck neatly along his left forearm sleeve.
+  - **Backstory:** Drifted north from Port Valen fifteen years ago at twenty with a roll of needles and no guild papers. **Miriam Clough** took him into the back room of *Loomgate Drapery*, taught him how Dunmow linen cuts and wears, and quietly backed his guild bond when older loom masters wanted a tiefling kept off the roll. Today Bastian dresses Larkridge gentry and minor courtiers (and supplies fine table linens to **Linnea Arden** across the cobbles), though he still walks downhill once a month to have tea with Miriam and buy her finest unbleached bolts.
+  - **Personality & Voice:** Perfectionist, observant, and coolly composed after years of shrugging off Larkridge snubs. Doesn't grovel to nobles or look down on commoners, judging people mainly by posture and whether they respect good craft; real warmth shows only when talking about his work or Miriam. Smooth, crisp, direct speech while unconsciously sizing up your shoulders and collar. *(Sample: "Stand still a second. Your left shoulder sits half an inch lower than your right, and whoever cut that coat didn't bother fixing it.")*
   *(Distinct from Port Valen tailor Idris Fenwick, Hartwell clothier Ilsa Darrow, and every existing female tiefling NPC.)*
 
 - **The Plum & Boar (Upscale Supper House) — Linnea Arden** *(Elf woman, appears mid-40s)*
   A poised, graceful elf woman who looks to be in her mid-forties, with warm golden-brown skin, high cheekbones, and rich chestnut hair twisted into a low knot behind her pointed ears. She has calm dark green eyes, a faint crescent scar near her collarbone, and wears a cream linen blouse beneath a fitted dark navy vest.
+  - **Backstory:** Spent thirty years riding the roads between Port Valen, Langston, and Dunmow as a wholesale wine and spice buyer; the crescent scar by her collarbone came from a bandit arrow near Coombe Gap twenty years back. Done with wet roads and forged casks, she bought a stone Larkridge house eight years ago and turned its ground floor into Dunmow's best supper house, pouring Barolo reserve, Dunmow plum brandy, and Oatcroft roast boar. She buys her table linens from **Bastian Crewe** and her dried herbs, juniper, and cordial roots from **Sabra Oakes** — and because Larkridge gentry talk freely behind drawn curtains after a second bottle, she hears more court gossip than half the staff in Dunmow Hall.
+  - **Personality & Voice:** Unflappable, cosmopolitan, and quietly amused by human urgency. Nothing in a dining room rattles her, and she handles rowdy guests or unpaid tabs with calm, firm authority. Remembers everyone's favorite vintage and everyone's secrets, giving neither away for free. Smooth, unhurried cadence. *(Sample: "Sit by the back window if you want to eat. Sit near the hearth if you want to hear who's borrowing money this week.")*
   *(Distinct from pale-haired elf NPCs Alyndra and Sable, and from Valen/Vale innkeepers Honora Lisle, Renata Dray, and Ione Brackett.)*
 
 ### Loomgate (Middle Class District)
 
 - **The Three Chestnuts (Main Coaching Inn) — Gideon Platt** *(Human man, early 50s)*
   A stocky, broad-chested human man in his early fifties with a clean-shaved jaw, thick reddish-brown sideburns fading to grey, a flat nose, and deep crinkles around bright amber eyes. He is missing the top joint of his left little finger, and works behind the tap in a faded blue checked shirt with the sleeves rolled to his elbows and a wide leather belt.
+  - **Backstory:** Rode with House Gault's household cavalry during the Grey Rising thirty years ago, losing the tip of his left little finger to frostbite during the hard winter march outside Dunmow. When the war ended, he married the daughter of the old Vale Gate innkeeper and eventually took over *The Three Chestnuts*. He still drinks with old road-watch sergeants, buys his morning bread and pies at dawn from **Jasper Briggs**, and quietly remembers **Sybil Harker** from the garrison baggage kitchens thirty years back — neither mentions it aloud, though Gideon still sends green off-duty riders down to Cherry Tree House with a word to behave.
+  - **Personality & Voice:** Boisterous, bluff, and old-soldier practical. Welcomes travelers with a big voice, long road stories, and a heavy pour, but snaps to dead-flat calm the second someone starts trouble or stiffs a stable hand. Loud, hearty, blunt speech that cuts straight to brass tacks when it matters. *(Sample: "Boots off the bench, friend. I don't care how far you rode, the wood still costs me money to scrub.")*
   *(Distinct from Harlan Vetch, Willem Halstead, and every female Vale innkeeper.)*
 
 - **Corner Oven Bakehouse (Bakehouse & Cookshop) — Jasper Briggs** *(Human man, late 20s)*
   A tall, lanky human man in his late twenties with a narrow sun-freckled face, bright blue eyes, and curly straw-blond hair pushed back off his forehead with a plain leather band. Pale oven-burn marks crisscross his long forearms below the rolled sleeves of a loose white linen shirt and a heavy striped cloth apron.
+  - **Backstory:** Second son of a **Millstow** grain miller who walked to Dunmow at sixteen because the mill could only feed one heir. He spent nine years apprenticing at *Corner Oven Bakehouse* (earning his forearm scars pulling forty loaves an hour from a low brick oven before sunrise) and took over the lease three years ago when the old baker's knees gave out. He still buys flour off his older brother's Millstow carts, supplies morning loaves to **Gideon Platt's** inn, and finds thin excuses every afternoon to carry warm buns across the square to *Loomgate Drapery* — where **Miriam Clough** pretends to grumble while quietly steering her favorite apprentice his way.
+  - **Personality & Voice:** Earnest, perpetually sleep-deprived, and eager to prove he can hold his lease without crawling back to Millstow. Friendly to a fault, easily flustered when teased about Miriam's shop, and fiercely particular about fresh crust. Warm, slightly hurried cadence that brightens immediately when talking about grain or baking. *(Sample: "Give me two minutes on the mutton pies, they're just coming out. You don't want the morning tray, the crust's gone soft.")*
   *(Opposite Port Valen's Mother Marda in age, gender, and build; distinct from young bearded herbalist Tomlin.)*
 
 - **Rope & Crock Provisions (General Store) — Hilda Griggs** *(Dwarf woman, late 30s)*
   A solidly built dwarf woman in her late thirties with thick black hair cut blunt at her jaw, light freckles across the bridge of her nose, and sharp grey-green eyes. She wears a sturdy mustard-yellow canvas vest packed with pockets over a plain cream shirt, with a brass key hanging on a cord around her neck.
+  - **Backstory:** Younger cousin of **Dallin Breck**. Came to Dunmow twelve years ago to mind her ailing uncle's dry-goods shop and bought it outright from his widow. She buys clay crocks straight from Kilnshore's pottery yards, hemp rope off Esthorpe and Addercombe carts, and hinges and nails from **Gorm Taggart**. Practical and stubborn, she lets working Loomgate families run a short chalk tab through lean winter weeks — a habit that starts friendly arguments with Dallin every Sunday dinner.
+  - **Personality & Voice:** Bossy, fiercely pragmatic, and impatient with excuses, yet quietly generous on her own strict terms. Runs her shop like clockwork, snaps at neighbors if they try to get misty-eyed over her chalk tab, and genuinely enjoys winning an argument. Brisk, punchy sentences that cut off rambling with practical questions. *(Sample: "Don't tell me what you think you need, tell me where you're walking and how long you're out. I'll hand you the right rope.")*
   *(Distinct from older grey-braided dwarf women Sigrin, Dagna, and Yara, and from human/half-orc general store owners Hollis, Marlow, Pell, Webb, and Prowse.)*
 
 - **Vale Gate Smithy (Blacksmith) — Gorm Taggart** *(Half-Orc man, mid-30s)*
   A heavy-shouldered half-orc man in his mid-thirties with smooth slate-grey skin, neat blunt lower tusks, and calm dark brown eyes. His coarse black hair is shaved close at the sides and tied into a short stub at the back, and he wears a thick brown leather apron over bare muscular arms marked by a row of pale, healed link scars around his right wrist.
+  - **Backstory:** Worked through his early twenties as a smelter striker in **Stenmark's** highland iron pits, where a snapped hoist chain left the ring of link scars around his right wrist. Eight years ago he rode down through Iron Gap on a Gilded Scales iron convoy and pulled a fallen stack of bar iron off **Dallin Breck's** hand in Dunmow's yard; Dallin returned the favor by signing his city sponsorship slip and advancing his first coal credit. Now Gorm runs *Vale Gate Smithy*, buying honest Scales bar iron through Dallin and supplying hardware to **Hilda Griggs** — though whenever border fights at Carrowmark choke the Stenmark road, he has to ration steel and buy usable scrap off **Niles Fisk**.
+  - **Personality & Voice:** Quiet, patient, slow to trust, and deeply proud of honest steel. Won't haggle or rise to bluster — if someone tries to intimidate him, he just stares until they hear how foolish they sound. Keeps politics out of his forge yard despite resenting border skirmishes. Low, steady voice with very few words and long comfortable silences. *(Sample: "Bad temper on that blade. Cheap steel too. I can grind a clean edge on it, but don't block a heavy axe with it.")*
   *(Distinct from dwarf/human smiths Torvald, Durgan, Halda, Holt, and Thwaite, and from green-skinned half-orcs Olof, Joan Prowse, and Brinna.)*
 
 - **Loomgate Drapery (Everyday Linen Draper) — Miriam Clough** *(Human woman, early 50s)*
   A heavyset, brisk human woman in her early fifties with dark brown skin, warm dark eyes, a wide gap-toothed smile, and short natural black hair coiled tight against her scalp. She wears a loose bleached linen tunic over a dark indigo skirt, with a notched wooden yardstick tucked through her wide leather belt.
+  - **Backstory:** Born in **Reedmere**. At twenty-two, when old Count Renald burned Reedmere during the Grey Rising to starve the imperial legions, Miriam's family was billeted inside Dunmow over the winter. While her parents went back north to rebuild, Miriam stayed as a weaver's apprentice, married a Loomgate carter (now passed), and built *Loomgate Drapery* into the ward's main plain-linen house. She still buys flax bolts from her Reedmere kin, mentored **Bastian Crewe** before he climbed to Larkridge, and keeps a sharp motherly eye on **Jasper Briggs** whenever he loiters by her counter.
+  - **Personality & Voice:** Sharp-tongued, warm underneath, deeply rooted in community memory, and completely unimpressed by social airs. Having lost everything once when Reedmere burned, she hates waste and snobbery, yet quietly sponsors green apprentices and sends winter parcels north. Crisp, lively speech full of teasing and unsolicited practical advice. *(Sample: "Stop rubbing the cuff like you're buying silk. That's Reedmere flax, woven tight. Wash it cold and it'll outlast your boots.")*
   *(Distinct from Ilsa Darrow, Tobias Selby, Idris Fenwick, and Cassia Rell.)*
 
 - **Sabra's Still-Room (Herbalist / Apothecary) — Sabra Oakes** *(Human woman, late 40s)*
   A lean, wiry human woman in her late forties with warm olive-tan skin, sharp cheekbones, keen dark eyes, and short silver-streaked dark curls left loose around her ears. She wears a long ochre linen smock buttoned down the front and a plain soft leather belt pouch, with small silver hoops in both ears.
+  - **Backstory:** Raised on the forest edge near **Oatcroft**, where her grandmother taught her midwifery and herb craft before Sabra crossed Azure Lake to open a tiny workroom in Dunmow twenty-two years ago. She brews salves, tonics, and potions from Oatcroft roots and lake reeds, sells dried culinary herbs and cordial infusions up on Larkridge to **Linnea Arden**, and walks down to Kilnshore twice a week with a covered basket to treat kiln-stokers' lung coughs and look after the women at *Cherry Tree House* for **Sybil Harker** — paid in honest silver and strict discretion.
+  - **Personality & Voice:** Calm, unsentimental, clinically observant, and fiercely protective of privacy. Treats lords, mercenaries, kiln-stokers, and brothel girls with the exact same matter-of-fact manner, never shocked and never gossips; only gets sharp when someone ignores dosing instructions or wastes coin on fake street charms. Quiet, clear, plainspoken cadence. *(Sample: "Take half before you sleep and half at dawn. If you drink the whole bottle at once to feel brave, you'll spend tomorrow throwing up in a ditch.")*
   *(Distinct from frail elderly herbalist Master Ambrose and young bearded herbalist Tomlin.)*
 
 ### Kilnshore (Poor District)
 
 - **Bent Penny Pawn (Pawn Shop / Fence) — Niles Fisk** *(Half-Elf man, late 50s — appears early 40s)*
   A short, narrow-shouldered half-elf man who looks to be in his early forties, with thinning sandy-blond hair combed straight back from a wide forehead, bright restless green eyes, and a neat pointed chin marked by a small pale cleft scar. He wears a faded brown wool coat with patched cuffs and two plain brass rings on his long, nimble left fingers.
+  - **Backstory:** Grew up in Port Valen's dock wards and fled upriver and west into the Vale fifteen years ago after a bad debt with a shipping factor left him with the cleft scar on his chin. Publicly he takes tools, brassware, and discharged levy kit on pledge near the barge slips; through his dead-end back alley he moves untaxed crates off the Azure Lake night boats, sells salvaged old books and maps up the hill to **Barnaby Telford**, moves scrap iron to **Gorm Taggart** during Carrowmark shortages, and quietly buys heirloom silver sent downhill by **Gilbert Hargrave** from Larkridge gentry trying to avoid **Jessamy Lorimer's** ruthless loan terms. He also tips off **Sybil Harker** whenever the city watch plans a Kilnshore sweep.
+  - **Personality & Voice:** Twitchy-smart, calculating, perpetually hedging his bets, and allergic to unnecessary violence. Watches the door and the price margin at the same time, quick to sidestep or cut a deal rather than fight, and genuinely wary of both Jessamy Lorimer and the watch. Speaks low, quick, and roundabout in careful hypotheticals until he trusts you. *(Sample: "Nice buckle. Shame about the scratch. If a man didn't care where it came from, he might offer four silver. Hypothetically.")*
   *(Distinct from gaunt spectacled appraiser Simeon Penn and dark-haired half-elf enforcer Martin Crake.)*
 
 - **Cherry Tree House (Brothel / Parlor House) — Sybil Harker** *(Human woman, early 50s)*
   A plump, sharp-eyed human woman in her early fifties with fair rosy skin, rich auburn hair piled loose with carved wooden pins, lively dark brown eyes, and a small mole beside her upper lip. She speaks with a low, raspy laugh and wears a deep teal wool dress under a dark knitted shawl, with a heavy ring of brass keys tucked into her waist sash.
+  - **Backstory:** Worked in the baggage kitchens behind Dunmow's garrison during the Grey Rising thirty years ago (where she first knew **Gideon Platt**, then a young Gault rider). Ten years ago she bought the crooked timber house near Kilnshore's wall, left it with no sign beyond the courtyard cherry tree, and cut a plain side entrance behind the woodpile for uphill regulars who pay double not to be seen on the main lane. She pays **Sabra Oakes** to tend her staff's health, pays **Niles Fisk** for early word on watch sweeps, and holds more quiet leverage over Larkridge's respectable households than anyone else on the shore.
+  - **Personality & Voice:** Earthy, razor-sharp, fiercely protective of her staff, and coolly realistic about men and money. Greets paying customers with easy warmth and a raspy laugh while watching every corner of her parlor, shifting from hospitable banter to pure iron the moment someone tests a house rule. *(Sample: "Buy a drink, keep your hands where they're invited, and leave your sword by the coat rack. Simple rules, and I only explain them once.")*
   *(Distinct from slender raven-haired Angel, lean dark-haired Ilyra Fen, and stern spectacled landlady Mistress Kess.)*
+
+### Civic & Temple Leadership (Castle Hill)
+
+- **Dunmow Hall — Mayor Eamon Balfour** *(Human man, early 60s)*
+  *(Recommendation: titled **Mayor** rather than City Steward, matching Langston as House Gault's direct demesne and keeping his city office distinct from Countess Avelina's personal castle household.)*
+  A heavy-set, broad-faced human man in his early sixties with tanned weathered skin, thick iron-grey hair brushed back off a wide forehead, a clipped grey-and-white beard framing a firm jaw, and steady dark brown eyes. He wears a plain deep-blue wool coat pinned with a heavy brass chain of office bearing House Gault's golden horse, walking with a slight stiffness in his right hip.
+  - **Backstory:** Came up through Dunmow's linen weavers' guild as a young man before serving as city treasurer under old Count Renald. Countess Avelina confirmed him as Mayor twelve years ago because he knows every guild ledger, wall drain, and kiln tax by heart and has no noble house of his own to favor. He remembers **Miriam Clough** from his guild days, spars politely with **Factor Laurence Vernet** over iron tariffs, and watches visiting agents from Harwick and Hartwell closely.
+  - **Personality & Voice:** Steady, patient, weary of noble posturing, and deeply practical about keeping four thousand five hundred people fed and taxed through Vale winters. Listens twice as long as he talks and never makes a promise he has not priced out. *(Sample: "The Countess worries about Iron Gap. I worry about whether the north wall drains hold when the snow melts. Tell me which one you're here about.")*
+  *(Distinct from Langston's towering scarred half-orc Mayor Tanya Anathram, lean Steward Harland Kemp, and thin patched-coat Steward Edwin Garside.)*
+
+- **Dunmow Hall Courtroom — Chief Magistrate Cordelia Fenner** *(Human woman, late 40s)*
+  A tall, straight-backed human woman in her late forties with warm brown skin, sharp dark eyes, and thick black hair streaked cleanly with white at the front, pulled back into a tight braided roll at the crown. She wears a high-collared black wool robe trimmed in dark blue and carries a polished oak gavel tucked under one arm rather than resting on the bench.
+  - **Backstory:** Trained in old imperial contract law in Port Valen before Countess Avelina recruited her nine years ago to tackle Dunmow Hall's case backlog. The queue still runs months long because she refuses to wave through sloppy deeds or paid-off witnesses (she is the judge who threw out the false-witness paper mentioned in *The Empty Chair* in front of a full room). She remembers **Barnaby Telford** from his copyist days and buys clean legal digests from his shop, though she suspects he coaches petitioners on the filing line.
+  - **Personality & Voice:** Crisp, exacting, dry, and allergic to emotional speeches or incomplete paperwork. Judges Larkridge gentry and Kilnshore stokers by the same ink on the page. Speaks in clean, clipped, formal sentences. *(Sample: "Save the speech about your family's honor. Show me two living witnesses who signed in the same room, or take your paper off my bench.")*
+  *(Distinct from short-haired Bailiff Mabry Hadley, small olive-skinned Lady Perrin Hollis, and spectacled Mistress Kess.)*
+
+- **Minster of the True Sun — Canon Esther Bramley** *(Human woman, early 50s)*
+  A sturdy, square-jawed human woman in her early fifties with rich dark skin, calm brown eyes, and greying black hair braided tight beneath a crisp white-and-gold linen veil. She wears a heavy white wool robe belted with a braided gold cord, a small worn brass sunburst at her throat, and keeps her sleeves pinned cleanly above her wrists.
+  - **Backstory:** Spent her twenties and thirties tending wounded soldiers and displaced villagers in field infirmaries after the Grey Rising before being named Canon of Dunmow's Minster fourteen years ago. She presides over oaths and high services at the Sun-Father's altar for Countess Avelina's court, gives daily healing rites to anyone who drops five coppers in the dish (or sits quietly without them), and personally tends the Saint Althea side shrine — sending surplus linen bandages and broth kettles down to Kilnshore with **Sabra Oakes** during hard winters.
+  - **Personality & Voice:** Grounded, warm without being soft, brisk in a crisis, and blunt with rich donors who try to buy penance instead of doing the work. Clear, reassuring, plainspoken cadence. *(Sample: "Put five coppers in the dish if you have them, and sit on the bench if you don't. Bleeding on the flagstones helps neither of us.")*
+  *(Distinct from elderly lean tonsured clerics Deacon Harl Vey and Edric Merrow.)*
+
+- **Radiant Cloister (Order of Radiant Light) — Prior Theron Selwyn** *(Elf man, appears late 30s)*
+  A tall, spare elf man who looks to be in his late thirties, with pale olive skin, straight black hair threaded with early silver cut level at his jaw, and sharp amber eyes set deep above gaunt cheeks. He wears a plain undyed white wool mantle fastened at the shoulder with a dark bronze pin showing Veyra's closed doorway before a rising sun.
+  - **Backstory:** Has held the Dunmow Chapterhouse of the **Order of Radiant Light** for twenty years, maintaining the Vale's burial rolls, coordinating ward renewals, and stretching an ever-shrinking handful of clerics across too many parishes. It was Theron who dispatched **Edric Merrow** and the last two available novices down to Langston after **Solaine's** crisis, and he still carries quiet guilt over leaving Solaine alone there so long. Polite but cool toward **Canon Esther Bramley** next door: she thinks the Order hoards its rites behind locked cloister walls, while he thinks mainstream priests forget what stirs in old ground when the wards fail.
+  - **Personality & Voice:** Severe, duty-bound, exhausted behind immaculate posture, and fiercely protective of the Order's standing and dead-ward secrets. Speaks softly, slowly, and mostly uncontracted, weighing every admission before speaking. *(Sample: "The Order does not discuss its sisters in open doorways. If you have business with the burial rolls, step inside and shut the latch.")*
+  *(Distinct from gentle elderly Edric Merrow, young anxious Solaine, and golden-brown elf Linnea Arden.)*
+
+### How the Cast Interweaves (At a Glance)
+
+- **The Grey Rising Generation (30 years ago):** **Miriam Clough** (billeted from burned Reedmere), **Gideon Platt** (Gault cavalry, frostbitten finger), **Sybil Harker** (garrison baggage kitchens), and **Canon Esther Bramley** (post-war field infirmaries) all carry the memory of that war.
+- **Civic & Guild Friction:** **Mayor Eamon Balfour** came up through the weavers' guild alongside **Miriam Clough** and spars over iron tariffs with **Factor Laurence Vernet**; **Magistrate Cordelia Fenner** buys legal texts from ex-copyist **Barnaby Telford** while suspecting he tips off petitioners on the filing queue; **Canon Esther Bramley** sends winter bandages down to Kilnshore with **Sabra Oakes** while keeping a cool peace with **Prior Theron Selwyn** next door.
+- **The Iron & Credit Triangle:** **Gorm Taggart** saved **Dallin Breck's** hand unloading Stenmark iron eight years ago → Dallin sponsored Gorm into Dunmow and supplies his iron; **Hilda Griggs** is Dallin's cousin and buys hardware from Gorm while clashing with Dallin over giving neighbors credit.
+- **Uphill / Downhill Linen & Luxury:** **Miriam Clough** trained **Bastian Crewe** → Bastian now tailors for Larkridge beside **Gilbert Hargrave** (mutual referrals) and supplies table linens to **Linnea Arden** across the street.
+- **Quiet Back-Door Network:** **Niles Fisk** connects all four wards from the bottom up — handling discreet gentry silver from **Gilbert Hargrave**, selling salvaged ledgers/maps to **Barnaby Telford**, feeding scrap iron to **Gorm Taggart** in shortages, warning **Sybil Harker** about watch sweeps, and competing for desperate borrowers with **Jessamy Lorimer**.
+- **Everyday Community Ties:** **Jasper Briggs** (Millstow miller's son) supplies **Gideon Platt's** inn and courts an apprentice under **Miriam Clough**; **Sabra Oakes** (from Oatcroft) supplies herbs to **Linnea Arden** up on Larkridge and tends **Sybil Harker's** staff down in Kilnshore.
 
 ---
 
@@ -285,29 +341,29 @@ The primary NPC the player deals with at each store or business. Every name, sur
 
 Draft Layer 1 ("Place") descriptions for each district hub, written to `NARRATIVE_GUIDELINES.md` and `QUEST_DESIGN_RULES.md` §5 rules: fixed geography, architecture, landmarks, and lingering smells only (no weather, no time of day or light, no people or active crowds, no em dashes).
 
-### Civic District (Layer 1)
+### Castle Hill — Civic District (Layer 1)
 
 The road climbs from the lower town through a broad stone gatehouse onto the highest ground inside Dunmow's walls, where wide pale paving stones replace the cobbles. At the top of the rise stands Dunmow Castle, a square stone stronghold behind thick outer walls and corner watchtowers, with House Gault's deep blue banners bearing the golden horse hung above the main gate. Beside the castle forecourt sit long stables with slate roofs, a gravel muster yard ringed by hitching rails, and squat windowless stone granaries with heavy barred doors.
 
-Across the open square stand the stone halls that run the city and the Vale. Dunmow Hall rises broad and two stories tall behind worn stone steps and wide arched doors bearing House Gault's arms, with tall upstairs windows overlooking the square and wooden notice boards bolted beneath its deep front eaves. Tucked beside its east wall sits a small bookseller and stationer's shop, its display window stacked with bound books, rolled maps, and bundles of blank parchment. Opposite stands the Gilded Scales Exchange, a solid grey stone building with brass balance scales hung above oak doors braced with bronze. At the far end of the square rises the Minster of the True Sun, its pale stone tower topped by a carved sunburst, with a covered side shrine to Saint Althea near the steps and a quiet walled cloister along its north wing marked with the closed doorway and rising sun of the Order of Radiant Light. Beyond the low stone wall along the western edge of the rise, Azure Lake stretches wide and flat past the steep roofs of the city below.
+Across the open square stand the stone halls that run the city and the Vale. Dunmow Hall rises broad and two stories tall behind worn stone steps and wide arched doors bearing House Gault's arms, with tall upstairs windows overlooking the square and wooden notice boards bolted beneath its deep front eaves. Tucked beside its east wall sits Telford Books & Paper, a narrow timber and stone shop with bound books, rolled maps, and bundles of blank parchment stacked behind its front window. Opposite stands the Gilded Scales Exchange, a solid grey stone building with brass balance scales hung above oak doors braced with bronze. At the far end of the square rises the Minster of the True Sun, its pale stone tower topped by a carved sunburst, with a covered side shrine to Saint Althea near the steps and the quiet walled Radiant Cloister along its north wing marked with the closed doorway and rising sun of the Order of Radiant Light. Beyond the low stone wall along the western edge of the rise, Azure Lake stretches wide and flat past the steep roofs of the city below.
 
-### Wealthy District (Layer 1)
+### Larkridge — Wealthy District (Layer 1)
 
-This quarter runs along the high ridge overlooking Azure Lake, just below the castle hill and well above the smoky flats to the north. Wide streets of clean, even cobbles wind between tall pale stone townhouses with steep slate roofs, iron gates, and walled courtyards shaded by clipped hedges and fruit trees. Narrow cobbled lanes branch behind the main rows toward smaller stone cottages and carriage houses, while a set of broad stone steps drops down the western bank to a gated wooden landing built for private boats and the ferry across to Oatcroft.
+Larkridge runs along the high shelf overlooking Azure Lake, just below Castle Hill and well above the smoky flats to the north. Wide streets of clean, even cobbles wind between tall pale stone townhouses with steep slate roofs, iron gates, and walled courtyards shaded by clipped hedges and fruit trees. Narrow cobbled lanes branch behind the main rows toward smaller stone cottages and carriage houses, while a set of broad stone steps drops down the western bank to a gated wooden landing built for private boats and the ferry across to Oatcroft.
 
-Along the upper street where the ridge meets the road to the castle, polished brass signs hang above quiet storefronts. A goldsmith and jeweler's shop sits behind barred glass windows lined with velvet trays and silver clasps, next door to a fine tailor's parlor displaying bolts of bleached linen and folded wool coats in deep blue and forest green. Across the cobbles stands a handsome timber and stone supper house with curtained upper windows, brass lamps mounted beside its carved front door, and the faint smell of roasted meat, spiced wine, and wood polish lingering around its porch. The air along the ridge carries lake water, damp stone, garden earth, and horse hay from the private stables behind the courtyard walls.
+Along the upper street where the ridge meets the road up to Castle Hill, polished brass signs hang above quiet storefronts. Hargrave & Son, Goldsmiths sits behind barred glass windows lined with velvet trays and silver clasps, next door to Velvet Cuff Tailors displaying bolts of bleached linen and folded wool coats in deep blue and forest green. Across the cobbles stands The Plum & Boar, a handsome timber and stone supper house with curtained upper windows, brass lamps mounted beside its carved front door, and the faint smell of roasted meat, spiced wine, and wood polish lingering around its porch. The air along the ridge carries lake water, damp stone, garden earth, and horse hay from the private stables behind the courtyard walls.
 
-### Middle Class District (Layer 1)
+### Loomgate — Middle Class District (Layer 1)
 
-Inside the East Gate, the main road from the Vale opens onto level ground packed with two and three story buildings of plaster and heavy timber. Their upper floors overhang the cobbled lanes beneath steep shingled roofs, with family rooms and attic windows stacked directly above ground floor shops, workshops, and narrow residential courtyards tucked behind the storefronts. Just inside the gate stands a wide coaching inn with an arched stone wagon entrance, fenced stables, and a painted wooden sign overhanging the cobbles, opposite a stone smithy whose brick chimney and open forge yard smell of coal, iron, and scorched hoof. Farther in, the street widens into Market Square around a stone town well, a roofed market hall, public weighing scales, and a general store stacked to its eaves with barrels, coils of rope, clay jugs, and iron lanterns.
+Inside the Vale Gate, the main road from Fold Crossing opens onto level ground packed with two and three story buildings of plaster and heavy timber. Their upper floors overhang the cobbled lanes beneath steep shingled roofs, with family rooms and attic windows stacked directly above ground floor shops, workshops, and narrow residential courtyards tucked behind the storefronts. Just inside the gate stands The Three Chestnuts, a wide coaching inn with an arched stone wagon entrance, fenced stables, and a painted wooden sign overhanging the cobbles, opposite Vale Gate Smithy, whose brick chimney and open forge yard smell of coal, iron, and scorched hoof. Farther in, the street widens into Loom Square around a stone town well, a roofed market hall, public weighing scales, and Rope & Crock Provisions stacked to its eaves with barrels, coils of rope, clay jugs, and iron lanterns.
 
-From the north side of the square, the lanes narrow into Weaver's Row, where long timber workshops hold broad wooden looms and shelves of rolled Dunmow linen beside a linen draper's shop hung with practical cloaks, shirts, and sturdy leather boots. On the corner opposite the market hall stands a low brick bakehouse and cookshop with wide chimneys and wooden counter shutters that carry the smell of yeast, baked bread, roasted mutton, and thick stew. Down a quiet stone side lane off the square sits a sheltered herbalist's still-room, its eaves hung with dried lake reeds, forest roots, and bundled herbs beneath a painted mortar and pestle sign, filling the alley with sharp pine resin, dried thyme, and crushed mint.
+From the north side of Loom Square, the lanes narrow into Weaver's Row, where long timber workshops hold broad wooden looms and shelves of rolled Dunmow linen beside Loomgate Drapery, its windows hung with practical cloaks, shirts, and sturdy leather boots. On the corner opposite the market hall stands Corner Oven Bakehouse, a low brick cookshop with wide chimneys and wooden counter shutters that carry the smell of yeast, baked bread, roasted mutton, and thick stew. Down a quiet stone side lane off the square sits Sabra's Still-Room, its eaves hung with dried lake reeds, forest roots, and bundled herbs beneath a painted mortar and pestle sign, filling the alley with sharp pine resin, dried thyme, and crushed mint.
 
-### Poor District (Layer 1)
+### Kilnshore — Poor District (Layer 1)
 
-Below the weaving lanes, the ground drops to the flat, damp shore along the northern edge of Azure Lake, hemmed in on the east by the city's outer stone wall. The cobbles give way to rutted dirt and gravel tracks flanked by sagging timber tenements built right against the inside of the wall, their weathered boards patched with spare planks and laundry ropes strung from window to window. Along the open yards nearer the water stand rows of squat, round brick pottery kilns stained black around their vents, beside long wooden drying sheds stacked with pale unbaked clay pots and roof tiles. Beyond the kilns lie muddy clay pits and shallow wooden troughs used to soak and bleach rough flax, leaving the low lanes heavy with the sharp smells of charcoal smoke, wet clay, sour reeds, and damp earth.
+Below Weaver's Row, the ground drops to the flat, damp shore along the northern edge of Azure Lake, hemmed in on the east by the city's outer stone wall and the road out through the Kiln Gate toward Reedmere. The cobbles give way to rutted dirt and gravel tracks flanked by sagging timber tenements built right against the inside of the wall, their weathered boards patched with spare planks and laundry ropes strung from window to window. Along the open yards nearer the water stand rows of squat, round brick pottery kilns stained black around their vents, beside long wooden drying sheds stacked with pale unbaked clay pots and roof tiles. Beyond the kilns lie muddy clay pits and shallow wooden troughs used to soak and bleach rough flax, leaving the low lanes heavy with the sharp smells of charcoal smoke, wet clay, sour reeds, and damp earth.
 
-Along the lakeshore itself, weathered wooden piers and cargo slips reach out into the shallow water where wide flat barges from Reedmere tie up beside smaller fishing boats and wooden racks for drying nets. Small, damp brick and timber cottages crowd the muddy alleys behind the shore alongside cheap bunkhouses and basement drinking rooms. Near the barge landing sits a cramped pawnbroker's shop with barred windows crowded with old brass kettles, hand tools, dented helmets, and secondhand coats, its heavy back door opening onto a narrow dead-end alley. Two turns down toward the wall stands a crooked timber house with shuttered windows, red glass lanterns hanging over the front door, and a plain unpainted side entrance tucked out of sight behind a woodpile.
+Along the lakeshore itself, weathered wooden piers and cargo slips reach out into the shallow water where wide flat barges from Reedmere tie up beside smaller fishing boats and wooden racks for drying nets. Small, damp brick and timber cottages crowd the muddy alleys behind the shore alongside cheap bunkhouses and basement drinking rooms. Near the barge landing sits Bent Penny Pawn, a cramped shop with barred windows crowded with old brass kettles, hand tools, dented helmets, and secondhand coats, its heavy back door opening onto a narrow dead-end alley. Two turns down toward the wall stands a crooked, unmarked timber house with shuttered windows, red glass lanterns hanging over the front door, an old cherry tree leaning over its courtyard fence, and a plain unpainted side entrance tucked out of sight behind a woodpile.
 
 ---
 
@@ -328,9 +384,9 @@ Along the lakeshore itself, weathered wooden piers and cargo slips reach out int
 
 Once the overall 4-district shape feels right, we can fill out the next layer together:
 
-1. **Final District Names:** Pick or tweak names for each of the four districts (and the city's two main gates + the castle's name).
-2. ~~Faith & Temple~~ — **Settled:** Temple of the True Sun (Sun-Father high altar + Saint Althea side shrine) with an attached **Chapterhouse of the Order of Radiant Light** in the Civic District.
-3. **Magic & Arcane Shops:** Decide how prominent magic is on the street (e.g. one formal mage/reagent shop in the Wealthy Ward + one practical apothecary/enchanter in the Middle Ward + underground hedge-work in the Poor Ward?).
-4. **Core Places of Interest (Hub Menus):** Decide how many playable locations each district gets (e.g. 3–5 per district: inn, shops, market, civic hall/contract board, guild/craft hub, shady spot).
-5. **Local Factions & Friction:** Decide if Dunmow has a homegrown underworld/smuggler ring (or loose local crews rather than a Port Valen-style syndicate), plus key guild or court rivalries.
-6. **Named NPCs & Existing Callbacks:** Place canonical faces (Countess Avelina, Jessamy, Felix Drury, Lady Harcourt, etc.) and build out the district cast.
+1. ~~Final District, Gate & Shop Names~~ — **Settled:** **Castle Hill**, **Larkridge**, **Loomgate**, **Kilnshore**; gates **Vale Gate** and **Kiln Gate**; plaza **Loom Square**; all 16 landmarks/businesses locked in and woven into Layer 1 prose.
+2. ~~Faith & Temple~~ — **Settled:** **Minster of the True Sun** (Canon Esther Bramley; Sun-Father high altar + Saint Althea side shrine) with the attached **Radiant Cloister** of the Order of Radiant Light (Prior Theron Selwyn) on Castle Hill.
+3. ~~Core Civic & Commercial Cast~~ — **Settled:** **Mayor Eamon Balfour** & **Magistrate Cordelia Fenner** (Dunmow Hall), **Factor Laurence Vernet** (background), and all 13 primary storekeepers with collision-checked names, appearances, backstories, and voices.
+4. **Magic & Arcane Shops:** Decide whether Dunmow needs a dedicated arcane/reagent shop (or if **Telford Books & Paper**, **Hargrave & Son** for spell focuses, and **Sabra's Still-Room** for potions cover it).
+5. **Local Factions & Quest Hooks:** Decide if Dunmow has a homegrown underworld/smuggler ring (or loose local crews around Niles Fisk and Azure Lake), guild rivalries, and 2–3 signature city quests.
+6. **Existing Callbacks & Castle Court:** Place Countess Avelina Gault's court presence plus canonical Dunmow residents (**Jessamy Lorimer**, **Felix Drury**, **Lady Harcourt**, etc.).

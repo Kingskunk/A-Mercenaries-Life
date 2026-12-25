@@ -806,8 +806,14 @@
 *return
 
 *label do_training_session
+*gosub do_training_session_of training_hours
+*return
+
+*comment The same session at a place where it takes a different number of hours (the yard at Thorne Hall: 2, with a teacher).
+*label do_training_session_of
+*params ts_hours
 *temp ts_end (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
-*temp ts_start (ts_end - (training_hours * 60))
+*temp ts_start (ts_end - (ts_hours * 60))
 *if (not(ts_end = last_training_stamp))
   *set training_sessions + 1
   *set last_training_stamp ts_end

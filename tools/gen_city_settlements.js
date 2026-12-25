@@ -131,7 +131,7 @@ const SETTLEMENTS = {
   // Addercombe: the Notice Board is in the Reeve's Hall, the inn is The Old Stirrup, and the way out is the road out of the village.
   addercombe: {
     name: "Addercombe", start: "addercombe", startScene: "harwick/addercombe/addercombe", hubFile: "harwick/addercombe/addercombe.txt", hubLabels: ["addercombe", "adc_menu", "adc_return", "adc_market_ground"],
-    files: ["harwick/addercombe/old_stirrup.txt", "harwick/addercombe/reeves_hall.txt", "harwick/addercombe/addercombe_market.txt", "harwick/addercombe/levy_store.txt"],
+    files: ["harwick/addercombe/old_stirrup.txt", "harwick/addercombe/reeves_hall.txt", "harwick/addercombe/addercombe_market.txt", "harwick/addercombe/levy_store.txt", "harwick/addercombe/thorne_hall.txt"],
     services: {
       board: { name: "Notice Board", seen: "adc_hall_seen", steps: [S("adc_menu", "adc_rh", "harwick/addercombe/addercombe.txt"), S("adc_rh_front", "adc_rh_board", "harwick/addercombe/reeves_hall.txt")], done: "You are at the Notice Board." },
       inn: { name: "The Old Stirrup", seen: "adc_os_seen", steps: [S("adc_menu", "adc_os", "harwick/addercombe/addercombe.txt")], done: "You are at the Old Stirrup." },

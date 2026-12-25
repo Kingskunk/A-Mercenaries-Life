@@ -1202,6 +1202,15 @@ Jump into a quest:
   # 📖 Double Watch: Lord Ashdown's offer, after the fight
     *set dev_dw_at "offer"
     *goto dev_start_double_watch
+  # 🏠 Thorne Hall (Addercombe) -- Level 3, Morning, first visit, Bennet healing
+    *set dev_dw_at "hall"
+    *goto dev_start_double_watch
+  # 🏠 Thorne Hall: first visit, Bennet dead, the family sent back
+    *set dev_dw_at "hall_dead"
+    *goto dev_start_double_watch
+  # 🏠 Thorne Hall: a month later, the names over the door
+    *set dev_dw_at "hall_names"
+    *goto dev_start_double_watch
   # 🍷 The False Mark (Barolo) -- Level 2, Morning, after Sour Casks (quiet ending), a barrel poured out
     *goto dev_start_false_mark
   # 🧱 Jump to Whitefold on a clear, wet morning with the Weight of the Road hook ready
@@ -1400,6 +1409,27 @@ Jump into a quest:
 *set met_elinor_thorne true
 *set met_gervase_thorne true
 *set met_bennet_cole true
+*comment The three Thorne Hall starts: Double Watch is over and ended honestly.
+*if ((dev_dw_at = "hall") or ((dev_dw_at = "hall_dead") or (dev_dw_at = "hall_names")))
+  *set adc_dw_stage 4
+  *set adc_dw_finished true
+  *set adc_dw_ending "fair_watch"
+  *set adc_dw_halls_open true
+  *set adc_dw_bennet_hurt true
+  *set adc_dw_done_day campaign_day
+  *set met_hew_sayer true
+  *set met_ashdown true
+  *set met_reyner true
+  *if (dev_dw_at = "hall_dead")
+    *set adc_dw_ending "sent_back"
+    *set adc_dw_bennet_hurt false
+    *set adc_dw_bennet_dead true
+  *if (dev_dw_at = "hall_names")
+    *set adc_dw_names_said true
+    *set adc_dw_done_day (campaign_day - 40)
+    *set met_cecily_thorne true
+    *set adc_th_been_up true
+  *goto_scene harwick/addercombe/addercombe adc_return
 *if (dev_dw_at = "wagon")
   *goto_scene forts/carrowmark_watch adc_dw_wagon
 *set adc_dw_stage 2

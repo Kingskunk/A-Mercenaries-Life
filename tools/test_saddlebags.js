@@ -106,4 +106,9 @@ s = fresh({ has_horse: false, has_pitch_torch: true, spare_pitch_torch: 2, page_
 ok(P.stowUnits("camp", "pitch_torch", 3).moved === 3 && s.stow_camp_pitch_torch === 3, "stow torches at the camp");
 ok(P.stowRoom("camp", "plate_harness", s).n === 0 && /full/.test(P.stowRoom("camp", "plate_harness", s).why), "a 65-pound harness does not fit the 50-pound stash");
 s.page_id = 31; ok(P.stowRoom("camp", "pitch_torch", s).n === 0 && P.stowRoom("camp", "pitch_torch", s).why === "Your camp is not here.", "shut away from the camp page");
+// Thorne Hall Chest: 200 pounds, open only on his room's page, once he has been shown the room
+s = fresh({ has_horse: false, has_pitch_torch: true, spare_pitch_torch: 2, page_id: 40, stow_page_thorne_hall: 40 });
+ok(P.stowRoom("thorne_hall", "pitch_torch", s).n === 0, "the chest is not his before he has been shown the room");
+s.adc_th_been_up = true; ok(P.stowUnits("thorne_hall", "pitch_torch", 2).moved === 2 && s.stow_thorne_hall_pitch_torch === 2, "stow into the chest at Thorne Hall");
+s.page_id = 41; ok(P.takeUnits("thorne_hall", "pitch_torch", 1).moved === 0 && /Thorne Hall/.test(P.stowRoom("thorne_hall", "pitch_torch", s).why), "and it is shut away from the room");
 console.log("containers: " + n + " checks passed");

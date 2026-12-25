@@ -32,7 +32,7 @@
   // WEATHER STAYS OUTSIDE (2026-12-24): a picture of a room gets no haze, greying or dimming from the weather. It goes by what the PICTURE shows, not by the place (the Grey Gander's is its front, from the road).
   // A single is a room unless it is in OUTDOOR_SINGLES, and a pair is outdoors unless it is in INDOOR_PAIRS. So a new room with day and night pictures needs its key here; check_ambience.js says so if it is missing.
   var INDOOR_PAIRS = wordSet(
-    "7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
+    "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
     "broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
     "generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed " +
     "generic_parlour generic_quiet_lodgings generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
@@ -142,6 +142,7 @@
     "harwick/addercombe/reeves_hall": "generic_village_gathering_hall",
     "harwick/addercombe/uncut_coat": "generic_trade_shop",
     "harwick/addercombe/double_watch": "generic_village_gathering_hall",
+    "harwick/addercombe/thorne_hall": "thorne_hall",
     "dunmow/oatcroft/oatcroft": "oatcroft",
     "dunmow/reedmere/reedmere": "reedmere",
     "dunmow/reedmere/clay_landing": "reedmere_landing",
@@ -432,6 +433,7 @@
     function (s) { return s.sceneName === "timbermouth/sound_ash" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sound Ash: the Split Pine, the yard, the workshops lane, Roan's shop and the hill road
     function (s) { return s.sceneName === "harwick/addercombe/uncut_coat" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Uncut Coat: levy store, Stirrup, lane, Reeve's Hall and the split pine camp
     function (s) { return (s.sceneName === "harwick/addercombe/double_watch" || s.sceneName === "forts/carrowmark_watch") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Double Watch: the Reeve's Hall, the lane, Thorne Hall, the road, Carrowmark, the low post and Harwick Castle
+    function (s) { return s.sceneName === "harwick/addercombe/thorne_hall" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Thorne Hall: the hall, the yard and the player's room
     function (s) { return s.sceneName === "harwick/esthorpe/six_miles_east" && s.scenery_subplace ? (s.scenery_subplace === "village_inn_hall" ? "generic_village_inn" : s.scenery_subplace) : undefined; }, // Six Miles East visits the shearing barn, chalk plains, archery lodge, hall and inn
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_6" || s.sceneName === "Langston/wolves_of_langston_epilogue") && s.scenery_subplace ? (s.scenery_subplace === "pickled_hen_hall" ? "generic_town_inn" : s.scenery_subplace) : undefined; }, // Chapter 6 moves between the Hen's table, the mayor's office, the town square, the temple's crimson courtyard and rotunda, the undercroft and the werewolf's lair
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_5" || s.sceneName === "Langston/true_sun_temple") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 5 moves between the temple's exterior, rotunda, library, quarters, kitchen, cemetery and mausoleum

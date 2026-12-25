@@ -192,6 +192,9 @@
           "A small manor village tucked into a sheltered fold at the foot of the southern mountain ridge, six miles south of Harwick and seven miles northwest of Dennholt. Plain fieldstone cottages crowd the lower lane beside a stone-walled muster yard lined with iron cart rings, backed by terraced apple trees and straw beehives rising toward a weathered stone manor house on the rocky shoulder above.",
           "House Thorne holds Addercombe from House Reyner by knight-service, sending household men-at-arms rather than coin. Unlike other Vale villages, Addercombe is a manor governed through Thorne Hall's manor court, where Sir Gervase Thorne's old armour and a torn imperial cohort banner from the [[grey_rising|Grey Rising]] hang on the wall. Once a year at the autumn court, the village householders choose their reeve by show of hands for the knight to confirm."
         ];
+        if (truthy(s.adc_th_been_up)) {
+          out.push("You have a room of your own at Thorne Hall, up the hill from the village, with a bed, a washbasin and an oak chest that nobody else will open. In the yard you can train with the men-at-arms, and there's a slate by the door with the day's paid work on it.");
+        }
         if (truthy(s.adc_market_seen)) {
           out.push("Addercombe Market fills the cobbled muster yard behind the stone wall and roofed well, where canvas-awning trestles trade orchard apples, clay jars of honey, grain, and passing road provisions in front of the wide stone storehouse.");
         }
@@ -330,10 +333,20 @@
       link: ["Elinor Thorne"],
       unlock: "met_elinor_thorne",
       body: function (s) {
-        return [
+        var out = [
           "A tall, wiry human woman of about twenty with fair skin, short copper hair and pale blue eyes, usually with a wooden practice blade under her arm. She's Sir Gervase Thorne's only child, and she'll have [[addercombe|Addercombe]] after him.",
           "She brought Lord Ashdown's letter down the hill to [[marion_cole|Marion Cole]] when her father wouldn't answer it. She offered to go up to [[carrowmark|Carrowmark]] and count the watches herself, and he refused."
         ];
+        if (truthy(s.adc_th_asked_hall)) {
+          out.push("When Thorne Hall is hers, she wants to fill it with anybody who'd like to learn how to fight, wherever they were born.");
+        }
+        if (truthy(s.adc_th_asked_magic)) {
+          out.push("The sword came easily to her, and the magic didn't. She was seven when she started trying to light a candle, and fourteen when it worked.");
+        }
+        if (truthy(s.adc_th_asked_sea)) {
+          out.push("She has been to every hall in the Vale, always standing behind her father. She'd like to see the sea.");
+        }
+        return out;
       },
       see: ["addercombe", "marion_cole"]
     },
@@ -351,7 +364,7 @@
           "A tall, very straight human man in his fifties with cropped grey hair, a fair face gone red from the weather, and his daughter [[elinor_thorne|Elinor]]'s pale blue eyes. He can wake a dying fire with a wave of his hand. He holds [[addercombe|Addercombe]] from Viscount Reyner, and he pays for it with men of his own house instead of coin."
         ];
         if (truthy(s.adc_dw_names_said)) {
-          out.push("Six men-at-arms charged with him when he took the imperial banner that hangs in Thorne Hall, and three of them died: Dan Cutler, Peter Lowe and Amis Dunn. He meant to have their names cut into the stone over the door, and there has been something else to pay for every year since.");
+          out.push(truthy(s.adc_th_names_seen) ? "Six men-at-arms charged with him when he took the imperial banner that hangs in Thorne Hall, and three of them died: Dan Cutler, Peter Lowe and Amis Dunn. He put off cutting their names into the stone over the door for thirty years. They're up there now." : "Six men-at-arms charged with him when he took the imperial banner that hangs in Thorne Hall, and three of them died: Dan Cutler, Peter Lowe and Amis Dunn. He meant to have their names cut into the stone over the door, and there has been something else to pay for every year since.");
         }
         if (truthy(s.adc_dw_letter)) {
           out.push("He gave you Toby Barker's place, a white thorn badge, and a letter that says you answer to his court.");
@@ -359,12 +372,44 @@
         if (truthy(s.hall_gault_vouched_thorne)) {
           out.push("He stood up for you in front of the Viscount, and he has spoken for you on your Contractor's Insignia.");
         }
+        if (truthy(s.adc_th_asked_roof)) {
+          out.push("The roof of his hall would cost eleven crowns, four silver and six coppers to mend. He has four crowns put by.");
+        }
+        if (truthy(s.adc_th_asked_boy)) {
+          out.push("As a boy he wanted to study magic in a city with a library. He never told his family.");
+        }
+        if (truthy(s.adc_th_asked_stand)) {
+          out.push("He had a bad stammer when he was a boy, and he still chooses his words before he says them. People take it for pride.");
+        }
         if (s.adc_dw_ending === "silence") {
           out.push("He put his name behind Marion's count, and you swore in front of the Viscount that it was wrong.");
         }
         return out;
       },
-      see: ["addercombe", "elinor_thorne", "grey_rising"]
+      see: ["addercombe", "elinor_thorne", "cecily_thorne", "grey_rising"]
+    },
+
+    {
+      id: "cecily_thorne", category: "people", title: "Lady Cecily Thorne",
+      sub: "Lady of Thorne Hall",
+      role: "Sir Gervase Thorne's wife (Addercombe)",
+      tags: ["Addercombe", "Harwick"],
+      aliases: ["Cecily", "Lady Cecily", "Lady Thorne"],
+      link: ["Lady Cecily Thorne", "Lady Cecily", "Cecily Thorne"],
+      unlock: "met_cecily_thorne",
+      body: function (s) {
+        var out = [
+          "A small, freckled human woman of about fifty with brown eyes and copper hair going white, usually with her sleeves rolled up. She's married to [[gervase_thorne|Sir Gervase Thorne]], and [[elinor_thorne|Elinor]] is their daughter. She runs the house at Thorne Hall, and she'll feel your forehead before she asks you how you are."
+        ];
+        if (truthy(s.adc_th_asked_from)) {
+          out.push("She grew up in Dunmow, over a street where the carts came in before dawn. The quiet of the hill kept her awake her whole first winter, so she unhooked a shutter on the stairs to have something to listen to.");
+        }
+        if (truthy(s.adc_th_asked_nurse)) {
+          out.push("She spent three years looking after the sick in a house in Dunmow, and they asked her to stay and run it one day. Sir Gervase asked her to marry him the same week.");
+        }
+        return out;
+      },
+      see: ["addercombe", "gervase_thorne", "elinor_thorne"]
     },
 
     {
@@ -386,6 +431,12 @@
           out.push(truthy(s.adc_dw_ran) ? "He was killed on the low post at Iron Gap, on the third night. There was one place inside the gate, and you took it." : "He was killed on the low post at Iron Gap, on the third night, standing in front of a little girl.");
         } else if (truthy(s.adc_dw_finished)) {
           out.push(s.adc_dw_ending === "lost" ? "He stood all three nights at Iron Gap. You left before he did." : "He stood three nights with you on the low post at Iron Gap, and he came home.");
+        }
+        if (truthy(s.adc_th_asked_why)) {
+          out.push("He reads slowly, because the letters won't stay where he left them, and the other children used to laugh. The first time somebody showed him a move with a blade, he had it at once.");
+        }
+        if (truthy(s.adc_th_asked_wood)) {
+          out.push("If he weren't a man-at-arms, he'd make chairs.");
         }
         return out;
       },
