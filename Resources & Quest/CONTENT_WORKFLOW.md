@@ -58,7 +58,7 @@ The file holds, in this order:
 2. **Menu label** (`ox_hall_menu`), placed after the description, right before the `*choice`. The choices, with one plain exit: an option whose only statements are an optional `*set shop_open ""` and a `*goto_scene` to the hub's return label (`ox_return`). The sidebar's Town card needs that plain exit. **Everything that comes back to the place comes back to the menu label, never to the entry label** (see "Returning to a menu" below).
 3. **Closed label** (`ox_hall_closed`). The heading, a short description of the shut place, then straight back to the hub. It costs no time, sets no `_seen` flag and offers no choices.
 4. **Layers.** Place (fixed, printed in full once), sky, street. No people in the sky layer.
-5. **Talk labels**, if someone here speaks. Each person gets a talk menu of their own (§4.2); the place's menu has one "Talk to <name>" option, hidden once their topics are used up. A name is hidden behind a `met_` flag until it is given. A line that would repeat on a later visit is described, not quoted again. Before writing dialogue choices for a character, run a quick roleplay pass with the designer—the AI plays the NPC(s) and the designer plays the protagonist (one short pass for a brief exchange, or a few turns for a larger conversation)—to find the most natural player responses and choices.
+5. **Talk labels**, if someone here speaks. Each person gets a talk menu of their own (§4.2); the place's menu has one "Talk to <name>" option, hidden once their topics are used up. A name is hidden behind a `met_` flag until it is given. A line that would repeat on a later visit is described, not quoted again.
 
 On the menu page, from the answers in 1.1:
 
