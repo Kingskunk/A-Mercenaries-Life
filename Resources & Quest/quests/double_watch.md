@@ -68,6 +68,7 @@ So the player goes up to Iron Gap for three nights with Bennet Cole. The post is
 - **Where:** the Reeve's Hall in Addercombe, whenever it's open.
 - **When:** seven days or more after *The Uncut Coat*, in any season.
 - **Needs:** the secret ending or the open ending of *The Uncut Coat* (`adc_uc_ending` is `quiet_roster` or `exposed_all`). In the others Marion never got the watch book, so Ashdown has nothing to answer.
+- **Also needs:** a Contractor's Insignia registered with House Gault (`Insignia.canTake(stats, "gault")`). Without it the quest doesn't show up at all, because Sir Gervase's recommendation would have nowhere to go. Any town hall in the Vale registers one for free, Harwick's included.
 - **It doesn't expire.** The levy is only called twice a year, but supply wagons go up to Carrowmark all year round, and anyone replacing a dead or hurt man rides up on one. So Marion can say "the next wagon goes in the morning" whenever he comes. He can say no and come back.
 
 ## Start
@@ -334,7 +335,7 @@ He means it, and he would honor it.
 
 He takes the family to Dennholt by wagon. Lady Hollis asks how many there are, whether the child has eaten, and what Tove can do. She doesn't ask where they came from.
 
-Then he goes to Harwick Castle. Sergeant Cotter lets him in for the first time, Sir Gervase stands beside him, and he tells it to Viscount Reyner.
+Then he goes to Harwick Castle. Sergeant Cotter lets him in for the first time, Sir Gervase stands beside him, and he tells it to Viscount Reyner. On the way out, Sir Gervase presses his ring to the player's Insignia and puts his own name behind him.
 - **Harwick's men** stand one watch in two from now on, and under their own sergeant. The gate opens for anyone on the low post.
 - **Ashdown** is still castellan. The two lords settle it between them, and Dunmow is told that a beast was killed. Everyone knows what he did, and he goes on commanding men who know.
 - **Pryce** is moved to Harwick, if he spoke up.
@@ -370,12 +371,18 @@ For scale, a laborer earns about 1 silver a day, and a soldier about 6 silver a 
 
 | Ending | Coin | Everything else |
 | --- | --- | --- |
-| `fair_watch` | 5 silver from Marion, and 1 gold crown from Viscount Reyner | **Harwick Castle** and **Thorne Hall** are open to him. Heroic Inspiration. Counts toward leveling up |
-| `sent_back` | The same | The same doors. No Inspiration. Counts toward leveling up |
-| `silence` | 5 silver from Marion, and 5 gold from Ashdown | Thorne Hall is closed to him. Ashdown remembers him kindly. Doesn't count |
+| `fair_watch` | 5 silver from Marion, and 1 gold crown from Viscount Reyner | **Sir Gervase's recommendation** on his Insignia. **Thorne Hall** is open to him. Heroic Inspiration. Counts toward leveling up |
+| `sent_back` | The same | The same recommendation, and Thorne Hall is open to him. No Inspiration. Counts toward leveling up |
+| `silence` | 5 silver from Marion, and 5 gold from Ashdown | No recommendation, and Thorne Hall is closed to him. Ashdown remembers him kindly. Doesn't count |
 | `lost` | Nothing | Doesn't count |
 
-**What the open doors give him:** a free bed at Thorne Hall, and the white thorn badge to wear. At Harwick Castle, the Viscount or Lord Penn will see him without a summons. That's the real reward, and later quests with the nobility can hang on it.
+**Sir Gervase's recommendation:** his signature goes on the Insignia, next to any others the player has.
+- If nobody has spoken for him to House Gault yet, it counts as the signature that the rank of **Vouched** asks for. He still has to finish the 40 jobs.
+- If Steward Garside or Steward Kemp has already spoken for him, it's added as another name. It replaces nobody.
+
+**What Thorne Hall gives him:** his own room at Thorne Hall, and the white thorn badge to wear. Training in the yard (shorter than the usual 4 hours) and paid half-day work come later, when Thorne Hall is built as its own piece. The recommendation and the Hall are the real reward, and later quests with the nobility can use them.
+
+**Harwick Castle stays shut to him afterward.** He's let in once, with Sir Gervase, to swear to what he saw.
 
 **Why these amounts:** House Reyner owes money to half of Harwick, so a gold crown is a real gesture. The bribe pays four times as much as the truth, because it has to be tempting.
 
@@ -401,6 +408,7 @@ For scale, a laborer earns about 1 silver a day, and a soldier about 6 silver a 
 - **People:** Tove Moberg, Liv, Arne and Hew Sayer are new. All the names are free in the RESERVED list. Elinor, Gervase, Bennet, Ashdown, Reyner and Hollis were named already, but had no faces until now.
 - **Enemy:** the leucrotta is built: 67 HP, AC 14, +6 to hit, 1d8+4 piercing, one attack a turn. Three times in ten it kicks instead (1d6+4 bludgeoning), and a hit leaves the target Off-Balance. Bennet has 20 HP, or 10 if he was hurt. The fight is `fight_low_post` in `combat.txt`, and it reads the quest's own flags. To test it: Dev Hub, Test a Combat Fight, The Low Post.
 - **Items:** none.
+- **Insignia:** the game remembers only one name for each authority (`hall_gault_vouched_by`), and the service record doesn't show it. It needs to hold several, and list them. The stewards at Harwick and Hartwell also stop offering once anyone has spoken for him, so check that their lines still make sense.
 - **Pictures:** `iron_gap_low_post` (day and night, from the same view), `thorne_hall` (inside), and `harwick_castle_hall` (inside). Everything else exists.
 
 ## Size

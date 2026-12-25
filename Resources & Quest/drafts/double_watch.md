@@ -34,7 +34,7 @@ Play this from the Story Boards server: `/draft#file=drafts/double_watch.md`. It
 | `dw_toby_told` | Who he told why Toby ran: `edith`, `rafe` or `nobody` |
 | `sky` | `clear`, `grey`, `rain`, `fog` or `snow` |
 
-**In the game:** this starts at level 3, seven days or more after *The Uncut Coat*, on any visit to the Reeve's Hall while it's open, once the player has met Marion. It never expires.
+**In the game:** this starts at level 3, seven days or more after *The Uncut Coat*, on any visit to the Reeve's Hall while it's open, once the player has met Marion. He also needs a Contractor's Insignia registered with House Gault, or the quest doesn't show up at all. It never expires.
 
 **How the game tells `pryce`:** `talked` is `adc_uc_roster_pages`, `fought` is `adc_uc_fought_pryce`, `disguise` is `adc_uc_met_pryce` with neither of those, and `unseen` is none of the three.
 
@@ -3091,12 +3091,32 @@ He blows out his mustache. "If I take this to Dunmow, the Countess has to throw 
 # dw_oath_end
 He digs around in his pockets, and then in a pot on the shelf, and he comes back with a gold crown. You have a feeling that it's the only one he's got in the room.
 
-"Take it," he says. "And if you need me, come up here and ask for me. Penn will let you in. I'll tell him to."
+"Take it," he says. "And go home and sleep! You look terrible."
 
 ? dw_pine: "I'll send somebody for those belts," he says, more quietly. "They should go home."
 ? dw_pryce_help: He points at Pryce on the way out. "You! Can you still drill men? Then go see Lord Penn. I need a sergeant who knows what he did wrong."
 
-*(+1 gold crown. Harwick Castle and Thorne Hall are open to him from now on.)*
+*(+1 gold crown.)*
+
+=== Walk out with Sir Gervase...
+-> dw_sign
+
+# dw_sign
+[b]◈ HARWICK CASTLE[/b]
+
+Sir Gervase stops when you're through the gate. "I'd like to give you more than a badge," he says.
+
+You take out your Insignia and hold it out to him. "You could sign this," you say.
+
+He presses his ring against the metal, and it gives a clear, soft chime. "There," he says. "House Thorne speaks for you."
+
+? not dw_bennet_dead: "That's worth more to me than the gold," you say. "Don't tell the Viscount."
+
+? dw_bennet_dead: "Thank you," you say. "I won't make you sorry for it."
+
+He gives you the Insignia back. "And there's a room for you at the Hall," he says. "Come whenever you like."
+
+*(Sir Gervase's recommendation goes on his Insignia. He has a room at Thorne Hall from now on.)*
 
 === Go home to Addercombe...
 -> dw_home
@@ -3207,7 +3227,7 @@ He takes one of the coats off the pile, and starts to check the seams. "All righ
 
 [b]The Old Stirrup.[/b] @{dw_bennet_dead Somebody has left a full mug at the end of the bar, and nobody sits there.|Bennet is showing two of the village lads how to watch a man's eyes in a fight. When he sees you, he makes room on the bench.}
 
-[b]Thorne Hall.[/b] There's a bed made up for you at the end of the hall. @{dw_bennet_dead Elinor is out in the yard by herself, hitting a post with a practice blade.|Elinor wants to hear about the fight again, from the beginning.} @{dw_names_said A man on a ladder is cutting names into the stone over the door, and he's got as far as Peter Lowe.|A man on a ladder is cutting a name into the stone over the door. It's Toby Barker's.}
+[b]Thorne Hall.[/b] There's a small room made up for you, with an extra blanket on the bed. @{dw_bennet_dead Elinor is out in the yard by herself, hitting a post with a practice blade.|Elinor wants to hear about the fight again, from the beginning.} @{dw_names_said A man on a ladder is cutting names into the stone over the door, and he's got as far as Peter Lowe.|A man on a ladder is cutting a name into the stone over the door. It's Toby Barker's.}
 
 [b]Carrowmark.[/b] Four men are standing on the low post in the daylight, two in crimson and two in blue. The bridge is down behind them.
 ? dw_pine: The Viscount's men fetched the nine belts from the pass and sent them back to the families.
