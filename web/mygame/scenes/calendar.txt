@@ -61,9 +61,9 @@
     *set sail_dice_bankroll sail_dice_bankroll_max
     *set bow_dice_bankroll bow_dice_bankroll_max
     *set press_dice_bankroll press_dice_bankroll_max
-    *comment A stabled horse costs by the day (horse_upkeep below): only while the player is off the overworld in a settlement, never on the road (it grazes) and never while escorting a caravan. The tick
+    *comment A stabled horse costs by the day (horse_upkeep below): only while the player is off the overworld in a settlement, never on the road (it grazes), never while escorting a caravan, and never behind the levy wagon in Double Watch (adc_dw_stage 2 and 3). The tick
     *comment sits here because every place the player spends a night already calls advance_time, so no town, inn or rest needs to know about the horse.
-    *if ((has_horse) and ((not(ow_on)) and (not(rj_escort_road))))
+    *if ((has_horse) and (((not(ow_on)) and (not(rj_escort_road))) and ((adc_dw_stage < 2) or (adc_dw_stage > 3))))
       *gosub horse_upkeep
     *comment A horse left on a tile, the mounts in the roster, and the camp stash, have their nights alone (horse_away_nights below).
     *if (((horse_at != "") or (camp_tile != "")) or (mount_roster != ""))

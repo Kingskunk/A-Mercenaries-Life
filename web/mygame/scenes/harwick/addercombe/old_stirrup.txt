@@ -35,6 +35,9 @@
 [b]◈ THE OLD STIRRUP[/b]
 *line_break
 *gosub adc_os_layers
+*comment Double Watch (double_watch.txt adc_dw_stirrup_after): one line, three days after it ended.
+*if (((adc_dw_stage = 4) and (not(adc_dw_after_stirrup))) and ((campaign_day >= (adc_dw_done_day + 3)) and (not(os_state = "night"))))
+  *gosub_scene harwick/addercombe/double_watch adc_dw_stirrup_after
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The clay pitcher on the sideboard holds fresh water.
 *set wait_ok_page page_id
@@ -351,7 +354,11 @@ You pour cold water from the clay jug into the basin and scrub the dust off your
 
       "Night and day," Mabel says, wiping a ring off the plank. "Half the year it's apples, bees, and Dennholt limestone wagons rolling past the bend. Then Viscount Reyner calls the muster out of Harwick, and the whole yard fills with recruits waiting to be counted and fitted out. My benches pack tight, my hayloft fills up, and the cottages feed half the road."
 
-      *if (adc_uc_ending = "exposed_all")
+      *if (adc_dw_bennet_dead)
+        Her face sobers for a beat. "Worse is who doesn't walk back down the hill. Toby Barker went up on one rotation, and Bennet Cole went up on the next. They grew up on the same lane. Folks remember that when the horn blows."
+      *elseif (adc_dw_toby_told = "edith")
+        Her face sobers for a beat. "Worse is who doesn't walk back down the hill. Young Toby Barker went up to Carrowmark and ran to the gate to warn them all, and they hanged him for it. The whole street knows now. Edith made sure of it. Folks will remember that when the horn blows."
+      *elseif (adc_uc_ending = "exposed_all")
         Her face sobers for a beat. "Worse is who doesn't walk back down the hill. Young Toby Barker went up on the last rotation, got pulled into Carrowmark's garrison, and you know as well as I do how that ended. The whole street knows now. Folks will remember it when the horn blows."
       *else
         Her face sobers for a beat. "Worse is who doesn't walk back down the hill. Young Toby Barker went up on the last rotation, got pulled into Carrowmark's garrison, and all his mother down the street ever got back was his belt-knife and a three-line note. Folks remember that when the horn blows."

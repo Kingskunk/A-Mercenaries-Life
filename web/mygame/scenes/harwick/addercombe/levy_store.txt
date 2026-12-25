@@ -36,9 +36,11 @@
 *comment The Uncut Coat: an offer put off earlier (still open this time of day, or gone), then one remark from Rafe on a later day.
 *if (((adc_uc_offered) and (adc_uc_stage = 0)) and (not(adc_uc_finished)))
   *goto_scene harwick/addercombe/uncut_coat adc_uc_revisit
-*if (((adc_uc_finished) and (not(adc_uc_rafe_after))) and ((campaign_day > adc_uc_done_day) and (not(adc_uc_ending = "missed"))))
+*if (((adc_uc_finished) and (not(adc_uc_rafe_after))) and (((campaign_day > adc_uc_done_day) and (adc_dw_stage = 0)) and (not(adc_uc_ending = "missed"))))
   *set adc_uc_rafe_after true
   *gosub_scene harwick/addercombe/uncut_coat adc_uc_rafe_remark
+*if (((adc_dw_stage = 4) and (not(adc_dw_after_store))) and (campaign_day >= (adc_dw_done_day + 3)))
+  *gosub_scene harwick/addercombe/double_watch adc_dw_store_after
 *goto adc_lv_menu
 
 *label adc_lv_menu

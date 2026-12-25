@@ -1,16 +1,14 @@
 *comment ====================================================================================
-*comment DOUBLE WATCH (Addercombe, Level 3+): the start and, later, the end of the quest. The three nights go in forts/carrowmark_watch.txt.
+*comment DOUBLE WATCH (Addercombe, Level 3+): the start and the end of the quest. The road up, the three nights and Lord Ashdown's offer are in forts/carrowmark_watch.txt.
 *comment Outline: Resources & Quest/quests/double_watch.md; draft Resources & Quest/drafts/double_watch.md; board Resources & Quest/boards/double_watch.json.
-*comment Built so far: piece 1, from Lord Ashdown's letter to the yard at Thorne Hall. NOT WIRED LIVE: only dev_hub.txt dev_start_double_watch reaches it.
+*comment Live hooks:
+*comment   - reeves_hall.txt adc_rh_front, before its title: adc_dw_hook at Level 3+, seven days after The Uncut Coat ended "quiet_roster" or "exposed_all", with an Insignia registered with House Gault.
+*comment   - reeves_hall.txt talk menu: "That wagon to Carrowmark" (adc_dw_ask_again) after he said not this time.
+*comment   - addercombe.txt adc_menu: the wagon in the muster yard, before nine in the morning, from adc_dw_wagon_day on (forts/carrowmark_watch.txt adc_dw_wagon).
+*comment   - three days after the end, one line each: reeves_hall.txt, levy_store.txt, old_stirrup.txt, forts/carrowmark.txt and forts/dennholt/dennholt.txt (the adc_dw_..._after labels below).
+*comment   - calendar.txt advance_time: no stabling is charged while adc_dw_stage is 2 or 3. character_progression.txt: count_finished_adc_double_watch.
 *comment
-*comment Hooks to add when the whole quest is built:
-*comment   - reeves_hall.txt adc_rh_front, before its title: *goto_scene to adc_dw_hook when character_level >= 3, met_marion, adc_uc_ending is "quiet_roster" or "exposed_all",
-*comment     campaign_day >= adc_uc_done_day + 7, adc_dw_stage = 0, not(adc_dw_declined), weather_severity < 3, and window.Insignia.canTake(stats, "gault").
-*comment   - reeves_hall.txt talk menu: "That wagon to Carrowmark" to adc_dw_ask_again while adc_dw_declined and adc_dw_stage = 0 (the Talk option must stay open for it).
-*comment   - addercombe.txt adc_menu: the wagon in the muster yard, in the morning, while adc_dw_stage = 1 and campaign_day >= adc_dw_wagon_day.
-*comment   - character_progression.txt: count_finished_adc_double_watch. QUESTS.md: take "not live yet" out of its row. rp-knowledge/western_vale.js: what the locals know.
-*comment
-*comment adc_dw_stage: 1 from saying yes until the wagon leaves.
+*comment adc_dw_stage: 1 from saying yes until the wagon leaves, 2 up at the castle, 3 on the way home, 4 over.
 *comment ====================================================================================
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -222,6 +220,8 @@ He must be quick. It isn't long before Elinor Thorne comes in, out of breath, wi
 *label adc_dw_yes
 *if (adc_dw_stage = 0)
   *set adc_dw_stage 1
+*comment He has heard all about Bennet by now, so Marion's bracer topic (reeves_hall.txt) is used up.
+*set adc_rh_asked_son true
 *set wait_lock_reason "Elinor is taking you up to see her father."
 *set minutes_to_pass 15
 *set time_advance_call_id "adc_dw_yes"
@@ -570,6 +570,657 @@ She stays there at the top of the hill as you start back down to the village. "I
 *page_break Walk back down to Addercombe…
 *goto_scene harwick/addercombe/addercombe adc_return
 
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment COMING HOME: Marion and Bennet, or Marion alone
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_dw_home_stop
+*gosub adc_dw_home_place "addercombe"
+*gosub_scene forts/carrowmark_watch adc_dw_clock 15 0 1 false
+*gosub_scene forts/carrowmark_watch adc_dw_bed 480 true false
+*gosub_scene forts/carrowmark_watch adc_dw_fed 180
+*gosub_scene forts/carrowmark_watch adc_dw_alive
+[b]◈ ADDERCOMBE[/b]
+*line_break
+Marion Cole must have heard the wheels. She's out of the door of the hall before the wagon has stopped, and she walks up to Bennet quite slowly, and puts her arms around him, and doesn't let go.
+
+*if (adc_dw_bennet_hurt)
+  "Ow," says Bennet. "Mother. Ribs."
+
+She looks at you over his shoulder. She can't talk yet, so she nods.
+
+Bennet stays here, to tell her and Sir Gervase what's coming. You're only stopping for long enough to water the horses. There's a basket of bread and apples on the wagon when you leave, and nobody will say who put it there.
+
+*page_break Go on to Dennholt…
+*goto_scene forts/carrowmark_watch adc_dw_dennholt
+
+*label adc_dw_home_dead
+*gosub adc_dw_home_place "generic_village_gathering_hall"
+*gosub_scene forts/carrowmark_watch adc_dw_clock 15 0 1 false
+*gosub_scene forts/carrowmark_watch adc_dw_bed 480 true false
+*gosub_scene forts/carrowmark_watch adc_dw_fed 180
+*gosub_scene forts/carrowmark_watch adc_dw_alive
+[b]◈ THE REEVE'S HALL[/b]
+*line_break
+Marion Cole gets up when she sees you. Then she looks past you at the door, and she waits for it to open again.
+
+"Marion," you say. "Bennet's dead."
+
+She goes on looking at the door for a little while.
+
+"Was he by himself?" she asks.
+
+*choice
+  *if (not(adc_dw_ran))
+    # "No. I had hold of his hand."
+      *goto adc_dw_dead_with
+  *if (not(adc_dw_ran))
+    # "No. He died saving a little girl, and he asked if she was all right."
+      *goto adc_dw_dead_girl
+  *if (adc_dw_ran)
+    # "Yes. I ran, and he didn't."
+      *goto adc_dw_dead_ran
+  *if (adc_dw_ran)
+    # "It was dark. I lost him in the fog."
+      *goto adc_dw_dead_lie
+
+*label adc_dw_dead_with
+"No," you say. "I had hold of his hand."
+
+"Good," she says. "That's good. He never liked being by himself." She presses the back of her hand against her mouth.
+
+*goto adc_dw_dead_bracer
+
+*label adc_dw_dead_girl
+"No," you say. "I was there. There was a little girl out on the road, and he stood in front of her. She got away without a scratch. He asked me if she was all right, and I told him yes."
+
+"Of course he did," Marion says. She starts to laugh, and it goes wrong halfway. "Of course he asked."
+
+*goto adc_dw_dead_bracer
+
+*label adc_dw_dead_ran
+"Yes," you say. "There was one place inside, and I took it. I ran, and he didn't."
+
+It's a long time before she moves. "Thank you for telling me the truth," Marion says. She doesn't say anything kinder than that, and you don't expect her to.
+
+*goto adc_dw_dead_bracer
+
+*label adc_dw_dead_lie
+"It was dark," you say. "I lost him in the fog."
+
+"Lost," says Marion. She's read that exact word before, in the letter they sent Toby's mother. She stares at you for a long moment, clearly not believing a word of it, then turns away.
+
+*goto adc_dw_dead_bracer
+
+*label adc_dw_dead_bracer
+There's an old leather bracer on the windowsill, too small for a grown man. She picks it up, and sits down behind her desk with it in her lap.
+
+"He outgrew it," she says. "I should have given it to somebody."
+
+You stay until she tells you to go. It isn't long. "Sir Gervase has to be told," she says, "and I'd like to do it myself. He sent him." She's already looking for her shawl.
+
+*if (adc_dw_ending = "fair_watch")
+  Tove and Liv are waiting outside with the horses. Marion stops in front of them on her way past. She takes a loaf and two apples out of her basket, and puts them in Liv's lap.
+
+*choice
+  *if (adc_dw_ending = "fair_watch")
+    # Go on to Dennholt with Tove and Liv.
+      *goto_scene forts/carrowmark_watch adc_dw_dennholt
+  *if (adc_dw_ending = "sent_back")
+    # Go back to Harwick, and swear to it.
+      *goto adc_dw_castle
+  *if (adc_dw_ending = "silence")
+    # Go back to Harwick, and swear to it.
+      *goto adc_dw_swear
+  *if (adc_dw_ending = "lost")
+    # Let her go.
+      *goto adc_dw_lost_ran
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE OATH (Harwick Castle), and Sir Gervase's name on the Insignia
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_dw_castle
+*set met_reyner true
+*set met_gervase_thorne true
+*set current_district "harwick"
+*set ow_pos "hk"
+*set scenery_subplace "harwick_castle_hall"
+*comment Straight from Carrowmark, Bennet has to go home and bring Sir Gervase back: a day longer.
+*if ((adc_dw_ending = "sent_back") and (not(adc_dw_bennet_dead)))
+  *gosub_scene forts/carrowmark_watch adc_dw_clock 14 0 2 false
+*else
+  *gosub_scene forts/carrowmark_watch adc_dw_clock 14 0 1 false
+*gosub_scene forts/carrowmark_watch adc_dw_bed 420 true false
+*gosub_scene forts/carrowmark_watch adc_dw_fed 90
+*gosub_scene forts/carrowmark_watch adc_dw_alive
+[b]◈ HARWICK CASTLE[/b]
+*line_break
+Sir Gervase Thorne is waiting for you in front of the castle gate, very straight, in armor that must be older than his daughter.
+
+*if (adc_dw_letter)
+  "You wore it well," he says, and he nods at the white thorn.
+
+*if (not(adc_dw_letter))
+  "I was wrong about you," he says. "I'm going to say so in there too." He takes a cloth badge out of his glove, a white thorn branch on black. "I'd be glad if you'd wear this. You don't have to."
+
+  You pin it on. He watches you do it, to make sure that it's straight.
+
+*if (adc_dw_bennet_dead)
+  He has to clear his throat before he can go on. "House Thorne had six levy men left," he says. "Toby and Bennet make two gone. Now there are four."
+
+"This man's with me, Sergeant," he tells the guard at the gate, and the grate goes up.
+
+It's a big, bare hall. Half of the chairs don't match. Viscount Reyner is on his feet in the middle of it, a wide man with a thick neck and a heavy grey mustache, eating a chicken leg. "So you're the one!" he shouts. "Sit down if you want to. I listen better standing up. Go on, then! From the start!"
+
+*goto adc_dw_oath
+
+*label adc_dw_oath
+So you tell him. There were fifteen of Harwick's men and four of the castle's on the first night. It was the same fifteen on the second night, and on the third. The castle's men did one night, and had the next three off.
+
+*if (adc_dw_proof)
+  You unfold the page. He slaps it down next to the book that Lord Ashdown sent him, and looks from one to the other. "There's a mark next to every name on yours," he says. "On his, it's all in one man's writing! I can't believe I didn't see that!"
+
+*if (not(adc_dw_proof))
+  "Can you prove it?" he asks. "I believe you. I'm just asking."
+
+  "I stood there and counted them," you say. "I'll swear to it on anything you like. And I don't answer to Lord Ashdown, so he can't have me flogged for it."
+
+*if (adc_dw_pryce_help)
+  "I wrote the real one, my lord," Pryce says. He's standing as if he expects to be hit. "I wrote the other one, too. I was told to."
+
+*if (adc_dw_pine)
+  Then you tell him about the nine belts. He puts the chicken leg down.
+
+*if (not(adc_dw_pine))
+  Then you tell him about the nine men. He puts the chicken leg down.
+
+*if (adc_dw_wall_heard)
+  You tell him what you all heard from the low post, in Lord Ashdown's own voice, and who shouted back. "Every man in that castle knows what it meant," you say. "Ask any one of them."
+
+*if (not(adc_dw_wall_heard))
+  You tell him what you heard from the low post, in Lord Ashdown's own voice, and what Toby Barker was begging for when he said it.
+
+*if (adc_uc_ending = "quiet_roster")
+  "And after that, they hanged him," you say. "His family still thinks he was killed on watch. I'd like them to hear it from somebody who knew him, my lord, and not from the whole market."
+
+  Sir Gervase has turned to look at you. "Hanged," he repeats. "I sat with his mother." It's a long time before he speaks again. "Nobody will hear it from me."
+
+*if (adc_uc_ending = "exposed_all")
+  "He went to the gate first," Sir Gervase says slowly. "I've been ashamed of that boy. I've been walking around [i]ashamed[/i] of him."
+
+*if (adc_dw_ending = "sent_back")
+  You finish with the wagon, and with Liv looking out of the back of it. The Viscount's big red face goes redder. "I can't get them back," he mutters. "By the gods, I wish I could."
+
+*if ((adc_dw_ending = "sent_back") and (not(adc_dw_beast_named)))
+  "And that thing!" he adds. "There's one of those painted on a wall downstairs. A leucrotta. I used to have bad dreams about it."
+
+*if (adc_dw_ending = "fair_watch")
+  You leave out one thing, because Lady Hollis asked you to.
+
+"He's written to me again," Viscount Reyner tells you. He finds the letter under a plate. "It's half as long as the last one. Admits whatever you tell me about the watches is true." He throws it down on the table. "One night in two! That's the most my men will ever stand, from now on. They'll have their own sergeant, and that gate opens for anybody who's outside it. If he refuses, he can guard his pass with his [i]cook![/i]"
+
+"And Lord Ashdown?" you ask.
+
+He blows out his mustache. "If I take this to Dunmow, the Countess has to throw him out. And there's nobody else who can hold that castle. Karr would be down here among my sheep inside a year." He isn't shouting now. "So he stays. And every man he's got knows what he did."
+
+*choice
+  # "That's not enough."
+    *goto adc_dw_oath_more
+  # "The men get their sleep. That's what I came for."
+    *goto adc_dw_oath_sleep
+
+*label adc_dw_oath_more
+"That's not enough," you say.
+
+"No," says the Viscount. "It isn't. But it's what I can get today, and if I ask for more, I could lose all of it." He looks you up and down. "I've been waiting ten years for somebody to come back from one of those castles and say it to my face. Don't think I'm done with this."
+
+*goto adc_dw_oath_end
+
+*label adc_dw_oath_sleep
+"The men get their sleep," you say. "That's what I came for."
+
+"Then you're easier to please than I am!" says the Viscount. "I've been waiting ten years for somebody to come back from one of those castles and say it to my face."
+
+*goto adc_dw_oath_end
+
+*label adc_dw_oath_end
+*if (not(adc_dw_crown_paid))
+  *set adc_dw_crown_paid true
+  *set currency_add_amount 100
+  *gosub_scene economy currency_add
+He digs around in his pockets, and then in a pot on the shelf, and he comes back with a gold crown. You have a feeling that it's the only one he's got in the room.
+
+"Take it," he says. "And go home and sleep! You look terrible."
+
+*if (adc_dw_pine)
+  "I'll send somebody for those belts," he says, more quietly. "They should go home."
+
+*if (adc_dw_pryce_help)
+  He points at Pryce on the way out. "You! Can you still drill men? Then go see Lord Penn. I need a sergeant who knows what he did wrong."
+
+[b][💰 Reward: 1 Gold Crown][/b]
+*page_break Walk out with Sir Gervase…
+*goto adc_dw_sign
+
+*label adc_dw_sign
+*set scenery_subplace "hartwell_keep"
+*comment His name goes beside whoever else has spoken (hall_gault_vouched_by stays theirs). Vouched still needs the 40 jobs.
+*set hall_gault_vouched true
+*set hall_gault_vouched_thorne true
+*set adc_dw_halls_open true
+*script if (window.Insignia) window.Insignia.refresh(stats);
+[b]◈ HARWICK CASTLE[/b]
+*line_break
+Sir Gervase stops when you're through the gate. "I'd like to give you more than a badge," he says.
+
+You take out your Insignia and hold it out to him. "You could sign this," you say.
+
+He presses his ring against the metal, and it gives a clear, soft chime. "There," he says. "House Thorne speaks for you."
+
+*if (not(adc_dw_bennet_dead))
+  "That's worth more to me than the gold," you say. "Don't tell the Viscount."
+
+*if (adc_dw_bennet_dead)
+  "Thank you," you say. "I won't make you sorry for it."
+
+He gives you the Insignia back. "And there's a room for you at the Hall," he says. "Come whenever you like."
+
+*if ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned"))
+  [b][🏷️ House Gault: Sir Gervase Thorne has spoken for you. Rank: $!{hall_insignia_rank_gault}][/b]
+*else
+  [b][🏷️ House Gault: Sir Gervase Thorne has spoken for you toward Vouched][/b]
+*page_break Go home to Addercombe…
+*goto adc_dw_home
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE REEVE, RAFE, AND WHO HEARS ABOUT TOBY
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_dw_home
+*gosub adc_dw_home_place "generic_village_gathering_hall"
+*gosub_scene forts/carrowmark_watch adc_dw_clock 17 0 0 false
+*gosub_scene forts/carrowmark_watch adc_dw_alive
+*if (not(adc_dw_silver_paid))
+  *set adc_dw_silver_paid true
+  *set currency_add_amount 50
+  *gosub_scene economy currency_add
+[b]◈ THE REEVE'S HALL[/b]
+*line_break
+*if (adc_dw_bennet_dead)
+  Marion has got the village chest open on the table. The bracer is beside it. She counts out five silver marks, and pushes them over to you.
+
+  "You don't have to pay me for this," you say.
+
+  "I said I would." She closes the lid. "One night in two, and their own sergeant. I've got to send more boys up there, and I'll be able to look at their mothers. That's worth five silver, ${name}. Take it."
+
+*if (not(adc_dw_bennet_dead))
+  Marion has got the village chest open on the table. She counts out five silver marks, and closes your hand around them, and then she holds on to it with both of hers. "One night in two," she says. "And their own sergeant. And he's at home in his own bed, and he's snoring."
+
+  "He snores on watch, too," you say. "I didn't have the heart to tell him."
+
+  She laughs until she has to sit down.
+
+*if (adc_dw_ending = "sent_back")
+  Then you tell her about Liv. You'd rather she heard it from you. "Eight," she says quietly. She takes a clean sheet of paper and writes down their names so they won't be forgotten.
+
+Rafe Sutton has been leaning in the doorway the whole time. "Walk with me," he says.
+
+[b][💰 Reward: 5 Silver Marks][/b]
+*page_break Go out with Rafe…
+*goto adc_dw_rafe_end
+
+*label adc_dw_rafe_end
+*set scenery_subplace "generic_trade_shop"
+[b]◈ THE OLD LEVY STORE[/b]
+*line_break
+He shuts the door behind you, and he sits down on a pile of folded coats. "Well?" he says. "Why did he run?"
+
+*if ((not(adc_dw_bennet_dead)) and ((adc_uc_ending = "exposed_all") or (adc_dw_bennet_knows)))
+  "Bennet won't tell me. He says I should hear it from you."
+
+*if (((not(adc_dw_bennet_dead)) and (adc_uc_ending = "quiet_roster")) and (not(adc_dw_bennet_knows)))
+  "Bennet's telling everybody some beast got him outside the gate. He doesn't know about the rope, does he? So I've been nodding, and holding my tongue."
+
+You've got the answer. You think about Edith Barker, in her cottage on the lower lane.
+
+*if (adc_uc_ending = "quiet_roster")
+  She still thinks he died on watch. Explaining why he ran means breaking the rest of it to her too.
+
+*if (adc_uc_ending = "exposed_all")
+  She knows that they hanged him. She thinks it was because he walked off and left his friends.
+
+*choice
+  # Give Rafe the whole story, and go with him to see Edith.
+    *goto adc_dw_toby_edith
+  # Give Rafe the truth, and ask him to leave it there.
+    *goto adc_dw_toby_rafe
+  # "I never found out."
+    *goto adc_dw_toby_nobody
+
+*label adc_dw_toby_edith
+*set adc_dw_toby_told "edith"
+You tell him about the gate, and the thing in the fog, and who gave the order. He listens to it with his eyes shut.
+
+"He went for help," Rafe says. "He did what I'd have told him to do." He gets up, and it takes him two tries, because of the knee. "She's got to know. Come on."
+
+Edith Barker is small and grey, and she makes you both sit down before she'll listen to anything.
+
+*if (adc_uc_ending = "quiet_roster")
+  Rafe tells her about the rope. He does it quickly, holding her hand. When she's steady enough to listen again, you tell her the rest.
+
+*if (adc_uc_ending = "exposed_all")
+  She holds on to the edge of the table while you tell her.
+
+"He didn't leave them?" she says. "He saw it, and he ran to tell them?"
+
+"He ran to the gate and shouted for the sergeant," you say. "He stood there and shouted until he ran out of time. He was the only one in the whole place who did the right thing."
+
+She cries for a long time. But she makes you tell it again, and the second time she sits up straight to hear it.
+
+*goto adc_dw_ends_good
+
+*label adc_dw_toby_rafe
+*set adc_dw_toby_told "rafe"
+You tell him about the gate, and the thing in the fog, and who gave the order. He listens to it with his eyes shut.
+
+"He went for help," Rafe says. "He did what I'd have told him to do." He wipes his nose on his wrist. "I [i]knew[/i] there was something."
+
+"I'd leave it there," you say. "I don't think it'd do Edith any good."
+
+*if (adc_uc_ending = "quiet_roster")
+  "She'd have to hear about the rope," he says. "No. Let her keep thinking he died on watch." He looks around at his racks of old coats. "I'm glad I know."
+
+*if (adc_uc_ending = "exposed_all")
+  He isn't happy about it. "I'll have to look at her every market day," he says. "But all right. If you say so."
+
+*if ((not(adc_dw_bennet_dead)) and ((adc_uc_ending = "exposed_all") or (adc_dw_bennet_knows)))
+  "Bennet won't lie to her," you warn him.
+
+  "Then let's hope she doesn't ask him," says Rafe.
+
+*goto adc_dw_ends_good
+
+*label adc_dw_toby_nobody
+*set adc_dw_toby_told "nobody"
+"I never found out," you say.
+
+He looks at you with his head on one side. He's bought a lot of old coats from a lot of soldiers, and he's been lied to by most of them.
+
+*if ((adc_uc_ending = "quiet_roster") or (not(adc_dw_bennet_dead)))
+  "Is it that bad?" he asks.
+
+*if ((adc_uc_ending = "exposed_all") and (adc_dw_bennet_dead))
+  "No," he says. "I don't suppose anybody up there would talk about it."
+
+"Leave it, Rafe," you say.
+
+He takes one of the coats off the pile, and starts to check the seams. "All right," he says after a while. "If you ever do find out, you know where I am."
+
+*goto adc_dw_ends_good
+
+*label adc_dw_ends_good
+*if (adc_dw_ending = "fair_watch")
+  *gosub_scene dice_engine heroic_award "adc_double_watch"
+*goto adc_dw_close
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE TRADE: swearing to a lie
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_dw_swear
+*set met_reyner true
+*set met_gervase_thorne true
+*set adc_dw_stage 3
+*set current_district "harwick"
+*set ow_pos "hk"
+*set scenery_subplace "harwick_castle_hall"
+*gosub_scene forts/carrowmark_watch adc_dw_clock 14 0 1 false
+*gosub_scene forts/carrowmark_watch adc_dw_bed 420 true false
+*gosub_scene forts/carrowmark_watch adc_dw_fed 90
+*gosub_scene forts/carrowmark_watch adc_dw_alive
+[b]◈ HARWICK CASTLE[/b]
+*line_break
+Lord Ashdown's letter gets you through the gate. Sir Gervase is already there, very straight, in armor that must be older than his daughter.
+
+*if (adc_dw_bennet_dead)
+  He takes hold of your shoulder for a moment. He's come here from Marion's.
+
+It's a big, bare hall, and half of the chairs don't match. Viscount Reyner is on his feet in the middle of it, a wide man with a thick neck and a heavy grey mustache. He's put the two sets of numbers side by side on the table.
+
+"Well?" he shouts. "Three nights! What did you see?"
+
+You've had two days on the wagon to practice it. "The watches were shared evenly, my lord," you say. "Everybody took his turn."
+
+It gets very quiet. The Viscount looks at Sir Gervase, and Sir Gervase looks at the floor.
+
+"You'd swear to that?" says Viscount Reyner. He isn't shouting now.
+
+"I swear to it."
+
+"And there's nothing else you want to tell me?"
+
+*choice
+  # "Only that there was a beast in the pass, and it's dead."
+    *goto adc_dw_swear_beast
+  # "No, my lord. Nothing."
+    *goto adc_dw_swear_nothing
+
+*label adc_dw_swear_beast
+"Only that there was a beast in the pass," you say, "and it's dead. Nobody's going to be shot out there in the dark anymore."
+
+"That's something," he says. It doesn't seem to make him any happier.
+
+*goto adc_dw_swear_end
+
+*label adc_dw_swear_nothing
+"No, my lord," you say. "Nothing."
+
+He waits a bit longer, in case you change your mind. It feels like a long time.
+
+*goto adc_dw_swear_end
+
+*label adc_dw_swear_end
+"Ten years," the Viscount says. "I've known for ten years they were working my men to death up there, and I've never been able to prove it." He pushes the two sets of numbers together, and puts them in a drawer. "Well. Looks like I owe Lord Ashdown an apology. I'm going to hate writing that."
+
+Sir Gervase walks out with you as far as the gate. "I put my name behind that book," he says. "I thought Marion had never lied to me in her life." He gets up on his horse and rides off without you.
+
+*page_break Go back to Addercombe…
+*goto adc_dw_silence_home
+
+*label adc_dw_silence_home
+*gosub adc_dw_home_place "generic_village_gathering_hall"
+*gosub_scene forts/carrowmark_watch adc_dw_clock 17 0 0 false
+*gosub_scene forts/carrowmark_watch adc_dw_alive
+*if (not(adc_dw_silver_paid))
+  *set adc_dw_silver_paid true
+  *set currency_add_amount 50
+  *gosub_scene economy currency_add
+[b]◈ THE REEVE'S HALL[/b]
+*line_break
+Marion has a clean sheet of paper in front of her. "I have to write down what you swore to," she says. "For the village."
+
+"The watches were shared evenly."
+
+She doesn't pick up the pen. She read Pryce's numbers before anybody else did. She put them in that chest herself, and she carried them up the hill. She could tell you how many nights Toby Barker stood.
+
+"Evenly," she repeats. She writes it down, and she blots it. Then she counts out five silver marks, and slides them across the table without touching your hand. "I said I'd pay you."
+
+*if (adc_dw_bennet_dead)
+  The old bracer is lying next to the inkpot. You don't look at it for long.
+
+*if (not(adc_dw_bennet_dead))
+  "Bennet's home," she adds. "He's hardly said a word. I thought you might know why." She lets you leave without answering.
+
+*if (adc_dw_letter)
+  Elinor Thorne is waiting outside, and she's got her hand out. "The badge," she says. "Please."
+
+  You unpin it and give it to her. "I told my father he could trust you." She's trying very hard not to cry, and it's making her angry.
+
+*if (not(adc_dw_letter))
+  Elinor Thorne is sitting on the wall outside. "I told my father he was wrong about you. I fought him so hard over it." She gets down, and walks away up the hill.
+
+[b][💰 Reward: 5 Silver Marks][/b]
+*goto adc_dw_close
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment LOST: he left early, or he ran
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_dw_lost_left
+*set adc_dw_stage 3
+*gosub adc_dw_home_place "generic_village_gathering_hall"
+*gosub_scene forts/carrowmark_watch adc_dw_clock 15 0 1 false
+*gosub_scene forts/carrowmark_watch adc_dw_bed 480 true false
+*gosub_scene forts/carrowmark_watch adc_dw_fed 180
+*gosub_scene forts/carrowmark_watch adc_dw_alive
+*set adc_dw_ending "lost"
+[b]◈ THE REEVE'S HALL[/b]
+*line_break
+"You're early," Marion says. Then she sees that you're on your own.
+
+*if (adc_dw_bennet_hurt)
+  "He's hurt," you tell her. "Something out there got hold of him. The healer stitched him up, and she says he'll live. But he won't leave until he's done his three nights."
+
+*if (not(adc_dw_bennet_hurt))
+  "He's all right," you tell her. "He was when I left. He wanted to do the whole three nights."
+
+She sits down slowly. "And you didn't."
+
+"No."
+
+*if ((adc_dw_day2) and (adc_dw_proof))
+  You give her the page from the watch book, and you tell her what you saw. It's two nights out of three. "One page," she says. "He said the last ones were stolen. He'll say the same about this one, and that the man who took it ran off." She puts it in the chest with the rest.
+
+*if ((adc_dw_day2) and (not(adc_dw_proof)))
+  You tell her what you saw, and it's two nights out of three. There's no page from the book, and there's nobody to swear to the rest. She listens to the end. She doesn't write any of it down, because a lord with a castle would only say that you'd run away. She'd be right to think so, too.
+
+*if (not(adc_dw_day2))
+  You tell her what you saw, and it's one night out of three. She doesn't write any of it down. "He'd say you caught him on a bad night," she says. "I would, if I were him."
+
+*goto adc_dw_close
+
+*label adc_dw_lost_ran
+Marion goes up the hill to Thorne Hall in the middle of the street, with her back very straight, and people come out of their doors to look at her.
+
+You haven't got anything to swear to. You were in the right place for the whole of it, and you ran away from the only part that mattered. By the evening, everybody in Addercombe has heard that there was one place inside the gate, and who took it. Hew Sayer told them. He wasn't angry. Somebody asked him, and he said what he knew.
+
+*goto adc_dw_close
+
+*comment Where he is now, for a page back in Addercombe.
+*label adc_dw_home_place
+*params hp_picture
+*set current_district "addercombe"
+*set ow_pos "ad"
+*set scenery_subplace hp_picture
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE CLOSE, THE LEVEL POOL AND THE AFTERMATH
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment Every ending closes here. Fixed values, so a page drawn again changes nothing.
+*label adc_dw_close
+*set adc_dw_stage 4
+*set adc_dw_finished true
+*set adc_dw_done_day campaign_day
+*gosub_scene character_progression refresh_level_up_progress
+*page_break Step back out into Addercombe…
+*goto_scene harwick/addercombe/addercombe adc_return
+
+*comment Called from character_progression.txt refresh_quests_finished. The trade and the lost ending do not count.
+*label count_finished_adc_double_watch
+*if ((adc_dw_finished) and ((adc_dw_ending = "fair_watch") or (adc_dw_ending = "sent_back")))
+  *set quests_finished (quests_finished + 1)
+*return
+
+*comment One changed line in each place, once, from three days after the end. The callers test adc_dw_stage = 4 and the day; each label sets its own flag.
+*label adc_dw_hall_after
+*set adc_dw_after_hall true
+
+*if (adc_dw_ending = "silence")
+  Marion is coldly polite to you. @{(adc_dw_bennet_dead) The old leather bracer is gone from the windowsill behind her.|She doesn't ask how you're doing anymore.}
+  *return
+*if (adc_dw_ending = "lost")
+  *if (adc_dw_bennet_dead)
+    The old bracer is in Marion's lap. She'll handle whatever village business you bring her, but she keeps her eyes on her papers the whole time.
+    *return
+  Bennet came home on the supply wagon, by himself, and he won't say much. A family came to the low post on the last night. He called out to them, and he called to the wrong one. Marion tells you that much, and no more. There's a new can of lamp oil on her desk. Bennet won't sleep without a light, and he sleeps in the daytime.
+  *return
+*if (adc_dw_bennet_dead)
+  The windowsill is empty. Marion is wearing the old bracer on her own wrist, pushed up under her sleeve, while she writes out the list for the next muster.
+*else
+  There's a second chair at Marion's desk, and Bennet's boots are under it. She steps over them without looking.
+*return
+
+*label adc_dw_store_after
+*set adc_dw_after_store true
+
+*if (adc_dw_ending = "silence")
+  Rafe is packing a crate for the next wagon to Carrowmark. He hasn't asked you why Toby ran, and you haven't told him that you know.
+  *return
+*if (adc_dw_ending = "lost")
+  Rafe is packing a crate for the next wagon to Carrowmark. He stops when you come in, and he doesn't pick up the next pair of boots until you've turned to look at something else.
+  *return
+Rafe has a new crate by the door, marked for Harwick's men at Carrowmark. It's full of dry socks.@{(adc_dw_toby_told = "edith")  Edith Barker is on a stool next to it, counting them into pairs.|}
+*return
+
+*label adc_dw_stirrup_after
+*set adc_dw_after_stirrup true
+
+*if (adc_dw_ran)
+  You sit down on the bench by the fire. One after another, the people who were on it get up and move away.
+  *return
+*if (adc_dw_bennet_dead)
+  Somebody has left a full mug on the end of the sideboard, and nobody touches it.
+  *return
+*if (adc_dw_ending = "silence")
+  Bennet Cole is at a table by himself. When he sees you, he finishes his drink, and he goes home.
+  *return
+*if (adc_dw_ending = "lost")
+  Bennet Cole is by the fire, and people are asking him what it was like up there. He tells them that it was cold.
+  *return
+Bennet Cole is showing two of the village lads how to watch a man's eyes in a fight. When he sees you, he makes room on the bench.
+*return
+
+*label adc_dw_fort_after
+*set adc_dw_after_fort true
+
+*if (adc_dw_ending = "silence")
+  Harwick's men are asleep against the barracks wall, with their boots on. They still stand three nights to the castle's one. But it's only the cold that they have to worry about now, and nobody has been hurt since.
+
+  *if (adc_dw_arne_dead)
+    The kitchen door is open. Tove is kneading bread, and Liv is writing her name in the flour. She's got the L the wrong way around.
+  *else
+    The kitchen door is open. Arne is peeling turnips by the fire, and Liv is writing her name in the flour. She's got the L the wrong way around.
+  *return
+*if (adc_dw_ending = "lost")
+  There are three new names on the list for the low post. One of the men against the barracks wall tells you that something out on the road calls to them at night. @{(adc_dw_ran) It's a young man's voice, he says, and it asks for ${name}. He doesn't know who that is.|It has a little girl's voice now, he says.}
+  *return
+Four men come in from the low post to change over, two in crimson and two in blue. The bridge is down behind them.
+
+*if (adc_dw_pine)
+  One of Harwick's men tells you that the Viscount sent for the nine belts, and that every one of them went home to somebody.
+
+*if (adc_dw_pryce_help)
+  Harwick's new sergeant used to be the castle's. The men do what Pryce tells them, and he goes out to the post every night to ask if they need anything.
+
+*if (adc_dw_ending = "sent_back")
+  The grain wagons have come back empty from Stenmark. You ask the driver about the little girl. He says that he gave her his gloves.
+*return
+
+*label adc_dw_dennholt_after
+*set adc_dw_after_dennholt true
+
+*if (adc_dw_arne_dead)
+  There's smoke coming from the cottage behind the well. Liv is on the step, with a grey blanket around her shoulders. She waves to you with both arms.
+*else
+  There's smoke coming from the cottage behind the well. Arne is mending the door, and Liv is telling him that he's doing it wrong.
+
+*if (adc_dw_asked_fingers)
+  When she sees you, she holds up three fingers.
+*return
+
 *comment ── THE WEATHER, IN FIVE WORDS ── The caller declares *temp dw_sky first; the draft's sky lines read it.
 *label adc_dw_sky_set
 *set dw_sky "grey"
@@ -626,6 +1277,7 @@ She stays there at the top of the hill as you start back down to the village. "I
 *set adc_dw_arne_dead false
 *set adc_dw_wall_heard false
 *set adc_dw_ran false
+*set adc_dw_was_hurt false
 *set adc_dw_bennet_dead false
 *set adc_dw_wagon_failed false
 *set adc_dw_left_family false
@@ -633,6 +1285,15 @@ She stays there at the top of the hill as you start back down to the village. "I
 *set adc_dw_halls_open false
 *set adc_dw_crown_paid false
 *set adc_dw_silver_paid false
+*set adc_dw_after_hall false
+*set adc_dw_after_store false
+*set adc_dw_after_stirrup false
+*set adc_dw_after_fort false
+*set adc_dw_after_dennholt false
+*set hall_gault_vouched_thorne false
+*if (hall_gault_vouched_by = "")
+  *set hall_gault_vouched false
+*script stats.heroic_awarded = String(stats.heroic_awarded || "").split(/\s+/).filter(function (id) { return id && id !== "adc_dw_truth" && id !== "adc_double_watch"; }).join(" ");
 *set met_elinor_thorne false
 *set met_gervase_thorne false
 *set met_bennet_cole false

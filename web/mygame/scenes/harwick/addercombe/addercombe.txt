@@ -137,7 +137,15 @@
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The stone well by the yard gate gives fresh water at hand.
 *set wait_ok_page page_id
 *set fresh_water_page page_id
+*comment Double Watch: the supply wagon waits before nine in the morning, from the day after he said yes. It takes nobody with a prisoner in tow.
+*temp adc_wagon (((adc_dw_stage = 1) and (campaign_day >= adc_dw_wagon_day)) and ((clock_hour >= 5) and (clock_hour < 9)))
 *choice
+  *if ((adc_wagon) and (not(bty_towing)))
+    # [b]The muster yard[/b]: get on the supply wagon for Carrowmark. [about a week away]
+      *goto_scene forts/carrowmark_watch adc_dw_wagon
+  *if ((adc_wagon) and (bty_towing))
+    # [b]The muster yard[/b] (the wagon won't take your prisoner).
+      *goto adc_wagon_no
   *if (adc_ok_hall)
     # [b]The Reeve's Hall[/b]: @{(met_marion) Marion Cole's|the reeve's} hall and the notice board. [~5 min]
       *goto_scene harwick/addercombe/reeves_hall adc_rh
@@ -165,6 +173,11 @@
     *set ow_pos "ad"
     *goto_scene overworld/overworld ow_here
   *comment GEN:END place_steps adc_menu:adc_rh adc_menu:adc_os adc_menu:ow_here
+
+*label adc_wagon_no
+The driver of the supply wagon leans down from her seat for a look at your prisoner. "Not on my wagon," she says. "Get rid of that one first."
+
+*goto adc_menu
 
 *comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
 *label adc_place

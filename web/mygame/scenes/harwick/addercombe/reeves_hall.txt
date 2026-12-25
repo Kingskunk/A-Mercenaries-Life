@@ -18,6 +18,12 @@
 *gosub_scene harwick/addercombe/addercombe adc_hall_hours
 *if (not(adc_ok_hall))
   *goto adc_rh_closed
+*comment Double Watch (double_watch.txt): Lord Ashdown's letter, seven days after The Uncut Coat put Pryce's counts in Marion's chest. "Leave them to it" sends him back to the street, and it plays again next time.
+*if ((((adc_dw_stage = 0) and (not(adc_dw_declined))) and ((character_level >= 3) and (met_marion))) and (((adc_uc_ending = "quiet_roster") or (adc_uc_ending = "exposed_all")) and ((campaign_day >= (adc_uc_done_day + 7)) and (weather_severity < 3))))
+  *temp rh_gault false
+  *script temps.rh_gault = !!(window.Insignia && window.Insignia.canTake(stats, "gault"));
+  *if (rh_gault)
+    *goto_scene harwick/addercombe/double_watch adc_dw_hook
 *temp rh_first false
 *if (not(adc_hall_seen))
   *set rh_first true
@@ -26,14 +32,18 @@
 *temp rh_show false
 *if (((not(adc_rh_asked_manor)) or (not(adc_rh_asked_post))) or (not(adc_rh_asked_son)))
   *set rh_show true
+*if ((adc_dw_declined) and (adc_dw_stage = 0))
+  *set rh_show true
 
 [b]◈ THE REEVE'S HALL[/b]
 *line_break
 *gosub adc_rh_layers
 *comment The Uncut Coat: one remark from Marion on a later day, after the watch counts reached her chest.
-*if ((((adc_uc_ending = "quiet_roster") or (adc_uc_ending = "exposed_all")) and (not(adc_uc_marion_after))) and ((campaign_day > adc_uc_done_day) and (met_marion)))
+*if ((((adc_uc_ending = "quiet_roster") or (adc_uc_ending = "exposed_all")) and (not(adc_uc_marion_after))) and (((campaign_day > adc_uc_done_day) and (met_marion)) and (adc_dw_stage = 0)))
   *set adc_uc_marion_after true
   *gosub_scene harwick/addercombe/uncut_coat adc_uc_marion_remark
+*if (((adc_dw_stage = 4) and (not(adc_dw_after_hall))) and (campaign_day >= (adc_dw_done_day + 3)))
+  *gosub_scene harwick/addercombe/double_watch adc_dw_hall_after
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
@@ -129,11 +139,14 @@
   You step up to the trestle table. Marion sets her quill beside the inkpot and waits, hands folded calmly on the board.
 
 *label adc_rh_talk_menu
-*if ((adc_rh_asked_manor) and ((adc_rh_asked_post) and (adc_rh_asked_son)))
+*if (((adc_rh_asked_manor) and ((adc_rh_asked_post) and (adc_rh_asked_son))) and (not((adc_dw_declined) and (adc_dw_stage = 0))))
   Marion gives a steady nod and turns back to her papers.
 
   *goto adc_rh_front
 *choice
+  *if ((adc_dw_declined) and (adc_dw_stage = 0))
+    # "That wagon to Carrowmark. Is there still one going?"
+      *goto_scene harwick/addercombe/double_watch adc_dw_ask_again
   *if (not(adc_rh_asked_manor))
     # Ask why Addercombe has a reeve under Thorne Hall instead of a village head.
       *set adc_rh_asked_manor true
@@ -157,7 +170,11 @@
 
       Marion's gaze stays calm and level. "Six years in this chair, ${name}. Push Sir Gervase too hard and he can decline to confirm me next autumn; bend too far to the Hall and the cottages name someone else. Every muster season, Thorne pays its debt to Harwick in men, and Addercombe pays the real cost: young hands pulled out of the harvest, recruits fed and bedded down the street."
 
-      *if (adc_uc_ending = "exposed_all")
+      *if (adc_dw_bennet_dead)
+        Her hand rests on the chest lid, and it stays there. "I keep a quiet list of every bushel and every man the levy takes. Bennet's name is on it now. I wrote it in myself. I won't let the Hall forget what a muster costs."
+      *elseif (adc_dw_toby_told = "edith")
+        Her hand rests briefly on the chest lid. "I keep a quiet list of every bushel and every man the levy takes. Toby Barker's at the top of the sheet, and there's a line beside his name now. It says he ran to the gate to warn them. Edith asked me to write it. I won't let the Hall forget what a muster costs."
+      *elseif (adc_uc_ending = "exposed_all")
         Her hand rests briefly on the chest lid. "I keep a quiet list of every bushel and every man the levy takes, and I bring it to Sir Gervase's court instead of going over his head to Harwick. Toby Barker's name sat at the top of the sheet until his mother asked me to strike it. You know why better than anyone. I won't let the Hall forget what a muster costs."
       *else
         Her hand rests briefly on the chest lid. "I keep a quiet list of every bushel and every man the levy takes, and I bring it to Sir Gervase's court instead of going over his head to Harwick. At the top of the sheet sits Toby Barker's name. Pulled into Carrowmark's garrison, never came home, and all his mother got back was his belt-knife and a three-line note. I won't let the Hall forget what a muster costs."

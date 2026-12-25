@@ -1883,6 +1883,7 @@
       var progress = r.next ? '<p>Next rank · ' + esc(title(r.next)) + ' · ' + r.credits + ' / ' + r.target +
         ' credits</p><progress aria-label="Rank credits" max="' + r.target + '" value="' + Math.min(r.credits, r.target) + '"></progress>' +
         (r.requirement ? '<p>' + esc(r.requirement) + '</p>' : '') : '<p>Highest rank attained</p>';
+      if (r.sponsors.length) progress += '<p>Spoken for by ' + esc(r.sponsors.join(" and ")) + '</p>';
       function section(group, heading) {
         var rows = r.sections[group].filter(function (item) { return group !== "commissions" || item.count; });
         return '<section><h3>' + heading + ' · ' + r.totals[group] + '</h3>' + rows.map(function (item) {

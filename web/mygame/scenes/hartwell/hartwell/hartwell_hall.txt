@@ -27,7 +27,7 @@
 *if (((not(ht_hl_asked_duties)) or (not(ht_hl_asked_villages))) or (not(ht_hl_asked_langston)))
   *set hl_show true
 *comment The vouch (2026-12-18): Kemp speaks for a Proven contractor toward Vouched once they have settled one of Hartwell's three village troubles.
-*if ((hall_insignia_rank_gault = "proven") and (not(hall_gault_vouched)))
+*if ((hall_insignia_rank_gault = "proven") and (hall_gault_vouched_by = ""))
   *if ((not(ht_hl_vouch_refused)) or (((pc_sw_ending = "exposed") or (pc_sw_ending = "raided")) or (((ox_hh_ending = "exposed_to_bram") or (ox_hh_daven_dead)) or ((ml_tt_ending = "village_clean") or (ml_tt_ending = "double_cross_blood")))))
     *set hl_show true
 *temp hl_priority false
@@ -172,7 +172,7 @@
 *else
   The attendant announces you at the door of the quiet, panelled office and leaves you inside. Steward Harland Kemp sets his pen aside across his blotter, folds his hands, and gestures to the chair opposite. "Welcome back, ${name}. What brings you upstairs?"
 *label ht_hall_talk_menu
-*temp hl_vouch_ask ((hall_insignia_rank_gault = "proven") and (not(hall_gault_vouched)))
+*temp hl_vouch_ask ((hall_insignia_rank_gault = "proven") and (hall_gault_vouched_by = ""))
 *temp hl_vouch_ok ((hl_vouch_ask) and (((pc_sw_ending = "exposed") or (pc_sw_ending = "raided")) or (((ox_hh_ending = "exposed_to_bram") or (ox_hh_daven_dead)) or ((ml_tt_ending = "village_clean") or (ml_tt_ending = "double_cross_blood")))))
 *if (((ht_hl_asked_duties) and ((ht_hl_asked_villages) and (ht_hl_asked_langston))) and ((not(hl_vouch_ask)) or ((ht_hl_vouch_refused) and (not(hl_vouch_ok)))))
 
@@ -376,7 +376,9 @@ He touches his gold-tipped stylus to the rim. It rings once, and your rank shows
 *if (ht_hall_next = "proven")
   "Finish ${ht_hall_jobs_left} more @{(ht_hall_jobs_left = 1) job|jobs} for our boards and we'll raise you to Proven," he replies. "A contractor who finishes what's posted is worth remembering."
 *elseif (ht_hall_next = "vouched")
-  *if (ht_hall_jobs_left > 0)
+  *if ((ht_hall_jobs_left > 0) and (hall_gault_vouched))
+    "Vouched comes next, after ${ht_hall_jobs_left} more @{(ht_hall_jobs_left = 1) job|jobs}," he explains. "Somebody with standing has already put a signature on your Insignia, so the jobs are all that's left."
+  *elseif (ht_hall_jobs_left > 0)
     "Vouched comes next, after ${ht_hall_jobs_left} more @{(ht_hall_jobs_left = 1) job|jobs}," he explains. "Then a steward or a mayor has to vouch for you and put their signature on your Insignia. Completed jobs alone won't buy that."
   *else
     "You've done enough work for Vouched," he notes. "What's left is a steward or a mayor putting their signature on your Insignia. Ask them. I can't grant it."

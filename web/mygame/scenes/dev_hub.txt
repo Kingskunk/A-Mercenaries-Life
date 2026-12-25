@@ -1190,7 +1190,17 @@ Jump into a quest:
     *goto_scene harwick/caldby/bellwether cb_bw_hall
   # 🧥 The Uncut Coat (Addercombe) -- Level 2, Morning, Rafe holds up Toby's coat
     *goto dev_start_uncut_coat
-  # 📖 Double Watch (Addercombe) -- Level 3, Morning, Lord Ashdown's letter (piece 1 of 3)
+  # 📖 Double Watch (Addercombe) -- Level 3, Morning, Lord Ashdown's letter
+    *set dev_dw_at "letter"
+    *goto dev_start_double_watch
+  # 📖 Double Watch: the supply wagon, with the badge
+    *set dev_dw_at "wagon"
+    *goto dev_start_double_watch
+  # 📖 Double Watch: the third night, everything found out by day
+    *set dev_dw_at "night3"
+    *goto dev_start_double_watch
+  # 📖 Double Watch: Lord Ashdown's offer, after the fight
+    *set dev_dw_at "offer"
     *goto dev_start_double_watch
   # 🍷 The False Mark (Barolo) -- Level 2, Morning, after Sour Casks (quiet ending), a barrel poured out
     *goto dev_start_false_mark
@@ -1347,7 +1357,7 @@ Jump into a quest:
 *gosub_scene calendar update_hub_condition
 *goto_scene harwick/addercombe/uncut_coat adc_uc_start
 
-*comment The starting state for Double Watch: Level 3, a clear Morning, The Uncut Coat ended quietly ten days ago with the whole watch book.
+*comment The starting states for Double Watch (dev_dw_at picks one: letter, wagon, night3 or offer): Level 3, a clear Morning, The Uncut Coat ended quietly ten days ago with the whole watch book.
 *label dev_start_double_watch
 *gosub dev_clock_day4_morning
 *set campaign_day 20
@@ -1379,7 +1389,42 @@ Jump into a quest:
 *set adc_rh_gave_name true
 *set adc_lv_asked_service true
 *gosub_scene calendar update_hub_condition
-*goto_scene harwick/addercombe/double_watch adc_dw_hook
+*if (dev_dw_at = "letter")
+  *goto_scene harwick/addercombe/double_watch adc_dw_hook
+*comment The later starts: he won the badge, slept the first day and got on with Pryce.
+*set adc_dw_stage 1
+*set adc_dw_wagon_day campaign_day
+*set adc_dw_letter true
+*set adc_dw_sparred true
+*set adc_dw_tip "moving"
+*set met_elinor_thorne true
+*set met_gervase_thorne true
+*set met_bennet_cole true
+*if (dev_dw_at = "wagon")
+  *goto_scene forts/carrowmark_watch adc_dw_wagon
+*set adc_dw_stage 2
+*set met_hew_sayer true
+*set met_ashdown true
+*set adc_dw_mimic true
+*set adc_dw_day2 true
+*set adc_dw_proof true
+*set adc_dw_count_tried true
+*set adc_dw_pryce_help true
+*set adc_dw_ash_read "guarded"
+*set adc_dw_knows_toby true
+*set adc_dw_bennet_knows true
+*set adc_dw_beast_named true
+*set current_district "carrowmark"
+*set ow_pos "fn"
+*set clock_hour 17
+*set clock_minute 30
+*set time_period "Dusk"
+*if (dev_dw_at = "night3")
+  *goto_scene forts/carrowmark_watch adc_dw_night3
+*set clock_hour 22
+*set time_period "Night"
+*set adc_dw_wall_heard true
+*goto_scene forts/carrowmark_watch adc_dw_offer
 
 *comment Not on the menu: the starting state the Bell in the Beans play scripts use (tools/play_scripts/story/langston/fallowmere_bell_*.json).
 *label dev_start_fallowmere_bell

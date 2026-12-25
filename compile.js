@@ -530,6 +530,7 @@ verifyFileName("alderford/shuttle_and_bolt.txt");
   verifyFileName("forts/stonewatch.txt");
   verifyFileName("forts/black_sinks.txt");
   verifyFileName("forts/carrowmark.txt");
+  verifyFileName("forts/carrowmark_watch.txt");
   verifyFileName("forts/bounty_board.txt");
   verifyFileName("forts/bounty_hunt.txt");
   verifyFileName("forts/bounty_hold.txt");

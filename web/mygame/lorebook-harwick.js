@@ -309,9 +309,11 @@
           }
         }
         if (s.adc_uc_ending === "quiet_roster" || s.adc_uc_ending === "exposed_all") {
-          out.push("She keeps [[halden_pryce|Sergeant Halden Pryce]]'s watch counts from Iron Gap in her oak chest, proof that Harwick's levy stood three night watches for every one Carrowmark's garrison stood, and means to put them before Harwick at the next muster.");
+          out.push("She keeps [[halden_pryce|Sergeant Halden Pryce]]'s watch counts from Iron Gap in her oak chest, proof that Harwick's levy stood three night watches for every one Carrowmark's garrison stood, and " + (Number(s.adc_dw_stage) >= 4 ? (s.adc_dw_ending === "fair_watch" || s.adc_dw_ending === "sent_back" ? "you swore to them in front of the Viscount." : "Harwick has never acted on them.") : "means to put them before Harwick at the next muster."));
         }
-        if (truthy(s.adc_rh_asked_son)) {
+        if (truthy(s.adc_dw_bennet_dead)) {
+          out.push("Her son [[bennet_cole|Bennet]] was killed on the low post at Iron Gap. She went up the hill to tell Sir Gervase herself.");
+        } else if (truthy(s.adc_rh_asked_son)) {
           out.push("Her son Bennet Cole serves as one of Sir Gervase's six household men-at-arms and grew up sparring with Elinor Thorne in the manor yard, making every muster argument personal for her.");
         }
         return out;
@@ -354,6 +356,12 @@
         if (truthy(s.adc_dw_letter)) {
           out.push("He gave you Toby Barker's place, a white thorn badge, and a letter that says you answer to his court.");
         }
+        if (truthy(s.hall_gault_vouched_thorne)) {
+          out.push("He stood up for you in front of the Viscount, and he has spoken for you on your Contractor's Insignia.");
+        }
+        if (s.adc_dw_ending === "silence") {
+          out.push("He put his name behind Marion's count, and you swore in front of the Viscount that it was wrong.");
+        }
         return out;
       },
       see: ["addercombe", "elinor_thorne", "grey_rising"]
@@ -373,6 +381,11 @@
         ];
         if (truthy(s.adc_dw_sparred)) {
           out.push("He's fast, strong and honest with a practice blade. You fought him three rounds in the yard at Thorne Hall while Sir Gervase watched.");
+        }
+        if (truthy(s.adc_dw_bennet_dead)) {
+          out.push(truthy(s.adc_dw_ran) ? "He was killed on the low post at Iron Gap, on the third night. There was one place inside the gate, and you took it." : "He was killed on the low post at Iron Gap, on the third night, standing in front of a little girl.");
+        } else if (truthy(s.adc_dw_finished)) {
+          out.push(s.adc_dw_ending === "lost" ? "He stood all three nights at Iron Gap. You left before he did." : "He stood three nights with you on the low post at Iron Gap, and he came home.");
         }
         return out;
       },
@@ -417,12 +430,119 @@
         if (truthy(s.adc_uc_knows_hanging)) {
           out.push("His watch book shows Harwick's levy standing three night watches for every one stood by Carrowmark's garrison, and a line scored through twice: Toby Barker, deserted his post, hanged in the yard, his pay forfeit.");
         }
+        if (truthy(s.adc_dw_knows_toby)) {
+          out.push("He was the sergeant on the gate the night Toby Barker begged to be let in, and Lord Ashdown ordered it left shut.");
+        }
+        if ((s.adc_dw_ending === "fair_watch" || s.adc_dw_ending === "sent_back") && truthy(s.adc_dw_pryce_help) && truthy(s.adc_dw_finished)) {
+          out.push("He swore to the real watch book in front of [[baldric_reyner|Viscount Reyner]]. He's Harwick's sergeant at Carrowmark now.");
+        }
         if (s.adc_uc_ending === "hush_silver") {
           out.push("He paid six silver marks out of his own purse to see Toby's coat burn on his campfire, and rode on to Dennholt.");
         }
         return out;
       },
       see: ["corbin_moss", "carrowmark", "marion_cole"]
+    },
+
+    {
+      id: "hew_sayer", category: "people", title: "Hew Sayer",
+      sub: "Shepherd of Caldby",
+      role: "Shepherd, on Harwick's levy at Carrowmark",
+      tags: ["Caldby", "Harwick", "Carrowmark"],
+      aliases: ["Hew"],
+      link: ["Hew Sayer"],
+      unlock: "met_hew_sayer",
+      body: function (s) {
+        var out = [
+          "A stocky, red-cheeked dwarf of about sixty, with a brown beard in one thick braid. He keeps sheep at [[caldby|Caldby]], and he went up to [[carrowmark|Carrowmark]] in place of a younger man who had been hurt there, and who has children. He's a man of few words, and he wears a lump of his own wool in each ear when it gets dark."
+        ];
+        if (truthy(s.adc_dw_bennet_hurt) && !truthy(s.adc_dw_ran)) {
+          out.push("He threw burning sticks at the thing in the fog until it let go of Bennet Cole.");
+        }
+        return out;
+      },
+      see: ["caldby", "carrowmark", "bennet_cole"]
+    },
+
+    {
+      id: "corin_ashdown", category: "people", title: "Lord Corin Ashdown",
+      sub: "Castellan of Carrowmark",
+      role: "Marcher castellan of Carrowmark, sworn to Countess Gault",
+      tags: ["Carrowmark", "House Gault"],
+      aliases: ["Lord Ashdown", "Corin Ashdown"],
+      link: ["Lord Corin Ashdown", "Lord Ashdown"],
+      unlock: "met_ashdown",
+      body: function (s) {
+        var out = [
+          "A lean human man close to sixty, with dark brown skin, short white hair and beard, and dark eyes that hardly move. He has held [[carrowmark|Carrowmark]] for eighteen years. He is always polite, and he can make himself heard across a castle yard without raising his voice."
+        ];
+        if (truthy(s.adc_dw_knows_toby)) {
+          out.push("He ordered the gate left shut while Toby Barker begged outside it, and then he had Toby hanged for running.");
+        }
+        if (truthy(s.adc_dw_finished) && s.adc_dw_ending !== "lost") {
+          out.push("He knew for months that a leucrotta was hunting in the pass. He put Harwick's men out on the low post so that it would go there and not to his gate, and he told nobody why.");
+        }
+        return out;
+      },
+      see: ["carrowmark", "halden_pryce", "house_gault"]
+    },
+
+    {
+      id: "tove_moberg", category: "people", title: "Tove Moberg",
+      sub: "Farm worker from Stenmark",
+      role: "Ran from Baron Karr's land with her family",
+      tags: ["Stenmark", "Carrowmark"],
+      aliases: ["Tove", "Liv", "Arne", "Moberg"],
+      link: ["Tove Moberg"],
+      unlock: "met_tove_moberg",
+      body: function (s) {
+        var out = [
+          "A thin human woman in her thirties with a pale, chapped face, wary and practical. She came over the pass from [[stenmark|Stenmark]] at night with her daughter Liv, who is eight and missing two front teeth, and her old father Arne. Baron Karr's men had taken their seed grain for the tax."
+        ];
+        if (truthy(s.adc_dw_arne_dead)) out.push("Arne was killed at the low post, holding his blanket out wide in front of Liv.");
+        if (s.adc_dw_ending === "fair_watch") out.push("They live in the cottage behind the well at [[dennholt|Dennholt]]. Lady Hollis would rather nobody mentioned it.");
+        else if (s.adc_dw_ending === "sent_back") out.push("Lord Ashdown sent them back over the pass on a grain wagon.");
+        else if (s.adc_dw_ending === "silence") out.push("They work in the kitchen at [[carrowmark|Carrowmark]]. Nobody came over the pass that night, if anybody asks.");
+        return out;
+      },
+      see: ["stenmark", "carrowmark"]
+    },
+
+    {
+      id: "baldric_reyner", category: "people", title: "Viscount Baldric Reyner",
+      sub: "Viscount of Harwick",
+      role: "Head of House Reyner, Harwick Castle",
+      tags: ["Harwick", "House Reyner"],
+      aliases: ["Viscount Reyner", "Baldric", "Reyner"],
+      link: ["Viscount Baldric Reyner", "Viscount Reyner"],
+      unlock: "met_reyner",
+      body: function (s) {
+        var out = [
+          "A wide human man with a thick neck and a heavy grey mustache, who shouts when he's in a good mood and goes quiet when he isn't. He rules [[harwick|Harwick]] and the villages around it, and he listens better standing up."
+        ];
+        if (s.adc_dw_ending === "fair_watch" || s.adc_dw_ending === "sent_back") {
+          out.push("After you swore to what you saw at Iron Gap, he made Lord Ashdown agree that Harwick's men stand one night in two, under a sergeant of their own. He can't get Ashdown thrown out, because nobody else could hold the castle.");
+        } else if (s.adc_dw_ending === "silence") {
+          out.push("He has believed for ten years that Harwick's men were being worked to death at Carrowmark. You swore to him that the watches were even.");
+        }
+        return out;
+      },
+      see: ["harwick", "carrowmark"]
+    },
+
+    {
+      id: "perrin_hollis", category: "people", title: "Lady Perrin Hollis",
+      sub: "Castellan of Dennholt",
+      role: "Marcher castellan of Dennholt, sworn to Countess Gault",
+      tags: ["Dennholt", "House Gault"],
+      aliases: ["Lady Hollis", "Perrin"],
+      link: ["Lady Perrin Hollis", "Lady Hollis"],
+      unlock: "met_perrin_hollis",
+      body: [
+        "A small, olive-skinned human woman in her forties, with black hair in a plain knot, tired dark eyes and usually a pen in her hand. She holds [[dennholt|Dennholt]] for the Countess, and nobody but the Countess can tell her what to do there.",
+        "She gave Tove Moberg's family an empty cottage, and she left a blank on the page where she should have written down where they came from."
+      ],
+      see: ["dennholt", "tove_moberg"]
     },
 
     {

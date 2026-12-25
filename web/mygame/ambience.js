@@ -244,6 +244,7 @@
     reedmere_flax_hall: "village_hall",
     generic_farm_hayloft: "lodgings",
     thorne_hall: "lodgings",   // Double Watch
+    carrowmark_keep_room: "lodgings", harwick_castle_hall: "village_hall", iron_gap_low_post: "fort",   // Double Watch
     timbermouth: "village",   // a working town: talk, wagons and smithing (woodland_village is all nature)
     ashrun_holt: "woodland",
     ashrun_holt_clearing: "woodland",
@@ -346,6 +347,7 @@
     black_sinks_gilded_scales_toll_fort: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     stonewatch: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     fellgate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
+    iron_gap_low_post: [{ all: "hill_breeze_stone", level: 0.22 }],
     carrowmark_bailey: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     dennholt_gate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     carrowmark: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],

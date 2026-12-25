@@ -2707,6 +2707,13 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
       canTake: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_gault_registered); },
       needText: "You reach for the posting, and the counterseal at its foot marks House Gault's work. This posting requires a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered.",
       register: function (s) { s.hall_gault_registered = true; },
+      // who has spoken for him toward Vouched: one steward, and Sir Gervase Thorne (Double Watch)
+      sponsors: function (s) {
+        var steward = { kemp: "Steward Harland Kemp", garside: "Steward Edwin Garside" }[s.hall_gault_vouched_by], out = [];
+        if (steward) out.push(steward);
+        if (truthy(s.hall_gault_vouched_thorne)) out.push("Sir Gervase Thorne");
+        return out;
+      },
       ladder: [{ id: "listed" }, { id: "proven", jobs: 20 }, { id: "vouched", jobs: 40, flag: "hall_gault_vouched", requirement: "A sponsor must vouch for you." }, { id: "commissioned", jobs: 65, flag: "hall_gault_commissioned", requirement: "Requires the Countess’s commission." }]
     }
   };
@@ -2744,6 +2751,7 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
       courierProgress: Number(s[reg.creditVar]) || 0, courierSet: COURIER_SET,
       next: next && next.id, target: next && next.jobs,
       requirement: next && next.flag && !truthy(s[next.flag]) ? next.requirement : "",
+      sponsors: reg.sponsors ? reg.sponsors(s) : [],
       totals: {}, sections: {} };
     Object.keys(SERVICE).forEach(function (group) {
       result.totals[group] = 0;

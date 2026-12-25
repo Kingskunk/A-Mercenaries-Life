@@ -228,7 +228,9 @@ She touches her gold-tipped stylus to the ${insignia_material} rim. It rings onc
 *if (lg_hall_next = "proven")
   "Close ${lg_hall_jobs_left} more @{(lg_hall_jobs_left = 1) job|jobs} under the Hall's mark and I'll mark you Proven," she says. "A person who finishes what the Hall posts is worth knowing."
 *elseif (lg_hall_next = "vouched")
-  *if (lg_hall_jobs_left > 0)
+  *if ((lg_hall_jobs_left > 0) and (hall_gault_vouched))
+    "Vouched is the next word, after ${lg_hall_jobs_left} more @{(lg_hall_jobs_left = 1) job|jobs}," she says. "You've already got a signature on your Insignia from somebody with standing. It's only the work now."
+  *elseif (lg_hall_jobs_left > 0)
     "Vouched is the next word, after ${lg_hall_jobs_left} more @{(lg_hall_jobs_left = 1) job|jobs}," she says. "Then a mayor or a steward has to vouch for you and put their signature on your Insignia. Work alone doesn't buy that."
   *else
     "You've done the work for Vouched," she says. "What's left is a mayor or a steward putting their signature on your Insignia. Ask them. I can't."

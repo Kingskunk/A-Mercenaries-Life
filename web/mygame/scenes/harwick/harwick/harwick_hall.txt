@@ -36,7 +36,7 @@
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
 *temp hkh_bailiff ((((not(hk_hb_gave_name)) or (not(hk_hb_asked_job))) or (not(hk_hb_asked_trouble))) or ((cb_gh_asked_self) and (not(hk_hb_asked_mules))))
-*temp hkh_steward (((((not(hk_hs_asked_duties)) or (not(hk_hs_asked_money))) or (not(hk_hs_asked_villages))) or (not(hk_hs_asked_hartwell))) or ((hall_insignia_rank_gault = "proven") and (not(hall_gault_vouched))))
+*temp hkh_steward (((((not(hk_hs_asked_duties)) or (not(hk_hs_asked_money))) or (not(hk_hs_asked_villages))) or (not(hk_hs_asked_hartwell))) or ((hall_insignia_rank_gault = "proven") and (hall_gault_vouched_by = "")))
 *temp hkh_fast ((hall_insignia_rank_gault = "proven") or ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned")))
 *choice
   # Go to the public counter.
@@ -230,7 +230,9 @@ He touches his gold-tipped stylus to the rim. It chimes, and your rank shows und
 *if (hk_hall_next = "proven")
   "Finish ${hk_hall_jobs_left} more @{(hk_hall_jobs_left = 1) job|jobs} off our boards and you'll be Proven," he tells you. "That's the first step up."
 *elseif (hk_hall_next = "vouched")
-  *if (hk_hall_jobs_left > 0)
+  *if ((hk_hall_jobs_left > 0) and (hall_gault_vouched))
+    "Vouched is next, after ${hk_hall_jobs_left} more @{(hk_hall_jobs_left = 1) job|jobs}. Someone with standing has already spoken for you, so it's only the work now."
+  *elseif (hk_hall_jobs_left > 0)
     "Vouched is next, after ${hk_hall_jobs_left} more @{(hk_hall_jobs_left = 1) job|jobs}. Then someone with standing has to speak for you, a steward or a mayor. The work alone won't do it."
   *else
     "You've done the work for Vouched. Now someone with standing has to speak for you, a steward or a mayor. That's not mine to give."
@@ -378,7 +380,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
   Edwin Garside looks up from the papers on his table and points his pen at the chair across from him. "${name}. Sit down. What is it this time?"
 
 *label hk_hall_steward_menu
-*temp hs_can_vouch ((hall_insignia_rank_gault = "proven") and (not(hall_gault_vouched)))
+*temp hs_can_vouch ((hall_insignia_rank_gault = "proven") and (hall_gault_vouched_by = ""))
 *if ((((hk_hs_asked_duties) and (hk_hs_asked_money)) and ((hk_hs_asked_villages) and (hk_hs_asked_hartwell))) and (not(hs_can_vouch)))
 
   Garside pulls the next bundle of papers toward him. You let yourself out and go back down the stair.

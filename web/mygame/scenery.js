@@ -195,6 +195,7 @@
     "forts/dennholt/dennholt_gate": "dennholt_gate", // the gatehouse apron at the top of the ramp
     "ruins/ashstone_barrow": "ashstone_barrow",   // the barrow's stair and doorway, the same picture as its map tile
     "forts/stonewatch": "stonewatch",      // Stonewatch's yard wears the tile picture until a yard picture exists
+    "forts/carrowmark_watch": "carrowmark_bailey",   // Double Watch's three nights; the pages set scenery_subplace
     "forts/carrowmark": "carrowmark_bailey", // the outer bailey, looking to the far gate
     "forts/black_sinks": "black_sinks_gilded_scales_toll_fort", // the toll yard wears the tile picture until a yard picture exists
     "forts/bounty_board": "fellgate",      // Fellgate's board uses this default; other boards resolve by bty_origin.
@@ -430,7 +431,7 @@
     function (s) { return s.sceneName === "harwick/caldby/hold_the_fold" && s.scenery_subplace ? s.scenery_subplace : undefined; },
     function (s) { return s.sceneName === "timbermouth/sound_ash" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sound Ash: the Split Pine, the yard, the workshops lane, Roan's shop and the hill road
     function (s) { return s.sceneName === "harwick/addercombe/uncut_coat" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Uncut Coat: levy store, Stirrup, lane, Reeve's Hall and the split pine camp
-    function (s) { return s.sceneName === "harwick/addercombe/double_watch" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Double Watch: the Reeve's Hall, the lane and Thorne Hall
+    function (s) { return (s.sceneName === "harwick/addercombe/double_watch" || s.sceneName === "forts/carrowmark_watch") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Double Watch: the Reeve's Hall, the lane, Thorne Hall, the road, Carrowmark, the low post and Harwick Castle
     function (s) { return s.sceneName === "harwick/esthorpe/six_miles_east" && s.scenery_subplace ? (s.scenery_subplace === "village_inn_hall" ? "generic_village_inn" : s.scenery_subplace) : undefined; }, // Six Miles East visits the shearing barn, chalk plains, archery lodge, hall and inn
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_6" || s.sceneName === "Langston/wolves_of_langston_epilogue") && s.scenery_subplace ? (s.scenery_subplace === "pickled_hen_hall" ? "generic_town_inn" : s.scenery_subplace) : undefined; }, // Chapter 6 moves between the Hen's table, the mayor's office, the town square, the temple's crimson courtyard and rotunda, the undercroft and the werewolf's lair
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_5" || s.sceneName === "Langston/true_sun_temple") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 5 moves between the temple's exterior, rotunda, library, quarters, kitchen, cemetery and mausoleum

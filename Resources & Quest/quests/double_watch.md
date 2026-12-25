@@ -1,6 +1,6 @@
 # Double Watch: outline
 
-Step 2 of `prompts/quest_design_prompt.md`, written on 2026-12-24. **Approved 2026-12-24**, with all four of the calls listed at the end. The story board is `boards/double_watch.json`. The whole quest is drafted in `drafts/double_watch.md`. No scene exists yet. It follows *The Uncut Coat* (`harwick/addercombe/uncut_coat.txt`).
+Step 2 of `prompts/quest_design_prompt.md`, written on 2026-12-24. **Approved 2026-12-24**, with all four of the calls listed at the end. The story board is `boards/double_watch.json`. The whole quest is drafted in `drafts/double_watch.md`. Built and live: `harwick/addercombe/double_watch.txt` (the start and every ending) and `forts/carrowmark_watch.txt` (the road and the three nights). Thorne Hall as a place to visit is a later piece; the quest only sets `adc_dw_halls_open`. It follows *The Uncut Coat* (`harwick/addercombe/uncut_coat.txt`).
 
 ## Read this first: what came before
 

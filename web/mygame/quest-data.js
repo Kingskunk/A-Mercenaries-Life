@@ -1672,13 +1672,21 @@
       }
     },
     {
-      // Double Watch (harwick/addercombe/double_watch.txt): piece 1 is built; the goal and clues for the castle come with the later pieces.
+      // Double Watch (harwick/addercombe/double_watch.txt, forts/carrowmark_watch.txt)
       id: "addercombe_double_watch",
       title: "Double Watch",
       place: "Addercombe",
       giver: function (s) { return "Marion Cole, The Reeve's Hall"; },
       goal: function (s) {
-        if (Number(s.adc_dw_wagon_day) > 0) return "Be at Addercombe's muster yard in the morning, when the supply wagon leaves for Carrowmark.";
+        var st = Number(s.adc_dw_stage) || 0;
+        if (st >= 3) {
+          if (s.adc_dw_ending === "fair_watch") return "Take Tove's family to Lady Hollis at Dennholt, and swear to what you saw at Harwick Castle.";
+          if (s.adc_dw_ending === "sent_back") return "Swear to what you saw at Harwick Castle.";
+          if (s.adc_dw_ending === "silence") return "Go to Harwick Castle, and swear that the watches were even.";
+          return "Go back to Addercombe and tell Marion Cole.";
+        }
+        if (st >= 2) return "Stand three nights on the low post at Iron Gap, and count who else stands them.";
+        if (Number(s.adc_dw_wagon_day) > 0) return "Be at Addercombe's muster yard before nine in the morning, when the supply wagon leaves for Carrowmark.";
         return "Go up to Thorne Hall with Elinor and ask Sir Gervase for Toby Barker's place.";
       },
       clues: function (s) {
@@ -1686,13 +1694,34 @@
         if (Number(s.adc_dw_stage) >= 1) {
           c.push("Lord Ashdown says every man at Carrowmark stands guard the same number of nights, and that Addercombe's numbers were stolen and changed. Somebody has to stand three nights up there, count who else does, and swear to it in Harwick.");
         }
-        if (truthy(s.met_bennet_cole)) {
-          c.push("Marion's son Bennet Cole is going up on the same wagon.");
+        if (truthy(s.met_bennet_cole) && Number(s.adc_dw_stage) < 3) {
+          c.push(Number(s.adc_dw_stage) >= 2
+            ? "Marion's son Bennet Cole is on the low post with you, and so is Hew Sayer, a shepherd from Caldby."
+            : "Marion's son Bennet Cole is going up on the same wagon.");
         }
         if (Number(s.adc_dw_wagon_day) > 0) {
           c.push(truthy(s.adc_dw_letter)
             ? "Sir Gervase gave you the white thorn badge and a letter that says you're a man of House Thorne. If Lord Ashdown has a complaint, he has to bring it to Sir Gervase's court."
             : "Sir Gervase won't put his name behind you. You're going up on Marion's word.");
+        }
+        if (truthy(s.adc_dw_beast_named)) {
+          c.push("Pryce says it's a leucrotta. It learns what people say, and says it back to them to lure them outside.");
+        } else if (truthy(s.adc_dw_mimic) || truthy(s.adc_dw_knows_toby)) {
+          c.push("Something out in the fog repeats the voices it has heard. It can't answer a question.");
+        }
+        if (truthy(s.adc_dw_proof)) {
+          c.push(s.adc_dw_ending === "silence"
+            ? "Lord Ashdown burned the page you took from the watch book."
+            : "You took a page from the watch book. Harwick's men stand three nights in four, and every one of them has made his mark beside it.");
+        }
+        if (truthy(s.adc_dw_pine)) {
+          c.push("Nine chewed belts are lying in a crack in the cliff above the stream, some with Harwick's crimson still caught in the buckles.");
+        }
+        if (truthy(s.adc_dw_knows_toby)) {
+          c.push("Toby Barker ran to the gate and begged, and Lord Ashdown told them to leave it shut.");
+        }
+        if (truthy(s.adc_dw_pryce_help) && !(Number(s.adc_dw_stage) >= 3)) {
+          c.push("Sergeant Pryce has put two men he trusts over the gate.");
         }
         return c;
       },

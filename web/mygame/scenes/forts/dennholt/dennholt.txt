@@ -87,6 +87,10 @@
 *gosub dnh_place
 *gosub dnh_sky
 *gosub dnh_street
+*comment Double Watch (harwick/addercombe/double_watch.txt adc_dw_dennholt_after): Tove's cottage, once in the daytime, three days after it ended.
+*if (((adc_dw_stage = 4) and (adc_dw_ending = "fair_watch")) and (((not(adc_dw_after_dennholt)) and (campaign_day >= (adc_dw_done_day + 3))) and (not(street_life = "empty"))))
+  *if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+    *gosub_scene harwick/addercombe/double_watch adc_dw_dennholt_after
 *return
 
 *comment Places return here without repeating the full village description.
