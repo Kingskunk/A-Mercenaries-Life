@@ -1,0 +1,57 @@
+{
+  "note": "Grain sold to the tables in winter settles at the agreed credit.",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Marketday",
+  "time": "Midday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "scene": "dunmow/reedmere/reedmere_market",
+  "label": "rm_market_ground",
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "current_district": "reedmere",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "gold": 0,
+    "silver": 5,
+    "copper": 0,
+    "market_on": true,
+    "market_cost": 0,
+    "market_credit": 6,
+    "rm_seen": true,
+    "rm_market_seen": true,
+    "current_season": "Winter",
+    "calendar_month_num": 11,
+    "cart_sell_ids": "|grain|",
+    "has_grain": true,
+    "spare_grain": 2,
+    "cart_sell_grain": 3
+  },
+  "steps": [
+    {
+      "pick": "Settle up"
+    }
+  ],
+  "watch": [
+    "gold",
+    "silver",
+    "copper",
+    "has_grain",
+    "spare_grain"
+  ],
+  "expect": {
+    "text": [
+      "Sold:",
+      "A steady thumping"
+    ],
+    "vars": {
+      "silver": 5,
+      "copper": 6,
+      "has_grain": false
+    }
+  }
+}

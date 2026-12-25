@@ -4,7 +4,8 @@
 *comment Wired stops:
 *comment   - clay_landing.txt (The Clay Landing: the pier, the working pit, the flooded pits and the ponds)
 *comment   - dry_step.txt (The Dry Step: the inn at the top of the hill, its rooms and stable yard; always open)
-*comment Still to build, from the plan: the Flax Hall (village head and notice board) and the market. Each gets its menu button here when it exists.
+*comment   - reedmere_market.txt (Reedmere Market: tables and carts around the pump; trade hub rm_market)
+*comment Still to build, from the plan: the Flax Hall (village head and notice board). It gets its menu button here when it exists.
 *comment Backdrop: reedmere (Wallpaper/Reedmere_Day.png, _Night.png); ambience: "village".
 *comment ====================================================================================
 
@@ -24,6 +25,22 @@
 *set rm_seen true
 *gosub_scene calendar update_hub_condition
 *gosub rm_landing_hours
+*gosub rm_market_hours
+*return
+
+*comment Reedmere Market hours: Morning through Afternoon, shut on the rest day (Hallowday), from dusk to dawn, and while dangerous weather has emptied the street.
+*label rm_market_hours
+*set rm_ok_market false
+*set rm_market_closed_reason "packed up for the night"
+*if (street_life = "empty")
+  *set rm_market_closed_reason "cleared away in the weather"
+  *return
+*if (day_of_week = "Hallowday")
+  *set rm_market_closed_reason "shut for the rest day"
+  *return
+*if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *set rm_ok_market true
+  *set rm_market_closed_reason ""
 *return
 
 *comment The Clay Landing is open ground at every hour; only dangerous weather shuts it.
@@ -104,7 +121,14 @@ You walk back up through the reeds to the bottom of the street.
 You step down off the big stone doorstep and into the street.
 *goto rm_menu
 
-*comment The landing's shut notice comes back here. It has already turned the player around, so it adds no line and no second title.
+*comment The market returns here.
+*label rm_market_return
+*gosub rm_enter
+*gosub rm_header
+You walk out past the last of the tables and into the street.
+*goto rm_menu
+
+*comment The shut notices of the landing and the market come back here. Each has already turned the player around, so it adds no line and no second title.
 *label rm_closed_return
 *gosub rm_enter
 
@@ -121,6 +145,12 @@ You step down off the big stone doorstep and into the street.
   *else
     # [b]The Clay Landing[/b] (${rm_landing_closed_reason}).
       *goto_scene dunmow/reedmere/clay_landing rm_cl_closed
+  *if (rm_ok_market)
+    # [b]Reedmere Market[/b]: tables and carts around the village pump. [~5 min]
+      *goto_scene dunmow/reedmere/reedmere_market rm_market
+  *else
+    # [b]Reedmere Market[/b] (${rm_market_closed_reason}).
+      *goto_scene dunmow/reedmere/reedmere_market rm_market_closed
   # [b]The road out of Reedmere[/b]: leave the village.
     *set ow_pos "rm"
     *goto_scene overworld/overworld ow_here
@@ -229,6 +259,10 @@ You step down off the big stone doorstep and into the street.
   *else
     The barn doors open and let everybody out at once. They come out grey with dust, coughing and talking, and hurry off to their own doors.
   *return
+*comment The market is open through every working day, whatever the weather short of a storm.
+*if (rm_ok_market)
+  There's a market going on around the pump.
+
 *if (rm_foul)
   The benches are empty and the doors are shut. A woman runs out to the pump with a bucket, fills it, and runs back in.
   *return
@@ -247,7 +281,7 @@ You step down off the big stone doorstep and into the street.
 *elseif (current_season = "Autumn")
   Carts stand nose to tail outside the inn. People in good coats walk along the bundles by the barn, pull out a strand here and there, and hold it up to the light. Some of them are breathing through a handkerchief.
 *else
-  A steady thumping comes out of the barn, as if a hundred people were knocking to be let out. The street is nearly empty, so that must be where everybody is.
+  A steady thumping comes out of the barn, as if a hundred people were knocking to be let out. Apart from the market, the street is nearly empty, so that must be where everybody is.
 
 *if (rm_vignette = 1)
   A man gets down off his cart, knocks at a door and asks for somebody. He's sent four doors down, and counts them out loud as he goes.

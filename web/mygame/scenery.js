@@ -145,6 +145,7 @@
     "dunmow/reedmere/reedmere": "reedmere",
     "dunmow/reedmere/clay_landing": "reedmere_landing",
     "dunmow/reedmere/dry_step": "generic_village_inn",
+    "dunmow/reedmere/reedmere_market": "reedmere",   // the market is around the pump, which is what the picture shows
     "dunmow/oatcroft/oatcroft_market": "oatcroft",   // the market is on the green
     "dunmow/oatcroft/lakefront": "oatcroft_lakefront",
     "dunmow/oatcroft/blue_heron": "oatcroft_blue_heron",

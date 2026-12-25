@@ -1,0 +1,199 @@
+*comment ====================================================================================
+*comment REEDMERE MARKET (Reedmere): kitchen tables and the backs of carts, around the pump in the wide part of the street, in front of the long barn.
+*comment Open trade hub "rm_market" (tile "rm", trade.js PILOT, market_defs.json, startup_parts/48_market.txt).
+*comment The village makes flax, clay and some fish; everything else comes in by cart. Flax and clay are cheap and plentiful here all year (the world model holds both at the bottom of their price range), so no line may call them scarce.
+*comment Open Morning through Afternoon. Closed on the rest day (Hallowday), from dusk to dawn, and while dangerous weather has emptied the street (reedmere.txt rm_market_hours).
+*comment Backdrop: reedmere (the picture is of this very spot); ambience: "village".
+*comment ====================================================================================
+
+*label rm_market
+*set minutes_to_pass 5
+*set time_advance_call_id "rm_market_walk_1"
+*gosub_scene dunmow/reedmere/reedmere rm_walk_time
+*gosub_scene dunmow/reedmere/reedmere rm_market_hours
+*if (not(rm_ok_market))
+  *set shop_open ""
+  *goto rm_market_closed
+*goto rm_market_ground
+
+*label rm_market_ground
+*gosub_scene dunmow/reedmere/reedmere rm_market_hours
+*if (not(rm_ok_market))
+  *set shop_open ""
+  *goto rm_market_closed
+*temp mk_first false
+*if (not(rm_market_seen))
+  *set mk_first true
+*set rm_market_seen true
+*temp mk_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+
+[b]◈ REEDMERE MARKET[/b]
+*line_break
+*gosub rm_mk_layers
+
+*label rm_market_menu
+*gosub rm_market_open_panel
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page, as at the other markets. The street pump gives fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # ⚖ Settle up with the sellers.
+    *goto rm_market_settle
+  # Go back to the street.
+    *set shop_open ""
+    *goto_scene dunmow/reedmere/reedmere rm_market_return
+
+*comment The trade panel's home: one open market for the street, every commodity bought and the shelf sold from what it holds. Settling takes the panel's agreed totals (equipment.txt shop_check).
+*label rm_market_open_panel
+*set shop_open "rm_market"
+*set shop_rows ""
+*comment GEN:BEGIN rm_market_panel_rows
+*gosub_scene equipment market_rumor_check "rm_market"
+*comment GEN:END rm_market_panel_rows
+*return
+
+*label rm_market_cart_pass
+*comment GEN:BEGIN rm_market_cart_pass
+*gosub_scene equipment shop_cart_run "market" "rm_market_sell" "rm_market"
+*comment GEN:END rm_market_cart_pass
+*return
+
+*label rm_market_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub rm_market_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub rm_market_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub rm_market_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (shop_verdict = "empty")
+  You have nothing set aside to buy or sell, so you take another look around.
+  *page_break Back to the market…
+  *goto rm_market_ground
+*if (shop_verdict = "short")
+  You count your coin and come up short. The seller waits while you count it again, and then puts the goods back.
+  *page_break Back to the market…
+  *goto rm_market_ground
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  You go from the tables to the carts and back again, handing some things over and picking others up, until everybody has been paid.
+*elseif (shop_tot_bought > 0)
+  You go along the tables and then the carts, counting out coin and picking up your goods as you go.
+*else
+  You put your goods down on one table after another, and the sellers look them over and count out your coin.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "rm_market_trade"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*page_break Back to the market…
+*goto rm_market_ground
+
+*comment The map's Market button can arrive when the market is shut, so the village's own title is printed here first.
+*label rm_market_closed_map
+*gosub_scene dunmow/reedmere/reedmere rm_header
+
+*comment Shut: the reason here matches the one on the street's button.
+*label rm_market_closed
+*if (street_life = "empty")
+  The tables have been carried back indoors, and the carts have gone. There's nothing in front of the barn but the pump.
+*elseif (day_of_week = "Hallowday")
+  Nobody has carried a table out today, and there isn't a cart by the trough.
+*else
+  The tables are all indoors for the night, and the carts have gone. They've left some straw by the trough.
+
+*goto_scene dunmow/reedmere/reedmere rm_closed_return
+
+*comment ── LAYERS ── The market around the pump.
+*label rm_mk_layers
+*gosub rm_mk_place
+
+*gosub rm_mk_sky
+
+*gosub rm_mk_street
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only: the tables and the carts. How much is on them by season is the street layer's.
+*label rm_mk_place
+*if (mk_first)
+  The market is in the wide part of the street, between the barn and the houses. The village sells from its own kitchen tables. They've been carried out and set in two rows, and no two of them are the same height.
+
+  On the tables there's flax in tied bundles, clay in blocks wrapped in damp sacking, and fish laid out on wet reeds. You could only eat one of those. The food is mostly on the carts, which have come in from somewhere else and backed up to the trough to sell straight off the back.
+*else
+  The kitchen tables stand in two rows between the barn and the houses, with flax, clay and fish on them. The carts with everything else are backed up to the trough.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then ground state. No people here.
+*label rm_mk_sky
+*if (weather = "Rain")
+  Canvas has been tied over the tables, and the rain runs off every corner of it.
+*elseif (weather = "Fog")
+  Fog has come up the street. You can see the nearest table and the one after it, and the rest are only shapes.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Canvas has been tied over the tables. It sags with wet snow, and every so often a load of it slides off onto the ground.
+*elseif (weather = "Clear")
+  The sun is out, and the damp sacking around the clay has started to steam.
+*else
+  The sky is grey, and the brightest things in the street are the painted shutters behind the tables.
+
+*if ((ground_state = "sodden") and ((not(weather_wet)) and (not(weather_cold))))
+  Planks have been laid across the worst of the mud.
+*elseif ((ground_state = "wet") and ((not(weather_wet)) and (not(weather_cold))))
+  The table legs have sunk a little into the wet ground.
+*return
+
+*comment ── LAYER 3: STREET ── The trade of the season, then a vignette that follows the clock (dry, and clear enough to see). The market only opens Morning through Afternoon.
+*label rm_mk_street
+*if (current_season = "Spring")
+  The flax must be last year's. It's so dry that it crackles whenever somebody picks up a bundle.
+*elseif (current_season = "Summer")
+  Clay is stacked under the tables as well as on them. Children run up from the lake with baskets of fish, and the baskets are empty again almost at once.
+*elseif (current_season = "Autumn")
+  The smell is so bad that nobody could tell if the fish was off. There's flax on every table, and more of it underneath. The buyers work their way down the rows, and none of them will say which bundle they like.
+*else
+  A steady thumping comes out of the barn, and people raise their voices over it to ask the price of a cabbage. Most of the sellers are either very old or very young, so everybody else must be in there.
+*if ((weather_wet) or ((weather_cold) or (weather_visibility = "poor")))
+  *return
+
+*if (day_of_week = "Marketday")
+  More carts have come in than there's room for. The last few have had to stop halfway down the street, and people are walking down to them.
+  *return
+*if (mk_vignette = 1)
+  A woman comes out of one of the houses to ask when she can have her table back.
+*elseif (mk_vignette = 2)
+  A carter has stood his daughter on the back of the cart to shout the prices. She's about six, and you could hear her from the lake.
+*elseif (mk_vignette = 3)
+  An old man is buying one onion. He has picked up most of them.
+*elseif (mk_vignette = 4)
+  A woman picks up a fish, sniffs it and puts it back. The man selling it watches her do the same to the next one.
+*elseif (mk_vignette = 5)
+  A boy wets the sacking on the clay with a jug from the pump. Most of it goes on his feet.
+*else
+  A horse has got its head into the next cart and is eating somebody's cabbages. Nobody else has noticed.
+*return

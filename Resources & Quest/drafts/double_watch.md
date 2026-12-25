@@ -1,6 +1,9 @@
-# Double Watch · Playable Draft, piece 1
+# Double Watch · Playable Draft, pieces 1 and 2
 
-Play this from the Story Boards server: `/draft#file=drafts/double_watch.md`. It covers cards 01 to 04 of the board: the Reeve's Hall in Addercombe, and Thorne Hall. The road and the first night come next, as piece 2.
+Play this from the Story Boards server: `/draft#file=drafts/double_watch.md`. The first page asks which piece to play.
+
+- **Piece 1** is cards 01 to 04 of the board: the Reeve's Hall in Addercombe, and Thorne Hall.
+- **Piece 2** is cards 05 to 08: the wagon to Carrowmark, the first night on the low post, and the morning after. Piece 1 also runs straight on into it.
 
 **What came before:** in *The Uncut Coat*, the player found out that Toby Barker, a young man from Addercombe, was hanged at Carrowmark castle for running away from his post. He also brought home Sergeant Pryce's watch book, which shows that Harwick's men stand guard three nights for every one stood by the castle's own men.
 
@@ -11,18 +14,34 @@ Play this from the Story Boards server: `/draft#file=drafts/double_watch.md`. It
 | `adc_uc_ending` | `quiet_roster`: only the player and Rafe know that Toby was hanged. `exposed_all`: everyone knows |
 | `adc_uc_roster_pages` | On: Pryce cut two sheets out of the book and handed them over. Off: the player took the whole book, by stealth or in a fight |
 | `adc_lv_asked_service` | On: Rafe has told him about the three men who died for Sir Gervase's banner. This opens a third button at Thorne Hall |
+| `adc_dw_letter` | On: Sir Gervase gave him the badge and a letter. Off: he goes up with a note from Marion |
+| `dw_met_bennet` | On: he fought the three rounds with Bennet in the yard |
+| `dw_tip` | How he told Bennet to stay awake: `moving`, `onion` or `company` |
+| `pryce` | How he got the watch book. `talked`: Pryce handed over two sheets. `fought`: he beat him for it. `disguise`: he took it wearing another face. `unseen`: Pryce never saw him |
+| `pryce_knows` | On with `talked` and `fought`: Pryce knows his face |
+| `met_corbin_moss` | On: Corbin has already told him about the two men who were shot |
+| `cm_seen` | On: he's been to Carrowmark before |
+| `sp_message`, `sp_light` | On: he can cast Message or Light. Each adds a button on the first night |
 | `sky` | `clear`, `grey`, `rain`, `fog` or `snow` |
 
 **In the game:** this starts at level 3, seven days or more after *The Uncut Coat*, on any visit to the Reeve's Hall while it's open, once the player has met Marion. It never expires.
 
+**One thing the game can't tell yet:** *The Uncut Coat* doesn't record whether he fought Pryce or fooled him with a disguise. It needs one new flag, set when he wins that fight.
+
 ```play
 let name = Rowan
-let known_names = Rafe, Sutton, Marion, Cole, Toby, Barker, Edith, Pryce
-let ending_ignores = adc_dw_letter, dw_second, dw_asked_who, dw_asked_place, dw_met_bennet, adc_lv_asked_service, adc_uc_roster_pages
+let known_names = Rafe, Sutton, Marion, Cole, Toby, Barker, Edith, Halden, Pryce
+let ending_ignores = adc_dw_stage, dw_tip, pryce, pryce_knows, met_corbin_moss, cm_seen, sp_message, sp_light, met_bennet_cole, met_elinor_thorne, met_gervase_thorne, adc_dw_mimic, adc_dw_shaken, adc_dw_letter, dw_second, dw_asked_who, dw_asked_place, dw_met_bennet, adc_lv_asked_service, adc_uc_roster_pages
 
 # start
 [b]◈ DOUBLE WATCH · PLAY DRAFT[/b]
 
+Which piece do you want to play?
+
+- Piece 1: Addercombe and Thorne Hall. -> start_one
+- Piece 2: the road to Carrowmark, and the first night. -> start_two
+
+# start_one
 Piece 1: Addercombe and Thorne Hall. Pick how *The Uncut Coat* ended:
 
 - Only you and Rafe know that Toby was hanged. You took the whole book. Clear day. -> start_quiet_book
@@ -30,26 +49,89 @@ Piece 1: Addercombe and Thorne Hall. Pick how *The Uncut Coat* ended:
 - Everyone knows that Toby was hanged. You took the whole book. Snow. -> start_open_book
 - Everyone knows. Pryce gave you two sheets. Rafe never told you about the banner. Fog. -> start_open_pages
 
+# start_two
+Piece 2: the road and the first night. Pick who's going up there:
+
+- Nobody knows Toby was hanged. You have the letter. Pryce never saw you. Clear. You know Light. -> start_two_a
+- Everyone knows. You have Marion's note. Pryce gave you two sheets. Been here before. Rain. -> start_two_b
+- Everyone knows. You have the letter. You fought Pryce for the book. Snow. You know Message. -> start_two_c
+- Nobody knows. You have Marion's note. You fooled Pryce with a disguise. Fog. -> start_two_d
+
+# start_two_a
+set adc_uc_ending = quiet_roster
+set adc_dw_letter
+set dw_met_bennet
+set dw_tip = onion
+set pryce = unseen
+set met_corbin_moss
+set sp_light
+set sky = clear
+-> start_two_go
+
+# start_two_b
+set adc_uc_ending = exposed_all
+set adc_uc_roster_pages
+set dw_tip = moving
+set pryce = talked
+set pryce_knows
+set cm_seen
+set sky = rain
+-> start_two_go
+
+# start_two_c
+set adc_uc_ending = exposed_all
+set adc_dw_letter
+set dw_tip = company
+set pryce = fought
+set pryce_knows
+set met_corbin_moss
+set sp_message
+set sky = snow
+-> start_two_go
+
+# start_two_d
+set adc_uc_ending = quiet_roster
+set dw_met_bennet
+set dw_tip = moving
+set pryce = disguise
+set sky = fog
+-> start_two_go
+
+# start_two_go
+set met_bennet_cole
+set met_elinor_thorne
+set met_gervase_thorne
+-> dw_wagon
+
 # start_quiet_book
 set adc_uc_ending = quiet_roster
 set adc_lv_asked_service
+set pryce = unseen
+set met_corbin_moss
 set sky = clear
 -> dw_hook
 
 # start_quiet_pages
 set adc_uc_ending = quiet_roster
 set adc_uc_roster_pages
+set pryce = talked
+set pryce_knows
 set sky = rain
 -> dw_hook
 
 # start_open_book
 set adc_uc_ending = exposed_all
+set pryce = fought
+set pryce_knows
 set adc_lv_asked_service
 set sky = snow
 -> dw_hook
 
 # start_open_pages
 set adc_uc_ending = exposed_all
+set pryce = talked
+set pryce_knows
+set met_corbin_moss
 set adc_uc_roster_pages
 set sky = fog
 -> dw_hook
@@ -69,7 +151,7 @@ A tall young woman has picked the letter up, and by the look on her face it isn'
 
 "He can't just say that," she says.
 
-"He has said it, Elinor," Marion says.
+"Well, he did, Elinor," Marion says.
 
 "Then somebody has to go up there." Rafe scratches his jaw. "And it can't be one of ours. It'd have to be somebody who..."
 
@@ -90,7 +172,7 @@ You back out of the door and pull it shut behind you. Whatever it is, it can be 
 # dw_in_rafe
 "Don't stop on my account, Rafe," you say, walking over. "Somebody who what?"
 
-Rafe rubs the back of his neck. "I wasn't going to ask you," he says. "You did enough the last time."
+Rafe rubs the back of his neck. "I wasn't going to ask you," he says. "You did enough last time."
 
 ? adc_uc_ending = quiet_roster: Marion looks at him, and then she looks at you.
 
@@ -104,7 +186,7 @@ You walk over to the table. "That's a lot of long faces for one sheet of paper,"
 -> dw_letter
 
 # dw_letter
-? adc_uc_ending = quiet_roster: "Elinor, this is ${name}," Marion says. "Rafe thinks well of him. ${name}, this is Elinor Thorne, Sir Gervase's daughter."
+? adc_uc_ending = quiet_roster: "Elinor, this is ${name}," Marion says. "Rafe vouches for him. ${name}, this is Elinor Thorne, Sir Gervase's daughter."
 ? adc_uc_ending = exposed_all: "Elinor, this is ${name}," Marion says. "He's the one who found out what happened to Toby. ${name}, this is Elinor Thorne, Sir Gervase's daughter."
 
 Elinor gives you a quick nod and holds out the letter. "Read it," she says. "He's very polite."
@@ -116,14 +198,14 @@ The Viscount has sent the letter on to Sir Gervase, with a line of his own at th
 ? adc_uc_roster_pages: Nobody stole those sheets. Pryce cut them out with his own knife and handed them to you. Either he hasn't told Lord Ashdown that, or Lord Ashdown left it out.
 ? not adc_uc_roster_pages: You can't really argue with the part about the thief. But nobody changed those numbers.
 
-- "He sounds dangerous, this thief. I hope they never catch him." -> dw_thief
+- "This thief sounds dangerous. I hope they never catch him." -> dw_thief
 - "So it's his book against yours." -> dw_against
 
 # dw_thief
-"He sounds dangerous, this thief," you say. "I hope they never catch him."
+"This thief sounds dangerous," you say. "I hope they never catch him."
 
-? adc_uc_ending = quiet_roster: Rafe gets something in his throat, and has to cough. Marion takes the letter back from you. "I've never asked who it was," she says. "I'd like to go on not knowing, so that I can say so if anybody asks me."
-? adc_uc_ending = exposed_all: Marion takes the letter back from you, and there's nearly a smile. "I haven't answered that part," she says. "I don't mean to."
+? adc_uc_ending = quiet_roster: Rafe gets something in his throat, and has to cough. Marion takes the letter back from you. "I never asked who it was," she says. "I'd rather keep it that way, so I can give an honest answer if anyone asks."
+? adc_uc_ending = exposed_all: Marion takes the letter back from you, and there's nearly a smile. "I haven't answered that part," she says. "And I don't plan to."
 
 "And the rest of it?" you ask. "It's his book against yours."
 
@@ -139,18 +221,18 @@ The Viscount has sent the letter on to Sir Gervase, with a line of his own at th
 -> dw_problem
 
 # dw_problem
-"And my father's word," Elinor says. "Marion took @{adc_uc_roster_pages those sheets|that book} up to him, and he sent @{adc_uc_roster_pages them|it} to the Viscount under his own name. Now @{adc_uc_roster_pages they've|it's} come back. He thinks his word ought to be enough, and he won't do anything more about it. So I brought it all down here."
+"And my father's word," Elinor says. "Marion took @{adc_uc_roster_pages those sheets|that book} up to him, and he sent @{adc_uc_roster_pages them|it} to the Viscount under his own name. Now @{adc_uc_roster_pages they've|it's} come back. He thinks his word should be enough, and he refuses to push it any further. So I brought it all down here."
 
-"The men get their pay at Dennholt, for every night they stand," you say. "The paymaster must know how many that was."
+"The men get paid at Dennholt for every night they stand," you say. "Wouldn't the paymaster know how many nights they actually worked?"
 
 ? adc_uc_roster_pages: "He only knows what's in the book," Marion says. "It got to him with two sheets missing."
 ? not adc_uc_roster_pages: "He only knows what's in the book," Marion says. "It never got to him."
 
-"So somebody has to go up there, stand the watches and count them," Elinor says, "and then go to Harwick and swear to it. I said I'd do it. My father said no, because I'm the only child he's got."
+"So somebody has to go up there, stand watch and count the nights," Elinor says, "and then go to Harwick and swear to it. I said I'd do it. My father said no, because I'm his only child."
 
 "And it can't be anybody from the levy," Rafe says.
 
-Marion folds the letter. "You should hear the rest of it before you say anything, ${name}," she tells you. "It would be five to seven days. Two on the road up, three nights on watch, and then the road home. It's dangerous, and I can't pay what it's worth. The next supply wagon goes up in the morning."
+Marion folds the letter. "You should hear the rest of it before you say anything, ${name}," she tells you. "It'd be five to seven days. Two on the road up, three nights on watch, and then the trip back. It's dangerous, and I can't pay what it's worth. The next supply wagon leaves in the morning."
 
 None of them asks you to go. They're all being very careful about it.
 
@@ -167,15 +249,15 @@ None of them asks you to go. They're all being very careful about it.
 # dw_ask_pay
 "I don't do everything for money," you say, "but I like to know when I'm not. What does it pay?"
 
-"Five silver, out of the village chest," Marion says. "Carrowmark pays you a levy man's wage as well. That's two coppers a night." She looks you in the eye. "It isn't enough. I know that. It's what we have."
+"Five silver, out of the village chest," Marion says. "Carrowmark pays a levy man's wage too. Two coppers a night." She looks you in the eye. "It isn't enough. I know that. It's what we have."
 
 -> dw_ask
 
 # dw_ask_who
 set dw_asked_who
-"Who would I be standing next to up there?" you ask. "I'm particular about who's beside me in the dark."
+"Who would I be standing next to up there?" you ask.
 
-Marion straightens the letter on the table. It was already straight. "My son," she says. "Bennet. His turn comes at the next muster, and when he heard about this, he asked to go up now instead. He grew up on the same lane as Toby Barker."
+Marion straightens the letter on the table. It was already straight. "My son," she says. "Bennet. His turn was coming up at the next muster, and when he heard about this, he asked to go now instead. He grew up on the same lane as Toby Barker."
 
 "She wants you to look after him," Elinor says. "She won't tell you that."
 
@@ -190,28 +272,28 @@ Marion is still looking at the letter. "If I go, he won't be up there on his own
 -> dw_ask
 
 # dw_ask_levy
-"Why can't it be anybody from the levy?" you ask. "They're the ones who aren't getting any sleep. I'd have thought they'd be glad to swear to it."
+"Why can't it be anybody from the levy?" you ask. "They're the ones who aren't getting any sleep. You'd think they'd be glad to swear to it."
 
 "Once they're at Carrowmark, Lord Ashdown is their captain," Marion says. "A levy man who speaks against his captain is flogged for it. I won't ask that of anybody's son."
 
-"And if it's a man you've hired?"
+"And if it's someone you hired?"
 
 "Then he can throw you out," Elinor says. "That's all he can do."
 
-? adc_uc_ending = quiet_roster: "Rafe says that you can be trusted," Marion adds. "He didn't say why, but I trust him."
-? adc_uc_ending = exposed_all: "And you've told us the truth about Carrowmark once already," Marion adds. "It can't have been easy to bring home."
+? adc_uc_ending = quiet_roster: "Rafe says you can be trusted," Marion adds. "He didn't say why, but I take his word for it."
+? adc_uc_ending = exposed_all: "And you've told us the truth about Carrowmark once already," Marion adds. "It couldn't have been easy to bring home."
 
 -> dw_ask
 
 # dw_ask_place
 set dw_asked_place
-"And Lord Ashdown would just let me in?" you ask. "He doesn't sound like a man who's fond of visitors."
+"And Lord Ashdown would just let me in?" you ask. "He doesn't sound too fond of visitors."
 
-"You wouldn't be a visitor," Elinor says. "He's short of men, and we owe him one. My father has to send two every time the levy is called, and Toby was one of them. We haven't sent up anyone as a replacement."
+"You wouldn't be a visitor," Elinor says. "He's short on men, and we owe him one. My father has to send two every time the levy is called, and Toby was one of them. We haven't sent anyone to replace him yet."
 
-"So I'd be taking it."
+"So I'd be taking his place."
 
-"Under your own name," Marion says. "Lords hire men to fill a place all the time, and nobody up there will think twice about it."
+"Under your own name," Marion says. "Lords hire men to fill a spot all the time. Nobody up there'll think twice about it."
 
 "My father has to agree to it first," Elinor says. "He's going to hate it."
 
@@ -220,7 +302,7 @@ set dw_asked_place
 # dw_not_yet
 "Not this time," you say. "I can't be gone for a week."
 
-Marion nods. She looks tired more than anything. "The supply wagons go up all year," she says. "If you change your mind, come and tell me, and I'll get you onto the next one."
+Marion nods. She looks tired more than anything. "The supply wagons go up all year," she says. "If you change your mind, come tell me, and I'll get you on the next one."
 
 Elinor opens her mouth. Marion looks at her, and she shuts it again.
 
@@ -252,7 +334,7 @@ He must be quick. It isn't long before Elinor Thorne comes in, out of breath, wi
 
 ? not dw_second: Rafe lets out a long breath, and claps you on the shoulder hard enough to hurt.
 
-Marion comes around the table and takes your hand in both of hers. "Thank you, ${name}," she says. "You'll have five silver from the village when you come home."
+Marion comes around the table and takes your hand in both of hers. "Thank you, ${name}," she says. "You'll have five silver from the village when you get back."
 
 ? not dw_asked_who: She doesn't let go straight away. "My son will be up there with you. Bennet. It's his turn next, and he asked to go now instead." She seems to be about to add something, and then she lets go of your hand.
 
@@ -261,14 +343,14 @@ Elinor is already at the door. "Come on. We've got to talk to my father, and I w
 ? dw_asked_place: "What if he says no?" you ask.
 ? dw_asked_place: "He will," she says. "Then we talk to him some more."
 ? not dw_asked_place: "What's it got to do with your father?" you ask.
-? not dw_asked_place: "We owe Carrowmark a man," she says. "Toby was one of ours, and nobody has gone up to take his place. If my father gives it to you, you go up there as a man of House Thorne. He's going to hate it."
+? not dw_asked_place: "We owe Carrowmark a man," she says. "Toby was one of ours, and nobody's gone up to take his place. If my father gives it to you, you go up there as a man of House Thorne. He's going to hate it."
 
 === Go out after her...
 
 ? not dw_second: Rafe limps out behind you and catches your sleeve. He waits until Elinor is well up the hill.
 ? dw_second: Rafe Sutton is limping up from the levy store as you come out, so the news has got around. He catches your sleeve, and waits until Elinor is well up the hill.
 
-? adc_uc_ending = quiet_roster: "They don't know that he was hanged," he says, very low. "Not Marion, not Elinor, and not Bennet. They think he was killed on watch. Don't let it slip up there."
+? adc_uc_ending = quiet_roster: "They don't know he was hanged," he says, very low. "Not Marion, not Elinor, and not Bennet. They think he was killed on watch. Don't let it slip up there."
 ? adc_uc_ending = quiet_roster: "I haven't so far," you say.
 
 ? adc_uc_ending = quiet_roster: He nods, but he doesn't let go of your sleeve. "I knew that boy," he says. "He was tired. They were all tired. I still can't see him leaving his post and running home. Something made him do it."
@@ -280,7 +362,7 @@ Elinor is already at the door. "Come on. We've got to talk to my father, and I w
 # dw_rafe_first
 "If I find out what it was, you'll hear it first," you say.
 
-"Good," Rafe says. He lets go of your sleeve at last. "And watch yourself with Sir Gervase. He's a decent man, but he can't stand being told so."
+"Good," Rafe says. He lets go of your sleeve at last. "And watch yourself with Sir Gervase. He's a decent man, just don't try to flatter him."
 
 === Walk up to Thorne Hall with Elinor...
 -> dw_hall
@@ -318,7 +400,7 @@ A tall man is standing by the fireplace, reading. He's human and somewhere in hi
 It doesn't sound much like a question.
 
 - "Good to meet you, Sir Gervase. I've heard a lot about you." -> dw_greet_polite
-- "I think there was meant to be some asking in there somewhere." -> dw_greet_dry
+- "I think there was supposed to be a question in there somewhere." -> dw_greet_dry
 
 # dw_greet_polite
 "Good to meet you, Sir Gervase," you say. "I've heard a lot about you."
@@ -328,47 +410,47 @@ It doesn't sound much like a question.
 -> dw_argue
 
 # dw_greet_dry
-"I think there was meant to be some asking in there somewhere," you say.
+"I think there was supposed to be a question in there somewhere," you say.
 
-"There generally is," Sir Gervase says. He puts his page down. "Whose man are you?"
+"There usually is," Sir Gervase says. He puts his page down. "Whose man are you?"
 
 -> dw_argue
 
 # dw_argue
-"My own, the last time I looked."
+"Nobody's," you say. "I'm my own man."
 
-"Then you can't have Toby Barker's place." He says it quite politely. "I owe the Viscount men, and I pay him with men of this house. They were born here, or they've sworn an oath to me. I won't put the white thorn on somebody because he's been paid to wear it. I mean no insult to you."
+"Then you can't have Toby Barker's place." He says it quite politely. "I owe the Viscount men, and I pay him with men of this house. They were born here, or they've sworn an oath to me. I won't put the white thorn on somebody just because he's been paid to wear it. I mean no offense."
 
-"You never do," Elinor says. "You sent @{adc_uc_roster_pages those sheets|that book} to the Viscount under your own name, so you're the one Lord Ashdown is calling a liar. Here's a man who'll go up there and prove that you aren't. And you won't have him, because Marion's giving him five silver?"
+"You never do," Elinor says. "You sent @{adc_uc_roster_pages those sheets|that book} to the Viscount under your own name, so you're the one Lord Ashdown is calling a liar. Here's a man who'll go up there and prove you aren't. And you're turning him away, just because Marion's paying him five silver?"
 
 "Lower your voice, please."
 
-? adc_uc_ending = quiet_roster: "Toby's dead, and you haven't sent anybody, because we haven't got anybody," she says, no lower. "Bennet goes next. You'll send him up there to stand three nights for every one that Ashdown's men stand, and you'll tell Marion it's an honor."
-? adc_uc_ending = exposed_all: "They hanged Toby, and you haven't sent anybody, because we haven't got anybody," she says, no lower. "Bennet goes next. You'll send him up there to stand three nights for every one that Ashdown's men stand, and you'll tell Marion it's an honor."
+? adc_uc_ending = quiet_roster: "Toby's dead, and you haven't sent anybody, because we don't have anybody," she says, no lower. "Bennet goes next. You'll send him up there to stand three nights for every one Ashdown's men do, and you'll tell Marion it's an honor."
+? adc_uc_ending = exposed_all: "They hanged Toby, and you haven't sent anybody, because we don't have anybody," she says, no lower. "Bennet goes next. You'll send him up there to stand three nights for every one Ashdown's men do, and you'll tell Marion it's an honor."
 
 Sir Gervase's face has gone a darker red. It's a moment before he turns to you. "I know what my daughter thinks," he says. "I'd like to hear it from you. Why should I give you that boy's place?"
 
 - "Because he won't be the last one, unless somebody proves it." [Persuasion DC 13] -> pass: dw_persuade_pass | fail: dw_persuade_fail
 - if adc_lv_asked_service: Ask where the names are of the men who died for that banner. [History or Insight DC 13] -> pass: dw_banner_pass | fail: dw_banner_fail
-- "Give me three passes with your best man, and then decide." -> dw_yard
+- "Give me three rounds with your best man, and then decide." -> dw_yard
 
 # dw_persuade_pass
-"Because he won't be the last one, unless somebody proves it," you say. "They're worn out up there, and tired men get killed. I can't do anything for Toby. But I can stand where he stood, count the nights, and say so to the Viscount's face. Then it stops, and Bennet gets some sleep."
+"Because he won't be the last one, unless somebody proves it," you say. "They're worn out up there, and tired men get killed. I can't do anything for Toby. But I can stand where he stood, count the nights, and tell the Viscount to his face. Then it stops, and Bennet gets some sleep."
 
-Sir Gervase looks at the fire. "When I sent Toby up there, I told his mother that it was a good post," he says.
+Sir Gervase looks at the fire. "When I sent Toby up there, I told his mother it was a good post," he says.
 
-"You weren't to know."
+"You couldn't have known."
 
-"I could have asked," he says. "I should have asked." He's quiet for a while.
+"I should have known better," he says. "I wanted to believe it was." He's quiet for a while.
 
 -> dw_won
 
 # dw_persuade_fail
 "Because he won't be the last one, unless somebody proves it," you say. "And I can prove it. All it takes is a man who can stand still and count."
 
-"That's well said," Sir Gervase tells you. "But you're being paid to go. How am I to know what you'd say if you weren't?"
+"Fair enough," Sir Gervase tells you. "But you're being paid to go. How do I know you'd say the same thing if nobody was paying you?"
 
-"The same thing," you say. "I'd just be poorer."
+"I would," you say. "I'd just be poorer."
 
 Elinor shuts her eyes for a moment. It wasn't the right answer.
 
@@ -379,7 +461,7 @@ You look up at the banner. "Rafe Sutton told me how you got that," you say. "Six
 
 Elinor turns to her father. "What three men?"
 
-It takes him a while. "Dan Cutler," Sir Gervase says. "Peter Lowe. Amis Dunn." He doesn't have to stop and think between them. "I meant to have them cut into the stone over the door. There was something else to pay for that year. There has been something else every year since."
+It takes him a while. "Dan Cutler," Sir Gervase says. "Peter Lowe. Amis Dunn." He doesn't have to stop and think between them. "I meant to have them cut into the stone over the door. There was something else to pay for that year. There's been something else every year since."
 
 "And Toby makes four," you say.
 
@@ -388,11 +470,11 @@ It takes him a while. "Dan Cutler," Sir Gervase says. "Peter Lowe. Amis Dunn." H
 -> dw_won
 
 # dw_banner_fail
-You look up at the banner. "Rafe Sutton told me how you got that," you say. "He says that three men from this village died for it. I was wondering where you'd put their names."
+You look up at the banner. "Rafe Sutton told me how you got that," you say. "He says three men from this village died for it. I was wondering where you put their names."
 
 Elinor turns to her father. "What three men?"
 
-"Friends of mine," Sir Gervase says. His voice has gone very quiet. "I knew them all my life. You never met them, and you've been in my house for five minutes, and you're using them to get something out of me."
+"Friends of mine," Sir Gervase says. His voice has gone very quiet. "I knew them all my life. You never met them. You've been in my house for five minutes, and you're already using them to get something out of me."
 
 You'd like to have an answer to that. It would be easier if he were wrong.
 
@@ -400,7 +482,7 @@ You'd like to have an answer to that. It would be easier if he were wrong.
 
 # dw_yard
 set dw_met_bennet
-"Give me three passes with your best man, and then decide," you say.
+"Give me three rounds with your best man, and then decide," you say.
 
 "That's Bennet," Elinor says at once. "He's outside." She holds out her practice blade to you, handle first, and she's through the door before her father can say anything.
 
@@ -416,7 +498,7 @@ One of the men at the woodpile puts down his axe. He's human, a year or two past
 
 "What, now?" Bennet asks.
 
-Sir Gervase has followed you out as far as the steps. "Three passes," he says. "The best of three."
+Sir Gervase has followed you out as far as the steps. "Three rounds," he says. "Best of three."
 
 Bennet picks up a practice blade of his own from beside the door. He gives you a nod, a little shyly, and comes at you.
 
@@ -438,7 +520,7 @@ He looks up at you with a big grin. "How did you do that?"
 -> dw_won
 
 # dw_yard_fail
-The first pass is yours, a neat tap on the shoulder as he comes in. You're still pleased with it when he gets you across the ribs. The third time he gives you no room at all, and you end up sitting on the cobbles, with Elinor's practice blade lying a good way off.
+The first round is yours, a neat tap on the shoulder as he comes in. You're still pleased with it when he gets you across the ribs. The third time he gives you no room at all, and you end up sitting on the cobbles, with Elinor's practice blade lying a good way off.
 
 "Are you all right?" Bennet asks. He pulls you up, and he looks as if he really wants to know. "I didn't mean to hit you that hard."
 
@@ -446,7 +528,7 @@ The first pass is yours, a neat tap on the shoulder as he comes in. You're still
 
 Elinor goes and fetches her blade. She doesn't look at you, which is kind of her.
 
-"You're not bad," Sir Gervase says from the steps. "But the man who beat you has sworn an oath to this house, and you're here for a wage. Marion can hire whoever she likes, and Lord Ashdown can take whoever he likes. You won't wear my badge, and I won't put my name to you."
+"You're not bad," Sir Gervase says from the steps. "But the man who beat you has sworn an oath to this house, and you're here for a wage. Marion can hire whoever she likes, and Lord Ashdown can take whoever he likes. You won't wear my badge, and I won't put my name behind you."
 
 He goes back inside and shuts the door.
 
@@ -460,15 +542,15 @@ set adc_dw_letter
 
 Then he takes a cloth badge out of a box, a white thorn branch on black. He holds on to it for a moment longer than he needs to. "I've never given this to anybody I hadn't known since he was a boy," he says.
 
-"I'll try not to bleed on it," you say.
+"I'll look after it," you say.
 
-Elinor laughs. Sir Gervase gives it some thought. "Yes. Please do try."
+"Look after Bennet," Sir Gervase tells you. "That's only cloth."
 
 === Go back out to the yard with Elinor...
 -> dw_bennet
 
 # dw_lost_hall
-"Marion can hire whoever she likes," Sir Gervase says, "and Lord Ashdown can take whoever he likes. He's short enough of men. But you won't wear my badge, and I won't put my name to you."
+"Marion can hire whoever she likes," Sir Gervase says, "and Lord Ashdown can take whoever he likes. He's short on men as it is. But you won't wear my badge, and I won't put my name behind you."
 
 He picks up his page and starts to read again.
 
@@ -476,7 +558,7 @@ He picks up his page and starts to read again.
 -> dw_lost_after
 
 # dw_lost_after
-"He'll be sorry about that," Elinor says. "He always is. It just takes him too long." She lets out a breath. "They'll still take you at Carrowmark. Marion will give you a note for the gate."
+"He'll regret that," Elinor says. "He always does. It just takes him too long." She lets out a breath. "They'll still take you at Carrowmark. Marion will give you a note for the gate."
 
 -> dw_bennet
 
@@ -488,15 +570,16 @@ He picks up his page and starts to read again.
 ? dw_met_bennet and adc_dw_letter: Bennet is back at the woodpile. He sees the badge in your hand, and puts his axe down again. "He gave it to you!" he says. "So you're coming?"
 ? dw_met_bennet and adc_dw_letter: "I'm coming," you say.
 ? dw_met_bennet and not adc_dw_letter: "You're still coming, though?" Bennet asks you.
-? dw_met_bennet and not adc_dw_letter: "I'm still coming," you say. "I just won't be as well dressed."
+? dw_met_bennet and not adc_dw_letter: "I'm still coming," you say. "I said I'd go, and I'm going."
 
-"I've only ever stood watch on the gate here," he says, "and nothing ever comes to the gate. How do you stay awake all night?"
+"I've only ever stood watch on the gate here," he says, "and nothing ever shows up. How do you stay awake all night?"
 
 - "Keep moving, and never sit down." -> dw_awake_true
 - "Chew a raw onion. It works every time." -> dw_awake_onion
-- "You'll be standing next to me. I'm very good company." -> dw_awake_company
+- "You'll be standing next to me. I'm great company." -> dw_awake_company
 
 # dw_awake_true
+set dw_tip = moving
 "Keep moving, and never sit down," you say. "As soon as you're comfortable, you're asleep."
 
 "Never sit down," Bennet repeats, nodding. You get the feeling he won't sit down until he's home again.
@@ -504,6 +587,7 @@ He picks up his page and starts to read again.
 -> dw_end
 
 # dw_awake_onion
+set dw_tip = onion
 "Chew a raw onion," you say. "It works every time."
 
 "A whole one?" Bennet asks.
@@ -515,22 +599,574 @@ He picks up his page and starts to read again.
 -> dw_end
 
 # dw_awake_company
-"You'll be standing next to me," you say. "I'm very good company."
+set dw_tip = company
+"You'll be standing next to me," you say. "I'm great company."
 
-"That's all right, then," Bennet says, and he looks as if it really is.
+"Well, all right then," Bennet says, and he looks as if it really is.
 
 -> dw_end
 
 # dw_end
-"The wagon goes from the muster yard first thing in the morning," Elinor tells you both. "It won't wait." She gives Bennet a push on the arm. "And don't you do anything brave."
+"The wagon leaves from the muster yard first thing in the morning," Elinor tells you both. "It won't wait." She gives Bennet a push on the arm. "And don't you do anything brave."
 
 "What if somebody needs help?"
 
 "Then ask ${name} first," she says. She's looking at you when she says it.
 
-She stays there at the top of the hill as you start back down to the village. "I'd swap with either of you," she calls after you.
+She stays there at the top of the hill as you start back down to the village. "I'd trade places with either of you," she calls after you.
 
 *(Piece 1 ends here. In the game he's free until morning, and the wagon is waiting in the muster yard. If he misses it, there's another one the next day.)*
+
+- Go down to the muster yard in the morning. -> dw_wagon
+- Go back to the start of the draft. -> start
+
+# dw_wagon
+set adc_dw_stage = 2
+[b]◈ THE MUSTER YARD[/b]
+
+? sky = clear: The sun isn't over the ridge yet, and the yard is cold and blue with shadow.
+? sky = grey: It's barely light, and the sky is the same color as the cobbles.
+? sky = rain: It's raining on the cobbles, on the horses, and on everybody who has to be up this early.
+? sky = fog: The fog is so thick that you hear the horses before you see them.
+? sky = snow: Snow has settled on the cobbles, and steam is coming off the horses.
+
+The supply wagon is waiting by the gate, loaded with apples and barrels of cider. The driver is already up on the seat, a broad half-orc woman wrapped in two blankets.
+
+Bennet has got here before you. His mother has brought him a loaf, a cheese and three pairs of dry socks, and he's packing them all without arguing.
+
+? adc_dw_letter: Marion looks at the white thorn you're wearing. "I never thought he'd do it," she says.
+? not adc_dw_letter: Marion has something for you as well, a folded note. "Give them that at the gate," she says. "It says Addercombe hired you to take Toby Barker's place."
+
+She turns back to Bennet, and does up the top button of his coat for him. "Come home," she tells him. "I don't care about the rest."
+
+"I care a bit," Bennet says.
+
+She laughs, but she has to wipe her eyes. She's still standing at the gate when the road bends and hides it.
+
+=== Ride on to Harwick...
+-> dw_harwick
+
+# dw_harwick
+[b]◈ HARWICK[/b]
+
+? dw_met_bennet and adc_dw_letter: You promised Bennet a lesson, so you give him one on the way. "Look at my left ear," you tell him, "and hit me on the knee." By the time you can see Harwick's wall he's got the idea, and you've got a sore knee.
+? dw_met_bennet and not adc_dw_letter: Bennet asks after your ribs on the way. You tell him that they're fine.
+? not dw_met_bennet: Bennet asks you questions the whole way. How cold does it get? Do you stand still, or walk about? What if you need to pee? You answer the ones you can.
+
+In the wagon lot outside the gate, two men throw sacks of flour and salt pork on top of the cider until the axles creak. Then somebody slings a pack up beside you and climbs in after it. He's a dwarf, and he looks about sixty, stocky and red-cheeked, with a brown beard in one thick braid.
+
+"Hew Sayer," he says. "From Caldby. I'm a shepherd."
+
+"It's a long way to go to stand in the cold," you say.
+
+"One of our men got hurt up there," Hew says. "I'm taking his place. I've been up twice before."
+
+"Twice?" Bennet moves over to sit next to him. "What's it like?"
+
+"Cold." Hew watches the driver tie down the load. "They'll put you on the low post. It's a ring of stones, outside the walls. Three men, all night." He looks at Bennet as if he's trying to work out how old he is. "Our man heard somebody out on the road, so he stood up and shouted to them. Next thing he knew, he had a crossbow bolt in his shoulder. Never saw who did it. Another man got hit the same week, and he never saw them either."
+
+? met_corbin_moss: Corbin Moss told you about those two, back in the Old Stirrup. He never said anything about shouting.
+
+"And you're going back," you say.
+
+"Somebody has to," Hew says. "He's got kids."
+
+=== Ride on to Esthorpe...
+-> dw_inn
+
+# dw_inn
+[b]◈ THE BENT BOW[/b]
+
+It's dusk when you get to Esthorpe. Two crates are waiting for the wagon outside the Archery Lodge, packed with crossbow bolts. The feathers on them are bright blue.
+
+"Those are for the castle," the driver says, when she sees you looking. "It's the Countess's color. They won't shoot anything else." She pushes the crates in under the seat, and says she'll be sleeping out here with the load.
+
+? sky = clear: The inn is warm, and there's a table free by the fire.
+? sky = grey: The inn is warm, and there's a table free by the fire.
+? sky = rain: The inn is warm, and there's a table free by the fire. All three of you drip on the floor.
+? sky = fog: The inn is warm and bright after the fog, and there's a table free by the fire.
+? sky = snow: The inn is warm, and there's a table free by the fire. It's a while before you can feel your feet.
+
+Supper is chicken and barley. Bennet gets halfway through his, and stops.
+
+"Toby probably sat in here on his way up," he says. "He was always the careful one. We took some sheep to the top pasture once, and when we got home he couldn't remember if he'd shut the gate. So he walked all the way back to check. Four miles, in the dark."
+
+"And was it shut?"
+
+"Of course it was." He turns his spoon over.
+
+? adc_uc_ending = quiet_roster: "They never found him, you know. The note said he was lost, and that's all it said. I keep thinking somebody should go look."
+? adc_uc_ending = exposed_all: "And then he walked off and left his post. I know it's true, and I know they hanged him for it. It just doesn't add up."
+
+- if adc_uc_ending = quiet_roster: "Don't go looking for him up there. Promise me." -> dw_toby_promise
+- if adc_uc_ending = exposed_all: "It doesn't add up to me either. I want to know what really happened." -> dw_toby_fit
+- "He sounds like a good man to stand next to." -> dw_toby_good
+
+# dw_toby_promise
+"Don't go looking for him up there," you say. "Not in the dark, and not on your own. Promise me."
+
+"I promise." Bennet pushes the barley around his bowl. "You think he's dead, don't you?"
+
+"Yes," you say. "I do." It's as much of the truth as you can give him.
+
+He nods. "So does my mother," he says.
+
+-> dw_wool
+
+# dw_toby_fit
+"It doesn't add up to me either," you say. "Or to Rafe. I want to know what really happened up there. If I find out, I'll tell you."
+
+"Even if it's bad?"
+
+"Even then."
+
+He thinks about it, and then he picks up his spoon and finishes his supper.
+
+-> dw_wool
+
+# dw_toby_good
+"He sounds like a good man to stand next to," you say.
+
+? adc_uc_ending = quiet_roster: "He is," Bennet says. Then he hears himself. "He was."
+? adc_uc_ending = exposed_all: "He was," Bennet says. "I'd have picked him over anybody."
+
+-> dw_wool
+
+# dw_wool
+It's getting dark outside. Hew takes a lump of grey wool out of his pocket, pulls it in two, and starts rolling the halves between his fingers.
+
+"What's that for?" Bennet asks.
+
+"My ears. I put it in when it gets dark, and I take it out when it gets light."
+
+"We're not there yet," you tell him.
+
+"No," Hew says. "But I can't sleep without it now."
+
+You look at the wool. "What don't you want to hear?"
+
+It takes him a while. "People," he says. "Asking you to come out to them." He pulls off another piece, puts it in your hand, and closes your fingers over it. "That's from my own sheep. It's good wool."
+
+Then he pushes his own in, and that's the end of the conversation.
+
+=== Take the road up into the mountains...
+-> dw_arrive
+
+# dw_arrive
+[b]◈ CARROWMARK[/b]
+
+It's twenty miles from Esthorpe, and most of it is uphill. After the cattle pens at Oxworth there's nothing but grass and wind. Then the grass gives out too, and the road climbs between bare rocks until it comes to the castle.
+
+? sky = clear: The sun has gone behind the crags. Only the top of the keep still has any light on it.
+? sky = grey: The cloud has come halfway down the mountains, and the top of the keep is inside it.
+? sky = rain: Rain is blowing down off the mountains and running in streams from the keep's roof.
+? sky = fog: You don't see any of it until the wagon is nearly underneath the wall.
+? sky = snow: Snow is blowing down off the mountains, and it has turned one side of every tower white.
+
+? not cm_seen: The castle is built right across the valley, so that the road has to go through it. Two men in deep-blue coats stop the wagon at the gate, and one of them asks what you're here for.
+? not cm_seen: "We're the levy," Hew says. "Three of us, for the low post."
+? not cm_seen: The man was about to say something else. He waves the wagon through instead.
+? cm_seen: Two men in deep-blue coats stop the wagon at the gate, and one of them knows you. "It's you," he says. "Are you here for the board?"
+? cm_seen: "Not this time," you say. "I'm here to stand watch. They tell me it's the low post."
+? cm_seen: He stops smiling. He looks at Bennet, and at Hew, and he waves the wagon through.
+
+? not cm_seen: Inside is a wide yard, with a long barracks down one side and stables beyond it. There's a second gate at the far end, much bigger than the one you came in by. That must be the one that looks toward Stenmark.
+
+A dozen men in dirty crimson are sitting in a row against the barracks wall, and most of them are asleep like that, with their boots on. They'll be Harwick's. In the doorway next to them, some of the castle's own men are playing dice.
+
+-> dw_pryce_meet
+
+# dw_pryce_meet
+A thick-shouldered man in blue and gold comes out of the barracks with a list in his hand. It's Halden Pryce.
+
+? pryce = talked: He sees you, and stops where he is. The last time you met, he cut two sheets out of his own watch book and gave them to you.
+? pryce = fought: He sees you, and stops where he is. The last time you met, it ended with his sword on the ground and his watch book under your arm.
+? pryce = disguise: He looks at you as he'd look at any stranger. The last time you met, magic had given you another man's face, and he let you walk away with his watch book.
+? pryce = unseen: He looks at you as he'd look at any stranger. You've seen him before, though. He was sitting by his fire on the Dennholt road, while you were helping yourself to his watch book.
+
+? adc_dw_letter: You hand him Sir Gervase's letter, and he reads it to the end. "Thorne's man," he says. "Might do you some good inside the walls. Won't help you out there."
+? not adc_dw_letter: You hand him Marion's note, and he reads it to the end. "Hired," he says. "I hope she's paying you well."
+? not adc_dw_letter: "She isn't," you say.
+
+? pryce = talked: He gives it back, and lowers his voice. "My lord thinks somebody stole those sheets. He's asked me for a name."
+? pryce = fought: He gives it back, and lowers his voice. "My lord thinks somebody stole that book while I was asleep. He's asked me for a name."
+? pryce_knows: "And what did you tell him?"
+? pryce_knows: "I told him I never saw who it was," Pryce says.
+
+? adc_uc_ending = quiet_roster: Bennet has been waiting for his turn. "Are you Sergeant Pryce?" he asks. "You wrote to Toby Barker's mother. She still has the letter on the shelf. That was good of you."
+? adc_uc_ending = quiet_roster: One of the men in the doorway looks up from the dice. Pryce looks at him, and he looks down again.
+? adc_uc_ending = quiet_roster and pryce_knows: Then Pryce turns to you, with a question in his face. You shake your head. Bennet doesn't know.
+? adc_uc_ending = quiet_roster and not pryce_knows: So the castle's men know what happened to Toby, and they know not to say it. You find something to look at on the other side of the yard.
+? adc_uc_ending = quiet_roster: "He was a good lad," Pryce says at last.
+
+? adc_uc_ending = exposed_all: Bennet has been staring at him. "You wrote to Toby Barker's mother," he says. "You told her he was lost on watch."
+? adc_uc_ending = exposed_all: "I did."
+? adc_uc_ending = exposed_all: "But you hanged him." Bennet's voice isn't quite steady. "Was it here?"
+? adc_uc_ending = exposed_all: The dice have stopped. After a moment, Pryce points to a beam over the stable door.
+? adc_uc_ending = exposed_all: "She had a right to know," Bennet says.
+? adc_uc_ending = exposed_all: "Yes," Pryce says. "She did."
+
+-> dw_list
+
+# dw_list
+Then he reads out who's on tonight. He goes through every one of the men along the wall. After that, he reads out four of the castle's, and that's all. You've been here for less than a quarter of an hour, and you've already got something to count.
+
+"Cole, Sayer, ${name}," he says. "Low post. You stay behind the stones, whatever you hear, and you don't answer it. And don't shout. The men up on the wall can't see you."
+
+"Whatever we hear?" Bennet asks.
+
+"It's Karr's riders," one of the dice players tells him. "They call out to you in the fog, to get you out onto the road. Don't fall for it." He says it cheerfully enough. He seems to believe it.
+
+You're watching Pryce, and Pryce is looking at the ground.
+
+- "Has anybody ever seen one of these riders?" -> dw_list_seen
+- "What do they say, when they call out?" -> dw_list_say
+- "Fifteen of Harwick's men, and four of the castle's. Doesn't sound like an even split." -> dw_list_sum
+
+# dw_list_seen
+"Has anybody ever seen one of these riders?" you ask.
+
+"In the fog?" the man says. "You can't see your own feet."
+
+"So that's a no."
+
+He laughs. He goes to throw the dice again, and then he stops and looks at them for a while.
+
+-> dw_to_post
+
+# dw_list_say
+"What do they say, when they call out?" you ask.
+
+"They want you to help them, mostly," the man says. "They've got a woman with them. You can hear her from up on the wall, some nights. She's very good."
+
+"She must be," you say, "if she sits out there in the cold all night."
+
+He starts to laugh, and then he looks as if he's thinking about it.
+
+-> dw_to_post
+
+# dw_list_sum
+"Fifteen of Harwick's men, counting us," you say, "and four of the castle's. Doesn't look like an even split to me."
+
+"My lord wants fresh men on the wall," Pryce says. It comes out quickly, like something he's had to say before.
+
+"And tired ones on the road."
+
+He folds up his list, and he takes his time about it.
+
+-> dw_to_post
+
+# dw_to_post
+"Get something to eat," Pryce tells the three of you. "You head out in half an hour."
+
+=== Go out through the far gate...
+-> dw_post
+
+# dw_post
+[b]◈ THE LOW POST[/b]
+
+It's two hundred paces from the castle: a ring of stones as high as your chest, beside the road, with a gap in the side that faces the gate and a basket of coals in the middle. There are rocks on your right. On your left the ground drops away to a stream. In front of you, the pass goes up into the dark.
+
+? sky = clear: There are stars when you get there. By the time Bennet has the coals lit, the fog has come down the pass and covered them.
+? sky = grey: The cloud comes down to meet you. By the time Bennet has the coals lit, you can't see the castle.
+? sky = rain: Rain is blowing down the pass, and the fog is coming with it. The coals are down out of the wind, and they hiss, but they stay lit.
+? sky = fog: The fog is even thicker out here. By the time Bennet has the coals lit, you can't see the castle.
+? sky = snow: Snow is blowing down the pass, and the fog is coming with it. The coals are down out of the wind, and they hiss, but they stay lit.
+
+Behind you the drawbridge goes up, and the chains rattle for a long time. It won't come down again until morning.
+
+Hew works the wool into his ears and sits down with his back against the stones.
+
+"Should we do that?" Bennet whispers.
+
+"One of us should be able to hear," you say. "If they let that bridge down, I'd like to know about it."
+
+? dw_tip = moving: Bennet has been on his feet since the wagon stopped. He walks around and around the inside of the ring. "Never sit down," he says, the third time he goes past you.
+? dw_tip = onion: Bennet takes an onion out of his pocket, looks at it, and bites into it like an apple. "It does work," he tells you, when he can talk.
+? dw_tip = company: "You said you were great company," Bennet says.
+? dw_tip = company: "I'm pacing myself," you say. "It's a long night."
+
+Hours go by. Then the wind changes, and there's a smell on it like a butcher's yard in hot weather. Hew lifts his head. He looks out at the road for some time, and pushes the wool in deeper.
+
+"Is somebody there?"
+
+It's a woman's voice, out in the fog in front of you. "Please, I've hurt my leg."
+
+She isn't shouting. She sounds tired, and she can't be more than forty paces away.
+
+Bennet is at the wall before she's finished, with both hands on top of it. "That's not a rider," he whispers. "She's hurt." Then he makes himself turn around. "Elinor said to ask you first," he says.
+
+- "Listen to her first. Really listen." [Insight or Perception DC 13] -> pass: dw_listen_pass | fail: dw_listen_fail
+- Shut your eyes, and work out where she is. [Survival DC 13] -> pass: dw_track_pass | fail: dw_track_fail
+- Talk to her, quietly. [Persuasion or Performance DC 13] -> pass: dw_talk_pass | fail: dw_talk_fail
+- Creep out twenty paces and take a look. [Stealth DC 13] -> pass: dw_creep_pass | fail: dw_creep_fail
+- if sp_message: Whisper to her by magic, and see what whispers back. [Message] -> dw_message
+- if sp_light: Light up a stone, and throw it down the road. [Light] -> dw_light
+
+# dw_listen_pass
+"Listen to her first," you whisper. "Really listen."
+
+Bennet holds on to the wall. "Is somebody there?" she calls again. "Please, I've hurt my leg."
+
+There's a little catch in her voice before the *please*, as if it hurts her to breathe in. You wait. The next time she calls, the catch is there again, in the same place. It's there the third time, and the fourth. She doesn't get louder, or angrier, or any more tired.
+
+Nobody says a thing four times in exactly the same way. You couldn't do it if you tried.
+
+-> dw_clue
+
+# dw_listen_fail
+"Listen to her first," you whisper. "Really listen."
+
+Bennet holds on to the wall, and she calls again. You're listening for anything that shouldn't be there: a laugh, a second voice, a boot on a stone. All you can hear is a woman who's tired and in pain.
+
+"Well?" Bennet asks.
+
+"She sounds real," you admit.
+
+That's all he needed. He's got a leg over the wall, and he's shouting. "Hold on! I'm coming!"
+
+-> dw_bolt
+
+# dw_track_pass
+You shut your eyes and point at the voice. "Is somebody there?" That's on your right, over by the rocks. "Please, I've hurt my leg." That's on your right, too.
+
+You've counted to four when she starts again, and now she's on your left, down by the stream. In between there was only one sound, a single hard click, like a hoof on a stone.
+
+You open your eyes. You're pointing at the other side of the pass.
+
+"Nobody moves like that on a bad leg," you whisper to Bennet. "Or two good ones, either."
+
+-> dw_clue
+
+# dw_track_fail
+You shut your eyes and point at the voice. It's on your right, over by the rocks. The next time it's more to the left, or you think it is. The fog does strange things to it, and before long you could be pointing at anything.
+
+"She's moving," Bennet whispers. "She's trying to get to us." Then he's got a leg over the wall, and he isn't whispering any more. "Hold on! I'm coming!"
+
+-> dw_bolt
+
+# dw_talk_pass
+"We can hear you," you say, just loud enough to reach her. "Which leg is it?"
+
+"Is somebody there?" she calls. "Please, I've hurt my leg."
+
+"What's your name?"
+
+"Is somebody there? Please, I've hurt my leg."
+
+Bennet has started to frown. You try once more. "There's a very handsome man over here who wants to buy you a drink," you tell her.
+
+"Is somebody there? Please, I've hurt my leg."
+
+"She's not hearing a word I say," you whisper.
+
+-> dw_clue
+
+# dw_talk_fail
+"We can hear you," you say, just loud enough to reach her. "Can you crawl? We've got a fire."
+
+"Is somebody there?" she calls. "Please, I've hurt my leg."
+
+"Over here. Come toward my voice."
+
+She says it again, and she's closer. It sounds as if she's crying.
+
+"She can't hear you," Bennet says. "You're too quiet." He's got a leg over the wall before you can stop him, and he cups his hands around his mouth. "Hold on! I'm coming!"
+
+-> dw_bolt
+
+# dw_creep_pass
+"Stay here," you tell Bennet. "Even if I shout, stay put."
+
+You go over the wall and down the road, one slow step at a time. After ten paces you can't see the coals. After twenty you crouch down and put out a hand to steady yourself, and it goes into a hole.
+
+You feel your way around the edge. It's a hoofprint, split down the middle like a deer's, and your whole hand fits inside it. The sides are still crumbling.
+
+"Is somebody there?" the woman asks. She's right in front of you, and her voice is coming from well above your head.
+
+You go back the way you came, facing her the whole time. It's a very long twenty paces.
+
+-> dw_clue
+
+# dw_creep_fail
+"Stay here," you tell Bennet. "Even if I shout, stay put."
+
+You go over the wall and down the road, one slow step at a time. After ten paces you can't see the coals. Then a stone turns under your foot, and goes rattling down the bank all the way to the stream.
+
+The woman stops in the middle of a word.
+
+"${name}?" That's Bennet, and he isn't whispering. "Hold on! I'm coming!"
+
+You run for the post, and you get back over the wall just as he's climbing it.
+
+-> dw_bolt
+
+# dw_message
+You point out into the fog. "Where are you?" you whisper. If she answers, only you will hear it.
+
+What comes back isn't a word. It's breathing. It's slow and very deep, and there's far too much of it.
+
+Then the woman's voice starts up again, out loud, exactly as frightened as it was before. "Is somebody there? Please, I've hurt my leg."
+
+-> dw_clue
+
+# dw_light
+You pick up a stone and close your hand around it, and when you open your fingers it's shining like a lamp. You throw it down the road as hard as you can.
+
+It bounces twice and lies there, lighting up a patch of fog as big as a cottage. Something steps back out of the light. You only see its legs. They're thin and jointed like a stag's, and they're longer than a horse's.
+
+"Is somebody there?" the woman calls, from just past the edge of the light. "Please, I've hurt my leg."
+
+-> dw_clue
+
+# dw_clue
+set adc_dw_mimic
+A moment later you hear it again. It's the same words, down to the little catch in the middle.
+
+"That's not a woman," you tell Bennet. "It's something that heard one, and it's just repeating her."
+
+Bennet stares into the fog. "Heard one where?" he asks.
+
+You were hoping he wouldn't ask that.
+
+It goes on calling for a while, a bit further up the pass each time, and then it stops. Hew hasn't heard a word of it. He's been watching the road all the same, and breathing through his mouth.
+
+"I'd have gone out there," Bennet says. "If you hadn't been here, I'd have walked right out there." He lets go of the wall at last. "Do we tell Sergeant Pryce?"
+
+- "I think he knows already. He couldn't look at us." -> dw_tell_knows
+- "Not yet. I want to know who else has heard that thing." -> dw_tell_wait
+
+# dw_tell_knows
+"I think he knows already," you say. "He couldn't look at us when that guard was talking about riders."
+
+Bennet is quiet for a long time. "Then why did he send us out here?"
+
+"I'm going to ask him," you say.
+
+=== Wait for it to get light...
+-> dw_dawn
+
+# dw_tell_wait
+"Not yet," you say. "We can't be the first ones to hear that thing. I want to know who else has, and why they're all calling it riders."
+
+"You think they lied to us?"
+
+"The man with the dice didn't. He believes it," you say. "I'd like to meet whoever told him."
+
+=== Wait for it to get light...
+-> dw_dawn
+
+# dw_bolt
+set adc_dw_shaken
+Something hisses out of the dark, and cracks against the stones a hand's width from Bennet's fingers. You get him by the belt and pull him down, and the two of you end up in a heap on the ground.
+
+It's a crossbow bolt, and it came from behind you.
+
+"That was the castle," Bennet says. He can't stop looking at his hand. "That was our own side."
+
+"They can't see us," you say. "They heard shouting and shot at the sound."
+
+"But she's still out there!"
+
+She is, too. "Is somebody there?" she calls. "Please, I've hurt my leg." It goes on for a long time. Hew has put his arm across Bennet's back, and he leaves it there until she stops.
+
+"We left her out there," Bennet says.
+
+- "I know. I didn't like it any more than you did." -> dw_bolt_sorry
+- "If you'd gone, I'd have had two people to drag back." -> dw_bolt_two
+
+# dw_bolt_sorry
+"I know," you say. "I didn't like it any more than you did."
+
+He wipes his face on his sleeve. After a while he finds his spear and goes back to the wall, and this time he stays low.
+
+=== Wait for it to get light...
+-> dw_dawn
+
+# dw_bolt_two
+"If you'd gone, I'd have had two people to drag back," you say. "And somebody up there shooting at all three of us."
+
+"I still wish I'd gone," Bennet says.
+
+"I know you do."
+
+=== Wait for it to get light...
+-> dw_dawn
+
+# dw_dawn
+The fog turns grey, and then it starts to thin. All three of you are still here.
+
+Hew pulls the wool out of his ears. He looks from you to Bennet, and rests his hand on Bennet's shoulder for a moment.
+
+? adc_dw_mimic: You go out as soon as there's enough light. There are hoofprints all the way around the post, split like a deer's and longer than your hand. The nearest ones are four paces from the wall. Bennet puts his boot down next to one of them, and then he takes it away again.
+? adc_dw_shaken: Bennet goes out as soon as there's enough light. He looks behind every rock between the road and the stream, and there's nobody there. There's no blood, either. All he finds is a stretch of ground that's been churned up by hooves.
+? adc_dw_shaken: "Riders," he says. "So it was a trick." He sounds as if he'd like to be sure of it.
+
+There's something else, sticking out of the ground at the foot of the stones. It's a crossbow bolt. The wood has gone grey, so it must have been there for months, but there's still some color in the feathers. They're blue. You rode up here with two crates of those under your seat.
+
+? adc_dw_mimic: The men up on the wall can't see you. That's what Pryce said. But they can hear.
+? adc_dw_shaken: You find the one that nearly hit Bennet, and hold them side by side. They're the same.
+
+You give the old one to Hew. "Your man shouted out to somebody," you say. "Looks like it was the men on the wall who heard him."
+
+Hew looks at the bolt, and then up at the castle wall. His face goes a darker red. "He told his kids it was Karr's men," he says.
+
+Then the chains start to rattle, and the bridge comes down.
+
+=== Walk back in through the gate...
+-> dw_morning
+
+# dw_morning
+[b]◈ CARROWMARK[/b]
+
+Pryce is waiting inside the gate. He counts you under his breath as you come in. When he gets to three, he shuts his eyes for a second.
+
+? adc_dw_mimic: "There was a woman calling to us in the fog," you tell him. "She wanted us to come out."
+? adc_dw_mimic: His head comes up. "Did anybody go?"
+? adc_dw_mimic: "We're all here."
+? adc_dw_mimic: "Then it was a good night," Pryce says. He seems to mean it.
+? adc_dw_shaken: "One of your men nearly shot me," Bennet tells him.
+? adc_dw_shaken: "You shouted," Pryce says. "I told you not to."
+? adc_dw_shaken: "You didn't tell us why," you say.
+? adc_dw_shaken: "No," he says. "I didn't."
+
+"Get some sleep," he tells you all. "You're on again tonight. Low post, same three."
+
+"And the men who were up on the wall?" you ask.
+
+"They're off for the next three nights."
+
+He says it as if he's waiting for you to argue. So that's one night each. If you're going to swear to it in front of the Viscount, you'll need to see it happen again.
+
+- "Same three it is." [Stay, and use the day] -> dw_days
+- "I've seen enough. Cross my name off." [Go home. Bennet stays] -> dw_walk_off
+
+# dw_walk_off
+"I've seen enough," you say. "Cross my name off."
+
+? adc_dw_letter: Pryce gets out his list. "You answer to Thorne Hall, so I can't hold you," he says. He draws a line through your name. "No pay for one night. Head out while it's still light."
+? not adc_dw_letter: Pryce gets out his list. "You're hired help, so I can't hold you," he says. He draws a line through your name. "No pay for one night. Head out while it's still light."
+
+"You're leaving?" Bennet asks.
+
+"You could come with me."
+
+He thinks about it. You can see that he'd like to. "I said I'd do three nights," he says. "So I'd better stick it out." He holds out his hand, and you shake it. "Tell my mother I'm all right."
+
+The supply wagon is turning around in the yard, empty. The driver looks at the place beside you where Bennet sat on the way up, and shakes the reins.
+
+*(This goes on to the ending called Lost, which is written with the last piece.)*
+
+- Go back to the start of the draft. -> start
+
+# dw_days
+"Same three it is," you say.
+
+The castle's four men come down off the wall, laughing about something, and go to find their breakfast. Harwick's men come in from their posts, and sit down against the barracks wall again. Bennet is asleep almost before he's got his back to it.
+
+You've got until dusk.
+
+*(Piece 2 ends here. Next is what he does with the day, a meeting with Lord Ashdown, and the second night.)*
 
 - Go back to the start of the draft. -> start
 ```

@@ -1,0 +1,58 @@
+{
+  "note": "From the street to the market in autumn, a look around the tables, and back to the street.",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Ironday",
+  "time": "Midday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "scene": "dunmow/reedmere/reedmere",
+  "label": "reedmere",
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "current_district": "reedmere",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "gold": 0,
+    "silver": 5,
+    "copper": 0,
+    "market_on": false,
+    "market_cost": 0,
+    "market_credit": 0,
+    "rm_seen": true,
+    "rm_market_seen": false,
+    "current_season": "Autumn",
+    "calendar_month_num": 8
+  },
+  "steps": [
+    {
+      "pick": "Reedmere Market"
+    },
+    {
+      "pick": "Settle up"
+    },
+    {
+      "pick": "Go back to the street"
+    }
+  ],
+  "watch": [
+    "rm_market_seen",
+    "clock_time",
+    "shop_open"
+  ],
+  "followScenes": true,
+  "expect": {
+    "vars": {
+      "rm_market_seen": true,
+      "shop_open": ""
+    },
+    "text": [
+      "kitchen tables",
+      "none of them will say which bundle",
+      "walk out past the last of the tables"
+    ]
+  }
+}
