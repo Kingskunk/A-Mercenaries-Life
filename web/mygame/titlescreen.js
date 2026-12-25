@@ -22,7 +22,7 @@
 
   // The start page's option labels, if the newest page is the start page.
   function startOptions() {
-    var forms = document.querySelectorAll("#main form");
+    var forms = (document.getElementById("main") || document).querySelectorAll("form");
     if (!forms.length) return null;
     var labels = forms[forms.length - 1].querySelectorAll(".choice label"), found = {};
     for (var i = 0; i < labels.length; i++) {

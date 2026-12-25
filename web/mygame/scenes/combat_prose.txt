@@ -2832,6 +2832,8 @@
   *gosub flavor_type_skeleton_archer_dagger
 *if (fft_type = "young_mimic")
   *gosub flavor_type_young_mimic
+*if (fft_type = "leucrotta")
+  *gosub flavor_type_leucrotta
 *return
 
 *label flavor_ally_dagger
@@ -3418,6 +3420,43 @@
 *if (fft_m2 = 3)
   *set fft_m2hit "A blunt tendril of shifting hide clubs your shoulder and clings hard, pulling tight against your weight."
   *set fft_m2miss "A blunt tendril of shifting hide swings at your shoulder, and you duck clear before it can latch on."
+*return
+
+*label flavor_type_leucrotta
+*comment The leucrotta (Double Watch, 2026-12-25): shearing jaws of bare bone in fft_v 1..8, and the back kick (1d6+4 bludgeoning, Off-Balance) in fft_m2 1..3.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} drops the long pale head and shuts both jaws on your forearm, bone against bone."
+  *set fft_miss "$!{combat_enemy_epithet} snaps at your forearm, and you pull it back as the ridges of bone clap shut."
+*if (fft_v = 2)
+  *set fft_hit "The heavy jaws close on your shoulder like a pair of shears, and ${combat_enemy_epithet} drags you half a step before letting go."
+  *set fft_miss "The heavy jaws swing in at your shoulder, and you turn it away just in time."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} comes in low and fast, and the edge of a jaw opens a long cut across your thigh."
+  *set fft_miss "$!{combat_enemy_epithet} comes in low and fast at your legs, and you jump clear."
+*if (fft_v = 4)
+  *set fft_hit "$!{combat_enemy_epithet} swings the long head sideways into your ribs, then bites down before you can get your breath back."
+  *set fft_miss "$!{combat_enemy_epithet} swings the long head at your ribs, and you lean back and let the blow go by."
+*if (fft_v = 5)
+  *set fft_hit "You guess wrong about which way ${combat_enemy_epithet} is going, and the jaws catch you in the side."
+  *set fft_miss "$!{combat_enemy_epithet} jumps one way and bites the other, but you were watching the shoulders."
+*if (fft_v = 6)
+  *set fft_hit "$!{combat_enemy_epithet} rears up over you and comes down biting, and you feel the bone grate on your collarbone."
+  *set fft_miss "$!{combat_enemy_epithet} rears up over you and comes down biting, and you get out from underneath."
+*if (fft_v = 7)
+  *set fft_hit "The jaws clamp on your hip, and ${combat_enemy_epithet} shakes you once, hard, the way a dog shakes a rat."
+  *set fft_miss "The jaws snap shut a hand's width from your hip."
+*if (fft_v = 8)
+  *set fft_hit "$!{combat_enemy_epithet} walks straight into your guard as if you weren't holding one, and bites you high on the arm."
+  *set fft_miss "$!{combat_enemy_epithet} walks straight in at you, and you step around the bite and out the other side."
+*if (fft_m2 = 1)
+  *set fft_m2hit "$!{combat_enemy_epithet} spins around on the front legs and kicks out behind, and both hooves hit you in the chest. You go staggering back."
+  *set fft_m2miss "$!{combat_enemy_epithet} spins around on the front legs and kicks out behind, and both hooves go past your ear."
+*if (fft_m2 = 2)
+  *set fft_m2hit "$!{combat_enemy_epithet} turns as if to run, and it's a trick. The kick takes your legs half out from under you."
+  *set fft_m2miss "$!{combat_enemy_epithet} turns as if to run. You've seen a mule do that, so you stay well out of the way of the kick."
+*if (fft_m2 = 3)
+  *set fft_m2hit "A hoof catches you on the hip as ${combat_enemy_epithet} wheels away, and you have to grab at nothing to stay standing."
+  *set fft_m2miss "A hoof whips out as ${combat_enemy_epithet} wheels away, and you sway back from it."
 *return
 
 *label flavor_type_skeleton

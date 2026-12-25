@@ -425,6 +425,26 @@
         "mimic_acid_bite",
         "grappler"
       ]
+    },
+    {
+      "id": "leucrotta",
+      "name": "Leucrotta",
+      "hp": 67,
+      "ac": 14,
+      "creature_type": "monstrosity",
+      "size": "large",
+      "morale": "fearless",
+      "profile": "bruiser",
+      "weapon_type": "melee",
+      "dmg_dice": 8,
+      "dmg_type": "piercing",
+      "immune": "",
+      "resist": "",
+      "vulnerable": "",
+      "immune_prone": false,
+      "abilities": [
+        "leucrotta_kick"
+      ]
     }
   ],
   "abilities": {
@@ -493,6 +513,12 @@
       "name": "Hook and Pull",
       "kind": "attack_variant",
       "desc": "Some of its attacks (30%) are this lighter move instead: a d4 bludgeoning blow at its attack bonus without its ability modifier, and a hit leaves the target Off-Balance. (The hookman's default.)"
+    },
+    "leucrotta_kick": {
+      "id": "leucrotta_kick",
+      "name": "Back Kick",
+      "kind": "attack_variant",
+      "desc": "Some of its attacks (30%) are a kick with both back hooves instead: 1d6+4 bludgeoning at its full attack bonus, and a hit leaves the target Off-Balance. (The leucrotta's default.)"
     },
     "mimic_acid_bite": {
       "id": "mimic_acid_bite",

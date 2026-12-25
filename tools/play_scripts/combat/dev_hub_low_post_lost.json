@@ -1,0 +1,14 @@
+{
+ "_why": "THE LOW POST, LOST (Double Watch, 2026-12-25): the leucrotta's fight from its own dev hub page, set to the wrong voice with Bennet hurt, at level 1 on purpose. Initiative is rolled and its first attack has advantage, Bennet starts at 10 of 20, and a dev-hub loss is a rescue.",
+ "scene": "dev_hub", "label": "dev_combat_test_hub", "preset": "Vanguard Line Fighter", "seed": 5, "refresh": true,
+ "stats": { "name": "Corin" },
+ "steps": [
+  { "pick": "The Low Post (Double Watch)" },
+  { "pick": "The voice: he called to the right one" },
+  { "pick": "Bennet: at full health" },
+  { "pick": "Fight it." },
+  { "pick": "End your turn", "whileAvail": true }
+ ],
+ "watch": ["combat_outcome", "combat_ally1_hp", "dctest_hp_after"],
+ "expect": { "text": ["The Thing in the Fog", "Bennet", "Result: rescued"], "vars": { "combat_outcome": "rescued", "adc_dw_arne_dead": true } }
+}

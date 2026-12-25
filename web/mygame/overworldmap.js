@@ -160,9 +160,9 @@
   }
 
   // The options the scene may offer on the newest page: the one Travel option, a standard settlement entrance, known-place shortcuts, and the camp. Only the newest form: while ChoiceScript fades a page
-  // out, the old one is still in the document beside the new one.
+  // out, the old one is still in the document, after the new one, each with its own #main (getElementById gives the new one).
   function scanOptions() {
-    var forms = document.querySelectorAll("#main form");
+    var forms = (document.getElementById("main") || document).querySelectorAll("form");
     var labels = forms.length ? forms[forms.length - 1].querySelectorAll(".choice label") : [];
     var travel = null, enter = null, direct = [], camp = null, dawn = null, deliver = [];
     for (var i = 0; i < labels.length; i++) {
@@ -800,7 +800,7 @@
       warm();
       el = document.createElement("div");
       el.id = PANEL_ID;
-      var forms = document.querySelectorAll("#main form"), f = forms.length ? forms[forms.length - 1] : null;
+      var forms = (document.getElementById("main") || document).querySelectorAll("form"), f = forms.length ? forms[forms.length - 1] : null;
       if (!f || !f.parentNode) return;
       f.parentNode.insertBefore(el, f);
     }

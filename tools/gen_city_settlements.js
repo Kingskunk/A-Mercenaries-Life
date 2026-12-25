@@ -130,7 +130,7 @@ const SETTLEMENTS = {
   },
   // Addercombe: the Notice Board is in the Reeve's Hall, the inn is The Old Stirrup, and the way out is the road out of the village.
   addercombe: {
-    name: "Addercombe", start: "addercombe", startScene: "harwick/addercombe/addercombe", hubFile: "harwick/addercombe/addercombe.txt", hubLabels: ["addercombe", "adc_menu", "adc_return"],
+    name: "Addercombe", start: "addercombe", startScene: "harwick/addercombe/addercombe", hubFile: "harwick/addercombe/addercombe.txt", hubLabels: ["addercombe", "adc_menu", "adc_return", "adc_market_ground"],
     files: ["harwick/addercombe/old_stirrup.txt", "harwick/addercombe/reeves_hall.txt", "harwick/addercombe/addercombe_market.txt", "harwick/addercombe/levy_store.txt"],
     services: {
       board: { name: "Notice Board", seen: "adc_hall_seen", steps: [S("adc_menu", "adc_rh", "harwick/addercombe/addercombe.txt"), S("adc_rh_front", "adc_rh_board", "harwick/addercombe/reeves_hall.txt")], done: "You are at the Notice Board." },
@@ -150,7 +150,7 @@ const SETTLEMENTS = {
   },
   // Oatcroft (2026-12-24): the Notice Board is in the Village Head's Hall, the inn is The Blue Heron, and the way out is the road out of the village. The board counts as seen once the player has met Marta, because the first visit opens on a scene.
   oatcroft: {
-    name: "Oatcroft", start: "oatcroft", startScene: "dunmow/oatcroft/oatcroft", hubFile: "dunmow/oatcroft/oatcroft.txt", hubLabels: ["oatcroft", "oc_menu", "oc_return"],
+    name: "Oatcroft", start: "oatcroft", startScene: "dunmow/oatcroft/oatcroft", hubFile: "dunmow/oatcroft/oatcroft.txt", hubLabels: ["oatcroft", "oc_menu", "oc_return", "oc_market_return", "oc_us_return", "oc_hl_return"],
     files: ["dunmow/oatcroft/blue_heron.txt", "dunmow/oatcroft/oatcroft_hall.txt", "dunmow/oatcroft/oatcroft_market.txt", "dunmow/oatcroft/upturned_skiff.txt", "dunmow/oatcroft/lakefront.txt"],
     services: {
       board: { name: "Notice Board", seen: "met_marta", steps: [S("oc_menu", "oc_hl", "dunmow/oatcroft/oatcroft.txt"), S("oc_hl_menu", "oc_hl_board", "dunmow/oatcroft/oatcroft_hall.txt")], done: "You are at the Notice Board." },
@@ -343,8 +343,12 @@ function run(opts) {
   opts = opts || {};
   let measured = {}; try { measured = JSON.parse(fs.readFileSync(path.join(__dirname, "city_settlements_extra.json"), "utf8")); } catch (e) { /* not measured yet */ }
   const out = {};
+  const boardPage = readLines("port_valen/radiant/notice_board.txt").join("\n");
   Object.keys(SETTLEMENTS).forEach(id => {
     const def = SETTLEMENTS[id];
+    // The shared notice board page names its settlement by hand (nb_town_id), so the Town list works while the player reads the board.
+    const boardFile = def.services.board && def.services.board.steps.slice(-1)[0][2];
+    if (boardFile && readLines(boardFile).some(l => /notice_board nb_read/.test(l)) && boardPage.indexOf('*set nb_town "' + id + '"') < 0) throw new Error("settlement " + id + " has no line in notice_board.txt nb_town_id (the Town list would not work from its notice board)");
     SERVICES.forEach(s => { if (!def.services[s] || !def.services[s].steps || !def.services[s].steps.length) throw new Error("settlement " + id + " has no " + s + " (every settlement needs a notice board, an inn and a way out)"); });
     // files: the place files, the hub's file and every file a route passes through
     const files = new Set([def.hubFile].concat(def.files));

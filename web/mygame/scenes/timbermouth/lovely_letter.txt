@@ -705,7 +705,7 @@ As Clara reaches behind the counter for the parcel twine, her gaze flicks up to 
 *if (cm_tryst_eve = cm_eve)
   *set cm_away_reason "loft window dark; Clara is asleep"
   *return
-*if ((day_of_week = "Marketday") or (day_of_week = "Hallowday"))
+*if (((day_of_week = "Marketday") or (day_of_week = "Hallowday")) or ((not(cm_first_visit_done)) or ((cm_first_visit_eve > 0) and (cm_first_visit_eve = cm_eve))))
   *set cm_marlow_out true
 *set cm_home true
 *return
@@ -775,12 +775,11 @@ As Clara reaches behind the counter for the parcel twine, her gaze flicks up to 
 
 *label cm_first_visit
 *set cm_first_visit_done true
+*gosub cm_eve_now
+*set cm_first_visit_eve cm_eve
 Clara unbars the loft door at the top of the side stair before you even reach the landing, holding a small brass lamp low so its light stays off the square.
 
-*if (cm_marlow_out)
-  "In you come, ${name}," she says in an easy voice, catching your sleeve and shutting the latch behind you. "Jonas is over at the Split Pine with the wagoners till late, so we have the whole store to ourselves tonight."
-*else
-  "In you come, ${name}," she whispers, catching your sleeve and shutting the latch behind you. "Marlow's already snoring downstairs, and the shutters are barred."
+"In you come, ${name}," she says in an easy voice, catching your sleeve and shutting the latch behind you. "Jonas is over at the Split Pine with the wagoners till late, so we have the whole store to ourselves tonight."
 
 The narrow loft under the eaves smells of dried apples, clean wool, and beeswax, with a low bed tucked under the rafters and a small table with two chairs set beside a shuttered window.
 *gosub tm_ll_amulet_hint
@@ -1032,6 +1031,7 @@ You unbar the loft door quietly and step out onto the landing above the dark squ
 *set cm_home false
 *set cm_away_reason ""
 *set cm_first_visit_done false
+*set cm_first_visit_eve 0
 *set cm_week 0
 *set cm_mood_week 0
 *set cm_in_mood false

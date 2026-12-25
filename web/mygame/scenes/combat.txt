@@ -17384,6 +17384,47 @@ ${fes_banner}
 *set combat_enemy_range 1
 *goto fight_library
 
+*label fight_low_post
+*comment Double Watch's third night (2026-12-25): the player and Bennet Cole against the leucrotta, on the low post in front of Carrowmark castle. The quest and the dev hub (dev_low_post)
+*comment both call this label, so it is written once. It reads the quest's own flags: adc_dw_arne_dead (he called to the wrong voice: initiative is rolled, and its first attack has advantage), adc_dw_pine (the
+*comment burning pine: the player opens; without it initiative is rolled), adc_dw_pryce_help (two crossbow bolts from the wall: it starts with that much less health), adc_dw_bennet_hurt (Bennet starts
+*comment at half health) and adc_dw_beast_named. The caller sets combat_player_can_die, and reads combat_outcome and combat_ally1_hp (0: Bennet went down) afterwards.
+*set combat_open_sky true
+*set combat_is_nonlethal false
+*set combat_no_morale true
+*set combat_boss_slot 1
+*if (adc_dw_arne_dead)
+  *set combat_enemy_advantage true
+*elseif (not(adc_dw_pine))
+  *set combat_rolled_initiative true
+*set combat_lib_1 "leucrotta"
+*if (not(adc_dw_beast_named))
+  *set combat_enemy_name_override "The Thing in the Fog"
+  *set combat_enemy_epithet_override "the thing in the fog"
+*set combat_enemy_range 1
+*if (adc_dw_pryce_help)
+  *set combat_enemy_hp_override 57
+*set combat_ally_count 1
+*set combat_ally_lib_1 "guard"
+*set combat_ally1_name_override "Bennet Cole"
+*set combat_ally1_epithet_override "Bennet"
+*if (adc_dw_bennet_hurt)
+  *set combat_ally1_hp_override 10
+*else
+  *set combat_ally1_hp_override 20
+*set combat_ally1_max_hp_override 20
+*set combat_ally1_ac_override 13
+*set combat_ally1_atk_override 4
+*set combat_ally1_range 1
+*comment The ring of stones is cover, and the bank of the stream is slow ground.
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 3
+*set combat_terrain1_capacity 2
+*set combat_terrain2_type "difficult_terrain"
+*set combat_terrain2_position 5
+*goto fight_library
+
 *label fight_dev_draugr_test
 *comment Dev-hub only (dev_hub.txt dev_combat_test_hub, 2026-12-15). The Deep Ashstone Barrow's Room 5 fight (ruins/deep_ashstone_barrow.txt dab_r5_fight) with the same
 *comment enemies: the draugr (enemy_catalog.json draugr) alone, then two skeleton warriors (10 HP) out of portals as round 2 begins; the fight ends when the draugr falls.

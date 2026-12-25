@@ -9,6 +9,7 @@
 *comment ====================================================================================
 
 *label nb_read
+*temp nb_town ""
 *gosub_scene port_valen/radiant/hall_courier cr_board_prepare
 *gosub_scene port_valen/radiant/hall_road rd_board_prepare
 *gosub_scene port_valen/radiant/hall_supply su_board_prepare
@@ -61,7 +62,14 @@
 *if ((not(nb_any_quest)) and ((not(cr_lot_here)) and ((not(cr_any)) and ((not(nb_pest_here)) and (not(nb_perf_here))))))
   *if (cr_inline)
     *set cr_inline false
-    *page_break Step back…
+    *gosub nb_town_id
+    *comment back-choice: ok an empty board keeps the player on its own page, and a *page_break can't carry the hidden Town list option
+    *choice
+      # Step back from the notices.
+        *goto_scene port_valen/radiant/hall_courier cr_back
+      *if (not(nb_town = ""))
+        # ⇥ [pvgo:home:${nb_town}]
+          *goto_scene port_valen/radiant/hall_courier cr_back
   *goto_scene port_valen/radiant/hall_courier cr_back
 *temp cr_where "Among the notices"
 *if ((cr_origin = "tm") or (cr_origin = "af"))
@@ -191,6 +199,7 @@
   *gosub_scene port_valen/radiant/hall_pests ps_post_line
 *if ((pfp_on) and (not(pfp_taken)))
   *gosub_scene port_valen/radiant/hall_perform pf_post_line
+*gosub nb_town_id
 *choice
   *if ((nb_forge_open) and (cr_can))
     # Press your insignia to Durgan's notice and take the burnt-smithy job.
@@ -336,6 +345,58 @@
       *goto_scene port_valen/radiant/hall_courier cr_lot_go
   # Step back from the notices.
     *goto_scene port_valen/radiant/hall_courier cr_back
+  *if (not(nb_town = ""))
+    # ⇥ [pvgo:home:${nb_town}]
+      *goto_scene port_valen/radiant/hall_courier cr_back
+
+*comment The settlement this board stands in, by its id in tools/gen_city_settlements.js, for the hidden "way home" option that lets the sidebar's Town list work from the board (citytravel.js).
+*comment A new settlement is one line here; gen_city_settlements.js stops the build if one is missing.
+*label nb_town_id
+*if (cr_origin = "lg")
+  *set nb_town "langston"
+*elseif (cr_origin = "tm")
+  *set nb_town "timbermouth"
+*elseif (cr_origin = "af")
+  *set nb_town "alderford"
+*elseif (cr_origin = "mc")
+  *set nb_town "marlcross"
+*elseif (cr_origin = "bw")
+  *set nb_town "brinewick"
+*elseif (cr_origin = "rv")
+  *set nb_town "redvein"
+*elseif (cr_origin = "fo")
+  *set nb_town "ashrun_holt"
+*elseif (cr_origin = "fv")
+  *set nb_town "barleycross"
+*elseif (cr_origin = "wf")
+  *set nb_town "whitefold"
+*elseif (cr_origin = "nv")
+  *set nb_town "barolo"
+*elseif (cr_origin = "bm")
+  *set nb_town "broadmead"
+*elseif (cr_origin = "fm")
+  *set nb_town "fallowmere"
+*elseif (cr_origin = "rn2")
+  *set nb_town "oxworth"
+*elseif (cr_origin = "pc")
+  *set nb_town "palmcote"
+*elseif (cr_origin = "ml")
+  *set nb_town "millstow"
+*elseif (cr_origin = "es")
+  *set nb_town "esthorpe"
+*elseif (cr_origin = "ad")
+  *set nb_town "addercombe"
+*elseif (cr_origin = "cb")
+  *set nb_town "caldby"
+*elseif (cr_origin = "oc")
+  *set nb_town "oatcroft"
+*elseif (cr_origin = "rm")
+  *set nb_town "reedmere"
+*elseif (cr_origin = "ht")
+  *set nb_town "hartwell"
+*elseif (cr_origin = "hk")
+  *set nb_town "harwick"
+*return
 
 *label nb_cr_sign
 *gosub_scene port_valen/radiant/hall_courier cr_sign_body

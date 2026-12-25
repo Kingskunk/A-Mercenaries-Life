@@ -32,10 +32,11 @@
   function statsNow() { return window.stats || {}; }
   function data() { return window.CITY_TRAVEL || {}; }
 
-  // The labels of the newest page's choice (while ChoiceScript fades a page out the old one is still in the document beside the new one).
+  // The labels of the newest page's choice (while ChoiceScript fades a page out the old one is still in the document, AFTER the new one,
+  // each with its own #main: getElementById gives the new one. Taking the last form in the document pressed an option of the old page).
   function newestLabels() {
     if (typeof document === "undefined") return [];
-    var forms = document.querySelectorAll("#main form");
+    var live = document.getElementById("main"), forms = live ? live.querySelectorAll("form") : [];
     return forms.length ? forms[forms.length - 1].querySelectorAll(".choice label") : [];
   }
   function labelText(l) { return (l.textContent || "").replace(/\s+/g, " ").trim(); }
@@ -461,15 +462,16 @@
 
   // The Town view: on a page of a town or village, the three things every settlement has.
   function paintTown() {
-    var st = CT.settlement();
+    var st = CT.settlement(), atBoard = statsNow().sceneName === "port_valen/radiant/notice_board";   // reading the board: its own button has nowhere to go
     if (!st) { elBody.innerHTML = '<div class="ct-empty">There is nowhere to go from here.</div>'; return; }
     var shown = st.def.services.filter(function (sv) { return !sv.show || truthy(statsNow()[sv.show]); });   // a holding (the Pellam farm) is listed only once the player owns it
     elBody.innerHTML = '<div class="ct-here-note">You are in ' + esc(st.def.name) + '.</div><div class="ct-svcs">' + shown.map(function (sv, n) {
       var locked = !!sv.lock && truthy(statsNow()[sv.lock]);   // held shut by a quest: listed, greyed, with its reason
-      var off = locked || (!!sv.seen && !truthy(statsNow()[sv.seen]));   // not found yet: listed, greyed
+      var hereNow = atBoard && sv.id === "board";
+      var off = locked || hereNow || (!!sv.seen && !truthy(statsNow()[sv.seen]));   // not found yet: listed, greyed
       var from = Math.max(0, startAt(sv.steps)), mins = 0;      // minutes from where you stand: steps already behind you cost nothing
       for (var q = from; q < sv.steps.length; q++) mins += (sv.stepMin && sv.stepMin[q]) || 0;
-      return '<button type="button" class="ct-svc' + (off ? ' off' : '') + '" data-svc="' + esc(sv.id) + '"' + (off ? ' disabled' : '') + '><i>' + (n + 1) + '</i><span class="ct-sname">' + esc(sv.name) + '</span><span class="ct-smin">' + (locked ? esc(sv.lockReason || "Not now") : off ? "You haven't found it yet" : (mins > 0 ? "about " + mins + " min" : "")) + '</span></button>';
+      return '<button type="button" class="ct-svc' + (off ? ' off' : '') + '" data-svc="' + esc(sv.id) + '"' + (off ? ' disabled' : '') + '><i>' + (n + 1) + '</i><span class="ct-sname">' + esc(sv.name) + '</span><span class="ct-smin">' + (locked ? esc(sv.lockReason || "Not now") : hereNow ? "You're here" : off ? "You haven't found it yet" : (mins > 0 ? "about " + mins + " min" : "")) + '</span></button>';
     }).join("") + '</div>';
   }
 

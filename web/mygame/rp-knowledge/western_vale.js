@@ -14,7 +14,7 @@ RPKnowledge.pool("western_vale", {
     },
     {
       id: "house_reyner", title: "House Reyner", aliases: ["Reyner", "the Reyners", "the Viscount of Harwick", "Viscount Reyner", "Baldric Reyner", "the silver hawk"], see: "western_vale",
-      common: "The house that holds the Viscounty of Harwick, in the north of the Vale, under the Gaults. Its arms are a silver hawk on crimson. Harwick's musters send farm lads to the Crown castles every season, and folk say the house owes money all over its own town.",
+      common: "The house that holds the Viscounty of Harwick, in the west of the Vale, under the Gaults. Its arms are a silver hawk on crimson. Harwick's musters send farm lads to the Crown castles every season, and folk say the house owes money all over its own town.",
       learned: "Viscount Baldric Reyner holds Harwick and the villages of Caldby, Esthorpe and Addercombe from Countess Gault; arms, a silver hawk on crimson. Three generations of border service give the viscounty a soldier's cast: its levies rotate through Carrowmark and Dennholt, and Dunmow pays late and short for them. Lord Aldric Penn keeps Harwick Castle and its musters, and Sir Gervase Thorne holds Addercombe from Reyner by knight-service."
     },
     {

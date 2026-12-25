@@ -1,6 +1,6 @@
 # Double Watch: outline
 
-Step 2 of `prompts/quest_design_prompt.md`, written on 2026-12-24. **Approved 2026-12-24**, with all four of the calls listed at the end. The story board is `boards/double_watch.json`. No draft or scene exists yet. It follows *The Uncut Coat* (`harwick/addercombe/uncut_coat.txt`).
+Step 2 of `prompts/quest_design_prompt.md`, written on 2026-12-24. **Approved 2026-12-24**, with all four of the calls listed at the end. The story board is `boards/double_watch.json`. The whole quest is drafted in `drafts/double_watch.md`. No scene exists yet. It follows *The Uncut Coat* (`harwick/addercombe/uncut_coat.txt`).
 
 ## Read this first: what came before
 
@@ -278,7 +278,7 @@ And again on the right, up by the rocks. The words are the same, and so is the v
 One of them is a real girl, Liv. The creature has followed her family for two nights, and it's copying her.
 
 **Which one is real? DC 14, on whatever he uses:**
-- **Ask her something** (Insight): what's in her hand, how many fingers is he holding up. One voice says, crossly, that it's too dark to see his fingers. **If he learned on the first night that it only repeats itself, there's no roll.**
+- **Ask her something** (Insight): what's in her hand, how many fingers is he holding up. One voice says, crossly, that it's too dark to see his fingers. **If he learned on the first night that it only repeats itself, there's no roll.** Otherwise he rolls with advantage, because the second night has shown everybody that it repeats itself.
 - **Listen to the breathing** (Perception)
 - **Smell the wind** (Survival)
 - **Throw the brazier's coals** to one side (Athletics), and see what jumps
@@ -297,11 +297,11 @@ From the dark, a moment later, his own voice says it back to him.
 
 **Every man on the wall hears it.** If the player worked out the voices, he has the wits to shout up what it means and who it learned it from. That's proof.
 
-**The fight:** the player and Bennet against the leucrotta, with the family behind the wall of the post. The stones are cover and the ditch is hard going. Pitch pine, if he found it, gives him the first move. If he has Pryce's help, two crossbows on the wall shoot at the creature and not at the voices.
+**The fight:** the player and Bennet against the leucrotta, with the family behind the wall of the post. The stones are cover and the ditch is hard going. Pitch pine, if he found it, gives him the first move. Otherwise everybody rolls for it. If he called to the wrong voice, the creature has advantage on its first attack. If he has Pryce's help, two bolts from the wall hit it before the fight starts, so it begins 10 health down.
 
 **He can run for it.** Somebody will open the small side door in the castle wall, but only for him. The other five stay outside.
 
-When it's dead, the bridge comes down. Pryce lowers it, and nobody gave him the order.
+When it's dead, the bridge comes down. Pryce lowers it, and nobody gave him the order. He takes the player, Bennet and Hew off his list and puts Bennet down as sick, which is how a levy man can go home so soon.
 
 ## The last beat: Lord Ashdown's offer
 
@@ -346,7 +346,7 @@ The same for Harwick's men. Tove, Liv and Arne go up the pass under the canvas o
 
 ### C. The trade: `silence`
 
-He swears that the watches were even. Marion writes it down, and she knows it's a lie, because she has read Pryce's watch book. She pays the 5 silver anyway.
+He swears to the Viscount at Harwick Castle that the watches were even. Then Marion has to write it down for the village, and she knows it's a lie, because she has read Pryce's watch book. She pays the 5 silver anyway.
 - **The family** works in Carrowmark's kitchens, and they're all right.
 - **Harwick's men** still stand three nights to the castle's one. The creature is dead, so they're cold and tired now, not hunted.
 - **Bennet** has stopped speaking to him, if he's alive.
@@ -397,9 +397,9 @@ For scale, a laborer earns about 1 silver a day, and a soldier about 6 silver a 
 
 ## What's new
 
-- **Scene files:** `harwick/addercombe/double_watch.txt` for the start and end, and `forts/carrowmark_watch.txt` for the three nights. Flags start with `adc_dw_`, which nothing uses.
+- **Scene files:** `harwick/addercombe/double_watch.txt` for the start and end, and `forts/carrowmark_watch.txt` for the three nights. The flags are in `startup_parts/90_double_watch.txt`, all starting `adc_dw_`. The draft's `dw_` flags are the same ones with `adc_` in front, apart from `dw_met_bennet` (`adc_dw_sparred`) and `dw_left_them` (`adc_dw_left_family`).
 - **People:** Tove Moberg, Liv, Arne and Hew Sayer are new. All the names are free in the RESERVED list. Elinor, Gervase, Bennet, Ashdown, Reyner and Hollis were named already, but had no faces until now.
-- **Enemy:** the leucrotta, built by `CONTENT_WORKFLOW.md` 7.2. A starting guess is 45 HP, AC 14, +5 to hit, 1d8+4 piercing, fast, and it kicks as it leaves. It needs an icon, and a trial in the fight simulator before the numbers are settled.
+- **Enemy:** the leucrotta is built: 67 HP, AC 14, +6 to hit, 1d8+4 piercing, one attack a turn. Three times in ten it kicks instead (1d6+4 bludgeoning), and a hit leaves the target Off-Balance. Bennet has 20 HP, or 10 if he was hurt. The fight is `fight_low_post` in `combat.txt`, and it reads the quest's own flags. To test it: Dev Hub, Test a Combat Fight, The Low Post.
 - **Items:** none.
 - **Pictures:** `iron_gap_low_post` (day and night, from the same view), `thorne_hall` (inside), and `harwick_castle_hall` (inside). Everything else exists.
 

@@ -207,7 +207,7 @@ RPKnowledge.pool("grey_marches", {
     },
     {
       id: "harwick", title: "Harwick", aliases: ["the Viscounty of Harwick", "Harwick Hall"], see: "harwick", commonIn: ["grey_marches", "western_vale", "harwick"],
-      common: "A walled wool and leather town on rising ground in the north of the Vale, under an old castle on a crag of its own. The Viscount of Harwick, of House Reyner, holds it. Hides dry on frames and fleece waits in bales in its yards, and an old arena below the castle holds bouts every day and a tournament each season.",
+      common: "A walled wool and leather town on rising ground in the west of the Vale, under an old castle on a crag of its own. The Viscount of Harwick, of House Reyner, holds it. Hides dry on frames and fleece waits in bales in its yards, and an old arena below the castle holds bouts every day and a tournament each season.",
       learned: "The seat of the Viscounty of Harwick, held by Viscount Baldric Reyner under Countess Gault, with Lord Aldric Penn of House Penn keeping the castle and its levy. Caldby, Esthorpe and the manor of Addercombe answer to it, and its musters man the Crown castles at Carrowmark and Dennholt. It lives on wool, leather and the levy, and is poorer than Hartwell and prouder of it."
     },
     {

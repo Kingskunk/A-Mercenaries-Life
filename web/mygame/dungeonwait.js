@@ -23,7 +23,7 @@
     if (typeof document === "undefined") return null;
     var f = document.querySelector("#container1 form");
     if (f) return f;
-    var forms = document.querySelectorAll("#main form");
+    var forms = (document.getElementById("main") || document).querySelectorAll("form");
     return forms.length ? forms[forms.length - 1] : null;
   }
 

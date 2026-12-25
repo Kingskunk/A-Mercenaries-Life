@@ -334,7 +334,7 @@
   function liveForm() {
     var f = document.querySelector("#container1 form");
     if (f) return f;
-    var forms = document.querySelectorAll("#main form");
+    var forms = (document.getElementById("main") || document).querySelectorAll("form");
     return forms.length ? forms[forms.length - 1] : null;
   }
   function panelEl() { return document.querySelector("#container1 #" + PANEL_ID) || document.getElementById(PANEL_ID); }

@@ -513,8 +513,9 @@
   }
 
   function hubItems() {
-    // Only the newest form: while ChoiceScript fades a page out, the old one is still in the document beside the new one.
-    var forms = document.querySelectorAll("#main form");
+    // Only the newest form: while ChoiceScript fades a page out, the old one is still in the document, after the new one, each with its own #main
+    // (getElementById gives the new one).
+    var forms = (document.getElementById("main") || document).querySelectorAll("form");
     var labels = forms.length ? forms[forms.length - 1].querySelectorAll(".choice label") : [];
     var out = [];
     var hub = false;
@@ -813,7 +814,7 @@
     // buttons away. Find the live ChoiceScript radio by the same parsed id in that case; this executes the
     // original ChoiceScript option, preserving its movement cost and replay lock.
     if (!radio || !document.documentElement.contains(radio)) {
-      var forms = document.querySelectorAll("#main form");
+      var forms = (document.getElementById("main") || document).querySelectorAll("form");
       var labels = forms.length ? forms[forms.length - 1].querySelectorAll(".choice label") : [];
       for (var i = 0; i < labels.length; i++) {
         var found = labels[i].querySelector("input[type=radio]"), parsed = parseLabel(labels[i].textContent);

@@ -172,6 +172,8 @@
   *set aeb_profile "bruiser"
 *if (aeb_type = "young_frost_giant")
   *set aeb_profile "bruiser"
+*if (aeb_type = "leucrotta")
+  *set aeb_profile "bruiser"
 *comment GEN:END enemy_profile_map
 *comment Slot 0 is the inert placeholder quicktest's branch walk needs: it also walks the else branch below with slot 1, where this prefix would otherwise still be empty. Real slots 2 and up set it before use.
 *temp aeb_p "combat_enemy0_"
@@ -252,6 +254,8 @@
   *set aem_morale "fearless"
 *if (aem_type = "young_mimic")
   *set aem_morale "fearless"
+*if (aem_type = "leucrotta")
+  *set aem_morale "fearless"
 *comment GEN:END enemy_morale_map
 *set {(("combat_enemy" & aem_slot) & "_morale")} aem_morale
 *return
@@ -265,6 +269,8 @@
 *if (aes_type = "twig_blight")
   *set aes_size "small"
 *if (aes_type = "young_frost_giant")
+  *set aes_size "large"
+*if (aes_type = "leucrotta")
   *set aes_size "large"
 *comment GEN:END enemy_size_map
 *if (aes_slot = 1)
@@ -324,6 +330,8 @@
 *if (aect_type = "skeleton_archer")
   *set aect_value "undead"
 *if (aect_type = "young_mimic")
+  *set aect_value "monstrosity"
+*if (aect_type = "leucrotta")
   *set aect_value "monstrosity"
 *comment GEN:END enemy_creature_type_map
 *if (aect_slot = 1)
@@ -608,6 +616,8 @@
   *gosub apply_type_skeleton_archer
 *if (combat_apply_type = "young_mimic")
   *gosub apply_type_young_mimic
+*if (combat_apply_type = "leucrotta")
+  *gosub apply_type_leucrotta
 *comment GEN:END enemy_type_dispatch
 *gosub assign_enemy_behavior_profile combat_apply_slot combat_apply_type
 *gosub assign_enemy_size combat_apply_slot combat_apply_type
@@ -1284,6 +1294,34 @@
 *gosub apply_derived_combat_bonuses apt_p
 *set {(apt_p & "immune_types")} "acid"
 *set {(apt_p & "immune_prone")} true
+*return
+
+*label apply_type_leucrotta
+*comment The leucrotta of Double Watch (combat.txt fight_low_post): a stag's body as big as a cart horse, a badger's head, and a ridge of bone along each jaw.
+*comment One attack a turn on purpose: in trial fights at level 3 and 70 HP (2026-12-25) a second one beat every class but the fighter and the barbarian in their starting gear. One fight's numbers, not a rule for the species.
+*comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.
+*temp apt_p "combat_enemy_"
+*if (combat_apply_slot > 1)
+  *set apt_p (("combat_enemy" & combat_apply_slot) & "_")
+*set {(apt_p & "name")} "Leucrotta"
+*set {(apt_p & "hp")} 67
+*set {(apt_p & "max_hp")} 67
+*set {(apt_p & "ac")} 14
+*set {(apt_p & "dmg_dice_sides")} 8
+*set {(apt_p & "epithet")} "the leucrotta"
+*set {(apt_p & "dmg_type")} "piercing"
+*comment Its special move is an assigned ability (3.4a): the type default in ability slot 3, loaded into move2_* by combat_abilities ability_refresh_variant.
+*gosub_scene combat_abilities ability_type_default "leucrotta_kick"
+*set {(apt_p & "prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_resolve")} 3
+*gosub apply_ability_score_range apt_p "strength" 18 18
+*gosub apply_ability_score_range apt_p "dexterity" 14 14
+*gosub apply_ability_score_range apt_p "constitution" 15 15
+*gosub apply_ability_score_range apt_p "intelligence" 9 9
+*gosub apply_ability_score_range apt_p "wisdom" 12 12
+*gosub apply_ability_score_range apt_p "charisma" 6 6
+*gosub apply_derived_combat_bonuses apt_p
 *return
 *comment GEN:END enemy_type_labels
 
