@@ -158,7 +158,7 @@ const SETTLEMENTS = {
       leave: { name: "Leave Oatcroft", steps: [S("oc_menu", "ow_here", "dunmow/oatcroft/oatcroft.txt")], done: "You take the road out of Oatcroft." }
     }
   },
-  // Reedmere (2026-12-25): the Notice Board is in the Flax Hall, the inn is The Dry Step, and the way out is the road out of the village. The board counts as seen once the player has met Ysanne, because the first visit opens on a scene.
+  // Reedmere (2026-12-25): the Notice Board is in the Gathering Hall, the inn is The Dry Step, and the way out is the road out of the village. The board counts as seen once the player has met Ysanne, because the first visit opens on a scene.
   reedmere: {
     name: "Reedmere", start: "reedmere", startScene: "dunmow/reedmere/reedmere", hubFile: "dunmow/reedmere/reedmere.txt", hubLabels: ["reedmere", "rm_menu", "rm_return", "rm_ds_return", "rm_market_return", "rm_fh_return"],
     files: ["dunmow/reedmere/dry_step.txt", "dunmow/reedmere/flax_hall.txt", "dunmow/reedmere/reedmere_market.txt", "dunmow/reedmere/clay_landing.txt"],

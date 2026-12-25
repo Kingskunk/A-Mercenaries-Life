@@ -384,6 +384,7 @@ function compile(){
   verifyFileName("hartwell/hartwell/one_door_too_many.txt");
   verifyFileName("hartwell/hartwell/room_fours_baggage.txt");
   verifyFileName("harwick/addercombe/uncut_coat.txt");
+  verifyFileName("harwick/addercombe/double_watch.txt");
   verifyFileName("Langston/market.txt");
   verifyFileName("Langston/cord_and_kettle.txt");
   verifyFileName("Langston/pickled_hen.txt");

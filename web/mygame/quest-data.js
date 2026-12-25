@@ -1670,6 +1670,36 @@
         var st = Number(s.adc_uc_stage) || 0;
         return st >= 1 && st < 4;
       }
+    },
+    {
+      // Double Watch (harwick/addercombe/double_watch.txt): piece 1 is built; the goal and clues for the castle come with the later pieces.
+      id: "addercombe_double_watch",
+      title: "Double Watch",
+      place: "Addercombe",
+      giver: function (s) { return "Marion Cole, The Reeve's Hall"; },
+      goal: function (s) {
+        if (Number(s.adc_dw_wagon_day) > 0) return "Be at Addercombe's muster yard in the morning, when the supply wagon leaves for Carrowmark.";
+        return "Go up to Thorne Hall with Elinor and ask Sir Gervase for Toby Barker's place.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (Number(s.adc_dw_stage) >= 1) {
+          c.push("Lord Ashdown says every man at Carrowmark stands guard the same number of nights, and that Addercombe's numbers were stolen and changed. Somebody has to stand three nights up there, count who else does, and swear to it in Harwick.");
+        }
+        if (truthy(s.met_bennet_cole)) {
+          c.push("Marion's son Bennet Cole is going up on the same wagon.");
+        }
+        if (Number(s.adc_dw_wagon_day) > 0) {
+          c.push(truthy(s.adc_dw_letter)
+            ? "Sir Gervase gave you the white thorn badge and a letter that says you're a man of House Thorne. If Lord Ashdown has a complaint, he has to bring it to Sir Gervase's court."
+            : "Sir Gervase won't put his name behind you. You're going up on Marion's word.");
+        }
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.adc_dw_stage) || 0;
+        return st >= 1 && st < 4;
+      }
     }
 
   ];

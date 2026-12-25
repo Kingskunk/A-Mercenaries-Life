@@ -243,6 +243,7 @@
     generic_village_gathering_hall: "village_hall",
     reedmere_flax_hall: "village_hall",
     generic_farm_hayloft: "lodgings",
+    thorne_hall: "lodgings",   // Double Watch
     timbermouth: "village",   // a working town: talk, wagons and smithing (woodland_village is all nature)
     ashrun_holt: "woodland",
     ashrun_holt_clearing: "woodland",

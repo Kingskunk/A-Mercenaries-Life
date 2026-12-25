@@ -36,7 +36,7 @@ Fish stew and bread is 2 copper: +2 Temp HP and +1 CON for 4 hours. A mug of hon
 - After the last question the build goes straight back to the room's menu. The draft needs a button there.
 - Pictures: the shared village inn, its bedroom, and the village stable yard. All three fit the text.
 - **New here, not in the plan:** the old village stood down by the water and flooded, and the new street was built up the hill. That's why only the inn was always dry, and why the name is out of date. The step is the one piece of the old inn that didn't burn.
-- The player can learn here that the count burned the village. The first house and who lit it are left for the Flax Hall.
+- The player can learn here that the count burned the village. The first house and who lit it are left for the Gathering Hall.
 - **The count was a spellcaster** and burned the village with his own magic (the designer's edit). Ysanne Rushby still lights her own house first, and he burns the rest.
 
 ```play

@@ -1190,6 +1190,8 @@ Jump into a quest:
     *goto_scene harwick/caldby/bellwether cb_bw_hall
   # 🧥 The Uncut Coat (Addercombe) -- Level 2, Morning, Rafe holds up Toby's coat
     *goto dev_start_uncut_coat
+  # 📖 Double Watch (Addercombe) -- Level 3, Morning, Lord Ashdown's letter (piece 1 of 3)
+    *goto dev_start_double_watch
   # 🍷 The False Mark (Barolo) -- Level 2, Morning, after Sour Casks (quiet ending), a barrel poured out
     *goto dev_start_false_mark
   # 🧱 Jump to Whitefold on a clear, wet morning with the Weight of the Road hook ready
@@ -1344,6 +1346,40 @@ Jump into a quest:
 *set adc_lv_gave_name true
 *gosub_scene calendar update_hub_condition
 *goto_scene harwick/addercombe/uncut_coat adc_uc_start
+
+*comment The starting state for Double Watch: Level 3, a clear Morning, The Uncut Coat ended quietly ten days ago with the whole watch book.
+*label dev_start_double_watch
+*gosub dev_clock_day4_morning
+*set campaign_day 20
+*gosub_scene harwick/addercombe/uncut_coat dev_reset_uncut_coat
+*gosub_scene harwick/addercombe/double_watch dev_reset_double_watch
+*set adc_uc_stage 4
+*set adc_uc_finished true
+*set adc_uc_ending "quiet_roster"
+*set adc_uc_done_day 10
+*set adc_uc_rafe_after true
+*set adc_uc_marion_after true
+*set character_level 3
+*gosub_scene character_stats update_dnd_stats
+*if (not(has_hall_insignia))
+  *script window.Insignia.issue(stats);
+*script window.Insignia.register(stats, "gault");
+*set current_district "addercombe"
+*set ow_pos "ad"
+*set wx_zone "vale"
+*set wx_profile "open_country"
+*set adc_seen true
+*set adc_arrival_seen true
+*set adc_market_seen true
+*set adc_levy_seen true
+*set adc_hall_seen true
+*set met_rafe true
+*set met_marion true
+*set adc_lv_gave_name true
+*set adc_rh_gave_name true
+*set adc_lv_asked_service true
+*gosub_scene calendar update_hub_condition
+*goto_scene harwick/addercombe/double_watch adc_dw_hook
 
 *comment Not on the menu: the starting state the Bell in the Beans play scripts use (tools/play_scripts/story/langston/fallowmere_bell_*.json).
 *label dev_start_fallowmere_bell

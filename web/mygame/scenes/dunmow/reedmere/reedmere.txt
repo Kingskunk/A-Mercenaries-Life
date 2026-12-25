@@ -5,7 +5,7 @@
 *comment   - clay_landing.txt (The Clay Landing: the pier, the working pit, the flooded pits and the ponds)
 *comment   - dry_step.txt (The Dry Step: the inn at the top of the hill, its rooms and stable yard; always open)
 *comment   - reedmere_market.txt (Reedmere Market: tables and carts around the pump; trade hub rm_market)
-*comment   - flax_hall.txt (The Flax Hall: Ysanne Rushby, Emeric Maddern and the notice board)
+*comment   - flax_hall.txt (The Gathering Hall: Ysanne Rushby, Emeric Maddern and the notice board)
 *comment Backdrop: reedmere (Wallpaper/Reedmere_Day.png, _Night.png); ambience: "village".
 *comment ====================================================================================
 
@@ -29,7 +29,7 @@
 *gosub rm_hall_hours
 *return
 
-*comment The Flax Hall: Morning through Afternoon, shut on the rest day (Hallowday), from dusk to dawn, and while dangerous weather has emptied the street.
+*comment The Gathering Hall: Morning through Afternoon, shut on the rest day (Hallowday), from dusk to dawn, and while dangerous weather has emptied the street.
 *label rm_hall_hours
 *set rm_ok_hall false
 *set rm_hall_closed_reason "barred until morning"
@@ -144,7 +144,7 @@ You step down off the big stone doorstep and into the street.
 You walk out past the last of the tables and into the street.
 *goto rm_menu
 
-*comment The Flax Hall returns here.
+*comment The Gathering Hall returns here.
 *label rm_fh_return
 *gosub rm_enter
 *gosub rm_header
@@ -175,10 +175,10 @@ You step out of the dust and into the street, and spend a while sneezing.
     # [b]Reedmere Market[/b] (${rm_market_closed_reason}).
       *goto_scene dunmow/reedmere/reedmere_market rm_market_closed
   *if (rm_ok_hall)
-    # [b]The Flax Hall[/b]: the long brick barn by the pump. [~5 min]
+    # [b]The Gathering Hall[/b]: the brick barn by the pump, and the notice board. [~5 min]
       *goto_scene dunmow/reedmere/flax_hall rm_fh
   *else
-    # [b]The Flax Hall[/b] (${rm_hall_closed_reason}).
+    # [b]The Gathering Hall[/b] (${rm_hall_closed_reason}).
       *goto_scene dunmow/reedmere/flax_hall rm_fh_closed
   # [b]The road out of Reedmere[/b]: leave the village.
     *set ow_pos "rm"

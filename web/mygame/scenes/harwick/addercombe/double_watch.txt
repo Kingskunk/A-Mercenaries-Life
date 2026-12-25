@@ -1,0 +1,644 @@
+*comment ====================================================================================
+*comment DOUBLE WATCH (Addercombe, Level 3+): the start and, later, the end of the quest. The three nights go in forts/carrowmark_watch.txt.
+*comment Outline: Resources & Quest/quests/double_watch.md; draft Resources & Quest/drafts/double_watch.md; board Resources & Quest/boards/double_watch.json.
+*comment Built so far: piece 1, from Lord Ashdown's letter to the yard at Thorne Hall. NOT WIRED LIVE: only dev_hub.txt dev_start_double_watch reaches it.
+*comment
+*comment Hooks to add when the whole quest is built:
+*comment   - reeves_hall.txt adc_rh_front, before its title: *goto_scene to adc_dw_hook when character_level >= 3, met_marion, adc_uc_ending is "quiet_roster" or "exposed_all",
+*comment     campaign_day >= adc_uc_done_day + 7, adc_dw_stage = 0, not(adc_dw_declined), weather_severity < 3, and window.Insignia.canTake(stats, "gault").
+*comment   - reeves_hall.txt talk menu: "That wagon to Carrowmark" to adc_dw_ask_again while adc_dw_declined and adc_dw_stage = 0 (the Talk option must stay open for it).
+*comment   - addercombe.txt adc_menu: the wagon in the muster yard, in the morning, while adc_dw_stage = 1 and campaign_day >= adc_dw_wagon_day.
+*comment   - character_progression.txt: count_finished_adc_double_watch. QUESTS.md: take "not live yet" out of its row. rp-knowledge/western_vale.js: what the locals know.
+*comment
+*comment adc_dw_stage: 1 from saying yes until the wagon leaves.
+*comment ====================================================================================
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE LETTER (The Reeve's Hall)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_dw_hook
+*set scenery_subplace "generic_village_gathering_hall"
+*set adc_hall_seen true
+*temp dw_sky "grey"
+*gosub adc_dw_sky_set
+[b]◈ THE REEVE'S HALL[/b]
+*line_break
+*if (dw_sky = "clear")
+  Sunlight comes in through the row of windows on the left and falls across both tables.
+*elseif (dw_sky = "rain")
+  Rain ticks on the roof and runs down the windows.
+*elseif (dw_sky = "fog")
+  Mist is pressed up against the windows, and the lamps are lit.
+*elseif (dw_sky = "snow")
+  Snow is falling past the windows, and there's a trail of slush just inside the door.
+*else
+  Flat grey daylight fills the windows on the left.
+
+Marion Cole is on her feet behind the nearer table. Rafe Sutton is leaning on the other side of it, with his stiff leg stuck out to one side. Between them lie @{(adc_uc_roster_pages) the two sheets from Sergeant Pryce's watch book|Sergeant Pryce's watch book} and a letter with a broken seal.
+
+A tall young woman has picked the letter up, and by the look on her face it isn't for the first time. She's human, about twenty, wiry and fair-skinned, with short copper hair and pale blue eyes. There's a wooden practice blade tucked under her arm.
+
+"He can't just say that," she says.
+
+"Well, he did, Elinor," Marion says.
+
+"Then somebody has to go up there." Rafe scratches his jaw. "And it can't be one of ours. It'd have to be somebody who..."
+
+He sees you in the doorway, and the rest of the sentence doesn't come. He goes back to looking at the table.
+
+*choice
+  # "Don't stop on my account, Rafe. Somebody who what?"
+    "Don't stop on my account, Rafe," you say, walking over. "Somebody who what?"
+
+    Rafe rubs the back of his neck. "I wasn't going to ask you," he says. "You did enough last time."
+
+    *if (adc_uc_ending = "quiet_roster")
+      Marion looks at him, and then she looks at you.
+
+    *goto adc_dw_letter
+  # Walk over and ask who the letter's from.
+    You walk over to the table. "That's a lot of long faces for one sheet of paper," you say. "Who's it from?"
+
+    "Carrowmark," Rafe says, spitting the name out.
+
+    *goto adc_dw_letter
+  # Leave them to it, and go back outside.
+    You back out of the door and pull it shut behind you. Whatever it is, it can be somebody else's trouble for today.
+
+    *goto_scene harwick/addercombe/addercombe adc_return
+
+*label adc_dw_letter
+*set met_elinor_thorne true
+*set adc_rh_gave_name true
+*if (adc_uc_ending = "exposed_all")
+  "Elinor, this is ${name}," Marion says. "He's the one who found out what happened to Toby. ${name}, this is Elinor Thorne, Sir Gervase's daughter."
+*else
+  "Elinor, this is ${name}," Marion says. "Rafe vouches for him. ${name}, this is Elinor Thorne, Sir Gervase's daughter."
+
+Elinor gives you a quick nod and holds out the letter. "Read it," she says. "Lord Ashdown is very polite."
+
+It's from Lord Ashdown, who commands the castle at Carrowmark, to Viscount Reyner in Harwick. Lord Ashdown is sorry to trouble him. He has sent the Viscount the true watch book, which shows that every man at Carrowmark stands guard the same number of nights. @{(adc_uc_roster_pages) The two sheets from Addercombe were|The book from Addercombe was} stolen from his sergeant on the road, and somebody has changed the numbers since. He would be grateful for the thief's name.
+
+The Viscount has sent the letter on to Sir Gervase, with a line of his own at the bottom in much bigger writing. [i]Gervase. I've got @{(adc_uc_roster_pages) two sets of numbers|two watch books} here, and they can't both be true. Which one do I believe? Reyner.[/i]
+
+*if (adc_uc_roster_pages)
+  Nobody stole those sheets. Pryce cut them out with his own knife and handed them to you. Either he hasn't told Lord Ashdown that, or Lord Ashdown left it out.
+*else
+  You can't really argue with the part about the thief. But nobody changed those numbers.
+
+*choice
+  # "This thief sounds dangerous. I hope they never catch him."
+    "This thief sounds dangerous," you say. "I hope they never catch him."
+
+    *if (adc_uc_ending = "exposed_all")
+      Marion takes the letter back from you, and there's nearly a smile. "I haven't answered that part," she says. "And I don't plan to."
+    *else
+      Rafe gets something in his throat, and has to cough. Marion takes the letter back from you. "I never asked who it was," she says. "I'd rather keep it that way, so I can give an honest answer if anyone asks."
+
+    "And the rest of it?" you ask. "It's his book against yours."
+
+    "He's a lord with a castle," she says, "and we've got @{(adc_uc_roster_pages) two loose sheets of paper|a book we shouldn't have}."
+
+    *goto adc_dw_problem
+  # "So it's his book against yours."
+    "So it's his book against yours," you say. "And he's a lord with a castle."
+
+    "And we've got @{(adc_uc_roster_pages) two loose sheets of paper|a book we shouldn't have}," Marion says.
+
+    *goto adc_dw_problem
+
+*label adc_dw_problem
+"And my father's word," Elinor says. "Marion took @{(adc_uc_roster_pages) those sheets|that book} up to him, and he sent @{(adc_uc_roster_pages) them|it} to the Viscount under his own name. Now @{(adc_uc_roster_pages) they've|it's} come back. He thinks his word should be enough, and he refuses to push it any further. So I brought it all down here."
+
+"The men get paid at Dennholt for every night they stand," you say. "Wouldn't the paymaster know how many nights they actually worked?"
+
+*if (adc_uc_roster_pages)
+  "He only knows what's in the book," Marion says. "It got to him with two sheets missing."
+*else
+  "He only knows what's in the book," Marion says. "It never got to him."
+
+"So somebody has to go up there, stand watch and count the nights," Elinor says, "and then go to Harwick and swear to it. I said I'd do it. My father said no, because I'm his only child."
+
+"And it can't be anybody from the levy," Rafe says.
+
+Marion folds the letter. "You should hear the rest of it before you say anything, ${name}," she tells you. "It'd be five to seven days. Two on the road up, three nights on watch, and then the trip back. It's dangerous, and I can't pay what it's worth. The next supply wagon leaves in the morning."
+
+None of them asks you to go. They wait for you to decide on your own.
+
+*goto adc_dw_ask
+
+*label adc_dw_ask
+*choice
+  *if (not(adc_dw_asked_pay))
+    # "What does it pay?"
+      *set adc_dw_asked_pay true
+      "I don't do everything for money," you say, "but I like to know when I'm not. What does it pay?"
+
+      "Five silver, out of the village chest," Marion says. "Carrowmark pays a levy man's wage too. Two coppers a night." She looks you in the eye. "It isn't enough. I know that. It's what we have."
+
+      *goto adc_dw_ask
+  *if (not(adc_dw_asked_who))
+    # "Who would I be standing next to up there?"
+      *set adc_dw_asked_who true
+      "Who would I be standing next to up there?" you ask.
+
+      Marion straightens the letter on the table. It was already straight. "My son," she says. "Bennet. His turn was coming up at the next muster, and when he heard about this, he asked to go now instead. He grew up on the same lane as Toby Barker."
+
+      "She wants you to look after him," Elinor says. "She won't tell you that."
+
+      "Elinor."
+
+      "Well, you do."
+
+      Marion is still looking at the letter. "If I go, he won't be up there on his own," you tell her.
+
+      "Thank you," she says quietly.
+
+      *goto adc_dw_ask
+  *if (not(adc_dw_asked_levy))
+    # "Why can't it be anybody from the levy?"
+      *set adc_dw_asked_levy true
+      "Why can't it be anybody from the levy?" you ask. "They're the ones who aren't getting any sleep. You'd think they'd be glad to swear to it."
+
+      "Once they're at Carrowmark, Lord Ashdown is their captain," Marion says. "A levy man who speaks against his captain is flogged for it. I won't ask that of anybody's son."
+
+      "And if it's someone you hired?"
+
+      "Then he can throw you out," Elinor says. "That's all he can do."
+
+      *if (adc_uc_ending = "exposed_all")
+        "And you've told us the truth about Carrowmark once already," Marion adds. "It couldn't have been easy to bring home."
+      *else
+        "Rafe says you can be trusted," Marion adds. "He didn't say why, but I take his word for it."
+
+      *goto adc_dw_ask
+  *if (not(adc_dw_asked_place))
+    # "And Lord Ashdown would just let me in?"
+      *set adc_dw_asked_place true
+      "And Lord Ashdown would just let me in?" you ask. "He doesn't sound too fond of visitors."
+
+      "You wouldn't be a visitor," Elinor says. "He's short on men, and we owe him one. My father has to send two every time the levy is called, and Toby was one of them. We haven't sent anyone to replace him yet."
+
+      "So I'd be taking his place."
+
+      "Under your own name," Marion says. "Lords hire men to fill a spot all the time. Nobody up there'll think twice about it."
+
+      "My father has to agree to it first," Elinor says. "He's going to hate it."
+
+      *goto adc_dw_ask
+  # "I'll go."
+    *goto adc_dw_yes
+  # "Not this time."
+    *set adc_dw_declined true
+    "Not this time," you say. "I can't be gone for a week."
+
+    Marion nods. She looks tired more than anything. "The supply wagons go up all year," she says. "If you change your mind, come tell me, and I'll get you on the next one."
+
+    Elinor opens her mouth. Marion looks at her, and she shuts it again.
+
+    *goto_scene harwick/addercombe/reeves_hall adc_rh_front
+
+*comment Back on another visit after "Not this time." The questions he already asked stay asked.
+*label adc_dw_ask_again
+*set scenery_subplace "generic_village_gathering_hall"
+*set adc_dw_second true
+[b]◈ THE REEVE'S HALL[/b]
+*line_break
+Marion is alone at the nearer table. Lord Ashdown's letter is still there, with the inkpot on top of it.
+
+"That wagon to Carrowmark," you say. "Is there still one going?"
+
+"There's one in the morning." She's up before she has finished saying it. She opens the door, calls to a boy in the street, and sends him running up the hill to the manor.
+
+He must be quick. It isn't long before Elinor Thorne comes in, out of breath, with her practice blade still under her arm.
+
+"You're going?" she asks.
+
+"I'm thinking about it," you say.
+
+*goto adc_dw_ask
+
+*label adc_dw_yes
+*if (adc_dw_stage = 0)
+  *set adc_dw_stage 1
+*set wait_lock_reason "Elinor is taking you up to see her father."
+*set minutes_to_pass 15
+*set time_advance_call_id "adc_dw_yes"
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+"I'll go," you say. "It's three nights of standing still and counting. I can manage that."
+
+*if (not(adc_dw_second))
+  Rafe lets out a long breath, and claps you on the shoulder hard enough to hurt.
+
+Marion comes around the table and takes your hand in both of hers. "Thank you, ${name}," she says. "You'll have five silver from the village when you get back."
+
+*if (not(adc_dw_asked_who))
+  She doesn't let go straight away. "My son will be up there with you. Bennet. It's his turn next, and he asked to go now instead." She seems to be about to add something, and then she lets go of your hand.
+
+Elinor is already at the door. "Come on. We've got to talk to my father, and I want him to hear it from me."
+
+*if (adc_dw_asked_place)
+  "What if he says no?" you ask.
+
+  "He will," she says. "Then we talk to him some more."
+*else
+  "What's it got to do with your father?" you ask.
+
+  "We owe Carrowmark a man," she says. "Toby was one of ours, and nobody's gone up to take his place. If my father gives it to you, you go up there as a man of House Thorne. He's going to hate it."
+
+*page_break Go out after her…
+*set scenery_subplace "addercombe"
+*gosub_scene calendar ensure_navigable_weather
+[b]◈ ADDERCOMBE[/b]
+*line_break
+*if (adc_dw_second)
+  Rafe Sutton is limping up from the levy store as you come out, so the news has got around. He catches your sleeve, and waits until Elinor is well up the hill.
+*else
+  Rafe limps out behind you and catches your sleeve. He waits until Elinor is well up the hill.
+
+*if (adc_uc_ending = "exposed_all")
+  "I knew that boy," he says. "He was tired. They were all tired. I still can't see him leaving his post and running home. Something made him do it."
+*else
+  "They don't know he was hanged," he says, very low. "Not Marion, not Elinor, and not Bennet. They think he was killed on watch. Don't let it slip up there."
+
+  "I haven't so far," you say.
+
+  He nods, but he doesn't let go of your sleeve. "I knew that boy," he says. "He was tired. They were all tired. I still can't see him leaving his post and running home. Something made him do it."
+
+*choice
+  # "If I find out what it was, you'll hear it first."
+    "If I find out what it was, you'll hear it first," you say.
+
+    "Good," Rafe says. He lets go of your sleeve at last. "And watch yourself with Sir Gervase. He's a decent man, just don't try to flatter him."
+
+    *page_break Walk up to Thorne Hall with Elinor…
+    *goto adc_dw_hall
+  # "You might not like the answer."
+    "You might not like the answer," you say.
+
+    "I don't expect to," Rafe says. "I want it anyway." He lets go of your sleeve and starts back down toward the yard.
+
+    *page_break Walk up to Thorne Hall with Elinor…
+    *goto adc_dw_hall
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THORNE HALL
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label adc_dw_hall
+*set scenery_subplace "thorne_hall"
+*set minutes_to_pass 10
+*set time_advance_call_id "adc_dw_hall"
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+*gosub_scene calendar ensure_navigable_weather
+*set met_gervase_thorne true
+*temp dw_sky "grey"
+*gosub adc_dw_sky_set
+[b]◈ THORNE HALL[/b]
+*line_break
+Elinor goes up the hill at something close to a run.
+
+"If you're trying to lose me, it won't work," you say. "I'm enjoying the view."
+
+*if (dw_sky = "fog")
+  She looks back at you, and then at the fog. "What view?" she asks. Then she goes a little pink, and slows down.
+*else
+  She looks back at you, and then down at the roofs of the village. "It's only Addercombe," she says, but she's smiling, and she slows down a little.
+
+Close up, the manor is shabbier than it looks from the street. One end of the roof has been patched with planks. Two men with the white thorn on their coats are splitting firewood under the eaves.
+
+Inside is one long, high room, and most of it is empty. Old armor stands along the wall, polished bright. Over it hangs a huge torn banner, faded almost to grey.
+
+*if (adc_lv_asked_service)
+  That has to be the one Rafe told you about.
+*else
+  "It's imperial," Elinor says, when she sees you looking. "My father took it in the Grey Rising."
+
+*if (dw_sky = "rain")
+  Rain is coming in at the patched end, and dripping into a bucket.
+
+*elseif (dw_sky = "snow")
+  It's so cold in here that the bucket under the patched end of the roof has ice in it.
+
+A tall man is standing by the fireplace, reading. He's human and somewhere in his fifties, very straight in the back, with cropped grey hair, a fair face gone red from the weather, and Elinor's pale blue eyes. The fireplace is big enough to stand up in, and the fire in it is about right for a cottage. It's going out. He waves a hand at it without looking up from his page, and the wood catches again.
+
+"Father, this is ${name}," Elinor says. "He's going up to Carrowmark in Toby's place."
+
+It doesn't sound much like a question.
+
+*choice
+  # "Good to meet you, Sir Gervase. I've heard a lot about you."
+    "Good to meet you, Sir Gervase," you say. "I've heard a lot about you."
+
+    "Have you," he says. He puts his page down. "Whose man are you?"
+
+    *goto adc_dw_argue
+  # "I think there was supposed to be a question in there somewhere."
+    "I think there was supposed to be a question in there somewhere," you say.
+
+    "There usually is," Sir Gervase says. He puts his page down. "Whose man are you?"
+
+    *goto adc_dw_argue
+
+*label adc_dw_argue
+"Nobody's," you say. "I'm my own man."
+
+"Then you can't have Toby Barker's place." He says it quite politely. "I owe the Viscount men, and I pay him with men of this house. They were born here, or they've sworn an oath to me. I won't put the white thorn on somebody just because he's been paid to wear it. I mean no offense."
+
+"You never do," Elinor says. "You sent @{(adc_uc_roster_pages) those sheets|that book} to the Viscount under your own name, so you're the one Lord Ashdown is calling a liar. Here's a man who'll go up there and prove you aren't. And you're turning him away, just because Marion's paying him five silver?"
+
+"Lower your voice, please."
+
+"@{(adc_uc_ending = "exposed_all") They hanged Toby|Toby's dead}, and you haven't sent anybody, because we don't have anybody," she says, no lower. "Bennet goes next. You'll send him up there to stand three nights for every one Ashdown's men do, and you'll tell Marion it's an honor."
+
+Sir Gervase's face has gone a darker red. It's a moment before he turns to you. "I know what my daughter thinks," he says. "I'd like to hear it from you. Why should I give you that boy's place?"
+
+*choice
+  # "Because he won't be the last one, unless somebody proves it."@{show_stat_hints  [Persuasion DC 13]|}
+    "Because he won't be the last one, unless somebody proves it," you say.
+    *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      "They're worn out up there, and tired men get killed. I can't do anything for Toby. But I can stand where he stood, count the nights, and tell the Viscount to his face. Then it stops, and Bennet gets some sleep."
+
+      Sir Gervase looks at the fire. "When I sent Toby up there, I told his mother it was a good post," he says.
+
+      "You couldn't have known."
+
+      "I should have known better," he says. "I wanted to believe it was." He's quiet for a while.
+
+      *goto adc_dw_won
+    "And I can prove it. All it takes is a man who can stand still and count."
+
+    "Fair enough," Sir Gervase tells you. "But you're being paid to go. How do I know you'd say the same thing if nobody was paying you?"
+
+    "I would," you say. "I'd just be poorer."
+
+    Elinor shuts her eyes for a moment. It wasn't the right answer.
+
+    *goto adc_dw_lost_hall
+  *if (adc_lv_asked_service)
+    # Ask where the names are of the men who died for that banner.@{show_stat_hints  [History / Insight DC 13]|}
+      You look up at the banner. "Rafe Sutton told me how you got that," you say.
+      *gosub_scene dice_engine roll_skill_check 13 "history" "" "insight" "" "" ""
+      *if (check_success)
+        *set adc_dw_names_said true
+        "Six men went in with you, and three of them died. All three came from this village." You look along the wall, past the armor. "I can see the banner. I can't see their names."
+
+        Elinor turns to her father. "What three men?"
+
+        It takes him a while. "Dan Cutler," Sir Gervase says. "Peter Lowe. Amis Dunn." He doesn't have to stop and think between them. "I meant to have them cut into the stone over the door. There was something else to pay for that year. There's been something else every year since."
+
+        "And Toby makes four," you say.
+
+        "Yes," he says. "He does." He stands and looks at the banner for a long time.
+
+        *goto adc_dw_won
+      "He says three men from this village died for it. I was wondering where you put their names."
+
+      Elinor turns to her father. "What three men?"
+
+      "Friends of mine," Sir Gervase says. His voice has gone very quiet. "I knew them all my life. You never met them. You've been in my house for five minutes, and you're already using them to get something out of me."
+
+      You'd like to have an answer to that. It would be easier if he were wrong.
+
+      *goto adc_dw_lost_hall
+  # "Give me three rounds with your best man, and then decide."@{show_stat_hints  [Athletics / Acrobatics DC 13]|}
+    *goto adc_dw_yard
+
+*label adc_dw_yard
+*set scenery_subplace "addercombe"
+*set adc_dw_sparred true
+*set met_bennet_cole true
+*temp dw_sky "grey"
+*gosub adc_dw_sky_set
+"Give me three rounds with your best man, and then decide," you say.
+
+"That's Bennet," Elinor says at once. "He's outside." She holds out her practice blade to you, handle first, and she's through the door before her father can say anything.
+
+*if (dw_sky = "rain")
+  The yard is a square of cobbles in front of the hall, and the rain is bouncing off it.
+*elseif (dw_sky = "fog")
+  The yard is a square of wet cobbles in front of the hall, and the fog has swallowed the far side of it.
+*elseif (dw_sky = "snow")
+  Somebody has swept the snow off the cobbles in front of the hall, and more of it is coming down.
+*elseif (time_period = "Dusk")
+  The yard is a square of cobbles in front of the hall, and there's still just enough light to see by.
+*elseif (dw_sky = "clear")
+  The yard is a square of cobbles in front of the hall, bright with sun.
+*else
+  The yard is a square of grey cobbles in front of the hall.
+
+One of the men at the woodpile puts down his axe. He's human, a year or two past twenty, broad in the shoulders, with light brown skin and curly dark brown hair. You've seen those steady grey eyes before, on Marion Cole.
+
+"Bennet, this is ${name}," Elinor says. "He wants to go up to Carrowmark with you. Hit him."
+
+"What, now?" Bennet asks.
+
+Sir Gervase has followed you out as far as the steps. "Three rounds," he says. "Best of three."
+
+Bennet picks up a practice blade of his own from beside the door. He gives you a nod, a little shyly, and comes at you.
+
+*page_break Meet him in the middle of the yard…
+*gosub_scene dice_engine roll_skill_check 13 "athletics" "" "acrobatics" "" "" ""
+*if (check_success)
+  He gets you across the ribs before you've found your feet. He's fast, and he's strong. He's honest, too, and that's the trouble with him: he looks at the place he's going to hit.
+
+  So the second time you watch his eyes, and when his blade gets there you've gone. You tap him on the back of the neck as he goes by.
+
+  The third time he comes in hard, to finish it. You stop his swing, turn, and let him go past. He sits down on the cobbles with a bump, and finds a wooden point resting on his chest.
+
+  He looks up at you with a big grin. "How did you do that?"
+
+  "You look where you're going to hit," you say. You pull him up, and give Elinor her blade back. "I'll show you on the wagon."
+
+  "He's the best I have," Sir Gervase says from the steps. He looks at Bennet, and then at you, and you can see him thinking it over.
+
+  *goto adc_dw_won
+The first round is yours, a neat tap on the shoulder as he comes in. You're still pleased with it when he gets you across the ribs. The third time he gives you no room at all, and you end up sitting on the cobbles, with Elinor's practice blade lying a good way off.
+
+"Are you all right?" Bennet asks. He pulls you up, and he looks as if he really wants to know. "I didn't mean to hit you that hard."
+
+"I'm fine," you say. "I was just seeing what the ground was like."
+
+Elinor goes and fetches her blade. She doesn't look at you, which is kind of her.
+
+"You're not bad," Sir Gervase says from the steps. "But the man who beat you has sworn an oath to this house, and you're here for a wage. Marion can hire whoever she likes, and Lord Ashdown can take whoever he likes. You won't wear my badge, and I won't put my name behind you."
+
+He goes back inside and shuts the door.
+
+*goto adc_dw_lost_after
+
+*label adc_dw_won
+*set adc_dw_letter true
+"Very well," he says. "Toby Barker's place is yours."
+
+*if (adc_dw_sparred)
+  *set scenery_subplace "thorne_hall"
+@{(adc_dw_sparred) He takes you back inside, sits down|He sits down} at a table near the fire, and writes for some time. When he's done, he presses his ring into the wax and hands you the letter. "That says you're a man of House Thorne, and that you answer to my court. If Lord Ashdown has a complaint against you, he has to bring it to me. He can't punish you himself."
+
+Then he takes a cloth badge out of a box, a white thorn branch on black. He holds on to it for a moment longer than he needs to. "I've never given this to anybody I hadn't known since he was a boy," he says.
+
+"I'll look after it," you say.
+
+"Look after Bennet," Sir Gervase tells you. "That's only cloth."
+
+*page_break Go back out to the yard with Elinor…
+[b]◈ THORNE HALL: THE YARD[/b]
+*line_break
+*goto adc_dw_bennet
+
+*label adc_dw_lost_hall
+"Marion can hire whoever she likes," Sir Gervase says, "and Lord Ashdown can take whoever he likes. He's short on men as it is. But you won't wear my badge, and I won't put my name behind you."
+
+He picks up his page and starts to read again.
+
+*page_break Leave the hall with Elinor…
+[b]◈ THORNE HALL: THE YARD[/b]
+*line_break
+*goto adc_dw_lost_after
+
+*label adc_dw_lost_after
+
+"He'll regret that," Elinor says. "He always does. It just takes him too long." She lets out a breath. "They'll still take you at Carrowmark. Marion will give you a note for the gate."
+
+*goto adc_dw_bennet
+
+*label adc_dw_bennet
+*set scenery_subplace "addercombe"
+*set met_bennet_cole true
+*set minutes_to_pass 20
+*set time_advance_call_id "adc_dw_yard_talk"
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+
+*if (not(adc_dw_sparred))
+  One of the men at the woodpile puts down his axe and comes over. He's human, a year or two past twenty, broad in the shoulders, with light brown skin and curly dark brown hair. You've seen those steady grey eyes before, on Marion Cole.
+
+  "This is ${name}," Elinor tells him. "He's going up with you."
+
+  "Bennet," he says, and shakes your hand hard. "I'm glad it's not just me."
+*elseif (adc_dw_letter)
+  Bennet is back at the woodpile. He sees the badge in your hand, and puts his axe down again. "He gave it to you!" he says. "So you're coming?"
+
+  "I'm coming," you say.
+*else
+  "You're still coming, though?" Bennet asks you.
+
+  "I'm still coming," you say. "I said I'd go, and I'm going."
+
+"I've only ever stood watch on the gate here," he says, "and nothing ever shows up. How do you stay awake all night?"
+
+*choice
+  # "Keep moving, and never sit down."
+    *set adc_dw_tip "moving"
+    "Keep moving, and never sit down," you say. "As soon as you're comfortable, you're asleep."
+
+    "Never sit down," Bennet repeats, nodding. You get the feeling he won't sit down until he's home again.
+
+    *goto adc_dw_yard_end
+  # "Chew a raw onion. It works every time."
+    *set adc_dw_tip "onion"
+    "Chew a raw onion," you say. "It works every time."
+
+    "A whole one?" Bennet asks.
+
+    "He's making fun of you, Bennet," Elinor says.
+
+    "Oh." He thinks about it. "Would it work, though?"
+
+    *goto adc_dw_yard_end
+  # "You'll be standing next to me. I'm great company."
+    *set adc_dw_tip "company"
+    "You'll be standing next to me," you say. "I'm great company."
+
+    "Well, all right then," Bennet says, and he looks as if it really is.
+
+    *goto adc_dw_yard_end
+
+*label adc_dw_yard_end
+*set adc_dw_wagon_day (campaign_day + 1)
+*set wait_lock_reason ""
+
+"The wagon leaves from the muster yard first thing in the morning," Elinor tells you both. "It won't wait." She gives Bennet a push on the arm. "And don't you do anything brave."
+
+"What if somebody needs help?"
+
+"Then ask ${name} first," she says. She's looking at you when she says it.
+
+She stays there at the top of the hill as you start back down to the village. "I'd trade places with either of you," she calls after you.
+
+*page_break Walk back down to Addercombe…
+*goto_scene harwick/addercombe/addercombe adc_return
+
+*comment ── THE WEATHER, IN FIVE WORDS ── The caller declares *temp dw_sky first; the draft's sky lines read it.
+*label adc_dw_sky_set
+*set dw_sky "grey"
+*if (weather = "Clear")
+  *set dw_sky "clear"
+*elseif ((weather = "Rain") or (weather = "Storm"))
+  *set dw_sky "rain"
+*elseif (weather = "Fog")
+  *set dw_sky "fog"
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  *set dw_sky "snow"
+*elseif (weather = "Blizzard")
+  *set dw_sky "snow"
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment DEV RESET (dev_hub.txt dev_start_double_watch)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label dev_reset_double_watch
+*set adc_dw_stage 0
+*set adc_dw_ending "none"
+*set adc_dw_finished false
+*set adc_dw_done_day 0
+*set adc_dw_declined false
+*set adc_dw_second false
+*set adc_dw_wagon_day 0
+*set adc_dw_asked_pay false
+*set adc_dw_asked_levy false
+*set adc_dw_asked_who false
+*set adc_dw_asked_place false
+*set adc_dw_names_said false
+*set adc_dw_sparred false
+*set adc_dw_letter false
+*set adc_dw_tip "none"
+*set adc_dw_mimic false
+*set adc_dw_shaken false
+*set adc_dw_day2 false
+*set adc_dw_slept false
+*set adc_dw_count_tried false
+*set adc_dw_ground_tried false
+*set adc_dw_ground_day2 false
+*set adc_dw_pryce_day false
+*set adc_dw_proof false
+*set adc_dw_pryce_help false
+*set adc_dw_pine false
+*set adc_dw_ash_read "none"
+*set adc_dw_knows_toby false
+*set adc_dw_bennet_knows false
+*set adc_dw_told_now false
+*set adc_dw_bennet_hurt false
+*set adc_dw_beast_named false
+*set adc_dw_asked_fingers false
+*set adc_dw_arne_dead false
+*set adc_dw_wall_heard false
+*set adc_dw_ran false
+*set adc_dw_bennet_dead false
+*set adc_dw_wagon_failed false
+*set adc_dw_left_family false
+*set adc_dw_toby_told "none"
+*set adc_dw_halls_open false
+*set adc_dw_crown_paid false
+*set adc_dw_silver_paid false
+*set met_elinor_thorne false
+*set met_gervase_thorne false
+*set met_bennet_cole false
+*set met_hew_sayer false
+*set met_ashdown false
+*set met_tove_moberg false
+*set met_reyner false
+*set met_perrin_hollis false
+*return

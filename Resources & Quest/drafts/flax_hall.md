@@ -1,4 +1,4 @@
-# The Flax Hall · Playable Draft (Reedmere)
+# The Gathering Hall · Playable Draft (Reedmere)
 
 Play this from the Story Boards server (`/draft#file=drafts/flax_hall.md`). The settlement plan is `REEDMERE_SETTLEMENT_PLAN.md`.
 
@@ -41,7 +41,7 @@ Full profiles are in the settlement plan. In this scene:
 let name = Rowan
 
 # start
-[b]THE FLAX HALL · PLAY DRAFT[/b]
+[b]THE GATHERING HALL · PLAY DRAFT[/b]
 
 Pick a season first.
 
@@ -115,7 +115,7 @@ Closing while you're inside: Ysanne puts down her blade, and the other benches s
 - Go back to the start. -> start
 
 # hall
-[b]◈ THE FLAX HALL[/b]
+[b]◈ THE GATHERING HALL[/b]
 
 ? !met_ysanne: The barn is one enormous room. Workbenches run down both sides of it, and the loft overhead is stuffed with flax, right up to the tiles. The air is so thick with dust that you can taste it. There's a notice board on the wall just inside the doors.
 ? met_ysanne: The benches run down both sides of the barn, under a loft full of flax. The notice board is on the wall just inside the doors.
@@ -279,7 +279,7 @@ set met_tobiah
 -> hall_menu
 
 # board
-[b]◈ THE FLAX HALL: NOTICE BOARD[/b]
+[b]◈ THE GATHERING HALL: NOTICE BOARD[/b]
 
 The dust gets on everything here, but the middle of the board has been wiped clean by people's sleeves. Village business is pinned along the top, and paid work along the bottom.
 

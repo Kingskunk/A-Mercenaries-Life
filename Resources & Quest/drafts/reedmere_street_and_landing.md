@@ -2,7 +2,7 @@
 
 Play this from the Story Boards server (`/draft#file=drafts/reedmere_street_and_landing.md`). The settlement plan is `REEDMERE_SETTLEMENT_PLAN.md`.
 
-The village street, which is the way into everything else, and the shore at the bottom of it. The inn, the Flax Hall and the market get drafts of their own, so their buttons lead to a stub here. No quest starts in either place.
+The village street, which is the way into everything else, and the shore at the bottom of it. The inn, the Gathering Hall and the market get drafts of their own, so their buttons lead to a stub here. No quest starts in either place.
 
 ## Stand-ins for things the game tracks
 
@@ -19,14 +19,14 @@ His full profile is in the settlement plan. In this scene:
 - **He's friends with you inside a minute,** and he means it.
 - **He makes promises he can't be sure of.** The last question shows it.
 - **He's angry, and there's nobody to be angry with.** His father got everything he was promised.
-- He doesn't bring up Emeric's field. The first visit to the Flax Hall does that.
+- He doesn't bring up Emeric's field. The first visit to the Gathering Hall does that.
 
 ## Notes for the build
 
 - **The street** is open at all hours. The pump gives fresh water, and the player can wait.
 - **The landing** is open at all hours too, and only dangerous weather shuts it. The plan said Morning through Dusk, but a shore has nothing to shut, and the night picture would never be seen. Work stops at dusk instead.
 - The player can wait and fish at the landing (`fish_here "lake"`). It has no drinking water, because of the ponds.
-- **Tobiah** is there in daylight, in fair weather, on working days, until his three questions are used up. If the player has already met him in the Flax Hall, his first lines here need a second version.
+- **Tobiah** is there in daylight, in fair weather, on working days, until his three questions are used up. If the player has already met him in the Gathering Hall, his first lines here need a second version.
 - **The walk to the ponds** plays once each season, in the same hours.
 - Rain, fog and snow lines don't mention people, so they can sit above any street line.
 - The map tile says "low roofs". The houses have two floors, so that line needs changing when this is built.
@@ -225,10 +225,10 @@ set seen_street
 - if rest and sky != storm: [b]Reedmere Market[/b] (shut for the rest day). -> stub
 - if time != day and !rest and sky != storm: [b]Reedmere Market[/b] (packed up until morning). -> stub
 - if sky = storm: [b]Reedmere Market[/b] (empty in the weather). -> stub
-- if time = day and !rest and sky != storm: [b]The Flax Hall[/b]: the long barn, and the notice board. [~5 min] -> stub
-- if rest and sky != storm: [b]The Flax Hall[/b] (shut for the rest day). -> stub
-- if time != day and !rest and sky != storm: [b]The Flax Hall[/b] (shut until morning). -> stub
-- if sky = storm: [b]The Flax Hall[/b] (barred against the weather). -> stub
+- if time = day and !rest and sky != storm: [b]The Gathering Hall[/b]: the long barn, and the notice board. [~5 min] -> stub
+- if rest and sky != storm: [b]The Gathering Hall[/b] (shut for the rest day). -> stub
+- if time != day and !rest and sky != storm: [b]The Gathering Hall[/b] (shut until morning). -> stub
+- if sky = storm: [b]The Gathering Hall[/b] (barred against the weather). -> stub
 - [b]The road out of Reedmere[/b]: leave the village. -> leave
 - (Review only) Let an hour go by on the street. -> street_hour
 
