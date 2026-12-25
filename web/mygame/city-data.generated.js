@@ -1331,6 +1331,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "reedmere": {
+  "name": "Reedmere",
+  "keys": [
+   "rm_menu:rm_fh",
+   "rm_fh_menu:rm_fh_board",
+   "rm_menu:rm_ds",
+   "rm_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "met_ysanne",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "rm_menu:rm_fh",
+     "rm_fh_menu:rm_fh_board"
+    ],
+    "stepMin": [
+     5,
+     5
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Dry Step",
+    "seen": "met_dorrit",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Dry Step.",
+    "steps": [
+     "rm_menu:rm_ds"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Reedmere",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Reedmere.",
+    "steps": [
+     "rm_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "harwick": {
   "name": "Harwick",
   "keys": [

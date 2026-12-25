@@ -708,6 +708,10 @@ ${ow_here_text}
       # Market [10m]
         *set ow_direct_entry "rm_market"
         *goto ow_direct_entry
+    *if (met_ysanne)
+      # The Flax Hall [10m]
+        *set ow_direct_entry "rm_hall"
+        *goto ow_direct_entry
   *comment Harwick (hk): walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner.
   *comment A prisoner in tow at Harwick: the one way in is up to the castle gate, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "hk"))
@@ -1200,6 +1204,15 @@ ${ow_here_text}
   *if (oc_ok_market)
     *goto_scene dunmow/oatcroft/oatcroft_market oc_market
   *goto_scene dunmow/oatcroft/oatcroft_market oc_market_closed
+*if (ow_direct_entry = "rm_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_rm_hall"
+  *gosub_scene dunmow/reedmere/reedmere rm_walk_time
+  *gosub_scene dunmow/reedmere/reedmere rm_enter
+  *if (rm_ok_hall)
+    *goto_scene dunmow/reedmere/flax_hall rm_fh
+  *goto_scene dunmow/reedmere/flax_hall rm_fh_closed_map
 *if (ow_direct_entry = "rm_market")
   *set ow_direct_entry ""
   *set minutes_to_pass 5

@@ -158,6 +158,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Oatcroft", steps: [S("oc_menu", "ow_here", "dunmow/oatcroft/oatcroft.txt")], done: "You take the road out of Oatcroft." }
     }
   },
+  // Reedmere (2026-12-25): the Notice Board is in the Flax Hall, the inn is The Dry Step, and the way out is the road out of the village. The board counts as seen once the player has met Ysanne, because the first visit opens on a scene.
+  reedmere: {
+    name: "Reedmere", start: "reedmere", startScene: "dunmow/reedmere/reedmere", hubFile: "dunmow/reedmere/reedmere.txt", hubLabels: ["reedmere", "rm_menu", "rm_return", "rm_ds_return", "rm_market_return", "rm_fh_return"],
+    files: ["dunmow/reedmere/dry_step.txt", "dunmow/reedmere/flax_hall.txt", "dunmow/reedmere/reedmere_market.txt", "dunmow/reedmere/clay_landing.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "met_ysanne", steps: [S("rm_menu", "rm_fh", "dunmow/reedmere/reedmere.txt"), S("rm_fh_menu", "rm_fh_board", "dunmow/reedmere/flax_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The Dry Step", seen: "met_dorrit", steps: [S("rm_menu", "rm_ds", "dunmow/reedmere/reedmere.txt")], done: "You are at the Dry Step." },
+      leave: { name: "Leave Reedmere", steps: [S("rm_menu", "ow_here", "dunmow/reedmere/reedmere.txt")], done: "You take the road out of Reedmere." }
+    }
+  },
   // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.
   harwick: {
     name: "Harwick", start: "harwick", startScene: "harwick/harwick/harwick", hubFile: "harwick/harwick/harwick.txt", hubLabels: ["harwick", "hk_menu", "hk_return"],

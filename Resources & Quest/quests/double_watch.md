@@ -232,6 +232,8 @@ They're relieved at dawn, and then they're sent back out to the low post at dusk
 | **Get Pryce alone** | Persuasion, Insight or Intimidation DC 13 | **Pryce's help.** After the second night he also tells what he saw of Toby, and names the creature |
 | **Walk the ground outside** | Survival or Investigation DC 12 | A cleft where it lies up, nine belts and boots, and pitch pine to burn. An opening edge in the fight |
 
+**Sleep and the clock.** Unless he picks Sleep, he naps for about four hours after each watch and then does his one task. If he picks Sleep, he sleeps the whole day, which is a full long rest: spells back, a little health back, and a fresh start to the watch, on top of the advantage in the table. The other two men sleep either way.
+
 A failed roll wastes the day. Nobody is caught and thrown out, because Ashdown would sooner watch him than lose him.
 
 **On the first of those days Lord Ashdown sends for him,** whatever he chose, to have a look at Thorne's new man. It's a polite conversation about nothing. The player notices how far that quiet voice carries, and that night he hears it again.
@@ -383,7 +385,13 @@ For scale, a laborer earns about 1 silver a day, and a soldier about 6 silver a 
 - **Spells:** Message, Light, Mage Hand, Sleep, Command and Hold Person. Each does something a skill can't. All of them are already in the game.
 - **Combat:** one fight with an ally (Bennet, on the existing `guard` type), cover and hard ground, and a new enemy.
 - **Clock:** about five days to dawn after the third night, and another day and a half to Dennholt in ending A.
-- **Food, sleep and washing:** the barracks feed him. He sleeps badly by day, so he gets a short rest and not a long one, except when he picks Sleep.
+- **Food, sleep and washing:** the clocks run as normal, and he pays for none of it.
+  - *Food:* supper at the Bent Bow on Harwick's money, Bennet's bread and cheese on the wagon, then breakfast and supper at the barracks each day. Each meal sets hunger back to Fed. None of his own rations are used.
+  - *Sleep:* a full night at the Bent Bow. At Carrowmark, a nap of about four hours after each watch. It gives back what a short rest does, without using one up, and it sets the tiredness clock to 12 hours awake (never higher than it was). So he's Exhausted (-1 on checks) for most of the second and third nights, but he never reaches Collapsing, which would cost him health. Without the nap he'd pass 40 hours awake during the second night. If he picks Sleep, it's a normal night's sleep instead.
+  - *Cold:* the hours on the low post count as outdoors, so cold and wet tire him faster and a warm cloak helps.
+  - *Washing:* the basin at the Bent Bow, then the yard pump after each watch, so he isn't Grubby in front of Lord Ashdown.
+  - *Going home:* he sleeps after the third night, and he's fed on the wagon.
+  - *On the page:* a line inside scenes that are already there. No extra buttons.
 - **Places reused:** the Reeve's Hall, Carrowmark's bailey, Dennholt's gate, Harwick Castle's gate.
 - **Aftermath:** one line each at the Reeve's Hall, the Levy Store, the Old Stirrup, Carrowmark and Dennholt, from three days later.
 

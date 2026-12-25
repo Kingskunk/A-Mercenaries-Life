@@ -241,6 +241,7 @@
     harwick_arena: "village",   // Harwick's old arena: the town's own day and night sound
     generic_village_pasture: "village",
     generic_village_gathering_hall: "village_hall",
+    reedmere_flax_hall: "village_hall",
     generic_farm_hayloft: "lodgings",
     timbermouth: "village",   // a working town: talk, wagons and smithing (woodland_village is all nature)
     ashrun_holt: "woodland",
@@ -584,7 +585,8 @@
     "harwick/esthorpe/esthorpe_gathering_hall": "eth_ok_hall",
     "harwick/addercombe/reeves_hall": "adc_ok_hall",
     "harwick/caldby/caldby_gathering_hall": "cb_ok_hall",
-    "dunmow/oatcroft/oatcroft_hall": "oc_ok_hall"
+    "dunmow/oatcroft/oatcroft_hall": "oc_ok_hall",
+    "dunmow/reedmere/flax_hall": "rm_ok_hall"
   };
   var concourse = { accents: ["steps", "bench", "papers"] };
   var publicGallery = { accents: ["papers", "bench"] };

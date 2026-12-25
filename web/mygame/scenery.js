@@ -145,6 +145,7 @@
     "dunmow/reedmere/reedmere": "reedmere",
     "dunmow/reedmere/clay_landing": "reedmere_landing",
     "dunmow/reedmere/dry_step": "generic_village_inn",
+    "dunmow/reedmere/flax_hall": "reedmere_flax_hall",
     "dunmow/reedmere/reedmere_market": "reedmere",   // the market is around the pump, which is what the picture shows
     "dunmow/oatcroft/oatcroft_market": "oatcroft",   // the market is on the green
     "dunmow/oatcroft/lakefront": "oatcroft_lakefront",
@@ -333,7 +334,7 @@
     pv: "civic_hiring_hall", tm: "shared_factors_hall", af: "shared_factors_hall",
     lg: "langston_hall", ht: "langston_hall", hk: "harwick_hall", nv: "barolo_village_heads_hall", bm: "broadmead_villageheadhall",
     fm: "generic_village_gathering_hall", rn2: "generic_village_gathering_hall", pc: "generic_village_gathering_hall",
-    ml: "generic_village_gathering_hall", oc: "generic_village_gathering_hall",
+    ml: "generic_village_gathering_hall", oc: "generic_village_gathering_hall", rm: "reedmere_flax_hall",
     bw: "brinewick_tide_house", mc: "generic_village_gathering_hall", rv: "generic_village_gathering_hall",
     wf: "whitefold_fleecefold", fv: "generic_village_gathering_hall", fo: "ashrun_holt_longhouse"
   };
@@ -488,7 +489,7 @@
       }
       var org = String(s.rj_pest_origin || "pv");
       if (org === "pv") return s.rj_pest_where === "quarter" ? "patrician_avenue" : "middle_ward";
-      var PEST_EXT = { ht: "hartwell", lg: "langston", tm: "timbermouth", af: "alderford", nv: "barolo", bm: "broadmead", fm: "fallowmere_pond_green", rn2: "oxworth_market", pc: "palmcote", ml: "millstow", es: "esthorpe", oc: "oatcroft", rv: "redvein", wf: "whitefold", fo: "ashrun_holt_clearing", bw: "brinewick" };
+      var PEST_EXT = { ht: "hartwell", lg: "langston", tm: "timbermouth", af: "alderford", nv: "barolo", bm: "broadmead", fm: "fallowmere_pond_green", rn2: "oxworth_market", pc: "palmcote", ml: "millstow", es: "esthorpe", oc: "oatcroft", rm: "reedmere", rv: "redvein", wf: "whitefold", fo: "ashrun_holt_clearing", bw: "brinewick" };
       if (PEST_EXT[org]) return PEST_EXT[org];
       return s.rj_pest_where === "town" ? "generic_town_street" : "village_green";
     },

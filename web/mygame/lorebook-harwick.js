@@ -556,7 +556,7 @@
       id: "reedmere", category: "places", title: "Reedmere",
       sub: "A flax and clay village on Azure Lake",
       tags: ["Reedmere", "Western Vale"],
-      aliases: ["Reedmere", "The Clay Landing", "clay pits", "flax"],
+      aliases: ["Reedmere", "The Clay Landing", "The Flax Hall", "clay pits", "flax"],
       link: ["Reedmere"],
       unlock: function (s) { return truthy(s.rm_seen); },
       body: function (s) {
@@ -565,6 +565,7 @@
         ];
         if (truthy(s.rm_landing_seen)) out.push("The Clay Landing is the shore at the bottom of the street, where clay is dug out of the bank and loaded onto barges at a wooden pier. The flax ponds are farther along. You can fish from the pier, but the water isn't fit to drink.");
         if (truthy(s.rm_market_seen)) out.push("Reedmere Market is held around the pump in front of the barn, on every day but the rest day. The villagers sell flax, clay and fish from their own kitchen tables, and everything else is sold off the backs of carts. Flax and clay are cheap here all year.");
+        if (truthy(s.met_ysanne)) out.push("The long barn by the pump is the Flax Hall, where the village beats its flax. The village head, [[ysanne_rushby|Ysanne Rushby]], works at a bench in the middle of it, and the notice board is just inside the doors. It is open from morning until late afternoon, except on the rest day and in dangerous weather.");
         if (truthy(s.met_dorrit)) out.push("The Dry Step is the inn at the top of the street, run by [[dorrit_pottle|Dorrit Pottle]]. It has beds, fish stew, honey beer and a stable yard, and it's open at every hour. In a bad storm half the street comes up the hill to sit in it.");
         if (truthy(s.rm_ds_asked_step)) out.push("The inn's big stone doorstep is all that's left of the inn before it. The lake flooded the lower end of the old village some springs, but it never reached the step, so everybody slept at the inn until the water went down.");
         if (truthy(s.rm_ds_asked_pot)) out.push("The old count burned the village himself in the war, with magic, so the Emperor's army would find no roof or food there. He gave everybody two days to pack and found them beds in Dunmow. He was killed that spring, but his people paid for every house.");
@@ -573,7 +574,7 @@
         if (truthy(s.rm_cl_asked_father)) out.push("After the war, soldiers from Dunmow were promised houses here and work in the clay pits, and they got both. The clay has been getting worse ever since, and it pays less.");
         return out;
       },
-      see: ["western_vale", "house_gault", "oatcroft", "millstow", "tobiah_loomis", "dorrit_pottle", "perpetua_pottle"]
+      see: ["western_vale", "house_gault", "oatcroft", "millstow", "ysanne_rushby", "emeric_maddern", "tobiah_loomis", "dorrit_pottle", "perpetua_pottle"]
     },
 
     {
@@ -619,6 +620,46 @@
     },
 
     {
+      id: "ysanne_rushby", category: "people", title: "Ysanne Rushby",
+      sub: "Village head of Reedmere",
+      role: "Village head (Reedmere)",
+      tags: ["Reedmere"],
+      aliases: ["Ysanne", "Rushby", "village head", "Flax Hall"],
+      link: ["Ysanne Rushby", "Ysanne"],
+      unlock: "met_ysanne",
+      body: function (s) {
+        var out = [
+          "The village head of [[reedmere|Reedmere]], a tall, lean elf with weathered brown skin, cropped black hair going silver and boots up to her thighs. She works at a bench in the Flax Hall with everybody else, gives short, plain orders, and hands something to hold to anyone who comes to argue."
+        ];
+        if (truthy(s.rm_fh_asked_night)) out.push("She only needs four hours of sleep, so she bakes through the rest of the night and leaves the loaves on people's doorsteps without saying who they're from. The bread is terrible.");
+        if (truthy(s.rm_fh_asked_desk)) out.push("She keeps her desk at home. If she sat at it, she says, people would bring her paper.");
+        if (truthy(s.rm_fh_asked_long)) out.push("She has been village head since before [[emeric_maddern|Emeric Maddern]] was born, and he is nearly seventy. She forgets how fast people grow old. Last spring she knocked at the Loomis house to ask an old neighbor about a ladder, and remembered too late that he'd been dead three years.");
+        return out;
+      },
+      see: ["reedmere", "emeric_maddern", "tobiah_loomis"]
+    },
+
+    {
+      id: "emeric_maddern", category: "people", title: "Emeric Maddern",
+      sub: "Flax grower in Reedmere",
+      role: "Flax grower, Reedmere",
+      tags: ["Reedmere"],
+      aliases: ["Emeric", "Maddern", "Flax Hall"],
+      link: ["Emeric Maddern", "Emeric"],
+      unlock: "met_ysanne",
+      body: function (s) {
+        var out = [
+          "A flax grower in [[reedmere|Reedmere]], a tall, thin human man of nearly seventy who stands very straight, with a trimmed white beard and a good blue coat buttoned up to his neck. He is formal and polite to everybody, and more polite the angrier he gets. He sorts finished flax at a table by the doors of the Flax Hall."
+        ];
+        if (truthy(s.rm_fh_asked_cart)) out.push("He lends his cart to anybody who needs it. His wife used to ask people in when they brought it back. Since she died he still cooks for two, and he had come to think that people didn't care for him.");
+        if (truthy(s.rm_fh_asked_coat)) out.push("His daughter chose the coat and told him to wear it every day. He once saved a bottle of wine from his wedding until it turned to vinegar, and he promised his wife he'd drink the next one while it was good.");
+        if (truthy(s.rm_fh_asked_horse)) out.push("His first grandchild is on the way, and he is carving it a wooden horse. It looks like a dog. He was cold to his daughter's husband at first, and has never found the right moment to tell him he was wrong.");
+        return out;
+      },
+      see: ["reedmere", "ysanne_rushby", "tobiah_loomis"]
+    },
+
+    {
       id: "tobiah_loomis", category: "people", title: "Tobiah Loomis",
       sub: "Clay digger who speaks for the others",
       role: "Clay digger, Reedmere",
@@ -631,10 +672,11 @@
           "A clay digger at the [[reedmere|Clay Landing]] in Reedmere, a thickset human man in his late twenties with dark brown skin, a shaved head, a short black beard and a very loud voice. He is warm and impatient, starts sentences he doesn't finish, and talks for the other diggers when something needs saying."
         ];
         if (truthy(s.rm_cl_asked_father)) out.push("His father was a soldier from Dunmow who was given a house and work in the pits after the war. He died four years ago, still digging. Tobiah is angry about it and can't think of anybody to be angry with.");
+        if (truthy(s.met_ysanne)) out.push("His two small boys kicked the block out from under [[emeric_maddern|Emeric Maddern]]'s cart at the top of the hill and rode it all the way down the street into the reeds. Nobody was hurt, but it broke a wheel, and Tobiah has promised to mend it.");
         if (truthy(s.rm_cl_asked_boys)) out.push("He has two sons, six and four. The older one wants to dig, and Tobiah has promised him there'll still be clay when he's grown up.");
         return out;
       },
-      see: ["reedmere"]
+      see: ["reedmere", "emeric_maddern", "ysanne_rushby"]
     },
 
     {
