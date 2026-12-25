@@ -22,7 +22,7 @@ Both sides have a fair case, and nobody is cheating anybody. Broadmead is about 
 The war's dates come from the lorebook (`broken_crown_war`, `grey_rising`). The rest is new.
 
 1. **Before the war.** About 300 people, living on flax and fish. The old imperial road to Meridian ran through the village.
-2. **397 IR.** Count Renald refuses the Emperor's oath, so he knows the legions will come. Reedmere lies between Meridian and Dunmow. He rides out and tells the village himself: he has to burn it, so that the legions find no food and no roofs. He promises to pay for every house and barn, and to build it all again. Its people, animals and grain go inside Dunmow's wall. Ysanne Rushby lights the first house herself.
+2. **397 IR.** Count Renald refuses the Emperor's oath, so he knows the legions will come. Reedmere lies between Meridian and Dunmow. He rides out and tells the village himself: he has to burn it, so that the legions find no food and no roofs. He promises to pay for every house and barn, and to build it all again. Its people, animals and grain go inside Dunmow's wall. Ysanne Rushby lights the first house herself, and he burns the rest with fire cast from his own hands.
 3. **That winter.** The legions camp on open ground, cold and hungry. Reedmere's people are the count's guests. He lodges them with families across Dunmow at his own cost, and feeds them from his own stores. Ysanne has rooms in his castle and a seat at his council, because the village's grain and people are now part of the city's defense.
 4. **Early 398 IR.** Gault, Karr and Port Valen beat the legions on the grass northeast of Reedmere. Emperor Cassivar dies there. Renald dies of his wounds soon afterward.
 5. **The pursuit.** Gault's riders hunt the survivors north for days, and very few get home. At the border they break the bridges on the old road and turn back. With the count dead, his heir still young, and Karr and Port Valen with no wish to conquer anything, nobody goes further.
@@ -129,8 +129,8 @@ None of them is the witty one, because that's the player's job. None has an old 
 - **Personality:** loud, loving and certain. She has an opinion on everyone's marriage. She feeds people whether they're hungry or not, and she's proud of Dorrit past all reason, but only tells other people.
 - **Her fault:** she can't stop running the place. She corrects Dorrit in front of guests and thinks that she's helping.
 - **What she wants:** to see Dorrit manage without her, and also to be needed.
-- **How she talks:** loudly, in statements. She calls everyone "my love", answers questions that were put to somebody else, and starts stories in the middle.
-  - *"More salt, Dorrit! Sit down, my love, you're thin. She makes a better stew than I ever did, don't tell her."*
+- **How she talks:** loudly, in statements. She calls everyone "love", answers questions that were put to somebody else, and starts stories in the middle.
+  - *"More salt, Dorrit! Sit down, love, you're thin. She makes a better stew than I ever did, don't tell her."*
 - **With the player:** he's fed, questioned and told what he's doing wrong with his life.
 - **Three topics:** the first meal in the new inn, before it had a roof (place); the winter she took over the count's kitchens (personal); how she came to raise Dorrit (personal).
 
@@ -176,9 +176,9 @@ One picture serves every season, so the fields shouldn't be in flower and the gr
 1. Pictures for the hub and the landing (done)
 2. Hub and Clay Landing, from the draft `drafts/reedmere_street_and_landing.md` (done 2026-12-24)
    - The hub's menu lists only what exists. Each new place adds its button in `reedmere.txt` `rm_menu`, its shut version, and its own line back to the street.
-   - The Dry Step and the Flax Hall also add the Town card (`tools/gen_city_settlements.js`), the notice board's `rm` entry in `contracts-data.js`, and the map's shortcut buttons in `overworld.txt`.
+   - The Flax Hall also adds the Town card (`tools/gen_city_settlements.js`; it needs a notice board, so it couldn't come with the inn), the notice board's `rm` entry in `contracts-data.js`, and the map's shortcut buttons in `overworld.txt`.
    - The Flax Hall's first visit needs lines for a player who has already met Tobiah at the landing (`met_tobiah`)
-3. The Dry Step, from the draft `drafts/dry_step.md` (written 2026-12-24, waiting for approval)
+3. **Done (2026-12-24).** The Dry Step (`dry_step.txt`), from the approved draft `drafts/dry_step.md`, with its map shortcut
 4. The Flax Hall, from an approved draft
 5. Market
 6. A first quest, designed afterward

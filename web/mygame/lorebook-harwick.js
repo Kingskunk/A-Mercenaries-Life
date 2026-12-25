@@ -564,11 +564,57 @@
           "A large village on one long, straight street, which runs down from the flax fields to Azure Lake. Its brick houses are all the same and look about the same age. A long barn stands halfway down beside the village pump, and the inn is at the top of the hill. In autumn the flax rots in ponds by the lake, and you can smell the village before you see it."
         ];
         if (truthy(s.rm_landing_seen)) out.push("The Clay Landing is the shore at the bottom of the street, where clay is dug out of the bank and loaded onto barges at a wooden pier. The flax ponds are farther along. You can fish from the pier, but the water isn't fit to drink.");
+        if (truthy(s.met_dorrit)) out.push("The Dry Step is the inn at the top of the street, run by [[dorrit_pottle|Dorrit Pottle]]. It has beds, fish stew, honey beer and a stable yard, and it's open at every hour. In a bad storm half the street comes up the hill to sit in it.");
+        if (truthy(s.rm_ds_asked_step)) out.push("The inn's big stone doorstep is all that's left of the inn before it. The lake flooded the lower end of the old village some springs, but it never reached the step, so everybody slept at the inn until the water went down.");
+        if (truthy(s.rm_ds_asked_pot)) out.push("The old count burned the village himself in the war, with magic, so the Emperor's army would find no roof or food there. He gave everybody two days to pack and found them beds in Dunmow. He was killed that spring, but his people paid for every house.");
+        if (truthy(s.rm_ds_asked_roof)) out.push("When the villagers came home, half the people at the inn's tables were soldiers from Dunmow who had been promised houses here. The two sides wouldn't talk to each other at first.");
         if (truthy(s.rm_cl_asked_pits)) out.push("Nine old clay pits have flooded and are part of the lake now. The good clay lies so low that every pit has to be pumped while it's dug, and once the clay runs out, the lake takes it.");
         if (truthy(s.rm_cl_asked_father)) out.push("After the war, soldiers from Dunmow were promised houses here and work in the clay pits, and they got both. The clay has been getting worse ever since, and it pays less.");
         return out;
       },
-      see: ["western_vale", "house_gault", "oatcroft", "millstow", "tobiah_loomis"]
+      see: ["western_vale", "house_gault", "oatcroft", "millstow", "tobiah_loomis", "dorrit_pottle", "perpetua_pottle"]
+    },
+
+    {
+      id: "dorrit_pottle", category: "people", title: "Dorrit Pottle",
+      sub: "Innkeeper of the Dry Step",
+      role: "Innkeeper, The Dry Step (Reedmere)",
+      tags: ["Reedmere"],
+      aliases: ["Dorrit", "Pottle", "innkeeper", "Dry Step"],
+      link: ["Dorrit Pottle", "Dorrit"],
+      unlock: "met_dorrit",
+      body: function (s) {
+        var out = [
+          "The innkeeper of the [[reedmere|Dry Step]] in Reedmere, a very tall, wide-shouldered tiefling woman in her early twenties, with violet skin, a round face, small horns that curl close to her head and a thick black braid. She is so quiet that people have to ask her to say things twice. She apologizes first, and then asks if everything is all right."
+        ];
+        if (truthy(s.rm_ds_had_stew)) out.push("Her fish stew is very good. She doesn't know what to do when somebody tells her so.");
+        if (truthy(s.rm_ds_asked_inn)) out.push("[[perpetua_pottle|Perpetua]] gave her the keys at breakfast one day and told everybody she'd retired. Dorrit has cooked there since she could see over the table, but she finds it hard to tell people no.");
+        if (truthy(s.rm_ds_asked_step)) out.push("She has a list of where everybody would sleep if the lake ever came up the hill. She can fit in two hundred and twelve people, and worries about the other six hundred.");
+        if (truthy(s.rm_ds_asked_chair)) out.push("She lets Perpetua go on telling her what to do, because the old woman ran the inn for forty-six years and Dorrit doesn't want her to feel useless.");
+        if (truthy(s.rm_ds_asked_proud)) out.push("Her mother cooked at the inn and her father dug clay. They both died of a fever within a week when she was six, and Perpetua brought her up.");
+        return out;
+      },
+      see: ["reedmere", "perpetua_pottle"]
+    },
+
+    {
+      id: "perpetua_pottle", category: "people", title: "Perpetua Pottle",
+      sub: "Retired innkeeper, by her own account",
+      role: "Former innkeeper, The Dry Step (Reedmere)",
+      tags: ["Reedmere"],
+      aliases: ["Perpetua", "Pottle", "Dry Step"],
+      link: ["Perpetua Pottle", "Perpetua"],
+      unlock: "met_perpetua",
+      body: function (s) {
+        var out = [
+          "An old halfling woman who sits by the fire at the [[reedmere|Dry Step]] in Reedmere, tiny and round, with a red shawl and a cloud of white curls. She is loud, kind and bossy, and wants to know if everybody has eaten. She gave the inn to [[dorrit_pottle|Dorrit Pottle]] and says she has retired."
+        ];
+        if (truthy(s.rm_ds_asked_pot)) out.push("When the village was emptied in the war, she took her pots and left her clothes behind. She was given a lady's bedroom in Dunmow, stood it for six days, and then went and cooked in the castle kitchen for the rest of the winter.");
+        if (truthy(s.rm_ds_asked_roof)) out.push("She served supper in the new inn before it had a roof. The villagers and the soldiers from Dunmow wouldn't talk to each other, so she gave them one spoon between two. There were three weddings by the next summer.");
+        if (truthy(s.rm_ds_asked_proud)) out.push("She never had children of her own. She took Dorrit in at six years old, when her parents died, and nobody ever came to ask for her. She thinks Dorrit's stew is better than hers ever was, and hasn't told her.");
+        return out;
+      },
+      see: ["reedmere", "dorrit_pottle"]
     },
 
     {

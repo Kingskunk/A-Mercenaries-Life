@@ -15,7 +15,7 @@ The inn at the top of Reedmere's one street. Dorrit Pottle has just been given i
 Full profiles are in the settlement plan. In this scene:
 
 - **Dorrit** is quiet, quick and worried. She apologizes before anything has gone wrong and ends on a question. She gets a little steadier: once her three questions are used up, she greets you without a sorry.
-- **Perpetua** is loud and certain, and calls everyone "my love". She corrects Dorrit in front of you, and only tells other people how proud she is.
+- **Perpetua** is loud and certain, and calls everyone "love". She corrects Dorrit in front of you, and only tells other people how proud she is.
 - **Neither of them is joking.** The jokes are the player's.
 
 ## Prices
@@ -37,6 +37,7 @@ Fish stew and bread is 2 copper: +2 Temp HP and +1 CON for 4 hours. A mug of hon
 - Pictures: the shared village inn, its bedroom, and the village stable yard. All three fit the text.
 - **New here, not in the plan:** the old village stood down by the water and flooded, and the new street was built up the hill. That's why only the inn was always dry, and why the name is out of date. The step is the one piece of the old inn that didn't burn.
 - The player can learn here that the count burned the village. The first house and who lit it are left for the Flax Hall.
+- **The count was a spellcaster** and burned the village with his own magic (the designer's edit). Ysanne Rushby still lights her own house first, and he burns the rest.
 
 ```play
 let name = Rowan
@@ -153,10 +154,10 @@ set sky = storm
 ? met_dorrit and time != night and asked_step and asked_inn and asked_chair: Dorrit says hello from the kitchen door, and you can hear her from there. Perpetua waves from her chair and wants to know if you've eaten.
 ? met_dorrit and time = night: Dorrit is still up, trying the catch on every window. She gives you a small wave. Perpetua is asleep in her chair with the red shawl up to her chin.
 
-? !met_dorrit and time != night: "Dorrit!" somebody shouts, before you've gone two steps. "There's a man here, and nobody's fed him!"
-? !met_dorrit and time = night: "Dorrit!" somebody shouts, as if nobody in the house could possibly be asleep. "There's a man here, and nobody's fed him!"
+? !met_dorrit and time != night: "Dorrit!" somebody shouts, before you've gone two steps. "There's a man here. Looks like you have a new customer!"
+? !met_dorrit and time = night: "Dorrit!" somebody shouts, as if nobody in the house could possibly be asleep. "There's a man here. Looks like you have a new customer!"
 
-? !met_dorrit: An old halfling woman is sitting by the fire in a cushioned chair, with her feet up on a stool. She's tiny and round, with a red shawl and a cloud of white curls. "When did you last eat, my love?" she asks you.
+? !met_dorrit: An old halfling woman is sitting by the fire in a cushioned chair, with her feet up on a stool. She's tiny and round, with a red shawl and a cloud of white curls. "How can I help you, love? You need some food?" she asks you.
 
 ? met_dorrit and dirty and season != autumn and time != night: Perpetua adds that you could do with a wash.
 -> hall_menu
@@ -192,7 +193,7 @@ set sky = storm
 # eat_bad
 "Do I look that bad?" you ask.
 
-"You look like a man who forgets," she tells you, quite kindly.
+"You look like a man who forgets to eat," she tells you, quite kindly.
 
 -> meet
 
@@ -201,11 +202,11 @@ A tiefling woman comes out of the kitchen, drying her hands on her apron. She's 
 
 You lean in. "Sorry, what was that?"
 
-"I said I'm sorry," she says, hardly any louder. "About the wait. I'm Dorrit. It's my inn, or... it's the inn. Are you warm enough there?"
+"I said I'm sorry," she says, hardly any louder. "About the wait. I'm Dorrit. It's my inn, or... it's just the inn, I guess. Just arrived in Reedmere? How are you finding the village?"
 
-"I've been here about as long as it takes to shut a door," you say. "It's going very well so far. I'm ${name}."
+"It's going very well so far. I'm ${name}."
 
-"Dorrit Pottle," says the old woman, loud enough for both of them. "Tell him properly! It's her inn now. I've retired. I'm Perpetua Pottle. And stand up straight, Dorrit, my love, he won't bite."
+"Dorrit Pottle," says the old woman, loud enough for both of them. "Tell him properly! It's her inn now. I've retired. I'm Perpetua Pottle. And stand up straight, Dorrit, he won't bite."
 
 One of them would have to duck under most doors, and the other one's feet don't reach the floor. "Pottle," you say, looking from one to the other. "I can see the likeness."
 
@@ -292,26 +293,19 @@ set asked_inn
 
 "What sort of things?"
 
-"Can they pay next week. Can they bring the dog in. And I always say yes, because they're standing right there, and they've asked so nicely. There were four dogs."
+"Can they pay next week. Can they bring the dog in. And I always say yes, because they're already there in front of me and I don't want to start off as being the innkeeper everyone doesn't like."
 
-"It's your door. You can tell a dog no."
+"It's your inn, right? You can tell them no."
 
-"I know. I do practice." She folds the cloth in half, and then in half again. "There's one thing I'd like to do. I'd like to change something. Just one thing in the whole inn, without asking if I'm allowed."
+"I know. I do try, but it's hard in practice." She folds the cloth in half, and then in half again.
 
-"What would you change?"
-
-"I haven't decided. I lie awake and go through all the rooms." She gives you a worried look. "What if I pick the wrong one?"
-
-"Then you change it back, and nobody has to know but the two of us."
-
-Dorrit thinks about that for some time. "I hadn't thought of changing it back," she says.
 -> dorrit_menu
 
 # d_chair
 set asked_chair
 "Does she always tell you how to stand?" you ask.
 
-Dorrit looks across at the chair by the fire before she answers. "Only when I'm slouching. She's usually right. She can tell when a pot needs stirring from over there, just by the sound of it."
+Dorrit looks across at the chair by the fire before she answers. "Only when I'm slouching. She's usually right. She has sharp ears and good eyes. She can tell when a pot needs stirring from over there, just by the sound of it."
 
 "I thought she'd retired."
 
@@ -319,7 +313,7 @@ Dorrit looks across at the chair by the fire before she answers. "Only when I'm 
 
 "You could ask her to stop."
 
-"She'd say she didn't mind." Dorrit pulls the end of her braid over her shoulder and holds on to it. "She'd stop, too, and she'd just sit there. She's been telling people what to do in this room for forty-six years. I don't want to be the one who made her go quiet."
+"She'd say she didn't mind." Dorrit pulls the end of her braid over her shoulder and holds on to it. "She'd stop, too, and she'd just sit there. This has been her inn for forty-six years. It'll take some time for her to stop acting like an innkeeper."
 
 "So you let her shout at you instead."
 
@@ -341,11 +335,11 @@ Dorrit is halfway to the kitchen when she stops and turns around. "Thank you for
 -> hall_menu
 
 # perpetua
-? !talked_perpetua: "Sit down, my love," says Perpetua. She takes her feet off the stool so that you can have it. "When did you last have a proper supper, at a table?"
+? !talked_perpetua: "Sit down, love," says Perpetua. She takes her feet off the stool so that you can have it. "When did you last have a proper supper, at a table?"
 
-? !talked_perpetua: "I eat at tables," you say. "Now and then."
+? !talked_perpetua: "I eat at tables," you say. "Now and then. Though most days I'm just happy to have a roof over my head."
 
-? !talked_perpetua: "You eat standing up. I can always tell." She pulls her shawl straight. "I've served supper in this room when there was no roof on it, and everybody still sat down."
+? !talked_perpetua: "You eat standing up. I can always tell." She pulls her shawl straight. "I used to serve supper here when it had no roof."
 
 ? talked_perpetua: Perpetua takes her feet off the stool for you. She gets her own questions in first: what you've eaten, where you've been sleeping, and whether it was damp.
 set talked_perpetua
@@ -381,11 +375,11 @@ You look down the room at the two long tables. "Did it work?"
 set asked_pot
 "That pot over the fire looks older than the house," you say.
 
-"It is! It's been to the castle and back." Perpetua is delighted that you asked. "The old count came to see us before the war. The Emperor was marching on Dunmow, and we were in the way. He said he'd have to burn the village, every bit of it, so the army wouldn't find a roof or a turnip when it got here. He stood out there in the road and told us so himself."
+"It's been to the castle and back." Perpetua is delighted that you asked. "The old count came to see us before the war. The Emperor was marching on Dunmow, and we were in the way. He said he'd have to burn the village, every bit of it, so the army wouldn't find a roof or a turnip when it got here. He stood out there in the road and told us so himself."
 
 "And you let him?"
 
-"He was right, my love. And he said he'd pay for it all and build it again. We had two days to pack. Everybody else took their beds and their good clothes, and I took my pots."
+"Not only was he right, it was his right to do so, love. He could have ordered his knights or soldiers to do the deed. Instead he came himself, and spoke to us like he was about to put fire to his own castle. He said he'd pay for it all and build it again. We had two days to pack, and then he burned it down with great balls of fire, cast from his own hands. Everybody else had taken their beds and their good clothes, and I'd taken my pots."
 
 "You left your clothes behind?"
 
@@ -421,7 +415,7 @@ You get up, and Perpetua puts her feet back on the stool. She tells you to have 
 -> hall_menu
 
 # perpetua_done
-You get up, and Perpetua puts her feet back on the stool. "You're a good listener," she says. "Stand up straight, my love."
+You get up, and Perpetua puts her feet back on the stool. "You're a good listener," she says. "Stand up straight, love."
 -> hall_menu
 
 # rent

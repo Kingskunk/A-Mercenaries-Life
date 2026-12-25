@@ -196,9 +196,9 @@ RPKnowledge.pool("grey_marches", {
     },
 
     {
-      id: "reedmere", title: "Reedmere", aliases: [], commonIn: ["western_vale", "hartwell", "millstow"],
+      id: "reedmere", title: "Reedmere", aliases: ["the Dry Step"], commonIn: ["western_vale", "hartwell", "millstow"],
       common: "A large flax and clay village on Azure Lake: one long, straight street of matching brick houses, running down from the flax fields to the water. It smells terrible in autumn, when the flax is left to rot in ponds. Its flat-bottomed skiffs put in at Millstow's landing.",
-      learned: "A village of about eight hundred on Azure Lake, held by Countess Avelina Gault herself with no lord in between. It grows flax for linen and digs clay for Dunmow. After the Grey Rising, Dunmow gave houses and work in the clay pits to some of its old soldiers, and their children dig there now. The best clay is gone, and the pits that have been dug out fill with water and become part of the lake. The clay goes to Dunmow by barge from the Clay Landing, where Tobiah Loomis, a digger and a soldier's son, speaks for the others."
+      learned: "A village of about eight hundred on Azure Lake, held by Countess Avelina Gault herself with no lord in between. It grows flax for linen and digs clay for Dunmow. After the Grey Rising, Dunmow gave houses and work in the clay pits to some of its old soldiers, and their children dig there now. The best clay is gone, and the pits that have been dug out fill with water and become part of the lake. The clay goes to Dunmow by barge from the Clay Landing, where Tobiah Loomis, a digger and a soldier's son, speaks for the others. The inn at the top of the street is the Dry Step, which belongs to Dorrit Pottle, a very quiet young tiefling woman known for her fish stew. Perpetua Pottle, the old halfling woman who ran it for forty-six years and brought her up, gave it to her, and still sits by the fire telling everybody what to do."
     },
     {
       id: "oatcroft", title: "Oatcroft", aliases: ["the Blue Heron", "the Upturned Skiff"], commonIn: ["western_vale", "hartwell", "millstow", "harwick"],

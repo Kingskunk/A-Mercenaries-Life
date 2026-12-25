@@ -19,7 +19,7 @@ This file records current mechanics, variables, subroutines, and architectural c
   * A prose line must not start with `*` (parsed as a command). Mid-line, use `[i]…[/i]` instead of `*word*`.
   * `*comment` is the only comment syntax, and must not sit between an `*if` body and its `*elseif`/`*else`.
   * The engine drops a blank line immediately following an `*if` block that printed nothing. Place the blank line *before* an optional check, not after, and add a blank line directly under any `*label` reached by `*goto` so paragraphs break cleanly.
-  * Never write dead text-only pages ending in a single `"Back…"` button (`*page_break`). Only keep a `*page_break` when the page holds something the player came to read or changes state before a shared label (the full rule: NARRATIVE_GUIDELINES.md section 13, warned by `tools/lint_page_break.js`); otherwise print text, a blank line, and `*goto`. A shut-place page flowing into a hub must not carry its own `[b]◈ NAME[/b]` heading (two headings prevent banner sync).
+  * After an answer, exit or closure, print the result, a blank line and `*goto` the appropriate menu. Avoid a single return button or a second heading that breaks banner sync. See Quest Design §3 for pacing and `CONTENT_WORKFLOW.md` §§1.2 and 4.2 for return patterns.
 * **Math & Negative Literals:**
   * `/` never floors (`10.5 / 14` prints verbatim). Always floor with `(X - (X modulo N)) / N`.
   * `*set var -1` is decrement shorthand, not assignment. Assign negative numbers with a parenthesized expression whose first token is not an operator: `*set var (0 - 1)`. Bare `*create` of a negative literal is invalid.
@@ -33,7 +33,10 @@ This file records current mechanics, variables, subroutines, and architectural c
   * **Roll before advancing time:** In any option that both checks and spends time, roll first and call `advance_time` afterward so a 1-minute Guidance cast (`guidance_minutes_left`) is not spent before the roll. Where time *must* run first (long work shifts), set `boon_hold true` before `advance_time` (`roll_d20_check` clears it on return; it was `guidance_hold` before 2026-11-29). `roll_is_replay` keeps a sidebar Guidance cast intact across a dossier-close replay.
   * **Cast-ahead boons (2026-11-29):** A spell whose whole effect is "your next check of this kind is better" is cast from the sidebar spellbook and never offered as a scene option. Guidance (+1d4, any check) and Thaumaturgy (advantage on the next Intimidation or Performance check, BG3's rule, 1 minute) are the two so far; Heroic Inspiration works the same way. `dice_engine.txt apply_cast_ahead_boons` applies them inside the roll's own lock, so a replay never spends one twice; a roll that already has advantage leaves the boon in place. After the roll, `roll_boon_used` names the boon that gave the advantage (`"thaumaturgy"`, `"heroic_inspiration"`) so the page may print its own flavour; when the flavour must come BEFORE the roll, call `dice_engine boon_preview "thaumaturgy"` and read `boon_will_apply` (replay-safe), and only on single-skill `Intimidation`/`Performance` rolls with no advantage of their own (on multi-skill `roll_skill_check` calls, another skill may win and leave Thaumaturgy unspent, so print flavour after the roll from `roll_boon_used` instead). Adding a boon: a `*create` in `startup_parts/28`, a cast label in `choicescript_stats.txt`, one block in `apply_cast_ahead_boons` (and `boon_preview`), a countdown in `calendar.txt`, an entry in `CASTABLE_OUT_OF_COMBAT` (spellbook.js and index.html) and a chip in index.html's "Active spells" row.
   * **Lasting spells (2026-11-29):** Detect Magic and Speak with Animals run 10 minutes (`detect_magic_minutes_left`, `speak_with_animals_minutes_left`), started from the sidebar (a slot, never a ritual) or by a scene's option (`dungeon dg_spell_cast`). While one runs, `dg_spell_source` reports cost `"active"`: the scene's option shows, costs nothing and needs no casting time. A scene that prints different text per cost must have an `"active"` line ("The spell is still on you..."). Guidance and Detect Magic are concentration spells: `dungeon explore_concentration_begin` ends the other.
+* **Conversation state.** Gate names in choice labels with the actual discovery flag (for example, `*if (met_NPC)` with a descriptive `*else`). Set a persistent flag after a fixed answer and hide the exhausted topic on return. Gate changing answers by their current conditions.
+* **Payments.** Check each amount against `currency_add_amount` and the currency scale in Quest Design §4. Verify each payment path on replay.
 * **Refresh/Replay Safety (No Bare `*set var +N`/`-N`):** A browser refresh or Stats/Menu round-trip replays the current page from its start. Never use bare increments/decrements before a `*choice`, `*page_break`, or `*gosub`/`*gosub_scene`:
+  * Separate coin, item or flag changes from a shared label with a page break when replay could repeat the change. Keep the break for an enemy’s extra attack (§6). Separate clock advances as required in §13.
   1. **Prefer a derived stat** recomputed cleanly from persistent flags (`recalculate_armor_class`, `recalc_hp_from_neglect`, `Insignia.refresh`).
   2. **Otherwise, lock the mutation:** `*if (not(X_locked)) or (not(locked_X_page_id = page_id)) ... *set X_locked true *set locked_X_page_id page_id`. Reuse `currency_txn_locked` for currency and `stat_bump_locked`/`stat_bump2_locked` for one-off bumps. Never read a stat for display and reset it later on the same page outside the lock, and never combine a guarded mutation with an unconditional write to the same stat on the same page.
   3. **Capture pre-bump booleans inside the guard** if subsequent unguarded prose branches on the threshold that triggered the bump.
@@ -56,6 +59,7 @@ This file records current mechanics, variables, subroutines, and architectural c
 
 ## 2. Equipment & Magic Item Systems
 
+* **Worn items in prose.** Cloaks, gloves, belts, boots and neckwear can change. Prose that mentions a worn piece uses `${cloak_prose}`, `${hands_prose}`, `${waist_prose}`, `${feet_prose}` (or `${armor_prose}`, `${head_prose}`) rather than the origin's starting piece by name. A line that hard-codes a starting piece ("you unclip your wool mantle") is only safe in content the player reaches before they can own an alternative; anywhere later, use the variable or a neutral phrase.
 * **Catalog & Generation (`tools/gear_catalog.json` → `node tools/gen_gear.js`):** Tradeable items live in `tools/gear_catalog.json`. `gen_gear.js` (also run by `compile.js`; `--check` verifies freshness) rewrites `GEN:BEGIN`/`GEN:END` blocks in `startup_parts/40_gear_creates_generated.txt`, `equipment.txt`, `inventory-data.js`, `trade-data.generated.js`, `combat.txt`, and shop scenes. Never edit generated blocks by hand. Quest rewards and non-catalog story items stay outside the catalog.
 * **Item Titles:** Keep item titles to 3 words or fewer, plain and unique (no treatment words like *boiled*, *oiled*, *waxed*, or lore prefixes—put those in `blurb` and dossier text). Item `id`s never change.
 * **Stacking, Starting Kit & Paper-Doll Slots:**
@@ -121,6 +125,11 @@ This file records current mechanics, variables, subroutines, and architectural c
 ---
 
 ## 4. Testing Tools & Verification
+
+* **Page and button checks** (both run in `tools/lint_all.js`)
+  * `node tools/lint_choice_length.js <file>`. `WRAPS` lines must be fixed; `long` lines are advisory.
+  * `node tools/lint_page_break.js <file>`. It warns about a break that ends a page of under 40 words when the next page is not a new place, a fight or a roll, and about a `Continue…` or `Back…` button. The warnings are advisory, and it can't see a long page that breaks without moving: check those by eye. A break that should stay carries `*comment page-break: ok <why>` on the line above it.
+  * See Quest Design §3 for pacing, Narrative Guidelines §9 for wording and Gameplay Mechanics §9 for measurement.
 
 * **Structural & Fuzz Harnesses:**
   * `node tools/quicktest_parallel.js <scene> <another>` (or `node tools/quicktest_scene.js <scene>` for one): parses and walks every reachable line of the scenes named. Name only the scenes you edited. Never run the whole game (`node quicktest.js web/mygame`, `--changed`, `--since-pass`, or no names) unless the designer asks: it ties up the computer for over ten minutes.
@@ -191,6 +200,11 @@ This file records current mechanics, variables, subroutines, and architectural c
 ---
 
 ## 6. Combat as a Standalone Scene File (`combat.txt`) — Fight Library Pattern
+
+* **Combat narration (`combat_prose.txt`).** See Narrative Guidelines §7 for wording and anatomy.
+  * Use `$!{combat_enemy_epithet}` or `${combat_enemy_epithet}` for the current foe. Set the epithet for the encounter. Use `your ${weapon}` as an object.
+  * Route human hits and misses by damage type to `flavor_player_slashing`, `_piercing`, `_bludgeoning` or `_ranged`. Use `flavor_kill_<type>` and `flavor_yield_<type>` for finishes. Creature lines use `flavor_creature_<type>` and `flavor_creature_kill_<type>`. Apply the creature writing rules to the generic `beast` too.
+  * Each attack spell needs eight hit/miss pairs in `flavor_spell_<spell>` and five endings for each outcome (kill or surrender) in `flavor_spell_end_<spell>`.
 
 * **Core Structure (`combat.txt`, `combat_prose.txt`, `combat_types.txt`, `combat_ai.txt`, `combat_spells.txt`):**
   * Call a fight with `*gosub_scene combat fight_<name>` (library scenes are listed in `compile.js` `verifyFileName(...)`, never `*scene_list`). Returns `combat_outcome` (`"victory"`, `"rescued"`, `"fled"`, `"cured"`, `"player_died"`).
@@ -300,6 +314,30 @@ This file records current mechanics, variables, subroutines, and architectural c
 ---
 
 ## 9. Interface Shell, Theme & Panels
+
+### Page titles and choice widths
+
+The `[b]◈ …[/b]` line is a place name, never a scene name.
+
+* **A title names where the player stands:** `◈ PALMCOTE`, `◈ THE GREEN BRANCH`, `◈ YOUR ROOM: THE GREEN BRANCH`, `◈ THE PRESSING HOUSE`. It never names the event or the mood: not `◈ THE CHASE ON THE TERRACES`, `◈ BLOOD ON THE LANE`, `◈ RECKONING AT THE GATHERING HALL` or `◈ DIRTY SILVER`.
+* **One title per page, at most.** A quest beat that starts on a page that already has a title, such as a hook firing from a hub after `◈ PALMCOTE`, prints no title of its own. Its prose follows straight on.
+* **A title prints on arrival only.** Print it when the player moves somewhere new. Follow-up pages in the same place carry none. That covers a choice's result, the page after a fight, a flight or an aftermath, and a page break that stays put.
+* **One arrival, one title.** When a page moves the player and then goes on in the new place, such as walking into the inn and up to the room, it gets one title, for the place they arrive at first.
+
+Example: a hub return at dusk that springs a quest.
+
+```
+◈ PALMCOTE
+You step back out onto the slope as the evening settles over the tree rows.
+
+Near the roofed stone well at the bend in the lane, a hound bays sharply up on the dark terraces.
+```
+
+* **Titles and keys follow the prose.** When a place's plain name changes, its ◈ title, its board cards and its planned picture key change with it (*◈ THE OLD WINE BARN*, `barolo_wine_barn`).
+
+A button is measured as the player sees it: tags removed, each `@{...}` counted at its longest option, and the time tag and stat hint included. The designer's ruling (2026-11-25): **109 characters fits on one line, 110 wraps.** See Quest Design §3 for the writing target and Gameplay Mechanics §4 for validation.
+
+### Shell and panels
 
 * **Theme & Layout (`theme.css`, `shell.css`, `shell.js`):**
   * Panels/chrome use `--ch-*` tokens; reading prose uses `--pg-*` (`preferredBackground` `"black"` dark stone vs `"sepia"` parchment). Never hardcode raw colours.
@@ -435,6 +473,9 @@ This file records current mechanics, variables, subroutines, and architectural c
   * `weather` rolls once per calendar day inside `advance_time`'s `days_to_pass > 0` block via `roll_weather` and `fix_weather_season` (~55% persistence, stepping extremes down and converting out-of-season types).
   * `weather_tomorrow` rolls a day ahead (~80% accurate; `forecast_missed` flags misses), exposing `tomorrow_severity` (0–3) and `forecast_str`.
   * `rain_streak` and `dry_streak` derive `ground_state` (`"dry"`, `"wet"`, `"sodden"` on 3+ wet days) for sky-layer ground-residue prose (`tools/lint_weather_names.js`).
+  * End every outdoor sky chain with `*if ((ground_state = "sodden") and (not(weather_wet)))`, then `*elseif ((ground_state = "wet") and (not(weather_wet)))`. The dry state needs no residue. `tools/lint_weather_names.js` checks for missing memory blocks.
+  * Use `time_period`, `weather`, `ground_state`, `day_of_week` and local opening hours for applicable details. Keep the indoor exception in Quest Design §5.
+  * For hourly incidents use `*temp vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1`. Match the divisor to the pool size (4–6). Reopening the menu in the same hour keeps the same incident.
 * **Temperature & Outdoor Exposure (`temp_index`, `calc_exposure`):** `temp_index` (0–5, `temperature_band`) derives from season, hour, weather, and `climate_shift` (+20% per step beyond bounds via `temp_extreme`). Before outdoor `advance_time`, set `exposure_base_mins` and call `*gosub_scene calendar calc_exposure`; cold/wet/heat penalties (max +100%) add only to meal and rest clocks, reduced by `garment_traits` (90% max per part) and oilcloth/camp kit/fire. A place with its own fixed temperature (a cave, a cellar) sets `exposure_place_temp` (0–5, 9 = use the weather) and `exposure_place_wet` before the call and puts them back after; it replaces the weather's band and wet part and ignores `temp_extreme`.
 * **Sleeping in a Dungeon (`dungeon.txt dg_sleep`, 2026-12-08):** A dungeon offers "⛺ Make camp and sleep." only in its own safe rooms, once cleared, with `has_camp_kit`. The caller sets `dg_sleep_temp`/`dg_sleep_wet` for the room; `dg_sleep` sleeps until dawn (6–12 h, else 8 h) through `calc_exposure` (camping) → `advance_time` → `resolve_sleep` (shared bunk) → `camp_kit_wear_night`, resets the run's wait cap, and once the refill time has passed refills only the wandering encounters and harvests (`dg_wake_refill`, one line per dungeon; outputs `dg_slept_refill`, `dg_sleep_extra`). The light is put out and burns nothing. `dungeonmap.js` treats a ⛺ option as a panel button, so the page stays quiet for Wait and Rest. The Ashstone Barrow uses it in r3, r5 (cool, 1), r6, r10 (braziers, 2) and x2 (freezing and wet, 0).
 * **Derived Weather Flags (`update_weather_flags`):** Called from `update_hub_condition`, setting `weather_severity` (0–3), `weather_visibility` (`"clear"`, `"reduced"`, `"poor"`), `weather_wet`, `weather_cold`, and `street_life` (`"normal"`, `"thin"`, `"empty"`). Gate closures and crowds on these flags, using raw `weather` names only in the sky layer's weather sentence (`cut_*_closed`, `tools/render_hub.js`).

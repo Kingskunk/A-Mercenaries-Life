@@ -71,7 +71,7 @@ var randomSeed = 0;
 var avoidUsedOptions = true;
 var maxFindings = 25;
 // [shadow-diverged]/[shadow-no-pause] are diagnostic-only categories (see
-// narrative_guidelines.md Section 19) -- a real run on real content produces
+// GAMEPLAY_MECHANICS_RULES.md Section 4) -- a real run on real content produces
 // dozens to hundreds of them, which both buries genuine findings in console
 // noise and (worse) can exhaust maxFindings on diagnostics alone, stopping
 // the batch before it ever reaches real content further along. Default true:
@@ -357,7 +357,7 @@ function flattenOptions(list, options, flattenedOption) {
 // module, not on any one Scene instance, specifically so it's still in
 // effect after *gosub_scene/*return reconstructs a brand-new Scene object
 // mid-page (web/scene.js does this for every cross-scene subroutine call --
-// see Resources & Quest/NARRATIVE_GUIDELINES.md section 13).
+// see Resources & Quest/GAMEPLAY_MECHANICS_RULES.md section 1).
 var inShadowProbe = false;
 var probeResult = null;
 
@@ -420,7 +420,7 @@ function probeCurrentChoice(scene, pauseLine) {
 
   // The page can genuinely have begun in a DIFFERENT scene file than the
   // current pause (reached via *gosub_scene, e.g. any fight run through
-  // combat.txt -- see narrative_guidelines.md Section 19's *gosub_scene
+  // combat.txt -- see GAMEPLAY_MECHANICS_RULES.md Section 4's *gosub_scene
   // blind spot). startLine/startIndent are only meaningful within
   // choice_page_start_scene; blindly reconstructing a shadow Scene of the
   // CURRENT scene at those coordinates can crash on a coincidental cross-
@@ -590,7 +590,7 @@ function run() {
   console.log("Probed " + probesRun + " choice/page_break pause points across " + Math.min(iterations, findings.length >= maxFindings ? iterations : iterations) + " random playthrough(s).");
   console.log("Time: " + ((Date.now() - start) / 1000) + "s");
   if (quietDiagnostics && (quietDivergedCount || quietNoPauseCount)) {
-    console.log(quietDivergedCount + " [shadow-diverged], " + quietNoPauseCount + " [shadow-no-pause] -- diagnostic-only, not counted as findings (see narrative_guidelines.md Section 19). Rerun with quietDiagnostics=false to see each one.");
+    console.log(quietDivergedCount + " [shadow-diverged], " + quietNoPauseCount + " [shadow-no-pause] -- diagnostic-only, not counted as findings (see GAMEPLAY_MECHANICS_RULES.md Section 4). Rerun with quietDiagnostics=false to see each one.");
   }
   if (!findings.length) {
     console.log("REFRESH FUZZ PASSED -- no refresh-duplication bugs found.");

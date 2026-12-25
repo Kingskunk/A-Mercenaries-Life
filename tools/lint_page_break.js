@@ -2,8 +2,7 @@
 /*
  * lint_page_break.js - warns about a *page_break that is probably a dead click.
  *
- * The rule is Resources & Quest/NARRATIVE_GUIDELINES.md section 13 (the designer's ruling, 2026-12-05): a break is for a beat (a jump in time or place, a
- * fight or a roll coming next, a reveal, a long page, or a page the game needs split), never for an exit, an answer or a short result.
+ * The rule is Resources & Quest/QUEST_DESIGN_RULES.md section 3 (the designer's ruling, 2026-12-22): break for a jump in time or place, a fight, a roll or replay safety, never for an exit, an answer or a short result.
  *
  * Warned:
  *   short   the page that the break ends holds under MIN_WORDS words of prose, and the page after it opens neither a new place (a "◈" title), a fight
@@ -122,4 +121,4 @@ walk(target, []).forEach((file) => {
     console.log('WARNING ' + rel + ':' + (i + 1) + '  short page (' + page.words + ' words) before "' + (button || 'Next') + '": merge it with the next page unless it is a beat');
   }
 });
-console.log('lint_page_break: ' + (total ? total + ' warning(s). Read each page; keep a true beat with *comment page-break: ok <why> (NARRATIVE_GUIDELINES.md section 13)' : 'no likely dead clicks'));
+console.log('lint_page_break: ' + (total ? total + ' warning(s). Read each page; keep a true beat with *comment page-break: ok <why> (QUEST_DESIGN_RULES.md section 3)' : 'no likely dead clicks'));

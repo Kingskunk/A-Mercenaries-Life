@@ -3,7 +3,7 @@
 ### Hask's Real Money: The Scrap Yard Courier Round
 * **Scene File:** `port_valen_dredge_end.txt` (`cut_sheds_hub`, `scrap_vetting_approach`, `scrap_vetting_pitch`, `scrap_vetting_run`, `scrap_vetting_resolve`)
 * **District:** Dredge-End (the Boat-Sheds Scrap Yard).
-* **Design intent:** a Minor/Street Task (`QUEST_DESIGN_RULES.md` §6) that turns a repeatable day-job into a recruitment hook without a faction-shift climax, and deliberately without the full three-branch Mercenary Dilemma structure the bigger district quests use. Full design writeup: `quest/DREDGE_SCRAP_VETTING_PLAN.md`.
+* **Design intent:** a Minor/Street Task (`QUEST_DESIGN_RULES.md` §4) that turns a repeatable day-job into a recruitment hook without a faction-shift climax, and deliberately without the full three-branch Mercenary Dilemma structure the bigger district quests use. Full design writeup: `quest/DREDGE_SCRAP_VETTING_PLAN.md`.
 * **Origin:** no new quest-giver — the scrap dealer makes the offer after six sales (`cut_scrap_sold_count`) and names himself (Hask) for the first time at that beat. Since each successful five-hour mud-scavenge yields one sale, this takes six successful trips.
 * **Briefing:** Hask connects the player to "a man he does business with" who needs a runner to carry parcels and word between people around the quarter who'd rather not walk the lanes themselves. **The player never learns this is Black Oath work** — nothing carried is illegal or dangerous, and the text never names the association.
 * **The round (`scrap_vetting_run`):** one archetype choice resolves the whole afternoon (one roll standing in for several stops — the market stalls, the Gangways rail, the foot of Lamp Stair):

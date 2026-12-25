@@ -123,6 +123,7 @@ const expectedScenes = [
   { file: 'web/mygame/scenes/dunmow/oatcroft/upturned_skiff.txt', label: 'The Upturned Skiff taproom' },
   // Reedmere
   { file: 'web/mygame/scenes/dunmow/reedmere/reedmere.txt', label: 'Reedmere street pump' },
+  { file: 'web/mygame/scenes/dunmow/reedmere/dry_step.txt', label: 'The Dry Step big room, bedroom and stable yard' },
   // Longshade Forest
   { file: 'web/mygame/scenes/longshade/longshade_forest.txt', label: 'Longshade Hidden Spring & Clear Pool' }
 ];

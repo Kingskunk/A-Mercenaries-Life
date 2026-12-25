@@ -144,6 +144,7 @@
     "dunmow/oatcroft/oatcroft": "oatcroft",
     "dunmow/reedmere/reedmere": "reedmere",
     "dunmow/reedmere/clay_landing": "reedmere_landing",
+    "dunmow/reedmere/dry_step": "generic_village_inn",
     "dunmow/oatcroft/oatcroft_market": "oatcroft",   // the market is on the green
     "dunmow/oatcroft/lakefront": "oatcroft_lakefront",
     "dunmow/oatcroft/blue_heron": "oatcroft_blue_heron",
@@ -595,6 +596,8 @@
     function (s) { return s.sceneName === "dunmow/oatcroft/the_empty_chair" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Empty Chair: the Lakefront, and the Amory villa's room over the kitchen, dining room, study and front hall
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_room" ? "generic_town_inn_room" : undefined; }, // a bedroom at the Blue Heron
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_yard" ? "oatcroft_stable" : undefined; }, // the Blue Heron's old coach house and stable yard
+    function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_room" ? "generic_village_inn_room" : undefined; }, // a bedroom at the Dry Step
+    function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_yard" ? "village_stable_yard" : undefined; }, // the Dry Step's stable yard (the big room keeps its own picture)
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_room" ? "generic_coaching_inn_room" : undefined; }, // a room at the Grey Ram
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_bath" ? "middle_ward_bathhouse" : undefined; }, // the Grey Ram's bath house (Port Valen's Conduit Baths picture)
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_yard" ? "generic_town_stable" : undefined; }, // the Grey Ram's cobbled yard

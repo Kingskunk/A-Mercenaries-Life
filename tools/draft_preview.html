@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Draft preview</title>
 <link rel="stylesheet" href="/game/theme.css">
 <!--
@@ -28,6 +29,8 @@
 
   The side panel shows every flag and word the draft uses (change one and the page redraws from its start), the sections to jump to, and warnings:
   buttons past 109 characters (100 is the aim), em dashes, jumps to sections that do not exist, and sections nothing reaches.
+  The strip on the panel's left edge (#grip) hides the panel or brings it back, and drags to change its width, by mouse or by finger. Both are remembered
+  in this browser. On a touch screen the strip and the panel's buttons are bigger.
 -->
 <style>
   html { color-scheme: dark; }
@@ -61,7 +64,20 @@
   .dev button { margin: 4px 6px 0 0; }
   .endnote { font: 13px var(--ch-font-ui); color: var(--pg-dim); font-style: italic; }
 
-  #side { flex: none; width: 330px; overflow-y: auto; background: var(--ch-bg); border-left: 1px solid var(--ch-line-hi); padding: 10px 12px; font-size: 13px; }
+  #side { flex: none; box-sizing: border-box; width: 355px; max-width: calc(100vw - 60px); overflow-y: auto; background: var(--ch-bg); padding: 10px 12px; font-size: 13px; }
+  #grip { flex: none; width: 18px; display: flex; align-items: flex-start; background: var(--ch-bg); border-left: 1px solid var(--ch-line-hi); border-right: 1px solid var(--ch-line); cursor: col-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #grip:hover, #grip.drag { background: var(--ch-hover); }
+  #sideToggle { width: 100%; height: 56px; padding: 0; border: none; border-bottom: 1px solid var(--ch-line-hi); border-radius: 0; font-size: 20px; line-height: 1; color: var(--ch-brass); }
+  body.noside #side { display: none; }
+  body.noside #grip { cursor: pointer; }
+  @media (pointer: coarse) {
+    #grip { width: 32px; }
+    #sideToggle { height: 72px; font-size: 26px; }
+    #side button { padding: 8px 12px; font-size: 14px; }
+    #side select, #side input[type=text] { padding: 8px; font-size: 14px; }
+    #side input[type=checkbox] { width: 20px; height: 20px; }
+    #side h3.fold-h { padding: 6px 0; }
+  }
   #side h3 { margin: 14px 0 6px; font: 600 12px var(--ch-font-head); letter-spacing: .12em; text-transform: uppercase; color: var(--ch-brass); }
   #side h3:first-child { margin-top: 0; }
   #side h3.fold-h { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
@@ -134,6 +150,7 @@
 </head>
 <body data-theme="a">
 <div id="stage"><div id="page"></div></div>
+<div id="grip" title="Drag to change the panel's width"><button id="sideToggle" aria-controls="side"></button></div>
 <div id="side">
   <h3>Draft</h3>
   <select id="file"></select>
@@ -1644,6 +1661,48 @@ document.getElementById("clearLedger").onclick = function () {
   setStatus("Change ledger cleared.");
 };
 window.addEventListener("focus", function () { if (curFile && !activeEditor) load(curFile, true); });
+
+// The strip beside the panel: its button hides or shows the panel, and dragging anywhere on it changes the width. A drag that ends under
+// SIDE_MIN pixels hides the panel at the width it had. Kept in localStorage as draft_side { w, off }.
+(function () {
+  var SIDE_MIN = 180, grip = document.getElementById("grip"), panel = document.getElementById("side"), btn = document.getElementById("sideToggle");
+  var st = { w: 355, off: false }, drag = null;
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem("draft_side") || "{}")); } catch (e) {}
+  if (!(st.w >= SIDE_MIN)) st.w = 355;
+  function apply() {
+    document.body.classList.toggle("noside", !!st.off);
+    panel.style.width = st.w + "px";
+    btn.textContent = st.off ? "‹" : "›";
+    btn.title = st.off ? "Show the panel" : "Hide the panel";
+    btn.setAttribute("aria-label", btn.title);
+    btn.setAttribute("aria-expanded", String(!st.off));
+  }
+  function save() { try { localStorage.setItem("draft_side", JSON.stringify(st)); } catch (e) {} }
+  btn.onclick = function () { st.off = !st.off; apply(); save(); };
+  grip.addEventListener("pointerdown", function (e) {
+    if (e.target === btn || e.button) return;
+    if (st.off) { btn.onclick(); return; }
+    drag = { x: e.clientX, w: panel.offsetWidth, old: st.w };
+    grip.setPointerCapture(e.pointerId); grip.classList.add("drag"); e.preventDefault();
+  });
+  grip.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    drag.now = Math.min(drag.w + drag.x - e.clientX, window.innerWidth - grip.offsetWidth - 28);
+    panel.style.width = Math.max(drag.now, SIDE_MIN) + "px";
+    panel.style.opacity = drag.now < SIDE_MIN ? .4 : "";
+  });
+  function drop(e) {
+    if (!drag) return;
+    if (e.type === "pointerup" && drag.now !== undefined) {
+      if (drag.now < SIDE_MIN) { st.w = drag.old; st.off = true; } else st.w = Math.round(drag.now);
+      save();
+    }
+    drag = null; grip.classList.remove("drag"); panel.style.opacity = ""; apply();
+  }
+  grip.addEventListener("pointerup", drop);
+  grip.addEventListener("pointercancel", drop);
+  apply();
+})();
 
 wireFold(document.getElementById("side"), "draft_folded");
 api("/api/flags").then(function (list) {

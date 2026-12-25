@@ -86,7 +86,7 @@ Ordered from Merel at the farm, who sends for a carpenter on the Lane: **15 silv
 
 ## 7. First Harvest (story beat 3)
 
-Fires the first time the player does the **harvest work day**. Written to the player-voice rule (NARRATIVE_GUIDELINES §5, "The Player Talks Like a Person"):
+Fires the first time the player does the **harvest work day**. Written to the player-voice rule (NARRATIVE_GUIDELINES §4, "The Player Talks Like a Person"):
 
 - **The setting:** the last load is in, and the two of them sit on the bench at dusk with the barley dust still on them.
 - **Merel speaks of Aldis** without the grief catching. She mentions he never could cut a straight swath.

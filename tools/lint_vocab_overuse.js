@@ -34,7 +34,7 @@ const path = require('path');
 const BASELINE_FILE = path.resolve(__dirname, 'vocab_baseline.json');
 
 // Trade and period jargon kept rare on purpose (see "Plain Word First" in
-// quest/QUEST_DESIGN_RULES.md and narrative_guidelines.md section 4). Tokens split on hyphens, so
+// Resources & Quest/NARRATIVE_GUIDELINES.md section 3). Tokens split on hyphens, so
 // "cross-peen" is counted as "peen". A limit of 0 means the plain word replaced it everywhere.
 const RESTRICTED_WORDS = [
   { word: 'flume', maxUses: 10 },
@@ -73,14 +73,14 @@ const RESTRICTED_WORDS = [
   { word: 'tally', maxUses: 0 },
   { word: 'tallies', maxUses: 0 },
   { word: 'tallied', maxUses: 0 },
-  // Reserve "seal" for actual wax-and-signet authority (see NARRATIVE_GUIDELINES.md §4).
+  // Reserve "seal" for actual wax-and-signet authority (see NARRATIVE_GUIDELINES.md §3).
   // Use concrete words for marks (stamp, signet, crest), closures (bolted, pitched, stoppered,
   // spiked shut), papers (folded, tied, witnessed), deals (bind, strike, close), and magic (ward, sigil).
   { word: 'seal', maxUses: 2 },
   { word: 'seals', maxUses: 1 },
   { word: 'sealed', maxUses: 2 },
   { word: 'sealing', maxUses: 1 },
-  // Don't default to "clerk" for every desk, market, or barge worker (see NARRATIVE_GUIDELINES.md §4).
+  // Don't default to "clerk" for every desk, market, or barge worker (see NARRATIVE_GUIDELINES.md §3).
   // Use role-specific words (registrar, recorder, scribe, teller, cashier, bookkeeper, usher,
   // bailiff, weighman, purser, wharfinger, paymaster) or cut the word (pronouns, "the counter",
   // "the desk", ambient action).

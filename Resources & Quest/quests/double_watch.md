@@ -11,6 +11,7 @@ This section covers everything the quest builds on, so the outline can be read w
 - **Countess Avelina Gault** rules the Western Vale from the city of **Dunmow**.
 - **Viscount Baldric Reyner** rules the town of **Harwick** and the villages around it, under her.
 - **Sir Gervase Thorne** holds one of those villages, **Addercombe**, under the Viscount. He pays for it by sending men to fight, not with money. He keeps six men-at-arms in his household and sends two of them each time the levy is called. Bennet Cole is one of the six.
+- **Nobody goes over anybody's head.** Marion takes things to Sir Gervase, and he writes to the Viscount. Ashdown and the Viscount both answer to the Countess, so they write to each other.
 - **The levy** is the men that Harwick's villages have to send when the Viscount calls for soldiers. He calls it twice a year, in spring and in autumn, and each man who goes serves six months, at Carrowmark or at Dennholt.
 - **Carrowmark** is the Countess's castle in the mountains. It guards **Iron Gap**, the pass that leads to **Stenmark**, the land of her enemy, **Baron Karr**. **Lord Corin Ashdown** commands it and answers only to her. Harwick's levy is sent up to help him, so for as long as they're there, he gives them their orders.
 - **Dennholt** is the Countess's other castle on that border. **Lady Perrin Hollis** commands it.
@@ -29,13 +30,13 @@ This section covers everything the quest builds on, so the outline can be read w
 - **The secret ending** (`quiet_roster`): the player and Rafe burned the coat and told nobody about the hanging. Marion got the watch book (or the two pages from it), and didn't ask where it came from. The village still thinks that Toby died on watch.
 - **The open ending** (`exposed_all`): they told everyone everything. The whole village knows that Toby was hanged.
 
-In both, Marion locked the watch book in her chest and promised to show it to Harwick the next time the levy was called. **Double Watch starts after she has done that, and Lord Ashdown has answered.**
+In both, Marion locked the watch book in her chest and promised that Harwick would hear about it. She took it to Sir Gervase, and he sent it to the Viscount under his own name. **Double Watch starts after that, once Lord Ashdown has answered.**
 
 ### The three men who died for the banner
 
 Thirty years ago the Vale rebelled against the emperor and won. That war is called the **Grey Rising**. In its last battle, with thousands of men on each side, Addercombe's men were led by **Sir Roland Thorne**, who has since died. His son Gervase, twenty-four and out to make his name, charged one of the enemy's standard-bearers and took his banner. It belonged to a cohort, a unit of about five hundred men. It still hangs in Thorne Hall, and it's the proudest thing his family owns.
 
-**Six men charged with him, and three of them died getting him to it.** They were his father's men-at-arms: trained soldiers of the household, but common men from Addercombe, not knights. A knight with one village has no knights under him. Nobody at Thorne Hall ever talks about the three, and their names aren't on any wall there. The game hasn't named them either.
+**Six men charged with him, and three of them died getting him to it.** They were his father's men-at-arms: trained soldiers of the household, but common men from Addercombe, not knights. A knight with one village has no knights under him. Nobody at Thorne Hall ever talks about the three, and their names aren't on any wall there. In the draft, Sir Gervase names them himself if the player shames him into it: **Dan Cutler, Peter Lowe and Amis Dunn.**
 
 Rafe was in that battle, and it's where he hurt his knee. He tells the player about the three men if he's asked about the knee at the Old Levy Store.
 
@@ -43,7 +44,7 @@ Rafe was in that battle, and it's where he hurt his knee. He tells the player ab
 
 ## What it's about
 
-Marion Cole, who runs the village of Addercombe, sent Pryce's watch book to Viscount Reyner in Harwick. It shows that Harwick's men stand guard at Iron Gap three nights for every one stood by the castle's own soldiers. Lord Ashdown, who commands that castle, answered with a different book, in which the nights are shared evenly. He says that Marion's was stolen and the numbers in it changed. The paymaster at Dennholt can't settle it, because the real book never reached him. It's a lord's word against a village's. Somebody has to go up there, stand guard, see who else does, and come home and swear to it.
+Marion Cole, who runs the village of Addercombe, took Pryce's watch book to Sir Gervase, and he sent it to Viscount Reyner in Harwick. It shows that Harwick's men stand guard at Iron Gap three nights for every one stood by the castle's own soldiers. Lord Ashdown, who commands that castle, answered with a different book, in which the nights are shared evenly. He says that Marion's was stolen and the numbers in it changed. The paymaster at Dennholt can't settle it, because the real book never reached him. It's a lord's word against a village's. Somebody has to go up there, stand guard, see who else does, and come home and swear to it.
 
 So the player goes up to Iron Gap for three nights with Bennet Cole. The post is a low stone wall two hundred paces beyond the castle's far gate. On the first night, somebody out in the fog calls for help.
 
@@ -73,7 +74,9 @@ So the player goes up to Iron Gap for three nights with Bennet Cole. The post is
 
 Marion Cole and Rafe Sutton are standing over her desk, with Pryce's watch book (or the two pages from it) and a letter with a broken seal between them. A young woman with a practice blade under her arm is reading the letter for what looks like the third time. Rafe sees the player come in and stops talking, and that's his opening to ask.
 
-**What the letter says:** Lord Ashdown sends the Viscount what he says is the true watch book, and in it the nights are shared evenly. He says that Addercombe's was stolen from his sergeant, and that somebody changed the numbers afterward. He would like the thief's name. (The thief is the player, or Pryce handed the pages over himself and hasn't admitted it.)
+**What the letter says:** Lord Ashdown sends the Viscount what he says is the true watch book, and in it the nights are shared evenly. He says that Addercombe's was stolen from his sergeant, and that somebody changed the numbers afterward. He would like the thief's name. (The thief is the player, or Pryce handed the pages over himself and hasn't admitted it.) The Viscount has sent the letter and Marion's book back to Sir Gervase, and asks him which book he should believe.
+
+**Why it's on Marion's desk:** Sir Gervase thinks that his word should be enough, and he won't do anything more about it. Elinor doesn't agree, so she has brought the letter and the book down the hill to Marion.
 
 **What they want:** a man who isn't Ashdown's to command, to stand the watches and swear to what he saw. A levy man who speaks against his captain is flogged for it. A hired man isn't.
 
@@ -179,7 +182,7 @@ He's hired, so he can walk away on either of the first two mornings. That's a ch
 
 Elinor walks him up the hill. This is the first time the game lets him in. There's the old armor, the torn imperial banner, a patched roof, and a fire smaller than the room needs.
 
-Sir Gervase won't have a hired sword in his colors. **One roll, DC 13:**
+Sir Gervase won't have a hired sword in his colors. Elinor tells him that he sent the book to the Viscount under his own name, so he's the one Ashdown is calling a liar. **One roll, DC 13:**
 - **Persuasion:** Harwick's men are dying, and this is how it's stopped
 - **History or Insight:** point at the imperial banner and ask where the names are of the three men-at-arms who died getting him to it (only if Rafe told him about them)
 - **Athletics or Acrobatics:** go three passes with Bennet in the yard while Sir Gervase watches from the window

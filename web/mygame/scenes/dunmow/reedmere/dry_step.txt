@@ -1,0 +1,682 @@
+*comment ====================================================================================
+*comment THE DRY STEP (Reedmere): the inn at the top of the street, on the only ground the old village never saw flooded. Its doorstep is the one piece of the old inn that survived the burning.
+*comment Innkeeper: Dorrit Pottle (tiefling woman, 24), quiet, anxious, exact; she apologizes first and asks if everything is all right. Perpetua Pottle (halfling woman, 79) gave her the inn, says she has retired, and still runs it from her chair by the fire.
+*comment Neither of them jokes. The humor is the player's.
+*comment Always open: it is the village's severe-weather shelter, so weather_severity 3 and up fills the room with half the street instead of the season's guests.
+*comment Hours of the room: day (Morning to Afternoon), evening (Dusk), dark (Night and Pre-Dawn). Perpetua is asleep in her chair when it's dark, so she can't be talked to then.
+*comment A room is 6 copper for twenty-four hours, 8 in autumn when the flax buyers are in.
+*comment The first visit stops once, so the player can answer Perpetua; met_dorrit and met_perpetua are set when Dorrit has given her name (rm_ds_meet).
+*comment The count burned the village with his own magic. Who lit the first house is left for the Flax Hall.
+*comment Characters: Resources & Quest/REEDMERE_SETTLEMENT_PLAN.md, "The people".
+*comment Backdrops: generic_village_inn (big room), generic_village_inn_room (subplace rm_ds_room), village_stable_yard (subplace rm_ds_yard, and the stalls). Ambience: "tavern", "lodgings" and the village stable.
+*comment ====================================================================================
+
+*label rm_ds
+*set minutes_to_pass 5
+*set time_advance_call_id "rm_ds_walk_1"
+*gosub_scene dunmow/reedmere/reedmere rm_walk_time
+
+*label rm_ds_hall
+*set scenery_subplace ""
+*gosub ds_times
+
+[b]◈ THE DRY STEP[/b]
+*line_break
+*gosub ds_place
+
+*gosub ds_sky
+
+*gosub ds_room_now
+
+*if (met_dorrit)
+  *gosub ds_return_greeting
+  *goto rm_ds_menu
+*if (ds_dark)
+  "Dorrit!" somebody shouts, as if nobody in the house could possibly be asleep. "There's a man here. Looks like you have a new customer!"
+*else
+  "Dorrit!" somebody shouts, before you've gone two steps. "There's a man here. Looks like you have a new customer!"
+
+An old halfling woman is sitting by the fire in a cushioned chair, with her feet up on a stool. She's tiny and round, with a red shawl and a cloud of white curls. "How can I help you, love? You need some food?" she asks you.
+*choice
+  # "I've only just come in."
+    "I've only just come in," you say.
+
+    "That isn't what I asked."
+
+    *goto rm_ds_meet
+  # "That depends. What's in the pot?"
+    "That depends," you say. "What's in the pot?"
+
+    "Fish. You'll like it," she says, and that seems to be decided.
+
+    *goto rm_ds_meet
+  # "Do I look that bad?"
+    "Do I look that bad?" you ask.
+
+    "You look like a man who forgets to eat," she tells you, quite kindly.
+
+    *goto rm_ds_meet
+
+*label rm_ds_meet
+*gosub ds_times
+A tiefling woman comes out of the kitchen, drying her hands on her apron. She's in her early twenties, you'd guess, very tall and wide across the shoulders, with violet skin, a round face and small horns that curl close to her head. A thick black braid hangs down the back of her yellow dress. She says something to you, and you don't hear a word of it.
+
+You lean in. "Sorry, what was that?"
+
+"I said I'm sorry," she says, hardly any louder. "About the wait. I'm Dorrit. It's my inn, or... it's just the inn, I guess. Just arrived in Reedmere? How are you finding the village?"
+
+"It's going very well so far. I'm ${name}."
+
+"Dorrit Pottle," says the old woman, loud enough for both of them. "Tell him properly! It's her inn now. I've retired. I'm Perpetua Pottle. And stand up straight, Dorrit, he won't bite."
+
+One of them would have to duck under most doors, and the other one's feet don't reach the floor. "Pottle," you say, looking from one to the other. "I can see the likeness."
+
+"People do say so," says Perpetua, very pleased. Dorrit looks down at her apron, and you catch the end of a smile.
+*set met_dorrit true
+*set met_perpetua true
+*if (ds_dark)
+
+  That seems to settle it for Perpetua. She shuts her eyes, and a moment later she's snoring.
+*elseif ((not(hygiene_stage = "Clean")) and (not(current_season = "Autumn")))
+
+  Perpetua adds that you could do with a wash.
+
+*label rm_ds_menu
+*set scenery_subplace ""
+*gosub ds_times
+*gosub_scene crafting cook_site_set "dry_step"
+*temp ds_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*temp ds_purse (((gold * 100) + (silver * 10)) + copper)
+*temp ds_rate 6
+*if (current_season = "Autumn")
+  *set ds_rate 8
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. Dorrit's kitchen gives fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if (ds_purse >= 2)
+    # [2 Copper Bits] Buy a bowl of fish stew and bread. [~20 min]@{show_stat_hints  [+2 Temp HP, +1 CON for 4h]|}
+      *goto rm_ds_stew
+  *if (ds_purse >= 1)
+    # [1 Copper Bit] Buy a mug of honey beer. [~10 min]@{show_stat_hints  [+1 CHA for 4h]|}
+      *goto rm_ds_beer
+  *if (not((rm_ds_asked_step) and ((rm_ds_asked_inn) and (rm_ds_asked_chair))))
+    # Talk with Dorrit.
+      *goto rm_ds_dorrit
+  *if ((not(ds_dark)) and (not((rm_ds_asked_roof) and ((rm_ds_asked_pot) and (rm_ds_asked_proud)))))
+    # Talk with Perpetua.
+      *goto rm_ds_perpetua
+  *if (ds_now < rm_ds_room_until)
+    # Go up to your room.
+      *goto rm_ds_room
+  *elseif (ds_purse >= ds_rate)
+    # [${ds_rate} Copper Bits] Take a room for 24 hours.
+      *goto rm_ds_rent
+  # Go out to the stable yard.
+    *goto rm_ds_yard
+  # Go back out to the street.
+    *goto_scene dunmow/reedmere/reedmere rm_ds_return
+
+*comment The room's three times of day, read again wherever the clock may have moved.
+*label ds_times
+*temp ds_dark ((time_period = "Night") or (time_period = "Pre-Dawn"))
+*temp ds_evening (time_period = "Dusk")
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed features only. The long description prints once.
+*label ds_place
+*if (not(met_dorrit))
+  The inn's doorstep is one enormous slab of grey stone, worn into a dip in the middle. It's black along one side, as if it's been in a fire, and it looks a good deal older than the house on top of it.
+
+  Inside there's a long, low room with a stone floor. Two big tables run down it with benches on both sides, and a staircase goes up in the far corner. A very old iron pot hangs over the fire. The whole place smells of onions and new bread.
+*else
+  The long, low room runs from the fire at one end to the stairs at the other, with the two big tables in between. The old iron pot is over the fire.
+*return
+
+*comment ── LAYER 2: SKY ── One muffled weather line.
+*label ds_sky
+*if (weather_severity >= 3)
+  The wind howls in the chimney, and every so often the whole fire leans over.
+*elseif (weather = "Rain")
+  Rain runs down the little windows and drips off the end of the roof.
+*elseif (weather = "Fog")
+  There's nothing in the windows but fog.
+*elseif (weather = "Sleet")
+  Wet snow slides down the little windows.
+*elseif (weather = "Snow")
+  Snow is piling up on the window ledges.
+*return
+
+*comment ── LAYER 3: THE ROOM ── Guests, by season and hour. Severe weather fills it with the village instead.
+*label ds_room_now
+*if (weather_severity >= 3)
+  *if (ds_dark)
+    People from the village are asleep on the benches, under the benches and halfway up the stairs. The fire has been built up high, and one man gets up to put the bar back across the door after you.
+  *else
+    Half the street has come up the hill to sit out the storm. There are people on the benches, on the stairs and under both tables, and somebody has to move their feet before you can get in.
+  *return
+*if (current_season = "Spring")
+  *if (ds_dark)
+    The benches are up on the tables, and the floor is still wet from the mop.
+  *elseif (ds_evening)
+    Both tables are full. They're talking about clay at one end of the room and flax at the other, and neither end can hear itself.
+  *elseif (day_of_week = "Hallowday")
+    Both tables are full, and nobody looks in a hurry to be anywhere else.
+  *else
+    There's a row of boots along the wall by the door, thick with clay. Their owners are eating in their socks.
+*elseif (current_season = "Summer")
+  *if (ds_dark)
+    It's warm even with the fire low. Two moths are going round the last lamp.
+  *elseif (not(ds_evening))
+    The room is nearly empty. An old man has one of the big tables to himself, and he's spread out his dinner to fill it.
+  *elseif ((weather_wet) or ((weather_cold) or (weather_visibility = "poor")))
+    Everybody who'd be out on the grass tonight has come inside, and there are children under both tables.
+  *else
+    The door is propped open, and most people have carried their mugs out to the grass. The ones still inside are here because of the bread.
+*elseif (current_season = "Autumn")
+  *if (ds_dark)
+    The flax buyers have gone up to bed. A dozen good coats are hanging by the fire to get the smell of the ponds out. It isn't working.
+  *elseif (ds_evening)
+    Every seat is taken by somebody in a good coat. They're all talking about flax, and whenever anyone says a price, the whole table stops to listen.
+  *else
+    The tables are full of people in good coats. They've laid out bunches of flax between the plates, and they're arguing about it one strand at a time.
+*else
+  *if (ds_dark)
+    Two travelers are asleep on the benches by the fire. Somebody has put a blanket over each of them, and tucked it in.
+  *elseif (ds_evening)
+    Both tables are packed, shoulder to shoulder, and somewhere in the middle of it all there's a fiddle.
+  *elseif (time_period = "Morning")
+    Half a dozen old people have the table nearest the fire. Going by the number of mugs, they've been there since before it got light.
+  *else
+    Half a dozen old people have the table nearest the fire. Going by the number of mugs, they've been there since breakfast.
+*return
+
+*comment ── RETURN VISITS ── Described, never quoted. Dorrit grows steadier once her three topics are used up.
+*label ds_return_greeting
+*if (ds_dark)
+  Dorrit is still up, trying the catch on every window. She gives you a small wave. Perpetua is asleep in her chair with the red shawl up to her chin.
+  *return
+*if ((rm_ds_asked_step) and ((rm_ds_asked_inn) and (rm_ds_asked_chair)))
+  Dorrit says hello from the kitchen door, and you can hear her from there. Perpetua waves from her chair and wants to know if you've eaten.
+*else
+  Dorrit hurries over, says your name, and apologizes for the wait. There hasn't been one. Perpetua waves from her chair and wants to know if you've eaten.
+*if ((not(hygiene_stage = "Clean")) and (not(current_season = "Autumn")))
+  She adds that you could do with a wash.
+*return
+
+*comment ── STEW AND BEER ──
+*label rm_ds_stew
+*set tavern_item_cost_copper 2
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 2
+*set tavern_item_type "food"
+*set tavern_item_buff_name "Fish Stew and Bread"
+*set tavern_item_buff_desc "+1 CON"
+*set tavern_item_buff_stat "con"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set minutes_to_pass 20
+*set time_advance_call_id "rm_ds_stew"
+*gosub_scene dunmow/reedmere/reedmere rm_walk_time
+*gosub ds_times
+*if (not(rm_ds_had_stew))
+  *set rm_ds_had_stew true
+  The stew is thick with fish and barley, and there's something sharp in it that you can't put a name to. You take one mouthful, and then you stop looking at the room and only look at the bowl.
+
+  Dorrit has stayed by the table, holding on to her apron. "It's only stew, I'm sorry," she says. "There's more bread, if you'd like. Is the bread all right?"
+
+  "Dorrit," you say, "I'd fight somebody for this."
+
+  She opens her mouth, and nothing comes out. Her face goes a much darker shade of violet. Then she turns around and walks very fast into the kitchen.
+  *if (not(ds_dark))
+
+    "I heard that!" Perpetua shouts after her. "What did I tell you?"
+*else
+  *if (current_season = "Spring")
+    The first green onions of the year are chopped over the top of the stew, and the bread is still hot.
+  *elseif (current_season = "Summer")
+    There are fresh peas in the stew, sweet enough to eat on their own.
+  *elseif (current_season = "Autumn")
+    The stew is dark with mushrooms, and for as long as it lasts you can't smell the ponds at all.
+  *else
+    The stew is so thick that your spoon stands up in it by itself.
+
+  Dorrit checks your bowl when she takes it away. You've wiped it clean, and she looks relieved.
+
+[b][Meal Eaten: +2 Temporary HP | Fish Stew and Bread (+1 CON for 4 Hours) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+
+*goto rm_ds_menu
+
+*label rm_ds_beer
+*set tavern_item_cost_copper 1
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "drink"
+*set tavern_item_buff_name "Honey Beer"
+*set tavern_item_buff_desc "+1 CHA"
+*set tavern_item_buff_stat "cha"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set minutes_to_pass 10
+*set time_advance_call_id "rm_ds_beer"
+*gosub_scene dunmow/reedmere/reedmere rm_walk_time
+The beer is brown and a little sweet, and it goes down like nothing at all. You only notice how strong it is when you go to put the mug down and the table is lower than you thought.
+
+[b][Beer Drunk: +1 CHA for 4 Hours | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+
+*goto rm_ds_menu
+
+*comment ── TALKING WITH DORRIT ── Three one-time topics.
+*label rm_ds_dorrit
+*if (not(rm_ds_talked_dorrit))
+  *set rm_ds_talked_dorrit true
+  Dorrit comes over with a cloth in her hand. She stays on her feet, in case somebody needs something. "Is anything wrong?" she asks.
+
+  "Nothing at all. I thought I'd talk to you."
+
+  "Oh," says Dorrit. She looks behind her, in case you meant somebody else.
+*else
+  Dorrit comes over to talk, and she sits down with you, right on the end of the bench.
+
+*label rm_ds_dorrit_menu
+*if ((rm_ds_asked_step) and ((rm_ds_asked_inn) and (rm_ds_asked_chair)))
+  Something starts to boil over in the kitchen, and Dorrit jumps up to see to it. She's halfway there when she stops and turns around. "Thank you for asking me things," she says, and you hear every word of it from where you're sitting.
+
+  *goto rm_ds_menu
+*choice
+  *if (not(rm_ds_asked_step))
+    # "What happened to your doorstep? It looks like somebody cooked on it."
+      *set rm_ds_asked_step true
+      "What happened to your doorstep?" you ask. "It looks like somebody cooked on it."
+
+      "That's from the war, when the village burned. It was before I was born." She rubs at the table with the cloth, although it's clean. "It's the only piece of the old inn that's left. They built the new one on top."
+
+      "And the name? I've seen drier steps."
+
+      "It's because of the lake. The old village was down at the bottom, by the water, and some springs it flooded. It never got up as far as this. So everybody came here to sleep until it went down, and they brought their chickens." She stops to see if you're bored. "It couldn't happen now. The new street goes all the way up the hill. But I've got a list."
+
+      "A list of what?"
+
+      "Where everybody would sleep. If it did happen." She says it very quietly, even for her. "I can fit in two hundred and twelve. I don't know what to do about the other six hundred."
+
+      Two hundred and twelve isn't a guess. She must have been round this house with a piece of string. "Where would you put me?" you ask.
+
+      Dorrit thinks about it properly. "Next to the flour," she says. "It's the warmest place. Would that be all right?"
+
+      "I've had worse offers," you say, and she goes back to rubbing the table, looking pleased.
+
+      *goto rm_ds_dorrit_menu
+  *if (not(rm_ds_asked_inn))
+    # "She said it's your inn now. How long has that been?"
+      *set rm_ds_asked_inn true
+      "She said it's your inn now," you say. "How long has that been?"
+
+      "Not very long. She gave me the keys at breakfast one day and told everybody she'd retired." Dorrit touches the pocket of her apron, and something jingles. "I've cooked here since I could see over the table, so that part's all right. It's everything else. People ask me things."
+
+      "What sort of things?"
+
+      "Can they pay next week. Can they bring the dog in. And I always say yes, because they're already there in front of me and I don't want to start off as being the innkeeper everyone doesn't like."
+
+      "It's your inn, right? You can tell them no."
+
+      "I know. I do try, but it's hard in practice." She folds the cloth in half, and then in half again.
+
+      *goto rm_ds_dorrit_menu
+  *if (not(rm_ds_asked_chair))
+    # "Does she always tell you how to stand?"
+      *set rm_ds_asked_chair true
+      "Does she always tell you how to stand?" you ask.
+
+      Dorrit looks across at the chair by the fire before she answers. "Only when I'm slouching. She's usually right. She has sharp ears and good eyes. She can tell when a pot needs stirring from over there, just by the sound of it."
+
+      "I thought she'd retired."
+
+      "She did. Then she had her chair moved, so she could see into the kitchen."
+
+      "You could ask her to stop."
+
+      "She'd say she didn't mind." Dorrit pulls the end of her braid over her shoulder and holds on to it. "She'd stop, too, and she'd just sit there. This has been her inn for forty-six years. It'll take some time for her to stop acting like an innkeeper."
+
+      "So you let her shout at you instead."
+
+      "Is that stupid?"
+
+      "No," you say. "It's kind. But you're the one who gets shouted at, so maybe ask her for one morning off a week."
+
+      "One morning," says Dorrit. She says it again without any sound, to see how it feels.
+
+      *goto rm_ds_dorrit_menu
+  # Let her get back to work.
+    *if (not(rm_ds_left_dorrit))
+      *set rm_ds_left_dorrit true
+      "I'll let you get on," you say.
+
+      "Was that everything?" asks Dorrit. "You can call me if it wasn't. Or wave, if it's loud."
+    *else
+      You let Dorrit get back to work, and she tells you again that you can always wave.
+
+    *goto rm_ds_menu
+
+*comment ── TALKING WITH PERPETUA ── Three one-time topics, by day and in the evening.
+*label rm_ds_perpetua
+*if (not(rm_ds_talked_perpetua))
+  *set rm_ds_talked_perpetua true
+  "Sit down, love," says Perpetua. She takes her feet off the stool so that you can have it. "When did you last have a proper supper, at a table?"
+
+  "I eat at tables," you say. "Now and then. Though most days I'm just happy to have a roof over my head."
+
+  "You eat standing up. I can always tell." She pulls her shawl straight. "I used to serve supper here when it had no roof."
+*else
+  Perpetua takes her feet off the stool for you. She gets her own questions in first: what you've eaten, where you've been sleeping, and whether it was damp.
+
+*label rm_ds_perpetua_menu
+*if ((rm_ds_asked_roof) and ((rm_ds_asked_pot) and (rm_ds_asked_proud)))
+  You get up, and Perpetua puts her feet back on the stool. "You're a good listener," she says. "Stand up straight, love."
+
+  *goto rm_ds_menu
+*choice
+  *if (not(rm_ds_asked_roof))
+    # "You served supper in here with no roof?"
+      *set rm_ds_asked_roof true
+      "You served supper in here with no roof?" you ask. "Couldn't they have eaten somewhere else?"
+
+      "There wasn't anywhere else! The whole village burned in the war, and we'd come home to nothing. Black posts, and grass. There were people just sitting down in the road." Perpetua shakes her head. "They'd got four walls up for me, so I lit a fire in the middle of the floor and made a stew."
+
+      "I bet that cheered them up."
+
+      "It didn't. Half of them weren't ours. They were soldiers from Dunmow who'd been promised houses here, and they sat at that table, and we sat at this one, and nobody said a word. You could hear people chewing. So I went round and took away half the spoons."
+
+      "You took their spoons?"
+
+      "I gave them one between two. One of ours and one of theirs." She holds up a single finger. "You can't sit there and not talk to a man when you're waiting for his spoon."
+
+      You look down the room at the two long tables. "Did it work?"
+
+      "There were three weddings by the next summer," says Perpetua. "One of them was a mistake, but I did tell her."
+
+      *goto rm_ds_perpetua_menu
+  *if (not(rm_ds_asked_pot))
+    # "That pot over the fire looks older than the house."
+      *set rm_ds_asked_pot true
+      "That pot over the fire looks older than the house," you say.
+
+      "It's been to the castle and back." Perpetua is delighted that you asked. "The old count came to see us before the war. The Emperor was marching on Dunmow, and we were in the way. He said he'd have to burn the village, every bit of it, so the army wouldn't find a roof or a turnip when it got here. He stood out there in the road and told us so himself."
+
+      "And you let him?"
+
+      "Not only was he right, it was his right to do so, love. He could have ordered his knights or soldiers to do the deed. Instead he came himself, and spoke to us like he was about to put fire to his own castle. He said he'd pay for it all and build it again. We had two days to pack, and then he burned it down with great balls of fire, cast from his own hands. Everybody else had taken their beds and their good clothes, and I'd taken my pots."
+
+      "You left your clothes behind?"
+
+      "You can get a dress anywhere. He put us in people's houses, all over Dunmow. I had a lady's best bedroom, and a girl who brought me breakfast on a tray. I stood it for six days, and then I walked up to the castle, found the kitchen and started on the carrots." She folds her hands on her stomach. "By the end of the winter I was cooking for the whole village and half his soldiers. His own cook never forgave me."
+
+      "And did the count pay?"
+
+      "He was killed that spring, the poor man. He never saw one brick of it." For a moment she isn't loud at all. "But his people paid. Every house, and every bed, and they even asked me what I wanted for the hens."
+
+      *goto rm_ds_perpetua_menu
+  *if (not(rm_ds_asked_proud))
+    # "You're very proud of Dorrit, aren't you?"
+      *set rm_ds_asked_proud true
+      "You're very proud of Dorrit, aren't you?" you say.
+
+      "Who told you that? Come here." Perpetua lowers her voice until it's about as loud as anybody else's. "She makes a better stew than I ever did. Don't tell her."
+
+      "Shouldn't somebody?"
+
+      "She'd only worry about the next one." She watches the kitchen door for a while. "Her mother cooked for me, and her father dug clay. They were lovely, both of them. Then there was a fever, and they were gone in a week. She was six years old. I said she could sleep here until somebody decided where she ought to go."
+
+      "And who decided?"
+
+      "Nobody ever came to ask, and I made sure not to remind them." Perpetua smooths the shawl over her knees. "I'd never had any of my own. I'd stopped minding, I had an inn to run. Then one night she had a bit of a cough, and I sat up with her until it got light, listening to her breathe. She was perfectly all right. I wasn't."
+
+      *if (rm_ds_had_stew)
+        You think of Dorrit, holding on to her apron. "She thinks people are only being polite about the stew," you say. "She might believe it from you."
+      *else
+        You think of Dorrit saying it's her inn, and then taking half of it back. "I don't think she knows any of that," you say. "She might believe it from you."
+
+      Perpetua opens her mouth to tell you why you're wrong. It takes her longer than usual. "Did she look tired to you?" she asks.
+
+      *goto rm_ds_perpetua_menu
+  # Give her back her stool.
+    You get up, and Perpetua puts her feet back on the stool. She tells you to have some bread before you go anywhere.
+
+    *goto rm_ds_menu
+
+*comment ── THE STABLE YARD ──
+*label rm_ds_yard
+*set scenery_subplace "rm_ds_yard"
+*gosub ds_times
+*temp dy_first (not(rm_ds_yard_seen))
+*set rm_ds_yard_seen true
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ THE DRY STEP: STABLE YARD[/b]
+*line_break
+*gosub dy_place
+
+*gosub dy_sky
+
+*gosub dy_work
+*choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Go over to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto rm_ds_yard
+  # Go back inside.
+    *goto rm_ds_hall
+  # Go back out to the street.
+    *goto_scene dunmow/reedmere/reedmere rm_ds_return
+
+*comment Fixed features only. The long description prints once.
+*label dy_place
+*if (dy_first)
+  The stable yard is around the side of the inn, behind a stone wall. A row of open stalls runs down the left under a tiled roof. There's a stone trough in the middle, and a cart shed full of firewood across from the stalls. Twelve buckets of water stand in a line along the wall, all of them full to the top. You can guess whose idea that was.
+*else
+  The stalls run down the left of the yard, with the trough in the middle and the cart shed across from them. The twelve buckets are still lined up along the wall, and they're still full.
+*return
+
+*comment Weather and light only, then the ground's memory of the last few days.
+*label dy_sky
+*if (weather_severity >= 3)
+  The wind comes over the wall and bangs every gate and door that isn't tied down.
+*elseif (weather = "Rain")
+  Rain pours off the stable roof, and the buckets are running over.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow is settling on the stable roof and along the top of the wall.
+*elseif (weather = "Fog")
+  Fog has filled the yard to the top of the wall, and the trough is only a dark shape in the middle.
+*elseif (ds_evening)
+  The light is going, and it's already dark at the back of the stalls.
+*elseif (weather = "Clear")
+  *if (ds_dark)
+    The sky over the yard is full of stars, and each bucket has a few of its own.
+  *else
+    The sun is on the wall, and past the gate you can see up the hill to the flax fields.
+*else
+  *if (ds_dark)
+    Cloud covers the stars, and the far end of the yard is lost in the dark.
+  *else
+    Low grey cloud hangs over the yard, and past the gate you can see up the hill to the flax fields.
+
+*if ((ground_state = "sodden") and ((not(weather_wet)) and (not(weather_cold))))
+  The middle of the yard is all mud. Somebody has laid planks across it from the back door to the stalls.
+*elseif ((ground_state = "wet") and ((not(weather_wet)) and (not(weather_cold))))
+  Puddles are drying in the wheel ruts.
+*return
+
+*comment Who and what is in the yard, by season and hour. Severe weather empties it.
+*label dy_work
+*if (weather_severity >= 3)
+  Nobody is out here. Boards have been put up across the front of the stalls, and you can hear the horses moving about behind them.
+*elseif (ds_dark)
+  A lantern hangs by the stalls, and the horses are asleep on their feet.
+*elseif (current_season = "Spring")
+  *if (day_of_week = "Hallowday")
+    The cart horses are all in, and a girl of about fifteen is working her way down the row with a brush.
+  *else
+    There's hardly a horse here. They're wanted for the clay and the fields, and a girl of about fifteen is making the most of it by mucking out every stall at once.
+*elseif (current_season = "Summer")
+  A girl of about fifteen is brushing down a cart horse twice her height. It has rested its chin on her head.
+*elseif (current_season = "Autumn")
+  The yard is packed with buyers' carts, and every stall has a horse in it. A girl of about fifteen is squeezing between them with a bucket in each hand.
+*else
+  The horses have blankets on, and their breath hangs in front of the stalls. A girl of about fifteen is breaking the ice on the trough with a stick.
+*return
+
+*comment ── THE ROOM ── Twenty-four hours from the moment it is paid for. The first renting is a conversation; later ones are described.
+*label rm_ds_rent
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - ds_rate)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set rm_ds_room_until (ds_now + 1440)
+*if (rm_ds_rented_before)
+  Dorrit tells you the price in one breath, looks nearly bored, and gives you the key on its wooden spoon.
+*else
+  *set rm_ds_rented_before true
+  "Have you got a room?" you ask.
+
+  *if (current_season = "Autumn")
+    "There's one left, at the front," says Dorrit. "It's eight copper, I'm sorry. It's only six when the buyers aren't here. Is that too much?"
+  *else
+    "Yes. There's a nice one at the front," says Dorrit. "It's six copper. Is that too much?"
+
+  "Never ask a man that," you say. "He'll always say yes. Just tell him the price and look bored."
+
+  "It's @{(current_season = "Autumn") eight|six} copper," says Dorrit, and does her best to look bored. It comes out as worried, but you pay her.
+  *if ((current_season = "Autumn") and (not(ds_dark)))
+
+    "And don't you go giving him your own bed!" shouts Perpetua. "She's done that twice since they filled the ponds!"
+
+    "They'd come such a long way," says Dorrit to the floor.
+
+  The key is tied to a big wooden spoon. "It's so you can't lose it," she says. "People still do."
+*page_break Climb the stairs to your room…
+*goto rm_ds_room
+
+*label rm_ds_room
+*gosub ds_expire
+*if (ds_expired)
+  *goto rm_ds_hall
+*set scenery_subplace "rm_ds_room"
+*gosub ds_times
+
+[b]◈ YOUR ROOM: THE DRY STEP[/b]
+*line_break
+*if (not(rm_ds_room_seen))
+  *set rm_ds_room_seen true
+  It's a small, plain room, and somebody has thought very hard about it. There's a bed, a chest, a stool and a washstand. There are also four spare blankets, three spare candles, a bucket of sand by the door in case of fire, and a coil of rope under the window in case of a bigger one.
+*else
+  The room is small, plain and ready for anything. The four spare blankets are folded on the chest, the bucket of sand is by the door, and the rope is under the window.
+
+*if (current_season = "Spring")
+  A jar of yellow flowers stands on the washstand, with a saucer under it in case it leaks.
+*elseif (current_season = "Summer")
+  The bed has been pulled over to the window, where the air is.
+*elseif (current_season = "Autumn")
+  Bunches of mint hang all around the window. They're doing their best against the ponds.
+*else
+  The kitchen chimney comes up through one corner, and the bricks are as warm as a loaf.
+
+*if (weather_severity >= 3)
+  The wind pulls at the shutters, and the whole roof creaks like a ship.
+*elseif (weather = "Rain")
+  Rain patters on the tiles over your head.
+*elseif (weather = "Fog")
+  Fog is leaning on the window, and the street might as well have been taken away.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow slides off the roof past the window now and then, and lands with a thump.
+*elseif (ds_evening)
+  From the window you can watch the lamps being lit, one house after another, all the way down to the lake.
+*elseif (not(ds_dark))
+  From the window you can see straight down the street to the lake, and everybody's business on the way.
+*elseif (weather = "Clear")
+  From the window the street is a double row of dark roofs, with the stars on the lake at the end of it.
+*else
+  From the window the street is a double row of dark roofs, going down to where the lake must be.
+
+*label rm_ds_room_menu
+*gosub ds_expire
+*if (ds_expired)
+  *goto rm_ds_hall
+*gosub_scene crafting cook_site_set "dry_step"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # Train in your room. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "dry_step"
+
+    *goto rm_ds_room_menu
+  # Bar the door and sleep in the bed. [~8 Hours]
+    *goto rm_ds_sleep
+  # Wash at the basin. [~10 min]
+    *goto rm_ds_wash
+  # Go back downstairs.
+    *goto rm_ds_hall
+
+*comment Sets ds_expired, and says so, once the twenty-four hours are up.
+*label ds_expire
+*temp ds_expired false
+*temp ds_room_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (ds_room_now >= rm_ds_room_until)
+  *set ds_expired true
+  Your twenty-four hours are up. You gather your things and take the key back downstairs on its wooden spoon.
+
+*return
+
+*comment The buyer next door and the time of waking agree: waking at Dusk or Night means the player slept through the day.
+*label rm_ds_sleep
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "rm_ds_sleep"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "reedmere_dry_step"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn true
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*if (current_season = "Spring")
+  You sleep well. You wake up once, when a stair creaks outside your door and a very soft voice says sorry to it.
+*elseif (current_season = "Summer")
+  You sleep on top of the sheet with all four blankets on the floor, and you don't move until you wake.
+*elseif (current_season = "Autumn")
+  *if ((time_period = "Dusk") or (time_period = "Night"))
+    The buyer in the next room is practicing what he'll say downstairs. He's on his fourth try when you fall asleep.
+  *else
+    The buyer in the next room talks in his sleep. By the sound of it, he's getting a very good price.
+*else
+  You sleep with your back against the warm bricks. When you wake up, you've got the pattern of them down one arm.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+
+*goto rm_ds_room_menu
+
+*label rm_ds_wash
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "rm_ds_wash"
+*gosub_scene calendar advance_time
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+The water in the jug is hot, though you never heard anybody bring it up. The soap is plain and grey. The towel is thick, soft linen, and it must be worth more than everything else in the room.
+
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+
+*goto rm_ds_room_menu

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * lint_weather_names.js - enforces the weather rules in quest/QUEST_DESIGN_RULES.md section 12:
+ * lint_weather_names.js - enforces the weather rules in Resources & Quest/GAMEPLAY_MECHANICS_RULES.md section 13:
  * scenes read the derived flags (weather_severity, weather_visibility, weather_wet,
  * weather_cold, street_life), and name a weather type only in the one sentence that describes
  * that weather itself (the sky layer). Naming types elsewhere means a new weather type needs
@@ -17,7 +17,7 @@
  *                         prints the type name capitalised. A stat banner such as
  *                         [b]Weather:[/b] ${weather} is fine.
  *   weather-memory-missing  a file that builds a sky chain but never reads ground_state: the
- *                         weather-memory block narrative_guidelines.md section 10 requires at
+ *                         weather-memory block GAMEPLAY_MECHANICS_RULES.md section 13 requires at
  *                         the foot of the sky layer is missing, so the ground turns dry the
  *                         moment the sky does.
  *
@@ -91,7 +91,7 @@ function lintFile(file) {
   }
 
   // File-level: a file that builds a sky chain must also read the ground's memory, so rain
-  // outlives the rain (narrative_guidelines.md section 10, QUEST_DESIGN_RULES.md section 12).
+  // outlives the rain (NARRATIVE_GUIDELINES.md section 8, GAMEPLAY_MECHANICS_RULES.md section 13).
   if (firstSkyLine && !hasGroundState) {
     findings.push({
       file,

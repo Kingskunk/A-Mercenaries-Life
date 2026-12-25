@@ -1,52 +1,29 @@
 # Narrative Guidelines
 
-## 1. Strict Subjective POV (Zero Omniscient Leaks)
+Use this guide for what the player reads. See [Quest Design](QUEST_DESIGN_RULES.md) for decisions, discovery and pacing, and [Gameplay Mechanics](GAMEPLAY_MECHANICS_RULES.md) for state, rendering and validation.
+
+## 1. Perspective & Player Knowledge
+
 * **Second-Person Subjective Anchor:** Narration is limited to what the protagonist directly sees, hears, smells, feels, or recalls.
 * **No Authorial Knowledge:** Never name a distant location, enemy plan, faction title, or officer's secret past unless an NPC speaks it, a scout reports it, or the protagonist observes it or deduces it in-universe.
 * **Recognizable social stations.** Name a broad role when the protagonist can recognize it from visible dress, insignia or duties. In the Western Vale, gilded spurs and personal heraldry distinguish knights. Mail under household livery can mark a man-at-arms. Keep ordinary guards and town watch in their own roles. A fine horse alone tells you little. Names, offices and landholdings still need an in-world source.
-* **Assumptions:** Never assume someone will recognize the player because of something they are wearing, how they are dressed, or any weapons they carry; with a full equipment system allowing the player to change armor, helmet, rings, cloak, boots, belt, etc., any such assumptions can be false. Never assume the character has a specific weapon type; with a weapon system where the player can switch out to bows, crossbows, quarterstaffs, axes, or swords, prose assumptions will break. This applies to the player's job or role as well: consider this an open-world life simulator rather than an assumed mercenary story—the player could be anything (a trader, a warlord, a baker, a drifter), so assuming they are a mercenary before they themselves claim or show it is a false assumption. What *can* be safely assumed and reacted to in dialogue or prose (regardless of paperdoll equipment) are starting character creation traits: the protagonist is always a man, along with his Race and baseline physical appearance options.
+* **Leave the player’s history open.** He might be a trader, a warlord, a baker or a drifter. Let him establish his occupation. NPCs can react to his race and permanent appearance. Clothing and weapons can change and cannot establish his identity or occupation on their own.
 * **The Protagonist Is Always a Man:** Write narration, NPC dialogue, and RP prompts with the player as a man (natural masculine references like "man", "lad", "handsome", or "he/him" when NPCs refer to him). Do not hedge with gender-neutral phrasing for the protagonist.
-* **Worn Items Can Be Swapped, So Name Them Through Their Variable:** The cloak, gloves, belt, boots, and neckwear are swappable, and bought pieces change what the character wears.
-  * Prose that mentions a worn piece uses `${cloak_prose}`, `${hands_prose}`, `${waist_prose}`, `${feet_prose}` (or `${armor_prose}`, `${head_prose}`) rather than the origin's starting piece by name. A line that hard-codes a starting piece ("you unclip your wool mantle") is only safe in content the player reaches before they can own an alternative; anywhere later, use the variable or a neutral phrase.
-  * **Shared combat flavor** (the hit and miss lines in `combat.txt`, printed for every player) may not name a cloak, coat, hood, or any other optional piece at all, because the player may wear none of them, and may not name a place, weather, or light, because the same lines are reused in every fight against human combatants: use something every player has (the satchel strap, a sleeve, a collar) and the two fighters' own bodies and weapons.
-  * **Epithets & player weapons:** An enemy line names the fighter through `$!{combat_enemy_epithet}` or `${combat_enemy_epithet}`, never by a fixed noun, so a scene can call the same swordsman a knight or a bandit by setting the epithet. The player's own hit and miss lines against a human fighter are chosen by the weapon's damage type (`flavor_player_slashing`, `_piercing`, `_bludgeoning`, `_ranged`) and name the fighter struck the same way; the weapon is only ever an object ("your ${weapon}"), never the subject of a singular verb, because its name can be plural ("twin daggers", "bare fists"). The finishing blow (`flavor_kill_<type>` and `flavor_yield_<type>`) assumes no weapon anatomy (crossguard, pommel, hilt, haft, blade): an edge, a point, a swing, or the fighter's own body. Never use "guard" for a fighter's defense in a player-side line, since "the left guard" is an epithet.
-  * **Creatures & beasts:** Lines against a creature (`flavor_creature_<type>`, `flavor_creature_kill_<type>`) follow the same rules and also assume only a body (head, neck, shoulder, flank, side, ribs, legs, a reaching limb): no "it", no hide, blood, claws, teeth, tail, fur, or scales, so one set serves a wolf, a ghoul, or a giant spider, named through the epithet. The generic `beast` enemy type is written the same way.
-  * **Spell prose:** Attack spells have eight hit/miss pairs (`flavor_spell_<spell>`) and five finishing lines each way (`flavor_spell_end_<spell>`), named through the epithet (singular "they" with a plural verb to refer back, never he, she, or it), with no scenery ("the damp air", "whatever's standing behind it"); a hit, miss, or kill assumes only a head, shoulder, chest, flank, legs, and a reaching limb so it serves a person or a monster, and only a surrender may mention hands, weapons, or knees. Name the foe in banners and option labels as well, never "its".
-  * **Intransitive foe verbs:** Do not have the named foe handle "the body", "the head", "the weight", or "the limb" as a direct object ("the left guard throws the body aside" reads as if it were someone else's body): use an intransitive verb ("dodges", "lurches aside", "recoils", "rocks back", "flinches back"), let the blow or spell be the subject ("the blow snaps the head round"), or refer back with singular "they" ("and they slow, breath smoking", "and they fold around the blow"). "The body", "the whole body", and "the frame" are never a stand-in for the foe.
-  * **Dress reactions:** A conversation may react to visible dress only through a check or a cost, never by assuming what someone recognizes (see above).
-* **Organic Name Discovery:** Never state an unfamiliar NPC's name in prose or `*choice` buttons before the protagonist hears/reads/is given it. Gate the option (`*if (met_NPC) ... *else ...`) so buttons refer to them by role, appearance, or rank until introduced.
+* **Describe what he wears now.** Name a starting item only while it is the only possible piece. Later, use the current description or neutral wording. See Gameplay Mechanics §2 for equipment variables and Narrative Guidelines §7 for shared combat prose.
+* **Let names emerge in play.** Until the protagonist learns a stranger’s name by hearing or reading it, use appearance, role or rank in narration and choice labels. See Quest Design §1 for discovery conditions.
 * **No Telepathic NPC Insight:** Never state what an NPC thinks or feels omnisciently — only physical tells (voice pitch, posture, clenched jaws, avoided eye contact).
-* **Progressive Codex Discovery:** Factions, locations, and lore entries are gated behind their own `*if (codex_X)` and simply omitted from the list until in-world events set that flag — no locked/undiscovered placeholder is shown, to keep the codex from cluttering up with entries the player hasn't earned yet.
 * **Match Sensory Detail to the Scene's Established Vantage:** Once prose fixes the protagonist's physical distance from a place ("close enough to see, far enough to stay out of reach"), later beats in that same scene must stay within what that distance can actually reveal — sound carrying, a silhouette on a wall-walk, a lit window — not close-up dialogue or fine handwork happening behind a gate the protagonist isn't standing inside.
 * **Visible Evidence for Crowd & NPC Roles:** The protagonist does not see an NPC's job title or role floating over their head — only physical posture, visible clothing, worn tools, and what the person's hands are actively doing. Unless backed by clear visual or auditory cues that make a person's trade obvious, labeling generic crowd members as "off-duty lightermen, carters, and dredgers" makes an unearned assumption.
 
-## 2. Ability-Specific Description (No Generic Combat Text)
-* **Name the Thing, Not the Category:** A resolving cantrip, spell, weapon attack, or class feature needs its own distinct visual/auditory/physical description — never a generic stand-in like "you use your magic."
-* **Every Option Gets Its Own Text:** Multiple abilities offered in one `*choice` each need their own success/failure prose tied to that ability's flavor, not a shared template with the name swapped in.
-* **Dice Announcements Are Flavor Too:** The check label shown to the player should match the in-fiction action, not an abstracted mechanic name.
+## 2. Narrative Continuity
 
-## 3. Continuity Discipline (No Invented Callbacks)
 * **Never Reference an Event, Item, or Secret the Player Never Actually Saw:** Lines like "just as X promised" must trace to real prior text; a choice must never assume the player leveraged information or an item they never unlocked. If no such moment exists, write a generic beat ("as the plan called for") instead of inventing a false callback.
 * **Never Assert an Absolute About the Player's Wider History:** The mirror-image bug — a claim like "the first thing you've eaten that someone else paid for" or "for the first time since X, the quiet is yours" asserts something *didn't* happen anywhere else across an open world the engine doesn't track, and open-world sequencing means it can go false the moment other content lets the same thing happen somewhere else first. Ground the beat in what's true of *this specific moment* (what this meal costs, what this room lacks) instead of ranking it against everything that came before. (Historical example: caught in the Rusty Anchor's stew and loft beats, since removed along with that quest — the fix was to describe the meal being free and the room being empty, not the player's whole eating/lodging history in the district.)
-* **Catch-Up Option Integrity:** A fallback path to learn lore missed earlier (`*if (not(knows_X))`) must be phrased from an uninformed protagonist's perspective, never assuming the knowledge it's about to grant.
 * **Bridge Shared Merge Labels (No Off-Screen Plan Jumps):** When multiple branches converge on one shared label, check the transition from *every* incoming beat — especially when shifting out of an argument or reveal into a physical task. Show the pivot and any preparation on the page (strapping on a harness, gathering bait, stating the immediate goal) before dialogue or actions rely on it.
 * **Cross-Squad/Cross-NPC & Rename Sweeps:** A character absent from a given squad's path shouldn't be name-dropped as if they'd interacted there. When renaming or cutting a character, search and reconcile every scene file before calling the change complete.
-* **Timeless Variation Writing in Repeating Hubs:** In an open-world campaign where days, hours, and years advance dynamically—and where quests resolve, NPCs relocate, and weather shifts—every repeating hub, rest beat, and daily downtime action must feel grounded and permanently valid on Campaign Day 4 or Campaign Day 3673.
-  * **The Baseline:** Ground repeatable prose in immediate physical sensation rather than fragile narrative callbacks to unfinished quests or distant NPC states.
-  * **Mandatory Multi-Axis Environmental Reactivity:** Any persistent hub, lodgings, quarters, campsite, or resting location—indoor or outdoor—must never use a single static description. Arrival prose, natural lighting, exterior vantages, and ambient soundscapes must dynamically branch across active engine axes (`time_period`, `weather`, and the ground's memory of recent weather, `ground_state` — see §10).
-  * **Auditory & Activity Synchronicity:** Ambient soundscapes must obey in-world operational hours. Never describe commercial bustle, artisan labor, or market sounds during periods when nearby trades and gates are shuttered.
-  * **Never Write a Day's Name in Prose.** "It is Hallowday" and "Marketday, but the stalls are shut" announce the calendar instead of showing it. Gate the line on `day_of_week` in code and write what the day does to the place, and do not announce that a date has changed.
-  * **Repeating Dialogue Is Described, Not Quoted.** An NPC's lines are spoken once, on the first meeting. A return visit says what they are doing or what they would say ("Marlow nods you toward the counter"), because the same quoted sentence on every visit reads as a loop.
-  * **Ban Ungated Temporal Shorthand:** Time-bound words (such as references to specific parts of the day or future/past days) must never appear in unguarded repeatable text. All such phrasing must either be written neutrally or strictly gated behind the corresponding `*if (time_period = "...")` branch.
-  * **Location-Derived Downtime Variety:** Resting and residential hubs must not collapse into a single monolithic rest option. Offer a structured suite of distinct physical actions derived organically from the specific privacy level, fixtures, and affordances of that unique setting, allowing different time commitments and interactions with the immediate environment.
-  * **Ban Scripted NPC Micro-Actions (The "Animatronic Loop" / Groundhog Day Trap):** To depict lively, specific human moments (a dropped crate, a dog barking, a teamster swearing) without creating an animatronic puppet loop that shatters immersion, use an hourly rotating pool of 4 to 6 vignettes driven by clock math: `*temp vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1`. This guarantees that micro-actions rotate with the clock and never repeat consecutively. Otherwise, limit repeatable prose to continuous activity that fits the area, ambient soundscapes, physical infrastructure, machinery, and environmental sensation.
-  * **The Timelessness Litmus Test:** Before calling any repeatable choice or downtime beat complete, verify:
-    1. *If the player completes every major quest in the region and returns to this cot or counter on Day 100, is any sentence in this beat false, contradictory, or awkward?*
-    2. *Does this text rely on someone still being trapped, missing, or waiting downriver?*
-    3. *Does this text claim an environmental condition or sound that contradicts the current time period or weather?*
-    4. *Does this beat depict an individual NPC performing a specific one-off micro-action or gesture that will look like a broken animatronic loop on subsequent visits?*
 
-## 4. Prose Craft & Vocabulary Discipline
+## 3. Prose Craft & Vocabulary
+
 * **Factor is a title.** Use it for an established merchant lord or holder of a Factor's office, as described in the Gilded Scales Lorebook entry. For everyday trade, use merchant, buyer, carter, or another word for the person's actual work. Use merchant wagons for the vehicles.
 * **Vary Vocabulary Across Adjacent Text:** Check descriptive vocabulary (verbs, adjectives, sensory words) against the current scene and the last one or two — AI writing reflexively repeats words nearby; if one was just used, pick another.
 * **Substance Over Spice:** Avoid purple prose. Ground scenes in physical sensation — weather, terrain, gear weight, exhaustion, cold — so the player inhabits the moment.
@@ -54,7 +31,7 @@
 * **Simplify Language:** Try to simplify the prose to where your average modern 20-25 year old would understand and can conceptualize.
 * **Table-Facing DM Voice:** Write as though you are describing the scene aloud to one player at the table. Keep the protagonist's immediate senses and choices in the foreground, use present-tense delivery where practical, and prefer short connective beats over long authorial summaries. Let NPC dialogue, visible behavior, and discovered details carry the world's interpretation; do not explain the moral or thematic meaning of a place after the description has already shown it.
 * **Jargon & Table-Facing DM Standard:** Avoid jargon. If a word requires a dictionary, a footnote, working in a specialized trade, or a parenthetical gloss to understand to the average modern day person (e.g. *herse, lunellum, municipal, berms, firkin, jetties*), it pulls the player out of the fiction. Replace these specialized terms with vivid, tactile, sensory descriptions that any player immediately pictures or can conceptualize.
-* **Plain Word First (Setting Lists Are Reference, Not Vocabulary):** Period and trade word lists elsewhere (`Resources & Quest/QUEST_DESIGN_RULES.md` §4 and §10) say what exists in the world, not which words to write. Use the everyday word (barrel, gate, stone) unless no plain word is accurate, and use any trade term no more than once per scene. Do not reach for a word because it is period-flavored or appears on a list. Words that start to recur across scenes (flume, ledger, tally, sealed, stamped, vellum) go into `RESTRICTED_WORDS` in `tools/lint_vocab_overuse.js` — any use of `tally` / `tallies` / `tallied` must be explicitly justified to the user if no everyday modern word (*count*, *total*, *mark*, *list*, *record*) can replace it. The same applies to the Lorebook (`web/mygame/lorebook-*.js`).
+* **Plain Word First (Setting Lists Are Reference, Not Vocabulary):** Period and trade word lists say what exists in the world, not which words to write. Use the everyday word (barrel, gate, stone) unless no plain word is accurate, and use any trade term no more than once per scene. Do not reach for a word because it is period-flavored or appears on a list. Words that start to recur across scenes (flume, ledger, tally, sealed, stamped, vellum) go into `RESTRICTED_WORDS` in `tools/lint_vocab_overuse.js` — any use of `tally` / `tallies` / `tallied` must be explicitly justified to the user if no everyday modern word (*count*, *total*, *mark*, *list*, *record*) can replace it. The same applies to the Lorebook (`web/mygame/lorebook-*.js`).
 * **Reserve "Seal" for Wax-and-Signet Authority:** Do not use `seal` / `seals` / `sealed` / `sealing` as a catch-all for every mark, closure, deal, or ward. Keep it for actual wax-and-signet authority (a lord's, mayor's, or city's wax seal on a writ or official letter, or an already-named fixture such as Port Valen's Seals Window). Everywhere else, use the plain, concrete word for what the thing actually is (tracked in `tools/lint_vocab_overuse.js`):
   * **Marks, stamps & emblems:** *stamp*, *signet*, *mark*, *crest*, *emblem*, *tag* (*"Gault's signet"*, *"the three-masted crest"*, *"checked the merchant's mark"*, *"customs lead tags"*).
   * **Closed or official papers:** *wax-closed*, *folded*, *tied*, *stamped*, *signed*, *witnessed*, *registered* (*"a tied packet"*, *"a witnessed writ"*, *"a stamped slip"*).
@@ -75,20 +52,20 @@
   * **No made-up hyphenated nouns either.** Don't join two plain words into a new name for a thing (*press-barn*, *road-chest*, *cart-stave*, *wheel-block*, *belt-tool*, *wine-house outrider*). The reader has to stop and work out what it is. Use the real word if there is one (*press house*), the plain noun (*the barn*, *the loft*, *a stake*), or say what it is (*the village chest*, *an outrider for a Langston wine house*). Ordinary two-word nouns stay two words with no hyphen (*wine buyer*, *barrel chute*, *back road*).
   * **Don't stack them.** Two compounds on one noun (*a squat red-clay press-barn*) is always wrong. Pick the one detail that matters and drop the rest.
   * **What stays:** hyphenated words a dictionary already has (*half-orc*, *middle-aged*, *empty-handed*, *grey-haired*, *ice-cold*), physique in a first description of a person (*broad-shouldered*, *broken-nosed*), a name the game gives something (*the wheel-and-vine mark*), and an animal's speech through *Speak with Animals*, which is meant to sound strange (*two-legs*).
-  * **Titles and keys follow the prose.** When a place's plain name changes, its ◈ title, its board cards and its planned picture key change with it (*◈ THE OLD WINE BARN*, `barolo_wine_barn`).
 * **Name Places by What They Are.** A new town's places and its odd objects follow Plain Word First too: "the meeting hall", not "the green"; say what a thing looks like and is used for (a mound of earth that burns wood slowly into charcoal) rather than its trade name. A borrowed or technical word needs a first use that teaches it, and still no more than once per scene.
 * **Plain Parts Over Mechanical & Workshop Names:** Treat mechanical, nautical, and workshop nouns (*winch, capstan, windlass, davit, pawl, sluice*) as jargon. Describe the device by its familiar parts and motion (*hand crank, winding drum, rope and pulley, sliding gate*). If a later line or choice refers to a working part (a handle, crank, lever, pin, or catch), establish that part in the first description of the object so the player already has it pictured.
 * **No Em Dashes in Player-Facing Text.** Prose, dialogue, choice buttons, lorebook entries and quest-log lines never use an em dash (—). Use a comma, a full stop, or rephrase: "Here, two silver marks for your time." `tools/lint_no_em_dash.js` flags them (it runs in `tools/lint_all.js`). Dashes inside these design documents are notes for the writer, not a style to copy.
-* **Money in Prose Matches Money in Code.** Every sum a character names (a wage, a bribe, a debt, a price per cask) must agree with the `currency_add_amount` the page applies and with every other sum in the same quest. 10 copper bits make a silver mark, 10 silver marks a gold crown. Before finishing a quest, list each sum it mentions and check they tell one consistent story: a bribe worth more than the stolen goods, or a reward smaller than the theft it stops, needs a reason on the page.
+* **Keep sums consistent.** A promised wage, price or bribe must agree with the amount paid. See Quest Design §4 for the economic review.
 * **Responsive Description Over Set Dressing:** A location should answer the player's arrival and recent action. Mention the person calling for help, the cart blocking the road, the guard watching the gate, or the rain soaking the character's sleeve before adding broad city description. When a scene pauses for a choice, end on a concrete opening the player can act on.
 
-## 5. Natural Dialogue & Distinct NPC Voice
+## 4. Natural Dialogue & Character Voice
+
 * **Imperfect, Not Clinical:** Dialogue should sound like a person talking — fragments, contractions, implication — not two characters explaining things they'd both already know for the player's benefit. Use contractions by default in ordinary speech; reserve expanded forms for deliberate emphasis, ritual language, legal speech, or a clearly formal character voice.
 * **Keep Short Instructions Self-Contained:** Natural fragments are fine, but telegraphic trade shorthand that drops the action verb (*"Big handle for the gate. Little one for the sling."*) is easy to misread. Keep the verb in (*"The big crank raises the gate. The little one hauls the sling."*) and make clear who is being addressed.
 * **Each NPC Has a Register:** Recurring NPCs read as distinct people — word choice, sentence length, what they say vs. imply. Before writing a line, ask if it sounds like *them* based on who they are, background, social standing, rank, job or could be swapped into anyone else's mouth.
 * **Clear Agency:** When someone speaks, decides, objects, authorizes, pays, or gives something up, name the person responsible or a group the reader already knows. In ordinary dialogue and narration, do not make a place or institution act like a person ("the yard wants," "the Common decided"), or use an unexplained role label ("the seats") in place of the people it means. Address the person directly when the conversation is with them: ask Hessa "What would you have to give up?" Introduce representatives by whom they speak for, and name the accountable leader when a group makes a decision. Place names still identify locations, and formal documents may use official institutional names.
 * **Player Presence in Conversation:** A social choice must let the protagonist speak, act, or deliberately withhold both. Do not reduce the player to a succession of labels such as "Ask about the river" followed only by an NPC's answer. The choice label may stay short and functional; it is not a substitute for narration. Inside the selected branch, write the protagonist's actual words or a concrete, intentional action before the NPC's reply. Purchases, rest, and other self-explanatory physical actions may stay concise, but an information or relationship beat needs a player-side voice on the page.
-* **Let Dialogue Run, and Keep the Player in It:** A conversation can go back and forth for as many beats as the scene needs, with the player's lines and actions written into the prose and no `*choice` between them. An NPC speaking, or asking a question, does not force a button: the player's reply can be written in the prose, deflected, or left hanging. Place a `*choice` only where the player is deciding something (what to ask, whether to agree, how to act). A long NPC speech should still be broken up by the player's words or actions so it never reads as a monologue with buttons attached. Keep the player's lines short and compatible with every possible player identity; never make the player claim a fixed profession, history, outlook, or equipment unless the player selected that claim.
+* **Let Dialogue Run, and Keep the Player in It:** A conversation can go back and forth for as many beats as the scene needs, with the player's lines and actions written into the prose and no `*choice` between them. An NPC speaking, or asking a question, does not force a button: the player's reply can be written in the prose, deflected, or left hanging. See Quest Design §3 for decision points. A long NPC speech should still be broken up by the player's words or actions so it never reads as a monologue with buttons attached. Keep the player's lines short and compatible with every possible player identity; never make the player claim a fixed profession, history, outlook, or equipment unless the player selected that claim.
 * **The Player Talks Like a Person, Not a Prompt (No Interrogation, No Lore Dump):** The player's written lines must carry their half of the conversation: react to what was just seen or said, offer an opinion, sympathize or tease, and only then ask. A run of short neutral prompts that exist only to cue the NPC's next block of information reads as a one-sided interrogation feeding a lore dump. Put statements and reactions between questions, and let the NPC answer the reaction as well as the question. The lines still stay compatible with every player identity (no assumed job, gear or history).
   * **Wrong** (each line is a cue card): *"You're selling up?" you ask.* / *"And him?"* / *"And then?"*
   * **Right** (the player reacts and has a view): *"Looks like you've got someone interested in the place," you say, watching him go. "I saw the notice on the post. So you're really selling up?"* / *"And your friend with the knotted string? He walked your field like he'd already bought it."* / *"Thirty for a house and a field? That's robbery with a smile on it."* / *"So where does that leave you and the girl, once it's gone?"*
@@ -103,9 +80,6 @@
 * **A Scene Is Not a Comedy Sketch:** One or two jokes in a conversation is plenty, and most of the player's lines are plain talk with an opinion in it. Cut slapstick, NPCs rambling for laughs, and narration that ends on a punchline. When the subject is serious (a death, a debt, a lost living), the player answers it seriously.
   * **Wrong:** *"Mind your head," he says, just after you've hit it on the beam. "Oh, no. I always say it too late. My wife told me to paint the beam white, and I did, but it's dark in here, so then it was a white beam that nobody could see. Are you all right?"*
   * **Right:** *"Mind your head!" he shouts, just as you've hit it on the beam. "Oh, no! I always say it too late. Are you all right?"*
-* **One-Time Answers vs. Repeatable Conversation:** A question that exhausts a fixed subject—who lives here, what this place is for, how a rule works—must set a state flag and disappear once answered. Do not leave an unchanging lore answer on a repeating menu just to populate it. A repeatable conversation needs a genuine changing context: a relationship stage, a quest state, a time-sensitive concern, a rotating observation, or a meaningful player decision.
-* **Questions Need a Cue:** Do not add a free-floating prompt solely to deliver lore. Ground a question in something the player can see or has just heard—a stair, a notice, a locked door, an unfinished remark—and write the protagonist's actual question in the branch. If the conversation has no natural reason to continue, let the menu stay smaller rather than inventing a topic.
-* **An Answer Flows Into the Next Menu:** When an NPC finishes answering, the next thing on the page is the menu of what the player can ask or do next: that person's talk menu while topics remain, or the place's menu once the talk is over. Never end an answer with a one-option choice that only steps back ("Step back from the platform.", "Leave the question there."): it is a dead click, and it usually sends the player to the top of the place again. The code pattern is in `CONTENT_WORKFLOW.md` §1.2, "Returning to a menu", and §4.2.
 
 * **Cut the Clause That Adds Nothing:** Small talk and character rhythm belong in dialogue, but an extra clause that only restates the line weakens it. When a shorter sentence lands the point, end it there, unless the rambling is the character's voice (a chatty innkeeper may run on; a rattled soldier should not).
   * **Wrong:** *"You just sold a studded gambeson," you say, keeping your voice low enough that the benches near the hearth stay on their own talk. "The man who bought it stitched that left sleeve himself. For a boy from this village who never came back from Carrowmark."*
@@ -114,7 +88,8 @@
   * **Wrong:** *"Cross the lane, find out where he got Toby's coat."*
   * **Right:** *"Go over to the Stirrup, find out where he got Toby's coat."*
 
-## 6. Avoid AI Prose Tics
+## 5. Avoid AI Prose Tics
+
 * **Earn Silence, Don't Default to It:** Before writing that a character "says nothing," write what they actually do or say — described silence is a cop-out unless deliberate and rare.
 * **Frame Actions Positively:** Avoid defining behavior by what a character *doesn't* do ("he doesn't ask why") or "Not X. Just Y." fragments — write the affirmative action instead.
 * **Skip Standalone One-Word Replies:** "Yeah," "Right," "Good" as a complete response is filler dressed as an emotional beat — write what the character actually wants to say.
@@ -132,7 +107,8 @@
   * **Test:** would a frightened, practical person actually say it? If the line needs an image or a callback to land, it's the narrator talking.
 * **Cut Filler Processing Gestures:** "He files it away" or "let that settle" marks information landing without showing what happens next. Cut it, or write the actual decision/shift that follows.
 
-## 7. Describe NPCs on Introduction
+## 6. Character Introductions & Recognition
+
 * **Sensory Anchor on First Encounter:** First appearance needs a concrete physical description anchored in what the protagonist observes. Pick two or three details that tell the player who this is (race, build, face, one piece of clothing or gear, a scar, bearing). Do not list a full outfit or every material; a catalog of garments and trims reads as set dressing and pushes trade vocabulary into the prose.
 * **No Wash-Off Marks on Introduction:** Ink, flour, chalk, soot, sawdust and other marks that wash off are not part of who someone is, so leave them out of a first description. Mention one only when the player sees the work that put it there: flour on a baker's hands while he kneads, ink on someone's fingers after the player watches them write. (The designer's ruling, 2026-12-11.)
   * **Wrong:** *There's an ink stain along the side of her right hand that looks like it never quite washes out.* (She is sitting in a taphouse, not writing.)
@@ -142,9 +118,8 @@
   * **Right:** *Four crewmen wait around the mast, two lean humans, a half-elf, and a heavy-jawed half-orc in patched leather coats and greased boots, while a grey-bearded human watches from the rear deck.*
 * **Identity Follows Interaction:** Establish presence and appearance before declaring names; let identity emerge through dialogue, rank insignia, or direct introduction.
 * **Give trust a source.** Before someone cites work on the Contractor’s Insignia, let the player offer the disc, have the speaker consult a record they can access, or establish who vouched for the player. A guard who has only seen the brass knows the player carries a disc. Give the guard a chance to read it before naming the authority, rank or work.
-  * Match the evidence to the risk. A paid bounty may involve a beast. Use the live prisoner count for a claim about bringing people in alive. Rank credits alone cannot establish what work the player did. If one authority accepts another’s record, establish why.
+  * Match the evidence to the claim. If one authority accepts another’s record, establish why. A concealed bribe needs a witness, confession or other discovery before anyone can confront the player.
   * Write the consequence in the speaker’s own words. For a live capture, a guard might turn the brass over and say, *“You’ve brought a prisoner in alive for us. Show me how you tied his hands.”* Use a date only when the story establishes it. For a count of three or more, avoid implying exactly three.
-  * The disc shows what the authority certified. A concealed bribe needs a witness, confession or other discovery before anyone can confront the player. A failed credential check should leave a credible way forward when the quest is already underway. If the credential gates the encounter itself, apply it to rumors and hints too.
   * See [Contractor service](CONTRACTOR_SERVICE.md) for the public checks, private events and rules for adding work.
 * **Refer to People by Familiarity, Not Invented or Vague Job Titles (Narration & Dialogue):** Never staple a place word onto a broad occupation (*wharf clerk*, *yard factor*, *dock scribe*) or force a vague job title (*a clerk*, *an official*, *a laborer*) where a person wouldn't naturally use one. In both narration and dialogue, match how the person is named to how the protagonist (or speaker) actually knows them:
   * **Known:** by name, relationship, or prior sight (*"Tomas"*, *"my cousin"*, *"the man from the tavern"*).
@@ -154,80 +129,67 @@
   * **Right:** *Someone in a grey coat steps out by the basin after dusk.* / *"Old Tomas shows up after dusk."*
 * **Skip the Default Kit on Recognizable Roles (Narration & Dialogue):** When a role already gives the reader a clear picture (*a knight*, *a guard*, *a priest*), do not pad it with the gear that role is assumed to wear (*a knight in armor*, *a knight with a helmet*). Add a visual detail only when it distinguishes this person from any other (*a knight with a split visor*, *a knight out of armor*).
 
-## 8. Don't Over-Explain Established Mechanics
-* Once a trait/feature/mechanic is established, later uses shouldn't re-explain it — show the action and trust the player. Reserve explicit explanation for: first establishment, a moment it fails or meets friction, or a beat that specifically changes what the player learns.
+## 7. Combat & Ability Prose
 
-## 9. Weapon-Class-Agnostic Prose (No Assumed Weapon Type)
+### Give each ability its own description
+
+* **Name the Thing, Not the Category:** A resolving cantrip, spell, weapon attack, or class feature needs its own distinct visual/auditory/physical description — never a generic stand-in like "you use your magic."
+* **Every Option Gets Its Own Text:** Multiple abilities offered in one `*choice` each need their own success/failure prose tied to that ability's flavor, not a shared template with the name swapped in.
+
+### Shared combat lines
+
+* **Keep the setting open.** Shared hits and misses can occur anywhere. Leave out weather, light, location and optional garments. A sleeve, collar or satchel strap can anchor the action.
+* **Name the foe by the current epithet.** The same fighter can be a knight or a bandit. Use the epithet in banners and choices too. Avoid “guard” for defense when “the left guard” can be the opponent. Keep the player’s weapon as an object because “twin daggers” and “bare fists” are plural. For a finishing blow, describe the edge, point, swing or fighter’s movement without assuming a hilt, blade, crossguard, pommel or haft.
+* **Creatures and beasts.** Write lines that fit a wolf, a ghoul or a giant spider. Use head, neck, shoulder, flank, side, ribs, legs or a reaching limb. Avoid “it”, “its”, hide, blood, claws, teeth, tail, fur and scales.
+* **Spells.** Use the epithet and refer back with singular “they” and a plural verb. Hits, misses and kills can assume only a head, shoulder, chest, flank, legs and a reaching limb. Reserve hands, weapons and knees for surrender. Leave scenery out.
+* **Intransitive foe verbs:** Do not have the named foe handle "the body", "the head", "the weight", or "the limb" as a direct object ("the left guard throws the body aside" reads as if it were someone else's body): use an intransitive verb ("dodges", "lurches aside", "recoils", "rocks back", "flinches back"), let the blow or spell be the subject ("the blow snaps the head round"), or refer back with singular "they" ("and they slow, breath smoking", "and they fold around the blow"). "The body", "the whole body", and "the frame" are never a stand-in for the foe.
+
+See Gameplay Mechanics §6 for combat labels, epithet syntax and required variations.
+
+### Weapon accuracy and intimidation
+
 * **Never assume a bladed weapon in shared prose not gated on class/weapon.** "Hand drops to your pommel," "bare steel from your scabbard," "grip the hilt," "blade half-drawn" are meaningless for a longbow, quarterstaff, crossbow, or arcane focus — including inside class-gated branches, since a Fighter can still have picked a spear or bow.
 * **A threatening/intimidation beat should read from posture and presence, not from a hand-on-weapon gesture at all — even a correctly weapon-neutral one.** Swapping the bladed phrase for `${weapon}` ("hand resting on your ${weapon}") only fixes the physical-accuracy bug; it's still narratively off for a mage or archer, whose actual first line of defense isn't the mundane backup dagger at their belt, and for whom "resting a hand on it" doesn't read as a threat the way gripping a blade does. Write the menace as stillness, voice, or bearing instead ("you go utterly still, meeting his gaze," "radiating quiet menace," "your gaze level and unflinching") — this reads correctly for every archetype with zero weapon reference needed, and is usually the better line anyway (a real instance of this exact substitution got caught and rewritten across `alderford.txt`'s bailiff-confrontation scene).
 * **The `${weapon}` variable is still the right tool for carry/proximity beats** ("your ${weapon} within arm's reach," "settling your ${weapon} across your knees") — those aren't claiming anything about how the character *uses* the weapon, just that they're carrying it. The distinction is whether the beat is about the object's presence (fine) or about it being the source of a threat (write posture instead).
 * **Scan trigger:** before finalizing any passage containing *pommel*, *hilt*, *scabbard*, *bare steel*, *iron grip*, *half-drawn*, *clutching your weapon*, or a hand/grip resting "on your ${weapon}" as a threat gesture, confirm the surrounding `*if` actually gates the specific weapon (for the bladed-phrase case) and, separately, whether a posture-based rewrite serves the beat better regardless of gating.
 
-## 10. Place Descriptions: Weather, Time & Crowds Stay in Their Own Layers
-* **A location intro is four layers with one job each, so weather, time and the calendar can't contradict each other:** (1) place (constant geography and smell), (2) sky (weather and light only, closing with the ground's memory of the last few days — see below), (3) street life (who is about), (4) tell (a knowledgeable character's extra sentences). The flags and the mechanism live in `Resources & Quest/QUEST_DESIGN_RULES.md` §12.
+## 8. Environmental & Repeatable Prose
+
+### Writing for return visits
+
+* **Timeless Variation Writing in Repeating Hubs:** In an open-world campaign where days, hours, and years advance dynamically—and where quests resolve, NPCs relocate, and weather shifts—every repeating hub, rest beat, and daily downtime action must feel grounded and permanently valid on Campaign Day 4 or Campaign Day 3673.
+  * **The Baseline:** Ground repeatable prose in immediate physical sensation rather than fragile narrative callbacks to unfinished quests or distant NPC states.
+  * **Auditory & Activity Synchronicity:** Ambient soundscapes must obey in-world operational hours. Never describe commercial bustle, artisan labor, or market sounds during periods when nearby trades and gates are shuttered.
+  * **Never Write a Day's Name in Prose.** "It is Hallowday" and "Marketday, but the stalls are shut" announce the calendar instead of showing it. Write what the day does to the place, and do not announce that a date has changed.
+  * **Repeating Dialogue Is Described, Not Quoted.** An NPC's lines are spoken once, on the first meeting. A return visit says what they are doing or what they would say ("Marlow nods you toward the counter"), because the same quoted sentence on every visit reads as a loop.
+  * **Time references.** Use time-specific language only when the scene establishes the hour or day. Otherwise keep the wording neutral.
+  * **Avoid repeating a single gesture.** A teamster dropping a crate on every visit looks scripted. Describe continuous work or rotate short incidents as described in Quest Design §5.
+  * **The Timelessness Litmus Test:** Before calling any repeatable choice or downtime beat complete, verify:
+    1. *If the player completes every major quest in the region and returns to this cot or counter on Day 100, is any sentence in this beat false, contradictory, or awkward?*
+    2. *Does this text rely on someone still being trapped, missing, or waiting downriver?*
+    3. *Does this text claim an environmental condition or sound that contradicts the current time period or weather?*
+    4. *Does this beat depict an individual NPC performing a specific one-off micro-action or gesture that will look like a broken animatronic loop on subsequent visits?*
+
+### Weather, light and street life
+
+Follow the four layers in Quest Design §5. See Gameplay Mechanics §13 for weather conditions and ground state.
+
 * **No people in the sky layer.** Rain, fog and wind sentences describe water, light, sound and smell. Vendors, ferrymen, laundry and crowds belong to the street layer, where they can be removed when the weather clears the street.
-* **The sky layer ends with the ground's memory of the weather, not only today's.** Rain outlives the rain: read `ground_state` (`"dry"`, `"wet"`, `"sodden"`) at the foot of the sky layer for the residue — wet stone, standing runoff, slick paving, mud, high water — so a district does not turn dry the moment the sky does. Gate it so it shows only when it is not currently wet: `*if ((ground_state = "sodden") and (not(weather_wet)))`, then `*elseif ((ground_state = "wet") and (not(weather_wet)))`. It is sky-layer prose, so it carries no people (bullet above), and every file with a sky chain needs one. The streaks behind the state (`rain_streak`, `dry_streak`) and the three-step scale live in `Resources & Quest/QUEST_DESIGN_RULES.md` §12; `tools/lint_weather_names.js` flags a sky chain that has no memory block.
+* **Show what the rain left behind.** Close the sky passage with wet stone, runoff, slick paving, mud or high water when the rain stops and the ground is still wet.
 * **Match the light to the hour.** No "daylight", "sun" or "the whole district lies bright" at Night or Pre-Dawn, and no sun under Overcast or Fog.
 * **When weather empties the street, say so, and let the calendar show as absence.** A storm on a market day is "the stalls are lashed shut", not a crowd. Never describe a full market, a packed plaza or laborers crowding the lanes in severe weather.
 * **Never assert weather in a calendar or activity line.** A rest-day paragraph must not say "grey light", and a market-day line must not hedge ("if it has rained this morning"). Weather lives in the sky layer only.
 * **Don't print the weather variable mid-sentence.** `${weather}` prints a capitalized type name ("the Storm"); write "the weather" or branch on a flag.
 * **Sheltered and indoor places skip the sky layer** and get at most one muffled weather line (rain on the roof, fog against the porthole glass).
 
-## 11. Page Titles Name Places, Once per Page
+## 9. Exposition & Choice Wording
 
-The `[b]◈ …[/b]` line is a place name, never a scene name.
-
-* **A title names where the player stands:** `◈ PALMCOTE`, `◈ THE GREEN BRANCH`, `◈ YOUR ROOM: THE GREEN BRANCH`, `◈ THE PRESSING HOUSE`. It never names the event or the mood: not `◈ THE CHASE ON THE TERRACES`, `◈ BLOOD ON THE LANE`, `◈ RECKONING AT THE GATHERING HALL` or `◈ DIRTY SILVER`.
-* **One title per page, at most.** A quest beat that starts on a page that already has a title, such as a hook firing from a hub after `◈ PALMCOTE`, prints no title of its own. Its prose follows straight on.
-* **A title prints on arrival only.** Print it when the player moves somewhere new. Follow-up pages in the same place carry none. That covers a choice's result, the page after a fight, a flight or an aftermath, and a page break that stays put.
-* **One arrival, one title.** When a page moves the player and then goes on in the new place, such as walking into the inn and up to the room, it gets one title, for the place they arrive at first.
-
-Example: a hub return at dusk that springs a quest.
-
-```
-◈ PALMCOTE
-You step back out onto the slope as the evening settles over the tree rows.
-
-Near the roofed stone well at the bend in the lane, a hound bays sharply up on the dark terraces.
-```
-
-## 12. Choice Buttons Fit on One Line
-
-A button is measured as the player sees it: tags removed, each `@{...}` counted at its longest option, and the time tag and stat hint included. The designer's ruling (2026-11-25): **109 characters fits on one line, 110 wraps.**
-
-* **Aim for 100, never pass 109.** Over 109 the button breaks onto a second line on the game screen; that is a bug to fix. Between 101 and 109 is allowed but worth trimming.
-* **The hints count.** ` [~15 min]` and a stat hint such as ` [Perception / Sleight of Hand DC 12]` take about 50 characters together, so a button carrying both has about 55 left for its words. Write the action short ("Check the plugs and the floor around the racks.") and let the hint carry the rest.
+* **Trust the player.** Once a trait/feature/mechanic is established, later uses shouldn't re-explain it — show the action and trust the player. Reserve explicit explanation for: first establishment, a moment it fails or meets friction, or a beat that specifically changes what the player learns.
 * **Cut, don't abbreviate.** Drop the second clause, the adjective, or a detail the page already showed. Never shorten a word to "w/" or similar.
-* **Check it:** `node tools/lint_choice_length.js <file>` (it runs in `tools/lint_all.js`). `WRAPS` lines must be fixed; `long` lines are advisory.
+* **A page-break button** names what the player does next. Start with a verb and end with "…": `Approach the hawthorn hedge…`, `Walk back to Durnell Yard…`. Never a bare `Continue…` or `Back…`.
+* **Place titles.** Name where the player stands. Save the event and mood for the scene itself. See Quest Design §3 for pacing and button length, and Gameplay Mechanics §9 for title placement.
 
-## 13. Page Breaks: Use One for a Move, Never for an Exit
-
-A `*page_break` makes the player click once to read on. That click has to buy something. The designer's ruling (2026-12-05, tightened 2026-12-22):
-
-**Break when:**
-
-* **Time or place jumps.** The walk out to the hedge, a night passing, the road to the next town. The new page opens where the player has arrived, under its place title (section 11).
-* **A fight or a dice check is next.** Let the build-up finish on its own page, then the button opens the fight or the roll: `*page_break Defend yourself…`.
-* **The game needs it.** Two clock advances on one page, a coin, item or flag change before a shared label, or an enemy's extra attack each need a break between them (GAMEPLAY_MECHANICS_RULES.md, Refresh/Replay Safety).
-
-**Give two or three choices instead of a break when the scene stays where it is:**
-
-* **A reveal needs its own beat,** or **the page runs long** (about 250 to 300 words, or more than four paragraphs). End the page on the line that lands, or where the scene pauses, and let the player react: `"You knew he didn't understand it."`, `"What if I pull your stakes out?"`, `Look at Wenna.`
-* **Each choice has its own short result,** then they all lead on to the same page. They need no roll and no reward. Anything the player must know goes before the choices or after they rejoin, never in just one of them.
-* **A plain move gets one button.** Never offer three ways to say "go back to the village".
-
-**Don't break for:**
-
-* **An exit, a dismissal or a shut place.** Write the line, a blank line, then the `*goto`, so the hub or menu appears under it on the same page.
-* **An NPC's answer.** The talk menu follows it on the same page.
-* **A short result.** A sentence or two of outcome sits above the next choices.
-* **Two breaks with nothing between them.** Merge the pages, or give the player a real choice at the second.
-
-**The button** names what the player does next. Start with a verb and end with "…": `Approach the hawthorn hedge…`, `Walk back to Durnell Yard…`. Never a bare `Continue…` or `Back…`.
-
-**Check it:** `node tools/lint_page_break.js <file>` (it runs in `tools/lint_all.js`). It warns about a break that ends a page of under 40 words when the next page is not a new place, a fight or a roll, and about a `Continue…` or `Back…` button. The warnings are advisory, and it can't see a long page that breaks without moving: check those by eye. A break that should stay carries `*comment page-break: ok <why>` on the line above it.
-
-## 14. Profanity & Oaths: Tiers and When to Use Them
+## 10. Profanity & Oaths
 
 The world swears in its own words. Real profanity (*fuck, shit, piss, bitch, arse, dick, cunt, bastard, whoreson, bugger, bloody*) is allowed and sits beside the invented oaths below, in the register of a hard fantasy drama. Invented oaths do most of the everyday work. Real words are saved for tension, brutality and anger. This section names no gods, regions or factions. Use only the generic "the gods" unless the designer supplies names.
 
@@ -251,6 +213,6 @@ The world swears in its own words. Real profanity (*fuck, shit, piss, bitch, ars
 2. **Match the moment.** Escalate with the scene: mild when startled, medium when angry, hard only at a peak. A curse at a quiet moment reads as a character tic, so avoid it.
 3. **One strong curse per beat.** Do not stack tiers in one line.
 4. **Invented words first.** Reach for a world curse before a real one. Real profanity is a deliberate choice, not a default.
-5. **No tics.** Rotate phrases. No NPC gets a catchphrase oath unless it is part of their introduction (see section 7), and then it appears at most once per scene. Do not repeat the same curse on one page.
-6. **Blasphemy has a cost.** Do not give a player's character a blasphemy option without a consequence.
+5. **No tics.** Rotate phrases. No NPC gets a catchphrase oath unless it is part of their introduction (see section 6), and then it appears at most once per scene. Do not repeat the same curse on one page.
+6. **Blasphemy has a cost.** Show the reaction called for by Quest Design §3.
 7. **Don't explain the curses.** Players learn them by context. No glossary lines or "he swore, using the old oath."
