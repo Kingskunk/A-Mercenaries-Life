@@ -9,8 +9,9 @@
  */
 (function (root) {
   "use strict";
-  var KIND = { trees: "forest", hills: "hills", mountains: "range", water: "water" };   // a folder of any other name is drawn as "area"
-  var ORDER = ["water", "area", "marsh", "hills", "range", "forest"];
+  var KIND = { trees: "forest", forest: "forest", grass: "grass", marsh: "marsh", swamp: "swamp", moor: "moor", downs: "downs", farmland: "farmland", rocks: "rocks", hills: "hills", mountains: "range", water: "water" };   // a folder of any other name is drawn as "area"
+  var ORDER = ["water", "area", "grass", "marsh", "downs", "farmland", "moor", "hills", "range", "rocks", "swamp", "forest"];
+  var FLAT = { grass: 1, marsh: 1, moor: 1 };   // lies on the ground, so a river runs on through it
   function kindOf(s) { return KIND[String(s).split("/")[0].toLowerCase()] || "area"; }
   function canvas(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 
@@ -63,7 +64,7 @@
   function bodies(g, view, stamps, sprites) {
     var W = g.canvas.width, H = g.canvas.height, k = view.k; g.save();
     stamps.forEach(function (t) {
-      var q = sprites[t.s]; if (!q) return; var b = bounds(t, q.ratio); if (b[2] * k + view.x < 0 || b[0] * k + view.x > W || b[3] * k + view.y < 0 || b[1] * k + view.y > H) return;
+      var q = sprites[t.s]; if (!q || FLAT[kindOf(t.s)]) return; var b = bounds(t, q.ratio); if (b[2] * k + view.x < 0 || b[0] * k + view.x > W || b[3] * k + view.y < 0 || b[1] * k + view.y > H) return;
       var h = t.h * k, w = h * q.ratio * (t.q || 1), pic = q.at(h * Math.max(1, t.q || 1)).body; if (!pic) return;
       var a = (t.r || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), m = t.f ? -1 : 1; g.setTransform(c * m, s * m, -s, c, t.x * k + view.x, t.y * k + view.y); g.drawImage(pic, -w / 2, -h, w, h);
     });

@@ -92,10 +92,11 @@
   #result:empty + h3 { margin-top: 0; }
   .stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .stamp { margin: 0; text-align: center; font-size: 11px; color: var(--dim); min-width: 0; }
-  .stamp img { width: 100%; height: 58px; object-fit: contain; background: #ddcdab; border: 1px solid var(--line); border-radius: 4px; padding: 4px; display: block; }
+  .stamp .pic { background: #ddcdab; border: 1px solid var(--line); border-radius: 4px; padding: 4px; display: block; isolation: isolate; }
+  .stamp img { width: 100%; height: 48px; object-fit: contain; display: block; mix-blend-mode: multiply; }   /* a stamp's white is paper */
   .stamp { cursor: pointer; }
-  .stamp:hover img { border-color: var(--brass); }
-  .stamp.on img { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); }
+  .stamp:hover .pic { border-color: var(--brass); }
+  .stamp.on .pic { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); }
   .stamp.on { color: var(--brass); }
   .check { display: flex; gap: 7px; align-items: center; margin: 4px 0; }
   input[type=range] { width: 100%; accent-color: var(--brass); margin: 0; }
@@ -219,7 +220,7 @@
   }
 
   // ---- worldmap.svg into layers: the same reading tools/gen_overworld_art.js gives it (Title is the kind, "Width: n" in the Description, hidden layers are drawn all the same)
-  var KINDS = ["forest", "range", "hills", "marsh", "water", "coast", "river", "border", "area"];
+  var KINDS = ["forest", "range", "hills", "grass", "marsh", "swamp", "downs", "farmland", "moor", "rocks", "water", "coast", "river", "border", "area"];
   function matrixOf(el) { var c = el.transform && el.transform.baseVal.consolidate(); return c ? new DOMMatrix([c.matrix.a, c.matrix.b, c.matrix.c, c.matrix.d, c.matrix.e, c.matrix.f]) : new DOMMatrix(); }
   function own(el, tag) { var c = Array.prototype.filter.call(el.children, function (x) { return x.localName === tag; })[0]; return c ? c.textContent.trim() : ""; }
   // The ends of each open line in an SVG path, each as [the end, a spot "back" along the line from it]. A jump between two spots close together along the path is where one line stops and the next starts.
@@ -819,6 +820,9 @@
     if (ink.range <= 0.2 * U) out.push(ink.range <= 0.06 * U ? ["stop", "On the mountain drawing"] : [n.kind === "cave" ? "" : "warn", "Among the mountains"]);
     if (ink.forest <= 0.35 * U) out.push(["", "In the forest"]);
     if (ink.hills <= 0.12 * U) out.push(["", "Among the hills"]);
+    if (ink.marsh <= 0.2 * U) out.push(["", "In the marsh"]);
+    if (ink.swamp <= 0.25 * U) out.push(["", "In the swamp"]);
+    [["moor", "On the moor"], ["downs", "On the downs"], ["farmland", "In farmland"], ["rocks", "On rocky ground"]].forEach(function (k) { if (ink[k[0]] <= 0.2 * U) out.push(["", k[1]]); });
     if (atSea(x, y)) out.unshift(["stop", "At sea, past the coastline"]);
     return out;
   }
@@ -1077,8 +1081,10 @@
 
   // ---- stamping
   // a stamp's height in SVG units at 100%, matched by eye to the art already on the map; one of a new group is sized like a hill
-  var HEIGHT = { forest: 17, hills: 22, range: 75, water: 20, area: 22 };
-  function baseSize(s) { var q = sprites[s]; return StampDraw.kindOf(s) === "water" && q && q.ratio < 3 ? 200 : HEIGHT[StampDraw.kindOf(s)] || 22; }   // a square of sea is a patch of waves, not one wave
+  var HEIGHT = { forest: 17, hills: 22, range: 75, water: 20, area: 22, grass: 11, marsh: 15, swamp: 20, moor: 13, downs: 17, farmland: 18, rocks: 14 };
+  var OWN = { "grass/Grass 2": 14, "grass/Grass 4": 8, "marsh/Marsh 1": 17, "marsh/Marsh 2": 19, "marsh/Marsh 3": 12, "swamp/Swamp 1": 25, "swamp/Swamp 2": 24, "swamp/Swamp 3": 15, "swamp/Swamp 4": 16, "forest/Forest 1": 27, "forest/Forest 2": 26, "forest/Forest 3": 27, "forest/Forest 4": 33, "moor/Moor 2": 16, "moor/Moor 3": 25, "moor/Moor 4": 20, "downs/Downs 1": 14, "downs/Downs 4": 20, "farmland/Farm 3": 28, "farmland/Farm 4": 21, "rocks/Rocks 2": 18, "rocks/Rocks 4": 17 };   // one whose picture is not the usual height of its group
+  var SPREAD = { grass: 1.7, marsh: 1.2, forest: 0.5, moor: 1.2, downs: 0.8, farmland: 1.15 };   // how far apart a group scatters at Gap 100%: grass thin, clumps of forest close enough to join into one wood
+  function baseSize(s) { var q = sprites[s]; return StampDraw.kindOf(s) === "water" && q && q.ratio < 3 ? 200 : OWN[s] || HEIGHT[StampDraw.kindOf(s)] || 22; }   // a square of sea is a patch of waves, not one wave
   function sizeOf(s) { return baseSize(s) * brush.size / 100; }
   function stampOf(k) { return k && k.charAt(0) === "*" ? D.stamps[Number(k.slice(1))] || null : null; }
   function widthOf(t) { return t.h * (t.q || 1) * (sprites[t.s] ? sprites[t.s].ratio : 1); }
@@ -1112,8 +1118,8 @@
   }
   // rows may stand closer together than neighbours in a row, as trees and peaks drawn on a map do
   function apart(t, list) {
-    var g = brush.gap / 100, w = widthOf(t);
-    return list.every(function (o) { var ow = widthOf(o); return Math.hypot((o.x - t.x) / ((w + ow) / 2), (o.y - t.y) / ((t.h + o.h) / 2 * 0.6)) >= g; });
+    var group = t.s.split("/")[0], w = widthOf(t);
+    return list.every(function (o) { var ow = widthOf(o), g = brush.gap / 100 * (o.s.split("/")[0] === group && SPREAD[group] || 1); return Math.hypot((o.x - t.x) / ((w + ow) / 2), (o.y - t.y) / ((t.h + o.h) / 2 * 0.6)) >= g; });
   }
   function clear(t) {
     var U = D.unit, b = boxOf(t), wet = atSea(t.x, t.y) || inLake(t.x, t.y);
@@ -1216,7 +1222,7 @@
       if (was && was !== "+" && groups.some(function (g) { return g.group === was; })) $("grp").value = was;
       $("stamps").innerHTML = groups.map(function (g) {
         return "<h4>" + esc(g.group) + '</h4><div class="stamps">' + g.stamps.map(function (s) {
-          return '<figure class="stamp" data-s="' + esc(g.group + "/" + s) + '" title="' + esc(s) + '"><img alt="' + esc(s) + '" draggable="false" src="/overworld/stamp?group=' + encodeURIComponent(g.group) + "&amp;name=" + encodeURIComponent(s) + '"><figcaption>' + esc(s) + "</figcaption></figure>";
+          return '<figure class="stamp" data-s="' + esc(g.group + "/" + s) + '" title="' + esc(s) + '"><span class="pic"><img alt="' + esc(s) + '" draggable="false" src="/overworld/stamp?group=' + encodeURIComponent(g.group) + "&amp;name=" + encodeURIComponent(s) + '"></span><figcaption>' + esc(s) + "</figcaption></figure>";
         }).join("") + "</div>";
       }).join("");
       var all = []; groups.forEach(function (g) { g.stamps.forEach(function (s) { all.push(g.group + "/" + s); }); });
