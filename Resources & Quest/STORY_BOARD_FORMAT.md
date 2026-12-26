@@ -60,6 +60,10 @@ Three kinds of card catch the mistakes that are hardest to see page by page:
 - **Who knows what.** One card, with one line per name or fact the story uses after the opening: where the player learns it (a page or flag) and which pages use it. For example: "Kestner's first name: Odalie (`ba_fm_kestner_named`). Used: barn." A page that uses a name on a route with no source is a leak.
 - **Stage card.** One per set-piece room: its exits, who stands where, the props in view, how each person carries their weapon, and the head count. Every page in that room uses these.
 - **Incoming routes.** A card reached by more than one thread lists, in its text, the routes into it and what differs on each (where the player is standing, what was already said, who is still there). Each difference becomes a gated line in the draft.
+- **Fight & battlefield spec.** Every fight card (or a dedicated `Fight slots` card) must spell out the full combat setup so nothing is left to guesswork at build time:
+  - Every enemy and ally slot: library type (`swordsman`, `guard`, etc.), exact HP and AC overrides (kept at believable RAW-scale numbers—never HP sponges—balancing headcount against ally count instead), weapon/abilities, morale or wave arrival round, and special flags (`combat_leader_slot`, `combat_nonlethal_slot`, `combat_player_can_die`, `combat_no_flee`, `combat_open_sky`).
+  - Exact starting lane positions (`pos 0–6`, with the player at `pos 3`, melee allies at `pos 3`, ranged allies at `pos 1` or explicit `start_band`, and enemies at `3 + range` for each approach).
+  - Exact fixed terrain layout (`combat_terrain_layout "fixed"`): every terrain slot's position, type (`cover`, `high_ground`, `difficult_terrain`, `chokepoint`, `fire`), and capacity, plus any per-approach changes.
 
 Also list on a card everyone held, sent away or left behind, and say in each ending card what became of them.
 

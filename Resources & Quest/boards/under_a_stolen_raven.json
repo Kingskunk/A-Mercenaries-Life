@@ -62,7 +62,7 @@
       "title": "03   The contract office · Vane lays it out",
       "status": "planned",
       "full": true,
-      "text": "The wagon master’s report and a muster roll on the desk. Vane says what happened: a file of twelve guarding a Scales wagon train, their sergeant **Dunstan Penrose** turned on it at Limestone Cut, two drivers dead, the strongbox and the horses gone, up into the Splitjaw Ravines through Whitefold. They still wear the raven. Vane describes Penrose from the roll: a big man, shaved head, grey beard, an old burn on his left forearm.\n- His sources: the wagon master, and Ros’s squad, who found the burned wagon.\n- Why the player: most of the company is garrisoning the city, Penrose drilled half the yard (sending an all-Carrion squad risks hesitation or a tip-off), the player’s Insignia gives legal cover in Scales land, and Ros’s four need an off-roster fixer to crack the camp.\n- Chain of command: the player calls the tactical approaches; Ros has orders to back their lead while keeping company authority over her squad, prisoners, and the strongbox.\n- He wants Penrose brought to the compound, the rest to surrender to Ros or die, the strongbox back. **15 silver marks.**\n- Ros and three soldiers will wait at the White Ram in Whitefold.\n- One line from the player’s old squad leader (`squad`) if they pass in the yard.",
+      "text": "The wagon master’s report and a muster roll on the desk. Vane says what happened: a double file of eighteen guarding a Scales wagon train, their sergeant **Dunstan Penrose** turned on it at Limestone Cut, two drivers dead, the strongbox and the horses gone, up into the Splitjaw Ravines through Whitefold. They still wear the raven. Vane describes Penrose from the roll: a big man, shaved head, grey beard, an old burn on his left forearm.\n- His sources: the wagon master, and Ros’s squad, who found the burned wagon.\n- Why the player: over three quarters of the company is reinforcing the city, marching a column into the hills would alert the Scales and the public, and Penrose trained half the yard—one hired hand with an Insignia backed by Ros and three goes unnoticed and owes Penrose nothing.\n- Chain of command: the player calls the tactical approaches; Ros has orders to back their lead while keeping company authority over her squad, prisoners, and the strongbox.\n- He wants Penrose brought to the compound, the rest to surrender to Ros or die, the strongbox back. **15 silver marks.**\n- Ros and three soldiers will wait at the White Ram in Whitefold.\n- One line from the player’s old squad leader (`squad`) if they pass in the yard.",
       "links": [
         {
           "type": "scene",
@@ -162,7 +162,7 @@
       "title": "04   The White Ram · Ros and three soldiers",
       "status": "planned",
       "full": true,
-      "text": "A button on Whitefold’s White Ram page while `sr_stage` is 1. Ros and three soldiers out of raven colors at a corner table. She says the shepherds told her the deserters come down for sheep at dusk, and that the camp up the ravines is the palisade the player’s own file burned on the march out.\n- Sets `sr_stage` 2.\n- From here the quest is a contained loop until it ends.\n- **Incoming routes:** any hour, any road. Before Dusk: “We wait for them,” and time passes to Dusk. At Dusk: it starts now. After Dusk: Ros says tomorrow, and time passes to the next Dusk.",
+      "text": "A button on Whitefold’s White Ram page while `sr_stage` is 1. Ros and three soldiers out of raven colors at a corner table. She says the shepherds told her the deserters come down for sheep at dusk, and that the camp up the ravines is the palisade the player’s own file burned on the march out.\n- **Incoming routes:** any hour, any road. Pre-Dawn through Afternoon (04:00–17:59): sets `sr_stage` 2, “We wait for them,” and time passes to 18:00 (Dusk). Dusk (18:00–20:59): sets `sr_stage` 2 and starts immediately, no wait. Night (21:00–03:59): Ros says they already came and went tonight (“Too late for them tonight. Grab a room and come find me here before dusk tomorrow.”) and returns the player to the White Ram hub with `sr_stage` still 1 so they can sleep, eat, and prep on their own clock.\n- Once committed (day or Dusk), the quest is a contained loop until it ends.",
       "links": [
         {
           "type": "scene",
@@ -213,10 +213,10 @@
       "x": 710,
       "y": 1772,
       "w": 400,
-      "title": "05   The outer pasture · three in raven colors",
+      "title": "05   The outer pasture · four in raven colors",
       "status": "planned",
       "full": true,
-      "text": "Dusk. Three soldiers in raven colors come over the fold wall for sheep: a thickset man with a shield, a lanky one with a spear, and a red-haired boy with a crossbow he can’t hold steady. **Choose how to meet them.**\n- **Incoming routes:** from the White Ram only. Light: Dusk; on a Storm, the same in rain (no change to the fight).",
+      "text": "Dusk. Four soldiers in raven colors come over the fold wall for sheep: a thickset man with a shield, a broad axeman beside him, a lanky one with a spear, and a red-haired boy with a crossbow he can’t hold steady. **Choose how to meet them.**\n- **Incoming routes:** from the White Ram only. Light: Dusk; on a Storm, the same in rain (no change to the fight).",
       "links": [
         {
           "type": "scene",
@@ -282,7 +282,7 @@
       "title": "05C   Go straight at them",
       "status": "planned",
       "full": true,
-      "text": "No roll. A normal start, the three at Close range.",
+      "text": "No roll. A normal start, the frontline at Close range (`pos 4`) and Ned at Mid (`pos 5`).",
       "links": [
         {
           "type": "scene",
@@ -304,7 +304,7 @@
       "title": "Fight 1 · the pasture",
       "status": "planned",
       "full": true,
-      "text": "Enemies: `swordsman` (the shield man, hard core), `spearman` (waverer), `archer` (the boy, waverer; `combat_nonlethal_slot` on him so he yields). Allies: Ros and three soldiers (`guard`, `guard`, `archer`, `guard`). `combat_no_flee`.\n- The player can’t die here (`combat_player_can_die` false). If the player drops, Ros’s soldiers finish it, and one soldier is hurt and goes back to the White Ram: one ally fewer for the rest of the quest (`sr_ros_down` +1).\n- **Always ends** with the boy alive and yielding.",
+      "text": "5 vs. 4 · `combat_no_flee` true, `combat_player_can_die` false, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n- **Enemies (53 HP):** thickset `swordsman` (hard core, 16 HP, AC 14, `feint`, `pos 4`), broad `axeman` (hard core, 15 HP, AC 13, `bleeding_cut`, `pos 4`), lanky `spearman` (waverer, low morale, 12 HP, AC 13, `pinning_thrust`, `pos 4`), Ned `archer` (waverer, low morale, 10 HP, AC 12, `hobbling_shot`, `combat_nonlethal_slot`, `pos 5`).\n- **Allies (52 HP):** Ros (`guard`, 16 HP, AC 15, `pos 3`), bald (`guard`, 13 HP, AC 15, `pos 3`), wiry (`guard`, 13 HP, AC 14, `pos 3`), young (`archer`, 10 HP, AC 13, `pos 1`).\n- **Fixed terrain:** `pos 4` dry-stone fold wall (`cover`, cap 2); `pos 5` upper fold gate (`cover`, cap 1).\n- If the player drops, Ros’s squad finishes it and one soldier goes back down hurt (`sr_ros_down` +1). **Always ends** with Ned alive and yielding.",
       "color": "#e0533d",
       "links": [
         {
@@ -327,7 +327,7 @@
       "title": "06   The boy yields · Ned Tarrant",
       "status": "planned",
       "full": true,
-      "text": "On his knees in the sheep dung, the crossbow thrown away. He gives his name, **Ned Tarrant**, and tells what he knows, each in its own line, no choice: Penrose had five with him from the start and six who went along, the six would come down if someone gave them a reason, and there is a high goat track above the gully that the lookouts don’t watch. Ros ties his wrists and he comes with them.\n- Sets `met_ned_tarrant`, `sr_knows_split`, `sr_knows_track`.\n- The two others: dead, or yielded and tied in the White Ram’s stable for Ros’s people to collect.",
+      "text": "On his knees in the sheep dung, the crossbow thrown away. He gives his name, **Ned Tarrant**, and tells what he knows, each in its own line, no choice: Penrose had eleven with him from the start and six who went along (four left up there now), the waverers would come down if someone gave them a reason, three hold the gully rim, and there is a high goat track above the gully that the lookouts don’t watch. Ros ties his wrists and he comes with them.\n- Sets `met_ned_tarrant`, `sr_knows_split`, `sr_knows_track`.\n- The three others: the two hard core dead, the lanky spearman dead or yielded and tied in the White Ram’s stable for Ros’s people to collect.",
       "links": [
         {
           "type": "scene",
@@ -383,10 +383,10 @@
       "x": 710,
       "y": 3540,
       "w": 400,
-      "title": "08   The gully rim · two shooters above the path",
+      "title": "08   The gully rim · three on the rim above the path",
       "status": "planned",
       "full": true,
-      "text": "An arrow cracks off the shale a yard ahead. Two figures in raven colors on the rim above: one with a bow, one with a sling. **Choose how to get at them.**",
+      "text": "An arrow cracks off the shale a yard ahead. Three figures in raven colors hold the rim above: a bowman, a slinger, and a spearman braced where the slope meets the lip. **Choose how to get at them.**",
       "links": [
         {
           "type": "scene",
@@ -408,7 +408,7 @@
       "title": "08A   Charge straight up the gully slope",
       "status": "planned",
       "full": true,
-      "text": "No roll. You charge straight up the loose slope in plain sight as the shooters draw again. The fight starts with the two shooters at Long range and the player’s side in the open.",
+      "text": "No roll. You charge straight up the loose slope in plain sight as the shooters draw again. The fight starts with the shooters at Long range (`pos 6`), the spearman at Mid (`pos 5`), and the player’s side in the open.",
       "links": [
         {
           "type": "scene",
@@ -489,7 +489,7 @@
       "title": "Fight 2 · the rim",
       "status": "planned",
       "full": true,
-      "text": "Enemies: `archer` (hard core), `slinger` (waverer). Allies: Ros and her soldiers still standing. `combat_no_flee`. As in Fight 1, if the player drops, Ros’s people finish it and one soldier goes back down hurt (`sr_ros_down` +1).",
+      "text": "5 vs. 3 · `combat_no_flee` true, `combat_player_can_die` false, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n- **Enemies (41 HP):** bowman `archer` (hard core, 14 HP, AC 13, `hobbling_shot`, `pos 6`; `pos 4` on goat track, `pos 5` on cover), `slinger` (waverer, 11 HP, AC 12, `blinding_stone`, `pos 6`; `pos 4` on goat track, `pos 5` on cover), lip `spearman` (hard core, 16 HP, AC 14, `pinning_thrust`, `pos 5`; `pos 4` on goat track).\n- **Allies:** Ros and her soldiers still standing (`pos 3` melee, `pos 1` archer).\n- **Fixed terrain:** `pos 4` loose shale (`difficult_terrain`, cap 3; skipped on goat track); `pos 5` boulders & thorn (`cover`, cap 2); `pos 6` gully rim (`high_ground`, cap 2).\n- As in Fight 1, if the player drops, Ros’s people finish it and one soldier goes back down hurt (`sr_ros_down` +1).",
       "color": "#e0533d",
       "links": [
         {
@@ -534,7 +534,7 @@
       "title": "Optional · call them out · CHA Persuasion DC 13",
       "status": "planned",
       "full": true,
-      "text": "Ned shouts up to the three waverers inside by name, and the player backs him up: put down your arms and walk out, and you get a hearing from Vane. Once only, before an approach.\n- Success: three men walk out of the gate with their hands up and sit on the shale under Ros’s archer (`sr_called_out`). Fight 3 is the hard core’s one man alone, with Penrose watching.\n- Failure: nobody comes, the gate stays shut, and nothing else changes.",
+      "text": "Ned shouts up to the three waverers inside by name, and the player backs him up: put down your arms and walk out, and you get a hearing from Vane. Once only, before an approach.\n- Success: three waverers walk out of the gate with their hands up and sit on the shale (`sr_called_out`). Fight 3 drops from 6 enemies to the 3 hard-core gate defenders.\n- Failure: nobody comes, the gate stays shut, and nothing else changes.",
       "links": [
         {
           "type": "scene",
@@ -652,7 +652,7 @@
       "title": "Fight 3 · the camp",
       "status": "planned",
       "full": true,
-      "text": "Enemies: `hookman` (hard core), plus `swordsman`, `spearman`, `axeman` (the three waverers) unless `sr_called_out`. The waverers have low morale and run or yield when the hookman falls. Allies: Ros and the soldiers still standing. `combat_no_flee` true, `combat_player_can_die` true.\n- Won: on to Penrose.\n- Player drops: combat death / game over.",
+      "text": "5 vs. 6 (or 5 vs. 3 if `sr_called_out`) · `combat_no_flee` true, `combat_player_can_die` true, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n- **Hard core at start (47 HP, steady morale):** `hookman` (17 HP, AC 14, `hook_and_pull`, `pos 4`), `swordsman` (16 HP, AC 14, `feint`, `pos 4`), `archer` (14 HP, AC 13, `hobbling_shot`, `pos 5`).\n- **Waverers (36 HP, arrive Round 2 at `pos 5` unless `sr_called_out`, low morale):** `swordsman` (12 HP, AC 13), `spearman` (12 HP, AC 13), `axeman` (12 HP, AC 13).\n- **Allies:** Ros and soldiers still standing (`pos 3` melee, `pos 1` archer; on 10B Wall fail player starts Engaged `pos 3` with defenders and allies enter Round 2 via `combat_ally_wave`).\n- **Fixed terrain:** 10A Gate `pos 4` lashed gate (`chokepoint`, cap 2); 10C Fire `pos 4` burning palisade (`fire`, cap 2; enemies arrive Burning); 10B Wall pass gate open & defenders off guard; all approaches `pos 5` lean-to (`cover`, cap 2), `pos 6` cook fire (`fire`, cap 1).\n- Won: on to Penrose. Player drops: combat death / game over.",
       "color": "#e0533d",
       "links": [
         {
@@ -675,7 +675,7 @@
       "title": "11   A big shaved-headed man with a sword · Penrose",
       "status": "planned",
       "full": true,
-      "text": "He steps out from behind the horse pen with the last two of the hard core, the raven still on his shoulder. He has seen the player in the column on the campaign, and says so. **Optional: let him speak** (one button, before the fight): thirty-one company dead buried, the Scales paid none of them what was promised, and the strongbox was the closest he was ever going to get to back pay. He doesn’t ask to be forgiven. Then the fight, whatever the player says.\n- Sets `met_dunstan_penrose` (Vane already named him, so he is known on every route).",
+      "text": "He steps out from behind the horse pen with his last four hard-core veterans, the raven still on his shoulder. He has seen the player in the column on the campaign, and says so. **Optional: let him speak** (one button, before the fight): thirty-one company dead buried, the Scales paid none of them what was promised, and the strongbox was the closest he was ever going to get to back pay. He doesn’t ask to be forgiven. Then the fight, whatever the player says.\n- Sets `met_dunstan_penrose` (Vane already named him, so he is known on every route).",
       "links": [
         {
           "type": "scene",
@@ -702,7 +702,7 @@
       "title": "Fight 4 · Penrose",
       "status": "planned",
       "full": true,
-      "text": "Enemies: Penrose (`swordsman`, HP 32, AC 15, `multiattack`, `feint`; `combat_leader_slot` 1 and `combat_nonlethal_slot` 1: he yields at 0 and the fight ends), `spearman`, `maceman`. Allies: Ros and the soldiers still standing. `combat_no_flee` true, `combat_player_can_die` true.\n- Won: Penrose yields, the last two throw down their weapons. Single resolution (`taken`).\n- Player drops: combat death / game over.",
+      "text": "5 vs. 5 · `combat_no_flee` true, `combat_player_can_die` true, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n- **Enemies (95 HP total; dropping Penrose’s 32 HP ends the fight):** Penrose (`swordsman`, 32 HP, AC 15, 1d8 slashing, `multiattack`, `feint`, `combat_leader_slot` 1 & `combat_nonlethal_slot` 1, `pos 4`), `spearman` (16 HP, AC 14, `pinning_thrust`, `pos 4`), `maceman` (17 HP, AC 14, `dazing_blow`, `pos 4`), `swordsman` (16 HP, AC 14, `feint`, `pos 4`), `archer` (14 HP, AC 13, `hobbling_shot`, `pos 5`).\n- **Allies:** Ros and soldiers still standing (`pos 3` melee, `pos 1` archer).\n- **Fixed terrain:** `pos 4` overturned cart & pen rails (`cover`, cap 2); `pos 5` horse pen & tarp (`cover`, cap 2); `pos 6` cook fire / smoldering logs (`fire`, cap 1).\n- Won: Penrose yields, the rest throw down their weapons. Single resolution (`taken`). Player drops: combat death / game over.",
       "color": "#e0533d",
       "links": [
         {
@@ -775,7 +775,7 @@
       "title": "Who knows what",
       "status": "planned",
       "full": true,
-      "text": "- **Ros Hay’s name:** she says it on the street (`met_ros_hay`). Used from page 02 on.\n- **Dunstan Penrose’s name, the robbery, the strongbox, the horses, the Splitjaw Ravines:** Vane, in the office. Every route passes the office. Used: everywhere after 03.\n- **The White Ram:** Vane names it. Used: 04.\n- **Dusk and the sheep:** Ros, at the White Ram, from the shepherds. Used: 05.\n- **The palisade is the one the player’s file burned:** Lyra told every player at intake (`company_intake.txt` ready_camp), and Ros says it again at 09. No route lacks it.\n- **Ned Tarrant’s name, the five and the six, the high goat track:** Ned, at 06 (`met_ned_tarrant`, `sr_knows_split`, `sr_knows_track`). Every route passes 06. Used: 08B, the call-out, 09.\n- **Penrose by sight:** the player marched in the same column; Vane described him in the office (shaved head, grey beard, the burn), so the player knows him on sight at 11 on every route.\n- **What Penrose says about the pay:** only if the player lets him speak (`sr_penrose_heard`). Nothing after uses it.",
+      "text": "- **Ros Hay’s name:** she says it on the street (`met_ros_hay`). Used from page 02 on.\n- **Dunstan Penrose’s name, the robbery, the strongbox, the horses, the Splitjaw Ravines:** Vane, in the office. Every route passes the office. Used: everywhere after 03.\n- **The White Ram:** Vane names it. Used: 04.\n- **Dusk and the sheep:** Ros, at the White Ram, from the shepherds. Used: 05.\n- **The palisade is the one the player’s file burned:** Lyra told every player at intake (`company_intake.txt` ready_camp), and Ros says it again at 09. No route lacks it.\n- **Ned Tarrant’s name, the eleven and the six, the high goat track:** Ned, at 06 (`met_ned_tarrant`, `sr_knows_split`, `sr_knows_track`). Every route passes 06. Used: 08B, the call-out, 09.\n- **Penrose by sight:** the player marched in the same column; Vane described him in the office (shaved head, grey beard, the burn), so the player knows him on sight at 11 on every route.\n- **What Penrose says about the pay:** only if the player lets him speak (`sr_penrose_heard`). Nothing after uses it.",
       "color": "#6fb3d2"
     },
     {
@@ -786,7 +786,7 @@
       "title": "Stage · the outer pasture",
       "status": "planned",
       "full": true,
-      "text": "Dry-stone fold walls, a gate onto the goat path, about forty sheep in the near fold, the White Ram’s lights below. **Exits:** the goat path up, the lane down to the common. **Who:** the three deserters come over the wall from the goat path side; Ros and three soldiers in the folds or behind the player. The shield man has a sword out and shield up, the spearman holds his spear in both hands, the boy has a loaded crossbow. **Head count:** 3 enemies, 4 allies.",
+      "text": "Dry-stone fold walls, a gate onto the goat path, about forty sheep in the near fold, the White Ram’s lights below. **Exits:** the goat path up, the lane down to the common. **Who:** four deserters come over the wall from the goat path side; Ros and three soldiers in the folds or behind the player. The shield man has a sword out and shield up, a broad axeman beside him, the spearman holds his spear in both hands, the boy has a loaded crossbow. **Head count:** 4 enemies, 4 allies.",
       "color": "#6fb3d2"
     },
     {
@@ -797,7 +797,7 @@
       "title": "Stage · the gully rim",
       "status": "planned",
       "full": true,
-      "text": "A shale path along the gully floor, the rim fifteen feet up on the left, thorn along its edge, Ned’s goat track higher still. **Exits:** back down, on up the gully. **Who:** the bowman on the rim, the slinger ten yards along it, both in raven colors. **Head count:** 2 enemies, the allies still standing, Ned tied at the back.",
+      "text": "A shale path along the gully floor, the rim fifteen feet up on the left, thorn along its edge, Ned’s goat track higher still. **Exits:** back down, on up the gully. **Who:** the bowman and slinger on the rim, a spearman braced by the boulders at the lip, all in raven colors. **Head count:** 3 enemies, the allies still standing, Ned tied at the back.",
       "color": "#6fb3d2"
     },
     {
@@ -808,7 +808,7 @@
       "title": "Stage · the palisade camp",
       "status": "planned",
       "full": true,
-      "text": "A palisade of sharpened logs across the gully head, one gate of lashed poles, inside: a cook fire, two lean-tos, the horse pen at the back against the rock, the strongbox under a tarp in the pen. **Exits:** the gate only (the back wall is the rock face the player can climb). **Who, before Fight 3:** a man with a hooked bill at the gate, three waverers by the fire unless called out, Penrose and two hard core by the horse pen. **Head count before Fight 3:** 7 (4 if the three were called out). **Before Fight 4:** 3.",
+      "text": "A palisade of sharpened logs across the gully head, one gate of lashed poles, inside: a cook fire, two lean-tos, the horse pen at the back against the rock, the strongbox under a tarp in the pen. **Exits:** the gate only (the back wall is the rock face the player can climb). **Who, before Fight 3:** three hard core at the gate and lean-to (hookman, swordsman, archer), three waverers by the fire unless called out, Penrose and four hard core by the horse pen. **Head count before Fight 3:** 11 (8 if the three were called out). **Before Fight 4:** 5.",
       "color": "#6fb3d2"
     },
     {
@@ -819,7 +819,7 @@
       "title": "Fight slots",
       "status": "planned",
       "full": true,
-      "text": "- **Fight 1:** `swordsman`, `spearman`, `archer` (Ned, nonlethal).\n- **Fight 2:** `archer`, `slinger`; start range from 08A/B/C.\n- **Fight 3:** `hookman`; `swordsman`, `spearman`, `axeman` arriving round 2 unless called out. Gate: chokepoint capacity 2. Wall failure: start Engaged. Fire: Burning on each as they arrive.\n- **Fight 4:** Penrose (`swordsman` HP 32, AC 15, `multiattack`, `feint`, leader and nonlethal slot 1), `spearman`, `maceman`.\n- **Allies every fight:** Ros (`guard`) and three soldiers (`guard`, `guard`, `archer`), minus `sr_ros_down`.",
+      "text": "**18 deserters total (Penrose + 11 hard core + 6 waverers). Lane `pos 0–6`, player always `pos 3`, `combat_terrain_layout` \"fixed\", `combat_open_sky` true.**\n- **Allies every fight (minus `sr_ros_down`):** Ros (`guard`, 16 HP, AC 15, `pos 3`), bald (`guard`, 13 HP, AC 15, `pos 3`), wiry (`guard`, 13 HP, AC 14, `pos 3`), young (`archer`, 10 HP, AC 13, `pos 1`).\n- **Fight 1 (5 vs. 4, non-lethal, no flee):** `swordsman` 16/14 `pos 4`, `axeman` 15/13 `pos 4`, `spearman` 12/13 `pos 4`, Ned `archer` 10/12 `pos 5` (nonlethal). Terrain: `pos 4` fold wall `cover` cap 2, `pos 5` gate `cover` cap 1.\n- **Fight 2 (5 vs. 3, non-lethal, no flee):** `archer` 14/13 `pos 6`, `slinger` 11/12 `pos 6`, `spearman` 16/14 `pos 5` (`pos 4` on goat track, `pos 5` on cover). Terrain: `pos 4` shale `difficult_terrain` cap 3 (skipped on goat track), `pos 5` boulders `cover` cap 2, `pos 6` rim `high_ground` cap 2.\n- **Fight 3 (5 vs. 6 or 5 vs. 3 if called out, lethal, no flee):** start `hookman` 17/14 `pos 4`, `swordsman` 16/14 `pos 4`, `archer` 14/13 `pos 5`; Round 2 waverers at `pos 5` unless called out (`swordsman`, `spearman`, `axeman`, each 12/13). Terrain: Gate `pos 4` `chokepoint` cap 2; Fire `pos 4` `fire` cap 2 (enemies Burning); Wall fail Engaged `pos 3` & allies Round 2; `pos 5` lean-to `cover` cap 2, `pos 6` cook fire `fire` cap 1.\n- **Fight 4 (5 vs. 5, lethal, no flee):** Penrose (`swordsman` 32/15, 1d8, `multiattack`, `feint`, leader & nonlethal slot 1, `pos 4`), `spearman` 16/14 `pos 4`, `maceman` 17/14 `pos 4`, `swordsman` 16/14 `pos 4`, `archer` 14/13 `pos 5`. Terrain: `pos 4` cart/rails `cover` cap 2, `pos 5` horse pen `cover` cap 2, `pos 6` fire `fire` cap 1.",
       "color": "#6fb3d2"
     },
     {
@@ -830,7 +830,7 @@
       "title": "Off-page people and things",
       "status": "planned",
       "full": true,
-      "text": "- **The two deserters from Fight 1 besides Ned:** dead, or tied in the White Ram’s stable; Ros’s people collect them. Named in Vane’s summary.\n- **Ros’s hurt soldiers** (`sr_ros_down`): walk back to the White Ram, then the compound. Mentioned in Vane’s report.\n- **Waverers who walked out:** sit under guard on the shale, then go down with Ros.\n- **The horses and the strongbox:** in the pen; brought back to Port Valen with Ros.\n- **The two drivers:** buried at the Cut. Mentioned once, in the office.",
+      "text": "- **The three deserters from Fight 1 besides Ned:** the two hard core dead, the lanky spearman dead or tied in the White Ram’s stable; Ros’s people collect them. Named in Vane’s summary.\n- **Ros’s hurt soldiers** (`sr_ros_down`): walk back to the White Ram, then the compound. Mentioned in Vane’s report.\n- **Waverers who walked out:** sit under guard on the shale, then go down with Ros.\n- **The horses and the strongbox:** in the pen; brought back to Port Valen with Ros.\n- **The two drivers:** buried at the Cut. Mentioned once, in the office.",
       "color": "#6fb3d2"
     },
     {

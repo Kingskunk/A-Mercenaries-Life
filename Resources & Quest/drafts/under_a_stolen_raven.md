@@ -7,7 +7,7 @@ Open `/draft#file=drafts/under_a_stolen_raven.md` in the Story Boards server. Ch
 - **Scene file:** `port_valen/stolen_raven.txt`. From the White Ram on, the quest is a contained loop until it ends.
 - **Stand-ins:** `hemp_rope`, `lamp_oil` and `alchemists_fire` are inventory checks (`gear_catalog.json` ids). Spell stand-ins use real `spell-data.js` ids via `dg_spell_source`: `spell_minor_illusion` (`minor_illusion`), `spell_blindness` (`blindness`), `spell_blur` (`blur`), `spell_fire_bolt` (`fire_bolt`), `spell_burning_hands` (`burning_hands`), `spell_scorching_ray` (`scorching_ray`). `met_perrin_holt` is Whitefold's existing flag for the White Ram's keeper.
 - **Fights:** slots are on the board's Fight slots card. Fights 1 and 2: the player can't die and can't flee; dropping costs one of Ros's soldiers. Fights 3 and 4: lethal fights (`combat_player_can_die` true, `combat_no_flee` true); dropping ends the game. Single resolution (`taken`). Penrose is `combat_leader_slot` 1 and `combat_nonlethal_slot` 1.
-- **Time:** the escort 20 minutes; waiting at the White Ram until Dusk; the pasture fight 30 minutes; a night at the White Ram; the climb 2 hours; the rim 30 minutes; the wall approach waits until Night.
+- **Time:** the escort 20 minutes; at the White Ram, Pre-Dawn through Afternoon (04:00–17:59) waits until 18:00 (Dusk), Dusk (18:00–20:59) starts immediately with no wait, and Night (21:00–03:59) leaves you free in the White Ram hub to sleep and return before dusk tomorrow; the pasture fight 30 minutes; a night at the White Ram; the climb 2 hours; the rim 30 minutes; the wall approach waits until Night.
 
 ```play
 let name = Rowan
@@ -65,7 +65,7 @@ Vane is at the trestle desk with a muster roll open in front of him and a letter
 
 ? vane_debrief_reply = larger_work: "You asked me what the larger work was," he says. "This is it."
 
-"A file of twelve, Penrose's file, took a Scales wagon train from Alderford to the Black Sinks gatehouse. Charter work. At Limestone Cut, Dunstan Penrose turned them on the wagons." He turns the letter around so you can see the signature. "That's the wagon master. Two of his drivers are dead. The strongbox is gone, the whole season's toll money for the gatehouse. The horses are gone too."
+"A double file of eighteen, Penrose's detachment, took a Scales wagon train from Alderford to the Black Sinks gatehouse. Charter work. At Limestone Cut, Dunstan Penrose turned them on the wagons." He turns the letter around so you can see the signature. "That's the wagon master. Two of his drivers are dead. The strongbox is gone, the whole season's toll money for the gatehouse. The horses are gone too."
 
 "Where did they go?"
 
@@ -80,7 +80,7 @@ He taps a line in the roll. "Penrose. A big man, head shaved, grey beard cut sho
 set asked_why
 "Why me?" you ask. "You've got four hundred people out there who'd love to go after him."
 
-"Three quarters of them are tied up garrisoning the city," Vane says. "I can't march a column into the hills without the Scales and half the Council asking what's wrong with my roster. And Penrose drilled half the people in this yard. Send an all-Carrion squad after him and somebody hesitates, or tips him off. You're off the roster, you don't owe him anything, and your Insignia covers the work if a Scales reeve asks questions. Ros's four can hold a line, not crack a palisade on their own. That's why I'm paying you."
+"That's why. More than three quarters of those numbers are reinforcing the city. I don't have a hundred to spare marching into the hills to hunt renegades, and even if I did, it would just alert the Scales and the wider public." He leans back. "Penrose trained half the people in this yard, so I don't want an all-Carrion squad going after him alone. One hired hand with an Insignia, backed up by a corporal and three of mine, goes unnoticed, and you don't owe him anything."
 
 -> want
 
@@ -147,9 +147,11 @@ The bald man snorts into his bowl.
 
 "Captain said you're calling how we hit them, and I take the prisoners and the strongbox," Ros says, tearing a piece off her bread. "Suits me fine. I knew half of Penrose's file, and I'd rather not be the one deciding who goes in first."
 
+*(Live scene arrival check: at Night, 21:00–03:59, Ros says they already came and went tonight ("Too late for them tonight. Grab a room and come find me here before dusk tomorrow.") and returns you to the White Ram hub with sr_stage still 1 so you can rest and prep on your own clock. At Dusk, 18:00–20:59, you head straight out with no wait. Pre-Dawn through Afternoon waits until 18:00.)*
+
 - if not lamp_oil: Ask Perrin for a flask of lamp oil. [3 copper] -> buy_oil
-- if not lamp_oil: Wait for dusk. -> pasture
-=== if lamp_oil: Wait for dusk… -> pasture
+- if not lamp_oil: Wait for dusk (or head straight out if it's already dusk). -> pasture
+=== if lamp_oil: Wait for dusk (or head straight out if it's already dusk)… -> pasture
 
 # buy_oil
 set lamp_oil
@@ -161,7 +163,7 @@ He reaches under the counter and sets a stoppered clay flask on the wood. "Three
 -> ram_wait
 
 # ram_wait
-=== Wait for dusk… -> pasture
+=== Wait for dusk (or head straight out if it's already dusk)… -> pasture
 
 # pasture
 [b]◈ THE OUTER PASTURE[/b]
@@ -172,7 +174,7 @@ The outer pasture sits at the top of the village, a slope of rough grass cut up 
 
 The light goes grey. Ros puts her people in the lee of the walls and crouches down beside you.
 
-They come over the wall above the gate: three of them, in Carrion colors, the raven on each shoulder. A thickset man with a shield and a sword in front. A lanky one behind him with a spear in both hands. At the back, a red-haired boy with a crossbow he can't seem to hold still.
+They come over the wall above the gate: four of them, in Carrion colors, the raven on each shoulder. A thickset man with a shield and a sword in front, a broad axeman right beside him, and a lanky one behind them with a spear in both hands. At the back, a red-haired boy with a crossbow he can't seem to hold still.
 
 - Stay down in the fold and take them by surprise. [Stealth DC 12] -> pass: p_ambush_ok | fail: p_ambush_fail
 - Stand up in the open and order them to throw down their weapons. [Intimidation DC 13] -> pass: p_order_ok | fail: p_order_fail
@@ -185,26 +187,26 @@ You wait until the thickset man is over the fold wall and reaching for a ewe. Th
 -> fight1
 
 # p_ambush_fail
-A sheep bolts away from you along the wall, and the thickset man's head comes up. "Down there!" The three of them spread out along the slope.
+A sheep bolts away from you along the wall, and the thickset man's head comes up. "Down there!" The four of them spread out along the slope.
 
 -> fight1
 
 # p_order_ok
 set p_shaken
-You stand up in the open, where all three can see you.
+You stand up in the open, where all four can see you.
 
 "You're Carrion!" you shout up the slope. "Act like it. Drop your weapons on the grass, all of you, now!"
 
 The lanky one takes a step back. The boy with the crossbow looks at the thickset man, then at you, and the crossbow shakes so hard he nearly drops it.
 
-"Fuck off," the thickset man says, and comes down the slope at you.
+"Fuck off," the thickset man says, and comes down the slope at you with the axeman at his elbow.
 
 -> fight1
 
 # p_order_fail
 You stand up in the open. "You're Carrion! Drop your weapons!"
 
-The thickset man laughs. "Not anymore." The three of them spread out along the slope.
+The thickset man laughs. "Not anymore." The four of them spread out along the slope.
 
 -> fight1
 
@@ -218,9 +220,9 @@ You don't wait for them to get down the wall. You go up the slope, and Ros's peo
 
 ? p_edge: [i]You act first, and they're off guard.[/i]
 ? p_shaken: [i]The lanky one and the boy start the fight shaken.[/i]
-*( Enemies: swordsman (the thickset man, hard core), spearman (the lanky one), archer (the boy, nonlethal: he yields). Allies: Ros (guard), the bald man (guard), the wiry man (guard), the young archer (archer). No flee. The player can't die. )*
+*( Enemies: swordsman 16 HP AC 14 pos 4, axeman 15 HP AC 13 pos 4, spearman 12 HP AC 13 pos 4, Ned archer 10 HP AC 12 pos 5 nonlethal. Allies: Ros guard 16 HP AC 15 pos 3, bald guard 13 HP AC 15 pos 3, wiry guard 13 HP AC 14 pos 3, young archer 10 HP AC 13 pos 1. Fixed terrain: pos 4 fold wall cover cap 2, pos 5 gate cover cap 1. Open sky. No flee. Player can't die. )*
 
-=== Fight the three of them… -> Win: ned | You go down: f1_down
+=== Fight the four of them… -> Win: ned | You go down: f1_down
 
 # f1_down
 set ros_down_one
@@ -235,18 +237,18 @@ Ros sends him down to the White Ram.
 # ned
 [b]◈ THE OUTER PASTURE[/b]
 
-The thickset man is face down by the fold wall. The lanky one has thrown away his spear and is sitting with his hands on his head. The boy is on his knees in the sheep dung, the crossbow on the grass a yard away from him, and he's looking up at you.
+The thickset man and the axeman are down by the fold wall. The lanky one has thrown away his spear and is sitting with his hands on his head. The boy is on his knees in the sheep dung, the crossbow on the grass a yard away from him, and he's looking up at you.
 
 "Don't," he says. "Please. I never wanted any of it."
 
 "Then you won't mind telling us about it," you say. "Name first."
 
-"Ned. Ned Tarrant." He swallows. "Penrose had five men in on it from the start. The rest of us went along because he had the horses and the sword, and you don't say no to him. There were six of us like me. Four left up there now," he adds, glancing at the lanky man.
+"Ned. Ned Tarrant." He swallows. "Penrose had eleven men in on it from the start. The rest of us went along because he had the horses and the sword, and you don't say no to him. There were six of us like me. Four left up there now," he adds, glancing at the lanky man.
 set met_ned_tarrant
 
 "And the way up?"
 
-"The main path. They've got two guys on the gully rim halfway up, one with a bow and one with a sling, watching the way in. But there's a narrow goat track higher up, over the ridge. They don't watch it. I can show you."
+"The main path. They've got three guys on the gully rim halfway up: a bowman, a slinger, and a spearman watching the climb. But there's a narrow goat track higher up, over the ridge. They don't watch it. I can show you."
 set sr_knows_track
 
 Ros ties his wrists and the lanky one's. "We'll lock that one in the inn's stable for the night," she says, nodding at the lanky man. "The boy stays with us. He's showing us that track."
@@ -285,7 +287,7 @@ Your footing goes out from under you on a slope of shale and you slide twenty fe
 
 Halfway up, the path drops into a narrow gully with a steep wall on the left. An arrow cracks off the shale a yard in front of you.
 
-Two figures in raven colors are up on the rim, fifteen feet above. One has a bow. The other is spinning a sling.
+Three figures in raven colors hold the rim fifteen feet above: a bowman drawing back, a slinger beside him, and a spearman braced by the boulders where the slope meets the lip.
 
 "That's them," Ned says, flat on the shale. "The track's up to the right. Over that shoulder of rock."
 
@@ -308,19 +310,19 @@ Ned's track is barely there: a line of scuffs through the thorn and over a hump 
 -> fight2
 
 # r_track_fail
-A slab of shale gives way under your hand and goes clattering down into the gully. Both heads on the rim turn toward you.
+A slab of shale gives way under your hand and goes clattering down into the gully. All three heads on the rim turn toward you.
 
 -> fight2
 
 # r_minor_illusion
 set r_cover_ok
-You flick your fingers and throw the crunch of sliding boots and a dark crouching shape against the far rock wall. Both heads on the rim whip right. The bowman looses an arrow into empty limestone while you and Ros climb the near slope under his blind side.
+You flick your fingers and throw the crunch of sliding boots and a dark crouching shape against the far rock wall. All three heads on the rim whip right. The bowman looses an arrow into empty limestone while you and Ros climb the near slope under his blind side.
 
 -> fight2
 
 # r_blindness
 set r_cover_ok
-You speak the word and drive a dark flash into the bowman's eyes. He cries out, drops his draw, and grabs at his face while the slinger stumbles over to steady him. You and Ros are halfway up the slope before either of them finds you again.
+You speak the word and drive a dark flash into the bowman's eyes. He cries out, drops his draw, and grabs at his face while the slinger stumbles over to steady him and the spearman shouts up the rim. You and Ros are halfway up the slope before they find you again.
 
 -> fight2
 
@@ -348,9 +350,9 @@ The shadow isn't as deep as it looked. The slinger sees you and calls out.
 ? r_flank: [i]You come at them from the side, at Close range, and they're off guard.[/i]
 ? r_cover_ok: [i]Mid range. Their first shots are at disadvantage.[/i]
 ? not r_flank and not r_cover_ok: [i]They're at Long range, and you're in the open.[/i]
-*( Enemies: archer (hard core), slinger (waverer). Allies: Ros and the soldiers still standing. No flee. The player can't die. )*
+*( Enemies: bowman archer 14 HP AC 13 pos 6, slinger 11 HP AC 12 pos 6, lip spearman 16 HP AC 14 pos 5 -- pos 4 on goat track, pos 5 on cover. Allies: Ros and soldiers still standing. Fixed terrain: pos 4 shale difficult_terrain cap 3 skipped on goat track, pos 5 boulders cover cap 2, pos 6 rim high_ground cap 2. Open sky. No flee. Player can't die. )*
 
-=== Fight the two on the rim… -> Win: below | You go down: f2_down
+=== Fight the three on the rim… -> Win: below | You go down: f2_down
 
 # f2_down
 ? ros_down_one: The wiry man takes a sling stone over the eye pulling you out of the line of fire. He sits down hard on the shale and doesn't get up for a long time. Ros sends him back down the path with a strip of cloth tied around his head. That's two of her three gone back.
@@ -502,9 +504,9 @@ They come out through the smoke one or two at a time, coughing, some of them on 
 # fight3
 [b]◈ THE CAMP[/b]
 
-? sr_called_out: [i]Only one of them is left at the gate: a man with a hooked bill, and the rest of the hard core behind him.[/i]
-? not sr_called_out: [i]A man with a hooked bill at the gate, and three more with him: a swordsman, a spearman and a man with an axe.[/i]
-*( Enemies: hookman (hard core); and unless called out, swordsman, spearman, axeman (the three waverers; low morale, they run or yield when the hookman falls). Allies: Ros and the soldiers still standing. No flee. Lethal fight (combat_player_can_die true). )*
+? sr_called_out: [i]Three hard-core veterans hold the yard: a man with a hooked bill and a swordsman at the gate, and an archer behind the lean-to.[/i]
+? not sr_called_out: [i]Three hard-core veterans hold the gate and lean-to: a hooked bill, a sword, and a bow. Behind them by the cook fire, three more reach for their weapons: a swordsman, a spearman, and an axeman.[/i]
+*( Enemies: hard core at start -- hookman 17 HP AC 14 pos 4, swordsman 16 HP AC 14 pos 4, archer 14 HP AC 13 pos 5; plus unless called out, 3 waverers arriving Round 2 at pos 5 -- swordsman 12 HP AC 13, spearman 12 HP AC 13, axeman 12 HP AC 13, low morale. Allies: Ros and soldiers still standing; on wall fail player starts Engaged pos 3 and allies enter Round 2. Fixed terrain: gate pos 4 chokepoint cap 2, fire pos 4 burning palisade fire cap 2, pos 5 lean-to cover cap 2, pos 6 cook fire cap 1. Open sky. No flee. Lethal fight, combat_player_can_die true. )*
 
 === Fight your way into the camp… -> Win: penrose | You die (game over): start
 
@@ -513,7 +515,7 @@ They come out through the smoke one or two at a time, coughing, some of them on 
 
 The camp is a mess of trampled straw and spilled cooking pots, and the horses are kicking at the rails of the pen against the back rock. Behind the pen, under a tarp, you can see the corner of an iron-bound box.
 
-A big man comes out from beside the pen with two others behind him. He's got a shaved head, a short grey beard, and a long shiny burn down the inside of his left forearm. There's a raven painted on the shoulder of his brigandine. He's got a soldier's longsword in his hand, held low, the way you'd hold it if you'd done this a thousand times.
+A big man comes out from beside the pen with four others behind him: three on foot with spear, mace, and sword, and a bowman posted along the rails. He's got a shaved head, a short grey beard, and a long shiny burn down the inside of his left forearm. There's a raven painted on the shoulder of his brigandine. He's got a soldier's longsword in his hand, held low, the way you'd hold it if you'd done this a thousand times.
 set met_dunstan_penrose
 
 "I know you," he says. "You were one of the new ones." He looks at Ros. "And you, Hay. He sent you after me."
@@ -544,16 +546,16 @@ Penrose looks at you for a moment, as if he's deciding whether you're worth the 
 # fight4
 [b]◈ THE CAMP[/b]
 
-*( Enemies: Penrose (swordsman, HP 32, AC 15, multiattack, feint; leader and nonlethal slot 1: when he drops he yields and the fight ends), spearman and maceman (the last of the hard core). Allies: Ros and the soldiers still standing. No flee. Lethal fight (combat_player_can_die true). )*
+*( Enemies: Penrose swordsman 32 HP AC 15 pos 4 multiattack feint leader and nonlethal slot 1 -- yields at 0 HP ending the fight; hard core -- spearman 16 HP AC 14 pos 4, maceman 17 HP AC 14 pos 4, swordsman 16 HP AC 14 pos 4, archer 14 HP AC 13 pos 5. Allies: Ros and soldiers still standing. Fixed terrain: pos 4 overturned cart and rails cover cap 2, pos 5 horse pen cover cap 2, pos 6 cook fire or smoldering logs fire cap 1. Open sky. No flee. Lethal fight, combat_player_can_die true. )*
 
-=== Fight Penrose and the last two… -> Win: good | You die (game over): start
+=== Fight Penrose and his last four… -> Win: good | You die (game over): start
 
 # good
 [b]◈ THE CAMP[/b]
 
 Penrose goes down on one knee, and the longsword hits the straw. He stays there, breathing hard, with blood running into his beard. "Enough," he says. "Enough. I surrender."
 
-The last two throw their weapons down beside his.
+The rest of his men throw their weapons down beside his.
 
 Ros ties his wrists herself, pulling the knots tight. She doesn't say anything to him at all.
 
