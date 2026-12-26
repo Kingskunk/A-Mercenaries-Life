@@ -40,6 +40,9 @@ They fall in around you, two ahead and two behind. Carters take one look at the 
 
 *label vane_debrief_office
 *set scenery_subplace "vane_contract_office"
+*if (not(vane_debrief_done))
+  *gosub_scene character_progression refresh_quests_finished
+  *set vane_debrief_quests quests_finished
 *set vane_debrief_done true
 *comment How many of the three came out clean: the Rotten Rib won with no strike, the Silt-Gate slip taken unseen, Trent arrested (always:
 *comment Varren's Errand has no other ending, so at least one is clean). The mixed verdict names the lost timber first, and only then a blemish (a strike, a face seen).

@@ -239,6 +239,9 @@ for (const [scene,shop_open,room,keys,scenery_subplace] of [
   ["port_valen/port_valen_middle_ward","ambrose",0.8,"glass_vials|mortar"],
   ["hartwell/hartwell/hartwell_trades_row","htclothier",0.56,"cloth|shears"],
   ["alderford/shuttle_and_bolt","afdraper",0.56,"cloth|shears"],
+  ["dunmow/loomgate_drapery","dmdraper",0.56,"cloth|shears"],
+  ["dunmow/sabras_still_room","dmstill",0.8,"glass_vials|mortar"],
+  ["dunmow/hargrave_goldsmiths","dmjeweler",0.68,"drawer|parcel"],
   ["timbermouth/workshops","works",0,"bellows|quench"],
   ["port_valen/port_valen_middle_ward","halda",0,"bellows|quench","middle_ward_halda_forge"]
 ]) {

@@ -61,7 +61,7 @@
         id: "eastern_patrols", title: "The eastern campaign", aliases: ["the campaign", "the eastern road", "bandits", "highwaymen", "the palisade", "bog-hounds", "the march"], see: "black_sinks",
         common: "The Carrion spent the season clearing bandits off the road east of the marsh.",
         learned: function (s) {
-          return "The season's work before the Black Sinks: the company marched out through Marlcross and over the causeway, and spent weeks on the eastern road hunting highwaymen and bog-hounds. That part sat easily enough with Lyra, since the bandits shot first. " + N(s) + "'s patrol burned out a bandit palisade east of the scrub hills, and she heard about it before she ever spoke to him. While they were all out east, the Aruaca took the gatehouse behind them.";
+          return "The season's work before the Black Sinks: the company marched out through Marlcross and the Limestone Cut, and spent weeks hunting highwaymen and bog-hounds. That part sat easily enough with Lyra, since the bandits shot first. " + N(s) + "'s patrol burned out a bandit palisade in the Splitjaw Ravines, and she heard about it before she ever spoke to him. While they were out east, the Aruaca took the gatehouse behind them.";
         }
       },
       {
@@ -91,6 +91,14 @@
         common: function (s) { return "Seven people were murdered in Port Valen before it came out that the killer was Captain Bronner Trent of the city militia. He was arrested."; },
         learned: function (s) {
           return "Seven people were murdered in Port Valen. Sergeant Varren asked " + N(s) + " to look into it, and the killer turned out to be Captain Bronner Trent of the city militia, who had been trying to put the blame on a lord called Ulrich of Avir. Trent was arrested. Lyra knows it the way the whole city does.";
+        }
+      },
+      {
+        id: "stolen_raven", title: "Penrose's deserters", aliases: ["Penrose", "Dunstan Penrose", "deserters", "Splitjaw", "Ros Hay", "strongbox"], see: "dunstan_penrose",
+        when: function (s) { return s.sr_ending === "taken"; },
+        common: "A Carrion sergeant named Dunstan Penrose turned on a Gilded Scales toll convoy at Limestone Cut and fled into the Splitjaw Ravines with eighteen men. He was brought back in ropes and hanged in the Carrion yard.",
+        learned: function (s) {
+          return "Sergeant Dunstan Penrose and eighteen of his detachment robbed a Scales toll wagon at Limestone Cut while still wearing the raven. Vane sent " + N(s) + " with Corporal Ros Hay and three soldiers to bring him back from the old palisade in the Splitjaw Ravines. Penrose yielded and was hanged in the compound yard; the waverers who gave up were flogged and kept on the roll, and the strongbox went back to the Scales.";
         }
       }
     ]

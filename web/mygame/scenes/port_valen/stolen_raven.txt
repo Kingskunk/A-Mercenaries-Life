@@ -1,0 +1,1277 @@
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment UNDER A STOLEN RAVEN (port_valen/stolen_raven.txt)
+*comment Captain Joshua Vane's first "larger work", three completed quests after Vane's Debrief.
+*comment Design: Resources & Quest/quests/under_a_stolen_raven.md
+*comment Board:  Resources & Quest/boards/under_a_stolen_raven.json
+*comment Draft:  Resources & Quest/drafts/under_a_stolen_raven.md
+*comment State:  web/mygame/scenes/startup_parts/98_stolen_raven.txt
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sr_escort
+*set scenery_subplace "middle_ward"
+*set met_ros_hay true
+[b]◈ ON THE ROAD[/b]
+*line_break
+Four soldiers come up the street toward you at a walk, the raven on every shoulder. The one in front is the broad woman with the split lip from the last time, though the lip has healed to a pale scar. She lifts two fingers.
+
+"You again," she says. "Captain wants you. I'm Ros, by the way. Ros Hay. Never got around to giving you my name last time."
+
+"Is this the larger work, Ros, or did I step on somebody's toes?"
+
+"It's the larger work." She doesn't smile. "And it's ugly. Come on."
+
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "sr_escort_walk"
+*gosub_scene port_valen/port_valen_random_encounters pv_re_advance_time
+*page_break Walk with them to the compound
+*goto sr_office
+
+*label sr_office
+*set scenery_subplace "vane_contract_office"
+*set current_district "compound"
+[b]◈ THE CONTRACT OFFICE[/b]
+*line_break
+Vane is at the trestle desk with a muster roll open in front of him and a letter beside it, written in a heavy, careful hand. He doesn't look up until you've sat down.
+
+*if (vane_debrief_reply = "larger_work")
+  "You asked me what the larger work was," he says. "This is it."
+
+"A double file of eighteen, Penrose's detachment, took a Scales wagon train from Alderford to the Black Sinks gatehouse. Charter work. At Limestone Cut, Dunstan Penrose turned them on the wagons." He turns the letter around so you can see the signature. "That's the wagon master. Two of his drivers are dead. The strongbox is gone, the whole season's toll money for the gatehouse. The horses are gone too."
+
+"Where did they go?"
+
+"North, up through Whitefold at dusk with half the village watching, and into the Splitjaw Ravines. Ros's squad found the burned wagon and asked the shepherds." He closes the letter. "They're still wearing the raven. They've been down to Whitefold twice since for sheep. Every driver between Alderford and the gatehouse is telling people the Carrion's turned bandit."
+
+He taps a line in the roll. "Penrose. A big man, head shaved, grey beard cut short, an old burn down the left forearm. Twenty years with the company. I'd have trusted him with my own pay."
+
+*label sr_office_menu
+*choice
+  *if (not(sr_asked_why))
+    # "Why me? You've got four hundred soldiers who'd love to go after him."
+      *set sr_asked_why true
+      "Why me?" you ask. "You've got four hundred soldiers out there who'd love to go after him."
+
+      "That's why. More than three quarters of those numbers are reinforcing the city. I don't have a hundred to spare marching into the hills to hunt renegades, and even if I did, it would just alert the Scales and the wider public." He leans in his chair. "Penrose trained half the ranks in this yard, so I don't want an all-Carrion squad going after him alone. One hired hand with an Insignia, aided by a corporal and three of mine, goes unnoticed, and you don't owe him anything."
+
+      *goto sr_want
+  # "What do you want done?"
+    *goto sr_want
+
+*label sr_want
+"Bring Penrose here alive, if you can. The rest surrender to Ros, or they stay up on that hill. And the strongbox comes to me, so I can hand it to the Scales myself." He pulls a sheet across the desk and writes a figure on it. "Fifteen silver marks when it's done."
+
+"Ros and three of her squad will be at the White Ram in Whitefold. They'll wait as long as it takes. You call the approaches. Ros has orders to follow your lead until Penrose is in ropes, and she handles her team, the prisoners, and the strongbox." He looks at you over the sheet. "Well?"
+
+*choice
+  # "I'll bring him in."
+    *goto sr_accept
+  # "Find somebody else to do it."
+    *goto sr_declined
+
+*label sr_declined
+*set sr_stage 9
+"Find somebody else," you say. "I'm not hunting men I've marched with."
+
+Vane's face doesn't change. "Then I'll send someone who will." He draws the next dispatch toward him. "Shut the door on your way out."
+
+*set scenery_subplace ""
+*page_break Step back out into the compound
+*goto_scene port_valen/port_valen port_valen_hub
+
+*label sr_accept
+*set sr_stage 1
+"I'll bring him in," you say. "Alive, if he lets me."
+
+"He won't make it easy." Vane folds the sheet and puts it in a drawer. "He drilled half the people in this yard."
+
+*page_break Step out into the yard
+*goto sr_yard
+
+*label sr_yard
+*set scenery_subplace "carrion_compound"
+[b]◈ THE CARRION COMPOUND[/b]
+*line_break
+*if (squad = "vanguard")
+  Varren is at the armory shed door with a strap in his hands. He watches you cross the yard. "Penrose," he grunts, when you're close enough. "He could hold a line in his sleep. Don't let him get his shoulders against anything." He ducks inside.
+*elseif (squad = "scouts")
+  Kestrel is sitting on the bottom step of the watchtower. "The Splitjaw's all gullies," she notes as you go by. "Whoever's on the high ground sees you coming a mile off. Don't walk up the bottom of it."
+*else
+  Ysolde is coming down the outside stair with a satchel on her shoulder. She stops one step above you. "He puts his best fighters closest to himself," she warns. "Whoever you run into first won't be the real fight."
+
+Ros waits by the compound arch with her three: a bald man with a round shield, a wiry man with a spear, and a young woman with a bow over her shoulder. "We'll ride ahead and see you at the White Ram," she calls. "Take whatever road you like."
+
+*set scenery_subplace ""
+*page_break Return to the compound yard
+*goto_scene port_valen/port_valen port_valen_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment WHITEFOLD: THE WHITE RAM (hooked from alderford/whitefold/white_ram.txt)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sr_ram
+*set scenery_subplace "generic_village_inn"
+*set current_district "whitefold"
+*set ow_pos "wf"
+*if ((time_period = "Night") or (time_period = "Late Night"))
+  Ros looks up from the corner table as you cross the taproom, her three soldiers already nursing mugs with their packs stacked under the bench.
+
+  "Too late for them tonight," she says quietly. "They already came and went at dusk. Grab a room and come find me here before dusk tomorrow."
+
+  *set scenery_subplace ""
+  *goto_scene alderford/whitefold/white_ram wf_ram_menu
+*set sr_stage 2
+[b]◈ THE WHITE RAM[/b]
+*line_break
+The stove is lit and the room smells of stew. Ros and her three have the corner table by the window. They've taken the ravens off their shoulders and put on plain jackets, and they still look like soldiers.
+
+*if (not(wf_ram_seen))
+  Behind the counter, a broad, barrel-chested man in his fifties with a crooked boxer's nose looks you over. "Perrin Holt," he says. "If you're with them in the corner, go sit down. They've already paid for your stew."
+  *set wf_ram_seen true
+*else
+  Perrin Holt nods you toward the corner table. "Your friends have already paid for your stew."
+
+"They come down for sheep at dusk," Ros says, pushing a bowl toward you. "The shepherds told me. Three of them, maybe four. They climb the outer pasture wall and head back up the goat path with a sheep each. The pasture's at the top of the village, right where the path starts."
+
+"And up the path?"
+
+"The Splitjaw, four miles of shale. And at the top, the old palisade." She looks at you. "Ours. Your file burned it on the march out, before the Sinks. Penrose put it back up."
+
+"That was thoughtful of him."
+
+The bald man snorts into his bowl.
+
+"Captain said you're calling how we hit them, and I take the prisoners and the strongbox," Ros says, tearing a piece off her bread. "Suits me fine. I knew half of Penrose's file, and I'd rather not be the one deciding who goes in first."
+
+*set minutes_since_meal 0
+*set neglect_damage_hunger 0
+*set hunger_stage "Fed"
+*gosub_scene calendar recalc_hp_from_neglect
+*label sr_ram_prep_menu
+*temp sr_coin (((gold * 100) + (silver * 10)) + copper)
+*if ((not(has_lamp_oil)) and (sr_coin >= 3))
+  *choice
+    # Ask Perrin for a flask of lamp oil. [3 Copper Bits]
+      *goto sr_buy_oil
+    # @{(time_period = "Dusk") Head straight out to the pasture.|Wait for dusk.}
+      *goto sr_pasture_enter
+*else
+  *if (time_period = "Dusk")
+    *page_break Head straight out to the pasture
+    *goto sr_pasture_enter
+  *else
+    *page_break Wait for dusk
+    *goto sr_pasture_enter
+
+*label sr_buy_oil
+*if (not(sr_lamp_bought))
+  *set sr_lamp_bought true
+  *set currency_add_amount -3
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "lamp_oil" 1
+"Got any lamp oil?" you ask Perrin.
+
+He reaches under the counter and sets a stoppered clay flask on the wood. "Three coppers. If you're going to set fire to something, do it a long way from my roof."
+
+*if (time_period = "Dusk")
+  *page_break Head straight out to the pasture
+  *goto sr_pasture_enter
+*else
+  *page_break Wait for dusk
+  *goto sr_pasture_enter
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 5 & FIGHT 1: THE OUTER PASTURE AT DUSK
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sr_pasture_enter
+*if (not(time_period = "Dusk"))
+  *temp sr_to_dusk (1080 - ((clock_hour * 60) + clock_minute))
+  *if (sr_to_dusk < 15)
+    *set sr_to_dusk 15
+  *set hours_to_pass 0
+  *set minutes_to_pass sr_to_dusk
+  *set time_advance_call_id "sr_wait_dusk"
+  *gosub_scene calendar advance_time
+  *gosub_scene calendar recalc_hp_from_neglect
+  *if (hp_current <= 0)
+    *set death_cause "exhaustion"
+    *goto_scene death death_screen
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "whitefold"
+[b]◈ THE OUTER PASTURE[/b]
+*line_break
+The outer pasture sits at the top of the village, a stretch of rough grass cut up by dry-stone sheep pens. Forty or so ewes are packed into the near enclosure. Above it a wooden latch opens onto the goat path, which climbs away between split limestone toward the shadows of the ravines.
+
+*if (weather_wet)
+  Light rain slicks the slate coping along the stones as the sky goes grey. Ros tucks her squad into the lee of the masonry and crouches down beside you.
+*else
+  The light goes grey. Ros tucks her squad into the lee of the stonework and crouches down beside you.
+
+They climb over the upper ridge above the latch: four of them, in Carrion colors, the raven on each shoulder. A thickset man with a shield and a sword in front, a broad axeman right beside him, and a lanky soldier trailing them with a spear in both hands. At the rear, a red-haired boy with a crossbow he can't seem to hold still.
+
+*choice
+  # Stay down in the grass and take them by surprise.@{show_stat_hints  [Stealth DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
+    *if (check_success)
+      *set sr_p_edge true
+      You wait until the thickset man is over the stones and reaching for a ewe. Then you're on your feet and the soldiers come up out of the grass around you.
+
+      [i]You act first, and they're off guard.[/i]
+    *else
+      A sheep bolts away from you along the fence, and the thickset man's head comes up. "Down there!" The four of them fan out across the hillside.
+    *goto sr_fight1
+  # Stand up in the open and order them to throw down their weapons.@{show_stat_hints  [Intimidation DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *set sr_p_shaken true
+      You stand up in the open, where all four can see you.
+
+      "You're Carrion!" you shout up the rise. "Act like it. Drop your weapons on the grass, all of you, now!"
+
+      The spearman takes a step away. The boy with the crossbow looks at the thickset man, then at you, and the crossbow shakes so hard he nearly drops it.
+
+      "Fuck off," the thickset man growls, charging down the rise at you with the axeman at his elbow.
+
+      [i]The spearman and the boy start the fight shaken.[/i]
+    *else
+      You stand up in the open. "You're Carrion! Drop your weapons!"
+
+      The thickset man laughs. "Not anymore." The four of them fan out across the hillside.
+    *goto sr_fight1
+  # Go straight at them.
+    You don't wait for them to clear the stones. You rush up the hill, and Ros's squad comes right after you.
+    *goto sr_fight1
+
+*label sr_fight1
+*page_break Fight the four of them
+*gosub sr_clear_combat
+*set combat_open_sky true
+*set combat_no_flee true
+*set combat_player_can_die false
+*set combat_is_nonlethal false
+*set combat_no_morale false
+*set combat_nonlethal_slot 4
+*set combat_player_surprise sr_p_edge
+*set combat_enemy_disadvantage sr_p_shaken
+*gosub sr_setup_allies
+*set combat_lib_1 "swordsman"
+*set combat_enemy_name_override "Thickset Deserter"
+*set combat_enemy_epithet_override "the thickset swordsman"
+*set combat_enemy_hp_override 16
+*set combat_enemy_ac_override 14
+*set combat_enemy_resolve_override 14
+*set combat_enemy_range 1
+*set combat_lib_2 "axeman"
+*set combat_enemy2_name_override "Broad Axeman"
+*set combat_enemy2_epithet_override "the broad axeman"
+*set combat_enemy2_hp_override 15
+*set combat_enemy2_ac_override 13
+*set combat_enemy2_resolve_override 14
+*set combat_enemy2_range 1
+*set combat_lib_3 "spearman"
+*set combat_enemy3_name_override "Lanky Deserter"
+*set combat_enemy3_epithet_override "the lanky spearman"
+*set combat_enemy3_hp_override 12
+*set combat_enemy3_ac_override 13
+*if (sr_p_shaken)
+  *set combat_enemy3_resolve_override 5
+*else
+  *set combat_enemy3_resolve_override 8
+*set combat_enemy3_range 1
+*set combat_lib_4 "archer"
+*set combat_enemy4_name_override "Red-Haired Boy"
+*set combat_enemy4_epithet_override "the red-haired boy"
+*set combat_enemy4_hp_override 10
+*set combat_enemy4_ac_override 12
+*if (sr_p_shaken)
+  *set combat_enemy4_resolve_override 5
+*else
+  *set combat_enemy4_resolve_override 8
+*set combat_enemy4_range 2
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 4
+*set combat_terrain1_capacity 2
+*set combat_terrain2_type "cover"
+*set combat_terrain2_position 5
+*set combat_terrain2_capacity 1
+*gosub_scene combat fight_library
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "sr_fight1_time"
+*gosub_scene calendar advance_time
+*if (combat_outcome = "victory")
+  *goto sr_ned
+*else
+  *goto sr_f1_down
+
+*label sr_f1_down
+*if (not(sr_f1_patch_done))
+  *set sr_f1_patch_done true
+  *set sr_ros_down 1
+  *if (hp_current < 6)
+    *if (hp_max >= 6)
+      *set hp_current 6
+    *else
+      *set hp_current hp_max
+The grass comes up and hits you. Somebody steps over you. You hear the bald man swear, and then a shield boss hits something hard.
+
+When you can sit up, it's over. The bald man is sitting in the wet grass with his arm across his chest, blood soaking his sleeve. "I can make it back down," he says through his teeth. "Don't fuss."
+
+Ros sends him down to the White Ram, then kneels beside you with a bandage roll and a bitter field draught from her pack to stop the bleeding.
+
+*goto sr_ned
+
+*label sr_ned
+*set scenery_subplace "whitefold"
+*set met_ned_tarrant true
+*set sr_knows_split true
+*set sr_knows_track true
+The thickset man and the axeman are down by the enclosure stones. The spearman has thrown away his shaft and sits with his hands on his head. The boy is on his knees in the sheep dung, the crossbow on the grass a yard away from him, and he's looking up at you.
+
+"Don't," he pleads. "Please. I never wanted any of it."
+
+"Then you won't mind telling us about it," you say. "Name first."
+
+"Ned. Ned Tarrant." He swallows. "Penrose had eleven men in on it from the start. The rest of us went along because he had the horses and the sword, and you don't say no to him. There were six of us like me. Four left up there now," he adds, glancing at the kneeling spearman.
+
+"And the way up?"
+
+"The main path. They've got three guys on the gully rim halfway up: a bowman, a slinger, and a spearman watching the climb. But there's a narrow goat track higher up, over the ridge. They don't watch it. I can show you."
+
+Ros ties Ned's wrists and the other captive's. "We'll lock that one in the inn's stable for the night," she decides, nodding at the prisoner. "The boy stays with us. He's showing us that track."
+
+"We go at first light," she tells you. "Nobody climbs the Splitjaw after sundown, and Penrose won't send men down that shale at night either. They won't miss these four until daylight."
+
+*page_break Sleep at the White Ram, and set out at first light
+*goto sr_climb
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 7 & 8 & FIGHT 2: THE SPLITJAW CLIMB AND GULLY RIM
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sr_climb
+*temp sr_to_dawn ((1800 - ((clock_hour * 60) + clock_minute)) modulo 1440)
+*if (sr_to_dawn < 360)
+  *set sr_to_dawn 480
+*set hours_to_pass 0
+*set minutes_to_pass sr_to_dawn
+*set time_advance_call_id "sr_sleep_white_ram"
+*gosub_scene calendar advance_time
+*set sleep_location_id "whitefold_white_ram"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn true
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "the_splitjaw_ravines"
+*set ow_pos "sj"
+[b]◈ THE SPLITJAW RAVINES[/b]
+*line_break
+Ros settles the room bill at dawn, and you leave Whitefold while mist still clings to the fold walls. The goat path climbs from the top of the pasture between split limestone cliffs. Within a mile it turns to shifting shale and thorn, and every step slides half a pace downward. Ned goes in front with Ros's hand on his collar.
+
+*choice
+  # Push straight up the sliding shale and keep your footing.@{show_stat_hints  [Acrobatics / Athletics DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "acrobatics" "" "athletics" "" "" ""
+    *if (check_success)
+      You dig your heels into the broken stone and keep pace with Ros all the way up the steep pitch without losing a yard.
+      *goto sr_rim_advance
+    *else
+      *goto sr_climb_fail
+  # Read the limestone cliff and pick solid ledges beside the gravel slide.@{show_stat_hints  [Survival / Perception DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "survival" "" "perception" "" "" ""
+    *if (check_success)
+      You trace the bedded limestone bands along the gully wall and step from ledge to ledge above the sliding gravel, reaching the top breath steady.
+      *goto sr_rim_advance
+    *else
+      *goto sr_climb_fail
+  *if (has_hemp_rope)
+    # Tie your rope off along the steep stretch and haul yourself up clean.@{show_stat_hints  [Hemp Rope]|}
+      You loop the rope over a spur of limestone at the top of the worst pitch and work up it hand over hand while Ros's squad follows your line. Nobody slips.
+      *goto sr_rim_advance
+
+*label sr_climb_fail
+*set sr_tired true
+Your footing goes out from under you on a slope of shale and you slide twenty feet before you stop yourself on a root. Nothing broken. By the time you reach the others your legs are shaking.
+
+[i]You're winded from the climb: the defenders hold the edge at the start of the next fight.[/i]
+
+*goto sr_rim_advance
+
+*label sr_rim_advance
+*page_break Push higher into the gully
+*set hours_to_pass 2
+*set minutes_to_pass 0
+*set time_advance_call_id "sr_climb_two_hours"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "the_splitjaw_ravines"
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp sr_can_mi dg_ss_can
+*temp sr_tag_mi dg_ss_tag
+*gosub_scene dungeon dg_spell_source "blindness" "Blindness" 0 "spell"
+*temp sr_can_bl dg_ss_can
+*temp sr_tag_bl dg_ss_tag
+*gosub_scene dungeon dg_spell_source "blur" "Blur" 0 "spell"
+*temp sr_can_bu dg_ss_can
+*temp sr_tag_bu dg_ss_tag
+[b]◈ THE GULLY[/b]
+*line_break
+Halfway up, the path drops into a narrow gully with a steep wall on the left. An arrow cracks off the shale a yard in front of you.
+
+Three figures in raven colors hold the rim fifteen feet above: a bowman drawing back, a slinger beside him, and a spearman braced by the boulders where the slope meets the lip. They were already watching the path.
+
+"They missed the pasture party," Ned mutters, flat on the shale. "The track's up to the right. Over that shoulder of rock."
+
+*choice
+  # Charge straight up the gully slope after them.
+    You charge straight up the loose gully slope in plain sight, with Ros beside you and stones rattling away under your feet as the shooters draw again.
+    *goto sr_fight2
+  *if (sr_knows_track)
+    # Take Ned's goat track and come at them from the side.@{show_stat_hints  [Athletics DC 13]|}
+      *gosub_scene dice_engine roll_skill_check 13 "athletics" "" "" "" "" ""
+      *if (check_success)
+        *set sr_r_flank true
+        Ned's track is barely there: a line of scuffs through the thorn and over a hump of bare rock. You and Ros come over the top of it ten yards from the bowman, with the soldiers behind you, and he turns too late.
+
+        [i]You come at them from the side, at Close range, and they're off guard.[/i]
+      *else
+        A slab of shale gives way under your hand and goes clattering down into the gully. All three heads on the rim turn toward you.
+      *goto sr_fight2
+  *if (sr_can_mi)
+    # Throw a false sound and shadow across the far wall.@{show_stat_hints  [${sr_tag_mi}]|}
+      *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+      *gosub_scene dungeon dg_spell_cast "minor_illusion"
+      *set sr_r_cover_ok true
+      You flick your fingers and throw the crunch of sliding boots and a crouching silhouette against the far rock face. All three heads on the rim whip right. The bowman looses an arrow into empty limestone while you and Ros climb the near rise under his blind side.
+
+      [i]Mid range. Their first shots are at disadvantage.[/i]
+      *goto sr_fight2
+  *if (sr_can_bl)
+    # Strike the bowman blind before he can loose.@{show_stat_hints  [${sr_tag_bl}]|}
+      *gosub_scene dungeon dg_spell_source "blindness" "Blindness" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "blindness"
+      *set sr_r_cover_ok true
+      You speak the word and drive a blinding black flash into the bowman's eyes. He cries out, drops his draw, and grabs at his face while the slinger stumbles over to steady him and the spearman shouts up the rim. You and Ros are halfway up the incline before they find you again.
+
+      [i]Mid range. Their first shots are at disadvantage.[/i]
+      *goto sr_fight2
+  *if (sr_can_bu)
+    # Blur your outline and lead the climb up the slope.@{show_stat_hints  [${sr_tag_bu}]|}
+      *gosub_scene dungeon dg_spell_source "blur" "Blur" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "blur"
+      *set sr_r_cover_ok true
+      The air around your shoulders shimmers and splits, turning your silhouette into a shifting smear against the pale rock. The bowman's next arrow skips wide off the shale behind you, and the slinger holds his shot as you and Ros close the gap.
+
+      [i]Mid range. Their first shots are at disadvantage.[/i]
+      *goto sr_fight2
+  # Read the light and cross in the shadow of the gully wall.@{show_stat_hints  [Survival DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
+    *if (check_success)
+      *set sr_r_cover_ok true
+      You wait until the sun is behind the rim, and go up through the shadow it throws along the gully wall. You're halfway there before they see you.
+
+      [i]Mid range. Their first shots are at disadvantage.[/i]
+    *else
+      The shadow isn't as deep as it looked. The slinger sees you and calls out.
+    *goto sr_fight2
+
+*label sr_fight2
+*page_break Fight the three on the rim
+*gosub sr_clear_combat
+*set combat_open_sky true
+*set combat_no_flee true
+*set combat_player_can_die false
+*set combat_is_nonlethal false
+*set combat_no_morale false
+*if (sr_r_flank)
+  *set combat_player_surprise true
+*elseif (sr_r_cover_ok)
+  *set combat_enemy_disadvantage true
+*if ((sr_tired) and (not(sr_r_flank)))
+  *set combat_enemy_advantage true
+*gosub sr_setup_allies
+*set combat_lib_1 "archer"
+*set combat_enemy_name_override "Rim Bowman"
+*set combat_enemy_epithet_override "the rim bowman"
+*set combat_enemy_hp_override 14
+*set combat_enemy_ac_override 13
+*set combat_enemy_resolve_override 14
+*set combat_lib_2 "slinger"
+*set combat_enemy2_name_override "Rim Slinger"
+*set combat_enemy2_epithet_override "the rim slinger"
+*set combat_enemy2_hp_override 11
+*set combat_enemy2_ac_override 12
+*set combat_enemy2_resolve_override 8
+*set combat_lib_3 "spearman"
+*set combat_enemy3_name_override "Lip Spearman"
+*set combat_enemy3_epithet_override "the lip spearman"
+*set combat_enemy3_hp_override 16
+*set combat_enemy3_ac_override 14
+*set combat_enemy3_resolve_override 14
+*if (sr_r_flank)
+  *set combat_enemy_range 1
+  *set combat_enemy2_range 1
+  *set combat_enemy3_range 1
+  *set combat_terrain_layout "fixed"
+  *set combat_terrain1_type "cover"
+  *set combat_terrain1_position 5
+  *set combat_terrain1_capacity 2
+  *set combat_terrain2_type "high_ground"
+  *set combat_terrain2_position 6
+  *set combat_terrain2_capacity 2
+*elseif (sr_r_cover_ok)
+  *set combat_enemy_range 2
+  *set combat_enemy2_range 2
+  *set combat_enemy3_range 2
+  *set combat_terrain_layout "fixed"
+  *set combat_terrain1_type "difficult_terrain"
+  *set combat_terrain1_position 4
+  *set combat_terrain1_capacity 3
+  *set combat_terrain2_type "cover"
+  *set combat_terrain2_position 5
+  *set combat_terrain2_capacity 2
+  *set combat_terrain3_type "high_ground"
+  *set combat_terrain3_position 6
+  *set combat_terrain3_capacity 2
+*else
+  *set combat_enemy_range 3
+  *set combat_enemy2_range 3
+  *set combat_enemy3_range 2
+  *set combat_terrain_layout "fixed"
+  *set combat_terrain1_type "difficult_terrain"
+  *set combat_terrain1_position 4
+  *set combat_terrain1_capacity 3
+  *set combat_terrain2_type "cover"
+  *set combat_terrain2_position 5
+  *set combat_terrain2_capacity 2
+  *set combat_terrain3_type "high_ground"
+  *set combat_terrain3_position 6
+  *set combat_terrain3_capacity 2
+*gosub_scene combat fight_library
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "sr_fight2_time"
+*gosub_scene calendar advance_time
+*if (combat_outcome = "victory")
+  *goto sr_below
+*else
+  *goto sr_f2_down
+
+*label sr_f2_down
+*if (not(sr_f2_patch_done))
+  *set sr_f2_patch_done true
+  *set sr_ros_down (sr_ros_down + 1)
+  *if (hp_current < 6)
+    *if (hp_max >= 6)
+      *set hp_current 6
+    *else
+      *set hp_current hp_max
+*if (sr_ros_down >= 2)
+  The wiry man takes a sling stone over the eye pulling you out of the line of fire. He sits down hard on the shale and doesn't get up for a long time. Ros sends him back down the path with a strip of cloth tied around his head, then binds your worst cuts so you can stand. That's two of her three gone back.
+*else
+  The bald man takes an arrow through the shoulder, pulling you out of the line of fire. He snaps the shaft off, swearing, and Ros sends him back down the path to the White Ram before binding your worst cuts so you can stand.
+
+*page_break Get back on your feet and go on up the gully
+*goto sr_below
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 9, 10 & FIGHT 3: BELOW THE PALISADE AND THE CAMP
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sr_below
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "splitjaw_deserters_palisade"
+[b]◈ BELOW THE PALISADE[/b]
+*line_break
+The gully narrows at the top until two people could hardly walk side by side, ending against a stockade of sharpened timber, set upright, with an entrance of lashed poles in the middle. Smoke rises from a cook hearth beyond it. You can hear horses moving and stamping.
+
+Above the stakes, the rock walls climb another thirty feet to the sky.
+
+"Same place," Ros murmurs. "Same timber, pretty much. He must have dragged half of it out of the ash."
+
+*if (sr_ros_down >= 2)
+  Ros and the young archer are all that's left of her four. Ned is tied to a thorn root at the rear.
+*elseif (sr_ros_down = 1)
+  Ros has two of her three left. Ned is tied to a thorn root at the rear.
+*else
+  Ros has all three of hers. Ned is tied to a thorn root at the rear.
+
+*label sr_below_menu
+*gosub_scene dungeon dg_spell_source "fire_bolt" "Fire Bolt" 0 "cantrip"
+*temp sr_can_fb dg_ss_can
+*temp sr_tag_fb dg_ss_tag
+*gosub_scene dungeon dg_spell_source "burning_hands" "Burning Hands" 0 "spell"
+*temp sr_can_bh dg_ss_can
+*temp sr_tag_bh dg_ss_tag
+*gosub_scene dungeon dg_spell_source "scorching_ray" "Scorching Ray" 0 "spell"
+*temp sr_can_sr dg_ss_can
+*temp sr_tag_sr dg_ss_tag
+*choice
+  *if (not(sr_callout_tried))
+    # Get Ned to shout up to the ones who only went along.@{show_stat_hints  [Persuasion DC 13]|}
+      *set sr_callout_tried true
+      *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+      *if (check_success)
+        *set sr_called_out true
+        Ros cuts the rope off Ned's wrists, and he goes up the gully as far as he dares with his hands empty and held out in front of him.
+
+        "Hal! Mags! Tobin!" His voice cracks. "It's Ned! They've got me and I'm all right!"
+
+        "You'll get a hearing!" you shout up after him. "From Vane, in his office, not a noose! Walk out now and that's what you get. Stay in there and you get whatever happens to Penrose."
+
+        For a long time nothing happens. Then the entrance cracks open a foot, and three soldiers step out with their hands on their heads: two men and a woman, none of them older than thirty. Ros binds their wrists and seats them with Ned out of the line of arrows. The poles slam shut again.
+
+        "Bastards," somebody yells from inside.
+
+      *else
+        Ros slips the rope off Ned's wrists, and he creeps up the gully with his hands held out in front of him.
+
+        "Hal! Mags! Tobin!" Ned shouts. "It's Ned! Come out!"
+
+        "You'll get a hearing!" you shout. "Walk out now!"
+
+        Nobody comes out. Somebody inside laughs, and a stone sails over the stakes and bounces off the shale near Ned's foot. He scrambles downward among the boulders beside you.
+
+      *goto sr_below_menu
+  # Go straight at the entrance.
+    *goto sr_gate
+  *if (not(sr_callout_tried))
+    # Wait for nightfall and climb the cliff above the stockade.
+      *goto sr_wall_night
+  *if (sr_callout_tried)
+    # Climb the broken rock beside the timber in daylight to flank the entry.
+      *goto sr_wall_day
+  *if (has_lamp_oil)
+    # Throw a lit oil rag at the foot of the stakes.@{show_stat_hints  [Lamp Oil]|}
+      *if (not(sr_fire_used))
+        *set sr_fire_used true
+        *gosub_scene equipment sell_gear "lamp_oil"
+      You soak a rag in lamp oil, wrap it around a stone, touch a spark to it, and pitch it straight against the seasoned timber of the palisade.
+      *goto sr_fire
+  *if (has_alchemists_fire)
+    # Hurl a flask of alchemist's fire at the timber wall.@{show_stat_hints  [Alchemist's Fire]|}
+      *if (not(sr_fire_used))
+        *set sr_fire_used true
+        *gosub_scene equipment spend_consumable "alchemists_fire"
+      You hurl the clay flask at the lower stakes. Glass shatters and orange flame splashes high up the brittle bark.
+      *goto sr_fire
+  *if (sr_can_fb)
+    # Snap a bolt of flame into the brush at the foot of the wall.@{show_stat_hints  [${sr_tag_fb}]|}
+      *gosub_scene dungeon dg_spell_source "fire_bolt" "Fire Bolt" 0 "cantrip"
+      *gosub_scene dungeon dg_spell_cast "fire_bolt"
+      *set sr_fire_used true
+      You snap a bright streak of flame from your fingers straight into the kindling packed against the stockade foot.
+      *goto sr_fire
+  *if (sr_can_bh)
+    # Sweep a sheet of blaze across the foot of the timber.@{show_stat_hints  [${sr_tag_bh}]|}
+      *gosub_scene dungeon dg_spell_source "burning_hands" "Burning Hands" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "burning_hands"
+      *set sr_fire_used true
+      You step up close, spread your thumbs together, and sweep a crackling fan of heat right across the seasoned wood.
+      *goto sr_fire
+  *if (sr_can_sr)
+    # Drive scorching rays into the lashed poles at the entry.@{show_stat_hints  [${sr_tag_sr}]|}
+      *gosub_scene dungeon dg_spell_source "scorching_ray" "Scorching Ray" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "scorching_ray"
+      *set sr_fire_used true
+      You loose three tight white-hot beams straight into the lashed timber poles and the dead brush beside them.
+      *goto sr_fire
+
+*label sr_gate
+*set sr_gate_used true
+"Let's force the entry," you say.
+
+"Right with you," Ros answers, putting her shoulder to the lashed poles beside yours. The cords snap on the third hit.
+
+[i]The narrow gully leaves room for only two fighters a side at the opening.[/i]
+
+*goto sr_fight3_intro
+
+*label sr_wall_night
+*set sr_wall_used true
+*if (not((time_period = "Night") or (time_period = "Pre-Dawn")))
+  *temp sr_to_night (1260 - ((clock_hour * 60) + clock_minute))
+  *if (sr_to_night < 30)
+    *set sr_to_night 30
+  *set hours_to_pass 0
+  *set minutes_to_pass sr_to_night
+  *set time_advance_call_id "sr_wait_night"
+  *gosub_scene calendar advance_time
+  *gosub_scene calendar recalc_hp_from_neglect
+  *if (hp_current <= 0)
+    *set death_cause "exhaustion"
+    *goto_scene death death_screen
+*gosub_scene calendar ensure_navigable_weather
+[b]◈ BELOW THE PALISADE · NIGHT[/b]
+*line_break
+You wait in the rocks below the gully until nightfall. The cook hearth inside dies down to a red glow. Then you climb the broken rock along one flank of the stockade, feeling for every hold.
+
+*if (has_hemp_rope)
+  You've got the rope looped over your shoulder, and you tie it off to a spur of rock halfway up.
+
+*choice
+  *if (has_hemp_rope)
+    # Climb down inside and lift the crossbar off the entry.@{show_stat_hints  [Athletics DC 14, Advantage]|}
+      *set advantage true
+      *gosub_scene dice_engine roll_skill_check 14 "athletics" "" "" "" "" ""
+      *if (check_success)
+        *goto sr_wall_ok
+      *else
+        *goto sr_wall_fail
+  *if (not(has_hemp_rope))
+    # Climb down inside and lift the crossbar off the entry.@{show_stat_hints  [Athletics DC 14]|}
+      *gosub_scene dice_engine roll_skill_check 14 "athletics" "" "" "" "" ""
+      *if (check_success)
+        *goto sr_wall_ok
+      *else
+        *goto sr_wall_fail
+  *if (has_hemp_rope)
+    # Ease down the rope silently onto the shed roof and slip to the entrance.@{show_stat_hints  [Stealth DC 13]|}
+      *gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+      *if (check_success)
+        *goto sr_wall_ok
+      *else
+        *goto sr_wall_fail
+  *if (not(has_hemp_rope))
+    # Drop light onto the shed roof and slip to the entrance.@{show_stat_hints  [Acrobatics / Stealth DC 14]|}
+      *gosub_scene dice_engine roll_skill_check 14 "acrobatics" "" "stealth" "" "" ""
+      *if (check_success)
+        *goto sr_wall_ok
+      *else
+        *goto sr_wall_fail
+  # The drop is too slick at night. Climb down and rush the opening instead.
+    *set sr_wall_used false
+    *goto sr_gate
+
+*label sr_wall_day
+*set sr_wall_used true
+Ros and her squad bang shields and shout outside to hold the defenders' eyes forward while you scramble up the broken rock beside the timber in broad daylight.
+
+*if (has_hemp_rope)
+  You've got the rope looped over your shoulder, and you tie it off to a spur of rock halfway up.
+
+*choice
+  *if (has_hemp_rope)
+    # Drop inside past the shelter and heave the crossbar clear.@{show_stat_hints  [Athletics DC 14, Advantage]|}
+      *set advantage true
+      *gosub_scene dice_engine roll_skill_check 14 "athletics" "" "" "" "" ""
+      *if (check_success)
+        *goto sr_wall_ok
+      *else
+        *goto sr_wall_fail
+  *if (not(has_hemp_rope))
+    # Drop inside past the shelter and heave the crossbar clear.@{show_stat_hints  [Athletics DC 14]|}
+      *gosub_scene dice_engine roll_skill_check 14 "athletics" "" "" "" "" ""
+      *if (check_success)
+        *goto sr_wall_ok
+      *else
+        *goto sr_wall_fail
+  *if (has_hemp_rope)
+    # Swing along the rope onto the roof planks and vault for the latch.@{show_stat_hints  [Acrobatics DC 13]|}
+      *gosub_scene dice_engine roll_skill_check 13 "acrobatics" "" "" "" "" ""
+      *if (check_success)
+        *goto sr_wall_ok
+      *else
+        *goto sr_wall_fail
+  *if (not(has_hemp_rope))
+    # Vault onto the roof planks and dash for the latch.@{show_stat_hints  [Acrobatics DC 14]|}
+      *gosub_scene dice_engine roll_skill_check 14 "acrobatics" "" "" "" "" ""
+      *if (check_success)
+        *goto sr_wall_ok
+      *else
+        *goto sr_wall_fail
+  # Too exposed in daylight. Drop down and rush the entry with Ros.
+    *set sr_wall_used false
+    *goto sr_gate
+
+*label sr_wall_ok
+You land cleanly inside beside a timber shelter, and the horses shift in the pen and blow. The latch across the poles is a single beam resting in two iron hooks. You lift it out and the frame swings inward, letting Ros and her squad pour through.
+
+[i]The defenders are caught off guard.[/i]
+
+*goto sr_fight3_intro
+
+*label sr_wall_fail
+*set sr_wall_failed true
+A hold breaks away in your hand and you come down the last ten feet onto a plank roof, crashing straight through it.
+
+"Up! Up! They're in!"
+
+You scramble up in the middle of the camp with every fighter turning on you, and the entrance still shut. Outside, you can hear Ros hacking at the lashed poles.
+
+[i]You start Engaged with the defenders. Ros and her squad break through in round 2.[/i]
+
+*goto sr_fight3_intro
+
+*label sr_fire
+The old timber is bone-dry from the last burning. Flames roar up the stakes fast, sending a wave of heat across your face. Inside, men shout and the horses scream.
+
+Defenders stumble out through the smoke one or two at a time, coughing, some of them singed and reeling, straight into Ros's line.
+
+*goto sr_fight3_intro
+
+*label sr_fight3_intro
+*if (sr_called_out)
+  [i]Three hard-core veterans hold the yard: a billman and a swordsman at the entry, and an archer by the shelter.[/i]
+*else
+  [i]Three hard-core veterans hold the entry and shelter: a hooked bill, a sword, and a bow. Further inside by the cook hearth, three more reach for their weapons: a swordsman, a spearman, and an axeman.[/i]
+
+*page_break Fight your way into the camp
+*gosub sr_clear_combat
+*set combat_open_sky true
+*set combat_no_flee true
+*set combat_player_can_die true
+*set death_location_name "The Splitjaw Ravines"
+*set death_place_kind "hills"
+*set death_enemy_epithet "Dunstan Penrose's deserters"
+*set combat_is_nonlethal false
+*set combat_no_morale false
+*if ((sr_wall_used) and (not(sr_wall_failed)))
+  *set combat_player_surprise true
+*elseif (sr_fire_used)
+  *set combat_enemy_disadvantage true
+*if (sr_wall_failed)
+  *set combat_enemy_advantage true
+  *gosub sr_setup_ally_waves
+*else
+  *gosub sr_setup_allies
+*set combat_lib_1 "hookman"
+*set combat_enemy_name_override "Gate Billman"
+*set combat_enemy_epithet_override "the billman"
+*if (sr_fire_used)
+  *set combat_enemy_hp_override 15
+*else
+  *set combat_enemy_hp_override 17
+*set combat_enemy_ac_override 14
+*set combat_enemy_resolve_override 14
+*set combat_lib_2 "swordsman"
+*set combat_enemy2_name_override "Gate Swordsman"
+*set combat_enemy2_epithet_override "the gate swordsman"
+*if (sr_fire_used)
+  *set combat_enemy2_hp_override 14
+*else
+  *set combat_enemy2_hp_override 16
+*set combat_enemy2_ac_override 14
+*set combat_enemy2_resolve_override 14
+*set combat_lib_3 "archer"
+*set combat_enemy3_name_override "Camp Archer"
+*set combat_enemy3_epithet_override "the camp archer"
+*if (sr_fire_used)
+  *set combat_enemy3_hp_override 12
+*else
+  *set combat_enemy3_hp_override 14
+*set combat_enemy3_ac_override 13
+*set combat_enemy3_resolve_override 14
+*if (sr_wall_failed)
+  *set combat_enemy_range 0
+  *set combat_enemy2_range 0
+  *set combat_enemy3_range 1
+*else
+  *set combat_enemy_range 1
+  *set combat_enemy2_range 1
+  *set combat_enemy3_range 2
+*if (not(sr_called_out))
+  *set combat_wave1_type "swordsman"
+  *set combat_wave1_name "Deserter Swordsman"
+  *set combat_wave1_epithet "the waverer swordsman"
+  *if (sr_fire_used)
+    *set combat_wave1_hp 10
+  *else
+    *set combat_wave1_hp 12
+  *set combat_wave1_ac 13
+  *set combat_wave1_resolve 7
+  *set combat_wave1_arrives 2
+  *set combat_wave1_enters_at 5
+  *set combat_wave1_side 1
+  *set combat_wave2_type "spearman"
+  *set combat_wave2_name "Deserter Spearman"
+  *set combat_wave2_epithet "the waverer spearman"
+  *if (sr_fire_used)
+    *set combat_wave2_hp 10
+  *else
+    *set combat_wave2_hp 12
+  *set combat_wave2_ac 13
+  *set combat_wave2_resolve 7
+  *set combat_wave2_arrives 2
+  *set combat_wave2_enters_at 5
+  *set combat_wave2_side 1
+  *set combat_wave3_type "axeman"
+  *set combat_wave3_name "Deserter Axeman"
+  *set combat_wave3_epithet "the waverer axeman"
+  *if (sr_fire_used)
+    *set combat_wave3_hp 10
+  *else
+    *set combat_wave3_hp 12
+  *set combat_wave3_ac 13
+  *set combat_wave3_resolve 7
+  *if (sr_fire_used)
+    *set combat_wave3_arrives 3
+  *else
+    *set combat_wave3_arrives 2
+  *set combat_wave3_enters_at 5
+  *set combat_wave3_side 1
+*set combat_terrain_layout "fixed"
+*if (sr_gate_used)
+  *set combat_terrain1_type "chokepoint"
+  *set combat_terrain1_position 4
+  *set combat_terrain1_capacity 2
+  *set combat_terrain2_type "cover"
+  *set combat_terrain2_position 5
+  *set combat_terrain2_capacity 2
+  *set combat_terrain3_type "fire"
+  *set combat_terrain3_position 6
+  *set combat_terrain3_capacity 1
+*elseif (sr_fire_used)
+  *set combat_terrain1_type "fire"
+  *set combat_terrain1_position 4
+  *set combat_terrain1_capacity 2
+  *set combat_terrain2_type "cover"
+  *set combat_terrain2_position 5
+  *set combat_terrain2_capacity 2
+  *set combat_terrain3_type "fire"
+  *set combat_terrain3_position 6
+  *set combat_terrain3_capacity 1
+*else
+  *set combat_terrain1_type "cover"
+  *set combat_terrain1_position 5
+  *set combat_terrain1_capacity 2
+  *set combat_terrain2_type "fire"
+  *set combat_terrain2_position 6
+  *set combat_terrain2_capacity 1
+*gosub_scene combat fight_library
+*if (not(combat_outcome = "victory"))
+  *set death_cause "combat"
+  *goto_scene death death_screen
+*set death_location_name ""
+*set death_place_kind ""
+*goto sr_penrose
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 11 & FIGHT 4: SERGEANT DUNSTAN PENROSE
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sr_penrose
+*set scenery_subplace "splitjaw_deserters_palisade"
+*set met_dunstan_penrose true
+[b]◈ THE CAMP[/b]
+*line_break
+*if (sr_fire_used)
+  Smoke still hangs low across the yard from the charred, collapsing gate poles. The camp is a mess of trampled straw and spilled cooking pots, and the horses are kicking wildly at the rails against the back rock. Behind them, half-dragged from under a tarp, sits an iron-bound strongbox.
+*else
+  The camp is a mess of trampled straw and spilled cooking pots, and the horses are kicking at the rails of the pen against the back rock. Behind them, half-dragged from under a tarp, sits an iron-bound strongbox.
+
+A big man drops a leather bridle beside the box and steps forward with four others behind him: three on foot with spear, mace, and sword, and a bowman posted along the rails. They were trying to saddle the mounts and break out while the gate held, and now the way out is full of your people. He's got a shaved head, a short grey beard, and a long shiny burn down the inside of his left forearm. There's a raven painted on the shoulder of his brigandine. He draws a soldier's longsword and holds it low, the way you'd hold it if you'd done this a thousand times.
+
+"I know you," he says. "You were one of the new ones." He looks at Ros. "And you, Hay. He sent you after me."
+
+"You knew he would," Ros says.
+
+*choice
+  # "Before we do this, tell me why."
+    *set sr_penrose_heard true
+    "Before we do this," you say, "tell me why. Twenty years with the company, and you threw it all away."
+
+    Penrose looks at you for a moment, as if he's deciding whether you're worth the breath.
+
+    "I've buried thirty-one people for this company," he says. "Redfort, the Marches, half a dozen muddy ditches I can't even remember the names of. Not one of them ever got paid what they were promised, and the ones who lived got paid late. The Scales count every copper twice before they part with it, and Vane signs whatever they put in front of him." He nods at the box beside his boots. "That's the closest I was ever going to get to back pay. I'm not going to cry about the drivers. They shouldn't have reached for their crossbows."
+
+    "Nice speech," you say. "Doesn't make those drivers any less dead."
+
+    "No." He lifts the sword. "It doesn't."
+
+    *goto sr_fight4
+  # Fight him.
+    You bring your ${weapon} up. Penrose answers by stepping clear of the strongbox, his four veterans fanning out along the rails.
+    *goto sr_fight4
+
+*label sr_fight4
+*page_break Fight Penrose and his last four
+*gosub sr_clear_combat
+*set combat_open_sky true
+*set combat_no_flee true
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_no_morale false
+*set combat_leader_slot 1
+*set combat_nonlethal_slot 1
+*set death_location_name "The Splitjaw Ravines"
+*set death_place_kind "hills"
+*set death_enemy_epithet "Sergeant Dunstan Penrose"
+*gosub sr_setup_allies
+*set combat_lib_1 "swordsman"
+*set combat_enemy_name_override "Dunstan Penrose"
+*set combat_enemy_epithet_override "Penrose"
+*set combat_enemy_hp_override 32
+*set combat_enemy_ac_override 15
+*set combat_enemy_atk_override 5
+*set combat_enemy_resolve_override 20
+*set combat_enemy_ability_1_override "multiattack"
+*set combat_enemy_range 1
+*set combat_lib_2 "spearman"
+*set combat_enemy2_name_override "Veteran Spearman"
+*set combat_enemy2_epithet_override "the veteran spearman"
+*set combat_enemy2_hp_override 16
+*set combat_enemy2_ac_override 14
+*set combat_enemy2_resolve_override 15
+*set combat_enemy2_range 1
+*set combat_lib_3 "maceman"
+*set combat_enemy3_name_override "Veteran Maceman"
+*set combat_enemy3_epithet_override "the veteran maceman"
+*set combat_enemy3_hp_override 17
+*set combat_enemy3_ac_override 14
+*set combat_enemy3_resolve_override 15
+*set combat_enemy3_range 1
+*set combat_lib_4 "swordsman"
+*set combat_enemy4_name_override "Veteran Swordsman"
+*set combat_enemy4_epithet_override "the veteran swordsman"
+*set combat_enemy4_hp_override 16
+*set combat_enemy4_ac_override 14
+*set combat_enemy4_resolve_override 15
+*set combat_enemy4_range 1
+*set combat_lib_5 "archer"
+*set combat_enemy5_name_override "Veteran Bowman"
+*set combat_enemy5_epithet_override "the veteran bowman"
+*set combat_enemy5_hp_override 14
+*set combat_enemy5_ac_override 13
+*set combat_enemy5_resolve_override 15
+*set combat_enemy5_range 2
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 4
+*set combat_terrain1_capacity 2
+*set combat_terrain2_type "cover"
+*set combat_terrain2_position 5
+*set combat_terrain2_capacity 2
+*set combat_terrain3_type "fire"
+*set combat_terrain3_position 6
+*set combat_terrain3_capacity 1
+*gosub_scene combat fight_library
+*if (not(combat_outcome = "victory"))
+  *set death_cause "combat"
+  *goto_scene death death_screen
+*set death_location_name ""
+*set death_place_kind ""
+*goto sr_good
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment RESOLUTION: PENROSE TAKEN AND REPORT TO VANE
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sr_good
+*set sr_stage 3
+*set sr_ending "taken"
+*set scenery_subplace "splitjaw_deserters_palisade"
+Penrose goes down on one knee, and the longsword hits the straw. He stays there, breathing hard, with blood running into his beard. "Enough," he says. "Enough. I surrender."
+
+The rest of his men throw their weapons down beside his.
+
+Ros ties his wrists herself, pulling the knots tight. She doesn't say anything to him at all.
+
+The strongbox sits half-pulled from its tarp beside the rails. The lock is broken, but most of the money is still there.
+*if (sr_fire_used)
+  Ros leads the smoke-spooked horses clear of the scorched gate poles and checks them against the wagon master's letter. They're all there.
+*else
+  Ros counts the horses and checks them against the wagon master's letter. They're all there.
+
+*if (sr_called_out)
+  Ned and the three who walked out sit together on the shale, waiting, as you bring Penrose down the gully. None of them look at him.
+*else
+  Ned watches them bring Penrose down the gully and doesn't look up.
+
+"We'll march them straight down the trunk road for Port Valen," Ros tells you at the foot of the goat path. "Come see Vane at the compound by day whenever you're back in the city."
+
+*set hours_to_pass 2
+*set minutes_to_pass 0
+*set time_advance_call_id "sr_march_down_whitefold"
+*gosub_scene calendar advance_time
+*set ow_pos "wf"
+*set current_district "whitefold"
+*set scenery_subplace ""
+*page_break Return to Whitefold
+*goto_scene alderford/whitefold/whitefold whitefold
+
+*label sr_report_shut
+*set scenery_subplace "carrion_compound"
+The shutter over Vane's contract office is latched tight. A sentry at the stair shakes his head: Captain Vane takes reports by day.
+
+*set scenery_subplace ""
+*goto_scene port_valen/port_valen port_valen_hub
+
+*label sr_report
+*set scenery_subplace "vane_contract_office"
+*set current_district "compound"
+*set sr_stage 4
+*set sr_ending "taken"
+*set sr_report_done true
+[b]◈ THE CONTRACT OFFICE[/b]
+*line_break
+Ros's report lies open on the desk in front of Vane, the pages already read.
+
+"Penrose is in the cellar below us," he tells you. "He'll hang in the yard tomorrow morning, with the whole company standing there to watch. The waverers who gave up will take a flogging and keep their spots on the roll. Penrose's loyalists who threw down their weapons go out the arch with no pay, and they can count themselves lucky." He puts a hand on a small leather bag. "The strongbox goes to the Scales this afternoon. I'll carry it up the hill myself."
+
+*if (sr_ros_down >= 2)
+  "Two of Ros's squad returned on their feet. The other two will mend." He looks at you. "Could've been worse. Not by much."
+*elseif (sr_ros_down = 1)
+  "Ros brought the whole squad home alive. One of them's going to be wearing a sling for a month."
+*else
+  "Ros brought the whole squad home without a scratch worth writing down. She credits that to your doing."
+
+He pushes the bag across the desk to you. "Fifteen silver marks." Then he sets a sword in a plain scabbard down beside it. "And this. His. Ros filed the raven off the hilt. Nobody here wants it."
+
+*if (not(sr_reward_claimed))
+  *set sr_reward_claimed true
+  *set currency_add_amount 150
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "longsword_plus1" 1
+  *gosub_scene character_progression refresh_quests_finished
+[b][Reward: 15 Silver Marks | Longsword +1][/b]
+*if (sr_ros_down = 0)
+  *gosub_scene dice_engine heroic_award_footer "stolen_raven"
+
+"You could have kept the sword yourself," you say.
+
+"I could," he says, pulling the next dispatch toward him. "And every time I saw it, I'd think about him. Take it."
+
+*set scenery_subplace ""
+*page_break Step back out into the compound
+*goto_scene port_valen/port_valen port_valen_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment HELPERS: ALLY SQUAD, COMBAT RESET, LEVEL-UP COUNT
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label sr_clear_combat
+*set combat_player_surprise false
+*set combat_enemy_advantage false
+*set combat_enemy_disadvantage false
+*set combat_leader_slot 0
+*set combat_nonlethal_slot 0
+*set combat_ally_lib_1 ""
+*set combat_ally_lib_2 ""
+*set combat_ally_lib_3 ""
+*set combat_ally_lib_4 ""
+*set combat_lib_1 ""
+*set combat_lib_2 ""
+*set combat_lib_3 ""
+*set combat_lib_4 ""
+*set combat_lib_5 ""
+*set combat_lib_6 ""
+*set combat_enemy_ability_1_override ""
+*set combat_terrain1_type "none"
+*set combat_terrain2_type "none"
+*set combat_terrain3_type "none"
+*set combat_terrain4_type "none"
+*set combat_wave1_type ""
+*set combat_wave2_type ""
+*set combat_wave3_type ""
+*set combat_ally_wave1_type ""
+*set combat_ally_wave2_type ""
+*set combat_ally_wave3_type ""
+*set combat_ally_wave4_type ""
+*return
+
+*label sr_setup_allies
+*set combat_ally_lib_1 "guard"
+*set combat_ally1_name_override "Ros Hay"
+*set combat_ally1_epithet_override "Ros"
+*set combat_ally1_hp_override 16
+*set combat_ally1_ac_override 15
+*if (sr_ros_down = 0)
+  *set combat_ally_lib_2 "guard"
+  *set combat_ally2_name_override "Carrion Shieldman"
+  *set combat_ally2_epithet_override "the bald soldier"
+  *set combat_ally2_hp_override 13
+  *set combat_ally2_ac_override 15
+  *set combat_ally_lib_3 "guard"
+  *set combat_ally3_name_override "Carrion Spearman"
+  *set combat_ally3_epithet_override "the wiry soldier"
+  *set combat_ally3_hp_override 13
+  *set combat_ally3_ac_override 14
+  *set combat_ally_lib_4 "archer"
+  *set combat_ally4_name_override "Carrion Archer"
+  *set combat_ally4_epithet_override "the young archer"
+  *set combat_ally4_hp_override 10
+  *set combat_ally4_ac_override 13
+*elseif (sr_ros_down = 1)
+  *set combat_ally_lib_2 "guard"
+  *set combat_ally2_name_override "Carrion Spearman"
+  *set combat_ally2_epithet_override "the wiry soldier"
+  *set combat_ally2_hp_override 13
+  *set combat_ally2_ac_override 14
+  *set combat_ally_lib_3 "archer"
+  *set combat_ally3_name_override "Carrion Archer"
+  *set combat_ally3_epithet_override "the young archer"
+  *set combat_ally3_hp_override 10
+  *set combat_ally3_ac_override 13
+*else
+  *set combat_ally_lib_2 "archer"
+  *set combat_ally2_name_override "Carrion Archer"
+  *set combat_ally2_epithet_override "the young archer"
+  *set combat_ally2_hp_override 10
+  *set combat_ally2_ac_override 13
+*return
+
+*label sr_setup_ally_waves
+*set combat_ally_wave1_type "guard"
+*set combat_ally_wave1_name "Ros Hay"
+*set combat_ally_wave1_epithet "Ros"
+*set combat_ally_wave1_hp 16
+*set combat_ally_wave1_ac 15
+*set combat_ally_wave1_arrives 2
+*if (sr_ros_down = 0)
+  *set combat_ally_wave2_type "guard"
+  *set combat_ally_wave2_name "Carrion Shieldman"
+  *set combat_ally_wave2_epithet "the bald soldier"
+  *set combat_ally_wave2_hp 13
+  *set combat_ally_wave2_ac 15
+  *set combat_ally_wave2_arrives 2
+  *set combat_ally_wave3_type "guard"
+  *set combat_ally_wave3_name "Carrion Spearman"
+  *set combat_ally_wave3_epithet "the wiry soldier"
+  *set combat_ally_wave3_hp 13
+  *set combat_ally_wave3_ac 14
+  *set combat_ally_wave3_arrives 2
+  *set combat_ally_wave4_type "archer"
+  *set combat_ally_wave4_name "Carrion Archer"
+  *set combat_ally_wave4_epithet "the young archer"
+  *set combat_ally_wave4_hp 10
+  *set combat_ally_wave4_ac 13
+  *set combat_ally_wave4_arrives 2
+*elseif (sr_ros_down = 1)
+  *set combat_ally_wave2_type "guard"
+  *set combat_ally_wave2_name "Carrion Spearman"
+  *set combat_ally_wave2_epithet "the wiry soldier"
+  *set combat_ally_wave2_hp 13
+  *set combat_ally_wave2_ac 14
+  *set combat_ally_wave2_arrives 2
+  *set combat_ally_wave3_type "archer"
+  *set combat_ally_wave3_name "Carrion Archer"
+  *set combat_ally_wave3_epithet "the young archer"
+  *set combat_ally_wave3_hp 10
+  *set combat_ally_wave3_ac 13
+  *set combat_ally_wave3_arrives 2
+*else
+  *set combat_ally_wave2_type "archer"
+  *set combat_ally_wave2_name "Carrion Archer"
+  *set combat_ally_wave2_epithet "the young archer"
+  *set combat_ally_wave2_hp 10
+  *set combat_ally_wave2_ac 13
+  *set combat_ally_wave2_arrives 2
+*return
+
+*comment Called from character_progression.txt refresh_quests_finished. replay-ok: the caller zeroes quests_finished and recounts every quest.
+*label count_finished_stolen_raven
+*if (sr_ending = "taken")
+  *set quests_finished + 1
+*return

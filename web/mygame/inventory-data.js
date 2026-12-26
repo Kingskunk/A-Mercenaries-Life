@@ -446,28 +446,28 @@
       weight: 3, stow: true, stack: true,
       cooksAs: "fish",
       name: function (s) { var n = 1 + (Number(s.spare_grey_pike) || 0); return "Grey Pike" + (n > 1 ? " ×" + n : ""); },
-      description: "Long, green-mottled river pike wrapped in wet reeds, for the pan or the pot."
+      description: "A long pike with a flat snout and pale markings along its olive-green sides."
     },
     {
       id: "lake_trout", category: "provisions", owned: "has_lake_trout",
       weight: 1.5, stow: true, stack: true,
       cooksAs: "fish",
       name: function (s) { var n = 1 + (Number(s.spare_lake_trout) || 0); return "Lake Trout" + (n > 1 ? " ×" + n : ""); },
-      description: "Fat, speckled trout from still water, wrapped in wet reeds, for the pan or the pot."
+      description: "A broad-bodied trout with silver sides and a dark back speckled with pale spots."
     },
     {
       id: "brook_trout", category: "provisions", owned: "has_brook_trout",
       weight: 0.75, stow: true, stack: true,
       cooksAs: "fish",
       name: function (s) { var n = 1 + (Number(s.spare_brook_trout) || 0); return "Brook Trout" + (n > 1 ? " ×" + n : ""); },
-      description: "Small, red-spotted brook trout wrapped in a dock leaf, for the pan or the pot."
+      description: "A small trout with red spots along its sides and white edges on its orange fins."
     },
     {
       id: "silver_eel", category: "provisions", owned: "has_silver_eel",
       weight: 1.5, stow: true, stack: true,
       cooksAs: "fish",
       name: function (s) { var n = 1 + (Number(s.spare_silver_eel) || 0); return "Silver Eel" + (n > 1 ? " ×" + n : ""); },
-      description: "Thick silver eel coiled in a twist of wet sacking, for the pan or the pot."
+      description: "A long, slender eel with a dark back, silver sides and a tapering tail."
     },
     {
       id: "cabbage", category: "provisions", owned: "has_cabbage",

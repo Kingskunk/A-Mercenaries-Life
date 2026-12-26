@@ -2490,6 +2490,7 @@
 *if (gi_item = "toll_seal_ring")
   *set gear_name "signet ring"
   *set gear_kind "ring"
+  *set gear_group "valuable"
   *set gear_slot "Ring"
   *set gear_title "Officer's Signet Ring"
   *set gear_fixed_pawn 80
@@ -2920,46 +2921,46 @@
   *set gear_minutes 5
 *if (gi_item = "grey_pike")
   *set gear_name "grey pike"
-  *set gear_retail 20
+  *set gear_retail 10
   *set gear_kind "ingredient"
   *set gear_group "meats"
   *set gear_title "Grey Pike"
   *set gear_stack true
   *set gear_hint "Raw cooking ingredient: cooks as fish"
-  *set gear_blurb "A long, green-mottled pike from the Grey, all jaw and teeth, wrapped in wet reeds."
+  *set gear_blurb "A long pike with a flat snout and pale markings along its olive-green sides."
   *set gear_minutes 5
   *set gear_pct_general 50
 *if (gi_item = "lake_trout")
   *set gear_name "lake trout"
-  *set gear_retail 20
+  *set gear_retail 10
   *set gear_kind "ingredient"
   *set gear_group "meats"
   *set gear_title "Lake Trout"
   *set gear_stack true
   *set gear_hint "Raw cooking ingredient: cooks as fish"
-  *set gear_blurb "A fat, silver-sided trout from still water, its back speckled dark, wrapped in wet reeds."
+  *set gear_blurb "A broad-bodied trout with silver sides and a dark back speckled with pale spots."
   *set gear_minutes 5
   *set gear_pct_general 50
 *if (gi_item = "brook_trout")
   *set gear_name "brook trout"
-  *set gear_retail 20
+  *set gear_retail 10
   *set gear_kind "ingredient"
   *set gear_group "meats"
   *set gear_title "Brook Trout"
   *set gear_stack true
   *set gear_hint "Raw cooking ingredient: cooks as fish"
-  *set gear_blurb "A small, bright brook trout with red spots along its flank, wrapped in a dock leaf."
+  *set gear_blurb "A small trout with red spots along its sides and white edges on its orange fins."
   *set gear_minutes 5
   *set gear_pct_general 50
 *if (gi_item = "silver_eel")
   *set gear_name "silver eel"
-  *set gear_retail 20
+  *set gear_retail 10
   *set gear_kind "ingredient"
   *set gear_group "meats"
   *set gear_title "Silver Eel"
   *set gear_stack true
   *set gear_hint "Raw cooking ingredient: cooks as fish"
-  *set gear_blurb "A thick silver eel from salt water, still slick, coiled in a twist of wet sacking."
+  *set gear_blurb "A long, slender eel with a dark back, silver sides and a tapering tail."
   *set gear_minutes 5
   *set gear_pct_general 50
 *if (gi_item = "cabbage")
@@ -4747,6 +4748,7 @@
   *set gear_blurb "A stoppered clay flask of rendered tallow and pitch-oil, thick and yellow, made to be thrown."
   *set gear_minutes 5
   *set gear_pct_general 50
+  *set gear_piece_herbalist 2
 *if (gi_item = "alchemists_fire")
   *set gear_name "alchemist's fire"
   *set gear_retail 25
@@ -4865,6 +4867,7 @@
   *set gear_blurb "A green glass vial of a murky brown brew that smells of oak bark and wet earth."
   *set gear_minutes 5
   *set gear_pct_general 50
+  *set gear_piece_herbalist 15
 *if (gi_item = "brine_antivenom")
   *set gear_name "brine antivenom"
   *set gear_retail 25
@@ -6866,7 +6869,7 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
 *return
 
 *comment FISHING (2026-12-23): *gosub fish_cast <water kind> rolls one hour at the water and grants the catch. The kind is "river", "lake", "stream", "pond" or "sea".
-*comment A Survival check against the water's DC (stream and pond 10, river and lake 12, sea 13), made easier at dawn (Pre-Dawn) and dusk (+2) and in the rain (+1), and harder at night
+*comment A Survival check against the water's DC (stream and pond 13, river and lake 14, sea 15), made easier at dawn (Pre-Dawn) and dusk (+2) and in the rain (+1), and harder at night
 *comment and in winter (-2 each). A natural 1 is a snag (nothing); a natural 20 is a trophy hour (the water's prize fish and two fish); beating the DC by 5 is the prize fish; a pass is one fish.
 *comment Writes fish_water, fish_catch ("none", "snag", "fish", "prize", "trophy"), fish_prize and use_banner. The prize fish cook as fish (catalog cooksAs).
 *label fish_cast
@@ -6874,12 +6877,12 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
 *set fish_water fc_water
 *set fish_catch "none"
 *set fish_prize ""
-*temp fc_dc 12
+*temp fc_dc 14
 *temp fc_where "the river"
 *if ((fc_water = "stream") or (fc_water = "pond"))
-  *set fc_dc 10
-*if (fc_water = "sea")
   *set fc_dc 13
+*if (fc_water = "sea")
+  *set fc_dc 15
 *if (fc_water = "river")
   *set fish_prize "grey_pike"
 *if ((fc_water = "lake") or (fc_water = "pond"))

@@ -1,0 +1,64 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "dm_row",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "clock_hour": 20,
+    "clock_minute": 52
+  },
+  "steps": [
+    {
+      "pick": "Loomgate Drapery"
+    },
+    {
+      "pick": "Talk with Miriam"
+    },
+    {
+      "pick": "always run the shop"
+    },
+    {
+      "absent": [
+        "Did you grow up",
+        "trained many apprentices",
+        "Talk with Miriam",
+        "Settle up with Miriam"
+      ]
+    }
+  ],
+  "watch": [
+    "clock_time",
+    "met_miriam",
+    "dm_draper_asked_husband",
+    "dm_draper_asked_home",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "clock_time": "21:02",
+      "met_miriam": true,
+      "dm_draper_asked_husband": true,
+      "dm_draper_asked_home": false,
+      "shop_open": "",
+      "scenery_subplace": "dunmow_weavers_row_closed"
+    },
+    "text": [
+      "shut for the night"
+    ],
+    "noText": [
+      "Bastian Crewe"
+    ]
+  }
+}

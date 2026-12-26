@@ -1,0 +1,291 @@
+*comment Rope & Crock Provisions, Weaver's Row. Stock and buyback: dmstore in tools/gear_catalog.json.
+*label dm_store
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_store_walk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*goto dm_store_front
+
+*label dm_store_header
+[b]◈ ROPE & CROCK PROVISIONS[/b]
+*line_break
+*return
+
+*label dm_store_front
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (not(dm_ok_shop))
+  *goto dm_store_closed
+*gosub dm_store_header
+*if (not(met_hilda))
+  Coils of hemp rope hang beside the window. The boards creak underfoot all the way to a long oak counter at the back of the shop. Behind it, rows of glazed jugs and brown earthenware crocks fill the shelves nearly to the rafters.
+
+  A stocky dwarf woman in her late thirties stands on the far side of the counter. Her black hair is cut straight across at the jaw. She has sharp grey-green eyes and a scattering of freckles across the bridge of her nose.
+
+  She slips a stub of chalk into one of the many pockets of her mustard-yellow vest. A brass key hangs on a cord against her cream shirt.
+
+  "Hilda Griggs," she says. "If you're after rope, tell me what you mean to do with it. Last fellow who bought a length of clothesline wanted to pull a cart out of a ditch."
+  *set met_hilda true
+*else
+  Hilda Griggs makes room for you at the counter. "What'll it be?"
+*goto dm_store_counter
+
+*label dm_store_counter
+*gosub dm_store_open_panel
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Hilda Griggs.
+    *goto dm_store_settle
+  *if (not((dm_store_asked_shop and dm_store_asked_family) and dm_store_asked_pottery))
+    # Talk with Hilda Griggs.
+      *set shop_open ""
+      *gosub dm_store_header
+      Hilda rests her elbows on the counter. "Go on, then."
+      *goto dm_store_topics
+  # Step back out onto Weaver's Row.
+    *set shop_open ""
+    *goto_scene dunmow/loomgate dm_row_return
+
+*comment Pick the location banner after the five minutes pass. A last answer can run past closing.
+*label dm_store_question
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_store_talk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_shop)
+  *gosub dm_store_header
+*return
+
+*label dm_store_topics
+*choice
+  *if (not(dm_store_asked_shop))
+    # "How did you come to own this place?"
+      *set dm_store_asked_shop true
+      *gosub dm_store_question
+      "How did you come to own this place?" you ask.
+
+      "My uncle sent for me twelve years ago. Said he needed someone to mind the shop for a fortnight while he got his strength back."
+
+      "Six months later I was doing his accounts, ordering his stock and chasing a fellow halfway across Loomgate for the price of a wheelbarrow."
+
+      She turns the brass key between her fingers.
+
+      "When he died, my aunt wanted to go home. I bought the place off her. Took me seven years to pay her the last of it."
+
+      "Longest fortnight I've ever worked."
+      *goto dm_store_after_topic
+  *if (not(dm_store_asked_family))
+    # "Have you got much family in Dunmow?"
+      *set dm_store_asked_family true
+      *gosub dm_store_question
+      "Have you got much family in Dunmow?" you ask.
+
+      *if (met_dallin)
+        "You've met Dallin Breck up at the Exchange? He's my cousin. You should see what happens when he gets a look at my books."
+      *else
+        "My cousin Dallin Breck works up at the Exchange. Chief teller. Copper beard, two little plaits in it. Very pleased with himself."
+
+      "He comes round for supper every week and tells me how I ought to run my shop. I tell him how he ought to run his bank."
+
+      "Last winter he brought his own ink and paper. Sat there between the potatoes and the gravy working out how much money I'd lose letting the neighbours buy on credit."
+
+      She grins.
+
+      "He'd forgotten to count the ones who'd paid me back."
+      *goto dm_store_after_topic
+  *if (not(dm_store_asked_pottery))
+    # "Where do you get all your pottery?"
+      *set dm_store_asked_pottery true
+      *gosub dm_store_question
+      "Where do you get all your pottery?" you ask.
+
+      "Down in Kilnshore. There's a dozen yards down there that'll sell you a jug. Three I'd buy one from."
+
+      "The clay comes down from Reedmere by barge. Good stuff. You can get a nice thin wall on a cooking pot with it if you know what you're doing."
+
+      She takes a small glazed crock from the shelf and runs her thumb around the rim.
+
+      "Always check here before you buy one. Little cracks under the glaze. You won't see them until you've got a pot full of hot stew and half of it's running down your leg."
+      *goto dm_store_after_topic
+  # Back to the goods.
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (not(dm_ok_shop))
+      *goto dm_store_closed
+    *gosub dm_store_header
+    Hilda draws the brass scales closer and sets out a row of little weights.
+    *goto dm_store_counter
+
+*label dm_store_after_topic
+*if (not(dm_ok_shop))
+  *goto dm_store_closed
+*if ((dm_store_asked_shop and dm_store_asked_family) and dm_store_asked_pottery)
+  *goto dm_store_counter
+*goto dm_store_topics
+
+*label dm_store_closed
+*set shop_open ""
+
+*gosub_scene dunmow/loomgate dm_row_header
+*if (day_of_week = "Hallowday")
+  Rope & Crock Provisions is shut for Hallowday.
+*elseif (street_life = "empty")
+  The shutters of Rope & Crock Provisions are barred against the weather.
+*else
+  Rope & Crock Provisions is shut for the night. You stand under the hanging jug on Weaver's Row.
+*goto_scene dunmow/loomgate dm_row_menu
+
+*label dm_store_open_panel
+*set shop_open "dmstore"
+*set shop_rows ""
+*comment GEN:BEGIN dmstore_panel_rows
+*set shop_rows (shop_rows & "hemp_rope~|")
+*set shop_rows (shop_rows & "pitch_torch~|")
+*set shop_rows (shop_rows & "lamp_oil~|")
+*set shop_rows (shop_rows & "hooded_lantern~|")
+*set shop_rows (shop_rows & "tool_kit~|")
+*set shop_rows (shop_rows & "shovel~|")
+*set shop_rows (shop_rows & "tinderbox~|")
+*set shop_rows (shop_rows & "water_jug~|")
+*set shop_rows (shop_rows & "cooking_pot~|")
+*set shop_rows (shop_rows & "chalk_sticks~|")
+*set shop_rows (shop_rows & "camp_kit~|")
+*set shop_rows (shop_rows & "waxed_oilcloth~|")
+*set shop_rows (shop_rows & "lye_soap~|")
+*set shop_rows (shop_rows & "trail_rations~|")
+*set shop_rows (shop_rows & "fishing_rod~|")
+*comment GEN:END dmstore_panel_rows
+*return
+
+*label dm_store_cart_pass
+*comment GEN:BEGIN dmstore_cart_pass
+*set shop_buyer "general"
+*set gear_shop "dmstore_sell"
+*if (cart_sell_hemp_rope > 0)
+  *gosub_scene equipment shop_cart_sell "hemp_rope"
+*if (cart_sell_pitch_torch > 0)
+  *gosub_scene equipment shop_cart_sell "pitch_torch"
+*if (cart_sell_lamp_oil > 0)
+  *gosub_scene equipment shop_cart_sell "lamp_oil"
+*if (cart_sell_hooded_lantern > 0)
+  *gosub_scene equipment shop_cart_sell "hooded_lantern"
+*if (cart_sell_tool_kit > 0)
+  *gosub_scene equipment shop_cart_sell "tool_kit"
+*if (cart_sell_shovel > 0)
+  *gosub_scene equipment shop_cart_sell "shovel"
+*if (cart_sell_tinderbox > 0)
+  *gosub_scene equipment shop_cart_sell "tinderbox"
+*if (cart_sell_water_jug > 0)
+  *gosub_scene equipment shop_cart_sell "water_jug"
+*if (cart_sell_cooking_pot > 0)
+  *gosub_scene equipment shop_cart_sell "cooking_pot"
+*if (cart_sell_chalk_sticks > 0)
+  *gosub_scene equipment shop_cart_sell "chalk_sticks"
+*if (cart_sell_camp_kit > 0)
+  *gosub_scene equipment shop_cart_sell "camp_kit"
+*if (cart_sell_waxed_oilcloth > 0)
+  *gosub_scene equipment shop_cart_sell "waxed_oilcloth"
+*if (cart_sell_lye_soap > 0)
+  *gosub_scene equipment shop_cart_sell "lye_soap"
+*if (cart_sell_trail_rations > 0)
+  *gosub_scene equipment shop_cart_sell "trail_rations"
+*if (cart_sell_fishing_rod > 0)
+  *gosub_scene equipment shop_cart_sell "fishing_rod"
+*if (cart_sell_grey_pike > 0)
+  *gosub_scene equipment shop_cart_sell "grey_pike"
+*if (cart_sell_lake_trout > 0)
+  *gosub_scene equipment shop_cart_sell "lake_trout"
+*if (cart_sell_brook_trout > 0)
+  *gosub_scene equipment shop_cart_sell "brook_trout"
+*if (cart_sell_silver_eel > 0)
+  *gosub_scene equipment shop_cart_sell "silver_eel"
+*set gear_shop "dmstore"
+*if (cart_buy_hemp_rope > 0)
+  *gosub_scene equipment shop_cart_buy "hemp_rope"
+*if (cart_buy_pitch_torch > 0)
+  *gosub_scene equipment shop_cart_buy "pitch_torch"
+*if (cart_buy_lamp_oil > 0)
+  *gosub_scene equipment shop_cart_buy "lamp_oil"
+*if (cart_buy_hooded_lantern > 0)
+  *gosub_scene equipment shop_cart_buy "hooded_lantern"
+*if (cart_buy_tool_kit > 0)
+  *gosub_scene equipment shop_cart_buy "tool_kit"
+*if (cart_buy_shovel > 0)
+  *gosub_scene equipment shop_cart_buy "shovel"
+*if (cart_buy_tinderbox > 0)
+  *gosub_scene equipment shop_cart_buy "tinderbox"
+*if (cart_buy_water_jug > 0)
+  *gosub_scene equipment shop_cart_buy "water_jug"
+*if (cart_buy_cooking_pot > 0)
+  *gosub_scene equipment shop_cart_buy "cooking_pot"
+*if (cart_buy_chalk_sticks > 0)
+  *gosub_scene equipment shop_cart_buy "chalk_sticks"
+*if (cart_buy_camp_kit > 0)
+  *gosub_scene equipment shop_cart_buy "camp_kit"
+*if (cart_buy_waxed_oilcloth > 0)
+  *gosub_scene equipment shop_cart_buy "waxed_oilcloth"
+*if (cart_buy_lye_soap > 0)
+  *gosub_scene equipment shop_cart_buy "lye_soap"
+*if (cart_buy_trail_rations > 0)
+  *gosub_scene equipment shop_cart_buy "trail_rations"
+*if (cart_buy_fishing_rod > 0)
+  *gosub_scene equipment shop_cart_buy "fishing_rod"
+*comment GEN:END dmstore_cart_pass
+*return
+
+*label dm_store_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub dm_store_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub dm_store_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub dm_store_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set shop_open ""
+*if (shop_verdict = "empty")
+  *gosub dm_store_header
+  "Take your time," Hilda says. "I'm here till closing."
+  *goto dm_store_counter
+*if (shop_verdict = "short")
+  *gosub dm_store_header
+  You count out your coin and come up short. Hilda slides it back across the counter. "What can you do without?"
+  *goto dm_store_counter
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "dm_store_trade_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_shop)
+  *gosub dm_store_header
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  Hilda sets your purchases beside what you've brought in and works out the difference in chalk on the counter.
+*elseif (shop_tot_bought > 0)
+  Hilda counts your coin twice and puts it away in a tin.
+*else
+  Hilda looks over what you've brought in and counts the money into your hand.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*if (not(dm_ok_shop))
+  *goto dm_store_closed
+*goto dm_store_counter

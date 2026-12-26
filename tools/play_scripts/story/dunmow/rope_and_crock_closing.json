@@ -1,0 +1,66 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "dm_row",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "clock_hour": 20,
+    "clock_minute": 52,
+    "met_dallin": true
+  },
+  "steps": [
+    {
+      "pick": "Rope & Crock"
+    },
+    {
+      "pick": "Talk with Hilda"
+    },
+    {
+      "pick": "much family"
+    },
+    {
+      "absent": [
+        "all your pottery",
+        "come to own",
+        "Talk with Hilda",
+        "Settle up with Hilda"
+      ]
+    }
+  ],
+  "watch": [
+    "clock_time",
+    "met_hilda",
+    "dm_store_asked_family",
+    "dm_store_asked_shop",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "clock_time": "21:02",
+      "met_hilda": true,
+      "dm_store_asked_family": true,
+      "dm_store_asked_shop": false,
+      "shop_open": "",
+      "scenery_subplace": "dunmow_weavers_row_closed"
+    },
+    "text": [
+      "met Dallin Breck",
+      "shut for the night"
+    ],
+    "noText": [
+      "Copper beard"
+    ]
+  }
+}

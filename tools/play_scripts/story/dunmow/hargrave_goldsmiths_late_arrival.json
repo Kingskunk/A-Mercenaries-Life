@@ -1,0 +1,52 @@
+{
+  "scene": "dunmow/larkridge",
+  "label": "larkridge",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "larkridge",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_larkridge_seen": true,
+    "campaign_day": 3,
+    "clock_hour": 20,
+    "clock_minute": 57
+  },
+  "steps": [
+    {
+      "pick": "Hargrave & Son, Goldsmiths"
+    },
+    {
+      "absent": [
+        "Talk with Gilbert",
+        "Settle up with Gilbert"
+      ]
+    }
+  ],
+  "watch": [
+    "met_gilbert",
+    "clock_time",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "met_gilbert": false,
+      "clock_time": "21:02",
+      "shop_open": "",
+      "scenery_subplace": ""
+    },
+    "text": [
+      "shut for the night"
+    ],
+    "noText": [
+      "Gilbert Hargrave"
+    ]
+  }
+}

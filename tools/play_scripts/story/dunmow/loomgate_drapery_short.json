@@ -1,0 +1,54 @@
+{
+  "scene": "dunmow/loomgate_drapery",
+  "label": "dm_draper_front",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "shop_open": "dmdraper",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "cart_buy_linen_scarf": 1,
+    "has_linen_scarf": false,
+    "met_miriam": true
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Miriam"
+    },
+    {
+      "pick": "Step back out onto Weaver's Row"
+    }
+  ],
+  "watch": [
+    "shop_open",
+    "cart_buy_linen_scarf",
+    "has_linen_scarf",
+    "copper",
+    "shop_verdict"
+  ],
+  "expect": {
+    "vars": {
+      "shop_open": "",
+      "cart_buy_linen_scarf": 0,
+      "has_linen_scarf": false,
+      "copper": 0,
+      "shop_verdict": "short"
+    },
+    "text": [
+      "come up short"
+    ],
+    "noText": []
+  }
+}

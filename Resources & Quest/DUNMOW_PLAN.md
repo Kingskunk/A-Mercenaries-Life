@@ -6,7 +6,15 @@ The four district hubs are playable in `web/mygame/scenes/dunmow/`. Each has fir
 
 City Navigation starts in Loomgate after the five-minute walk through the Vale Gate. Walking to any other ward takes ten minutes. Staying or leaving costs no time. Kilnshore exits through the Kiln Gate. Both gates return to the Dunmow tile. A map shortcut unlocks after visiting each hub and costs the same as walking there through the Vale Gate.
 
-Castle Hill, Larkridge and Kilnshore currently offer exterior observations. The Hall, Exchange and bookshop close at dusk. The goldsmith, tailor and pawnbroker stay open through dusk. All six close on Hallowday and in severe weather. The landing gives a view of the Oatcroft pier. Ferry passage, business transactions, court access and quests remain separate work.
+Rope & Crock Provisions on Weaver's Row is playable in `web/mygame/scenes/dunmow/rope_and_crock.txt`. Hilda Griggs trades through the `dmstore` counter and has three one-time conversations. Her neighbours' winter tabs are part of her story. The player pays at the counter.
+
+Loomgate Drapery on Weaver's Row is playable in `web/mygame/scenes/dunmow/loomgate_drapery.txt`. Miriam Clough trades through the `dmdraper` counter and has three one-time conversations. Bastian Crewe still runs Velvet Cuff Tailors on Larkridge. His shop appears in the street description and in Miriam's account of his apprenticeship. It has no entry choice or trade panel.
+
+Sabra's Still-Room off Weaver's Row is playable in `web/mygame/scenes/dunmow/sabras_still_room.txt`. Sabra Oakes trades through the `dmstill` counter (standard herbalist remedies, potions and brewing gear plus grease flasks and potions of barkskin, with herbalist reagent/supply buyback) and has three one-time conversations covering her Oatcroft upbringing, her Kilnshore rounds and her herb sources.
+
+Hargrave & Son, Goldsmiths on Larkridge is playable in `web/mygame/scenes/dunmow/hargrave_goldsmiths.txt`. Gilbert Hargrave trades through the `dmjeweler` counter (the full 20-item gem and jewellery stock and jeweler buyback) using the `generic_goldsmith_shop` interior backdrop (shared with Port Valen's Bright Setting), and has three one-time conversations covering his son at Carrowmark, his family's three generations on Larkridge and signet-cutting alongside Bastian Crewe.
+
+Castle Hill, Kilnshore and the remaining Larkridge stops currently offer exterior observations. The Hall, Exchange and bookshop close at dusk. The goldsmith and pawnbroker stay open through dusk. All five close on Hallowday and in severe weather. The landing gives a view of the Oatcroft pier. Ferry passage, the remaining businesses, court access and quests remain separate work.
 
 ---
 
@@ -159,7 +167,7 @@ A medieval walled town doesn't separate "homes" from "work" into suburbs — alm
 
 ## 4. Core Stores & Services Placement
 
-Suggested placement for Dunmow's core playable shops and services so every district has a real reason to visit while staying true to medieval town layout and game accessibility:
+Give a second business of the same kind a menu choice only when it offers a distinct reason to visit. Food and dining are the usual exception. Other businesses can appear in street descriptions, conversations and local history.
 
 | Store / Service | Suggested District | Why It Belongs There |
 |---|---|---|
@@ -167,9 +175,9 @@ Suggested placement for Dunmow's core playable shops and services so every distr
 | **Temple / Church (Church of the True Sun & Radiant Chapterhouse)** | **Civic District** *(on Castle Hill plaza)* | Feudal capital seat of the **Church of the True Sun** (Sun-Father for oaths and high justice, side shrine to **Saint Althea** for weavers and working folk, daily healing rites), with an attached **Chapterhouse of the Order of Radiant Light** handling burial wards and Vale dispatches (ties back to Langston / Solaine). |
 | **Bookstore (Bookseller & Stationer)** | **Civic District** *(beside the Records Office)* | Hand-copied books, parchment, sealing wax, legal sheets, maps, and arcane primers serve court clerks, nobles, and mages, and give the Civic plaza a second practical stop alongside the Bank. *(Could also sit on the upper lane of the Wealthy District if preferred.)* |
 | **Jewelry (Goldsmith & Signet-Cutter)** | **Wealthy District** | Nobles buy signet rings, silver clasps, dowry pieces, and arcane focus gems here — and cash-poor gentry quietly come here to appraise or offload heirlooms. |
-| **Clothing — Fine Tailor** | **Wealthy District** | Bespoke Dunmow linen coats, court dress, and house liveries (the tier Emeric Maddern's coat came from). Pairs with the Jeweler on the ridge. |
+| **Clothing — Fine Tailor (background)** | **Wealthy District** | Bastian makes bespoke coats, court dress and house liveries next door to the goldsmith. |
 | **Food #1 — Upscale Supper House / Dining Room** | **Wealthy District** | Candlelit dining parlor serving Oatcroft boar and venison, buttered lake pike, Barolo reserve wine, and Dunmow plum brandy. Gives the Wealthy District a lively social hub for court gossip and noble business. |
-| **Clothing — Linen Draper & Outfitter** | **Middle Class District** *(Weaver's Row)* | Everyday shirts, wool cloaks, sturdy boots, and practical Dunmow linen right where the looms run. *(Can be merged into one clothing shop if we prefer fewer storefronts.)* |
+| **Clothing — Linen Draper & Outfitter** | **Middle Class District** *(Weaver's Row)* | Miriam sells the full range of ordinary clothing and weather gear. Fenwick's five unique enchanted pieces remain in Port Valen. |
 | **Inn (Main Coaching Inn)** | **Middle Class District** *(just inside the East / Vale Gate)* | Classic medieval gate-inn with a carriage yard, stables, taproom pouring ale and Dunmow plum brandy, and upstairs rooms — natural first stop for travelers coming off the Vale road. |
 | **Food #2 — Bakehouse & Cookshop** | **Middle Class District** *(Market Square)* | Hot meat pies, fresh loaves, roast mutton, lake-fish pastries, and thick stews for copper bits — quick everyday food for weavers, carters, market folk, and travelers. |
 | **General Store** | **Middle Class District** *(Market Square)* | Everyday supplies, rations, rope, lanterns, oil, clay crocks, and travel tools right where townsfolk, farmers, and carters already trade. |

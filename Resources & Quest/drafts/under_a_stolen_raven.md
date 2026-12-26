@@ -6,7 +6,7 @@ Open `/draft#file=drafts/under_a_stolen_raven.md` in the Story Boards server. Ch
 - **Trigger:** a walk between Port Valen districts by day (not Night or Pre-Dawn), once `vane_debrief_done` is true and `quests_finished >= vane_debrief_quests + 3`. Hooks in at the top of `pv_re_roll`, after the debrief and the courier. The debrief stores `vane_debrief_quests` when it ends.
 - **Scene file:** `port_valen/stolen_raven.txt`. From the White Ram on, the quest is a contained loop until it ends.
 - **Stand-ins:** `hemp_rope`, `lamp_oil` and `alchemists_fire` are inventory checks (`gear_catalog.json` ids). Spell stand-ins use real `spell-data.js` ids via `dg_spell_source`: `spell_minor_illusion` (`minor_illusion`), `spell_blindness` (`blindness`), `spell_blur` (`blur`), `spell_fire_bolt` (`fire_bolt`), `spell_burning_hands` (`burning_hands`), `spell_scorching_ray` (`scorching_ray`). `met_perrin_holt` is Whitefold's existing flag for the White Ram's keeper.
-- **Fights:** slots are on the board's Fight slots card. Fights 1 and 2: the player can't die and can't flee; dropping costs one of Ros's soldiers. Fights 3 and 4: lethal fights (`combat_player_can_die` true, `combat_no_flee` true); dropping ends the game. Single resolution (`taken`). Penrose is `combat_leader_slot` 1 and `combat_nonlethal_slot` 1.
+- **Fights:** slots are on the board's Fight slots card. Fights 1 and 2: the player can't die and can't flee; dropping costs one of Ros's soldiers (and Ros patches you up with a field bandage/draught so a potionless player isn't stuck at 1 HP; players can also drink healing potions freely between fights). Fights 3 and 4: lethal fights (`combat_player_can_die` true, `combat_no_flee` true); dropping ends the game. Single resolution (`taken`). Penrose is `combat_leader_slot` 1 and `combat_nonlethal_slot` 1.
 - **Time:** the escort 20 minutes; at the White Ram, Pre-Dawn through Afternoon (04:00–17:59) waits until 18:00 (Dusk), Dusk (18:00–20:59) starts immediately with no wait, and Night (21:00–03:59) leaves you free in the White Ram hub to sleep and return before dusk tomorrow; the pasture fight 30 minutes; a night at the White Ram; the climb 2 hours; the rim 30 minutes; the wall approach waits until Night.
 
 ```play
@@ -14,7 +14,7 @@ let name = Rowan
 let weapon = sword
 let known_names = Vane, Varren, Kestrel, Ysolde, Lyra
 let stand_ins = hemp_rope, lamp_oil, alchemists_fire, spell_minor_illusion, spell_blindness, spell_blur, spell_fire_bolt, spell_burning_hands, spell_scorching_ray, met_perrin_holt
-let ending_ignores = sr_tired, sr_knows_track, sr_lamp_bought, sr_wall_failed, sr_fire_used, sr_gate_used, p_edge, p_shaken, r_flank, r_cover_ok, asked_why, lamp_oil, sr_penrose_heard
+let ending_ignores = sr_tired, sr_knows_track, sr_lamp_bought, sr_wall_failed, sr_fire_used, sr_gate_used, sr_callout_tried, p_edge, p_shaken, r_flank, r_cover_ok, asked_why, lamp_oil, sr_penrose_heard
 
 # start
 [b]Under a Stolen Raven · Play draft[/b]
@@ -230,7 +230,9 @@ The grass comes up and hits you. Somebody steps over you. You hear the bald man 
 
 When you can sit up, it's over. The bald man is sitting in the wet grass with his arm across his chest, blood soaking his sleeve. "I can make it back down," he says through his teeth. "Don't fuss."
 
-Ros sends him down to the White Ram.
+Ros sends him down to the White Ram, then kneels beside you with a bandage roll and a bitter field draught from her pack to stop the bleeding.
+
+*(Live scene: restores a small emergency HP floor if you dropped, on top of any healing potions the player chooses to drink.)*
 
 -> ned
 
@@ -253,7 +255,7 @@ set sr_knows_track
 
 Ros ties his wrists and the lanky one's. "We'll lock that one in the inn's stable for the night," she says, nodding at the lanky man. "The boy stays with us. He's showing us that track."
 
-"We go at first light," she tells you. "Nobody climbs the Splitjaw in the dark."
+"We go at first light," she tells you. "Nobody climbs the Splitjaw in the dark, and Penrose won't send men down that shale at night either. They won't miss these four until daylight."
 
 *(A night at the White Ram, Ros pays.)*
 
@@ -287,9 +289,9 @@ Your footing goes out from under you on a slope of shale and you slide twenty fe
 
 Halfway up, the path drops into a narrow gully with a steep wall on the left. An arrow cracks off the shale a yard in front of you.
 
-Three figures in raven colors hold the rim fifteen feet above: a bowman drawing back, a slinger beside him, and a spearman braced by the boulders where the slope meets the lip.
+Three figures in raven colors hold the rim fifteen feet above: a bowman drawing back, a slinger beside him, and a spearman braced by the boulders where the slope meets the lip. They were already watching the path.
 
-"That's them," Ned says, flat on the shale. "The track's up to the right. Over that shoulder of rock."
+"They missed the pasture party," Ned mutters, flat on the shale. "The track's up to the right. Over that shoulder of rock."
 
 - Charge straight up the gully slope after them. -> r_rush
 - if sr_knows_track: Take Ned's goat track and come at them from the side. [Athletics DC 13] -> pass: r_track_ok | fail: r_track_fail
@@ -355,8 +357,10 @@ The shadow isn't as deep as it looked. The slinger sees you and calls out.
 === Fight the three on the rim… -> Win: below | You go down: f2_down
 
 # f2_down
-? ros_down_one: The wiry man takes a sling stone over the eye pulling you out of the line of fire. He sits down hard on the shale and doesn't get up for a long time. Ros sends him back down the path with a strip of cloth tied around his head. That's two of her three gone back.
-? not ros_down_one: The bald man takes an arrow through the shoulder, pulling you out of the line of fire. He snaps the shaft off, swearing, and Ros sends him back down the path to the White Ram.
+? ros_down_one: The wiry man takes a sling stone over the eye pulling you out of the line of fire. He sits down hard on the shale and doesn't get up for a long time. Ros sends him back down the path with a strip of cloth tied around his head, then binds your worst cuts so you can stand. That's two of her three gone back.
+? not ros_down_one: The bald man takes an arrow through the shoulder, pulling you out of the line of fire. He snaps the shaft off, swearing, and Ros sends him back down the path to the White Ram before binding your worst cuts so you can stand.
+
+*(Live scene: restores a small emergency HP floor if you dropped, on top of any healing potions the player chooses to drink.)*
 
 === if ros_down_one: Get back on your feet and go on up the gully… -> f2_down_two
 === if not ros_down_one: Get back on your feet and go on up the gully… -> f2_down_one
@@ -393,30 +397,36 @@ Behind the logs, the gully walls go up another thirty feet of broken rock to the
 
 # callout_ok
 set sr_called_out
+set sr_callout_tried
 Ros cuts the rope off Ned's wrists, and he goes up the gully as far as he dares with his hands empty and held out in front of him.
 
 "Hal! Mags! Tobin!" His voice cracks. "It's Ned! They've got me and I'm all right!"
 
 "You'll get a hearing!" you shout up behind him. "From Vane, in his office, not a noose! Walk out now and that's what you get. Stay in there and you get whatever happens to Penrose."
 
-For a long time nothing happens. Then the gate opens a foot, and three people come out with their hands on their heads: two men and a woman, none of them older than thirty. They sit down on the shale where Ros points, and the young archer stands over them. The gate slams shut behind them.
+For a long time nothing happens. Then the gate opens a foot, and three people come out with their hands on their heads: two men and a woman, none of them older than thirty. Ros binds their wrists and sits them down with Ned behind the boulders, out of the line of fire. The gate slams shut behind them.
 
 "Bastards," somebody yells from inside.
 
 -> below_after
 
 # callout_fail
+set sr_callout_tried
+Ros slips the rope off Ned's wrists, and he creeps up the gully with his hands held out in front of him.
+
 "Hal! Mags! Tobin!" Ned shouts. "It's Ned! Come out!"
 
 "You'll get a hearing!" you shout. "Walk out now!"
 
-Nobody comes out. Somebody inside laughs, and a stone comes over the logs and bounces off the shale near Ned's foot. He scrambles back down behind you.
+Nobody comes out. Somebody inside laughs, and a stone comes over the logs and bounces off the shale near Ned's foot. He scrambles back down behind the boulders beside you.
 
 -> below_after
 
 # below_after
+*(They know you're outside the gate now, so waiting ten hours for nightfall is out.)*
+
 - Go straight at the gate. -> a_gate
-- Wait for dark and climb the gully wall behind the palisade. -> a_wall
+- Climb the broken rock beside the palisade in daylight to flank the gate. -> a_wall_day
 - if lamp_oil: Throw a burning oil rag at the foot of the palisade. [Lamp Oil] -> a_fire_oil
 - if alchemists_fire: Hurl a flask of alchemist's fire at the dry logs. [Alchemist's Fire] -> a_fire_alch
 - if spell_fire_bolt: Snap a bolt of fire into the dry base of the logs. [Fire Bolt] -> a_fire_bolt
@@ -427,11 +437,24 @@ Nobody comes out. Somebody inside laughs, and a stone comes over the logs and bo
 set sr_gate_used
 "Let's take the gate," you say.
 
-"Right with you," Ros says, and puts her shoulder to the poles beside yours. The lashings give on the third hit.
+"Right with you," Ros says, and puts her shoulder to the lashed gate poles beside yours. The lashings give on the third hit.
 
 *( The narrow gully: only two fighters a side reach each other at the gate. The defenders inside come in waves. )*
 
 -> fight3
+
+# a_wall_day
+[b]◈ BESIDE THE PALISADE[/b]
+
+Ros and her squad bang shields and shout at the gate to hold the defenders' eyes forward while you scramble up the broken rock beside the logs in broad daylight.
+
+? hemp_rope: You've got the rope looped over your shoulder, and you tie it off to a spur of rock halfway up.
+
+- if hemp_rope: Drop down inside behind the lean-to and lift the gate bar. [Athletics DC 14, with advantage] -> pass: wall_ok | fail: wall_fail
+- if not hemp_rope: Drop down inside behind the lean-to and lift the gate bar. [Athletics DC 14] -> pass: wall_ok | fail: wall_fail
+- if hemp_rope: Swing along the rope onto the lean-to roof and vault for the bar. [Acrobatics DC 13] -> pass: wall_ok | fail: wall_fail
+- if not hemp_rope: Vault onto the lean-to roof and dash for the bar. [Acrobatics DC 14] -> pass: wall_ok | fail: wall_fail
+- Too exposed in daylight. Drop back down and hit the gate with Ros. -> a_gate
 
 # a_wall
 [b]◈ BELOW THE PALISADE · NIGHT[/b]
@@ -461,7 +484,7 @@ A hold breaks away in your hand and you come down the last ten feet onto the roo
 
 "Up! Up! They're in!"
 
-You're on your feet in the middle of the camp, with every one of them coming at you, and the gate still shut behind you. You can hear Ros hacking at the lashings.
+You're on your feet in the middle of the camp, with every one of them coming at you, and the gate still shut behind you. You can hear Ros hacking at the lashed gate poles.
 
 *( You start the fight Engaged with every defender. Ros and her people come through the gate in round 2. )*
 
@@ -513,9 +536,10 @@ They come out through the smoke one or two at a time, coughing, some of them on 
 # penrose
 [b]◈ THE CAMP[/b]
 
-The camp is a mess of trampled straw and spilled cooking pots, and the horses are kicking at the rails of the pen against the back rock. Behind the pen, under a tarp, you can see the corner of an iron-bound box.
+? sr_fire_used: Smoke still hangs low across the yard from the charred, collapsing gate poles. The camp is a mess of trampled straw and spilled cooking pots, and the horses are kicking wildly at the rails against the back rock. Behind them, half-dragged from under a tarp, sits an iron-bound strongbox.
+? not sr_fire_used: The camp is a mess of trampled straw and spilled cooking pots, and the horses are kicking at the rails of the pen against the back rock. Behind them, half-dragged from under a tarp, sits an iron-bound strongbox.
 
-A big man comes out from beside the pen with four others behind him: three on foot with spear, mace, and sword, and a bowman posted along the rails. He's got a shaved head, a short grey beard, and a long shiny burn down the inside of his left forearm. There's a raven painted on the shoulder of his brigandine. He's got a soldier's longsword in his hand, held low, the way you'd hold it if you'd done this a thousand times.
+A big man drops a leather bridle beside the box and steps forward with four others behind him: three on foot with spear, mace, and sword, and a bowman posted along the rails. They were trying to saddle the mounts and break out while the gate held, and now the way out is full of your people. He's got a shaved head, a short grey beard, and a long shiny burn down the inside of his left forearm. There's a raven painted on the shoulder of his brigandine. He draws a soldier's longsword and holds it low, the way you'd hold it if you'd done this a thousand times.
 set met_dunstan_penrose
 
 "I know you," he says. "You were one of the new ones." He looks at Ros. "And you, Hay. He sent you after me."
@@ -523,7 +547,7 @@ set met_dunstan_penrose
 "You knew he would," Ros says.
 
 - once if not sr_penrose_heard: "Before we do this, tell me why." -> penrose_talk
-- Fight him. -> fight4_pre
+- Fight him. -> fight4
 
 # penrose_talk
 set sr_penrose_heard
@@ -531,16 +555,12 @@ set sr_penrose_heard
 
 Penrose looks at you for a moment, as if he's deciding whether you're worth the breath.
 
-"I've buried thirty-one people for this company," he says. "Redfort, the Marches, half a dozen muddy ditches I can't even remember the names of. Not one of them ever got paid what they were promised, and the ones who lived got paid late. The Scales count every copper twice before they part with it, and Vane signs whatever they put in front of him." He nods at the box under the tarp. "That's the closest I was ever going to get to back pay. I'm not going to cry about the drivers. They shouldn't have reached for their crossbows."
+"I've buried thirty-one people for this company," he says. "Redfort, the Marches, half a dozen muddy ditches I can't even remember the names of. Not one of them ever got paid what they were promised, and the ones who lived got paid late. The Scales count every copper twice before they part with it, and Vane signs whatever they put in front of him." He nods at the box beside his boots. "That's the closest I was ever going to get to back pay. I'm not going to cry about the drivers. They shouldn't have reached for their crossbows."
 
 "Nice speech," you say. "Doesn't make those drivers any less dead."
 
 "No." He lifts the sword. "It doesn't."
 
--> fight4_pre
-
-# fight4_pre
-=== Fight Penrose…
 -> fight4
 
 # fight4
@@ -559,7 +579,9 @@ The rest of his men throw their weapons down beside his.
 
 Ros ties his wrists herself, pulling the knots tight. She doesn't say anything to him at all.
 
-The strongbox is under the tarp behind the horse pen. The lock is broken, but most of the money is still there. Ros counts the horses and checks them against the wagon master's letter. They're all there.
+The strongbox sits half-pulled from its tarp beside the rails. The lock is broken, but most of the money is still there.
+? sr_fire_used: Ros leads the smoke-spooked horses clear of the scorched gate poles and checks them against the wagon master's letter. They're all there.
+? not sr_fire_used: Ros counts the horses and checks them against the wagon master's letter. They're all there.
 
 ? sr_called_out: Ned and the three who walked out sit together on the shale, waiting, as you bring Penrose down the gully. None of them look at him.
 ? not sr_called_out: Ned watches them bring Penrose down the gully and doesn't look up.
@@ -575,7 +597,7 @@ set sr_ending = taken
 
 Ros's report lies open on the desk in front of Vane, the pages already read.
 
-"Penrose is in the cellar below us," he says. "He'll hang in the yard tomorrow morning, with the whole company standing there to watch. The ones who surrendered will take a flogging and keep their spots on the roll. The rest go out the gate with no pay, and they can count themselves lucky." He puts a hand on a small leather bag. "The strongbox goes back to the Scales this afternoon. I'll carry it up the hill myself."
+"Penrose is in the cellar below us," he says. "He'll hang in the yard tomorrow morning, with the whole company standing there to watch. The waverers who gave up will take a flogging and keep their spots on the roll. Penrose's loyalists who threw down their weapons go out the gate with no pay, and they can count themselves lucky." He puts a hand on a small leather bag. "The strongbox goes back to the Scales this afternoon. I'll carry it up the hill myself."
 
 ? ros_down_two: "Two of Ros's squad came back on their feet. The other two will mend." He looks at you. "Could've been worse. Not by much."
 ? ros_down_one and not ros_down_two: "Ros brought the whole squad back alive. One of them's going to be wearing a sling for a month."

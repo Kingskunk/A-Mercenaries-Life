@@ -1,0 +1,54 @@
+{
+  "scene": "dunmow/hargrave_goldsmiths",
+  "label": "dm_jeweler_front",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "larkridge",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_larkridge_seen": true,
+    "campaign_day": 3,
+    "shop_open": "dmjeweler",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "cart_buy_jewelry_silver_ring": 1,
+    "has_jewelry_silver_ring": false,
+    "met_gilbert": true
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Gilbert"
+    },
+    {
+      "pick": "Step back out onto Larkridge"
+    }
+  ],
+  "watch": [
+    "shop_open",
+    "cart_buy_jewelry_silver_ring",
+    "has_jewelry_silver_ring",
+    "copper",
+    "shop_verdict"
+  ],
+  "expect": {
+    "vars": {
+      "shop_open": "",
+      "cart_buy_jewelry_silver_ring": 0,
+      "has_jewelry_silver_ring": false,
+      "copper": 0,
+      "shop_verdict": "short"
+    },
+    "text": [
+      "come up short"
+    ],
+    "noText": []
+  }
+}

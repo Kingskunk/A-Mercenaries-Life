@@ -1,0 +1,48 @@
+{
+  "_why": "Arriving at the White Ram at Night while sr_stage is 1 leaves the player free in the White Ram hub with sr_stage still 1.",
+  "scene": "alderford/whitefold/white_ram",
+  "label": "wf_ram_main",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "whitefold",
+    "wx_zone": "reach",
+    "wx_profile": "open_country",
+    "wf_ram_seen": true,
+    "met_ros_hay": true,
+    "sr_stage": 1,
+    "clock_hour": 21,
+    "clock_minute": 30,
+    "time_period": "Night",
+    "gold": 0,
+    "silver": 2,
+    "copper": 5
+  },
+  "steps": [
+    {
+      "pick": "Join Ros Hay and her soldiers at the corner table"
+    }
+  ],
+  "watch": [
+    "sr_stage",
+    "clock_time",
+    "time_period"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "sr_stage": 1,
+      "time_period": "Night"
+    },
+    "text": [
+      "Too late for them tonight",
+      "before dusk tomorrow"
+    ]
+  }
+}

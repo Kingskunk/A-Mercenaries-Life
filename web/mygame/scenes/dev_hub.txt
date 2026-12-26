@@ -1139,6 +1139,26 @@ Jump into a quest:
     *goto dev_start_any_questions
   # 🍽 The Empty Chair (Oatcroft) -- the Blue Heron, Midday in autumn, Honora already met
     *goto dev_start_empty_chair
+  # 🐦 Under a Stolen Raven (Port Valen / Whitefold) -- Level 3, Vane summons by day
+    *gosub dev_clock_day4_morning
+    *set character_level 3
+    *gosub_scene character_stats update_dnd_stats
+    *set vane_independent_operative true
+    *set vane_debrief_done true
+    *set vane_debrief_reply "larger_work"
+    *set current_district "middle_ward"
+    *set sr_stage 0
+    *set sr_ending "none"
+    *set sr_report_done false
+    *set sr_reward_claimed false
+    *set sr_ros_down 0
+    *set met_ros_hay false
+    *set met_ned_tarrant false
+    *set met_dunstan_penrose false
+    *set gold 0
+    *set silver 2
+    *set copper 5
+    *goto_scene port_valen/stolen_raven sr_escort
   # 🧿 Marlow's Amulet (Timbermouth) -- the store counter, amulet in the pack
     *gosub dev_town_morning
     *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter

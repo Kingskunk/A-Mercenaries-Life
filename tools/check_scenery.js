@@ -130,6 +130,41 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
     if (!hasArt(target)) errors.push(`scenery.js SCENE_PLACES["${scene}"] -> "${target}" has no art in scenery-data.js`);
   }
 
+  // Hilda stays behind the same counter when conversation hides the trade panel.
+  const counter = { sceneName: "dunmow/rope_and_crock", current_district: "loomgate", shop_open: "dmstore" };
+  const shopArt = pick(w.Scenery.placeNames(counter));
+  if (!shopArt || shopArt !== pick(w.Scenery.placeNames({ ...counter, shop_open: "" }))) {
+    errors.push("Rope & Crock Provisions changes backdrop when talking to Hilda");
+  }
+  for (const shop_open of ["dmdraper", ""]) {
+    const state = { sceneName: "dunmow/loomgate_drapery", current_district: "loomgate", shop_open };
+    if (pick(w.Scenery.placeNames(state)) !== "generic_clothing_store") {
+      errors.push("Loomgate Drapery must keep its clothier interior during trade and conversation");
+    }
+  }
+  for (const shop_open of ["dmstill", ""]) {
+    const state = { sceneName: "dunmow/sabras_still_room", current_district: "loomgate", shop_open };
+    if (pick(w.Scenery.placeNames(state)) !== "tomlin_herbalist_workroom") {
+      errors.push("Sabra's Still-Room must keep its herbalist workroom interior during trade and conversation");
+    }
+  }
+  for (const shop_open of ["dmjeweler", ""]) {
+    const state = { sceneName: "dunmow/hargrave_goldsmiths", current_district: "larkridge", shop_open };
+    if (pick(w.Scenery.placeNames(state)) !== "generic_goldsmith_shop") {
+      errors.push("Hargrave & Son must keep its goldsmith interior during trade and conversation");
+    }
+  }
+  if (pick(w.Scenery.placeNames({ sceneName: "port_valen/port_valen_upper_wharves", current_district: "upper_wharves", shop_open: "jeweler" })) !== "generic_goldsmith_shop") {
+    errors.push("The Bright Setting must show the goldsmith interior while open");
+  }
+  // Dusk reaches the night layer before the businesses close at 21:00.
+  const rowArt = ["dunmow_weavers_row", "dunmow_weavers_row_closed"].map(scenery_subplace =>
+    pick(w.Scenery.placeNames({ sceneName: "dunmow/loomgate", current_district: "loomgate", scenery_subplace })));
+  const nightFiles = rowArt.map(key => path.join(sceneryDir, key + "_night.webp"));
+  if (!nightFiles.every(f => fs.existsSync(f)) || fs.readFileSync(nightFiles[0]).equals(fs.readFileSync(nightFiles[1]))) {
+    errors.push("Weaver's Row needs distinct open and shuttered night backdrops");
+  }
+
   // 3. Every overworld map tile (and campable tile) must resolve to a picture.
   const nodes = (w.Overworld && w.Overworld.nodes) || {};
   const SETTLED = new Set(["city", "town", "village", "fort"]);

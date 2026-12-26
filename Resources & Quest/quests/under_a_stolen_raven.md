@@ -119,12 +119,12 @@ When the fight ends, Ned yields. He tells the player about the high goat track a
 
 **7. The palisade.** It closes the head of a narrow gully, with the horses in a pen behind it. Choose how to take it:
 * **Straight at the gate,** in the narrow gully: only two can fight at the gate at once, and the rest come in waves.
-* **Over the back wall after dark:** climb the gully side and open the gate from inside (DEX, with advantage if you have rope). Fail, and you land inside with the alarm up and start the fight surrounded.
+* **Over the back wall:** before a callout, wait for dark and climb the gully side to open the gate from inside; after a callout, the camp is alerted so waiting until dark is out—Ros creates a noisy distraction at the gate while you scramble the rock wall in daylight (with rope advantage). Fail, and you crash through the lean-to roof and start the fight surrounded while Ros hacks the gate open in round 2.
 * **Fire:** burn the palisade a second time with the oil or lime, or with a fire spell. They come out through the smoke a few at a time, Burning, into Ros's line.
 
-**8. Fight 3, the camp.** Whoever is left inside. Penrose holds back and watches.
+**8. Fight 3, the camp.** Whoever is left inside at the gate and yard. Penrose and his last four are held up at the back pen trying to bridle the spooked horses and haul out the strongbox while the gate holds.
 
-**9. Fight 4, Penrose.** He steps out with his last four hard-core veterans (5 vs. 5). When Penrose is beaten he yields, and the rest throw down their weapons. Before the fight the player can let him speak. It changes nothing, but the player hears his side.
+**9. Fight 4, Penrose.** Seeing the gate blocked and nowhere to ride, Penrose drops the bridle and steps forward with his last four hard-core veterans (5 vs. 5). When Penrose is beaten he yields, and the rest throw down their weapons. Before the fight the player can let him speak. It changes nothing, but the player hears his side.
 
 **10. Down to Whitefold.** Ros ties the prisoners, takes the horses and the strongbox, and marches them to Port Valen. The player reports to Vane in his office, by day, whenever they get back.
 

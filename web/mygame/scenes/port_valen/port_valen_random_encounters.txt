@@ -22,6 +22,14 @@
     *if (not((time_period = "Night") or ((time_period = "Late Night") or (time_period = "Pre-Dawn"))))
       *set pv_re_last_day campaign_day
       *goto_scene port_valen/vane_debrief vane_debrief_escort
+*comment UNDER A STOLEN RAVEN (port_valen/stolen_raven.txt): three completed quests after Vane's debrief, the next daytime walk
+*comment between districts brings Corporal Ros Hay and her squad to summon the player to Vane's contract office.
+*if ((vane_debrief_done) and (sr_stage = 0))
+  *if (not((time_period = "Night") or ((time_period = "Late Night") or (time_period = "Pre-Dawn"))))
+    *gosub_scene character_progression refresh_quests_finished
+    *if (quests_finished >= (vane_debrief_quests + 3))
+      *set pv_re_last_day campaign_day
+      *goto_scene port_valen/stolen_raven sr_escort
 *comment ChoiceScript's condition parser accepts the small nested tests below more reliably than compound
 *comment route predicates. Keep availability in these temps; the selection code should only read the flags.
 *temp pvre_generous_route false

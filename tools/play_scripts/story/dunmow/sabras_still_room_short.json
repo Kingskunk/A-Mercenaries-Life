@@ -1,0 +1,51 @@
+{
+  "scene": "dunmow/sabras_still_room",
+  "label": "dm_still_front",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "shop_open": "dmstill",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "cart_buy_healing_potion": 1,
+    "met_sabra": true
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Sabra"
+    },
+    {
+      "pick": "Step back out onto Weaver's Row"
+    }
+  ],
+  "watch": [
+    "shop_open",
+    "cart_buy_healing_potion",
+    "copper",
+    "shop_verdict"
+  ],
+  "expect": {
+    "vars": {
+      "shop_open": "",
+      "cart_buy_healing_potion": 0,
+      "copper": 0,
+      "shop_verdict": "short"
+    },
+    "text": [
+      "come up short"
+    ],
+    "noText": []
+  }
+}

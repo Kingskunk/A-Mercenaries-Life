@@ -1,0 +1,64 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "dm_row",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "clock_hour": 20,
+    "clock_minute": 52
+  },
+  "steps": [
+    {
+      "pick": "Sabra's Still-Room"
+    },
+    {
+      "pick": "Talk with Sabra"
+    },
+    {
+      "pick": "spend all your days behind this counter"
+    },
+    {
+      "absent": [
+        "Where did you learn your trade",
+        "Where do you get all your herbs",
+        "Talk with Sabra",
+        "Settle up with Sabra"
+      ]
+    }
+  ],
+  "watch": [
+    "clock_time",
+    "met_sabra",
+    "dm_still_asked_rounds",
+    "dm_still_asked_origin",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "clock_time": "21:02",
+      "met_sabra": true,
+      "dm_still_asked_rounds": true,
+      "dm_still_asked_origin": false,
+      "shop_open": "",
+      "scenery_subplace": "dunmow_weavers_row_closed"
+    },
+    "text": [
+      "shut for the night"
+    ],
+    "noText": [
+      "Linnea Arden"
+    ]
+  }
+}

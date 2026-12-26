@@ -1,0 +1,325 @@
+*comment Hargrave & Son, Goldsmiths, Larkridge. The dmjeweler counter and cart come from tools/gear_catalog.json.
+*label dm_jeweler
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_jeweler_walk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*goto dm_jeweler_front
+
+*label dm_jeweler_header
+[b]◈ HARGRAVE & SON, GOLDSMITHS[/b]
+*line_break
+*return
+
+*label dm_jeweler_front
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (not(dm_ok_shop))
+  *goto dm_jeweler_closed
+*gosub dm_jeweler_header
+*if (not(met_gilbert))
+  Pale limestone walls and heavy ceiling beams enclose an orderly room laid with worn plank flooring and a woven runner. Along the left wall, iron bars cross a tall diamond-pane window where signet rings sit on the sill beside a strip of stamped red wax.
+
+  Across the middle of the floor stands a sturdy walnut counter holding a brass balance scale, a block of tiny weights, two velvet-lined trays of rings, cloak clasps, fine chains and cut gems, and a small oil lamp at either corner. Locked cabinets and tall banks of drawers line the rear wall, with a jeweler's bench of small hammers, files and coiled wire tucked to the right.
+
+*if (weather = "Rain")
+  Rain beads along the iron bars and runs down the leaded panes.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Sleet ticks against the leaded glass, leaving thin white edges along the outer stonework.
+*elseif (time_period = "Dusk")
+  Both oil lamps on the corners are lit, their small flames glinting off the scale pans and polished metal.
+*elseif (weather = "Fog")
+  Fog presses white against the barred panes, throwing the far cabinets into deep shadow.
+*elseif (weather = "Clear")
+  Daylight slants across the velvet trays and brightens the hanging pans of the scale.
+*else
+  Soft grey light from the street settles across the velvet trays and the strip of red wax.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Muddy footprints stop neatly at the edge of the woven runner.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp tracks fade across the first few boards inside the door.
+
+*if (not(met_gilbert))
+  A compact, immaculate human man in his late fifties stands behind the counter. He has a smooth bald head, bushy white eyebrows, calm brown eyes and a wide, neatly waxed white mustache over a bare chin. He wears a spotless slate wool coat with polished buttons and clean white cuffs, turning a folding magnifying lens in his palm.
+
+  He lays the magnifier beside the weights and inclines his head.
+
+  "Gilbert Hargrave," he says. "Please tell me what you require, and leave the trays flat on the timber. Everything here is weighed and priced honestly."
+  *set met_gilbert true
+*elseif (time_period = "Dusk")
+  Gilbert Hargrave trims the wick on one of the lamps before turning to face you.
+*else
+  Gilbert Hargrave shuts a small drawer along the rear wall and steps up to the counter.
+*goto dm_jeweler_menu
+
+*label dm_jeweler_menu
+*gosub dm_jeweler_open_panel
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Gilbert Hargrave.
+    *goto dm_jeweler_settle
+  *if (not((dm_jeweler_asked_son and dm_jeweler_asked_family) and dm_jeweler_asked_seals))
+    # Talk with Gilbert Hargrave.
+      *set shop_open ""
+      *gosub dm_jeweler_header
+      Gilbert folds his hands lightly on the timber. "By all means."
+      *goto dm_jeweler_topics
+  # Step back out onto Larkridge.
+    *set shop_open ""
+    *goto_scene dunmow/larkridge dm_lr_return
+
+*comment Pick the location banner after the five minutes pass. A last answer can run past closing.
+*label dm_jeweler_question
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_jeweler_talk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_shop)
+  *gosub dm_jeweler_header
+*return
+
+*label dm_jeweler_topics
+*choice
+  *if (not(dm_jeweler_asked_son))
+    # "I noticed '& Son' on the sign outside. Does he work in the back?"
+      *set dm_jeweler_asked_son true
+      *gosub dm_jeweler_question
+      "I noticed '& Son' on the sign outside," you say. "Does he work in the back?"
+
+      Gilbert pauses a moment, aligning his folding lens beside the weight block.
+
+      "No. My son walked away from this bench six years ago to enlist as an escort rider for House Gault. He is posted up at Carrowmark."
+
+      "He had a steady hand with fine wire, though he never cared for sitting indoors from dawn to dusk. People ask why I have not had the board repainted."
+
+      He meets your eyes with quiet composure.
+
+      "The bench is still waiting. When the border settles down, he will have a place to return to."
+      *goto dm_jeweler_after_topic
+  *if (not(dm_jeweler_asked_family))
+    # "Has your family held this shop long?"
+      *set dm_jeweler_asked_family true
+      *gosub dm_jeweler_question
+      "Has your family held this shop long?" you ask.
+
+      "Three generations. My grandfather rented this room when old Count Gault was still young, and cut the first house signet for his steward. My father had the iron bars set into the stonework."
+
+      "Larkridge looks much the same from the cobbles, though half the walled houses along this street have not ordered a new clasp in ten years."
+
+      Gilbert lifts one tiny weight from its block and sets it straight again.
+
+      "A goldsmith learns quickly to tell solid metal from plated pride, and to hold his tongue. If a household falls short of coin, it is not my place to announce it on the steps."
+      *goto dm_jeweler_after_topic
+  *if (not(dm_jeweler_asked_seals))
+    # "Those signet rings in the window, do you carve the crests yourself?"
+      *set dm_jeweler_asked_seals true
+      *gosub dm_jeweler_question
+      "Those signet rings in the window," you say. "Do you carve the crests yourself?"
+
+      "Every one of them. You cut the crest backwards into gold or hard steel so it prints cleanly in Dunmow Hall's wax. One slipped stroke on a horse's hoof or a border line, and Magistrate Fenner's clerks can challenge a deed."
+
+      "It is slow labour, and kinder to patient eyes than hurried ones. Between signets I turn out silver cloak clasps and coat buttons for Bastian Crewe next door at Velvet Cuff Tailors."
+
+      He glances briefly toward the wax strip on the sill.
+
+      "A proper band should outlast the hand that wears it. Anyone can sell coloured glass downhill; I prefer work that still holds its edge thirty years on."
+      *goto dm_jeweler_after_topic
+  # Back to the trays.
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (not(dm_ok_shop))
+      *goto dm_jeweler_closed
+    *gosub dm_jeweler_header
+    Gilbert sets his magnifier beside the scale pans and draws the velvet trays forward.
+    *goto dm_jeweler_menu
+
+*label dm_jeweler_after_topic
+*if (not(dm_ok_shop))
+  *goto dm_jeweler_closed
+*if ((dm_jeweler_asked_son and dm_jeweler_asked_family) and dm_jeweler_asked_seals)
+  *goto dm_jeweler_menu
+*goto dm_jeweler_topics
+
+*label dm_jeweler_closed
+*set shop_open ""
+
+*gosub_scene dunmow/larkridge dm_lr_header
+*if (day_of_week = "Hallowday")
+  Hargrave & Son is shut for Hallowday. A little brass plate in the shape of a shield covers the keyhole.
+*elseif (street_life = "empty")
+  The shutters of Hargrave & Son are drawn against the weather, and a shield-shaped plate covers the keyhole.
+*else
+  Hargrave & Son is shut for the night. The door is locked and the keyhole covered by a little brass plate in the shape of a shield.
+*goto_scene dunmow/larkridge dm_lr_menu
+
+*label dm_jeweler_open_panel
+*set shop_open "dmjeweler"
+*set shop_rows ""
+*comment GEN:BEGIN dmjeweler_panel_rows
+*set shop_rows (shop_rows & "gem_agate~|")
+*set shop_rows (shop_rows & "gem_citrine~|")
+*set shop_rows (shop_rows & "gem_quartz~|")
+*set shop_rows (shop_rows & "gem_aquamarine~|")
+*set shop_rows (shop_rows & "gem_opal~|")
+*set shop_rows (shop_rows & "gem_pearl~|")
+*set shop_rows (shop_rows & "gem_sapphire~|")
+*set shop_rows (shop_rows & "gem_ruby~|")
+*set shop_rows (shop_rows & "gem_emerald~|")
+*set shop_rows (shop_rows & "gem_diamond~|")
+*set shop_rows (shop_rows & "jewelry_silver_ring~|")
+*set shop_rows (shop_rows & "jewelry_gold_ring~|")
+*set shop_rows (shop_rows & "jewelry_crescent_earrings~|")
+*set shop_rows (shop_rows & "jewelry_drop_pendant~|")
+*set shop_rows (shop_rows & "jewelry_gold_necklace~|")
+*set shop_rows (shop_rows & "jewelry_emerald_pearl_necklace~|")
+*set shop_rows (shop_rows & "jewelry_ruby_pearl_necklace~|")
+*set shop_rows (shop_rows & "jewelry_sapphire_gold_ring~|")
+*set shop_rows (shop_rows & "jewelry_ruby_gold_ring~|")
+*set shop_rows (shop_rows & "jewelry_diamond_gold_ring~|")
+*comment GEN:END dmjeweler_panel_rows
+*return
+
+*label dm_jeweler_cart_pass
+*comment GEN:BEGIN dmjeweler_cart_pass
+*set shop_buyer "jeweler"
+*set gear_shop "dmjeweler_sell"
+*if (cart_sell_gem_agate > 0)
+  *gosub_scene equipment shop_cart_sell "gem_agate"
+*if (cart_sell_gem_citrine > 0)
+  *gosub_scene equipment shop_cart_sell "gem_citrine"
+*if (cart_sell_gem_quartz > 0)
+  *gosub_scene equipment shop_cart_sell "gem_quartz"
+*if (cart_sell_gem_aquamarine > 0)
+  *gosub_scene equipment shop_cart_sell "gem_aquamarine"
+*if (cart_sell_gem_opal > 0)
+  *gosub_scene equipment shop_cart_sell "gem_opal"
+*if (cart_sell_gem_pearl > 0)
+  *gosub_scene equipment shop_cart_sell "gem_pearl"
+*if (cart_sell_gem_sapphire > 0)
+  *gosub_scene equipment shop_cart_sell "gem_sapphire"
+*if (cart_sell_gem_ruby > 0)
+  *gosub_scene equipment shop_cart_sell "gem_ruby"
+*if (cart_sell_gem_emerald > 0)
+  *gosub_scene equipment shop_cart_sell "gem_emerald"
+*if (cart_sell_gem_diamond > 0)
+  *gosub_scene equipment shop_cart_sell "gem_diamond"
+*if (cart_sell_jewelry_silver_ring > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_silver_ring"
+*if (cart_sell_jewelry_gold_ring > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_gold_ring"
+*if (cart_sell_jewelry_crescent_earrings > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_crescent_earrings"
+*if (cart_sell_jewelry_drop_pendant > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_drop_pendant"
+*if (cart_sell_jewelry_gold_necklace > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_gold_necklace"
+*if (cart_sell_jewelry_emerald_pearl_necklace > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_emerald_pearl_necklace"
+*if (cart_sell_jewelry_ruby_pearl_necklace > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_ruby_pearl_necklace"
+*if (cart_sell_jewelry_sapphire_gold_ring > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_sapphire_gold_ring"
+*if (cart_sell_jewelry_ruby_gold_ring > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_ruby_gold_ring"
+*if (cart_sell_jewelry_diamond_gold_ring > 0)
+  *gosub_scene equipment shop_cart_sell "jewelry_diamond_gold_ring"
+*set gear_shop "dmjeweler"
+*if (cart_buy_gem_agate > 0)
+  *gosub_scene equipment shop_cart_buy "gem_agate"
+*if (cart_buy_gem_citrine > 0)
+  *gosub_scene equipment shop_cart_buy "gem_citrine"
+*if (cart_buy_gem_quartz > 0)
+  *gosub_scene equipment shop_cart_buy "gem_quartz"
+*if (cart_buy_gem_aquamarine > 0)
+  *gosub_scene equipment shop_cart_buy "gem_aquamarine"
+*if (cart_buy_gem_opal > 0)
+  *gosub_scene equipment shop_cart_buy "gem_opal"
+*if (cart_buy_gem_pearl > 0)
+  *gosub_scene equipment shop_cart_buy "gem_pearl"
+*if (cart_buy_gem_sapphire > 0)
+  *gosub_scene equipment shop_cart_buy "gem_sapphire"
+*if (cart_buy_gem_ruby > 0)
+  *gosub_scene equipment shop_cart_buy "gem_ruby"
+*if (cart_buy_gem_emerald > 0)
+  *gosub_scene equipment shop_cart_buy "gem_emerald"
+*if (cart_buy_gem_diamond > 0)
+  *gosub_scene equipment shop_cart_buy "gem_diamond"
+*if (cart_buy_jewelry_silver_ring > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_silver_ring"
+*if (cart_buy_jewelry_gold_ring > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_gold_ring"
+*if (cart_buy_jewelry_crescent_earrings > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_crescent_earrings"
+*if (cart_buy_jewelry_drop_pendant > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_drop_pendant"
+*if (cart_buy_jewelry_gold_necklace > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_gold_necklace"
+*if (cart_buy_jewelry_emerald_pearl_necklace > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_emerald_pearl_necklace"
+*if (cart_buy_jewelry_ruby_pearl_necklace > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_ruby_pearl_necklace"
+*if (cart_buy_jewelry_sapphire_gold_ring > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_sapphire_gold_ring"
+*if (cart_buy_jewelry_ruby_gold_ring > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_ruby_gold_ring"
+*if (cart_buy_jewelry_diamond_gold_ring > 0)
+  *gosub_scene equipment shop_cart_buy "jewelry_diamond_gold_ring"
+*comment GEN:END dmjeweler_cart_pass
+*return
+
+*label dm_jeweler_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub dm_jeweler_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub dm_jeweler_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub dm_jeweler_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set shop_open ""
+*if (shop_verdict = "empty")
+  *gosub dm_jeweler_header
+  "Take your time," Gilbert says. "Good pieces do not reward haste."
+  *goto dm_jeweler_menu
+*if (shop_verdict = "short")
+  *gosub dm_jeweler_header
+  You count out your coin and come up short. Gilbert sets the pieces neatly into their velvet slots. "Perhaps something simpler today."
+  *goto dm_jeweler_menu
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "dm_jeweler_trade_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_shop)
+  *gosub dm_jeweler_header
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  Gilbert weighs what you have brought in against brass standards, wraps your purchases in soft cloth and settles the balance neatly.
+*elseif (shop_tot_bought > 0)
+  Gilbert polishes each piece with a square of chamois, wraps it in cloth and counts your coin onto the scale pan.
+*else
+  Gilbert examines each stone and band under his folding lens, weighs them on the balance and counts out your payment.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*if (not(dm_ok_shop))
+  *goto dm_jeweler_closed
+*goto dm_jeweler_menu

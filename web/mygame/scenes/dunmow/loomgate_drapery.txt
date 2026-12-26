@@ -1,0 +1,342 @@
+*comment Loomgate Drapery, Weaver's Row. The dmdraper counter and cart come from tools/gear_catalog.json.
+*label dm_draper
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_draper_walk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*goto dm_draper_front
+
+*label dm_draper_header
+[b]◈ LOOMGATE DRAPERY[/b]
+*line_break
+*return
+
+*label dm_draper_front
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (not(dm_ok_shop))
+  *goto dm_draper_closed
+*gosub dm_draper_header
+*if (not(met_miriam))
+  A long cutting table occupies the middle of the shop, its surface scored with years of shallow knife marks. A pair of brass shears lies beside a ball of twine and a short stick of white chalk.
+
+  Heavy wool coats hang from pegs along one wall. Beneath the leaded windows, folded scarves and knitted caps sit above a low shelf of leather boots. The shelves behind the table hold bolts of undyed linen, bleached cloth and wool in several shades of brown.
+
+*if (weather = "Rain")
+  Rain taps against the little diamond panes above the boots.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Meltwater runs down the glass and gathers along the lead between the panes.
+*elseif (time_period = "Dusk")
+  A lamp beside the coats casts a warm light over the cutting table.
+*elseif (weather = "Fog")
+  Through the glass you can just make out the mortar and pestle across the street.
+*elseif (weather = "Clear")
+  Daylight through the tall windows picks out the weave of the cloth on the cutting table.
+*else
+  In the grey light from the windows, the darker bolts of wool look almost black.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Someone has laid a strip of sacking by the door to catch the mud from the street.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp boot prints fade halfway to the cutting table.
+
+*if (not(met_miriam))
+  A heavyset human woman in her early fifties stands behind the table. She has dark brown skin, warm dark eyes and short black hair coiled close against her scalp. She wears a loose bleached linen tunic over an indigo skirt, with a notched wooden yardstick tucked through her wide leather belt.
+
+  She finishes folding a length of linen before turning to you with a wide, gap-toothed smile.
+
+  "Miriam Clough. Have a look round, love. If you're after something to keep the rain off, the coats are over there. If you're after something to impress somebody, you'll have to tell me who."
+  *set met_miriam true
+*elseif (time_period = "Dusk")
+  Miriam Clough ties off a parcel with twine and leaves it at the end of the table. "Still time to try something on, love."
+*else
+  Miriam Clough looks up from measuring a length of linen and gives you a gap-toothed smile.
+*goto dm_draper_menu
+
+*label dm_draper_menu
+*gosub dm_draper_open_panel
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Miriam Clough.
+    *goto dm_draper_settle
+  *if (not((dm_draper_asked_home and dm_draper_asked_husband) and dm_draper_asked_apprentices))
+    # Talk with Miriam Clough.
+      *set shop_open ""
+      *gosub dm_draper_header
+      Miriam leans across the cutting table. "What's on your mind, love?"
+      *goto dm_draper_topics
+  # Step back out onto Weaver's Row.
+    *set shop_open ""
+    *goto_scene dunmow/loomgate dm_draper_return
+
+*label dm_draper_question
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_draper_talk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_shop)
+  *gosub dm_draper_header
+*return
+
+*label dm_draper_topics
+*choice
+  *if (not(dm_draper_asked_home))
+    # "Did you grow up in Dunmow?"
+      *set dm_draper_asked_home true
+      *gosub dm_draper_question
+      "Did you grow up in Dunmow?" you ask.
+
+      "Reedmere. Twenty-two years I lived there, right up until Count Renald decided the Emperor's soldiers might fancy eating our supper."
+
+      "That was during the Grey Rising. They gave us the morning to get out before they burnt the village. My father spent most of it trying to get a sow onto a cart. My mother carried the good blankets all the way to Dunmow herself."
+
+      Miriam runs the edge of her yardstick along the cloth.
+
+      "We spent that winter in a weaver's house, eight of us upstairs and six of them below. Come spring, my parents went home to rebuild. I stayed and learned the trade."
+
+      "Father got the sow out, by the way. Never heard the end of it."
+      *goto dm_draper_after_topic
+  *if (not(dm_draper_asked_husband))
+    # "Have you always run the shop on your own?"
+      *set dm_draper_asked_husband true
+      *gosub dm_draper_question
+      "Have you always run the shop on your own?" you ask.
+
+      "My husband helped me get started. He was a carter. Had two horses, one good wagon and a remarkable talent for spending money we hadn't earned yet."
+
+      "He built that cutting table himself. Made it too high the first time, so I had him saw three inches off every leg. Then he spent twenty years complaining that it hurt his back."
+
+      She smiles, running her palm over the worn edge of the table.
+
+      "He's been gone six years now."
+
+      "I had a fellow in here last spring offering to make me a new one. Told him I'd sooner have a new roof."
+      *goto dm_draper_after_topic
+  *if (not(dm_draper_asked_apprentices))
+    # "Have you trained many apprentices?"
+      *set dm_draper_asked_apprentices true
+      *gosub dm_draper_question
+      "Have you trained many apprentices?" you ask.
+
+      "Eleven who've finished their time with me. Two more in the back at the moment, and one of those is liable to marry a baker before she learns to cut a straight hem."
+
+      "Best pair of hands I ever had belonged to a young tiefling from Port Valen. Bastian Crewe. Came in here with his needles rolled up in a handkerchief and asked if I'd give him a week's work."
+
+      "Some of the guild masters had objections when I put his name forward. Wanted to know who'd stand for him if he took somebody's money and disappeared."
+
+      Miriam gives you a gap-toothed grin.
+
+      "I did. He's got his own place up in Larkridge now. Velvet Cuff Tailors. Charges more for a single coat than I could get for half that shelf."
+
+      "Still comes down for tea once a month. Still cuts his buttonholes the way I taught him."
+      *goto dm_draper_after_topic
+  # Back to the goods.
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (not(dm_ok_shop))
+      *goto dm_draper_closed
+    *gosub dm_draper_header
+    Miriam lays a length of bleached linen across the table for you to feel.
+    *goto dm_draper_menu
+
+*label dm_draper_after_topic
+*if (not(dm_ok_shop))
+  *goto dm_draper_closed
+*if ((dm_draper_asked_home and dm_draper_asked_husband) and dm_draper_asked_apprentices)
+  *goto dm_draper_menu
+*goto dm_draper_topics
+
+*label dm_draper_closed
+*set shop_open ""
+
+*gosub_scene dunmow/loomgate dm_row_header
+*if (day_of_week = "Hallowday")
+  Loomgate Drapery is shut for Hallowday. A wooden bar runs across the shutters.
+*elseif (street_life = "empty")
+  The drapery shutters are bolted against the weather. You take shelter under the overhang on Weaver's Row.
+*else
+  Loomgate Drapery is shut for the night. Across Weaver's Row, the mortar and pestle swings on its bracket.
+*goto_scene dunmow/loomgate dm_row_menu
+
+*label dm_draper_open_panel
+*set shop_open "dmdraper"
+*set shop_rows ""
+*comment GEN:BEGIN dmdraper_panel_rows
+*gosub_scene equipment shop_row_add "linen_tunic"
+*gosub_scene equipment shop_row_add "wool_doublet"
+*gosub_scene equipment shop_row_add "greatcoat"
+*gosub_scene equipment shop_row_add "raincoat"
+*set shop_rows (shop_rows & "wool_cloak~|")
+*set shop_rows (shop_rows & "straw_hat~|")
+*set shop_rows (shop_rows & "wool_cap~|")
+*set shop_rows (shop_rows & "felt_hat~|")
+*set shop_rows (shop_rows & "rain_hood~|")
+*set shop_rows (shop_rows & "leather_gloves~|")
+*set shop_rows (shop_rows & "lined_gloves~|")
+*set shop_rows (shop_rows & "linen_scarf~|")
+*set shop_rows (shop_rows & "wool_muffler~|")
+*set shop_rows (shop_rows & "wool_sash~|")
+*set shop_rows (shop_rows & "waxed_boots~|")
+*set shop_rows (shop_rows & "broadcloth_cloak~|")
+*set shop_rows (shop_rows & "storm_cape~|")
+*set shop_rows (shop_rows & "winter_cloak~|")
+*set shop_rows (shop_rows & "fur_cap~|")
+*set shop_rows (shop_rows & "winter_boots~|")
+*set shop_rows (shop_rows & "hobnailed_boots~|")
+*set shop_rows (shop_rows & "summer_duster~|")
+*comment GEN:END dmdraper_panel_rows
+*return
+
+*label dm_draper_cart_pass
+*comment GEN:BEGIN dmdraper_cart_pass
+*set shop_buyer "tailor"
+*set gear_shop "dmdraper_sell"
+*if (cart_sell_linen_tunic > 0)
+  *gosub_scene equipment shop_cart_sell "linen_tunic"
+*if (cart_sell_wool_doublet > 0)
+  *gosub_scene equipment shop_cart_sell "wool_doublet"
+*if (cart_sell_greatcoat > 0)
+  *gosub_scene equipment shop_cart_sell "greatcoat"
+*if (cart_sell_raincoat > 0)
+  *gosub_scene equipment shop_cart_sell "raincoat"
+*if (cart_sell_wool_cloak > 0)
+  *gosub_scene equipment shop_cart_sell "wool_cloak"
+*if (cart_sell_straw_hat > 0)
+  *gosub_scene equipment shop_cart_sell "straw_hat"
+*if (cart_sell_wool_cap > 0)
+  *gosub_scene equipment shop_cart_sell "wool_cap"
+*if (cart_sell_felt_hat > 0)
+  *gosub_scene equipment shop_cart_sell "felt_hat"
+*if (cart_sell_rain_hood > 0)
+  *gosub_scene equipment shop_cart_sell "rain_hood"
+*if (cart_sell_leather_gloves > 0)
+  *gosub_scene equipment shop_cart_sell "leather_gloves"
+*if (cart_sell_lined_gloves > 0)
+  *gosub_scene equipment shop_cart_sell "lined_gloves"
+*if (cart_sell_linen_scarf > 0)
+  *gosub_scene equipment shop_cart_sell "linen_scarf"
+*if (cart_sell_wool_muffler > 0)
+  *gosub_scene equipment shop_cart_sell "wool_muffler"
+*if (cart_sell_wool_sash > 0)
+  *gosub_scene equipment shop_cart_sell "wool_sash"
+*if (cart_sell_waxed_boots > 0)
+  *gosub_scene equipment shop_cart_sell "waxed_boots"
+*if (cart_sell_broadcloth_cloak > 0)
+  *gosub_scene equipment shop_cart_sell "broadcloth_cloak"
+*if (cart_sell_storm_cape > 0)
+  *gosub_scene equipment shop_cart_sell "storm_cape"
+*if (cart_sell_winter_cloak > 0)
+  *gosub_scene equipment shop_cart_sell "winter_cloak"
+*if (cart_sell_summer_duster > 0)
+  *gosub_scene equipment shop_cart_sell "summer_duster"
+*if (cart_sell_fur_cap > 0)
+  *gosub_scene equipment shop_cart_sell "fur_cap"
+*if (cart_sell_winter_boots > 0)
+  *gosub_scene equipment shop_cart_sell "winter_boots"
+*if (cart_sell_hobnailed_boots > 0)
+  *gosub_scene equipment shop_cart_sell "hobnailed_boots"
+*if (cart_sell_poisoners_robes > 0)
+  *gosub_scene equipment shop_cart_sell "poisoners_robes"
+*set gear_shop "dmdraper"
+*if (cart_buy_linen_tunic > 0)
+  *gosub_scene equipment shop_cart_buy "linen_tunic"
+*if (cart_buy_wool_doublet > 0)
+  *gosub_scene equipment shop_cart_buy "wool_doublet"
+*if (cart_buy_greatcoat > 0)
+  *gosub_scene equipment shop_cart_buy "greatcoat"
+*if (cart_buy_raincoat > 0)
+  *gosub_scene equipment shop_cart_buy "raincoat"
+*if (cart_buy_wool_cloak > 0)
+  *gosub_scene equipment shop_cart_buy "wool_cloak"
+*if (cart_buy_straw_hat > 0)
+  *gosub_scene equipment shop_cart_buy "straw_hat"
+*if (cart_buy_wool_cap > 0)
+  *gosub_scene equipment shop_cart_buy "wool_cap"
+*if (cart_buy_felt_hat > 0)
+  *gosub_scene equipment shop_cart_buy "felt_hat"
+*if (cart_buy_rain_hood > 0)
+  *gosub_scene equipment shop_cart_buy "rain_hood"
+*if (cart_buy_leather_gloves > 0)
+  *gosub_scene equipment shop_cart_buy "leather_gloves"
+*if (cart_buy_lined_gloves > 0)
+  *gosub_scene equipment shop_cart_buy "lined_gloves"
+*if (cart_buy_linen_scarf > 0)
+  *gosub_scene equipment shop_cart_buy "linen_scarf"
+*if (cart_buy_wool_muffler > 0)
+  *gosub_scene equipment shop_cart_buy "wool_muffler"
+*if (cart_buy_wool_sash > 0)
+  *gosub_scene equipment shop_cart_buy "wool_sash"
+*if (cart_buy_waxed_boots > 0)
+  *gosub_scene equipment shop_cart_buy "waxed_boots"
+*if (cart_buy_broadcloth_cloak > 0)
+  *gosub_scene equipment shop_cart_buy "broadcloth_cloak"
+*if (cart_buy_storm_cape > 0)
+  *gosub_scene equipment shop_cart_buy "storm_cape"
+*if (cart_buy_winter_cloak > 0)
+  *gosub_scene equipment shop_cart_buy "winter_cloak"
+*if (cart_buy_fur_cap > 0)
+  *gosub_scene equipment shop_cart_buy "fur_cap"
+*if (cart_buy_winter_boots > 0)
+  *gosub_scene equipment shop_cart_buy "winter_boots"
+*if (cart_buy_hobnailed_boots > 0)
+  *gosub_scene equipment shop_cart_buy "hobnailed_boots"
+*if (cart_buy_summer_duster > 0)
+  *gosub_scene equipment shop_cart_buy "summer_duster"
+*comment GEN:END dmdraper_cart_pass
+*return
+
+*label dm_draper_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub dm_draper_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub dm_draper_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub dm_draper_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set shop_open ""
+*if (shop_verdict = "empty")
+  *gosub dm_draper_header
+  Miriam sets her shears aside. "Take your time, love. You can try anything on."
+  *goto dm_draper_menu
+*if (shop_verdict = "short")
+  *gosub dm_draper_header
+  You come up short when you count out your coin. "Here," Miriam says. "Let me show you something a little cheaper."
+  *goto dm_draper_menu
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "dm_draper_trade_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_shop)
+  *gosub dm_draper_header
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  Miriam checks the seams of what you've brought in and chalks up the difference on the table.
+*elseif (shop_tot_bought > 0)
+  Miriam folds your purchases together and ties the bundle with twine.
+*else
+  Miriam holds each piece up to the window to check for wear before counting out your coin.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*if (not(dm_ok_shop))
+  *goto dm_draper_closed
+*goto dm_draper_menu

@@ -1,0 +1,62 @@
+{
+  "_why": "Lethal death check in Fight 4 (Penrose): dropping in the camp sends the player to the death screen with Splitjaw Ravines and Sergeant Dunstan Penrose recorded.",
+  "scene": "port_valen/stolen_raven",
+  "label": "sr_penrose",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "whitefold",
+    "wx_zone": "reach",
+    "wx_profile": "open_country",
+    "character_level": 3,
+    "hp_current": 10,
+    "hp_max": 30,
+    "sr_stage": 2,
+    "sr_ros_down": 2,
+    "met_ros_hay": true,
+    "met_ned_tarrant": true
+  },
+  "steps": [
+    {
+      "pick": "Fight him."
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "death_location_name",
+    "death_enemy_epithet"
+  ],
+  "expect": {
+    "status": "finished",
+    "vars": {
+      "hp_current": 0,
+      "death_location_name": "The Splitjaw Ravines",
+      "death_enemy_epithet": "Sergeant Dunstan Penrose"
+    },
+    "text": [
+      "The Splitjaw Ravines",
+      "Fallen in Battle against Sergeant Dunstan Penrose"
+    ]
+  }
+}

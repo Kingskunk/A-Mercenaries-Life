@@ -1729,6 +1729,33 @@
         var st = Number(s.adc_dw_stage) || 0;
         return st >= 1 && st < 4;
       }
+    },
+    {
+      id: "stolen_raven", title: "Under a Stolen Raven",
+      place: function (s) {
+        var st = Number(s.sr_stage) || 0;
+        if (st === 3) return "Port Valen · The Carrion Compound";
+        if (st === 2) return "The Splitjaw Ravines";
+        return "Whitefold · The White Ram";
+      },
+      giver: "Captain Joshua Vane, the Carrion Compound",
+      goal: function (s) {
+        var st = Number(s.sr_stage) || 0;
+        if (st === 3) return "Report to Captain Vane at the contract office in the Carrion Compound by day.";
+        if (st === 2) return "Find Sergeant Penrose's detachment in the Splitjaw Ravines and recover the strongbox.";
+        return "Meet Corporal Ros Hay and her squad at the White Ram in Whitefold.";
+      },
+      clues: function (s) {
+        var c = [];
+        if ((Number(s.sr_stage) || 0) >= 2) c.push("The deserters come down to Whitefold's outer pasture for sheep at dusk.");
+        if (truthy(s.sr_knows_split)) c.push("Penrose has eleven loyalists with him; six others only went along and may lay down their arms for a hearing.");
+        if (truthy(s.sr_knows_track)) c.push("A narrow goat track runs above the gully rim that the lookouts do not watch.");
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.sr_stage) || 0;
+        return st >= 1 && st <= 3 && !truthy(s.sr_report_done);
+      }
     }
 
   ];

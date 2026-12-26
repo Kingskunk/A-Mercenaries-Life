@@ -1,0 +1,54 @@
+{
+  "_why": "Below the palisade: call out the three waverers (Persuasion DC 13), verify daylight flank replaces Wait for dark, then spend lamp oil once to ignite the palisade.",
+  "scene": "port_valen/stolen_raven",
+  "label": "sr_below",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "whitefold",
+    "wx_zone": "reach",
+    "wx_profile": "open_country",
+    "sr_stage": 2,
+    "met_ros_hay": true,
+    "met_ned_tarrant": true,
+    "sr_knows_split": true,
+    "sr_knows_track": true,
+    "has_lamp_oil": true,
+    "spare_lamp_oil": 0,
+    "sr_ros_down": 0
+  },
+  "steps": [
+    {
+      "pick": "Get Ned to shout up to the ones who only went along",
+      "rand": "high"
+    },
+    {
+      "pick": "Throw a lit oil rag at the foot of the stakes"
+    }
+  ],
+  "watch": [
+    "sr_callout_tried",
+    "sr_called_out",
+    "sr_fire_used",
+    "has_lamp_oil"
+  ],
+  "expect": {
+    "vars": {
+      "sr_callout_tried": true,
+      "sr_called_out": true,
+      "sr_fire_used": true,
+      "has_lamp_oil": false
+    },
+    "text": [
+      "Hal! Mags! Tobin!",
+      "binds their wrists and seats them with Ned",
+      "Flames roar up the stakes fast"
+    ]
+  }
+}

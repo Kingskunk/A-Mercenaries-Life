@@ -2310,6 +2310,60 @@
         "A tavern story that older men tell as fact: debtor crews chained out in the channel off the Iron Wharves, their bonds held in the Gilded Scales' counting houses and renewed every quarter-day. When the interest comes due, the old man insists, you can hear them singing to the tide."
       ],
       see: ["gilded_scales", "iron_wharves", "orlov", "letters_of_credit"]
+    },
+    {
+      id: "ros_hay", category: "people", title: "Corporal Rosamund \"Ros\" Hay",
+      sub: "Iron Carrion corporal",
+      role: "Corporal, The Iron Carrion",
+      link: ["Corporal Rosamund \"Ros\" Hay", "Corporal Ros Hay", "Ros Hay", "Ros"],
+      tags: ["Iron Carrion", "Port Valen"], aliases: ["Ros", "Rosamund", "Hay", "corporal"],
+      unlock: "met_ros_hay",
+      body: function (s) {
+        var out = [
+          "A broad-shouldered human woman in her early thirties with sunburned fair skin, short mouse-brown hair, hazel eyes, and a pale scar through one corner of her lip. Practical and plain-spoken, she leads a small squad of Carrion soldiers for Captain Vane's errands inside and outside the walls."
+        ];
+        if (s.sr_ending === "taken") {
+          out.push("She rode with you into the Splitjaw Ravines to run down Sergeant Dunstan Penrose's deserters, bound the prisoners herself, and marched them and the Scales strongbox back to the compound.");
+        }
+        return out;
+      },
+      see: ["iron_carrion", "vane", "carrion_compound", "dunstan_penrose"]
+    },
+    {
+      id: "dunstan_penrose", category: "people", title: "Sergeant Dunstan Penrose",
+      sub: "Renegade Carrion sergeant",
+      role: "Former Sergeant, The Iron Carrion",
+      link: ["Sergeant Dunstan Penrose", "Dunstan Penrose", "Penrose"],
+      tags: ["Iron Carrion", "Whitefold"], aliases: ["Dunstan", "Penrose", "deserter"],
+      unlock: function (s) { return (Number(s.sr_stage) || 0) >= 1 && (Number(s.sr_stage) || 0) !== 9; },
+      body: function (s) {
+        var out = [
+          "A tall, heavy-shouldered human man in his late forties with weathered brown skin, a shaved head, a short grey beard, dark eyes, and a long shiny burn along the inside of his left forearm. After twenty years with the Iron Carrion—long enough to have drilled half the compound—he turned his eighteen-man detachment on a Gilded Scales toll convoy at Limestone Cut, killed two drivers, and took the strongbox and horses up into the Splitjaw Ravines."
+        ];
+        if (s.sr_ending === "taken") {
+          out.push("Cornered at the rebuilt palisade at the head of the gully, he yielded when beaten and was marched back to the compound in ropes. Captain Vane ordered him hanged in the yard before the whole company.");
+        }
+        return out;
+      },
+      see: ["iron_carrion", "vane", "ros_hay", "ned_tarrant", "whitefold"]
+    },
+    {
+      id: "ned_tarrant", category: "people", title: "Ned Tarrant",
+      sub: "Young Carrion deserter",
+      role: "Private, The Iron Carrion",
+      link: ["Ned Tarrant"],
+      tags: ["Iron Carrion", "Whitefold"], aliases: ["Tarrant", "red-haired boy"],
+      unlock: "met_ned_tarrant",
+      body: function (s) {
+        var out = [
+          "A nineteen-year-old human soldier with freckled pale skin, a mop of red hair, blue eyes, and a crossbow he could scarcely hold steady. One of the six rankers who only went along with Dunstan Penrose's desertion out of fear, he threw down his weapon in Whitefold's outer pasture and showed the high goat track above the Splitjaw gully."
+        ];
+        if (s.sr_ending === "taken") {
+          out.push("After Penrose was brought in, Vane held to the terms offered at the gully: Ned took a flogging in the compound yard and kept his spot on the roll.");
+        }
+        return out;
+      },
+      see: ["iron_carrion", "dunstan_penrose", "ros_hay", "whitefold"]
     }
 
   ]);

@@ -69,6 +69,10 @@ The White Ram is a low stone inn with a broad slate roof and a carved ram's head
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
 *set wait_ok_page page_id
 *choice
+  *comment UNDER A STOLEN RAVEN (port_valen/stolen_raven.txt sr_ram): Ros Hay and her three soldiers wait at the corner table while sr_stage is 1.
+  *if (sr_stage = 1)
+    # Join Ros Hay and her soldiers at the corner table.
+      *goto_scene port_valen/stolen_raven sr_ram
   *comment THE WEIGHT OF THE ROAD, Room 2: Perrin's timeline, with no check (the_weight_of_the_road.txt wr_perrin).
   *if ((weight_road_quest_stage = "investigation") and (not(weight_road_perrin_reviewed)))
     # Ask Perrin what he has seen of the Cut road.

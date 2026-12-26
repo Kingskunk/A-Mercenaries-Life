@@ -148,7 +148,7 @@
     deep_ashstone_barrow_overgrown_cavern: "mine_tunnel", deep_ashstone_barrow_overgrown_cavern_broken_lids: "mine_tunnel", deep_ashstone_barrow_hallway_5: "mine_tunnel",
     deep_ashstone_barrow_lever_hall: "mine_tunnel", deep_ashstone_barrow_lever_hall_slab_up: "mine_tunnel", deep_ashstone_barrow_ledge_cavern: "mine_tunnel", deep_ashstone_barrow_back_door: "mine_tunnel",
     deep_ashstone_barrow_waterfall_cave: "waterfall", deep_ashstone_barrow_standing_stones: "waterfall", deep_ashstone_barrow_standing_stones_cleared: "waterfall",
-    the_splitjaw_ravines: "highland", grey_gorge_rim_camp: "highland", grey_river_gorge_arch: "highland", grey_gorge_outlaw_camp: "highland",
+    the_splitjaw_ravines: "highland", splitjaw_deserters_palisade: "highland", grey_gorge_rim_camp: "highland", grey_river_gorge_arch: "highland", grey_gorge_outlaw_camp: "highland",
     heather_moors: "open_road", ashrun_mouth: "open_road", greybank_rise: "open_road",
     greybank_cottage_outside: "open_road", greybank_cottage_inside: "village_room",
     generic_town_street: "village",
@@ -195,6 +195,7 @@
     barolo_red_stave: "tavern",           // the hall: a quiet tavern by day that fills as the day ends
     tomlin_cottage: "city",
     tomlin_herbalist_workroom: "shop",
+    generic_goldsmith_shop: "shop",
     city_wagon_yard: "city",
     timber_wagon_lot: "village",
     river_carters_lot: "village",
@@ -553,7 +554,7 @@
     if (s.dg_in_run) return null;
     if (name === "grey_gorge_rim_camp") return rimCamp;
     if (name === "the_scar_hills" || name === "the_rattlestone_foothills") return ridge;
-    if (name === "the_splitjaw_ravines" || name === "the_gullet_gorge" ||
+    if (name === "the_splitjaw_ravines" || name === "splitjaw_deserters_palisade" || name === "the_gullet_gorge" ||
         name === "grey_river_gorge_arch" || name === "grey_gorge_outlaw_camp") return ravine;
     if (name === "heather_moors") return moor;
     if (name === "marsh") return marsh;
@@ -577,9 +578,9 @@
   function counterSounds(kind, id) {
     if (kind === "blacksmith" && ["halda", "torvald", "htsmith", "works"].indexOf(id) >= 0) return counters.forge;
     if (kind !== "shop") return null;
-    if (id === "tomlin" || id === "ambrose") return counters.herbs;
-    if (id === "afdraper" || id === "htclothier" || id === "tailor") return counters.cloth;
-    if (["lgstore", "afstore", "htstore", "tmstore", "adc_levy", "hollis", "pawn", "inklamp", "jeweler"].indexOf(id) >= 0) return counters.goods;
+    if (id === "tomlin" || id === "ambrose" || id === "dmstill") return counters.herbs;
+    if (id === "afdraper" || id === "dmdraper" || id === "htclothier" || id === "tailor") return counters.cloth;
+    if (["lgstore", "afstore", "htstore", "tmstore", "adc_levy", "hollis", "pawn", "inklamp", "jeweler", "dmjeweler"].indexOf(id) >= 0) return counters.goods;
     return null;
   }
   // Match the actual room, never all civic interiors (chapels share their base).
@@ -1024,7 +1025,7 @@
           streetSounds(counter.street);
         }
         else if (!forced && p.kind === "shop" && !room &&
-                 /^(generic_trade_shop(_open)?|generic_clothing_store|tomlin_herbalist_workroom|patrician_gilt_needle)$/.test(names[0])) {
+                 /^(generic_trade_shop(_open)?|generic_clothing_store|generic_goldsmith_shop|tomlin_herbalist_workroom|patrician_gilt_needle)$/.test(names[0])) {
           put(sp.all, placeLevel);
           streetSounds(0.4);
         }

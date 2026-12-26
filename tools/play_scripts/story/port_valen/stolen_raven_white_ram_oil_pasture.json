@@ -1,0 +1,60 @@
+{
+  "_why": "White Ram daytime entry: buy lamp oil (3c, no double charge on refresh), wait to Dusk (18:00), pass Stealth DC 12 ambush at the pasture.",
+  "scene": "port_valen/stolen_raven",
+  "label": "sr_ram",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "whitefold",
+    "wx_zone": "reach",
+    "wx_profile": "open_country",
+    "wf_ram_seen": true,
+    "met_ros_hay": true,
+    "sr_stage": 1,
+    "has_lamp_oil": false,
+    "clock_hour": 15,
+    "clock_minute": 0,
+    "time_period": "Afternoon",
+    "gold": 0,
+    "silver": 0,
+    "copper": 9
+  },
+  "steps": [
+    {
+      "pick": "Ask Perrin for a flask of lamp oil"
+    },
+    {
+      "pick": "Stay down in the grass and take them by surprise",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "sr_stage",
+    "sr_lamp_bought",
+    "has_lamp_oil",
+    "copper",
+    "time_period",
+    "sr_p_edge"
+  ],
+  "expect": {
+    "vars": {
+      "sr_stage": 2,
+      "sr_lamp_bought": true,
+      "has_lamp_oil": true,
+      "copper": 6,
+      "time_period": "Dusk",
+      "sr_p_edge": true
+    },
+    "text": [
+      "a long way from my roof",
+      "THE OUTER PASTURE",
+      "You act first, and they're off guard"
+    ]
+  }
+}

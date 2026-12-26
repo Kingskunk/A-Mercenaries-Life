@@ -1,0 +1,64 @@
+{
+  "scene": "dunmow/larkridge",
+  "label": "larkridge",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "larkridge",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_larkridge_seen": true,
+    "campaign_day": 3,
+    "clock_hour": 20,
+    "clock_minute": 52
+  },
+  "steps": [
+    {
+      "pick": "Hargrave & Son, Goldsmiths"
+    },
+    {
+      "pick": "Talk with Gilbert"
+    },
+    {
+      "pick": "Has your family held this shop long"
+    },
+    {
+      "absent": [
+        "noticed '& Son'",
+        "signet rings in the window",
+        "Talk with Gilbert",
+        "Settle up with Gilbert"
+      ]
+    }
+  ],
+  "watch": [
+    "clock_time",
+    "met_gilbert",
+    "dm_jeweler_asked_family",
+    "dm_jeweler_asked_son",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "clock_time": "21:02",
+      "met_gilbert": true,
+      "dm_jeweler_asked_family": true,
+      "dm_jeweler_asked_son": false,
+      "shop_open": "",
+      "scenery_subplace": ""
+    },
+    "text": [
+      "shut for the night"
+    ],
+    "noText": [
+      "Carrowmark"
+    ]
+  }
+}

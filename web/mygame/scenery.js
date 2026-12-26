@@ -34,7 +34,7 @@
   var INDOOR_PAIRS = wordSet(
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
     "broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
-    "generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed " +
+    "generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed generic_goldsmith_shop " +
     "generic_parlour generic_quiet_lodgings generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
     "generic_village_gathering_hall generic_village_inn generic_village_inn_room generic_warehouse_undercroft generic_workshop_smithy " +
     "janna_hearth_alcove kestrel_watchtower_room langston_hall langston_true_sun_temple_rotunda langston_watch_room marlcross_windmill " +
@@ -148,8 +148,12 @@
     "harwick/addercombe/double_watch": "generic_village_gathering_hall",
     "harwick/addercombe/thorne_hall": "thorne_hall",
     "dunmow/loomgate": "dunmow",
+    "dunmow/rope_and_crock": "generic_trade_shop_open", // Stay at Hilda's counter when conversation hides the Trade button.
+    "dunmow/loomgate_drapery": "generic_clothing_store",
+    "dunmow/sabras_still_room": "tomlin_herbalist_workroom",
     "dunmow/castle_hill": "dunmow_castle_hill",
     "dunmow/larkridge": "dunmow_larkridge",
+    "dunmow/hargrave_goldsmiths": "generic_goldsmith_shop",
     "dunmow/kilnshore": "dunmow_kilnshore",
     "dunmow/oatcroft/oatcroft": "oatcroft",
     "dunmow/reedmere/reedmere": "reedmere",
@@ -211,6 +215,7 @@
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
     "port_valen/port_valen_silt_conduits": "silt_conduits",
     "port_valen/MiddlewardQuest/the_dry_vault": "middle_ward",
+    "port_valen/stolen_raven": "the_splitjaw_ravines",
     "alderford/wagon_lot": "river_carters_lot",
     "timbermouth/wagon_lot": "timber_wagon_lot",
     "port_valen/radiant/caravan_lot": "vale_gate_wagon_lot",
@@ -533,7 +538,8 @@
       return undefined;
     }, // A Lovely Letter: each suitor's own place; the loft and the side stair fall through
     function (s) { return s.sceneName === "alderford/timber_smithy" && s.shop_open === "torvald" ? "generic_workshop_smithy" : undefined; }, // Torvald trades from the Timber Smithy's waterwheel forge, not a generic shop counter
-    function (s) { return s.sceneName === "alderford/shuttle_and_bolt" ? "generic_clothing_store" : undefined; }, // Tobias Selby's Shuttle & Bolt clothier in Alderford
+    // Keep the clothier's room ahead of the generic counter rule, including during trades.
+    function (s) { if (SCENE_PLACES[s.sceneName] === "generic_clothing_store") return "generic_clothing_store"; },
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htsmith" || s.scenery_subplace === "ht_anvil_bit") ? "generic_workshop_smithy" : undefined; }, // Gavin Holt's Anvil & Bit forge in Hartwell's Tradesmen's Row
     function (s) { return s.sceneName === "harwick/harwick/forge" ? "generic_workshop_smithy" : undefined; }, // Ivo Thwaite's forge stays a forge with the trade panel open (counterShop below would otherwise show a shop counter)
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htclothier" || s.scenery_subplace === "ht_awl_fleece") ? "generic_clothing_store" : undefined; }, // Ilsa Darrow's Awl & Fleece clothier in Hartwell's Tradesmen's Row
@@ -589,7 +595,8 @@
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_stable" ? overworldStable(s) : undefined; }, // overworld stabling matches the settlement's stable automatically
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_home_stable" ? (s.ow_pos === "fv" ? "pellam_farm" : "7_lantern_lane") : undefined; }, // stalling or collecting a mount at the player's own home
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bf" ? "longfold_fair_sun_pillar" : undefined; }, // Broadmead's Longfold Fair horse line
-    function (s) { return s.sceneName === "Langston/tomlin_shop" ? "tomlin_herbalist_workroom" : undefined; }, // Tomlin's workroom keeps its own picture while the trade panel is open (it has a bespoke interior, so the generic open-counter picture below must not take over)
+    function (s) { return (s.sceneName === "dunmow/hargrave_goldsmiths" || s.shop_open === "jeweler") ? "generic_goldsmith_shop" : undefined; }, // goldsmith and jeweler interiors keep their own picture while the trade panel is open (Hargrave & Son in Dunmow and The Bright Setting in Port Valen)
+    function (s) { return (s.sceneName === "Langston/tomlin_shop" || s.sceneName === "dunmow/sabras_still_room") ? "tomlin_herbalist_workroom" : undefined; }, // herbalist workrooms keep their own picture while the trade panel is open (so the generic open-counter picture below must not take over)
     function (s) { return counterShop(s) && s.shop_open !== "trapper" && s.shop_open !== "halda" ? "generic_trade_shop_open" : undefined; }, // unobstructed shop counters; Halda has a scoped forge rule above and the forest trapper stays outdoors
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_inn_room" ? "generic_town_inn_room" : undefined; }, // Wagoner's Rest guest room and Kess's rented chamber
     function (s) { return s.sceneName === "timbermouth/split_pine_inn" && s.scenery_subplace === "town_inn_room" ? "generic_town_inn_room" : undefined; }, // Split Pine guest room
@@ -706,6 +713,7 @@
     function (s) { return s.sceneName === "port_valen/lyra_quests/lyra_nine_court" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Lyra's Nine Court quest: uses subplace when set, otherwise falls through to current_district
     function (s) { return (s.sceneName === "port_valen/lyra_quests/three_crowns" || s.sceneName === "port_valen/lyra_quests/lyra_evenings") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Three Crowns: the loft over the shop, the gangways, the Lantern, the Watch, Ede's room and Anneth's rooms
     function (s) { return s.sceneName === "port_valen/simeon_penn" ? (s.scenery_subplace === "generic_domestic_cellar" ? "generic_domestic_cellar" : "generic_trade_shop") : undefined; }, // Simeon Penn: Angel's cellar, then his shop off Lantern Lane
+    function (s) { return s.sceneName === "port_valen/stolen_raven" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Under a Stolen Raven: road, Vane's office, compound, White Ram, Whitefold pasture and the Splitjaw Ravines
     function (s) { return s.sceneName === "alderford/rennick" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Morvath Seal: the berths and lanes, Rennick's parlour, bay eleven and Angel's cellar; the Drowned Oar when unset
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_duckboard_market" ? "dredge_duckboard_market" : undefined; }, // market lane and stalls
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_upper_gangways" ? "dredge_upper_gangways" : undefined; }, // elevated tenant walkways

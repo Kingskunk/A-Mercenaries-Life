@@ -850,12 +850,18 @@
         link: ["Iron Carrion", "Carrion Company"],
         sub: "Valen's chartered free company",
         tags: ["Iron Carrion", "Port Valen"], aliases: ["Carrion", "company", "chain of command", "the 400", "war charter", "standing retainer"],
-        body: [
-          "<i>\"Crows feast where lords bleed.\"</i>",
-          "Founded thirty years ago in the ashes of the Broken Crown War, the Iron Carrion is a four-hundred-strong free company of veteran sellswords, runaway bond-servants, and disgraced soldiers. They answer to no crown, hold no land, and keep their own ranks, discipline, and field command.",
-          "Eight years ago the Council of Factors placed the company on Valen's war charter: a standing retainer for border campaigns, dangerous roads, convoy protection, and field defence when the city needs more than guards or a local levy. The Council funds the charter and the Gilded Scales keep its books, but Captain Vane decides how the Carrion fights.",
-          "Port Valen is the company's chartered home base. Its fortified compound near the Iron Wharves holds recruits, stores, workshops, and the four hundred's pay records between calls. It is headquarters, not a fief; the company owns no land and the city retains the lease."
-        ],
+        body: function (s) {
+          var out = [
+            "<i>\"Crows feast where lords bleed.\"</i>",
+            "Founded thirty years ago in the ashes of the Broken Crown War, the Iron Carrion is a four-hundred-strong free company of veteran sellswords, runaway bond-servants, and disgraced soldiers. They answer to no crown, hold no land, and keep their own ranks, discipline, and field command.",
+            "Eight years ago the Council of Factors placed the company on Valen's war charter: a standing retainer for border campaigns, dangerous roads, convoy protection, and field defence when the city needs more than guards or a local levy. The Council funds the charter and the Gilded Scales keep its books, but Captain Vane decides how the Carrion fights.",
+            "Port Valen is the company's chartered home base. Its fortified compound near the Iron Wharves holds recruits, stores, workshops, and the four hundred's pay records between calls. It is headquarters, not a fief; the company owns no land and the city retains the lease."
+          ];
+          if (s.sr_ending === "taken") {
+            out.push("When Sergeant Dunstan Penrose turned an eighteen-man escort on a Scales toll convoy at Limestone Cut while still wearing the raven, Vane had him dragged back from the Splitjaw Ravines in ropes and hanged in the compound yard before the whole company.");
+          }
+          return out;
+        },
         see: ["vane", "carrion_founding", "varren", "kestrel", "ysolde", "odessa", "lyra", "rorik", "port_valen", "carrion_compound"]
       },
       {

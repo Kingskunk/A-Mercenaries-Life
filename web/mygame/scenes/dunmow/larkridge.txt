@@ -1,9 +1,18 @@
+*label dm_lr_header
+[b]◈ DUNMOW · LARKRIDGE[/b]
+*line_break
+*return
+
+*label dm_lr_return
+*gosub dm_lr_header
+You step back onto the upper street of Larkridge beneath the great brass ring.
+*goto dm_lr_menu
+
 *label larkridge
 *set current_district "larkridge"
 *set scenery_subplace ""
 *gosub_scene calendar update_hub_condition
-[b]◈ DUNMOW · LARKRIDGE[/b]
-*line_break
+*gosub dm_lr_header
 *comment Place
 *if (not(dm_larkridge_seen))
   The houses on Larkridge stand a storey taller than most in the lower town. Between them you catch glimpses of walled gardens, fruit trees trained flat against the stone and carriage houses with doors wide enough for a team of four.
@@ -72,18 +81,13 @@
   *set dm_lr_closed " (shut until morning)"
 *set wait_ok_page page_id
 *choice
-  # [b]Hargrave & Son, Goldsmiths[/b]${dm_lr_closed}.
-    *if (dm_lr_closed = "")
-      In the window a row of signet rings sits beside a strip of red wax. Each seal has been pressed into the wax below its ring.
-    *else
+  *if (dm_lr_closed = "")
+    # [b]Hargrave & Son, Goldsmiths[/b]: @{(met_gilbert) Gilbert Hargrave's shop|the goldsmith} on the upper street.
+      *goto_scene dunmow/hargrave_goldsmiths dm_jeweler
+  *if (not(dm_lr_closed = ""))
+    # [b]Hargrave & Son, Goldsmiths[/b]${dm_lr_closed}.
       The door is locked and the keyhole covered by a little brass plate in the shape of a shield.
-    *goto dm_lr_menu
-  # [b]Velvet Cuff Tailors[/b]${dm_lr_closed}.
-    *if (dm_lr_closed = "")
-      A half-finished coat hangs just inside the window. One cuff is turned back to show a lining of green silk.
-    *else
-      A latch holds the door fast. A few short lengths of blue thread cling to the rough stone of the sill.
-    *goto dm_lr_menu
+      *goto dm_lr_menu
   # [b]The Plum & Boar[/b] beneath the painted sign.
     *if (time_period = "Pre-Dawn")
       The front door is locked. Through the yard gate you can smell woodsmoke from the kitchen range.

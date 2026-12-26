@@ -1123,33 +1123,33 @@ window.MARKET_DEFS = {
     "mult": 1
    },
    "grey_pike": {
-    "base": 20,
-    "target": 27,
-    "stock0": 27,
+    "base": 10,
+    "target": 45,
+    "stock0": 45,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "lake_trout": {
-    "base": 20,
-    "target": 27,
-    "stock0": 27,
+    "base": 10,
+    "target": 45,
+    "stock0": 45,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "brook_trout": {
-    "base": 20,
-    "target": 27,
-    "stock0": 27,
+    "base": 10,
+    "target": 45,
+    "stock0": 45,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "silver_eel": {
-    "base": 20,
-    "target": 27,
-    "stock0": 27,
+    "base": 10,
+    "target": 45,
+    "stock0": 45,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
@@ -2933,33 +2933,33 @@ window.MARKET_DEFS = {
     "mult": 1
    },
    "grey_pike": {
-    "base": 20,
-    "target": 22,
-    "stock0": 22,
+    "base": 10,
+    "target": 36,
+    "stock0": 36,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "lake_trout": {
-    "base": 20,
-    "target": 22,
-    "stock0": 22,
+    "base": 10,
+    "target": 36,
+    "stock0": 36,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "brook_trout": {
-    "base": 20,
-    "target": 22,
-    "stock0": 22,
+    "base": 10,
+    "target": 36,
+    "stock0": 36,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "silver_eel": {
-    "base": 20,
-    "target": 22,
-    "stock0": 22,
+    "base": 10,
+    "target": 36,
+    "stock0": 36,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
@@ -3106,33 +3106,33 @@ window.MARKET_DEFS = {
     "mult": 1
    },
    "grey_pike": {
-    "base": 20,
-    "target": 18,
-    "stock0": 18,
+    "base": 10,
+    "target": 30,
+    "stock0": 30,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "lake_trout": {
-    "base": 20,
-    "target": 18,
-    "stock0": 18,
+    "base": 10,
+    "target": 30,
+    "stock0": 30,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "brook_trout": {
-    "base": 20,
-    "target": 18,
-    "stock0": 18,
+    "base": 10,
+    "target": 30,
+    "stock0": 30,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "silver_eel": {
-    "base": 20,
-    "target": 18,
-    "stock0": 18,
+    "base": 10,
+    "target": 30,
+    "stock0": 30,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
@@ -4360,33 +4360,33 @@ window.MARKET_DEFS = {
     "mult": 1
    },
    "grey_pike": {
-    "base": 20,
-    "target": 22,
-    "stock0": 22,
+    "base": 10,
+    "target": 36,
+    "stock0": 36,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "lake_trout": {
-    "base": 20,
-    "target": 22,
-    "stock0": 22,
+    "base": 10,
+    "target": 36,
+    "stock0": 36,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "brook_trout": {
-    "base": 20,
-    "target": 22,
-    "stock0": 22,
+    "base": 10,
+    "target": 36,
+    "stock0": 36,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
    "silver_eel": {
-    "base": 20,
-    "target": 22,
-    "stock0": 22,
+    "base": 10,
+    "target": 36,
+    "stock0": 36,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
@@ -16072,6 +16072,1041 @@ window.MARKET_DEFS = {
   },
   "tile": "hk",
   "rumorDc": 12
+ },
+ "dmdraper": {
+  "id": "dmdraper",
+  "title": "Loomgate Drapery",
+  "tier": "city shop",
+  "purseTarget": 4000,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "linen_tunic": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "wool_doublet": {
+    "base": 60,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.45
+      },
+      {
+       "good": "linen",
+       "share": 0.1
+      }
+     ]
+    }
+   },
+   "greatcoat": {
+    "base": 80,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.6
+      }
+     ]
+    }
+   },
+   "raincoat": {
+    "base": 90,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.35
+      },
+      {
+       "good": "beeswax",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "wool_cloak": {
+    "base": 35,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.55
+      }
+     ]
+    }
+   },
+   "straw_hat": {
+    "base": 8,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.375,
+    "mult": 1
+   },
+   "wool_cap": {
+    "base": 12,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "felt_hat": {
+    "base": 20,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "rain_hood": {
+    "base": 30,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.25
+      },
+      {
+       "good": "beeswax",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "leather_gloves": {
+    "base": 35,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "lined_gloves": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "linen_scarf": {
+    "base": 10,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "wool_muffler": {
+    "base": 10,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "wool_sash": {
+    "base": 15,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "waxed_boots": {
+    "base": 60,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "broadcloth_cloak": {
+    "base": 40,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "storm_cape": {
+    "base": 45,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "winter_cloak": {
+    "base": 120,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "fur_cap": {
+    "base": 30,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.2
+      },
+      {
+       "good": "wool_cloth",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "winter_boots": {
+    "base": 50,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "hobnailed_boots": {
+    "base": 65,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.4
+      },
+      {
+       "good": "iron_bar",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "summer_duster": {
+    "base": 50,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "poisoners_robes": {
+    "base": 900,
+    "target": 1,
+    "stock0": 0,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "fixed": true
+   }
+  }
+ },
+ "dmstore": {
+  "id": "dmstore",
+  "title": "Rope & Crock Provisions",
+  "tier": "city shop",
+  "purseTarget": 2000,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "hemp_rope": {
+    "base": 8,
+    "target": 23,
+    "stock0": 23,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "pitch_torch": {
+    "base": 2,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "lamp_oil": {
+    "base": 3,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.333,
+    "mult": 1
+   },
+   "hooded_lantern": {
+    "base": 12,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "tool_kit": {
+    "base": 20,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "shovel": {
+    "base": 8,
+    "target": 23,
+    "stock0": 23,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "tinderbox": {
+    "base": 4,
+    "target": 23,
+    "stock0": 23,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "water_jug": {
+    "base": 5,
+    "target": 23,
+    "stock0": 23,
+    "buyPct": 0.4,
+    "mult": 1
+   },
+   "cooking_pot": {
+    "base": 6,
+    "target": 23,
+    "stock0": 23,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "chalk_sticks": {
+    "base": 2,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "camp_kit": {
+    "base": 30,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "waxed_oilcloth": {
+    "base": 6,
+    "target": 23,
+    "stock0": 23,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "lye_soap": {
+    "base": 2,
+    "target": 48,
+    "stock0": 48,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "animal_fat",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "trail_rations": {
+    "base": 2,
+    "target": 48,
+    "stock0": 48,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "fishing_rod": {
+    "base": 10,
+    "target": 30,
+    "stock0": 30,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "grey_pike": {
+    "base": 10,
+    "target": 45,
+    "stock0": 45,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "lake_trout": {
+    "base": 10,
+    "target": 45,
+    "stock0": 45,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "brook_trout": {
+    "base": 10,
+    "target": 45,
+    "stock0": 45,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "silver_eel": {
+    "base": 10,
+    "target": 45,
+    "stock0": 45,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   }
+  }
+ },
+ "dmstill": {
+  "id": "dmstill",
+  "title": "Sabra's Still-Room",
+  "tier": "city shop",
+  "purseTarget": 1800,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "warming_liniment": {
+    "base": 10,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "animal_fat",
+       "share": 0.25
+      }
+     ]
+    }
+   },
+   "clear_head_draught": {
+    "base": 10,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "healing_potion": {
+    "base": 40,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "potion_barkskin": {
+    "base": 30,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "fire_resistance_potion": {
+    "base": 60,
+    "target": 10,
+    "stock0": 10,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "cold_resistance_potion": {
+    "base": 60,
+    "target": 10,
+    "stock0": 10,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "heroism_potion": {
+    "base": 80,
+    "target": 10,
+    "stock0": 10,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "wolfsbane_antidote": {
+    "base": 35,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "linen_bandage": {
+    "base": 5,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "grease_flask": {
+    "base": 5,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "animal_fat",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "alchemists_fire": {
+    "base": 25,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.48,
+    "mult": 1
+   },
+   "mortar_pestle": {
+    "base": 30,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "empty_potion_vial": {
+    "base": 1,
+    "target": 29,
+    "stock0": 29,
+    "buyPct": 0.8,
+    "mult": 1
+   },
+   "portable_burner": {
+    "base": 45,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.489,
+    "mult": 1
+   },
+   "frog_slime": {
+    "base": 8,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "centipede_gland": {
+    "base": 16,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "viper_venom": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "grave_ichor": {
+    "base": 30,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "giant_spider_venom": {
+    "base": 30,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "bone_shard": {
+    "base": 20,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "myrrhcap": {
+    "base": 24,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "sluice_moss": {
+    "base": 2,
+    "target": 58,
+    "stock0": 58,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "brinecap": {
+    "base": 2,
+    "target": 58,
+    "stock0": 58,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "pale_crackroot": {
+    "base": 4,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "cistern_spores": {
+    "base": 6,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "glowmold": {
+    "base": 4,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "silverleaf": {
+    "base": 2,
+    "target": 58,
+    "stock0": 58,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "oakheart_balsam": {
+    "base": 2,
+    "target": 58,
+    "stock0": 58,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "shadefern": {
+    "base": 4,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "acorn_truffle": {
+    "base": 6,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "brambleberry": {
+    "base": 4,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "sage": {
+    "base": 6,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.167,
+    "mult": 1,
+    "sells": false
+   },
+   "hornwort": {
+    "base": 10,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.2,
+    "mult": 1,
+    "sells": false
+   },
+   "wolfsbane": {
+    "base": 8,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.25,
+    "mult": 1,
+    "sells": false
+   }
+  }
+ },
+ "dmjeweler": {
+  "id": "dmjeweler",
+  "title": "Hargrave & Son, Goldsmiths",
+  "tier": "city shop",
+  "purseTarget": 20000,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "gem_agate": {
+    "base": 10,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.7,
+    "mult": 1
+   },
+   "gem_citrine": {
+    "base": 20,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.75,
+    "mult": 1
+   },
+   "gem_quartz": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.733,
+    "mult": 1
+   },
+   "gem_aquamarine": {
+    "base": 50,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.74,
+    "mult": 1
+   },
+   "gem_opal": {
+    "base": 80,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.75,
+    "mult": 1
+   },
+   "gem_pearl": {
+    "base": 100,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.75,
+    "mult": 1
+   },
+   "gem_sapphire": {
+    "base": 200,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.75,
+    "mult": 1
+   },
+   "gem_ruby": {
+    "base": 300,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.75,
+    "mult": 1
+   },
+   "gem_emerald": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.75,
+    "mult": 1
+   },
+   "gem_diamond": {
+    "base": 500,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.75,
+    "mult": 1
+   },
+   "jewelry_silver_ring": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.6,
+    "mult": 1
+   },
+   "jewelry_gold_ring": {
+    "base": 100,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.6,
+    "mult": 1
+   },
+   "jewelry_crescent_earrings": {
+    "base": 80,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.6,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_drop_pendant": {
+    "base": 120,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.6,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_gold_necklace": {
+    "base": 250,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.6,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_emerald_pearl_necklace": {
+    "base": 550,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.6,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_ruby_pearl_necklace": {
+    "base": 450,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.6,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_sapphire_gold_ring": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.6,
+    "mult": 1
+   },
+   "jewelry_ruby_gold_ring": {
+    "base": 550,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.6,
+    "mult": 1
+   },
+   "jewelry_diamond_gold_ring": {
+    "base": 700,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.6,
+    "mult": 1
+   }
+  }
  },
  "hkstore": {
   "id": "hkstore",

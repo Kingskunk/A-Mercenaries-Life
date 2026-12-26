@@ -1,0 +1,103 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "dm_row",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3
+  },
+  "steps": [
+    {
+      "pick": "Sabra's Still-Room"
+    },
+    {
+      "pick": "Talk with Sabra"
+    },
+    {
+      "pick": "Where did you learn your trade"
+    },
+    {
+      "absent": "Where did you learn your trade"
+    },
+    {
+      "pick": "Back to the goods"
+    },
+    {
+      "pick": "Step back out onto Weaver's Row"
+    },
+    {
+      "pick": "Sabra Oakes's shop"
+    },
+    {
+      "pick": "Talk with Sabra"
+    },
+    {
+      "absent": "Where did you learn your trade"
+    },
+    {
+      "pick": "spend all your days behind this counter"
+    },
+    {
+      "absent": [
+        "Where did you learn your trade",
+        "spend all your days behind this counter"
+      ]
+    },
+    {
+      "pick": "Where do you get all your herbs"
+    },
+    {
+      "absent": "Talk with Sabra"
+    },
+    {
+      "pick": "Step back out onto Weaver's Row"
+    },
+    {
+      "pick": "Sabra Oakes's shop"
+    },
+    {
+      "absent": "Talk with Sabra"
+    }
+  ],
+  "watch": [
+    "met_sabra",
+    "dm_still_asked_origin",
+    "dm_still_asked_rounds",
+    "dm_still_asked_herbs",
+    "shop_open",
+    "clock_time",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "met_sabra": true,
+      "dm_still_asked_origin": true,
+      "dm_still_asked_rounds": true,
+      "dm_still_asked_herbs": true,
+      "shop_open": "dmstill",
+      "clock_time": "12:30",
+      "scenery_subplace": ""
+    },
+    "text": [
+      "copper-and-glass still",
+      "Oatcroft ferry",
+      "Canon Esther",
+      "Linnea Arden",
+      "river-pebble charms",
+      "grinding dried roots"
+    ],
+    "noText": [
+      "Placeholder"
+    ]
+  }
+}

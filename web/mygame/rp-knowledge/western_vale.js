@@ -7,6 +7,22 @@ RPKnowledge.pool("western_vale", {
   title: "The Western Vale",
   entries: [
     {
+      id: "miriam_clough", title: "Miriam Clough", aliases: ["Loomgate Drapery", "Bastian Crewe", "Velvet Cuff Tailors"], see: "miriam_clough",
+      common: "Miriam Clough keeps Loomgate Drapery on Weaver's Row in Dunmow. She's a human woman with short, tightly coiled black hair and a gap-toothed smile. She grew up in Reedmere and learned to weave in Dunmow. She trained Bastian Crewe, the tiefling who now dresses the gentry at Velvet Cuff Tailors on Larkridge."
+    },
+    {
+      id: "hilda_griggs", title: "Hilda Griggs", aliases: ["Rope & Crock Provisions", "Rope and Crock", "Weaver's Row"], see: "hilda_griggs",
+      common: "Hilda Griggs runs Rope & Crock Provisions at the foot of Weaver's Row in Dunmow. Look for the clay jug hanging from a coil of rope. She's a brisk dwarf woman with black hair cut at the jaw and a brass key round her neck. She buys her pots from the yards in Kilnshore."
+    },
+    {
+      id: "sabra_oakes", title: "Sabra Oakes", aliases: ["Sabra's Still-Room", "Still-Room", "Sabra"], see: "sabra_oakes",
+      common: "Sabra Oakes runs Sabra's Still-Room down the side lane opposite the drapery on Weaver's Row in Dunmow, under a painted mortar and pestle. She's a wiry human woman with short silver-streaked curls and an ochre smock, plainspoken and strict about doses. She grew up near Oatcroft and walks down to Kilnshore twice a week to tend the kiln workers."
+    },
+    {
+      id: "gilbert_hargrave", title: "Gilbert Hargrave", aliases: ["Hargrave & Son", "Hargrave & Son, Goldsmiths", "Gilbert Hargrave"], see: "gilbert_hargrave",
+      common: "Gilbert Hargrave runs Hargrave & Son, Goldsmiths on the upper street of Larkridge in Dunmow, next door to Velvet Cuff Tailors. He's a compact, immaculate human man with a bald head and a waxed white mustache who cuts house signets and trades in gems and jewellery. His son left the bench years ago to ride for House Gault up at Carrowmark, though Gilbert has never painted over the sign."
+    },
+    {
       id: "house_gault", title: "House Gault", aliases: ["the Gaults", "the Countess", "Countess Avelina", "Avelina Gault", "the golden horse"], see: "house_gault",
       common: "The great lords of the Vale, at Dunmow. A Countess heads the house now. Their riders pass on the roads now and then, their arms are a golden horse on blue, and the taxes go up to them in the end.",
       learned: "Countess Avelina Gault holds the Vale from Dunmow. Under her are two viscounties, Hartwell under House Falwick and Harwick under House Reyner, and the Crown castles at Carrowmark and Dennholt, sworn to her directly. Gault fields mounted riders and archers, keeps no harbor or fleet, and sends its hemp, wool and wine to the sea on Scales barges. It has no ore of its own, so its iron comes from Stenmark or on Scales wagons.",

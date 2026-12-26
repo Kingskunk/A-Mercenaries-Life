@@ -475,6 +475,12 @@ The Watch captain offers Vane a wax-closed parchment writ bearing the Council ma
   *if (vane_independent_operative)
     # Travel to another part of the city.
       *goto port_valen_travel
+  *if ((sr_stage = 3) and ((not(sr_report_done)) and (not(pv_is_night))))
+    # Report to Captain Vane at the contract office.
+      *goto_scene port_valen/stolen_raven sr_report
+  *if ((sr_stage = 3) and ((not(sr_report_done)) and (pv_is_night)))
+    # The contract office: Captain Vane takes reports by day.
+      *goto_scene port_valen/stolen_raven sr_report_shut
   *if ((vane_independent_operative) and (level_up_sessions_needed > 0))
     # Cross to the drill square.
       *goto pv_poi_carrion

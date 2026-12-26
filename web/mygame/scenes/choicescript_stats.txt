@@ -215,13 +215,22 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set use_locked false
 *set mage_armor_cast_locked false
 *set false_life_cast_locked false
-*comment A book's sitting (2026-12-21) and an hour's fishing (2026-12-23) pass time: advance_time's lock is keyed on the page underneath, so it is taken off for this use and put back as found, the same as codex_craft_now does for a brew.
+*comment A book's sitting (2026-12-21) and an hour's fishing (2026-12-23) pass time (and fishing rolls a Survival check): advance_time's and roll's locks are keyed on the page underneath, so both are taken off for this use and put back as found, the same as codex_craft_now does for a brew.
+*temp cun_roll_locked roll_locked
+*temp cun_roll_page locked_page_id
+*temp cun_roll_guidance locked_guidance_roll
+*temp cun_roll_adv locked_adv_label
 *temp cun_time_locked time_advance_locked
 *temp cun_time_page locked_time_advance_page_id
 *temp cun_time_id locked_time_advance_id
 *temp cun_time_call time_advance_call_id
+*set roll_locked false
 *set time_advance_locked false
 *gosub_scene equipment use_consumable use_item_id
+*set roll_locked cun_roll_locked
+*set locked_page_id cun_roll_page
+*set locked_guidance_roll cun_roll_guidance
+*set locked_adv_label cun_roll_adv
 *set time_advance_locked cun_time_locked
 *set locked_time_advance_page_id cun_time_page
 *set locked_time_advance_id cun_time_id
@@ -242,6 +251,8 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *set spell_cast_toast "You have none of that left."
 *if ((use_result = "ok") and ((gear_effect = "book") or (gear_effect = "fishing")))
   *gosub_scene calendar recalc_hp_from_neglect
+*comment Fishing rolls a Survival check whose dice banner prints to the decoy screen; a stats scene that has printed anything waits behind a Next button on *finish, stalling quietRun until its 4s timeout. Mark the screen empty so quietRun finishes immediately, as codex_craft_now does.
+*script if (stats.scene) stats.scene.screenEmpty = true;
 *finish
 
 *comment ONE-SHOT DISCARD (2026-10-26, the user). What the inventory panel's discard runs (the bin, the Delete key): equipment.txt discard_gear throws away discard_qty of discard_item if the rules in web/mygame/discard.js allow
@@ -340,6 +351,8 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *set time_advance_call_id "codex_trade_now"
   *gosub_scene calendar advance_time
   *gosub_scene calendar recalc_hp_from_neglect
+  *if ((((shop_open = "dmstore") or (shop_open = "dmdraper")) or (shop_open = "dmstill")) or (shop_open = "dmjeweler"))
+    *gosub_scene dunmow/loomgate dm_prepare_hours
 *else
   *set shop_mode "clear"
   *gosub ctn_pass
@@ -356,6 +369,18 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 
 *comment The cart pass for the shop in shop_open (the shared one for every open market; a counter shop's own generated pass, named here once, in its scene). Every counter shop is here; a new one needs its line here AND an entry in QUIET_SHOPS in trade.js.
 *label ctn_pass
+*if (shop_open = "dmjeweler")
+  *gosub_scene dunmow/hargrave_goldsmiths dm_jeweler_cart_pass
+  *return
+*if (shop_open = "dmstill")
+  *gosub_scene dunmow/sabras_still_room dm_still_cart_pass
+  *return
+*if (shop_open = "dmdraper")
+  *gosub_scene dunmow/loomgate_drapery dm_draper_cart_pass
+  *return
+*if (shop_open = "dmstore")
+  *gosub_scene dunmow/rope_and_crock dm_store_cart_pass
+  *return
 *if (shop_open = "tailor")
   *gosub_scene port_valen/port_valen_upper_wharves pq_tailor_cart_pass
   *return

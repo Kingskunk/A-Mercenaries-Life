@@ -1,0 +1,317 @@
+*comment Sabra's Still-Room, Weaver's Row. The dmstill counter and cart come from tools/gear_catalog.json.
+*label dm_still
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_still_walk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*goto dm_still_front
+
+*label dm_still_header
+[b]◈ SABRA'S STILL-ROOM[/b]
+*line_break
+*return
+
+*label dm_still_front
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (not(dm_ok_shop))
+  *goto dm_still_closed
+*gosub dm_still_header
+*if (not(met_sabra))
+  Bundles of herbs, twigs and pale blossoms hang thick from the smoked ceiling beams, filling the room with the sharp smell of pine resin, thyme and crushed mint. A long scarred oak workbench runs down the middle of the floor, carrying a copper-and-glass still dripping amber liquid into a small bottle, a heavy stone mortar and wooden bowls of crisp petals. Woven herb baskets sit tucked underneath.
+
+  Deep wooden shelves crowd the far wall with stoneware crocks, clear jars of cured leaves and tied cloth sacks. Against the left wall, a stone hearth holds a simmering copper kettle and a black iron pot over low coals.
+
+*if (weather = "Rain")
+  Rain patters on the leaded panes behind the hanging bundles.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Meltwater streaks the leaded panes beside the shelves, fogging the bottom edge in the warmth from the hearth.
+*elseif (time_period = "Dusk")
+  The coals in the hearth cast a warm orange glow over the table and the still.
+*elseif (weather = "Fog")
+  Fog presses against the leaded windows, hiding the wall of the drapery across the lane.
+*elseif (weather = "Clear")
+  Daylight slants through the tall windows, lighting the amber liquid inside the still's bulb.
+*else
+  Flat grey light falls through the tall panes onto the bowls of cut stems.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Wet footprints thick with mud stop on the hearthrug just inside the door.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp boot prints fade on the floorboards short of the table.
+
+*if (not(met_sabra))
+  A lean, wiry human woman in her late forties stands behind the workbench. She has warm olive-tan skin, sharp cheekbones, keen dark eyes and short silver-streaked brown curls left loose around her ears. She wears a long ochre linen smock buttoned down the front, a soft leather pouch at her belt and small silver hoops in both ears.
+
+  She presses a cork cleanly into a green bottle and sets it beside the still before looking up.
+
+  "Sabra Oakes," she says. "Tell me if you need a tonic, a bandage or something to stop a burn. And read the dose before you drink it. Half the people who return complaining drank three days' worth before supper."
+  *set met_sabra true
+*elseif (time_period = "Dusk")
+  Sabra Oakes sets an iron lid over the simmering kettle on the hearth and wipes her hands on her smock.
+*else
+  Sabra Oakes looks up from grinding dried roots in her stone mortar and sets the pestle aside.
+*goto dm_still_menu
+
+*label dm_still_menu
+*gosub dm_still_open_panel
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Sabra Oakes.
+    *goto dm_still_settle
+  *if (not((dm_still_asked_origin and dm_still_asked_rounds) and dm_still_asked_herbs))
+    # Talk with Sabra Oakes.
+      *set shop_open ""
+      *gosub dm_still_header
+      Sabra wipes her fingers on a clean cloth and leans one hip against the workbench. "Go ahead."
+      *goto dm_still_topics
+  # Step back out onto Weaver's Row.
+    *set shop_open ""
+    *goto_scene dunmow/loomgate dm_still_return
+
+*comment Pick the location banner after the five minutes pass. A last answer can run past closing.
+*label dm_still_question
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_still_talk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_shop)
+  *gosub dm_still_header
+*return
+
+*label dm_still_topics
+*choice
+  *if (not(dm_still_asked_origin))
+    # "Where did you learn your trade?"
+      *set dm_still_asked_origin true
+      *gosub dm_still_question
+      "Where did you learn your trade?" you ask.
+
+      "On the woods edge out by Oatcroft. My grandmother delivered half the babies on that side of the lake and kept a shelf of jars for everything else."
+
+      "She had me digging bitterwort after the first frost when I was eight. Taught me which marsh reeds break a fever and which ones stop a heart."
+
+      Sabra adjusts the brass collar beneath the dripping still bulb.
+
+      "Twenty-two years ago I packed one trunk and a copper still onto the Oatcroft ferry and rented this lane. A village only feeds one herb-woman. A city always has somebody coughing, cut or awake at three in the morning."
+      *goto dm_still_after_topic
+  *if (not(dm_still_asked_rounds))
+    # "Do you spend all your days behind this counter?"
+      *set dm_still_asked_rounds true
+      *gosub dm_still_question
+      "Do you spend all your days behind this counter?" you ask.
+
+      "Not quite. Twice a week I lock the front door early and walk down to Kilnshore with a covered basket."
+
+      "The stokers down by the pottery yards breathe charcoal smoke and clay dust twelve hours a day. By winter half of them sound like wet bellows. Canon Esther up at the Minster sends me down with spare linen bandages when the frost hits hard."
+
+      She folds the cloth she was holding and tucks it beside the scales.
+
+      "I tend a few houses down by the wall too. Folks who can't afford a noisy doctor, and a few who pay honest silver to keep their business quiet. They get what they pay for."
+      *goto dm_still_after_topic
+  *if (not(dm_still_asked_herbs))
+    # "Where do you get all your herbs?"
+      *set dm_still_asked_herbs true
+      *gosub dm_still_question
+      "Where do you get all your herbs?" you ask.
+
+      "Forest roots and oak bark come across on the Oatcroft boats from cousins who still live out by the trees. Lake reeds I cut along the north shore myself before the barges stir the mud up."
+
+      "The milder stuff goes uphill. Juniper, dried thyme, cordial bark. Linnea Arden buys them by the sack for the Plum & Boar up on Larkridge."
+
+      Sabra taps a small stoppered bottle on the shelf with one knuckle.
+
+      "What wears me down is folk buying river-pebble charms off peddlers by the jetties, or boiling the wrong marsh stem because a neighbour swore by it. Good herbs work if you measure them right. Guesswork just buys you a bucket by the bed."
+      *goto dm_still_after_topic
+  # Back to the goods.
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (not(dm_ok_shop))
+      *goto dm_still_closed
+    *gosub dm_still_header
+    Sabra clears a space beside the still and taps the counter.
+    *goto dm_still_menu
+
+*label dm_still_after_topic
+*if (not(dm_ok_shop))
+  *goto dm_still_closed
+*if ((dm_still_asked_origin and dm_still_asked_rounds) and dm_still_asked_herbs)
+  *goto dm_still_menu
+*goto dm_still_topics
+
+*label dm_still_closed
+*set shop_open ""
+
+*gosub_scene dunmow/loomgate dm_row_header
+*if (day_of_week = "Hallowday")
+  Sabra's Still-Room is shut for Hallowday. The door down the side lane is bolted.
+*elseif (street_life = "empty")
+  The shutters of Sabra's Still-Room are fastened against the weather. You step out under the eaves on Weaver's Row.
+*else
+  Sabra's Still-Room is shut for the night. The painted mortar and pestle hangs still over the quiet side lane.
+*goto_scene dunmow/loomgate dm_row_menu
+
+*label dm_still_open_panel
+*set shop_open "dmstill"
+*set shop_rows ""
+*comment GEN:BEGIN dmstill_panel_rows
+*set shop_rows (shop_rows & "warming_liniment~|")
+*set shop_rows (shop_rows & "clear_head_draught~|")
+*set shop_rows (shop_rows & "healing_potion~|")
+*set shop_rows (shop_rows & "potion_barkskin~|")
+*set shop_rows (shop_rows & "fire_resistance_potion~|")
+*set shop_rows (shop_rows & "cold_resistance_potion~|")
+*set shop_rows (shop_rows & "heroism_potion~|")
+*set shop_rows (shop_rows & "wolfsbane_antidote~|")
+*set shop_rows (shop_rows & "linen_bandage~|")
+*set shop_rows (shop_rows & "grease_flask~|")
+*set shop_rows (shop_rows & "alchemists_fire~|")
+*set shop_rows (shop_rows & "mortar_pestle~|")
+*set shop_rows (shop_rows & "empty_potion_vial~|")
+*set shop_rows (shop_rows & "portable_burner~|")
+*comment GEN:END dmstill_panel_rows
+*return
+
+*label dm_still_cart_pass
+*comment GEN:BEGIN dmstill_cart_pass
+*set shop_buyer "herbalist"
+*set gear_shop "dmstill_sell"
+*if (cart_sell_frog_slime > 0)
+  *gosub_scene equipment shop_cart_sell "frog_slime"
+*if (cart_sell_centipede_gland > 0)
+  *gosub_scene equipment shop_cart_sell "centipede_gland"
+*if (cart_sell_viper_venom > 0)
+  *gosub_scene equipment shop_cart_sell "viper_venom"
+*if (cart_sell_grave_ichor > 0)
+  *gosub_scene equipment shop_cart_sell "grave_ichor"
+*if (cart_sell_giant_spider_venom > 0)
+  *gosub_scene equipment shop_cart_sell "giant_spider_venom"
+*if (cart_sell_bone_shard > 0)
+  *gosub_scene equipment shop_cart_sell "bone_shard"
+*if (cart_sell_myrrhcap > 0)
+  *gosub_scene equipment shop_cart_sell "myrrhcap"
+*if (cart_sell_sluice_moss > 0)
+  *gosub_scene equipment shop_cart_sell "sluice_moss"
+*if (cart_sell_brinecap > 0)
+  *gosub_scene equipment shop_cart_sell "brinecap"
+*if (cart_sell_pale_crackroot > 0)
+  *gosub_scene equipment shop_cart_sell "pale_crackroot"
+*if (cart_sell_cistern_spores > 0)
+  *gosub_scene equipment shop_cart_sell "cistern_spores"
+*if (cart_sell_glowmold > 0)
+  *gosub_scene equipment shop_cart_sell "glowmold"
+*if (cart_sell_silverleaf > 0)
+  *gosub_scene equipment shop_cart_sell "silverleaf"
+*if (cart_sell_oakheart_balsam > 0)
+  *gosub_scene equipment shop_cart_sell "oakheart_balsam"
+*if (cart_sell_shadefern > 0)
+  *gosub_scene equipment shop_cart_sell "shadefern"
+*if (cart_sell_acorn_truffle > 0)
+  *gosub_scene equipment shop_cart_sell "acorn_truffle"
+*if (cart_sell_brambleberry > 0)
+  *gosub_scene equipment shop_cart_sell "brambleberry"
+*if (cart_sell_sage > 0)
+  *gosub_scene equipment shop_cart_sell "sage"
+*if (cart_sell_hornwort > 0)
+  *gosub_scene equipment shop_cart_sell "hornwort"
+*if (cart_sell_wolfsbane > 0)
+  *gosub_scene equipment shop_cart_sell "wolfsbane"
+*if (cart_sell_potion_barkskin > 0)
+  *gosub_scene equipment shop_cart_sell "potion_barkskin"
+*if (cart_sell_grease_flask > 0)
+  *gosub_scene equipment shop_cart_sell "grease_flask"
+*if (cart_sell_alchemists_fire > 0)
+  *gosub_scene equipment shop_cart_sell "alchemists_fire"
+*if (cart_sell_mortar_pestle > 0)
+  *gosub_scene equipment shop_cart_sell "mortar_pestle"
+*if (cart_sell_empty_potion_vial > 0)
+  *gosub_scene equipment shop_cart_sell "empty_potion_vial"
+*if (cart_sell_portable_burner > 0)
+  *gosub_scene equipment shop_cart_sell "portable_burner"
+*set gear_shop "dmstill"
+*if (cart_buy_warming_liniment > 0)
+  *gosub_scene equipment shop_cart_buy "warming_liniment"
+*if (cart_buy_clear_head_draught > 0)
+  *gosub_scene equipment shop_cart_buy "clear_head_draught"
+*if (cart_buy_healing_potion > 0)
+  *gosub_scene equipment shop_cart_buy "healing_potion"
+*if (cart_buy_potion_barkskin > 0)
+  *gosub_scene equipment shop_cart_buy "potion_barkskin"
+*if (cart_buy_fire_resistance_potion > 0)
+  *gosub_scene equipment shop_cart_buy "fire_resistance_potion"
+*if (cart_buy_cold_resistance_potion > 0)
+  *gosub_scene equipment shop_cart_buy "cold_resistance_potion"
+*if (cart_buy_heroism_potion > 0)
+  *gosub_scene equipment shop_cart_buy "heroism_potion"
+*if (cart_buy_wolfsbane_antidote > 0)
+  *gosub_scene equipment shop_cart_buy "wolfsbane_antidote"
+*if (cart_buy_linen_bandage > 0)
+  *gosub_scene equipment shop_cart_buy "linen_bandage"
+*if (cart_buy_grease_flask > 0)
+  *gosub_scene equipment shop_cart_buy "grease_flask"
+*if (cart_buy_alchemists_fire > 0)
+  *gosub_scene equipment shop_cart_buy "alchemists_fire"
+*if (cart_buy_mortar_pestle > 0)
+  *gosub_scene equipment shop_cart_buy "mortar_pestle"
+*if (cart_buy_empty_potion_vial > 0)
+  *gosub_scene equipment shop_cart_buy "empty_potion_vial"
+*if (cart_buy_portable_burner > 0)
+  *gosub_scene equipment shop_cart_buy "portable_burner"
+*comment GEN:END dmstill_cart_pass
+*return
+
+*label dm_still_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub dm_still_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub dm_still_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub dm_still_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set shop_open ""
+*if (shop_verdict = "empty")
+  *gosub dm_still_header
+  "No rush," Sabra says. "Take a look at the jars."
+  *goto dm_still_menu
+*if (shop_verdict = "short")
+  *gosub dm_still_header
+  You count out your coin and come up short. Sabra sets the bottles aside on the counter. "Take what you can pay for, and leave the rest."
+  *goto dm_still_menu
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "dm_still_trade_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_shop)
+  *gosub dm_still_header
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  Sabra checks the stoppers on your bottles, weighs what you've brought in on a small brass pan and settles the difference.
+*elseif (shop_tot_bought > 0)
+  Sabra checks each cork with her thumb, wraps the bottles in coarse linen and drops your coin into a tin box.
+*else
+  Sabra inspects what you've brought in by the window light and counts your silver into your palm.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*if (not(dm_ok_shop))
+  *goto dm_still_closed
+*goto dm_still_menu

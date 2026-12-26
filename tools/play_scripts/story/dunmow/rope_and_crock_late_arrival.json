@@ -1,0 +1,52 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "dm_row",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "clock_hour": 20,
+    "clock_minute": 57
+  },
+  "steps": [
+    {
+      "pick": "Rope & Crock"
+    },
+    {
+      "absent": [
+        "Talk with Hilda",
+        "Settle up with Hilda"
+      ]
+    }
+  ],
+  "watch": [
+    "met_hilda",
+    "clock_time",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "met_hilda": false,
+      "clock_time": "21:02",
+      "shop_open": "",
+      "scenery_subplace": "dunmow_weavers_row_closed"
+    },
+    "text": [
+      "shut for the night"
+    ],
+    "noText": [
+      "Hilda Griggs"
+    ]
+  }
+}

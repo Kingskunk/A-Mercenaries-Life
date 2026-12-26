@@ -793,12 +793,88 @@
       body: function (s) {
         var out = ["From the Vale Gate you can see the golden horse of [[house_gault|House Gault]] flying over Dunmow Castle."];
         if (truthy(s.dm_loomgate_seen)) out.push("The road runs between the Three Chestnuts and Vale Gate Smithy into Loom Square. The well stands opposite the market hall. Weaver's Row runs north from the square, past the workshops where the city's linen is woven.");
+        if (truthy(s.met_hilda)) out.push("[[hilda_griggs|Hilda Griggs]] runs Rope & Crock Provisions on the corner of Weaver's Row. A clay jug hangs from a coil of rope above the door.");
+        if (truthy(s.met_miriam)) out.push("[[miriam_clough|Miriam Clough]] keeps Loomgate Drapery on Weaver's Row, opposite the lane marked by a mortar and pestle. She sells linen tunics, wool coats and travelling clothes.");
+        if (truthy(s.met_sabra)) out.push("[[sabra_oakes|Sabra Oakes]] runs Sabra's Still-Room down the side lane opposite the drapery, under a painted mortar and pestle. She brews and sells tonics, bandages, potions and brewing gear.");
         if (truthy(s.dm_castle_hill_seen)) out.push("On Castle Hill the city's business is done at Dunmow Hall, across the square from the Gilded Scales Exchange. The sunburst above the Minster of the True Sun marks the way to the shrine of Saint Althea and the Radiant Cloister.");
         if (truthy(s.dm_larkridge_seen)) out.push("The townhouses of Larkridge stand behind iron gates and high garden walls. The steps beyond the Plum & Boar lead down to the landing for Oatcroft.");
+        if (truthy(s.met_gilbert)) out.push("[[gilbert_hargrave|Gilbert Hargrave]] runs Hargrave & Son, Goldsmiths on the upper street of Larkridge, beneath a hanging brass ring. He cuts signet rings, sets fine clasps and buys and sells gems and jewellery.");
         if (truthy(s.dm_kilnshore_seen)) out.push("The barges from Reedmere unload beside the pottery kilns in Kilnshore. Beyond the drying sheds, the lane follows the city wall to the Kiln Gate.");
         return out;
       },
       see: ["house_gault"]
+    },
+
+    {
+      id: "hilda_griggs", category: "people", title: "Hilda Griggs",
+      sub: "Keeper of Rope & Crock Provisions",
+      role: "Shopkeeper, Weaver's Row (Dunmow)",
+      tags: ["Dunmow", "Loomgate", "Shop"],
+      aliases: ["Hilda", "Griggs", "Rope & Crock Provisions", "Rope & Crock"],
+      link: ["Hilda Griggs"],
+      unlock: "met_hilda",
+      body: function (s) {
+        var out = ["A stocky dwarf woman in her late thirties who runs Rope & Crock Provisions on Weaver's Row in [[dunmow|Dunmow]]. She has black hair cut straight at the jaw, grey-green eyes and freckles across her nose. She wears a mustard-yellow vest and a brass key on a cord."];
+        if (truthy(s.dm_store_asked_shop)) out.push("Hilda came to Dunmow to mind her uncle's shop for a fortnight when he fell ill. After his death she bought it from her aunt and paid it off over seven years.");
+        if (truthy(s.dm_store_asked_family)) out.push("Her cousin Dallin Breck works at the Gilded Scales Exchange. They argue over supper about the credit she gives her neighbours in winter.");
+        if (truthy(s.dm_store_asked_pottery)) out.push("She buys her pottery from three yards in Kilnshore that use clay brought down from Reedmere by barge.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "miriam_clough", category: "people", title: "Miriam Clough",
+      sub: "Keeper of Loomgate Drapery",
+      role: "Draper, Weaver's Row (Dunmow)",
+      tags: ["Dunmow", "Loomgate", "Shop"],
+      aliases: ["Miriam", "Clough", "Loomgate Drapery"],
+      link: ["Miriam Clough"],
+      unlock: "met_miriam",
+      body: function (s) {
+        var out = ["Miriam keeps Loomgate Drapery on Weaver's Row in [[dunmow|Dunmow]]. A heavyset human woman in her early fifties, she has dark brown skin, short, tightly coiled black hair and a wide gap-toothed smile. She wears a bleached linen tunic and an indigo skirt, with a notched yardstick tucked through her belt."];
+        if (truthy(s.dm_draper_asked_home)) out.push("She was twenty-two when Count Renald had Reedmere burnt during the Grey Rising. Her family spent the winter with a weaver in Dunmow. When her parents went home to rebuild, Miriam stayed to learn the trade.");
+        if (truthy(s.dm_draper_asked_husband)) out.push("Her late husband was a carter who helped her open the shop. He built the cutting table and sawed three inches off each leg to suit her height.");
+        if (truthy(s.dm_draper_asked_apprentices)) out.push("Miriam stood for Bastian Crewe, a young tiefling from Port Valen, when the guild questioned his application. He now runs Velvet Cuff Tailors on Larkridge and still comes down for tea once a month.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "sabra_oakes", category: "people", title: "Sabra Oakes",
+      sub: "Herbalist of Sabra's Still-Room",
+      role: "Herbalist, Weaver's Row (Dunmow)",
+      tags: ["Dunmow", "Loomgate", "Shop"],
+      aliases: ["Sabra", "Oakes", "Sabra's Still-Room", "Still-Room"],
+      link: ["Sabra Oakes"],
+      unlock: "met_sabra",
+      body: function (s) {
+        var out = ["Sabra runs Sabra's Still-Room down the side lane opposite Loomgate Drapery in [[dunmow|Dunmow]]. A lean, wiry human woman in her late forties, she has warm olive-tan skin, sharp cheekbones, keen dark eyes and short silver-streaked dark curls. She wears a long ochre linen smock, a soft leather belt pouch and small silver hoops in both ears."];
+        if (truthy(s.dm_still_asked_origin)) out.push("She grew up on the woods edge near Oatcroft, where her grandmother taught her midwifery and herb craft. Twenty-two years ago she crossed Azure Lake on the ferry and rented her workroom off Weaver's Row.");
+        if (truthy(s.dm_still_asked_rounds)) out.push("Twice a week she walks down to Kilnshore with a covered basket to treat kiln-stokers' lung coughs, deliver winter bandages from Canon Esther at the Minster and tend discreet households near the wall.");
+        if (truthy(s.dm_still_asked_herbs)) out.push("She brings forest roots and oak bark across from Oatcroft, cuts lake reeds herself and sells dried thyme, juniper and cordial roots uphill to Linnea Arden at the Plum & Boar.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "gilbert_hargrave", category: "people", title: "Gilbert Hargrave",
+      sub: "Master of Hargrave & Son, Goldsmiths",
+      role: "Goldsmith, Larkridge (Dunmow)",
+      tags: ["Dunmow", "Larkridge", "Shop"],
+      aliases: ["Gilbert", "Hargrave", "Hargrave & Son", "Hargrave & Son, Goldsmiths"],
+      link: ["Gilbert Hargrave"],
+      unlock: "met_gilbert",
+      body: function (s) {
+        var out = ["Gilbert runs Hargrave & Son, Goldsmiths on the upper street of Larkridge in [[dunmow|Dunmow]]. A compact, immaculate human man in his late fifties, he has a smooth bald head, bushy white eyebrows, calm brown eyes and a neatly waxed white mustache. He wears a slate wool coat with silver buttons and carries a folding magnifying lens."];
+        if (truthy(s.dm_jeweler_asked_son)) out.push("His only son left the bench six years ago to enlist as a House Gault escort rider at Carrowmark. Gilbert has left the '& Son' sign painted over the door while the bench waits.");
+        if (truthy(s.dm_jeweler_asked_family)) out.push("He is the third generation of his family to hold the Larkridge shop. He keeps strict discretion over which gentry households along the ridge have run short of coin.");
+        if (truthy(s.dm_jeweler_asked_seals)) out.push("He cuts house signets backwards into gold and steel for Dunmow Hall's wax, and crafts silver cloak clasps and buttons for Bastian Crewe next door at Velvet Cuff Tailors.");
+        return out;
+      },
+      see: ["dunmow"]
     },
 
     {

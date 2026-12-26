@@ -511,6 +511,8 @@
     {
       "id": "toll_seal_ring",
       "kind": "ring",
+      "tradeGroup": "valuable",
+      "magic": true,
       "name": "signet ring",
       "title": "Officer's Signet Ring",
       "sell": {
@@ -1585,17 +1587,17 @@
       "tradeGroup": "meats",
       "name": "grey pike",
       "title": "Grey Pike",
-      "retail": 20,
+      "retail": 10,
       "weight": 3,
       "minutes": 5,
       "hint": "Raw cooking ingredient: cooks as fish",
-      "blurb": "A long, green-mottled pike from the Grey, all jaw and teeth, wrapped in wet reeds.",
+      "blurb": "A long pike with a flat snout and pale markings along its olive-green sides.",
       "cooksAs": "fish",
       "sell": {
         "general": 50
       },
       "dossier": {
-        "line": "Long, green-mottled river pike wrapped in wet reeds, for the pan or the pot"
+        "line": "A long pike with a flat snout and pale markings along its olive-green sides"
       }
     },
     {
@@ -1604,17 +1606,17 @@
       "tradeGroup": "meats",
       "name": "lake trout",
       "title": "Lake Trout",
-      "retail": 20,
+      "retail": 10,
       "weight": 1.5,
       "minutes": 5,
       "hint": "Raw cooking ingredient: cooks as fish",
-      "blurb": "A fat, silver-sided trout from still water, its back speckled dark, wrapped in wet reeds.",
+      "blurb": "A broad-bodied trout with silver sides and a dark back speckled with pale spots.",
       "cooksAs": "fish",
       "sell": {
         "general": 50
       },
       "dossier": {
-        "line": "Fat, speckled trout from still water, wrapped in wet reeds, for the pan or the pot"
+        "line": "A broad-bodied trout with silver sides and a dark back speckled with pale spots"
       }
     },
     {
@@ -1623,17 +1625,17 @@
       "tradeGroup": "meats",
       "name": "brook trout",
       "title": "Brook Trout",
-      "retail": 20,
+      "retail": 10,
       "weight": 0.75,
       "minutes": 5,
       "hint": "Raw cooking ingredient: cooks as fish",
-      "blurb": "A small, bright brook trout with red spots along its flank, wrapped in a dock leaf.",
+      "blurb": "A small trout with red spots along its sides and white edges on its orange fins.",
       "cooksAs": "fish",
       "sell": {
         "general": 50
       },
       "dossier": {
-        "line": "Small, red-spotted brook trout wrapped in a dock leaf, for the pan or the pot"
+        "line": "A small trout with red spots along its sides and white edges on its orange fins"
       }
     },
     {
@@ -1642,17 +1644,17 @@
       "tradeGroup": "meats",
       "name": "silver eel",
       "title": "Silver Eel",
-      "retail": 20,
+      "retail": 10,
       "weight": 1.5,
       "minutes": 5,
       "hint": "Raw cooking ingredient: cooks as fish",
-      "blurb": "A thick silver eel from salt water, still slick, coiled in a twist of wet sacking.",
+      "blurb": "A long, slender eel with a dark back, silver sides and a tapering tail.",
       "cooksAs": "fish",
       "sell": {
         "general": 50
       },
       "dossier": {
-        "line": "Thick silver eel coiled in a twist of wet sacking, for the pan or the pot"
+        "line": "A long, slender eel with a dark back, silver sides and a tapering tail"
       }
     },
     {
@@ -5246,7 +5248,8 @@
       "combat": true,
       "useText": "You pull the stopper and hurl the flask.",
       "sell": {
-        "general": 50
+        "general": 50,
+        "herbalistPiece": 2
       },
       "dossier": {
         "line": "Stoppered clay flask of rendered tallow and pitch-oil, for throwing"
@@ -5435,7 +5438,8 @@
       "hint": "AC at least 16 for 1h",
       "blurb": "A green glass vial of a murky brown brew that smells of oak bark and wet earth.",
       "sell": {
-        "general": 50
+        "general": 50,
+        "herbalistPiece": 15
       },
       "effect": {
         "type": "brewed",
@@ -8501,6 +8505,46 @@
       "commodities": true
     },
     {
+      "name": "dmdraper",
+      "title": "Loomgate Drapery",
+      "file": "dunmow/loomgate_drapery.txt",
+      "labelPrefix": "dm_draper",
+      "buyShop": "dmdraper_buy",
+      "buyKey": "dmdraper",
+      "sellShop": "dmdraper_sell",
+      "sellKey": "dmdraper_sell"
+    },
+    {
+      "name": "dmstore",
+      "title": "Rope & Crock Provisions",
+      "file": "dunmow/rope_and_crock.txt",
+      "labelPrefix": "dm_store",
+      "buyShop": "dmstore_buy",
+      "buyKey": "dmstore",
+      "sellShop": "dmstore_sell",
+      "sellKey": "dmstore_sell"
+    },
+    {
+      "name": "dmstill",
+      "title": "Sabra's Still-Room",
+      "file": "dunmow/sabras_still_room.txt",
+      "labelPrefix": "dm_still",
+      "buyShop": "dmstill_buy",
+      "buyKey": "dmstill",
+      "sellShop": "dmstill_sell",
+      "sellKey": "dmstill_sell"
+    },
+    {
+      "name": "dmjeweler",
+      "title": "Hargrave & Son, Goldsmiths",
+      "file": "dunmow/hargrave_goldsmiths.txt",
+      "labelPrefix": "dm_jeweler",
+      "buyShop": "dmjeweler_buy",
+      "buyKey": "dmjeweler",
+      "sellShop": "dmjeweler_sell",
+      "sellKey": "dmjeweler_sell"
+    },
+    {
       "name": "hkstore",
       "title": "Prowse's General Store",
       "file": "harwick/harwick/general_store.txt",
@@ -11371,6 +11415,407 @@
       "goto": "hk_market_ground",
       "menu": false,
       "items": []
+    },
+    {
+      "name": "dmjeweler_buy",
+      "type": "buy",
+      "file": "dunmow/hargrave_goldsmiths.txt",
+      "prefix": "dmjb",
+      "goto": "dm_jeweler_menu",
+      "menu": false,
+      "items": [
+        { "id": "gem_agate" },
+        { "id": "gem_citrine" },
+        { "id": "gem_quartz" },
+        { "id": "gem_aquamarine" },
+        { "id": "gem_opal" },
+        { "id": "gem_pearl" },
+        { "id": "gem_sapphire" },
+        { "id": "gem_ruby" },
+        { "id": "gem_emerald" },
+        { "id": "gem_diamond" },
+        { "id": "jewelry_silver_ring" },
+        { "id": "jewelry_gold_ring" },
+        { "id": "jewelry_crescent_earrings" },
+        { "id": "jewelry_drop_pendant" },
+        { "id": "jewelry_gold_necklace" },
+        { "id": "jewelry_emerald_pearl_necklace" },
+        { "id": "jewelry_ruby_pearl_necklace" },
+        { "id": "jewelry_sapphire_gold_ring" },
+        { "id": "jewelry_ruby_gold_ring" },
+        { "id": "jewelry_diamond_gold_ring" }
+      ]
+    },
+    {
+      "name": "dmjeweler_sell",
+      "type": "sell",
+      "buyer": "jeweler",
+      "file": "dunmow/hargrave_goldsmiths.txt",
+      "prefix": "dmjs",
+      "goto": "dm_jeweler_menu",
+      "menu": false,
+      "items": [
+        { "id": "gem_agate" },
+        { "id": "gem_citrine" },
+        { "id": "gem_quartz" },
+        { "id": "gem_aquamarine" },
+        { "id": "gem_opal" },
+        { "id": "gem_pearl" },
+        { "id": "gem_sapphire" },
+        { "id": "gem_ruby" },
+        { "id": "gem_emerald" },
+        { "id": "gem_diamond" },
+        { "id": "jewelry_silver_ring" },
+        { "id": "jewelry_gold_ring" },
+        { "id": "jewelry_crescent_earrings" },
+        { "id": "jewelry_drop_pendant" },
+        { "id": "jewelry_gold_necklace" },
+        { "id": "jewelry_emerald_pearl_necklace" },
+        { "id": "jewelry_ruby_pearl_necklace" },
+        { "id": "jewelry_sapphire_gold_ring" },
+        { "id": "jewelry_ruby_gold_ring" },
+        { "id": "jewelry_diamond_gold_ring" }
+      ]
+    },
+    {
+      "name": "dmstill_buy",
+      "type": "buy",
+      "file": "dunmow/sabras_still_room.txt",
+      "prefix": "dmsb",
+      "goto": "dm_still_menu",
+      "menu": false,
+      "items": [
+        { "id": "warming_liniment" },
+        { "id": "clear_head_draught" },
+        { "id": "healing_potion" },
+        { "id": "potion_barkskin" },
+        { "id": "fire_resistance_potion" },
+        { "id": "cold_resistance_potion" },
+        { "id": "heroism_potion" },
+        { "id": "wolfsbane_antidote" },
+        { "id": "linen_bandage" },
+        { "id": "grease_flask" },
+        { "id": "alchemists_fire" },
+        { "id": "mortar_pestle" },
+        { "id": "empty_potion_vial" },
+        { "id": "portable_burner" }
+      ]
+    },
+    {
+      "name": "dmstill_sell",
+      "type": "sell",
+      "buyer": "herbalist",
+      "file": "dunmow/sabras_still_room.txt",
+      "prefix": "dmss",
+      "goto": "dm_still_menu",
+      "menu": false,
+      "items": [
+        { "id": "frog_slime", "owned": "frog_slime > 0" },
+        { "id": "centipede_gland", "owned": "centipede_gland > 0" },
+        { "id": "viper_venom", "owned": "viper_venom > 0" },
+        { "id": "grave_ichor", "owned": "grave_ichor > 0" },
+        { "id": "giant_spider_venom", "owned": "giant_spider_venom > 0" },
+        { "id": "bone_shard", "owned": "bone_shard > 0" },
+        { "id": "myrrhcap", "owned": "myrrhcap > 0" },
+        { "id": "sluice_moss", "owned": "sluice_moss > 0" },
+        { "id": "brinecap", "owned": "brinecap > 0" },
+        { "id": "pale_crackroot", "owned": "pale_crackroot > 0" },
+        { "id": "cistern_spores", "owned": "cistern_spores > 0" },
+        { "id": "glowmold", "owned": "glowmold > 0" },
+        { "id": "silverleaf", "owned": "silverleaf > 0" },
+        { "id": "oakheart_balsam", "owned": "oakheart_balsam > 0" },
+        { "id": "shadefern", "owned": "shadefern > 0" },
+        { "id": "acorn_truffle", "owned": "acorn_truffle > 0" },
+        { "id": "brambleberry", "owned": "brambleberry > 0" },
+        { "id": "sage", "owned": "((sage > 0) and (wol_roi_cured))" },
+        { "id": "hornwort", "owned": "((hornwort > 0) and (wol_roi_cured))" },
+        { "id": "wolfsbane", "owned": "((wolfsbane > 0) and (wol_roi_cured))" },
+        { "id": "potion_barkskin" },
+        { "id": "grease_flask" },
+        { "id": "alchemists_fire" },
+        { "id": "mortar_pestle" },
+        { "id": "empty_potion_vial" },
+        { "id": "portable_burner" }
+      ]
+    },
+    {
+      "name": "dmdraper_buy",
+      "type": "buy",
+      "file": "dunmow/loomgate_drapery.txt",
+      "prefix": "dmdb",
+      "goto": "dm_draper_menu",
+      "menu": false,
+      "items": [
+        {
+          "id": "linen_tunic"
+        },
+        {
+          "id": "wool_doublet"
+        },
+        {
+          "id": "greatcoat"
+        },
+        {
+          "id": "raincoat"
+        },
+        {
+          "id": "wool_cloak"
+        },
+        {
+          "id": "straw_hat"
+        },
+        {
+          "id": "wool_cap"
+        },
+        {
+          "id": "felt_hat"
+        },
+        {
+          "id": "rain_hood"
+        },
+        {
+          "id": "leather_gloves"
+        },
+        {
+          "id": "lined_gloves"
+        },
+        {
+          "id": "linen_scarf"
+        },
+        {
+          "id": "wool_muffler"
+        },
+        {
+          "id": "wool_sash"
+        },
+        {
+          "id": "waxed_boots"
+        },
+        {
+          "id": "broadcloth_cloak"
+        },
+        {
+          "id": "storm_cape"
+        },
+        {
+          "id": "winter_cloak"
+        },
+        {
+          "id": "fur_cap"
+        },
+        {
+          "id": "winter_boots"
+        },
+        {
+          "id": "hobnailed_boots"
+        },
+        {
+          "id": "summer_duster"
+        }
+      ]
+    },
+    {
+      "name": "dmdraper_sell",
+      "type": "sell",
+      "buyer": "tailor",
+      "file": "dunmow/loomgate_drapery.txt",
+      "prefix": "dmds",
+      "goto": "dm_draper_menu",
+      "menu": false,
+      "items": [
+        {
+          "id": "linen_tunic"
+        },
+        {
+          "id": "wool_doublet"
+        },
+        {
+          "id": "greatcoat"
+        },
+        {
+          "id": "raincoat"
+        },
+        {
+          "id": "wool_cloak"
+        },
+        {
+          "id": "straw_hat"
+        },
+        {
+          "id": "wool_cap"
+        },
+        {
+          "id": "felt_hat"
+        },
+        {
+          "id": "rain_hood"
+        },
+        {
+          "id": "leather_gloves"
+        },
+        {
+          "id": "lined_gloves"
+        },
+        {
+          "id": "linen_scarf"
+        },
+        {
+          "id": "wool_muffler"
+        },
+        {
+          "id": "wool_sash"
+        },
+        {
+          "id": "waxed_boots"
+        },
+        {
+          "id": "broadcloth_cloak"
+        },
+        {
+          "id": "storm_cape"
+        },
+        {
+          "id": "winter_cloak"
+        },
+        {
+          "id": "summer_duster"
+        },
+        {
+          "id": "fur_cap"
+        },
+        {
+          "id": "winter_boots"
+        },
+        {
+          "id": "hobnailed_boots"
+        },
+        {
+          "id": "poisoners_robes"
+        }
+      ]
+    },
+    {
+      "name": "dmstore_buy",
+      "type": "buy",
+      "file": "dunmow/rope_and_crock.txt",
+      "prefix": "dmsb",
+      "goto": "dm_store_front",
+      "menu": false,
+      "items": [
+        {
+          "id": "hemp_rope"
+        },
+        {
+          "id": "pitch_torch"
+        },
+        {
+          "id": "lamp_oil"
+        },
+        {
+          "id": "hooded_lantern"
+        },
+        {
+          "id": "tool_kit"
+        },
+        {
+          "id": "shovel"
+        },
+        {
+          "id": "tinderbox"
+        },
+        {
+          "id": "water_jug"
+        },
+        {
+          "id": "cooking_pot"
+        },
+        {
+          "id": "chalk_sticks"
+        },
+        {
+          "id": "camp_kit"
+        },
+        {
+          "id": "waxed_oilcloth"
+        },
+        {
+          "id": "lye_soap"
+        },
+        {
+          "id": "trail_rations"
+        },
+        {
+          "id": "fishing_rod"
+        }
+      ]
+    },
+    {
+      "name": "dmstore_sell",
+      "type": "sell",
+      "buyer": "general",
+      "file": "dunmow/rope_and_crock.txt",
+      "prefix": "dmss",
+      "goto": "dm_store_front",
+      "menu": false,
+      "items": [
+        {
+          "id": "hemp_rope"
+        },
+        {
+          "id": "pitch_torch"
+        },
+        {
+          "id": "lamp_oil"
+        },
+        {
+          "id": "hooded_lantern"
+        },
+        {
+          "id": "tool_kit"
+        },
+        {
+          "id": "shovel"
+        },
+        {
+          "id": "tinderbox"
+        },
+        {
+          "id": "water_jug"
+        },
+        {
+          "id": "cooking_pot"
+        },
+        {
+          "id": "chalk_sticks"
+        },
+        {
+          "id": "camp_kit"
+        },
+        {
+          "id": "waxed_oilcloth"
+        },
+        {
+          "id": "lye_soap"
+        },
+        {
+          "id": "trail_rations"
+        },
+        {
+          "id": "fishing_rod"
+        },
+        {
+          "id": "grey_pike"
+        },
+        {
+          "id": "lake_trout"
+        },
+        {
+          "id": "brook_trout"
+        },
+        {
+          "id": "silver_eel"
+        }
+      ]
     },
     {
       "name": "hkstore_buy",

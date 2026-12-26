@@ -1,0 +1,54 @@
+{
+  "scene": "dunmow/rope_and_crock",
+  "label": "dm_store_front",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "shop_open": "dmstore",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "cart_buy_hemp_rope": 1,
+    "has_hemp_rope": false,
+    "met_hilda": true
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Hilda"
+    },
+    {
+      "pick": "Step back out onto Weaver's Row"
+    }
+  ],
+  "watch": [
+    "shop_open",
+    "cart_buy_hemp_rope",
+    "has_hemp_rope",
+    "copper",
+    "shop_verdict"
+  ],
+  "expect": {
+    "vars": {
+      "shop_open": "",
+      "cart_buy_hemp_rope": 0,
+      "has_hemp_rope": false,
+      "copper": 0,
+      "shop_verdict": "short"
+    },
+    "text": [
+      "come up short"
+    ],
+    "noText": []
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "_why": "Daytime report to Vane at the compound: pays 15 silver marks + Longsword +1 + Heroic Inspiration (0 allies down) with no duplicate grant on refresh.",
+  "scene": "port_valen/port_valen",
+  "label": "port_valen_hub",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "compound",
+    "vane_independent_operative": true,
+    "vane_debrief_done": true,
+    "met_ros_hay": true,
+    "met_ned_tarrant": true,
+    "met_dunstan_penrose": true,
+    "sr_stage": 3,
+    "sr_ending": "taken",
+    "sr_report_done": false,
+    "sr_reward_claimed": false,
+    "sr_ros_down": 0,
+    "has_longsword_plus1": false,
+    "heroic_inspiration": 0,
+    "gold": 0,
+    "silver": 0,
+    "copper": 0
+  },
+  "steps": [
+    {
+      "pick": "Report to Captain Vane at the contract office"
+    }
+  ],
+  "watch": [
+    "sr_stage",
+    "sr_ending",
+    "sr_report_done",
+    "sr_reward_claimed",
+    "gold",
+    "silver",
+    "copper",
+    "has_longsword_plus1",
+    "heroic_inspiration",
+    "quests_finished"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "sr_stage": 4,
+      "sr_ending": "taken",
+      "sr_report_done": true,
+      "sr_reward_claimed": true,
+      "gold": 1,
+      "silver": 5,
+      "copper": 0,
+      "has_longsword_plus1": true,
+      "heroic_inspiration": 1
+    },
+    "text": [
+      "He'll hang in the yard tomorrow morning",
+      "Fifteen silver marks",
+      "Longsword +1"
+    ]
+  }
+}

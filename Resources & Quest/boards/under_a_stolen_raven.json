@@ -304,7 +304,7 @@
       "title": "Fight 1 · the pasture",
       "status": "planned",
       "full": true,
-      "text": "5 vs. 4 · `combat_no_flee` true, `combat_player_can_die` false, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n- **Enemies (53 HP):** thickset `swordsman` (hard core, 16 HP, AC 14, `feint`, `pos 4`), broad `axeman` (hard core, 15 HP, AC 13, `bleeding_cut`, `pos 4`), lanky `spearman` (waverer, low morale, 12 HP, AC 13, `pinning_thrust`, `pos 4`), Ned `archer` (waverer, low morale, 10 HP, AC 12, `hobbling_shot`, `combat_nonlethal_slot`, `pos 5`).\n- **Allies (52 HP):** Ros (`guard`, 16 HP, AC 15, `pos 3`), bald (`guard`, 13 HP, AC 15, `pos 3`), wiry (`guard`, 13 HP, AC 14, `pos 3`), young (`archer`, 10 HP, AC 13, `pos 1`).\n- **Fixed terrain:** `pos 4` dry-stone fold wall (`cover`, cap 2); `pos 5` upper fold gate (`cover`, cap 1).\n- If the player drops, Ros’s squad finishes it and one soldier goes back down hurt (`sr_ros_down` +1). **Always ends** with Ned alive and yielding.",
+      "text": "5 vs. 4 · `combat_no_flee` true, `combat_player_can_die` false, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n- **Enemies (53 HP):** thickset `swordsman` (hard core, 16 HP, AC 14, `feint`, `pos 4`), broad `axeman` (hard core, 15 HP, AC 13, `bleeding_cut`, `pos 4`), lanky `spearman` (waverer, low morale, 12 HP, AC 13, `pinning_thrust`, `pos 4`), Ned `archer` (waverer, low morale, 10 HP, AC 12, `hobbling_shot`, `combat_nonlethal_slot`, `pos 5`).\n- **Allies (52 HP):** Ros (`guard`, 16 HP, AC 15, `pos 3`), bald (`guard`, 13 HP, AC 15, `pos 3`), wiry (`guard`, 13 HP, AC 14, `pos 3`), young (`archer`, 10 HP, AC 13, `pos 1`).\n- **Fixed terrain:** `pos 4` dry-stone fold wall (`cover`, cap 2); `pos 5` upper fold gate (`cover`, cap 1).\n- If the player drops, Ros’s squad finishes it, Ros binds the player’s worst cuts with a field draught/bandage (small emergency HP floor on top of normal potion use), and one soldier goes back down hurt (`sr_ros_down` +1). **Always ends** with Ned alive and yielding.",
       "color": "#e0533d",
       "links": [
         {
@@ -489,7 +489,7 @@
       "title": "Fight 2 · the rim",
       "status": "planned",
       "full": true,
-      "text": "5 vs. 3 · `combat_no_flee` true, `combat_player_can_die` false, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n- **Enemies (41 HP):** bowman `archer` (hard core, 14 HP, AC 13, `hobbling_shot`, `pos 6`; `pos 4` on goat track, `pos 5` on cover), `slinger` (waverer, 11 HP, AC 12, `blinding_stone`, `pos 6`; `pos 4` on goat track, `pos 5` on cover), lip `spearman` (hard core, 16 HP, AC 14, `pinning_thrust`, `pos 5`; `pos 4` on goat track).\n- **Allies:** Ros and her soldiers still standing (`pos 3` melee, `pos 1` archer).\n- **Fixed terrain:** `pos 4` loose shale (`difficult_terrain`, cap 3; skipped on goat track); `pos 5` boulders & thorn (`cover`, cap 2); `pos 6` gully rim (`high_ground`, cap 2).\n- As in Fight 1, if the player drops, Ros’s people finish it and one soldier goes back down hurt (`sr_ros_down` +1).",
+      "text": "5 vs. 3 · `combat_no_flee` true, `combat_player_can_die` false, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n- **Enemies (41 HP):** bowman `archer` (hard core, 14 HP, AC 13, `hobbling_shot`, `pos 6`; `pos 4` on goat track, `pos 5` on cover), `slinger` (waverer, 11 HP, AC 12, `blinding_stone`, `pos 6`; `pos 4` on goat track, `pos 5` on cover), lip `spearman` (hard core, 16 HP, AC 14, `pinning_thrust`, `pos 5`; `pos 4` on goat track).\n- **Allies:** Ros and her soldiers still standing (`pos 3` melee, `pos 1` archer).\n- **Fixed terrain:** `pos 4` loose shale (`difficult_terrain`, cap 3; skipped on goat track); `pos 5` boulders & thorn (`cover`, cap 2); `pos 6` gully rim (`high_ground`, cap 2).\n- As in Fight 1, if the player drops, Ros’s people finish it, patch the player up to an emergency HP floor (on top of normal healing potion use), and one soldier goes back down hurt (`sr_ros_down` +1).",
       "color": "#e0533d",
       "links": [
         {
@@ -534,7 +534,7 @@
       "title": "Optional · call them out · CHA Persuasion DC 13",
       "status": "planned",
       "full": true,
-      "text": "Ned shouts up to the three waverers inside by name, and the player backs him up: put down your arms and walk out, and you get a hearing from Vane. Once only, before an approach.\n- Success: three waverers walk out of the gate with their hands up and sit on the shale (`sr_called_out`). Fight 3 drops from 6 enemies to the 3 hard-core gate defenders.\n- Failure: nobody comes, the gate stays shut, and nothing else changes.",
+      "text": "Ned shouts up to the three waverers inside by name (Ros unties his wrists so he can step up empty-handed), and the player backs him up: put down your arms and walk out, and you get a hearing from Vane. Once only, before an approach. Sets `sr_callout_tried`.\n- Success: three waverers walk out of the gate with their hands up; Ros binds their wrists and seats them with Ned behind the boulders so the young archer stays in the fight (`sr_called_out`). Fight 3 drops from 6 enemies to the 3 hard-core gate defenders.\n- Failure: nobody comes, a stone bounces near Ned’s foot, and he scrambles back behind the boulders.\n- Either way, the camp now knows you’re outside—waiting until dark (`a_wall`) is replaced by a daylight flank climb (`a_wall_day`).",
       "links": [
         {
           "type": "scene",
@@ -580,10 +580,10 @@
       "x": 710,
       "y": 4786,
       "w": 400,
-      "title": "10B   Over the back wall after dark · Athletics or Stealth DC 14",
+      "title": "10B   Over the back wall · Night (`a_wall`) or Daylight flank (`a_wall_day`)",
       "status": "planned",
       "full": true,
-      "text": "Wait for dark (time passes to Night) and climb the broken rock beside the palisade. From the top:\n- Climb down inside to lift the bar (Athletics DC 14; advantage with `hemp_rope`).\n- Slip silently onto the lean-to roof and down to the gate (Stealth DC 13 with `hemp_rope`, or Acrobatics/Stealth DC 14 without).\n- Abort the slick drop in the dark and rush the gate instead (`a_gate`).\nSuccess: gate opens and defenders start off guard. Failure: crash through the lean-to roof and start Engaged with every defender while Ros hacks the gate open (round 2).",
+      "text": "Before a callout (`not sr_callout_tried`): wait for dark (time passes to Night) and climb the broken rock beside the palisade (`a_wall` — Athletics DC 14 with rope advantage, or Stealth DC 13/14, or abort to `a_gate`). After a callout (`sr_callout_tried`): they know you’re outside, so waiting 10 hours for nightfall is out—Ros bangs shields at the gate while you scramble the rock wall in daylight (`a_wall_day` — Athletics DC 14 with rope advantage, Acrobatics DC 13/14, or abort to `a_gate`).\nSuccess: gate opens and defenders start off guard. Failure: crash through the lean-to roof and start Engaged with every defender while Ros hacks the lashed gate poles open (round 2).",
       "links": [
         {
           "type": "scene",
@@ -594,6 +594,11 @@
           "type": "draft",
           "file": "drafts/under_a_stolen_raven.md",
           "section": "a_wall"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/under_a_stolen_raven.md",
+          "section": "a_wall_day"
         }
       ]
     },
@@ -675,7 +680,7 @@
       "title": "11   A big shaved-headed man with a sword · Penrose",
       "status": "planned",
       "full": true,
-      "text": "He steps out from behind the horse pen with his last four hard-core veterans, the raven still on his shoulder. He has seen the player in the column on the campaign, and says so. **Optional: let him speak** (one button, before the fight): thirty-one company dead buried, the Scales paid none of them what was promised, and the strongbox was the closest he was ever going to get to back pay. He doesn’t ask to be forgiven. Then the fight, whatever the player says.\n- Sets `met_dunstan_penrose` (Vane already named him, so he is known on every route).",
+      "text": "He and his last four hard-core veterans were at the back pen trying to saddle the spooked horses and haul out the iron-bound strongbox while the gate detail held; seeing the way out blocked, Penrose drops the bridle and draws his sword (gating smoke/charred poles if `sr_fire_used`). He has seen the player in the column on the campaign, and says so. **Optional: let him speak** (one button, before the fight): thirty-one company dead buried, the Scales paid none of them what was promised, and the strongbox was the closest he was ever going to get to back pay. He doesn’t ask to be forgiven. Then straight into Fight 4.\n- Sets `met_dunstan_penrose` (Vane already named him, so he is known on every route).",
       "links": [
         {
           "type": "scene",

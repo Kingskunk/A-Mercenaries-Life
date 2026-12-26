@@ -89,10 +89,10 @@ Torso armor sets the character's base AC through `equipment.txt apply_armor_load
 
 | Item ID | Armor | Tier | AC | Weight | Retail | Sold at | Bought back by (of retail) | Notes |
 |---|---|---|---|---|---|---|---|---|
-| `linen_tunic` | **Linen Tunic** | Cloth | `AC 10 + DEX` | 2 lb | **3s 0c** (30c) | The Gilt Needle (Port Valen); The Shuttle & Bolt (Alderford) | tailors 40% |  |
-| `wool_doublet` | **Wool Doublet** | Cloth | `AC 10 + DEX` | 3 lb | **6s 0c** (60c) | The Gilt Needle (Port Valen); The Shuttle & Bolt (Alderford) | tailors 40% |  |
-| `greatcoat` | **Greatcoat** | Cloth | `AC 10 + DEX` | 6 lb | **8s 0c** (80c) | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford) | tailors 40% |  |
-| `raincoat` | **Raincoat** | Cloth | `AC 10 + DEX` | 5 lb | **9s 0c** (90c) | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford) | tailors 40% |  |
+| `linen_tunic` | **Linen Tunic** | Cloth | `AC 10 + DEX` | 2 lb | **3s 0c** (30c) | The Gilt Needle (Port Valen); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) | tailors 40% |  |
+| `wool_doublet` | **Wool Doublet** | Cloth | `AC 10 + DEX` | 3 lb | **6s 0c** (60c) | The Gilt Needle (Port Valen); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) | tailors 40% |  |
+| `greatcoat` | **Greatcoat** | Cloth | `AC 10 + DEX` | 6 lb | **8s 0c** (80c) | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) | tailors 40% |  |
+| `raincoat` | **Raincoat** | Cloth | `AC 10 + DEX` | 5 lb | **9s 0c** (90c) | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) | tailors 40% |  |
 | `poisoners_robes` | **Poisoner's Robes** | Cloth | `AC 10 + DEX` | 3 lb | **90s 0c** (900c) | not stocked (quest or unique) | tailors 40%, pawnbroker 35% | +1d4 to the poison damage of your spells. |
 | `court_coat` | **Envoy's Court Coat** | Cloth | `AC 10 + DEX` | 4 lb | **290s 0c** (2900c) | The Gilt Needle (Port Valen) | tailors 40% | +2 CHA; see section 15. |
 | `padded_armor` | **Padded Armor** | Light | `AC 11 + DEX` | 8 lb | **5s 5c** (55c) | Roan's workshops (Timbermouth); the Old Levy Store (Addercombe) | general 50%, pawnbroker 35% |  |
@@ -120,12 +120,12 @@ Headwear is physical armor (+1 AC, counts as armor) or plain headwear (0 AC, wea
 | Item ID | Item Name | Where & Retail Cost | Mechanical Effect |
 |---|---|---|---|
 | `torvald_hide_cap` | **Leather Watch Cap** | Master Torvald's Smithy (Alderford); the Old Levy Store (Addercombe) — **8c**; pawnbroker 35% | cold -10%, rain -5% |
-| `straw_hat` | **Straw Hat** | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford) — **8c**; tailors 40% | rain -5%, heat -35% |
-| `wool_cap` | **Wool Cap** | The Shuttle & Bolt (Alderford) — **1s 2c**; tailors 40% | cold -10% |
-| `felt_hat` | **Felt Hat** | The Gilt Needle (Port Valen); The Shuttle & Bolt (Alderford) — **2s**; tailors 40% | rain -15%, heat -25% |
+| `straw_hat` | **Straw Hat** | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **8c**; tailors 40% | rain -5%, heat -35% |
+| `wool_cap` | **Wool Cap** | The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **1s 2c**; tailors 40% | cold -10% |
+| `felt_hat` | **Felt Hat** | The Gilt Needle (Port Valen); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **2s**; tailors 40% | rain -15%, heat -25% |
 | `torvald_iron_sallet` | **Iron Skullcap** | Halda's Forge (Port Valen); Master Torvald's Smithy (Alderford); the Old Levy Store (Addercombe) — **3s**; smiths 50%, pawnbroker 35% | +1 AC, Counts as Armor; rain -10%, heat +10% |
-| `fur_cap` | **Fur Cap** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell) — **3s**; tailors 40% | cold -20% |
-| `rain_hood` | **Rain Hood** | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford) — **3s**; tailors 40% | cold -10%, rain -25% |
+| `fur_cap` | **Fur Cap** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); Loomgate Drapery (Dunmow) — **3s**; tailors 40% | cold -20% |
+| `rain_hood` | **Rain Hood** | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **3s**; tailors 40% | cold -10%, rain -25% |
 | `jewelry_crescent_earrings` | **Crescent-Moon Earrings** | The Bright Setting (Port Valen) — **8s**; the jeweler 60%, pawnbroker 35% | Jewelry; no traits |
 | `none` | **Bare Head** | Default | No headgear worn. |
 
@@ -140,11 +140,11 @@ Worn over the shoulders. **Cloaks are mechanical:** each one cuts the cold, wet-
 | Item ID | Item Name | Where & Retail Cost | Mechanical Effect |
 |---|---|---|---|
 | `starting_cloak` | **Cloak** | Every character starts in it (`prologue/company_intake.txt`); the swap menu always offers it back | Cold -40%, rain -40%. |
-| `wool_cloak` | **Wool Cloak** | The Shuttle & Bolt (Alderford) — **3s 5c**; tailors 40% | cold -60%, rain -25%, heat +15% |
-| `broadcloth_cloak` | **Traveler's Cloak** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell) — **4s**; tailors 40% | cold -55%, rain -45% |
-| `storm_cape` | **Storm Cape** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell) — **4s 5c**; tailors 40% | cold -30%, rain -75% |
-| `summer_duster` | **Summer Duster** | The Gilt Needle (Port Valen) — **5s**; tailors 40% | cold -10%, rain -30%, heat -60% |
-| `winter_cloak` | **Winter Cloak** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell) — **12s**; tailors 40% | cold -90%, rain -40%, heat +40% |
+| `wool_cloak` | **Wool Cloak** | The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **3s 5c**; tailors 40% | cold -60%, rain -25%, heat +15% |
+| `broadcloth_cloak` | **Traveler's Cloak** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); Loomgate Drapery (Dunmow) — **4s**; tailors 40% | cold -55%, rain -45% |
+| `storm_cape` | **Storm Cape** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); Loomgate Drapery (Dunmow) — **4s 5c**; tailors 40% | cold -30%, rain -75% |
+| `summer_duster` | **Summer Duster** | The Gilt Needle (Port Valen); Loomgate Drapery (Dunmow) — **5s**; tailors 40% | cold -10%, rain -30%, heat -60% |
+| `winter_cloak` | **Winter Cloak** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); Loomgate Drapery (Dunmow) — **12s**; tailors 40% | cold -90%, rain -40%, heat +40% |
 | `talia_oiled_cloak` | **Talia's Cloak** | Talia's Shed (Alderford) — Quest Reward (Priceless) | Heavy oil-dark cloak saturated with mutton tallow and neatsfoot dubbin to repel salt spray and marsh rot. **Cold -50%, wet -80%** (the best against rain and storms). Awarded alongside the river crossing protection (`prep_waterproof_gear`). |
 | `none` | **None** | Default | Bare shoulders. |
 
@@ -159,8 +159,8 @@ Gloves and wraps. Swap from the inventory panel: the starting gloves are always 
 | Item ID | Item Name | Where & Retail Cost | Mechanical Effect |
 |---|---|---|---|
 | `starting_gloves` | **Gloves** | Every character starts in them | No traits. |
-| `lined_gloves` | **Lined Gloves** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford) — **3s**; tailors 40% | cold -20% |
-| `leather_gloves` | **Leather Gloves** | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford) — **3s 5c**; tailors 40% | cold -10%, rain -15% |
+| `lined_gloves` | **Lined Gloves** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **3s**; tailors 40% | cold -20% |
+| `leather_gloves` | **Leather Gloves** | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **3s 5c**; tailors 40% | cold -10%, rain -15% |
 | `scholar_gloves` | **Lamplight Gloves** | The Gilt Needle (Port Valen) — **75s**; tailors 40% | +1 INT (while worn) |
 | `masters_gloves` | **Spellseeker Gloves** | The Gilt Needle (Port Valen) — **250s**; tailors 40% | +2 INT (while worn) |
 | `rorik_grip_wraps` | **Grip Wraps** | Veteran Rorik (`camp_night.txt`) / Outfitter — **8c** | Dense coils of tarred linen wound around palms and knuckles to protect against blistering and wet hilt slippage. Equippable cosmetic handwear. |
@@ -177,7 +177,7 @@ Belts and sashes. They swap the same way as gloves (the starting belt, Rorik's c
 | Item ID | Item Name | Where & Retail Cost | Mechanical Effect |
 |---|---|---|---|
 | `starting_belt` | **Leather Belt** | Every character starts in it | No traits. |
-| `wool_sash` | **Wool Sash** | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford) — **1s 5c**; tailors 40% | cold -15%, heat +10% |
+| `wool_sash` | **Wool Sash** | The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **1s 5c**; tailors 40% | cold -15%, heat +10% |
 | `rorik_campaign_belt` | **Campaign Belt** | Veteran Rorik (`camp_night.txt`) — Veteran Gift (Priceless) | Worn, heavy leather field belt reinforced with hammered iron rivets and a reinforced frog. Equippable cosmetic belt. |
 | `sustaining_belt` | **Sustaining Belt** | Quest find only, sold nowhere (the bottom of the pool in the Ashstone Barrow's hidden cave mouth, Perception DC 20 on a dive, 2026-12-07); **100s** retail; pawnbroker 35% | Magic. Worn, the hunger clock runs slower: each day of meals stretches by max(1, CON modifier) days (`calendar.txt advance_time` scales the meal minutes by 2160 / (2160 + 1440 x days); the map walk in `overworldmap.js mealBurn` and the condition card in `index.html` match). |
 | `grave_mantle` | **Draugr's Grave-Mantle** | Quest find only, sold nowhere (taken off the draugr in the Standing Stones, Deep Ashstone Barrow, 2026-12-15); **100s** retail; pawnbroker 35% | Magic cloak, weather as the wool cloak (cold 60, wet 25, heat -15). Once a day (`grave_mantle_day`), when damage drops the wearer in a fight that isn't non-lethal: a CON save, DC 5 + the damage, and he keeps standing at 1 HP (2 in a fight he can't die in, one above the rescue line). Radiant damage or a critical hit beats it without using it up. `combat.txt player_fortitude_check`, called from the five places the player loses HP. Icon: `ICONS/Generic/Grave_Mantle.png`. |
@@ -195,9 +195,9 @@ Two quest boots carry their own weather traits because their own text promises i
 |---|---|---|---|
 | `starting_boots` | **Boots** | Every character starts in them | No traits. |
 | `wooden_clogs` | **Wooden Clogs** | Roan's workshops (Timbermouth) — **1s**; general stores 50% | rain -15% |
-| `winter_boots` | **Winter Boots** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell) — **5s**; tailors 40% | cold -25% |
-| `waxed_boots` | **Rain Boots** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford) — **6s**; tailors 40% | cold -10%, rain -25% |
-| `hobnailed_boots` | **Hobnailed Boots** | The Awl & Fleece (Hartwell) — **6s 5c**; tailors 40% | cold -10%, rain -10% |
+| `winter_boots` | **Winter Boots** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); Loomgate Drapery (Dunmow) — **5s**; tailors 40% | cold -25% |
+| `waxed_boots` | **Rain Boots** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **6s**; tailors 40% | cold -10%, rain -25% |
+| `hobnailed_boots` | **Hobnailed Boots** | The Awl & Fleece (Hartwell); Loomgate Drapery (Dunmow) — **6s 5c**; tailors 40% | cold -10%, rain -10% |
 | `dancing_slippers` | **Swallowstep Shoes** | The Gilt Needle (Port Valen) — **75s**; tailors 40% | +1 DEX (while worn) |
 | `talia_deck_boots` | **Talia's Deck Boots** | Talia's Shed (Alderford) — Quest Reward (Priceless) | Waterproofed leather deck boots, pitch- and wax-sealed river-tight against marsh damp. Equippable boots (**rain -30%**); awarded alongside river crossing protection (`prep_waterproof_gear`). |
 | `brant_iron_heel_boots` | **Brant's Iron-Heel Boots** | Port Valen — Rotten Rib Quest (Brant), Quest Reward (Priceless) | Heavy bull-hide boots pitch-sealed against estuary damp, fitted with caulked iron heel-plates for slipway grip. Equippable boots (**rain -20%**). |
@@ -213,8 +213,8 @@ Characters start with nothing at the neck. The jeweler's pendants and necklaces 
 
 | Item ID | Item Name | Where & Retail Cost | Mechanical Effect |
 |---|---|---|---|
-| `wool_muffler` | **Wool Muffler** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford) — **1s**; tailors 40% | cold -10% |
-| `linen_scarf` | **Linen Scarf** | The Gilt Needle (Port Valen); The Shuttle & Bolt (Alderford) — **1s**; tailors 40% | heat -15% |
+| `wool_muffler` | **Wool Muffler** | The Gilt Needle (Port Valen); The Awl & Fleece (Hartwell); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **1s**; tailors 40% | cold -10% |
+| `linen_scarf` | **Linen Scarf** | The Gilt Needle (Port Valen); The Shuttle & Bolt (Alderford); Loomgate Drapery (Dunmow) — **1s**; tailors 40% | heat -15% |
 | `silk_neckcloth` | **Silvertongue Cravat** | The Gilt Needle (Port Valen) — **75s**; tailors 40% | +1 CHA (while worn) |
 | `lesser_amulet_of_the_beast` | **Lesser Amulet of the Beast** | Quest reward, sold nowhere — pawnbroker 35% (**20s** retail) | Resistance to natural attacks from Beast creatures |
 | `hearthstone_talisman` | **Torvald's Hearthstone Talisman** | Master Torvald (Alderford) — Quest Reward (Priceless Artifact) | Ancient dark furnace lodestone banded in cold-hammered iron on oxhide cord. When attuned (`hearthstone_attuned = true`), grants **+1 Constitution** (`constitution + 1`), recalculating maximum HP and Constitution modifier. Automatically equips to Neck when attuned. |
@@ -547,5 +547,5 @@ The **Fishing Rod** (`fishing_rod`, 10c, 1.5 lb, `Fishing_Rod_Unfaded_Icon.png`)
 
 - **Where:** only where the Wait menu is open, and only at marked water. On the map, a tile's `fish` in `overworld-data.js` ("river", "lake" or "stream"; 15 tiles: the Ashrun and Grey river tiles, the Millstow lake tiles, the Longshade and Westwood streams, Heather Moors, the Gullet Gorge), copied into `ow_fish` by `overworld.txt`. Springs and the roadside ditch have `water` but no `fish`. In a town, the page sets `*set fish_ok_page page_id` and `*set fish_here "<kind>"` (kinds also "pond" and "sea"): Fishmongers' Slip (sea), Millstow lake landing (lake), Alderford (river), Ashrun Holt (river), Fallowmere (pond), Brinewick (sea). Refused in a fight, in dangerous weather (severity 3: storm, blizzard), and when starving or collapsing at 2 HP or less.
 - **The catch** (`equipment.txt fish_cast`): a Survival check against DC 10 (stream, pond), 12 (river, lake) or 13 (sea); 2 easier at Pre-Dawn and Dusk and 1 in the rain, 2 harder at Night and in Winter. A pass is one fish (the catalog `fish`). Beating the DC by 5 is the water's **prize fish** instead. A natural 20 is the prize fish and two fish. A natural 1 is a snag: nothing.
-- **Prize fish:** Grey Pike (river, 3 lb), Lake Trout (lake and pond, 1.5 lb), Brook Trout (stream, 0.75 lb), Silver Eel (sea, 1.5 lb). Retail 20c, bought at half (10c) by the four rod sellers, which never stock them. Each **cooks as fish** (catalog `cooksAs: "fish"`, `inventory.js cookId`): it fits any recipe's fish box and is spent in the fish's place. Icons `FOOD_Fish_(Big)`, `_C`, `_D`, `_E`.
+- **Prize fish:** Grey Pike (river, 3 lb), Lake Trout (lake and pond, 1.5 lb), Brook Trout (stream, 0.75 lb), Silver Eel (sea, 1.5 lb). Retail 20c, bought at half (10c) by the four rod sellers, which never stock them. Each **cooks as fish** (catalog `cooksAs: "fish"`, `inventory.js cookId`): it fits any recipe's fish box and is spent in the fish's place. Icons in `ICONS/Generic/` are `Grey_Pike.png`, `Lake_Trout.png`, `Brook_Trout.png`, and `Silver_Eel.png`.
 - **Code:** `equipment.txt use_consumable` (the `fishing` branch) and `fish_cast`; `choicescript_stats.txt codex_use_now`; `inventory.js fishWhy`; variables in `startup_parts/94_fishing.txt`. Tests: `fish_*` play scripts, `cook_pike_as_fish`, `node tools/test_fishing.js`, `node tools/check_overworld_map.js`.
