@@ -62,7 +62,7 @@
       "title": "03   The contract office · Vane lays it out",
       "status": "planned",
       "full": true,
-      "text": "The wagon master’s report and a muster roll on the desk. Vane says what happened: a file of twelve guarding a Scales wagon train, their sergeant **Dunstan Penrose** turned on it at Limestone Cut, two drivers dead, the strongbox and the horses gone, up into the Splitjaw Ravines through Whitefold. They still wear the raven. Vane describes Penrose from the roll: a big man, shaved head, grey beard, an old burn on his left forearm.\n- His sources: the wagon master, and Ros’s squad, who found the burned wagon.\n- He wants Penrose brought to the compound, the rest to surrender to Ros or die, the strongbox back. **6 gold crowns.**\n- Ros and three soldiers will wait at the White Ram in Whitefold.\n- One line from the player’s old squad leader (`squad`) if they pass in the yard.",
+      "text": "The wagon master’s report and a muster roll on the desk. Vane says what happened: a file of twelve guarding a Scales wagon train, their sergeant **Dunstan Penrose** turned on it at Limestone Cut, two drivers dead, the strongbox and the horses gone, up into the Splitjaw Ravines through Whitefold. They still wear the raven. Vane describes Penrose from the roll: a big man, shaved head, grey beard, an old burn on his left forearm.\n- His sources: the wagon master, and Ros’s squad, who found the burned wagon.\n- Why the player: most of the company is garrisoning the city, Penrose drilled half the yard (sending an all-Carrion squad risks hesitation or a tip-off), the player’s Insignia gives legal cover in Scales land, and Ros’s four need an off-roster fixer to crack the camp.\n- Chain of command: the player calls the tactical approaches; Ros has orders to back their lead while keeping company authority over her squad, prisoners, and the strongbox.\n- He wants Penrose brought to the compound, the rest to surrender to Ros or die, the strongbox back. **15 silver marks.**\n- Ros and three soldiers will wait at the White Ram in Whitefold.\n- One line from the player’s old squad leader (`squad`) if they pass in the yard.",
       "links": [
         {
           "type": "scene",
@@ -652,7 +652,7 @@
       "title": "Fight 3 · the camp",
       "status": "planned",
       "full": true,
-      "text": "Enemies: `hookman` (hard core), plus `swordsman`, `spearman`, `axeman` (the three waverers) unless `sr_called_out`. The waverers have low morale and run or yield when the hookman falls. Allies: Ros and the soldiers still standing. Flee is allowed.\n- Won: on to Penrose.\n- Fled, or the player drops: **the bad ending.**",
+      "text": "Enemies: `hookman` (hard core), plus `swordsman`, `spearman`, `axeman` (the three waverers) unless `sr_called_out`. The waverers have low morale and run or yield when the hookman falls. Allies: Ros and the soldiers still standing. `combat_no_flee` true, `combat_player_can_die` true.\n- Won: on to Penrose.\n- Player drops: combat death / game over.",
       "color": "#e0533d",
       "links": [
         {
@@ -702,7 +702,7 @@
       "title": "Fight 4 · Penrose",
       "status": "planned",
       "full": true,
-      "text": "Enemies: Penrose (`swordsman`, HP 32, AC 15, `multiattack`, `feint`; `combat_leader_slot` 1 and `combat_nonlethal_slot` 1: he yields at 0 and the fight ends), `spearman`, `maceman`. Allies: Ros and the soldiers still standing. Flee is allowed.\n- Won: Penrose yields, the last two throw down their weapons. **The good ending.**\n- Fled, or the player drops: **the bad ending.**",
+      "text": "Enemies: Penrose (`swordsman`, HP 32, AC 15, `multiattack`, `feint`; `combat_leader_slot` 1 and `combat_nonlethal_slot` 1: he yields at 0 and the fight ends), `spearman`, `maceman`. Allies: Ros and the soldiers still standing. `combat_no_flee` true, `combat_player_can_die` true.\n- Won: Penrose yields, the last two throw down their weapons. Single resolution (`taken`).\n- Player drops: combat death / game over.",
       "color": "#e0533d",
       "links": [
         {
@@ -719,13 +719,13 @@
     },
     {
       "id": "good",
-      "x": 260,
+      "x": 710,
       "y": 6203,
       "w": 400,
-      "title": "A   Good · Penrose taken · `sr_ending` \"taken\"",
+      "title": "Ending · Penrose taken · `sr_ending` \"taken\"",
       "status": "planned",
       "full": true,
-      "text": "Ros ties the prisoners, takes the horses and the strongbox, and marches them for Port Valen. The player reports to Vane in his office by day (a button in the compound while `sr_stage` is 3).\n- Vane: Penrose hangs in the yard in front of the company; waverers who surrendered take a flogging and keep their spots on the roll; the hard core who surrendered are put out without pay. The strongbox goes back to the Scales through him.\n- **Pays 6 gold crowns** and a Longsword +1 (`longsword_plus1`; Penrose’s blade, with the raven filed off the hilt). Heroic Inspiration if `sr_ros_down` is 0. Counts toward levelling up.\n- Lines change with `sr_called_out` and `sr_ros_down` (whole squad / one in a sling / two on their feet and two mending), not the ending.\n- **Who is accounted for:** Penrose (hanged), the hard core (dead or put out), the waverers (dead, or flogged and kept), Ned (flogged and kept), the horses and strongbox (back), Ros’s hurt soldiers (back at the compound).",
+      "text": "Ros ties the prisoners, takes the horses and the strongbox, and marches them for Port Valen. The player reports to Vane in his office by day (a button in the compound while `sr_stage` is 3).\n- Vane: Penrose hangs in the yard in front of the company; waverers who surrendered take a flogging and keep their spots on the roll; the hard core who surrendered are put out without pay. The strongbox goes back to the Scales through him.\n- **Pays 15 silver marks** and a Longsword +1 (`longsword_plus1`; Penrose’s blade, with the raven filed off the hilt). Heroic Inspiration if `sr_ros_down` is 0. Counts toward levelling up.\n- Lines change with `sr_called_out` and `sr_ros_down` (whole squad / one in a sling / two on their feet and two mending), not the ending.\n- **Who is accounted for:** Penrose (hanged), the hard core (dead or put out), the waverers (dead, or flogged and kept), Ned (flogged and kept), the horses and strongbox (back), Ros’s hurt soldiers (back at the compound).",
       "color": "#7bbf5e",
       "links": [
         {
@@ -746,34 +746,6 @@
       ]
     },
     {
-      "id": "bad",
-      "x": 1160,
-      "y": 6203,
-      "w": 400,
-      "title": "B   Bad · Penrose gets away · `sr_ending` \"escaped\"",
-      "status": "planned",
-      "full": true,
-      "text": "The player is pulled back down the gully by Ros. Penrose and whoever is left run the horses out through the broken gate and past Whitefold, with the strongbox, and are gone. Ros gets the player to the White Ram. The player reports to Vane by day.\n- Vane: no pay. The file is struck off the roll, nobody goes after them, and Vane pays the Scales out of his own chest. The quest closes.\n- **Who is accounted for:** Penrose and the hard core still standing (gone, for good), Ned plus the three who walked out (if `sr_called_out`) or the pasture prisoner (if not) flogged and kept on, the horses and strongbox (gone; covered from Vane’s chest), Ros’s hurt soldiers (back at the compound).",
-      "color": "#e0703d",
-      "links": [
-        {
-          "type": "scene",
-          "file": "port_valen/stolen_raven.txt",
-          "label": "sr_bad"
-        },
-        {
-          "type": "flag",
-          "name": "sr_ending",
-          "value": "escaped"
-        },
-        {
-          "type": "draft",
-          "file": "drafts/under_a_stolen_raven.md",
-          "section": "bad"
-        }
-      ]
-    },
-    {
       "id": "report",
       "x": 710,
       "y": 6744,
@@ -781,7 +753,7 @@
       "title": "Report · Vane’s office · any day after",
       "status": "planned",
       "full": true,
-      "text": "Both endings come back here. **Incoming routes:** from A, Vane has Ros’s report and Penrose is in the cells below; from B, Vane has Ros’s report and no prisoner. The player can come at any hour the office is open (by day). Sets `sr_stage` 3 → done.",
+      "text": "Vane has Ros’s report and Penrose is in the cells below. The player can come at any hour the office is open (by day). Sets `sr_stage` 3 → done.",
       "links": [
         {
           "type": "scene",
@@ -792,11 +764,6 @@
           "type": "draft",
           "file": "drafts/under_a_stolen_raven.md",
           "section": "report_good"
-        },
-        {
-          "type": "draft",
-          "file": "drafts/under_a_stolen_raven.md",
-          "section": "report_bad"
         }
       ]
     },
@@ -863,7 +830,7 @@
       "title": "Off-page people and things",
       "status": "planned",
       "full": true,
-      "text": "- **The two deserters from Fight 1 besides Ned:** dead, or tied in the White Ram’s stable; Ros’s people collect them. Both endings name them in Vane’s summary.\n- **Ros’s hurt soldiers** (`sr_ros_down`): walk back to the White Ram, then the compound. Both endings mention them.\n- **Waverers who walked out:** sit under guard on the shale, then go down with Ros on both endings.\n- **The horses and the strongbox:** in the pen; back with Ros (A) or gone (B).\n- **The two drivers:** buried at the Cut. Mentioned once, in the office.",
+      "text": "- **The two deserters from Fight 1 besides Ned:** dead, or tied in the White Ram’s stable; Ros’s people collect them. Named in Vane’s summary.\n- **Ros’s hurt soldiers** (`sr_ros_down`): walk back to the White Ram, then the compound. Mentioned in Vane’s report.\n- **Waverers who walked out:** sit under guard on the shale, then go down with Ros.\n- **The horses and the strongbox:** in the pen; brought back to Port Valen with Ros.\n- **The two drivers:** buried at the Cut. Mentioned once, in the office.",
       "color": "#6fb3d2"
     },
     {
@@ -874,7 +841,7 @@
       "title": "New variables (startup part)",
       "status": "planned",
       "full": true,
-      "text": "`vane_debrief_quests` (0), `sr_stage` (0; 1 summoned, 2 at Whitefold, 3 ended, 9 declined), `sr_ending` (\"none\", \"taken\", \"escaped\"), `sr_lamp_bought`, `sr_tired`, `sr_called_out`, `sr_penrose_heard`, `sr_knows_split`, `sr_knows_track`, `sr_ros_down` (0), `met_ros_hay`, `met_ned_tarrant`, `met_dunstan_penrose`. Uses existing inventory items (`lamp_oil`, `alchemists_fire`, `hemp_rope`) and real `spell-data.js` spell checks via `dg_spell_source` (`minor_illusion`, `blindness`, `blur`, `fire_bolt`, `burning_hands`, `scorching_ray`). No save-safety flags.",
+      "text": "`vane_debrief_quests` (0), `sr_stage` (0; 1 summoned, 2 at Whitefold, 3 ended, 9 declined), `sr_ending` (\"none\", \"taken\"), `sr_lamp_bought`, `sr_tired`, `sr_called_out`, `sr_penrose_heard`, `sr_knows_split`, `sr_knows_track`, `sr_ros_down` (0), `met_ros_hay`, `met_ned_tarrant`, `met_dunstan_penrose`. Uses existing inventory items (`lamp_oil`, `alchemists_fire`, `hemp_rope`) and real `spell-data.js` spell checks via `dg_spell_source` (`minor_illusion`, `blindness`, `blur`, `fire_bolt`, `burning_hands`, `scorching_ray`). No save-safety flags.",
       "color": "#6fb3d2"
     },
     {
@@ -951,7 +918,7 @@
       "title": "Lorebook",
       "status": "planned",
       "full": true,
-      "text": "- New: `ros_hay` (unlock `met_ros_hay`), `dunstan_penrose` (unlock `sr_stage` 1, the outcome in a gated line), `ned_tarrant` (unlock `met_ned_tarrant`).\n- Update: `iron_carrion` gets one gated line after the quest (the file struck off, or Penrose hanged in the yard). `the_splitjaw_ravines` gets the palisade.\n- RP knowledge: the Carrion pool gets the deserters, gated on `sr_ending`.",
+      "text": "- New: `ros_hay` (unlock `met_ros_hay`), `dunstan_penrose` (unlock `sr_stage` 1, the outcome in a gated line), `ned_tarrant` (unlock `met_ned_tarrant`).\n- Update: `iron_carrion` gets one gated line after the quest (Penrose hanged in the yard). `the_splitjaw_ravines` gets the palisade.\n- RP knowledge: the Carrion pool gets the deserters, gated on `sr_ending`.",
       "color": "#b48ce0"
     },
     {
@@ -1267,32 +1234,8 @@
       "dir": "to"
     },
     {
-      "id": "t_fight3_bad",
-      "from": "fight3",
-      "to": "bad",
-      "label": "fled or dropped",
-      "dashed": true,
-      "dir": "to"
-    },
-    {
-      "id": "t_fight4_bad",
-      "from": "fight4",
-      "to": "bad",
-      "label": "fled or dropped",
-      "dashed": true,
-      "dir": "to"
-    },
-    {
       "id": "t_good_report",
       "from": "good",
-      "to": "report",
-      "label": "back in Port Valen",
-      "dashed": false,
-      "dir": "to"
-    },
-    {
-      "id": "t_bad_report",
-      "from": "bad",
       "to": "report",
       "label": "back in Port Valen",
       "dashed": false,
@@ -1342,7 +1285,7 @@
       "y": 6133,
       "w": 1820,
       "h": 836,
-      "title": "V   •   Two endings   /   Down to Whitefold   /   Vane’s office",
+      "title": "V   •   Resolution   /   Down to Whitefold   /   Vane’s office",
       "color": "#d8a93b"
     },
     {

@@ -6,7 +6,7 @@ Open `/draft#file=drafts/under_a_stolen_raven.md` in the Story Boards server. Ch
 - **Trigger:** a walk between Port Valen districts by day (not Night or Pre-Dawn), once `vane_debrief_done` is true and `quests_finished >= vane_debrief_quests + 3`. Hooks in at the top of `pv_re_roll`, after the debrief and the courier. The debrief stores `vane_debrief_quests` when it ends.
 - **Scene file:** `port_valen/stolen_raven.txt`. From the White Ram on, the quest is a contained loop until it ends.
 - **Stand-ins:** `hemp_rope`, `lamp_oil` and `alchemists_fire` are inventory checks (`gear_catalog.json` ids). Spell stand-ins use real `spell-data.js` ids via `dg_spell_source`: `spell_minor_illusion` (`minor_illusion`), `spell_blindness` (`blindness`), `spell_blur` (`blur`), `spell_fire_bolt` (`fire_bolt`), `spell_burning_hands` (`burning_hands`), `spell_scorching_ray` (`scorching_ray`). `met_perrin_holt` is Whitefold's existing flag for the White Ram's keeper.
-- **Fights:** slots are on the board's Fight slots card. Fights 1 and 2: the player can't die and can't flee; dropping costs one of Ros's soldiers. Fights 3 and 4: fleeing or dropping is the bad ending. Penrose is `combat_leader_slot` 1 and `combat_nonlethal_slot` 1.
+- **Fights:** slots are on the board's Fight slots card. Fights 1 and 2: the player can't die and can't flee; dropping costs one of Ros's soldiers. Fights 3 and 4: lethal fights (`combat_player_can_die` true, `combat_no_flee` true); dropping ends the game. Single resolution (`taken`). Penrose is `combat_leader_slot` 1 and `combat_nonlethal_slot` 1.
 - **Time:** the escort 20 minutes; waiting at the White Ram until Dusk; the pasture fight 30 minutes; a night at the White Ram; the climb 2 hours; the rim 30 minutes; the wall approach waits until Night.
 
 ```play
@@ -80,16 +80,14 @@ He taps a line in the roll. "Penrose. A big man, head shaved, grey beard cut sho
 set asked_why
 "Why me?" you ask. "You've got four hundred people out there who'd love to go after him."
 
-"That's why.  More than three quarters of those numbers are reinforcing the city, I don't have hundred to spare marching into the hills to hunt renegades, even if I did this would just alert the Scales and the wider public." He leans back. "One hired hand with an Insignia, backed up by a corporal and three of mine, is something that goes unnotice."
+"Three quarters of them are tied up garrisoning the city," Vane says. "I can't march a column into the hills without the Scales and half the Council asking what's wrong with my roster. And Penrose drilled half the people in this yard. Send an all-Carrion squad after him and somebody hesitates, or tips him off. You're off the roster, you don't owe him anything, and your Insignia covers the work if a Scales reeve asks questions. Ros's four can hold a line, not crack a palisade on their own. That's why I'm paying you."
 
 -> want
 
 # want
-"Bring Penrose back here alive, if you can. The rest surrender to Ros, or they stay up on that hill. And the strongbox comes to me, so I can hand it to the Scales myself." He pulls a sheet across the desk and writes a figure on it. "Six gold crowns when it's done."
+"Bring Penrose back here alive, if you can. The rest surrender to Ros, or they stay up on that hill. And the strongbox comes to me, so I can hand it to the Scales myself." He pulls a sheet across the desk and writes a figure on it. "Fifteen silver marks when it's done."
 
-"Six," you say. "For hunting twelve men trained by the same people who trained me."
-
-"Six. Ros and three of her people will be at the White Ram in Whitefold. They'll wait as long as it takes." He looks at you over the sheet. "Well?"
+"Ros and three of her people will be at the White Ram in Whitefold. They'll wait as long as it takes. You call the approaches. Ros has orders to back your lead until Penrose is in ropes, and she handles her squad, the prisoners, and the strongbox." He looks at you over the sheet. "Well?"
 
 - "I'll bring him in." -> accept
 - "Find somebody else to do it." -> decline
@@ -146,6 +144,8 @@ set met_perrin_holt
 "That was thoughtful of him."
 
 The bald man snorts into his bowl.
+
+"Captain said you're calling how we hit them, and I take the prisoners and the strongbox," Ros says, tearing a piece off her bread. "Suits me fine. I knew half of Penrose's file, and I'd rather not be the one deciding who goes in first."
 
 - if not lamp_oil: Ask Perrin for a flask of lamp oil. [3 copper] -> buy_oil
 - if not lamp_oil: Wait for dusk. -> pasture
@@ -504,9 +504,9 @@ They come out through the smoke one or two at a time, coughing, some of them on 
 
 ? sr_called_out: [i]Only one of them is left at the gate: a man with a hooked bill, and the rest of the hard core behind him.[/i]
 ? not sr_called_out: [i]A man with a hooked bill at the gate, and three more with him: a swordsman, a spearman and a man with an axe.[/i]
-*( Enemies: hookman (hard core); and unless called out, swordsman, spearman, axeman (the three waverers; low morale, they run or yield when the hookman falls). Allies: Ros and the soldiers still standing. Flee allowed. )*
+*( Enemies: hookman (hard core); and unless called out, swordsman, spearman, axeman (the three waverers; low morale, they run or yield when the hookman falls). Allies: Ros and the soldiers still standing. No flee. Lethal fight (combat_player_can_die true). )*
 
-=== Fight your way into the camp… -> Win: penrose | Flee, or you go down: bad
+=== Fight your way into the camp… -> Win: penrose | You die (game over): start
 
 # penrose
 [b]◈ THE CAMP[/b]
@@ -544,9 +544,9 @@ Penrose looks at you for a moment, as if he's deciding whether you're worth the 
 # fight4
 [b]◈ THE CAMP[/b]
 
-*( Enemies: Penrose (swordsman, HP 32, AC 15, multiattack, feint; leader and nonlethal slot 1: when he drops he yields and the fight ends), spearman and maceman (the last of the hard core). Allies: Ros and the soldiers still standing. Flee allowed. )*
+*( Enemies: Penrose (swordsman, HP 32, AC 15, multiattack, feint; leader and nonlethal slot 1: when he drops he yields and the fight ends), spearman and maceman (the last of the hard core). Allies: Ros and the soldiers still standing. No flee. Lethal fight (combat_player_can_die true). )*
 
-=== Fight Penrose and the last two… -> Win: good | Flee, or you go down: bad
+=== Fight Penrose and the last two… -> Win: good | You die (game over): start
 
 # good
 [b]◈ THE CAMP[/b]
@@ -579,55 +579,15 @@ Ros's report lies open on the desk in front of Vane, the pages already read.
 ? ros_down_one and not ros_down_two: "Ros brought the whole squad back alive. One of them's going to be wearing a sling for a month."
 ? not ros_down_one: "Ros brought the whole squad back without a scratch worth writing down. She says that was your doing."
 
-He pushes the bag across the desk to you. "Six gold crowns." Then he sets a sword in a plain scabbard down beside it. "And this. His. Ros filed the raven off the hilt. Nobody here wants it."
+He pushes the bag across the desk to you. "Fifteen silver marks." Then he sets a sword in a plain scabbard down beside it. "And this. His. Ros filed the raven off the hilt. Nobody here wants it."
 
-*(+6 gold crowns. Longsword +1 (longsword_plus1). Heroic Inspiration if none of Ros's people went down. Counts toward levelling up.)*
+*(+15 silver marks. Longsword +1 (longsword_plus1). Heroic Inspiration if none of Ros's people went down. Counts toward levelling up.)*
 
 "You could have kept the sword yourself," you say.
 
 "I could," he says, pulling the next dispatch toward him. "And every time I saw it, I'd think about him. Take it."
 
 [b]End of the draft: Penrose taken.[/b]
-
-- Start again. -> start
-
-# bad
-[b]◈ THE CAMP[/b]
-
-You're on the ground, and someone's dragging you backwards by the collar over the shale. Ros. "Up," she says. "Up, or we're both dead."
-
-Behind you there's shouting, and then the drumming of hooves. Penrose and whoever's left of his people run the horses out through the broken gate and down the gully past you, close enough for you to feel the wind. One of them has the strongbox across his saddle.
-
-By the time you get to your feet, the gully's empty.
-
-? sr_called_out: Ned and the three who walked out are still sitting on the shale where Ros put them. They didn't run.
-? not sr_called_out: Ned is still tied to his thorn root, white in the face.
-
-=== Go back down to Whitefold, and on to Port Valen…
--> report_bad
-
-# report_bad
-set sr_ending = escaped
-[b]◈ THE CONTRACT OFFICE[/b]
-
-*(Any day after, by day, from a button in the compound.)*
-
-Vane has Ros's report on the desk. He doesn't pick it up.
-
-"Penrose and the rest rode straight past Whitefold and kept going," he says. "Nobody's going after them. I've struck the whole file off the roll, and the Scales will get their strongbox's worth out of my own chest." He looks at you.
-
-? sr_called_out: "Ned Tarrant and the three who walked out will take a flogging and stay on the roll. Bringing them back is the only part of this that goes to my credit."
-? not sr_called_out: "Ned Tarrant and the man you took in the pasture will take a flogging and stay on the roll. Bringing those two back is the only part of this that goes to my credit."
-
-? ros_down_two: "Two of Ros's people came down that hill on other men's shoulders, for nothing."
-? ros_down_one and not ros_down_two: "One of Ros's people came back with a bad wound, for nothing."
-? not ros_down_one: "Ros brought her whole squad back in one piece. That's the only piece of luck in the whole mess."
-
-He draws the next dispatch toward him. "That's all."
-
-*(No pay. The quest is closed.)*
-
-[b]End of the draft: Penrose gets away.[/b]
 
 - Start again. -> start
 ```
@@ -637,4 +597,3 @@ He draws the next dispatch toward him. "That's all."
 - **Penrose's thirty-one dead** is a number of my own, for his speech. Redfort is in his list because Varren's Redfort story is the company's worst siege.
 - **The three waverers in the camp** are named only in Ned's shout (Hal, Mags, Tobin), so the player hears the names and nothing later uses them.
 - **Perrin Holt sells the lamp oil** at the White Ram. The game's `lamp_oil` item already exists. Lime from the kilns was in the premise; I dropped it because lime doesn't burn.
-- **The bad ending** has Vane pay the Scales out of the company chest. That closes the strongbox for good, so nothing is left open.

@@ -8,7 +8,7 @@ Nothing is built. Everything marked **(my pick)** is a decision I made so the pr
 
 Your updated quest design prompt asks for two endings, a good one and a bad one, and for a quest to close itself with nothing that spins off. The narrative guidelines on GitHub haven't changed since 25 December, so if you updated them on your laptop and haven't pushed yet, I worked from the prompt alone.
 
-* **Four endings became two.** Good: Penrose is beaten and taken. Bad: Penrose gets away. Gone are "killed in the field" (half pay), "handed to the Scales jail" (a second reward) and "let go" (with a share of the coin).
+* **Single converged ending (`taken`).** Penrose is beaten and taken. Fights 3 and 4 are lethal death fights (`combat_player_can_die` true, `combat_no_flee` true) so losing ends the game rather than creating a runaway-deserters world state or downline complications. Gone are "killed in the field", "handed to the Scales jail", "let go", and "Penrose gets away".
 * **The alive-or-dead choice is gone.** Penrose always yields when he's beaten, using the fight engine's yielding leader (Three Crowns already uses it). He always goes back to the compound with Ros.
 * **The Scales' reward is gone,** and with it the Black Sinks board and the trip to a Scales jail with the prisoner rope. Vane pays, and that is the only money.
 * **The first fight moved from Limestone Cut to Whitefold.** A player could reach Whitefold through Redvein and miss the Cut entirely, which would have been a branch. Now everything after the summons starts at Whitefold, where Ros waits. The Cut keeps a short line on the map (the burned wagon and two graves) while the quest is open.
@@ -68,7 +68,7 @@ From Whitefold to the end, the quest runs inside its own scene (a contained loop
 
 New names are checked against the list of names already in use.
 
-**Captain Joshua Vane.** He gives the job and pays at the end. Tall and lean, early sixties, black hair white at the temples, cold grey eyes, a black officer's coat buttoned to the throat. A contract kept to the letter is all his company has ever promised, and these men have broken it with his raven on their shoulders. He wants it dealt with by someone who isn't wearing a raven, so the city doesn't see the Carrion hunting its own on its streets.
+**Captain Joshua Vane.** He gives the job and pays at the end. Tall and lean, early sixties, black hair white at the temples, cold grey eyes, a black officer's coat buttoned to the throat. A contract kept to the letter is all his company has ever promised, and these men have broken it with his raven on their shoulders. Most of his company is tied up garrisoning the city, and Penrose drilled half the yard—sending an all-Carrion squad risks hesitation or a tip-off. He sends the player because they are off the roster, owe Penrose nothing, carry a Contractor's Insignia for legal cover in Scales land, and can crack a fortified camp. Vane sets the chain of command plainly: the player calls the tactical approaches, while Ros backs their lead and handles her squad, the prisoners, and the strongbox.
 
 **Corporal Rosamund "Ros" Hay (my pick).** The broad woman with the split lip from the debrief. She leads the squad that brings the player in, and gives her name. She waits at the White Ram with three soldiers and fights beside the player in every fight (four allies: Ros and three). She knew most of Penrose's file. Human, early thirties, sunburned fair skin, short mouse-brown hair, hazel eyes, a pale scar through her lip.
 
@@ -88,7 +88,7 @@ New names are checked against the list of names already in use.
 * **Where:** a walk between Port Valen districts by day, the way the debrief starts. Ros and her squad find the player in the street.
 * **In Vane's office:** the wagon master's report and Penrose's line in the muster roll are on the desk. Vane tells the player what happened (section 3, points 1 to 4). He knows it from the wagon master and from Ros's squad, who found the burned wagon. If the player asked "What's the larger work?" at the debrief, he says: "You asked me what the larger work was. This is it."
 * **What he wants:** Penrose brought back to the compound, the rest to surrender to Ros or die, and the strongbox back.
-* **What he pays:** 6 gold crowns (my pick).
+* **What he pays:** 15 silver marks.
 * **Saying no:** the player can turn it down, and the quest never starts. Vane sends someone else, off the page.
 
 ---
@@ -132,15 +132,15 @@ When the fight ends, Ned yields. He tells the player about the high goat track a
 
 ## 7. How it ends
 
-**Good: Penrose taken.** Ros brings Penrose and the surviving deserters to the compound. Vane hangs Penrose in the yard in front of the whole company. The waverers who laid down their arms are flogged and kept on. The hard core who surrendered are put out of the company without pay. The strongbox goes back to the Scales through Vane, and their complaint goes no further. Vane pays 6 gold crowns. Small flags change the words, not the ending: how many waverers came out, and whether Ros lost anyone.
+**Single ending: Penrose taken (`taken`).** Ros brings Penrose and the surviving deserters to the compound. Vane hangs Penrose in the yard in front of the whole company. The waverers who laid down their arms are flogged and kept on. The hard core who surrendered are put out of the company without pay. The strongbox goes back to the Scales through Vane, and their complaint goes no further. Vane pays 15 silver marks. Small flags change the words, not the ending: how many waverers came out, and whether Ros lost anyone.
 
-**Bad: Penrose gets away.** If the player loses the palisade fight, the camp fight or Penrose's fight (flees, or is beaten and pulled out by Ros), Penrose and whoever is left get the horses down the goat path in the dark, with the strongbox, and are gone. Ros gets the player back to Whitefold. Vane pays nothing. He says one cold line and draws the next dispatch toward him. That closes it: the file is struck off the roll and nobody goes after them.
+**Losing Fights 3 or 4:** Both camp fights are lethal (`combat_player_can_die` true, `combat_no_flee` true). Dropping in either fight is a standard combat death / game over, keeping the world state clean for later Carrion work.
 
 ---
 
-## 8. Rewards (good ending only)
+## 8. Rewards
 
-* **6 gold crowns from Vane.** That's about ten months of a soldier's pay, for a four-fight job that hunts the company's own deserters.
+* **15 silver marks from Vane.** About two and a half months of a soldier's pay, alongside Penrose's Longsword +1.
 * **Longsword +1** (`longsword_plus1`, existing item): Penrose's longsword with the raven filed off the hilt.
 * **Heroic Inspiration** if none of Ros's soldiers died.
 * The quest counts toward levelling up.
@@ -166,7 +166,7 @@ When the fight ends, Ned yields. He tells the player about the high goat track a
 ## 11. Decisions I made that you may want to change
 
 1. Twelve deserters: five hard core, six who went along, and Penrose.
-2. Vane's fee of 6 gold crowns.
+2. Vane's fee of 15 silver marks.
 3. Hanging, flogging and putting the hard core out of the company at the compound.
 4. The names Ros Hay, Dunstan Penrose and Ned Tarrant.
 5. Moving the prologue's palisade to the Splitjaw Ravines.
