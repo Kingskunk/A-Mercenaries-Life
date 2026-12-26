@@ -1,0 +1,433 @@
+*looplimit 100000
+
+*label dm_arrive
+*gosub dm_gate_walk
+*goto dm_travel
+
+*label dm_direct_loomgate
+*gosub dm_gate_walk
+*goto loomgate
+
+*label dm_direct_ward
+*gosub dm_gate_walk
+*if (ow_direct_entry = "dm_castle_hill")
+  *set current_district "castle_hill"
+*elseif (ow_direct_entry = "dm_larkridge")
+  *set current_district "larkridge"
+*else
+  *set current_district "kilnshore"
+*set ow_direct_entry ""
+*goto dm_walk
+
+*label dm_gate_walk
+*looplimit 100000
+*set current_district "loomgate"
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_arrive"
+*gosub dm_advance
+*return
+
+*label dm_walk
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_walk_${page_id}"
+*gosub dm_advance
+*goto dm_enter_ward
+
+*label dm_advance
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label loomgate
+*looplimit 100000
+*set current_district "loomgate"
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*label dm_square
+[b]◈ DUNMOW · LOOMGATE[/b]
+*line_break
+*if (not(dm_loomgate_seen))
+  Inside the Vale Gate, the upper floors of the houses lean so far over the road that you can see the ends of the floorboards between the beams. Three chestnuts are painted on a board over an archway on your left, showing a glimpse of the stable yard beyond. Opposite the lane, the smell of coal and scorched hoof hangs about Vale Gate Smithy.
+
+  The roadway widens into Loom Square. A groove as deep as your thumb runs down the lip of the town well where rope has worn the rim smooth. Near the center, a pair of brass scales hangs from a beam of the covered market hall, its oak posts notched with yard marks for measuring cloth.
+
+  Weaver's Row runs north out of the square between long timber workshops. On the hill to the south stands Dunmow Castle, flying the golden horse of House Gault on deep blue.
+  *set dm_loomgate_seen true
+*else
+  You stand by the town well in Loom Square, just inside the Vale Gate.
+
+*if (weather = "Blizzard")
+  Snow drives through the bare sides of the pavilion and piles high against the tavern wall.
+*elseif (weather = "Storm")
+  A gust off Azure Lake drives rain straight under the eaves, banging the tavern sign against its bracket.
+*elseif (weather = "Rain")
+  Runoff pours off the wooden shingles in a long curtain just short of the stone curb.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  White flecks settle between the cobbles and melt on the iron crank above the water shaft.
+*elseif (weather = "Fog")
+  Thick mist fills the gaps between the houses, hiding the castle completely.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A lamp under the arch of the Three Chestnuts throws a patch of yellow light onto the paving.
+*elseif (time_period = "Dusk")
+  The last light catches the high windows of the Three Chestnuts.
+*elseif (time_period = "Morning")
+  Sunlight slants straight through the Vale Gate and glints off the hanging brass pans.
+*else
+  A cool breeze lifts the blue pennants above the steep gables.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Puddles stand deep in the cart ruts, and the edge of the square is slick with churned mud.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The paving stays slick and damp from earlier showers, smelling sharply of wet cedar and horse straw.
+
+*if (street_life = "empty")
+  The square is deserted. From behind the shutters of the Three Chestnuts you hear someone trying to sing above the wind.
+*elseif (time_period = "Pre-Dawn")
+  A boy in a floury apron winds up a bucket of water. You can smell the first loaves baking at the Corner Oven.
+*elseif (time_period = "Night")
+  Two guards pass the cistern on their way to the gate. You hear their boots long after they turn the bend.
+*elseif (time_period = "Dusk")
+  A carter backs his wagon through the arched carriage entrance while someone calls out how much room he has left on either side.
+*elseif (day_of_week = "Hallowday")
+  The looms are quiet for the rest day. A little girl skips rope under the shelter while her brothers count the turns.
+*elseif (street_life = "thin")
+  A few buyers duck under the dry rafters while a weaver hurries past with a roll of linen wrapped in oiled cloth.
+*elseif (time_period = "Morning")
+  A line of carts from Reedmere waits at the weighing post. Two men lift a bale of flax off the lead wagon while the driver holds the horse's head.
+*elseif (time_period = "Midday")
+  The clack of the looms stops a workshop at a time. By the time the last one falls quiet there is a queue halfway round the bakehouse for hot mutton pies.
+*else
+  A draper holds a length of linen against the yard notches on a post. His customer puts her own thumb on the last mark and holds it there until he cuts.
+
+*label dm_menu
+*set scenery_subplace ""
+*gosub dm_prepare_hours
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # [b]The Three Chestnuts[/b]: the coaching inn and stables by the Vale Gate.
+    The heavy door under the arched wagon entrance stands unbarred, warm lamplight and low talk spilling from the taproom beyond.
+    *gosub dm_stub_note
+    *goto dm_menu
+  *if (dm_ok_bake)
+    # [b]Corner Oven Bakehouse[/b]: the brick cookshop off Loom Square.
+      The wooden counter flaps stand propped wide, the smell of fresh crust and hot mutton pies drifting out onto the street.
+      *gosub dm_stub_note
+      *goto dm_menu
+  *if (not(dm_ok_bake))
+    # [b]Corner Oven Bakehouse[/b] (${dm_bake_closed}).
+      The counter flaps are latched tight over the brick front, and the chimneys above give off no smoke.
+      *goto dm_menu
+  *if (dm_ok_market)
+    # [b]Loom Square Market[/b]: the covered market hall and weighing posts.
+      The brass weighing pans hang ready beneath the heavy rafters, with space along the posts for bolts of cloth and farm crates.
+      *gosub dm_stub_note
+      *goto dm_menu
+  *if (not(dm_ok_market))
+    # [b]Loom Square Market[/b] (${dm_market_closed}).
+      The trade pavilion stands empty beneath its timber roof, the weighing pans tied still against the post.
+      *goto dm_menu
+  *if (dm_ok_smith)
+    # [b]Vale Gate Smithy[/b]: the forge opposite the inn.
+      Heat rolls out from the forge court opposite the wagon arch, with bar iron stacked neatly under the side shed.
+      *gosub dm_stub_note
+      *goto dm_menu
+  *if (not(dm_ok_smith))
+    # [b]Vale Gate Smithy[/b] (${dm_smith_closed}).
+      The forge gate is chained fast and the brick hearth behind it sits cold and dark.
+      *goto dm_menu
+  # [b]Weaver's Row[/b] for provisions, the drapery and Sabra's Still-Room.
+    *goto dm_row
+  # [Travel: Head to another district]
+    *goto dm_travel
+  # Leave Dunmow through the Vale Gate.
+    *goto dm_leave
+
+*label dm_row
+*gosub_scene calendar update_hub_condition
+[b]◈ LOOMGATE · WEAVER'S ROW[/b]
+*line_break
+*comment Layer 1: place.
+*if (not(dm_row_seen))
+  At the north end of Loom Square, the street narrows to the width of a single cart. A clay jug hangs from a coil of rope over the corner shop. Farther along, a painted mortar and pestle marks a lane opposite the drapery.
+
+  Long rows of small panes run the length of the weaving rooms. Behind the glass, the broad oak frames of the looms stand so close together there's barely room to squeeze between them.
+  *set dm_row_seen true
+*else
+  You turn off Loom Square beneath the hanging jug.
+
+*comment Layer 2: weather, light and ground.
+*if (weather = "Blizzard")
+  Wind drives snow the length of the street. A drift reaches halfway up the door of the corner shop.
+*elseif (weather = "Storm")
+  Rain blows in under the overhanging floors. The jug rattles against its iron bracket.
+*elseif (weather = "Rain")
+  Two lines of rain drip from the eaves, leaving a narrow strip of dry paving along each wall.
+*elseif (weather = "Sleet")
+  Sleet ticks against the leaded panes and melts as it slides down the glass.
+*elseif (weather = "Snow")
+  Snow gathers on the window ledges and in the twists of the thick rope above the door.
+*elseif (weather = "Fog")
+  Fog off the lake fills the lane. Beyond the drapery the houses fade to grey.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A little light falls from an upstairs window onto the cobbles. The far end of the street lies in darkness.
+*elseif (time_period = "Dusk")
+  The last of the light catches in the top row of panes. The shopfronts below are already in shadow.
+*elseif (weather = "Clear")
+  *if (time_period = "Midday")
+    A strip of sunlight runs down the middle of the street between the shadows of the gables.
+  *else
+    Sunlight strikes the upper storeys on one side of the street and glints in the windows opposite.
+*else
+  The low clouds show in every pane of the long workshop windows.
+
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Water still stands in the shallow gutter outside the drapery.
+  *elseif (ground_state = "wet")
+    The stones under the eaves are still dark from the rain.
+
+*comment Layer 3: street life.
+*if (street_life = "empty")
+  The street is empty. Every shutter is fastened but one, which knocks against the wall with each gust.
+*elseif (time_period = "Pre-Dawn")
+  Somewhere above the shop a baby starts to cry. You hear slow footsteps cross the floor and come back again.
+*elseif (time_period = "Night")
+  A watchman passes with a lantern held low. For a moment his shadow fills the mouth of the side lane.
+*elseif (day_of_week = "Hallowday")
+  The looms are still for Hallowday. From an upstairs room comes the sound of someone picking out the same few notes on a pipe.
+*elseif (time_period = "Dusk")
+  The last loom falls quiet. A weaver sits on the workshop step, picking pale threads from the knees of his trousers.
+*elseif (street_life = "thin")
+  A porter hurries past with a roll of cloth wrapped in oiled canvas. Behind the windows the loom beams knock steadily away.
+*elseif (time_period = "Morning")
+  Two apprentices carry a long warp beam out of a yard. It takes them three tries to turn the corner without catching the draper's window.
+*elseif (time_period = "Midday")
+  A weaver eats his dinner on the sill of an open window. Each time a cart goes by he has to draw his feet in.
+*else
+  A woman holds a length of linen up to the light outside the drapery. She finds a loose thread and marks the spot with her thumbnail.
+
+*label dm_row_menu
+*gosub dm_prepare_hours
+*if (dm_ok_shop)
+  *set scenery_subplace "dunmow_weavers_row"
+*else
+  *set scenery_subplace "dunmow_weavers_row_closed"
+*set wait_ok_page page_id
+*choice
+  *if (dm_ok_shop)
+    # [b]Rope & Crock Provisions[/b]: the corner shop.
+      A coil of hemp threaded through the handle of a clay jug swings gently above the unlatched doorway.
+      *gosub dm_stub_note
+      *goto dm_row_menu
+  *if (not(dm_ok_shop))
+    # [b]Rope & Crock Provisions[/b] (${dm_shop_closed}).
+      Heavy oak boards are bolted over the storefront, with the coil of hemp and clay jug hanging quiet above the lintel.
+      *goto dm_row_menu
+  *if (dm_ok_shop)
+    # [b]Loomgate Drapery[/b]: the linen shop on Weaver's Row.
+      Bolts of bleached linen and folded wool cloaks line the window ledge at the foot of Weaver's Row.
+      *gosub dm_stub_note
+      *goto dm_row_menu
+  *if (not(dm_ok_shop))
+    # [b]Loomgate Drapery[/b] (${dm_shop_closed}).
+      The wooden shutters are drawn tight over the drapery windows at the foot of Weaver's Row.
+      *goto dm_row_menu
+  *if (dm_ok_still)
+    # [b]Sabra's Still-Room[/b]: down the lane opposite the drapery.
+      Bundles of dried mint and marsh reeds hang beneath the painted mortar and pestle sign down the narrow lane.
+      *gosub dm_stub_note
+      *goto dm_row_menu
+  *if (not(dm_ok_still))
+    # [b]Sabra's Still-Room[/b] (${dm_still_closed}).
+      The narrow lane is quiet beneath the painted mortar and pestle sign, the door to the workroom bolted fast.
+      *goto dm_row_menu
+  # Return to Loom Square.
+    You pass under the hanging jug and step out beside the well in Loom Square.
+    *goto dm_menu
+
+*label dm_stub_note
+(Placeholder: this stop is not wired yet.)
+*return
+
+*comment ────────────────────────────────────────────────
+*comment LOOMGATE OPERATING HOURS (temp flags)
+*comment ────────────────────────────────────────────────
+*label dm_prepare_hours
+*temp dm_ok_bake false
+*temp dm_bake_closed "ovens banked for the night"
+*temp dm_ok_market false
+*temp dm_market_closed "stalls packed for the night"
+*temp dm_ok_shop false
+*temp dm_shop_closed "shut until morning"
+*temp dm_ok_smith false
+*temp dm_smith_closed "forge banked until morning"
+*temp dm_ok_still false
+*temp dm_still_closed "stills banked until morning"
+*if (day_of_week = "Hallowday")
+  *set dm_bake_closed "shut for the rest day"
+  *set dm_market_closed "shut for the rest day"
+  *set dm_shop_closed "shut for the rest day"
+  *set dm_smith_closed "shut for the rest day"
+  *set dm_still_closed "shut for the rest day"
+  *return
+*if (street_life = "empty")
+  *set dm_bake_closed "shut against the weather"
+  *set dm_market_closed "empty in the weather"
+  *set dm_shop_closed "barred against the weather"
+  *set dm_smith_closed "shut against the weather"
+  *set dm_still_closed "shut against the weather"
+  *return
+*if ((((time_period = "Pre-Dawn") or (time_period = "Morning")) or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *set dm_ok_bake true
+  *set dm_bake_closed ""
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set dm_ok_market true
+  *set dm_market_closed ""
+  *set dm_ok_shop true
+  *set dm_shop_closed ""
+  *set dm_ok_still true
+  *set dm_still_closed ""
+*if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *set dm_ok_smith true
+  *set dm_smith_closed ""
+*return
+
+*comment ────────────────────────────────────────────────
+*comment DUNMOW: CITY NAVIGATION (choose district hub)
+*comment ────────────────────────────────────────────────
+*label dm_travel
+*looplimit 100000
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+[b]◈ DUNMOW: CITY NAVIGATION[/b]
+*line_break
+Dunmow rises from the eastern shore of Azure Lake behind a high wall of pale stone. Steep shingled roofs crowd the lower streets beneath the towers of Dunmow Castle.
+
+*if (weather = "Blizzard")
+  Snow drives sideways over the steep shingles and piles deep in every alley.
+*elseif (weather = "Storm")
+  Wind off the lake drives rain under the eaves and sets the hanging shop signs banging against their brackets.
+*elseif (weather = "Rain")
+  Steady rain streams off the eaves and runs swift down the cobbled slopes toward the shore.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold slush coats the steps and paving between the wards.
+*elseif (weather = "Fog")
+  Thick mist settles between the houses, hiding the high battlements above and the piers below.
+*elseif (weather = "Clear")
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    Stars show between the chimneys. Across the lake, a few pinpoints of lamplight mark the far shore.
+  *elseif (time_period = "Dusk")
+    The sun sinks behind the western shore, laying a broad strip of gold across the lake.
+  *else
+    Sunlight catches the upper windows of the houses on the ridge and glints on the water beyond.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Low cloud hides the stars. The lamps along the city wall burn in a thin yellow line.
+*else
+  Beneath a low grey sky, the smoke from the lakeside kilns hangs over the water.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Puddles collect in the low paving seams, and the downward tracks to the shore are slick with mud.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The cobbles gleam damp from a recent shower, and drips still fall from the overhanging eaves.
+
+*comment The view from the current district.
+*if (current_district = "loomgate")
+  *if (street_life = "empty")
+    In Loom Square, the brass pans of the market scales knock together in the wind. The only voices you hear come from behind the thick door of the Three Chestnuts.
+  *elseif (time_period = "Pre-Dawn")
+    In Loom Square, a stable hand winds a bucket up from the well. A horse whinnies in the yard of the Three Chestnuts.
+  *elseif (time_period = "Night")
+    In Loom Square, a lantern swings under the arch of the Three Chestnuts. Each time the inn door opens, a few bars of a fiddle tune carry across the empty market stalls.
+  *elseif (time_period = "Dusk")
+    In Loom Square, a watchman lights the lamp under the market roof. The shadow of the weighing beam stretches across the cobbles.
+  *elseif (day_of_week = "Hallowday")
+    In Loom Square, you can hear the well bucket strike the water. The looms on Weaver's Row stand idle for Hallowday.
+  *elseif (street_life = "thin")
+    In Loom Square, a handful of buyers keep under the market roof. From the workshops on Weaver's Row comes the steady clack of looms.
+  *else
+    In Loom Square, a carter eases a wagonload of flax through the crowd at the well. Above the rattle of wheels on cobbles you can hear the looms at work on Weaver's Row.
+*elseif (current_district = "castle_hill")
+  *if (street_life = "empty")
+    On Castle Hill the guards have drawn back under the gatehouse arch. The square lies empty all the way to the minster steps.
+  *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    From Castle Hill you can pick out the lamps of the lower town through the gaps in the battlements.
+  *else
+    From the edge of the castle forecourt you can see the backs of the houses on the ridge, their little gardens laid out in strips between the walls.
+*elseif (current_district = "larkridge")
+  *if (street_life = "empty")
+    On Larkridge the garden gates are bolted against the wind. A loose length of ivy whips against an upstairs window.
+  *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The lamps of the Plum & Boar light a patch of the upper street. Beyond it the steps vanish into the dark.
+  *else
+    On Larkridge you catch the smell of woodsmoke from the chimneys below. High above the garden walls, a bell sounds on Castle Hill.
+*elseif (current_district = "kilnshore")
+  *if (street_life = "empty")
+    In Kilnshore the lake breaks over the end of the jetty. The barges pull hard at their lines.
+  *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    From the slips you can see the faint red glow of the kilns on the undersides of the shed roofs.
+  *else
+    Down on Kilnshore, a narrow strip of gravel separates the backs of the drying sheds from the water. The city wall rises above the roofs on the other side.
+
+*label dm_travel_menu
+*set wait_ok_page page_id
+*if (current_district = "loomgate")
+  *set fresh_water_page page_id
+*choice
+  *if (not(current_district = "castle_hill"))
+    # [b]Castle Hill[/b]. [~10 min]
+      *set current_district "castle_hill"
+      *goto dm_walk
+  *if (not(current_district = "larkridge"))
+    # [b]Larkridge[/b]. [~10 min]
+      *set current_district "larkridge"
+      *goto dm_walk
+  *if (not(current_district = "loomgate"))
+    # [b]Loomgate[/b]. [~10 min]
+      *set current_district "loomgate"
+      *goto dm_walk
+  *if (not(current_district = "kilnshore"))
+    # [b]Kilnshore[/b]. [~10 min]
+      *set current_district "kilnshore"
+      *goto dm_walk
+  *if (current_district = "castle_hill")
+    # [b]Castle Hill[/b]: stay here. [0 min]
+      *goto dm_enter_ward
+  *if (current_district = "larkridge")
+    # [b]Larkridge[/b]: stay here. [0 min]
+      *goto dm_enter_ward
+  *if (current_district = "kilnshore")
+    # [b]Kilnshore[/b]: stay here. [0 min]
+      *goto dm_enter_ward
+  *if (current_district = "loomgate")
+    # [b]Loomgate[/b]: stay here. [0 min]
+      *goto dm_square
+  *if (current_district = "kilnshore")
+    # [b]Leave Dunmow[/b]: through the Kiln Gate. [0 min]
+      *goto dm_leave
+  *else
+    # [b]Leave Dunmow[/b]: through the Vale Gate. [0 min]
+      *goto dm_leave
+
+*label dm_enter_ward
+*if (current_district = "castle_hill")
+  *goto_scene dunmow/castle_hill castle_hill
+*if (current_district = "larkridge")
+  *goto_scene dunmow/larkridge larkridge
+*if (current_district = "kilnshore")
+  *goto_scene dunmow/kilnshore kilnshore
+*goto loomgate
+
+*label dm_leave
+*set ow_pos "dm"
+*goto_scene overworld/overworld ow_here

@@ -72,6 +72,8 @@ A cooking place also needs one branch in `cook_site_eval` in `web/mygame/scenes/
 
 **Returning to a menu.** An answer, a look-around or a finished talk never ends in a `*choice` with one option ("Step back from the platform.") that only goes back. That is a dead click, and it usually goes back to the top of the place too, reprinting the description and charging the walk-in again. Write the text, a blank line, then `*goto` the menu label, so the menu appears under the text on the same page. `node tools/lint_back_choice.js` (part of `lint_all.js`) flags every one-option back choice as an ERROR to fix at once; a rare deliberate one carries `*comment back-choice: ok <why>` on the line above its `*choice`. A sub-place with its own `◈` title (a stable court, a stall) returns with one line of the player walking back and a `*goto` to the room's menu label, so the page never prints two titles; a shut-place notice prints no title of its own and flows into the hub.
 
+**Blank returns stop compilation.** Run `node tools/lint_blank_landing.js --check` to check the game without rebuilding it. A silent jump from a choice or page break to a bare menu fails the build. For a return from a side street, write one line about walking back before jumping to the main menu. Use `node tools/lint_blank_landing.js` to review all findings, including advisory banner-only pages. The existing routes in `tools/blank_landing_baseline.json` are tracked individually. When you fix one, remove its matching row as printed by the check so a regression will fail again.
+
 Wrong:
 
 ```
@@ -112,6 +114,7 @@ A place can pass every check and still be missing one of these, because no tool 
 | New variables | A file in `web/mygame/scenes/startup_parts/`, then `node tools/build_startup.js` | Always |
 | The scene file's name | A `verifyFileName("...")` line in `compile.js` | Always |
 | Sidebar travel | `tools/gen_city_settlements.js`: add the file to the settlement's `files` list. If the place holds the notice board or is the inn, give it a service route with its `seen` flag. | Always in a town or village |
+| Map button | `web/mygame/scenes/overworld/overworld.txt`: an option under the settlement's tile, shown once the place's `seen` flag is set, and its block under `*label ow_direct_entry`. Copy Oatcroft's `oc_hall`, `oc_inn` and `oc_market`. | For the hall, the inn and the market |
 | Backdrop picture | `SCENE_PLACES` in `web/mygame/scenery.js`: the scene path and a picture key | Always |
 | Sound | `ALIAS` in `web/mygame/ambience.js` | When the place should sound like another kind of place |
 | Named people | `RESERVED` in `web/mygame/names-data.js`: first and last name of each | When someone is named |
@@ -224,7 +227,7 @@ Tile text describes land and buildings only. It names no people, politics or cha
 
 ### 2.3 The door from the map
 
-In `web/mygame/scenes/overworld/overworld.txt`, one option under `*if (ow_pos = "<tile>")`. It sets `ow_on false` and `climate_shift`, then goes to the hub's arrival label (`rn2_arrive`).
+In `web/mygame/scenes/overworld/overworld.txt`, one option under `*if (ow_pos = "<tile>")`. It sets `ow_on false` and `climate_shift`, then goes to the hub's arrival label (`rn2_arrive`). The settlement's hall, inn and market each get a button of their own under it (see "Map button" in 1.4).
 
 ### 2.4 The hub file
 

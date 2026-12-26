@@ -18,7 +18,7 @@ GOAL: <what this quest is for, e.g. design and continue the Sour Casks quest cha
 
 ## STEP 1: PITCHES
 
-Pitch 6 ideas. Mix the types or not:
+ Mix the types or not:
 - **Fetch / Gather:** retrieve an item, clue, or person and bring it back (often wrapped in heists, recoveries, or revenge hooks).
 - **Delivery:** reverse a fetch quest by carrying goods, messages, or sealed packages to a specific person or settlement; good for introducing new places, people and intrigue.
 - **Kill / Assassinate / Destroy:** clear out a set number of threats or take down a named target, for a lawful quest giver or for a criminal one.
@@ -33,11 +33,12 @@ Pitch 6 ideas. Mix the types or not:
 
 For each pitch:
 
-**Premise** Lay Out the Premise. Determine the situation or conflict that underscores the Quest. Also think about the Quest setting and what is unique or fun about it.
+**Premise** Lay Out the Premise. Determine the situation or conflict that underscores the Quest / adventure. Also think about the Quest setting and what is unique or fun about it.
 **Draw In the Player** How the quest draws me In. Think about how I the player would get drawn into the situation you've established.
 **Hook:** how the player triggers into it and where does he trigger it? A notice board contract, coincidence being at the right place in the wrong time or vice versa, triggered by the events at the end of another quest, a person met in an inn or shop.
 **Objectives** In second person, as though you are speaking to me, and in order, list the current objectives, what I have to do, from the moment I accept the quest, where I have to go etc to the end of it to acheve said objective for the best outcome.
-**Bring It to an End** How do you expect the Quest will end? Think about possible endings as well as rewards for the player. Not all rewards are gold or silver or copper, but it is the easiest and simpliest. Rewards can be items, new ones we create or ones already created etc. Rewards can be social, a discount, access to something / someone or somewhere. Rewards can be reaccuring Boons or Services.  
+**Bring It to an End** How do you expect the Quest will end? The Ideal amount of endings is 2, 3 for very complex ones. Think about possible endings. With choice games we often present the player with many choices and sometimes those choice can have knock on effects which we want to manage by keeping it limited. Idealy a quest has two endings, a good and a bad
+**Rewards** Rewards for the player. Not all rewards are gold or silver or copper, but it is the easiest and simpliest. Rewards can be items, new ones we create or ones already created etc. Rewards can be social, a discount, access to something / someone or somewhere. Rewards can be reaccuring Boons or Services.
 
 
 Write hooks in plain modern wording: no jargon, no confusing job titles (the generic "clerk" trap), no archaic medieval terms, no made-up hyphenated nouns.
@@ -52,7 +53,7 @@ Write a complete outline covering:
 - **Dramatis Personae:** the named characters, their purpose in the story, their goals, and the challenges they present to the player. Briefly describe the NPC's physical features. skin, hair, and eye colors, as well as the NPC's species and any distinctive physical features.
 - **Flow choice:** a contained loop once committed OR open-world free roam, and why.
 - **Middle:** 2–3 beats, each with at least two archetype-balanced ways through (talk, skill check, stealth, magic, tools, fight, or paying etc) and fail-forward consequences (never penalizing prep).
-- **End:** distinct endings that differ in what happens to the people, not only the pay.
+- **End:** distinct endings that differ in what happens to the people, not only the pay. Idealy we have 2 endings, a good and a bad, complex multi questlines coming to a complete end may have messy endings, where we have mixes of good and bad, but for standalone quest or singular quest idealy it's two and we want to avoid introducing things that can spin off into another quest, the quest must bring closure to itself if not quest line is planned. 
 - **What it touches:** exact systems used (combat/allies/terrain, calendar/weather, food clock, Heroic Inspiration, level-up pool, market/harvesting) and existing places and people reused.
 - **What's new:** new characters (checked against RESERVED), items (if any), and exact backdrop keys (existing keys from scenery-data.js or new Day/Night pairs to generate).
 - **Reward:** With reasoning.

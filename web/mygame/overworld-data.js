@@ -96,7 +96,7 @@
   };
   var DEFAULT_WEATHER_ZONE = "reach";
   // A district (stats.current_district) the player is in while NOT on the overworld, where it is not the default zone. Langston is a town, not a tile; a Vale dungeon or farm would be listed here too.
-  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale" };
+  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale" };
   // The fields a zone owns: its key in a parked slot -> the stat it is swapped with. day/dayWet is the zone's actual rolled condition for today (calendar.txt weather_day/weather_day_wet); weather itself
   // is the live value calendar.txt's weather_now derives from day/winStart/winLen/winFiller and the clock, re-derived right after a swap, so parking it here is only a belt-and-braces copy.
   var WEATHER_FIELDS = { weather: "weather", day: "weather_day", dayWet: "weather_day_wet", tomorrow: "weather_tomorrow", missed: "forecast_missed", rain: "rain_streak", dry: "dry_streak", winStart: "wx_window_start", winLen: "wx_window_len", winFiller: "wx_window_filler" };
@@ -647,7 +647,7 @@
       danger: 0,
       climate: -1,
       walk: "The road comes down between hedged fields to a high stone wall, a grey lake glinting beyond the rooftops crowded behind it.",
-      info: "A walled city on the shore of a broad lake, its rooftops crowded behind a high stone wall.",
+      info: "House Gault's walled seat on the eastern shore of Azure Lake. The road through the Vale Gate leads into Loomgate.",
       here: "The city's wall stands across the fields, pale stone under a crowd of steep roofs, the lake's grey water catching the light beyond them.",
       hereNight: "Lamps burn along the wall and its gate, and the roofs behind it are a dark mass against the stars.",
       hereStorm: "Rain streams off the steep roofs, and the wall is a dark, wet line against the grey sky."

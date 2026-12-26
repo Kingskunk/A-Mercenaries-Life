@@ -35,6 +35,12 @@ if (typeof process != "undefined") {
   require(path.join(__dirname, 'tools', 'gen_city_data.js'));
   // startup.txt is built from web/mygame/scenes/startup_parts/ (the source); join them before anything reads it. gen_gear.js above already did after writing its part.
   require(path.join(__dirname, 'tools', 'build_startup.js')).write();
+  // Reject blank choice destinations before converting assets or publishing HTML.
+  var landings = require('child_process').spawnSync(process.execPath, [
+    path.join(__dirname, 'tools', 'lint_blank_landing.js'), '--check', path.resolve(rootDir, 'mygame', 'scenes')
+  ], { stdio: 'inherit' });
+  if (landings.error) throw landings.error;
+  if (landings.status !== 0) process.exit(1);
   // The backdrops (Wallpaper/ -> scenery/) and the sounds (Sounds/ -> ambience/) are converted copies the game loads. Rebuild any whose source is newer, so replacing a picture or a recording
   // and compiling is all it takes. Each tool's --check says whether anything is stale (and is quick); the rebuild needs Chrome (headless) and takes about a minute per few files. A failure only warns.
   // gen_overworld_art.js is in the same list: the overworld's drawn features (overworld-art/*.svg) are art like the backdrops are, and nobody should have to remember a

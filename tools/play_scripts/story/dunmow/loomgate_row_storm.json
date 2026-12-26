@@ -1,0 +1,44 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "dm_square",
+  "preset": "Scout Company Rogue",
+  "weather": "Storm",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "dm_row_seen": true
+  },
+  "steps": [
+    {
+      "pick": "Weaver's Row"
+    }
+  ],
+  "watch": [
+    "scenery_subplace",
+    "dm_row_seen",
+    "weather",
+    "street_life"
+  ],
+  "expect": {
+    "vars": {
+      "dm_row_seen": true,
+      "scenery_subplace": "dunmow_weavers_row_closed"
+    },
+    "text": [
+      "beneath the hanging jug",
+      "Rain blows in",
+      "The street is empty"
+    ],
+    "noText": [
+      "the street narrows"
+    ]
+  }
+}

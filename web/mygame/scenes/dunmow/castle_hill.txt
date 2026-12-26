@@ -1,0 +1,105 @@
+*label castle_hill
+*set current_district "castle_hill"
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+[b]◈ DUNMOW · CASTLE HILL[/b]
+*line_break
+*comment Place
+*if (not(dm_castle_hill_seen))
+  The cobbles give way to broad slabs of pale stone at the top of the hill. Ahead of you, a pair of round towers flanks the gate of Dunmow Castle. From each hangs a blue banner bearing the golden horse of House Gault. The square keep rises from a shelf of rock behind the gatehouse.
+
+  On your left, a flight of worn steps leads up to the oak doors of Dunmow Hall. Telford Books & Paper fits snugly between the Hall and the castle wall. Across the square a pair of brass scales hangs over the door of the Exchange.
+
+  Past the hitching rails you can see a gilded sunburst on the bell tower of the Minster of the True Sun. A covered walk joins its north wing to the Radiant Cloister.
+  *set dm_castle_hill_seen true
+*else
+  You stand in the forecourt between Dunmow Hall and the castle stables.
+
+*comment Sky and paving
+*if (weather = "Blizzard")
+  Snow blows across the forecourt in sheets. Between gusts you catch a glimpse of the hitching rails, half buried in a drift.
+*elseif (weather = "Storm")
+  The wind snaps the heavy banners out straight. Rainwater shoots from the stone spouts above the Hall steps.
+*elseif (weather = "Rain")
+  Rain patters on the slate roofs. A stream of brown water runs out of the stable yard and follows the joints in the paving.
+*elseif (weather = "Fog")
+  The keep has vanished into the mist. The lower ends of the blue banners hang in the air above the gate.
+*elseif (weather = "Snow")
+  Snow collects along the top of the shield above the Hall doors.
+*elseif (weather = "Sleet")
+  Sleet rattles on the little roof over the notices. The steps below are slick with ice.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The gate lamps cast two long wedges of light across the flagstones.
+*elseif (time_period = "Dusk")
+  The sunburst above the minster catches the last light long after the square falls into shadow.
+*elseif (weather = "Clear")
+  The light off the pale paving makes you squint. The shade under the stable roof looks almost black.
+*else
+  Low cloud dulls the blue of the banners to the colour of slate.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Water stands in the hollows worn into the Hall steps.
+  *elseif (ground_state = "wet")
+    Damp hoofprints lead across the stone from the yard.
+
+*comment Street
+*if (street_life = "empty")
+  The guards shelter in the arch. One keeps a hand on the wicket to stop it banging against the gate.
+*elseif (time_period = "Pre-Dawn")
+  A groom comes out of the stable with a forkful of straw. From the other end of the square comes the first bell for prayers.
+*elseif (time_period = "Night")
+  A sentry calls down from the wall. His relief answers from somewhere under the arch, and you hear boots on a stone stair.
+*elseif ((time_period = "Dusk") and (not(day_of_week = "Hallowday")))
+  A clerk takes down the day's list of hearings. A man on the bottom step gets up stiffly and gathers his papers.
+*elseif (day_of_week = "Hallowday")
+  The Hall steps are empty. Over by the minster, a line of families waits to light candles at Saint Althea's shrine.
+*elseif (street_life = "thin")
+  A few petitioners huddle under the eaves with their papers tucked inside their coats.
+*elseif (time_period = "Morning")
+  A clerk reads names from a roll on the Hall steps. At the third name, two men on opposite sides of the square answer at once.
+*elseif (time_period = "Midday")
+  A file of riders crosses the square. The last horse stops at the familiar turn into the stables and takes some persuading to go on.
+*else
+  A woman on the steps reads a petition aloud to an old man. He stops her twice to put the same name right.
+
+*label dm_ch_menu
+*temp dm_ch_closed ""
+*if (street_life = "empty")
+  *set dm_ch_closed " (shut against the weather)"
+*elseif (day_of_week = "Hallowday")
+  *set dm_ch_closed " (shut for Hallowday)"
+*elseif (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
+  *set dm_ch_closed " (shut until morning)"
+*set wait_ok_page page_id
+*choice
+  # [b]Dunmow Castle[/b] at the outer gate.
+    A guard in Gault blue points out the line cut across the paving. Beyond it, entry to the Countess's household is by leave of the gate captain.
+    *goto dm_ch_menu
+  # [b]Dunmow Hall[/b]${dm_ch_closed}.
+    *if (dm_ch_closed = "")
+      A board beside the steps directs petitioners upstairs to Records and Deeds. The magistrates hear cases on the ground floor, through the left door.
+    *else
+      The two iron rings on the Hall doors are chained together. The notices sit behind a stout wire grille.
+    *goto dm_ch_menu
+  # [b]Telford Books & Paper[/b]${dm_ch_closed}.
+    *if (dm_ch_closed = "")
+      Behind the little panes, a map of Azure Lake lies open across two stacks of books. An inkpot holds down each curling corner.
+    *else
+      The shop door is locked. A row of leather spines fills the narrow window beside it.
+    *goto dm_ch_menu
+  # [b]Gilded Scales Exchange[/b]${dm_ch_closed}.
+    *if (dm_ch_closed = "")
+      A porter balances a sample of iron against a set of brass weights just inside the doors. A buyer bends low to see the needle settle.
+    *else
+      A bronze bar lies across the oak doors beneath the Exchange's hanging scales.
+    *goto dm_ch_menu
+  # [b]Minster of the True Sun[/b] and Saint Althea's shrine.
+    In a niche beside the steps, Saint Althea holds a needle between two stone fingers. Loops of coloured thread cover her wrist all the way to the cuff.
+    *goto dm_ch_menu
+  # [b]Radiant Cloister[/b] along the north walk.
+    The Order's mark is cut into the lintel, a rising sun above a closed door. A little brass bell hangs within reach of anyone waiting outside.
+    *goto dm_ch_menu
+  # [Travel: Head to another district]
+    *goto_scene dunmow/loomgate dm_travel
+  # Leave Dunmow through the Vale Gate.
+    *goto_scene dunmow/loomgate dm_leave

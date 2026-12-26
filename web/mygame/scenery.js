@@ -64,7 +64,11 @@
     marlcross: "village_green",
     barleycross: "village_green",
     oxworth: "village_green",
-    dunmow: "generic_city_street",     // Dunmow map tile stand-in until Dunmow_Day/_Night.png exists
+    dunmow: "dunmow",
+    loomgate: "dunmow",
+    castle_hill: "dunmow_castle_hill",
+    larkridge: "dunmow_larkridge",
+    kilnshore: "dunmow_kilnshore",
     reedmere: "reedmere",               // Reedmere tile and district: its own street (Wallpaper/Reedmere_Day.png, _Night.png)
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
     addercombe: "addercombe",           // Addercombe tile and district: its own fold (Wallpaper/Addercombe_Day.png, _Night.png)
@@ -143,6 +147,10 @@
     "harwick/addercombe/uncut_coat": "generic_trade_shop",
     "harwick/addercombe/double_watch": "generic_village_gathering_hall",
     "harwick/addercombe/thorne_hall": "thorne_hall",
+    "dunmow/loomgate": "dunmow",
+    "dunmow/castle_hill": "dunmow_castle_hill",
+    "dunmow/larkridge": "dunmow_larkridge",
+    "dunmow/kilnshore": "dunmow_kilnshore",
     "dunmow/oatcroft/oatcroft": "oatcroft",
     "dunmow/reedmere/reedmere": "reedmere",
     "dunmow/reedmere/clay_landing": "reedmere_landing",
@@ -727,9 +735,17 @@
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_magistrates_court" ? "civic_magistrates_court" : undefined; }, // Magistrates' Court
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_council_gallery" ? "civic_council_gallery" : undefined; }, // Council's public gallery
     function (s) { return s.sceneName === "timbermouth/workshops" ? "generic_town_street" : undefined; }, // the outdoor workshops lane
+    function (s) {
+      // City navigation lives in loomgate.txt but keeps the view from the current ward.
+      if (s.sceneName !== "dunmow/loomgate") return;
+      if (s.scenery_subplace === "dunmow_weavers_row" || s.scenery_subplace === "dunmow_weavers_row_closed") return s.scenery_subplace;
+      return SCENE_PLACES["dunmow/" + s.current_district];
+    },
     function (s) { return SCENE_PLACES[s.sceneName]; },                                                // a scene that is a place of its own: an inn, the battle
     function (s) { if (counterShop(s)) return "shop"; },                                                  // at a shop's counter
     function (s) { if (s.dg_in_run && s.dg_table && s.dg_table !== "none") return s.dg_table; },       // inside a dungeon: which one
+    // Only the map shows Dunmow across the fields. Inside the gate, city navigation and Loomgate use the square.
+    function (s) { if (s.sceneName === "overworld/overworld" && s.ow_on && s.ow_pos === "dm") return "dunmow_vale_gate"; },
     function (s) { var n = tile(s); return n ? n.name : undefined; },                                  // on the overworld: the tile's name,
     function (s) { var n = tile(s); return n && n.kind === "road" && n.also === "hills" ? "overworld_hilly_road" : undefined; }, // a road through hilly ground
     function (s) { var n = tile(s); return n ? n.kind : undefined; },                                  //   then its kind of ground

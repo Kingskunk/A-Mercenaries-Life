@@ -2,7 +2,11 @@
 
 ## Status
 
-Planning document only (work in progress). Nothing below is final canon until approved and implemented in game scenes, `lorebook-data.js`, and `overworld-data.js`.
+The four district hubs are playable in `web/mygame/scenes/dunmow/`. Each has first-visit prose, weather, street activity, a day/night backdrop and a discovery flag. The other proposals below remain in planning unless implemented in the game.
+
+City Navigation starts in Loomgate after the five-minute walk through the Vale Gate. Walking to any other ward takes ten minutes. Staying or leaving costs no time. Kilnshore exits through the Kiln Gate. Both gates return to the Dunmow tile. A map shortcut unlocks after visiting each hub and costs the same as walking there through the Vale Gate.
+
+Castle Hill, Larkridge and Kilnshore currently offer exterior observations. The Hall, Exchange and bookshop close at dusk. The goldsmith, tailor and pawnbroker stay open through dusk. All six close on Hallowday and in severe weather. The landing gives a view of the Oatcroft pier. Ferry passage, business transactions, court access and quests remain separate work.
 
 ---
 
@@ -58,6 +62,16 @@ A feudal lakeside town of 4,500 naturally stacks by **elevation, wind, and acces
 ```
 
 *(Note: Compass orientation of the Castle vs. Kiln shore can easily be flipped depending on which side of the shoreline feels best — the key medieval rule is that the **Wealthy Ward and Castle stay upwind and uphill** of the pottery kilns and flax-retting yards.)*
+
+### Hub District & Overworld Entry
+
+- **Primary Hub District:** **Loomgate** (the Middle Class District) is the main district you enter from the overworld through the **Vale Gate** (matching Port Valen's Middle Ward entry pattern in `overworld.txt`).
+- **Why Loomgate:**
+  - It sits directly on the main Vale road from **Fold Crossing** (`ox`, 6 miles) and connects in a single 5–10 minute walk to all three other wards (**Castle Hill** uphill, **Larkridge** west, **Kilnshore** north).
+  - A traveler stepping off the road immediately hits the core road services right inside the gate: **The Three Chestnuts** (inn & stables), **Vale Gate Smithy**, and **Loom Square** (market and bakehouse). **Weaver's Row** branches north to the general store, drapery and still-room.
+- **Direct Entry & Special Arrivals (matching Port Valen's overworld pattern):**
+  - Once discovered, the overworld arrival menu can offer direct-entry shortcuts to **Castle Hill**, **Larkridge**, **Loomgate**, or **Kilnshore** (plus a direct route up to **Dunmow Hall** on Castle Hill if arriving with a bounty prisoner in tow).
+  - *Optional flavor:* Arriving from **Reedmere** (`rm`, 7 miles) can enter through the **Kiln Gate** into **Kilnshore** (or simply default to Loomgate for convenience), and any future lake ferry crossing from **Oatcroft** would naturally land at **Larkridge's** ferry steps.
 
 ### Where the ~4,500 People Actually Live
 
@@ -223,6 +237,7 @@ The primary NPC the player deals with at each store or business. Every name, sur
 
 - **Telford Books & Paper (Bookstore & Stationer) — Barnaby Telford** *(Halfling man, early 30s)*
   A slight, quick-moving halfling man in his early thirties with a sharp chin, bright hazel eyes, and a mop of unruly dark red hair sticking up at the crown. He wears a worn brown wool jacket with leather patches at the elbows, a flat ivory bookmark tucked into his breast pocket.
+  - **Mechanical Role:** Books, maps, parchment, and Dunmow's locked **Scroll Cabinet** (licensed spell scrolls bought and sold, matching Port Valen's *Ink & Lamp* trade panel).
   - **Backstory:** Worked through his twenties as a junior copyist inside Dunmow Hall's records wing until his bookbinder aunt died five years ago and left him the cramped shop leaning against the hall's east wall. Realizing there was more silver in selling parchment, wax, legal sheets, and maps to petitioners waiting in line than copying writs for a copper a page, he never looked back. He stays friendly with the junior scribes inside Dunmow Hall (making him quick to hear about delayed appeals and thrown-out papers) and quietly buys water-stained ledgers, old maps, and estate volumes that wash into **Niles Fisk's** pawnshop without asking how they got there.
   - **Personality & Voice:** Fast-talking, nosy, and cheerfully cynical about bureaucracy. Loves knowing how the city's paperwork works without having to sit in the basement anymore, gets easily sidetracked by odd maps or fresh rumors, and talks quickly with conspiratorial side remarks. *(Sample: "Oh, you want the blue wax for a land appeal, not the red. Use red and the registrar won't even break the string until autumn.")*
   *(Distinct from Port Valen bookseller Aldren Saye and older halfling draper Tobias Selby.)*
@@ -337,7 +352,29 @@ The primary NPC the player deals with at each store or business. Every name, sur
 
 ---
 
-## 6. Layer 1 Hub Descriptions (Place Only)
+## 6. Magic & Arcane Presence
+
+In Caldren, **magic runs in noble blood** as an ordinary imperial birthright while commoners can still learn it (`WESTERN_VALE_NOBILITY_PLAN.md`). Unlike small Vale villages — where magic is rare and mistrusted — Dunmow treats magic as a normal, quiet part of capital life, shaped by **feudal class** rather than flashy wizard towers:
+
+- **Castle Hill (State & Sacred Magic):**
+  - **Dunmow Castle:** House Gault carries magic in its blood. State magic is practical infrastructure: warded granaries and treasury vaults, a household **Court Enchanter / Seal-Keeper** who checks major land patents and charters for magical forgery, and spell-trained officers drilling alongside regular Gault riders in the muster yard.
+  - **Dunmow Hall:** Public counters use gold-tipped styluses and quartz reading stones to wake and sign **Contractors' Insignias**; Magistrate Cordelia Fenner knows how to spot magically altered ink on disputed deeds.
+  - **Telford Books & Paper (Scrolls):** Houses Dunmow's locked **Scroll Cabinet** (licensed spell scrolls bought and sold, matching Port Valen's *Ink & Lamp* trade model), fed by court clerks, noble tutors, and traveling casters.
+  - **Minster of the True Sun & Radiant Cloister:** Daily divine healing rites from **Canon Esther Bramley** at the Minster; grave and boundary wards maintained across the Vale by **Prior Theron Selwyn** and the Order of Radiant Light.
+- **Larkridge (Aristocratic & Domestic Magic):**
+  - Treated like good tailoring or bloodstock horses — quiet comforts rather than spectacle: frost-proof carriage lamps at courtyard gates, cool warded wine cellars (including *The Plum & Boar*), signet-locked strongboxes, and private tutors teaching young nobles safe spellwork.
+  - **Hargrave & Son, Goldsmiths (Focuses & Gems):** Sells rings, clasps, loose stones, and gold/gemstone focuses used by noble casters and Insignia-reading officials.
+- **Loomgate (Working & Practical Magic):**
+  - Ordinary townsfolk are used to seeing casters pass through and treat magic as an expensive tool rather than a monster.
+  - **Sabra's Still-Room (Potions & Alchemy):** Stocks healing potions, resistance potions, heroism potions, alchemist's fire, empty vials, and practical salves/tonics (matching *Ambrose's Still-Room* in Port Valen).
+- **Kilnshore (Hedge-Craft & Back-Alley Goods):**
+  - No licensed arcane trade — only folk charms, Saint Althea river-pebbles tied to fishing nets, unlicensed hedge-remedies, and **Niles Fisk** quietly buying unverified scrolls, stray focuses, or odd trinkets in his back alley (flipping the clean ones uphill to **Barnaby Telford** or **Gilbert Hargrave**).
+
+**Settled Shop Split (No Standalone Retail Magic Shop):** Dunmow's mechanical arcane trade stays cleanly divided across **Telford Books & Paper** (locked Scroll Cabinet on Castle Hill), **Hargrave & Son, Goldsmiths** (gems, rings, and focuses on Larkridge), and **Sabra's Still-Room** (potions, vials, and alchemical goods in Loomgate), with **Niles Fisk** handling unverified back-alley finds in Kilnshore. This matches Port Valen's existing `gear_catalog.json` trade panels without duplicating inventory, keeps magic grounded in real feudal trades rather than a retail "magic boutique," gives casters a reason to visit every ward, and keeps rare enchanted gear special for quests or noble commissions.
+
+---
+
+## 7. Layer 1 Hub Descriptions (Place Only)
 
 Draft Layer 1 ("Place") descriptions for each district hub, written to `NARRATIVE_GUIDELINES.md` and `QUEST_DESIGN_RULES.md` §5 rules: fixed geography, architecture, landmarks, and lingering smells only (no weather, no time of day or light, no people or active crowds, no em dashes).
 
@@ -357,7 +394,32 @@ Along the upper street where the ridge meets the road up to Castle Hill, polishe
 
 Inside the Vale Gate, the main road from Fold Crossing opens onto level ground packed with two and three story buildings of plaster and heavy timber. Their upper floors overhang the cobbled lanes beneath steep shingled roofs, with family rooms and attic windows stacked directly above ground floor shops, workshops, and narrow residential courtyards tucked behind the storefronts. Just inside the gate stands The Three Chestnuts, a wide coaching inn with an arched stone wagon entrance, fenced stables, and a painted wooden sign overhanging the cobbles, opposite Vale Gate Smithy, whose brick chimney and open forge yard smell of coal, iron, and scorched hoof. Farther in, the street widens into Loom Square around a stone town well, a roofed market hall, public weighing scales, and Rope & Crock Provisions stacked to its eaves with barrels, coils of rope, clay jugs, and iron lanterns.
 
-From the north side of Loom Square, the lanes narrow into Weaver's Row, where long timber workshops hold broad wooden looms and shelves of rolled Dunmow linen beside Loomgate Drapery, its windows hung with practical cloaks, shirts, and sturdy leather boots. On the corner opposite the market hall stands Corner Oven Bakehouse, a low brick cookshop with wide chimneys and wooden counter shutters that carry the smell of yeast, baked bread, roasted mutton, and thick stew. Down a quiet stone side lane off the square sits Sabra's Still-Room, its eaves hung with dried lake reeds, forest roots, and bundled herbs beneath a painted mortar and pestle sign, filling the alley with sharp pine resin, dried thyme, and crushed mint.
+From the north side of Loom Square, the lanes narrow into Weaver's Row, where long timber workshops hold broad wooden looms and shelves of rolled Dunmow linen beside Loomgate Drapery, its windows hung with practical cloaks, shirts, and sturdy leather boots. On the corner opposite the market hall stands Corner Oven Bakehouse, a low brick cookshop with wide chimneys and wooden counter shutters that carry the smell of yeast, baked bread, roasted mutton, and thick stew. Down a quiet stone side lane opposite Loomgate Drapery sits Sabra's Still-Room, its eaves hung with dried lake reeds, forest roots, and bundled herbs beneath a painted mortar and pestle sign, filling the alley with sharp pine resin, dried thyme, and crushed mint.
+
+#### Loomgate Hub Menu (Player Choices)
+
+Enter Dunmow and the Devhub start open City Navigation with Loomgate as the current district. The city overview is followed by weather, light and a view from the current district. Choosing **Loomgate** to stay here opens the square at no extra time cost. Once the square has been visited, the Loomgate shortcut on the map skips the district picker.
+
+Focused strictly on the planned buildings, market, neighboring wards, and city exit (no filler "look around" or "get your bearings" buttons; the town well is handled via `fresh_water_page`). All button labels stay under 100 characters, avoid advertising shop stock, and show closed reasons at zero time cost when shut.
+
+| # | Hub Button (Open) | Hours | Closed Label Pattern | Walk |
+|---|---|---|---|---|
+| 1 | **[b]The Three Chestnuts[/b]**: the coaching inn and stables by the Vale Gate. | Always open *(severe-weather shelter)* | Never closes | `[~5 min]` |
+| 2 | **[b]Corner Oven Bakehouse[/b]**: `@{(met_jasper) Jasper Briggs's\|the}` brick cookshop off Loom Square. | Pre-Dawn – Afternoon | *ovens banked for the night* / *shut for the rest day* | `[~5 min]` |
+| 3 | **[b]Loom Square Market[/b]**: the open market hall and weighing scales. | Morning – Dusk | *stalls packed for the night* / *shut for the rest day* / *empty in the weather* | `[~5 min]` |
+| 4 | **[b]Vale Gate Smithy[/b]**: `@{(met_gorm) Gorm Taggart's\|the}` forge across from the inn. | Morning – Afternoon | *forge banked until morning* / *shut for the rest day* / *shut against the weather* | `[~5 min]` |
+| 5 | **Weaver's Row** for provisions, the drapery and Sabra's Still-Room. | Always | None | No extra time |
+| 6 | `[Travel: Head to another district]` *(routes to **Dunmow: City Navigation** hub: Castle Hill, Larkridge, Loomgate, Kilnshore)* | Always | — | `[~10 min]` per ward leg |
+| 7 | Leave Dunmow through the Vale Gate. | Always | — | *(Overworld)* |
+
+#### Weaver's Row
+
+| # | Hub Button (Open) | Hours | Closed Label Pattern | Walk |
+|---|---|---|---|---|
+| 1 | **[b]Rope & Crock Provisions[/b]**: `@{(met_hilda) Hilda Griggs's\|the corner}` shop at the entrance to Weaver's Row. | Morning – Dusk | *shut until morning* / *shut for the rest day* / *barred against the weather* | `[~5 min]` |
+| 2 | **[b]Loomgate Drapery[/b]**: `@{(met_miriam) Miriam Clough's\|the}` linen shop on Weaver's Row. | Morning – Dusk | *shut until morning* / *shut for the rest day* / *barred against the weather* | `[~5 min]` |
+| 3 | **[b]Sabra's Still-Room[/b]**: down the side lane opposite the drapery. | Morning – Dusk | *stills banked until morning* / *shut for the rest day* / *shut against the weather* | `[~5 min]` |
+| 4 | Return to Loom Square. | Always | None | No extra time |
 
 ### Kilnshore — Poor District (Layer 1)
 
@@ -367,7 +429,7 @@ Along the lakeshore itself, weathered wooden piers and cargo slips reach out int
 
 ---
 
-## 7. Keeping Dunmow Distinct from Port Valen
+## 8. Keeping Dunmow Distinct from Port Valen
 
 | Aspect | Port Valen | Dunmow |
 |---|---|---|
@@ -380,13 +442,11 @@ Along the lakeshore itself, weathered wooden piers and cargo slips reach out int
 
 ---
 
-## 8. Next Decisions to Work Through
-
-Once the overall 4-district shape feels right, we can fill out the next layer together:
+## 9. Next Decisions to Work Through
 
 1. ~~Final District, Gate & Shop Names~~ — **Settled:** **Castle Hill**, **Larkridge**, **Loomgate**, **Kilnshore**; gates **Vale Gate** and **Kiln Gate**; plaza **Loom Square**; all 16 landmarks/businesses locked in and woven into Layer 1 prose.
 2. ~~Faith & Temple~~ — **Settled:** **Minster of the True Sun** (Canon Esther Bramley; Sun-Father high altar + Saint Althea side shrine) with the attached **Radiant Cloister** of the Order of Radiant Light (Prior Theron Selwyn) on Castle Hill.
 3. ~~Core Civic & Commercial Cast~~ — **Settled:** **Mayor Eamon Balfour** & **Magistrate Cordelia Fenner** (Dunmow Hall), **Factor Laurence Vernet** (background), and all 13 primary storekeepers with collision-checked names, appearances, backstories, and voices.
-4. **Magic & Arcane Shops:** Decide whether Dunmow needs a dedicated arcane/reagent shop (or if **Telford Books & Paper**, **Hargrave & Son** for spell focuses, and **Sabra's Still-Room** for potions cover it).
-5. **Local Factions & Quest Hooks:** Decide if Dunmow has a homegrown underworld/smuggler ring (or loose local crews around Niles Fisk and Azure Lake), guild rivalries, and 2–3 signature city quests.
-6. **Existing Callbacks & Castle Court:** Place Countess Avelina Gault's court presence plus canonical Dunmow residents (**Jessamy Lorimer**, **Felix Drury**, **Lady Harcourt**, etc.).
+4. ~~Magic & Arcane Shops~~ — **Settled:** Split cleanly across **Telford Books & Paper** (scrolls), **Hargrave & Son** (gems/focuses), **Sabra's Still-Room** (potions/alchemy), and **Minster of the True Sun** (healing rites) — no standalone retail magic shop.
+5. **Existing Callbacks & Castle Court:** Place Countess Avelina Gault's court presence plus canonical Dunmow residents (**Jessamy Lorimer**, **Felix Drury**, **Lady Harcourt**, etc.) when ready.
+6. *(Deferred for later)* Quest hooks and any local guild/underworld details.

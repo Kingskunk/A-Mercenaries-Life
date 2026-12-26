@@ -1,73 +1,23 @@
 #!/usr/bin/env node
 /*
- * lint_blank_landing.js — flags a *page_break whose destination lands
- * directly on a *choice with no prose printed above it, so the player sees
- * a genuinely blank screen (just the button options) right after a hard
- * page transition.
+ * Detect silent choice jumps and page breaks that land on a bare choice.
+ * Conditional text alone cannot guarantee that a page prints anything.
+ * This is a static check, so unresolved targets, delegated narration and
+ * complex control flow still need scripted playthroughs.
  *
- * This is a distinct bug class from what lint_thin_prose.js's SILENT
- * category models. A *choice option that prints nothing is usually fine
- * *if* it's still on the same scrolling page as whatever text came before
- * it (a header, a preceding option's own prose) -- the player never sees an
- * empty screen, just a menu appearing under content they already read.
- * *page_break is different: it forces a hard reload to a *fresh* page, so
- * if the destination's very first visible content is a bare *choice, the
- * player is looking at a screen with nothing on it but buttons. Found live
- * in alderford.txt: one of four "ask Maura a question" options had a stray
- * *page_break the other three didn't, landing on taphouse_bar_loop (a
- * header-less revisit hub, fine for the other three since they fall
- * straight through with no page break) -- an empty-looking screen after a
- * full conversation, unnoticed for a whole session because SILENT-option
- * checks don't look at what's above a *choice, only what's inside an
- * option's own body.
- *
- * Method: for each *page_break, look at the immediate lines that follow
- * (skipping blanks/*comments) for a *goto/*goto_scene — including inside a
- * simple following *if/*else split, since a page_break's destination is
- * sometimes conditional. For every target label found, follow it (across
- * scene files for *goto_scene) and scan forward from there: if the very
- * first thing with any real content is a bare *choice/*fake_choice with
- * zero prose printed first, that's a blank landing. A ${variable}-only line
- * along the way (this codebase's shared-narration-string pattern, e.g.
- * combat.txt's ${combat_flavor_weapon_hit}) can't be judged statically --
- * treated as "might not be blank," not flagged, same call
- * lint_thin_prose.js's DELEGATED category makes.
- *
- * This is a text-line heuristic, not a real parse -- it does NOT evaluate
- * *if/*else branch logic, just whether ANY line in the reachable span looks
- * like prose. That means a label with genuinely conditional prose (a
- * reactive greeting where only some branches print text) is correctly left
- * unflagged as long as at least one branch has real content, but it also
- * means a few classes of false positive are expected and this is a
- * candidate list for a human to read, not a verdict:
- *   - A label whose only "prose" is itself gated behind a condition this
- *     tool can't prove is ever false along this specific path.
- *   - A *goto target this tool couldn't resolve (typo, or a label defined
- *     in a scene bundled only via *scene_list machinery this tool doesn't
- *     replicate) is silently skipped, not flagged -- under-reporting is
- *     preferred over a confusing false alarm pointing at "line 0."
- *   - Multiple *page_break sites landing on the same blank label report as
- *     separate findings (each is its own real bug site to fix or waive).
- *
- * Usage:
- *   node tools/lint_blank_landing.js [path] [maxScan=50]
- *
- *   path     - optional single file or directory to lint (default:
- *              web/mygame/scenes/)
- *   maxScan  - lines to scan forward from a target label before giving up
- *              without flagging (default 50)
- *
- * Report-only: always exits 0.
+ * node tools/lint_blank_landing.js [path] [maxScan=50]  Full advisory report.
+ * node tools/lint_blank_landing.js --check [scene-root]  Compilation check.
  */
 
 const fs = require('fs');
 const path = require('path');
 const { collectSceneFiles, collectSceneRelativePaths } = require('./lib/collect_scene_files');
 
-const scenesRoot = path.resolve(__dirname, '..', 'web', 'mygame', 'scenes');
-let target = scenesRoot;
+const defaultRoot = path.resolve(__dirname, '..', 'web', 'mygame', 'scenes');
+let target = defaultRoot;
 let maxScan = 50;
 for (const arg of process.argv.slice(2)) {
+  if (arg === '--check') continue;
   const scanMatch = /^maxScan=(\d+)$/.exec(arg);
   if (scanMatch) {
     maxScan = parseInt(scanMatch[1], 10);
@@ -79,6 +29,9 @@ for (const arg of process.argv.slice(2)) {
 function isBlank(line) {
   return line.trim() === '';
 }
+
+const checking = process.argv.includes('--check');
+const scenesRoot = checking ? target : defaultRoot;
 
 const BRACKET_SPAN = /\[[^\[\]]*\]/g;
 const DELEGATED_LINE = /^\$\{[\w.]+\}$/;
@@ -403,12 +356,44 @@ function formatEntry(f) {
   return out;
 }
 
+// Keep the identity independent of source line shifts. Consume each occurrence
+// once, so another route into a known menu still fails the build.
+function landingKey(f) {
+  const option = enclosingOption(fileLines[f.file], f.line - 1);
+  return [f.file, f.path.label, f.kind, option && option.text, f.targetFile, f.targetLabel];
+}
+
+if (checking) {
+  if (!files.length) throw new Error('No scenes found under ' + scenesRoot);
+  const baselinePath = path.join(__dirname, 'blank_landing_baseline.json');
+  const known = scenesRoot === defaultRoot
+    ? JSON.parse(fs.readFileSync(baselinePath, 'utf8')).map(row => JSON.stringify(row))
+    : [];
+  const added = allBlank.filter(f => {
+    const index = known.indexOf(JSON.stringify(landingKey(f)));
+    if (index === -1) return true;
+    known.splice(index, 1);
+    return false;
+  });
+  if (added.length) {
+    console.error('Compile failed: ' + added.length + ' new blank landing(s). Print return prose or route to a label that displays the destination before its menu.');
+    for (const f of added) console.error(formatEntry(f));
+  }
+  if (known.length) {
+    console.error('Remove resolved entries from tools/blank_landing_baseline.json so regressions cannot pass:');
+    for (const key of known) console.error(key);
+  }
+  if (added.length || known.length) process.exit(1);
+  console.log('Blank landings: 0 new, ' + allBlank.length + ' tracked in tools/blank_landing_baseline.json. ' + allBannerOnly.length + ' banner-only (advisory).');
+  process.exit(0);
+}
+
 console.log(`Scanned ${files.length} file(s) for blank page-transition landings.\n`);
 
 if (allBlank.length === 0) {
   console.log('No blank landings found.');
 } else {
-  console.log(`${allBlank.length} BLANK landing(s) — the destination prints nothing at all (not even a bracket banner) before its *choice, so a hard page_break lands on a genuinely empty screen. Read each in context, this is a candidate list, not a verdict:\n`);
+  console.log(`${allBlank.length} BLANK landing(s) — the destination prints nothing at all (not even a bracket banner) before its *choice, so the player may see only buttons. Read each in context, this is a candidate list, not a verdict:\n`);
   for (const f of allBlank) console.log(formatEntry(f));
 }
 

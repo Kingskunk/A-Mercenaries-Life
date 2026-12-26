@@ -16,4 +16,6 @@
 ::"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
 ::either express or implied.
 @node compile
+@set "compile_result=%errorlevel%"
 @pause
+@exit /b %compile_result%

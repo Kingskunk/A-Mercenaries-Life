@@ -784,6 +784,24 @@
     },
 
     {
+      id: "dunmow", category: "places", title: "Dunmow",
+      sub: "House Gault's seat on Azure Lake",
+      tags: ["Dunmow", "Western Vale"],
+      aliases: ["Dunmow", "Loomgate", "Loom Square", "Vale Gate", "Weaver's Row", "Castle Hill", "Larkridge", "Kilnshore"],
+      link: ["Dunmow", "Loomgate"],
+      unlock: function (s) { return truthy(s.dm_loomgate_seen) || truthy(s.dm_castle_hill_seen) || truthy(s.dm_larkridge_seen) || truthy(s.dm_kilnshore_seen); },
+      body: function (s) {
+        var out = ["From the Vale Gate you can see the golden horse of [[house_gault|House Gault]] flying over Dunmow Castle."];
+        if (truthy(s.dm_loomgate_seen)) out.push("The road runs between the Three Chestnuts and Vale Gate Smithy into Loom Square. The well stands opposite the market hall. Weaver's Row runs north from the square, past the workshops where the city's linen is woven.");
+        if (truthy(s.dm_castle_hill_seen)) out.push("On Castle Hill the city's business is done at Dunmow Hall, across the square from the Gilded Scales Exchange. The sunburst above the Minster of the True Sun marks the way to the shrine of Saint Althea and the Radiant Cloister.");
+        if (truthy(s.dm_larkridge_seen)) out.push("The townhouses of Larkridge stand behind iron gates and high garden walls. The steps beyond the Plum & Boar lead down to the landing for Oatcroft.");
+        if (truthy(s.dm_kilnshore_seen)) out.push("The barges from Reedmere unload beside the pottery kilns in Kilnshore. Beyond the drying sheds, the lane follows the city wall to the Kiln Gate.");
+        return out;
+      },
+      see: ["house_gault"]
+    },
+
+    {
       id: "reedmere", category: "places", title: "Reedmere",
       sub: "A flax and clay village on Azure Lake",
       tags: ["Reedmere", "Western Vale"],

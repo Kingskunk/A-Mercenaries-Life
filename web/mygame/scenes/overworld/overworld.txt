@@ -568,6 +568,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene Langston/barolo/barolo ba_arrive
+    *if (ba_hall_seen)
+      # Village Head's Hall [10m]
+        *set ow_direct_entry "ba_hall"
+        *goto ow_direct_entry
     *if (ba_rs_seen)
       # Red Stave [10m]
         *set ow_direct_entry "ba_inn"
@@ -582,6 +586,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene Langston/broadmead/broadmead bm_arrive
+    *if (bm_hall_seen)
+      # Village Head's Hall [10m]
+        *set ow_direct_entry "bm_hall"
+        *goto ow_direct_entry
     *if (bm_ch_seen)
       # Crooked Halter [10m]
         *set ow_direct_entry "bm_inn"
@@ -596,6 +604,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene Langston/fallowmere/fallowmere fm_arrive
+    *if (fm_hall_seen)
+      # Village Head's Hall [10m]
+        *set ow_direct_entry "fm_hall"
+        *goto ow_direct_entry
     *if (fm_gg_seen)
       # Grey Gander [10m]
         *set ow_direct_entry "fm_inn"
@@ -610,6 +622,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene hartwell/oxworth/oxworth rn2_arrive
+    *if (ox_hall_seen)
+      # Village Head's Hall [10m]
+        *set ow_direct_entry "ox_hall"
+        *goto ow_direct_entry
     *if (ox_yh_seen)
       # The Yoke & Horn [10m]
         *set ow_direct_entry "ox_inn"
@@ -624,6 +640,14 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene hartwell/palmcote/palmcote pc_arrive
+    *if (pc_hall_seen)
+      # Gathering Hall [10m]
+        *set ow_direct_entry "pc_hall"
+        *goto ow_direct_entry
+    *if (pc_gb_seen)
+      # The Green Branch [10m]
+        *set ow_direct_entry "pc_inn"
+        *goto ow_direct_entry
     *if (pc_seen)
       # Market [10m]
         *set ow_direct_entry "pc_market"
@@ -634,6 +658,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene hartwell/millstow/millstow ml_arrive
+    *if (ml_hall_seen)
+      # Gathering Hall [10m]
+        *set ow_direct_entry "ml_hall"
+        *goto ow_direct_entry
     *if (ml_ts_seen)
       # The Turning Sail [10m]
         *set ow_direct_entry "ml_inn"
@@ -648,6 +676,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene harwick/esthorpe/esthorpe eth_arrive
+    *if (eth_hall_seen)
+      # Gathering Hall [10m]
+        *set ow_direct_entry "es_hall"
+        *goto ow_direct_entry
     *if (eth_bb_seen)
       # The Bent Bow [10m]
         *set ow_direct_entry "es_inn"
@@ -662,6 +694,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene harwick/addercombe/addercombe adc_arrive
+    *if (adc_hall_seen)
+      # Reeve's Hall [10m]
+        *set ow_direct_entry "ad_hall"
+        *goto ow_direct_entry
     *if (adc_os_seen)
       # The Old Stirrup [10m]
         *set ow_direct_entry "ad_inn"
@@ -676,6 +712,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene harwick/caldby/caldby cb_arrive
+    *if (cb_hall_seen)
+      # Gathering Hall [10m]
+        *set ow_direct_entry "cb_hall"
+        *goto ow_direct_entry
     *if (cb_bw_seen)
       # The Bellwether [10m]
         *set ow_direct_entry "cb_inn"
@@ -690,9 +730,39 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene dunmow/oatcroft/oatcroft oc_arrive
+    *if (met_marta)
+      # Village Head's Hall [10m]
+        *set ow_direct_entry "oc_hall"
+        *goto ow_direct_entry
+    *if (oc_bh_seen)
+      # The Blue Heron [10m]
+        *set ow_direct_entry "oc_inn"
+        *goto ow_direct_entry
     *if (oc_seen)
       # Market [10m]
         *set ow_direct_entry "oc_market"
+        *goto ow_direct_entry
+  *comment Both roads into Dunmow enter Loomgate by the Vale Gate.
+  *if ((ow_entry_pos = "dm") and (not(bty_tow_hold)))
+    # Enter Dunmow.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene dunmow/loomgate dm_arrive
+    *if (dm_loomgate_seen)
+      # Loomgate [5m]
+        *set ow_direct_entry "dm_loomgate"
+        *goto ow_direct_entry
+    *if (dm_castle_hill_seen)
+      # Castle Hill [15m]
+        *set ow_direct_entry "dm_castle_hill"
+        *goto ow_direct_entry
+    *if (dm_larkridge_seen)
+      # Larkridge [15m]
+        *set ow_direct_entry "dm_larkridge"
+        *goto ow_direct_entry
+    *if (dm_kilnshore_seen)
+      # Kilnshore [15m]
+        *set ow_direct_entry "dm_kilnshore"
         *goto ow_direct_entry
   *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
   *if (ow_entry_pos = "rm")
@@ -725,6 +795,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene harwick/harwick/harwick hk_arrive
+    *if (hk_hall_seen)
+      # Harwick Hall [10m]
+        *set ow_direct_entry "hk_hall"
+        *goto ow_direct_entry
     *if (hk_gr_seen)
       # The Grey Ram [10m]
         *set ow_direct_entry "hk_inn"
@@ -746,6 +820,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene hartwell/hartwell/hartwell ht_arrive
+    *if (ht_hall_seen)
+      # Hartwell Hall [10m]
+        *set ow_direct_entry "ht_hall"
+        *goto ow_direct_entry
     *if (ht_gp_seen)
       # The Golden Press [10m]
         *set ow_direct_entry "ht_inn"
@@ -778,6 +856,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene Langston/langston lg_arrive
+    *if (lg_hall_seen)
+      # Langston Hall [10m]
+        *set ow_direct_entry "lg_hall"
+        *goto ow_direct_entry
     *if (langston_seen)
       # Cord & Kettle [10m]
         *set ow_direct_entry "lg_store"
@@ -796,6 +878,11 @@ ${ow_here_text}
 *set ow_on false
 *set climate_shift 0
 *set shop_open ""
+*if (ow_direct_entry = "dm_loomgate")
+  *set ow_direct_entry ""
+  *goto_scene dunmow/loomgate dm_direct_loomgate
+*if (((ow_direct_entry = "dm_castle_hill") or (ow_direct_entry = "dm_larkridge")) or (ow_direct_entry = "dm_kilnshore"))
+  *goto_scene dunmow/loomgate dm_direct_ward
 *if (ow_direct_entry = "pv_civic")
   *set ow_direct_entry ""
   *set current_district "compound"
@@ -1255,6 +1342,125 @@ ${ow_here_text}
   *if (lg_ok_market)
     *goto_scene Langston/market lg_market
   *goto_scene Langston/market lg_market_closed
+*comment The halls (2026-12-25): each hall's own label charges its 5 minutes, checks its hours and prints its closed page, so a shut hall leaves the player in the street.
+*if (ow_direct_entry = "lg_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_lg_hall"
+  *gosub_scene Langston/langston lg_walk_time
+  *set current_district "langston"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene Langston/langston_hall lg_hall
+*if (ow_direct_entry = "ba_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ba_hall"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  *set current_district "barolo"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene Langston/barolo/village_heads_hall ba_hall
+*if (ow_direct_entry = "bm_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_bm_hall"
+  *gosub_scene Langston/broadmead/broadmead bm_walk_time
+  *set current_district "broadmead"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene Langston/broadmead/village_heads_hall bm_hall
+*if (ow_direct_entry = "fm_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_fm_hall"
+  *gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+  *set current_district "fallowmere"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene Langston/fallowmere/village_heads_hall fm_hall
+*if (ow_direct_entry = "ox_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ox_hall"
+  *gosub_scene hartwell/oxworth/oxworth ox_walk_time
+  *set current_district "oxworth"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene hartwell/oxworth/village_heads_hall ox_hall
+*if (ow_direct_entry = "pc_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_pc_hall"
+  *gosub_scene hartwell/palmcote/palmcote pc_walk_time
+  *set current_district "palmcote"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene hartwell/palmcote/palmcote_gathering_hall pc_gh
+*if (ow_direct_entry = "pc_inn")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_pc_inn"
+  *gosub_scene hartwell/palmcote/palmcote pc_walk_time
+  *set current_district "palmcote"
+  *goto_scene hartwell/palmcote/green_branch pc_gb
+*if (ow_direct_entry = "ml_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ml_hall"
+  *gosub_scene hartwell/millstow/millstow ml_walk_time
+  *set current_district "millstow"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene hartwell/millstow/millstow_gathering_hall ml_gh
+*if (ow_direct_entry = "es_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_es_hall"
+  *gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+  *set current_district "esthorpe"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh
+*if (ow_direct_entry = "ad_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ad_hall"
+  *gosub_scene harwick/addercombe/addercombe adc_walk_time
+  *set current_district "addercombe"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene harwick/addercombe/reeves_hall adc_rh
+*if (ow_direct_entry = "cb_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_cb_hall"
+  *gosub_scene harwick/caldby/caldby cb_walk_time
+  *set current_district "caldby"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene harwick/caldby/caldby_gathering_hall cb_gh
+*if (ow_direct_entry = "oc_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_oc_hall"
+  *gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+  *set current_district "oatcroft"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene dunmow/oatcroft/oatcroft_hall oc_hl
+*if (ow_direct_entry = "oc_inn")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_oc_inn"
+  *gosub_scene dunmow/oatcroft/oatcroft oc_walk_time
+  *set current_district "oatcroft"
+  *goto_scene dunmow/oatcroft/blue_heron oc_bh
+*if (ow_direct_entry = "hk_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_hk_hall"
+  *gosub_scene harwick/harwick/harwick hk_walk_time
+  *set current_district "harwick"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene harwick/harwick/harwick_hall hk_hall
+*if (ow_direct_entry = "ht_hall")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ht_hall"
+  *gosub_scene hartwell/hartwell/hartwell ht_walk_time
+  *set current_district "hartwell"
+  *gosub_scene calendar update_hub_condition
+  *goto_scene hartwell/hartwell/hartwell_hall ht_hall
 *comment Defensive fallback for an unknown command key: leave it blank and return to the map.
 *set ow_direct_entry ""
 *goto ow_here

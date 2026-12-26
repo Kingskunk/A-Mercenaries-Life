@@ -1,0 +1,106 @@
+*label larkridge
+*set current_district "larkridge"
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+[b]◈ DUNMOW · LARKRIDGE[/b]
+*line_break
+*comment Place
+*if (not(dm_larkridge_seen))
+  The houses on Larkridge stand a storey taller than most in the lower town. Between them you catch glimpses of walled gardens, fruit trees trained flat against the stone and carriage houses with doors wide enough for a team of four.
+
+  On the upper street a great brass ring hangs above the barred windows of Hargrave & Son. A painted pair of shears marks Velvet Cuff Tailors next door. Across the cobbles, a boar stands over a branch of purple plums on the sign of a supper house. The smell of beeswax and spiced wine lingers about its carved oak door.
+
+  At the end of the street the ground falls away so sharply that the stone balustrade seems to end in Azure Lake. Beyond it, steps cut back and forth down the bank to a gated landing.
+  *set dm_larkridge_seen true
+*else
+  You're on the upper street of Larkridge, opposite the Plum & Boar.
+
+*comment Sky and cobbles
+*if (weather = "Blizzard")
+  Snow pours through the gaps in the garden walls. The steps down to the lake have disappeared under a single white slope.
+*elseif (weather = "Storm")
+  A gust up the steps drives rain into your face. Beyond the balustrade the surface of the lake is white with breaking waves.
+*elseif (weather = "Rain")
+  Rain drips from the clipped hedges. The air smells of turned earth and wet leaves.
+*elseif (weather = "Fog")
+  A bank of fog has climbed the steps from the lake. The far end of the street fades out a house at a time.
+*elseif (weather = "Snow")
+  Snow outlines the iron scrollwork of the garden gates and settles in the crooks of the fruit trees.
+*elseif (weather = "Sleet")
+  Sleet hisses through the hedges. A skin of ice covers the stone handrail.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The brass lamps of the Plum & Boar throw a warm light across the street. A single bright point shines back from the goldsmith's ring.
+*elseif (time_period = "Dusk")
+  Across the lake the hills have gone dark against a thin band of light.
+*elseif (weather = "Clear")
+  The lake flashes between the garden walls whenever the branches part.
+*else
+  A flat grey light falls through the clouds. The lake and the sky are much the same colour.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Water seeps through the foot of a garden wall and pools beside the kerb.
+  *elseif (ground_state = "wet")
+    The cobbles under the trees still shine from the last shower.
+
+*comment Street
+*if (street_life = "empty")
+  The only movement on the street is a painted sign swinging on its hooks. Someone has tied the iron gates shut with a length of carriage rein.
+*elseif (time_period = "Pre-Dawn")
+  Behind a courtyard wall a groom whistles softly to a horse. A bucket scrapes across the stable floor.
+*elseif (time_period = "Night")
+  A watchman tries each garden gate in turn. He knows which one needs a lift before the latch will catch.
+*elseif (time_period = "Dusk")
+  A coach draws up at the supper house. A footman sets a wooden step below the door and offers an arm to the first guest.
+*elseif (day_of_week = "Hallowday")
+  Two girls in matching blue coats race each other up the steps. At the top they take their mother's hands and walk sedately past the houses.
+*elseif (street_life = "thin")
+  A maid cuts across the street with a parcel under her cloak. A door opens just far enough to let her through.
+*elseif (time_period = "Morning")
+  A gardener clips the hedge around a stone gatepost. Every few cuts he stands back in the road and sights along the top.
+*elseif (time_period = "Midday")
+  A porter climbs the last few steps with a travelling chest on his back. A small dog announces his arrival from behind an iron gate.
+*else
+  A tailor's boy carries a coat across the street on a wooden form. Its empty sleeves brush his knees as he walks.
+
+*label dm_lr_menu
+*temp dm_lr_closed ""
+*if (street_life = "empty")
+  *set dm_lr_closed " (shut against the weather)"
+*elseif (day_of_week = "Hallowday")
+  *set dm_lr_closed " (shut for Hallowday)"
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set dm_lr_closed " (shut until morning)"
+*set wait_ok_page page_id
+*choice
+  # [b]Hargrave & Son, Goldsmiths[/b]${dm_lr_closed}.
+    *if (dm_lr_closed = "")
+      In the window a row of signet rings sits beside a strip of red wax. Each seal has been pressed into the wax below its ring.
+    *else
+      The door is locked and the keyhole covered by a little brass plate in the shape of a shield.
+    *goto dm_lr_menu
+  # [b]Velvet Cuff Tailors[/b]${dm_lr_closed}.
+    *if (dm_lr_closed = "")
+      A half-finished coat hangs just inside the window. One cuff is turned back to show a lining of green silk.
+    *else
+      A latch holds the door fast. A few short lengths of blue thread cling to the rough stone of the sill.
+    *goto dm_lr_menu
+  # [b]The Plum & Boar[/b] beneath the painted sign.
+    *if (time_period = "Pre-Dawn")
+      The front door is locked. Through the yard gate you can smell woodsmoke from the kitchen range.
+    *elseif ((time_period = "Dusk") or (time_period = "Night"))
+      Through a gap in the curtains you can see a long table laid for supper. A servant carves a joint of pork at the head of the table.
+    *else
+      A folded bill of fare sits in a brass frame by the door. The house serves roast pork with a sauce of sour plums.
+    *goto dm_lr_menu
+  # [b]The lake steps[/b] overlooking the Oatcroft landing.
+    *if ((street_life = "empty") or (weather = "Fog"))
+      You stop at the balustrade. From somewhere below comes the knock of a boat against a timber post.
+    *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+      A lamp marks the foot of the steps. Its reflection breaks into little yellow streaks between the moored boats.
+    *else
+      Below the last turn of the steps, a gate divides the private berths from the ferry landing. A board on the public side bears the name Oatcroft.
+    *goto dm_lr_menu
+  # [Travel: Head to another district]
+    *goto_scene dunmow/loomgate dm_travel
+  # Leave Dunmow through the Vale Gate.
+    *goto_scene dunmow/loomgate dm_leave

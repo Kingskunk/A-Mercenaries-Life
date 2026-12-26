@@ -1,0 +1,97 @@
+*label kilnshore
+*set current_district "kilnshore"
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+[b]◈ DUNMOW · KILNSHORE[/b]
+*line_break
+*comment Place
+*if (not(dm_kilnshore_seen))
+  The last of the cobbles runs out at the foot of Weaver's Row. A gravel track follows the lake between the barge slips and a row of timber tenements built up against the city wall. Lines for drying clothes stretch from window to window all the way to the Kiln Gate.
+
+  Round brick kilns rise above the roofs of the drying sheds, black with soot around the mouths. The racks beneath the eaves are stacked with clay jugs and curved roof tiles. Farther along the shore, the sour smell of flax soaking in the retting troughs cuts through the charcoal smoke.
+
+  A brass kettle sits behind the bars of the pawnshop window opposite the jetty. Two turns down the lane beside it, a cherry tree leans over a high plank fence.
+  *set dm_kilnshore_seen true
+*else
+  You're back on the gravel track between the kilns and the barge slips.
+
+*comment Sky and ground
+*if (weather = "Blizzard")
+  Snow blows in off the lake so thickly that the jetty vanishes a few feet from the bank. A dark patch of bare ground rings each hot kiln.
+*elseif (weather = "Storm")
+  Waves slap the undersides of the landing boards. Each one sends a spurt of water up through the cracks.
+*elseif (weather = "Rain")
+  Rain dimples the water between the boats. Thin streams of red clay run out from under the drying racks.
+*elseif (weather = "Fog")
+  The lake has disappeared into a bank of fog. The ends of the mooring lines seem to hang in midair.
+*elseif (weather = "Snow")
+  Snow gathers in the folds of the hanging nets. Near the kiln mouths the flakes melt before they touch the brick.
+*elseif (weather = "Sleet")
+  Sleet rattles in the bottoms of the skiffs. The boards of the jetty shine with ice.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A lantern burns low on the jetty. Above the shed roofs the smoke from one kiln glows red at the edges.
+*elseif (time_period = "Dusk")
+  The light goes out of the lane under the wall. Out on the lake the water still shines like beaten tin.
+*elseif (weather = "Clear")
+  Heat rising from the kiln mouths makes the battlements beyond them waver in the sunlight.
+*else
+  Smoke spreads low under the clouds, trailing out across the lake.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Each step presses water up through the gravel. The clay underneath sticks to your soles.
+  *elseif (ground_state = "wet")
+    The track is still soft where the water drained off the shed roofs.
+
+*comment Street
+*if (street_life = "empty")
+  The slips are deserted. A loose oar rolls from side to side in the bottom of a boat.
+*elseif (time_period = "Pre-Dawn")
+  A fisherman sorts hooks by the light of the landing lamp. He holds one up close to his eye, then drops it into a cup at his feet.
+*elseif (time_period = "Night")
+  Two watchmen pick their way between the sheds. A kiln tender puts down his shovel long enough to exchange a few words with them.
+*elseif (day_of_week = "Hallowday")
+  Only the fire tenders are at work in the yards. On the bank a family takes turns skimming broken bits of tile across the water.
+*elseif (street_life = "thin")
+  A barge hand ducks under the shed roof. He rubs his palms over the warm brick of the nearest kiln.
+*elseif (time_period = "Morning")
+  A boatman hands up a string of perch. The woman on the jetty counts them twice before she unties her purse.
+*elseif (time_period = "Midday")
+  Men with clay up to their elbows pass heavy grey lumps from a barge to a waiting cart. A boy on the bank cuts a tally in a stick.
+*else
+  A potter taps each jug with a wooden peg before he packs it in straw. One gives a dull clunk and he sets it aside.
+
+*label dm_ks_menu
+*temp dm_ks_closed ""
+*if (street_life = "empty")
+  *set dm_ks_closed " (shut against the weather)"
+*elseif (day_of_week = "Hallowday")
+  *set dm_ks_closed " (shut for Hallowday)"
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set dm_ks_closed " (shut until morning)"
+*set wait_ok_page page_id
+*choice
+  # [b]The kilnyards[/b] beside the drying sheds.
+    Close to the brickwork, you can feel the heat on your cheeks. The fire holes at the base are just wide enough to take the blade of a charcoal shovel.
+    *goto dm_ks_menu
+  # [b]The barge slips and fishing jetty[/b].
+    *if ((street_life = "empty") or (weather = "Sleet"))
+      You keep to the bank. The mooring ropes creak in the rings below you as the boats rise and fall.
+    *else
+      The flat bottoms of the clay barges let them come right up to the bank. Even here a deep groove runs down each post where the mooring ropes rub.
+    *goto dm_ks_menu
+  # [b]The flax yards[/b] beyond the kilns.
+    Long poles pinned under stones hold bundles of flax beneath the water. A few steps downwind of the troughs the smell catches in the back of your throat.
+    *goto dm_ks_menu
+  # [b]Bent Penny Pawn[/b]${dm_ks_closed}.
+    *if (dm_ks_closed = "")
+      A row of brass hooks holds a mason's tools, a pair of good shears and a dented helmet. Each has a scrap of paper tied to it with string.
+    *else
+      The door is fastened from within. The kettle in the window has a neat patch of copper over a split in its side.
+    *goto dm_ks_menu
+  # [b]The house by the cherry tree[/b] in the lane along the wall.
+    Two red glass lanterns hang above the unmarked front door. Inside the fence a narrow path skirts the woodpile and disappears round the side of the house.
+    *goto dm_ks_menu
+  # [Travel: Head to another district]
+    *goto_scene dunmow/loomgate dm_travel
+  # Leave Dunmow through the Kiln Gate.
+    *goto_scene dunmow/loomgate dm_leave
