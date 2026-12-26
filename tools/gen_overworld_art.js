@@ -53,7 +53,7 @@ const OUT = path.join(GAME, "overworld-art.js");
 const UNIT = 130;
 // The kinds a feature may be, as typed into Inkscape's Title box. Each one has a colour and a line style in overworldmap.css (.ow-f-<kind>); a kind that is not here would
 // draw in the neutral fallback and look merely wrong, with nothing said, so an unknown one is named out loud instead. Adding a kind means a rule in that file and a word here.
-const KINDS = ["forest", "range", "hills", "marsh", "water", "coast", "river", "border", "area"];   // SVG units per map unit; overworldmap.js SCALE and the panel's rescale read the "unit" written below
+const KINDS = ["forest", "range", "hills", "grass", "marsh", "swamp", "downs", "farmland", "moor", "rocks", "water", "coast", "river", "border", "area"];   // SVG units per map unit; overworldmap.js SCALE and the panel's rescale read the "unit" written below
 
 const checkOnly = process.argv.includes("--check");
 const doGuide = process.argv.includes("--guide");

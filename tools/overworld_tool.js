@@ -22,7 +22,7 @@
  * NAMES written across the map are saved in web/mygame/overworld-art/names.json, one to a line; tools/overworld_name_draw.js has the format and the shape of a curved one.
  * They are not baked into the picture: the generator passes them on and the game writes them as text.
  *
- * STAMPS live in overworld-stamps/<group>/<name>.svg (trees, hills, mountains, water, or any new folder). Drop a file there, or use the page's Add button. The page's
+ * STAMPS live in overworld-stamps/<group>/<name>.svg (trees, forest, grass, marsh, swamp, moor, downs, farmland, rocks, hills, mountains, water, or any new folder). Drop a file there, or use the page's Add button. The page's
  * button writes only into that folder, and it never replaces a file that is already there.
  */
 "use strict";

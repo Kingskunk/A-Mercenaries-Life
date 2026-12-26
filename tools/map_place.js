@@ -165,7 +165,7 @@ fs.readdirSync(ART_DIR).filter((f) => f.endsWith(".svg") && f.charAt(0) !== "_")
   if (fs.existsSync(at("water.json"))) WD.read(fs.readFileSync(at("water.json"), "utf8")).forEach((s) => WD.parts(s).forEach((q) => shapes.push({ key: "drawn-" + s.k, name: "drawn " + s.k, kind: q.kind, d: WD.path(s), t: "", ridge: false, isle: s.k === "coast" && s.c, bottom: WD.bounds(s)[3] })));
   if (fs.existsSync(at("stamps.json"))) JSON.parse(fs.readFileSync(at("stamps.json"), "utf8")).stamps.forEach((t) => stamps.push({ s: t[0], x: t[1], y: t[2], h: t[3], f: !!t[4], r: t[5] || 0, q: t[6] }));
   // one shape for each kind of stamp, with no path: HIT_JS measures the ink itself
-  if (stamps.length) [["range", "mountains"], ["hills", "hills"], ["forest", "trees"]].forEach(([kind, name]) => shapes.push({ key: "stamped", name: "stamped " + name, kind, d: "", t: "", ridge: false, stamped: true }));
+  if (stamps.length) [["range", "mountains"], ["hills", "hills"], ["forest", "trees"], ["marsh", "marsh"], ["swamp", "swamp"], ["moor", "moor"], ["downs", "downs"], ["farmland", "farmland"], ["rocks", "rocks"]].forEach(([kind, name]) => shapes.push({ key: "stamped", name: "stamped " + name, kind, d: "", t: "", ridge: false, stamped: true }));
 }
 
 // ---------------------------------------------------------------- the sheet
@@ -295,7 +295,7 @@ const HIT_JS = function (shapes, pins, UNIT, RINGS, seaBottom) {
     if (window.STAMPS) {
       const ink = window.StampDraw.ink(window.STAMPS, window.SPRITES, cx, cy, RINGS[RINGS.length - 1] * UNIT);
       // stamped trees stand apart, so a spot between them is in the wood, and one a little further off at its edge
-      shapes.forEach((s, i) => { const d = s.stamped && ink[s.kind]; if (d !== undefined && s.stamped) dist.push([i, s.kind === "forest" ? (d <= 0.2 * UNIT ? 0 : 0.12) : RINGS.find((r) => d <= r * UNIT + 0.5)]); });
+      shapes.forEach((s, i) => { const d = s.stamped && ink[s.kind]; if (d !== undefined && s.stamped) dist.push([i, s.kind !== "range" && s.kind !== "hills" ? (d <= 0.2 * UNIT ? 0 : 0.12) : RINGS.find((r) => d <= r * UNIT + 0.5)]); });
     }
     let crossings = 0, was = false;
     const coast = els.filter((e, i) => shapes[i].key === "the-greymarshes" || shapes[i].key === "drawn-coast" && !shapes[i].isle);
@@ -308,6 +308,7 @@ const HIT_JS = function (shapes, pins, UNIT, RINGS, seaBottom) {
   });
 };
 
+const GROUND = { marsh: "in the marsh", swamp: "in the swamp", moor: "on the moor", downs: "on the downs", farmland: "in farmland", rocks: "on rocky ground" };
 // What a shape at a given distance means for a pin: [verdict, words], or null to say nothing.
 function reading(kind, d, cave) {
   if (kind === "water") return d === 0 ? ["BLOCKED", "in the water"] : d <= 0.12 ? ["CHECK", "at the water's edge"] : null;
@@ -315,6 +316,7 @@ function reading(kind, d, cave) {
   if (kind === "coast") return d <= 0.06 ? ["CHECK", "on the coastline"] : d <= 0.2 ? ["OK", "by the coast"] : null;
   if (kind === "river") return d <= 0.06 ? ["CHECK", "on the river"] : d <= 0.2 ? ["OK", "by the river"] : null;
   if (kind === "forest") return d === 0 ? ["OK", "in the forest"] : d <= 0.12 ? ["OK", "at the forest edge"] : null;
+  if (GROUND[kind]) return d === 0 ? ["OK", GROUND[kind]] : d <= 0.12 ? ["OK", "at the edge of the " + kind] : null;
   if (kind === "hills") return d <= 0.12 ? ["OK", "among the hills"] : null;
   return d === 0 ? ["OK", "inside " + kind] : null;
 }
