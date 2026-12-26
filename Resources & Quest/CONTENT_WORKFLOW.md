@@ -114,7 +114,7 @@ A place can pass every check and still be missing one of these, because no tool 
 | Sidebar travel | `tools/gen_city_settlements.js`: add the file to the settlement's `files` list. If the place holds the notice board or is the inn, give it a service route with its `seen` flag. | Always in a town or village |
 | Backdrop picture | `SCENE_PLACES` in `web/mygame/scenery.js`: the scene path and a picture key | Always |
 | Sound | `ALIAS` in `web/mygame/ambience.js` | When the place should sound like another kind of place |
-| Named people | `RESERVED` in `web/mygame/names-data.js`: first and last name of each | When someone is named |
+| Named people | `RESERVED` in `web/mygame/names-data.js`: first and last name of each. `node tools/check_reserved_names.js --fix` adds every Lorebook person's name for you | When someone is named |
 | Lorebook | No entry of its own: a gated paragraph in its town's or village's entry (in a city, its district's entry), unlocked by the place's first-visit flag. See "Which lorebook entries to make" below. | Always |
 | Roleplay knowledge | If its keeper or its business is common talk in the settlement, an entry in the settlement's local pool `web/mygame/rp-knowledge/<settlement id>.js` (see `ROLEPLAY_SYSTEM.md` section 5). |
 | Notice board | The board's tile entry in `COURIER_TILES` in `web/mygame/contracts-data.js` | When the place holds the settlement's board |
