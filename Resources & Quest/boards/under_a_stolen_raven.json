@@ -1,0 +1,1177 @@
+{
+  "title": "Under a Stolen Raven · Whitefold and the Splitjaw Ravines",
+  "cards": [
+    {
+      "id": "trigger",
+      "x": 710,
+      "y": 70,
+      "w": 400,
+      "title": "01   Trigger · three quests after the debrief",
+      "status": "planned",
+      "full": true,
+      "text": "On a walk between Port Valen districts, by day (not Night or Pre-Dawn), once `vane_debrief_done` is true and `quests_finished` is at least `vane_debrief_quests` + 3. Same hook as the debrief, at the top of `pv_re_roll` in port_valen_random_encounters.txt. No roll, no random encounter on that walk.\n- The debrief stores `vane_debrief_quests` when it ends: one new line there.\n- The count rebuilds itself as quests are added. Nothing to keep up.\n- Level 3 and up is a recommendation, not a gate.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_escort"
+        },
+        {
+          "type": "flag",
+          "name": "vane_debrief_done",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "vane_debrief_quests"
+        }
+      ]
+    },
+    {
+      "id": "escort",
+      "x": 710,
+      "y": 459,
+      "w": 400,
+      "title": "02   Four soldiers, a woman with a split lip",
+      "status": "planned",
+      "full": true,
+      "text": "The broad woman with the scarred lip and her three come up the street at a walk, as in the debrief. This time she gives her name: **Ros Hay**, corporal. “Captain wants you. It’s the larger work.” 20 minutes to the compound.\n- Sets `met_ros_hay`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_escort"
+        },
+        {
+          "type": "flag",
+          "name": "met_ros_hay",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "x": 710,
+      "y": 753,
+      "w": 400,
+      "title": "03   The contract office · Vane lays it out",
+      "status": "planned",
+      "full": true,
+      "text": "The wagon master’s report and a muster roll on the desk. Vane says what happened: a file of twelve guarding a Scales wagon train, their sergeant **Dunstan Penrose** turned on it at Limestone Cut, two drivers dead, the strongbox and the horses gone, up into the Splitjaw Ravines through Whitefold. They still wear the raven. Vane describes Penrose from the roll: a big man, shaved head, grey beard, an old burn on his left forearm.\n- His sources: the wagon master, and Ros’s squad, who found the burned wagon.\n- He wants Penrose brought to the compound, the rest to surrender to Ros or die, the strongbox back. **6 gold crowns.**\n- Ros and three soldiers will wait at the White Ram in Whitefold.\n- One line from the player’s old squad leader (`squad`) if they pass in the yard.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_office"
+        },
+        {
+          "type": "flag",
+          "name": "sr_stage",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "reply",
+      "x": 1260,
+      "y": 753,
+      "w": 400,
+      "title": "Callback · “What’s the larger work?”",
+      "status": "planned",
+      "full": true,
+      "text": "If `vane_debrief_reply` is \"larger_work\": “You asked me what the larger work was. This is it.” One line at the top of the office page, no choice.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_office"
+        },
+        {
+          "type": "flag",
+          "name": "vane_debrief_reply",
+          "value": "larger_work"
+        }
+      ]
+    },
+    {
+      "id": "decline",
+      "x": 160,
+      "y": 753,
+      "w": 400,
+      "title": "Decline · the quest never starts",
+      "status": "planned",
+      "full": true,
+      "text": "One button: turn it down. Vane: “Then I’ll send someone who wants it.” `sr_stage` set to 9 (declined), the quest log never shows it, and the deserters are dealt with off the page. No ending of its own.",
+      "color": "#c8c0b0",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_declined"
+        },
+        {
+          "type": "flag",
+          "name": "sr_stage",
+          "value": "9"
+        }
+      ]
+    },
+    {
+      "id": "cut_line",
+      "x": 160,
+      "y": 1345,
+      "w": 400,
+      "title": "Map line · Limestone Cut (`lc`)",
+      "status": "planned",
+      "full": true,
+      "text": "While `sr_stage` is 1 to 3, the Cut’s tile shows one extra line: a burned wagon pushed into the ditch and two fresh graves under stones. Nothing to do there. The player may not pass this way at all (Whitefold can be reached through Redvein), so nothing later uses it.",
+      "color": "#c8c0b0",
+      "links": [
+        {
+          "type": "flag",
+          "name": "sr_stage",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "ram",
+      "x": 710,
+      "y": 1345,
+      "w": 400,
+      "title": "04   The White Ram · Ros and three soldiers",
+      "status": "planned",
+      "full": true,
+      "text": "A button on Whitefold’s White Ram page while `sr_stage` is 1. Ros and three soldiers out of raven colors at a corner table. She says the shepherds told her the deserters come down for sheep at dusk, and that the camp up the ravines is the palisade the player’s own file burned on the march out.\n- Sets `sr_stage` 2.\n- From here the quest is a contained loop until it ends.\n- **Incoming routes:** any hour, any road. Before Dusk: “We wait for them,” and time passes to Dusk. At Dusk: it starts now. After Dusk: Ros says tomorrow, and time passes to the next Dusk.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_ram"
+        },
+        {
+          "type": "flag",
+          "name": "sr_stage",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "prep",
+      "x": 1260,
+      "y": 1345,
+      "w": 400,
+      "title": "Optional prep · before dusk",
+      "status": "planned",
+      "full": true,
+      "text": "Any or none, an edge each, no penalty for skipping:\n- **Lamp oil or lime** from the kilns or the stone yard (a few coppers): makes the fire approach at the palisade possible without a spell. `sr_prep_fire`.\n- **Rope** from the player’s pack, or bought: advantage on the night climb. `sr_prep_rope`.\nThe player’s own oil or rope counts.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_prep"
+        },
+        {
+          "type": "flag",
+          "name": "sr_prep_fire",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "sr_prep_rope",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "pasture",
+      "x": 710,
+      "y": 1772,
+      "w": 400,
+      "title": "05   The outer pasture · three in raven colors",
+      "status": "planned",
+      "full": true,
+      "text": "Dusk. Three soldiers in raven colors come over the fold wall for sheep: a thickset man with a shield, a lanky one with a spear, and a red-haired boy with a crossbow he can’t hold steady. **Choose how to meet them.**\n- **Incoming routes:** from the White Ram only. Light: Dusk; on a Storm, the same in rain (no change to the fight).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_pasture"
+        }
+      ]
+    },
+    {
+      "id": "p_ambush",
+      "x": 160,
+      "y": 2104,
+      "w": 400,
+      "title": "05A   Lie in the folds · DEX Stealth DC 12",
+      "status": "planned",
+      "full": true,
+      "text": "Success: the fight opens with the player’s side acting first and the three off guard. Failure: they see movement and spread out; a normal start.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_pasture_ambush"
+        }
+      ]
+    },
+    {
+      "id": "p_order",
+      "x": 710,
+      "y": 2104,
+      "w": 400,
+      "title": "05B   Order them to drop it · CHA Intimidation DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "The player stands up in the open and gives the order a Carrion sergeant would. Success: the spearman and the boy start the fight Frightened. Failure: the shield man laughs; a normal start.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_pasture_order"
+        }
+      ]
+    },
+    {
+      "id": "p_straight",
+      "x": 1260,
+      "y": 2104,
+      "w": 400,
+      "title": "05C   Go straight at them",
+      "status": "planned",
+      "full": true,
+      "text": "No roll. A normal start, the three at Close range.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_pasture_fight"
+        }
+      ]
+    },
+    {
+      "id": "fight1",
+      "x": 710,
+      "y": 2360,
+      "w": 400,
+      "title": "Fight 1 · the pasture",
+      "status": "planned",
+      "full": true,
+      "text": "Enemies: `swordsman` (the shield man, hard core), `spearman` (waverer), `archer` (the boy, waverer; `combat_nonlethal_slot` on him so he yields). Allies: Ros and three soldiers (`guard`, `guard`, `archer`, `guard`). `combat_no_flee`.\n- The player can’t die here (`combat_player_can_die` false). If the player drops, Ros’s soldiers finish it, and one soldier is hurt and goes back to the White Ram: one ally fewer for the rest of the quest (`sr_ros_down` +1).\n- **Always ends** with the boy alive and yielding.",
+      "color": "#e0533d",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_fight1"
+        }
+      ]
+    },
+    {
+      "id": "ned",
+      "x": 710,
+      "y": 2819,
+      "w": 400,
+      "title": "06   The boy yields · Ned Tarrant",
+      "status": "planned",
+      "full": true,
+      "text": "On his knees in the sheep dung, the crossbow thrown away. He gives his name, **Ned Tarrant**, and tells what he knows, each in its own line, no choice: Penrose had five with him from the start and six who went along, the six would come down if someone gave them a reason, and there is a high goat track above the gully that the lookouts don’t watch. Ros ties his wrists and he comes with them.\n- Sets `met_ned_tarrant`, `sr_knows_split`, `sr_knows_track`.\n- The two others: dead, or yielded and tied in the White Ram’s stable for Ros’s people to collect.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_ned"
+        },
+        {
+          "type": "flag",
+          "name": "met_ned_tarrant",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "climb",
+      "x": 710,
+      "y": 3227,
+      "w": 400,
+      "title": "07   The climb at first light · DEX or STR DC 12",
+      "status": "planned",
+      "full": true,
+      "text": "They sleep at the White Ram (Ros pays) and set out at first light, four hard miles of shale and thorn. One check, the player’s better of DEX (Acrobatics) or STR (Athletics). Failure: `sr_tired`, disadvantage on the player’s first attack roll in Fight 2. No damage.\n- 2 hours.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_climb"
+        },
+        {
+          "type": "flag",
+          "name": "sr_tired",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "rim",
+      "x": 710,
+      "y": 3540,
+      "w": 400,
+      "title": "08   The gully rim · two shooters above the path",
+      "status": "planned",
+      "full": true,
+      "text": "An arrow cracks off the shale a yard ahead. Two figures in raven colors on the rim above: one with a bow, one with a sling. **Choose how to get at them.**",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_rim"
+        }
+      ]
+    },
+    {
+      "id": "r_rush",
+      "x": 160,
+      "y": 3796,
+      "w": 400,
+      "title": "08A   Rush the rim",
+      "status": "planned",
+      "full": true,
+      "text": "No roll. The fight starts with the two shooters at Long range and the player’s side in the open.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_rim_rush"
+        }
+      ]
+    },
+    {
+      "id": "r_track",
+      "x": 710,
+      "y": 3796,
+      "w": 400,
+      "title": "08B   Ned’s high goat track · STR Athletics DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "Success: the player and Ros come at them from the side; the fight starts at Close range and the shooters fight at a disadvantage on their first turn (off guard). Failure: a slip and a clatter of shale; the fight starts as 08A.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_rim_track"
+        }
+      ]
+    },
+    {
+      "id": "r_cover",
+      "x": 1260,
+      "y": 3796,
+      "w": 400,
+      "title": "08C   Cover · a spell, or WIS Survival DC 12",
+      "status": "planned",
+      "full": true,
+      "text": "Any spell that blinds, hides or makes fog or darkness, or reading the light and the rocks to cross in the shadow of the gully wall. Success: the fight starts at Mid range with the shooters’ first attacks at disadvantage. Failure: as 08A.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_rim_cover"
+        }
+      ]
+    },
+    {
+      "id": "fight2",
+      "x": 710,
+      "y": 4071,
+      "w": 400,
+      "title": "Fight 2 · the rim",
+      "status": "planned",
+      "full": true,
+      "text": "Enemies: `archer` (hard core), `slinger` (waverer). Allies: Ros and her soldiers still standing. `combat_no_flee`. As in Fight 1, if the player drops, Ros’s people finish it and one soldier goes back down hurt (`sr_ros_down` +1).",
+      "color": "#e0533d",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_fight2"
+        }
+      ]
+    },
+    {
+      "id": "below",
+      "x": 710,
+      "y": 4416,
+      "w": 400,
+      "title": "09   Below the palisade",
+      "status": "planned",
+      "full": true,
+      "text": "Sharpened logs across the head of a narrow gully, a new gate of lashed poles, horses moving behind it. Smoke from a cook fire. Ros, low: “That’s the one your file burned. He put it back up.”\n- **Incoming routes:** only from Fight 2. Who is still with the player: Ros and her soldiers minus `sr_ros_down`; Ned, tied.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_below"
+        }
+      ]
+    },
+    {
+      "id": "callout",
+      "x": 1260,
+      "y": 4416,
+      "w": 400,
+      "title": "Optional · call them out · CHA Persuasion DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "Ned shouts up to the three waverers inside by name, and the player backs him up: put down your arms and walk out, and you get a hearing from Vane. Once only, before an approach.\n- Success: three men walk out of the gate with their hands up and sit on the shale under Ros’s archer (`sr_called_out`). Fight 3 is the hard core’s one man alone, with Penrose watching.\n- Failure: nobody comes, the gate stays shut, and nothing else changes.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_callout"
+        },
+        {
+          "type": "flag",
+          "name": "sr_called_out",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "a_gate",
+      "x": 160,
+      "y": 4786,
+      "w": 400,
+      "title": "10A   Straight at the gate",
+      "status": "planned",
+      "full": true,
+      "text": "No roll. The narrow gully: only two fighters a side can reach each other at the gate (`combat_chokepoint_capacity` 2). The defenders come in waves from inside.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_gate"
+        }
+      ]
+    },
+    {
+      "id": "a_wall",
+      "x": 710,
+      "y": 4786,
+      "w": 400,
+      "title": "10B   Over the back wall after dark · DEX Athletics DC 14",
+      "status": "planned",
+      "full": true,
+      "text": "Wait for dark (time passes to Night), climb the gully side, drop inside and lift the bar while Ros waits at the gate. Advantage with rope (`sr_prep_rope`). Success: the gate opens and the fight starts with the defenders off guard. Failure: the player lands in the camp with the alarm up and starts the fight Engaged with every defender, Ros two rounds away.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_wall"
+        }
+      ]
+    },
+    {
+      "id": "a_fire",
+      "x": 1260,
+      "y": 4786,
+      "w": 400,
+      "title": "10C   Fire",
+      "status": "planned",
+      "full": true,
+      "text": "Only with lamp oil or lime (`sr_prep_fire`) or a fire spell. The palisade burns a second time. The defenders come out through the smoke one or two at a time, Burning, into Ros’s line. Without oil, lime or a fire spell the button shows, greyed, with the reason.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_fire"
+        }
+      ]
+    },
+    {
+      "id": "fight3",
+      "x": 710,
+      "y": 5099,
+      "w": 400,
+      "title": "Fight 3 · the camp",
+      "status": "planned",
+      "full": true,
+      "text": "Enemies: `hookman` (hard core), plus `swordsman`, `spearman`, `axeman` (the three waverers) unless `sr_called_out`. The waverers have low morale and run or yield when the hookman falls. Allies: Ros and the soldiers still standing. Flee is allowed.\n- Won: on to Penrose.\n- Fled, or the player drops: **the bad ending.**",
+      "color": "#e0533d",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_fight3"
+        }
+      ]
+    },
+    {
+      "id": "penrose",
+      "x": 710,
+      "y": 5412,
+      "w": 400,
+      "title": "11   A big shaved-headed man with a sword · Penrose",
+      "status": "planned",
+      "full": true,
+      "text": "He steps out from behind the horse pen with the last two of the hard core, the raven still on his shoulder. He has seen the player in the column on the campaign, and says so. **Optional: let him speak** (one button, before the fight): the Scales paid for none of the people he buried, and the strongbox was the nearest he was going to get to back pay. He doesn’t ask to be forgiven. Then the fight, whatever the player says.\n- Sets `met_dunstan_penrose` (Vane already named him, so he is known on every route).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_penrose"
+        },
+        {
+          "type": "flag",
+          "name": "sr_penrose_heard",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "fight4",
+      "x": 710,
+      "y": 5801,
+      "w": 400,
+      "title": "Fight 4 · Penrose",
+      "status": "planned",
+      "full": true,
+      "text": "Enemies: Penrose (`swordsman`, HP 32, AC 15, `multiattack`, `feint`; `combat_leader_slot` 1 and `combat_nonlethal_slot` 1: he yields at 0 and the fight ends), `spearman`, `maceman`. Allies: Ros and the soldiers still standing. Flee is allowed.\n- Won: Penrose yields, the last two throw down their weapons. **The good ending.**\n- Fled, or the player drops: **the bad ending.**",
+      "color": "#e0533d",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_fight4"
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "x": 260,
+      "y": 6203,
+      "w": 400,
+      "title": "A   Good · Penrose taken · `sr_ending` \"taken\"",
+      "status": "planned",
+      "full": true,
+      "text": "Ros ties the prisoners, takes the horses and the strongbox, and marches them for Port Valen. The player reports to Vane in his office by day (a button in the compound while `sr_stage` is 3).\n- Vane: Penrose hangs in the yard in front of the company; waverers who laid down their arms are flogged and kept on; the hard core who surrendered are put out without pay. The strongbox goes back to the Scales through him.\n- **Pays 6 gold crowns** and Penrose’s sword (a new item). Heroic Inspiration if `sr_ros_down` is 0. Counts toward levelling up.\n- Lines change with `sr_called_out` and `sr_ros_down`, not the ending.\n- **Who is accounted for:** Penrose (hanged), the hard core (dead or put out), the waverers (dead, or flogged and kept), Ned (flogged and kept), the horses and strongbox (back), Ros’s hurt soldiers (back at the compound).",
+      "color": "#7bbf5e",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_good"
+        },
+        {
+          "type": "flag",
+          "name": "sr_ending",
+          "value": "taken"
+        }
+      ]
+    },
+    {
+      "id": "bad",
+      "x": 1160,
+      "y": 6203,
+      "w": 400,
+      "title": "B   Bad · Penrose gets away · `sr_ending` \"escaped\"",
+      "status": "planned",
+      "full": true,
+      "text": "The player is pulled back down the gully by Ros. In the dark Penrose and whoever is left run the horses down the goat path past Whitefold, with the strongbox, and are gone. Ros gets the player to the White Ram. The player reports to Vane by day.\n- Vane: one cold line, no pay. The file is struck off the roll and nobody goes after them. The quest closes.\n- **Who is accounted for:** Penrose and the hard core still standing (gone, for good), any waverers who walked out or yielded (with Ros, flogged and kept), Ned (with Ros), the horses and strongbox (gone), Ros’s hurt soldiers (back at the compound).",
+      "color": "#e0703d",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_bad"
+        },
+        {
+          "type": "flag",
+          "name": "sr_ending",
+          "value": "escaped"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "x": 710,
+      "y": 6744,
+      "w": 400,
+      "title": "Report · Vane’s office · any day after",
+      "status": "planned",
+      "full": true,
+      "text": "Both endings come back here. **Incoming routes:** from A, Vane has Ros’s report and Penrose is in the cells below; from B, Vane has Ros’s report and no prisoner. The player can come at any hour the office is open (by day). Sets `sr_stage` 3 → done.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/stolen_raven.txt",
+          "label": "sr_report"
+        }
+      ]
+    },
+    {
+      "id": "wkw",
+      "x": 35,
+      "y": 7089,
+      "w": 560,
+      "title": "Who knows what",
+      "status": "planned",
+      "full": true,
+      "text": "- **Ros Hay’s name:** she says it on the street (`met_ros_hay`). Used from page 02 on.\n- **Dunstan Penrose’s name, the robbery, the strongbox, the horses, the Splitjaw Ravines:** Vane, in the office. Every route passes the office. Used: everywhere after 03.\n- **The White Ram:** Vane names it. Used: 04.\n- **Dusk and the sheep:** Ros, at the White Ram, from the shepherds. Used: 05.\n- **The palisade is the one the player’s file burned:** Lyra told every player at intake (`company_intake.txt` ready_camp), and Ros says it again at 09. No route lacks it.\n- **Ned Tarrant’s name, the five and the six, the high goat track:** Ned, at 06 (`met_ned_tarrant`, `sr_knows_split`, `sr_knows_track`). Every route passes 06. Used: 08B, the call-out, 09.\n- **Penrose by sight:** the player marched in the same column; Vane described him in the office (shaved head, grey beard, the burn), so the player knows him on sight at 11 on every route.\n- **What Penrose says about the pay:** only if the player lets him speak (`sr_penrose_heard`). Nothing after uses it.",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "stage_pasture",
+      "x": 645,
+      "y": 7089,
+      "w": 520,
+      "title": "Stage · the outer pasture",
+      "status": "planned",
+      "full": true,
+      "text": "Dry-stone fold walls, a gate onto the goat path, about forty sheep in the near fold, the White Ram’s lights below. **Exits:** the goat path up, the lane down to the common. **Who:** the three deserters come over the wall from the goat path side; Ros and three soldiers in the folds or behind the player. The shield man has a sword out and shield up, the spearman holds his spear in both hands, the boy has a loaded crossbow. **Head count:** 3 enemies, 4 allies.",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "stage_rim",
+      "x": 1215,
+      "y": 7089,
+      "w": 520,
+      "title": "Stage · the gully rim",
+      "status": "planned",
+      "full": true,
+      "text": "A shale path along the gully floor, the rim fifteen feet up on the left, thorn along its edge, Ned’s goat track higher still. **Exits:** back down, on up the gully. **Who:** the bowman on the rim, the slinger ten yards along it, both in raven colors. **Head count:** 2 enemies, the allies still standing, Ned tied at the back.",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "stage_camp",
+      "x": 645,
+      "y": 7630,
+      "w": 520,
+      "title": "Stage · the palisade camp",
+      "status": "planned",
+      "full": true,
+      "text": "A palisade of sharpened logs across the gully head, one gate of lashed poles, inside: a cook fire, two lean-tos, the horse pen at the back against the rock, the strongbox under a tarp in the pen. **Exits:** the gate only (the back wall is the rock face the player can climb). **Who, before Fight 3:** a man with a hooked bill at the gate, three waverers by the fire unless called out, Penrose and two hard core by the horse pen. **Head count before Fight 3:** 7 (4 if the three were called out). **Before Fight 4:** 3.",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "slots",
+      "x": 1215,
+      "y": 7630,
+      "w": 520,
+      "title": "Fight slots",
+      "status": "planned",
+      "full": true,
+      "text": "- **Fight 1:** `swordsman`, `spearman`, `archer` (Ned, nonlethal).\n- **Fight 2:** `archer`, `slinger`; start range from 08A/B/C.\n- **Fight 3:** `hookman`; `swordsman`, `spearman`, `axeman` arriving round 2 unless called out. Gate: chokepoint capacity 2. Wall failure: start Engaged. Fire: Burning on each as they arrive.\n- **Fight 4:** Penrose (`swordsman` HP 32, AC 15, `multiattack`, `feint`, leader and nonlethal slot 1), `spearman`, `maceman`.\n- **Allies every fight:** Ros (`guard`) and three soldiers (`guard`, `guard`, `archer`), minus `sr_ros_down`.",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "offpage",
+      "x": 35,
+      "y": 7981,
+      "w": 560,
+      "title": "Off-page people and things",
+      "status": "planned",
+      "full": true,
+      "text": "- **The two deserters from Fight 1 besides Ned:** dead, or tied in the White Ram’s stable; Ros’s people collect them. Both endings name them in Vane’s summary.\n- **Ros’s hurt soldiers** (`sr_ros_down`): walk back to the White Ram, then the compound. Both endings mention them.\n- **Waverers who walked out:** sit under guard on the shale, then go down with Ros on both endings.\n- **The horses and the strongbox:** in the pen; back with Ros (A) or gone (B).\n- **The two drivers:** buried at the Cut. Mentioned once, in the office.",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "variables",
+      "x": 645,
+      "y": 8351,
+      "w": 520,
+      "title": "New variables (startup part)",
+      "status": "planned",
+      "full": true,
+      "text": "`vane_debrief_quests` (0), `sr_stage` (0; 1 summoned, 2 at Whitefold, 3 ended, 9 declined), `sr_ending` (\"none\", \"taken\", \"escaped\"), `sr_prep_fire`, `sr_prep_rope`, `sr_tired`, `sr_called_out`, `sr_penrose_heard`, `sr_knows_split`, `sr_knows_track`, `sr_ros_down` (0), `met_ros_hay`, `met_ned_tarrant`, `met_dunstan_penrose`. No save-safety flags.",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "hooks",
+      "x": 1215,
+      "y": 8351,
+      "w": 520,
+      "title": "Hooks in other files (no scene links)",
+      "status": "planned",
+      "full": true,
+      "text": "- port_valen_random_encounters.txt `pv_re_roll`: the summons, after the debrief and the courier hooks.\n- vane_debrief.txt: store `vane_debrief_quests` when the debrief ends.\n- whitefold/white_ram.txt: the button to Ros’s table while `sr_stage` is 1.\n- overworld.txt, tile `lc`: the burned wagon line while `sr_stage` is 1 or 2.\n- port_valen.txt compound: the report button while `sr_stage` is 3 and the report is not given.\n- character_progression.txt: count `sr_ending` \"taken\".\n- Prologue: the palisade lines in company_intake.txt 538, dawn_trial.txt 80, and the Carrion RP knowledge, moved to the Splitjaw Ravines.",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "dp_vane",
+      "x": 35,
+      "y": 8867,
+      "w": 400,
+      "title": "Captain Joshua Vane",
+      "status": "planned",
+      "full": true,
+      "text": "Quest giver. Human, early sixties, tall and lean, black hair white at the temples, cold grey eyes, black officer’s coat buttoned to the throat. Wants his contract kept and his raven off a bandit’s shoulder, by someone not on his roster.",
+      "color": "#b48ce0"
+    },
+    {
+      "id": "dp_ros",
+      "x": 485,
+      "y": 8867,
+      "w": 400,
+      "title": "Corporal Rosamund “Ros” Hay (new)",
+      "status": "planned",
+      "full": true,
+      "text": "Ally in every fight. Human, early thirties, broad, sunburned fair skin, short mouse-brown hair, hazel eyes, a pale scar through her lip. Friendly and practical; knew most of Penrose’s file. `guard` ally type.",
+      "color": "#b48ce0"
+    },
+    {
+      "id": "dp_penrose",
+      "x": 935,
+      "y": 8867,
+      "w": 400,
+      "title": "Sergeant Dunstan Penrose (new)",
+      "status": "planned",
+      "full": true,
+      "text": "The target. Human, late forties, tall and heavy-shouldered, weathered brown skin, shaved head, short grey beard, dark eyes, an old burn on the left forearm. Carrion brigandine with the raven still on it, a soldier’s longsword. Took the strongbox as the back pay he says he was owed.",
+      "color": "#b48ce0"
+    },
+    {
+      "id": "dp_ned",
+      "x": 1385,
+      "y": 8867,
+      "w": 400,
+      "title": "Ned Tarrant (new)",
+      "status": "planned",
+      "full": true,
+      "text": "The guide. Human, nineteen, freckled pale skin, a mop of red hair, blue eyes, a crossbow he can’t hold steady. One of the six who went along. Yields at the pasture and shows the way.",
+      "color": "#b48ce0"
+    },
+    {
+      "id": "art",
+      "x": 35,
+      "y": 9161,
+      "w": 400,
+      "title": "Scenery",
+      "status": "planned",
+      "full": true,
+      "text": "- Existing keys: `carrion_compound`, `vane_contract_office`, `whitefold` (the pasture), the White Ram’s `generic_village_inn`, `the_splitjaw_ravines` (the climb and the rim).\n- New Day/Night pair: `splitjaw_deserters_palisade` (the palisade from below; the same picture serves the camp).",
+      "color": "#b48ce0"
+    },
+    {
+      "id": "lore",
+      "x": 485,
+      "y": 9161,
+      "w": 400,
+      "title": "Lorebook",
+      "status": "planned",
+      "full": true,
+      "text": "- New: `ros_hay` (unlock `met_ros_hay`), `dunstan_penrose` (unlock `sr_stage` 1, the outcome in a gated line), `ned_tarrant` (unlock `met_ned_tarrant`).\n- Update: `iron_carrion` gets one gated line after the quest (the file struck off, or Penrose hanged in the yard). `the_splitjaw_ravines` gets the palisade.\n- RP knowledge: the Carrion pool gets the deserters, gated on `sr_ending`.",
+      "color": "#b48ce0"
+    },
+    {
+      "id": "questlog",
+      "x": 935,
+      "y": 9161,
+      "w": 400,
+      "title": "Quest log entry (spoiler-free)",
+      "status": "planned",
+      "full": true,
+      "text": "id `stolen_raven`, title “Under a Stolen Raven”, place “Whitefold”, giver “Captain Vane”.\n- `sr_stage` 1: “Meet Ros Hay at the White Ram in Whitefold.”\n- `sr_stage` 2: “Find Sergeant Penrose’s file in the Splitjaw Ravines.”\n- After the fight: “Report to Captain Vane at the compound.”\n- Clues: “The deserters come down for sheep at dusk.” and, after Ned, “A high goat track runs above the gully.”",
+      "color": "#b48ce0"
+    },
+    {
+      "id": "size",
+      "x": 1385,
+      "y": 9161,
+      "w": 400,
+      "title": "Size",
+      "status": "planned",
+      "full": true,
+      "text": "About 30 to 38 pages across all routes, 20 to 24 on one run. One new scene file, `port_valen/stolen_raven.txt`. Four fights.",
+      "color": "#b48ce0"
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_trigger_escort",
+      "from": "trigger",
+      "to": "escort",
+      "label": "walk between districts",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_escort_office",
+      "from": "escort",
+      "to": "office",
+      "label": "into the compound",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_reply_office",
+      "from": "reply",
+      "to": "office",
+      "label": "one line",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_office_decline",
+      "from": "office",
+      "to": "decline",
+      "label": "turn it down",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_office_ram",
+      "from": "office",
+      "to": "ram",
+      "label": "travel to Whitefold by any road",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_office_cut_line",
+      "from": "office",
+      "to": "cut_line",
+      "label": "if the road goes through the Cut",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_ram_prep",
+      "from": "ram",
+      "to": "prep",
+      "label": "optional",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_ram_pasture",
+      "from": "ram",
+      "to": "pasture",
+      "label": "wait for dusk",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_prep_pasture",
+      "from": "prep",
+      "to": "pasture",
+      "label": "at dusk",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_pasture_p_ambush",
+      "from": "pasture",
+      "to": "p_ambush",
+      "label": "lie in wait",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_pasture_p_order",
+      "from": "pasture",
+      "to": "p_order",
+      "label": "give the order",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_pasture_p_straight",
+      "from": "pasture",
+      "to": "p_straight",
+      "label": "go at them",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_p_ambush_fight1",
+      "from": "p_ambush",
+      "to": "fight1",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_p_order_fight1",
+      "from": "p_order",
+      "to": "fight1",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_p_straight_fight1",
+      "from": "p_straight",
+      "to": "fight1",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight1_ned",
+      "from": "fight1",
+      "to": "ned",
+      "label": "the boy yields",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_ned_climb",
+      "from": "ned",
+      "to": "climb",
+      "label": "sleep, set out at first light",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_climb_rim",
+      "from": "climb",
+      "to": "rim",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_rim_r_rush",
+      "from": "rim",
+      "to": "r_rush",
+      "label": "rush",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_rim_r_track",
+      "from": "rim",
+      "to": "r_track",
+      "label": "the high track",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_rim_r_cover",
+      "from": "rim",
+      "to": "r_cover",
+      "label": "cover",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_r_rush_fight2",
+      "from": "r_rush",
+      "to": "fight2",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_r_track_fight2",
+      "from": "r_track",
+      "to": "fight2",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_r_cover_fight2",
+      "from": "r_cover",
+      "to": "fight2",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight2_below",
+      "from": "fight2",
+      "to": "below",
+      "label": "up the last of the gully",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_below_callout",
+      "from": "below",
+      "to": "callout",
+      "label": "optional, once",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_callout_below",
+      "from": "callout",
+      "to": "below",
+      "label": "back to the approach",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_below_a_gate",
+      "from": "below",
+      "to": "a_gate",
+      "label": "the gate",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_below_a_wall",
+      "from": "below",
+      "to": "a_wall",
+      "label": "the back wall",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_below_a_fire",
+      "from": "below",
+      "to": "a_fire",
+      "label": "fire",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_a_gate_fight3",
+      "from": "a_gate",
+      "to": "fight3",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_a_wall_fight3",
+      "from": "a_wall",
+      "to": "fight3",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_a_fire_fight3",
+      "from": "a_fire",
+      "to": "fight3",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight3_penrose",
+      "from": "fight3",
+      "to": "penrose",
+      "label": "won",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_penrose_fight4",
+      "from": "penrose",
+      "to": "fight4",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight4_good",
+      "from": "fight4",
+      "to": "good",
+      "label": "Penrose yields",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight3_bad",
+      "from": "fight3",
+      "to": "bad",
+      "label": "fled or dropped",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight4_bad",
+      "from": "fight4",
+      "to": "bad",
+      "label": "fled or dropped",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_good_report",
+      "from": "good",
+      "to": "report",
+      "label": "back in Port Valen",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bad_report",
+      "from": "bad",
+      "to": "report",
+      "label": "back in Port Valen",
+      "dashed": false,
+      "dir": "to"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_summons",
+      "x": 0,
+      "y": 0,
+      "w": 1820,
+      "h": 1225,
+      "title": "I   •   Port Valen   /   The squad from the debrief   /   Vane’s office",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_whitefold",
+      "x": 0,
+      "y": 1275,
+      "w": 1820,
+      "h": 1424,
+      "title": "II   •   Whitefold   /   The White Ram   /   The outer pasture at dusk",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_gully",
+      "x": 0,
+      "y": 2749,
+      "w": 1820,
+      "h": 1547,
+      "title": "III   •   The Splitjaw Ravines   /   Four hard miles   /   The gully rim",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_palisade",
+      "x": 0,
+      "y": 4346,
+      "w": 1820,
+      "h": 1737,
+      "title": "IV   •   The palisade   /   The head of the gully   /   Penrose",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_endings",
+      "x": 0,
+      "y": 6133,
+      "w": 1820,
+      "h": 836,
+      "title": "V   •   Two endings   /   Down to Whitefold   /   Vane’s office",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_planning",
+      "x": 0,
+      "y": 7019,
+      "w": 1820,
+      "h": 1728,
+      "title": "Planning notes   •   Who knows what   /   Stages   /   Fight slots",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "frame_people",
+      "x": 0,
+      "y": 8797,
+      "w": 1820,
+      "h": 703,
+      "title": "Dramatis Personae   •   Scenery   •   Lorebook   •   Quest log",
+      "color": "#b48ce0"
+    }
+  ]
+}
