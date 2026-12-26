@@ -151,6 +151,8 @@
     "dunmow/rope_and_crock": "generic_trade_shop_open", // Stay at Hilda's counter when conversation hides the Trade button.
     "dunmow/loomgate_drapery": "generic_clothing_store",
     "dunmow/sabras_still_room": "tomlin_herbalist_workroom",
+    "dunmow/vale_gate_smithy": "generic_workshop_smithy",
+    "dunmow/loom_square_market": "town_market",
     "dunmow/castle_hill": "dunmow_castle_hill",
     "dunmow/larkridge": "dunmow_larkridge",
     "dunmow/hargrave_goldsmiths": "generic_goldsmith_shop",
@@ -541,7 +543,7 @@
     // Keep the clothier's room ahead of the generic counter rule, including during trades.
     function (s) { if (SCENE_PLACES[s.sceneName] === "generic_clothing_store") return "generic_clothing_store"; },
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htsmith" || s.scenery_subplace === "ht_anvil_bit") ? "generic_workshop_smithy" : undefined; }, // Gavin Holt's Anvil & Bit forge in Hartwell's Tradesmen's Row
-    function (s) { return s.sceneName === "harwick/harwick/forge" ? "generic_workshop_smithy" : undefined; }, // Ivo Thwaite's forge stays a forge with the trade panel open (counterShop below would otherwise show a shop counter)
+    function (s) { return (s.sceneName === "harwick/harwick/forge" || s.sceneName === "dunmow/vale_gate_smithy") ? "generic_workshop_smithy" : undefined; }, // Ivo Thwaite's and Gorm Taggart's forges stay a forge with the trade panel open (counterShop below would otherwise show a shop counter)
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htclothier" || s.scenery_subplace === "ht_awl_fleece") ? "generic_clothing_store" : undefined; }, // Ilsa Darrow's Awl & Fleece clothier in Hartwell's Tradesmen's Row
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_halda_forge" && s.shop_open === "halda" ? "generic_workshop_smithy" : undefined; }, // Halda trades from a working forge, not a goods shop
     function (s) { return s.sceneName === "port_valen/port_valen_upper_wharves" && s.scenery_subplace === "patrician_inner_gate" ? "patrician_inner_gate" : undefined; }, // the Patrician Quarter's writ gate
@@ -595,6 +597,7 @@
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_stable" ? overworldStable(s) : undefined; }, // overworld stabling matches the settlement's stable automatically
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_home_stable" ? (s.ow_pos === "fv" ? "pellam_farm" : "7_lantern_lane") : undefined; }, // stalling or collecting a mount at the player's own home
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bf" ? "longfold_fair_sun_pillar" : undefined; }, // Broadmead's Longfold Fair horse line
+    function (s) { return s.sceneName === "dunmow/loom_square_market" ? "town_market" : undefined; }, // Loom Square Market stays outdoors in the market square while open
     function (s) { return (s.sceneName === "dunmow/hargrave_goldsmiths" || s.shop_open === "jeweler") ? "generic_goldsmith_shop" : undefined; }, // goldsmith and jeweler interiors keep their own picture while the trade panel is open (Hargrave & Son in Dunmow and The Bright Setting in Port Valen)
     function (s) { return (s.sceneName === "Langston/tomlin_shop" || s.sceneName === "dunmow/sabras_still_room") ? "tomlin_herbalist_workroom" : undefined; }, // herbalist workrooms keep their own picture while the trade panel is open (so the generic open-counter picture below must not take over)
     function (s) { return counterShop(s) && s.shop_open !== "trapper" && s.shop_open !== "halda" ? "generic_trade_shop_open" : undefined; }, // unobstructed shop counters; Halda has a scoped forge rule above and the forest trapper stays outdoors

@@ -118,6 +118,9 @@ const expectedScenes = [
   // Caldby
   { file: 'web/mygame/scenes/harwick/caldby/caldby.txt', label: 'Caldby hill-runnel trough' },
   { file: 'web/mygame/scenes/harwick/caldby/bellwether.txt', label: 'The Bellwether counter, yard & room' },
+  // Dunmow
+  { file: 'web/mygame/scenes/dunmow/loomgate.txt', label: 'Loom Square town well' },
+  { file: 'web/mygame/scenes/dunmow/loom_square_market.txt', label: 'Loom Square Market (the town well)' },
   // Oatcroft
   { file: 'web/mygame/scenes/dunmow/oatcroft/oatcroft.txt', label: 'Oatcroft green well' },
   { file: 'web/mygame/scenes/dunmow/oatcroft/lakefront.txt', label: 'Oatcroft lakefront shore' },

@@ -17108,6 +17108,1191 @@ window.MARKET_DEFS = {
    }
   }
  },
+ "dmsmith": {
+  "id": "dmsmith",
+  "title": "Vale Gate Smithy",
+  "tier": "city shop",
+  "purseTarget": 3000,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "brigandine": {
+    "base": 140,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.3
+      },
+      {
+       "good": "iron_bar",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "chain_jack": {
+    "base": 200,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.55
+      }
+     ]
+    }
+   },
+   "scale_mail": {
+    "base": 260,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      },
+      {
+       "good": "leather",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "breastplate": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "chain_mail": {
+    "base": 420,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.6
+      }
+     ]
+    }
+   },
+   "splint_mail": {
+    "base": 600,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "half_plate": {
+    "base": 750,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "plate_harness": {
+    "base": 1500,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.6
+      }
+     ]
+    }
+   },
+   "torvald_iron_sallet": {
+    "base": 30,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "shield": {
+    "base": 30,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.3
+      }
+     ]
+    }
+   },
+   "steel_shield": {
+    "base": 200,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.3
+      }
+     ]
+    }
+   },
+   "iron_crowbar": {
+    "base": 18,
+    "target": 13,
+    "stock0": 13,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "stiletto": {
+    "base": 20,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "mace": {
+    "base": 25,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.48,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "timber_axe": {
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.491,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "warhammer": {
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.491,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "shortsword": {
+    "base": 60,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "greataxe": {
+    "base": 95,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.495,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "longsword": {
+    "base": 100,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "greatsword": {
+    "base": 150,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "scrap_steel": {
+    "base": 10,
+    "target": 42,
+    "stock0": 42,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "rapier": {
+    "base": 120,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "scimitar": {
+    "base": 70,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "handaxe": {
+    "base": 15,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.467,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "maul": {
+    "base": 75,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.493,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "morningstar": {
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.491,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "flail": {
+    "base": 50,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "war_pick": {
+    "base": 45,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.489,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "light_hammer": {
+    "base": 15,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.467,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "pike": {
+    "base": 30,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "glaive": {
+    "base": 70,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "halberd": {
+    "base": 80,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "heavy_crossbow": {
+    "base": 130,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "longsword_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "rapier_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "dagger_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "mace_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "shortbow_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "greataxe_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "ice_spiked_greatclub": {
+    "base": 1500,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "ring_mail": {
+    "base": 140,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   }
+  }
+ },
+ "dm_market": {
+  "id": "dm_market",
+  "title": "Loom Square Market",
+  "tier": "city market",
+  "purseTarget": 8000,
+  "regen": {
+   "stock": 0.2,
+   "purse": 0.1
+  },
+  "goods": {
+   "honey": {
+    "base": 4,
+    "target": 72,
+    "stock0": 72,
+    "buyPct": 0.8,
+    "mult": 1.1,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.2
+   },
+   "boar_meat": {
+    "base": 6,
+    "target": 86,
+    "stock0": 86,
+    "buyPct": 0.8,
+    "mult": 1.16,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.5
+   },
+   "venison": {
+    "base": 7,
+    "target": 51,
+    "stock0": 51,
+    "buyPct": 0.8,
+    "mult": 1.25,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "beef": {
+    "base": 7,
+    "target": 82,
+    "stock0": 82,
+    "buyPct": 0.8,
+    "mult": 1.025,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "barley_loaf": {
+    "base": 2,
+    "target": 160,
+    "stock0": 160,
+    "buyPct": 0.8,
+    "mult": 0.96,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 1
+   },
+   "grain": {
+    "base": 2,
+    "target": 240,
+    "stock0": 240,
+    "buyPct": 0.8,
+    "mult": 0.96,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 1
+   },
+   "cheese": {
+    "base": 3,
+    "target": 146,
+    "stock0": 146,
+    "buyPct": 0.8,
+    "mult": 1.06,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.6
+   },
+   "butter": {
+    "base": 5,
+    "target": 137,
+    "stock0": 137,
+    "buyPct": 0.8,
+    "mult": 1.06,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.6
+   },
+   "animal_fat": {
+    "base": 3,
+    "target": 202,
+    "stock0": 202,
+    "buyPct": 0.8,
+    "mult": 1.025,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.5
+   },
+   "orchard_apple": {
+    "base": 1,
+    "target": 129,
+    "stock0": 129,
+    "buyPct": 0.8,
+    "mult": 1.135,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "grapes": {
+    "base": 2,
+    "target": 62,
+    "stock0": 62,
+    "buyPct": 0.8,
+    "mult": 1.135,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "wine": {
+    "base": 30,
+    "target": 35,
+    "stock0": 35,
+    "buyPct": 0.8,
+    "mult": 1.135,
+    "hi": 1.618,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.3
+   },
+   "olives": {
+    "base": 2,
+    "target": 96,
+    "stock0": 96,
+    "buyPct": 0.8,
+    "mult": 1,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "oil": {
+    "base": 18,
+    "target": 55,
+    "stock0": 55,
+    "buyPct": 0.8,
+    "mult": 0.995,
+    "hi": 1.548,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.3
+   },
+   "flax": {
+    "base": 5,
+    "target": 122,
+    "stock0": 122,
+    "buyPct": 0.8,
+    "mult": 0.935,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.5
+   },
+   "linen": {
+    "base": 18,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 0.9,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.5
+   },
+   "root_vegetable_bundle": {
+    "base": 2,
+    "target": 146,
+    "stock0": 146,
+    "buyPct": 0.8,
+    "mult": 1.06,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.9
+   },
+   "farm_eggs": {
+    "base": 3,
+    "target": 240,
+    "stock0": 240,
+    "buyPct": 0.8,
+    "mult": 1.06,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.7
+   },
+   "onions": {
+    "base": 2,
+    "target": 91,
+    "stock0": 91,
+    "buyPct": 0.8,
+    "mult": 1.06,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.8
+   },
+   "potatoes": {
+    "base": 1,
+    "target": 48,
+    "stock0": 48,
+    "buyPct": 0.8,
+    "mult": 1.5,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.9
+   },
+   "tomatoes": {
+    "base": 3,
+    "target": 73,
+    "stock0": 73,
+    "buyPct": 0.8,
+    "mult": 1.34,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.3
+   },
+   "dressed_chicken": {
+    "base": 7,
+    "target": 93,
+    "stock0": 93,
+    "buyPct": 0.8,
+    "mult": 1.125,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.6
+   },
+   "fish": {
+    "base": 4,
+    "target": 150,
+    "stock0": 150,
+    "buyPct": 0.8,
+    "mult": 1,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.8
+   },
+   "cabbage": {
+    "base": 2,
+    "target": 103,
+    "stock0": 103,
+    "buyPct": 0.8,
+    "mult": 1.1,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.8
+   },
+   "pumpkin": {
+    "base": 3,
+    "target": 73,
+    "stock0": 73,
+    "buyPct": 0.8,
+    "mult": 1.34,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "iron_ore": {
+    "base": 3,
+    "target": 63,
+    "stock0": 63,
+    "buyPct": 0.8,
+    "mult": 1.46,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.1
+   },
+   "limestone": {
+    "base": 2,
+    "target": 77,
+    "stock0": 77,
+    "buyPct": 0.8,
+    "mult": 1.16,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "iron_bar": {
+    "base": 8,
+    "target": 34,
+    "stock0": 34,
+    "buyPct": 0.8,
+    "mult": 1.42,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.5
+   },
+   "longshade_timber": {
+    "base": 6,
+    "target": 97,
+    "stock0": 97,
+    "buyPct": 0.8,
+    "mult": 1.16,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "charcoal": {
+    "base": 3,
+    "target": 166,
+    "stock0": 166,
+    "buyPct": 0.8,
+    "mult": 1.16,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.8
+   },
+   "salt": {
+    "base": 6,
+    "target": 40,
+    "stock0": 40,
+    "buyPct": 0.8,
+    "mult": 1.46,
+    "hi": 1.78,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.8
+   },
+   "beeswax": {
+    "base": 8,
+    "target": 47,
+    "stock0": 47,
+    "buyPct": 0.8,
+    "mult": 1.34,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.5
+   },
+   "furs": {
+    "base": 14,
+    "target": 61,
+    "stock0": 61,
+    "buyPct": 0.8,
+    "mult": 1.16,
+    "hi": 1.58,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.3
+   },
+   "leather": {
+    "base": 12,
+    "target": 79,
+    "stock0": 79,
+    "buyPct": 0.8,
+    "mult": 1.055,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "wool": {
+    "base": 4,
+    "target": 150,
+    "stock0": 150,
+    "buyPct": 0.8,
+    "mult": 1.06,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "hemp": {
+    "base": 5,
+    "target": 150,
+    "stock0": 150,
+    "buyPct": 0.8,
+    "mult": 1.025,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 145,
+    "stock0": 145,
+    "buyPct": 0.8,
+    "mult": 0.96,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 208,
+    "stock0": 208,
+    "buyPct": 0.8,
+    "mult": 0.935,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 150,
+    "stock0": 150,
+    "buyPct": 0.8,
+    "mult": 0.9,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.5
+   },
+   "wool_cloth": {
+    "base": 15,
+    "target": 69,
+    "stock0": 69,
+    "buyPct": 0.8,
+    "mult": 1.055,
+    "hi": 1.578,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.5
+   },
+   "raw_hide": {
+    "base": 8,
+    "target": 135,
+    "stock0": 135,
+    "buyPct": 0.8,
+    "mult": 1.125,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.2
+   },
+   "boar_tusk": {
+    "base": 10,
+    "target": 51,
+    "stock0": 51,
+    "buyPct": 0.8,
+    "mult": 1.25,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.1
+   },
+   "elk_antler": {
+    "base": 7,
+    "target": 51,
+    "stock0": 51,
+    "buyPct": 0.8,
+    "mult": 1.25,
+    "world": {
+     "tile": "dm"
+    },
+    "need": 0.1
+   }
+  },
+  "commodities": true,
+  "appetite": {
+   "_readme": "A commodity market spends at most this share of its purse (its target) on ONE good a day (2026-10-24, the user: a hill village would not throw all its gold at wool or timber it has lived without). stocked: a good the market holds; unstocked: a good with no maker in its reach.",
+   "stocked": 0.1,
+   "unstocked": 0.03
+  },
+  "tile": "dm",
+  "rumorDc": 14
+ },
  "hkstore": {
   "id": "hkstore",
   "title": "Prowse's General Store",

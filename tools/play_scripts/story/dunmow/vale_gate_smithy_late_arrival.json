@@ -1,0 +1,52 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "loomgate",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "clock_hour": 17,
+    "clock_minute": 57
+  },
+  "steps": [
+    {
+      "pick": "Vale Gate Smithy"
+    },
+    {
+      "absent": [
+        "Talk with Gorm",
+        "Settle up with Gorm"
+      ]
+    }
+  ],
+  "watch": [
+    "met_gorm",
+    "clock_time",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "met_gorm": false,
+      "clock_time": "18:02",
+      "shop_open": "",
+      "scenery_subplace": ""
+    },
+    "text": [
+      "banked until morning"
+    ],
+    "noText": [
+      "Gorm Taggart"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "note": "Walking into Loom Square Market at 20:57 Dusk crosses 21:00 into Night and finds the booths packed away.",
+  "scene": "dunmow/loomgate",
+  "label": "loomgate",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "dm_market_seen": false,
+    "campaign_day": 3,
+    "clock_hour": 20,
+    "clock_minute": 57
+  },
+  "steps": [
+    {
+      "pick": "Loom Square Market"
+    },
+    {
+      "absent": [
+        "Settle up with the sellers"
+      ]
+    }
+  ],
+  "watch": [
+    "dm_market_seen",
+    "clock_time",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "dm_market_seen": false,
+      "clock_time": "21:02",
+      "shop_open": "",
+      "scenery_subplace": ""
+    },
+    "text": [
+      "packed away for the night"
+    ],
+    "noText": [
+      "Canvas awnings stretch"
+    ]
+  }
+}

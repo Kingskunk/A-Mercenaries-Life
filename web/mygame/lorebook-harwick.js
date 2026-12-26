@@ -793,6 +793,8 @@
       body: function (s) {
         var out = ["From the Vale Gate you can see the golden horse of [[house_gault|House Gault]] flying over Dunmow Castle."];
         if (truthy(s.dm_loomgate_seen)) out.push("The road runs between the Three Chestnuts and Vale Gate Smithy into Loom Square. The well stands opposite the market hall. Weaver's Row runs north from the square, past the workshops where the city's linen is woven.");
+        if (truthy(s.met_gorm)) out.push("[[gorm_taggart|Gorm Taggart]] runs Vale Gate Smithy opposite the Three Chestnuts, forging weapons, armour and iron fittings from Stenmark bar iron.");
+        if (truthy(s.dm_market_seen)) out.push("Loom Square Market fills the cobbles around the town well and brass weighing post from morning until dusk, trading Dunmow linen, Kilnshore pottery, lake fish and Vale farm produce.");
         if (truthy(s.met_hilda)) out.push("[[hilda_griggs|Hilda Griggs]] runs Rope & Crock Provisions on the corner of Weaver's Row. A clay jug hangs from a coil of rope above the door.");
         if (truthy(s.met_miriam)) out.push("[[miriam_clough|Miriam Clough]] keeps Loomgate Drapery on Weaver's Row, opposite the lane marked by a mortar and pestle. She sells linen tunics, wool coats and travelling clothes.");
         if (truthy(s.met_sabra)) out.push("[[sabra_oakes|Sabra Oakes]] runs Sabra's Still-Room down the side lane opposite the drapery, under a painted mortar and pestle. She brews and sells tonics, bandages, potions and brewing gear.");
@@ -872,6 +874,24 @@
         if (truthy(s.dm_jeweler_asked_son)) out.push("His only son left the bench six years ago to enlist as a House Gault escort rider at Carrowmark. Gilbert has left the '& Son' sign painted over the door while the bench waits.");
         if (truthy(s.dm_jeweler_asked_family)) out.push("He is the third generation of his family to hold the Larkridge shop. He keeps strict discretion over which gentry households along the ridge have run short of coin.");
         if (truthy(s.dm_jeweler_asked_seals)) out.push("He cuts house signets backwards into gold and steel for Dunmow Hall's wax, and crafts silver cloak clasps and buttons for Bastian Crewe next door at Velvet Cuff Tailors.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "gorm_taggart", category: "people", title: "Gorm Taggart",
+      sub: "Smith of Vale Gate Smithy",
+      role: "Blacksmith, Loomgate (Dunmow)",
+      tags: ["Dunmow", "Loomgate", "Shop"],
+      aliases: ["Gorm", "Taggart", "Vale Gate Smithy"],
+      link: ["Gorm Taggart"],
+      unlock: "met_gorm",
+      body: function (s) {
+        var out = ["Gorm runs Vale Gate Smithy opposite the Three Chestnuts in [[dunmow|Dunmow]]. A heavy-shouldered half-orc man in his mid-thirties, he has slate-grey skin, blunt lower tusks, calm brown eyes and black hair shaved close at the sides. He wears a thick leather apron over bare arms marked by a ring of pale link scars around his right wrist."];
+        if (truthy(s.dm_smith_asked_scars)) out.push("He spent five years working as a striker in Stenmark's highland iron pits, where a snapped hoist chain left the ring of scars around his wrist.");
+        if (truthy(s.dm_smith_asked_dunmow)) out.push("Eight years ago he rode through Iron Gap guarding a Gilded Scales bar-iron wagon and heaved a fallen stack off Dallin Breck's hand in Dunmow's yard. Dallin signed his city sponsorship paper and fronted his first coal credit.");
+        if (truthy(s.dm_smith_asked_iron)) out.push("He works imported Stenmark steel brought down through Iron Gap. When border fighting near Carrowmark stalls the convoys, he rations clean stock, makes hardware for Hilda Griggs and buys solid salvage downhill.");
         return out;
       },
       see: ["dunmow"]

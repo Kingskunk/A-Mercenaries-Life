@@ -1,0 +1,193 @@
+*comment Loom Square Market, Loomgate. Open trade hub "dm_market" (tile "dm", trade.js PILOT, market_defs.json, startup_parts/48_market.txt).
+*comment Dunmow makes linen and pottery (major) and lake fish (minor); all other goods move through the regional world model.
+*comment Open Morning through Dusk. Closed Night, Pre-Dawn, Hallowday and severe weather (loomgate.txt dm_prepare_hours).
+*label dm_market
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_market_walk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*goto dm_market_ground
+
+*label dm_market_header
+[b]◈ LOOM SQUARE MARKET[/b]
+*line_break
+*return
+
+*label dm_market_ground
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (not(dm_ok_market))
+  *goto dm_market_closed
+*temp dm_mk_first false
+*if (not(dm_market_seen))
+  *set dm_mk_first true
+*set dm_market_seen true
+*temp dm_mk_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*gosub dm_market_header
+*gosub dm_mk_layers
+*goto dm_market_menu
+
+*label dm_market_menu
+*gosub dm_market_open_panel
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # ⚖ Settle up with the sellers.
+    *goto dm_market_settle
+  # Step back into Loom Square.
+    *set shop_open ""
+    *goto_scene dunmow/loomgate dm_market_return
+
+*label dm_market_open_panel
+*set shop_open "dm_market"
+*set shop_rows ""
+*comment GEN:BEGIN dm_market_panel_rows
+*gosub_scene equipment market_rumor_check "dm_market"
+*comment GEN:END dm_market_panel_rows
+*return
+
+*label dm_market_cart_pass
+*comment GEN:BEGIN dm_market_cart_pass
+*gosub_scene equipment shop_cart_run "market" "dm_market_sell" "dm_market"
+*comment GEN:END dm_market_cart_pass
+*return
+
+*label dm_market_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub dm_market_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub dm_market_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub dm_market_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set shop_open ""
+*if (shop_verdict = "empty")
+  *gosub dm_market_header
+  You pause beside the timber booths with nothing set aside, and the trade carries on around you.
+  *goto dm_market_menu
+*if (shop_verdict = "short")
+  *gosub dm_market_header
+  You count your coin against the sums chalked beside the weighing post and come up short. The goods stay on the boards.
+  *goto dm_market_menu
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "dm_market_trade_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_market)
+  *gosub dm_market_header
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  You move between the timber booths and farm carts, weighing your lots on the brass balance and picking up new bundles until the coin comes even.
+*elseif (shop_tot_bought > 0)
+  You work along the rows from the covered hall to the tailgates, counting out coin while porters help stack your sacks at the edge of the paving.
+*else
+  You set your wares down at one booth after another, and the sellers test the weight and count your payment into your hand.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*if (not(dm_ok_market))
+  *goto dm_market_closed
+*goto dm_market_menu
+
+*label dm_market_closed
+*set shop_open ""
+*gosub_scene dunmow/loomgate dm_square_header
+*if (day_of_week = "Hallowday")
+  The market booths in Loom Square stand bare for the rest day, and the weighing pans are tied motionless against the post.
+*elseif (street_life = "empty")
+  The market is stripped bare against the weather, with canvas awnings lashed tight to the oak posts.
+*else
+  The market booths are packed away for the night, leaving swept cobbles and tied scales around the stone well.
+*goto_scene dunmow/loomgate dm_menu
+
+*comment ── LAYERS ──
+*label dm_mk_layers
+*gosub dm_mk_place
+
+*gosub dm_mk_sky
+
+*gosub dm_mk_street
+*return
+
+*comment ── LAYER 1: PLACE ──
+*label dm_mk_place
+*if (dm_mk_first)
+  Canvas awnings stretch over wooden booths on the left side of the cobbles, crowded with woven baskets, tied sacks and crates. Opposite rises a broad timber pavilion under a shingled roof, its heavy oak posts notched with yard marks for measuring bolts of cloth.
+
+  Between them stand the round stone town well and a tall wooden frame hung with brass balance pans. Rolls of bleached Dunmow linen, glazed Kilnshore jugs and baskets of lake fish anchor the middle rows, while farm carts back up along the far edge with grain, cheese, apples and root crops.
+*else
+  The wooden booths and roofed pavilion fill the cobbled square around the stone well and the hanging brass scales, with bolts of linen, glazed pots and lake fish laid out through the center bays.
+*return
+
+*comment ── LAYER 2: SKY ── Weather, light and ground state only. No people.
+*label dm_mk_sky
+*if (weather = "Rain")
+  Rain drums on the stretched awnings and pours in steady lines off the shingled pavilion roof.
+*elseif (weather = "Snow")
+  Snow dusts the timber beams and gathers in pale ledges along the awning eaves.
+*elseif (weather = "Sleet")
+  Sleet rattles across the stretched cloth and melts down the cold well stones.
+*elseif (weather = "Fog")
+  Thick mist off Azure Lake fills the open space, hiding the steep gables above the booths.
+*elseif (time_period = "Dusk")
+  Lanterns hang from the roof posts and stall corners, throwing warm pools of light over the brass pans and cobbles.
+*elseif (weather = "Clear")
+  Sunlight cuts between the overhanging gables, warming the well curb and glinting off the hanging pans.
+*else
+  Flat grey clouds hang low over the steep roofs, leaving the paving cool and even.
+
+*if ((ground_state = "sodden") and ((not(weather_wet)) and (not(weather_cold))))
+  Puddles stand between the stones, and fresh straw has been scattered beneath the wagon wheels.
+*elseif ((ground_state = "wet") and ((not(weather_wet)) and (not(weather_cold))))
+  The paving stays slick from earlier rain beneath the overhanging eaves.
+*return
+
+*comment ── LAYER 3: STREET ── Seasonal trade and rotating daytime vignettes.
+*label dm_mk_street
+*if (current_season = "Spring")
+  Wagons from the southern farms unload early greens, fresh eggs and smoked pork beside tall stacks of bleached cloth.
+*elseif (current_season = "Summer")
+  Crates of cherries, soft cheese and garden herbs crowd the trestles, while wet baskets of lake fish clear off the middle boards before noon.
+*elseif (current_season = "Autumn")
+  Bales of Reedmere flax, barrels of apples and stoneware jugs of plum brandy pile high under the pavilion roof as buyers haggle over winter stores.
+*else
+  Charcoal braziers glow under the roof eaves beside sacks of turnips, salted fish, heavy wool and stacked clay cooking pots.
+*if ((weather_wet) or ((weather_cold) or (weather_visibility = "poor")))
+  *return
+
+*if (day_of_week = "Marketday")
+  Extra farm wagons squeeze all the way toward the Vale Gate, leaving only a narrow footpath between the tailgates and the cloth benches.
+  *return
+*if (dm_mk_vignette = 1)
+  Two weavers stretch a fresh bolt against the yard notches on an oak post while a merchant checks the weave.
+*elseif (dm_mk_vignette = 2)
+  A potter taps the rim of a glazed crock with one knuckle so a buyer can hear the clean ring before paying.
+*elseif (dm_mk_vignette = 3)
+  A weighman steadies the swinging balance pans with one hand and chalks a load of grain onto a wooden board.
+*elseif (dm_mk_vignette = 4)
+  A farm girl stacks red apples into a pyramid, then catches two against her apron when a passing mule bumps the crate.
+*elseif (dm_mk_vignette = 5)
+  Two bargemen from Reedmere haul a heavy sack of grey clay past the well, shouting at shoppers to clear the lane.
+*else
+  A fishwife lays lake perch over wet reeds and shoos a stray terrier sniffing too close to her basket.
+*return

@@ -351,7 +351,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
   *set time_advance_call_id "codex_trade_now"
   *gosub_scene calendar advance_time
   *gosub_scene calendar recalc_hp_from_neglect
-  *if ((((shop_open = "dmstore") or (shop_open = "dmdraper")) or (shop_open = "dmstill")) or (shop_open = "dmjeweler"))
+  *if ((((((shop_open = "dmstore") or (shop_open = "dmdraper")) or (shop_open = "dmstill")) or (shop_open = "dmjeweler")) or (shop_open = "dmsmith")) or (shop_open = "dm_market"))
     *gosub_scene dunmow/loomgate dm_prepare_hours
 *else
   *set shop_mode "clear"
@@ -369,6 +369,9 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 
 *comment The cart pass for the shop in shop_open (the shared one for every open market; a counter shop's own generated pass, named here once, in its scene). Every counter shop is here; a new one needs its line here AND an entry in QUIET_SHOPS in trade.js.
 *label ctn_pass
+*if (shop_open = "dmsmith")
+  *gosub_scene dunmow/vale_gate_smithy dm_smith_cart_pass
+  *return
 *if (shop_open = "dmjeweler")
   *gosub_scene dunmow/hargrave_goldsmiths dm_jeweler_cart_pass
   *return

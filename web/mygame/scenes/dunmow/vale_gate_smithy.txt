@@ -1,0 +1,372 @@
+*comment Vale Gate Smithy, Loomgate. The dmsmith counter and cart come from tools/gear_catalog.json.
+*label dm_smith
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_smith_walk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*goto dm_smith_front
+
+*label dm_smith_header
+[b]◈ VALE GATE SMITHY[/b]
+*line_break
+*return
+
+*label dm_smith_front
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (not(dm_ok_smith))
+  *goto dm_smith_closed
+*gosub dm_smith_header
+*if (not(met_gorm))
+  Heat rolls from a hooded stone hearth on the left, flanked by heavy wooden bellows and a wide water tub. In front of the coals sits a scarred anvil pinned to an oak stump, surrounded by soot and cinder across worn flagstones.
+
+  Long tongs and hammers hang in neat rows beside a sack of fuel. Along the right wall stands a thick timber bench cluttered with punches, chisels and rough fittings, lit from wide wooden shutters that open onto the lane. The air smells sharp of hot coal and scorched hoof.
+
+*if (weather = "Rain")
+  Rain patters outside and streaks the open shutter.
+*elseif (weather = "Snow")
+  Snow drifts past the shuttered casement and melts in pale flecks on the warm stone sill.
+*elseif (weather = "Sleet")
+  Sleet ticks against the wooden shutters while dry warmth rolls from the coals.
+*elseif (weather = "Fog")
+  Fog hangs white outside the opening, catching the orange glow of the fire.
+*elseif (weather = "Clear")
+  Daylight slants through the open shutter onto the stump and the heavy work table.
+*else
+  Grey light from the street meets the steady red glow of the coal bed.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Muddy tracks dry quickly into pale streaks on the warm flagstones.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp footprints fade quickly inside the doorway.
+
+*if (not(met_gorm))
+  A heavy-shouldered half-orc man in his mid-thirties stands near the hearth. He has slate-grey skin, blunt lower tusks and calm brown eyes, his black hair shaved close at the sides and tied into a short stub at the back. He wears a thick leather apron over bare arms, with a ring of pale link scars circling his right wrist.
+
+  He lays his hammer on the horn of the anvil and looks you over.
+
+  "Gorm Taggart," he says in a low, steady voice. "Check the racks if you need steel. No haggling. Honest metal costs what it costs."
+  *set met_gorm true
+*elseif (time_period = "Morning")
+  Gorm Taggart pumps the bellows with one slow arm, coaxing the morning coals bright, and gives you a brief nod.
+*elseif (time_period = "Midday")
+  Gorm Taggart inspects the edge of a newly ground axe on the table before stepping over.
+*else
+  Gorm Taggart pulls a pair of tongs from the wall pegs and pauses to see what you want.
+*goto dm_smith_menu
+
+*label dm_smith_menu
+*gosub dm_smith_open_panel
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Gorm Taggart.
+    *goto dm_smith_settle
+  *if (not((dm_smith_asked_scars and dm_smith_asked_dunmow) and dm_smith_asked_iron))
+    # Talk with Gorm Taggart.
+      *set shop_open ""
+      *gosub dm_smith_header
+      Gorm rests one forearm on the timber table and waits for you to speak.
+      *goto dm_smith_topics
+  # Step back out into Loom Square.
+    *set shop_open ""
+    *goto_scene dunmow/loomgate dm_smith_return
+
+*comment Pick the location banner after the five minutes pass. A last answer can run past closing.
+*label dm_smith_question
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_smith_talk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_smith)
+  *gosub dm_smith_header
+*return
+
+*label dm_smith_topics
+*choice
+  *if (not(dm_smith_asked_scars))
+    # "That ring of scars on your wrist, looks like a chain caught you."
+      *set dm_smith_asked_scars true
+      *gosub dm_smith_question
+      "That ring of scars around your wrist," you say, nodding toward his forearm. "Looks like a heavy chain wrapped you once."
+
+      Gorm glances down at his skin, then lifts his eyes to yours.
+
+      "Hoist chain. Up in Stenmark's highland pits. I spent five years hauling ore and hammering hot bars."
+
+      "A link snapped while we were lifting a full cradle. The slack whipped around my arm before I cleared the drop."
+
+      He flexes his fingers once against the wood.
+
+      "Wrist healed stiff for a month, then loosened up. Soon as I could grip a mallet again, I took a seat on a westbound wagon and never looked east again."
+      *goto dm_smith_after_topic
+  *if (not(dm_smith_asked_dunmow))
+    # "How did you end up with a forge near the Vale Gate?"
+      *set dm_smith_asked_dunmow true
+      *gosub dm_smith_question
+      "Most craft places inside these walls pass down through local families," you say. "How did you end up with a forge by the Vale Gate?"
+
+      *if (met_dallin)
+        "You know Dallin Breck up at the Exchange?" Gorm says. "Eight years ago I rode through Iron Gap guarding one of his Scales wagons."
+      *else
+        "Dallin Breck up at the Gilded Scales Exchange," Gorm says. "Eight years ago I rode through Iron Gap guarding one of his cargo wagons."
+
+      "A stack of metal bars shifted while we were unloading in Dunmow's wagon yard and pinned his right hand. I heaved the load off before it took more than his thumbnail."
+
+      Gorm lets out a short, dry breath.
+
+      "Dallin doesn't stay in debt for long. He signed my city sponsorship paper the next week and fronted my first credit for fuel. I paid every copper on time, and I still buy clean stock through his desk."
+      *goto dm_smith_after_topic
+  *if (not(dm_smith_asked_iron))
+    # "Hard to stay supplied with good steel out here?"
+      *set dm_smith_asked_iron true
+      *gosub dm_smith_question
+      "Plenty of clean metal on those racks," you say. "Hard to stay supplied out here with no mines in the Vale?"
+
+      Gorm nods toward the Vale road. "Depends on the border. Every good ingot in Dunmow comes west out of Stenmark through Iron Gap on Scales carts."
+
+      "When skirmishes flare up near Carrowmark, the convoys stall. Smiths start hammering soft scrap into thin blades and hoping nobody notices until a sword snaps in a fight."
+
+      He taps the thick spine of a battleaxe resting on the bench.
+
+      "I won't put my stamp on brittle work. When the road clogs, I ration clean steel, turn out wagon rims and hinges for Hilda Griggs over on Weaver's Row, and buy whatever solid salvage turns up downhill."
+      *goto dm_smith_after_topic
+  # Back to the racks.
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (not(dm_ok_smith))
+      *goto dm_smith_closed
+    *gosub dm_smith_header
+    Gorm steps aside and lets you look over the gear.
+    *goto dm_smith_menu
+
+*label dm_smith_after_topic
+*if (not(dm_ok_smith))
+  *goto dm_smith_closed
+*if ((dm_smith_asked_scars and dm_smith_asked_dunmow) and dm_smith_asked_iron)
+  *goto dm_smith_menu
+*goto dm_smith_topics
+
+*label dm_smith_closed
+*set shop_open ""
+
+*gosub_scene dunmow/loomgate dm_square_header
+*if (day_of_week = "Hallowday")
+  Vale Gate Smithy is shut for the rest day. The front gate is chained fast.
+*elseif (street_life = "empty")
+  The front gate of Vale Gate Smithy is chained against the weather, and the hearth inside sits cold.
+*else
+  Vale Gate Smithy is banked until morning. The forge gate is chained fast across the lane.
+*goto_scene dunmow/loomgate dm_menu
+
+*label dm_smith_open_panel
+*set shop_open "dmsmith"
+*set shop_rows ""
+*comment GEN:BEGIN dmsmith_panel_rows
+*gosub_scene equipment shop_row_add "brigandine"
+*gosub_scene equipment shop_row_add "chain_jack"
+*gosub_scene equipment shop_row_add "scale_mail"
+*gosub_scene equipment shop_row_add "breastplate"
+*gosub_scene equipment shop_row_add "chain_mail"
+*gosub_scene equipment shop_row_add "splint_mail"
+*gosub_scene equipment shop_row_add "half_plate"
+*gosub_scene equipment shop_row_add "plate_harness"
+*gosub_scene equipment shop_row_add "torvald_iron_sallet"
+*gosub_scene equipment shop_row_add "shield"
+*gosub_scene equipment shop_row_add "steel_shield"
+*set shop_rows (shop_rows & "iron_crowbar~|")
+*set shop_rows (shop_rows & "stiletto~|")
+*set shop_rows (shop_rows & "mace~|")
+*gosub_scene equipment shop_row_add "timber_axe"
+*gosub_scene equipment shop_row_add "warhammer"
+*gosub_scene equipment shop_row_add "shortsword"
+*gosub_scene equipment shop_row_add "greataxe"
+*gosub_scene equipment shop_row_add "longsword"
+*gosub_scene equipment shop_row_add "greatsword"
+*comment GEN:END dmsmith_panel_rows
+*return
+
+*label dm_smith_cart_pass
+*comment GEN:BEGIN dmsmith_cart_pass
+*set shop_buyer "smith"
+*set gear_shop "dmsmith_sell"
+*if (cart_sell_brigandine > 0)
+  *gosub_scene equipment shop_cart_sell "brigandine"
+*if (cart_sell_chain_jack > 0)
+  *gosub_scene equipment shop_cart_sell "chain_jack"
+*if (cart_sell_plate_harness > 0)
+  *gosub_scene equipment shop_cart_sell "plate_harness"
+*if (cart_sell_shield > 0)
+  *gosub_scene equipment shop_cart_sell "shield"
+*if (cart_sell_steel_shield > 0)
+  *gosub_scene equipment shop_cart_sell "steel_shield"
+*if (cart_sell_timber_axe > 0)
+  *gosub_scene equipment shop_cart_sell "timber_axe"
+*if (cart_sell_stiletto > 0)
+  *gosub_scene equipment shop_cart_sell "stiletto"
+*if (cart_sell_torvald_iron_sallet > 0)
+  *gosub_scene equipment shop_cart_sell "torvald_iron_sallet"
+*if (cart_sell_iron_crowbar > 0)
+  *gosub_scene equipment shop_cart_sell "iron_crowbar"
+*if (cart_sell_scrap_steel > 0)
+  *gosub_scene equipment shop_cart_sell "scrap_steel"
+*if (cart_sell_longsword > 0)
+  *gosub_scene equipment shop_cart_sell "longsword"
+*if (cart_sell_shortsword > 0)
+  *gosub_scene equipment shop_cart_sell "shortsword"
+*if (cart_sell_rapier > 0)
+  *gosub_scene equipment shop_cart_sell "rapier"
+*if (cart_sell_scimitar > 0)
+  *gosub_scene equipment shop_cart_sell "scimitar"
+*if (cart_sell_warhammer > 0)
+  *gosub_scene equipment shop_cart_sell "warhammer"
+*if (cart_sell_greataxe > 0)
+  *gosub_scene equipment shop_cart_sell "greataxe"
+*if (cart_sell_mace > 0)
+  *gosub_scene equipment shop_cart_sell "mace"
+*if (cart_sell_handaxe > 0)
+  *gosub_scene equipment shop_cart_sell "handaxe"
+*if (cart_sell_greatsword > 0)
+  *gosub_scene equipment shop_cart_sell "greatsword"
+*if (cart_sell_maul > 0)
+  *gosub_scene equipment shop_cart_sell "maul"
+*if (cart_sell_morningstar > 0)
+  *gosub_scene equipment shop_cart_sell "morningstar"
+*if (cart_sell_flail > 0)
+  *gosub_scene equipment shop_cart_sell "flail"
+*if (cart_sell_war_pick > 0)
+  *gosub_scene equipment shop_cart_sell "war_pick"
+*if (cart_sell_light_hammer > 0)
+  *gosub_scene equipment shop_cart_sell "light_hammer"
+*if (cart_sell_pike > 0)
+  *gosub_scene equipment shop_cart_sell "pike"
+*if (cart_sell_glaive > 0)
+  *gosub_scene equipment shop_cart_sell "glaive"
+*if (cart_sell_halberd > 0)
+  *gosub_scene equipment shop_cart_sell "halberd"
+*if (cart_sell_heavy_crossbow > 0)
+  *gosub_scene equipment shop_cart_sell "heavy_crossbow"
+*if (cart_sell_longsword_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "longsword_plus1"
+*if (cart_sell_rapier_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "rapier_plus1"
+*if (cart_sell_dagger_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "dagger_plus1"
+*if (cart_sell_mace_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "mace_plus1"
+*if (cart_sell_shortbow_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "shortbow_plus1"
+*if (cart_sell_greataxe_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "greataxe_plus1"
+*if (cart_sell_ice_spiked_greatclub > 0)
+  *gosub_scene equipment shop_cart_sell "ice_spiked_greatclub"
+*if (cart_sell_ring_mail > 0)
+  *gosub_scene equipment shop_cart_sell "ring_mail"
+*if (cart_sell_breastplate > 0)
+  *gosub_scene equipment shop_cart_sell "breastplate"
+*if (cart_sell_scale_mail > 0)
+  *gosub_scene equipment shop_cart_sell "scale_mail"
+*if (cart_sell_half_plate > 0)
+  *gosub_scene equipment shop_cart_sell "half_plate"
+*if (cart_sell_chain_mail > 0)
+  *gosub_scene equipment shop_cart_sell "chain_mail"
+*if (cart_sell_splint_mail > 0)
+  *gosub_scene equipment shop_cart_sell "splint_mail"
+*set gear_shop "dmsmith"
+*if (cart_buy_brigandine > 0)
+  *gosub_scene equipment shop_cart_buy "brigandine"
+*if (cart_buy_chain_jack > 0)
+  *gosub_scene equipment shop_cart_buy "chain_jack"
+*if (cart_buy_scale_mail > 0)
+  *gosub_scene equipment shop_cart_buy "scale_mail"
+*if (cart_buy_breastplate > 0)
+  *gosub_scene equipment shop_cart_buy "breastplate"
+*if (cart_buy_chain_mail > 0)
+  *gosub_scene equipment shop_cart_buy "chain_mail"
+*if (cart_buy_splint_mail > 0)
+  *gosub_scene equipment shop_cart_buy "splint_mail"
+*if (cart_buy_half_plate > 0)
+  *gosub_scene equipment shop_cart_buy "half_plate"
+*if (cart_buy_plate_harness > 0)
+  *gosub_scene equipment shop_cart_buy "plate_harness"
+*if (cart_buy_torvald_iron_sallet > 0)
+  *gosub_scene equipment shop_cart_buy "torvald_iron_sallet"
+*if (cart_buy_shield > 0)
+  *gosub_scene equipment shop_cart_buy "shield"
+*if (cart_buy_steel_shield > 0)
+  *gosub_scene equipment shop_cart_buy "steel_shield"
+*if (cart_buy_iron_crowbar > 0)
+  *gosub_scene equipment shop_cart_buy "iron_crowbar"
+*if (cart_buy_stiletto > 0)
+  *gosub_scene equipment shop_cart_buy "stiletto"
+*if (cart_buy_mace > 0)
+  *gosub_scene equipment shop_cart_buy "mace"
+*if (cart_buy_timber_axe > 0)
+  *gosub_scene equipment shop_cart_buy "timber_axe"
+*if (cart_buy_warhammer > 0)
+  *gosub_scene equipment shop_cart_buy "warhammer"
+*if (cart_buy_shortsword > 0)
+  *gosub_scene equipment shop_cart_buy "shortsword"
+*if (cart_buy_greataxe > 0)
+  *gosub_scene equipment shop_cart_buy "greataxe"
+*if (cart_buy_longsword > 0)
+  *gosub_scene equipment shop_cart_buy "longsword"
+*if (cart_buy_greatsword > 0)
+  *gosub_scene equipment shop_cart_buy "greatsword"
+*comment GEN:END dmsmith_cart_pass
+*return
+
+*label dm_smith_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub dm_smith_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub dm_smith_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub dm_smith_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set shop_open ""
+*if (shop_verdict = "empty")
+  *gosub dm_smith_header
+  Gorm stays silent by the hearth while you look over the gear.
+  *goto dm_smith_menu
+*if (shop_verdict = "short")
+  *gosub dm_smith_header
+  You count out your coin and come up short. Gorm sets the gear aside on the bench and waits until you pick what your purse can cover.
+  *goto dm_smith_menu
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "dm_smith_trade_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_smith)
+  *gosub dm_smith_header
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  Gorm tests the weight of what you brought in, sets your new pieces on the bench and settles the difference.
+*elseif (shop_tot_bought > 0)
+  Gorm wipes oil along your purchase, checks each strap or rivet and drops your coin into a locked tin.
+*else
+  Gorm taps each piece you brought in to check the temper, weighs it in his palm and counts out your payment.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*if (not(dm_ok_smith))
+  *goto dm_smith_closed
+*goto dm_smith_menu

@@ -1,0 +1,64 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "loomgate",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "clock_hour": 17,
+    "clock_minute": 52
+  },
+  "steps": [
+    {
+      "pick": "Vale Gate Smithy"
+    },
+    {
+      "pick": "Talk with Gorm"
+    },
+    {
+      "pick": "ring of scars on your wrist"
+    },
+    {
+      "absent": [
+        "forge near the Vale Gate",
+        "supplied with good steel",
+        "Talk with Gorm",
+        "Settle up with Gorm"
+      ]
+    }
+  ],
+  "watch": [
+    "clock_time",
+    "met_gorm",
+    "dm_smith_asked_scars",
+    "dm_smith_asked_dunmow",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "clock_time": "18:02",
+      "met_gorm": true,
+      "dm_smith_asked_scars": true,
+      "dm_smith_asked_dunmow": false,
+      "shop_open": "",
+      "scenery_subplace": ""
+    },
+    "text": [
+      "banked until morning"
+    ],
+    "noText": [
+      "Dallin Breck"
+    ]
+  }
+}

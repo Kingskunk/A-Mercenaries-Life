@@ -137,21 +137,15 @@
       *goto dm_menu
   *if (dm_ok_market)
     # [b]Loom Square Market[/b]: the covered market hall and weighing posts.
-      *gosub dm_square_header
-      The brass weighing pans hang ready beneath the heavy rafters, with space along the posts for bolts of cloth and farm crates.
-      *gosub dm_stub_note
-      *goto dm_menu
+      *goto_scene dunmow/loom_square_market dm_market
   *if (not(dm_ok_market))
     # [b]Loom Square Market[/b] (${dm_market_closed}).
       *gosub dm_square_header
       The trade pavilion stands empty beneath its timber roof, the weighing pans tied still against the post.
       *goto dm_menu
   *if (dm_ok_smith)
-    # [b]Vale Gate Smithy[/b]: the forge opposite the inn.
-      *gosub dm_square_header
-      Heat rolls out from the forge court opposite the wagon arch, with bar iron stacked neatly under the side shed.
-      *gosub dm_stub_note
-      *goto dm_menu
+    # [b]Vale Gate Smithy[/b]: @{(met_gorm) Gorm Taggart's forge|the forge} opposite the inn.
+      *goto_scene dunmow/vale_gate_smithy dm_smith
   *if (not(dm_ok_smith))
     # [b]Vale Gate Smithy[/b] (${dm_smith_closed}).
       *gosub dm_square_header
@@ -168,6 +162,16 @@
 [b]◈ LOOMGATE · WEAVER'S ROW[/b]
 *line_break
 *return
+
+*label dm_smith_return
+*gosub dm_square_header
+You step out of the forge yard back into Loom Square opposite the Three Chestnuts.
+*goto dm_menu
+
+*label dm_market_return
+*gosub dm_square_header
+You step away from the weighing posts and out past the edge of the market booths into Loom Square.
+*goto dm_menu
 
 *label dm_row_return
 *gosub dm_row_header
@@ -294,11 +298,11 @@ You walk back out of the side lane onto Weaver's Row beneath the painted mortar 
 *label dm_prepare_hours
 *temp dm_ok_bake false
 *temp dm_bake_closed "ovens banked for the night"
-*temp dm_ok_market false
+*set dm_ok_market false
 *temp dm_market_closed "stalls packed for the night"
 *set dm_ok_shop false
 *temp dm_shop_closed "shut until morning"
-*temp dm_ok_smith false
+*set dm_ok_smith false
 *temp dm_smith_closed "forge banked until morning"
 *temp dm_ok_still false
 *temp dm_still_closed "stills banked until morning"

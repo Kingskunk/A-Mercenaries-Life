@@ -157,6 +157,15 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
   if (pick(w.Scenery.placeNames({ sceneName: "port_valen/port_valen_upper_wharves", current_district: "upper_wharves", shop_open: "jeweler" })) !== "generic_goldsmith_shop") {
     errors.push("The Bright Setting must show the goldsmith interior while open");
   }
+  for (const shop_open of ["dmsmith", ""]) {
+    const state = { sceneName: "dunmow/vale_gate_smithy", current_district: "loomgate", shop_open };
+    if (pick(w.Scenery.placeNames(state)) !== "generic_workshop_smithy") {
+      errors.push("Vale Gate Smithy must keep its forge interior during trade and conversation");
+    }
+  }
+  if (pick(w.Scenery.placeNames({ sceneName: "dunmow/loom_square_market", current_district: "loomgate", shop_open: "dm_market" })) !== "town_market") {
+    errors.push("Loom Square Market must show the town market backdrop while open");
+  }
   // Dusk reaches the night layer before the businesses close at 21:00.
   const rowArt = ["dunmow_weavers_row", "dunmow_weavers_row_closed"].map(scenery_subplace =>
     pick(w.Scenery.placeNames({ sceneName: "dunmow/loomgate", current_district: "loomgate", scenery_subplace })));

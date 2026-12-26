@@ -23,6 +23,10 @@ RPKnowledge.pool("western_vale", {
       common: "Gilbert Hargrave runs Hargrave & Son, Goldsmiths on the upper street of Larkridge in Dunmow, next door to Velvet Cuff Tailors. He's a compact, immaculate human man with a bald head and a waxed white mustache who cuts house signets and trades in gems and jewellery. His son left the bench years ago to ride for House Gault up at Carrowmark, though Gilbert has never painted over the sign."
     },
     {
+      id: "gorm_taggart", title: "Gorm Taggart", aliases: ["Vale Gate Smithy", "Gorm Taggart", "Gorm"], see: "gorm_taggart",
+      common: "Gorm Taggart runs Vale Gate Smithy inside the Vale Gate in Dunmow, across from the Three Chestnuts. He's a quiet, heavy-shouldered half-orc with slate-grey skin and a ring of chain scars around his right wrist from Stenmark's iron pits. He won't haggle, works clean Scales bar iron through Dallin Breck and sells arms, armour and hardware."
+    },
+    {
       id: "house_gault", title: "House Gault", aliases: ["the Gaults", "the Countess", "Countess Avelina", "Avelina Gault", "the golden horse"], see: "house_gault",
       common: "The great lords of the Vale, at Dunmow. A Countess heads the house now. Their riders pass on the roads now and then, their arms are a golden horse on blue, and the taxes go up to them in the end.",
       learned: "Countess Avelina Gault holds the Vale from Dunmow. Under her are two viscounties, Hartwell under House Falwick and Harwick under House Reyner, and the Crown castles at Carrowmark and Dennholt, sworn to her directly. Gault fields mounted riders and archers, keeps no harbor or fleet, and sends its hemp, wool and wine to the sea on Scales barges. It has no ore of its own, so its iron comes from Stenmark or on Scales wagons.",
@@ -35,8 +39,8 @@ RPKnowledge.pool("western_vale", {
     },
     {
       id: "vale_roads", title: "The Vale roads", aliases: ["Coombe Gap", "Iron Gap", "the wagon road"],
-      common: "The Vale's wagons go east to the river through Coombe Gap. North, Iron Gap climbs into the Crags, where the Baron's men take tolls.",
-      learned: "Coombe Gap, Gault's road, takes the Vale's wagons east toward the river. Iron Gap climbs north into Stenmark; Carrowmark, a Gault fortress, watches it, and there is no direct trade with Karr: what crosses goes through the Gilded Scales."
+      common: "The Vale's wagons go east to the river through Coombe Gap. East past Carrowmark, Iron Gap climbs into the Crags, where the Baron's men take tolls.",
+      learned: "Coombe Gap, Gault's road, takes the Vale's wagons east toward the river. East past Carrowmark, Iron Gap climbs into Stenmark; Carrowmark, a Gault fortress, watches the mouth of the pass, and there is no direct trade with Karr: what crosses goes through the Gilded Scales."
     }
   ],
   rumors: {

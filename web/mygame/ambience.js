@@ -520,7 +520,7 @@
     var open = hour >= 7 && hour < 21 && (!rest || s.sceneName === "alderford/lower_wharf_market");
     var work = !rest && hour >= 7 && hour < 18;
     if (name === "town_market" && (s.sceneName === "Langston/market" || s.sceneName === "hartwell/hartwell/hartwell_market" ||
-        s.sceneName === "alderford/lower_wharf_market")) return open ? market : quietStreet;
+        s.sceneName === "alderford/lower_wharf_market" || s.sceneName === "dunmow/loom_square_market")) return open ? market : quietStreet;
     if (name === "harwick_market") return open ? market : quietStreet;
     if (name === "stonehouse_lane") return quietStreet;
     if (name === "generic_town_street" && s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
@@ -576,7 +576,7 @@
     forge: { accentPrefix: "shop_", accents: ["bellows", "quench"] }
   };
   function counterSounds(kind, id) {
-    if (kind === "blacksmith" && ["halda", "torvald", "htsmith", "works"].indexOf(id) >= 0) return counters.forge;
+    if (kind === "blacksmith" && ["halda", "torvald", "htsmith", "dmsmith", "works"].indexOf(id) >= 0) return counters.forge;
     if (kind !== "shop") return null;
     if (id === "tomlin" || id === "ambrose" || id === "dmstill") return counters.herbs;
     if (id === "afdraper" || id === "dmdraper" || id === "htclothier" || id === "tailor") return counters.cloth;

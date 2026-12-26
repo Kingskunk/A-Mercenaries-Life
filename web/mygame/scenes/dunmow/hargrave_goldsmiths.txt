@@ -20,38 +20,44 @@
   *goto dm_jeweler_closed
 *gosub dm_jeweler_header
 *if (not(met_gilbert))
-  Pale limestone walls and heavy ceiling beams enclose an orderly room laid with worn plank flooring and a woven runner. Along the left wall, iron bars cross a tall diamond-pane window where signet rings sit on the sill beside a strip of stamped red wax.
+  Pale limestone walls and heavy ceiling beams enclose an orderly room laid with worn plank flooring and a woven runner. On the left wall, iron bars cross a tall window with diamond panes, where signet rings sit on the sill beside a strip of stamped red wax.
 
-  Across the middle of the floor stands a sturdy walnut counter holding a brass balance scale, a block of tiny weights, two velvet-lined trays of rings, cloak clasps, fine chains and cut gems, and a small oil lamp at either corner. Locked cabinets and tall banks of drawers line the rear wall, with a jeweler's bench of small hammers, files and coiled wire tucked to the right.
+  In the middle of the floor stands a sturdy walnut counter holding a brass balance scale, a block of tiny weights, two velvet trays of bands, cloak clasps, fine chains and cut gems, and an oil lamp at either corner. Locked cabinets and tall banks of drawers line the rear wall, with a jeweler's bench of light hammers, files and coiled wire tucked to the right.
 
 *if (weather = "Rain")
-  Rain beads along the iron bars and runs down the leaded panes.
-*elseif ((weather = "Snow") or (weather = "Sleet"))
-  Sleet ticks against the leaded glass, leaving thin white edges along the outer stonework.
+  Rain beads on the outer grille and runs down the leaded panes.
+*elseif (weather = "Snow")
+  Snow gathers in thin white lines on the outer sill.
+*elseif (weather = "Sleet")
+  Sleet ticks against the window, speckling the outer stonework.
 *elseif (time_period = "Dusk")
-  Both oil lamps on the corners are lit, their small flames glinting off the scale pans and polished metal.
+  Both oil lamps on the corners are lit, their pale flames glinting off the hanging pans and polished metal.
 *elseif (weather = "Fog")
   Fog presses white against the barred panes, throwing the far cabinets into deep shadow.
 *elseif (weather = "Clear")
-  Daylight slants across the velvet trays and brightens the hanging pans of the scale.
+  Daylight slants over the cloth displays and brightens the hanging pans.
 *else
-  Soft grey light from the street settles across the velvet trays and the strip of red wax.
+  Soft grey light from the street settles over the polished bands and cut gems.
 *if ((ground_state = "sodden") and (not(weather_wet)))
   Muddy footprints stop neatly at the edge of the woven runner.
 *elseif ((ground_state = "wet") and (not(weather_wet)))
-  Damp tracks fade across the first few boards inside the door.
+  Damp tracks fade over the first few boards inside the door.
 
 *if (not(met_gilbert))
-  A compact, immaculate human man in his late fifties stands behind the counter. He has a smooth bald head, bushy white eyebrows, calm brown eyes and a wide, neatly waxed white mustache over a bare chin. He wears a spotless slate wool coat with polished buttons and clean white cuffs, turning a folding magnifying lens in his palm.
+  A compact human man in his late fifties stands behind the counter. He has a smooth bald head, bushy white eyebrows and a wide, waxed white mustache. He wears a spotless slate wool coat with silver buttons and turns a folding magnifier in his palm.
 
-  He lays the magnifier beside the weights and inclines his head.
+  He lays it next to the weights and inclines his head.
 
-  "Gilbert Hargrave," he says. "Please tell me what you require, and leave the trays flat on the timber. Everything here is weighed and priced honestly."
+  "Gilbert Hargrave," he says. "Tell me what you are looking for, sir, and leave the trays flat on the wood. Everything here is weighed and priced honestly."
   *set met_gilbert true
 *elseif (time_period = "Dusk")
-  Gilbert Hargrave trims the wick on one of the lamps before turning to face you.
+  Gilbert Hargrave stands between the lit lamps, checking a band under his magnifier before looking up.
+*elseif (time_period = "Morning")
+  Gilbert Hargrave is setting the open displays square when you come in.
+*elseif (time_period = "Midday")
+  Gilbert Hargrave looks up from weighing a small cloak clasp at the balance.
 *else
-  Gilbert Hargrave shuts a small drawer along the rear wall and steps up to the counter.
+  Gilbert Hargrave pauses in sorting a tray of brooches and nods to you.
 *goto dm_jeweler_menu
 
 *label dm_jeweler_menu
@@ -64,7 +70,7 @@
     # Talk with Gilbert Hargrave.
       *set shop_open ""
       *gosub dm_jeweler_header
-      Gilbert folds his hands lightly on the timber. "By all means."
+      Gilbert folds his hands lightly on the counter and waits for your question.
       *goto dm_jeweler_topics
   # Step back out onto Larkridge.
     *set shop_open ""
@@ -87,52 +93,52 @@
     # "I noticed '& Son' on the sign outside. Does he work in the back?"
       *set dm_jeweler_asked_son true
       *gosub dm_jeweler_question
-      "I noticed '& Son' on the sign outside," you say. "Does he work in the back?"
+      "The sign outside says Hargrave and Son," you say, glancing toward the empty bench by the rear wall. "Is he off running errands, or working inside?"
 
       Gilbert pauses a moment, aligning his folding lens beside the weight block.
 
-      "No. My son walked away from this bench six years ago to enlist as an escort rider for House Gault. He is posted up at Carrowmark."
+      "Neither, sir. My son left this trade six years ago to enlist as a rider for House Gault. He is posted up at Carrowmark."
 
       "He had a steady hand with fine wire, though he never cared for sitting indoors from dawn to dusk. People ask why I have not had the board repainted."
 
-      He meets your eyes with quiet composure.
+      He sets the magnifier down and meets your eyes.
 
-      "The bench is still waiting. When the border settles down, he will have a place to return to."
+      "His seat at the bench is still open. When the border settles down, he has a place to return to."
       *goto dm_jeweler_after_topic
   *if (not(dm_jeweler_asked_family))
-    # "Has your family held this shop long?"
+    # "Looks like this shop has been in your family a while."
       *set dm_jeweler_asked_family true
       *gosub dm_jeweler_question
-      "Has your family held this shop long?" you ask.
+      "An iron grille on the window, walnut worn smooth at the elbows," you say. "Looks like this shop has been in your family a while."
 
-      "Three generations. My grandfather rented this room when old Count Gault was still young, and cut the first house signet for his steward. My father had the iron bars set into the stonework."
+      "Three generations. My grandfather opened this room sixty years ago and cut the first signet for House Gault's steward. My father had the heavy bars set into the stonework."
 
-      "Larkridge looks much the same from the cobbles, though half the walled houses along this street have not ordered a new clasp in ten years."
+      "Larkridge looks much the same from the cobbles, though half the walled houses on this street have not ordered a new clasp in ten years."
 
       Gilbert lifts one tiny weight from its block and sets it straight again.
 
-      "A goldsmith learns quickly to tell solid metal from plated pride, and to hold his tongue. If a household falls short of coin, it is not my place to announce it on the steps."
+      "A goldsmith learns quickly to tell solid metal from cheap plate, and to stay quiet about who is selling what. If a family runs short of coin, it is not my place to talk about it on the street."
       *goto dm_jeweler_after_topic
   *if (not(dm_jeweler_asked_seals))
     # "Those signet rings in the window, do you carve the crests yourself?"
       *set dm_jeweler_asked_seals true
       *gosub dm_jeweler_question
-      "Those signet rings in the window," you say. "Do you carve the crests yourself?"
+      "I saw that row of signets pressed by the sill," you say. "Do you carve all those crests yourself, or just sell them?"
 
-      "Every one of them. You cut the crest backwards into gold or hard steel so it prints cleanly in Dunmow Hall's wax. One slipped stroke on a horse's hoof or a border line, and Magistrate Fenner's clerks can challenge a deed."
+      "Every one of them. You cut the crest backwards into gold or hard steel so it presses cleanly into Dunmow Hall's wax. One slipped stroke on a horse's hoof or a border line, and Magistrate Fenner can throw out a deed."
 
-      "It is slow labour, and kinder to patient eyes than hurried ones. Between signets I turn out silver cloak clasps and coat buttons for Bastian Crewe next door at Velvet Cuff Tailors."
+      "It is slow work, and kinder to patient eyes than hurried ones. Between signets I turn out silver cloak clasps and coat buttons for Bastian Crewe next door at Velvet Cuff Tailors."
 
-      He glances briefly toward the wax strip on the sill.
+      He glances briefly toward the red strip on the sill.
 
-      "A proper band should outlast the hand that wears it. Anyone can sell coloured glass downhill; I prefer work that still holds its edge thirty years on."
+      "A good band should outlast the man who buys it. Anyone can sell colored glass downhill; I make pieces whose mark is still sharp thirty years later."
       *goto dm_jeweler_after_topic
   # Back to the trays.
     *gosub_scene dunmow/loomgate dm_prepare_hours
     *if (not(dm_ok_shop))
       *goto dm_jeweler_closed
     *gosub dm_jeweler_header
-    Gilbert sets his magnifier beside the scale pans and draws the velvet trays forward.
+    Gilbert sets his magnifier next to the pans and draws the displays forward.
     *goto dm_jeweler_menu
 
 *label dm_jeweler_after_topic
@@ -147,9 +153,9 @@
 
 *gosub_scene dunmow/larkridge dm_lr_header
 *if (day_of_week = "Hallowday")
-  Hargrave & Son is shut for Hallowday. A little brass plate in the shape of a shield covers the keyhole.
+  Hargrave & Son is shut for the rest day. A little brass plate in the shape of a shield covers the keyhole.
 *elseif (street_life = "empty")
-  The shutters of Hargrave & Son are drawn against the weather, and a shield-shaped plate covers the keyhole.
+  The shutters of Hargrave & Son are drawn against the weather, and a shield plate covers the keyhole.
 *else
   Hargrave & Son is shut for the night. The door is locked and the keyhole covered by a little brass plate in the shape of a shield.
 *goto_scene dunmow/larkridge dm_lr_menu
@@ -287,11 +293,11 @@
 *set shop_open ""
 *if (shop_verdict = "empty")
   *gosub dm_jeweler_header
-  "Take your time," Gilbert says. "Good pieces do not reward haste."
+  Gilbert waits quietly while you look over the wares.
   *goto dm_jeweler_menu
 *if (shop_verdict = "short")
   *gosub dm_jeweler_header
-  You count out your coin and come up short. Gilbert sets the pieces neatly into their velvet slots. "Perhaps something simpler today."
+  You count out your coin and come up short. Gilbert returns the pieces neatly to their padded slots and suggests something simpler.
   *goto dm_jeweler_menu
 *set hours_to_pass 0
 *set minutes_to_pass shop_tot_minutes
@@ -303,11 +309,11 @@
 *if (dm_ok_shop)
   *gosub dm_jeweler_header
 *if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
-  Gilbert weighs what you have brought in against brass standards, wraps your purchases in soft cloth and settles the balance neatly.
+  Gilbert checks what you have brought in against his weights, wraps your purchases in soft cloth and settles the difference neatly.
 *elseif (shop_tot_bought > 0)
-  Gilbert polishes each piece with a square of chamois, wraps it in cloth and counts your coin onto the scale pan.
+  Gilbert polishes each piece with soft leather, wraps it in linen and counts your coin onto the pan.
 *else
-  Gilbert examines each stone and band under his folding lens, weighs them on the balance and counts out your payment.
+  Gilbert inspects each piece under his folding lens, weighs them carefully and counts out your payment.
 *if (not(shop_quote_line = ""))
   *line_break
   ${shop_quote_line}

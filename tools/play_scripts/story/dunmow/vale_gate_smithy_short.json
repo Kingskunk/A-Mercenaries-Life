@@ -1,0 +1,54 @@
+{
+  "scene": "dunmow/vale_gate_smithy",
+  "label": "dm_smith_front",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "shop_open": "dmsmith",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "cart_buy_iron_crowbar": 1,
+    "has_iron_crowbar": false,
+    "met_gorm": true
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Gorm"
+    },
+    {
+      "pick": "Step back out into Loom Square"
+    }
+  ],
+  "watch": [
+    "shop_open",
+    "cart_buy_iron_crowbar",
+    "has_iron_crowbar",
+    "copper",
+    "shop_verdict"
+  ],
+  "expect": {
+    "vars": {
+      "shop_open": "",
+      "cart_buy_iron_crowbar": 0,
+      "has_iron_crowbar": false,
+      "copper": 0,
+      "shop_verdict": "short"
+    },
+    "text": [
+      "come up short"
+    ],
+    "noText": []
+  }
+}

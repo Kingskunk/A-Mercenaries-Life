@@ -1,0 +1,55 @@
+{
+  "note": "A short purse at Loom Square Market is refused and nothing changes hands.",
+  "scene": "dunmow/loom_square_market",
+  "label": "dm_market_ground",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "dm_market_seen": true,
+    "campaign_day": 3,
+    "gold": 0,
+    "silver": 0,
+    "copper": 2,
+    "market_on": true,
+    "market_cost": 18,
+    "market_credit": 0,
+    "cart_buy_ids": "|linen|",
+    "cart_buy_linen": 1,
+    "has_linen": false
+  },
+  "steps": [
+    {
+      "pick": "Settle up with the sellers"
+    },
+    {
+      "pick": "Step back into Loom Square"
+    }
+  ],
+  "watch": [
+    "copper",
+    "has_linen",
+    "shop_open",
+    "shop_verdict"
+  ],
+  "expect": {
+    "vars": {
+      "copper": 2,
+      "has_linen": false,
+      "shop_open": "",
+      "shop_verdict": "short"
+    },
+    "text": [
+      "come up short"
+    ]
+  }
+}

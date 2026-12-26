@@ -14,6 +14,10 @@ Sabra's Still-Room off Weaver's Row is playable in `web/mygame/scenes/dunmow/sab
 
 Hargrave & Son, Goldsmiths on Larkridge is playable in `web/mygame/scenes/dunmow/hargrave_goldsmiths.txt`. Gilbert Hargrave trades through the `dmjeweler` counter (the full 20-item gem and jewellery stock and jeweler buyback) using the `generic_goldsmith_shop` interior backdrop (shared with Port Valen's Bright Setting), and has three one-time conversations covering his son at Carrowmark, his family's three generations on Larkridge and signet-cutting alongside Bastian Crewe.
 
+Vale Gate Smithy in Loomgate is playable in `web/mygame/scenes/dunmow/vale_gate_smithy.txt`. Gorm Taggart trades through the `dmsmith` counter (20-item city arms, armour and plate stock with full 41-item smith buyback) from Morning through Afternoon, and has three one-time conversations covering his Stenmark pit scars, saving Dallin Breck's hand and Carrowmark iron shortages.
+
+Loom Square Market in Loomgate is playable in `web/mygame/scenes/dunmow/loom_square_market.txt`. It runs Dunmow's open commodity market (`dm_market`, city market purse 8000c, depthMult 5, linen and pottery major makers, fish minor maker) around the town well and brass weighing posts from Morning through Dusk using the `town_market` backdrop and open-market ambience.
+
 Castle Hill, Kilnshore and the remaining Larkridge stops currently offer exterior observations. The Hall, Exchange and bookshop close at dusk. The goldsmith and pawnbroker stay open through dusk. All five close on Hallowday and in severe weather. The landing gives a view of the Oatcroft pier. Ferry passage, the remaining businesses, court access and quests remain separate work.
 
 ---

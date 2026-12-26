@@ -37,7 +37,8 @@
     "Thorne", "Corin", "Ashdown", "Tove", "Moberg", "Baldric", "Reyner",
     "Rosamund", "Dunstan", "Penrose", "Ned", "Tarrant",
     "Hilda", "Griggs", "Miriam", "Clough", "Sabra", "Oakes",
-    "Gilbert", "Hargrave"];
+    "Gilbert", "Hargrave",
+    "Gorm", "Taggart"];
 
   var HUMAN = {
     male: [

@@ -1,0 +1,63 @@
+{
+  "note": "Visit Loom Square Market from Loomgate, pause with nothing set aside, return to Loom Square, and re-enter.",
+  "scene": "dunmow/loomgate",
+  "label": "loomgate",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Ironday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "dm_market_seen": false,
+    "current_season": "Autumn",
+    "calendar_month_num": 8,
+    "campaign_day": 3
+  },
+  "steps": [
+    {
+      "pick": "Loom Square Market"
+    },
+    {
+      "pick": "Settle up with the sellers"
+    },
+    {
+      "pick": "Step back into Loom Square"
+    },
+    {
+      "pick": "Loom Square Market"
+    }
+  ],
+  "watch": [
+    "dm_market_seen",
+    "shop_open",
+    "clock_time",
+    "scenery_subplace",
+    "fresh_water_page",
+    "wait_ok_page"
+  ],
+  "expect": {
+    "vars": {
+      "dm_market_seen": true,
+      "shop_open": "dm_market",
+      "clock_time": "12:10",
+      "scenery_subplace": ""
+    },
+    "text": [
+      "Canvas awnings stretch",
+      "Bales of Reedmere flax",
+      "nothing set aside",
+      "step away from the weighing posts",
+      "The wooden booths and roofed pavilion"
+    ],
+    "noText": [
+      "Placeholder"
+    ]
+  }
+}
