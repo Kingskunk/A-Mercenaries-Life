@@ -141,7 +141,7 @@ When the fight ends, Ned yields. He tells the player about the high goat track a
 ## 8. Rewards (good ending only)
 
 * **6 gold crowns from Vane.** That's about ten months of a soldier's pay, for a four-fight job that hunts the company's own deserters.
-* **Penrose's sword** (my pick, a new item): a soldier's longsword with the raven filed off the hilt.
+* **Longsword +1** (`longsword_plus1`, existing item): Penrose's longsword with the raven filed off the hilt.
 * **Heroic Inspiration** if none of Ros's soldiers died.
 * The quest counts toward levelling up.
 
@@ -158,7 +158,6 @@ When the fight ends, Ned yields. He tells the player about the high goat track a
 ## 10. What is new
 
 * **People:** Ros Hay, Dunstan Penrose and Ned Tarrant; nine unnamed deserters.
-* **Item:** Penrose's sword.
 * **Pictures:** the palisade, Day and Night. The pasture fight uses Whitefold's picture, and the gully uses the Splitjaw Ravines' picture.
 * **Lorebook:** Ros, Penrose and the deserters; an update to the Carrion's entry.
 * **Prologue lines:** the three palisade lines in section 2.

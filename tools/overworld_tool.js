@@ -22,7 +22,7 @@
  * NAMES written across the map are saved in web/mygame/overworld-art/names.json, one to a line; tools/overworld_name_draw.js has the format and the shape of a curved one.
  * They are not baked into the picture: the generator passes them on and the game writes them as text.
  *
- * STAMPS live in overworld-stamps/<group>/<name>.svg (trees, forest, grass, marsh, swamp, moor, downs, farmland, rocks, hills, mountains, water, or any new folder). Drop a file there, or use the page's Add button. The page's
+ * STAMPS live in overworld-stamps/<group>/<name>.svg (trees, forest, grass, marsh, swamp, moor, downs, farmland, rocks, orchards, quarry, saltmarsh, cliffs, deadwood, snow, dunes, hills, mountains, water, or any new folder). Drop a file there, or use the page's Add button. The page's
  * button writes only into that folder, and it never replaces a file that is already there.
  */
 "use strict";
@@ -286,7 +286,7 @@ function addStamp(d) {
 // ---- placed stamps
 function fileText(f) { return fs.existsSync(f) ? fs.readFileSync(f, "utf8") : ""; }
 function placedFrom(list) {
-  if (!Array.isArray(list) || list.length > 20000) throw new Error("there are too many stamps to save");
+  if (!Array.isArray(list) || list.length > 100000) throw new Error("there are too many stamps to save");
   const known = {}, r1 = v => Math.round(v * 10) / 10;
   listStamps().forEach(g => g.stamps.forEach(s => { known[g.group + "/" + s] = true; }));
   const lines = list.map(t => {

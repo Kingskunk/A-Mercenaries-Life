@@ -9,10 +9,11 @@
  */
 (function (root) {
   "use strict";
-  var KIND = { trees: "forest", forest: "forest", grass: "grass", marsh: "marsh", swamp: "swamp", moor: "moor", downs: "downs", farmland: "farmland", rocks: "rocks", hills: "hills", mountains: "range", water: "water" };   // a folder of any other name is drawn as "area"
-  var ORDER = ["water", "area", "grass", "marsh", "downs", "farmland", "moor", "hills", "range", "rocks", "swamp", "forest"];
-  var FLAT = { grass: 1, marsh: 1, moor: 1 };   // lies on the ground, so a river runs on through it
-  function kindOf(s) { return KIND[String(s).split("/")[0].toLowerCase()] || "area"; }
+  var KIND = { trees: "forest", forest: "forest", grass: "grass", marsh: "marsh", swamp: "swamp", moor: "moor", downs: "downs", farmland: "farmland", rocks: "rocks", saltmarsh: "saltmarsh", dunes: "dunes", orchards: "orchards", cliffs: "cliffs", quarry: "quarry", deadwood: "deadwood", snow: "snow", hills: "hills", mountains: "range", water: "water" };   // a folder of any other name is drawn as "area"
+  var ORDER = ["water", "area", "grass", "marsh", "saltmarsh", "dunes", "downs", "farmland", "orchards", "moor", "hills", "range", "cliffs", "quarry", "rocks", "swamp", "deadwood", "snow", "forest"];
+  var FLAT = { grass: 1, marsh: 1, moor: 1, saltmarsh: 1, dunes: 1 };   // lies on the ground, so a river runs on through it
+  var kinds = new Map();   // asked for every stamp many times over, so each answer is kept
+  function kindOf(s) { var k = kinds.get(s); if (!k) kinds.set(s, k = KIND[String(s).split("/")[0].toLowerCase()] || "area"); return k; }
   function canvas(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 
   // the upright box [left, top, right, bottom] that holds a stamp, tilt and all; ratio is the width of its picture over the height

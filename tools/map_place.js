@@ -165,7 +165,7 @@ fs.readdirSync(ART_DIR).filter((f) => f.endsWith(".svg") && f.charAt(0) !== "_")
   if (fs.existsSync(at("water.json"))) WD.read(fs.readFileSync(at("water.json"), "utf8")).forEach((s) => WD.parts(s).forEach((q) => shapes.push({ key: "drawn-" + s.k, name: "drawn " + s.k, kind: q.kind, d: WD.path(s), t: "", ridge: false, isle: s.k === "coast" && s.c, bottom: WD.bounds(s)[3] })));
   if (fs.existsSync(at("stamps.json"))) JSON.parse(fs.readFileSync(at("stamps.json"), "utf8")).stamps.forEach((t) => stamps.push({ s: t[0], x: t[1], y: t[2], h: t[3], f: !!t[4], r: t[5] || 0, q: t[6] }));
   // one shape for each kind of stamp, with no path: HIT_JS measures the ink itself
-  if (stamps.length) [["range", "mountains"], ["hills", "hills"], ["forest", "trees"], ["marsh", "marsh"], ["swamp", "swamp"], ["moor", "moor"], ["downs", "downs"], ["farmland", "farmland"], ["rocks", "rocks"]].forEach(([kind, name]) => shapes.push({ key: "stamped", name: "stamped " + name, kind, d: "", t: "", ridge: false, stamped: true }));
+  if (stamps.length) [["range", "mountains"], ["hills", "hills"], ["forest", "trees"], ["marsh", "marsh"], ["swamp", "swamp"], ["moor", "moor"], ["downs", "downs"], ["farmland", "farmland"], ["rocks", "rocks"], ["saltmarsh", "saltmarsh"], ["dunes", "dunes"], ["orchards", "orchards"], ["cliffs", "cliffs"], ["quarry", "quarry"], ["deadwood", "deadwood"], ["snow", "snow"]].forEach(([kind, name]) => shapes.push({ key: "stamped", name: "stamped " + name, kind, d: "", t: "", ridge: false, stamped: true }));
 }
 
 // ---------------------------------------------------------------- the sheet
@@ -308,7 +308,7 @@ const HIT_JS = function (shapes, pins, UNIT, RINGS, seaBottom) {
   });
 };
 
-const GROUND = { marsh: "in the marsh", swamp: "in the swamp", moor: "on the moor", downs: "on the downs", farmland: "in farmland", rocks: "on rocky ground" };
+const GROUND = { marsh: "in the marsh", swamp: "in the swamp", moor: "on the moor", downs: "on the downs", farmland: "in farmland", rocks: "on rocky ground", saltmarsh: "in the salt marsh", dunes: "among the dunes", orchards: "among the orchards", cliffs: "by the cliffs", quarry: "at the quarry", deadwood: "in the dead wood", snow: "in the snow" };
 // What a shape at a given distance means for a pin: [verdict, words], or null to say nothing.
 function reading(kind, d, cave) {
   if (kind === "water") return d === 0 ? ["BLOCKED", "in the water"] : d <= 0.12 ? ["CHECK", "at the water's edge"] : null;

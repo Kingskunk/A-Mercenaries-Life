@@ -20,6 +20,7 @@
     ? knows_factor: Prose line   a prose line shown only when the condition holds.
     -> name                      jump to a section and keep writing on the same page.
     === Fight him.               a page break; the text after === is the button (blank means "Next").
+    === Wait for dusk… -> ram    a page break that jumps to a section (or opens a fight: -> Win: ok | Lose: bad, and optional === if flag: ...). Never use === for a skill check.
     set flag / unset flag        set a flag true or false.   set ab_sev = fled   stores a word.
     let weapon_prose = longsword a sample value for ${weapon_prose}; anything without one shows as ‹name›.
     // a comment                 skipped.
@@ -350,7 +351,21 @@ function parse(text) {
     }
     if ((m = l.match(/^unset\s+([\w]+)$/))) { d.names[m[1]] = true; noteSet(m[1], ln); return cur.lines.push({ t: "set", name: m[1], val: false, ln: ln }); }
     if ((m = l.match(/^->\s*(.+)$/))) return cur.lines.push({ t: "goto", to: key(m[1]), ln: ln });
-    if ((m = l.match(/^===\s*(.*)$/))) return cur.lines.push({ t: "break", label: m[1] || "Next", ln: ln });
+    if ((m = l.match(/^(===\s*)(.*)$/))) {
+      var blead = m[1], bbody = m[2], bcond = null, bmm, bpre = blead;
+      if ((bmm = bbody.match(/^if\s+([^:]+):\s*/))) {
+        bcond = bmm[1]; bpre += bmm[0]; bbody = bbody.slice(bmm[0].length);
+      }
+      if (bcond) noteCond(bcond, ln);
+      var barrow = bbody.lastIndexOf("->"), blabel = (barrow >= 0 ? bbody.slice(0, barrow).trim() : bbody.trim()) || "Next";
+      var bsuffix = barrow >= 0 ? " " + bbody.slice(barrow).trim() : "", bouts = [];
+      noteInlineFlags(blabel, ln);
+      if (barrow >= 0) bbody.slice(barrow + 2).split("|").forEach(function (p) {
+        var om = p.match(/^\s*([^:]+):\s*(.+)$/);
+        bouts.push(om ? { name: om[1].trim(), to: key(om[2]) } : { name: p.trim(), to: key(p) });
+      });
+      return cur.lines.push({ t: "break", label: blabel, cond: bcond, outs: bouts, prefix: bpre, suffix: bsuffix, ln: ln });
+    }
     if ((m = l.match(/^(\?\s*([^:]+):\s*)(.*)$/))) {
       noteCond(m[2], ln); noteInlineFlags(m[3], ln);
       return cur.lines.push({ t: "text", cond: m[2], text: m[3], prefix: m[1], ln: ln });
@@ -524,17 +539,23 @@ function check(d) {
   if (first) reached[first] = true;
   d.order.forEach(function (k) {
     d.secs[k].lines.forEach(function (x) {
-      var targets = x.t === "goto" ? [x.to] : x.t === "choice" ? x.outs.map(function (o) { return o.to; }) : [];
+      var targets = x.t === "goto" ? [x.to] : (x.t === "choice" || x.t === "break") ? (x.outs || []).map(function (o) { return o.to; }) : [];
       targets.forEach(function (t) {
         if (!d.secs[t]) d.warns.push({ ln: x.ln, sec: k, msg: "<b>" + esc(t) + "</b> is not a section" }); else reached[t] = true;
       });
-      if (x.t === "choice") {
+      if (x.t === "break") {
+        var isCheckBreak = /\bDC\s*\d+\b/i.test(x.label) || (x.outs || []).some(function (o) { return /^(pass|fail|success|failure)$/i.test(o.name); });
+        if (isCheckBreak) {
+          d.warns.push({ ln: x.ln, sec: k, msg: "page break has a skill check (<b>" + esc(x.label.slice(0, 48)) + "</b>) — a page break cannot be a choice; use <code>- </code> choices with another option" });
+        }
+      }
+      if (x.t === "choice" || x.t === "break") {
         var shown = x.label.replace(/\$\{(\w+)\}/g, function (_, n) { return d.lets[n] || n; })
           .replace(/@\{\w+\s+([^|}]*)\|([^}]*)\}/g, function (_, a, b) { return a.length >= b.length ? a : b; }); // the longer wording a player can see
         if (shown.length > 109) d.warns.push({ ln: x.ln, sec: k, msg: "button is " + shown.length + " characters (109 is the most, 100 the aim): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
         else if (shown.length > 100) d.warns.push({ ln: x.ln, sec: k, msg: "button is " + shown.length + " characters (aim for 100): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
       }
-      var str = x.t === "text" ? x.text : x.t === "choice" ? x.label : "";
+      var str = x.t === "text" ? x.text : (x.t === "choice" || x.t === "break") ? x.label : "";
       if (str) {
         d.totalWords += countWords(str);
         if (str.indexOf("—") >= 0) d.warns.push({ ln: x.ln, sec: k, msg: "em dash" });
@@ -710,7 +731,7 @@ function routeChecks(d) {
     edges[k] = [];
     d.secs[k].lines.forEach(function (x) {
       if (x.t === "goto") edges[k].push(x.to);
-      if (x.t === "choice") x.outs.forEach(function (o) { edges[k].push(o.to); });
+      if ((x.t === "choice" || x.t === "break") && x.outs) x.outs.forEach(function (o) { edges[k].push(o.to); });
     });
   });
   function hasStoryProse(k) {
@@ -832,23 +853,61 @@ function routeChecks(d) {
     return { vars: v, heard: h };
   }
   push(d.order[0], { vars: {}, heard: {} }, null, []);
+  var singleChoiceWarned = {};
   var capped = false, qi = 0;
   while (qi < queue.length) {
     if (++count > ROUTE_STATE_CAP) { capped = true; break; }
     var cur = queue[qi++], k = cur.k, st = copy(cur.st), outs = [], isStart = !!isSetup[k];
     var path = cur.path.length > 8 ? cur.path.slice(0, 2).concat(["…"], cur.path.slice(-5)) : cur.path;
-    d.secs[k].lines.some(function (x) {
-      if (x.t === "set") { st.vars[x.name] = x.val; return false; }
-      if (x.t === "text") { if (!isStart && test(x.cond, st.vars)) scanNames(shown(x.text, st.vars), st, k, x.ln, path); return false; }
-      if (x.t === "choice") {
-        if (!test(x.cond, st.vars)) return false;
+    var secLines = d.secs[k].lines;
+    for (var li = 0; li < secLines.length; li++) {
+      var x = secLines[li];
+      if (x.t === "set") { st.vars[x.name] = x.val; continue; }
+      if (x.t === "text") { if (!isStart && test(x.cond, st.vars)) scanNames(shown(x.text, st.vars), st, k, x.ln, path); continue; }
+      if (x.t === "break") {
+        if (x.cond && !test(x.cond, st.vars)) continue;
         if (!isStart) scanNames(shown(x.label, st.vars), st, k, x.ln, path);
-        x.outs.forEach(function (o) { outs.push(o.to); });
-        return false;
+        if (x.outs && x.outs.length) {
+          x.outs.forEach(function (o) { outs.push(o.to); });
+          break;
+        }
+        continue;
       }
-      if (x.t === "goto") { outs.push(x.to); return true; }
-      return false;
-    });
+      if (x.t === "choice") {
+        var block = [], visible = [], lj = li;
+        while (lj < secLines.length && (secLines[lj].t === "choice" || secLines[lj].t === "blank")) {
+          if (secLines[lj].t === "choice") {
+            block.push(secLines[lj]);
+            if (test(secLines[lj].cond, st.vars)) visible.push(secLines[lj]);
+          }
+          lj++;
+        }
+        li = lj - 1;
+        if (!visible.length) continue;
+        visible.forEach(function (c) {
+          if (!isStart) scanNames(shown(c.label, st.vars), st, k, c.ln, path);
+          c.outs.forEach(function (o) { outs.push(o.to); });
+        });
+        if (!isStart && visible.length === 1) {
+          var only = visible[0];
+          var isRestart = only.outs.length === 1 && only.outs[0].to === d.order[0];
+          if (!isRestart) {
+            var sck = k + "|" + only.ln;
+            if (!singleChoiceWarned[sck]) {
+              singleChoiceWarned[sck] = true;
+              var snippet = only.label.length > 50 ? only.label.slice(0, 48) + "…" : only.label;
+              var condNote = block.length > 1 ? " on route " + esc(path.join(" → ")) : "";
+              d.warns.push({
+                ln: only.ln, sec: k,
+                msg: "only 1 choice shown here (<b>" + esc(snippet) + "</b>)" + condNote + " — use <code>===</code> for a page break or add another option"
+              });
+            }
+          }
+        }
+        break;
+      }
+      if (x.t === "goto") { outs.push(x.to); break; }
+    }
     outs.forEach(function (to) { push(to, st, k, cur.path); });
   }
   if (capped) d.warns.push({ ln: 1, sec: d.order[0], msg: "route check stopped after " + ROUTE_STATE_CAP + " states; some routes were not checked" });
@@ -1077,7 +1136,7 @@ function findPageAtForLine(secKey, ln) {
   for (var i = 0; i < S.lines.length; i++) {
     var x = S.lines[i];
     if (x.ln && x.ln >= ln) break;
-    if (x.t === "break") at = i + 1;
+    if (x.t === "break" && !(x.outs && x.outs.length)) at = i + 1;
   }
   return at;
 }
@@ -1175,18 +1234,21 @@ function run(page) {
     }
     else if (x.t === "set") vars[x.name] = x.val;
     else if (x.t === "goto") { flush(); sec = x.to; at = 0; }
-    else if (x.t === "break") { flush(); out.brk = { label: x.label, sec: sec, at: at }; break; }
+    else if (x.t === "break") {
+      if (x.cond && !test(x.cond, vars)) continue;
+      flush(); out.brk = { label: x.label, outs: x.outs || [], sec: sec, at: at, ln: x.ln }; break;
+    }
     else if (x.t === "choice") {
-      flush();
-      for (var j = at - 1; j < S.lines.length; j++) {
+      var j = at - 1;
+      for (; j < S.lines.length; j++) {
         var c = S.lines[j];
         if (c.t === "blank") continue;
         if (c.t !== "choice") break;
         var id = sec + ":" + j;
         if (test(c.cond, vars) && !(c.once && page.used[id])) out.choices.push({ c: c, id: id, secName: S.name });
       }
-      if (!out.choices.length) out.end = true;
-      break;
+      if (out.choices.length) { flush(); break; }
+      at = j;
     }
   }
   out.paras = paras;
@@ -1374,7 +1436,8 @@ function draw(keepScroll) {
   var live = { sec: page.sec, at: page.at, vars: clone(page.vars), used: page.used };
   var r = run(live); shownVars = live.vars;
   lastPageWords = r.paras.reduce(function (n, p) { return n + countWords(p.raw); }, 0) +
-    r.choices.reduce(function (n, ch) { return n + countWords(ch.c.label); }, 0);
+    r.choices.reduce(function (n, ch) { return n + countWords(ch.c.label); }, 0) +
+    (r.brk ? countWords(r.brk.label) : 0);
   var h = r.paras.map(function (p, i) {
     var note = findNoteFor("prose", p.secName, p.raw, p.lns[0]);
     var cls = "editable" + (note ? " has-note" : "");
@@ -1391,7 +1454,7 @@ function draw(keepScroll) {
       var nTitle = note ? "View / edit note: " + note.comment : "Add a review note to this choice";
       return '<label data-i="' + i + '"' + lcls + '><input type="radio" name="c" value="' + i + '"><span>' + inline(ch.c.label, live.vars) + '</span><button type="button" class="edit-btn" data-ci="' + i + '" title="Edit this choice button">✎</button><button type="button" class="note-btn" data-ci="' + i + '" title="' + esc(nTitle) + '">Note</button></label>';
     }).join("") + '</form><button class="next" id="nextBtn" disabled>Next</button><div id="outcome"></div>';
-  } else if (r.brk) h += '<button class="next" id="brkBtn">' + inline(r.brk.label, live.vars) + "</button>";
+  } else if (r.brk) h += '<button class="next" id="brkBtn">' + inline(r.brk.label, live.vars) + '</button><div id="outcome"></div>';
   else if (r.missing) h += '<p class="endnote">No section called "' + esc(r.missing) + '".</p>';
   else if (r.loop) h += '<p class="endnote">The jumps go round in a circle; stopped.</p>';
   else h += '<p class="endnote">End of the draft here.</p>';
@@ -1442,7 +1505,19 @@ function draw(keepScroll) {
     };
   });
   var brk = document.getElementById("brkBtn");
-  if (brk) brk.onclick = function () { go(r.brk.sec, r.brk.at, live.vars, page.used, r.brk.label); };
+  if (brk) brk.onclick = function () {
+    var bouts = r.brk.outs || [];
+    if (bouts.length >= 2) {
+      var O = document.getElementById("outcome");
+      O.innerHTML = '<div class="dev">Which way did it go?<br>' + bouts.map(function (o, i) { return '<button data-o="' + i + '">' + esc(o.name) + "</button>"; }).join("") + "</div>";
+      O.querySelectorAll("button").forEach(function (b) { b.onclick = function () { var o = bouts[+b.dataset.o]; go(o.to, 0, live.vars, page.used, r.brk.label + " (" + o.name + ")"); }; });
+      brk.disabled = true;
+    } else if (bouts.length === 1) {
+      go(bouts[0].to, 0, live.vars, page.used, r.brk.label);
+    } else {
+      go(r.brk.sec, r.brk.at, live.vars, page.used, r.brk.label);
+    }
+  };
   P.querySelectorAll(".choice label").forEach(function (L) {
     L.onclick = function () {
       picked = +L.dataset.i;

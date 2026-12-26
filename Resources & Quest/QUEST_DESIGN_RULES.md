@@ -108,7 +108,7 @@ A `*page_break` makes the player click once to read on. That click has to buy so
   Measure every quest payout against what ordinary people actually earn and spend:
   * **Daily Food & Drink (Copper):** A hot bowl of stew, cider, or travel bread costs `2–5 copper bits`.
   * **Manual Day Labor (Copper, by the Hour):** Unskilled dock or hauling work pays about `1 copper bit per hour` (`8–10 copper` for a full backbreaking day), sometimes with a hot meal included. Silver is reserved for skilled or dangerous work.
-  * **Soldier / Mercenary Monthly Pay:** A private soldier or enlisted mercenary earns a base wage of `~6 silver marks per month` (with barracks bunk and company bread provided).
+  * **Soldier / Mercenary Monthly Pay:** A low tier or unskilled private soldier or enlisted mercenary earns a base wage of `~6 silver marks per month` (with barracks bunk and company bread provided).
   * **Working Lodgings:** A modest private room in a working district costs `1 silver mark per week` (`4 silver per month`).
   * **Major Capital (Gold Crowns):** Gold crowns buy ships, warehouses, masterwork plate armor, trade caravans, or armed retainers.
 * **Proportional Reward Scaling:**
@@ -117,10 +117,10 @@ A `*page_break` makes the player click once to read on. That click has to buy so
 * **Carried Tools Unlock Extra Options; They Never Gate the Path:**
   Catalog tools (rope, lanterns, repair kits, lockpicks, manacles, chalk) give a prepared player an extra or easier approach, and single-use supplies are spent when used. A player without the tool must always still have a viable route—a harder check, a cost, or a detour. Likewise, worn clothing affects comfort, exposure, or social difficulty, never whether a path is possible at all.
 * **Keep Endings Simple and Grounded in the Story:** Give a quest only the endings its situation naturally produces—never invent extra routes to fill a quota or fit a formula.
-  * **One-and-done quests are normal:** Most quests should start, finish, and bring closure in a single quest without setting up a sequel. One clear success (plus a lesser or failed outcome when failure fits) is often all a quest needs.
-  * **Change the terms, not the timeline:** Different ways of resolving a job—clean vs. messy, extra coin vs. goodwill, someone spared vs. crossed, a detail uncovered vs. missed—usually work best as variations inside one ending tracked with small flags, rather than separate branching timelines.
+  * **Standalone quests (aim for 2 endings — good and bad):** Most quests should start, finish, and bring full closure in a single quest without spinning off sequel hooks. Aim for two distinct endings (good and bad) that differ in what happens to the people, not just the pay—keeping the spine linear by fixing the major facts in place and saving the split between endings for the climax. (In a very small quest, the bad outcome can be a short failed or lesser version of the main ending.)
+  * **Change the terms, not the timeline:** Different ways of resolving a job—clean vs. messy, extra coin vs. goodwill, someone spared vs. crossed, a detail uncovered vs. missed—usually work best as variations inside an ending tracked with small flags, rather than separate branching timelines.
   * **Early chapters in a quest chain:** When a quest *is* meant to continue into a later chapter, converge on one clean world state for the next part to pick up from. Let earlier choices carry forward through flags (who trusts or resents you, what you kept or learned, a favor owed) rather than splitting the story into separate branches that future chapters have to juggle.
-  * **Standalone dilemmas and chain finales:** Save true world-splitting endings for standalone quests or the final chapter of a chain—and even then, include a second path (such as taking a side deal, backing another party, or walking away) only when someone in the scene would genuinely offer or allow it.
+  * **Questline finales (up to 3 endings):** Reserve mixed, messy, or third world-splitting endings (such as a compromise, side deal, or mixed good-and-bad aftermath) for the final chapter of a multi-part questline—and even then, include an extra path only when someone in the scene would genuinely offer or allow it.
 
 ---
 
