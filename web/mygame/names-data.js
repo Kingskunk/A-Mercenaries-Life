@@ -47,7 +47,8 @@
     "Maude", "Harker",
     "Granary", "Dallin", "Breck",
     "Eamon", "Balfour", "Magistrate", "Cordelia", "Fenner",
-    "Canon", "Esther", "Bramley", "Theron", "Selwyn"];
+    "Canon", "Esther", "Bramley", "Theron", "Selwyn",
+    "Marit", "Holmgren"];
 
   var HUMAN = {
     male: [

@@ -22,6 +22,10 @@ RPKnowledge.pool("stenmark", {
     {
       id: "stenmark_faith", title: "Faith and rest days in Stenmark", aliases: ["Haldr", "Haldr One-Hand", "Varn", "the Deep Smith", "Yrsa", "the Winter Mother", "winter-wife", "winter-wives", "old gods", "Sun-Father", "the Sun-Father", "temple", "temples", "rest day", "Hallowday"], see: "stenmark_gods",
       common: "Stenmark prays to three gods older than the Empire: Haldr One-Hand (oaths, duty and war), Varn the Deep Smith (iron, mines and craft) and Yrsa the Winter Mother (winter, healing, childbirth and the dead). They have no temples or priests; people pray at a standing stone, a forge fire or the doorstep. Yrsa's healers are called winter-wives, and they are always women. They never promise a cure. The Empire forced the Sun-Father on Stenmark, and his temples came down after the Grey Rising. There is no shared rest day: Hallowday is a working day like any other, and each shopkeeper picks their own day to close."
+    },
+    {
+      id: "marit_holmgren", title: "Marit Holmgren", aliases: ["The Bread Cart Inn", "Bread Cart Inn", "Marit Holmgren"], see: "marit_holmgren",
+      common: "Marit Holmgren runs the Bread Cart Inn on the main street of Black Pike, just past the storehouse. She's a tall woman in her twenties with cropped fair hair and a chipped front tooth. She used to drive a grain cart, and she asks everybody for news of the road. Her blind uncle sits by the fire and knows people by their footsteps. She plays the fiddle on busy nights, and she isn't good at it."
     }
   ]
 });

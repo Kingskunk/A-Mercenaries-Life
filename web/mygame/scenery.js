@@ -76,7 +76,6 @@
     wetherfell: "stenmark_road",
     hawkrigg: "stenmark_road",
     thursby: "stenmark_road",
-    black_pike_tanners_steps: "black_pike",   // until the stair has its own picture
     the_barred_road: "western_vale_road",   // the Vale side of Iron Gap
     the_whin_hills: "heather_moors",
     marlcross: "village_green",
@@ -167,6 +166,7 @@
     "harwick/addercombe/thorne_hall": "thorne_hall",
     "dunmow/loomgate": "dunmow",
     "stenmark/black_pike/black_pike": "black_pike",
+    "stenmark/black_pike/bread_cart": "generic_coaching_inn",
     "dunmow/rope_and_crock": "generic_trade_shop_open", // Stay at Hilda's counter when conversation hides the Trade button.
     "dunmow/loomgate_drapery": "generic_clothing_store",
     "dunmow/sabras_still_room": "tomlin_herbalist_workroom",
@@ -652,6 +652,8 @@
     function (s) { return s.sceneName === "dunmow/three_chestnuts" && s.scenery_subplace === "dm_tc_yard" ? "generic_town_stable" : undefined; }, // Three Chestnuts cobbled stable yard
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_room" ? "generic_town_inn_room" : undefined; }, // a bedroom at the Blue Heron
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_yard" ? "oatcroft_stable" : undefined; }, // the Blue Heron's old coach house and stable yard
+    function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_room" ? "generic_coaching_inn_room" : undefined; }, // a room at the Bread Cart Inn
+    function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_yard" ? "generic_town_stable" : undefined; }, // the Bread Cart Inn's stable yard
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_room" ? "generic_village_inn_room" : undefined; }, // a bedroom at the Dry Step
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_yard" ? "village_stable_yard" : undefined; }, // the Dry Step's stable yard (the big room keeps its own picture)
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_room" ? "generic_coaching_inn_room" : undefined; }, // a room at the Grey Ram

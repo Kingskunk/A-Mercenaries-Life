@@ -124,6 +124,7 @@ const expectedScenes = [
   { file: 'web/mygame/scenes/dunmow/three_chestnuts.txt', label: 'The Three Chestnuts common hall, room, and stable yard' },
   // Black Pike
   { file: 'web/mygame/scenes/stenmark/black_pike/black_pike.txt', label: 'Black Pike storehouse trough' },
+  { file: 'web/mygame/scenes/stenmark/black_pike/bread_cart.txt', label: 'The Bread Cart Inn taproom, room and stable yard' },
   // Oatcroft
   { file: 'web/mygame/scenes/dunmow/oatcroft/oatcroft.txt', label: 'Oatcroft green well' },
   { file: 'web/mygame/scenes/dunmow/oatcroft/lakefront.txt', label: 'Oatcroft lakefront shore' },

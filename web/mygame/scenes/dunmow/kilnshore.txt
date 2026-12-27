@@ -28,14 +28,14 @@ You walk back out of the wall lane beneath the cherry tree onto Kilnshore's grav
 
   Round brick kilns rise above the drying sheds, their mouths black with soot. The fire holes at the base are just wide enough to take the blade of a charcoal shovel. Beyond the sheds, poles weighted with stones hold bundles of flax under water in long troughs. The sour smell cuts through the charcoal smoke.
 
-  Mooring ropes have worn deep grooves in the posts of the fishing jetty. Across the track, a brass kettle sits behind the bars of the pawnshop window. Two turns down the lane beside the shop, a cherry tree leans over a high plank fence.
+  Mooring ropes have worn deep grooves in the posts of the fishing pier. Across the track, a brass kettle sits behind the bars of the pawnshop window. Two turns down the lane beside the shop, a cherry tree leans over a high plank fence.
   *set dm_kilnshore_seen true
 *else
   You're back on the gravel track between the kilns and the barge slips.
 
 *comment Sky and ground
 *if (weather = "Blizzard")
-  Snow blows in off the lake so thickly that the jetty vanishes a few feet from the bank. A dark patch of bare ground rings each hot kiln.
+  Snow blows in off the lake so thickly that the pier vanishes a few feet from the bank. A dark patch of bare ground rings each hot kiln.
 *elseif (weather = "Storm")
   Waves slap the undersides of the landing boards. Each one sends a spurt of water up through the cracks.
 *elseif (weather = "Rain")
@@ -45,9 +45,9 @@ You walk back out of the wall lane beneath the cherry tree onto Kilnshore's grav
 *elseif (weather = "Snow")
   Snow gathers in the folds of the hanging nets. Near the kiln mouths the flakes melt before they touch the brick.
 *elseif (weather = "Sleet")
-  Sleet rattles in the bottoms of the skiffs. The boards of the jetty shine with ice.
+  Sleet rattles in the bottoms of the skiffs. The boards of the pier shine with ice.
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
-  A lantern burns low on the jetty. Above the shed roofs the smoke from one kiln glows red at the edges.
+  A lantern burns low on the pier. Above the shed roofs the smoke from one kiln glows red at the edges.
 *elseif (time_period = "Dusk")
   The light goes out of the lane under the wall. Out on the lake the water still shines like beaten tin.
 *elseif (weather = "Clear")
@@ -68,11 +68,11 @@ You walk back out of the wall lane beneath the cherry tree onto Kilnshore's grav
 *elseif (time_period = "Night")
   Watchmen pick their way between the sheds while fire tenders shovel fresh charcoal into the kiln mouths.
 *elseif (day_of_week = "Hallowday")
-  Only the fire tenders tend the kilns while townsfolk stroll the gravel bank near the quiet jetties.
+  Only the fire tenders tend the kilns while townsfolk stroll the gravel bank near the quiet piers.
 *elseif (street_life = "thin")
   Barge hands duck under the shed eaves, warming their palms by the hot brickwork.
 *elseif (time_period = "Morning")
-  Boatmen pass strings of fresh perch up onto the jetty while buyers weigh fish along the planks.
+  Boatmen pass strings of fresh perch up onto the landing while buyers weigh fish along the planks.
 *elseif (time_period = "Midday")
   Yard workers with clay up to their elbows haul heavy grey lumps from the barges to waiting carts.
 *else
@@ -81,22 +81,22 @@ You walk back out of the wall lane beneath the cherry tree onto Kilnshore's grav
   *if (day_of_week = "Ironday")
     Bricklayers inspect cooled ovens along the wall and stack fresh timber near the fire holes.
   *elseif (day_of_week = "Tideday")
-    Wide lake barges queue off the jetty to discharge reed bundles and wet Reedmere clay.
+    Wide lake barges queue off the landing to discharge reed bundles and wet Reedmere clay.
   *elseif (day_of_week = "Marketday")
-    Peddlers haul wicker creels of smoked perch and cheap earthenware uphill toward Loom Square.
+    Peddlers haul wicker baskets of smoked perch and cheap earthenware uphill toward Loom Square.
   *elseif (day_of_week = "Hearthday")
     Washlines hang heavy between the tenements, snapping in the lake breeze above the gravel.
   *elseif (day_of_week = "Forgeday")
     Charcoal wagons rumble in through the Kiln Gate and tip black loads outside the firing sheds.
   *elseif (day_of_week = "Greyday")
-    Bargemen coil tarred hemp along the bollards and scrub red clay off the landing planks before the rest day.
+    Bargemen coil tarred hemp along the mooring posts and scrub red clay off the landing planks before the rest day.
 
 *label dm_ks_menu
 *temp dm_ks_closed ""
 *if (street_life = "empty")
   *set dm_ks_closed " (shut against the weather)"
 *elseif (day_of_week = "Hallowday")
-  *set dm_ks_closed " (shut for Hallowday)"
+  *set dm_ks_closed " (shut for the rest day)"
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set dm_ks_closed " (shut until morning)"
 *set wait_ok_page page_id

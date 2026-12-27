@@ -779,6 +779,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift (0 - 2)
       *goto_scene stenmark/black_pike/black_pike bp_arrive
+    *if (met_marit)
+      # The Bread Cart Inn [10m]
+        *set ow_direct_entry "bp_inn"
+        *goto ow_direct_entry
   *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
   *if (ow_entry_pos = "rm")
     # Go into Reedmere.
@@ -1072,6 +1076,14 @@ ${ow_here_text}
   *gosub_scene harwick/caldby/caldby cb_walk_time
   *set current_district "caldby"
   *goto_scene harwick/caldby/bellwether cb_bw
+*comment bp_enter sets Stenmark's colder climate_shift again after the reset at the top of this block, and it runs before the walk so the walk is a cold one.
+*if (ow_direct_entry = "bp_inn")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/black_pike/black_pike bp_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_bp"
+  *gosub_scene stenmark/black_pike/black_pike bp_walk_time
+  *goto_scene stenmark/black_pike/bread_cart bp_in
 *if (ow_direct_entry = "rm_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5

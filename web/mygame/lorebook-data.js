@@ -1190,6 +1190,21 @@
         see: ["valen_reach", "alderford", "mara_venn", "ilyra_fen", "overseer_berek"]
       },
       {
+        id: "marit_holmgren", category: "people", title: "Marit Holmgren",
+        sub: "Innkeeper of the Bread Cart Inn",
+        role: "Innkeeper, the Bread Cart Inn (Black Pike)",
+        tags: ["Black Pike", "Lodging"], aliases: ["Marit", "Holmgren", "The Bread Cart Inn", "Bread Cart Inn"],
+        link: ["Marit Holmgren"],
+        unlock: "met_marit",
+        body: function (s) {
+          var out = ["Marit runs the Bread Cart Inn in [[black_pike|Black Pike]]. She's a tall human woman in her twenties, with fair hair cropped short and a chipped front tooth. She broke it biting a coin to see if it was real silver, and it was. She asks everybody who comes in about the road, and her uncle sits by the fire and tells her who it is by their footsteps."];
+          if (truthy(s.bp_in_asked_road)) out.push("She drove a grain cart between Stonewatch and Brandreth from the age of seventeen. Five years ago her uncle's eyes got bad, and she came home to help him for a week and stayed.");
+          if (truthy(s.bp_in_asked_fiddle)) out.push("She's teaching herself to play a fiddle that a guest left to pay his bill. She only plays when the inn is full, so that nobody will leave. She has one song nearly right, and wants to know if you can tell which one it is.");
+          return out;
+        },
+        see: ["black_pike"]
+      },
+      {
         id: "nessa_pell", category: "people", title: "Nessa Pell",
         sub: "Provisioner at Pell's Stores",
         role: "General-goods merchant, the Lower Wharf Market",
@@ -1295,6 +1310,8 @@
             "The town at the southern end of [[stenmark|Stenmark]], seven miles north of Stonewatch, squeezed in between a black peak and a ravine. The only way past it is through its gate, where the guards search every cart. The Bread Cart Inn and Black Pike Muster Hall are both on the main street.",
             "The big storehouse inside the gate holds grain for the forts. In the winter of 413 snow closed the road for nine weeks and it stayed locked, because nobody would open it without the Baron's word. Sixty-one people starved. Every house in town still leaves a loaf on the storehouse steps on the first night of heavy snow."
           ];
+          if (truthy(s.met_marit)) out.push("[[marit_holmgren|Marit Holmgren]] runs the Bread Cart Inn, the building with the timber porch just past the storehouse. It has mutton stew, black ale, rooms upstairs and a stable yard at the back, and it never closes.");
+          if (truthy(s.bp_in_asked_name)) out.push("The inn is named after the cartload of bread that bought the town's gate. In 398 the imperial soldiers guarding it hadn't been paid for months, and they opened it to House Karr's men in exchange for the bread.");
           if (truthy(s.bp_steps_seen)) out.push("Tanner's Steps are a long stone stair going down from the main street. Pennycook's General Store is on the top landing, Aske Leather on the middle one and the healer on the bottom one. The bridge past them only goes to the tannery yards.");
           return out;
         }

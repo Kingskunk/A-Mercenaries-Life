@@ -1,0 +1,435 @@
+*comment ====================================================================================
+*comment THE BREAD CART INN (Black Pike): the inn with the timber porch, just past the storehouse. Plan: Resources & Quest/BLACK_PIKE_PLAN.md, sections 5, 6 and 11.
+*comment Innkeeper: Marit Holmgren (human woman, late 20s), fast and curious. Her uncle is blind, sits by the fire and knows people by their footsteps. He has no name and no topics.
+*comment The story of 398 and the cartload of bread is told here and nowhere else in town. The winter of 413 belongs to the Steward.
+*comment Always open: it is the town's severe-weather shelter.
+*comment Backdrops: generic_coaching_inn (taproom), generic_coaching_inn_room (subplace bp_in_room), generic_town_stable (subplace bp_in_yard, and the stalls).
+*comment ====================================================================================
+
+*label bp_in
+*set minutes_to_pass 5
+*set time_advance_call_id "bp_in_walk_1"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+
+*label bp_in_hall
+*set scenery_subplace ""
+
+[b]◈ THE BREAD CART INN[/b]
+*line_break
+*gosub bi_place
+
+*gosub bi_sky
+
+*if (met_marit)
+  *gosub bi_return_greeting
+
+  *goto bp_in_menu
+*gosub bi_first_room
+
+An old man is sitting by the fire with his face turned toward the door. His eyes have clouded over, and he's listening to you walk.
+
+"That's nobody I know!" he calls out.
+
+"Thank you, Uncle!" The woman behind the bar is tall and somewhere in her twenties, with fair hair cropped short. She's already looking you over. "Did you come up from Stonewatch, or down from the villages? How's the road? You didn't pass anybody with a broken wheel, did you?"
+
+"Do I get a drink before the questions, or after?"
+
+"You can have it during." She laughs, and you see that one of her front teeth is chipped. She catches you looking. "A carter swore to me his silver was good, so I bit it to make sure."
+
+"Please tell me it wasn't."
+
+"It was very good silver. He felt terrible about it. He still brings me apples." She wipes her hand on her apron and holds it out to you across the bar. "Marit Holmgren. This is my place."
+
+You shake it. "${name}. I'll pay in copper, to be safe."
+
+*set met_marit true
+
+*label bp_in_menu
+*set scenery_subplace ""
+*gosub_scene crafting cook_site_set "bread_cart"
+*temp bi_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*temp bi_purse (((gold * 100) + (silver * 10)) + copper)
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The bar gives fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if (bi_purse >= 2)
+    # [2 Copper Bits] Buy a bowl of mutton stew and bread. [~20 min]@{show_stat_hints  [+2 Temp HP, +1 CON for 4h]|}
+      *goto bp_in_stew
+  *if (bi_purse >= 2)
+    # [2 Copper Bits] Buy a mug of black ale. [~10 min]@{show_stat_hints  [+1 CHA for 4h]|}
+      *goto bp_in_ale
+  *if (not((bp_in_asked_name) and ((bp_in_asked_road) and (bp_in_asked_fiddle))))
+    # Talk with Marit Holmgren.
+      You lean on the bar, and Marit comes over.
+
+      *goto bp_in_talk_menu
+  *if (bi_now < bp_in_room_until)
+    # Go up to your room.
+      *goto bp_in_room
+  *elseif (bi_purse >= 5)
+    # [5 Copper Bits] Take a room for 24 hours.
+      *goto bp_in_rent
+  # Go out to the stable yard.
+    *goto bp_in_yard
+  # Go back out to the street.
+    *goto_scene stenmark/black_pike/black_pike bp_in_return
+
+*comment ── LAYER 1: PLACE ── Fixed features only, matching generic_coaching_inn. The long description prints once.
+*label bi_place
+*if (not(met_marit))
+  The sign hanging from the porch is a painting of a cart, piled so high with loaves that a real one would have tipped over.
+
+  Inside there's one long, dark room with a low ceiling and a stone floor. Rows of heavy tables and benches run down the middle of it. The fireplace on the left is wide enough to park a cart in, with a black pot hanging over the fire, and the bar is on the right with the barrels behind it. A door at the far end opens onto the stable yard. The whole room smells of smoke and new bread.
+*else
+  The long, dark room has the fire down one side and the bar down the other, with the rows of tables in between.
+*return
+
+*comment ── LAYER 2: SKY ── One muffled weather line, then the ground's memory of the last few days.
+*label bi_sky
+*if (weather_severity >= 3)
+  The wind howls over the chimney, and now and then it blows a puff of smoke back into the room.
+*elseif (weather = "Rain")
+  You can hear the rain drumming on the roof of the porch.
+*elseif (weather = "Sleet")
+  Sleet taps on the windows.
+*elseif (weather = "Snow")
+  Snow has built up in the corners of the windows.
+*elseif (weather = "Fog")
+  The windows are solid grey with fog.
+*elseif ((not(ground_state = "dry")) and (not(weather_wet)))
+  The floor is wet just inside the door, where everybody stamps their boots.
+*return
+
+*comment ── LAYER 3: THE ROOM ── The first visit only. After that the return greeting shows who is about.
+*label bi_first_room
+*if (weather_severity >= 3)
+  The benches are full of people waiting for the weather to pass, and their bags are all over the floor.
+*elseif (time_period = "Pre-Dawn")
+  A few people are eating by lamplight, with their coats already on.
+*elseif (time_period = "Morning")
+  Most of the benches are empty, and the tables still have last night's mugs on them.
+*elseif (time_period = "Dusk")
+  People are coming in from the street and looking for a place to sit.
+*elseif (time_period = "Night")
+  The benches are packed, and everybody is talking at once.
+*else
+  About half the benches are taken. Most people are eating, and one man has gone to sleep next to his plate.
+*return
+
+*comment ── RETURN VISITS ── Described, never quoted.
+*label bi_return_greeting
+*if (weather_severity >= 3)
+  The benches are full of people who can't go anywhere, and Marit is climbing over their bags with a jug in each hand.
+*elseif (time_period = "Pre-Dawn")
+  Marit is handing out hot porridge to a line of carters, and asking each one where he's headed.
+*elseif (time_period = "Morning")
+  Marit waves at you with a cloth and goes on wiping down the tables.
+*elseif (time_period = "Dusk")
+  The room is filling up, and Marit is trying to listen to two people's news at the same time.
+*elseif (time_period = "Night")
+  Every bench is taken. Marit has the fiddle down off the wall, and some of the regulars are already looking at the door.
+*else
+  The old man by the fire turns his head to listen to you cross the floor, and nods. He knows your walk by now.
+*return
+
+*comment ── STEW AND ALE ──
+*label bp_in_stew
+*set tavern_item_cost_copper 2
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 2
+*set tavern_item_type "food"
+*set tavern_item_buff_name "Mutton Stew and Bread"
+*set tavern_item_buff_desc "+1 CON"
+*set tavern_item_buff_stat "con"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set minutes_to_pass 20
+*set time_advance_call_id "bp_in_stew"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*if (not(bp_in_had_stew))
+  *set bp_in_had_stew true
+  Marit puts down a bowl of mutton and barley with half a loaf balanced on top. The stew is hot and salty, and there's plenty of it. The bread is dark and heavy, with a crust you have to fight. An inn with that sign outside has to get the bread right, and this one does.
+*else
+  The stew is mutton and barley again, and the bread is still warm in the middle. You use the last of the crust to wipe out the bowl.
+
+[b][Meal Eaten: +2 Temporary HP | Mutton Stew and Bread (+1 CON for 4 Hours) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+
+*goto bp_in_menu
+
+*label bp_in_ale
+*set tavern_item_cost_copper 2
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "drink"
+*set tavern_item_buff_name "Black Ale"
+*set tavern_item_buff_desc "+1 CHA"
+*set tavern_item_buff_stat "cha"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set minutes_to_pass 10
+*set time_advance_call_id "bp_in_ale"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+The ale is as black as the mountain outside, and it tastes a little of burnt toast. By the bottom of the mug you've decided that you like that.
+
+[b][Ale Drunk: +1 CHA for 4 Hours | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+
+*goto bp_in_menu
+
+*comment ── TALKING WITH MARIT ── Three one-time topics, five minutes each.
+*label bp_in_talk_menu
+*choice
+  *if (not(bp_in_asked_name))
+    # "Most inns get a lion or a crown. How did yours end up with a cart of bread?"
+      *set bp_in_asked_name true
+      *gosub bi_talk_time
+      You point back at the door, and the painted sign hanging outside it. "Most inns get a lion or a crown. How did yours end up with a cart of bread?"
+
+      "That cart bought the gate," Marit says. "In 398 there were still imperial soldiers on it, and nobody had paid them for months. House Karr's men turned up with a cartload of bread. The soldiers took the bread, opened the gate and went home."
+
+      "The Empire built that whole wall, and it went for a cart of bread? Somebody in the capital must have choked on his dinner."
+
+      "Everybody from the south says it was a bad trade. I don't think it was. They were hungry, and nobody was coming to help them." She shrugs. "What else would you ask for?"
+
+      "I'd have asked for some cheese to go with it," you say. "But nobody got killed, and everybody got to eat. I can think of worse ways to lose a gate."
+
+      "That's why it's on the sign," she says. "My uncle says it's the best bargain anybody ever made in this town, and nobody's come up with a better one yet."
+
+      *goto bp_in_after_topic
+  *if (not(bp_in_asked_road))
+    # "You ask about the road like somebody who misses it."
+      *set bp_in_asked_road true
+      *gosub bi_talk_time
+      "You ask about the road like somebody who misses it," you say.
+
+      Marit stops with a mug in her hand. "Is it that obvious?" She puts it down. "I used to drive a grain cart, from Stonewatch up to Brandreth and back. I started when I was seventeen. Then my uncle's eyes got bad, and I came home to help him for a week."
+
+      You look around at the tables, the barrels and the old man by the fire. "I don't think that was a week."
+
+      "It was five years ago." She doesn't sound sorry about it. "I was cold and wet half the time, and I slept under the cart. I don't miss that part. But I woke up in a different place every morning, and I liked that a lot."
+
+      "So now you get everybody else to tell you what's out there."
+
+      "Every one of them! A man told me the big pine on the Brandreth road came down. I used to stop and eat under that tree. I nearly cried, and he thought he'd said something wrong."
+
+      "The road's still there," you say. "You could take a few days and go see it for yourself."
+
+      "I say that every year. Then it's harvest and we're full, or it's winter and the snow's too deep." She looks over at the door. "Maybe next spring. I'd like to see how big the stump is."
+
+      *goto bp_in_after_topic
+  *if (not(bp_in_asked_fiddle))
+    # "Is that your fiddle, or did somebody leave it to pay a bill?"
+      *set bp_in_asked_fiddle true
+      *gosub bi_talk_time
+      There's a fiddle hanging on the wall behind the bar, as far from the fire as it can get. You nod at it. "Is that your fiddle, or did somebody leave it to pay a bill?"
+
+      "Both!" She looks delighted that you asked. "He drank here for nine days, and then it turned out he didn't have any money. I couldn't find anybody to buy it, so I thought I'd learn to play it."
+
+      "And now you're the best fiddler in Black Pike."
+
+      "I'm the only one, and I'm terrible. So I only play when we're full. When it's quiet, people finish their drinks and go home. When it's full they've waited for a seat, and they don't want to give it up."
+
+      "That's a cruel thing to do to people who are paying you," you say. "I'd do exactly the same."
+
+      "I've got one song nearly right." She leans closer, as if somebody might steal it. "I'm not telling you which one. If you ever hear me play it, tell me what you think it is. If you get it right, I'm getting better."
+
+      "I might get it wrong."
+
+      "Then clap anyway."
+
+      *goto bp_in_after_topic
+  # Let her get back to work.
+    You let her get back to work, and she's asking the next man about the road before you've turned around.
+
+    *goto bp_in_menu
+
+*label bp_in_after_topic
+*if ((bp_in_asked_name) and ((bp_in_asked_road) and (bp_in_asked_fiddle)))
+  Somebody shouts for Marit from the far end of the room, and she goes to see what they want.
+
+  *goto bp_in_menu
+*goto bp_in_talk_menu
+
+*label bi_talk_time
+*set minutes_to_pass 5
+*set time_advance_call_id "bp_in_talk"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*return
+
+*comment ── THE ROOM UPSTAIRS ── Matches generic_coaching_inn_room. The window looks across the street to the ravine.
+*label bp_in_rent
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - 5)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set bp_in_room_until (bi_now + 1440)
+You put five copper on the bar, and Marit swaps it for a key. She tells you it's the second door at the top of the stairs, and that the window sticks.
+*page_break Climb the stairs to your room…
+
+*label bp_in_room
+*gosub bi_expire
+*if (bi_expired)
+  *goto bp_in_hall
+*set scenery_subplace "bp_in_room"
+
+[b]◈ YOUR ROOM: THE BREAD CART INN[/b]
+*line_break
+*if (not(bp_in_room_seen))
+  *set bp_in_room_seen true
+  The room is tucked up under the roof, and the ceiling slopes down so low that you have to duck to look out of the window. There's a big wooden bed with a heavy fur over it, a chest, a stool, and a washstand with a jug and a clean towel.
+*else
+  The ceiling slopes down over the big bed, and somebody has straightened the fur and filled the jug on the washstand.
+
+*if (weather_severity >= 3)
+  The wind shakes the shutters as if it wants to be let in.
+*elseif (weather = "Rain")
+  The rain is loud on the slates, right over your head.
+*elseif (weather = "Fog")
+  There's nothing outside the window but fog.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  There's a cold draft from the window, and you're glad of the fur.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The shutters are closed, and a candle is burning on the washstand.
+*elseif (time_period = "Dusk")
+  From the window you can see lamps being lit along the street, and the ravine going dark behind them.
+*else
+  The window looks out over the street and the low wall, straight across the ravine to a cliff of black rock.
+
+*label bp_in_room_menu
+*gosub bi_expire
+*if (bi_expired)
+  *goto bp_in_hall
+*set scenery_subplace "bp_in_room"
+*gosub_scene crafting cook_site_set "bread_cart"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # Train in your room. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "bread_cart"
+
+    *goto bp_in_room_menu
+  # Bar the door and sleep in the bed. [~8 Hours]
+    *goto bp_in_sleep
+  # Wash at the basin. [~10 min]
+    *goto bp_in_wash
+  # Go back downstairs.
+    *goto bp_in_hall
+
+*comment Sets bi_expired, and says so, once the twenty-four hours are up.
+*label bi_expire
+*temp bi_expired false
+*temp bi_room_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (bi_room_now >= bp_in_room_until)
+  *set bi_expired true
+  Your twenty-four hours are up. You gather your things and take the key back downstairs.
+
+*return
+
+*label bp_in_sleep
+*temp bi_to_bed time_period
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "bp_in_sleep"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "black_pike_bread_cart"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn true
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*if ((bi_to_bed = "Dusk") or (bi_to_bed = "Night"))
+  Somebody is playing the fiddle downstairs when you lie down. You pull the fur up over your ears, and after that you don't hear a thing.
+*else
+  You close the shutters and pull the fur up over your ears. Carts go by in the street below, and you're asleep before you've counted three of them.
+*if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
+  When you wake up, you can smell bread.
+*elseif ((time_period = "Dusk") or (time_period = "Night"))
+  When you wake up it's getting loud downstairs.
+*else
+  When you wake up there's daylight around the edges of the shutters.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+
+*goto bp_in_room_menu
+
+*label bp_in_wash
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "bp_in_wash"
+*gosub_scene calendar advance_time
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+The water in the jug is so cold that it makes your teeth hurt. You get it over with quickly, and you come out of it clean and very much awake.
+
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+
+*goto bp_in_room_menu
+
+*comment ── STABLE YARD ── Matches generic_town_stable.
+*label bp_in_yard
+*set scenery_subplace "bp_in_yard"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ THE BREAD CART INN: STABLE YARD[/b]
+*line_break
+*if (not(bp_in_yard_seen))
+  *set bp_in_yard_seen true
+  The stable yard is behind the inn, paved with the same dark stone as the street. A row of stalls runs down the left under a slate roof. There's a rail to tie horses to and a long trough of water in the middle. On the right, saddles and harness hang in an open shed, with firewood stacked at the end of it.
+*else
+  The stalls run down the left of the yard, with the trough in the middle and the harness shed on the right.
+
+*if (weather_severity >= 3)
+  The wind can't get at you in here, but you can hear it going over the roofs.
+*elseif (weather = "Rain")
+  Rain pours off the edge of the stable roof and splashes on the stones.
+*elseif (weather = "Sleet")
+  Sleet is bouncing off the stones and floating in the trough.
+*elseif (weather = "Snow")
+  Snow is settling on the roofs, and there's a skin of ice on the trough.
+*elseif (weather = "Fog")
+  The fog is so thick that the last few stalls are only shapes.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  One lantern hangs over the stable door, and the rest of the yard is dark.
+*elseif (time_period = "Dusk")
+  The light is going, and the peak is black against what's left of it.
+*elseif (weather = "Clear")
+  The sun has got over the roofs and into the corners of the yard.
+*else
+  The sky over the yard is flat and grey.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  There are puddles between the stones from the last rain.
+
+*if (weather_severity >= 3)
+  The horses are all in the stalls with their blankets on.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A horse snorts in one of the stalls, and another one answers it.
+*elseif (time_period = "Morning")
+  Two carters are hitching up their teams, and arguing about which of them gets to go out first.
+*elseif (time_period = "Dusk")
+  A boy is going down the row of stalls with an armful of hay, talking to each horse by name.
+*else
+  A woman is checking her horse's feet, one after another, and the horse is trying to eat her hat.
+*choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Go over to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto bp_in_yard
+  # Go back inside.
+    *goto bp_in_hall
+  # Go back out to the street.
+    *goto_scene stenmark/black_pike/black_pike bp_in_return

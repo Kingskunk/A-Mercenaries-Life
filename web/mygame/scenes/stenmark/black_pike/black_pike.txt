@@ -1,8 +1,8 @@
 *comment ====================================================================================
 *comment BLACK PIKE: Stenmark's southern gate town (overworld tile "bp"). Plan: Resources & Quest/BLACK_PIKE_PLAN.md.
-*comment Built so far (2026-12-27): the main street and Tanner's Steps, each with place, sky and street layers, the way in from the map from either side, and the way out.
-*comment Still to build, each in its own file in this folder, with a button here: the Bread Cart Inn, Black Pike Muster Hall, Black Pike Market, and on Tanner's Steps Pennycook's General Store, Aske Leather and the Healer's House.
-*comment The Town card in the sidebar (tools/gen_city_settlements.js) needs a notice board and an inn, so Black Pike joins it when those two are built.
+*comment Built so far (2026-12-27): the Bread Cart Inn (bread_cart.txt), the main street and Tanner's Steps, each with place, sky and street layers, the way in from the map from either side, and the way out.
+*comment Still to build, each in its own file in this folder, with a button here: Black Pike Muster Hall, Black Pike Market, and on Tanner's Steps Pennycook's General Store, Aske Leather and the Healer's House.
+*comment The Town card in the sidebar (tools/gen_city_settlements.js) needs a notice board as well as an inn, so Black Pike joins it when the Muster Hall is built.
 *comment Climate: Stenmark is two steps colder than the coast, so bp_enter sets climate_shift to minus 2, written (0 - 2) because "*set x -2" takes 2 away each time. The overworld sets it again from its own tile on the way out.
 *comment Rest days: Stenmark has none in common. Never close anything here because it is Hallowday.
 *comment ====================================================================================
@@ -95,11 +95,20 @@
 You step back out onto the main street, across from the ravine wall.
 *goto bp_menu
 
+*comment The Bread Cart Inn returns here.
+*label bp_in_return
+*gosub bp_enter
+*gosub bp_header
+You step down off the porch of the inn and into the street.
+*goto bp_menu
+
 *label bp_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The stone trough by the storehouse steps gives fresh water.
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  # [b]The Bread Cart Inn[/b]: the building with the timber porch. [~5 min]
+    *goto_scene stenmark/black_pike/bread_cart bp_in
   # [b]Tanner's Steps[/b], down toward the ravine.
     *goto bp_steps
   # Leave Black Pike.
