@@ -49,7 +49,7 @@ const ART = global.window.OVERWORLD_ART || {};
   if (!/^[a-z]+$/.test(f.kind) || !new RegExp("\\.ow-f-" + f.kind + "\\b").test(css)) fail("feature " + f.id + " has kind \"" + f.kind + "\", which overworldmap.css has no .ow-f- colour for");
   const art = ART[f.art];
   if (!art) fail("feature " + f.id + " has art \"" + f.art + "\", which is not in overworld-art.js (draw web/mygame/overworld-art/" + f.art + ".svg and run node tools/gen_overworld_art.js)");
-  else if (!(art.baked ? (window.OVERWORLD_RASTER && window.OVERWORLD_RASTER.src) : (art.paths && art.paths.length)) || !(art.unit > 0) || !Array.isArray(art.bbox) || art.bbox.length !== 4 || !art.bbox.every(Number.isFinite)) fail("the art of feature " + f.id + " has no paths, no unit or no bounding box");
+  else if (!(art.baked ? (window.OVERWORLD_RASTER && window.OVERWORLD_RASTER.tiles) : (art.paths && art.paths.length)) || !(art.unit > 0) || !Array.isArray(art.bbox) || art.bbox.length !== 4 || !art.bbox.every(Number.isFinite)) fail("the art of feature " + f.id + " has no paths, no unit or no bounding box");
 });
 const ids = Object.keys(O.nodes);
 // a tile with a "requires" flag is hidden until the flag is true: closed, nothing may route to or through it; open, it must join the map like any other
@@ -63,7 +63,19 @@ ids.filter((id) => O.nodes[id].requires).forEach((id) => {
   global.window.stats = {}; global.window.stats[flag] = true;
   if (!O.isOpen(id)) fail("tile " + id + " stays hidden with its flag set");
 });
-const hiddenFlags = ids.filter((id) => O.nodes[id].requires).map((id) => O.nodes[id].requires);
+// a hiddenUntil tile (its own flag or its territory's) is not drawn and not on any road until the flag is true, and startup.txt creates the flag
+ids.filter((id) => O.hiddenFlag(id)).forEach((id) => {
+  const flag = O.hiddenFlag(id);
+  if (!new RegExp("^\\*create " + flag + " false\\s*$", "m").test(startup)) fail("tile " + id + " is hidden until \"" + flag + "\", which startup.txt does not create as false");
+  global.window.stats = {};
+  if (O.isShown(id) || O.isOpen(id) || O.route("pv", id).ok || O.route(id, "pv").ok) fail("tile " + id + " can be seen or reached while hidden");
+  global.window.stats = {}; global.window.stats[flag] = true;
+  if (!O.isShown(id)) fail("tile " + id + " stays hidden with its flag set");
+});
+// with every flag unset, the tiles the player can see still make one map
+global.window.stats = {};
+{ const open = ids.filter((id) => O.isOpen(id)); open.forEach((id) => { if (!O.route("pv", id).ok) fail("a hidden tile cuts " + id + " off from the map"); }); }
+const hiddenFlags = ids.map((id) => O.nodes[id].requires).concat(ids.map((id) => O.hiddenFlag(id))).filter(Boolean);
 global.window.stats = {}; hiddenFlags.forEach((f) => { global.window.stats[f] = true; });
 ids.forEach((id) => { const n = O.nodes[id]; if (n.ford !== undefined && (n.ford !== true || n.kind !== "road")) fail("tile " + id + " has a ford flag that is not true, or is not on a road tile"); });
 const KINDS = ["city", "town", "village", "fort", "road", "woodroad", "hills", "forest", "marsh", "plains", "ruin", "cave"];

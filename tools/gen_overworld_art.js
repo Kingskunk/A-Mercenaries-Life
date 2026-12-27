@@ -7,8 +7,9 @@
  * time; this is the same arrangement as the generated icon files (gen_spell_icons.js).
  *
  * THE RASTER (2026-11-19). A feature that is scenery or has "Click: off" cannot be clicked, so its shapes are not shipped as paths: this script draws all of them once, with headless Chrome and the
- * art rules of overworldmap.css (.ow-f-<kind>, .ow-fillgrp, wash, ridge), into one transparent WebP stored in overworld-art.js as OVERWORLD_RASTER (1.5 px per SVG unit; RASTER_BEST below, less if the map is very large), and
- * overworldmap.js draws that image. Such a feature keeps its name/card/box in OVERWORLD_ART with baked:true and no paths. A clickable feature keeps its paths. The image is redrawn only when
+ * art rules of overworldmap.css (.ow-f-<kind>, .ow-fillgrp, wash, ridge), into one transparent picture stored in overworld-art.js as OVERWORLD_RASTER (1.5 px per SVG unit; RASTER_BEST below, less if the map is very large), and
+ * overworldmap.js draws it. It is stored as WebP squares (TILE), so the game unpacks only those in view, and as one small whole picture (far) for when the map is zoomed out.
+ * Such a feature keeps its name/card/box in OVERWORLD_ART with baked:true and no paths. A clickable feature keeps its paths. The image is redrawn only when
  * a path or one of those CSS rules changes (a fingerprint is stored with it), so --check needs no Chrome. Changing a colour or opacity in overworldmap.css therefore needs this script run again.
  * The closest zoom (overworldmap.js MIN_W) is set so the picture is stretched little; change the two together.
  *
@@ -373,11 +374,14 @@ stamps.forEach((t) => {
 // room for the ocean off every coast
 if (box) water.filter((s) => s.k === "coast").map((s) => WATER.bounds(s)).concat(baked.filter((k) => features[k].kind === "coast" && !/lake/i.test(k)).map((k) => features[k].bbox)).forEach((b) => { box = [Math.min(box[0], b[0] - WATER.REACH), Math.min(box[1], b[1] - WATER.REACH), Math.max(box[2], b[2] + WATER.REACH), Math.max(box[3], b[3] + WATER.REACH)]; });
 if (box) box = [Math.floor(box[0] - RASTER_PAD), Math.floor(box[1] - RASTER_PAD), Math.ceil(box[2] + RASTER_PAD), Math.ceil(box[3] + RASTER_PAD)];
-// A WebP can be 16383 pixels a side, and every pixel costs the game four bytes of memory while the map is open, so a very large map is drawn a little less finely.
-const RASTER_SIDE = 16000, RASTER_AREA = 80e6;
+// It is drawn on one canvas before it is cut up, and Chrome's largest is 268 million pixels, so a very large map is drawn a little less finely.
+const RASTER_SIDE = 30000, RASTER_AREA = 160e6;
+const TILE = 1024;             // image pixels a side of one square
+const FAR_BEST = 0.5, FAR_AREA = 8e6;   // the zoomed-out picture: image pixels per SVG unit, less if that would make it larger than this many pixels
 const RASTER_SCALE = box ? Math.min(RASTER_BEST, Math.floor(1000 * Math.min(RASTER_SIDE / Math.max(box[2] - box[0], box[3] - box[1]), Math.sqrt(RASTER_AREA / ((box[2] - box[0]) * (box[3] - box[1]))))) / 1000) : RASTER_BEST;
+const FAR_SCALE = box ? Math.min(FAR_BEST, RASTER_SCALE, Math.floor(1000 * Math.sqrt(FAR_AREA / ((box[2] - box[0]) * (box[3] - box[1])))) / 1000) : FAR_BEST;
 const css = artCss();
-const hash = box ? require("crypto").createHash("sha1").update(JSON.stringify({ v: 1, s: RASTER_SCALE, q: RASTER_QUALITY, box, css, f: baked.map((k) => [k, features[k].kind, features[k].width || null, features[k].paths]), stamps: stamps.length ? [stamps, stampFiles, fs.readFileSync(STAMP_DRAW, "utf8").replace(/\r/g, "")] : undefined, shores: shores.length ? shores.map((s) => stampFiles[s.s]) : undefined, sea: sea || undefined, water: [water, fs.readFileSync(path.join(__dirname, "overworld_water_draw.js"), "utf8").replace(/\r/g, "")] })).digest("hex").slice(0, 16) : "";
+const hash = box ? require("crypto").createHash("sha1").update(JSON.stringify({ v: 2, tile: TILE, far: [FAR_BEST, FAR_AREA], s: RASTER_SCALE, q: RASTER_QUALITY, box, css, f: baked.map((k) => [k, features[k].kind, features[k].width || null, features[k].paths]), stamps: stamps.length ? [stamps, stampFiles, fs.readFileSync(STAMP_DRAW, "utf8").replace(/\r/g, "")] : undefined, shores: shores.length ? shores.map((s) => stampFiles[s.s]) : undefined, sea: sea || undefined, water: [water, fs.readFileSync(path.join(__dirname, "overworld_water_draw.js"), "utf8").replace(/\r/g, "")] })).digest("hex").slice(0, 16) : "";
 
 // what goes into overworld-art.js: a baked feature keeps its name, card and box (the map still needs them) but not its paths
 const outFeatures = {};
@@ -438,6 +442,17 @@ const STAMP_JS = function (ctx, scale, x0, y0) {
       window.WaterDraw.wash(t.getContext("2d"), { k, x: -x0 * k, y: -y0 * k }, ocean, color.water); return t;
     });
 };
+// Runs in the page last: cuts the finished picture into squares, left to right and top to bottom ("" for one with nothing on it), and makes the small whole one.
+const CUT_JS = function (c, wash, q, size, small) {
+  const url = (k) => k.toDataURL("image/webp", q), tiles = [], t = document.createElement("canvas"), g = t.getContext("2d", { willReadFrequently: true });
+  for (let y = 0; y < c.height; y += size) for (let x = 0; x < c.width; x += size) {
+    t.width = Math.min(size, c.width - x); t.height = Math.min(size, c.height - y); g.drawImage(c, -x, -y);
+    tiles.push(new Uint32Array(g.getImageData(0, 0, t.width, t.height).data.buffer).some((v) => v) ? url(t) : "");
+  }
+  const far = document.createElement("canvas"), f = far.getContext("2d"); far.width = Math.round(c.width * small); far.height = Math.round(c.height * small);
+  f.imageSmoothingQuality = "high"; f.drawImage(c, 0, 0, far.width, far.height);
+  return { tiles, far: url(far), wash: wash ? url(wash) : undefined };
+};
 async function renderRaster() {
   const { spawn } = require("child_process"), os = require("os");
   if (typeof WebSocket === "undefined") throw new Error("this Node has no global WebSocket (needs Node 22 or newer)");
@@ -448,7 +463,7 @@ async function renderRaster() {
   const js = (v) => JSON.stringify(v).replace(/</g, "\\u003c");   // so nothing in a stamp file can end the script
   const pathsOf = (want) => [].concat(...baked.filter((k) => want(features[k].kind, k)).map((k) => features[k].paths.filter((p) => !p.c).map((p) => ({ d: p.d, t: p.t || "", kind: features[k].kind, name: k, width: features[k].width || 0 }))));
   const stampJs = fs.readFileSync(path.join(__dirname, "overworld_water_draw.js"), "utf8") + "\n" + fs.readFileSync(STAMP_DRAW, "utf8") + "\nwindow.OLD=" + js(pathsOf(WATER.takes)) + ";window.RIDGES=" + js(pathsOf((kind) => kind === "range")) + ";window.WATER=" + js(water) + ";window.SEA=" + js(sea) + ";window.STAMPS=" + js(stamps) + ";window.FILES=" + js(stampFiles) + ";window.PROBE=" + js(probe) + ";";
-  const after = "(" + STAMP_JS.toString() + ")(c.getContext('2d')," + RASTER_SCALE + "," + box[0] + "," + box[1] + ").then(function(t){res([c.toDataURL('image/webp',q),t?t.toDataURL('image/webp',q):''])},rej)";
+  const after = "(" + STAMP_JS.toString() + ")(c.getContext('2d')," + RASTER_SCALE + "," + box[0] + "," + box[1] + ").then(function(t){res((" + CUT_JS.toString() + ")(c,t,q," + TILE + "," + FAR_SCALE / RASTER_SCALE + "))},rej)";
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cs-owart-")), page = path.join(dir, "render.html");
   fs.writeFileSync(page, "<!doctype html><meta charset=utf-8><body><script>" + stampJs + "window.SV=" + JSON.stringify(svg) + ";window.go=function(w,h,q){return new Promise(function(res,rej){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);" + after + "};im.onerror=function(){rej('the drawing did not load')};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(window.SV)})}</script>");
   const PORT = 9300 + Math.floor(Math.random() * 500);
@@ -469,8 +484,9 @@ async function renderRaster() {
     await sleep(1500);
     const r = await send("Runtime.evaluate", { expression: "window.go(" + W + "," + H + "," + RASTER_QUALITY + ")", awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error("drawing failed: " + JSON.stringify(r.exceptionDetails).slice(0, 300));
-    if (!r.result.value.every((u, i) => /^data:image\/webp/.test(u) || i && !u)) throw new Error("the browser did not produce a WebP");
-    return r.result.value;
+    const v = r.result.value;
+    if (![v.far].concat(v.tiles.filter(Boolean), v.wash || []).every((u) => /^data:image\/webp/.test(u)) || !v.tiles.some(Boolean)) throw new Error("the browser did not produce a WebP");
+    return v;
   } finally {
     try { if (ws) ws.close(); } catch (e) {}
     try { chrome.kill(); } catch (e) {}   // only the process started here, never Chrome by name
@@ -488,14 +504,14 @@ async function renderRaster() {
     return;
   }
   if (bad) process.exit(1);
-  let src = rasterFresh && box ? cur.OVERWORLD_RASTER.src : "", wash = src ? cur.OVERWORLD_RASTER.wash : "";   // wash: the tint of the ocean, which lies under src. It is so soft that a third of the size does, and in the big picture it took a megabyte
-  if (box && !src) { console.log("  drawing the raster (" + Math.round((box[2] - box[0]) * RASTER_SCALE) + " x " + Math.round((box[3] - box[1]) * RASTER_SCALE) + " at " + RASTER_SCALE + " a unit, headless Chrome)..."); [src, wash] = await renderRaster(); }
+  let pics = rasterFresh && box ? cur.OVERWORLD_RASTER : null;   // tiles, far and wash: the tint of the ocean, which lies under the rest. It is so soft that a third of the size does, and in the big picture it took a megabyte
+  if (box && !pics) { console.log("  drawing the raster (" + Math.round((box[2] - box[0]) * RASTER_SCALE) + " x " + Math.round((box[3] - box[1]) * RASTER_SCALE) + " at " + RASTER_SCALE + " a unit, headless Chrome)..."); pics = await renderRaster(); }
   const body = "/*\n * OVERWORLD ART -- generated by tools/gen_overworld_art.js from web/mygame/overworld-art/ (stamps, water, names, any .svg). Do not edit by hand: use the Overworld tab and run the script. Read by overworldmap.js.\n" +
     " * Each feature: its name, kind and card text, all taken from the layer in Inkscape, plus unit (SVG units per map unit), bbox and paths.\n" +
-    " * A feature with baked:true has no paths: it is scenery or \"Click: off\", so it is drawn into OVERWORLD_RASTER, one transparent WebP covering x,y,w,h (SVG units), instead.\n */\n" +
+    " * A feature with baked:true has no paths: it is scenery or \"Click: off\", so it is drawn into OVERWORLD_RASTER, a transparent picture covering x,y,w,h (SVG units), instead:\n * pw x ph pixels cut into WebP squares of `tile` pixels, row by row (\"\" for an empty one), and the whole of it small (far, farScale pixels per unit).\n */\n" +
     "window.OVERWORLD_ART = " + JSON.stringify(outFeatures) + ";\n" +
     "window.OVERWORLD_NAMES = " + JSON.stringify(outNames) + ";\n" +
-    (box ? "window.OVERWORLD_RASTER = " + JSON.stringify({ hash, unit: UNIT, x: box[0], y: box[1], w: box[2] - box[0], h: box[3] - box[1], scale: RASTER_SCALE, wash: wash || undefined, src }) + ";\n" : "");
+    (box ? "window.OVERWORLD_RASTER = " + JSON.stringify({ hash, unit: UNIT, x: box[0], y: box[1], w: box[2] - box[0], h: box[3] - box[1], scale: RASTER_SCALE, pw: Math.round((box[2] - box[0]) * RASTER_SCALE), ph: Math.round((box[3] - box[1]) * RASTER_SCALE), tile: TILE, farScale: FAR_SCALE, wash: pics.wash, far: pics.far, tiles: pics.tiles }) + ";\n" : "");
   fs.writeFileSync(OUT, body);
   console.log("wrote " + path.relative(ROOT, OUT) + ": " + Object.keys(features).length + " feature(s), " + baked.length + " baked into the raster, " + Object.keys(features).reduce((n, k) => n + (outFeatures[k].paths ? outFeatures[k].paths.length : 0), 0) + " live path(s), " + Math.round(body.length / 1024) + " KB");
 })().catch((e) => { console.error("PROBLEM: " + e.message); process.exit(1); });

@@ -1,9 +1,18 @@
+*label dm_ks_header
+[b]◈ DUNMOW · KILNSHORE[/b]
+*line_break
+*return
+
+*label dm_ks_return
+*gosub dm_ks_header
+You step back onto the gravel track beside the barred window of Bent Penny Pawn.
+*goto dm_ks_menu
+
 *label kilnshore
 *set current_district "kilnshore"
 *set scenery_subplace ""
 *gosub_scene calendar update_hub_condition
-[b]◈ DUNMOW · KILNSHORE[/b]
-*line_break
+*gosub dm_ks_header
 *comment Place
 *if (not(dm_kilnshore_seen))
   The last of the cobbles runs out at the foot of Weaver's Row. A gravel track follows the lake between the barge slips and a row of timber tenements built up against the city wall. Lines for drying clothes stretch from window to window all the way to the Kiln Gate.
@@ -70,12 +79,13 @@
   *set dm_ks_closed " (shut until morning)"
 *set wait_ok_page page_id
 *choice
-  # [b]Bent Penny Pawn[/b]${dm_ks_closed}.
-    *if (dm_ks_closed = "")
-      A row of brass hooks holds a mason's tools, a pair of good shears and a dented helmet. Each has a scrap of paper tied to it with string.
-    *else
+  *if (dm_ks_closed = "")
+    # [b]Bent Penny Pawn[/b]: @{(met_niles) Niles Fisk's shop|the pawnshop} on the gravel track.
+      *goto_scene dunmow/bent_penny_pawn dm_pawn
+  *if (not(dm_ks_closed = ""))
+    # [b]Bent Penny Pawn[/b]${dm_ks_closed}.
       The door is fastened from within. The kettle in the window has a neat patch of copper over a split in its side.
-    *goto dm_ks_menu
+      *goto dm_ks_menu
   # [b]The house by the cherry tree[/b] in the lane along the wall.
     Two red glass lanterns hang above the unmarked front door. Inside the fence a narrow path skirts the woodpile and disappears round the side of the house.
     *goto dm_ks_menu

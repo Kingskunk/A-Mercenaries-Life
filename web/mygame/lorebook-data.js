@@ -813,7 +813,7 @@
         unlock: "codex_warlord_skell",
         body: function (s) {
           var out = [
-            "The warlord who holds the [[great_sedge|Great Sedge]] from Gryke, an old legion fort in the fen that is slowly sinking into it. A sinewy, predatory human in his early forties with a gaunt sun-blackened face, matted straw-blond hair bound with reed cord, and chilling pale grey-green eyes, he wears faded blue fen-ash ritual tattoos across his throat and a patched boiled-leather cuirass over rusted chainmail. The legion garrison there dissolved where it stood thirty years ago, and Skell—said to have been a sergeant in it—took command of the ruins.",
+            "The warlord who holds the [[great_sedge|Great Sedge]] from Gryke, an old legion fort in the fen that is slowly sinking into it. A huge, heavy-boned orc in his late fifties, he has weathered grey-green skin, long yellowed lower tusks, pale grey-green eyes, and iron-grey hair bound back with reed cord. Faded blue fen-ash tattoos cross his throat, and he wears a patched boiled-leather cuirass over rusted chainmail. The legion garrison there dissolved where it stood thirty years ago. Skell, said to have been a sergeant in it, took command of the ruins.",
             "Skell takes tribute in peat, eels and spearmen, since the fen has no coin to give. Outsiders cross the Sedge by brushwood tracks that only Skell's people can find, and the Black Sinks causeway runs along the edge of it."
           ];
           if (s.silt_gate_resolution === "leverage" || truthy(s.has_silt_gate_payout_slip)) {

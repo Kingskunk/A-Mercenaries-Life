@@ -1,9 +1,18 @@
+*label dm_ch_header
+[b]◈ DUNMOW · CASTLE HILL[/b]
+*line_break
+*return
+
+*label dm_ch_return
+*gosub dm_ch_header
+You step back onto the pale paving of Castle Hill beside Dunmow Hall's east wall.
+*goto dm_ch_menu
+
 *label castle_hill
 *set current_district "castle_hill"
 *set scenery_subplace ""
 *gosub_scene calendar update_hub_condition
-[b]◈ DUNMOW · CASTLE HILL[/b]
-*line_break
+*gosub dm_ch_header
 *comment Place
 *if (not(dm_castle_hill_seen))
   The cobbles give way to broad slabs of pale stone at the top of the hill. Ahead of you, a pair of round towers flanks the gate of Dunmow Castle. From each hangs a blue banner bearing the golden horse of House Gault. The square keep rises from a shelf of rock behind the gatehouse.
@@ -81,12 +90,13 @@
     *else
       The two iron rings on the Hall doors are chained together. The notices sit behind a stout wire grille.
     *goto dm_ch_menu
-  # [b]Telford Books & Paper[/b]${dm_ch_closed}.
-    *if (dm_ch_closed = "")
-      Behind the little panes, a map of Azure Lake lies open across two stacks of books. An inkpot holds down each curling corner.
-    *else
+  *if (dm_ch_closed = "")
+    # [b]Telford Books & Paper[/b]: @{(met_barnaby) Barnaby Telford's shop|the bookshop} beside Dunmow Hall.
+      *goto_scene dunmow/telford_books dm_books
+  *if (not(dm_ch_closed = ""))
+    # [b]Telford Books & Paper[/b]${dm_ch_closed}.
       The shop door is locked. A row of leather spines fills the narrow window beside it.
-    *goto dm_ch_menu
+      *goto dm_ch_menu
   # [b]Gilded Scales Exchange[/b]${dm_ch_closed}.
     *if (dm_ch_closed = "")
       A porter balances a sample of iron against a set of brass weights just inside the doors. A buyer bends low to see the needle settle.

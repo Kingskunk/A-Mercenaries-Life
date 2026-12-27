@@ -1,0 +1,408 @@
+*comment Telford Books & Paper, Castle Hill. The dmbooks counter and cart come from tools/gear_catalog.json.
+*label dm_books
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_books_walk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*goto dm_books_front
+
+*label dm_books_header
+[b]◈ TELFORD BOOKS & PAPER[/b]
+*line_break
+*return
+
+*label dm_books_front
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (not(dm_ok_books))
+  *goto dm_books_closed
+*gosub dm_books_header
+*if (not(met_barnaby))
+  The room is slim and deep beneath a plaster ceiling crossed by dark beams, with worn floorboards and a faded woven runner leading straight to the counter. Tall wooden shelves crowd the left wall from floor to rafters, packed tight with bound volumes and guarded by a short wooden stool. Along the right side, a leaded casement window opens over a deep ledge where a map of Azure Lake lies weighted flat with stoneware inkpots across two stacks of folios.
+
+  Across the center stands a scarred oak desk holding tied bundles of blank parchment, red and blue sealing wax, quills in a clay cup, a brass magnifier on a jointed stand, spectacles in an open calfskin case, a brass oil lamp, and two working manuals set apart near the right corner. Beyond it sit a wooden bookbinding press on a worktable and, against the rear wall, a tall glazed cabinet locked over rows of rolled spells tied in colored ribbons.
+
+*if (weather = "Rain")
+  Rain patters briskly on the leaded window and turns the Castle Hill flagstones outside into a grey blur.
+*elseif (weather = "Snow")
+  Snow collects along the outer mullions and casts a pale brightness across the open map.
+*elseif (weather = "Sleet")
+  Sleet taps sharply at the panes and streaks down the frame in thin wet tracks.
+*elseif (weather = "Fog")
+  Thick white fog presses against the window, leaving the far shelves dim and close.
+*elseif (weather = "Clear")
+  Clean daylight slants in from the right, catching the dust hanging over the stacked folios and tied sheets.
+*else
+  Soft overcast brightness enters from the square and settles evenly over the scarred oak and locked case.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Muddy boot prints stop just short of the woven runner inside the threshold.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp marks darken the first couple of boards inside the entrance.
+
+*if (not(met_barnaby))
+  A slight, nimble halfling man in his early thirties hops down off a low stool at the desk. He has a sharp chin, bright hazel eyes, and unruly dark red hair sticking up at the crown. He wears a worn brown wool jacket with stitched leather patches at the elbows and a flat ivory bookmark tucked into his breast pocket.
+
+  He taps a blue wax stick against his palm and gives you a brisk grin.
+
+  "Barnaby Telford," he says. "Paper, maps, legal forms, reading glasses, and checked scrollwork in the locked case. Point at what you want out of the cabinet and I'll unlock it for you."
+  *set met_barnaby true
+*elseif (time_period = "Morning")
+  Barnaby Telford is trimming fresh goose quills into a saucer across the desk and looks up quickly as the latch clicks.
+*elseif (time_period = "Midday")
+  Barnaby Telford pauses with a bundle of blank sheets under one arm and waves you over to the oak.
+*else
+  Barnaby Telford slides a stitched ledger off the screw press and hops up onto his stool at the counter.
+*goto dm_books_menu
+
+*label dm_books_menu
+*gosub dm_books_open_panel
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Barnaby Telford.
+    *goto dm_books_settle
+  *if (not((dm_books_asked_wing and dm_books_asked_fenner) and dm_books_asked_scrolls))
+    # Talk with Barnaby Telford.
+      *set shop_open ""
+      *gosub dm_books_header
+      Barnaby leans both elbows on the scarred oak, bright eyes darting over your travel gear with open curiosity.
+      *goto dm_books_topics
+  # Step back out onto Castle Hill.
+    *set shop_open ""
+    *goto_scene dunmow/castle_hill dm_ch_return
+
+*comment Pick the location banner after the five minutes pass. A last answer can run past closing.
+*label dm_books_question
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_books_talk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_books)
+  *gosub dm_books_header
+*return
+
+*label dm_books_topics
+*choice
+  *if (not(dm_books_asked_wing))
+    # "This shop is wedged right up against Dunmow Hall. How did you end up with this spot?"
+      *set dm_books_asked_wing true
+      *gosub dm_books_question
+      "You couldn't fit much closer to Dunmow Hall without knocking through the wall," you say. "How did you end up with this spot?"
+
+      Barnaby laughs and knocks twice on the timber post beside the book press.
+
+      "My aunt bound ledgers in this room for thirty years. When she passed five winters ago, she left me the lease, the press, and four hundred unsold almanacs."
+
+      "Before that I spent my whole twenties down in the Hall's basement copying land writs for a copper a sheet. Damp air, bad lamps, and a registrar who made you redo an entire page if a drop of ink blotted the margin."
+
+      He gestures toward the bundles of fresh vellum and colored wax sticks.
+
+      "Took me about a week to realize people waiting on those stone steps pay triple for clean forms and honest supplies. Same building, better light, and nobody breathing down my neck."
+      *goto dm_books_after_topic
+  *if (not(dm_books_asked_fenner))
+    # "Looks like most of your trade comes straight off the Hall steps next door."
+      *set dm_books_asked_fenner true
+      *gosub dm_books_question
+      "Red sticks, blue wax, blank sheets stacked high," you say. "Looks like most of your trade comes straight off the Hall steps next door."
+
+      Barnaby's grin widens and he drops his voice a notch.
+
+      "A good share of it. Petitioners come up Castle Hill with crumpled deeds stuffed in their coats and no idea what gets a paper thrown out. You want blue wax for a land appeal, never red. Use crimson and the clerks won't even untie the string until autumn."
+
+      "Magistrate Cordelia Fenner still buys her clean law digests from me because she remembers my handwriting from the records basement. Gives me a sharp look every time she walks in, though."
+
+      He taps the ivory bookmark in his pocket.
+
+      "She's pretty sure I coach folks on bringing two living witnesses who signed in the same room. I just tell her I'm saving her courtroom half an afternoon."
+      *goto dm_books_after_topic
+  *if (not(dm_books_asked_scrolls))
+    # "That locked glass cabinet against the wall, how does a town bookshop stock licensed scrollwork?"
+      *set dm_books_asked_scrolls true
+      *gosub dm_books_question
+      You glance past the press toward the rows of rolls tied in ribbons inside the rear cupboard. "How does a small bookshop up here stock licensed scrollwork?"
+
+      "Between House Gault's seal checkers, the noble tutors down on Larkridge, and road casters passing through, there's steady traffic in good ink," Barnaby says, swinging around to tap the lock stile.
+
+      "Nothing goes into that cupboard until it's been checked clean. A sloppy copy can singe your eyebrows off or fizzle out right when you need it most. Folks here mostly want practical work for winter roads, court trouble, and armored riders, so my stock doesn't look quite like what you'd find down in Port Valen."
+
+      He lowers his voice with a sideways glance toward the front casement.
+
+      "Now, plain books and old maps? Those turn up anywhere. Plenty of broke ridge houses quietly clear out a study, and a good share of it washes into Niles Fisk's pawnshop down by the barge slips before finding its way uphill again. Good vellum shouldn't rot in a damp cellar."
+      *goto dm_books_after_topic
+  # Return to the counter.
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (not(dm_ok_books))
+      *goto dm_books_closed
+    *gosub dm_books_header
+    Barnaby hops onto his stool and straightens the stacks of sheets along the oak.
+    *goto dm_books_menu
+
+*label dm_books_after_topic
+*if (not(dm_ok_books))
+  *goto dm_books_closed
+*if ((dm_books_asked_wing and dm_books_asked_fenner) and dm_books_asked_scrolls)
+  *goto dm_books_menu
+*goto dm_books_topics
+
+*label dm_books_closed
+*set shop_open ""
+
+*gosub_scene dunmow/castle_hill dm_ch_header
+*if (day_of_week = "Hallowday")
+  Telford Books & Paper is shut for the rest day. A row of worn spines fills the small panes beside the locked entrance.
+*elseif (street_life = "empty")
+  The timber entrance of Telford Books & Paper is bolted tight against the weather, with dark spines dimly visible inside the panes.
+*else
+  Telford Books & Paper shuts at dusk. The front latch is bolted fast, leaving the dark spines lined up inside the front panes.
+*goto_scene dunmow/castle_hill dm_ch_menu
+
+*label dm_books_open_panel
+*set shop_open "dmbooks"
+*set shop_rows ""
+*comment GEN:BEGIN dmbooks_panel_rows
+*set shop_rows (shop_rows & "scroll_magic_missile~|")
+*set shop_rows (shop_rows & "scroll_healing_word~|")
+*set shop_rows (shop_rows & "scroll_cure_wounds~|")
+*set shop_rows (shop_rows & "scroll_mage_armor~|")
+*set shop_rows (shop_rows & "scroll_false_life~|")
+*set shop_rows (shop_rows & "scroll_grease~|")
+*set shop_rows (shop_rows & "scroll_burning_hands~|")
+*set shop_rows (shop_rows & "scroll_thunderwave~|")
+*set shop_rows (shop_rows & "scroll_detect_magic~|")
+*set shop_rows (shop_rows & "scroll_comprehend_languages~|")
+*set shop_rows (shop_rows & "scroll_alarm~|")
+*set shop_rows (shop_rows & "scroll_jump~|")
+*set shop_rows (shop_rows & "scroll_feather_fall~|")
+*set shop_rows (shop_rows & "scroll_misty_step~|")
+*set shop_rows (shop_rows & "scroll_remove_curse~|")
+*set shop_rows (shop_rows & "scroll_speak_with_animals~|")
+*set shop_rows (shop_rows & "scroll_charm_person~|")
+*set shop_rows (shop_rows & "scroll_ice_knife~|")
+*set shop_rows (shop_rows & "scroll_armor_of_agathys~|")
+*set shop_rows (shop_rows & "scroll_sleep~|")
+*set shop_rows (shop_rows & "scroll_bane~|")
+*set shop_rows (shop_rows & "scroll_cause_fear~|")
+*set shop_rows (shop_rows & "scroll_hold_person~|")
+*set shop_rows (shop_rows & "scroll_heat_metal~|")
+*set shop_rows (shop_rows & "scroll_web~|")
+*set shop_rows (shop_rows & "scroll_blindness~|")
+*set shop_rows (shop_rows & "scroll_ray_of_enfeeblement~|")
+*set shop_rows (shop_rows & "book_hearth_book~|")
+*set shop_rows (shop_rows & "book_primer_of_wards~|")
+*set shop_rows (shop_rows & "spectacles~|")
+*set shop_rows (shop_rows & "chalk_sticks~|")
+*comment GEN:END dmbooks_panel_rows
+*return
+
+*label dm_books_cart_pass
+*comment GEN:BEGIN dmbooks_cart_pass
+*set shop_buyer "general"
+*set gear_shop "dmbooks_sell"
+*if (cart_sell_scroll_magic_missile > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_magic_missile"
+*if (cart_sell_scroll_healing_word > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_healing_word"
+*if (cart_sell_scroll_mage_armor > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_mage_armor"
+*if (cart_sell_scroll_bane > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_bane"
+*if (cart_sell_scroll_false_life > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_false_life"
+*if (cart_sell_scroll_detect_magic > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_detect_magic"
+*if (cart_sell_scroll_jump > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_jump"
+*if (cart_sell_scroll_speak_with_animals > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_speak_with_animals"
+*if (cart_sell_scroll_charm_person > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_charm_person"
+*if (cart_sell_scroll_remove_curse > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_remove_curse"
+*if (cart_sell_scroll_grease > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_grease"
+*if (cart_sell_scroll_thunderwave > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_thunderwave"
+*if (cart_sell_scroll_shatter > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_shatter"
+*if (cart_sell_scroll_web > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_web"
+*if (cart_sell_scroll_hold_person > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_hold_person"
+*if (cart_sell_scroll_scorching_ray > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_scorching_ray"
+*if (cart_sell_scroll_burning_hands > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_burning_hands"
+*if (cart_sell_scroll_feather_fall > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_feather_fall"
+*if (cart_sell_scroll_disguise_self > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_disguise_self"
+*if (cart_sell_scroll_chromatic_orb > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_chromatic_orb"
+*if (cart_sell_scroll_ice_knife > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_ice_knife"
+*if (cart_sell_scroll_ray_of_sickness > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_ray_of_sickness"
+*if (cart_sell_scroll_witch_bolt > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_witch_bolt"
+*if (cart_sell_scroll_sleep > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_sleep"
+*if (cart_sell_scroll_hideous_laughter > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_hideous_laughter"
+*if (cart_sell_scroll_cure_wounds > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_cure_wounds"
+*if (cart_sell_scroll_armor_of_agathys > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_armor_of_agathys"
+*if (cart_sell_scroll_blindness > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_blindness"
+*if (cart_sell_scroll_blur > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_blur"
+*if (cart_sell_scroll_mirror_image > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_mirror_image"
+*if (cart_sell_scroll_misty_step > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_misty_step"
+*if (cart_sell_scroll_invisibility > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_invisibility"
+*if (cart_sell_scroll_ray_of_enfeeblement > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_ray_of_enfeeblement"
+*if (cart_sell_scroll_cloud_of_daggers > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_cloud_of_daggers"
+*if (cart_sell_scroll_heat_metal > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_heat_metal"
+*if (cart_sell_scroll_alarm > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_alarm"
+*if (cart_sell_scroll_comprehend_languages > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_comprehend_languages"
+*if (cart_sell_scroll_cause_fear > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_cause_fear"
+*if (cart_sell_scroll_expeditious_retreat > 0)
+  *gosub_scene equipment shop_cart_sell "scroll_expeditious_retreat"
+*if (cart_sell_book_hearth_book > 0)
+  *gosub_scene equipment shop_cart_sell "book_hearth_book"
+*if (cart_sell_book_primer_of_wards > 0)
+  *gosub_scene equipment shop_cart_sell "book_primer_of_wards"
+*if (cart_sell_spectacles > 0)
+  *gosub_scene equipment shop_cart_sell "spectacles"
+*if (cart_sell_chalk_sticks > 0)
+  *gosub_scene equipment shop_cart_sell "chalk_sticks"
+*set gear_shop "dmbooks"
+*if (cart_buy_scroll_magic_missile > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_magic_missile"
+*if (cart_buy_scroll_healing_word > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_healing_word"
+*if (cart_buy_scroll_cure_wounds > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_cure_wounds"
+*if (cart_buy_scroll_mage_armor > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_mage_armor"
+*if (cart_buy_scroll_false_life > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_false_life"
+*if (cart_buy_scroll_grease > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_grease"
+*if (cart_buy_scroll_burning_hands > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_burning_hands"
+*if (cart_buy_scroll_thunderwave > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_thunderwave"
+*if (cart_buy_scroll_detect_magic > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_detect_magic"
+*if (cart_buy_scroll_comprehend_languages > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_comprehend_languages"
+*if (cart_buy_scroll_alarm > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_alarm"
+*if (cart_buy_scroll_jump > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_jump"
+*if (cart_buy_scroll_feather_fall > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_feather_fall"
+*if (cart_buy_scroll_misty_step > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_misty_step"
+*if (cart_buy_scroll_remove_curse > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_remove_curse"
+*if (cart_buy_scroll_speak_with_animals > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_speak_with_animals"
+*if (cart_buy_scroll_charm_person > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_charm_person"
+*if (cart_buy_scroll_ice_knife > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_ice_knife"
+*if (cart_buy_scroll_armor_of_agathys > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_armor_of_agathys"
+*if (cart_buy_scroll_sleep > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_sleep"
+*if (cart_buy_scroll_bane > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_bane"
+*if (cart_buy_scroll_cause_fear > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_cause_fear"
+*if (cart_buy_scroll_hold_person > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_hold_person"
+*if (cart_buy_scroll_heat_metal > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_heat_metal"
+*if (cart_buy_scroll_web > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_web"
+*if (cart_buy_scroll_blindness > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_blindness"
+*if (cart_buy_scroll_ray_of_enfeeblement > 0)
+  *gosub_scene equipment shop_cart_buy "scroll_ray_of_enfeeblement"
+*if (cart_buy_book_hearth_book > 0)
+  *gosub_scene equipment shop_cart_buy "book_hearth_book"
+*if (cart_buy_book_primer_of_wards > 0)
+  *gosub_scene equipment shop_cart_buy "book_primer_of_wards"
+*if (cart_buy_spectacles > 0)
+  *gosub_scene equipment shop_cart_buy "spectacles"
+*if (cart_buy_chalk_sticks > 0)
+  *gosub_scene equipment shop_cart_buy "chalk_sticks"
+*comment GEN:END dmbooks_cart_pass
+*return
+
+*label dm_books_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub dm_books_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub dm_books_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub dm_books_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set shop_open ""
+*if (shop_verdict = "empty")
+  *gosub dm_books_header
+  Barnaby rests his pen across the inkpot and waits while you look over the shelves.
+  *goto dm_books_menu
+*if (shop_verdict = "short")
+  *gosub dm_books_header
+  You count your coin against his figures and come up short. Barnaby returns the pieces to the cupboard and turns the key cleanly in the latch.
+  *goto dm_books_menu
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "dm_books_trade_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_books)
+  *gosub dm_books_header
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  Barnaby checks each item you brought in beneath the brass magnifier, scratches both columns onto a scrap of paper, and settles the balance briskly.
+*elseif (shop_tot_bought > 0)
+  Barnaby fetches each item cleanly from the rear cupboard or shelves, ties it secure with twine, and sweeps your coin into his drawer.
+*else
+  Barnaby unrolls what you brought in beneath the brass magnifier, checks the lines and margins with a practiced eye, and counts out your coin.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*if (not(dm_ok_books))
+  *goto dm_books_closed
+*goto dm_books_menu

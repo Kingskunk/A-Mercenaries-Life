@@ -35,6 +35,7 @@
   var MIN_W = 450;          // closest zoom: this many SVG units across. Not nearer, because the drawn terrain is a picture (OVERWORLD_RASTER, 1.5 px per unit): at 450 across a panel of
                             // ~1000 px it is stretched about 1.5 times, which still looks like ink; at the old 220 it was over four times, and blurred
   var NAME_PX = [5, 55, 110];   // the size on screen of the letters of a name on the land: hidden under the first, fading from the second, gone at the third
+  var MAX_TILES = 40;       // at most this many squares of the terrain at once (4 MB of memory each): past it the small whole picture is drawn, even if a little soft
   var FAR_W = 1500;         // past this width the names of tiles you are not on or selecting are hidden
   var selected = null;      // the tile whose card is showing (null: the tile the player stands on)
   var selectedFeature = null;   // the drawn feature (a mountain range) whose card is showing, instead of a tile's; null for none
@@ -219,9 +220,10 @@
 
   /* ---------------------------------------------------------------- the view: pan and zoom */
 
+  function shownIds() { return Object.keys(OW.nodes).filter(OW.isShown); }   // a hiddenUntil tile is not on the map yet
   function bounds() {
     var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    Object.keys(OW.nodes).forEach(function (id) {
+    shownIds().forEach(function (id) {
       var n = OW.nodes[id];
       var p = P(n);
       minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
@@ -295,7 +297,7 @@
     paper.style.backgroundPosition = (x + PAPER_SKEW[0] * k) + "px " + (y + PAPER_SKEW[1] * k) + "px, " + x + "px " + y + "px";
   }
 
-  // PANNING BY MOVING A PICTURE (2026-12-11). Writing the viewBox makes the browser repaint the whole SVG, and the terrain in it is one 7106 x 4628 picture
+  // PANNING BY MOVING A PICTURE (2026-12-11). Writing the viewBox makes the browser repaint the whole SVG, and the terrain in it was one 7106 x 4628 picture
   // (OVERWORLD_RASTER), resampled on every repaint: that was the lag on a drag or a wheel zoom. So a drag or a wheel zoom (live) does not touch the viewBox: the
   // layer holding the svg and the paper (.ow-layer, will-change: transform, its own GPU layer) is moved and scaled by a CSS transform, which moves the picture
   // already painted. When the gesture ends the view is COMMITTED: the viewBox is written once for where the player ended up, and the transform is cleared.
@@ -320,6 +322,7 @@
     bx.layer.style.transform = "";
     bx.layer.owDrawn = { cx: view.cx, cy: view.cy, w: view.w, bw: bx.w, bh: bx.h };
     applyPaper(bx, h);
+    drawTerrain(bx, fw, fh);
     var far = view.w > FAR_W;
     if (bx.el.classList.contains("ow-far") !== far) bx.el.classList.toggle("ow-far", far);
     // the price tags stay readable however far out the map is: past a point they stop shrinking with it (overworldmap.css .ow-tag)
@@ -370,11 +373,57 @@
 
   /* ---------------------------------------------------------------- drawing */
 
-  // The raster's address, made once. The map rewrites its whole innerHTML on every tile click and view change, and a 1.3 MB data: URI would be parsed again each time; a blob: URL
-  // is a short string the browser can look up in its image cache. If a blob cannot be made the data: URI itself is used, which is slower but identical to look at.
-  var rasterHref = null, washHref = null;
-  function rasterUrl(rs) { return rasterHref || (rasterHref = blobUrl(rs.src)); }
-  function washUrl(rs) { return washHref || (washHref = blobUrl(rs.wash)); }   // the tint of the ocean, a small picture that lies under the other
+  // THE TERRAIN IN SQUARES (2026-12-26). It used to be one <image> of the whole map, and the browser unpacked all of it (250 MB, two seconds) to show one corner, again on most openings.
+  // So the art comes cut into squares, and only those the drawn layer touches are in the page. When the map is zoomed out past what the small whole picture (far) can show crisply,
+  // that is drawn instead. Called at each commit of the view (applyView); a picture already there and still wanted is left alone, so a drag never makes it blink.
+  // decoding=sync: the new view waits for its squares and appears whole.
+  function drawTerrain(bx, fw, fh) {
+    var g = bx.el.querySelector(".ow-raster"), rs = window.OVERWORLD_RASTER;
+    if (!g || !rs) return;
+    var want = {}, sharp = bx.w / view.w * SCALE / rs.unit * (window.devicePixelRatio || 1);   // screen pixels to one unit of the art
+    if (rs.wash) want.wash = rs;
+    if (sharp <= rs.farScale) want.far = rs;
+    else {
+      // the drawn layer's rectangle, turned back out of the player's quarter turns and into the art's units
+      var c = [[view.cx - fw / 2, view.cy - fh / 2], [view.cx + fw / 2, view.cy + fh / 2]].map(function (p) {
+        var x = p[0], y = p[1]; for (var i = 0; i < rot; i++) { var t = x; x = y; y = -t; }
+        return [x * rs.unit / SCALE, y * rs.unit / SCALE];
+      });
+      var x0 = Math.min(c[0][0], c[1][0]), x1 = Math.max(c[0][0], c[1][0]), y0 = Math.min(c[0][1], c[1][1]), y1 = Math.max(c[0][1], c[1][1]);
+      var cols = Math.ceil(rs.pw / rs.tile), ux = rs.w / rs.pw, uy = rs.h / rs.ph;
+      rs.tiles.forEach(function (src, i) {
+        if (!src) return;
+        var px = (i % cols) * rs.tile, py = Math.floor(i / cols) * rs.tile;
+        var q = { x: rs.x + px * ux, y: rs.y + py * uy, w: Math.min(rs.tile, rs.pw - px) * ux, h: Math.min(rs.tile, rs.ph - py) * uy };
+        if (q.x < x1 && q.x + q.w > x0 && q.y < y1 && q.y + q.h > y0) want[i] = q;
+      });
+      if (Object.keys(want).length > MAX_TILES + 1) { want = { far: rs }; if (rs.wash) want.wash = rs; }
+    }
+    // Going from the squares to the whole picture or back, the old stays until all of the new has loaded, then they change places in one step: otherwise the land vanishes for a moment.
+    var olds = [].filter.call(g.childNodes, function (im) { return !want[im.getAttribute("data-k")]; }), far = !!want.far;
+    var swap = olds.some(function (im) { return !im.owWaits && (im.getAttribute("data-k") === "far") !== far; });
+    var settle = function () {
+      g.owReady = null;
+      [].slice.call(g.childNodes).forEach(function (im) { if (olds.indexOf(im) >= 0) g.removeChild(im); else { im.owWaits = false; im.style.visibility = ""; } });
+    };
+    g.owReady = swap ? function () { if ([].every.call(g.childNodes, function (im) { return im.owLoaded || olds.indexOf(im) >= 0; })) settle(); } : null;
+    [].forEach.call(g.childNodes, function (im) { delete want[im.getAttribute("data-k")]; });
+    if (!swap) settle();
+    Object.keys(want).forEach(function (k) {
+      var im = document.createElementNS("http://www.w3.org/2000/svg", "image"), q = want[k];
+      im.setAttribute("data-k", k); im.setAttribute("decoding", "sync"); im.setAttribute("preserveAspectRatio", "none");
+      ["x", "y"].forEach(function (a) { im.setAttribute(a, q[a]); }); im.setAttribute("width", q.w); im.setAttribute("height", q.h);
+      if (swap) { im.owWaits = true; im.style.visibility = "hidden"; }
+      im.onload = im.onerror = function () { im.owLoaded = true; if (g.owReady) g.owReady(); };
+      im.setAttribute("href", artUrl(rs, k));
+      g.insertBefore(im, k === "wash" ? g.firstChild : null);   // the tint lies under the rest
+    });
+    if (g.owReady) g.owReady();
+  }
+  // A picture's address, made once each: a blob: URL is a short string the browser can look up in its image cache, where a data: URI would be parsed again each time.
+  // If a blob cannot be made the data: URI itself is used, which is slower but identical to look at. k is "wash" (the tint of the ocean), "far" or the number of a square.
+  var artUrls = {};
+  function artUrl(rs, k) { return artUrls[k] || (artUrls[k] = blobUrl(rs[k] || rs.tiles[k])); }
   function blobUrl(src) {
     try {
       var bin = window.atob(src.slice(src.indexOf(",") + 1)), bytes = new Uint8Array(bin.length);
@@ -385,7 +434,7 @@
 
   function tokenSize(n) { return n.kind === "city" ? 26 : (n.kind === "town" ? 22 : ((n.kind === "village" || n.kind === "fort") ? 18 : 15)); }
   function svg(here, sel) {
-    var ids = Object.keys(OW.nodes), onRoute = {}, defs = "";
+    var ids = shownIds(), onRoute = {}, defs = "";
     if (sel && sel !== here) {
       var r = OW.route(here, sel);
       for (var i = 0; i < r.path.length - 1; i++) { onRoute[r.path[i] + ">" + r.path[i + 1]] = true; onRoute[r.path[i + 1] + ">" + r.path[i]] = true; }
@@ -395,12 +444,12 @@
     // is rotate(90), the same turn P() gives a tile); the paths come straight from the SVG file (tools/gen_overworld_art.js). The Terrain button (controls(),
     // below) skips this whole block: the drawn art is the heaviest thing the map paints, so switching it off is the one lever that can tell GPU-bound jank apart from everything else.
     // THE RASTER (2026-11-19). Every feature that is scenery or "Click: off" is drawn into ONE transparent WebP by tools/gen_overworld_art.js, from the same paths and the same
-    // CSS the loop below used to apply live, and laid here as a single <image>: the GPU moves a picture on a pan or zoom instead of re-rasterising ~1.4 MB of path data every
+    // CSS the loop below used to apply live, and laid here as pictures: the GPU moves a picture on a pan or zoom instead of re-rasterising ~1.4 MB of path data every
     // frame (about a third of the frame time in a headless comparison). Such a feature has art.baked and no paths. The names over it come from mapNames(). A clickable feature
     // would keep its paths and be drawn as before, on top of the picture.
     if (terrainOn && window.OVERWORLD_RASTER) {
       var rs = window.OVERWORLD_RASTER;
-      out += "<g class=\"ow-decor ow-raster\" aria-hidden=\"true\" transform=\"rotate(" + (90 * rot) + ") scale(" + (SCALE / rs.unit) + ")\">" + (rs.wash ? [washUrl(rs)] : []).concat(rasterUrl(rs)).map(function (u) { return "<image href=\"" + u + "\" x=\"" + rs.x + "\" y=\"" + rs.y + "\" width=\"" + rs.w + "\" height=\"" + rs.h + "\" preserveAspectRatio=\"none\"/>"; }).join("") + "</g>";
+      out += "<g class=\"ow-decor ow-raster\" aria-hidden=\"true\" transform=\"rotate(" + (90 * rot) + ") scale(" + (SCALE / rs.unit) + ")\"></g>";   // drawTerrain() fills it, once the view is known
     }
     if (terrainOn) featureList().forEach(function (f) {
       var art = (window.OVERWORLD_ART || {})[f.art];
@@ -440,6 +489,7 @@
     });
     function hits(r) { return taken.some(function (t) { return r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]; }); }
     OW.edges.forEach(function (e) {
+      if (!OW.isShown(e[0]) || !OW.isShown(e[1])) return;
       var lockedEdge = (!OW.isOpen(e[0]) || !OW.isOpen(e[1]));
       var a = OW.nodes[e[0]], b = OW.nodes[e[1]], hot = onRoute[e[0] + ">" + e[1]];
       var pa = P(a), pb = P(b), terrain = e[3] || "road";
@@ -788,7 +838,7 @@
     }
     if (cardTab === "contracts" && !(opts.deliver && opts.deliver.length)) cardTab = "place";
     var sigA = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), String(s.horse_where) + ":" + String(s.horse_state) + ":" + String(s.horse_known) + ":" + String(s.mount_roster || ""), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on];
-    sigA.push(JSON.stringify(tradeTags()));
+    sigA.push(JSON.stringify(tradeTags()), shownIds().length);
     // the trade lines are only in the card, so they count toward a redraw of the card and never of the map
     var sig = sigA.join("|") + "|" + tradeTab + tradeLines(tradeNews(selected || s.ow_pos), tradeWord()[selected || s.ow_pos] || []), mapSig = sigA.filter(function (x, k) { return k < 3 || k > 5; }).join("|");   // 3-5 are selected, selectedFeature and cardTab
     var el = document.getElementById(PANEL_ID);
@@ -976,16 +1026,14 @@
   }, true);
   window.addEventListener("resize", function () { applyView(); });
 
-  // THE TERRAIN, READY BEFORE IT IS NEEDED (2026-12-11). Decoding the 7106 x 4628 terrain picture takes the better part of a second, so a map opened cold drew its roads
-  // and tiles first and the terrain popped in after. So the picture is decoded once, quietly, a moment after the game loads, and the decoded Image is kept (warmTerrain)
-  // so the map's <image>, which uses the same blob: address (rasterUrl), finds it ready. It is decoded again whenever the map is about to open and the browser may
-  // have thrown it away to save memory (decode() on an image still decoded costs nothing).
-  var warmTerrain = null;
+  // THE ZOOMED-OUT PICTURES, READY BEFORE THEY ARE NEEDED (2026-12-26). The whole map small and the ocean's tint are unpacked once, quietly, a moment after the game loads, and kept.
+  // The squares (drawTerrain) are not: the few in view take a moment only when the map opens.
+  var warmed = [];
   function warm() {
     var rs = window.OVERWORLD_RASTER;
-    if (!rs || !rs.src || !terrainOn) return;
-    if (!warmTerrain) { warmTerrain = new Image(); warmTerrain.src = rasterUrl(rs); }
-    if (warmTerrain.decode) warmTerrain.decode().catch(function () {});
+    if (!rs || !terrainOn) return;
+    if (!warmed.length) warmed = ["wash", "far"].filter(function (k) { return rs[k]; }).map(function (k) { var im = new Image(); im.src = artUrl(rs, k); return im; });
+    warmed.forEach(function (im) { if (im.decode) im.decode().catch(function () {}); });
   }
   if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 1500);
 

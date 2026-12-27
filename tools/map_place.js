@@ -177,7 +177,11 @@ function sheetSvg() {
   const u = UNIT / PX;   // SVG units per screen pixel, so strokes and text stay the same size at any zoom
   let s = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + W + "\" height=\"" + H + "\" viewBox=\"" + vb.join(" ") + "\">";
   s += "<rect x=\"" + vb[0] + "\" y=\"" + vb[1] + "\" width=\"" + vb[2] + "\" height=\"" + vb[3] + "\" fill=\"#ddcdab\"/>";
-  if (RASTER) [RASTER.wash, RASTER.src].filter(Boolean).forEach((u) => { s += "<image href=\"" + u + "\" x=\"" + RASTER.x + "\" y=\"" + RASTER.y + "\" width=\"" + RASTER.w + "\" height=\"" + RASTER.h + "\" preserveAspectRatio=\"none\"/>"; });
+  if (RASTER) {
+    const cols = Math.ceil(RASTER.pw / RASTER.tile), n = RASTER.w / RASTER.pw, pic = (u, x, y, w, h) => { if (u) s += "<image href=\"" + u + "\" x=\"" + x + "\" y=\"" + y + "\" width=\"" + w + "\" height=\"" + h + "\" preserveAspectRatio=\"none\"/>"; };
+    pic(RASTER.wash, RASTER.x, RASTER.y, RASTER.w, RASTER.h);
+    RASTER.tiles.forEach((u, i) => { const x = (i % cols) * RASTER.tile, y = Math.floor(i / cols) * RASTER.tile; pic(u, RASTER.x + x * n, RASTER.y + y * n, Math.min(RASTER.tile, RASTER.pw - x) * n, Math.min(RASTER.tile, RASTER.ph - y) * n); });
+  }
   // grid
   for (let gx = Math.ceil(box[0] * 2) / 2; gx <= box[2]; gx += 0.5) {
     const whole = Math.abs(gx - Math.round(gx)) < 1e-9;

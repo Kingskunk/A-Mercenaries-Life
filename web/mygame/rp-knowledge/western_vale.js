@@ -27,6 +27,14 @@ RPKnowledge.pool("western_vale", {
       common: "Gorm Taggart runs Vale Gate Smithy inside the Vale Gate in Dunmow, across from the Three Chestnuts. He's a quiet, heavy-shouldered half-orc with slate-grey skin and a ring of chain scars around his right wrist from Stenmark's iron pits. He won't haggle, works clean Scales bar iron through Dallin Breck and sells arms, armour and hardware."
     },
     {
+      id: "barnaby_telford", title: "Barnaby Telford", aliases: ["Telford Books & Paper", "Telford Books", "Barnaby Telford"], see: "barnaby_telford",
+      common: "Barnaby Telford runs Telford Books & Paper wedged beside Dunmow Hall on Castle Hill in Dunmow. He's a fast-talking halfling with unruly dark red hair who used to copy writs in the Hall's records basement. He sells parchment, wax, reading glasses, manuals and checked spell scrolls from a locked glass cabinet."
+    },
+    {
+      id: "niles_fisk", title: "Niles Fisk", aliases: ["Bent Penny Pawn", "Bent Penny", "Niles Fisk"], see: "niles_fisk",
+      common: "Niles Fisk runs Bent Penny Pawn near the barge slips in Kilnshore in Dunmow. He's a slight half-elf with thinning sandy hair and a small cleft scar on his chin who left Port Valen's docks years back. He buys weapons, silver and odd goods no questions asked, and sells pledged levy kit, tools and lockpicks."
+    },
+    {
       id: "house_gault", title: "House Gault", aliases: ["the Gaults", "the Countess", "Countess Avelina", "Avelina Gault", "the golden horse"], see: "house_gault",
       common: "The great lords of the Vale, at Dunmow. A Countess heads the house now. Their riders pass on the roads now and then, their arms are a golden horse on blue, and the taxes go up to them in the end.",
       learned: "Countess Avelina Gault holds the Vale from Dunmow. Under her are two viscounties, Hartwell under House Falwick and Harwick under House Reyner, and the Crown castles at Carrowmark and Dennholt, sworn to her directly. Gault fields mounted riders and archers, keeps no harbor or fleet, and sends its hemp, wool and wine to the sea on Scales barges. It has no ore of its own, so its iron comes from Stenmark or on Scales wagons.",

@@ -233,7 +233,7 @@ for(const stem of ["office_ledger","office_papers","office_quill","guard_keys","
   const name=stem+"_"+i;
   assert(w.AMBIENCE_FILES.includes(name) && fs.existsSync(path.join(root,"ambience",name+".ogg")));
 }
-for (const [scene,shop_open,room,keys,scenery_subplace] of [
+for (const [scene,shop_open,room,keys,scenery_subplace,prefix] of [
   ["Langston/cord_and_kettle","lgstore",0.68,"drawer|parcel"],
   ["Langston/tomlin_shop","tomlin",0.8,"glass_vials|mortar"],
   ["port_valen/port_valen_middle_ward","ambrose",0.8,"glass_vials|mortar"],
@@ -242,6 +242,9 @@ for (const [scene,shop_open,room,keys,scenery_subplace] of [
   ["dunmow/loomgate_drapery","dmdraper",0.56,"cloth|shears"],
   ["dunmow/sabras_still_room","dmstill",0.8,"glass_vials|mortar"],
   ["dunmow/hargrave_goldsmiths","dmjeweler",0.68,"drawer|parcel"],
+  ["dunmow/bent_penny_pawn","dmpawn",0.68,"drawer|parcel"],
+  ["dunmow/telford_books","dmbooks",0.68,"quill|ledger|papers",undefined,"office_"],
+  ["port_valen/port_valen_upper_wharves","inklamp",0.68,"quill|ledger|papers",undefined,"office_"],
   ["dunmow/vale_gate_smithy","dmsmith",0,"bellows|quench"],
   ["timbermouth/workshops","works",0,"bellows|quench"],
   ["port_valen/port_valen_middle_ward","halda",0,"bellows|quench","middle_ward_halda_forge"]
@@ -257,7 +260,7 @@ for (const [scene,shop_open,room,keys,scenery_subplace] of [
   const start=played.length;
   advance(25);
   assert.strictEqual(played.length,start+1);
-  assert(new RegExp("shop_("+keys+")_[1-4]\\.ogg").test(played.at(-1).url));
+  assert(new RegExp((prefix||"shop_")+"("+keys+")_[1-4]\\.ogg").test(played.at(-1).url));
   enter(scene,12,{...state,combat_engaged:true});
   assert(played.at(-1).paused);
   advance(75);

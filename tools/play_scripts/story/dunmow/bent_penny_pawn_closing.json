@@ -1,0 +1,64 @@
+{
+  "scene": "dunmow/kilnshore",
+  "label": "kilnshore",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "kilnshore",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_kilnshore_seen": true,
+    "campaign_day": 3,
+    "clock_hour": 20,
+    "clock_minute": 52
+  },
+  "steps": [
+    {
+      "pick": "Bent Penny"
+    },
+    {
+      "pick": "Talk with Niles"
+    },
+    {
+      "pick": "Port Valen's docks"
+    },
+    {
+      "absent": [
+        "city watch and Kilnshore's street lenders",
+        "Mason's tools, old helmets, fine silver",
+        "Talk with Niles",
+        "Settle up with Niles"
+      ]
+    }
+  ],
+  "watch": [
+    "clock_time",
+    "met_niles",
+    "dm_pawn_asked_valen",
+    "dm_pawn_asked_lenders",
+    "shop_open",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "vars": {
+      "clock_time": "21:02",
+      "met_niles": true,
+      "dm_pawn_asked_valen": true,
+      "dm_pawn_asked_lenders": false,
+      "shop_open": "",
+      "scenery_subplace": ""
+    },
+    "text": [
+      "shut for the night"
+    ],
+    "noText": [
+      "Jessamy Lorimer"
+    ]
+  }
+}

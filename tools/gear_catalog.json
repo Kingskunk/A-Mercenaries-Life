@@ -10,7 +10,8 @@
     "  id        internal id; the ownership flag is always has_<id> (set create:false if hand-created elsewhere)",
     "  kind      armor | shield | weapon | head | cloak | hands | waist | feet | neck | tool | ring | consumable | salvage | valuable",
     "  tradeHint OPTIONAL the one-line description the trade panel shows in place of hint (a food that can be eaten as it is reads as a plain good there; the hunger it holds off is the pack business)",
-    "  steal     OPTIONAL true lets robbers and thieves take this item, false protects it (2026-12-23). Gems and jewelry (kind valuable, or tradeGroup valuable) are taken unless magic; a keep tag protects any item while it holds. See web/mygame/discard.js theftPlan.", "  tradeGroup OPTIONAL trade-panel category. Commodity goods use provisions, raw_material, or worked_material; jewelry and loose stones use valuable. The panel's category chips and headers come from it (trade.js CATEGORY_LABEL).",
+    "  steal     OPTIONAL true lets robbers and thieves take this item, false protects it (2026-12-23). Gems and jewelry (kind valuable, or tradeGroup valuable) are taken unless magic; a keep tag protects any item while it holds. See web/mygame/discard.js theftPlan.",
+    "  tradeGroup OPTIONAL trade-panel category. Commodity goods use provisions, raw_material, or worked_material; jewelry and loose stones use valuable. The panel's category chips and headers come from it (trade.js CATEGORY_LABEL).",
     "  commodity.freight OPTIONAL freight profile from tools/freight_defs.json; defaults to standard. Use bulk for heavy cart and water freight.",
     "  name      short lower-case noun used in menus and shop prose ('mail shirt')",
     "            (the equipment slot an item fills, such as Cloak, Hands or Body armor, is derived from `kind` by gen_gear.js",
@@ -1782,7 +1783,8 @@
         "hollis": "\"Same as the ones over the doors, only this one goes where you go,\" Hollis says. \"Slide the shutter across and nobody sees the flame.\""
       },
       "sell": {
-        "general": 50
+        "general": 50,
+        "pawn": 35
       },
       "dossier": {
         "line": "Iron lantern with horn windows and a sliding tin shutter"
@@ -1802,7 +1804,8 @@
         "hollis": "\"Nothing fancy,\" Hollis says. \"Anything that can be mended with a hammer and some patience, that roll will mend.\""
       },
       "sell": {
-        "general": 50
+        "general": 50,
+        "pawn": 35
       },
       "dossier": {
         "line": "Canvas roll of repair tools for field fixes and simple mechanisms"
@@ -3454,7 +3457,8 @@
         "vael": "\"Every pick I sell shows me where the next lock has to be stronger,\" Vael says. \"So I sell them.\""
       },
       "sell": {
-        "general": 50
+        "general": 50,
+        "pawn": 35
       },
       "dossier": {
         "line": "Leather roll of slim steel picks, tension wrenches and a hooked rake"
@@ -3471,7 +3475,8 @@
       "hint": "Corrects failing eyes",
       "blurb": "Two ground-glass lenses in a bent brass frame, with a slim leather case to keep them in.",
       "quotes": {
-        "inklamp": "Aldren holds up a card of small print at arm's length, then closer, until you can read it. \"Half my customers come in for a book and leave with these,\" he says."
+        "inklamp": "Aldren holds up a card of small print at arm's length, then closer, until you can read it. \"Half my customers come in for a book and leave with these,\" he says.",
+        "dmbooks": "Barnaby pulls a worn tax roll off the shelf and holds it out until the lines sharpen. \"Every clerk in the Hall ends up buying a pair by forty,\" he says."
       },
       "sell": {
         "general": 50
@@ -3493,7 +3498,8 @@
         "vael": "\"Forged here, not bought in,\" Vael says. \"Two keys. Lose one and the sign over my counter says what a new one costs.\""
       },
       "sell": {
-        "general": 50
+        "general": 50,
+        "pawn": 35
       },
       "dossier": {
         "line": "Heavy brass padlock with a steel shackle and two keys"
@@ -6405,7 +6411,8 @@
       "hint": "1d4 Piercing, Finesse, Thrown",
       "blurb": "A short iron spike weighted at the point and flighted with stiff goose feathers.",
       "sell": {
-        "general": 50
+        "general": 50,
+        "pawn": 35
       },
       "loadout": {
         "weapon": "dart",
@@ -8555,6 +8562,26 @@
       "sellKey": "dmsmith_sell"
     },
     {
+      "name": "dmbooks",
+      "title": "Telford Books & Paper",
+      "file": "dunmow/telford_books.txt",
+      "labelPrefix": "dm_books",
+      "buyShop": "dmbooks_buy",
+      "buyKey": "dmbooks",
+      "sellShop": "dmbooks_sell",
+      "sellKey": "dmbooks_sell"
+    },
+    {
+      "name": "dmpawn",
+      "title": "Bent Penny Pawn",
+      "file": "dunmow/bent_penny_pawn.txt",
+      "labelPrefix": "dm_pawn",
+      "buyShop": "dmpawn_buy",
+      "buyKey": "dmpawn",
+      "sellShop": "dmpawn_sell",
+      "sellKey": "dmpawn_sell"
+    },
+    {
       "name": "dm_market",
       "title": "Loom Square Market",
       "file": "dunmow/loom_square_market.txt",
@@ -9303,52 +9330,43 @@
           "id": "scroll_healing_word"
         },
         {
-          "id": "scroll_mage_armor"
+          "id": "scroll_cure_wounds"
         },
         {
-          "id": "scroll_bane"
+          "id": "scroll_mage_armor"
         },
         {
           "id": "scroll_false_life"
         },
         {
-          "id": "scroll_detect_magic"
-        },
-        {
-          "id": "scroll_jump"
-        },
-        {
-          "id": "scroll_speak_with_animals"
-        },
-        {
-          "id": "scroll_charm_person"
-        },
-        {
-          "id": "scroll_remove_curse"
-        },
-        {
           "id": "scroll_grease"
-        },
-        {
-          "id": "scroll_thunderwave"
-        },
-        {
-          "id": "scroll_shatter"
-        },
-        {
-          "id": "scroll_web"
-        },
-        {
-          "id": "scroll_hold_person"
-        },
-        {
-          "id": "scroll_scorching_ray"
         },
         {
           "id": "scroll_burning_hands"
         },
         {
+          "id": "scroll_thunderwave"
+        },
+        {
+          "id": "scroll_detect_magic"
+        },
+        {
+          "id": "scroll_comprehend_languages"
+        },
+        {
+          "id": "scroll_alarm"
+        },
+        {
+          "id": "scroll_jump"
+        },
+        {
           "id": "scroll_feather_fall"
+        },
+        {
+          "id": "scroll_misty_step"
+        },
+        {
+          "id": "scroll_remove_curse"
         },
         {
           "id": "scroll_disguise_self"
@@ -9357,61 +9375,34 @@
           "id": "scroll_chromatic_orb"
         },
         {
-          "id": "scroll_ice_knife"
+          "id": "scroll_witch_bolt"
         },
         {
           "id": "scroll_ray_of_sickness"
         },
         {
-          "id": "scroll_witch_bolt"
-        },
-        {
-          "id": "scroll_sleep"
-        },
-        {
           "id": "scroll_hideous_laughter"
         },
         {
-          "id": "scroll_cure_wounds"
-        },
-        {
-          "id": "scroll_armor_of_agathys"
-        },
-        {
-          "id": "scroll_blindness"
-        },
-        {
-          "id": "scroll_blur"
-        },
-        {
-          "id": "scroll_mirror_image"
-        },
-        {
-          "id": "scroll_misty_step"
+          "id": "scroll_expeditious_retreat"
         },
         {
           "id": "scroll_invisibility"
         },
         {
-          "id": "scroll_ray_of_enfeeblement"
+          "id": "scroll_mirror_image"
+        },
+        {
+          "id": "scroll_blur"
+        },
+        {
+          "id": "scroll_scorching_ray"
+        },
+        {
+          "id": "scroll_shatter"
         },
         {
           "id": "scroll_cloud_of_daggers"
-        },
-        {
-          "id": "scroll_heat_metal"
-        },
-        {
-          "id": "scroll_alarm"
-        },
-        {
-          "id": "scroll_comprehend_languages"
-        },
-        {
-          "id": "scroll_cause_fear"
-        },
-        {
-          "id": "scroll_expeditious_retreat"
         },
         {
           "id": "book_hearth_book"
@@ -11464,26 +11455,66 @@
       "goto": "dm_smith_menu",
       "menu": false,
       "items": [
-        { "id": "brigandine" },
-        { "id": "chain_jack" },
-        { "id": "scale_mail" },
-        { "id": "breastplate" },
-        { "id": "chain_mail" },
-        { "id": "splint_mail" },
-        { "id": "half_plate" },
-        { "id": "plate_harness" },
-        { "id": "torvald_iron_sallet" },
-        { "id": "shield" },
-        { "id": "steel_shield" },
-        { "id": "iron_crowbar" },
-        { "id": "stiletto" },
-        { "id": "mace" },
-        { "id": "timber_axe" },
-        { "id": "warhammer" },
-        { "id": "shortsword" },
-        { "id": "greataxe" },
-        { "id": "longsword" },
-        { "id": "greatsword" }
+        {
+          "id": "brigandine"
+        },
+        {
+          "id": "chain_jack"
+        },
+        {
+          "id": "scale_mail"
+        },
+        {
+          "id": "breastplate"
+        },
+        {
+          "id": "chain_mail"
+        },
+        {
+          "id": "splint_mail"
+        },
+        {
+          "id": "half_plate"
+        },
+        {
+          "id": "plate_harness"
+        },
+        {
+          "id": "torvald_iron_sallet"
+        },
+        {
+          "id": "shield"
+        },
+        {
+          "id": "steel_shield"
+        },
+        {
+          "id": "iron_crowbar"
+        },
+        {
+          "id": "stiletto"
+        },
+        {
+          "id": "mace"
+        },
+        {
+          "id": "timber_axe"
+        },
+        {
+          "id": "warhammer"
+        },
+        {
+          "id": "shortsword"
+        },
+        {
+          "id": "greataxe"
+        },
+        {
+          "id": "longsword"
+        },
+        {
+          "id": "greatsword"
+        }
       ]
     },
     {
@@ -11495,47 +11526,691 @@
       "goto": "dm_smith_menu",
       "menu": false,
       "items": [
-        { "id": "brigandine" },
-        { "id": "chain_jack" },
-        { "id": "plate_harness" },
-        { "id": "shield" },
-        { "id": "steel_shield" },
-        { "id": "timber_axe" },
-        { "id": "stiletto" },
-        { "id": "torvald_iron_sallet" },
-        { "id": "iron_crowbar" },
-        { "id": "scrap_steel", "owned": "scrap_steel > 0" },
-        { "id": "longsword" },
-        { "id": "shortsword" },
-        { "id": "rapier" },
-        { "id": "scimitar" },
-        { "id": "warhammer" },
-        { "id": "greataxe" },
-        { "id": "mace" },
-        { "id": "handaxe" },
-        { "id": "greatsword" },
-        { "id": "maul" },
-        { "id": "morningstar" },
-        { "id": "flail" },
-        { "id": "war_pick" },
-        { "id": "light_hammer" },
-        { "id": "pike" },
-        { "id": "glaive" },
-        { "id": "halberd" },
-        { "id": "heavy_crossbow" },
-        { "id": "longsword_plus1" },
-        { "id": "rapier_plus1" },
-        { "id": "dagger_plus1" },
-        { "id": "mace_plus1" },
-        { "id": "shortbow_plus1" },
-        { "id": "greataxe_plus1" },
-        { "id": "ice_spiked_greatclub" },
-        { "id": "ring_mail" },
-        { "id": "breastplate" },
-        { "id": "scale_mail" },
-        { "id": "half_plate" },
-        { "id": "chain_mail" },
-        { "id": "splint_mail" }
+        {
+          "id": "brigandine"
+        },
+        {
+          "id": "chain_jack"
+        },
+        {
+          "id": "plate_harness"
+        },
+        {
+          "id": "shield"
+        },
+        {
+          "id": "steel_shield"
+        },
+        {
+          "id": "timber_axe"
+        },
+        {
+          "id": "stiletto"
+        },
+        {
+          "id": "torvald_iron_sallet"
+        },
+        {
+          "id": "iron_crowbar"
+        },
+        {
+          "id": "scrap_steel",
+          "owned": "scrap_steel > 0"
+        },
+        {
+          "id": "longsword"
+        },
+        {
+          "id": "shortsword"
+        },
+        {
+          "id": "rapier"
+        },
+        {
+          "id": "scimitar"
+        },
+        {
+          "id": "warhammer"
+        },
+        {
+          "id": "greataxe"
+        },
+        {
+          "id": "mace"
+        },
+        {
+          "id": "handaxe"
+        },
+        {
+          "id": "greatsword"
+        },
+        {
+          "id": "maul"
+        },
+        {
+          "id": "morningstar"
+        },
+        {
+          "id": "flail"
+        },
+        {
+          "id": "war_pick"
+        },
+        {
+          "id": "light_hammer"
+        },
+        {
+          "id": "pike"
+        },
+        {
+          "id": "glaive"
+        },
+        {
+          "id": "halberd"
+        },
+        {
+          "id": "heavy_crossbow"
+        },
+        {
+          "id": "longsword_plus1"
+        },
+        {
+          "id": "rapier_plus1"
+        },
+        {
+          "id": "dagger_plus1"
+        },
+        {
+          "id": "mace_plus1"
+        },
+        {
+          "id": "shortbow_plus1"
+        },
+        {
+          "id": "greataxe_plus1"
+        },
+        {
+          "id": "ice_spiked_greatclub"
+        },
+        {
+          "id": "ring_mail"
+        },
+        {
+          "id": "breastplate"
+        },
+        {
+          "id": "scale_mail"
+        },
+        {
+          "id": "half_plate"
+        },
+        {
+          "id": "chain_mail"
+        },
+        {
+          "id": "splint_mail"
+        }
+      ]
+    },
+    {
+      "name": "dmbooks_buy",
+      "type": "buy",
+      "file": "dunmow/telford_books.txt",
+      "prefix": "dmbb",
+      "goto": "dm_books_front",
+      "menu": false,
+      "items": [
+        {
+          "id": "scroll_magic_missile"
+        },
+        {
+          "id": "scroll_healing_word"
+        },
+        {
+          "id": "scroll_cure_wounds"
+        },
+        {
+          "id": "scroll_mage_armor"
+        },
+        {
+          "id": "scroll_false_life"
+        },
+        {
+          "id": "scroll_grease"
+        },
+        {
+          "id": "scroll_burning_hands"
+        },
+        {
+          "id": "scroll_thunderwave"
+        },
+        {
+          "id": "scroll_detect_magic"
+        },
+        {
+          "id": "scroll_comprehend_languages"
+        },
+        {
+          "id": "scroll_alarm"
+        },
+        {
+          "id": "scroll_jump"
+        },
+        {
+          "id": "scroll_feather_fall"
+        },
+        {
+          "id": "scroll_misty_step"
+        },
+        {
+          "id": "scroll_remove_curse"
+        },
+        {
+          "id": "scroll_speak_with_animals"
+        },
+        {
+          "id": "scroll_charm_person"
+        },
+        {
+          "id": "scroll_ice_knife"
+        },
+        {
+          "id": "scroll_armor_of_agathys"
+        },
+        {
+          "id": "scroll_sleep"
+        },
+        {
+          "id": "scroll_bane"
+        },
+        {
+          "id": "scroll_cause_fear"
+        },
+        {
+          "id": "scroll_hold_person"
+        },
+        {
+          "id": "scroll_heat_metal"
+        },
+        {
+          "id": "scroll_web"
+        },
+        {
+          "id": "scroll_blindness"
+        },
+        {
+          "id": "scroll_ray_of_enfeeblement"
+        },
+        {
+          "id": "book_hearth_book"
+        },
+        {
+          "id": "book_primer_of_wards"
+        },
+        {
+          "id": "spectacles"
+        },
+        {
+          "id": "chalk_sticks"
+        }
+      ]
+    },
+    {
+      "name": "dmbooks_sell",
+      "type": "sell",
+      "buyer": "general",
+      "file": "dunmow/telford_books.txt",
+      "prefix": "dmbs",
+      "goto": "dm_books_front",
+      "menu": false,
+      "items": [
+        {
+          "id": "scroll_magic_missile"
+        },
+        {
+          "id": "scroll_healing_word"
+        },
+        {
+          "id": "scroll_mage_armor"
+        },
+        {
+          "id": "scroll_bane"
+        },
+        {
+          "id": "scroll_false_life"
+        },
+        {
+          "id": "scroll_detect_magic"
+        },
+        {
+          "id": "scroll_jump"
+        },
+        {
+          "id": "scroll_speak_with_animals"
+        },
+        {
+          "id": "scroll_charm_person"
+        },
+        {
+          "id": "scroll_remove_curse"
+        },
+        {
+          "id": "scroll_grease"
+        },
+        {
+          "id": "scroll_thunderwave"
+        },
+        {
+          "id": "scroll_shatter"
+        },
+        {
+          "id": "scroll_web"
+        },
+        {
+          "id": "scroll_hold_person"
+        },
+        {
+          "id": "scroll_scorching_ray"
+        },
+        {
+          "id": "scroll_burning_hands"
+        },
+        {
+          "id": "scroll_feather_fall"
+        },
+        {
+          "id": "scroll_disguise_self"
+        },
+        {
+          "id": "scroll_chromatic_orb"
+        },
+        {
+          "id": "scroll_ice_knife"
+        },
+        {
+          "id": "scroll_ray_of_sickness"
+        },
+        {
+          "id": "scroll_witch_bolt"
+        },
+        {
+          "id": "scroll_sleep"
+        },
+        {
+          "id": "scroll_hideous_laughter"
+        },
+        {
+          "id": "scroll_cure_wounds"
+        },
+        {
+          "id": "scroll_armor_of_agathys"
+        },
+        {
+          "id": "scroll_blindness"
+        },
+        {
+          "id": "scroll_blur"
+        },
+        {
+          "id": "scroll_mirror_image"
+        },
+        {
+          "id": "scroll_misty_step"
+        },
+        {
+          "id": "scroll_invisibility"
+        },
+        {
+          "id": "scroll_ray_of_enfeeblement"
+        },
+        {
+          "id": "scroll_cloud_of_daggers"
+        },
+        {
+          "id": "scroll_heat_metal"
+        },
+        {
+          "id": "scroll_alarm"
+        },
+        {
+          "id": "scroll_comprehend_languages"
+        },
+        {
+          "id": "scroll_cause_fear"
+        },
+        {
+          "id": "scroll_expeditious_retreat"
+        },
+        {
+          "id": "book_hearth_book"
+        },
+        {
+          "id": "book_primer_of_wards"
+        },
+        {
+          "id": "spectacles"
+        },
+        {
+          "id": "chalk_sticks"
+        }
+      ]
+    },
+    {
+      "name": "dmpawn_buy",
+      "type": "buy",
+      "file": "dunmow/bent_penny_pawn.txt",
+      "prefix": "dmpb",
+      "goto": "dm_pawn_front",
+      "menu": false,
+      "items": [
+        {
+          "id": "lockpick_set"
+        },
+        {
+          "id": "padlock"
+        },
+        {
+          "id": "stiletto"
+        },
+        {
+          "id": "iron_crowbar"
+        },
+        {
+          "id": "dart"
+        },
+        {
+          "id": "tool_kit"
+        },
+        {
+          "id": "torvald_iron_sallet"
+        },
+        {
+          "id": "torvald_hide_cap"
+        },
+        {
+          "id": "padded_armor"
+        },
+        {
+          "id": "road_club"
+        },
+        {
+          "id": "hooded_lantern"
+        }
+      ]
+    },
+    {
+      "name": "dmpawn_sell",
+      "type": "sell",
+      "buyer": "pawn",
+      "file": "dunmow/bent_penny_pawn.txt",
+      "prefix": "dmps",
+      "goto": "dm_pawn_front",
+      "menu": false,
+      "items": [
+        {
+          "id": "timber_axe"
+        },
+        {
+          "id": "stiletto"
+        },
+        {
+          "id": "road_club"
+        },
+        {
+          "id": "cord_sling"
+        },
+        {
+          "id": "hunting_bow"
+        },
+        {
+          "id": "iron_crowbar"
+        },
+        {
+          "id": "torvald_iron_sallet"
+        },
+        {
+          "id": "torvald_hide_cap"
+        },
+        {
+          "id": "brigandine"
+        },
+        {
+          "id": "chain_jack"
+        },
+        {
+          "id": "plate_harness"
+        },
+        {
+          "id": "shield"
+        },
+        {
+          "id": "steel_shield"
+        },
+        {
+          "id": "toll_seal_ring"
+        },
+        {
+          "id": "hooded_lantern"
+        },
+        {
+          "id": "tool_kit"
+        },
+        {
+          "id": "lockpick_set"
+        },
+        {
+          "id": "padlock"
+        },
+        {
+          "id": "sustaining_belt"
+        },
+        {
+          "id": "grave_mantle"
+        },
+        {
+          "id": "poisoners_robes"
+        },
+        {
+          "id": "longshade_spear"
+        },
+        {
+          "id": "flimsy_jeweled_dagger"
+        },
+        {
+          "id": "scrapling_claw_weapon"
+        },
+        {
+          "id": "moonshard"
+        },
+        {
+          "id": "longsword"
+        },
+        {
+          "id": "shortsword"
+        },
+        {
+          "id": "rapier"
+        },
+        {
+          "id": "scimitar"
+        },
+        {
+          "id": "warhammer"
+        },
+        {
+          "id": "greataxe"
+        },
+        {
+          "id": "longbow"
+        },
+        {
+          "id": "mace"
+        },
+        {
+          "id": "handaxe"
+        },
+        {
+          "id": "greatsword"
+        },
+        {
+          "id": "maul"
+        },
+        {
+          "id": "morningstar"
+        },
+        {
+          "id": "flail"
+        },
+        {
+          "id": "war_pick"
+        },
+        {
+          "id": "sickle"
+        },
+        {
+          "id": "light_hammer"
+        },
+        {
+          "id": "javelin"
+        },
+        {
+          "id": "greatclub"
+        },
+        {
+          "id": "dart"
+        },
+        {
+          "id": "light_crossbow"
+        },
+        {
+          "id": "pike"
+        },
+        {
+          "id": "glaive"
+        },
+        {
+          "id": "halberd"
+        },
+        {
+          "id": "heavy_crossbow"
+        },
+        {
+          "id": "longsword_plus1"
+        },
+        {
+          "id": "rapier_plus1"
+        },
+        {
+          "id": "dagger_plus1"
+        },
+        {
+          "id": "mace_plus1"
+        },
+        {
+          "id": "shortbow_plus1"
+        },
+        {
+          "id": "greataxe_plus1"
+        },
+        {
+          "id": "ice_spiked_greatclub"
+        },
+        {
+          "id": "hide_armor"
+        },
+        {
+          "id": "padded_armor"
+        },
+        {
+          "id": "leather_armor"
+        },
+        {
+          "id": "studded_leather"
+        },
+        {
+          "id": "ring_mail"
+        },
+        {
+          "id": "breastplate"
+        },
+        {
+          "id": "scale_mail"
+        },
+        {
+          "id": "half_plate"
+        },
+        {
+          "id": "chain_mail"
+        },
+        {
+          "id": "splint_mail"
+        },
+        {
+          "id": "lesser_amulet_of_the_beast"
+        },
+        {
+          "id": "pickled_hen_tankard"
+        },
+        {
+          "id": "gem_agate"
+        },
+        {
+          "id": "gem_citrine"
+        },
+        {
+          "id": "gem_quartz"
+        },
+        {
+          "id": "gem_aquamarine"
+        },
+        {
+          "id": "gem_opal"
+        },
+        {
+          "id": "gem_pearl"
+        },
+        {
+          "id": "gem_sapphire"
+        },
+        {
+          "id": "gem_ruby"
+        },
+        {
+          "id": "gem_emerald"
+        },
+        {
+          "id": "gem_diamond"
+        },
+        {
+          "id": "jewelry_silver_ring"
+        },
+        {
+          "id": "jewelry_gold_ring"
+        },
+        {
+          "id": "jewelry_crescent_earrings"
+        },
+        {
+          "id": "jewelry_drop_pendant"
+        },
+        {
+          "id": "jewelry_gold_necklace"
+        },
+        {
+          "id": "jewelry_emerald_pearl_necklace"
+        },
+        {
+          "id": "jewelry_ruby_pearl_necklace"
+        },
+        {
+          "id": "jewelry_sapphire_gold_ring"
+        },
+        {
+          "id": "jewelry_ruby_gold_ring"
+        },
+        {
+          "id": "jewelry_diamond_gold_ring"
+        }
       ]
     },
     {
@@ -11546,26 +12221,66 @@
       "goto": "dm_jeweler_menu",
       "menu": false,
       "items": [
-        { "id": "gem_agate" },
-        { "id": "gem_citrine" },
-        { "id": "gem_quartz" },
-        { "id": "gem_aquamarine" },
-        { "id": "gem_opal" },
-        { "id": "gem_pearl" },
-        { "id": "gem_sapphire" },
-        { "id": "gem_ruby" },
-        { "id": "gem_emerald" },
-        { "id": "gem_diamond" },
-        { "id": "jewelry_silver_ring" },
-        { "id": "jewelry_gold_ring" },
-        { "id": "jewelry_crescent_earrings" },
-        { "id": "jewelry_drop_pendant" },
-        { "id": "jewelry_gold_necklace" },
-        { "id": "jewelry_emerald_pearl_necklace" },
-        { "id": "jewelry_ruby_pearl_necklace" },
-        { "id": "jewelry_sapphire_gold_ring" },
-        { "id": "jewelry_ruby_gold_ring" },
-        { "id": "jewelry_diamond_gold_ring" }
+        {
+          "id": "gem_agate"
+        },
+        {
+          "id": "gem_citrine"
+        },
+        {
+          "id": "gem_quartz"
+        },
+        {
+          "id": "gem_aquamarine"
+        },
+        {
+          "id": "gem_opal"
+        },
+        {
+          "id": "gem_pearl"
+        },
+        {
+          "id": "gem_sapphire"
+        },
+        {
+          "id": "gem_ruby"
+        },
+        {
+          "id": "gem_emerald"
+        },
+        {
+          "id": "gem_diamond"
+        },
+        {
+          "id": "jewelry_silver_ring"
+        },
+        {
+          "id": "jewelry_gold_ring"
+        },
+        {
+          "id": "jewelry_crescent_earrings"
+        },
+        {
+          "id": "jewelry_drop_pendant"
+        },
+        {
+          "id": "jewelry_gold_necklace"
+        },
+        {
+          "id": "jewelry_emerald_pearl_necklace"
+        },
+        {
+          "id": "jewelry_ruby_pearl_necklace"
+        },
+        {
+          "id": "jewelry_sapphire_gold_ring"
+        },
+        {
+          "id": "jewelry_ruby_gold_ring"
+        },
+        {
+          "id": "jewelry_diamond_gold_ring"
+        }
       ]
     },
     {
@@ -11577,26 +12292,66 @@
       "goto": "dm_jeweler_menu",
       "menu": false,
       "items": [
-        { "id": "gem_agate" },
-        { "id": "gem_citrine" },
-        { "id": "gem_quartz" },
-        { "id": "gem_aquamarine" },
-        { "id": "gem_opal" },
-        { "id": "gem_pearl" },
-        { "id": "gem_sapphire" },
-        { "id": "gem_ruby" },
-        { "id": "gem_emerald" },
-        { "id": "gem_diamond" },
-        { "id": "jewelry_silver_ring" },
-        { "id": "jewelry_gold_ring" },
-        { "id": "jewelry_crescent_earrings" },
-        { "id": "jewelry_drop_pendant" },
-        { "id": "jewelry_gold_necklace" },
-        { "id": "jewelry_emerald_pearl_necklace" },
-        { "id": "jewelry_ruby_pearl_necklace" },
-        { "id": "jewelry_sapphire_gold_ring" },
-        { "id": "jewelry_ruby_gold_ring" },
-        { "id": "jewelry_diamond_gold_ring" }
+        {
+          "id": "gem_agate"
+        },
+        {
+          "id": "gem_citrine"
+        },
+        {
+          "id": "gem_quartz"
+        },
+        {
+          "id": "gem_aquamarine"
+        },
+        {
+          "id": "gem_opal"
+        },
+        {
+          "id": "gem_pearl"
+        },
+        {
+          "id": "gem_sapphire"
+        },
+        {
+          "id": "gem_ruby"
+        },
+        {
+          "id": "gem_emerald"
+        },
+        {
+          "id": "gem_diamond"
+        },
+        {
+          "id": "jewelry_silver_ring"
+        },
+        {
+          "id": "jewelry_gold_ring"
+        },
+        {
+          "id": "jewelry_crescent_earrings"
+        },
+        {
+          "id": "jewelry_drop_pendant"
+        },
+        {
+          "id": "jewelry_gold_necklace"
+        },
+        {
+          "id": "jewelry_emerald_pearl_necklace"
+        },
+        {
+          "id": "jewelry_ruby_pearl_necklace"
+        },
+        {
+          "id": "jewelry_sapphire_gold_ring"
+        },
+        {
+          "id": "jewelry_ruby_gold_ring"
+        },
+        {
+          "id": "jewelry_diamond_gold_ring"
+        }
       ]
     },
     {
@@ -11607,20 +12362,48 @@
       "goto": "dm_still_menu",
       "menu": false,
       "items": [
-        { "id": "warming_liniment" },
-        { "id": "clear_head_draught" },
-        { "id": "healing_potion" },
-        { "id": "potion_barkskin" },
-        { "id": "fire_resistance_potion" },
-        { "id": "cold_resistance_potion" },
-        { "id": "heroism_potion" },
-        { "id": "wolfsbane_antidote" },
-        { "id": "linen_bandage" },
-        { "id": "grease_flask" },
-        { "id": "alchemists_fire" },
-        { "id": "mortar_pestle" },
-        { "id": "empty_potion_vial" },
-        { "id": "portable_burner" }
+        {
+          "id": "warming_liniment"
+        },
+        {
+          "id": "clear_head_draught"
+        },
+        {
+          "id": "healing_potion"
+        },
+        {
+          "id": "potion_barkskin"
+        },
+        {
+          "id": "fire_resistance_potion"
+        },
+        {
+          "id": "cold_resistance_potion"
+        },
+        {
+          "id": "heroism_potion"
+        },
+        {
+          "id": "wolfsbane_antidote"
+        },
+        {
+          "id": "linen_bandage"
+        },
+        {
+          "id": "grease_flask"
+        },
+        {
+          "id": "alchemists_fire"
+        },
+        {
+          "id": "mortar_pestle"
+        },
+        {
+          "id": "empty_potion_vial"
+        },
+        {
+          "id": "portable_burner"
+        }
       ]
     },
     {
@@ -11632,32 +12415,104 @@
       "goto": "dm_still_menu",
       "menu": false,
       "items": [
-        { "id": "frog_slime", "owned": "frog_slime > 0" },
-        { "id": "centipede_gland", "owned": "centipede_gland > 0" },
-        { "id": "viper_venom", "owned": "viper_venom > 0" },
-        { "id": "grave_ichor", "owned": "grave_ichor > 0" },
-        { "id": "giant_spider_venom", "owned": "giant_spider_venom > 0" },
-        { "id": "bone_shard", "owned": "bone_shard > 0" },
-        { "id": "myrrhcap", "owned": "myrrhcap > 0" },
-        { "id": "sluice_moss", "owned": "sluice_moss > 0" },
-        { "id": "brinecap", "owned": "brinecap > 0" },
-        { "id": "pale_crackroot", "owned": "pale_crackroot > 0" },
-        { "id": "cistern_spores", "owned": "cistern_spores > 0" },
-        { "id": "glowmold", "owned": "glowmold > 0" },
-        { "id": "silverleaf", "owned": "silverleaf > 0" },
-        { "id": "oakheart_balsam", "owned": "oakheart_balsam > 0" },
-        { "id": "shadefern", "owned": "shadefern > 0" },
-        { "id": "acorn_truffle", "owned": "acorn_truffle > 0" },
-        { "id": "brambleberry", "owned": "brambleberry > 0" },
-        { "id": "sage", "owned": "((sage > 0) and (wol_roi_cured))" },
-        { "id": "hornwort", "owned": "((hornwort > 0) and (wol_roi_cured))" },
-        { "id": "wolfsbane", "owned": "((wolfsbane > 0) and (wol_roi_cured))" },
-        { "id": "potion_barkskin" },
-        { "id": "grease_flask" },
-        { "id": "alchemists_fire" },
-        { "id": "mortar_pestle" },
-        { "id": "empty_potion_vial" },
-        { "id": "portable_burner" }
+        {
+          "id": "frog_slime",
+          "owned": "frog_slime > 0"
+        },
+        {
+          "id": "centipede_gland",
+          "owned": "centipede_gland > 0"
+        },
+        {
+          "id": "viper_venom",
+          "owned": "viper_venom > 0"
+        },
+        {
+          "id": "grave_ichor",
+          "owned": "grave_ichor > 0"
+        },
+        {
+          "id": "giant_spider_venom",
+          "owned": "giant_spider_venom > 0"
+        },
+        {
+          "id": "bone_shard",
+          "owned": "bone_shard > 0"
+        },
+        {
+          "id": "myrrhcap",
+          "owned": "myrrhcap > 0"
+        },
+        {
+          "id": "sluice_moss",
+          "owned": "sluice_moss > 0"
+        },
+        {
+          "id": "brinecap",
+          "owned": "brinecap > 0"
+        },
+        {
+          "id": "pale_crackroot",
+          "owned": "pale_crackroot > 0"
+        },
+        {
+          "id": "cistern_spores",
+          "owned": "cistern_spores > 0"
+        },
+        {
+          "id": "glowmold",
+          "owned": "glowmold > 0"
+        },
+        {
+          "id": "silverleaf",
+          "owned": "silverleaf > 0"
+        },
+        {
+          "id": "oakheart_balsam",
+          "owned": "oakheart_balsam > 0"
+        },
+        {
+          "id": "shadefern",
+          "owned": "shadefern > 0"
+        },
+        {
+          "id": "acorn_truffle",
+          "owned": "acorn_truffle > 0"
+        },
+        {
+          "id": "brambleberry",
+          "owned": "brambleberry > 0"
+        },
+        {
+          "id": "sage",
+          "owned": "((sage > 0) and (wol_roi_cured))"
+        },
+        {
+          "id": "hornwort",
+          "owned": "((hornwort > 0) and (wol_roi_cured))"
+        },
+        {
+          "id": "wolfsbane",
+          "owned": "((wolfsbane > 0) and (wol_roi_cured))"
+        },
+        {
+          "id": "potion_barkskin"
+        },
+        {
+          "id": "grease_flask"
+        },
+        {
+          "id": "alchemists_fire"
+        },
+        {
+          "id": "mortar_pestle"
+        },
+        {
+          "id": "empty_potion_vial"
+        },
+        {
+          "id": "portable_burner"
+        }
       ]
     },
     {

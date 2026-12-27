@@ -1,0 +1,53 @@
+{
+  "scene": "dunmow/bent_penny_pawn",
+  "label": "dm_pawn_settle",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": false,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "kilnshore",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_kilnshore_seen": true,
+    "campaign_day": 3,
+    "dm_ok_shop": true,
+    "met_niles": true,
+    "shop_open": "dmpawn",
+    "gold": 0,
+    "silver": 1,
+    "copper": 0,
+    "cart_buy_lockpick_set": 1,
+    "has_lockpick_set": false,
+    "market_on": true,
+    "market_cost": 30,
+    "market_credit": 0
+  },
+  "steps": [],
+  "watch": [
+    "shop_verdict",
+    "has_lockpick_set",
+    "cart_buy_lockpick_set",
+    "silver",
+    "copper",
+    "shop_open"
+  ],
+  "expect": {
+    "vars": {
+      "shop_verdict": "short",
+      "has_lockpick_set": false,
+      "cart_buy_lockpick_set": 0,
+      "silver": 1,
+      "copper": 0,
+      "shop_open": "dmpawn"
+    },
+    "text": [
+      "come up short"
+    ],
+    "noText": []
+  }
+}

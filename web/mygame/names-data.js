@@ -38,7 +38,9 @@
     "Rosamund", "Dunstan", "Penrose", "Ned", "Tarrant",
     "Hilda", "Griggs", "Miriam", "Clough", "Sabra", "Oakes",
     "Gilbert", "Hargrave",
-    "Gorm", "Taggart"];
+    "Gorm", "Taggart",
+    "Barnaby", "Telford",
+    "Niles", "Fisk"];
 
   var HUMAN = {
     male: [

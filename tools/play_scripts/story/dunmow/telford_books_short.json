@@ -1,0 +1,53 @@
+{
+  "scene": "dunmow/telford_books",
+  "label": "dm_books_settle",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "followScenes": false,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "castle_hill",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_castle_hill_seen": true,
+    "campaign_day": 3,
+    "dm_ok_books": true,
+    "met_barnaby": true,
+    "shop_open": "dmbooks",
+    "gold": 0,
+    "silver": 2,
+    "copper": 0,
+    "cart_buy_scroll_hold_person": 1,
+    "has_scroll_hold_person": false,
+    "market_on": true,
+    "market_cost": 90,
+    "market_credit": 0
+  },
+  "steps": [],
+  "watch": [
+    "shop_verdict",
+    "has_scroll_hold_person",
+    "cart_buy_scroll_hold_person",
+    "silver",
+    "copper",
+    "shop_open"
+  ],
+  "expect": {
+    "vars": {
+      "shop_verdict": "short",
+      "has_scroll_hold_person": false,
+      "cart_buy_scroll_hold_person": 0,
+      "silver": 2,
+      "copper": 0,
+      "shop_open": "dmbooks"
+    },
+    "text": [
+      "come up short"
+    ],
+    "noText": []
+  }
+}

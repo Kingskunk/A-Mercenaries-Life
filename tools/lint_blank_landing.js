@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Detect silent choice jumps and page breaks that land on a bare choice.
- * Conditional text alone cannot guarantee that a page prints anything.
+ * Count conditional prose only when every arm of a complete chain prints.
  * This is a static check, so unresolved targets, delegated narration and
  * complex control flow still need scripted playthroughs.
  *
@@ -81,6 +81,7 @@ function resolveGotoScene(sceneName, labelName) {
 // after a *page_break, including inside a simple *if/*else split.
 function collectGotoTargets(lines, currentFile, startIdx) {
   const targets = [];
+  const base = indentOf(lines[startIdx - 1]);
   let i = startIdx;
   let scanned = 0;
   while (i < lines.length && scanned < 8) {
@@ -89,6 +90,7 @@ function collectGotoTargets(lines, currentFile, startIdx) {
       i++;
       continue;
     }
+    if (indentOf(raw) < base) break;
     scanned++;
     const trimmed = raw.trim();
     if (/^\*(if|elseif|else)\b/.test(trimmed)) {
@@ -99,6 +101,7 @@ function collectGotoTargets(lines, currentFile, startIdx) {
     if (gm) {
       const resolved = resolveGoto(currentFile, gm[1]);
       if (resolved) targets.push(resolved);
+      if (indentOf(raw) === base) break;
       i++;
       continue;
     }
@@ -106,6 +109,7 @@ function collectGotoTargets(lines, currentFile, startIdx) {
     if (gsm) {
       const resolved = resolveGotoScene(gsm[1], gsm[2]);
       if (resolved) targets.push(resolved);
+      if (indentOf(raw) === base) break;
       i++;
       continue;
     }
@@ -120,16 +124,69 @@ function collectGotoTargets(lines, currentFile, startIdx) {
   return targets;
 }
 
-// From a target label, scan forward for the first *choice with nothing but
-// command lines / comments above it. Returns 'blank' (truly nothing --
-// no prose, not even a bracket banner), 'banner-only' (a stat/status
-// banner rendered but no narrative sentence -- e.g. combat's per-round HP
-// dashboard, a deliberate design, not an empty screen), 'has-prose',
-// 'delegated', or 'inconclusive' (hit a cap, another *label, or EOF first).
-function scanLanding(lines, startIdx) {
+// Prove a complete if/elseif/else chain, including nested chains. Never use
+// option text or prose beyond a transfer as evidence for an empty arm.
+function chainPrints(lines, start, limit) {
+  const depth = indentOf(lines[start]);
+  let arm = start;
+  while (arm < limit) {
+    let printed = false;
+    let end = arm + 1;
+    for (; end < limit; end++) {
+      const raw = lines[end], s = raw.trim();
+      if (!s || COMMENT_LINE.test(raw)) continue;
+      if (indentOf(raw) <= depth) break;
+      if (printed) continue;
+      if (/^\*(choice|fake_choice|goto|goto_scene|gotoref|return|finish|page_break|ending|label)\b|^#/.test(s)) return false;
+      if (/^\*if\b/.test(s)) {
+        if (!chainPrints(lines, end, limit)) return false;
+        printed = true;
+      } else if (!s.startsWith('*') && !DELEGATED_LINE.test(s) && s.replace(BRACKET_SPAN, '').trim()) {
+        printed = true;
+      }
+    }
+    if (!printed) return false;
+    if (/^\s*\*else\b/.test(lines[arm])) return end < limit || limit === lines.length;
+    if (end >= limit || indentOf(lines[end]) !== depth || !/^\s*\*(elseif|elsif|else)\b/.test(lines[end])) return false;
+    arm = end;
+  }
+  return false;
+}
+
+function helperNarration(file, raw) {
+  const call = /^\s*\*gosub(?:_scene\s+([\w/]+))?\s+(\w+)\s*$/.exec(raw);
+  if (!call) return false;
+  if (call[1]) file = call[1] + '.txt';
+  const start = labelIndex[file]?.[call[2]];
+  if (start === undefined) return false;
+  const lines = fileLines[file];
+  const limit = Math.min(lines.length, start + maxScan + 1);
+  // Require narration on every path after the last nested call. A nested
+  // call may itself have changed pages. Reject early returns and jumps.
+  let printed = false;
+  for (let i = start + 1; i < limit; i++) {
+    const s = lines[i].trim();
+    if (!s || COMMENT_LINE.test(s)) continue;
+    if (s === '*return' && indentOf(lines[i]) === 0) return printed;
+    if (/^\*gosub(_scene)?\b/.test(s)) {
+      printed = false;
+      continue;
+    }
+    if (s.startsWith('*') && !/^\*(if|elseif|elsif|else|temp|set|line_break)\b/.test(s)) return false;
+    if (indentOf(lines[i]) !== 0) continue;
+    if (/^\*if\b/.test(s) && chainPrints(lines, i, limit)) printed = true;
+    if (!s.startsWith('*') && !DELEGATED_LINE.test(s) && s.replace(BRACKET_SPAN, '').trim()) printed = true;
+  }
+  return false;
+}
+
+// Look for a bare choice. Keep status banners separate from narrative prose.
+function scanLanding(file, startIdx) {
+  const lines = fileLines[file];
   let i = startIdx + 1; // skip the *label line itself
   let scanned = 0;
   let sawBanner = false;
+  let conditionalProse = false;
   const baseIndent = indentOf(lines[startIdx]);
   while (i < lines.length && scanned < maxScan) {
     const raw = lines[i];
@@ -139,14 +196,20 @@ function scanLanding(lines, startIdx) {
     }
     scanned++;
     const trimmed = raw.trim();
-    if (CHOICE_LINE.test(trimmed) && indentOf(raw) <= baseIndent) return sawBanner ? 'banner-only' : 'blank';
+    if (CHOICE_LINE.test(trimmed) && indentOf(raw) <= baseIndent) {
+      if (sawBanner) return 'banner-only';
+      return conditionalProse ? 'has-prose' : 'blank';
+    }
     if (LABEL_DEF.test(raw)) return 'inconclusive';
+    if (indentOf(raw) === baseIndent && helperNarration(file, raw)) return 'has-prose';
+    if (indentOf(raw) === baseIndent && /^\*if\b/.test(trimmed) &&
+        chainPrints(lines, i, Math.min(lines.length, i + maxScan - scanned + 1))) conditionalProse = true;
     if (/^\*/.test(trimmed)) {
       i++;
       continue; // command line, not prose
     }
     // Prose inside a conditional branch might not render on this landing.
-    // Only unconditionally printed prose proves that the page is safe.
+    // Complete chains were checked above.
     if (indentOf(raw) > baseIndent) {
       i++;
       continue;
@@ -229,7 +292,7 @@ function findCallers(file, labelName) {
         const gm = /^\s*\*(?:goto|gosub)\s+([A-Za-z0-9_]+)/.exec(raw);
         hit = !!gm && gm[1] === labelName;
       }
-      const sm = /^\s*\*(?:goto_scene|gosub_scene)\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)/.exec(raw);
+      const sm = /^\s*\*(?:goto_scene|gosub_scene)\s+([\w/]+)\s+([A-Za-z0-9_]+)/.exec(raw);
       if (sm && sm[1] === sceneName && sm[2] === labelName) hit = true;
       if (hit) callers.push({ file: f, idx });
     });
@@ -282,7 +345,7 @@ function lintFile(basename) {
     const pageBreakLine = i + 1;
     const targets = collectGotoTargets(lines, basename, i + 1);
     for (const t of targets) {
-      const verdict = scanLanding(fileLines[t.file], t.line);
+      const verdict = scanLanding(t.file, t.line);
       if (verdict !== 'blank' && verdict !== 'banner-only') continue;
       const labelMatch = LABEL_DEF.exec(fileLines[t.file][t.line]);
       const entry = {
@@ -308,7 +371,7 @@ function lintFile(basename) {
     const gsm = GOTO_SCENE_LINE.exec(lines[i]);
     if (gsm) target = resolveGotoScene(gsm[1], gsm[2]);
     if (!target) continue;
-    const verdict = scanLanding(fileLines[target.file], target.line);
+    const verdict = scanLanding(target.file, target.line);
     if (verdict !== 'blank' && verdict !== 'banner-only') continue;
     const labelMatch = LABEL_DEF.exec(fileLines[target.file][target.line]);
     const entry = {
@@ -335,6 +398,36 @@ for (const f of files) {
   allBlank = allBlank.concat(blank);
   allBannerOnly = allBannerOnly.concat(bannerOnly);
 }
+
+// Restrict exemptions to reviewed controls. A new combat destination still
+// gets the same build check as any story menu.
+const combatControls = new Set([
+  'fight_target_dual_shot', 'fight_target_multi', 'fight_aim_burning_hands',
+  'fight_aim_thunderwave', 'fight_use_item'
+]);
+function advisoryKind(f) {
+  if (f.file === 'combat.txt' && f.targetFile === f.file && combatControls.has(f.targetLabel)) return 'combat';
+  // These helpers print the result on the same page. Require the actual
+  // call immediately before the jump, never exempt the destination itself.
+  if (f.kind === 'choice_goto') {
+    const lines = fileLines[f.file];
+    let j = f.line - 2;
+    while (j >= 0 && (isBlank(lines[j]) || COMMENT_LINE.test(lines[j]))) j--;
+    if (j >= 0 && indentOf(lines[j]) === indentOf(lines[f.line - 1]) &&
+        (helperNarration(f.file, lines[j]) ||
+         /^\s*\*gosub_scene (character_progression inn_room_training|dungeon dg_harvest)\b/.test(lines[j]))) return 'helper';
+  }
+  return null;
+}
+const combat = [], helpers = [];
+allBlank = allBlank.filter(f => {
+  const kind = advisoryKind(f);
+  if (!kind) return true;
+  (kind === 'combat' ? combat : helpers).push(f);
+  return false;
+});
+const advisorySummary = combat.length + ' combat controls, ' + helpers.length + ' narrated helper returns, ' +
+  allBannerOnly.length + ' banner-only (advisory).';
 
 function formatEntry(f) {
   const same = f.file === f.targetFile;
@@ -384,16 +477,21 @@ if (checking) {
     for (const key of known) console.error(key);
   }
   if (added.length || known.length) process.exit(1);
-  console.log('Blank landings: 0 new, ' + allBlank.length + ' tracked in tools/blank_landing_baseline.json. ' + allBannerOnly.length + ' banner-only (advisory).');
+  console.log('Blank landings: 0 new, ' + allBlank.length + ' tracked in tools/blank_landing_baseline.json. ' + advisorySummary);
   process.exit(0);
 }
 
 console.log(`Scanned ${files.length} file(s) for blank page-transition landings.\n`);
 
+console.log(advisorySummary);
+for (const group of [combat, helpers]) {
+  for (const key of new Set(group.map(f => f.targetFile + ':' + f.targetLabel))) console.log('  ' + key);
+}
 if (allBlank.length === 0) {
   console.log('No blank landings found.');
 } else {
-  console.log(`${allBlank.length} BLANK landing(s) — the destination prints nothing at all (not even a bracket banner) before its *choice, so the player may see only buttons. Read each in context, this is a candidate list, not a verdict:\n`);
+  const destinations = new Set(allBlank.map(f => f.targetFile + ':' + f.targetLabel));
+  console.log(`${allBlank.length} BLANK landing candidate(s) at ${destinations.size} destinations. Check conditional text and subroutine output before editing.\n`);
   for (const f of allBlank) console.log(formatEntry(f));
 }
 

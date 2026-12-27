@@ -74,7 +74,7 @@ function mapData() {
   const text = fs.readFileSync(DATA, "utf8"), OW = runText(text).Overworld, nodes = {};
   Object.keys(OW.nodes).forEach(id => {
     const n = OW.nodes[id];
-    nodes[id] = { name: n.name, kind: n.kind, also: n.also, x: n.x, y: n.y, territory: n.territory, danger: n.danger, requires: n.requires, draft: n.info === stub(n.kind).info || undefined };
+    nodes[id] = { name: n.name, kind: n.kind, also: n.also, x: n.x, y: n.y, territory: n.territory, danger: n.danger, requires: n.requires || OW.hiddenFlag(id) || undefined, draft: n.info === stub(n.kind).info || undefined };
   });
   const art = runData("overworld-art.js").OVERWORLD_ART || {}, territories = {};
   Object.keys(OW.territories).forEach(t => { territories[t] = OW.territories[t].name; });

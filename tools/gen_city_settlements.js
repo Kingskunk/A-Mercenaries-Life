@@ -273,6 +273,10 @@ function labelsOf(L) { const out = []; L.forEach(l => { const m = /^\*label (\S+
 function plainBody(opt) {
   const kids = opt.body.filter(x => x.trim() !== "" && !/^\s*\*comment/.test(x) && ind(x) === opt.indent + 2).map(x => x.trim());
   if (!kids.length || kids.length > 2) return false;
+  // Allow one explicitly marked return sentence in both the visible exit
+  // and its Town shortcut. Ordinary dialogue must never become a shortcut.
+  if (kids.length === 2 && opt.body.some(x => x.trim() === '*comment town_return') &&
+      !/^[*#]/.test(kids[0]) && /^\*goto(_scene)?\s/.test(kids[1])) return true;
   return kids.slice(0, -1).every(k => k === '*set shop_open ""') && /^\*goto(_scene)?\s/.test(kids[kids.length - 1]);
 }
 

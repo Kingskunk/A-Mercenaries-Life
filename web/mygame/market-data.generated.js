@@ -1497,14 +1497,14 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_mage_armor": {
-    "base": 50,
+   "scroll_cure_wounds": {
+    "base": 60,
     "target": 8,
     "stock0": 8,
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_bane": {
+   "scroll_mage_armor": {
     "base": 50,
     "target": 8,
     "stock0": 8,
@@ -1518,7 +1518,42 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
+   "scroll_grease": {
+    "base": 50,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_burning_hands": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_thunderwave": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
    "scroll_detect_magic": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_comprehend_languages": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_alarm": {
     "base": 40,
     "target": 12,
     "stock0": 12,
@@ -1532,15 +1567,15 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_speak_with_animals": {
+   "scroll_feather_fall": {
     "base": 40,
     "target": 12,
     "stock0": 12,
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_charm_person": {
-    "base": 50,
+   "scroll_misty_step": {
+    "base": 90,
     "target": 8,
     "stock0": 8,
     "buyPct": 0.5,
@@ -1550,62 +1585,6 @@ window.MARKET_DEFS = {
     "base": 120,
     "target": 8,
     "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_grease": {
-    "base": 50,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_thunderwave": {
-    "base": 60,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_shatter": {
-    "base": 90,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_web": {
-    "base": 90,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_hold_person": {
-    "base": 90,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_scorching_ray": {
-    "base": 90,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_burning_hands": {
-    "base": 60,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_feather_fall": {
-    "base": 40,
-    "target": 12,
-    "stock0": 12,
     "buyPct": 0.5,
     "mult": 1
    },
@@ -1623,7 +1602,7 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_ice_knife": {
+   "scroll_witch_bolt": {
     "base": 60,
     "target": 8,
     "stock0": 8,
@@ -1637,20 +1616,6 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_witch_bolt": {
-    "base": 60,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_sleep": {
-    "base": 60,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
    "scroll_hideous_laughter": {
     "base": 60,
     "target": 8,
@@ -1658,28 +1623,14 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_cure_wounds": {
+   "scroll_expeditious_retreat": {
     "base": 60,
     "target": 8,
     "stock0": 8,
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_armor_of_agathys": {
-    "base": 60,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_blindness": {
-    "base": 90,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_blur": {
+   "scroll_invisibility": {
     "base": 90,
     "target": 8,
     "stock0": 8,
@@ -1693,21 +1644,21 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_misty_step": {
+   "scroll_blur": {
     "base": 90,
     "target": 8,
     "stock0": 8,
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_invisibility": {
+   "scroll_scorching_ray": {
     "base": 90,
     "target": 8,
     "stock0": 8,
     "buyPct": 0.5,
     "mult": 1
    },
-   "scroll_ray_of_enfeeblement": {
+   "scroll_shatter": {
     "base": 90,
     "target": 8,
     "stock0": 8,
@@ -1716,41 +1667,6 @@ window.MARKET_DEFS = {
    },
    "scroll_cloud_of_daggers": {
     "base": 90,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_heat_metal": {
-    "base": 90,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_alarm": {
-    "base": 40,
-    "target": 12,
-    "stock0": 12,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_comprehend_languages": {
-    "base": 40,
-    "target": 12,
-    "stock0": 12,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_cause_fear": {
-    "base": 60,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "scroll_expeditious_retreat": {
-    "base": 60,
     "target": 8,
     "stock0": 8,
     "buyPct": 0.5,
@@ -1776,6 +1692,102 @@ window.MARKET_DEFS = {
     "stock0": 4,
     "buyPct": 0.5,
     "mult": 1
+   },
+   "scroll_bane": {
+    "base": 50,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_speak_with_animals": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_charm_person": {
+    "base": 50,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_web": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_hold_person": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_ice_knife": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_sleep": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_armor_of_agathys": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_blindness": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_ray_of_enfeeblement": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_heat_metal": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_cause_fear": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
    }
   }
  },
@@ -17792,6 +17804,1618 @@ window.MARKET_DEFS = {
       }
      ]
     }
+   }
+  }
+ },
+ "dmbooks": {
+  "id": "dmbooks",
+  "title": "Telford Books & Paper",
+  "tier": "city shop",
+  "purseTarget": 6000,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "scroll_magic_missile": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_healing_word": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_cure_wounds": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_mage_armor": {
+    "base": 50,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_false_life": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_grease": {
+    "base": 50,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_burning_hands": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_thunderwave": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_detect_magic": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_comprehend_languages": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_alarm": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_jump": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_feather_fall": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_misty_step": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_remove_curse": {
+    "base": 120,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_speak_with_animals": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_charm_person": {
+    "base": 50,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_ice_knife": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_armor_of_agathys": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_sleep": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_bane": {
+    "base": 50,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_cause_fear": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_hold_person": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_heat_metal": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_web": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_blindness": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_ray_of_enfeeblement": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "book_hearth_book": {
+    "base": 30,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "book_primer_of_wards": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "spectacles": {
+    "base": 250,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "chalk_sticks": {
+    "base": 2,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_shatter": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_scorching_ray": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_disguise_self": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_chromatic_orb": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_ray_of_sickness": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_witch_bolt": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_hideous_laughter": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_blur": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_mirror_image": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_invisibility": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_cloud_of_daggers": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "scroll_expeditious_retreat": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   }
+  }
+ },
+ "dmpawn": {
+  "id": "dmpawn",
+  "title": "Bent Penny Pawn",
+  "tier": "city shop",
+  "purseTarget": 5000,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "lockpick_set": {
+    "base": 30,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.333,
+    "mult": 1
+   },
+   "padlock": {
+    "base": 8,
+    "target": 23,
+    "stock0": 23,
+    "buyPct": 0.25,
+    "mult": 1
+   },
+   "stiletto": {
+    "base": 20,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.35,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "iron_crowbar": {
+    "base": 18,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.333,
+    "mult": 1
+   },
+   "dart": {
+    "base": 2,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "tool_kit": {
+    "base": 20,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.35,
+    "mult": 1
+   },
+   "torvald_iron_sallet": {
+    "base": 30,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "torvald_hide_cap": {
+    "base": 8,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.25,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "padded_armor": {
+    "base": 55,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.345,
+    "mult": 1,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.35
+      },
+      {
+       "good": "wool_cloth",
+       "share": 0.25
+      }
+     ]
+    }
+   },
+   "road_club": {
+    "base": 5,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.2,
+    "mult": 1
+   },
+   "hooded_lantern": {
+    "base": 12,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.333,
+    "mult": 1
+   },
+   "timber_axe": {
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.345,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "cord_sling": {
+    "base": 4,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.25,
+    "mult": 1,
+    "sells": false
+   },
+   "hunting_bow": {
+    "base": 30,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false
+   },
+   "brigandine": {
+    "base": 140,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.3
+      },
+      {
+       "good": "iron_bar",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "chain_jack": {
+    "base": 200,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.55
+      }
+     ]
+    }
+   },
+   "plate_harness": {
+    "base": 1500,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.6
+      }
+     ]
+    }
+   },
+   "shield": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.3
+      }
+     ]
+    }
+   },
+   "steel_shield": {
+    "base": 200,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.3
+      }
+     ]
+    }
+   },
+   "toll_seal_ring": {
+    "base": 160,
+    "target": 1,
+    "stock0": 0,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "fixed": true
+   },
+   "sustaining_belt": {
+    "base": 1000,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "grave_mantle": {
+    "base": 1000,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "poisoners_robes": {
+    "base": 900,
+    "target": 1,
+    "stock0": 0,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "fixed": true
+   },
+   "longshade_spear": {
+    "base": 20,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "flimsy_jeweled_dagger": {
+    "base": 5,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.2,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "scrapling_claw_weapon": {
+    "base": 40,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "moonshard": {
+    "base": 100,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "longsword": {
+    "base": 100,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "shortsword": {
+    "base": 60,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "rapier": {
+    "base": 120,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "scimitar": {
+    "base": 70,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.343,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "warhammer": {
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.345,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "greataxe": {
+    "base": 95,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.347,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "longbow": {
+    "base": 90,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.344,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "mace": {
+    "base": 25,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.32,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "handaxe": {
+    "base": 15,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "greatsword": {
+    "base": 150,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.347,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "maul": {
+    "base": 75,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.347,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "morningstar": {
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.345,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "flail": {
+    "base": 50,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.34,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "war_pick": {
+    "base": 45,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "sickle": {
+    "base": 12,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "light_hammer": {
+    "base": 15,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "javelin": {
+    "base": 6,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "greatclub": {
+    "base": 10,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.3,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "light_crossbow": {
+    "base": 70,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.343,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "pike": {
+    "base": 30,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "glaive": {
+    "base": 70,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.343,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "halberd": {
+    "base": 80,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "heavy_crossbow": {
+    "base": 130,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.346,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "longsword_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "rapier_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "dagger_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "mace_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "shortbow_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "greataxe_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "ice_spiked_greatclub": {
+    "base": 1500,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "hide_armor": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "leather_armor": {
+    "base": 75,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.347,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.55
+      }
+     ]
+    }
+   },
+   "studded_leather": {
+    "base": 110,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.345,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "ring_mail": {
+    "base": 140,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "breastplate": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "scale_mail": {
+    "base": 260,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      },
+      {
+       "good": "leather",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "half_plate": {
+    "base": 750,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.349,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "chain_mail": {
+    "base": 420,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.6
+      }
+     ]
+    }
+   },
+   "splint_mail": {
+    "base": 600,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "lesser_amulet_of_the_beast": {
+    "base": 200,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "pickled_hen_tankard": {
+    "base": 1,
+    "target": 36,
+    "stock0": 36,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false,
+    "sells": false
+   },
+   "gem_agate": {
+    "base": 10,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "gem_citrine": {
+    "base": 20,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "gem_quartz": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "gem_aquamarine": {
+    "base": 50,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "gem_opal": {
+    "base": 80,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "gem_pearl": {
+    "base": 100,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "gem_sapphire": {
+    "base": 200,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "gem_ruby": {
+    "base": 300,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "gem_emerald": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "gem_diamond": {
+    "base": 500,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false
+   },
+   "jewelry_silver_ring": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false
+   },
+   "jewelry_gold_ring": {
+    "base": 100,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "jewelry_crescent_earrings": {
+    "base": 80,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_drop_pendant": {
+    "base": 120,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_gold_necklace": {
+    "base": 250,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.348,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_emerald_pearl_necklace": {
+    "base": 550,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.349,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_ruby_pearl_necklace": {
+    "base": 450,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.349,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "dm",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "jewelry_sapphire_gold_ring": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "jewelry_ruby_gold_ring": {
+    "base": 550,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.349,
+    "mult": 1,
+    "sells": false
+   },
+   "jewelry_diamond_gold_ring": {
+    "base": 700,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
    }
   }
  },

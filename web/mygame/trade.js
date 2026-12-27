@@ -79,7 +79,7 @@
    * A merchant listed in PILOT is priced by web/mygame/market.js (finite stock and purse, slippage, buy-back) instead of by the flat prices above. The market is one saved string per merchant
    * (stats.market_<key>); the panel reads it brought up to today, prices the cart against it, and writes the new state only when the trade is confirmed, together with the totals it agreed
    * (market_cost, market_credit, market_on), which equipment.txt shop_check then takes in place of its own. */
-  var PILOT = { halda: true, ambrose: true, hollis: true, inklamp: true, vael: true, works: true, tmstore: true, afstore: true, afdraper: true, pawn: true, torvald: true, tailor: true, jeweler: true, trapper: true, hideyard: true, tomlin: true, lgstore: true, htstore: true, htsmith: true, dmstore: true, dmdraper: true, dmstill: true, dmjeweler: true, dmsmith: true, dm_market: true, hkstore: true, hksmith: true, htclothier: true, barley_farm: true, tm_market: true, bw_market: true, ah_market: true, mc_market: true, af_market: true, rv_market: true, wf_market: true, pv_market: true, lg_market: true, hk_market: true, fm_market: true, ox_market: true, pc_market: true, ml_market: true, eth_market: true, adc_market: true, cb_market: true, oc_market: true, rm_market: true, dnh_market: true, adc_levy: true, eth_lodge: true, ht_market: true, bm_fair: true, ba_market: true };
+  var PILOT = { halda: true, ambrose: true, hollis: true, inklamp: true, vael: true, works: true, tmstore: true, afstore: true, afdraper: true, pawn: true, torvald: true, tailor: true, jeweler: true, trapper: true, hideyard: true, tomlin: true, lgstore: true, htstore: true, htsmith: true, dmstore: true, dmdraper: true, dmstill: true, dmjeweler: true, dmsmith: true, dmbooks: true, dmpawn: true, dm_market: true, hkstore: true, hksmith: true, htclothier: true, barley_farm: true, tm_market: true, bw_market: true, ah_market: true, mc_market: true, af_market: true, rv_market: true, wf_market: true, pv_market: true, lg_market: true, hk_market: true, fm_market: true, ox_market: true, pc_market: true, ml_market: true, eth_market: true, adc_market: true, cb_market: true, oc_market: true, rm_market: true, dnh_market: true, adc_levy: true, eth_lodge: true, ht_market: true, bm_fair: true, ba_market: true };
   function marketOn(trade) { return !!(trade && PILOT[trade.key] && window.Market && window.MARKET_DEFS && window.MARKET_DEFS[trade.key]); }
   // The trade book (stats.trade_seen, "at your last stops", rumors) is about OTHER OPEN MARKETS, never a counter shop's own curated stock (tradebook.js's own words: "what the player remembers of
   // other markets' prices"). marketOn is true for every PILOT shop, counter shops included, so it is not enough on its own: a counter-shop visit must not evict a real market from the remembered 3.
@@ -617,8 +617,9 @@
 
   function rowShopClosed(trade, s) {
     if (trade.key === "dmsmith") return s.dm_ok_smith === false;
+    if (trade.key === "dmbooks") return s.dm_ok_books === false;
     if (trade.key === "dm_market") return s.dm_ok_market === false;
-    return (trade.key === "dmstore" || trade.key === "dmdraper" || trade.key === "dmstill" || trade.key === "dmjeweler") && s.dm_ok_shop === false;
+    return (trade.key === "dmstore" || trade.key === "dmdraper" || trade.key === "dmstill" || trade.key === "dmjeweler" || trade.key === "dmpawn") && s.dm_ok_shop === false;
   }
 
   function render() {
@@ -634,7 +635,7 @@
       elPurse.textContent = "Purse: " + fmt(purse(s));
       elTabs.innerHTML = "";
       elControls.style.display = "none";
-      elBody.innerHTML = '<div class="trd-empty">' + (trade.key === "dm_market" ? "The stalls are packing up." : ((trade.key === "dmdraper" ? "Miriam" : (trade.key === "dmstill" ? "Sabra" : (trade.key === "dmjeweler" ? "Gilbert" : (trade.key === "dmsmith" ? "Gorm" : "Hilda")))) + ' is closing up.')) + '</div>';
+      elBody.innerHTML = '<div class="trd-empty">' + (trade.key === "dm_market" ? "The stalls are packing up." : ((trade.key === "dmdraper" ? "Miriam" : (trade.key === "dmstill" ? "Sabra" : (trade.key === "dmjeweler" ? "Gilbert" : (trade.key === "dmsmith" ? "Gorm" : (trade.key === "dmbooks" ? "Barnaby" : (trade.key === "dmpawn" ? "Niles" : "Hilda")))))) + ' is closing up.')) + '</div>';
       if (elReceipt) { elReceipt.textContent = view.receipt || ""; elReceipt.hidden = !view.receipt; }
       elFoot.innerHTML = '<button type="button" class="trd-confirm" data-act="close">Leave the shop</button>';
       return;
@@ -774,7 +775,7 @@
   }
 
   // The counter shops that settle in place too (the user, 2026-11-02: the tailor and the pawnshop first, then every other shop). Each needs its cart-pass label named in choicescript_stats.txt ctn_pass.
-  var QUIET_SHOPS = { dmstore: true, dmdraper: true, dmstill: true, dmjeweler: true, dmsmith: true, halda: true, ambrose: true, hollis: true, vael: true, tailor: true, inklamp: true, jeweler: true, pawn: true, works: true, tmstore: true, tomlin: true, lgstore: true, afstore: true, torvald: true, trapper: true, hideyard: true };
+  var QUIET_SHOPS = { dmstore: true, dmdraper: true, dmstill: true, dmjeweler: true, dmsmith: true, dmbooks: true, dmpawn: true, halda: true, ambrose: true, hollis: true, vael: true, tailor: true, inklamp: true, jeweler: true, pawn: true, works: true, tmstore: true, tomlin: true, lgstore: true, afstore: true, torvald: true, trapper: true, hideyard: true };
 
   // Settle the cart the panel has just written into the stats, in place: the page behind stays untouched, the result goes in the receipt strip, and the page is rebuilt once when the panel closes.
   function quietSettle() {

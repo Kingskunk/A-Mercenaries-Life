@@ -799,9 +799,11 @@
         if (truthy(s.met_miriam)) out.push("[[miriam_clough|Miriam Clough]] keeps Loomgate Drapery on Weaver's Row, opposite the lane marked by a mortar and pestle. She sells linen tunics, wool coats and travelling clothes.");
         if (truthy(s.met_sabra)) out.push("[[sabra_oakes|Sabra Oakes]] runs Sabra's Still-Room down the side lane opposite the drapery, under a painted mortar and pestle. She brews and sells tonics, bandages, potions and brewing gear.");
         if (truthy(s.dm_castle_hill_seen)) out.push("On Castle Hill the city's business is done at Dunmow Hall, across the square from the Gilded Scales Exchange. The sunburst above the Minster of the True Sun marks the way to the shrine of Saint Althea and the Radiant Cloister.");
+        if (truthy(s.met_barnaby)) out.push("[[barnaby_telford|Barnaby Telford]] runs Telford Books & Paper wedged against Dunmow Hall's east wall on Castle Hill, selling parchment, manuals, reading glasses and checked scrollwork from a locked glass cabinet.");
         if (truthy(s.dm_larkridge_seen)) out.push("The townhouses of Larkridge stand behind iron gates and high garden walls. The steps beyond the Plum & Boar lead down to the landing for Oatcroft.");
         if (truthy(s.met_gilbert)) out.push("[[gilbert_hargrave|Gilbert Hargrave]] runs Hargrave & Son, Goldsmiths on the upper street of Larkridge, beneath a hanging brass ring. He cuts signet rings, sets fine clasps and buys and sells gems and jewellery.");
         if (truthy(s.dm_kilnshore_seen)) out.push("The barges from Reedmere unload beside the pottery kilns in Kilnshore. Beyond the drying sheds, the lane follows the city wall to the Kiln Gate.");
+        if (truthy(s.met_niles)) out.push("[[niles_fisk|Niles Fisk]] runs Bent Penny Pawn near the Kilnshore barge slips, buying weapons, armour, silver and odd finds no questions asked and selling pledged tools, levy kit and lockpicks.");
         return out;
       },
       see: ["house_gault"]
@@ -892,6 +894,42 @@
         if (truthy(s.dm_smith_asked_scars)) out.push("He spent five years working as a striker in Stenmark's highland iron pits, where a snapped hoist chain left the ring of scars around his wrist.");
         if (truthy(s.dm_smith_asked_dunmow)) out.push("Eight years ago he rode through Iron Gap guarding a Gilded Scales bar-iron wagon and heaved a fallen stack off Dallin Breck's hand in Dunmow's yard. Dallin signed his city sponsorship paper and fronted his first coal credit.");
         if (truthy(s.dm_smith_asked_iron)) out.push("He works imported Stenmark steel brought down through Iron Gap. When border fighting near Carrowmark stalls the convoys, he rations clean stock, makes hardware for Hilda Griggs and buys solid salvage downhill.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "barnaby_telford", category: "people", title: "Barnaby Telford",
+      sub: "Bookseller of Telford Books & Paper",
+      role: "Bookseller & Stationer, Castle Hill (Dunmow)",
+      tags: ["Dunmow", "Castle Hill", "Shop"],
+      aliases: ["Barnaby", "Telford", "Telford Books & Paper", "Telford Books"],
+      link: ["Barnaby Telford"],
+      unlock: "met_barnaby",
+      body: function (s) {
+        var out = ["Barnaby runs Telford Books & Paper wedged beside Dunmow Hall on Castle Hill in [[dunmow|Dunmow]]. A slight, nimble halfling man in his early thirties, he has a sharp chin, bright hazel eyes and unruly dark red hair sticking up at the crown. He wears a worn brown wool jacket with leather elbow patches and keeps a flat ivory bookmark in his breast pocket."];
+        if (truthy(s.dm_books_asked_wing)) out.push("He spent his twenties copying land writs in Dunmow Hall's records basement before his bookbinder aunt died five years ago and left him the narrow shop next door.");
+        if (truthy(s.dm_books_asked_fenner)) out.push("Magistrate Cordelia Fenner still buys clean law digests from him while suspecting he coaches petitioners waiting on the Hall steps on how to keep their papers from getting thrown out.");
+        if (truthy(s.dm_books_asked_scrolls)) out.push("He trades checked spell scrolls supplied by House Gault seal checkers, Larkridge tutors and passing casters, and quietly buys salvaged books and old maps that wash uphill from Niles Fisk's pawnshop in Kilnshore.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "niles_fisk", category: "people", title: "Niles Fisk",
+      sub: "Pawnbroker of Bent Penny Pawn",
+      role: "Pawnbroker & Fence, Kilnshore (Dunmow)",
+      tags: ["Dunmow", "Kilnshore", "Shop"],
+      aliases: ["Niles", "Fisk", "Bent Penny Pawn", "Bent Penny"],
+      link: ["Niles Fisk"],
+      unlock: "met_niles",
+      body: function (s) {
+        var out = ["Niles runs Bent Penny Pawn near the barge slips in Kilnshore in [[dunmow|Dunmow]]. A short, slight half-elf man who looks to be in his early forties, he has thinning sandy blond hair combed straight back, restless green eyes and a pale cleft scar on his pointed chin. He wears a faded brown wool coat with patched cuffs and two plain brass rings on his left hand."];
+        if (truthy(s.dm_pawn_asked_valen)) out.push("He grew up in Port Valen's dock wards and fled upriver fifteen years ago after a wharf broker settled a ledger dispute with a boat hook across his chin.");
+        if (truthy(s.dm_pawn_asked_lenders)) out.push("He avoids lending at steep interest so he does not cross Jessamy Lorimer, and quietly passes early word of city watch sweeps down the lane toward the house by the cherry tree.");
+        if (truthy(s.dm_pawn_asked_buyers)) out.push("He routes salvaged iron uphill to the Vale Gate forge, sells damp ledgers and old maps to Barnaby Telford beside Dunmow Hall, and buys discreet heirloom silver sent down from Larkridge.");
         return out;
       },
       see: ["dunmow"]

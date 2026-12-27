@@ -34,8 +34,8 @@
   var INDOOR_PAIRS = wordSet(
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
     "broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
-    "generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed generic_goldsmith_shop " +
-    "generic_parlour generic_quiet_lodgings generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
+    "generic_bookshop generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed generic_goldsmith_shop " +
+    "generic_parlour generic_pawnshop generic_quiet_lodgings generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
     "generic_village_gathering_hall generic_village_inn generic_village_inn_room generic_warehouse_undercroft generic_workshop_smithy " +
     "janna_hearth_alcove kestrel_watchtower_room langston_hall langston_true_sun_temple_rotunda langston_watch_room marlcross_windmill " +
     "middle_ward_bakehouse middle_ward_bathhouse oatcroft_blue_heron oxworth_yoke_and_horn palmcote_pressing_house palmcote_verner_cottage " +
@@ -154,9 +154,11 @@
     "dunmow/vale_gate_smithy": "generic_workshop_smithy",
     "dunmow/loom_square_market": "town_market",
     "dunmow/castle_hill": "dunmow_castle_hill",
+    "dunmow/telford_books": "generic_bookshop",
     "dunmow/larkridge": "dunmow_larkridge",
     "dunmow/hargrave_goldsmiths": "generic_goldsmith_shop",
     "dunmow/kilnshore": "dunmow_kilnshore",
+    "dunmow/bent_penny_pawn": "generic_pawnshop",
     "dunmow/oatcroft/oatcroft": "oatcroft",
     "dunmow/reedmere/reedmere": "reedmere",
     "dunmow/reedmere/clay_landing": "reedmere_landing",
@@ -598,6 +600,8 @@
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_home_stable" ? (s.ow_pos === "fv" ? "pellam_farm" : "7_lantern_lane") : undefined; }, // stalling or collecting a mount at the player's own home
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bf" ? "longfold_fair_sun_pillar" : undefined; }, // Broadmead's Longfold Fair horse line
     function (s) { return s.sceneName === "dunmow/loom_square_market" ? "town_market" : undefined; }, // Loom Square Market stays outdoors in the market square while open
+    function (s) { return (s.sceneName === "dunmow/bent_penny_pawn" || s.shop_open === "pawn") ? "generic_pawnshop" : undefined; }, // pawnshop interiors keep their own picture while the trade panel is open (Bent Penny Pawn in Dunmow and The Open Hand in Port Valen)
+    function (s) { return (s.sceneName === "dunmow/telford_books" || s.shop_open === "inklamp") ? "generic_bookshop" : undefined; }, // bookshop interiors keep their own picture while the trade panel is open (Telford Books & Paper in Dunmow and The Ink & Lamp in Port Valen)
     function (s) { return (s.sceneName === "dunmow/hargrave_goldsmiths" || s.shop_open === "jeweler") ? "generic_goldsmith_shop" : undefined; }, // goldsmith and jeweler interiors keep their own picture while the trade panel is open (Hargrave & Son in Dunmow and The Bright Setting in Port Valen)
     function (s) { return (s.sceneName === "Langston/tomlin_shop" || s.sceneName === "dunmow/sabras_still_room") ? "tomlin_herbalist_workroom" : undefined; }, // herbalist workrooms keep their own picture while the trade panel is open (so the generic open-counter picture below must not take over)
     function (s) { return counterShop(s) && s.shop_open !== "trapper" && s.shop_open !== "halda" ? "generic_trade_shop_open" : undefined; }, // unobstructed shop counters; Halda has a scoped forge rule above and the forest trapper stays outdoors

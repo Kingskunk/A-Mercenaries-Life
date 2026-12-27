@@ -195,7 +195,9 @@
     barolo_red_stave: "tavern",           // the hall: a quiet tavern by day that fills as the day ends
     tomlin_cottage: "city",
     tomlin_herbalist_workroom: "shop",
+    generic_bookshop: "shop",
     generic_goldsmith_shop: "shop",
+    generic_pawnshop: "shop",
     city_wagon_yard: "city",
     timber_wagon_lot: "village",
     river_carters_lot: "village",
@@ -571,6 +573,7 @@
   // Only staffed counters. The same shop backdrop also covers offices, yards and quest rooms.
   var counters = {
     goods: { room: 0.68, street: 0.52, accentPrefix: "shop_", accents: ["parcel", "drawer"] },
+    books: { room: 0.68, street: 0.42, accentPrefix: "office_", accents: ["quill", "ledger", "papers"] },
     herbs: { room: 0.8, street: 0.39, accentPrefix: "shop_", accents: ["glass_vials", "mortar"] },
     cloth: { room: 0.56, street: 0.46, accentPrefix: "shop_", accents: ["cloth", "shears"] },
     forge: { accentPrefix: "shop_", accents: ["bellows", "quench"] }
@@ -580,7 +583,8 @@
     if (kind !== "shop") return null;
     if (id === "tomlin" || id === "ambrose" || id === "dmstill") return counters.herbs;
     if (id === "afdraper" || id === "dmdraper" || id === "htclothier" || id === "tailor") return counters.cloth;
-    if (["lgstore", "afstore", "htstore", "tmstore", "adc_levy", "hollis", "pawn", "inklamp", "jeweler", "dmjeweler"].indexOf(id) >= 0) return counters.goods;
+    if (id === "inklamp" || id === "dmbooks") return counters.books;
+    if (["lgstore", "afstore", "htstore", "tmstore", "adc_levy", "hollis", "pawn", "dmpawn", "jeweler", "dmjeweler"].indexOf(id) >= 0) return counters.goods;
     return null;
   }
   // Match the actual room, never all civic interiors (chapels share their base).
@@ -1025,7 +1029,7 @@
           streetSounds(counter.street);
         }
         else if (!forced && p.kind === "shop" && !room &&
-                 /^(generic_trade_shop(_open)?|generic_clothing_store|generic_goldsmith_shop|tomlin_herbalist_workroom|patrician_gilt_needle)$/.test(names[0])) {
+                 /^(generic_trade_shop(_open)?|generic_clothing_store|generic_goldsmith_shop|generic_bookshop|generic_pawnshop|tomlin_herbalist_workroom|patrician_gilt_needle)$/.test(names[0])) {
           put(sp.all, placeLevel);
           streetSounds(0.4);
         }

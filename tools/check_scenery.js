@@ -166,6 +166,24 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
   if (pick(w.Scenery.placeNames({ sceneName: "dunmow/loom_square_market", current_district: "loomgate", shop_open: "dm_market" })) !== "town_market") {
     errors.push("Loom Square Market must show the town market backdrop while open");
   }
+  for (const shop_open of ["dmbooks", ""]) {
+    const state = { sceneName: "dunmow/telford_books", current_district: "castle_hill", shop_open };
+    if (pick(w.Scenery.placeNames(state)) !== "generic_bookshop") {
+      errors.push("Telford Books & Paper must keep its bookshop interior during trade and conversation");
+    }
+  }
+  if (pick(w.Scenery.placeNames({ sceneName: "port_valen/port_valen_upper_wharves", current_district: "upper_wharves", shop_open: "inklamp" })) !== "generic_bookshop") {
+    errors.push("The Ink & Lamp must show the bookshop interior while open");
+  }
+  for (const shop_open of ["dmpawn", ""]) {
+    const state = { sceneName: "dunmow/bent_penny_pawn", current_district: "kilnshore", shop_open };
+    if (pick(w.Scenery.placeNames(state)) !== "generic_pawnshop") {
+      errors.push("Bent Penny Pawn must keep its pawnshop interior during trade and conversation");
+    }
+  }
+  if (pick(w.Scenery.placeNames({ sceneName: "port_valen/port_valen_dredge_end", current_district: "dredge_end", shop_open: "pawn" })) !== "generic_pawnshop") {
+    errors.push("The Open Hand must show the pawnshop interior while open");
+  }
   // Dusk reaches the night layer before the businesses close at 21:00.
   const rowArt = ["dunmow_weavers_row", "dunmow_weavers_row_closed"].map(scenery_subplace =>
     pick(w.Scenery.placeNames({ sceneName: "dunmow/loomgate", current_district: "loomgate", scenery_subplace })));
@@ -177,9 +195,14 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
   // 3. Every overworld map tile (and campable tile) must resolve to a picture.
   const nodes = (w.Overworld && w.Overworld.nodes) || {};
   const SETTLED = new Set(["city", "town", "village", "fort"]);
-  let tileCount = 0;
+  // A hiddenUntil tile is off the player's map, so it needs no picture while nothing sets its flag. The first scene that sets the flag brings the tile back under this check.
+  const sceneText = walkScenes(path.join(gameDir, "scenes"), "").map((sn) => fs.readFileSync(path.join(gameDir, "scenes", sn + ".txt"), "utf8")).join("\n").replace(/^\s*\*comment .*$/gm, "");
+  const opened = {};
+  const canOpen = (flag) => flag in opened ? opened[flag] : (opened[flag] = new RegExp("\\*set\\s+" + flag + "\\b|\\b" + flag + "[\"']?\\]?\\s*=(?!=)").test(sceneText));
+  let tileCount = 0, hiddenCount = 0;
   for (const id of Object.keys(nodes)) {
-    const t = nodes[id];
+    const t = nodes[id], flag = w.Overworld.hiddenFlag(id);
+    if (flag && !canOpen(flag)) { hiddenCount++; continue; }
     tileCount++;
     const label = `${t.name} (${id}, ${t.kind})`;
     const map = pick(w.Scenery.placeNames({ sceneName: "overworld/overworld", ow_on: true, ow_pos: id, clock_hour: 12 }));
@@ -264,7 +287,7 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
       "\nFix web/mygame/scenery.js, scenery-data.js, or the scene's scenery_* flag before compiling."
     );
   }
-  return `Scenery OK for ${checkedScenes} playable scenes, ${tileCount} overworld tiles, and ${Object.keys(ART).length} backdrops (${checkedFiles} webp files checked)`;
+  return `Scenery OK for ${checkedScenes} playable scenes, ${tileCount} overworld tiles${hiddenCount ? ` (${hiddenCount} more still hidden from the player, not checked)` : ""}, and ${Object.keys(ART).length} backdrops (${checkedFiles} webp files checked)`;
 }
 
 module.exports = checkScenery;
