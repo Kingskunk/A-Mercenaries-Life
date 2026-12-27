@@ -1,0 +1,46 @@
+{
+  "scene": "dunmow/minster_and_cloister",
+  "label": "dm_minster_enter",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Storm",
+  "time": "Night",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "current_district": "castle_hill",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "met_esther": true,
+    "dm_minster_seen": true
+  },
+  "steps": [
+    { "pick": "Saint Althea's side shrine" },
+    { "pick": "Return to the Minster nave" },
+    { "pick": "covered north passage to the Radiant Cloister" },
+    { "pick": "Return along the covered passage" }
+  ],
+  "watch": [
+    "weather",
+    "street_life",
+    "dm_althea_seen",
+    "dm_cloister_seen",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "dm_althea_seen": true,
+      "dm_cloister_seen": false,
+      "scenery_subplace": ""
+    },
+    "text": [
+      "Canon Esther has retired to her quarters",
+      "SAINT ALTHEA'S SHRINE",
+      "wicket stays bolted shut against the weather"
+    ]
+  }
+}

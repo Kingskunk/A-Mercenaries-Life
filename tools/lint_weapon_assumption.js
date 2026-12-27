@@ -226,8 +226,6 @@ const EQUIPMENT_RULES = [
 
 // Whitelist / Backstory Directives: Known backstory or narrative lines that intentionally mention past items
 const GLOBAL_WHITELIST = [
-  // Disgraced Scion origin backstory prologue (pawned ring before campaign start)
-  /pawned your signet ring at a frontier outpost/i,
   // Disgraced Scion intake selection description
   /You button a close-fitted vest under your coat/i,
   // Lyra streetwise advice dialogue in Alderford

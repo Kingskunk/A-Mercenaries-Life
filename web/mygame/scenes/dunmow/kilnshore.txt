@@ -4,8 +4,17 @@
 *return
 
 *label dm_ks_return
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
 *gosub dm_ks_header
 You step back onto the gravel track beside the barred window of Bent Penny Pawn.
+*goto dm_ks_menu
+
+*label dm_ks_return_cherry
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*gosub dm_ks_header
+You walk back out of the wall lane beneath the cherry tree onto Kilnshore's gravel track.
 *goto dm_ks_menu
 
 *label kilnshore
@@ -53,21 +62,34 @@ You step back onto the gravel track beside the barred window of Bent Penny Pawn.
 
 *comment Street
 *if (street_life = "empty")
-  The slips are deserted. Mooring ropes creak in their rings as the barges rise and fall.
+  The slips lie deserted, mooring ropes creaking in their rings as the barges rise and fall.
 *elseif (time_period = "Pre-Dawn")
-  A fisherman sorts hooks by the light of the landing lamp. He holds one up close to his eye, then drops it into a cup at his feet.
+  Fishermen sort hooks and lines under the landing lamp before pushing skiffs out onto the dark shallows.
 *elseif (time_period = "Night")
-  Two watchmen pick their way between the sheds. A kiln tender puts down his shovel long enough to exchange a few words with them.
+  Watchmen pick their way between the sheds while fire tenders shovel fresh charcoal into the kiln mouths.
 *elseif (day_of_week = "Hallowday")
-  Only the fire tenders are at work in the yards. On the bank a family takes turns skimming broken bits of tile across the water.
+  Only the fire tenders tend the kilns while townsfolk stroll the gravel bank near the quiet jetties.
 *elseif (street_life = "thin")
-  A barge hand ducks under the shed roof. He rubs his palms over the warm brick of the nearest kiln.
+  Barge hands duck under the shed eaves, warming their palms by the hot brickwork.
 *elseif (time_period = "Morning")
-  A boatman hands up a string of perch. The woman on the jetty counts them twice before she unties her purse.
+  Boatmen pass strings of fresh perch up onto the jetty while buyers weigh fish along the planks.
 *elseif (time_period = "Midday")
-  Men with clay up to their elbows pass heavy grey lumps from a barge to a waiting cart. A boy on the bank cuts a tally in a stick.
+  Yard workers with clay up to their elbows haul heavy grey lumps from the barges to waiting carts.
 *else
-  A potter taps each jug with a wooden peg before he packs it in straw. One gives a dull clunk and he sets it aside.
+  Potters pack fired jugs into straw crates outside the drying sheds while charcoal smoke drifts low over the reeds.
+*if ((not(street_life = "empty")) and ((not(time_period = "Night")) and ((not(time_period = "Pre-Dawn")) and (not(day_of_week = "Hallowday")))))
+  *if (day_of_week = "Ironday")
+    Bricklayers inspect cooled ovens along the wall and stack fresh timber near the fire holes.
+  *elseif (day_of_week = "Tideday")
+    Wide lake barges queue off the jetty to discharge reed bundles and wet Reedmere clay.
+  *elseif (day_of_week = "Marketday")
+    Peddlers haul wicker creels of smoked perch and cheap earthenware uphill toward Loom Square.
+  *elseif (day_of_week = "Hearthday")
+    Washlines hang heavy between the tenements, snapping in the lake breeze above the gravel.
+  *elseif (day_of_week = "Forgeday")
+    Charcoal wagons rumble in through the Kiln Gate and tip black loads outside the firing sheds.
+  *elseif (day_of_week = "Greyday")
+    Bargemen coil tarred hemp along the bollards and scrub red clay off the landing planks before the rest day.
 
 *label dm_ks_menu
 *temp dm_ks_closed ""
@@ -86,9 +108,13 @@ You step back onto the gravel track beside the barred window of Bent Penny Pawn.
     # [b]Bent Penny Pawn[/b]${dm_ks_closed}.
       The door is fastened from within. The kettle in the window has a neat patch of copper over a split in its side.
       *goto dm_ks_menu
-  # [b]The house by the cherry tree[/b] in the lane along the wall.
-    Two red glass lanterns hang above the unmarked front door. Inside the fence a narrow path skirts the woodpile and disappears round the side of the house.
-    *goto dm_ks_menu
+  *if ((time_period = "Dusk") or ((time_period = "Night") or (time_period = "Pre-Dawn")))
+    # [b]Cherry Tree House[/b]: @{(met_maude) Maude Harker's parlor house|the house with the red lanterns} in the lane along the wall.
+      *goto_scene dunmow/cherry_tree_house dm_ct_enter
+  *else
+    # [b]Cherry Tree House[/b] (shut until dusk).
+      Two unlit red glass lanterns hang above the unmarked front door, and the plank shutters are bolted fast. Inside the fence a narrow path skirts the woodpile toward a plain unpainted side gate.
+      *goto dm_ks_menu
   # [Travel: Head to another district]
     *goto_scene dunmow/loomgate dm_travel
   # Leave Dunmow through the Kiln Gate.

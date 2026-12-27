@@ -1,14 +1,18 @@
 *comment ====================================================================================
-*comment GREY RIVER TRANSPORT: shared travel between the working river berths at Alderford and
-*comment Port Valen. The company established the scale of this traffic during the prologue:
-*comment forty-foot freight barges carry people, horses, wagons and military stores together.
-*comment Passage therefore keeps an owned horse with the player and never touches stable state.
+*comment WATER TRANSPORT: shared passage routes across major waterways.
 *comment
-*comment The prologue advances eight hours downriver, which remains the ordinary southbound
-*comment duration here. The return passage takes twelve hours against the Grey, using tow teams
-*comment and poles through the gorge. Passage costs five copper on foot, one silver with a horse,
-*comment or two silver with a wagon and its team. has_wagon is reserved for the future wagon system.
-*comment The waterfront scenes own availability; this scene owns payment, elapsed time, journey
+*comment 1. GREY RIVER TRANSPORT (Alderford <-> Port Valen): forty-foot freight barges carry
+*comment    people, horses, wagons and military stores together. Passage keeps an owned horse
+*comment    with the player and never touches stable state. 8h downriver, 12h upriver;
+*comment    5c on foot, 1s with a horse, 2s with a wagon.
+*comment
+*comment 2. AZURE LAKE FERRY (Dunmow Larkridge <-> Oatcroft Lakefront): a broad wooden lake
+*comment    ferry running between the public side of Larkridge's gated landing and Oatcroft's
+*comment    plank landing. Loads riding stock or wagons off the low gravel slip below the
+*comment    bluff, keeping an owned horse with the player without touching stable state.
+*comment    2h each way (no river current); 3c on foot, 6c with a horse, 1s with a wagon.
+*comment
+*comment Waterfront scenes own availability; this scene owns payment, elapsed time, journey
 *comment prose, death from neglect, and arrival state.
 *comment ====================================================================================
 
@@ -35,12 +39,12 @@
 [b]◈ RIVER TRANSPORT: DOWNRIVER[/b]
 *line_break
 
-The purser marks your passage, and you cross the loading plank onto a broad forty-foot freight barge. A wagon has been chocked between stacks of bound timber, with passengers and their baggage settled beneath an oiled-canvas awning amid the working cargo.
+The purser marks your passage, and you cross the loading plank onto a broad forty-foot river barge. A wagon has been chocked between stacks of bound lumber, with passengers and their baggage settled beneath an oiled-canvas awning amid the working bales.
 
 *if (has_wagon)
-  Your wagon is rolled aboard over the reinforced freight ramp, its wheels chocked and its team secured among the draft animals near the middle of the deck.
+  Your wagon is rolled aboard over the reinforced loading ramp, its wheels chocked and its harness team secured beside the working animals near the middle of the deck.
 *elseif (has_horse)
-  ${horse_name} follows you up the broad livestock ramp and is tied among the draft animals near the middle of the deck, where the hull moves least. The transport hands treat ${horse_obj} as ordinary freight with opinions.
+  ${horse_name} follows you up the broad livestock chute and is tied among the draft animals near the middle of the planking, where the hull moves least. The transport hands treat ${horse_obj} as ordinary freight with opinions.
 *else
   Behind you, handlers lead draft animals aboard by the broad livestock ramp while the last wheels are chained against the deck chocks.
 
@@ -135,3 +139,146 @@ Twelve hours after leaving the city, the towline slackens and the barge comes ag
 *set climate_shift 0
 *set death_location_name "Alderford"
 *goto_scene alderford/alderford af_menu
+
+*comment ── AZURE LAKE FERRY: DUNMOW (LARKRIDGE) TO OATCROFT ──
+*label dunmow_to_oatcroft
+*temp rt_fare 3
+*temp rt_fare_text "3 Copper Bits"
+*if (has_wagon)
+  *set rt_fare 10
+  *set rt_fare_text "1 Silver Mark"
+*elseif (has_horse)
+  *set rt_fare 6
+  *set rt_fare_text "6 Copper Bits"
+*temp rt_purse (((gold * 100) + (silver * 10)) + copper)
+*if (rt_purse < rt_fare)
+  The ferryman counts your coins in his palm and returns them to your hand. "${rt_fare_text} for Oatcroft. I do not pull an oar for less."
+  *goto_scene dunmow/larkridge dm_lr_menu
+
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - rt_fare)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+
+[b]◈ LAKE FERRY: TO OATCROFT[/b]
+*line_break
+You follow the switchback stair down past the balustrade to the public side of the gated landing, pay the ferryman at the head of the pier, and step onto a wide, beamy wooden packet rigged with a short mast and heavy sweeps.
+
+*if (has_wagon)
+  Your cart and horses come down the lower gravel slip by the bluff and ease over sturdy gangboards to the center planking, where the boatmen wedge the rims and knot every harness line tight before casting off.
+*elseif (has_horse)
+  ${horse_name} comes down the lower gravel slip by the bluff and crosses the wide gangboard without fuss. The oarsmen tether ${horse_obj} along the midship rail, where the flat vessel rides steady over the chop.
+*else
+  You claim a tarred bench forward of the mast by a stack of salt crates and tied travel bundles.
+
+*if ((current_season = "Spring") or (current_season = "Summer"))
+  The benches fill quickly with villa servants in fresh aprons, painted trunks, and market hampers bound for the noble shore.
+*elseif (current_season = "Autumn")
+  A handful of caretakers and estate messengers share the thwarts, tucked into wool cloaks by bundled carpets and wooden crates.
+*else
+  Only two bundled passengers and a pair of flour sacks share the cold boards, while thin spray crusts white along the gunwale.
+
+The oarsmen shove clear of the oak pilings, hoist the stubby brown sail to catch the breeze off Larkridge, and settle into a steady stroke. Dunmow's pale walls and castle towers shrink astern as the pale villas of Oatcroft rise ahead along the opposite shore.
+
+*set ow_pos "dm"
+*set ow_on true
+*set climate_shift 0
+*set hours_to_pass 2
+*set minutes_to_pass 0
+*set time_advance_call_id "lake_ferry_dm_oc"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set ow_on false
+  *set death_location_name "Azure Lake"
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+
+Two hours after pushing off, the packet drops its sail and glides in alongside Oatcroft's public planked landing at the end of the villa row. A deckhand loops a hawser around a mooring post and lowers the gangway by the fishing skiffs.
+
+[b][Lake Ferry: ${rt_fare_text} | 2 hours | Arrived at Oatcroft][/b]
+
+*set ow_pos "oc"
+*set ow_on false
+*set current_district "oatcroft"
+*set scenery_subplace ""
+*set climate_shift 0
+*set death_location_name "Oatcroft"
+*set oc_seen true
+*set oc_lakefront_seen true
+*gosub_scene calendar update_hub_condition
+*goto_scene dunmow/oatcroft/lakefront oc_lf_menu
+
+*comment ── AZURE LAKE FERRY: OATCROFT TO DUNMOW (LARKRIDGE) ──
+*label oatcroft_to_dunmow
+*temp rt_fare 3
+*temp rt_fare_text "3 Copper Bits"
+*if (has_wagon)
+  *set rt_fare 10
+  *set rt_fare_text "1 Silver Mark"
+*elseif (has_horse)
+  *set rt_fare 6
+  *set rt_fare_text "6 Copper Bits"
+*temp rt_purse (((gold * 100) + (silver * 10)) + copper)
+*if (rt_purse < rt_fare)
+  The ferryman counts your coins on the rail and slides them over. "${rt_fare_text} for Dunmow. Return when you have the fare."
+  *goto_scene dunmow/oatcroft/lakefront oc_lf_menu
+
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - rt_fare)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+
+[b]◈ LAKE FERRY: TO DUNMOW[/b]
+*line_break
+At the village landing by the fishing skiffs, you pay the boatman and step onto the sturdy wooden packet bound northeast over Azure Lake for Larkridge.
+
+*if (has_wagon)
+  Your cart and horses ease over the reinforced gangboards onto the center planking, axles wedged against wooden blocks while the oarsmen lash the ropes down tight.
+*elseif (has_horse)
+  ${horse_name} steps carefully up the wide boarding timber and settles along the midship rail, where the flat craft takes the chop evenly.
+*else
+  You find room on a damp bench between baskets of fresh perch, grain sacks, and passengers watching the far wall rise over the water.
+
+*if ((current_season = "Spring") or (current_season = "Summer"))
+  Villa stewards, courier boys, and laundry bundles crowd the thwarts alongside market hampers headed for the city.
+*elseif (current_season = "Autumn")
+  Half the passengers carry bundled rugs and iron keys toward town as the summer households draw their shutters for the year.
+*else
+  A mail runner and a fisherman with two covered creels huddle in the stern under heavy wool while the cold breeze whistles through the rigging.
+
+Oatcroft's thatched roofs and grand villa columns recede under the sweep of the oars. Over the open grey water, Dunmow's high pale wall, steep roofs, and the balustrade of Larkridge grow steadily taller against the eastern shore.
+
+*set ow_pos "oc"
+*set ow_on true
+*set climate_shift 0
+*set hours_to_pass 2
+*set minutes_to_pass 0
+*set time_advance_call_id "lake_ferry_oc_dm"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set ow_on false
+  *set death_location_name "Azure Lake"
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+
+Two hours out from Oatcroft, the craft bumps gently against the timbers of Dunmow's public ferry pier below Larkridge. You disembark on the public side of the landing gate and climb the switchback stair to the upper street.
+
+[b][Lake Ferry: ${rt_fare_text} | 2 hours | Arrived at Dunmow (Larkridge)][/b]
+
+*set ow_pos "dm"
+*set ow_on false
+*set current_district "larkridge"
+*set scenery_subplace ""
+*set climate_shift 0
+*set death_location_name "Dunmow"
+*set dm_larkridge_seen true
+*gosub_scene calendar update_hub_condition
+*goto_scene dunmow/larkridge dm_lr_menu

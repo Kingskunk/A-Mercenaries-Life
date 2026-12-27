@@ -1,0 +1,492 @@
+*comment Minster of the True Sun & Radiant Cloister, Castle Hill (Dunmow).
+*comment Two connected wings linked by the covered north walk:
+*comment 1) Minster of the True Sun (always open 24/7, severe-weather shelter):
+*comment    - Main nave (civic_cathedral_nave): Canon Esther Bramley on duty Morning through Dusk;
+*comment      daily Cure Wounds healing rite (5c, waived if broke), 3 one-time topics, pews.
+*comment    - Saint Althea's Side Shrine (civic_saint_althea_chapel): always open; offerings dish,
+*comment      codex_saint_althea unlock, shared daily Sanctuary Vigil (af_chapel_vigil_day).
+*comment 2) Radiant Cloister (Order of Radiant Light Chapterhouse, langston_true_sun_temple_library):
+*comment    - Closed monastic house; lay porter answers the brass bell Morning through Afternoon
+*comment      (shut Dusk-Pre-Dawn, Hallowday, and severe weather) and admits callers to the outer parlor.
+*comment    - Prior Theron Selwyn: 3 one-time topics (including dynamic Wolves of Langston / Solaine callback).
+
+*label dm_minster_enter
+*label dm_minster_nave
+*set current_district "castle_hill"
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*temp mn_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set mn_night true
+*temp mn_first (not(dm_minster_seen))
+*set dm_minster_seen true
+
+[b]◈ MINSTER OF THE TRUE SUN[/b]
+*line_break
+*if (mn_first)
+  Broad limestone steps rise from Castle Hill to heavy oak portals banded in black metal beneath a carved sunburst. Inside, twin arcades of pale pillars support a vaulted timber ceiling high above long rows of seasoned oak pews. At the eastern end, a gilded solar disc hangs above the high altar between the blue banners of House Gault and plain white hangings. A recessed archway off the north aisle opens into Saint Althea's side shrine, and a small side door past the north wing leads out toward the covered passage to the Radiant Cloister. The nave smells of beeswax, dry cedar, and cool limestone.
+*else
+  Twin rows of pale pillars carry the vaulted timber roof down to the eastern altar and its gilded sunburst, with Saint Althea's side shrine recessed off the north aisle and the scent of beeswax and dry cedar hanging in the cool air.
+
+*if (weather = "Blizzard")
+  Gales roar around the bell tower overhead, and wall sconces on every pillar burn bright against the driven white gloom.
+*elseif (weather = "Storm")
+  Thunder rolls over the slate vaulting while rain hammers the tall eastern glass, leaving the sanctuary lamps flaring in steady rows.
+*elseif (weather = "Rain")
+  Steady rain courses down the tall arched windows, turning the daylight over the pews to a soft silver wash.
+*elseif (weather = "Fog")
+  Thick mist from Azure Lake presses flat against the tall glass until the nave relies on its brass candelabra.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold winter brightness filters through the high upper windows, catching pale meltwater inside the main threshold.
+*elseif (mn_night)
+  The great oak doors stand barred from within, leaving only the small side wicket unlatched beneath a hooded oil lamp. A single sanctuary wick burns above the high altar while the vaulting vanishes into shadow.
+*elseif (time_period = "Dusk")
+  Low amber sun slants through the tall western glass, catching the gilded sunburst and laying long shadows over the pews.
+*elseif (weather = "Clear")
+  Clean daylight falls in bright panels from the upper windows over the flagstones and polished oak.
+*else
+  Even overcast light fills the upper bays without brightening the far corners beneath the gallery.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Muddy tracks from soaked boots run down the center aisle from the entrance mat toward the front rows.
+  *elseif (ground_state = "wet")
+    Damp marks from earlier rain cling to the worn flagstones inside the porch.
+
+*if (mn_night)
+  A handful of townsfolk sleep wrapped in travel coats near the rear wall while acolytes trim oil wicks by the altar steps.
+*elseif (street_life = "empty")
+  Stranded callers crowd the back seating out of the worst weather, shaking wet cloaks over the porch drains while vergers pass dry blankets down the aisle.
+*elseif (day_of_week = "Hallowday")
+  Families pack the oak pews from the choir screen to the porch as chants rise toward the timber roof and bells answer from the tower.
+*elseif (time_period = "Morning")
+  Early worshippers kneel in the forward rows while robed servers lay clean altar cloths and fresh tallow tapers beside the lectern.
+*elseif (time_period = "Midday")
+  Townsfolk slip in from the square for brief prayers while sweepers clear ash and wax droppings through the side aisles.
+*elseif (time_period = "Afternoon")
+  The aisles lie hushed between services, with solitary worshippers seated near the pillars and acolytes carrying folded robes through the side room arch.
+*else
+  Evening bells roll over the hill as townsfolk file into the pews for vespers and candles kindle by the choir screen.
+
+*if (not(mn_night))
+  *if (not(met_esther))
+    *set met_esther true
+    Beside a plain oak desk near the altar steps stands a sturdy, square-jawed human woman in her early fifties with rich dark skin, calm brown eyes, and greying black hair braided tight beneath a crisp white and gold linen veil. She wears a heavy white wool robe belted with a braided gold cord, a small worn brass sunburst at her throat, and her sleeves pinned cleanly above her wrists. She finishes folding a stack of bleached bandages, sets them by a copper offering bowl, and looks over at you.
+
+    "Welcome under the Sun-Father's roof," she says in a clear, steady voice. "Canon Esther Bramley. If you need a bench for an hour, take one. If you need mending, put five coppers in the dish if you have them, and sit on the bench if you don't. Bleeding on the flagstones helps neither of us."
+  *elseif (day_of_week = "Hallowday")
+    Between services, Canon Esther Bramley pauses near the front stand with her sleeves pinned back, checking fresh linen rolls and speaking with parishioners in low, brisk tones.
+  *elseif (time_period = "Morning")
+    Canon Esther Bramley checks the copper bowl and fresh linen stacks at her work board, her braided gold belt swaying as she straightens the morning service book.
+  *elseif (time_period = "Dusk")
+    Canon Esther Bramley stands beside the sanctuary steps in the warm candle glow, folding spare cloths before the evening hymn begins.
+  *else
+    Canon Esther Bramley works at the oak counter below the choir screen, sorting tied herb packets and bandages with practiced efficiency.
+*else
+  The desk below the altar steps stands cleared for the night, its copper offering bowl locked away until morning. Canon Esther has retired to her quarters behind the side room.
+
+*label dm_minster_menu
+*set scenery_subplace ""
+*set mn_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set mn_night true
+*temp mn_cl_closed ""
+*if (street_life = "empty")
+  *set mn_cl_closed " (wicket barred in the weather)"
+*elseif (day_of_week = "Hallowday")
+  *set mn_cl_closed " (closed for the rest day)"
+*elseif (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
+  *set mn_cl_closed " (closed until morning)"
+*set wait_ok_page page_id
+*choice
+  *if ((not(mn_night)) and ((hp_current < hp_max) and (not(dm_minster_heal_day = campaign_day))))
+    # [Cure Wounds] Ask Canon Esther for the daily healing rite. [5 Copper Bits]@{show_stat_hints  [Heals 1d8 + 3 HP]|}
+      *goto dm_minster_heal
+  *if ((not(mn_night)) and ((hp_current < hp_max) and (dm_minster_heal_day = campaign_day)))
+    # Ask Canon Esther whether she can spare another healing rite today.
+      You lower your voice beside the oak desk. "Could you spare another rite today?"
+
+      Esther shakes her head once without wasting words. "I've already spent what I can safely draw today. Come back tomorrow, or walk down to Sabra Oakes on Weaver's Row if a bandage won't wait."
+      *goto dm_minster_menu
+  *if ((not(mn_night)) and (((not(dm_mn_asked_war)) or (not(dm_mn_asked_kilnshore))) or (not(dm_mn_asked_cloister))))
+    # Speak with Canon Esther Bramley.
+      *goto dm_esther_talk
+  # Step into Saint Althea's side shrine off the north aisle.
+    *goto dm_althea_shrine
+  # Sit in the pews for a while. [~10 min]
+    *goto dm_minster_sit
+  # Follow the covered north passage to the Radiant Cloister${mn_cl_closed}.
+    *goto dm_cloister_enter
+  # Step back out onto Castle Hill.
+    *goto_scene dunmow/castle_hill dm_ch_return_minster
+
+*label dm_mc_pass_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*gosub_scene calendar update_hub_condition
+*return
+
+*label dm_minster_heal
+*temp mn_heal_cost 5
+*if ((((gold * 100) + (silver * 10)) + copper) < mn_heal_cost)
+  You reach for your purse and come up short of five coppers.
+
+  Esther catches the motion and waves your hand down. "Save what you have for a loaf. Sit on the front bench and let me see the worst of it."
+  *goto dm_minster_heal_rite
+
+You drop five coppers into the offering bowl beside her linen stack. Esther nods once toward the basin and bandages. "Goes straight to lamp oil, bleached cloth, and broth barley. Sit on the front bench."
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - mn_heal_cost)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*goto dm_minster_heal_rite
+
+*label dm_minster_heal_rite
+*set hours_to_pass 0
+*set minutes_to_pass 15
+*set time_advance_call_id "dm_minster_heal_1"
+*gosub dm_mc_pass_time
+
+You sit on the front oak bench. Esther lays a folded square of clean Dunmow linen over the worst of your hurt and presses her palm flat against it, the brass sunburst at her throat catching the candlelight.
+
+"Sun that binds what steel parts," she says in an even, practical cadence, and speaks the noon invocation of the Minster.
+
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *temp mn_cure_roll 0
+  *rand mn_cure_roll 1 8
+  *set locked_heal_roll (mn_cure_roll + 3)
+  *set hp_current + locked_heal_roll
+  *if (hp_current > hp_max)
+    *set hp_current hp_max
+  *set dm_minster_heal_day campaign_day
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+
+Warmth spreads cleanly beneath the cloth. The sharp edge of the pain loosens and ebbs, leaving only a faint pale seam where the skin had split when she lifts the linen away.
+
+Esther draws a slow breath, rinses her fingers in the basin, and reaches for a towel. "Drink water before you climb down the hill. Grace closes a cut; it does not replace blood."
+
+[b][Minster Rite: Cure Wounds | Healed: +${locked_heal_roll} HP | Current HP: ${hp_current}/${hp_max}][/b]
+*page_break Return to the nave…
+*goto dm_minster_nave
+
+*label dm_minster_sit
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "dm_minster_sit_1"
+*gosub dm_mc_pass_time
+You take a seat midway down the oak pews and let the cool air of the Minster settle around you.
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The single sanctuary wick holds steady over the eastern steps while sleepers breathe in the back rows and the roof timbers tick through the quiet night.
+*elseif (weather_severity >= 3)
+  Wind and weather drum hard against the outer roof, muted by the thick masonry walls into a distant rumble beneath the vaulting.
+*elseif (day_of_week = "Hallowday")
+  Low voices answer the cantor from the choir screen, rising cleanly into the timbered roof and fading among the pillars.
+*elseif (time_period = "Dusk")
+  Candles kindle down the choir screen one by one as the western glass cools from gold to grey.
+*else
+  Footsteps pass through the outer aisles and fade, leaving only beeswax, dry cedar, and the wide hush beneath the pillars.
+
+After ten minutes you rise and step back into the aisle.
+*goto dm_minster_nave
+
+*label dm_esther_talk
+Esther sets her cloth stack square on the oak desk and gives you her full attention, resting her palms on the timber edge.
+
+*label dm_esther_talk_menu
+*choice
+  *if (not(dm_mn_asked_war))
+    # "Sleeves pinned up, copper bowl on the desk. You don't look like most city canons."
+      *set dm_mn_asked_war true
+      "Gold cord at the waist, sleeves pinned back like a field surgeon," you say, eyeing the stack of linen beside her elbow. "You don't run this place like most city canons."
+
+      Esther glances down at her pinned cuffs and gives a brief, wry grin. "Never had the patience for preaching to lords. After the Grey Rising broke over the Vale, I spent fifteen years in field infirmaries and winter barns sewing up Gault riders and displaced Reedmere families who came inside the walls with nothing left."
+
+      "Rough work for a capital promotion," you remark. "Usually those go to whoever wrote the longest sermon."
+
+      "When the old Canon died fourteen years ago, Countess Avelina wanted someone who knew what winter actually costs four thousand people, not another scholar writing tracts on gold leaf," Esther replies. "I took the veil on one condition: my sleeves stay rolled and the healing bowl stays at five coppers, waived when a purse is bare."
+      *goto dm_esther_talk_menu
+  *if (not(dm_mn_asked_kilnshore))
+    # "Larkridge parlors love a gilded candlestick. How do you actually get help down to Kilnshore?"
+      *set dm_mn_asked_kilnshore true
+      "Rich donors love putting their family name on a candle stand," you say. "How much of that generosity actually makes it down the hill to Kilnshore?"
+
+      A dry, knowing smile touches the corner of Esther's mouth. "Half the committees on Larkridge love funding gilded candlesticks and carved pews with their arms cut into the oak. Ask the same parlors for wool blankets and barley sacks for Kilnshore, and suddenly everyone's rents are in arrears."
+
+      "So you let them buy the brass and spend the leftovers yourself?"
+
+      "Every copper of it," she says without apology. "I take the coin they offer for show, buy plain bolts from Loomgate, and send spare bandages and winter broth kettles downhill with Sabra Oakes twice a week. Sabra asks no pious questions, and the kiln stokers don't have to beg in front of Castle Hill to get their lungs tended."
+      *goto dm_esther_talk_menu
+  *if (not(dm_mn_asked_cloister))
+    # "Open doors here, brass bell and bolted oak next door. You and the Cloister don't agree on much?"
+      *set dm_mn_asked_cloister true
+      You jerk your chin toward the north wing. "Open doors in here, a locked oak gate and a brass bell ten paces away. Sounds like you and the Order next door don't share the same handbook."
+
+      Esther tips her chin toward the eastern altar first. "House Gault swears its high officers and court stewards under that sunburst, and magistrates send disputed witnesses up the steps when ink alone isn't enough. An oath spoken here carries weight through the whole Vale."
+
+      "And the quiet neighbors?" you ask.
+
+      Her expression sobers as she looks north. "Prior Theron Selwyn and the Order of Radiant Light hold a polite truce with me. They tend the burial rolls and boundary wards well enough, and I respect the weight they carry. Still, locking yourself behind a brass bell teaches people to fear the dead instead of helping the living. Theron thinks I'm careless; I think his walls are too high."
+      *goto dm_esther_talk_menu
+  # Step back into the nave.
+    You thank Canon Esther and step away from her desk into the cool quiet of the nave.
+    *goto dm_minster_menu
+
+*comment ── SAINT ALTHEA'S SIDE SHRINE ──
+*label dm_althea_shrine
+*set scenery_subplace "dm_althea_shrine"
+*set codex_saint_althea true
+*gosub_scene calendar update_hub_condition
+*temp al_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set al_night true
+*temp al_first (not(dm_althea_seen))
+*set dm_althea_seen true
+
+[b]◈ SAINT ALTHEA'S SHRINE[/b]
+*line_break
+*if (al_first)
+  A low limestone arch off the north aisle opens into a sheltered side chapel built for working folk rather than court ceremony. In a recessed niche above a worn metal rail stands a veiled statue of Saint Althea of the Shroud, holding a carved needle between two slender fingers. Dozens of coloured linen and flax threads loop tight around her wrist all the way to the cuff, knotted there by Dunmow's weavers, and a shallow clay dish at her feet holds smooth lake pebbles, bone pins, and tallow stubs. Beside the kneeling bar sits a wooden basket stacked with rolled bandages bound for the lower wards.
+*else
+  Inside the low north arch, veiled Saint Althea holds her carved needle above the kneeling bar, her wrist bound thick with coloured weavers' threads above the clay offering bowl and the bandage basket.
+
+*if (al_night)
+  One hooded oil lamp burns near the niche, throwing warm amber over the knotted threads and leaving the low vault dim overhead.
+*elseif (weather_severity >= 3)
+  Draughts creep under the outer eaves, bending the stub candle flames inside the clay platter while storm rain thrums beyond the masonry.
+*elseif (weather = "Rain")
+  Rain streaks the narrow window above the basket, pooling soft light over the rim of the offering bowl.
+*elseif (weather = "Fog")
+  Lake mist turns the high glass blank white, leaving the candle stubs to warm the veiled face.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold grey glare slips through the upper window, sharpening every fold in the carved veil.
+*elseif (time_period = "Dusk")
+  Fading gold from the west catches the metal kneeling bar and brightens the red and indigo threads looped around the statue's cuff.
+*elseif (weather = "Clear")
+  A crisp beam of daylight falls from the narrow opening onto the shallow basin and smooth lake pebbles.
+*else
+  Soft grey daylight enters through the high window, resting evenly over the statue and the worn barrier.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Damp from days of rain darkens the lower masonry beneath the glass and leaves the linen knots heavy to the touch.
+  *elseif (ground_state = "wet")
+    Wet boot prints edge the flagstones beside the kneeling step.
+
+*if (al_night)
+  The low chapel stands empty except for the hiss of the oil wick and the soft breath of sleepers out in the rear pews.
+*elseif (day_of_week = "Hallowday")
+  Families from Weaver's Row and Kilnshore take turns before the shrine, lighting fresh stubs and tying bright threads around the statue's wrist before stepping back into the nave.
+*elseif (street_life = "empty")
+  Stranded townsfolk huddle near the inner wall out of the wind, warming their fingers over the clustered candle stubs.
+*else
+  Weavers and working folk pause briefly at the shrine between errands, touching the carved cuff or leaving a pin in the clay dish before hurrying down the hill.
+
+*label dm_althea_menu
+*set scenery_subplace "dm_althea_shrine"
+*set wait_ok_page page_id
+*choice
+  *if (not(af_chapel_vigil_day = campaign_day))
+    # Kneel at Saint Althea's rail for a sanctuary vigil. [~10 min]@{show_stat_hints  [Restores 2 HP; +1 WIS for 4 hours]|}
+      *goto dm_althea_vigil
+  *if (af_chapel_vigil_day = campaign_day)
+    # Rest a quiet moment by Saint Althea's shrine.
+      You lay a hand on the cool wrought bar and let the hush of the side arch settle around you. Nothing here asks for coin or proof of rank. After a moment you straighten and step back.
+      *goto dm_althea_menu
+  # Look over the offerings in the clay dish.
+    Among the beeswax stubs and smooth pebbles from Azure Lake lie tarnished copper needles, a broken wooden weaving shuttle, several dyed flax loops, and a child's charcoal sketch held down by a flat grey pebble. Every token was left by someone asking for steady hands, a dry winter, or a wound to mend cleanly.
+    *goto dm_althea_menu
+  # Return to the Minster nave.
+    *goto dm_minster_nave
+
+*label dm_althea_vigil
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "dm_althea_vigil_1"
+*gosub dm_mc_pass_time
+You kneel on the worn flagging before the wrought bar and rest your forearms on the smooth metal. Beneath the low arch, the clamour of Castle Hill drops away to a steady breath of beeswax, woven linen, and dry limestone.
+
+You let the hurry of the road loosen from your shoulders and stay there until your pulse steadies. When you rise, your head feels clearer and the ache in your limbs sits lighter.
+
+*set af_chapel_vigil_day campaign_day
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set unique_buff_input_name "Sanctuary Vigil"
+  *set unique_buff_input_desc "+1 WIS (Inner Calm)"
+  *set unique_buff_input_stat "wis"
+  *set unique_buff_input_bonus 1
+  *set unique_buff_input_minutes 240
+  *gosub_scene economy apply_unique_buff
+  *set hp_current + 2
+  *if (hp_current > hp_max)
+    *set hp_current hp_max
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+
+[b][Sanctuary Vigil: +1 WIS for 4 Hours | +2 HP Restored | HP: ${hp_current}/${hp_max}][/b]
+*page_break Step back from the rail…
+*goto dm_althea_shrine
+
+*comment ── RADIANT CLOISTER (Order of Radiant Light Chapterhouse) ──
+*label dm_cloister_enter
+*set current_district "castle_hill"
+*gosub_scene calendar update_hub_condition
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))))
+  *set scenery_subplace ""
+  [b]◈ RADIANT CLOISTER[/b]
+  *line_break
+  The covered north gallery ends at an ironbound oak entrance set beneath a lintel carved with Veyra's closed doorway and rising sun. You pull the brass bell beside the jamb.
+  *if (street_life = "empty")
+    Wind snaps down the arched passage and drowns the chime. The small wicket stays bolted shut against the weather.
+  *elseif (day_of_week = "Hallowday")
+    A wooden shutter slides back behind the metal grille. A lay porter in undyed wool informs you in an even voice that the Chapterhouse holds closed offices on the rest day and receives callers again in the morning.
+  *else
+    Only a faint chime answers from inside the thick masonry. The small wicket remains latched; the Order of Radiant Light receives outside callers from morning through afternoon only.
+
+  *choice
+    # Return along the covered passage to the Minster of the True Sun.
+      *goto dm_minster_nave
+    # Return to Castle Hill.
+      *goto_scene dunmow/castle_hill dm_ch_return_cloister
+
+*label dm_cloister_parlor
+*set scenery_subplace "dm_radiant_cloister"
+*gosub_scene calendar update_hub_condition
+*temp cl_first (not(dm_cloister_seen))
+*set dm_cloister_seen true
+
+[b]◈ RADIANT CLOISTER · OUTER PARLOR[/b]
+*line_break
+*if (cl_first)
+  You pull the brass bell beside the lintel carved with Veyra's closed doorway and rising sun. Moments later a grating slides open, a lay porter in undyed wool takes your name, and the heavy oak portal swings wide enough to admit you into the outer parlor. Beyond a bolted inner threshold lie the cloister cells and closed ward archives; no visitor passes that line. Here, bare pale masonry holds tall shelves of bound Vale burial rolls, a plain table laid with waxed writing boards and black sealing wax, and two straight wooden benches facing a high barred casement. The room smells of old vellum, cold metal, and dry rosemary.
+*else
+  The lay porter admits you past the outer threshold into the reception parlor of the Radiant Cloister, where shelves of Vale burial rolls line the bare walls beside the writing table and the inner archive entrance remains bolted shut.
+
+*if (weather = "Rain")
+  Rain runs in thin streams down the high barred panes, muting the light over the spines of the burial registers.
+*elseif (weather = "Fog")
+  Lake fog blanks out the casement glass, leaving two steady tallow lamps to light the writing table.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Pale winter light slips between the window bars, sharpening the chill rising from the bare flagstones.
+*elseif (weather = "Clear")
+  Clean daylight falls through the barred casement in angled ribbons over the waxed floorboards and ledger spines.
+*else
+  Flat overcast daylight fills the high window, giving the pale walls an austere grey cast.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Damp seeps over the outer flagstones inside the porch, where a coarse rush mat catches mud from callers' boots.
+  *elseif (ground_state = "wet")
+    Faint damp tracks mark the threshold just inside the porter's entrance.
+
+*if (time_period = "Morning")
+  Quiet footsteps pass behind the bolted inner wall as novices carry morning dispatches and waxed ward notes through the cloister garden.
+*elseif (time_period = "Midday")
+  The outer parlor stays hushed save for the scratch of pens copying burial entries from rural courier pouches behind the screen.
+*else
+  Late afternoon couriers hand tied packets through the porter's hatch before the cloister gates bolt for evening offices.
+
+*if (not(met_theron))
+  *set met_theron true
+  The inner latch draws back and admits a tall, spare elf man who looks to be in his late thirties, with pale olive skin, straight black hair threaded with early silver cut level at his jaw, and sharp amber eyes set deep above gaunt cheeks. He wears a plain undyed white wool mantle fastened at the shoulder with a dark bronze pin showing Veyra's closed doorway before a rising sun. He shuts the inner bolt behind him before stopping opposite the plain table.
+
+  *if (wol_chapter_6_complete)
+    "Prior Theron Selwyn," he says softly, weighing your face for a long moment. "The porter gave your name. ${name}. Mayor Anathram wrote that name twice in her report from Langston." His posture remains rigid, hands folded inside his sleeves. "The Order does not discuss its sisters in open doorways. Since you are inside, state your business with the Chapterhouse."
+  *else
+    "Prior Theron Selwyn," he says softly, weighing you with cool precision. "The Order of Radiant Light is not a public hall, and my brothers have burial rolls to enter before vespers. State your business with the Chapterhouse."
+*elseif (time_period = "Morning")
+  Prior Theron Selwyn stands beside the writing table with a bound parish register closed beneath his hand, watching you enter with unhurried reserve.
+*elseif (time_period = "Midday")
+  Prior Theron Selwyn enters from the inner hall with a bronze signet tucked into his sleeve, waiting opposite the bare table for you to speak.
+*else
+  Prior Theron Selwyn pauses beside the tall ledger shelves, his gaunt features composed and his amber eyes measuring the hour against the casement light.
+
+*label dm_cloister_menu
+*set scenery_subplace "dm_radiant_cloister"
+*temp cl_has_topics false
+*if ((not(dm_cl_asked_order)) or (not(dm_cl_asked_minster)))
+  *set cl_has_topics true
+*if ((not(wol_chapter_6_complete)) and (not(dm_cl_asked_parishes)))
+  *set cl_has_topics true
+*if ((wol_chapter_6_complete) and (not(dm_cl_asked_langston)))
+  *set cl_has_topics true
+*set wait_ok_page page_id
+*choice
+  *if (cl_has_topics)
+    # Speak with Prior Theron Selwyn.
+      *goto dm_theron_talk
+  # Inspect the public parish notice slate by the porter's desk.
+    A black wall board lists routine ward inspection dates through the Vale in neat white chalk: Reedmere, Fold Crossing, Millstow, Oatcroft, Broadmead, and Langston, with half the autumn columns still left blank for lack of a second rider. No private names appear anywhere on the list.
+    *goto dm_cloister_menu
+  # Follow the covered north passage to the Minster of the True Sun.
+    *goto dm_minster_nave
+  # Step back out onto Castle Hill.
+    *goto_scene dunmow/castle_hill dm_ch_return_cloister
+
+*label dm_theron_talk
+Theron folds his hands inside his white wool sleeves and listens without shifting his stance.
+
+*label dm_theron_talk_menu
+*choice
+  *if (not(dm_cl_asked_order))
+    # "Heavy bolts, barred windows, and a porter at the grille. What are you guarding in here?"
+      *set dm_cl_asked_order true
+      You glance once at the bolted inner threshold, then back to him. "Barred glass, a brass bell, and a porter screening names. Most temples want folk walking in. What are you guarding back there?"
+
+      "Burial rolls, consecrated boundaries, and the renewal of Veyra's wards," Theron says in an even, measured cadence. "I have held this Chapterhouse for twenty years. Every parish from the lake shore to the eastern hills expects a sworn cleric when old graves settle or boundary markers crack."
+
+      "Sounds like you're short on hands, not secrets," you note.
+
+      His amber eyes flick toward the tall ledger shelves. "Twenty years ago I could send two brothers to every outlying yard before frost. Today I count novices like scarce grain and lock this outer entrance so my scribes can finish their lists without answering every gossip on Castle Hill."
+      *goto dm_theron_talk_menu
+  *if (not(dm_cl_asked_minster))
+    # "Canon Esther next door thinks your walls are too high. I'm guessing you have an answer for that."
+      *set dm_cl_asked_minster true
+      "Canon Esther runs her minster wide open ten paces south of your door," you say. "Didn't sound like she's fond of locked walls. I'm guessing you have an answer for her."
+
+      "Canon Bramley tends the living with admirable discipline," Theron replies, his tone strictly courteous and utterly cool. "Her infirmary years taught her to mend torn flesh and organize soup pots, and Dunmow is safer for it."
+
+      "That sounded like the polite half before the sharp part."
+
+      "Where we disagree is simpler," Theron says. "Parish priests live in daylight, among weddings, oaths, and winter charity. They grow comfortable assuming the dead remain where earth was laid over them. My Order exists because earth wears thin, wards fail in silence, and nobody notices until the ground opens. If our latched gate offends her, I can live with her displeasure."
+      *goto dm_theron_talk_menu
+  *if ((not(wol_chapter_6_complete)) and (not(dm_cl_asked_parishes)))
+    # "Half the autumn columns on your notice board are blank. Short on riders?"
+      *set dm_cl_asked_parishes true
+      You nod toward the black wall board by the porter's desk. "Half your autumn inspection dates are blank chalk. Running out of riders, or hoping the graves stay polite until spring?"
+
+      Theron's jaw tightens by a fraction before he answers. "Because a sworn keeper cannot ride two roads at once. We have solitary sisters and brothers holding distant temples through the southern Vale, some with neither novice nor relief for seasons on end."
+
+      "Leaving one person alone on a watch like that seems like asking for trouble," you say.
+
+      He rests two pale fingers on the closed register. "It is not how the Order was meant to work. Solitude erodes judgment long before a ward breaks. I have petitioned the southern houses for more novices twice this year, and I am still waiting on an answer."
+      *goto dm_theron_talk_menu
+  *if ((wol_chapter_6_complete) and (not(dm_cl_asked_langston)))
+    # "You read my name in Mayor Anathram's report. So what did the Order actually do after Langston?"
+      *set dm_cl_asked_langston true
+      You meet his amber gaze squarely. "Mayor Anathram wrote my name down twice because I was the one standing in that mess when it broke open. So tell me plainly what the Order did for Langston after the dust settled."
+
+      Silence holds the parlor for several seconds. When Theron speaks, his voice drops lower, each word weighed like lead.
+
+      "The fault in Langston did not begin in one week," he says. "I left Solaine alone at that temple far longer than any Prior should leave a solitary keeper. When Mayor Anathram's sealed report reached this desk, I dispatched Edric Merrow and the last two novices I could spare from Dunmow's own rolls."
+      *if (wol_cleric_met)
+
+        "I met Edric down there," you say. "Thin help for four villages, though he's putting the register straight."
+
+        "Merrow wrote back that you had already visited the rotunda and seen the register put straight," Theron replies. "He does not praise lightly."
+      *if (wol_ch6_solaine_cured)
+
+        "And Solaine?" you ask.
+
+        "The Order's escort brought her south to our closed penitent house after the curse was broken. That is all the Chapterhouse will say of a sworn sister, even to the man who pulled her back from the brink."
+      *else
+
+        "And what about Solaine?" you ask.
+
+        "As for what happened beneath that temple, the Order answers for its own, behind its own walls. I will not debate our judgment in an outer parlor."
+
+      He inclines his head once, stiff and exact. "Whatever you think of our secrecy, ${name}, Langston's burial ground would have broken wide open without your hand. The Chapterhouse records that debt plainly."
+      *goto dm_theron_talk_menu
+  # Step back to the outer parlor.
+    Theron gives a stiff nod as you step away from the table toward the benches.
+    *goto dm_cloister_menu

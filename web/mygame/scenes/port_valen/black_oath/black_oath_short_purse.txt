@@ -7,7 +7,6 @@
 *comment STRUCTURE:
 *comment   - short_purse_summons_intercept: Dredge-End arrival summons delivery
 *comment   - short_purse_entry: Atmosphere & routing
-*comment   - short_purse_outlaw_beat: Exclusive interrogation for the Port Valen Outlaw origin
 *comment   - short_purse_briefing: The 24-copper deficit in the Boat-Shed slip fund
 *comment   - short_purse_beat1: Visiting Old Vond at the Boat-Sheds, inspecting the lead box, tracing Derry
 *comment   - short_purse_beat1_complete: End of Beat 1 checkpoint
@@ -34,99 +33,6 @@ Before you can answer, the messenger ducks down a narrow cut between two leaning
 
 *label short_purse_entry
 *set scenery_subplace "black_oath_upstairs_room"
-
-*if ((origin = "outlaw") and (not(short_purse_outlaw_interrogated)))
-  *goto short_purse_outlaw_beat
-
-*goto short_purse_briefing
-
-*comment ----------------------------------------------------------------------------------------------------
-*comment OUTLAW ORIGIN INTERROGATION BEAT
-*comment ----------------------------------------------------------------------------------------------------
-*label short_purse_outlaw_beat
-*set short_purse_outlaw_interrogated true
-
-The heavyset man at the foot of the stair stays behind you until you reach the landing. At the threshold, the woman in the dark woolen coat waits with one hand resting flat against the heavy oak door. She shuts it behind you, throws the iron bar into its staple, and walks past you to the slate table.
-
-Without the usual list laid out before her, the room feels strangely hollow. A single tallow lamp flickers in the draft from the warped floorboards, throwing the hard angles of her jaw into yellow relief.
-
-"Sit," she says.
-
-You don't sit. Her eyes lift, settling on your face with an unhurried, clinical appraisal.
-
-"Four months ago," she says, her voice low enough to stay beneath the rattle of the wind outside, "someone left a two-hundred-pound collector face-down in the mud behind the canal brothel. Two punctures under the ribs. Shiv work. And six hundred silver marks vanished from an upriver strongbox before dawn."
-
-She leans forward, resting both forearms on the slate.
-
-"The description that came down the cut was lean, quick with a blade, and carrying the kind of nerve that makes a person run straight into an army rather than take the gallows. Hask vouched for you, and your work across the ward brought you to this room."
-
-Her gaze doesn't blink. "I need to know whose boots are standing on my floor."
-
-*temp outlaw_dec ""
-*if (show_stat_hints)
-  *set outlaw_dec " [CHA DC 15]"
-
-*choice
-  # Deny it flatly. You aren't the one from the brothel alley.${outlaw_dec}
-    *gosub_scene dice_engine roll_skill_check 15 "deception" "" "" "" "" ""
-    *if (check_success)
-      *goto outlaw_lie_passed
-    *else
-      *goto outlaw_lie_failed
-
-  # Tell the truth. He cornered you with a cleaver, and you were faster.
-    *goto outlaw_truth
-
-*label outlaw_lie_passed
-*set short_purse_outlaw_lied_passed true
-
-"You've got the wrong person," you say evenly, keeping your hands still at your sides. "I came down the causeway with the Carrion Company. If I had six hundred silver marks to my name, I wouldn't be hauling oilcloth packets through Lamp Stair for eighteen coppers."
-
-The woman holds your eyes for three long seconds. The silence stretches until the wick snaps in the tallow.
-
-She lets out a slow, measured breath through her nose.
-
-"Maybe," she says. "Or maybe you buried the coin deep." She taps her knuckles once against the slate. "It doesn't matter. The bounty was dropped weeks ago. That brute was skimming from our own crews and had a knife coming to him for two years. When a collector ends up in the mud, we put a price out to preserve the peace. Once the noise died, we let the paper rot."
-
-She pulls a lead box from the drawer beneath the table. "I only needed to see if you'd flinch."
-
-*goto short_purse_briefing
-
-*label outlaw_lie_failed
-*set short_purse_outlaw_lied_failed true
-
-"You have the wrong person," you say. "I came from the north with the company. I don't know anything about a collector."
-
-She doesn't raise her voice, but the faint curl at the corner of her mouth is cold as river ice. Behind you, the heavyset guard takes a heavy step off the landing, the floorboards groaning beneath his weight. She raises two fingers to hold him in place without taking her eyes off your face.
-
-"Hask marked you the day you marched into Dredge-End," she says flatly. "And your left hand shifted the instant I named the shiv work. Don't play me for a fool in my own room."
-
-She leans back in her chair, folding her fingers together.
-
-"If I wanted you dead for that gold-toothed pig, you wouldn't have reached the top step. Nobody in this quarter shed a tear when he choked on his own blood. He was a thief who skimmed from our own crews. We put out the blood bounty to save face, and let it rot as soon as the noise died."
-
-Her dark-grey eyes harden. "The bounty is gone. But you are working on thin ice. On this contract, you bring back every copper and no excuses, or we revisit that debt. And if you lie to my face across this table again, you will not walk back down those stairs. Understood?"
-
-*choice
-  # "Understood."
-    *goto short_purse_briefing
-  # "I hear you. What is the contract?"
-    *goto short_purse_briefing
-  # Meet her gaze in silence and wait for her to speak.
-    *goto short_purse_briefing
-
-*label outlaw_truth
-*set short_purse_outlaw_confessed true
-
-"He had two hundred pounds and a butcher's cleaver," you say, meeting her gaze square. "He backed me against a spiked iron fence. I was faster. And the six hundred silver is long gone."
-
-A beat of absolute silence settles over the room. Then, she lets out a short, dry huff that might almost be an amused cough.
-
-"At least you don't waste my breath with a lie," she says. She rests one hand flat on the slate. "Nobody wept for him. He had gold in his teeth because he pinched coin from every dredger and boat-hand between here and the sluices. He was heading for a weighted sack either way. But when a collector is killed on the cobbles, the Oath puts a price on the killer's head so the canals don't turn into open season. Once we knew you were under Vane's banner, we let the paper rot."
-
-She reaches into the shallow drawer beneath the bench and brings out a rectangular lead box.
-
-"The bounty is dead," she says. "And an associate who can put down a brute with his own cleaver and keep quiet about it is more useful to me alive."
 
 *goto short_purse_briefing
 

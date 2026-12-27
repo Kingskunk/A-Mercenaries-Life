@@ -1,0 +1,45 @@
+{
+  "scene": "dunmow/gilded_scales_exchange",
+  "label": "dm_ex_enter",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "wx_zone": "vale",
+    "gold": 0,
+    "silver": 1,
+    "copper": 0,
+    "has_hall_insignia": true,
+    "hall_scales_registered": false,
+    "insignia_material": "brass",
+    "insignia_shape": "disc"
+  },
+  "steps": [
+    { "pick": "Hold your Contractor's Insignia" }
+  ],
+  "watch": [
+    "hall_scales_registered",
+    "hall_insignia_rank_scales",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "hall_scales_registered": true,
+      "hall_insignia_rank_scales": "open",
+      "silver": 1,
+      "copper": 0
+    },
+    "text": [
+      "add you to the Scales roll here",
+      "there's no fee"
+    ]
+  }
+}

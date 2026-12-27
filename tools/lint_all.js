@@ -42,6 +42,7 @@ const LINTERS = [
   'lint_no_em_dash',
   'lint_keep_ownership',
   'lint_weather_names',
+  'lint_animatronic',
   'lint_slow_healing',
   'lint_replay_guard',
   'lint_startup_parts',

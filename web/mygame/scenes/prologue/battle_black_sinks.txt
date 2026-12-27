@@ -1265,7 +1265,7 @@ You have a little time before the second watch is posted and the camp settles in
       "No point dressing it up," you tell her low beneath the crackle of the fire. "The merchants in Valen paid four hundred fighters to take a crossing those families have used for generations."
 
       *if (origin = "outlaw")
-        Lyra stops her needle mid-stitch, staring into the flame. "I grew up in Dredge-End," she says softly, her voice hard as river gravel. "I saw watchmen drown squatters in the canal for stealing grain husks. I know where you came from, too, from the way you move in tight alleys. We both took Vane's shilling so we'd be the ones holding the bow instead of begging in the mud." She meets your gaze. "At least you don't pretend it's noble."
+        Lyra stops her needle mid-stitch, staring into the flame. "I grew up in Dredge-End," she says softly, her voice hard as river gravel. "I saw watchmen drown squatters in the canal for stealing grain husks. You come from somewhere like it. I can tell. We both took Vane's shilling so we'd be the ones holding the bow instead of begging in the mud." She meets your gaze. "At least you don't pretend it's noble."
       *if (not(origin = "outlaw"))
         Lyra stops her needle mid-stitch, staring into the flame. "I grew up in Dredge-End," she says softly, her voice hard as river gravel. "I saw watchmen drown squatters in the canal for stealing grain husks. I took Vane's iron shilling so I'd be the one holding the bow instead of the one begging in the mud. It's foul work, but it's the only work that pays enough to keep breath in your ribs." She meets your gaze with flinty respect. "At least you don't pretend it's noble."
     *else
@@ -1333,17 +1333,13 @@ You have a little time before the second watch is posted and the camp settles in
   # [b]Talk terrain[/b]: ask about the road west.${hint_scout_intel}
     *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "persuasion" "" "" ""
     *if (check_success)
-      *set codex_broken_crags true
-      *set codex_iron_bailiffs true
-      *set codex_baron_karr true
-      *set codex_stenmark true
       *set kestrel_skiff "good_questions"
       *if (squad = "vanguard")
-        You hand over Varren's wooden dispatch board. "What's waiting along the Cut tomorrow?" you ask. "Any trouble from the highland ridges?"
+        You hand over Varren's wooden dispatch board. "If you wanted to hit us tomorrow, where would you do it?" you ask.
       *else
-        "What's waiting along the Cut tomorrow?" you ask, nodding west into the fog. "Any trouble from the highland ridges?"
+        "If you wanted to hit us tomorrow, where would you do it?" you ask, nodding west into the fog.
 
-      Kestrel studies you a beat before answering in her flat, clipped tone. "The bog gives way to the Limestone Cut seven miles west. North of the Cut is Stenmark, Baron Karr's barony: scrub hills and steep granite ravines, with his guards watching the border ridges. Narrow choke points, rocky soil that breaks horse ankles, and heavy fog in every hollow. If his outriders shadow our march toward Alderford, watch the ridge-lines, not the wagon ruts." She gives you a short nod. "Good questions. Now get some rest."
+      Kestrel stops what she's doing and looks at you. "The Cut," she says. "Seven miles west. The road runs between two walls of rock, and there's only room for one wagon at a time. Drop a tree in front of the first one and you've stopped the whole column." She goes back to her bowstring. "So my people will be up on top of it before you've had your breakfast. If you hear a whistle from up there, get away from the wagons and put your back to the rock." She gives you a short nod. "Good question. Now get some rest."
     *else
       *set kestrel_skiff "brushed_off"
       "What's the terrain look like past the Cut?" you ask.
@@ -1557,7 +1553,7 @@ You pick your way up the gatehouse's collapsed interior stair, boots crunching o
     # [b]Disgraced Scion[/b]: read the strongbox's imperial crests.@{show_stat_hints  [Noble Lore, Codex / +3 Silver]|}
       You recognize the three-headed hawk crest stamped into the cracked wax at once: the official mark of the Meridian provincial tax office from before the Broken Crown War.
 
-      Your court education lets you read between the frantic lines of the Grey Waterway Toll Register: defaulted grain deliveries, feuding client lords, and decaying frontier garrisons. The Empire was already tearing itself apart decades before the Broken Crown War, a slow collapse that eventually cost your own family their patents when local warlords carved up the province. Tucked within the binding, you find three preserved imperial silver marks and a tarnished signet ring, its band blackened with the three-headed hawk still crisp on the face.
+      Your court education lets you read between the frantic lines of the Grey Waterway Toll Register: defaulted grain deliveries, feuding client lords, and decaying frontier garrisons. The Empire was already tearing itself apart decades before the Broken Crown War. Tucked within the binding, you find three preserved imperial silver marks and a tarnished signet ring, its band blackened with the three-headed hawk still crisp on the face.
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount 30
         *gosub_scene economy currency_add
@@ -1742,7 +1738,7 @@ Odessa keeps her needle moving as your shadow crosses the crate. "If you're not 
 The hearth in the lower guardroom is roaring now, fed with dry roofing laths that crackle and throw warm, orange light across a ring of grizzled line veterans. Boots steam on the flagstones; tin mugs of harsh chicory and watered spirits pass hand to hand. Nobody asks you to leave, which among Carrion regulars is as close to an invitation as you'll ever get.
 
 *if (origin = "ruined")
-  When the talk turns to Baron Aldous Karr's soldiers, your knuckles whiten against your tin cup. You remember the summer smoke over Ashbrook, the screaming at the communal granary, and a soldier's collarbone crunching under your wood-axe. Out here in the dark, nobody asks whose blood bought your ticket to the Carrion.
+  One of them starts a story about a village the company found burned, and your knuckles whiten against your tin cup. You remember the smoke over your own, the screaming by the granary, and a man's collarbone breaking under your axe. Nobody asks why you've gone quiet.
 *if (spared_gate_squatter)
   An older archer across the fire, her fingers black with bowstring wax, fixes you with a measuring gaze. "Word is you let the woman on the gate run for the reeds," she says in a dry drawl. "Not saying you're soft, recruit. But mercy's an expensive habit in this outfit, and the paymaster doesn't reimburse it."
 *else

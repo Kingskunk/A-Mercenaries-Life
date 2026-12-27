@@ -467,6 +467,7 @@ function compile(){
   verifyFileName("timbermouth/barleycross/show_of_hands.txt");
   verifyFileName("timbermouth/barleycross/any_questions.txt");
   verifyFileName("dunmow/oatcroft/the_empty_chair.txt");
+  verifyFileName("stenmark/black_pike/black_pike.txt");
   verifyFileName("timbermouth/ashrun_holt/ashrun_holt.txt");
   verifyFileName("timbermouth/ashrun_holt/longhouse.txt");
   verifyFileName("timbermouth/ashrun_holt/hide_yard.txt");

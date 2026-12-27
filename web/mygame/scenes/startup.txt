@@ -1459,10 +1459,6 @@
 *create short_purse_summoned false
 *create short_purse_paid false
 *create short_purse_day 0
-*create short_purse_outlaw_interrogated false
-*create short_purse_outlaw_lied_passed false
-*create short_purse_outlaw_lied_failed false
-*create short_purse_outlaw_confessed false
 *create short_purse_derry_protected false
 *create short_purse_widow_aided false
 *create short_purse_clue_lock false
@@ -2934,6 +2930,13 @@
 *create hall_gault_vouched_thorne false
 *create hall_scales_vouched_by ""
 *create hall_gault_vouched_by ""
+*comment House Karr's registration (Stenmark, off the map until stenmark_open). hall_karr_trusted is a Steward's or a fort Captain's signature, hall_karr_ironmarked the Baron's own grant. No scene sets any of them yet.
+*create hall_karr_registered false
+*create hall_insignia_rank_karr "none"
+*create hall_jobs_karr 0
+*create cr_credit_karr 0
+*create hall_karr_trusted false
+*create hall_karr_ironmarked false
 *comment Appearance of the player's carried Contractor's Insignia. Defaults to the Reach/Vale standard ("brass" "disc"), so future upgrades or foreign Insignias can change material/shape without rewriting scenes.
 *create insignia_material "brass"
 *create insignia_shape "disc"
@@ -10016,7 +10019,6 @@
 *create codex_black_oath false
 *create codex_baron_karr false
 *create codex_ashbrook false
-*create codex_karrs_keep false
 *create codex_port_valen false
 *create codex_black_sinks false
 *create codex_the_drowned false
@@ -10036,6 +10038,7 @@
 *comment --- LOREBOOK UNLOCK TRIGGERS (Grey Marches powers, lorebook-data.js) ---
 *comment Each is set in the line where a character first says the name. Every hook sets codex_baron_karr beside codex_stenmark,
 *comment because the Stenmark entry names the Baron. All are optional talk or rumors; none is set at game start.
+*comment Since 2026-12-27 the Stenmark and Great Sedge entries are open from the start (common knowledge), so only codex_warlord_skell still gates text.
 *comment   codex_stenmark      alderford.txt ch_notice_baron_karr (the notice heading), battle_black_sinks.txt (Kestrel's
 *comment                       briefing).
 *comment   codex_great_sedge   camp_night.txt sentry_choice_hub (sentry_sedge_talk), port_valen.txt pv_tavern_rumor_sedge.
@@ -13736,6 +13739,10 @@
 *create press_dice_bankroll 40
 *create press_dice_bankroll_max 40
 *create press_dice_bankroll_rolled_day 0
+*comment The Three Chestnuts, Dunmow (dunmow/three_chestnuts.txt), up at dusk and night.
+*create chestnuts_dice_bankroll 40
+*create chestnuts_dice_bankroll_max 40
+*create chestnuts_dice_bankroll_rolled_day 0
 *comment The Pickled Hen, Langston (Langston/pickled_hen.txt), up anytime.
 *create pickled_hen_dice_bankroll 30
 *create pickled_hen_dice_bankroll_max 30
@@ -16560,6 +16567,10 @@
 *create met_peregrine_amory false
 *create met_rosalind_harcourt false
 *create met_jessamy_lorimer false
+*comment Black Pike, Stenmark's gate town (stenmark/black_pike/black_pike.txt, Resources & Quest/BLACK_PIKE_PLAN.md). bp_seen also opens its Lorebook entry.
+*create bp_seen false
+*create bp_arrival_seen false
+*create bp_steps_seen false
 
 *comment Dunmow, Vale Gate and Loom Square.
 *create dm_loomgate_seen false
@@ -16617,6 +16628,71 @@
 *create dm_pawn_asked_valen false
 *create dm_pawn_asked_lenders false
 *create dm_pawn_asked_buyers false
+
+*comment Corner Oven Bakehouse, Loomgate.
+*create dm_ok_bake false
+*create met_jasper false
+*create dm_bake_asked_mill false
+*create dm_bake_asked_baskets false
+*create dm_bake_asked_ovens false
+
+*comment The Plum & Boar, Larkridge.
+*create dm_ok_supper false
+*create met_linnea false
+*create dm_pb_asked_road false
+*create dm_pb_asked_gentry false
+*create dm_pb_asked_cellar false
+
+*comment The Three Chestnuts, Loomgate.
+*create dm_tc_seen false
+*create dm_tc_rate_copper 5
+*create dm_tc_bunk_until 0
+*create dm_tc_bunk_active false
+*create dm_tc_kitchen_unlocked false
+*create met_gideon false
+*create dm_tc_asked_war false
+*create dm_tc_asked_peace false
+*create dm_tc_asked_road false
+
+*comment Cherry Tree House, Kilnshore.
+*create dm_ct_seen false
+*create met_maude false
+*create dm_ct_asked_war false
+*create dm_ct_asked_rules false
+*create dm_ct_asked_side_door false
+*create dm_ct_stay_overnight false
+*create dm_ct_generic_desc "a quiet kiln-ward woman darning a cuff near the stove"
+
+*comment Gilded Scales Exchange, Castle Hill (met_dallin is declared above).
+*create dm_ex_seen false
+*create dm_ex_asked_hand false
+*create dm_ex_asked_family false
+*create dm_ex_asked_trade false
+
+*comment Dunmow Hall, Castle Hill.
+*create dm_hall_seen false
+*create dm_court_seen false
+*create dm_court_hearings 0
+*create met_balfour false
+*create met_fenner false
+*create dm_hl_asked_guild false
+*create dm_hl_asked_city false
+*create dm_hl_asked_castle false
+
+*comment Minster of the True Sun & Radiant Cloister, Castle Hill.
+*create dm_minster_seen false
+*create dm_althea_seen false
+*create dm_cloister_seen false
+*create dm_minster_heal_day 0
+*create met_esther false
+*create dm_mn_asked_war false
+*create dm_mn_asked_kilnshore false
+*create dm_mn_asked_cloister false
+*create met_theron false
+*create dm_cl_asked_order false
+*create dm_cl_asked_minster false
+*create dm_cl_asked_parishes false
+*create dm_cl_asked_langston false
 *comment Reedmere's hub (dunmow/reedmere/reedmere.txt): rm_seen is true after the first visit from overworld tile rm.
 *create rm_seen false
 *comment The Clay Landing (dunmow/reedmere/clay_landing.txt): hours, first-visit flag, the season and year of the last walk to the ponds, and Tobiah Loomis with his one-time topics.
@@ -16663,7 +16739,7 @@
 *create rm_fh_asked_coat false
 *create rm_fh_asked_horse false
 *create rm_cl_boys_seen false
-*comment Stenmark (Resources & Quest/STENMARK_PLAN.md): the whole country is off the overworld map until stenmark_open is true (overworld-data.js hiddenUntil). Nothing sets it yet: it is being plotted.
+*comment Stenmark (Resources & Quest/STENMARK_PLAN.md): the country is off the overworld map until stenmark_open is true (overworld-data.js hiddenUntil), except Black Pike, Wetherfell, Hawkrigg, Thursby and the three roads between them, which are open from the start (2026-12-27). Nothing sets it yet: it is being plotted.
 *create stenmark_open false
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment UNDER A STOLEN RAVEN (port_valen/stolen_raven.txt)

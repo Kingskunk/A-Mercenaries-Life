@@ -133,6 +133,7 @@
     longshade_burning_grove_burning: "forest", longshade_burning_grove_charred: "forest", longshade_fluralainns_grove_regrowth: "forest", longshade_fluralainns_bower: "forest",
     overworld_forest_road: "open_road",   // fallback when woodland recordings are unavailable
     western_vale_road: "open_road",
+    stenmark_road: "open_road",
     road: "open_road", overworld_hilly_road: "open_road",   // the kind of an overworld tile (Scenery.placeNames ends a tile's names with it)
     marsh: "marshland", plains: "open_road", hills: "open_road",   // the wild kinds of an overworld tile (2026-12-03); a named tile below wins over its kind
     the_rattlestone_foothills: "highland", the_scar_hills: "highland", the_gullet_gorge: "highland",
@@ -154,6 +155,7 @@
     generic_town_street: "village",
     stonehouse_lane: "village",
     langston: "city",
+    black_pike: "village", black_pike_tanners_steps: "village", wetherfell: "village", hawkrigg: "village", thursby: "village",   // Stenmark, until each has its hub (2026-12-27)
     harwick: "village",                  // hillside market town on the overworld
     hartwell: "city",                     // walled castle and market town: busy town street by day, quiet lamps at night
     longfold_fair_sun_pillar: "village",  // the open market ground: a village by day, a hushed one at night
@@ -304,6 +306,7 @@
     civic_magistrates_court: "civic_indoor",
     civic_council_gallery: "council_hall",
     port_valen_private_supper: "private_supper",
+    generic_supper_house: "private_supper",
     port_valen_wedding_hall: "wedding_hall",
     port_valen_patrician_gala_salon: "patrician_gala",
     // Varren's errand (slasher quest): the militia post's office is a plain civic room; the barred night entrance and the
@@ -566,7 +569,7 @@
     if (name === "woodroad" || name === "overworld_forest_road") return woodTrack;
     if (name === "forest") return deepWood;
     if (name === "plains") return plain;
-    if (name === "road" || name === "western_vale_road") return openTrack;
+    if (name === "road" || name === "western_vale_road" || name === "stenmark_road") return openTrack;
     if (name === "overworld_hilly_road" || name === "hills") return upland;
     return null;
   }
@@ -726,7 +729,10 @@
     the_brackwater_marshes: "marsh", the_chalk_plains: "plains", esthorpe_shearing_barn: "plains",
     the_river_road: "hills", the_high_grey_road: "hills", the_northwest_road: "road",
     the_downs_road: "road", the_west_downs_road: "road", fold_crossing: "road",
-    verdant_way: "road", mossy_road: "road", maple_turn: "road"
+    verdant_way: "road", mossy_road: "road", maple_turn: "road",
+    // Stenmark (2026-12-27)
+    iron_gap: "road", orecart_cross: "road", the_charcoal_road: "road", silver_fork: "road", the_keep_road: "road", the_harvest_road: "road",
+    the_underspine: "road", the_drovers_road: "road", the_pike_road: "road", the_furnace_road: "road", the_muster_road: "road", the_barred_road: "road", the_whin_hills: "hills"
   };
   function place(s, names) {
     names = names || placeNames(s);

@@ -22,14 +22,36 @@
 *if (not(met_hilda))
   Coils of hemp rope hang beside the window. The boards creak underfoot all the way to a long oak counter at the back of the shop. Behind it, rows of glazed jugs and brown earthenware crocks fill the shelves nearly to the rafters.
 
+*if (weather = "Rain")
+  Rain ticks steadily against the front glass past the hanging coils of hemp.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Meltwater beads down the leaded panes and pools along the timber sill.
+*elseif (time_period = "Dusk")
+  A tallow lamp on the far end of the counter throws warm light over the glazed jugs and hanging twine.
+*elseif (weather = "Fog")
+  Pale mist presses against the shop window, dulling the painted mortar opposite the lane.
+*elseif (weather = "Clear")
+  Daylight slants through the front panes, catching the glossy brown rims of the stacked crocks.
+*else
+  Flat grey light from Weaver's Row settles over the worn floorboards and timber racks.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  A rough piece of sacking sits inside the threshold to catch mud tracked in off the lane.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp footprints fade along the boards short of the oak serving board.
+
+*if (not(met_hilda))
   A stocky dwarf woman in her late thirties stands on the far side of the counter. Her black hair is cut straight across at the jaw. She has sharp grey-green eyes and a scattering of freckles across the bridge of her nose.
 
   She slips a stub of chalk into one of the many pockets of her mustard-yellow vest. A brass key hangs on a cord against her cream shirt.
 
   "Hilda Griggs," she says. "If you're after rope, tell me what you mean to do with it. Last fellow who bought a length of clothesline wanted to pull a cart out of a ditch."
   *set met_hilda true
+*elseif (time_period = "Dusk")
+  Hilda Griggs coils a fresh hank of twine beside the brass scales and clears a spot for you before closing.
+*elseif (time_period = "Morning")
+  Hilda Griggs chalks delivery figures onto a hanging board and clears a space by the scales.
 *else
-  Hilda Griggs makes room for you at the counter. "What'll it be?"
+  Hilda Griggs sets a glazed crock back on the rack and makes room for you at the counter.
 *goto dm_store_counter
 
 *label dm_store_counter
@@ -42,7 +64,7 @@
     # Talk with Hilda Griggs.
       *set shop_open ""
       *gosub dm_store_header
-      Hilda rests her elbows on the counter. "Go on, then."
+      Hilda rests her elbows on the counter and waits, brass key resting against her vest.
       *goto dm_store_topics
   # Step back out onto Weaver's Row.
     *set shop_open ""
@@ -62,53 +84,45 @@
 *label dm_store_topics
 *choice
   *if (not(dm_store_asked_shop))
-    # "How did you come to own this place?"
+    # "You run this room like you built it yourself. How long have you owned the place?"
       *set dm_store_asked_shop true
       *gosub dm_store_question
-      "How did you come to own this place?" you ask.
+      "Everything packed to the rafters and not an inch wasted," you say, looking over her shelves. "You run this room like you built it yourself. How long have you owned it?"
 
-      "My uncle sent for me twelve years ago. Said he needed someone to mind the shop for a fortnight while he got his strength back."
+      "My uncle sent for me twelve years ago," Hilda says. "Said he needed someone to mind the shop for two weeks while he got his strength back. Six months later I was doing his accounts, ordering his stock and chasing a fellow halfway across Loomgate for the price of a wheelbarrow."
 
-      "Six months later I was doing his accounts, ordering his stock and chasing a fellow halfway across Loomgate for the price of a wheelbarrow."
+      "Classic family trap," you say dryly. "Ask for two weeks, get a decade."
 
-      She turns the brass key between her fingers.
-
-      "When he died, my aunt wanted to go home. I bought the place off her. Took me seven years to pay her the last of it."
-
-      "Longest fortnight I've ever worked."
+      She turns the brass key between her fingers. "When he died, my aunt wanted to go home. I bought the place off her. Took me seven years to pay her the last of it. Longest two weeks I've ever worked."
       *goto dm_store_after_topic
   *if (not(dm_store_asked_family))
-    # "Have you got much family in Dunmow?"
+    # "Any family left in Dunmow besides the uncle who stuck you with the lease?"
       *set dm_store_asked_family true
       *gosub dm_store_question
-      "Have you got much family in Dunmow?" you ask.
+      "You came all this way for an uncle," you say. "Any other family in Dunmow, or are you holding down the row by yourself?"
 
       *if (met_dallin)
-        "You've met Dallin Breck up at the Exchange? He's my cousin. You should see what happens when he gets a look at my books."
+        "You've met Dallin Breck up at the Exchange? He's my cousin," Hilda says. "You should see what happens when he gets a look at my books."
       *else
-        "My cousin Dallin Breck works up at the Exchange. Chief teller. Copper beard, two little plaits in it. Very pleased with himself."
+        "My cousin Dallin Breck works up at the Exchange," Hilda says. "Chief teller. Copper beard, two little plaits in it. Very pleased with himself."
 
-      "He comes round for supper every week and tells me how I ought to run my shop. I tell him how he ought to run his bank."
+      "A banker in the family," you remark with a grin. "Sounds like cheerful rest day dinners."
 
-      "Last winter he brought his own ink and paper. Sat there between the potatoes and the gravy working out how much money I'd lose letting the neighbours buy on credit."
+      "He comes round for supper every week and tells me how I should run my shop. I tell him how he should run his bank. Last winter he brought his own ink and paper, sat right between the potatoes and the gravy working out how much money I'd lose letting the neighbours buy on credit."
 
-      She grins.
-
-      "He'd forgotten to count the ones who'd paid me back."
+      She grins. "He'd forgotten to count the ones who'd paid me back."
       *goto dm_store_after_topic
   *if (not(dm_store_asked_pottery))
-    # "Where do you get all your pottery?"
+    # "Wall to wall brown jugs and cooking pots. Where's all this pottery coming from?"
       *set dm_store_asked_pottery true
       *gosub dm_store_question
-      "Where do you get all your pottery?" you ask.
+      You tap the rim of a glazed jar near your elbow. "Half the street carries these home. Where are you getting pottery this solid?"
 
-      "Down in Kilnshore. There's a dozen yards down there that'll sell you a jug. Three I'd buy one from."
+      "Down in Kilnshore," Hilda replies. "There's a dozen yards down there that'll sell you a jug. Three I'd buy one from. The clay comes down from Reedmere by barge. Good stuff. You can get a nice thin wall on a cooking pot with it if you know what you're doing."
 
-      "The clay comes down from Reedmere by barge. Good stuff. You can get a nice thin wall on a cooking pot with it if you know what you're doing."
+      "And I'm guessing you've learned how to spot the cheap ones."
 
-      She takes a small glazed crock from the shelf and runs her thumb around the rim.
-
-      "Always check here before you buy one. Little cracks under the glaze. You won't see them until you've got a pot full of hot stew and half of it's running down your leg."
+      She takes a small glazed crock from the shelf and runs her thumb around the rim. "Always check here before you buy one. Little cracks under the glaze. You won't see them until you've got a pot full of hot stew and half of it's running down your leg."
       *goto dm_store_after_topic
   # Back to the goods.
     *gosub_scene dunmow/loomgate dm_prepare_hours
@@ -130,7 +144,7 @@
 
 *gosub_scene dunmow/loomgate dm_row_header
 *if (day_of_week = "Hallowday")
-  Rope & Crock Provisions is shut for Hallowday.
+  Rope & Crock Provisions is shut for the rest day.
 *elseif (street_life = "empty")
   The shutters of Rope & Crock Provisions are barred against the weather.
 *else

@@ -110,6 +110,8 @@
   *set cr_where "Beside the hauling lists on the rail"
 *elseif (cr_origin = "hk")
   *set cr_where "Pinned in the ruled columns under House Gault's banners"
+*elseif (cr_origin = "dm")
+  *set cr_where "Pinned beneath the golden horse of House Gault"
 *temp cr_head "THE NOTICE BOARD"
 *temp cr_seal "the city's"
 *if (cr_origin = "lg")
@@ -120,6 +122,9 @@
   *set cr_seal "the Hall's counterseal"
 *if (cr_origin = "hk")
   *set cr_head "HARWICK HALL: CONTRACT BOARD"
+  *set cr_seal "the Hall's counterseal"
+*if (cr_origin = "dm")
+  *set cr_head "DUNMOW HALL: CONTRACT BOARD"
   *set cr_seal "the Hall's counterseal"
 *if (((((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "ml")) or (cr_origin = "es")) or (cr_origin = "ad")) or ((cr_origin = "cb") or ((cr_origin = "oc") or (cr_origin = "rm"))))
   *set cr_head "THE VILLAGE HEAD'S HALL: THE CONTRACT BOARD"
@@ -169,7 +174,7 @@
 *if (nb_rv_tunnel_open)
   A heavy card pinned under the wooden slats bears the green wax mark of the Gilded Scales, written in bold, hurried block letters:
 
-  [i]"EASTCUT CLEARANCE. Beasts or worse broke into the Old South Tunnel three days back and killed two haulers. Eight silver marks on proof the passage is clear. Licensed bearers only. Apply at the Eastcut gate. Overseer Berek."[/i]
+  [i]"EASTCUT CLEARANCE. Beasts or worse broke into the Old South Tunnel three days back and killed two haulers. Eight silver marks on proof the passage is clear. Licensed bearers only. Apply at the Eastcut gate. Taskmaster Berek."[/i]
 
 *if (nb_ht_doors_open)
   A sheet of good writing paper hangs among the road contracts, [i]For a carpenter[/i] crossed out and a smaller hand squeezed beneath it: [i]Read the whole thing before you take it.[/i]
@@ -238,10 +243,10 @@
     # Ask about taking Aubrey Fenn's western bean-strip job.
       *goto_scene Langston/fallowmere/bell_in_the_beans fm_bell_notice_need
   *if ((nb_rv_tunnel_open) and (cr_can))
-    # Press your insignia to Overseer Berek's mine-clearance notice.
+    # Press your insignia to Taskmaster Berek's mine-clearance notice.
       *goto_scene alderford/redvein/singing_tunnel rv_st_notice_take
   *if ((nb_rv_tunnel_open) and (not(cr_can)))
-    # Take Overseer Berek's Eastcut tunnel notice.
+    # Take Taskmaster Berek's Eastcut tunnel notice.
       *goto_scene alderford/redvein/singing_tunnel rv_st_notice_need
   *if (nb_ht_doors_open)
     # Examine the notice about the second cellar door.

@@ -47,6 +47,21 @@ s.hall_gault_vouched = true; I.refresh(s); eq(s.hall_insignia_rank_gault, "commi
 eq(s.hall_insignia_rank_scales, "named", "Gault credits must not change the Scales rank");
 eq(I.registrations({ has_hall_insignia: true, hall_scales_registered: true, hall_jobs_scales: 1 }).length, 1, "an Insignia with one registration lists it");
 eq(I.registrations(s).length, 2, "an Insignia with both registrations lists both");
+// House Karr (Stenmark): Hired, Tested at 15, Trusted at 35 with a Steward's or Captain's signature, Ironmarked at 60 with the Baron's grant.
+const k = { has_hall_insignia: true, hall_scales_registered: true, hall_gault_registered: true, hall_jobs_scales: 30, hall_jobs_gault: 25, hall_jobs_karr: 0 };
+I.refresh(k); eq(k.hall_insignia_rank_karr, "none", "other registrations give no House Karr rank"); eq(I.registrations(k).some((r) => r.government === "House Karr"), false, "House Karr is not listed before registration");
+eq(I.canTake(k, "karr"), false, "a disc without House Karr's registration cannot take its work");
+I.register(k, "karr"); eq(k.hall_insignia_rank_karr, "hired", "registered House Karr rank"); eq(I.canTake(k, "karr"), true, "a registered bearer can take House Karr work");
+for (let i = 0; i < 14; i++) I.credit(k, "karr");
+eq(k.hall_insignia_rank_karr, "hired", "14 credits remain Hired"); I.credit(k, "karr"); eq(k.hall_insignia_rank_karr, "tested", "15 House Karr jobs are Tested");
+k.hall_karr_trusted = true; I.refresh(k); eq(k.hall_insignia_rank_karr, "tested", "a signature before 35 jobs waits"); eq(I.next(k, "karr").jobsLeft, 20, "20 jobs left for Trusted");
+k.hall_karr_trusted = false; for (let i = 15; i < 60; i++) I.credit(k, "karr");
+eq(k.hall_insignia_rank_karr, "tested", "60 jobs without a signature stay Tested"); eq(I.next(k, "karr").flagNeeded, true, "Trusted still needs the signature");
+k.hall_karr_ironmarked = true; I.refresh(k); eq(k.hall_insignia_rank_karr, "tested", "Ironmarked cannot skip Trusted");
+k.hall_karr_ironmarked = false; k.hall_karr_trusted = true; I.refresh(k); eq(k.hall_insignia_rank_karr, "trusted", "Trusted once signed");
+k.hall_karr_ironmarked = true; I.refresh(k); eq(k.hall_insignia_rank_karr, "ironmarked", "the Baron's grant is Ironmarked");
+eq(k.hall_insignia_rank_scales + " " + k.hall_insignia_rank_gault, "bonded proven", "House Karr credits must not change the other ranks"); eq(k.hall_jobs_scales + k.hall_jobs_gault, 55, "nor their counts");
+
 const insigniaItem = global.INVENTORY.items.find((item) => item.id === "hall_insignia");
 const insigniaDesc = typeof insigniaItem.description === "function" ? insigniaItem.description(d) : insigniaItem.description;
 eq(insigniaDesc.includes("The signature in it is yours alone."), true, "inventory keeps the base insignia description");
@@ -97,7 +112,7 @@ I.ids().forEach((id) => {
   ["hall_jobs_" + id, "hall_insignia_rank_" + id, "cr_credit_" + id, "hall_" + id + "_registered"].forEach((v) => { if (!created(v)) fail("startup.txt does not create " + v); });
 });
 ["hall_incidents", "hall_service", "cr_need_text", "cr_dgov", "cr_credit_line", "es_credit_line", "cr_gov", "cr_can"].forEach((v) => { if (!created(v)) fail("startup.txt does not create " + v); });
-["has_hall_insignia", "hall_scales_registered", "hall_gault_registered", "hall_gault_vouched", "hall_gault_commissioned", "hall_scales_sealed", "hall_scales_named"].forEach((v) => { if (!created(v)) fail("startup.txt does not create " + v); });
+["has_hall_insignia", "hall_scales_registered", "hall_gault_registered", "hall_gault_vouched", "hall_gault_commissioned", "hall_scales_sealed", "hall_scales_named", "hall_karr_trusted", "hall_karr_ironmarked"].forEach((v) => { if (!created(v)) fail("startup.txt does not create " + v); });
 
 // no scene bumps a count or sets a rank by hand
 function walk(dir, out) { fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const p = path.join(dir, e.name); if (e.isDirectory()) walk(p, out); else if (/\.txt$/.test(e.name)) out.push(p); }); return out; }

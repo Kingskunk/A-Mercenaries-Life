@@ -294,7 +294,7 @@
         unlock: "met_rorik",
         body: [
           "The company's munitions armorer: a barrel-chested Highland human in his mid-fifties with grizzled russet hair fading to ash, a wire-stiff reddish-grey beard cropped close to spare it forge sparks, and moss-green eyes. His left ear is notched like a branded calf, heavy burn scars run across his corded forearms and knuckles, and he is seldom without the clay pipe he uses to smoke bitter peatweed.",
-          "<i>\"A barrel-chested Highland smith with grizzled russet hair, burn-scarred forearms, a notched ear, and a clay pipe. Having swung sledge for Master Torvald back in the Highland Crags, and helped him frame his mill at Alderford before taking the mercenary shilling, he methodically hones company blades and shares hard-earned forgecraft with recruits who respect the steel.\"</i>"
+          "<i>\"A barrel-chested Highland smith with grizzled russet hair, burn-scarred forearms, a notched ear, and a clay pipe. Having swung sledge for Master Torvald back in the Ironcrags, and helped him frame his mill at Alderford before taking the mercenary shilling, he methodically hones company blades and shares hard-earned forgecraft with recruits who respect the steel.\"</i>"
         ],
         see: ["iron_carrion", "torvald", "alderford"]
       },
@@ -357,7 +357,7 @@
             out[1] += " Torvald's temper, she says, is like furnace slag: loud, hot, and full of sparks, with honest craft underneath once you skim it.";
           }
           if (truthy(s.discussed_janna_cadence)) {
-            out.push("She grew up in the northern foothills under the Crags, sneaking into the foundry pits to watch the dwarven furnaces run white-hot. The Forge-Elders would not give a human girl an apprentice oath. Torvald, fresh from a falling-out with their council over uncertified intake engineering, took her west on one condition: swing a fourteen-pound sledge for ten hours without weeping, and he would teach her the three-beat Crag cadence. The apprentice hammer she keeps on the rack is stamped with a dwarf's mountain anvil beside a lowlander's mark.");
+            out.push("She grew up in the northern foothills under the Ironcrags, sneaking into the foundry pits to watch the dwarven furnaces run white-hot. The Forge-Elders would not give a human girl an apprentice oath. Torvald, fresh from a falling-out with their council over uncertified intake engineering, took her west on one condition: swing a fourteen-pound sledge for ten hours without weeping, and he would teach her the three-beat Crag cadence. The apprentice hammer she keeps on the rack is stamped with a dwarf's mountain anvil beside a lowlander's mark.");
           }
           if (truthy(s.discussed_janna_pride)) {
             out.push("Highland elders like their stamped parchment, she says. The river does not care about paper. A mooring pin either holds against a twenty-ton grain barge in a flash surge or it snaps in half, and hers hold.");
@@ -379,10 +379,10 @@
             "A scarred leather patch covers his missing left eye socket, while a single piercing steel-grey right eye glints fiercely under heavy bushy brows. Shaggy iron-grey hair is tied behind his neck, and a bristling grey beard is braided in highland knots. Wearing a scorched oxhide smith's apron scarred by slag over a leather tunic and hobnailed boots, he crafts river hardware, tools, and weapons alongside his journeyman, Janna."
           ];
           if (truthy(s.knows_torvald_sluice_trick)) {
-            out.push("Veteran Rorik, who swung sledge for him back in the Highland Crags, tells how the two of them framed the timber mill over the Alderford weir. Torvald swore he would drown before wading into freezing muck every time driftwood jammed the wheel, so he hid a bypass under the intake casing. Trip the catch and a counterweight backs the gear teeth off, and the river flushes the jam itself. He calls it 'preventative drainage' so the guild inspectors cannot fine him. His rule in the old shops was two taps to set the angle and one blow to draw the metal, kept to an exact three-count, or you caught hot tongs across your shins.");
+            out.push("Veteran Rorik, who swung sledge for him back in the Ironcrags, tells how the two of them framed the timber mill over the Alderford weir. Torvald swore he would drown before wading into freezing muck every time driftwood jammed the wheel, so he hid a bypass under the intake casing. Trip the catch and a counterweight backs the gear teeth off, and the river flushes the jam itself. He calls it 'preventative drainage' so the guild inspectors cannot fine him. His rule in the old shops was two taps to set the angle and one blow to draw the metal, kept to an exact three-count, or you caught hot tongs across your shins.");
           }
           if (truthy(s.discussed_smiths_past)) {
-            out.push("He left the Highland Crags after the tax-collectors came with the baron's writs and thirty mounted men-at-arms, taxing three marks on every hundredweight of refined steel. The highland shops could no longer buy coal, feed their hammer-men, or pay the ore carters. He took his tools down to the river, by his own account, where the water runs free and no baron owns the current. Rorik had no coin to buy a weir of his own and took the Carrion's silver shilling instead. These days the two old highlanders close out most evenings side by side at the Drowned Oar's hearth over river ale and bone dice.");
+            out.push("He left the Ironcrags after the tax-collectors came with the baron's writs and thirty mounted men-at-arms, taxing three marks on every hundredweight of refined steel. The highland shops could no longer buy coal, feed their hammer-men, or pay the ore carters. He took his tools down to the river, by his own account, where the water runs free and no baron owns the current. Rorik had no coin to buy a weir of his own and took the Carrion's silver shilling instead. These days the two old highlanders close out most evenings side by side at the Drowned Oar's hearth over river ale and bone dice.");
           }
           return out;
         },
@@ -500,7 +500,7 @@
             out.push("Report Rennick's skimming and the Factor answers: 'So you're the one. Word reached me a Carrion recruit walked into my own toll district's dispute and settled it without breaking a crate, and had the nerve to invoke my name doing it. A little bird already told me my tollreeve's scales run light. Good instinct, chasing that up. I'll be having a word with Rennick myself.'");
           }
           if (truthy(s.knows_granary_problem)) {
-            out.push("His audit reaches the grain too. Uncertified sacks are written off as dock spoilage, and a request for two spearmen against the granary rats would cost two silver marks in stamp fees. See [[bran|Overseer Bran]].");
+            out.push("His audit reaches the grain too. Uncertified sacks are written off as dock spoilage, and a request for two spearmen against the granary rats would cost two silver marks in stamp fees. See [[bran|Granary Master Bran]].");
           }
           if (truthy(s.visited_talia_loft)) {
             out.push("Talia's reading of him is the sharpest: if he buys or drowns her lofts, the Scales hold every deep-water berth above the gorge locks. The curing-shed shakedown and the granary red tape are one hand tightening around the river's throat. See [[talia|Talia]].");
@@ -514,7 +514,6 @@
         sub: "An Ostrand cadet house seated at Alderford",
         link: ["House Morzan"],
         tags: ["Alderford", "Gilded Scales", "Trade"], aliases: ["Morzan house", "Ostrand cadet house", "cadet house"],
-        unlock: "met_morzan",
         body: [
           "A merchant-lord house seated at Alderford, a recognized cadet branch of [[pq_house_ostrand|House Ostrand]], and one of the nine Lesser Council Houses governing alongside the three Charter Houses of Port Valen. Its position grew from cargo bonds, letters of credit, insured freight and the contract traffic that meets the Grey at Alderford before moving downriver.",
           "Its head, [[morzan|Factor Morzan]], holds Alderford's factor's chair by appointment of the collective Council of Factors. The Ostrand connection supports the house, but does not own the office: the Factor administers the Gilded Scales' full customs district and answers to the Council that appointed him."
@@ -575,15 +574,15 @@
         see: ["saint_althea", "sanctuary_charter", "orlov", "alderford"]
       },
       {
-        id: "bran", category: "people", title: "Overseer Bran",
+        id: "bran", category: "people", title: "Granary Master Bran",
         sub: "Keeper of the Upper Weir Granary",
-        role: "Granary overseer, the Upper Weir Granary",
-        link: ["Bran", "Overseer Bran"],
-        tags: ["Alderford"], aliases: ["Overseer Bran", "Bran", "granary", "keeper", "grain"],
+        role: "Granary master, the Upper Weir Granary",
+        link: ["Bran", "Granary Master Bran"],
+        tags: ["Alderford"], aliases: ["Granary Master Bran", "Bran", "granary", "keeper", "grain"],
         unlock: "met_bran",
         body: function (s) {
           var out = [
-            "Overseer of the Upper Weir Granary: a tall, big-jointed human in his early fifties who holds an aching lower back with stiff, lumbering care. He has coarse, horsehair-black locks heavily grizzled with steel-grey along the ears, rough-hewn dark stubble along a blunt square chin, and dark peat-brown eyes narrowed from decades of river glare. A heavy split-leather apron hangs over his coarse grey linen tunic, and a stub of chalk sits behind his ear. He gives newcomers a cautious look that lingers on their gear."
+            "Master of the Upper Weir Granary: a tall, big-jointed human in his early fifties who holds an aching lower back with stiff, lumbering care. He has coarse, horsehair-black locks heavily grizzled with steel-grey along the ears, rough-hewn dark stubble along a blunt square chin, and dark peat-brown eyes narrowed from decades of river glare. A heavy split-leather apron hangs over his coarse grey linen tunic, and a stub of chalk sits behind his ear. He gives newcomers a cautious look that lingers on their gear."
           ];
           if (truthy(s.discussed_granary_rations)) {
             out.push("Nothing in the loft is for sale. Every bin is river freight bound for Port Valen, weighed at the loading dock. If he cracks a seal to sell five pounds of meal to a soldier, the difference comes out of his month's wage at Chief Clerk Orlov's quill. He tells a hungry squad so without anger: for hot bread, go see Maura at the Drowned Oar or try the company kettles.");
@@ -746,7 +745,7 @@
             out.push("Over free stew and dark ale she hinted at a harder past behind her scarred eye.");
           }
           if (truthy(s.met_soren)) {
-            out.push("Ten years before buying The Red Lantern, she ran untaxed highland silver off [[baron_karr|Baron Karr]]'s mountain passes with her husband Haldor and their partner Soren until Soren sold them to Karr's riders, costing Haldor his life and Ilyra her left eye.");
+            out.push("Ten years ago she was smuggling silver over the mountains out of [[stenmark|Stenmark]] with her husband Haldor and their partner Soren. [[baron_karr|Baron Karr]]'s own miners held it back from him, a handful at a time. Then Soren sold them out to Karr's riders. Haldor was killed, and Ilyra lost her left eye.");
           }
           if (s.rv_od_ending === "soren_dead") {
             out.push("You climbed to the Stone Lookout beside her to watch her blind flank, put Soren down, and split Haldor's buried silver evenly.");
@@ -758,18 +757,18 @@
         see: ["redvein", "mara_venn", "overseer_berek"]
       },
       {
-        id: "overseer_berek", category: "people", title: "Overseer Berek",
-        sub: "Gilded Scales mine overseer, Redvein",
-        role: "Mine overseer, The Eastcut Market (Redvein)",
-        link: ["Overseer Berek", "Berek"],
-        tags: ["Redvein", "Gilded Scales"], aliases: ["Berek", "overseer", "mine boss"],
+        id: "overseer_berek", category: "people", title: "Taskmaster Berek",
+        sub: "Gilded Scales mine taskmaster, Redvein",
+        role: "Mine taskmaster, The Eastcut Market (Redvein)",
+        link: ["Taskmaster Berek", "Berek"],
+        tags: ["Redvein", "Gilded Scales"], aliases: ["Berek", "taskmaster", "mine boss"],
         unlock: "met_overseer_berek",
         body: function (s) {
           var out = [
-            "A thick-shouldered human mine overseer in his early fifties wearing a heavy leather vest, running ore quotas at [[redvein|Redvein]]'s Eastcut for Alderford's Factor's Hall."
+            "A thick-shouldered human mine taskmaster in his early fifties wearing a heavy leather vest, running ore quotas at [[redvein|Redvein]]'s Eastcut for Alderford's Factor's Hall."
           ];
           if (truthy(s.rv_st_has_berek_seal)) {
-            out.push("Six winters ago, when rain flooded the Old South Tunnel, he ordered the oak support wall spiked shut from the outside on five trapped miners led by Malkin and told their widows the men had walked off to the Crags.");
+            out.push("Six winters ago, when rain flooded the Old South Tunnel, he ordered the oak support wall spiked shut from the outside on five trapped miners led by Malkin and told their widows the men had walked off to the Ironcrags.");
           }
           if (truthy(s.rv_st_berek_dead)) {
             out.push("He died fighting behind the Eastcut sorting shed after trying to silence you with hired yard thugs.");
@@ -795,10 +794,11 @@
         unlock: "codex_baron_karr",
         body: function (s) {
           var out = [
-            "Feudal lord of Karr's Keep in the Highland Crags: a broad, barrel-chested human patriarch in his late fifties with an imposing military bearing. He has a hard, granite-jawed face, thick iron-grey mustache, cold pale-blue eyes beneath bushy brows, and silver hair cropped square at the collar. He wears a burnished steel gorget over a dark wool tunic edged in silver thread, with a heavy wolf-pelt mantle draped across his shoulders. His tax collectors seize grain from his highland tenants by force, and Karr's riders burned Ashbrook during one such collection. Notices bearing his seal offer standing rewards for runaway bond-servants and deserters from his estates."
+            "Feudal lord of Karr's Keep in the Ironcrags: a broad, barrel-chested human patriarch in his late fifties with an imposing military bearing. He has a hard, granite-jawed face, thick iron-grey mustache, cold pale-blue eyes beneath bushy brows, and silver hair cropped square at the collar. He wears a burnished steel gorget over a dark wool tunic edged in silver thread, with a heavy wolf-pelt mantle draped across his shoulders. His tax collectors seize grain from his highland tenants by force, and Karr's riders burned Ashbrook during one such collection. Notices bearing his seal offer standing rewards for runaway conscripts and deserters from his estates."
           ];
-          if (truthy(s.codex_stenmark)) {
-            out.push("His title is Baron of [[stenmark|Stenmark]], the valleys and passes under the southern Crags. Like most titles in the Marches, it rests on an imperial patent that nobody has renewed since the legions left. He keeps it with soldiers and riders loyal to his house. Karr's guards hold the toll gates on both roads out, and his tax collectors take the tenants' grain in autumn and refined steel by the hundredweight all year.");
+          out.push("His title is Baron of [[stenmark|Stenmark]], the land between the [[broken_crags|Ironcrags]] and the Coldspine. Like most titles in the Marches, it rests on an imperial patent that nobody has renewed since the legions left. He keeps it with soldiers and riders loyal to his house. Karr's guards hold the gates on both roads out, and his tax collectors take the tenants' grain in autumn and refined steel by the hundredweight all year.");
+          if (truthy(s.codex_warlord_skell)) {
+            out.push("He has been at war with [[skell|Warlord Skell]] since the legions left. When his people complain about the dues, his answer is that Skell would be in Brandreth by spring if he let them off for one winter.");
           }
           return out;
         },
@@ -816,12 +816,13 @@
             "The warlord who holds the [[great_sedge|Great Sedge]] from Gryke, an old legion fort in the fen that is slowly sinking into it. A huge, heavy-boned orc in his late fifties, he has weathered grey-green skin, long yellowed lower tusks, pale grey-green eyes, and iron-grey hair bound back with reed cord. Faded blue fen-ash tattoos cross his throat, and he wears a patched boiled-leather cuirass over rusted chainmail. The legion garrison there dissolved where it stood thirty years ago. Skell, said to have been a sergeant in it, took command of the ruins.",
             "Skell takes tribute in peat, eels and spearmen, since the fen has no coin to give. Outsiders cross the Sedge by brushwood tracks that only Skell's people can find, and the Black Sinks causeway runs along the edge of it."
           ];
+          out.push("He has been at war with [[baron_karr|Baron Karr]] since the legions left. In a hard winter the bog freezes, and his army can walk across it to attack the three forts on [[stenmark|Stenmark]]'s eastern border. In thirty years they haven't broken through.");
           if (s.silt_gate_resolution === "leverage" || truthy(s.has_silt_gate_payout_slip)) {
             out.push("The fen towns pay part of their tribute to Skell in casks of rum. The Black Oath carries the same rum into Port Valen through the Silt-Gates.");
           }
           return out;
         },
-        see: ["great_sedge", "black_sinks", "silt_gates", "black_oath", "grey_marches", "meridian_empire"]
+        see: ["great_sedge", "baron_karr", "stenmark", "black_sinks", "silt_gates", "black_oath", "grey_marches", "meridian_empire"]
       },
       {
         id: "agnes_fenwick", category: "people", title: "Agnes Fenwick",
@@ -853,7 +854,7 @@
         body: function (s) {
           var out = [
             "<i>\"Crows feast where lords bleed.\"</i>",
-            "Founded thirty years ago in the ashes of the Broken Crown War, the Iron Carrion is a four-hundred-strong free company of veteran sellswords, runaway bond-servants, and disgraced soldiers. They answer to no crown, hold no land, and keep their own ranks, discipline, and field command.",
+            "Founded thirty years ago in the ashes of the Broken Crown War, the Iron Carrion is a four-hundred-strong free company of veteran sellswords, runaway conscripts, and disgraced soldiers. They answer to no crown, hold no land, and keep their own ranks, discipline, and field command.",
             "Eight years ago the Council of Factors placed the company on Valen's war charter: a standing retainer for border campaigns, dangerous roads, convoy protection, and field defence when the city needs more than guards or a local levy. The Council funds the charter and the Gilded Scales keep its books, but Captain Vane decides how the Carrion fights.",
             "Port Valen is the company's chartered home base. Its fortified compound near the Iron Wharves holds recruits, stores, workshops, and the four hundred's pay records between calls. It is headquarters, not a fief; the company owns no land and the city retains the lease."
           ];
@@ -869,11 +870,10 @@
         link: ["Gilded Scales"],
         sub: "Ruling merchant league of Port Valen",
         tags: ["Port Valen", "Valen Reach", "Trade"], aliases: ["Scales", "Factor", "First Factor", "Council of Factors", "merchant league", "league", "cartel", "factors", "merchant lord", "free city", "Free City", "plutocracy"],
-        unlock: "codex_gilded_scales",
         body: [
           "A merchant league of river traders and guild-masters based in Port Valen, with its head house on Civic Heights beside the Council Hall and its merchant houses' estates in the Patrician Quarter. They hold the timber trade, the grain barges, and the river toll-gates throughout the [[valen_reach|Valen Reach]]. Through the Council, they fund Valen's war charter; their clerks book the Carrion's stores, pay, and road costs, but cannot give the company field orders.",
           "A <b>Factor</b> is a merchant lord, typically a very wealthy merchant within the Gilded Scales or the head of an established merchant family in the league. The league is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of three Charter Houses (Halloran, Vantry and Ostrand) and nine Lesser Council Houses, among them Avir, Morzan and Thorley, with lesser and appointed houses holding local or upriver chairs below them without a permanent Council seat. A cadet branch of a great house can win a Council seat of its own, as House Morzan has. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it.",
-          "Between the [[western_vale|Western Vale]] and [[stenmark|Stenmark]], the Scales act as the sole trade channel neither rival will open directly. [[house_gault|House Gault]] needs Stenmark's iron and Baron Karr needs the Vale's grain, yet thirty years of border disputes mean neither lord buys straight from the other. Moving what each side cannot sell or grow itself makes the league too useful for either house to ruin, and gives the Factors every reason to profit from the tension rather than see it settled."
+          "Between the [[western_vale|Western Vale]] and [[stenmark|Stenmark]], the Scales act as the sole trade channel neither rival will open directly. [[house_gault|House Gault]] needs Stenmark's iron and Baron Karr needs the Vale's grain, yet thirty years of border disputes mean neither lord buys straight from the other. Moving what each side cannot sell or grow itself makes the league too useful for either house to ruin, and gives the Factors every reason to profit from the tension rather than see it settled. A trade treaty with the Baron gives the league sole use of Iron Gap, the pass between the two. Only Scales wagons are allowed through, from either side, and they pay no tax."
         ],
         see: ["valen_reach", "port_valen", "letters_of_credit", "alderford", "council", "upper_wharves", "debtor_crews", "house_gault", "stenmark"]
       },
@@ -882,9 +882,8 @@
         link: ["Black Oath"],
         sub: "Dredge-End's sworn brotherhood",
         tags: ["Port Valen", "Underworld", "Dredge-End"], aliases: ["Oath", "Dredge-End", "brotherhood", "oath-breakers", "smugglers", "Hask"],
-        unlock: "codex_black_oath",
         body: function (s) {
-          // The base text is what anyone who unlocks this hears (Lyra in the prologue, the outlaw origin, the quay taverns, Vane):
+          // The base text is what anyone who unlocks this hears (Lyra in the prologue, the quay taverns, Vane):
           // hearsay about the water-streets. What Hask says waits on his quest flags (port_valen_dredge_end.txt hask_associate_offer).
           var out = [
             "A sworn brotherhood in Port Valen's Dredge-End. By the talk on the road and the quays, it is the Black Oath, not the Gilded Scales, that collects the coin in the water-streets: the eel-traps, the night barges and every cellar flophouse along the marsh cut."
@@ -922,14 +921,11 @@
         link: ["Baron Karr's forces", "Karr's soldiers", "Karr's guards", "Karr's riders", "Karr's tax collectors"],
         sub: "The soldiers and enforcers of Stenmark",
         tags: ["Karr", "Highlands"], aliases: ["soldiers", "guards", "riders", "tax collectors", "Karr's forces"],
-        unlock: "codex_iron_bailiffs",
         body: function (s) {
           var out = [
-            "Baron Aldous Karr rules through soldiers, guards, mounted riders, and tax collectors. His guards hold the mountain toll passes, his riders patrol the border and pursue runaways, and armed tax collectors seize tenant harvests. Together they enforce Karr's edicts with fire and the noose."
+            "Baron Aldous Karr rules through soldiers, guards, mounted riders, and tax collectors. His guards hold the mountain passes, his riders patrol the border and pursue runaways, and armed tax collectors seize tenant harvests. Together they enforce Karr's edicts with fire and the noose."
           ];
-          if (truthy(s.codex_stenmark)) {
-            out.push("Two tolls close Stenmark, and Karr's guards man both: Black Pike Gate on the south road and Iron Gap on the west. Everything the barony sells goes out through one of them, and everything it cannot grow comes in through the other. Along Iron Gap, Karr's riders face [[house_gault|House Gault]]'s frontier patrols in a steady run of skirmishes, raids, and toll disputes that never quite turns into open war.");
-          }
+          out.push("Two gates close Stenmark, and Karr's guards man both. Black Pike Gate, on the south road, takes a toll from everyone who passes. Drossgate, at the Stenmark end of Iron Gap, takes none. It was built to stop [[house_gault|House Gault]]'s raids, and only [[gilded_scales|Gilded Scales]] wagons are let through. Karr's riders and Gault's patrols fight along the Gap all year, but it hardly ever turns into open war.");
           return out;
         },
         see: ["baron_karr", "stenmark", "house_gault", "ashbrook", "torvald"]
@@ -943,8 +939,9 @@
           var out = [
             "The noble house, headed by Countess Avelina Gault, that holds the [[western_vale|Western Vale]] from its walled seat at Dunmow, built on the shore of Azure Lake. Its arms show a golden horse on a deep-blue field. When the legions left, Gault kept its storehouses shut and its gates manned, and it has held Dunmow ever since. It fields mounted riders and archers, who are at home on the open grasslands and far less so in forest or bog. Coombe Gap, the road that takes the vale's wagons east toward the river, is Gault's.",
             "Gault keeps no harbor and no fleet, so its hemp, wool and wine reach the sea on Scales barges or not at all. Its grassland holds plenty of ordinary building stone, but no ore worth the digging, so what iron it needs comes down from Stenmark or in off the Scales' wagons.",
-            "House Gault still presses an old claim over the mineral-rich border ground [[baron_karr|Baron Karr]] rules in [[stenmark|Stenmark]], a boundary dispute left unsettled since the [[grey_rising|Grey Rising]]. The frontier sees regular skirmishes, raids, and toll fights around Iron Gap, which is why Gault holds the marcher castles of [[carrowmark|Carrowmark]], at the mouth of the Gap, and [[dennholt|Dennholt]], in the hills to the south, yet neither house lets it break into full war. Gault needs Karr's iron and Karr needs Gault's grain, so the [[gilded_scales|Gilded Scales]] broker the trade between them while the border stays hot."
+            "House Gault still presses an old claim over the mineral-rich border ground [[baron_karr|Baron Karr]] rules in [[stenmark|Stenmark]], a boundary dispute left unsettled since the [[grey_rising|Grey Rising]]. The frontier sees regular skirmishes and raids around Iron Gap, which is why Gault holds the marcher castles of [[carrowmark|Carrowmark]], at the mouth of the Gap, and [[dennholt|Dennholt]], in the hills to the south, yet neither house lets it break into full war. Gault needs Karr's iron and Karr needs Gault's grain, so the [[gilded_scales|Gilded Scales]] broker the trade between them while the border stays hot."
           ];
+          out.push("The worst of it was the Battle of Iron Gap in 416 IR, the one time the raids turned into a real battle." + (truthy(s.wol_mayor_history_wrong) ? " Gault's riders crossed into Stenmark first, trying to take the mining ground Gault claims there, and Karr's soldiers counterattacked from the pass." : "") + " Neither house has let it go that far since.");
           if (truthy(s.lg_hall_seen)) {
             out.push("Its arms hang over the doors of Langston Hall, which a newer tablet calls the Countess's hall. The mayor of Langston hears disputes there, and the clerks list the people hired in the Vale.");
           }
@@ -957,10 +954,11 @@
         link: ["Iron Bull"],
         sub: "A heavy-infantry company",
         tags: ["Mercenaries"], aliases: ["Iron Bull", "Maura", "pike squares"],
-        unlock: "codex_iron_bull",
-        body: [
-          "A heavy-infantry mercenary company known across the western provinces for its pike squares, wedge charges, and strict adherence to its contracts. It held the southern river crossings in the chaos after the Broken Crown War. The campaigns that followed cut its ranks down, and the survivors, veterans like Maura, scattered into frontier settlements across the Marches."
-        ],
+        body: function (s) {
+          return [
+            "A heavy-infantry mercenary company known across the western provinces for its pike squares, wedge charges, and strict adherence to its contracts. It held the southern river crossings in the chaos after the Broken Crown War. The campaigns that followed cut its ranks down, and the survivors" + (truthy(s.met_maura) ? ", veterans like Maura," : "") + " scattered into frontier settlements across the Marches."
+          ];
+        },
         see: ["meridian_empire", "broken_crown_war", "maura"]
       },
 
@@ -1043,12 +1041,12 @@
             "A frontier region on the southern edge of [[caldren|Caldren]], between the coast and the northern highlands. Highland valleys lie north of the Grey River, downland and farms west of it, and peat bogs and reed flats east of it. The river runs south through the [[valen_reach|Valen Reach]] to Port Valen."
           ];
           var held = [];
-          if (truthy(s.codex_stenmark)) {
-            held.push("In the north, Baron Karr holds the high valleys and passes of [[stenmark|Stenmark]], and with them the iron.");
-          }
+          held.push("In the north, Baron Karr holds the high valleys and passes of [[stenmark|Stenmark]], and with them the iron.");
           held.push("West of the river, [[house_gault|House Gault]] holds the [[western_vale|Western Vale]] from Dunmow, with its hemp fields, vineyards and horse pastures.");
           if (truthy(s.codex_warlord_skell)) {
             held.push("East of the causeway, [[skell|Warlord Skell]] holds the [[great_sedge|Great Sedge]] from the sinking fort at Gryke, and with it the fuel and the paths through the bog.");
+          } else {
+            held.push("East of the causeway, a warlord holds the bog country of the [[great_sedge|Great Sedge]].");
           }
           if (held.length) { out.push(held.join(" ")); }
           if (held.length === 3) {
@@ -1112,7 +1110,7 @@
         unlock: ["codex_alderford", "af_store_seen", "af_draper_seen", "af_lot_seen"],
         body: function (s) {
           var out = [
-            "A river town built around an old imperial limestone weir, where the highland road down from the Crags reaches the head of the Grey and the river drops away toward the gorge. Sawmills crowd the bank above the falls. Below them stand warehouses, curing lofts, and muddy wharves where the barges tie up to load for the downriver run. The brine trade is the town's spine: carts bring salt up the High Grey Road from Valen, and the river catch is split, cured, dried, and packed into firkins for the run downriver.",
+            "A river town built around an old imperial limestone weir, where the highland road down from Stenmark reaches the head of the Grey and the river drops away toward the gorge. Sawmills crowd the bank above the falls. Below them stand warehouses, curing lofts, and muddy wharves where the barges tie up to load for the downriver run. The brine trade is the town's spine: carts bring salt up the High Grey Road from Valen, and the river catch is split, cured, dried, and packed into firkins for the run downriver.",
             "North of town, the Coldspine runs east and west across the whole of the north as a broken mountain barrier, with few passes fit for wagons or an army and a fort in each. Its southern foothills supply stone, wool and ore. In the east its last low spur comes down toward the Black Sinks, and the only practical freight way east uses the narrow ground between that spur and the marsh, which is why the old gatehouse there matters to every loaded wagon."
           ];
           if (truthy(s.af_store_seen)) {
@@ -1183,7 +1181,7 @@
             out.push("The Eastcut Market occupies the mine-gate yard, where ore tables, trestle stalls and the scale platform share the ground. Scales road wardens guard the strongbox and loaded wagons while trade is underway.");
           }
           if (truthy(s.rv_st_mara_exposed)) {
-            out.push("A small marker stone beside the Gather House step now records the five miners sealed inside the Old South Tunnel six winters ago, and Alderford sent up a cautious new overseer for the Eastcut.");
+            out.push("A small marker stone beside the Gather House step now records the five miners sealed inside the Old South Tunnel six winters ago, and Alderford sent up a cautious new taskmaster for the Eastcut.");
           } else if (s.rv_st_ending === "blackmail_widows") {
             out.push("Six unmarked silver marks left at the Gather House door saw the five widows of Malkin's old shift through the winter.");
           }
@@ -1233,7 +1231,6 @@
         link: ["Grey River"],
         sub: "Alderford to Port Valen by water",
         tags: ["Grey River", "Valen Reach"], aliases: ["Grey River", "river gorge", "downriver", "waterway", "downriver run"],
-        unlock: "codex_river_gorge",
         body: [
           "A wide navigable river running between limestone bluffs from Alderford to Port Valen. Above the weir there is road but no barge water. The current carries loaded boats south; crews work far harder to bring them back. Cold spray, river damp and old imperial works make the gorge a waterman's road."
         ],
@@ -1242,12 +1239,17 @@
       {
         id: "first_people", category: "factions", title: "The First People",
         sub: "The oldest human culture", tags: ["Clans", "First People"], aliases: ["First People", "Aruaca", "The Aruaca", "Grey Marshes"],
-        unlock: "codex_black_sinks",
-        body: [
-          "The clans of the First People belong to the oldest known human culture in the world. In the Grey Marshes their history reaches back thousands of years before the first foreign settlers.",
-          "<b>The Aruaca.</b> Many smaller tribes across the Grey Marshes make up the Aruaca clan. Their ancestors held the marshes for thousands of years before settlers came, and they regard the settlers and their descendants as usurpers. A toll exacted at an ancestral crossing is a particular grievance.",
-          "Aruaca war parties descend from the mountains to raid forts and villages, and occasionally test the defenses of a town. Among the tribes that took the Black Sinks Gatehouse, a shaman speaks the names of the dead at the place they fell, so their kin can find them."
-        ],
+        body: function (s) {
+          var out = [
+            "The clans of the First People belong to the oldest known human culture in the world. In the Grey Marshes their history reaches back thousands of years before the first foreign settlers.",
+            "<b>The Aruaca.</b> Many smaller tribes across the Grey Marshes make up the Aruaca clan. Their ancestors held the marshes for thousands of years before settlers came, and they regard the settlers and their descendants as usurpers. A toll exacted at an ancestral crossing is a particular grievance.",
+            "Aruaca war parties descend from the mountains to raid forts and villages, and occasionally test the defenses of a town."
+          ];
+          if (truthy(s.codex_black_sinks)) {
+            out.push("Among the tribes that took the Black Sinks Gatehouse, a shaman speaks the names of the dead at the place they fell, so their kin can find them.");
+          }
+          return out;
+        },
         see: ["black_sinks", "grey_marches"]
       },
       {
@@ -1255,68 +1257,97 @@
         link: ["Black Sinks", "imperial dike-road"],
         sub: "An imperial road gone to rot",
         tags: ["Grey River", "Empire"], aliases: ["Black Sinks", "causeway", "gatehouse", "toll road", "dike-road", "dike road", "imperial causeway"],
-        unlock: "codex_black_sinks",
         body: function (s) {
           var out = [
             "An old imperial dike-road across the Sinks. Its raised center is the only ground that still carries wheels between the bog and the range, with a squat gatehouse at the eastern end."
           ];
-          if (!truthy(s.codex_marsh_squatters)) {
-            out.push("This autumn the gatehouse is held by an Aruaca war party that came down from the mountains to reclaim the crossing. The Gilded Scales hold the debt-paper on the road, and the Council has put its reopening under Valen's war charter.");
-          } else {
+          if (truthy(s.codex_marsh_squatters)) {
             out.push("After the Carrion's assault, the Gilded Scales took the gatehouse back into their own hands. Their militia hold it now and check cargo, toll papers and wagons at the toll-house, and the surviving Aruaca withdrew into the reeds.");
+          } else if (truthy(s.codex_black_sinks)) {
+            out.push("This autumn the gatehouse is held by an Aruaca war party that came down from the mountains to reclaim the crossing. The Gilded Scales hold the debt-paper on the road, and the Council has put its reopening under Valen's war charter.");
           }
           return out;
         },
         see: ["first_people", "gilded_scales", "valen_reach", "meridian_empire", "iron_carrion", "grey_river", "alderford", "grey_marches", "great_sedge", "stenmark"]
       },
       {
-        id: "broken_crags", category: "places", title: "The Highland Crags",
-        link: ["Highland Crags", "High Crags"],
-        sub: "A rugged northern highland region",
-        tags: ["Karr", "Highlands"], aliases: ["Crags", "Broken Crags"],
-        unlock: "codex_broken_crags",
+        id: "broken_crags", category: "places", title: "The Ironcrags",
+        link: ["Ironcrags"],
+        sub: "The mountains north of Stenmark",
+        tags: ["Karr", "Highlands"], aliases: ["Crags", "the Crags", "Crag dwarves", "mountains", "mines"],
         body: function (s) {
           var out = [
-            "A northern highland region of steep granite ravines and scrub hills, hard on wagon axles. Karr's guards control its roads and passes. Its narrow choke points and heavy morning fog make it good ground for an ambush against the company's advance."
+            "The range of steep granite mountains along the northern edge of [[stenmark|Stenmark]]. Most of the barony's iron comes out of them, and dwarven smiths have worked furnaces there for generations."
           ];
-          if (truthy(s.codex_stenmark)) {
-            out.push("The Crags are the range. The southern valleys and passes under them are Karr's barony of [[stenmark|Stenmark]], and the furnaces lie deeper in.");
-          }
+          out.push("The ravines are narrow, the tracks break wagon axles, and heavy morning fog makes it good ground for an ambush. Karr's guards watch the roads and passes.");
           return out;
         },
         see: ["baron_karr", "stenmark", "iron_bailiffs", "torvald"]
       },
       {
-        id: "stenmark", category: "places", title: "Stenmark",
-        link: ["Stenmark"],
-        sub: "Baron Karr's barony in the Crags",
-        tags: ["Karr", "Highlands", "Trade"], aliases: ["barony", "Barony of Stenmark", "highland estates", "Karr's lands", "Brandreth", "Black Pike Gate", "Iron Gap", "iron", "steel", "coal", "Forge-Elders"],
-        unlock: "codex_stenmark",
+        id: "black_pike", category: "places", title: "Black Pike",
+        link: ["Black Pike", "Tanner's Steps", "Bread Cart Inn"],
+        sub: "Stenmark's southern gate town",
+        tags: ["Karr", "Highlands", "Trade"], aliases: ["Black Pike", "Tanner's Steps", "Bread Cart Inn", "Black Pike Muster Hall", "storehouse", "tanneries"],
+        unlock: function (s) { return truthy(s.bp_seen); },
         body: function (s) {
           var out = [
-            "Baron Karr's southern-Crags barony: high valleys, mountain passes and deep forges. [[karrs_keep|Karr's Keep]] stands above Brandreth, its market town. Karr's guards hold the roads south through Black Pike Gate and west through Iron Gap.",
-            "Rich in iron, steel, and coal, Stenmark is short on farmland and people. House Karr were native lords of the Marches before the Empire placed them under [[house_gault|House Gault]], and won their independence during the [[grey_rising|Grey Rising]]. Because no imperial court survived to settle the boundary, Gault still disputes the mineral ground along Iron Gap, and [[gilded_scales|Gilded Scales]] merchants move the grain-for-iron trade that neither house will conduct openly with its rival."
+            "The town at the southern end of [[stenmark|Stenmark]], seven miles north of Stonewatch, squeezed in between a black peak and a ravine. The only way past it is through its gate, where the guards search every cart. The Bread Cart Inn and Black Pike Muster Hall are both on the main street.",
+            "The big storehouse inside the gate holds grain for the forts. In the winter of 413 snow closed the road for nine weeks and it stayed locked, because nobody would open it without the Baron's word. Sixty-one people starved. Every house in town still leaves a loaf on the storehouse steps on the first night of heavy snow."
           ];
+          if (truthy(s.bp_steps_seen)) out.push("Tanner's Steps are a long stone stair going down from the main street. Pennycook's General Store is on the top landing, Aske Leather on the middle one and the healer on the bottom one. The bridge past them only goes to the tannery yards.");
+          return out;
+        }
+      },
+      {
+        id: "stenmark", category: "places", title: "Stenmark",
+        link: ["Stenmark", "Red Wardens", "Red Warden"],
+        sub: "Baron Karr's barony below the Ironcrags",
+        tags: ["Karr", "Highlands", "Trade"], aliases: ["barony", "Barony of Stenmark", "highland estates", "Karr's lands", "Brandreth", "Black Pike Gate", "Iron Gap", "iron", "steel", "coal", "Forge-Elders", "Red Wardens", "penal companies", "painted red", "conscripts", "Wolfscar", "Harrock", "Fenward"],
+        body: function (s) {
+          var out = [
+            "Baron Karr's barony, a stretch of high, open country between the [[broken_crags|Ironcrags]] in the north and the Coldspine in the south. Its market town is Brandreth, and [[karrs_keep|Karr's Keep]] stands twelve miles north of it by road. Karr's guards hold the roads south through Black Pike Gate and west through Iron Gap.",
+            "Rich in iron, steel, and coal, Stenmark is short on farmland and people. House Karr were native lords of the Marches before the Empire placed them under [[house_gault|House Gault]], and won their independence during the [[grey_rising|Grey Rising]]. Because no imperial court survived to settle the boundary, Gault still disputes the mineral ground along Iron Gap, and [[gilded_scales|Gilded Scales]] merchants move the grain-for-iron trade that neither house will conduct openly with its rival. Their treaty with the Baron gives them sole use of the Gap. No other wagons are allowed through from either side, and theirs pay no tax.",
+            "The Red Wardens guard the barony's eastern border from three forts, Wolfscar, Harrock and Fenward, and they see fighting all year. They're named for the red-brown bark of the [[vermilion_weald|Vermilion Weald]], the forest the forts face. The regulars are volunteers, well trained and paid in silver. The penal companies are made up of people in debt, thieves and murderers, along with some of the Baron's political enemies. They're sent in first, and most of them die there. In Stenmark, someone who volunteers has \"donned the red\", and someone sentenced to it has been \"painted red\".",
+            "People in Stenmark worship [[stenmark_gods|three older gods]], not the [[sun_father|Sun-Father]], who has no temples there. They don't share a rest day either, so each shopkeeper picks their own day to close."
+          ];
+          if (truthy(s.codex_warlord_skell)) {
+            out.push("The worst of the fighting comes in winter, when the bog freezes and [[skell|Warlord Skell]]'s army can cross it. The Baron wants the dues paid and his soldiers at the forts before the ice.");
+          }
           if (truthy(s.discussed_smiths_past)) {
             out.push("The steel tax has emptied some of the highland shops. [[torvald|Torvald]] left over it: by his own account, the shops could no longer buy coal, feed their hammer-men or pay the ore carters.");
           }
           return out;
         },
-        see: ["baron_karr", "karrs_keep", "iron_bailiffs", "broken_crags", "ashbrook", "torvald", "house_gault", "gilded_scales", "grey_rising", "great_sedge", "black_sinks", "grey_marches"]
+        see: ["baron_karr", "karrs_keep", "iron_bailiffs", "broken_crags", "ashbrook", "torvald", "house_gault", "gilded_scales", "grey_rising", "vermilion_weald", "great_sedge", "black_sinks", "grey_marches"]
+      },
+      {
+        id: "vermilion_weald", category: "places", title: "The Vermilion Weald",
+        link: ["Vermilion Weald"],
+        sub: "The forest on Stenmark's eastern border",
+        tags: ["Karr", "Highlands"], aliases: ["Weald", "red forest", "red bark", "fey", "monsters", "Wolfscar", "Harrock", "Fenward"],
+        body: function (s) {
+          var out = [
+            "A forest more than thirty miles long, between the eastern edge of [[stenmark|Stenmark]] and the sea. It's named for its trees, which have reddish-brown bark. The western side is thick woodland. Farther in, the ground turns to bog, and dead trees stand in the water.",
+            "Monsters, beasts and fey live in the Weald, and they often come out of it. The Red Wardens, [[baron_karr|Baron Karr]]'s border troops, hold three forts along its western edge to stop them."
+          ];
+          if (truthy(s.codex_warlord_skell)) {
+            out.push("[[skell|Warlord Skell]]'s fighters attack Stenmark from this side too, and the same forts have to hold them off.");
+          }
+          return out;
+        },
+        see: ["stenmark", "baron_karr", "skell", "great_sedge"]
       },
       {
         id: "karrs_keep", category: "places", title: "Karr's Keep",
         link: ["Karr's Keep"],
         sub: "Seat of Baron Karr's rule",
         tags: ["Karr", "Highlands"], aliases: ["Keep", "fortress"],
-        unlock: "codex_karrs_keep",
         body: function (s) {
           var out = [
-            "A granite fortress perched in the Crags, the seat of Baron Aldous Karr's rule."
+            "A granite fortress at the foot of the [[broken_crags|Ironcrags]], the seat of Baron Aldous Karr's rule."
           ];
-          if (truthy(s.codex_stenmark)) {
-            out.push("It stands above Brandreth, in the barony of [[stenmark|Stenmark]].");
-          }
+          out.push("It stands twelve miles north of Brandreth by road, in the barony of [[stenmark|Stenmark]].");
           return out;
         },
         see: ["baron_karr", "stenmark", "broken_crags"]
@@ -1343,7 +1374,7 @@
         body: function (s) {
           var karr = truthy(s.codex_baron_karr) ? "Baron Karr's" : "the highland lord's";
           var out = [
-            "Open grassland and mostly level, river-fed farm country west of the Grey, broken only by low chalk rises and old forest along its southern edge. [[house_gault|House Gault]] rules it from Dunmow, a walled city on the shore of Azure Lake, with a wood of its own running along the lake's southwest side. Fallowfield and smaller market towns sit among mixed farms, fibre hemp and vineyards, while sheep and horses graze the broad pasture. Coombe Gap leads east to the river; Iron Gap climbs north into the Crags and " + karr + " tolls."
+            "Open grassland and mostly level, river-fed farm country west of the Grey, broken only by low chalk rises and old forest along its southern edge. [[house_gault|House Gault]] rules it from Dunmow, a walled city on the shore of Azure Lake, with a wood of its own running along the lake's southwest side. Fallowfield and smaller market towns sit among mixed farms, fibre hemp and vineyards, while sheep and horses graze the broad pasture. Coombe Gap leads east to the river; Iron Gap climbs east into Stenmark and " + karr + " lands."
           ];
           if (truthy(s.langston_seen) || truthy(s.langston_arrival_seen)) {
             out.push("[[langston|Langston]] is one of its market towns, a walled town on the Vale's wagon road.");
@@ -1369,7 +1400,6 @@
         link: ["Great Sedge"],
         sub: "The bog country east of the causeway",
         tags: ["Sedge", "Trade"], aliases: ["Sedge", "Gryke", "Sedgefleet", "Wulverston", "bog", "fen", "peat", "eels", "reeds", "bog-iron", "rum"],
-        unlock: "codex_great_sedge",
         body: function (s) {
           var warlord = truthy(s.codex_warlord_skell) ? "[[skell|Warlord Skell]]" : "A warlord";
           var out = [
@@ -1390,7 +1420,6 @@
         link: ["Meridian Empire"],
         sub: "The Fall of an Empire",
         tags: ["Empire"], aliases: ["Meridian", "empire", "imperial"],
-        unlock: "codex_meridian_empire",
         body: [
           "Long before its collapse, the Meridian Empire was already failing, worn down by centuries of bureaucratic rot, warring client kingdoms, regional rebellions, and border wars. The huge stone causeways, fortified weirs, and river booms across the Marches are what it left behind. Its legions withdrew thirty years ago, and its center went silent without ever formally giving up its frontier holdings.",
           "The Empire took its name from [[meridian|Meridian]], its heartland on the continent of [[caldren|Caldren]]. Its former holdings are now divided among successor states, free cities, and local lords.",
@@ -1408,7 +1437,6 @@
         link: ["First Dynasty", "First Imperial Dynasty"],
         sub: "The emperors who wielded the Voice",
         tags: ["Empire"], aliases: ["First Emperor", "the Voice", "dawn era", "First Imperial Dynasty"],
-        unlock: "codex_meridian_empire",
         body: [
           "Legend says the First Emperor was summoned to [[caldren|Caldren]] from another world beyond the heavens. The oldest stories say that with his voice alone he could split mountains, part seas, and command storms. His subjects worshiped him as a god walking among them.",
           "The Voice drew on a separate pool of power that no ordinary mage, noble or common, could ever touch. It passed down the ruling line and weakened over the generations. The family arranged marriages between close relatives in the belief that keeping the bloodline pure would preserve the gift. It continued to fade. When the last emperor who could wield the Voice died, the First Dynasty ended. No later emperor could wield it. The later court counted the year of his death as Year 1 of the [[imperial_reckoning|Imperial Reckoning]].",
@@ -1446,7 +1474,6 @@
         link: ["Broken Crown War"],
         sub: "The revolts that ended imperial rule",
         tags: ["Empire"], aliases: ["war of independence", "independence revolts", "provincial rebellions", "Broken Crown"],
-        unlock: "codex_meridian_empire",
         body: [
           "The Broken Crown War (397–398 IR) was the series of overlapping wars for independence that ended the Empire. The Crown faced revolts in every territory it governed beyond its heartland. Provincial lords and chartered cities fought for control of their own lands, roads, and revenues, each under its own leaders.",
           "<b>395–396 IR.</b> Years of unrest had left the Crown short of coin and its garrisons short of pay. The war for the throne ended when Cassivar murdered his brother, Emperor Tiberan, and took the crown. He inherited a depleted army and treasury.",
@@ -1462,7 +1489,6 @@
         link: ["Grey Rising"],
         sub: "How the Grey Marches broke with the Empire",
         tags: ["Empire", "Western Vale"], aliases: ["Grey Marches rebellion", "Count Renald Gault", "Emperor Tiberan", "Emperor Cassivar"],
-        unlock: "codex_meridian_empire",
         body: [
           "The [[grey_marches|Grey Marches]] won their independence in the Grey Rising, an early revolt of the [[broken_crown_war|Broken Crown War]]. Cassivar took the throne after murdering his brother, Emperor Tiberan, at the end of a costly war for the crown. To rebuild his army, Emperor Cassivar raised taxes and demanded more troops from his provinces. Count Renald Gault of Dunmow, Avelina's father, refused the oath of allegiance. He asked the lords of the Marches to defend their own people and lands.",
           "Cassivar led his field legions south into the Marches to force Gault to submit. They came down the old imperial road from Meridian, past the village of Reedmere, toward Dunmow. House Karr, native Marches nobility who had been forced into vassalage under House Gault centuries earlier, were Gault's strongest and most resentful vassals. Judging that only a united Marches could hold, Count Renald promised Karr full independence in exchange for their unreserved strength, and [[port_valen|Port Valen]]'s Council of Factors sent coin, barges, and provisions to defend the city's charter and trade. Cassivar died in the battle that broke his field army, on the open grass northeast of Reedmere, and Renald died of his wounds soon after while his heir Avelina was still young. Gault's court accepted Karr's independence, but disputed how much of the mineral-rich border ground Renald's promise covered. With no imperial authority left to rule on either claim, both houses have been arguing to an empty chair for thirty years, and official Gault history treats the border as settled rather than a debt.",
@@ -1475,7 +1501,6 @@
         link: ["Harbor Refusal"],
         sub: "How Ormere's ports broke with the Empire",
         tags: ["Empire", "Trade"], aliases: ["Ormere rebellion", "Ivara Deyne"],
-        unlock: "codex_meridian_empire",
         body: [
           "News of Cassivar's death in the [[grey_rising|Grey Rising]] reached [[ormere|Ormere]] while inland roads were already failing. The commander of the Crown's western fleet demanded the next customs payment in advance and ordered merchant ships turned over for naval service. The port councils chose Ivara Deyne, a harbor magistrate, to speak for them. At her urging they issued a joint refusal. They would keep their harbors open to trade, withhold the Crown's share of customs, and refuse to surrender their ships.",
           "When imperial crews seized two grain ships off one of the harbors, neighboring councils sent grain to keep its market open. As pay and provisions ran short, some imperial crews deserted and others joined the councils. The remaining Crown ships withdrew. Ormere's councils shared the cost of sea patrols and promised shelter to each other's ships in distress. Each kept its own harbor court and dock fees after the [[broken_crown_war|Broken Crown War]]."
@@ -1487,7 +1512,6 @@
         link: ["War of the Passes"],
         sub: "How the northern valleys took the imperial forts",
         tags: ["Empire", "Brannor"], aliases: ["Brannor rebellion", "Captain Runa Halvern", "Runa Halvern"],
-        unlock: "codex_meridian_empire",
         body: [
           "After Cassivar died in the [[grey_rising|Grey Rising]], the imperial governor of [[brannor|Brannor]] ordered the northern garrisons south to back a claimant. Captain Runa Halvern, a Brannor native, refused. She turned her fort over to the two valleys it connected and persuaded their leaders to offer the other garrisons pay and provisions if they stayed to serve the valleys. Several forts changed hands on those terms.",
           "Halvern commanded the allied valleys during the [[broken_crown_war|Broken Crown War]]. The governor held one of the main crossings into winter, then surrendered the fort in exchange for safe passage south for his remaining troops. After the settlement, Halvern gave up her wartime command and the valleys took joint responsibility for their passes."
@@ -1499,7 +1523,6 @@
         link: ["Canal Revolt"],
         sub: "How Serevan won control of its waters",
         tags: ["Empire", "Serevan"], aliases: ["Serevan rebellion", "Salia Varo", "Lord Marrec Sorn", "Marrec Sorn"],
-        unlock: "codex_meridian_empire",
         body: [
           "After Cassivar died in the [[grey_rising|Grey Rising]], Lord Marrec Sorn promised grain to a claimant who would recognize his title. His estates held the main diversion gates in [[serevan|Serevan]]. He diverted water to his own fields to meet the promised shipments, and crops began to dry out downstream.",
           "Salia Varo, a water judge from a downstream market town, ruled that Sorn had broken the old water agreement. When he ignored her ruling, canal crews reopened the gates and restored the agreed schedule. Sorn sent his retainers to take the gates back. The downstream towns defended the crews, and the eastern ports backed them to protect their grain supply.",
@@ -1511,9 +1534,8 @@
         id: "carrion_founding", category: "history", title: "The Founding of the Iron Carrion",
         sub: "How the company was raised from a broken empire",
         tags: ["Iron Carrion", "Empire"], aliases: ["founding", "Carrion founding", "free company origins"],
-        unlock: "codex_meridian_empire",
         body: [
-          "The Iron Carrion was raised thirty years ago, while the Meridian Empire's death was still becoming a fact rather than a rumor. The legions that had garrisoned the Grey Marches dissolved where they stood instead of marching home: pay in arrears, orders that never came, officers with nothing left to give them. The provinces they abandoned fell to feuding client lords and frontier barons, and onto the roads went the men the war had finished with: deserters, runaway bond-servants, and soldiers whose colors no longer existed.",
+          "The Iron Carrion was raised thirty years ago, while the Meridian Empire's death was still becoming a fact rather than a rumor. The legions that had garrisoned the Grey Marches dissolved where they stood instead of marching home: pay in arrears, orders that never came, officers with nothing left to give them. The provinces they abandoned fell to feuding client lords and frontier barons, and onto the roads went the men the war had finished with: deserters, runaway conscripts, and soldiers whose colors no longer existed.",
           "The company that took them in was the work of [[vane|Captain Vane]]. He offered terms: a written contract, honest weight of coin, and a discipline harsher than any feudal levy enforced. Where he came from is a tale the veterans tell in different ways. The motto painted under the raven standard is a soldier's joke about the trade: <i>\"Crows feast where lords bleed.\"</i>",
           "For twenty-two years the Carrion sold its service from campaign to campaign. Eight years ago the Council of Factors put it on Valen's standing war charter, giving it a permanent base and a continuing civic client without turning it into a city regiment. The Carrion still raises, pays, and replaces its people by written contract; Vane, not the Council, commands it in the field. Its veterans measure the company by the only two things it has ever promised: coin weighed honestly, and a contract kept to the letter."
         ],
@@ -1535,7 +1557,6 @@
         link: ["Letters of Credit", "Letter of Credit"],
         sub: "How the Scales move money",
         tags: ["Trade", "Law"], aliases: ["credit", "banking", "counting house", "vault", "tariff", "tolls"],
-        unlock: "codex_letters_of_credit",
         body: [
           "The Gilded Scales' banking system, built so river trade can move without iron-bound coin chests on roads full of bandits. Merchants and mercenary companies leave silver at a regional counting house and receive a wax-sealed parchment draft. Any allied vault in the Valen Reach pays it out in full, minus a fee."
         ],
@@ -1546,7 +1567,6 @@
         link: ["Contractor's Insignia"],
         sub: "Soul-bound contract disc",
         tags: ["Law", "Trade"], aliases: ["insignia", "contractor", "seals window", "open", "bonded", "sealed", "named", "listed", "proven", "vouched", "commissioned"],
-        unlock: ["has_hall_insignia", "ch_seals_seen", "ch_seals_talk", "ht_hall_asked", "hk_hall_asked"],
         body: function (s) {
           var mat = s.insignia_material || "brass";
           var shape = s.insignia_shape || "disc";
@@ -1566,12 +1586,13 @@
         link: ["Parish Commutation"],
         sub: "Church ground the collectors cannot enter",
         tags: ["Law", "Faith"], aliases: ["sanctuary", "commutation", "parish", "charter", "chapel", "ecclesiastical"],
-        unlock: "codex_sanctuary_charter",
         body: function (s) {
           var out = [
-            "An old rule from the Meridian provincial charter. Church ground is sanctuary: toll-collectors, merchant factors, and debt-enforcers may not cross the chapel lintel to seize the people sheltering behind it.",
-            "In practice, frontier parishes keep the peace with a payment called <i>Parish Commutation</i>. Sheltered refugees spin wool, weave cloth, and mend sacks on the church looms, and the deacon pays a quarterly fee from the wool sales to the town Factor's Hall. The deacon calls it an uneasy compromise: it satisfies the Factor's clerks and keeps the Scales' bailiffs from dragging families into the debt-dredges."
+            "An old rule from the Meridian provincial charter. Church ground is sanctuary: toll-collectors, merchant factors, and debt-enforcers may not cross the chapel lintel to seize the people sheltering behind it."
           ];
+          if (truthy(s.codex_sanctuary_charter)) {
+            out.push("In practice, frontier parishes keep the peace with a payment called <i>Parish Commutation</i>. Sheltered refugees spin wool, weave cloth, and mend sacks on the church looms, and the deacon pays a quarterly fee from the wool sales to the town Factor's Hall. The deacon calls it an uneasy compromise: it satisfies the Factor's clerks and keeps the Scales' bailiffs from dragging families into the debt-dredges.");
+          }
           if (truthy(s.found_customs_vellum)) {
             out.push("The Sinks toll register holds a second clause of the same charter: consecrated ground owes no tolls at all. The commutation is not in the charter and never was. It is a levy the Scales added themselves.");
           }
@@ -1587,10 +1608,9 @@
         link: ["Church of the True Sun"],
         sub: "Valen's church of the gods and saints",
         tags: ["Faith", "Port Valen"], aliases: ["True Sun", "Sun Church", "church", "high prelate", "prelate"],
-        unlock: "cath_seen",
         body: function (s) {
           var out = [
-            "The <b>Church of the True Sun</b> is the recognized religious body of Port Valen and the surrounding parishes. It honors many gods and saints, but gives the Sun-Father the high altar, its oaths, and its highest offices. Its cathedral above the Council Hall is the church's chief seat in the city; smaller chapels and roadside shrines keep their own devotions."
+            "The <b>Church of the True Sun</b> is the recognized religious body of Port Valen and the surrounding parishes. It honors many gods and saints, but gives the Sun-Father the high altar, its oaths, and its highest offices. Its cathedral above the Council Hall is the church's chief seat in the city; smaller chapels and roadside shrines keep their own devotions. It has no temples in [[stenmark|Stenmark]], where the Empire forced the faith on people who already had [[stenmark_gods|gods of their own]]."
           ];
           if (truthy(s.cath_vey_prelate_talk)) {
             out.push("High Prelate Odran Marrow speaks for the church before the Council, the merchant houses, and visiting lords. Deacons keep its local records and rites; its sisters and friars tend the practical work of its chapels.");
@@ -1604,7 +1624,6 @@
         link: ["Saint Althea", "Althea"],
         sub: "The frontier's folk saint",
         tags: ["Faith"], aliases: ["Althea", "Saint Althea of the Shroud", "prayer"],
-        unlock: "codex_saint_althea",
         body: [
           "Across the cold mud of the frontier marches, common folk, weavers, and watermen pray to <b>Saint Althea of the Shroud</b>, the daughter of the Sun-Father and a saint of the Church of the True Sun. She is the patroness of needle, loom, herb, and bandage, the saint of those who mend what violence tears apart. Rivermen leave river pebbles polished smooth by the current at her altar before they cast off on the downriver run, and trust her for safe passage."
         ],
@@ -1615,11 +1634,23 @@
         link: ["Sun-Father"],
         sub: "The chief god of oaths and high justice",
         tags: ["Faith"], aliases: ["Sun-Father", "pantheon", "bishops", "cathedral"],
-        unlock: "codex_saint_althea",
         body: [
           "In the great limestone cathedral of Port Valen, the Church of the True Sun sings choral litanies to the <b>Sun-Father</b> in his golden plate. The church honors many gods and saints, but holds him highest in matters of oaths, rulers, and high justice. Out in the marches, common folk often pray first to his daughter, Saint Althea."
         ],
         see: ["church_true_sun", "saint_althea", "veyra_dawn_warden"]
+      },
+      {
+        id: "stenmark_gods", category: "lore", title: "The Old Gods of Stenmark",
+        link: ["Haldr One-Hand", "Varn the Deep Smith", "Yrsa the Winter Mother", "Haldr", "Varn", "Yrsa", "winter-wife", "winter-wives"],
+        sub: "Haldr, Varn and Yrsa",
+        tags: ["Faith", "Karr", "Highlands"], aliases: ["old gods", "Stenmark gods", "god of war", "god of the forge", "goddess of winter", "healer", "white bear"],
+        body: [
+          "[[stenmark|Stenmark]] worships three gods who are older than the [[meridian_empire|Empire]]. The Empire put the [[sun_father|Sun-Father]] over them by force. After the [[grey_rising|Grey Rising]], people pulled his temples down or stored grain in them. The old gods never had temples or priests. People pray at a standing stone, a forge fire or their own doorstep.",
+          "<b>Haldr One-Hand</b> is the god of oaths, duty and war. He held a gate shut against a great beast until his people were safe, and it took his right hand. The Red Wardens swear to him with the left.",
+          "<b>Varn the Deep Smith</b> is the god of iron, mines and craft. A rockfall lamed him, so he learned to forge sitting down. Miners leave him the first good lump from a new seam, and smiths never let his fire go out completely. Humans and dwarves both say he was theirs first.",
+          "<b>Yrsa the Winter Mother</b> is the goddess of winter, healing, childbirth and the dead. She walks as a white bear and decides who lives until spring. Her healers are women, and people call them winter-wives. They ask her to leave the sick a while longer, and never promise that she will. A family she spares puts out a bowl for her on the first night of snow, every year. Runaways pray to her too, because snow covers their tracks."
+        ],
+        see: ["stenmark", "sun_father", "saint_althea", "baron_karr", "broken_crags", "grey_rising"]
       },
       {
         id: "veyra_dawn_warden", category: "lore", title: "Veyra the Dawn-Warden",

@@ -167,7 +167,12 @@
   *set ce_inn true
   *set ce_keeper "Elspeth"
   *set ce_unlocked hk_gr_kitchen_unlocked
-*comment Ilyra (the Red Lantern, Redvein): Overseer Berek exposed to Mara Venn and Ilyra's aftermath meal served, while not barred from the inn.
+*comment Gideon Platt (the Three Chestnuts, Dunmow): kitchen stays closed to guests; Corner Oven Bakehouse is Dunmow's open cooking site.
+*if (cook_site = "three_chestnuts")
+  *set ce_inn true
+  *set ce_keeper "Gideon"
+  *set ce_unlocked dm_tc_kitchen_unlocked
+*comment Ilyra (the Red Lantern, Redvein): Taskmaster Berek exposed to Mara Venn and Ilyra's aftermath meal served, while not barred from the inn.
 *if (cook_site = "red_lantern")
   *set ce_inn true
   *set ce_keeper "Ilyra"
@@ -203,6 +208,16 @@
   *else
     *set cook_site_label "Bakehouse shut"
     *set cook_site_why "The bakehouse is shut."
+*comment CORNER OVEN BAKEHOUSE (Dunmow): Jasper Briggs's twin brick ovens, open Pre-Dawn through Afternoon.
+*if (cook_site = "dm_bakehouse")
+  *gosub_scene dunmow/loomgate dm_prepare_hours
+  *if (dm_ok_bake)
+    *set cook_site_ok true
+    *set cook_site_label "Bakehouse ovens ready"
+    *set cook_site_why ""
+  *else
+    *set cook_site_label "Ovens banked"
+    *set cook_site_why "The ovens are banked."
 *comment NO. 7 LANTERN LANE: the player's holding in Middle Ward, ready to cook once the cooking hearth and crane are fitted.
 *if (cook_site = "no_7_lantern_lane")
   *if (mw_holding_hearth_upgrade)

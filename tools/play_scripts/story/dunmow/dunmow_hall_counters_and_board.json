@@ -1,0 +1,60 @@
+{
+  "scene": "dunmow/castle_hill",
+  "label": "castle_hill",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "wx_zone": "vale",
+    "gold": 0,
+    "silver": 2,
+    "copper": 0,
+    "has_hall_insignia": false,
+    "hall_gault_registered": false,
+    "dm_hall_seen": false
+  },
+  "steps": [
+    { "pick": "Dunmow Hall" },
+    { "pick": "Go to the public counters" },
+    { "pick": "what a Contractor's Insignia is for" },
+    { "pick": "Buy a Contractor's Insignia" },
+    { "pick": "Check your House Gault standing" },
+    { "pick": "Step away from the counters" },
+    { "pick": "Read the Contract Board" },
+    { "pick": "Step back from the notices" },
+    { "pick": "Step out onto Castle Hill" }
+  ],
+  "watch": [
+    "dm_hall_seen",
+    "has_hall_insignia",
+    "hall_gault_registered",
+    "hall_insignia_rank_gault",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "dm_hall_seen": true,
+      "has_hall_insignia": true,
+      "hall_gault_registered": true,
+      "hall_insignia_rank_gault": "listed",
+      "silver": 1,
+      "copper": 0
+    },
+    "text": [
+      "Two House Gault men at arms",
+      "Acquired: Contractor's Insignia (House Gault: Listed)",
+      "No jobs closed under House Gault's mark yet",
+      "BY ORDER OF DUNMOW HALL",
+      "worn stone steps of Dunmow Hall"
+    ]
+  }
+}

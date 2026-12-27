@@ -31,7 +31,9 @@
  * requires (optional) is the name of a saved flag (stats.<name>): until it is true the tile is HIDDEN, not just locked. The map does not draw it or its roads, and route() will neither start, end nor pass through it, so the travel button,
  * the forecast and the scene's own trip check all refuse it (Overworld.isOpen(id) says which). Used for the Deep Longshade, which stays off the map until Bark's quest is done.
  * hiddenUntil (optional, 2026-12-26) is the name of a saved flag, on a tile or on a whole territory in TERRITORIES: until it is true the map draws neither the tile nor its roads, and nothing can be routed to it or through it.
+ * A tile's own hiddenUntil wins over its territory's, so hiddenUntil: false shows one tile of a hidden territory (Black Pike and its three villages, 2026-12-27).
  * A requires tile is drawn dim with its way shut; a hiddenUntil tile is not there at all. Used for Stenmark while it is being plotted, so a tile added to it is hidden from the start. Overworld.isShown(id) says which.
+ * empty (optional, true): a village or town where nobody lives any more. It keeps its kind, but no job is sent there: no letter or parcel, no writ, and no bounty sighting (contracts-data.js, bounty-data.js). Used for Ashbrook.
  * ford (optional, true): a crossing of running water the road makes here, where a road event (the ford) can happen; the event reads how high the water is from the weather's memory.
  * danger (optional, 0 to 3, default 0) is how rough the LAND is for a caravan before anyone patrols it: 0 safe, 1 uneasy, 2 rough, 3 dangerous. The EFFECTIVE danger is that number plus the patrol of the territory that holds the tile
  * (TERRITORIES below; the Scales' patrol is -1), kept between 0 and 3, and Overworld.dangerOf(id) gives it. The escort (radiant/hall_escort.txt) reads the effective danger for how likely a halt on the tile is to meet an event, which
@@ -79,9 +81,9 @@
     scales: { name: "The Valen Reach", ruler: "The Gilded Scales", patrol: -1, weather: "reach", government: "scales" },
     // The Western Vale (2026-10-29): House Gault's country, west of Fellgate. Unpatrolled by the Scales, so no shift either way for now.
     gault: { name: "The Western Vale", ruler: "House Gault", patrol: 0, weather: "vale", government: "gault" },
-    // Stenmark (2026-12-26, the user's request: a territory to plot in with the Overworld tool): Baron Karr's country, north of Stonewatch and east of Carrowmark (Resources & Quest/STENMARK_PLAN.md). It has
-    // no contracts hall yet, so government stays "scales" until the Baron has an authority of his own in the Insignia (inventory-data.js): the checker refuses one that is not there.
-    karr: { name: "Stenmark", ruler: "Baron Karr", patrol: 0, weather: "stenmark", government: "scales", hiddenUntil: "stenmark_open" }
+    // Stenmark (2026-12-26, the user's request: a territory to plot in with the Overworld tool): Baron Karr's country, north of Stonewatch and east of Carrowmark (Resources & Quest/STENMARK_PLAN.md). Its
+    // jobs count toward House Karr's own Insignia ranks (inventory-data.js Insignia, 2026-12-27).
+    karr: { name: "Stenmark", ruler: "Baron Karr", patrol: 0, weather: "stenmark", government: "karr", hiddenUntil: "stenmark_open" }
   };
 
   // WEATHER ZONES (2026-10-30, the user's call: separate weather for the Western Vale, built to take more regions and other planes later). A zone is a place that has its own weather: today's, tomorrow's
@@ -94,15 +96,16 @@
   // To add a region: one entry here, and point its territory's weather at it. To put the player in a zone by hand (a portal, a plane): set stats.wx_force_zone to its id ("" to stop).
   // temperate: the season tables as they are. open_country (2026-10-30, the Western Vale: level grassland, chalk rises, vineyards and horse pastures, no coast, marsh or river fog): the same tables, then about a
   // third of the rain days turn overcast and most of the fog turns clear (calendar.txt roll_weather); storms and snow are left as they are.
-  var WEATHER_PROFILES = ["temperate", "open_country"];
+  // highland (2026-12-27, Stenmark): the same tables with a longer snow season. In the last month of autumn and the first of spring most rain falls as snow or sleet and half the storms are blizzards.
+  var WEATHER_PROFILES = ["temperate", "open_country", "highland"];
   var WEATHER_ZONES = {
     reach: { name: "The Valen Reach", profile: "temperate" },
     vale: { name: "The Western Vale", profile: "open_country" },
-    stenmark: { name: "Stenmark", profile: "temperate" }
+    stenmark: { name: "Stenmark", profile: "highland" }
   };
   var DEFAULT_WEATHER_ZONE = "reach";
   // A district (stats.current_district) the player is in while NOT on the overworld, where it is not the default zone. Langston is a town, not a tile; a Vale dungeon or farm would be listed here too.
-  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale" };
+  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale", black_pike: "stenmark" };
   // The fields a zone owns: its key in a parked slot -> the stat it is swapped with. day/dayWet is the zone's actual rolled condition for today (calendar.txt weather_day/weather_day_wet); weather itself
   // is the live value calendar.txt's weather_now derives from day/winStart/winLen/winFiller and the clock, re-derived right after a swap, so parking it here is only a belt-and-braces copy.
   var WEATHER_FIELDS = { weather: "weather", day: "weather_day", dayWet: "weather_day_wet", tomorrow: "weather_tomorrow", missed: "forecast_missed", rain: "rain_streak", dry: "dry_streak", winStart: "wx_window_start", winLen: "wx_window_len", winFiller: "wx_window_filler" };
@@ -588,11 +591,11 @@
       hereNight: "A few lit windows show round the dark pond, and a dog barks from a farmyard. The fields lie quiet, and the air smells of hay and cold water.",
       hereStorm: "Rain beats on the strips and fills the ruts in the street. The pond is dimpled and brown, the geese have gone, and every shutter is closed."
     },
-    // Two castles and the road web between them, drawn north of Broadmead onto the downs and the Crags beyond (the user's sketch, 2026-11-12: two red squares for the holds, three red circles
+    // Two castles and the road web between them, drawn north of Broadmead onto the downs and the Ironcrags beyond (the user's sketch, 2026-11-12: two red squares for the holds, three red circles
     // for the road junctions). Named per WESTERN_VALE_NOBILITY_PLAN.md: both are Crown marcher castles, their castellans sworn straight to Countess Avelina rather than to either viscounty.
     // Terrain corrected 2026-11-12 (the user): the Western Vale is established as mostly level grassland, and Broadmead's own entry already calls its neighboring high ground "a long bare
     // down" (gentle, sheep-cropped downland, not a scarp or crag) — so the road network stays on open down the whole way, and real mountain terrain (scree, bare rock) only begins right at
-    // the two castles, where the downs finally give out to the Crags proper. Map connections only, no scenes built.
+    // the two castles, where the downs finally give out to the Ironcrags proper. Map connections only, no scenes built.
     rn1: {
       name: "The Downs Road", kind: "road", x: -8.3, y: -9.4,
       territory: "gault",
@@ -628,7 +631,7 @@
       danger: 0,
       climate: -1,
       walk: "The road leaves the open down here and climbs in earnest, grass giving way to scree and bare rock on the final approach to a grey castle built across the way.",
-      info: "A grey stone castle where the downs give out to the Crags, its walls built squarely across the one way through the mountains here.",
+      info: "A grey stone castle where the downs give out to the Ironcrags, its walls built squarely across the one way through the mountains here.",
       here: "The castle's walls stand where the last of the downs' grass gives out to bare stone, with the real mountains climbing away behind it.",
       hereNight: "A light or two shows at the gate, and the walls are a darker shape against the black of the high country.",
       hereStorm: "Rain or sleet drives across the bare rock below the walls, blurred in the weather, the gate shut against it."
@@ -901,273 +904,327 @@
       hereNight: "The gorge is black, the sky a narrow band of stars far above. The stream fills the darkness with noise.",
       hereStorm: "The stream has risen into a brown torrent that fills the floor of the gorge. Water pours down the rock walls, and stones crash down the side ravines."
     },
-    nt: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
+    bp: {
       name: "Black Pike", kind: "town", x: 0.2, y: -5.78,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-27)
+      climate: -2,
       danger: 1,
-      info: "A town.",
-      here: "A town lies here."
+      walk: "The road runs toward a peak of black rock. Tall stone houses come into view, packed together at the foot of it.",
+      info: "A town squeezed in between a black peak and a ravine. The only way past is through its gate, and most of the food brought up from the south comes in that way. The town also tans hides and makes a little ironware.",
+      here: "Tall, narrow houses of dark stone are crammed between a black peak and the edge of a ravine, with flights of steps where you'd expect side streets. A wall closes off the south end. It has one gate, and the biggest building in town, a plain stone storehouse, stands right beside it. The stink of the tanneries carries this far.",
+      hereNight: "Lamps burn over the gate and in the narrow windows of the town. Behind the roofs, the peak is a huge black shape that blocks out half the sky.",
+      hereStorm: "The wind howls up out of the ravine and through the streets. Every shutter in town is closed, and you can't see the top of the peak."
     },
-    nt2: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
+    wt: {
       name: "Wetherfell", kind: "village", x: -0.7, y: -5.64,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-27)
+      climate: -2,
       danger: 1,
-      info: "A village.",
-      here: "A village lies here."
+      walk: "The ground rises toward the mountains. Low stone walls start to cross the hillside, with a hut here and there between them.",
+      info: "A sheep village scattered over a mile of hillside, right under the Coldspine. It sells wool, and a little cheese and butter.",
+      here: "Wetherfell has no street. Its small stone houses are spread over a mile of hillside with low walls between them, and many are old huts with a room or two added on. Ropes run from house to house, for finding your way in heavy snow. The Coldspine rises straight up behind.",
+      hereNight: "A few lit windows are scattered across the dark hillside, a long way apart. A sheep coughs somewhere behind a wall.",
+      hereStorm: "You can only make out the two nearest houses through the weather. The ropes between them jerk and hum in the wind."
     },
-    nt3: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
+    hg: {
       name: "Hawkrigg", kind: "village", x: 0.03, y: -6.73,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-27)
+      climate: -2,
       danger: 1,
-      info: "A village.",
-      here: "A village lies here."
+      walk: "The road climbs onto a long, bare ridge. A broken tower stands at the top of it.",
+      info: "A quarry village on a high, windy ridge, below an old beacon tower. Its stone is used for buildings and furnaces all over Stenmark.",
+      here: "Low stone houses stand in a line along the ridge, with their backs to the wind and hardly a window on that side. The old beacon tower above them has lost its top. Below the houses, on the sheltered side, the hill has been cut away into a deep quarry.",
+      hereNight: "The backs of the houses are blank and dark, with a little lamplight showing around the corners. The broken tower stands at the top of the ridge, and the quarry below is too dark to see into.",
+      hereStorm: "The wind hits the ridge so hard that you have to lean into it. The houses along the top are shut up tight, and the broken tower comes and goes in the weather."
     },
-    nt4: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
+    ts: {
       name: "Thursby", kind: "village", x: 1.03, y: -5.58,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-27)
+      climate: -2,
       danger: 3,
-      info: "A village.",
-      here: "A village lies here."
+      walk: "A timber wall comes into view ahead, with the roofs of log houses showing over the top.",
+      info: "A timber village behind a log wall, close to the Vermilion Weald. It sells wood, and a few hides and furs.",
+      here: "Log houses are packed tight inside a timber wall, and the wall stands on blocks of old carved stone. Outside it, on the east side, are the empty plots of about twenty more houses. Nobody has built on them again.",
+      hereNight: "The gate is shut, and torches burn along the top of the wall. Their light reaches as far as the empty plots on the east side. Past those, you can't see anything.",
+      hereStorm: "The gate is shut against the weather, and the timber wall creaks in the wind. The log houses behind it are only dark shapes."
     },
-    nt5: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
+    dr: {
       name: "The Drovers' Road", kind: "road", x: -1.65, y: -6.26,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-27)
+      climate: -2,
       danger: 1,
-      walk: "The way runs on over open ground.",
-      info: "A stretch of open road.",
-      here: "A stretch of open road lies here."
+      walk: "The road crosses open moor, with tall poles set along one side of it.",
+      camp: "A slab of rock leans out over a patch of dry ground, a short way off the road. Somebody has left a ring of blackened stones there.",
+      info: "A road over the open moor, used for driving sheep and cattle to market.",
+      here: "The road is laid with crushed black slag from the furnaces, and it crunches underfoot. Brown grass and heather stretch away on both sides. A low wall along one edge stops the animals from straying, and tall poles mark the way for when the snow is deep.",
+      hereNight: "You find your way from one pole to the next. The wind hisses in the grass, and there isn't a light anywhere.",
+      hereStorm: "There's nothing out here to stop the wind. You can see the next pole along the road, but not the one after it."
     },
-    nt6: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
+    pr: {
       name: "The Pike Road", kind: "road", x: -0.93, y: -6.96,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-27)
+      climate: -2,
       danger: 1,
-      walk: "The way runs on over open ground.",
-      info: "A stretch of open road.",
-      here: "A stretch of open road lies here."
+      walk: "The black road goes on between poles and low walls, up one long rise and down the next.",
+      camp: "There's a hollow in the rocks above the road, deep enough to keep the wind off you and a fire. The heather in front of it has been trodden flat.",
+      info: "A road over the high moor. On a clear day you can see the black peak above the town of Black Pike, away to the southeast.",
+      here: "Wagons have ground the black slag on the road nearly to gravel. Moorland rolls away on every side, broken up by grey rocks, and a line of jagged mountains stands along the north.",
+      hereNight: "The moor is dark in every direction. The poles beside the road show as thin black lines against the sky.",
+      hereStorm: "The wind drives straight across the road. The mountains have disappeared, and so has most of the moor."
     },
-    nt7: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
-      name: "The Spear Road", kind: "road", x: 1.07, y: -6.67,
+    se: {
+      name: "The Spear Road", kind: "woodroad", x: 1.07, y: -6.67,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-27)
+      climate: -2,
       danger: 3,
-      walk: "The way runs on over open ground.",
-      info: "A stretch of open road.",
-      here: "A stretch of open road lies here."
+      walk: "The trees close in on both sides, until the road is only as wide as one cart.",
+      camp: "There's a gap between the trees wide enough for a bedroll and a fire. You can't see the road from here, or much of anything else.",
+      info: "A narrow road through thick woods, near the eastern edge of Stenmark.",
+      here: "Big old trees crowd the road, and their roots push out through the banks on either side. The road itself is packed earth and flat stones, and it bends so often that you can never see far ahead.",
+      hereNight: "It's so dark under the trees that you can't see more than a few steps into them. Something small moves through the brush, stops, and moves again.",
+      hereStorm: "The trees groan and knock together overhead. Broken branches have come down across the road."
     },
-    nt8: {
+    kd: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
-      name: "Threlby", kind: "village", x: -2.55, y: -6.8,
+      name: "Keldrow", kind: "village", x: -2.55, y: -6.8,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 2,
       info: "A village.",
       here: "A village lies here."
     },
-    nt9: {
+    as: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Ashbrook", kind: "village", x: -3.99, y: -8.12,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 2,
+      empty: true,   // burned in the summer of 428 and left in ruins (STENMARK_PLAN.md)
       info: "A village.",
       here: "A village lies here."
     },
-    nt10: {
+    un: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Underspine", kind: "road", x: -3.4, y: -7.36,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 2,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
       here: "A stretch of open road lies here."
     },
-    nt11: {
+    hv: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Harvest Road", kind: "road", x: -2.58, y: -7.82,
       territory: "karr",
+      climate: -2,
       danger: 1,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
       here: "A stretch of open road lies here."
     },
-    nt12: {
+    hr: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Harrock", kind: "fort", x: 0.59, y: -7.59,
       territory: "karr",
+      climate: -2,
       danger: 3,
       info: "A fort.",
       here: "A fort lies here."
     },
-    nt13: {
+    fe: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Fenward", kind: "fort", x: 2, y: -5.92,
       territory: "karr",
+      climate: -2,
       danger: 3,
       info: "A fort.",
       here: "A fort lies here."
     },
-    nt14: {
+    cc: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Charcoal Road", kind: "road", x: -3.11, y: -8.67,
       territory: "karr",
+      climate: -2,
       danger: 1,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
       here: "A stretch of open road lies here."
     },
-    nt15: {
+    or: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Orecart Cross", kind: "road", x: -3.96, y: -9.13,
       territory: "karr",
+      climate: -2,
       danger: 1,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
       here: "A stretch of open road lies here."
     },
-    nt16: {
+    dt: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
-      name: "Iron Gap", kind: "fort", x: -4.33, y: -10.14,
+      name: "Drossgate", kind: "fort", x: -4.33, y: -10.14,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 2,
       info: "A fort.",
       here: "A fort lies here."
     },
-    nt17: {
+    sb: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Stainbeck", kind: "village", x: -3.27, y: -9.85,
       territory: "karr",
+      climate: -2,
       danger: 1,
       info: "A village.",
       here: "A village lies here."
     },
-    nt18: {
+    ig: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
-      name: "The Gap Road", kind: "road", x: -5.35, y: -10.46,
+      name: "Iron Gap", kind: "road", x: -5.35, y: -10.46,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 2,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
       here: "A stretch of open road lies here."
     },
-    nt19: {
+    br: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Barred Road", kind: "road", x: -6.53, y: -10.53,
       territory: "gault",
       hiddenUntil: "stenmark_open",   // the Vale's side of the road to Iron Gap: it opens with Stenmark
+      climate: -1,
       danger: 0,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
       here: "A stretch of open road lies here."
     },
-    nt20: {
+    sf: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Silver Fork", kind: "road", x: -2.23, y: -9.33,
       territory: "karr",
+      climate: -2,
       danger: 1,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
       here: "A stretch of open road lies here."
     },
-    nt21: {
+    cd: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Coldhearth", kind: "ruin", x: -4.88, y: -8.97,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 2,
       walk: "The way runs on over open ground.",
       info: "A ruin.",
       here: "A ruin lies here."
     },
-    nt22: {
+    bd: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Brandreth", kind: "town", x: -0.93, y: -8.01,
       territory: "karr",
+      climate: -2,
       danger: 1,
       info: "A town.",
       here: "A town lies here."
     },
-    nt23: {
+    hl: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Haverdale", kind: "village", x: -1.79, y: -8.4,
       territory: "karr",
+      climate: -2,
       danger: 1,
       info: "A village.",
       here: "A village lies here."
     },
-    nt25: {
+    kb: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Kettleby", kind: "village", x: -0.08, y: -8.35,
       territory: "karr",
+      climate: -2,
       danger: 1,
       info: "A village.",
       here: "A village lies here."
     },
-    nt26: {
+    wn: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
-      name: "The Whinfell Hills", kind: "hills", x: -1.82, y: -7.37,
+      name: "The Whin Hills", kind: "hills", x: -1.82, y: -7.37,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 2,
       walk: "The way runs on over open ground.",
       info: "A stretch of hills.",
       here: "A stretch of hills lies here."
     },
-    nt27: {
+    fr: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Furnace Road", kind: "road", x: 0.55, y: -8.85,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 2,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
       here: "A stretch of open road lies here."
     },
-    nt29: {
+    ws: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Wolfscar", kind: "fort", x: 1.65, y: -8.85,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 3,
       info: "A fort.",
       here: "A fort lies here."
     },
-    nt30: {
+    kg: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Kolgarth", kind: "village", x: 0.13, y: -9.52,
       territory: "karr",
+      climate: -2,
       danger: 1,
       info: "A village.",
       here: "A village lies here."
     },
-    nt31: {
+    ag: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Argill", kind: "village", x: -1.72, y: -9.81,
       territory: "karr",
+      climate: -2,
       danger: 1,
       info: "A village.",
       here: "A village lies here."
     },
-    nt32: {
+    kr: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Keep Road", kind: "road", x: -0.9, y: -9.04,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 0,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
       here: "A stretch of open road lies here."
     },
-    nt24: {
+    kk: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Karr's Keep", kind: "fort", x: -0.77, y: -9.84,
       territory: "karr",
-      danger: 1,
+      climate: -2,
+      danger: 0,
       info: "A fort.",
       here: "A fort lies here."
     },
-    nt28: {
+    mr: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Muster Road", kind: "road", x: 1.11, y: -8.18,
       territory: "karr",
+      climate: -2,
       danger: 3,
       walk: "The way runs on over open ground.",
       info: "A stretch of open road.",
@@ -1287,63 +1344,63 @@
     ["bm", "gg", 6, "rough"],
     // The Ashstone Barrow (2026-12-05): the Act 2 ruin of the Amulet quest, a track off the forest road.
     ["r3", "ab", 5, "track"],
-    ["sw", "nt", 7],
-    ["nt", "nt4", 6],
-    ["nt", "nt2", 6],
-    ["nt3", "nt", 7],
-    ["nt6", "nt3", 7],
-    ["nt5", "nt2", 7],
-    ["nt5", "nt6", 7],
-    ["nt3", "nt7", 7],
-    ["nt7", "nt4", 7],
-    ["nt5", "nt8", 7],
-    ["nt8", "nt10", 6],
-    ["nt10", "nt9", 6],
-    ["nt11", "nt8", 7],
-    ["nt11", "nt10", 6],
-    ["nt7", "nt13", 8],
-    ["nt13", "nt4", 7],
-    ["nt9", "nt14", 7],
-    ["nt14", "nt11", 7],
-    ["nt12", "nt7", 7],
-    ["nt12", "nt3", 7],
-    ["nt15", "nt14", 7],
-    ["nt15", "nt9", 7],
-    ["nt15", "nt16", 6],
-    ["fn", "nt19", 6],
-    ["nt19", "nt18", 7],
-    ["nt18", "nt16", 6],
-    ["nt17", "nt15", 7],
-    ["nt16", "nt17", 7],
-    ["nt15", "nt21", 6, "rough"],
-    ["nt17", "nt20", 7],
-    ["nt20", "nt14", 7],
-    ["nt6", "nt22", 7],
-    ["nt22", "nt25", 6],
-    ["nt22", "nt23", 6],
-    ["nt20", "nt23", 7],
-    ["nt23", "nt11", 7],
-    ["nt26", "nt11", 6, "track"],
-    ["nt25", "nt12", 6],
-    ["nt25", "nt27", 6],
-    ["nt27", "nt29", 7],
-    ["nt27", "nt30", 6],
-    ["nt31", "nt20", 6],
-    ["nt32", "nt25", 7],
-    ["nt32", "nt23", 7],
-    ["nt32", "nt22", 6],
-    ["nt31", "nt24", 7],
-    ["nt24", "nt30", 7],
-    ["nt24", "nt32", 6],
-    ["nt29", "nt28", 6],
-    ["nt28", "nt12", 5],
-    ["nt28", "nt27", 6],
+    ["sw", "bp", 7],
+    ["bp", "ts", 6],
+    ["bp", "wt", 6],
+    ["hg", "bp", 7],
+    ["pr", "hg", 7],
+    ["dr", "wt", 7],
+    ["dr", "pr", 7],
+    ["hg", "se", 7],
+    ["se", "ts", 7],
+    ["dr", "kd", 7],
+    ["kd", "un", 6],
+    ["un", "as", 6],
+    ["hv", "kd", 7],
+    ["hv", "un", 6],
+    ["se", "fe", 8],
+    ["fe", "ts", 7],
+    ["as", "cc", 7],
+    ["cc", "hv", 7],
+    ["hr", "se", 7],
+    ["hr", "hg", 7],
+    ["or", "cc", 7],
+    ["or", "as", 7],
+    ["or", "dt", 6],
+    ["fn", "br", 6],
+    ["br", "ig", 7],
+    ["ig", "dt", 6],
+    ["sb", "or", 7],
+    ["dt", "sb", 7],
+    ["or", "cd", 6, "rough"],
+    ["sb", "sf", 7],
+    ["sf", "cc", 7],
+    ["pr", "bd", 7],
+    ["bd", "kb", 6],
+    ["bd", "hl", 6],
+    ["sf", "hl", 7],
+    ["hl", "hv", 7],
+    ["wn", "hv", 6, "track"],
+    ["kb", "hr", 6],
+    ["kb", "fr", 6],
+    ["fr", "ws", 7],
+    ["fr", "kg", 6],
+    ["ag", "sf", 6],
+    ["kr", "kb", 7],
+    ["kr", "hl", 7],
+    ["kr", "bd", 6],
+    ["ag", "kk", 7],
+    ["kk", "kg", 7],
+    ["kk", "kr", 6],
+    ["ws", "mr", 6],
+    ["mr", "hr", 5],
+    ["mr", "fr", 6],
   ];
 
   // Is a tile on the map yet? A tile with a requires (the name of a saved flag) is hidden, and cannot be routed to or through, until that flag is true. Read from the live stats, so it opens the moment the flag is set.
   function flagSet(flag) { var v = (root.stats || {})[flag]; return v === true || v === "true"; }
   // Is a tile drawn at all? Not while its own hiddenUntil flag, or its territory's, is unset.
-  function hiddenFlag(id) { var n = NODES[id], t = n && TERRITORIES[n.territory]; return (n && n.hiddenUntil) || (t && t.hiddenUntil) || ""; }
+  function hiddenFlag(id) { var n = NODES[id], t = n && TERRITORIES[n.territory]; return (n && n.hiddenUntil !== undefined ? n.hiddenUntil : t && t.hiddenUntil) || ""; }
   function isShown(id) { var f = hiddenFlag(id); return !!NODES[id] && (!f || flagSet(f)); }
   function isOpen(id) {
     var n = NODES[id];

@@ -1,0 +1,97 @@
+{
+  "_about": {
+    "what": "The setup of the Stenmark trade trial the designer approved on 2026-12-27 (STENMARK_PLAN.md, Trade). Not read by the game or any tool. Copy it into tools/market_defs.json and tools/gear_catalog.json when the trade is built.",
+    "pops": "tile: [name, people]. Goes to settlements in market_defs.json, each with an anon name still to write.",
+    "markets": "tile: [purse, depthMult, tier]. A blank tier is a village market. The trial gave every market commodities true, buyShare 0.8, and regen stock 0.2, purse 0.1.",
+    "items": "The four new goods, with their commodity blocks for gear_catalog.json.",
+    "makers": "Existing goods: makers to add to each good's commodity block.",
+    "demand": "New goods: use per 1000 people.",
+    "dseason": "How demand changes over the four seasons.",
+    "industry": "tile: extra use of a good by its trades or its fort. The last six tiles are buyers outside Stenmark: add to what they already have.",
+    "toll": "Freight miles added to the road between the two tiles, both ways. tools/freight_routes.js has no toll setting yet."
+  },
+  "pops": {
+    "bd": ["Brandreth",2200],
+    "bp": ["Black Pike",1300],
+    "sb": ["Stainbeck",600],
+    "ag": ["Argill",550],
+    "kg": ["Kolgarth",500],
+    "hl": ["Haverdale",450],
+    "kb": ["Kettleby",500],
+    "hg": ["Hawkrigg",350],
+    "ts": ["Thursby",400],
+    "wt": ["Wetherfell",300],
+    "kd": ["Keldrow",80],
+    "kk": ["Karr's Keep",300],
+    "dt": ["Drossgate",120],
+    "ws": ["Wolfscar",180],
+    "hr": ["Harrock",180],
+    "fe": ["Fenward",180]
+  },
+  "markets": {
+    "bd": [3500,4,"town market"],
+    "bp": [3000,4,"town market"],
+    "sb": [1000,3],
+    "ag": [1300,3],
+    "kg": [1300,3],
+    "hl": [800,3],
+    "kb": [1000,3],
+    "hg": [800,3],
+    "ts": [800,3],
+    "wt": [700,3]
+  },
+  "items": [
+    {"id":"steel_bar","name":"steel","retail":20,"weight":2.5,"commodity":{"makers":{"kg":"major"},"season":[1,1,1,0.9],"inputs":{"iron_bar":0.5,"coal":0.3},"range":"far","reach":150,"need":0.4,"store":70}},
+    {"id":"coal","name":"coal","retail":3,"weight":5,"commodity":{"makers":{"ag":"major"},"freight":"bulk","season":[1,1,1,0.9],"reach":60,"range":"regional","need":0.6,"store":60}},
+    {"id":"silver_bar","name":"silver","retail":25,"weight":0.5,"commodity":{"makers":{"ag":"major"},"season":[1,1,1,0.9],"range":"far","reach":200,"need":0.2,"store":90}},
+    {"id":"ironware","name":"ironware","retail":12,"weight":4,"commodity":{"makers":{"kb":"major","bp":"minor"},"season":[1,1,1,0.9],"inputs":{"iron_bar":0.6},"range":"regional","reach":150,"need":0.5,"store":70}}
+  ],
+  "makers": {
+    "iron_ore": {"sb":"major"},
+    "iron_bar": {"bd":"major"},
+    "limestone": {"hg":"major"},
+    "ale": {"kg":"minor"},
+    "grain": {"hl":"minor"},
+    "root_vegetable_bundle": {"hl":"minor"},
+    "raw_hide": {"ts":"minor","wt":"minor"},
+    "longshade_timber": {"ts":"major"},
+    "furs": {"ts":"minor"},
+    "boar_meat": {"ts":"minor"},
+    "wool": {"wt":"major"},
+    "cheese": {"wt":"minor"},
+    "butter": {"wt":"minor"},
+    "animal_fat": {"wt":"minor"},
+    "honey": {"kd":"minor"},
+    "charcoal": {"ts":"minor"},
+    "leather": {"bp":"minor"}
+  },
+  "demand": {
+    "steel_bar": 3,
+    "coal": 15,
+    "silver_bar": 0.6,
+    "ironware": 5
+  },
+  "dseason": {
+    "coal": [0.8,0.5,0.9,1.8]
+  },
+  "industry": {
+    "bd": {"iron_ore":60,"coal":30,"iron_bar":10,"limestone":25},
+    "kg": {"iron_bar":35,"coal":40,"charcoal":10,"limestone":5},
+    "kb": {"iron_bar":25,"charcoal":8,"coal":8},
+    "bp": {"iron_bar":8,"raw_hide":10,"limestone":6},
+    "kk": {"steel_bar":4,"leather":4,"wine":3,"limestone":5},
+    "dt": {"grain":4,"ale":4,"limestone":8},
+    "ws": {"grain":8,"steel_bar":3,"leather":3,"longshade_timber":5,"ale":6,"limestone":6},
+    "hr": {"grain":8,"steel_bar":3,"leather":3,"longshade_timber":5,"ale":6,"limestone":6},
+    "fe": {"grain":8,"steel_bar":3,"leather":3,"longshade_timber":5,"ale":6,"limestone":6},
+    "pv": {"steel_bar":12,"silver_bar":10,"ironware":20},
+    "af": {"steel_bar":8},
+    "lg": {"silver_bar":3},
+    "hk": {"steel_bar":5},
+    "ht": {"silver_bar":4},
+    "dm": {"steel_bar":6,"silver_bar":6}
+  },
+  "toll": [
+    {"between":["fn","br"],"miles":40}
+  ]
+}

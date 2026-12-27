@@ -1,0 +1,398 @@
+*comment The Three Chestnuts, Loomgate. Dunmow's main coaching inn and stables just inside the Vale Gate. Always open (severe-weather shelter).
+*comment Backdrops: generic_town_inn (hall), generic_town_inn_room (dm_tc_room), generic_town_stable (dm_tc_yard).
+*label dm_tc
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_tc_walk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*goto dm_tc_hall
+
+*label dm_tc_expire
+*temp tc_exp_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (tc_exp_now >= dm_tc_bunk_until)
+  *set dm_tc_bunk_active false
+*return
+
+*label dm_tc_header
+[b]◈ THE THREE CHESTNUTS[/b]
+*line_break
+*return
+
+*label dm_tc_hall
+*set scenery_subplace ""
+*gosub_scene crafting cook_site_set "three_chestnuts"
+*gosub dm_tc_expire
+*temp tc_first (not(met_gideon))
+*set dm_tc_seen true
+*gosub dm_tc_header
+*if (tc_first)
+  Broad flagstones laid with woven runners fill a tall coaching inn hall framed by heavy ceiling beams and pale plaster. Along the left wall, diamond casements light three sturdy oak tables and benches beneath a woven tapestry, with travel packs stacked on corner shelves beside pegs hung with cloaks. Ahead rises a wide carpeted stair to the upper chambers.
+
+  Beside the stair stands a solid timber reception desk backed by a wooden board hung with twelve room keys, while a dressed masonry arch to your right opens straight out onto the cobbled stable court and hitching rail. The air carries roasted beef, malted ale, dry straw, and horse leather.
+
+*if (weather = "Blizzard")
+  Snow drives past the open entrance and settles in white wedges along the threshold, keeping guests clustered inside.
+*elseif (weather = "Storm")
+  Wind booms through the carriage opening and shakes the wall lanterns while rain sheets over the outer court.
+*elseif (weather = "Rain")
+  Rain patters down the leaded panes on the left and leaves dark wet tracks trailing in from the yard passage.
+*elseif (weather = "Snow")
+  Snow flakes drift into the courtyard passage and melt into damp streaks on the flagstones.
+*elseif (weather = "Sleet")
+  Sleet rattles off the diamond panes while the indoor air stays dry and brisk with noise.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Wall lanterns burn steadily along the posts, casting amber glow over the key board while the outer doorway opens onto blackness.
+*elseif (time_period = "Dusk")
+  Evening shadows pool beneath the wide stair as lanterns come alight along the posts.
+*elseif (weather = "Fog")
+  Lake mist hangs grey in the carriage passage, blurring the hitching rail beyond it into shapes.
+*elseif (weather = "Clear")
+  Bright daylight slants through the diamond panes and stretches in clear bars over the floor.
+*else
+  Flat overcast sky shows through the casements and leaves the key board dim beside the stair.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Muddy boot prints stop at the edge of the woven mat inside the street entrance.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp footprints cross the flagstones from the yard entrance toward the tables.
+
+*if (tc_first)
+  A stocky, broad human man in his early fifties leans over the timber counter with his sleeves rolled up. He has a clean shaved jaw, thick reddish brown sideburns turning grey, a flat nose, and deep crinkles around bright amber eyes. The top joint of his left little finger is missing as he hooks a fresh towel into his wide leather belt over a faded blue checked shirt.
+
+  He thumps the oak once with his palm and lets out a booming laugh.
+
+  "Gideon Platt," he calls out. "Three Chestnuts is yours as long as your silver is real and your ${feet_prose} stay off the seats. Beef trencher is three copper, chestnut ale is two, and a private bed upstairs runs five for the full day. Stables sit right through the yard passage."
+  *set met_gideon true
+*elseif (street_life = "empty")
+  Gideon Platt sets fresh clay pitchers along the bar while stranded teamsters crowd the tables out of the storm.
+*elseif (time_period = "Pre-Dawn")
+  Gideon Platt signs a dawn bread basket off at the counter while sleepy carters gulp hot mugs before hitching up.
+*elseif (time_period = "Morning")
+  Gideon Platt checks room keys against his board and waves a broad hand as you cross the flagstones.
+*elseif (time_period = "Midday")
+  Gideon Platt hauls a fresh oak keg behind the bar, trading loud jokes with road teamsters before nodding your way.
+*elseif (time_period = "Dusk")
+  Gideon Platt lights the post lantern beside the key board while garrison riders and drovers begin filling the benches.
+*elseif (time_period = "Night")
+  Gideon Platt wipes down the serving counter with an easy grin while bone dice clatter loudly from the far table.
+*else
+  Gideon Platt leans on the timber counter watching the carriage opening and greets you with a booming hail.
+*goto dm_tc_menu
+
+*label dm_tc_menu
+*gosub dm_tc_expire
+*gosub_scene crafting cook_site_set "three_chestnuts"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # [3c] Roast beef trencher and boiled greens. [~20 min]@{show_stat_hints  [+3 Temp HP, +1 CON 4h]|}
+    *if ((((gold * 100) + (silver * 10)) + copper) < 3)
+      *gosub dm_tc_header
+      You come up short of three copper bits. Gideon shakes his head with a rough chuckle and sets the wooden trencher aside.
+      *goto dm_tc_menu
+    *set tavern_item_cost_copper 3
+    *set tavern_item_hp_heal 0
+    *set tavern_item_temp_hp 3
+    *set tavern_item_type "food"
+    *set tavern_item_buff_name "Roast Beef Trencher"
+    *set tavern_item_buff_desc "+1 CON"
+    *set tavern_item_buff_stat "con"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 240
+    *gosub_scene economy buy_tavern_item
+    *set hours_to_pass 0
+    *set minutes_to_pass 20
+    *set time_advance_call_id "dm_tc_meal_${page_id}"
+    *gosub_scene dunmow/loomgate dm_advance
+    *gosub dm_tc_header
+    Gideon slides a thick slab of roasted beef onto a hollowed bread trencher with buttered greens and salty pan gravy. You claim a bench near the tapestry and clean the board down to the last soaked crust, solid and ready for the road.
+
+    [b][🍖 Roast Beef Trencher: Fed | +3 Temp HP | +1 CON (4h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+    *goto dm_tc_menu
+  # [2c] Pint of chestnut brown ale. [~10 min]@{show_stat_hints  [+1 CHA 4h]|}
+    *if ((((gold * 100) + (silver * 10)) + copper) < 2)
+      *gosub dm_tc_header
+      You are short of two copper bits. Gideon taps the brass spigot shut and gives a blunt shrug.
+      *goto dm_tc_menu
+    *set tavern_item_cost_copper 2
+    *set tavern_item_hp_heal 0
+    *set tavern_item_temp_hp 0
+    *set tavern_item_type "drink"
+    *set tavern_item_buff_name "Chestnut Brown Ale"
+    *set tavern_item_buff_desc "+1 CHA"
+    *set tavern_item_buff_stat "cha"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 240
+    *gosub_scene economy buy_tavern_item
+    *set hours_to_pass 0
+    *set minutes_to_pass 10
+    *set time_advance_call_id "dm_tc_ale_${page_id}"
+    *gosub_scene dunmow/loomgate dm_advance
+    *gosub dm_tc_header
+    Gideon pulls a brimming pewter tankard of dark nutty ale with a thick cream head and thumps it down cleanly. Cool, roasted, and easy on the throat, it loosens your shoulders in no time.
+
+    [b][🍺 Chestnut Brown Ale: +1 CHA (4h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+    *goto dm_tc_menu
+  *if (not((dm_tc_asked_war and dm_tc_asked_peace) and dm_tc_asked_road))
+    # Talk with Gideon Platt.
+      *gosub dm_tc_header
+      Gideon rests both forearms on the reception desk, amber eyes crinkled and ready for a yarn.
+      *goto dm_tc_topics
+  *if (dm_tc_bunk_active)
+    # Climb the carpeted stair to your room.
+      *goto dm_tc_room
+  *if (not(dm_tc_bunk_active))
+    # [${dm_tc_rate_copper}c] Take a private room upstairs for 24 hours.
+      *if ((((gold * 100) + (silver * 10)) + copper) < dm_tc_rate_copper)
+        *gosub dm_tc_header
+        You count your coin and come up short of five copper bits. Gideon leaves the room keys hanging on their pegs.
+        *goto dm_tc_menu
+      *temp tc_room_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - dm_tc_rate_copper)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set dm_tc_bunk_active true
+      *set dm_tc_bunk_until (tc_room_now + 1440)
+      *gosub dm_tc_header
+      Gideon sweeps your five copper bits into his drawer and lifts a heavy room key off the second row of pegs. "Top of the stair, third door on the right. Basin's filled, latch holds solid, and the room is yours until this hour tomorrow."
+      *goto dm_tc_room
+  # Check the bone dice table.
+    *goto dm_tc_dice
+  # Step through the stone arch into the stable yard.
+    *goto dm_tc_yard
+  # Step out onto Loom Square.
+    *goto_scene dunmow/loomgate dm_tc_return
+
+*comment ── CONVERSATIONS WITH GIDEON PLATT ──
+*label dm_tc_question
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_tc_talk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub dm_tc_header
+*return
+
+*label dm_tc_topics
+*choice
+  *if (not(dm_tc_asked_war))
+    # "Short one joint on your left hand. Old war story, or a bad night with a meat cleaver?"
+      *set dm_tc_asked_war true
+      *gosub dm_tc_question
+      You glance at his left hand resting on the oak. "Missing the top joint there. Old war story, or did you lose an argument with a cleaver?"
+
+      Gideon holds the stub up and laughs loudly without a trace of self consciousness. "Wish I could sell you a tale about an imperial captain's saber, friend. Truth is, I rode horse for House Gault thirty years back in the Grey Rising, and winter frostbite outside Dunmow's walls took that finger clean off while I was holding picket reins."
+
+      "Frostbite makes a lousy tavern song," you say with a grin. "At least you came out standing."
+
+      "Still beat taking a spear in the ribs," Gideon agrees. "When the fighting broke up, I married the old Vale Gate innkeeper's daughter, hung up my bridle, and stepped behind this tap. Warm hearth, dry boots, and nobody blowing a muster horn at four in the morning."
+      *goto dm_tc_after_topic
+  *if (not(dm_tc_asked_peace))
+    # "Road carters and off duty riders under one roof. How've you still got unbroken chairs?"
+      *set dm_tc_asked_peace true
+      *gosub dm_tc_question
+      "First taproom inside the Vale Gate, full of tired carters and off duty Gault riders," you say, eyeing the sturdy benches. "How've you still got furniture in one piece?"
+
+      Gideon's boisterous grin drops instantly into dead flat calm. "Two rules, and I only state them once. Boots stay off the seats, and nobody stiffs a stable lad. Anyone tries testing me finds out I still swing quicker with a heavy ash cudgel than they draw steel."
+
+      "Fair warning. I'll mind my manners."
+
+      He relaxes again with a quick wink. "Helps that half the road watch sergeants still drink here off shift. And when green garrison boys get too loud for their spurs, I point them downhill toward the lane with the cherry tree in Kilnshore and tell them plainly to mind their manners. Keeps my chairs in one piece."
+      *goto dm_tc_after_topic
+  *if (not(dm_tc_asked_road))
+    # "Half the Vale seems to roll past that stable arch. You hear all the road news first?"
+      *set dm_tc_asked_road true
+      *gosub dm_tc_question
+      You nod toward the stone arch opening onto the cobbles. "Half the Western Vale seems to pass through your yard before noon. You hear all the road gossip first?"
+
+      "If it has four wheels or four hooves and comes through the Vale Gate, it stops here first," Gideon says proudly. "Jasper Briggs brings hot loaves and pies straight over from the Corner Oven before sunrise so my early teamsters don't leave hungry. If a wagon throws a wheel rim or a horse pulls a shoe coming in from Fold Crossing, I walk them twenty paces over the street to Gorm Taggart at the forge."
+
+      "Handy neighborhood," you note. "Bread on one side, iron on the other, and rumors on tap."
+
+      He jerks his chin toward the benches. "Sit by the door with an ale and you'll hear the whole country before noon. Mud on the Reedmere track, metal delays up near Carrowmark, or which noble's carriage broke an axle on the hill."
+      *goto dm_tc_after_topic
+  # Return to the taproom.
+    *gosub dm_tc_header
+    Gideon picks up his bar towel and turns to check the benches.
+    *goto dm_tc_menu
+
+*label dm_tc_after_topic
+*if ((dm_tc_asked_war and dm_tc_asked_peace) and dm_tc_asked_road)
+  *goto dm_tc_menu
+*goto dm_tc_topics
+
+*comment ── EVENING BONE DICE ── Active at Dusk and Night.
+*label dm_tc_dice
+*gosub dm_tc_header
+*if ((not(time_period = "Dusk")) and (not(time_period = "Night")))
+  The far oak bench sits clear for now. The carters and garrison riders only break out the leather shaker once the evening lanterns are lit.
+  *goto dm_tc_menu
+*if (not(chestnuts_dice_bankroll_rolled_day = campaign_day))
+  *set chestnuts_dice_bankroll chestnuts_dice_bankroll_max
+*if (chestnuts_dice_bankroll <= 0)
+  The shaker sits upside down on the scarred planks. Tonight's crowd is cleaned out and nobody is putting fresh silver down until tomorrow evening.
+  *goto dm_tc_menu
+*if ((((gold * 100) + (silver * 10)) + copper) < 5)
+  A loud ring of teamsters and riders rattles cubes in a worn shaker at the far table, playing for five copper bits a throw. Your purse is too light to sit in tonight.
+  *goto dm_tc_menu
+A noisy ring of teamsters and Gault riders crowds the far oak table, rattling bone dice inside a leather cup over five copper stakes while Gideon watches from the counter to make sure nobody palms a throw.
+*label dm_tc_dice_menu
+*choice
+  # [5c ante] Roll a round of bone dice. [~15 min, DC 10]
+    *set wager_bankroll_var "chestnuts_dice_bankroll"
+    *set wager_ante_copper 5
+    *set wager_win_copper 10
+    *set check_dc 10
+    *gosub_scene economy resolve_wager
+    *set hours_to_pass 0
+    *set minutes_to_pass 15
+    *set time_advance_call_id "dm_tc_dice_${page_id}"
+    *gosub_scene dunmow/loomgate dm_advance
+    *gosub dm_tc_header
+    *if (check_success)
+      You shake the leather cup cleanly, read the odds over a quarter hour of quick throws, and sweep the winning copper off the oak while a red-faced carter groans loudly.
+
+      [b][🎲 Dice Wager Won: +10 Copper Bits][/b]
+    *else
+      The throws turn cold over a quarter hour of play, sliding your five copper stake over to a grinning garrison rider.
+    *if ((not(time_period = "Dusk")) and (not(time_period = "Night")))
+      The game winds down as the last carters push back from the bench for sleep.
+      *goto dm_tc_menu
+    *if (chestnuts_dice_bankroll <= 0)
+      *goto dm_tc_menu
+    *if ((((gold * 100) + (silver * 10)) + copper) < 5)
+      Your purse drops too light for another ante, so you push back from the bench.
+      *goto dm_tc_menu
+    *goto dm_tc_dice_menu
+  # Step away from the dice table.
+    *gosub dm_tc_header
+    You leave the riders rattling the leather cup and head back toward the reception desk.
+    *goto dm_tc_menu
+
+*comment ── UPSTAIRS ROOM ── Matches Generic_Town_Inn_Room_Day.png / _Night.png.
+*label dm_tc_room
+*set scenery_subplace "dm_tc_room"
+*gosub_scene crafting cook_site_set "three_chestnuts"
+*gosub dm_tc_expire
+*if (not(dm_tc_bunk_active))
+  *goto dm_tc_hall
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ YOUR ROOM: THE THREE CHESTNUTS[/b]
+*line_break
+The upstairs chamber is clean and plain between dark timber posts and smooth plaster walls. A sturdy wooden bed dressed in clean linen and a green wool blanket stands beside a striped floor runner, with an iron banded chest at its foot and a brass candle bracket on the post. Beneath the shuttered diamond window sits a round stool near a wash table holding a glazed stoneware pitcher, a pewter basin, and a striped linen towel hanging on wall pegs.
+
+*if (weather = "Blizzard")
+  Snow whips against the shuttered window and whistles softly under the eaves.
+*elseif (weather = "Storm")
+  Gusts shove hard at the timber shutters while rain drums steadily over the roof shingles.
+*elseif (weather = "Rain")
+  Steady rain ticks over the glass panes and streams off the eaves outside.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold drafts sneak around the shutter frame, making the thick wool blanket look inviting.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Below the floorboards comes the muffled rumble of taproom voices and the occasional clink of a wagon chain in the yard.
+*elseif (time_period = "Dusk")
+  Fading orange light slips between the diamond panes over the steep rooftops and distant bell tower of Dunmow.
+*else
+  Clear daylight falls through the open shutters over steep town gables and the distant stone spire on Castle Hill.
+
+*choice
+  # Train in your room. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "three_chestnuts"
+
+    *goto dm_tc_room
+  # Bar the door and sleep. [~8 Hours]
+    *goto dm_tc_sleep
+  # Wash at the basin. [~10 min]
+    *goto dm_tc_wash
+  # Head downstairs to the common hall.
+    *goto dm_tc_hall
+  # Step out onto Loom Square.
+    *goto_scene dunmow/loomgate dm_tc_return
+
+*label dm_tc_sleep
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "dm_tc_sleep_${page_id}"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "dunmow_three_chestnuts"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn true
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+You turn the brass key, slip the latch bar home, and stretch out beneath the green wool blanket. The noise from the Vale Gate road fades cleanly into quiet sleep.
+*if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
+  You rise rested to the smell of fresh Corner Oven loaves drifting up the stairwell and teams stamping over the cobbles below.
+*elseif (time_period = "Dusk")
+  Evening lanterns are blinking on over Loomgate when you rouse, refreshed as voices swell downstairs.
+*elseif (time_period = "Night")
+  You stir clear headed in the stillness, hearing only the Vale Gate watch calling the hour.
+*else
+  Daylight streams cleanly over the plank floor when you wake, the stiffness of the road gone from your joints.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+*goto dm_tc_room
+
+*label dm_tc_wash
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "dm_tc_wash_${page_id}"
+*gosub_scene calendar advance_time
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+You pour cool water from the stoneware pitcher into the pewter basin, scrub the trail dust off your face and hands with lye soap, and dry off on the striped linen towel.
+*line_break
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+*goto dm_tc_room
+
+*comment ── STABLE YARD ── Matches Generic_Town_Stable_Day.png / _Night.png.
+*label dm_tc_yard
+*set scenery_subplace "dm_tc_yard"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ THE THREE CHESTNUTS: STABLE YARD[/b]
+*line_break
+Past the stone archway opens a broad cobbled court bordered by the half framed wing of the inn. Slate roofed horse stalls with bolted half doors and hanging bridles run along the left side beside stacked hay bales and an oat bin, facing a central wooden hitching rail and long water trough. On the right, a covered shelter holds saddlery and split cordwood, while an unhitched freight wagon waits against the rear wall.
+
+*if (weather = "Blizzard")
+  Mounts stay shut deep inside the plank stalls while snow gusts whip sharply over the empty court.
+*elseif (weather = "Storm")
+  Rain lashes the slate eaves and churns the puddles scattered over the uneven cobbles.
+*elseif (weather = "Rain")
+  Steady rain drips from the stall gutters and sends concentric rings over the wooden water trough.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow clings along the wooden hitching rail and crusts the rim of the water trough.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A hanging stall lantern throws a warm pool over the wet cobbles while horses shift quietly behind their half doors.
+*elseif (time_period = "Morning")
+  Stable hands fork fresh hay into the far stalls while carters check harness buckles along the draft teams.
+*else
+  Draft teams stand munching at the rail while stable hands grease wagon axles beneath the covered shelter.
+
+*choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Check on @{(has_horse) ${horse_name}|the recovered animal} in the stalls.
+      *gosub_scene stable_yard st_stall_menu
+      *goto dm_tc_yard
+  # Go inside to the common hall.
+    *goto dm_tc_hall
+  # Step out onto Loom Square.
+    *goto_scene dunmow/loomgate dm_tc_return

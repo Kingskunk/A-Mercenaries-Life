@@ -2,7 +2,8 @@
 // tables and the tunable numbers (55% persistence, 80% forecast accuracy, the exposure
 // percentages) can be checked against what the real calendar.txt actually does.
 // Usage, from the repo root:
-//   node tools/sim_weather.js [days=400]
+//   node tools/sim_weather.js [days=400] [profile=highland] [climate=-2]
+// profile is a zone profile from overworld-data.js WEATHER_PROFILES, climate the steps colder or hotter than Port Valen.
 // It advances the real calendar 24 hours at a time (through a virtual *gosub_scene wrapper),
 // so any change to calendar.txt is exercised exactly as the game would run it.
 var root = process.cwd();
@@ -32,6 +33,8 @@ function runScene(name) { printed.length = 0; new Scene(name, stats, nav, { debu
 
 var days = 400;
 process.argv.slice(2).forEach(function (a) { var m = /^days=(\d+)$/.exec(a); if (m) days = +m[1]; });
+var profile = "", climate = 0;
+process.argv.slice(2).forEach(function (a) { var m = /^profile=(\w+)$/.exec(a); if (m) profile = m[1]; m = /^climate=(-?\d+)$/.exec(a); if (m) climate = +m[1]; });
 
 runScene("startup");
 var seq = [];
@@ -42,15 +45,18 @@ for (var i = 0; i < days; i++) {
   stats.hours_to_pass = 24; stats.minutes_to_pass = 0; stats.days_to_pass = 0;
   stats.time_advance_call_id = "sim_" + i;
   var forecast = stats.weather_tomorrow;
+  if (profile) stats.wx_profile = profile;
+  stats.climate_shift = climate;
   runScene("simday");
   if (i > 0) { forecastTotal++; if (stats.weather === forecast) forecastHits++; }
   if (stats.forecast_missed) missedFlags++;
-  seq.push({ season: stats.current_season, weather: stats.weather });
+  seq.push({ season: stats.current_season, month: Number(stats.calendar_month_num), weather: stats.weather, rolled: stats.weather_day });
   ground[stats.ground_state] = (ground[stats.ground_state] || 0) + 1;
   var bySeason = tempBySeason[stats.current_season] = tempBySeason[stats.current_season] || {};
   bySeason[stats.temperature_band] = (bySeason[stats.temperature_band] || 0) + 1;
 }
 function count(list, key) { var c = {}; list.forEach(function (x) { c[x[key]] = (c[x[key]] || 0) + 1; }); return c; }
+stats.climate_shift = 0;
 var ws = seq.map(function (x) { return x.weather; });
 var same = 0, stormRepeat = 0, stormDays = 0, invalid = 0;
 for (var j = 1; j < ws.length; j++) {
@@ -60,10 +66,15 @@ for (var j = 1; j < ws.length; j++) {
 seq.forEach(function (x) {
   var winter = x.season === "Winter";
   if (winter && (x.weather === "Rain" || x.weather === "Fog" || x.weather === "Storm")) invalid++;
-  if (!winter && (x.weather === "Snow" || x.weather === "Sleet" || x.weather === "Blizzard")) invalid++;
+  var longSnow = profile === "highland" && (x.month === 9 || x.month === 1);
+  if (!winter && !longSnow && (x.weather === "Snow" || x.weather === "Sleet" || x.weather === "Blizzard")) invalid++;
 });
 console.log("days simulated:", days);
 console.log("weather counts:", JSON.stringify(count(seq, "weather")));
+var byMonth = {};
+seq.forEach(function (x) { var m = byMonth[x.month] = byMonth[x.month] || {}; m[x.rolled] = (m[x.rolled] || 0) + 1; });
+console.log("rolled weather by month:");
+Object.keys(byMonth).forEach(function (m) { console.log("  " + m + ": " + JSON.stringify(byMonth[m])); });
 console.log("same as yesterday: " + Math.round(100 * same / (ws.length - 1)) + "%");
 console.log("storm/blizzard followed by the same again:", stormRepeat, "of", stormDays);
 console.log("forecast held (today == yesterday's forecast): " + Math.round(100 * forecastHits / forecastTotal) + "%  (target ~80%+, a miss can still match by chance)");

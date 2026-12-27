@@ -837,19 +837,19 @@
       title: "The Singing Tunnel",
       place: "Redvein",
       giver: function (s) {
-        return truthy(s.met_overseer_berek) ? "Overseer Berek, The Eastcut Market" : "The Gather House notice rail";
+        return truthy(s.met_overseer_berek) ? "Taskmaster Berek, The Eastcut Market" : "The Gather House notice rail";
       },
       goal: function (s) {
-        if (Number(s.rv_st_stage) === 1) return "Speak with Overseer Berek beside the barred South Tunnel at The Eastcut Market.";
-        if (Number(s.rv_st_stage) === 3) return "Decide whether to report back to Overseer Berek or bring the five brass shift tags and his wall mark to Mara Venn.";
+        if (Number(s.rv_st_stage) === 1) return "Speak with Taskmaster Berek beside the barred South Tunnel at The Eastcut Market.";
+        if (Number(s.rv_st_stage) === 3) return "Decide whether to report back to Taskmaster Berek or bring the five brass shift tags and his wall mark to Mara Venn.";
         return "Clear whatever is killing miners in the Old South Tunnel at Redvein's Eastcut.";
       },
       clues: function (s) {
         var c = [];
-        if (truthy(s.rv_st_berek_nervous)) c.push("Overseer Berek grew tense warning you not to poke behind the rotted wooden wall at the far end of the South Tunnel.");
+        if (truthy(s.rv_st_berek_nervous)) c.push("Taskmaster Berek grew tense warning you not to poke behind the rotted wooden wall at the far end of the South Tunnel.");
         if (truthy(s.rv_st_clue_wounds)) c.push("The dead hauler's coat showed both bite marks and square iron pick punctures, and reeked of explosive mine gas.");
-        if (truthy(s.rv_st_clue_missing)) c.push("Six winters ago, five miners led by Malkin vanished from the South Tunnel; Berek claimed they ran off to the Crags so their widows got no burial coin.");
-        if (truthy(s.rv_st_has_berek_seal)) c.push("The old oak wall was spiked shut from the outside under Overseer Berek's brass mark, with fingernail scratches deep on the inside planks.");
+        if (truthy(s.rv_st_clue_missing)) c.push("Six winters ago, five miners led by Malkin vanished from the South Tunnel; Berek claimed they ran off to the Ironcrags so their widows got no burial coin.");
+        if (truthy(s.rv_st_has_berek_seal)) c.push("The old oak wall was spiked shut from the outside under Taskmaster Berek's brass mark, with fingernail scratches deep on the inside planks.");
         if (truthy(s.rv_st_has_tags)) c.push("The flooded chamber is clear, and you recovered all five brass miner shift tags: Malkin, Peder, Wess, Gerric, and Bren.");
         return c;
       },

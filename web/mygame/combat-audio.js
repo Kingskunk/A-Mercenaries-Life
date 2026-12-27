@@ -8,7 +8,7 @@
     "giles stroud": "m", "bailiff kelm": "m", "bronner trent": "m", "joss grell": "m",
     "martin crake": "m", "driver": "m", "sefton rook": "m", "sabine kess": "f", "alyndra": "f", "ilyra": "f",
     "kark": "m", "cade": "m", "lyle hurst": "m", "nolan hurst": "m", "daven marsh": "m",
-    "soren": "m", "overseer berek": "m", "thistle": "m", "titch": "m"
+    "soren": "m", "taskmaster berek": "m", "thistle": "m", "titch": "m"
   };
   // Role names are reused. Only bind them where the story identifies the
   // speaker. Look up the caller again after a load or a change of roster.

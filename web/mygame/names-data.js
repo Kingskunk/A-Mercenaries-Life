@@ -40,7 +40,14 @@
     "Gilbert", "Hargrave",
     "Gorm", "Taggart",
     "Barnaby", "Telford",
-    "Niles", "Fisk"];
+    "Niles", "Fisk",
+    "Jasper", "Briggs",
+    "Linnea", "Arden",
+    "Gideon", "Platt",
+    "Maude", "Harker",
+    "Granary", "Dallin", "Breck",
+    "Eamon", "Balfour", "Magistrate", "Cordelia", "Fenner",
+    "Canon", "Esther", "Bramley", "Theron", "Selwyn"];
 
   var HUMAN = {
     male: [

@@ -39,7 +39,7 @@ Answer these with the designer. Each answer becomes a line of code in 1.3 or 1.4
 - Is there fresh drinking water?
 - Can the player cook here? Is there an oven? What has to be true first (an inn's kitchen opens only after its keeper's quest)?
 - Is this a place the player will return to, so the sidebar should be able to take them there?
-- When is it open? What shuts it: the hour, the rest day, severe weather?
+- When is it open? What shuts it: the hour, the rest day, severe weather? In Stenmark there is no shared rest day: never close a shop for Hallowday by default, and give each shopkeeper their own closing day (`STENMARK_PLAN.md`, "Faith and rest days").
 - Who is here? Staff and passers-by stay unnamed. A keeper or village head gives their name once.
 - Is it indoors or outdoors? An indoor place gets one muffled weather line; an outdoor place gets the full sky layer.
 
@@ -133,6 +133,7 @@ No fitting picture or icon: stop and ask the designer. Never reuse an item or ac
 5. **Register scenery and sound.** Add the key to `web/mygame/scenery-data.js` and `web/mygame/scenery.js` (and `scenery_subplace` rules if the scene has multiple rooms), hook up or verify its sound in `web/mygame/ambience.js` (`ALIAS`), and tell the user which ambience sound is used.
 
 **Which lorebook entries to make** (designer, 2026-11-29; it keeps the lorebook free of entries nobody needs):
+- **Common knowledge is open from the start** (designer, 2026-12-27). The player has lived in the Grey Marches all his life. History, religion, regions, large landmarks, public factions and customs that a commoner could know from news, travel or books get no `unlock`. Anything in the entry that takes a visit, a meeting or a quest to learn stays in its own gated paragraph. Settlements, city districts, shops, named people, secrets and quest lore still unlock as he finds them.
 - **Town or village:** one entry. Its inn, hall, market, shops and other places of interest live inside it. Either write a gated paragraph in the town's body (`if (truthy(s.<place>_seen)) out.push(...)`, as Whitefold and Redvein do, moving the place's `link` phrases and `aliases` onto the town), or give the place its own small entry with `within: "<town id>"`. A `within` entry has no page of its own: lorebook.js shows its body inside the parent under its name in bold, and sends its links, search words and `see` references to the parent.
 - **City:** one entry for the city and one for each district. A district's places of interest are gated paragraphs inside the district's entry. The Carrion Compound counts as a district.
 - **Dungeon:** always an entry of its own, even when it lies inside a town or district (the Silt-Gates).

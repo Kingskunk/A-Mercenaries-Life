@@ -1,0 +1,295 @@
+*comment The Plum & Boar, Larkridge. Upscale supper house, open Morning through Night (closed only at Pre-Dawn).
+*label dm_plum_boar
+*set scenery_subplace ""
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set exposure_base_mins minutes_to_pass
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "dm_pb_walk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*goto dm_pb_front
+
+*label dm_pb_header
+[b]◈ THE PLUM & BOAR[/b]
+*line_break
+*return
+
+*label dm_pb_front
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (not(dm_ok_supper))
+  *goto dm_pb_closed
+*gosub dm_pb_header
+*temp pb_first (not(met_linnea))
+*if (pb_first)
+  Polished oak planks and muted woven rugs cover the dining room beneath timber ceiling beams, wood paneling, and cream plaster walls. Five separate square tables sit draped in crisp bleached linen, each laid with glazed ceramic plates, folded napkins, plain wine goblets, and a beeswax taper in a brass holder, ringed by upright cushioned chairs.
+
+  Against the left wall, a carved stone fireplace holds a steady wood fire under a heavy mantel lined with candlesticks and stoneware jars of dried herbs, while a hinged wooden folding screen shields a discreet seat in the far corner. A walnut sideboard along the rear wall holds unlabeled green bottles, a stoppered decanter of amber brandy, and pewter pitchers below a faded woven tapestry. Opposite the hearth, burgundy drapes frame two tall leaded casements overlooking the pale townhouses of Larkridge.
+
+*if (weather = "Blizzard")
+  Snow drives heavily against the leaded panes while the hearth fire keeps the room still and snug.
+*elseif (weather = "Storm")
+  Wind booms past the glass and rattles the outer shutters, though barely a draft reaches the linen cloths.
+*elseif (weather = "Rain")
+  Rain runs smoothly down the tall panes, leaving the garden leaves outside slick and grey.
+*elseif (weather = "Snow")
+  Soft snow settles along the outer stone frames and casts a pale glow across the polished floor.
+*elseif (weather = "Sleet")
+  Sleet taps steadily against the casements, muted by the thick burgundy drapes.
+*elseif ((time_period = "Dusk") or (time_period = "Night"))
+  Every beeswax taper on the cloths, both mantel candlesticks, and the brass wall sconces burn with steady amber flames, filling the parlor with golden glow while the ridge outside falls dark.
+*elseif (weather = "Fog")
+  Lake mist hides the neighboring rooftops beyond the leaded glass, leaving the parlor calm and enclosed.
+*elseif (weather = "Clear")
+  Clean daylight falls across the crisp bleached cloths and catches the clear rims of the waiting goblets.
+*else
+  Flat grey sky hangs outside the tall casements, leaving the hearth flames to brighten the floorboards.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  A thick woven mat inside the carved entrance catches the worst of the street mud.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp shoe tracks fade quickly off the first few waxed boards inside the threshold.
+
+*if (pb_first)
+  A poised, graceful elf woman who looks to be in her mid forties crosses calmly from the walnut sideboard. She has golden brown skin, high cheekbones, rich chestnut hair twisted into a low knot behind her pointed ears, and calm green eyes. A faint crescent scar sits near her collarbone above a cream linen blouse and a fitted navy vest.
+
+  She takes your measure in one smooth glance without hurrying.
+
+  "Linnea Arden," she says, voice unhurried and clear. "Welcome to the Plum and Boar. Take a chair if you have coin for supper or a decent glass. Everything served here is honest, and everything said at these cloths stays inside these walls."
+  *if (not(hygiene_stage = "Clean"))
+
+    Her eyes drop once to the road dust on you, entirely unruffled. "If you are straight off the trail, the alcove beside the folding screen is private, snug, and keeps your seat off the lighter rugs."
+  *set met_linnea true
+*elseif (time_period = "Night")
+  Linnea Arden decants a fresh bottle at the rear sideboard while candle flames sway softly over three occupied cloths.
+*elseif (time_period = "Dusk")
+  Linnea Arden moves along the room with a lit taper, waking each table candle as the evening crowd begins to arrive.
+*elseif (time_period = "Morning")
+  Linnea Arden inspects a stack of folded napkins from the sideboard and greets you with a calm inclination of her head.
+*elseif (time_period = "Midday")
+  Linnea Arden finishes pouring red wine for two merchants speaking softly by the front casement before turning smoothly your way.
+*else
+  Linnea Arden adjusts a stoneware jar of dried herbs on the mantel and offers you a composed nod.
+*if ((not(pb_first)) and (not(hygiene_stage = "Clean")))
+  Seeing the dust on your clothes, she gestures smoothly toward the discreet seat beside the folding screen.
+*goto dm_pb_menu
+
+*label dm_pb_menu
+*set wait_ok_page page_id
+*choice
+  # [6c] Buttered lake pike with juniper herbs. [~25 min]@{show_stat_hints  [+3 Temp HP, +1 WIS 6h]|}
+    *if ((((gold * 100) + (silver * 10)) + copper) < 6)
+      *gosub dm_pb_header
+      You check your purse and come up short of six copper bits. Linnea inclines her head politely and leaves the bill of fare resting undisturbed.
+      *goto dm_pb_menu
+    *set tavern_item_cost_copper 6
+    *set tavern_item_hp_heal 0
+    *set tavern_item_temp_hp 3
+    *set tavern_item_type "food"
+    *set tavern_item_buff_name "Buttered Lake Pike"
+    *set tavern_item_buff_desc "+1 WIS"
+    *set tavern_item_buff_stat "wis"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 360
+    *gosub_scene economy buy_tavern_item
+    *set hours_to_pass 0
+    *set minutes_to_pass 25
+    *set time_advance_call_id "dm_pb_pike_${page_id}"
+    *gosub_scene dunmow/loomgate dm_advance
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (dm_ok_supper)
+      *gosub dm_pb_header
+    A serving girl brings a glazed dish holding pale lake pike browned in sweet butter, scattered with crushed juniper berries and thyme, alongside warm crusty bread. The light, clean meal clears the fog from your head and leaves your wits sharp.
+
+    [b][🐟 Buttered Lake Pike: Fed | +3 Temp HP | +1 WIS (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+    *if (not(dm_ok_supper))
+      *goto dm_pb_closed
+    *goto dm_pb_menu
+  # [1s] Roast Oatcroft boar in sour plum sauce. [~30 min]@{show_stat_hints  [+4 Temp HP, +1 STR 6h]|}
+    *if ((((gold * 100) + (silver * 10)) + copper) < 10)
+      *gosub dm_pb_header
+      You are short of a silver mark. Linnea sets the heavy pewter lid aside without a flicker of impatience.
+      *goto dm_pb_menu
+    *set tavern_item_cost_copper 10
+    *set tavern_item_hp_heal 0
+    *set tavern_item_temp_hp 4
+    *set tavern_item_type "food"
+    *set tavern_item_buff_name "Roast Oatcroft Boar"
+    *set tavern_item_buff_desc "+1 STR"
+    *set tavern_item_buff_stat "str"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 360
+    *gosub_scene economy buy_tavern_item
+    *set hours_to_pass 0
+    *set minutes_to_pass 30
+    *set time_advance_call_id "dm_pb_boar_${page_id}"
+    *gosub_scene dunmow/loomgate dm_advance
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (dm_ok_supper)
+      *gosub dm_pb_header
+    Thick slices of roasted Oatcroft boar arrive glistening under a glossy purple reduction of tart plums, black pepper, and pan drippings. Rich, crisp along the skin, and deeply filling, the plate puts real weight behind your stride.
+
+    [b][🍖 Roast Oatcroft Boar: Fed | +4 Temp HP | +1 STR (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+    *if (not(dm_ok_supper))
+      *goto dm_pb_closed
+    *goto dm_pb_menu
+  # [1s 2c] Venison saddle and spiced roots. [~30 min]@{show_stat_hints  [+4 Temp HP, +1 CON 6h]|}
+    *if ((((gold * 100) + (silver * 10)) + copper) < 12)
+      *gosub dm_pb_header
+      Your coin falls short of a silver mark and two copper bits. Linnea nods calmly and mentions the lake pike is freshly caught.
+      *goto dm_pb_menu
+    *set tavern_item_cost_copper 12
+    *set tavern_item_hp_heal 0
+    *set tavern_item_temp_hp 4
+    *set tavern_item_type "food"
+    *set tavern_item_buff_name "Spiced Venison Saddle"
+    *set tavern_item_buff_desc "+1 CON"
+    *set tavern_item_buff_stat "con"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 360
+    *gosub_scene economy buy_tavern_item
+    *set hours_to_pass 0
+    *set minutes_to_pass 30
+    *set time_advance_call_id "dm_pb_venison_${page_id}"
+    *gosub_scene dunmow/loomgate dm_advance
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (dm_ok_supper)
+      *gosub dm_pb_header
+    Tender venison arrives carved rare beside honeyed turnips and parsnips glazed in spiced wine reduction. Eating slowly by the fire warmth leaves you steady, fortified, and ready for a hard day on the road.
+
+    [b][🥩 Venison Saddle: Fed | +4 Temp HP | +1 CON (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+    *if (not(dm_ok_supper))
+      *goto dm_pb_closed
+    *goto dm_pb_menu
+  # [4c] Glass of Barolo reserve red. [~15 min]@{show_stat_hints  [+1 CHA 6h]|}
+    *if ((((gold * 100) + (silver * 10)) + copper) < 4)
+      *gosub dm_pb_header
+      You come up short of four copper bits. Linnea sets the stopper neatly onto the green bottle without comment.
+      *goto dm_pb_menu
+    *set tavern_item_cost_copper 4
+    *set tavern_item_hp_heal 0
+    *set tavern_item_temp_hp 0
+    *set tavern_item_type "drink"
+    *set tavern_item_buff_name "Barolo Reserve Red"
+    *set tavern_item_buff_desc "+1 CHA"
+    *set tavern_item_buff_stat "cha"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 360
+    *gosub_scene economy buy_tavern_item
+    *set hours_to_pass 0
+    *set minutes_to_pass 15
+    *set time_advance_call_id "dm_pb_wine_${page_id}"
+    *gosub_scene dunmow/loomgate dm_advance
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (dm_ok_supper)
+      *gosub dm_pb_header
+    Linnea pours a cool measure of deep garnet red from a cellar bottle into a plain glass goblet. Dry, smoky, and smooth on the tongue, it loosens your shoulders and leaves your speech easy.
+
+    [b][🍷 Barolo Reserve Red: +1 CHA (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+    *if (not(dm_ok_supper))
+      *goto dm_pb_closed
+    *goto dm_pb_menu
+  # [6c] Measure of Dunmow plum brandy. [~15 min]@{show_stat_hints  [+2 Temp HP, +1 CHA 6h]|}
+    *if ((((gold * 100) + (silver * 10)) + copper) < 6)
+      *gosub dm_pb_header
+      You are short of six copper bits. Linnea sets the cut crystal stopper back into the amber decanter.
+      *goto dm_pb_menu
+    *set tavern_item_cost_copper 6
+    *set tavern_item_hp_heal 0
+    *set tavern_item_temp_hp 2
+    *set tavern_item_type "drink"
+    *set tavern_item_buff_name "Dunmow Plum Brandy"
+    *set tavern_item_buff_desc "+1 CHA"
+    *set tavern_item_buff_stat "cha"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 360
+    *gosub_scene economy buy_tavern_item
+    *set hours_to_pass 0
+    *set minutes_to_pass 15
+    *set time_advance_call_id "dm_pb_brandy_${page_id}"
+    *gosub_scene dunmow/loomgate dm_advance
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (dm_ok_supper)
+      *gosub dm_pb_header
+    Linnea draws a generous finger of clear amber spirit from the crystal decanter. The first sip hits with crisp orchard fruit before burning down clean and bright through your chest, sharpening both your nerve and your smile.
+
+    [b][🥃 Dunmow Plum Brandy: +2 Temp HP | +1 CHA (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+    *if (not(dm_ok_supper))
+      *goto dm_pb_closed
+    *goto dm_pb_menu
+  *if (not((dm_pb_asked_road and dm_pb_asked_gentry) and dm_pb_asked_cellar))
+    # Talk with Linnea Arden.
+      *gosub dm_pb_header
+      Linnea folds her hands loosely at her waist by the walnut sideboard, composed and entirely unhurried.
+      *goto dm_pb_topics
+  # Step out onto Larkridge.
+    *goto_scene dunmow/larkridge dm_lr_pb_return
+
+*comment Pick the location banner after the five minutes pass. A late night answer can reach Pre-Dawn.
+*label dm_pb_question
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_pb_talk_${page_id}"
+*gosub_scene dunmow/loomgate dm_advance
+*gosub_scene dunmow/loomgate dm_prepare_hours
+*if (dm_ok_supper)
+  *gosub dm_pb_header
+*return
+
+*label dm_pb_topics
+*choice
+  *if (not(dm_pb_asked_road))
+    # "That crescent scar at your collarbone looks like a better story than pouring wine."
+      *set dm_pb_asked_road true
+      *gosub dm_pb_question
+      "A handsome room, silk manners, and a crescent scar right above your collar," you say with an easy smile. "Nobody picks that up uncorking bottles. What were you doing before Larkridge?"
+
+      Linnea touches the faint pale mark lightly with two fingers, a hint of dry amusement in her eyes.
+
+      "Thirty years riding the road between Port Valen, Langston, and Dunmow as a wholesale buyer of wine and spice," she says. "A highwayman gave me that souvenir with a hunting arrow near Coombe Gap twenty years ago. Missed the bone by half an inch and cost me a decent coat."
+
+      "Shame about the coat," you say smoothly. "Glad his aim was worse than his taste in targets."
+
+      Her smile lingers a beat longer before she looks over her calm dining room. "Humans always seem stunned by thirty years on the highway, though it felt brisk enough at the time. Still, there is a limit to how many axles you want to mend in autumn mud, or how many watered casks you want to catch before a broker tries to swear they came straight from Barolo. Eight winters ago this stone house came onto the market. Now the carts come to my alley gate, and I decide what gets poured."
+      *goto dm_pb_after_topic
+  *if (not(dm_pb_asked_gentry))
+    # "Half of Larkridge drinks behind your drapes. Bet you know whose pockets are empty."
+      *set dm_pb_asked_gentry true
+      *gosub dm_pb_question
+      "High drapes, low voices, and expensive wine," you say, leaning a shoulder near the sideboard. "I'm guessing you hear better gossip here than half of Castle Hill."
+
+      Linnea's mouth curves into an unhurried smile. "Sit by the back window if you want to eat. Sit near the hearth if you want to hear who is borrowing coin this week. Half the old families along this ridge have more stone and ancestry than silver, and the merchants moving uphill have silver without a crest to put on it. Put both groups behind burgundy drapes with a second bottle of Barolo, and you hear more court business than half the clerks in Dunmow Hall."
+
+      "And nobody ever gets bold enough to skip the bill after bottle three?"
+
+      She sets a stemmed goblet squarely in line with the folded napkin. "You don't shout. You remember his favorite vintage, you remember every indiscreet word he said last week, and you never repeat either one for free. Amazing how civil folks stay when they know you have a long memory."
+      *goto dm_pb_after_topic
+  *if (not(dm_pb_asked_cellar))
+    # "Good Barolo and fresh linen this far from the sea. Who's keeping your cellar stocked?"
+      *set dm_pb_asked_cellar true
+      *gosub dm_pb_question
+      "Proper Barolo, crisp cloths, herbs that didn't die in a wagon sack," you say. "Either you've got charm enough to move mountains, or you've got very good suppliers."
+
+      "A little of both, and paying honest neighbors on time instead of squeezing them," Linnea says smoothly. "Beneath these planks sits a stone cellar warded cool year round. My Barolo reserve comes up from the Langston road through growers I dealt with for decades, and my plum brandy comes straight from Dunmow's own stills."
+
+      "And the rest of the table?"
+
+      She smooths a corner of bleached cloth with her palm. "Bastian Crewe across the cobbles at Velvet Cuff Tailors weaves and hems all my table linens, and Sabra Oakes down in Loomgate supplies my dried thyme, juniper berries, and cordial roots. Good timber, honest suppliers, and a cellar that doesn't spoil a vintage in high summer. No mystery to it."
+      *goto dm_pb_after_topic
+  # Return to the dining room.
+    *gosub_scene dunmow/loomgate dm_prepare_hours
+    *if (not(dm_ok_supper))
+      *goto dm_pb_closed
+    *gosub dm_pb_header
+    Linnea steps calmly back beside the sideboard and waits for your order.
+    *goto dm_pb_menu
+
+*label dm_pb_after_topic
+*if (not(dm_ok_supper))
+  *goto dm_pb_closed
+*if ((dm_pb_asked_road and dm_pb_asked_gentry) and dm_pb_asked_cellar)
+  *goto dm_pb_menu
+*goto dm_pb_topics
+
+*label dm_pb_closed
+*gosub_scene dunmow/larkridge dm_lr_header
+The carved oak door of the Plum & Boar is locked for the early hours before sunrise. Through the yard gate, woodsmoke rises steadily from the kitchen range as the staff prepares for morning.
+*goto_scene dunmow/larkridge dm_lr_menu

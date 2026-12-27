@@ -1,0 +1,63 @@
+{
+  "scene": "dunmow/castle_hill",
+  "label": "castle_hill",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "wx_zone": "vale",
+    "gold": 20,
+    "silver": 0,
+    "copper": 0,
+    "has_letter_of_credit": false,
+    "letter_of_credit_value": 0,
+    "met_dallin": false
+  },
+  "steps": [
+    { "pick": "Gilded Scales Exchange" },
+    { "pick": "Open a letter of credit" },
+    { "input": 12 },
+    { "pick": "Deposit Gold Crowns" },
+    { "input": 3 },
+    { "pick": "Draw Gold Crowns" },
+    { "input": 5 },
+    { "pick": "Redeem the whole letter" },
+    { "pick": "Step out onto Castle Hill" }
+  ],
+  "watch": [
+    "met_dallin",
+    "dm_ex_seen",
+    "has_letter_of_credit",
+    "letter_of_credit_value",
+    "gold",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "met_dallin": true,
+      "dm_ex_seen": true,
+      "has_letter_of_credit": false,
+      "letter_of_credit_value": 0,
+      "gold": 20,
+      "silver": 0,
+      "copper": 0
+    },
+    "text": [
+      "Dallin Breck, Chief Teller",
+      "Gilded Scales Letter of Credit Issued: 12 Gold Crowns",
+      "Gilded Scales Letter of Credit Increased: 15 Gold Crowns Total",
+      "Drawn from the Letter: 5 Gold Crowns",
+      "Letter Redeemed: 10 Gold Crowns",
+      "hanging brass scales"
+    ]
+  }
+}

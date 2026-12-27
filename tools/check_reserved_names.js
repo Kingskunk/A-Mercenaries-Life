@@ -27,7 +27,7 @@ const NOT_NAMES = new Set([
   'the', 'of', 'and', 'old', 'young',
   'captain', 'sergeant', 'corporal', 'lieutenant', 'master', 'mistress', 'mother', 'father', 'brother', 'sister',
   'lord', 'lady', 'sir', 'dame', 'baron', 'count', 'countess', 'viscount', 'warlord', 'factor', 'merchant',
-  'chief', 'clerk', 'deacon', 'friar', 'prior', 'abbot', 'abbess', 'saint', 'elder', 'overseer', 'dockmaster',
+  'chief', 'clerk', 'deacon', 'friar', 'prior', 'abbot', 'abbess', 'saint', 'elder', 'taskmaster', 'overseer', 'dockmaster',
   'surgeon', 'veteran', 'mayor', 'reeve', 'bailiff', 'widow', 'head', 'village', 'goodwife', 'goodman', 'cousins'
 ]);
 

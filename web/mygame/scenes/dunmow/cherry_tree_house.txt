@@ -1,0 +1,388 @@
+*comment Cherry Tree House, Kilnshore (Dunmow).
+*comment Open Dusk through Pre-Dawn (every night, including Hallowday and severe weather).
+*comment Closed during daylight hours. No wait_ok_page inside so the player never waits past dawn in a closed parlor.
+
+*label dm_ct_enter
+*set scenery_subplace ""
+*set ambience_intimacy false
+*set rp_active_scene "none"
+*if ((time_period = "Morning") or ((time_period = "Midday") or (time_period = "Afternoon")))
+  [b]◈ CHERRY TREE HOUSE[/b]
+  *line_break
+  The plank shutters along the front of the crooked timber house are bolted fast, and both red glass lanterns above the unmarked entrance hang unlit. Over the high courtyard fence, an old fruit tree drops stray leaves onto the woodpile by the plain side gate.
+
+  *gosub_scene dunmow/kilnshore dm_ks_header
+  *goto_scene dunmow/kilnshore dm_ks_menu
+
+*temp ct_first (not(met_maude))
+*set dm_ct_seen true
+*set met_maude true
+*temp ct_low_lamps (time_period = "Pre-Dawn")
+[b]◈ CHERRY TREE HOUSE[/b]
+*line_break
+Two red glass lanterns @{ct_low_lamps burn low against the thinning gloom|glow steady beneath the eaves} above an unmarked timber entrance. The high plank fence leans toward the city wall, an old cherry tree arching over the yard within.
+
+*if (weather = "Rain")
+  Rain runs off the hanging branches in brisk drops, drumming on the lantern hoods as you lift the latch.
+*elseif (weather = "Storm")
+  Lake gusts drive down the lane and rattle the shutters, though the heavy oak door holds tight against the draught.
+*elseif (weather = "Fog")
+  Mist off Azure Lake crowds the yard posts, turning both red lamps into soft crimson halos.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Slush gathers along the plank step where indoor heat leaks around the threshold felt.
+*elseif (weather = "Blizzard")
+  Wind whips snow over the plank fence in pale sheets, banking drifts along the woodpile by the side gate.
+*else
+  The sour reek of Kilnshore's flax troughs fades once you pass the thick felt curtain inside.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Puddles stand thick by the yard posts and the gravel track gleams wet under the red glass.
+  *elseif (ground_state = "wet")
+    Damp still clings to the plank step and the roots inside the yard.
+
+The low room is paneled in smoked timber and lit by tallow sconces on the posts. Stitched cushions line the benches, a broad man in a heavy vest minds the latch near the coat pegs, and a short serving counter stands near the steep stair.
+*if ((temperature_band = "freezing") or (temperature_band = "cold"))
+  A squat iron stove glows orange with kiln charcoal, pushing dry warmth into every corner of the parlor.
+*elseif ((temperature_band = "warm") or (temperature_band = "hot"))
+  The stove sits swept and unlit, and the high shutter above the yard stands propped open a finger's width to draw fresh air off the lake.
+*else
+  The charcoal stove ticks softly inside its grate, holding the chill off the floorboards.
+
+*if (ct_first)
+  *temp ct_armed (not(equipped_weapon_id = "none"))
+  At the serving rail stands a plump, sharp human woman in her early fifties with fair rosy skin, rich auburn hair piled loose with carved wooden pins, and lively brown eyes. A small mole marks her upper lip. She wears a deep teal dress beneath a charcoal knitted shawl, a heavy ring of brass keys tucked into her waist sash, and greets you with a low, raspy laugh.
+
+  "Maude Harker," she says, wiping a glazed cup with a dry cloth. "House rules are plain, and I only say them once. Buy a drink if you mean to sit, mind where your hands go unless invited,@{ct_armed  rack your ${weapon_prose} by the coat pegs if you climb the stair,|} and settle your silver before you head up. Break none of those and we'll get along fine."
+*else
+  Maude Harker leans on her forearms at the serving rail, brass keys clinking faintly at her waist as she tracks the benches and nods you toward an open seat.
+
+*if (hygiene_stage = "Filthy")
+  Maude's eyes flick down your muddy clothes, and she lets out a dry chuckle. "Rough stretch outside the walls? There's fresh water and soap in every basin upstairs if you plan on climbing the timber."
+*goto dm_ct_menu
+
+*label dm_ct_return
+You return to the hall floor while hushed talk carries between the benches.
+
+*label dm_ct_menu
+*gosub_scene calendar check_intimacy_stamina
+*set scenery_subplace ""
+*set ambience_intimacy false
+*set rp_active_scene "none"
+*choice
+  *if (not((dm_ct_asked_war and dm_ct_asked_rules) and dm_ct_asked_side_door))
+    # Talk with Maude Harker at the counter.
+      *goto dm_ct_talk
+  *if ((((gold * 100) + (silver * 10)) + copper) >= 5)
+    # [5 Copper Bits] Order a cup of spiced cherry wine. [~15 min]@{show_stat_hints  [Clears Routine Malaise]|}
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - 5)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set hours_to_pass 0
+      *set minutes_to_pass 15
+      *set time_advance_call_id "dm_ct_wine"
+      *gosub_scene calendar advance_time
+      *gosub_scene calendar recalc_hp_from_neglect
+      *if (hp_current <= 0)
+        *set death_cause "exhaustion"
+        *goto_scene death death_screen
+      You slide five coppers over the waxed wood. Maude uncorks a glazed stoneware jug and pours a thick, ruby measure into a pottery cup.
+      *if ((temperature_band = "warm") or (temperature_band = "hot"))
+        Cool from the cellar floor beneath the stairs, the spiced fruit wine cuts through the evening closeness with a sharp orchard tang.
+      *else
+        Heated in a small tin pot atop the charcoal grate, the spiced fruit wine carries cloves and steeped orchard sweetness straight to your ribs.
+
+      *if (not(routine_stage = "Settled"))
+        *gosub_scene calendar ease_routine_malaise
+        Between the sweet heat of the drink and the low hum of the benches, the dull grind of your days loosens its grip.
+
+        [b][🍷 Mind Eased: Routine Restored to Settled (Malaise Cleared)][/b]
+      *else
+        Your head is already clear, so tonight it is simply a well made cup in a warm corner.
+
+        [b][🍷 Spiced Cherry Wine Drunk][/b]
+      *goto dm_ct_menu
+  # Signal to whichever woman is free.
+    *goto dm_ct_companion
+  # Step out into Kilnshore.
+    *goto_scene dunmow/kilnshore dm_ks_return_cherry
+
+*label dm_ct_talk
+Maude rests an elbow on the counter, one eye still sweeping the benches and the felt entrance curtain.
+
+*label dm_ct_talk_menu
+*choice
+  *if (not(dm_ct_asked_war))
+    # "No sign on the lane, brass keys at your waist. How'd you end up owning this place?"
+      *set dm_ct_asked_war true
+      "No painted sign, heavy brass keys at your hip, and a yard tucked straight up against the wall," you say. "Doesn't look like an accident. How'd you end up owning this place?"
+
+      Maude lets out her low, raspy laugh and taps the key ring at her waist.
+
+      "Thirty years ago I worked the baggage kitchens for Dunmow's garrison during the Grey Rising," she says. "Stirred barley mash in freezing mud while half the camp drank their pay straight to the sutlers. I stowed mine in a sewn belt instead. Ten years ago this crooked place came up cheap because nobody respectable wanted a yard against the kilns."
+
+      "Smart buy," you remark. "Respectable buyers usually pay double for half the profit."
+
+      Her eyes crease with brief amusement. "Still know an old rider up near the Vale Gate from those marches. Neither of us talks about it, though he still points loud green garrison boys down my lane with orders to mind their spurs."
+      *goto dm_ct_talk_menu
+  *if (not(dm_ct_asked_rules))
+    # "No watch post on this corner. You really hold the peace with a key ring and one big man?"
+      *set dm_ct_asked_rules true
+      You glance back toward the coat pegs, then at Maude. "No watch post on this corner, plenty of wine, and plenty of bruised pride down on the shore. You really hold the peace with a key ring and one broad man at the door?"
+
+      "By paying honest wages and throwing out fools before they break a chair," Maude says cleanly. "The big man by the curtain used to haul clay barges; he handles anyone who gets loud on wine. Anyone who pushes past a girl's word gets my key ring over his knuckles and a shove into the gravel."
+
+      "Efficient. Beats waiting for a sergeant to walk downhill."
+
+      She straightens a row of rinsed cups along the shelf. "Twice a week I also pay Sabra Oakes uphill in silver to bring her covered basket down here and tend my staff. Clean linen, checked health, and no gossip. That buys more peace than a dozen watch spears."
+      *goto dm_ct_talk_menu
+  *if (not(dm_ct_asked_side_door))
+    # "Saw that unpainted gate behind the woodpile. Guessing it's not for delivery carts."
+      *set dm_ct_asked_side_door true
+      "Spotted a plain gate tucked behind the woodpile outside," you say, letting a dry grin show. "Doesn't look wide enough for wine barrels. Who's sneaking in the back way?"
+
+      Maude's mouth twitches at the corner near her mole. "Men from Larkridge whose wives sit on Minster committees."
+
+      "I'm shocked," you say deadpan. "Upstanding ridge gentlemen?"
+
+      She lowers her voice a shade. "They slip past the woodpile after sundown and pay double not to be seen under red glass on the gravel track. Meanwhile a certain sharp neighbor over by the barge slips passes early word whenever the city watch plans a sweep along the shore. Between the front lane and that little gate, I know which Larkridge coats are wearing thin long before Dunmow Hall figures it out."
+      *goto dm_ct_talk_menu
+  # Step away from the counter.
+    *goto dm_ct_return
+
+*label dm_ct_companion
+*gosub_scene calendar check_intimacy_stamina
+*set rp_active_scene "none"
+*temp ct_roll 0
+*rand ct_roll 1 4
+*if (ct_roll = 1)
+  *set dm_ct_generic_desc "a quiet woman in a plain wool shift darning a linen cuff near the stove"
+*elseif (ct_roll = 2)
+  *set dm_ct_generic_desc "a tall freckled woman stacking glazed cups along the side rail"
+*elseif (ct_roll = 3)
+  *set dm_ct_generic_desc "a woman with braided black hair warming her palms over a clay brazier"
+*else
+  *set dm_ct_generic_desc "a composed woman with grey eyes rolling bone knuckles on a low stool"
+
+You glance over the benches, and ${dm_ct_generic_desc} catches your look. She sets her work aside and crosses to your seat with an easy, unhurried nod. Neither of you offers a name or asks for one.
+
+*if (intimacy_spent)
+  Your body already feels heavy and spent from earlier. You need a proper night's sleep before climbing the stair again.
+
+*choice
+  *if (((((gold * 100) + (silver * 10)) + copper) >= 10) and (not(intimacy_spent)))
+    # [1 Silver Mark] Go up to a private chamber with her. [~45 min]
+      *set dm_ct_stay_overnight false
+      *set rp_active_scene "none"
+      *goto dm_ct_encounter
+    # [1 Silver Mark | Roleplay] Take her up to a private chamber. [~45 min]
+      *set dm_ct_stay_overnight false
+      *set rp_active_scene "cherry_tree_generic"
+      *goto dm_ct_encounter
+  *if (((((gold * 100) + (silver * 10)) + copper) >= 20) and (not(intimacy_spent)))
+    # [2 Silver Marks] Spend the night in a private room with her. [Until Morning]
+      *set dm_ct_stay_overnight true
+      *set rp_active_scene "none"
+      *goto dm_ct_encounter
+    # [2 Silver Marks | Roleplay] Spend the night upstairs with her. [Until Morning]
+      *set dm_ct_stay_overnight true
+      *set rp_active_scene "cherry_tree_generic"
+      *goto dm_ct_encounter
+  # Thank her and look over the hall.
+    *goto dm_ct_return
+
+*label dm_ct_encounter
+*set scenery_subplace "dm_ct_chamber"
+*set ambience_intimacy true
+*set rp_encounter_rating 0
+*if (rp_active_scene = "cherry_tree_generic")
+  *script if (window.RP_DATA_HELPERS && window.RP_DATA_HELPERS.ensureGenericProfile) window.RP_DATA_HELPERS.ensureGenericProfile(stats);
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *if (dm_ct_stay_overnight)
+    *set currency_add_amount (0 - 20)
+  *else
+    *set currency_add_amount (0 - 10)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+
+*if (dm_ct_stay_overnight)
+  You drop two silver marks onto Maude's brass dish, and the woman leads you past the counter up the steep timber steps.
+*else
+  You drop a silver mark onto Maude's brass dish, and the woman leads you past the counter up the steep timber steps.
+
+Upstairs, the small chamber under the rafters smells faintly of dried herbs, beeswax, and clean wool. A ceramic pitcher, tin basin, and cake of plain soap wait on a washstand near an oak bed piled with thick quilts.
+
+*if ((temperature_band = "freezing") or (temperature_band = "cold"))
+  A clay brazier of glowing charcoal rests on the hearthstone, throwing steady dry heat over the boards.
+*elseif ((temperature_band = "warm") or (temperature_band = "hot"))
+  The shutter overlooking the courtyard tree is wedged open a finger's width, letting a cool draft off Azure Lake stir the curtains.
+*else
+  Thick boards and the city rampart outside hold the chamber mild and sheltered.
+
+She slides the wooden bolt into the frame.
+*if (not(equipped_weapon_id = "none"))
+  Your ${weapon_prose} goes down on the low chest within easy reach of the bed.
+*if (not(equipped_cloak_id = "none"))
+  Your ${cloak_prose} folds over the rail of the stool nearby.
+
+She wets a linen cloth in the pitcher and rinses lake dust and kiln smoke from your neck and collar before helping with your ${armor_prose},
+*if ((armor_type = "brigandine") or (armor_type = "chain_jack"))
+  unbuckling the stiff straps and setting the heavy plates cleanly by the chest,
+*elseif ((armor_type = "leather") or (armor_type = "buff_coat"))
+  loosening the treated laces and easing the stiff hide off your shoulders,
+*elseif (equipped_armor_id = "none")
+  drawing the dusty tunic neatly over your head,
+*else
+  untying the corded fastenings and folding the cloth onto the stool,
+leaving you bare in the soft tallow glow.
+
+*if (not(rp_active_scene = "none"))
+  [RP_SESSION:${rp_active_scene}]
+*else
+  *temp ct_fade 1
+  *rand ct_fade 1 3
+  *if (ct_fade = 1)
+    She pinches the tallow wick lower until only a warm amber pool remains by the bed, then draws you down into the thick wool blankets. There is no rush and no pretense; her hands are warm and unhurried, and the hour slips past beneath the low rafters until the knotted ache leaves your spine and limbs.
+  *elseif (ct_fade = 2)
+    She guides you onto the edge of the oak bed and pulls the heavy quilt up against the draft from the shutter. Outside, the city wall muffles the lake shore to a distant wash; inside, her steady warmth and easy touch carry you cleanly through the hour until both of you lie still and spent.
+  *else
+    She sets the candle on the far corner of the washstand and pulls you close against the stuffed bolsters. Nothing is hurried and nothing is forced; by the time the tallow burns down another inch, the edge has gone out of your shoulders and your breath settles slow and even.
+
+*page_break Rest together…
+*set ambience_intimacy false
+*set rp_active_scene "none"
+*set corve_generic_profile ""
+*if (dm_ct_stay_overnight)
+  *comment Sleep until 07:00 Morning (minimum 8 hours so Pre-Dawn arrivals still get a full night's rest and wake after closing).
+  *temp ct_overnight_min 480
+  *if (clock_hour >= 18)
+    *set ct_overnight_min ((((24 - clock_hour) + 7) * 60) - clock_minute)
+  *elseif (clock_hour < 7)
+    *set ct_overnight_min (((7 - clock_hour) * 60) - clock_minute)
+  *if (ct_overnight_min < 480)
+    *set ct_overnight_min 480
+  *temp ct_overnight_rem (ct_overnight_min modulo 60)
+  *set hours_to_pass ((ct_overnight_min - ct_overnight_rem) / 60)
+  *set minutes_to_pass ct_overnight_rem
+  *set time_advance_call_id "dm_ct_overnight"
+*else
+  *set hours_to_pass 0
+  *set minutes_to_pass 45
+  *set time_advance_call_id "dm_ct_private_time"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+
+*if (dm_ct_stay_overnight)
+  *set sleep_location_id "dunmow_cherry_tree"
+  *set sleep_is_shared false
+  *set sleep_is_permanent_home false
+  *set sleep_is_paid_inn false
+  *set sleep_tier_name "none"
+  *set sleep_tier_stat1 "none"
+  *set sleep_tier_bonus1 0
+  *set sleep_tier_stat2 "none"
+  *set sleep_tier_bonus2 0
+  *gosub_scene calendar resolve_sleep
+
+*temp ct_rating rp_encounter_rating
+*if (ct_rating < 0)
+  *set ct_rating 0
+*if (ct_rating > 20)
+  *set ct_rating 20
+*temp ct_total_min 640
+*temp ct_cha_bonus 1
+*temp ct_clears_malaise false
+*if (ct_rating >= 16)
+  *set ct_cha_bonus 2
+  *set ct_clears_malaise true
+  *set ct_total_min (840 + ((ct_rating - 16) * 30))
+*elseif (ct_rating >= 11)
+  *set ct_cha_bonus 1
+  *set ct_clears_malaise true
+  *set ct_total_min (720 + ((ct_rating - 11) * 30))
+*elseif (ct_rating >= 6)
+  *set ct_cha_bonus 1
+  *set ct_total_min (480 + ((ct_rating - 6) * 30))
+*elseif (ct_rating >= 1)
+  *set ct_cha_bonus 1
+  *set ct_total_min 240
+*temp ct_rem_min (ct_total_min modulo 60)
+*temp ct_hours ((ct_total_min - ct_rem_min) / 60)
+*temp ct_dur_label "${ct_hours} Hours"
+*if (ct_rem_min > 0)
+  *set ct_dur_label "${ct_hours} Hours ${ct_rem_min} Minutes"
+*temp ct_rate_note ""
+*if (ct_rating > 0)
+  *set ct_rate_note " · Graded ${ct_rating}/20"
+*temp ct_malaise_note ""
+*if (ct_clears_malaise and (not(routine_stage = "Settled")))
+  *gosub_scene calendar ease_routine_malaise
+  *set ct_malaise_note " | Mind Eased"
+
+*set unique_buff_input_name "Carnal Warmth"
+*set unique_buff_input_desc "+${ct_cha_bonus} CHA (Relaxed & Confident)"
+*set unique_buff_input_stat "cha"
+*set unique_buff_input_bonus ct_cha_bonus
+*set unique_buff_input_minutes ct_total_min
+*gosub_scene economy apply_grooming_buff
+
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set intimate_encounters + 1
+  *if (not(dm_ct_stay_overnight))
+    *set intimacy_since_rest + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+
+*if (not(dm_ct_stay_overnight))
+  Afterward the chamber settles into easy stillness, only the faint creak of rafters and distant kiln drafts carrying through the boards. You wash clean at the basin with cool water and plain soap, pull your garments on, and unbolt the door. Your shoulders hang loose and your stride feels unhurried as you descend the stairs to the hall below.
+
+  [b][🕯️ Intimate Encounter: Carnal Warmth (+${ct_cha_bonus} CHA for ${ct_dur_label}${ct_rate_note})${ct_malaise_note} | Hygiene Restored to Clean | Encounters: ${intimate_encounters}][/b]
+  *page_break Return to the parlor…
+  *goto dm_ct_return
+*else
+  Afterward neither of you reaches for clothes. She pulls the thick quilts up over both of your shoulders, shutting out the draft from the eaves, and sleep takes you deep and unbroken until morning.
+
+  *if ((time_period = "Morning") or (time_period = "Midday"))
+    Pale morning light slips in thin bars through the shutter cracks onto the floorboards.
+  *elseif (time_period = "Pre-Dawn")
+    Grey light barely outlines the shutter slats while the candle stub sits spent on the washstand.
+  *else
+    The chamber rests dim and hushed inside the bolted wood.
+
+  *if (weather_severity >= 3)
+    Outside, wind hammers against the shutters and shakes the courtyard branches over the yard.
+  *elseif (weather_wet)
+    Rain patters steadily along the shingles overhead.
+  *elseif (weather_cold)
+    Sharp air presses against the wood around the window, though the bedding holds its warmth.
+
+  When you stir, the woman at your side blinks awake, tucks the blanket edge under her chin, and offers a sleepy nod of parting.
+  *if (not(sleep_gear_note = ""))
+    *line_break
+    ${sleep_gear_note}
+
+  You wash off sleep and sweat at the basin with cool water and soap, leaving your skin clean and your head clear. You dress,
+  *if (not(equipped_armor_id = "none"))
+    fastening your ${armor_prose},
+  *if (not(equipped_weapon_id = "none"))
+    collecting your ${weapon_prose},
+  *if (not(equipped_cloak_id = "none"))
+    and clasping your ${cloak_prose},
+  then head down the steps.
+
+  Below, the hall is shuttered and silent for daylight, the stove banked to grey ash. The broad man in the heavy vest lifts the drop bar and holds the felt curtain aside so you can step out into the wall lane.
+
+  [b][🛏️ Long Rest Resolved: Class Resources Restored | Rested | Carnal Warmth (+${ct_cha_bonus} CHA for ${ct_dur_label}${ct_rate_note})${ct_malaise_note} | Hygiene Restored to Clean | Encounters: ${intimate_encounters}][/b]
+  *set dm_ct_stay_overnight false
+  *goto_scene dunmow/kilnshore dm_ks_return_cherry

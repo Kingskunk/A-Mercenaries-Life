@@ -664,7 +664,7 @@
           "The trim, sharp-eyed human outfitter running The Measure & Pack on [[hartwell|Hartwell]]'s Tradesmen's Row, in her late forties with grey-streaked chestnut hair pinned tight, weathered hands, dark brown eyes, and an olive-green wool bodice under a canvas apron."
         ];
         if (truthy(s.ht_st_asked_road)) {
-          out.push("She supplies Vale couriers, oil-wagon crews, and travelers bound north toward the Crags with rope, hooded lanterns, lamp oil, waxed oilcloth, and camp gear.");
+          out.push("She supplies Vale couriers, oil-wagon crews, and travelers bound north toward the Ironcrags with rope, hooded lanterns, lamp oil, waxed oilcloth, and camp gear.");
         }
         return out;
       },

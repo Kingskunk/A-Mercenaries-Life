@@ -1,0 +1,296 @@
+*comment ====================================================================================
+*comment BLACK PIKE: Stenmark's southern gate town (overworld tile "bp"). Plan: Resources & Quest/BLACK_PIKE_PLAN.md.
+*comment Built so far (2026-12-27): the main street and Tanner's Steps, each with place, sky and street layers, the way in from the map from either side, and the way out.
+*comment Still to build, each in its own file in this folder, with a button here: the Bread Cart Inn, Black Pike Muster Hall, Black Pike Market, and on Tanner's Steps Pennycook's General Store, Aske Leather and the Healer's House.
+*comment The Town card in the sidebar (tools/gen_city_settlements.js) needs a notice board and an inn, so Black Pike joins it when those two are built.
+*comment Climate: Stenmark is two steps colder than the coast, so bp_enter sets climate_shift to minus 2, written (0 - 2) because "*set x -2" takes 2 away each time. The overworld sets it again from its own tile on the way out.
+*comment Rest days: Stenmark has none in common. Never close anything here because it is Hallowday.
+*comment ====================================================================================
+
+*label black_pike
+*gosub bp_enter
+*gosub bp_header
+*gosub bp_layers
+*goto bp_menu
+
+*comment Shared setup, so a direct visit and a later return land in the same state. bp_first_hub is true only on the first visit.
+*label bp_enter
+*temp bp_first_hub false
+*if (not(bp_seen))
+  *set bp_first_hub true
+*set current_district "black_pike"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set bp_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The overworld's Black Pike tile (bp) enters here. The walk in costs five minutes. A trip whose last leg came up from Stonewatch (sw) comes in by the gate, and any other comes in by the cart road.
+*label bp_arrive
+*set current_district "black_pike"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set minutes_to_pass 5
+*set time_advance_call_id "bp_arrive_1"
+*gosub bp_walk_time
+*temp bp_by_gate true
+*script var r = window.Overworld.route(String(stats.ow_from), "bp"), p = (r && r.path) || []; temps.bp_by_gate = p.length < 2 || p[p.length - 2] === "sw";
+*temp bp_first_arrival false
+*if (not(bp_arrival_seen))
+  *set bp_first_arrival true
+*set bp_arrival_seen true
+*gosub bp_enter
+*gosub bp_header
+*temp bp_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set bp_dark true
+*if (bp_by_gate)
+  *if (bp_dark)
+    The gate is shut for the night. A guard holds up a lantern to see your face, asks you where you've come from, and lets you in through a small door beside it.
+  *elseif (street_life = "empty")
+    The guards have pulled back under the arch, out of the weather. One of them waves you through without asking you anything.
+  *elseif (bp_first_arrival)
+    Two guards are searching a cart under the arch of the gate, and they have most of the load out on the ground. A third one asks you where you've come from and what the road was like. When you've told him, he asks you what else is going on down there, and seems to be asking for himself.
+  *else
+    You wait behind a cart while the guards look it over, then walk in under the arch of the gate.
+*else
+  *if (bp_dark)
+    You come in along the cart road, between dark houses, and follow it down to the lamps by the gate.
+  *elseif (street_life = "empty")
+    You come in along the cart road with your head down, staying close to the houses, and follow it down to the gate.
+  *elseif (bp_first_arrival)
+    The cart road brings you in between the houses and the ravine, and down the hill to the gate at the bottom of the town. Carts heading south are lined up there, waiting for the guards to search them.
+  *else
+    You come in along the cart road and follow it down to the bottom of the street.
+
+*gosub bp_layers
+*goto bp_menu
+
+*label bp_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label bp_header
+[b]◈ BLACK PIKE[/b]
+*line_break
+*return
+
+*label bp_layers
+*gosub bp_place
+*gosub bp_sky
+*gosub bp_street
+*return
+
+*comment The places on the main street return here, without the full description again.
+*label bp_return
+*gosub bp_enter
+*gosub bp_header
+You step back out onto the main street, across from the ravine wall.
+*goto bp_menu
+
+*label bp_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The stone trough by the storehouse steps gives fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # [b]Tanner's Steps[/b], down toward the ravine.
+    *goto bp_steps
+  # Leave Black Pike.
+    *set ow_pos "bp"
+    *goto_scene overworld/overworld ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed buildings and ground only. The long description prints once.
+*label bp_place
+*if (bp_first_hub)
+  Black Pike Gate is a thick stone arch, in a wall that runs from the foot of the peak to the edge of the ravine. The street climbs away from it between tall, narrow houses of dark stone, built right up against each other. Where another town would have side streets, this one has flights of steps. The peak stands straight up behind the roofs, black and bare, and you have to tip your head back to see the top of it.
+
+  The storehouse takes up most of the left side of the street, with broad steps leading up to doors twice your height. Carts are parked along the foot of the steps, beside a stone water trough. The building with the deep timber porch, a little farther up, is the Bread Cart Inn. Beyond it the cart road bends around the front of Black Pike Muster Hall and goes on out of town.
+
+  On the right, a low wall is all there is between you and the ravine. Tanner's Steps go down on that side, and the smell of the tanneries comes up.
+
+*else
+  You stand just inside Black Pike Gate, with the storehouse steps on one side of the street and the ravine wall on the other. The black peak stands right behind the roofs.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then what the last rain left behind.
+*label bp_sky
+*temp bp_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set bp_dark true
+*if (weather = "Blizzard")
+  Snow is blowing down the street so thickly that you can only just make out the storehouse across from you.
+*elseif (weather = "Storm")
+  The wind comes up out of the ravine and throws the rain along the street in sheets. A loose shutter is banging somewhere above you.
+*elseif (weather = "Rain")
+  Rain pours off the slates and runs down the middle of the street toward the gate.
+*elseif (weather = "Sleet")
+  Sleet rattles on the roofs and turns to slush between the paving stones.
+*elseif (weather = "Snow")
+  Snow is falling, and there's a thick white line of it along the top of the ravine wall.
+*elseif (weather = "Fog")
+  Fog has come up out of the ravine and filled the street. You can't see the peak, or much of anything past the storehouse.
+*elseif ((weather = "Clear") and (bp_dark))
+  The sky is full of stars, apart from the big black piece of it where the peak is.
+*elseif (bp_dark)
+  There are no stars tonight, and the lamps only light the paving right under them.
+*elseif ((weather = "Clear") and (time_period = "Dusk"))
+  The last of the sun is on the very top of the peak. Down here it's nearly dark.
+*elseif ((weather = "Clear") and (current_season = "Winter"))
+  The sky is a hard, bright blue, but the sun is behind the peak and the whole street is in shadow. Some of the lamps are still lit.
+*elseif (weather = "Clear")
+  Sunlight comes down between the roofs and lies in strips across the paving.
+*else
+  Grey cloud hangs low over the town and hides the top of the peak.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water is still trickling down the gutters toward the gate.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The paving is dark and slippery from the last rain.
+*return
+
+*comment ── LAYER 3: STREET ── Who is about. One line for the hour, the market day or the season, then a small scene that changes with the clock.
+*label bp_street
+*temp bp_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*if (street_life = "empty")
+  The street has emptied. The carts are roped down, and light shows around the edges of the shutters.
+  *return
+*if (time_period = "Pre-Dawn")
+  Smoke is starting to rise from the chimneys. The first carters are up, stamping their feet and hitching their horses.
+  *return
+*if (time_period = "Night")
+  *if (bp_vignette = 1)
+    Two guards are warming their hands at a brazier under the gate arch.
+  *elseif (bp_vignette = 2)
+    There's singing in the Bread Cart Inn. Somebody is playing the fiddle along with it, about half a note behind.
+  *elseif (bp_vignette = 3)
+    A lantern moves down one of the side stairs, stops at a door, and goes in.
+  *elseif (bp_vignette = 4)
+    A cat is sitting in the middle of the road, and doesn't move for you.
+  *elseif (bp_vignette = 5)
+    A baby is crying on one of the upper floors. After a while somebody starts to hum to it.
+  *else
+    A window opens above you, a bucket of water comes down into the gutter, and the window shuts again.
+  *return
+*if (time_period = "Dusk")
+  The lamps are being lit along the street. The last sacks are going up the storehouse steps, and people are climbing the stairs home.
+  *return
+*if (street_life = "thin")
+  There aren't many people out, and the ones who are don't stop to talk.
+  *return
+*if (day_of_week = "Marketday")
+  The carts are lined up two deep at the foot of the storehouse steps, and people have come in from the villages to buy and sell. It's hard to walk in a straight line.
+  *return
+*if (current_season = "Spring")
+  Shutters that were closed all winter are standing open, and there's bedding hanging out of half the windows.
+*elseif (current_season = "Summer")
+  Doors are propped open all the way up the street, and people have brought their chairs outside to work.
+*elseif (current_season = "Autumn")
+  Grain carts are coming in through the gate one after another, and men are carrying the sacks up the storehouse steps on their backs.
+*else
+  People are out getting what they need while there's light to do it by.
+*if (bp_vignette = 1)
+  Two boys are racing each other up a flight of steps, and the smaller one is cheating.
+*elseif (bp_vignette = 2)
+  A woman leans out of a third-floor window to shout something to her neighbor, who shouts back without looking up.
+*elseif (bp_vignette = 3)
+  The guards have half the load off a cart on its way out. The driver is sitting on the ravine wall, eating an onion while he waits.
+*elseif (bp_vignette = 4)
+  An old man is scrubbing his front step. A dog waits until he's finished, then walks across it.
+*elseif (bp_vignette = 5)
+  Three women have stopped to talk in the middle of the road, and the carts are going around them.
+*else
+  A young man goes by with a ladder on his shoulder. People duck under it and carry on with what they were saying.
+*return
+
+*comment ====================================================================================
+*comment TANNER'S STEPS: the shopping street, a long stair from the main street down to the ravine. Its three shops go on bp_steps_menu as each is built, and return to bp_steps_return.
+*comment ====================================================================================
+
+*label bp_steps_header
+[b]◈ BLACK PIKE · TANNER'S STEPS[/b]
+*line_break
+*return
+
+*label bp_steps
+*gosub bp_enter
+*set scenery_subplace "black_pike_tanners_steps"
+*gosub bp_steps_header
+*comment Layer 1: place.
+*if (not(bp_steps_seen))
+  Tanner's Steps is a stone staircase with houses on both sides. It drops toward the ravine in three long flights, and the middle of every step has been worn into a dip. Each landing is just wide enough for a couple of doors and a bench.
+
+  Pennycook's General Store is on the top landing, with brooms, buckets and coils of rope hung around the door. Aske Leather is on the next one down, under a wooden boot as long as your arm. On the bottom landing, the healer's door has a white bear painted on it. Past that, a small stone bridge crosses the ravine to the tannery yards. They're built on a ledge under the cliff, and the bridge is the only way on or off it.
+  *set bp_steps_seen true
+*else
+  You start down Tanner's Steps from the main street. The tannery yards are at the bottom, on the far side of the ravine.
+
+*comment Layer 2: weather, light and ground.
+*if (weather = "Blizzard")
+  The snow has blown in so deep that you can't tell where one step ends and the next begins.
+*elseif (weather = "Storm")
+  The wind blows straight up the stairs from the ravine and brings the rain with it. The big boot swings and creaks on its bracket.
+*elseif (weather = "Rain")
+  Rain runs down the stairs from one landing to the next.
+*elseif (weather = "Sleet")
+  The sleet has made the steps slick, and you keep one hand on the wall.
+*elseif (weather = "Snow")
+  A narrow path has been swept down one side, and the snow is already covering it again.
+*elseif (weather = "Fog")
+  You can see as far as the second landing. Below that, the stairs go on down into fog.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  There's a lantern at each landing, and a lot of dark stairs in between.
+*elseif (time_period = "Dusk")
+  The light is going, and the bottom landing is already dark.
+*elseif (weather = "Clear")
+  The sun reaches the top landing and no farther.
+*else
+  It's dim between the houses, even at this hour.
+
+*if ((not(ground_state = "dry")) and ((not(weather_wet)) and (not(weather_cold))))
+  The dips in the steps are full of rainwater.
+
+*comment Layer 3: street life.
+*temp bp_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*if (street_life = "empty")
+  Nobody else is out, and every door is shut.
+*elseif (time_period = "Pre-Dawn")
+  The first tanners are on their way down to work, yawning.
+*elseif (time_period = "Night")
+  It's quiet. A line of light shows under a door here and there.
+*elseif (time_period = "Dusk")
+  Tanners are coming up from the bridge in twos and threes, done for the day.
+*elseif (street_life = "thin")
+  A few people go up and down with their heads lowered, keeping close to the walls.
+*elseif (bp_vignette = 1)
+  An old woman is coming up with a heavy basket. She stops to rest on every landing, and won't let anybody carry it for her.
+*elseif (bp_vignette = 2)
+  Two tanners go by with a pole of wet hides between them, and everybody leans away.
+*elseif (bp_vignette = 3)
+  Some children are sliding down the steps on a plank, and arguing about whose turn it is.
+*elseif (bp_vignette = 4)
+  Two neighbors are carrying a table down to the bottom landing. They've got it stuck in a doorway, and each of them says it's the other one's fault.
+*elseif (bp_vignette = 5)
+  A man is chipping new grooves into the worst of the steps, so that people don't slip. He has to stop every time somebody wants to get past.
+*else
+  A woman sits on one of the benches plucking a chicken, and there are feathers all the way down the stairs.
+
+*comment The shops' way back to the stairs lands on this menu too.
+*label bp_steps_menu
+*set scenery_subplace "black_pike_tanners_steps"
+*comment back-choice: ok the three shops are not built yet; their buttons go above this one
+*choice
+  # Climb back up to the main street.
+    *goto bp_steps_up
+
+*label bp_steps_up
+*gosub bp_enter
+*gosub bp_header
+You climb back up to the main street and come out by the ravine wall.
+*goto bp_menu

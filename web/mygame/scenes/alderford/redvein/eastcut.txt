@@ -45,7 +45,7 @@ Two Scales guards work the market edge while ore is weighed and coin changes han
 
 *if ((rv_st_mara_exposed) and (not(rv_st_aftermath_eastcut)))
   *set rv_st_aftermath_eastcut true
-  Near the far mine gate, a quiet, cautious new overseer sent up from Alderford checks each crew's brass shift tags on a slate before letting any timber bar drop across a tunnel mouth.
+  Near the far mine gate, a quiet, cautious new taskmaster sent up from Alderford checks each crew's brass shift tags on a slate before letting any timber bar drop across a tunnel mouth.
 
 *comment The market is open by day (the hub shuts the yard in storm weather); the panel and its hidden settle option are on this page only then.
 *temp rv_market_open false
@@ -62,13 +62,13 @@ Two Scales guards work the market edge while ore is weighed and coin changes han
 *set wait_ok_page page_id
 *choice
   *if ((rv_st_stage = 1) or ((rv_st_stage = 0) and ((has_hall_insignia) and ((character_level >= 2) and ((rv_hall_seen) and (rv_lantern_seen))))))
-    # Speak with the mine overseer beside the barred South Tunnel. [~5 min]
+    # Speak with the mine taskmaster beside the barred South Tunnel. [~5 min]
       *goto_scene alderford/redvein/singing_tunnel rv_st_meet_berek
   *if (rv_st_stage = 2)
     # Enter the Old South Tunnel. [~10 min]
       *goto_scene alderford/redvein/singing_tunnel rv_st_tunnel_enter
   *if ((rv_st_stage = 3) and (not(rv_st_berek_dead)))
-    # Report back to Overseer Berek behind the sorting shed. [~10 min]
+    # Report back to Taskmaster Berek behind the sorting shed. [~10 min]
       *goto_scene alderford/redvein/singing_tunnel rv_st_berek_report
   *if (rv_market_open)
     # ⚖ Settle up at the scale and the stalls.

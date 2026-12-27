@@ -26,9 +26,9 @@
       territory: "gault", gov: "gault", lanes: 5, salt: 23, name: "the Western Vale",
       areas: ["cp", "sh", "tf", "gg"],   // the Western Vale's hunting grounds (The Chalk Plains, The Scar Hills, The Tangled Forest, The Gullet Gorge)
       words: { roads: "the Vale roads", militia: "the Vale's patrols", lockup: "a Vale lockup" },
-      payAt: "Dennholt, Carrowmark, Langston Hall, Hartwell Keep or Harwick Castle",
+      payAt: "Dennholt, Carrowmark, Langston Hall, Hartwell Keep, Harwick Castle or Dunmow Hall",
       boards: ["fw", "fn"],
-      holds: ["lg", "ht", "hk"],
+      holds: ["lg", "ht", "hk", "dm"],
       needText: "The notices are marked for bearers of a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered."
     }
   };
@@ -405,7 +405,7 @@
     if (!R || !NODES[area]) return [];
     Object.keys(NODES).forEach(function (id) {
       var n = NODES[id];
-      if (n.territory !== R.territory || !(n.kind === "village" || n.kind === "town" || n.kind === "city")) return;
+      if (n.empty || n.territory !== R.territory || !(n.kind === "village" || n.kind === "town" || n.kind === "city")) return;
       var r = route(area, id);
       if (r.ok) all.push({ id: id, miles: r.miles });
     });
@@ -633,6 +633,17 @@
       payerNight: "The night officer holds your Insignia to his lantern, sees the notice marked done, and unlocks the watch room's strongbox to count out the reward.",
       takeDay: "Two Watch officers take {short} off your rope and lead them down the stair to the lockup under the watch room.",
       takeNight: "Two of the night watch take {short} off your rope and lead them by lantern down the stair to the lockup under the watch room."
+    },
+    dm: {
+      title: "DUNMOW HALL WATCH ROOM", place: "the Dunmow Watch", town: "Dunmow", walk: 15, scenery: "langston_watch_room",
+      deskDay: "You show your Insignia to the Gault sergeant by the hall doors, and he waves you through to the bailiff's watch room off the lower stair.",
+      deskNight: "You show your Insignia at the barred side wicket of Dunmow Hall, and the night sergeant raises his lantern before drawing the bolt.",
+      lookDay: "You lead {who} in through Dunmow's Vale Gate on the rope and uphill to Castle Hill while looms and market carts go quiet in your wake. Two Gault men-at-arms meet you on the Hall steps and take you straight to the watch room off the courtroom stair.",
+      lookNight: "You lead {who} uphill through Dunmow's shadowed lanes on the rope to Castle Hill. At Dunmow Hall's barred side wicket, a night warder calls the duty sergeant out with a lantern before unbolting the heavy timber.",
+      payerDay: "The watch sergeant lays your Insignia on a quartz reading stone set in gold until the warrant shows done, then counts the reward from a chained iron box beside the cell keys.",
+      payerNight: "The night sergeant holds your Insignia to his lantern, checks the warrant against the hall book, and unlocks the watch room's strongbox to count out the reward.",
+      takeDay: "Two Gault warders take {short} off your rope and march them down the stone steps to the holding cells beneath the courtroom.",
+      takeNight: "Two night warders take {short} off your rope and lead them by lantern light down the stone steps to the holding cells beneath the courtroom."
     },
     ht: {
       title: "HARTWELL KEEP", place: "Hartwell Keep", town: "Hartwell", walk: 15, scenery: "hartwell_keep",

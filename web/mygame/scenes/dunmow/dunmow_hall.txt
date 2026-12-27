@@ -1,0 +1,440 @@
+*comment Dunmow Hall, Castle Hill (Dunmow).
+*comment Direct-demesne city hall under House Gault: Public Counters (House Gault Insignia),
+*comment Contract Board (radiant notice_board cr_origin "dm"), Watch bounty turn-in (bounty_hold bty_origin "dm"),
+*comment Mayor Eamon Balfour's screened upstairs office, and Chief Magistrate Cordelia Fenner's courtroom (Morning-Midday, observation only).
+*comment Open Morning through Afternoon; closed Dusk through Pre-Dawn, Hallowday, and severe weather.
+
+*label dm_hall_enter
+*label dm_hall_front
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))))
+  [b]◈ DUNMOW HALL[/b]
+  *line_break
+  The heavy oak doors stand chained shut at the head of the steps, and the posted lists sit behind a wire grille. Two Gault guards in blue surcoats watch the forecourt from under the eaves.
+
+  *gosub_scene dunmow/castle_hill dm_ch_header
+  *goto_scene dunmow/castle_hill dm_ch_menu
+
+*temp hl_first (not(dm_hall_seen))
+*set dm_hall_seen true
+*temp hl_vig (((campaign_day * 24) + clock_hour) modulo 4) + 1
+[b]◈ DUNMOW HALL[/b]
+*line_break
+*if (hl_first)
+  Two House Gault men at arms in mail and blue surcoats hold halberds on either side of the front entrance. Inside, a broad stone chamber stretches beneath House Gault's banners, floored in worn slabs with a long woven runner down the center. On the left hangs a wide ruled Contract Board above waiting benches, beside a tall stone arch marked for the Magistrates' Court. Along the right stretches a timber counter backed by pigeonholes, wax pots, and open books beneath leaded panes. At the rear, a broad stair climbs toward Records and Deeds and the Mayor's office, watched closely by a uniformed usher and a third armed guard.
+*else
+  Two Gault halberdiers stand at the front doors of the flagged chamber, with the ruled Contract Board and courtroom arch on the left, the public counter on the right, and the guarded rear stair climbing toward the upper offices.
+
+*if (weather = "Rain")
+  Rain taps against the tall leaded panes along the right wall, muting the light over the writing desks.
+*elseif (weather = "Fog")
+  Mist off Azure Lake crowds the tall panes, leaving the wall lamps above the seating burning amber.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Pale winter glare filters through the glass, catching a thin damp smear just inside the front threshold.
+*elseif (weather = "Clear")
+  Bright light slants through the leaded glass in crisp squares over the runner and floorboards.
+*else
+  Even grey daylight fills the upper glass, lighting the rows of parchment rolls and ink pots.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Muddy tracks from the wet forecourt follow the edge of the woven runner toward the counter.
+  *elseif (ground_state = "wet")
+    Faint damp footprints mark the threshold slabs inside the doors.
+
+*if (hl_first)
+  Recorders work behind the right counter while petitioners wait on the benches with ribboned papers folded over their knees, rising in turns as attendants call surnames from the stair landing.
+*elseif (time_period = "Morning")
+  Riders in crimson and green house colors share the waiting benches with townsfolk clutching leather document tubes while recorders open fresh dockets behind the rail.
+*elseif (time_period = "Midday")
+  Recorders test fresh land writs against quartz reading stones under the window glare while petitioners queue along the counter with waxed deeds.
+*else
+  Merchants and guild masters lay bundles of tax sheets along the timber counter while hall attendants sort afternoon filings before the shutters close.
+
+*label dm_hall_front_menu
+*set scenery_subplace ""
+*set bty_origin "dm"
+*gosub_scene forts/bounty_board bb_hand_flags
+*temp hl_may_show false
+*if (((not(dm_hl_asked_guild)) or (not(dm_hl_asked_city))) or (not(dm_hl_asked_castle)))
+  *set hl_may_show true
+*if ((hall_insignia_rank_gault = "proven") and (hall_gault_vouched_by = ""))
+  *set hl_may_show true
+*temp hl_may_prio false
+*if ((hall_insignia_rank_gault = "proven") or ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned")))
+  *set hl_may_prio true
+*set wait_ok_page page_id
+*choice
+  *if ((hl_may_show) and (hl_may_prio))
+    # Ask the usher to see @{(met_balfour) Mayor Eamon Balfour|the Mayor}. [~15 min]
+      *goto dm_hall_mayor
+  *if ((hl_may_show) and (not(hl_may_prio)))
+    # Ask the usher to see @{(met_balfour) Mayor Eamon Balfour|the Mayor}. [~40 min]
+      *goto dm_hall_mayor
+  # Go to the public counters.
+    *goto dm_hall_counters
+  # Read the Contract Board beneath House Gault's banner. [~5 min]
+    *goto dm_hall_board
+  *if ((time_period = "Morning") or (time_period = "Midday"))
+    # Step through the left arch to the Magistrates' Court.
+      *goto dm_hall_court
+  *if (not((time_period = "Morning") or (time_period = "Midday")))
+    # The Magistrates' Court (risen for the afternoon).
+      An iron gate stands drawn across the left arch. A bailiff locking the bolt notes that Chief Magistrate Fenner hears dockets from morning until midday only.
+      *goto dm_hall_front_menu
+  *if ((bty_in1 or bty_in2) or bty_in3)
+    # Hand in a bounty to the Watch.
+      *goto_scene forts/bounty_hold bhd_desk
+  # Step out onto Castle Hill.
+    *goto_scene dunmow/castle_hill dm_ch_return_hall
+
+*label dm_hall_watch_back
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))))
+  The night sergeant bars the side wicket behind you as you step back onto the pale stone of Castle Hill.
+
+  *gosub_scene dunmow/castle_hill dm_ch_header
+  *goto_scene dunmow/castle_hill dm_ch_menu
+*goto dm_hall_front
+
+*label dm_hall_pass_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment ── PUBLIC COUNTERS: House Gault Contractor's Insignia ──
+*label dm_hall_counters
+[b]◈ DUNMOW HALL: PUBLIC COUNTERS[/b]
+*line_break
+Behind the oak rail, recorders sit beside sloped desks set with quartz reading stones, brass dies, and gold-tipped styluses. Every Insignia brought to the counter is checked under clear light before an entry goes into the House Gault roll.
+
+*label dm_hall_counters_menu
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))))
+  Wooden shutters slide down along the counters one after another, and the halberdiers clear the chamber for closing.
+
+  *gosub_scene dunmow/castle_hill dm_ch_header
+  *goto_scene dunmow/castle_hill dm_ch_menu
+*choice
+  *if ((has_hall_insignia) and (not(hall_gault_registered)))
+    # Present your Insignia for House Gault registration. [~10 min]
+      *goto dm_hall_present
+  *if (not(has_hall_insignia))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 10) # Buy a Contractor's Insignia. [1 Silver Mark]
+      *goto dm_hall_buy
+  *if (not(has_hall_insignia))
+    # Ask at the counter what a Contractor's Insignia is for.
+      *goto dm_hall_no_insignia
+  *if (hall_gault_registered)
+    # Check your House Gault standing. [~5 min]
+      *goto dm_hall_read_rank
+  # Step away from the counters.
+    *goto dm_hall_front
+
+*label dm_hall_present
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "dm_hall_present"
+*gosub dm_hall_pass_time
+*script window.Insignia.register(stats, "gault");
+You lay your Contractor's Insignia on the sloped desk. "Put my name on House Gault's roll."
+
+The recorder lifts the ${insignia_shape}, rests it briefly on a quartz reading stone, and taps the rim with a gold stylus. The ${insignia_material} chimes once as script gathers across its face.
+*if (hall_scales_registered)
+  "Registered with the Gilded Scales," she notes, glancing up. "That covers Reach halls. For Vale contracts you carry the Countess's mark as well."
+*else
+  "Your name reads clear," she says. "Let's put you on the Dunmow book."
+
+She draws a heavy metal die cut with House Gault's horse and presses it firmly to the disc. The ${insignia_material} warms briefly until your name settles beneath the crest. "Listed," she announces, entering the date in a leather ledger. "No charge since you already own the disc. Check the Contract Board by the doors for open postings."
+
+*goto dm_hall_counters_menu
+
+*label dm_hall_buy
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "dm_hall_buy"
+*gosub dm_hall_pass_time
+You set a silver mark on the wood. "One Contractor's Insignia, registered with House Gault."
+
+The recorder lifts a blank brass disc from a felt tray, touches its rim with a gold stylus, and writes "${name}" into the air above the metal. Pale lettering settles onto the surface before she stamps House Gault's golden horse above it and tests the face against her reading stone.
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - 10)
+  *gosub_scene economy currency_add
+  *script window.Insignia.issue(stats); window.Insignia.register(stats, "gault");
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+
+"Listed," she says, sliding the disc across to you. "Hold onto it. Every town hall in the Western Vale reads that mark."
+
+[b][🏷️ Acquired: Contractor's Insignia (House Gault: Listed)][/b]
+
+*goto dm_hall_counters_menu
+
+*label dm_hall_no_insignia
+"A brass disc stamped with your name and House Gault's crest," the recorder explains briskly. "One silver mark to issue it here, and free to register if you already carry one from the Scales. Without it, nobody lets you pull work off the Contract Board or collect bounty pay at the Watch desk."
+
+*goto dm_hall_counters_menu
+
+*label dm_hall_read_rank
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_hall_read_rank"
+*gosub dm_hall_pass_time
+You hold your ${insignia_material} ${insignia_shape} over the desk. The recorder taps its rim with her stylus and reads the lines glowing on the face.
+*if (hall_jobs_gault = 0)
+  "${name}," she reads. "$!{hall_insignia_rank_gault}. No jobs closed under House Gault's mark yet."
+*else
+  "${name}," she reads. "$!{hall_insignia_rank_gault}. ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} closed under House Gault's mark."
+
+*if (hall_insignia_rank_gault = "listed")
+  *temp dm_gl_left (20 - hall_jobs_gault)
+  *if (dm_gl_left > 0)
+    "Finish ${dm_gl_left} more @{(dm_gl_left = 1) job|jobs} off Vale boards and your mark moves up to Proven," she adds.
+*elseif (hall_insignia_rank_gault = "proven")
+  *temp dm_gl_left (40 - hall_jobs_gault)
+  *if (hall_gault_vouched)
+    *if (dm_gl_left > 0)
+      "An official has already vouched for you. Complete ${dm_gl_left} more @{(dm_gl_left = 1) job|jobs} and Vouched takes effect."
+    *else
+      "Your vouching and count both stand complete."
+  *else
+    *if (dm_gl_left > 0)
+      "Vouched comes next, after ${dm_gl_left} more @{(dm_gl_left = 1) job|jobs} and a Mayor or Town Steward's signature."
+    *else
+      "You hold the count for Vouched. Speak with Mayor Balfour upstairs or a Vale Steward for the signature."
+*elseif (hall_insignia_rank_gault = "vouched")
+  "Only Commissioned stands higher, granted directly from Countess Avelina's seat across the square."
+*else
+  "Commissioned. Every gate and town hall in the Western Vale honors that standing."
+*if (hall_insignia_rank_scales != "none")
+  She tilts the disc to catch the second stamp. "Your Scales standing reads $!{hall_insignia_rank_scales}, ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} recorded."
+
+*goto dm_hall_counters_menu
+
+*comment ── THE CONTRACT BOARD ──
+*label dm_hall_board
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_hall_board"
+*gosub dm_hall_pass_time
+[b]◈ DUNMOW HALL: CONTRACT BOARD[/b]
+*line_break
+The Contract Board hangs beside the front doors beneath House Gault's blue banner, divided into neat ruled columns. Every sheet carries the patron's name beside the city's wax stamp.
+
+*temp dm_fc_note ""
+*if (tomorrow_severity >= 3)
+  *set dm_fc_note " Keep carts and lake barges off open approaches."
+*elseif (tomorrow_severity = 2)
+  *set dm_fc_note " The Fold Crossing and Reedmere tracks will run slick."
+*elseif (weather_tomorrow = "Fog")
+  *set dm_fc_note " Lake ferries halt until the marks clear."
+[i]"BY ORDER OF DUNMOW HALL. Expect ${forecast_str} tomorrow.${dm_fc_note}"[/i]
+*if (forecast_missed)
+  An older weather slip pinned beside it has been crossed through with a single black line.
+
+*set cr_lot_link false
+*set cr_origin "dm"
+*set cr_inline true
+*goto_scene port_valen/radiant/notice_board nb_read
+
+*comment ── MAYOR EAMON BALFOUR'S OFFICE (UPSTAIRS, SCREENED AT THE DESK) ──
+*label dm_hall_mayor
+*temp dm_m_prio false
+*if ((hall_insignia_rank_gault = "proven") or ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned")))
+  *set dm_m_prio true
+*set hours_to_pass 0
+*if (dm_m_prio)
+  *set minutes_to_pass 15
+*else
+  *set minutes_to_pass 40
+*set time_advance_call_id "dm_hall_mayor_wait"
+*gosub dm_hall_pass_time
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))))
+  You sign in at the front table and take a seat on the benches, yet the queue of guild masters and village riders moves slowly. Before your turn comes, assistants begin capping inkwells and sliding shutters down. "Mayor Balfour has finished petitioner hours for today," the attendant announces. "Return in the morning and we'll enter you early."
+
+  *gosub_scene dunmow/castle_hill dm_ch_header
+  *goto_scene dunmow/castle_hill dm_ch_menu
+
+*if (dm_m_prio)
+  You give your surname at the stair post and ask to see @{(met_balfour) Mayor Balfour|the Mayor}. The attendant checks your House Gault standing against his roll and nods once. "I can move you ahead of the guild petitions, ${name}. Take a seat until the cloth buyer comes down."
+
+  A quarter of an hour passes before a livery boy waves you past the halberdier at the stair.
+*else
+  You step to the stair post and ask for a brief word with @{(met_balfour) Mayor Balfour|the Mayor}. The usher enters you near the bottom of his sheet without glancing up. "Two kiln masters, a grain factor's messenger, and an envoy from Harwick ahead of you. Sit on the bench and wait to be called."
+
+  Petitioners climb and descend one by one while armed guards watch the landing. At length an assistant steps down, calls "${name}," and escorts you upstairs past a posted Gault guard standing outside the Mayor's door.
+*page_break Follow the assistant upstairs…
+
+*set scenery_subplace "dm_hall_mayor_office"
+[b]◈ DUNMOW HALL: THE MAYOR'S OFFICE[/b]
+*line_break
+*if (not(met_balfour))
+  *set met_balfour true
+  The upstairs room overlooks Castle Hill's pale forecourt and the blue banners of Dunmow Castle across the stone. Tied guild rolls, wall drainage charts, and tax books crowd the shelves. Outside the door, the landing guard settles back against the paneling as the usher shuts you in.
+
+  Behind a broad oak desk sits a heavy man in his early sixties with tanned, weathered skin, thick iron grey hair brushed back off a wide forehead, a clipped grey and white beard, and steady brown eyes. He wears a plain blue wool coat pinned with a brass chain of office showing House Gault's golden horse, shifting slightly to ease a stiff right hip as he sets his pen down.
+
+  "Eamon Balfour, Mayor of Dunmow," he says in a measured voice. "The usher tells me you're ${name}. Take the chair and state what brings you up these stairs."
+*else
+  Mayor Eamon Balfour sets down a rolled chart of the north wall drains and waves you into the chair across his desk.
+
+*label dm_hall_mayor_menu
+*temp dm_can_vouch ((hall_insignia_rank_gault = "proven") and (hall_gault_vouched_by = ""))
+*if ((((dm_hl_asked_guild) and (dm_hl_asked_city)) and (dm_hl_asked_castle)) and (not(dm_can_vouch)))
+
+  Balfour draws the next tied bundle of petitions across his blotter. You thank him, pass the landing guard outside, and head downstairs to the main floor.
+
+  *goto dm_hall_front
+*choice
+  *if (not(dm_hl_asked_guild))
+    # "No house crest on your coat, just brass. How'd a commoner end up Mayor of a noble capital?"
+      *set dm_hl_asked_guild true
+      *set hours_to_pass 0
+      *set minutes_to_pass 5
+      *set time_advance_call_id "dm_hl_guild"
+      *gosub dm_hall_pass_time
+      "Most capital halls put a lord's younger cousin behind this desk," you say, eyeing the plain brass chain on his coat. "How'd you beat out the noble bloodlines?"
+
+      Balfour touches the brass chain with a faint, dry smile.
+
+      "Precisely because I have no noble house to favor," he says. "I came up through Dunmow's linen weavers' guild as a boy, counting warp threads and loom dues.
+      *if (met_miriam)
+        Miriam Clough down on Weaver's Row still remembers when I had ink on my thumbs instead of brass on my collar."
+      *else
+        Old guild folk down on Weaver's Row, Miriam Clough among them, still remember when I had chalk on my sleeves instead of brass on my collar."
+
+      "A weaver's apprentice running a countess's capital," you remark. "Must drive half of Larkridge up the wall."
+
+      "Old Count Renald put me in the city treasury once he realized I didn't care whose cousin owned the warehouse," Balfour replies. "When Countess Avelina confirmed me as Mayor twelve years ago, she asked one thing: make sure four thousand five hundred townsfolk stay fed, dry, and taxed without starting a riot."
+      *goto dm_hall_mayor_menu
+  *if (not(dm_hl_asked_city))
+    # "Those stacks look high enough to bury a clerk. What's eating up your week?"
+      *set dm_hl_asked_city true
+      *set hours_to_pass 0
+      *set minutes_to_pass 5
+      *set time_advance_call_id "dm_hl_city"
+      *gosub dm_hall_pass_time
+      You glance over the tied bundles crowding his blotter. "You've got enough parchment on that table to thatch a barn. What's giving you the worst headache this week?"
+
+      "The Countess worries about Iron Gap," Balfour says flatly. "I worry about whether the north wall drains hold when the snow melts into Kilnshore."
+
+      "Glorious work," you say dryly. "Everybody wants to fight a border war until their cellar fills with mud."
+
+      He taps three separate stacks on his desk. "First, trading polite letters with Factor Laurence Vernet across the square so Stenmark iron tariffs don't choke our smiths. Second, listening to envoys from Harwick asking for late levy coin while Hartwell pushes for wider market rights. Third, pricing every promise before I sign it. Nobody writes songs about a dry cellar, until it floods."
+      *goto dm_hall_mayor_menu
+  *if (not(dm_hl_asked_castle))
+    # "Where does your word stop and Dunmow Castle take over?"
+      *set dm_hl_asked_castle true
+      *set hours_to_pass 0
+      *set minutes_to_pass 5
+      *set time_advance_call_id "dm_hl_castle"
+      *gosub dm_hall_pass_time
+      You nod toward the window looking out on the castle towers. "Two big stone seats staring at each other across one square. Where does your authority stop and the Countess's start?"
+
+      Balfour follows your glance toward the banners.
+
+      "City upkeep, guild charters, public contracts, tax rolls, and ordinary disputes stay on this side of the paving," he says. "Magistrate Fenner hears civil and criminal cases downstairs under the Countess's seal. Anything touching noble bloodlines, treason, or formal appeals goes across to Countess Avelina's high court inside the Castle."
+
+      "And I hear a castle appeal takes long enough for a man to grow grey waiting."
+
+      "Folks complain an appeal takes a year. They're right. The Countess has an entire Vale to hold together, and Fenner throws out sloppy papers down here so bad claims don't waste the Castle's time."
+      *goto dm_hall_mayor_menu
+  *if (dm_can_vouch)
+    # "I'm Proven with House Gault. Would you sign my Insignia toward Vouched?"
+      *set hall_gault_vouched true
+      *set hall_gault_vouched_by "balfour"
+      *script if (window.Insignia) window.Insignia.refresh(stats);
+      *set hours_to_pass 0
+      *set minutes_to_pass 10
+      *set time_advance_call_id "dm_hl_vouch"
+      *gosub dm_hall_pass_time
+      You lay your Insignia on the oak blotter. "I'm Proven with House Gault. Will you vouch for me?"
+
+      Balfour lifts the ${insignia_shape}, studies the line beneath the golden horse, and nods once. "Proven means my recorders downstairs have seen you finish what you sign for. I don't hand out endorsements lightly, yet clean work earns its due." He presses his brass mayor's signet against the ${insignia_material}; a quiet chime rings as his mark settles into the face.
+
+      *if (hall_insignia_rank_gault = "vouched")
+        A new word appears beneath the horse: Vouched. "You already hold the job count," Balfour says, sliding it over. "The standing takes effect today. Don't make me regret putting my name on it."
+
+        [b][🏷️ House Gault: Vouched][/b]
+      *else
+        "My signature sits on your disc now," Balfour says, returning it across the desk. "Finish the remaining Vale jobs and Vouched will take effect automatically."
+
+        [b][🏷️ House Gault: Mayor Balfour has vouched for you toward Vouched][/b]
+      *goto dm_hall_mayor_menu
+  # Thank him and head back downstairs.
+    "Thank you for your time, Mayor," you say, rising from the chair.
+
+    Balfour inclines his head and pulls his next ledger forward. You step past the landing guard and return downstairs to the main chamber.
+
+    *goto dm_hall_front
+
+*comment ── THE MAGISTRATES' COURT (MORNING-MIDDAY, OBSERVATION ONLY) ──
+*label dm_hall_court
+*set scenery_subplace "dm_hall_court"
+*gosub_scene calendar update_hub_condition
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (not((time_period = "Morning") or (time_period = "Midday")))))
+  Chief Magistrate Fenner rises from the elevated timber bench, tucking her gavel beneath one arm as the bailiff swings the iron gate shut over the arch. "Court stands adjourned until morning."
+
+  *goto dm_hall_front
+
+*set dm_court_seen true
+*set met_fenner true
+[b]◈ DUNMOW HALL: MAGISTRATES' COURT[/b]
+*line_break
+The tall stone courtroom rises behind a carved waist rail separating visitor benches from the bar. Below leaded windows sits a raised bench bearing House Gault's golden horse, a recorder's table directly underneath. To one side stands a railed dock beside a barred stone stair guarded by two armed Gault warders, while a court bailiff watches the entrance and ensures nobody steps past the partition uncalled.
+
+Presiding from the upper bench is Chief Magistrate Cordelia Fenner, a tall, straight woman in her late forties with warm brown skin, sharp eyes, and thick black hair streaked cleanly white at the front and rolled into a tight crown braid. She wears a stiff collared black wool robe trimmed in blue, a polished oak gavel resting neatly under her left arm as she reviews the open docket.
+
+*label dm_hall_court_menu
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (not((time_period = "Morning") or (time_period = "Midday")))))
+  A hand bell sounds beside the recorder's table. The bailiff ushers the gallery back out through the arch before sliding the iron gate home for the afternoon.
+
+  *goto dm_hall_front
+*choice
+  # Take a seat behind the rail and watch a hearing. [~15 min]
+    *set hours_to_pass 0
+    *set minutes_to_pass 15
+    *set time_advance_call_id "dm_hall_court_sit"
+    *gosub dm_hall_pass_time
+    *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+      *set dm_court_hearings + 1
+      *set stat_bump_locked true
+      *set locked_stat_bump_page_id page_id
+    *if (dm_court_hearings = 1)
+      You settle onto the rear bench behind the wooden barrier. A Larkridge gentleman in a furred mantle stands at the bar arguing loudly over an unpaid estate note until Fenner raises two fingers without shifting her posture.
+
+      "Save the speech about your family's honor," she says in a crisp, dry voice. "Your paper carries one living witness and one dead cousin. Show me two living signatures made in the same room, or take your claim off my bench." The bailiff steps half a pace closer until the gentleman bows stiffly and withdraws.
+    *elseif (dm_court_hearings = 2)
+      You sit quietly behind the bar while two Kilnshore barge masters dispute a cracked load of Reedmere clay. Fenner listens without interrupting, asks three clipped questions about the mooring receipt and the rain cover, and checks the recorder's ledger.
+
+      "Half damage to the carrier for leaving the tarpaulin unlashed," she rules cleanly, tapping her wooden gavel once against the ledger board. "Settled before sunset, or the bailiff holds your skiff at the pier. Next docket."
+    *elseif (dm_court_hearings = 3)
+      You watch from the public benches as a Loomgate master presents a disputed apprentice indenture. Fenner lifts the parchment toward the window glare, touches a quartz prism beside her inkpot to the margin, and sets the sheet down flat.
+
+      "The term date was scraped and rewritten with charmed ink," Fenner says evenly. "The indenture is void. Bailiff, escort the master to the fine table and hold his shop seal until paid." Neither warder by the dock so much as blinks as the man is steered past the barrier.
+    *else
+      *temp ct_gen ((dm_court_hearings - 4) modulo 4) + 1
+      *if (ct_gen = 1)
+        From the rear benches you watch property claims pass the bar in brisk succession. Fenner reads each filed sheet in silence, puts two clipped questions to the parties, and passes the stamped outcome down to the recorder's table.
+      *elseif (ct_gen = 2)
+        Trade disputes from the lower wards take up the quarter hour. Weights, delivery dates, and tax receipts are checked against the hall rolls while the bailiff keeps the gallery silent behind the wooden barrier.
+      *elseif (ct_gen = 3)
+        The warders bring prisoners up from the cell stair for brief hearings at the dock. Fines and labor sentences are recorded in steady order without raising a voice above the scratching pens.
+      *else
+        Petitioners step up one after another with ribboned leases and debt sheets. Incomplete filings are turned away in moments while clean papers receive Fenner's ink initials and pass down to the recorder.
+    *goto dm_hall_court_menu
+  # Read the court rules board beside the bailiff's post. [~5 min]
+    *set hours_to_pass 0
+    *set minutes_to_pass 5
+    *set time_advance_call_id "dm_hall_court_board"
+    *gosub dm_hall_pass_time
+    The painted wooden board beside the bailiff's post sets out the court's standing order in tight white letters:
+
+    [i]"DUNMOW MAGISTRATES' COURT. Sittings Morning through Midday, excepting the rest day. Silence behind the public partition. No armed visitor steps past the bar unless called by the bailiff. Civil claims require two living witnesses; appeals to Dunmow Castle are filed upstairs at Records and Deeds in order of receipt."[/i]
+    *goto dm_hall_court_menu
+  # Return to the main chamber.
+    *goto dm_hall_front

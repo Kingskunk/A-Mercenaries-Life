@@ -1,0 +1,66 @@
+{
+  "scene": "dunmow/kilnshore",
+  "label": "kilnshore",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "gold": 0,
+    "silver": 1,
+    "copper": 0,
+    "routine_stage": "Weary",
+    "routine_days": 5,
+    "hygiene_stage": "Filthy",
+    "minutes_since_wash": 4500,
+    "met_maude": false
+  },
+  "steps": [
+    { "pick": "Cherry Tree House" },
+    { "pick": "Talk with Maude Harker" },
+    { "pick": "owning a house" },
+    { "pick": "hold the peace" },
+    { "pick": "plain gate" },
+    { "pick": "Step away from the counter" },
+    { "pick": "spiced cherry wine" },
+    { "pick": "Step out into Kilnshore" }
+  ],
+  "watch": [
+    "met_maude",
+    "dm_ct_seen",
+    "dm_ct_asked_war",
+    "dm_ct_asked_rules",
+    "dm_ct_asked_side_door",
+    "routine_stage",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "met_maude": true,
+      "dm_ct_seen": true,
+      "dm_ct_asked_war": true,
+      "dm_ct_asked_rules": true,
+      "dm_ct_asked_side_door": true,
+      "routine_stage": "Settled",
+      "silver": 0,
+      "copper": 5
+    },
+    "text": [
+      "Maude Harker",
+      "Rough stretch outside the walls?",
+      "Grey Rising",
+      "Sabra Oakes",
+      "Larkridge",
+      "Mind Eased: Routine Restored to Settled",
+      "wall lane beneath the cherry tree"
+    ]
+  }
+}

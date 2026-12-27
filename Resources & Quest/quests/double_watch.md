@@ -154,7 +154,7 @@ Marion Cole and Rafe Sutton are standing over her desk, with Pryce's watch book 
 
 **Liv** (new), her daughter. Eight, small, with the same green eyes and two missing front teeth. When she's frightened she gets cross.
 
-**Arne** (new), Tove's father. Sixty-seven, stooped, with white hair and a grey blanket for a coat. He knows the goat path around Karr's toll gate, and he brought them over it.
+**Arne** (new), Tove's father. Sixty-seven, stooped, with white hair and a grey blanket for a coat. He knows the goat path around Karr's gate, and he brought them over it.
 
 ### Afterward
 
@@ -309,7 +309,7 @@ When it's dead, the bridge comes down. Pryce lowers it, and nobody gave him the 
 It's dawn in the bailey. The family is under guard by the smithy with blankets around them. Ashdown receives the player alone, pours him a drink, and denies nothing.
 
 - He knew. Dunmow would have stopped the convoys and sent a captain to replace him. The pass would have been worse held, and more people would have died.
-- When Karr's people come over, Karr's guards ask for them at the toll and he sends them back. He says that's one reason there hasn't been a war.
+- When Karr's people come over, Karr's guards ask for them at the castle gate and he sends them back. He says that's one reason there hasn't been a war.
 - **So he offers a trade.** The player swears that the watches were shared evenly, and three people from Stenmark were never here. They can stay and work in his kitchens, and he adds 5 gold crowns. Otherwise they go up with the next grain convoy.
 
 He means it, and he would honor it.
@@ -498,7 +498,7 @@ About 40 pages, which makes it a large quest. It can be built in three pieces: A
 
 1. **It makes Lord Ashdown darker than your plan does.** The plan has a hawk who lets skirmishes run on. Here he spends another lord's men to protect his own gate. He's still loyal, and he still keeps his post in every ending.
 2. **It adds to Toby's story.** Pryce told the player that Toby "broke and ran" and left out the gate. Nothing he said was false. The lorebook entry would get a new line, once the player knows.
-3. **It invents a custom:** Ashdown hands Karr's runaways back at the toll. I found nothing that contradicts it. The lore only says that Karr posts rewards for them.
+3. **It invents a custom:** Ashdown hands Karr's runaways back at his gate. I found nothing that contradicts it. The lore only says that Karr posts rewards for them.
 4. **Your plan says that the Thorne fighting style must be built before a Thorne fights.** So Elinor and Sir Gervase don't fight. Bennet isn't a Thorne.
 5. **Who took the banner is settled (2026-12-24).** Sir Roland led Addercombe's men, and his son Gervase took the banner at twenty-four. The game and the plan both say so now.
 6. **It's long.** Five to seven days away is more than any other Vale quest asks.

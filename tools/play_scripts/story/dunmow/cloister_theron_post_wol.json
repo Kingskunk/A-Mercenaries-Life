@@ -1,0 +1,47 @@
+{
+  "scene": "dunmow/minster_and_cloister",
+  "label": "dm_cloister_enter",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Overcast",
+  "time": "Afternoon",
+  "day": "Forgeday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "wx_zone": "vale",
+    "wol_chapter_6_complete": true,
+    "wol_ch6_solaine_cured": true,
+    "wol_cleric_met": true,
+    "met_theron": false
+  },
+  "steps": [
+    { "pick": "Speak with Prior Theron Selwyn" },
+    { "pick": "Langston and the Order's response" },
+    { "pick": "Step back to the outer parlor" }
+  ],
+  "watch": [
+    "met_theron",
+    "dm_cl_asked_langston",
+    "dm_cl_asked_parishes",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "met_theron": true,
+      "dm_cl_asked_langston": true,
+      "dm_cl_asked_parishes": false,
+      "scenery_subplace": "dm_radiant_cloister"
+    },
+    "text": [
+      "Mayor Anathram wrote that name twice",
+      "left Solaine alone at that temple",
+      "dispatched Edric Merrow and the last two novices",
+      "Merrow wrote back that you had already visited",
+      "closed penitent house after the curse was broken"
+    ]
+  }
+}

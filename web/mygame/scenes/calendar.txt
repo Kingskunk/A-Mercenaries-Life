@@ -1203,6 +1203,17 @@
     *set weather_rolled "Overcast"
   *elseif ((weather_rolled = "Fog") and (wx_bias_roll <= 60))
     *set weather_rolled "Clear"
+*comment highland is Stenmark: in the last month of autumn (9) and the first of spring (1), 60 percent of its rain comes down as snow and 20 as sleet, and half its storms are blizzards.
+*comment Done here and not in fix_weather_season, which runs again on the forecast and would change a day already promised.
+*if ((wx_profile = "highland") and ((calendar_month_num = 9) or (calendar_month_num = 1)))
+  *rand wx_bias_roll 1 100
+  *if (weather_rolled = "Rain")
+    *if (wx_bias_roll <= 60)
+      *set weather_rolled "Snow"
+    *elseif (wx_bias_roll <= 80)
+      *set weather_rolled "Sleet"
+  *elseif ((weather_rolled = "Storm") and (wx_bias_roll <= 50))
+    *set weather_rolled "Blizzard"
 *if ((wx_keep_roll <= 55) and (weather_input != ""))
   *if (weather_input = "Storm")
     *set weather_rolled "Rain"
@@ -1216,7 +1227,8 @@
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment REUSABLE PRIMITIVE: MAKE weather_rolled FIT THE SEASON
 *comment Winter turns Rain into Sleet, Fog into Overcast and Storm into Blizzard; every other
-*comment season turns Snow and Sleet into Rain and Blizzard into Storm.
+*comment season turns Snow and Sleet into Rain and Blizzard into Storm. The highland profile (Stenmark)
+*comment keeps its snow in the months either side of winter, 9 and 1.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label fix_weather_season
 *if (current_season = "Winter")
@@ -1226,7 +1238,7 @@
     *set weather_rolled "Overcast"
   *elseif (weather_rolled = "Storm")
     *set weather_rolled "Blizzard"
-*else
+*elseif not((wx_profile = "highland") and ((calendar_month_num = 9) or (calendar_month_num = 1)))
   *if ((weather_rolled = "Snow") or (weather_rolled = "Sleet"))
     *set weather_rolled "Rain"
   *elseif (weather_rolled = "Blizzard")

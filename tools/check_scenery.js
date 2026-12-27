@@ -157,6 +157,9 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
   if (pick(w.Scenery.placeNames({ sceneName: "port_valen/port_valen_upper_wharves", current_district: "upper_wharves", shop_open: "jeweler" })) !== "generic_goldsmith_shop") {
     errors.push("The Bright Setting must show the goldsmith interior while open");
   }
+  if (pick(w.Scenery.placeNames({ sceneName: "dunmow/plum_and_boar", current_district: "larkridge" })) !== "generic_supper_house") {
+    errors.push("The Plum & Boar must show the supper house interior backdrop");
+  }
   for (const shop_open of ["dmsmith", ""]) {
     const state = { sceneName: "dunmow/vale_gate_smithy", current_district: "loomgate", shop_open };
     if (pick(w.Scenery.placeNames(state)) !== "generic_workshop_smithy") {
@@ -165,6 +168,18 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
   }
   if (pick(w.Scenery.placeNames({ sceneName: "dunmow/loom_square_market", current_district: "loomgate", shop_open: "dm_market" })) !== "town_market") {
     errors.push("Loom Square Market must show the town market backdrop while open");
+  }
+  if (pick(w.Scenery.placeNames({ sceneName: "dunmow/corner_oven_bakehouse", current_district: "loomgate" })) !== "middle_ward_bakehouse") {
+    errors.push("Corner Oven Bakehouse must show the bakehouse interior backdrop");
+  }
+  if (pick(w.Scenery.placeNames({ sceneName: "dunmow/three_chestnuts", current_district: "loomgate" })) !== "generic_town_inn") {
+    errors.push("The Three Chestnuts common hall must show the town inn backdrop");
+  }
+  if (pick(w.Scenery.placeNames({ sceneName: "dunmow/three_chestnuts", current_district: "loomgate", scenery_subplace: "dm_tc_room" })) !== "generic_town_inn_room") {
+    errors.push("The Three Chestnuts guest room must show the town inn room backdrop");
+  }
+  if (pick(w.Scenery.placeNames({ sceneName: "dunmow/three_chestnuts", current_district: "loomgate", scenery_subplace: "dm_tc_yard" })) !== "generic_town_stable") {
+    errors.push("The Three Chestnuts stable yard must show the town stable backdrop");
   }
   for (const shop_open of ["dmbooks", ""]) {
     const state = { sceneName: "dunmow/telford_books", current_district: "castle_hill", shop_open };

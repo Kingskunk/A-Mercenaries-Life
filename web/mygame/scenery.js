@@ -35,7 +35,7 @@
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
     "broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
     "generic_bookshop generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed generic_goldsmith_shop " +
-    "generic_parlour generic_pawnshop generic_quiet_lodgings generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
+    "generic_parlour generic_pawnshop generic_quiet_lodgings generic_supper_house generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
     "generic_village_gathering_hall generic_village_inn generic_village_inn_room generic_warehouse_undercroft generic_workshop_smithy " +
     "janna_hearth_alcove kestrel_watchtower_room langston_hall langston_true_sun_temple_rotunda langston_watch_room marlcross_windmill " +
     "middle_ward_bakehouse middle_ward_bathhouse oatcroft_blue_heron oxworth_yoke_and_horn palmcote_pressing_house palmcote_verner_cottage " +
@@ -61,6 +61,24 @@
     verdant_way: "western_vale_road",
     mossy_road: "western_vale_road",
     maple_turn: "western_vale_road",
+    // The open road tiles in Stenmark (2026-12-27): black slag, snow poles and the Ironcrags behind (Wallpaper/Stenmark_Road_Day.png, _Night.png). Iron Gap has its own picture; the Spear Road is a woodroad tile and wears the forest road.
+    orecart_cross: "stenmark_road",
+    the_charcoal_road: "stenmark_road",
+    silver_fork: "stenmark_road",
+    the_keep_road: "stenmark_road",
+    the_harvest_road: "stenmark_road",
+    the_underspine: "stenmark_road",
+    the_drovers_road: "stenmark_road",
+    the_pike_road: "stenmark_road",
+    the_furnace_road: "stenmark_road",
+    the_muster_road: "stenmark_road",
+    // Stand-ins until each settlement gets its own picture with its hub (2026-12-27)
+    wetherfell: "stenmark_road",
+    hawkrigg: "stenmark_road",
+    thursby: "stenmark_road",
+    black_pike_tanners_steps: "black_pike",   // until the stair has its own picture
+    the_barred_road: "western_vale_road",   // the Vale side of Iron Gap
+    the_whin_hills: "heather_moors",
     marlcross: "village_green",
     barleycross: "village_green",
     oxworth: "village_green",
@@ -148,17 +166,25 @@
     "harwick/addercombe/double_watch": "generic_village_gathering_hall",
     "harwick/addercombe/thorne_hall": "thorne_hall",
     "dunmow/loomgate": "dunmow",
+    "stenmark/black_pike/black_pike": "black_pike",
     "dunmow/rope_and_crock": "generic_trade_shop_open", // Stay at Hilda's counter when conversation hides the Trade button.
     "dunmow/loomgate_drapery": "generic_clothing_store",
     "dunmow/sabras_still_room": "tomlin_herbalist_workroom",
     "dunmow/vale_gate_smithy": "generic_workshop_smithy",
+    "dunmow/three_chestnuts": "generic_town_inn",
+    "dunmow/corner_oven_bakehouse": "middle_ward_bakehouse",
     "dunmow/loom_square_market": "town_market",
     "dunmow/castle_hill": "dunmow_castle_hill",
+    "dunmow/dunmow_hall": "langston_hall",
+    "dunmow/minster_and_cloister": "civic_cathedral_nave",
     "dunmow/telford_books": "generic_bookshop",
+    "dunmow/gilded_scales_exchange": "shared_factors_hall",
     "dunmow/larkridge": "dunmow_larkridge",
     "dunmow/hargrave_goldsmiths": "generic_goldsmith_shop",
+    "dunmow/plum_and_boar": "generic_supper_house",
     "dunmow/kilnshore": "dunmow_kilnshore",
     "dunmow/bent_penny_pawn": "generic_pawnshop",
+    "dunmow/cherry_tree_house": "dredge_corve_parlor",
     "dunmow/oatcroft/oatcroft": "oatcroft",
     "dunmow/reedmere/reedmere": "reedmere",
     "dunmow/reedmere/clay_landing": "reedmere_landing",
@@ -352,7 +378,7 @@
   var ESCORT_YARD_PLACES = { pv: "city_wagon_yard", tm: "timber_wagon_lot", af: "river_carters_lot", lg: "vale_gate_wagon_lot", ht: "vale_gate_wagon_lot" };
   var BOARD_PLACES = {
     pv: "civic_hiring_hall", tm: "shared_factors_hall", af: "shared_factors_hall",
-    lg: "langston_hall", ht: "langston_hall", hk: "harwick_hall", nv: "barolo_village_heads_hall", bm: "broadmead_villageheadhall",
+    lg: "langston_hall", ht: "langston_hall", hk: "harwick_hall", dm: "langston_hall", nv: "barolo_village_heads_hall", bm: "broadmead_villageheadhall",
     fm: "generic_village_gathering_hall", rn2: "generic_village_gathering_hall", pc: "generic_village_gathering_hall",
     ml: "generic_village_gathering_hall", oc: "generic_village_gathering_hall", rm: "reedmere_flax_hall",
     bw: "brinewick_tide_house", mc: "generic_village_gathering_hall", rv: "generic_village_gathering_hall",
@@ -530,7 +556,7 @@
       if (n.kind === "hills" || n.kind === "ruin") return "camp_moor";
       if (n.kind === "plains") return "camp_plains";
       if (n.kind === "marsh") return "camp_marsh";
-      if (n.kind === "road") return n.territory === "gault" ? "camp_vale_road" : n.territory === "scales" ? "camp_reach_road" : undefined;
+      if (n.kind === "road") return n.territory === "gault" ? "camp_vale_road" : n.territory === "scales" ? "camp_reach_road" : n.territory === "karr" ? "camp_moor" : undefined;
       return undefined;
     },
     function (s) { return s.sceneName === "timbermouth/workshops" && s.shop_open === "works" ? "generic_workshop_smithy" : undefined; }, // Roan's enclosed trade bench; the lane remains Timbermouth
@@ -553,8 +579,7 @@
     function (s) { return s.sceneName === "port_valen/port_valen_upper_wharves" && s.scenery_subplace === "patrician_terrace_walk" ? "patrician_terrace_walk" : undefined; }, // ridge promenade above the city
     function (s) { return s.sceneName === "port_valen/port_valen_upper_wharves" && s.scenery_subplace === "patrician_gilt_needle" ? "patrician_gilt_needle" : undefined; }, // bespoke tailor interior beats the generic shop counter
     function (s) { return s.sceneName === "prologue/company_intake" && s.scenery_subplace === "prologue_carrion_compound" ? "carrion_compound" : undefined; }, // Iron Carrion intake and munitions camp
-    function (s) { return s.sceneName === "prologue/company_intake" && s.scenery_subplace === "prologue_flashback_village" ? "village_green" : undefined; }, // Ashbrook memory
-    function (s) { return s.sceneName === "prologue/company_intake" && s.scenery_subplace === "prologue_flashback_dredge" ? "dredge_end" : undefined; }, // Dredge-End memory
+    function (s) { return s.sceneName === "prologue/company_intake" && s.scenery_subplace === "prologue_flashback_village" ? "village_green" : undefined; }, // the village survivor's memory
     function (s) { return s.sceneName === "prologue/camp_night" ? "prologue_camp_night" : undefined; }, // the always-night company bivouac has its own standalone art
     function (s) { return s.sceneName === "prologue/dawn_trial" || s.sceneName === "prologue/class_select" ? "carrion_compound" : undefined; }, // the compound's dawn trials and class selection
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_alderford_riverfront" ? "alderford" : undefined; }, // prologue Alderford hub and morning muster
@@ -623,6 +648,8 @@
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard
     function (s) { return s.sceneName === "dunmow/oatcroft/the_empty_chair" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Empty Chair: the Lakefront, and the Amory villa's room over the kitchen, dining room, study and front hall
+    function (s) { return s.sceneName === "dunmow/three_chestnuts" && s.scenery_subplace === "dm_tc_room" ? "generic_town_inn_room" : undefined; }, // Three Chestnuts upstairs guest room
+    function (s) { return s.sceneName === "dunmow/three_chestnuts" && s.scenery_subplace === "dm_tc_yard" ? "generic_town_stable" : undefined; }, // Three Chestnuts cobbled stable yard
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_room" ? "generic_town_inn_room" : undefined; }, // a bedroom at the Blue Heron
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_yard" ? "oatcroft_stable" : undefined; }, // the Blue Heron's old coach house and stable yard
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_room" ? "generic_village_inn_room" : undefined; }, // a bedroom at the Dry Step
@@ -731,6 +758,11 @@
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_flooded_lower_steps" ? "dredge_flooded_lower_steps" : undefined; }, // canal stair and cellar vaults
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_corve_parlor" ? "dredge_corve_parlor" : undefined; }, // Widow Corve's public parlor
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_corve_private_chamber" ? "dredge_corve_private_chamber" : undefined; }, // Widow Corve's private room
+    function (s) { return s.sceneName === "dunmow/cherry_tree_house" && s.scenery_subplace === "dm_ct_chamber" ? "dredge_corve_private_chamber" : undefined; }, // Cherry Tree House upstairs chamber
+    function (s) { return s.sceneName === "dunmow/dunmow_hall" && s.scenery_subplace === "dm_hall_mayor_office" ? "langston_meeting_hall_office" : undefined; }, // Mayor Eamon Balfour's upstairs office
+    function (s) { return s.sceneName === "dunmow/dunmow_hall" && s.scenery_subplace === "dm_hall_court" ? "civic_magistrates_court" : undefined; }, // Dunmow Hall Magistrates' Court
+    function (s) { return s.sceneName === "dunmow/minster_and_cloister" && s.scenery_subplace === "dm_althea_shrine" ? "civic_saint_althea_chapel" : undefined; }, // Saint Althea's side shrine in the Minster of the True Sun
+    function (s) { return s.sceneName === "dunmow/minster_and_cloister" && s.scenery_subplace === "dm_radiant_cloister" ? "langston_true_sun_temple_library" : undefined; }, // Radiant Cloister outer parlor
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_council_hall" ? "civic_council_hall" : undefined; }, // Council Hall concourse
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_hiring_hall" ? "civic_hiring_hall" : undefined; }, // Hiring Hall
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_gilded_scales" ? "civic_gilded_scales" : undefined; }, // Gilded Scales Head House
@@ -756,6 +788,7 @@
       if (s.scenery_subplace === "dunmow_weavers_row" || s.scenery_subplace === "dunmow_weavers_row_closed") return s.scenery_subplace;
       return SCENE_PLACES["dunmow/" + s.current_district];
     },
+    function (s) { return s.sceneName === "stenmark/black_pike/black_pike" && s.scenery_subplace === "black_pike_tanners_steps" ? "black_pike_tanners_steps" : undefined; }, // the stair with the three shops
     function (s) { return SCENE_PLACES[s.sceneName]; },                                                // a scene that is a place of its own: an inn, the battle
     function (s) { if (counterShop(s)) return "shop"; },                                                  // at a shop's counter
     function (s) { if (s.dg_in_run && s.dg_table && s.dg_table !== "none") return s.dg_table; },       // inside a dungeon: which one

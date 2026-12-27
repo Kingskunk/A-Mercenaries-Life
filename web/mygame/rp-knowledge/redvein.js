@@ -22,14 +22,14 @@
         common: "Redvein's roadside inn beside the Gather House, with a stove-warmed public room, beds upstairs and a walled stable yard, kept by Ilyra Fen, a tall woman with a scarred, clouded left eye."
       },
       {
-        id: "eastcut", title: "The Eastcut", aliases: ["Eastcut", "the Eastcut Market", "the mine", "the mines", "the mine yard", "Overseer Berek", "Berek", "the overseer", "the Old South Tunnel"], see: "overseer_berek",
+        id: "eastcut", title: "The Eastcut", aliases: ["Eastcut", "the Eastcut Market", "the mine", "the mines", "the mine yard", "Taskmaster Berek", "Berek", "the taskmaster", "the Old South Tunnel"], see: "overseer_berek",
         common: function (s) {
-          var t = "The working yard before Redvein's timbered mine mouths, where ore is sorted, weighed at the scale platform and sold from trestle stalls, and Scales road wardens guard the strongbox and the loaded wagons. The mine overseer answers to Alderford's Factor's Hall.";
+          var t = "The working yard before Redvein's timbered mine mouths, where ore is sorted, weighed at the scale platform and sold from trestle stalls, and Scales road wardens guard the strongbox and the loaded wagons. The mine taskmaster answers to Alderford's Factor's Hall.";
           var exposed = truthy(s.rv_st_mara_exposed) || s.rv_st_ending === "exposed_to_mara";
-          if (exposed) t += " It came out that six winters ago, when rain flooded the Old South Tunnel, Overseer Berek had its support wall spiked shut on five trapped miners and told their widows they had walked off to the Crags.";
+          if (exposed) t += " It came out that six winters ago, when rain flooded the Old South Tunnel, Taskmaster Berek had its support wall spiked shut on five trapped miners and told their widows they had walked off to the Ironcrags.";
           if (truthy(s.rv_st_berek_dead)) t += " Berek is dead, killed in a fight behind the sorting shed.";
           else if (s.rv_st_ending === "exposed_to_mara") t += " The Scales guards bound him and took him down to Alderford.";
-          if (exposed) t += " Alderford has sent up a new, careful overseer.";
+          if (exposed) t += " Alderford has sent up a new, careful taskmaster.";
           return t;
         }
       }

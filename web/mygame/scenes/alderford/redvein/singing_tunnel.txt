@@ -1,7 +1,7 @@
 *comment ====================================================================================
 *comment THE SINGING TUNNEL (Redvein village quest)
 *comment Triggered from Redvein's Gather House notice rail (nb_read, cr_origin = "rv")
-*comment under the Gilded Scales, or by meeting Overseer Berek at the Eastcut gate.
+*comment under the Gilded Scales, or by meeting Taskmaster Berek at the Eastcut gate.
 *comment Uses real catalog gear (hooded_lantern + lamp_oil, moonshard,
 *comment pitch_torch, alchemists_fire, fire_arrow, iron_crowbar) and spells (light,
 *comment detect_magic, fire_bolt, thaumaturgy).
@@ -18,11 +18,11 @@
   *set rv_st_stage 1
 [b]◈ THE GATHER HOUSE[/b]
 *line_break
-You press your Contractor's Insignia to the heavy card pinned beneath the slats. Thin pale lines settle onto the ${insignia_material} face: eight silver marks for clearing whatever broke into the Old South Tunnel at the Eastcut, paid on proof by Overseer Berek.
+You press your Contractor's Insignia to the heavy card pinned beneath the slats. Thin pale lines settle onto the ${insignia_material} face: eight silver marks for clearing whatever broke into the Old South Tunnel at the Eastcut, paid on proof by Taskmaster Berek.
 
 Mara Venn glances up from her narrow book without stopping her pen. "Three haulers went down there three days back," she says quietly. "Only one made it to the surface, and he died on Ilyra's back table last night. Speak to Berek at the Eastcut gate if you mean to go down."
 *choice
-  # Walk up to the Eastcut Market and find Overseer Berek. [~5 min]
+  # Walk up to the Eastcut Market and find Taskmaster Berek. [~5 min]
     *goto rv_st_meet_berek
   # Step back to the Gather House.
     *goto_scene alderford/redvein/gather_house rv_gather_house_main
@@ -37,7 +37,7 @@ You reach for the Eastcut mine posting, and the wax mark at its foot belongs to 
 *goto_scene port_valen/radiant/notice_board nb_read
 
 *comment ====================================================================================
-*comment BEAT 1B: MEETING OVERSEER BEREK AT THE EASTCUT GATE
+*comment BEAT 1B: MEETING TASKMASTER BEREK AT THE EASTCUT GATE
 *comment ====================================================================================
 
 *label rv_st_meet_berek
@@ -55,11 +55,11 @@ You reach for the Eastcut mine posting, and the wax mark at its foot belongs to 
 At the far edge of the packed ore yard, thick oak boards have been nailed loosely across a dark tunnel opening in the red slope. Beside it stands a thick-shouldered man in his early fifties wearing a heavy leather vest and iron-stained sleeves, tapping a short measuring rod against his palm. Twenty paces away by the scale platform, two Scales guards watch the strongbox without looking over.
 
 *if (st_from_rail)
-  "Overseer Berek," the man says sharply as you stop beside the barred opening. "You took my card off Mara's rail?"
+  "Taskmaster Berek," the man says sharply as you stop beside the barred opening. "You took my card off Mara's rail?"
 
   "Eight silver marks for whatever killed your haulers," you say. "What broke into the tunnel?"
 *else
-  "Overseer Berek," the man says sharply, eyeing the Contractor's Insignia you carry as you stop beside the barred opening. "You're Hall-licensed. I posted eight silver marks on Mara's rail for whatever killed my haulers down here."
+  "Taskmaster Berek," the man says sharply, eyeing the Contractor's Insignia you carry as you stop beside the barred opening. "You're Hall-licensed. I posted eight silver marks on Mara's rail for whatever killed my haulers down here."
 
   "Eight silver marks," you say. "What broke into the tunnel?"
 
@@ -153,7 +153,7 @@ You stop beside Mara Venn's table near the stove. "You told me Redvein shuts the
 
 Mara's hand stills on her pen. Slowly, she pulls a thicker, older book from under the table and flips back through worn pages until her finger stops near an autumn entry.
 
-"Six winters ago," Mara says quietly. "Heavy rain flooded the lower seams. Five men on the south shift vanished the same week: Malkin, who led the crew, along with Peder, Wess, Gerric, and young Bren. Overseer Berek came down from the yard and swore the south tunnel was empty and dry, and told their five wives the men had packed up in the night to chase better pay up in the Crags."
+"Six winters ago," Mara says quietly. "Heavy rain flooded the lower seams. Five men on the south shift vanished the same week: Malkin, who led the crew, along with Peder, Wess, Gerric, and young Bren. Taskmaster Berek came down from the yard and swore the south tunnel was empty and dry, and told their five wives the men had packed up in the night to chase better pay up in the Ironcrags."
 
 Her eyes harden slightly. "Because Berek logged them as runaways, Alderford never paid a single copper of burial silver. Five widows spent two winters leaning on my tin box by the door."
 
@@ -313,13 +313,13 @@ Just past the bend, the tunnel widens before a thick wall of black, water-rotted
 
 Even a single glance tells a cold story. Heavy square iron spikes pinning those oak planks together were hammered in from this outside face. On the far side of the splintered wood, dark gouges and deep parallel scratches score the planks at shoulder height, made by desperate fingers clawing in the dark.
 
-Pinned beside the top crossbeam is a corroded brass plate stamped with an overseer's mark: a hammer crossed over two scales, with the initial B punched deep into the corner.
+Pinned beside the top crossbeam is a corroded brass plate stamped with a taskmaster's mark: a hammer crossed over two scales, with the initial B punched deep into the corner.
 
 *if (not(rv_st_has_berek_seal))
   *if (has_iron_crowbar)
-    Using your iron prybar, you slip the edge cleanly behind the corroded nail and pop Overseer Berek's brass wall mark loose in one silent pull, tucking it into your pack.
+    Using your iron prybar, you slip the edge cleanly behind the corroded nail and pop Taskmaster Berek's brass wall mark loose in one silent pull, tucking it into your pack.
   *else
-    You work the rusted nail loose from the damp oak with your fingers and slip Overseer Berek's brass wall mark into your pack as hard proof.
+    You work the rusted nail loose from the damp oak with your fingers and slip Taskmaster Berek's brass wall mark into your pack as hard proof.
   *set rv_st_has_berek_seal true
 
 *page_break Look through the breach into the chamber…
@@ -372,11 +372,11 @@ Inside the dark water, three grey-skinned, starved dead figures turn slowly towa
   *gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
   *gosub_scene dungeon dg_spell_cast "thaumaturgy"
   *set advantage true
-  You let the cantrip carry your voice clear and ringing across the black water, holding Overseer Berek's brass wall mark high in the gap.
+  You let the cantrip carry your voice clear and ringing across the black water, holding Taskmaster Berek's brass wall mark high in the gap.
 *else
-  You hold Overseer Berek's brass wall mark clearly in the breach and call straight across the flooded chamber.
+  You hold Taskmaster Berek's brass wall mark clearly in the breach and call straight across the flooded chamber.
 
-"Malkin! Berek told Redvein you ran off to the Crags and cheated your widows out of burial coin. I have his brass mark in my hand. Let the dead rest, and I swear I'll lay your five tags on Mara Venn's table!"
+"Malkin! Berek told Redvein you ran off to the Ironcrags and cheated your widows out of burial coin. I have his brass mark in my hand. Let the dead rest, and I swear I'll lay your five tags on Mara Venn's table!"
 *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "religion" "" "" ""
 *if (check_success)
   *set rv_st_malkin_spared true
@@ -503,7 +503,7 @@ You strike the oak frame hard twice to draw all three dead miners shuffling towa
   *else
     Silence finally settles over the flooded dig chamber, broken only by cold water dripping off the red roof rock.
 
-  Wading carefully around the overturned ore carts, you gather all five tarnished brass miner shift tags off the wet stone: Malkin, Peder, Wess, Gerric, and Bren. Together with Overseer Berek's brass wall mark, you hold complete proof of what happened behind that oak wall six winters ago.
+  Wading carefully around the overturned ore carts, you gather all five tarnished brass miner shift tags off the wet stone: Malkin, Peder, Wess, Gerric, and Bren. Together with Taskmaster Berek's brass wall mark, you hold complete proof of what happened behind that oak wall six winters ago.
   *page_break Climb back up to the Eastcut…
   *goto_scene alderford/redvein/eastcut rv_eastcut_main
 *else
@@ -515,7 +515,7 @@ You strike the oak frame hard twice to draw all three dead miners shuffling towa
   *goto_scene alderford/redvein/eastcut rv_eastcut_main
 
 *comment ====================================================================================
-*comment BEAT 4A: REPORTING TO OVERSEER BEREK (CLEAN PAY OR BLACKMAIL)
+*comment BEAT 4A: REPORTING TO TASKMASTER BEREK (CLEAN PAY OR BLACKMAIL)
 *comment ====================================================================================
 
 *label rv_st_berek_report
@@ -526,7 +526,7 @@ You strike the oak frame hard twice to draw all three dead miners shuffling towa
 
 [b]◈ THE EASTCUT MARKET[/b]
 *line_break
-Overseer Berek meets you behind the long sorting shed, out of earshot of the Scales guards at the gate. His eyes dart straight to the wet red mud on your heels and the sour stink of flooded rock clinging to you.
+Taskmaster Berek meets you behind the long sorting shed, out of earshot of the Scales guards at the gate. His eyes dart straight to the wet red mud on your heels and the sour stink of flooded rock clinging to you.
 
 "Is the South Tunnel clear?" he asks briskly. "Tell me it's done so I can put crews back on the face tomorrow."
 
@@ -576,7 +576,7 @@ Berek stares at the brass pieces for two cold seconds, then sweeps them all into
 *set scenery_subplace "redvein_eastcut"
 *if (rv_st_clue_missing)
   *set advantage true
-You hold up Berek's corroded brass wall mark alongside Malkin's shift tag. "Spikes hammered from the outside, fingernails scratched into the planks, and five widows told their husbands walked off to the Crags," you say flatly. "Eight silver pays for the fighting. Six more buys my silence and puts this brass in your hand instead of Mara Venn's. Fourteen silver marks, right now."
+You hold up Berek's corroded brass wall mark alongside Malkin's shift tag. "Spikes hammered from the outside, fingernails scratched into the planks, and five widows told their husbands walked off to the Ironcrags," you say flatly. "Eight silver pays for the fighting. Six more buys my silence and puts this brass in your hand instead of Mara Venn's. Fourteen silver marks, right now."
 *gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "persuasion" "" "" ""
 *if (check_success)
   *set rv_st_stage 5
@@ -683,8 +683,8 @@ You lay his brass wall mark beside the five miner tags on the crate. "Spikes dri
 *set combat_enemy2_atk_override 3
 *set combat_enemy2_range 2
 *set combat_lib_3 "maceman"
-*set combat_enemy3_name_override "Overseer Berek"
-*set combat_enemy3_epithet_override "Overseer Berek"
+*set combat_enemy3_name_override "Taskmaster Berek"
+*set combat_enemy3_epithet_override "Taskmaster Berek"
 *set combat_enemy3_hp_override 20
 *set combat_enemy3_ac_override 13
 *set combat_enemy3_atk_override 4
@@ -713,9 +713,9 @@ You lay his brass wall mark beside the five miner tags on the crate. "Spikes dri
   *set minutes_to_pass 15
   *set time_advance_call_id "rv_st_berek_win"
   *gosub rv_st_advance_time
-  Overseer Berek drops hard across the red ore gravel, his heavy iron bar rolling beside his two fallen yard thugs. You cut the heavy silver pouch from his belt, counting ten silver marks inside.
+  Taskmaster Berek drops hard across the red ore gravel, his heavy iron bar rolling beside his two fallen yard thugs. You cut the heavy silver pouch from his belt, counting ten silver marks inside.
 
-  [b][💰 Looted from Overseer Berek: 10 Silver Marks][/b]
+  [b][💰 Looted from Taskmaster Berek: 10 Silver Marks][/b]
 
   You still hold the five brass miner shift tags and Berek's wall mark in your pack.
   *choice
@@ -785,7 +785,7 @@ You lay his brass wall mark beside the five miner tags on the crate. "Spikes dri
 *if (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
   Though the Gather House is banked down for the night, Mara Venn answers your knock with a shuttered lamp, catches sight of Malkin's tarnished brass tag in your palm, and pulls the door wide.
 *else
-  You step straight up to Mara Venn's table beside the stove and lay all five tarnished brass miner shift tags and Overseer Berek's corroded wall mark out on the wood.
+  You step straight up to Mara Venn's table beside the stove and lay all five tarnished brass miner shift tags and Taskmaster Berek's corroded wall mark out on the wood.
 
 Mara picks up Malkin's tag first, her thumb moving slowly over the stamped letters, then studies the iron-scarred wall mark beside it. Her face goes quiet and hard as cold granite.
 
@@ -798,7 +798,7 @@ She reaches for her pen and looks up at you. "What name should I put in Redvein'
 
   Mara draws a long breath and nods once. Within twenty minutes, two Scales guards inspect the broken wall below, log the Old South Tunnel clear, and tap your Contractor's Insignia shut without defending Berek. "You already took his silver," Mara says quietly, resting a steady hand on your arm. "Redvein won't forget you brought our men's names back to the surface."
 *else
-  Within ten minutes, word runs through every stone cottage in Redvein. Two dozen miners march up to the Eastcut gate gripping iron picks and shovels. Faced with Berek's own brass wall mark and an angry yard, the two Scales guards refuse to bleed for a murderer: they bind Overseer Berek's wrists in heavy rope to haul him down to Factor Morzan in Alderford, and the senior guard taps your Contractor's Insignia closed to mark the South Tunnel cleared.
+  Within ten minutes, word runs through every stone cottage in Redvein. Two dozen miners march up to the Eastcut gate gripping iron picks and shovels. Faced with Berek's own brass wall mark and an angry yard, the two Scales guards refuse to bleed for a murderer: they bind Taskmaster Berek's wrists in heavy rope to haul him down to Factor Morzan in Alderford, and the senior guard taps your Contractor's Insignia closed to mark the South Tunnel cleared.
 
   Back inside the Gather House, Mara counts five silver marks out of the village box into your palm. "Five silver is all the village chest can spare, ${name}," she says quietly. "It is less than Berek offered, and worth ten times as much to every household on this hill."
 

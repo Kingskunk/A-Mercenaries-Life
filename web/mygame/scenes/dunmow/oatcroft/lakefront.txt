@@ -60,6 +60,9 @@ You go out between the columns, under the painted bird. The gravel walk runs alo
   *if ((not(weather_wet)) and ((not(day_of_week = "Hallowday")) and (not(weather_visibility = "poor"))))
     *set lf_fair true
 *temp lf_talk_left ((not(oc_lf_asked_shore)) or ((not(oc_lf_asked_villas)) or (not(oc_lf_asked_village))))
+*temp oc_ferry_open true
+*if (((((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn")) or (street_life = "empty")) or (weather_visibility = "poor"))
+  *set oc_ferry_open false
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The lake gives fresh water, and the fishing rod works off the landing (equipment.txt fish_cast).
 *set wait_ok_page page_id
 *set fresh_water_page page_id
@@ -77,6 +80,16 @@ You go out between the columns, under the painted bird. The gravel walk runs alo
   *if ((lf_fair) and (not(oc_lf_walk_key = lf_key)))
     # Walk the length of the villas and back. [~15 min]
       *goto oc_lf_stroll
+  *if (oc_ferry_open)
+    *if (has_wagon)
+      *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 10) # Take the lake ferry to Dunmow with your wagon. [1 Silver Mark | ~2 hours]
+        *goto_scene overworld/river_transport oatcroft_to_dunmow
+    *elseif (has_horse)
+      *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 6) # Take the lake ferry to Dunmow with ${horse_name}. [6 Copper Bits | ~2 hours]
+        *goto_scene overworld/river_transport oatcroft_to_dunmow
+    *else
+      *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 3) # Take the lake ferry to Dunmow. [3 Copper Bits | ~2 hours]
+        *goto_scene overworld/river_transport oatcroft_to_dunmow
   # Go into the Blue Heron. [~5 min]
     *goto_scene dunmow/oatcroft/blue_heron oc_bh
   # Walk back up the drive to the village.

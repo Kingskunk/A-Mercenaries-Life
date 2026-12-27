@@ -95,23 +95,36 @@
   The paving stays slick and damp from earlier showers, smelling sharply of wet cedar and horse straw.
 
 *if (street_life = "empty")
-  The square is deserted. From behind the shutters of the Three Chestnuts you hear someone trying to sing above the wind.
+  The square lies deserted, muffled voices carrying through the bolted shutters of the Three Chestnuts.
 *elseif (time_period = "Pre-Dawn")
-  A boy in a floury apron winds up a bucket of water. You can smell the first loaves baking at the Corner Oven.
+  Bakers' apprentices haul cistern water in wooden pails while the first loaves scent the cold air from the Corner Oven.
 *elseif (time_period = "Night")
-  Two guards pass the cistern on their way to the gate. You hear their boots long after they turn the bend.
+  Watch patrols pass the stone cistern toward the Vale Gate, their boots echoing down the bend.
 *elseif (time_period = "Dusk")
-  A carter backs his wagon through the arched carriage entrance while someone calls out how much room he has left on either side.
+  Carters back freight wagons through the arched carriage yard while inn lanterns flare along the beams.
 *elseif (day_of_week = "Hallowday")
-  The looms are quiet for the rest day. A little girl skips rope under the shelter while her brothers count the turns.
+  The weaving frames stand silent for the rest day while children play beneath the empty trade roof.
 *elseif (street_life = "thin")
-  A few buyers duck under the dry rafters while a weaver hurries past with a roll of linen wrapped in oiled cloth.
+  Buyers duck under the dry rafters while weavers hurry past with rolls of linen wrapped in oiled cloth.
 *elseif (time_period = "Morning")
-  A line of carts from Reedmere waits at the weighing post. Two men lift a bale of flax off the lead wagon while the driver holds the horse's head.
+  Carts from Reedmere queue at the weighing post while drivers unload bound bales of raw flax.
 *elseif (time_period = "Midday")
-  The clack of the looms stops a workshop at a time. By the time the last one falls quiet there is a queue halfway round the bakehouse for hot mutton pies.
+  The clack of shuttles dies down workshop by workshop as hungry hands queue outside the bakehouse for hot mutton pies.
 *else
-  A draper holds a length of linen against the yard notches on a post. His customer puts her own thumb on the last mark and holds it there until he cuts.
+  Cloth buyers measure bolts of bleached linen against the yard notches cut into the pavilion posts while carts unload round the square.
+*if ((not(street_life = "empty")) and ((not(time_period = "Night")) and ((not(time_period = "Pre-Dawn")) and (not(day_of_week = "Hallowday")))))
+  *if (day_of_week = "Ironday")
+    Workshops start up early across the quarter as wagons bring fresh flax bales in through the Vale Gate.
+  *elseif (day_of_week = "Tideday")
+    Dyers haul steaming vats into the side yards, tinting the gutter runoff deep indigo and madder.
+  *elseif (day_of_week = "Marketday")
+    Country stalls crowd around the stone curb, filling the square with wool, turnips, and loud bargaining.
+  *elseif (day_of_week = "Hearthday")
+    Woodcutters stack split birch beside the bakehouse wall while stew pots simmer inside open doors.
+  *elseif (day_of_week = "Forgeday")
+    Steady hammer strokes ring from Vale Gate Smithy as carters queue for fresh tire iron and horseshoes.
+  *elseif (day_of_week = "Greyday")
+    Weavers bundle finished cloth for weekly payout while sweepers clear flax chaff from the cobbles.
 
 *label dm_menu
 *set scenery_subplace ""
@@ -119,17 +132,11 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
-  # [b]The Three Chestnuts[/b]: the coaching inn and stables by the Vale Gate.
-    *gosub dm_square_header
-    The heavy door under the arched wagon entrance stands unbarred, warm lamplight and low talk spilling from the taproom beyond.
-    *gosub dm_stub_note
-    *goto dm_menu
+  # [b]The Three Chestnuts[/b]: @{(met_gideon) Gideon Platt's coaching inn|the coaching inn} and stables by the Vale Gate.
+    *goto_scene dunmow/three_chestnuts dm_tc
   *if (dm_ok_bake)
-    # [b]Corner Oven Bakehouse[/b]: the brick cookshop off Loom Square.
-      *gosub dm_square_header
-      The wooden counter flaps stand propped wide, the smell of fresh crust and hot mutton pies drifting out onto the street.
-      *gosub dm_stub_note
-      *goto dm_menu
+    # [b]Corner Oven Bakehouse[/b]: @{(met_jasper) Jasper Briggs's|the brick} cookshop off Loom Square.
+      *goto_scene dunmow/corner_oven_bakehouse dm_bake
   *if (not(dm_ok_bake))
     # [b]Corner Oven Bakehouse[/b] (${dm_bake_closed}).
       *gosub dm_square_header
@@ -162,6 +169,16 @@
 [b]◈ LOOMGATE · WEAVER'S ROW[/b]
 *line_break
 *return
+
+*label dm_tc_return
+*gosub dm_square_header
+You step out under the painted chestnut sign back into Loom Square beside the Vale Gate.
+*goto dm_menu
+
+*label dm_bake_return
+*gosub dm_square_header
+You step away from the warm counter flaps of Corner Oven Bakehouse back into Loom Square.
+*goto dm_menu
 
 *label dm_smith_return
 *gosub dm_square_header
@@ -233,23 +250,23 @@ You walk back out of the side lane onto Weaver's Row beneath the painted mortar 
 
 *comment Layer 3: street life.
 *if (street_life = "empty")
-  The street is empty. Every shutter is fastened but one, which knocks against the wall with each gust.
+  The lane lies empty, loose shutters knocking against the timber walls with every gust.
 *elseif (time_period = "Pre-Dawn")
-  Somewhere above the shop a baby starts to cry. You hear slow footsteps cross the floor and come back again.
+  Upstairs floorboards creak above the shuttered fronts as households stir before first light.
 *elseif (time_period = "Night")
-  A watchman passes with a lantern held low. For a moment his shadow fills the mouth of the side lane.
+  Watchmen pass along the lane with lanterns held low, throwing long shadows across the side alleys.
 *elseif (day_of_week = "Hallowday")
-  The looms are still for Hallowday. From an upstairs room comes the sound of someone picking out the same few notes on a pipe.
+  The looms rest silent for the rest day while quiet pipe music drifts down from the upper rooms.
 *elseif (time_period = "Dusk")
-  The last loom falls quiet. A weaver sits on the workshop step, picking pale threads from the knees of his trousers.
+  The last looms fall quiet and tired weavers step out onto the cobbles, brushing pale thread from their sleeves.
 *elseif (street_life = "thin")
-  A porter hurries past with a roll of cloth wrapped in oiled canvas. Behind the windows the loom beams knock steadily away.
+  Porters hurry past with bolts wrapped in oiled canvas while loom beams knock steadily behind the panes.
 *elseif (time_period = "Morning")
-  Two apprentices carry a long warp beam out of a yard. It takes them three tries to turn the corner without catching the draper's window.
+  Apprentices haul fresh warp beams out of the side yards while broad looms clack steadily behind the long windows.
 *elseif (time_period = "Midday")
-  A weaver eats his dinner on the sill of an open window. Each time a cart goes by he has to draw his feet in.
+  Weavers sit along the open workshop sills with midday bread while carts rattle up from Loom Square.
 *else
-  A woman holds a length of linen up to the light outside the drapery. She finds a loose thread and marks the spot with her thumbnail.
+  Buyers inspect bolts of bleached linen outside the drapery while weavers stack finished cloth along the workshop benches.
 
 *label dm_row_menu
 *gosub dm_prepare_hours
@@ -296,7 +313,8 @@ You walk back out of the side lane onto Weaver's Row beneath the painted mortar 
 *comment LOOMGATE OPERATING HOURS. dm_ok_shop is shared with the shop interiors.
 *comment ────────────────────────────────────────────────
 *label dm_prepare_hours
-*temp dm_ok_bake false
+*set dm_ok_supper (not(time_period = "Pre-Dawn"))
+*set dm_ok_bake false
 *temp dm_bake_closed "ovens banked for the night"
 *set dm_ok_market false
 *temp dm_market_closed "stalls packed for the night"
@@ -378,19 +396,19 @@ Dunmow rises from the eastern shore of Azure Lake behind a high wall of pale sto
 *comment The view from the current district.
 *if (current_district = "loomgate")
   *if (street_life = "empty")
-    In Loom Square, the brass pans of the market scales knock together in the wind. The only voices you hear come from behind the thick door of the Three Chestnuts.
+    In Loom Square, the brass pans of the weighing scales knock together in the wind. The only voices you hear carry through the thick door of the Three Chestnuts.
   *elseif (time_period = "Pre-Dawn")
-    In Loom Square, a stable hand winds a bucket up from the well. A horse whinnies in the yard of the Three Chestnuts.
+    In Loom Square, stable hands wind buckets up from the cistern while horses shift in the yard of the Three Chestnuts.
   *elseif (time_period = "Night")
-    In Loom Square, a lantern swings under the arch of the Three Chestnuts. Each time the inn door opens, a few bars of a fiddle tune carry across the empty market stalls.
+    In Loom Square, a lantern swings under the arch of the Three Chestnuts. Each time the inn door opens, a few bars of a fiddle tune carry across the empty timber stalls.
   *elseif (time_period = "Dusk")
-    In Loom Square, a watchman lights the lamp under the market roof. The shadow of the weighing beam stretches across the cobbles.
+    In Loom Square, watchmen light the hanging lamps under the pavilion roof, throwing the shadow of the weighing beam across the cobbles.
   *elseif (day_of_week = "Hallowday")
-    In Loom Square, you can hear the well bucket strike the water. The looms on Weaver's Row stand idle for Hallowday.
+    In Loom Square, buckets clank over the stone rim while the frames on Weaver's Row stand silent for the rest day.
   *elseif (street_life = "thin")
-    In Loom Square, a handful of buyers keep under the market roof. From the workshops on Weaver's Row comes the steady clack of looms.
+    In Loom Square, buyers shelter under the pavilion roof while shuttles clack steadily down Weaver's Row.
   *else
-    In Loom Square, a carter eases a wagonload of flax through the crowd at the well. Above the rattle of wheels on cobbles you can hear the looms at work on Weaver's Row.
+    In Loom Square, carters ease flax wagons past the curb while the steady clack of shuttles carries down from Weaver's Row.
 *elseif (current_district = "castle_hill")
   *if (street_life = "empty")
     On Castle Hill the guards have drawn back under the gatehouse arch. The square lies empty all the way to the minster steps.
@@ -407,7 +425,7 @@ Dunmow rises from the eastern shore of Azure Lake behind a high wall of pale sto
     On Larkridge you catch the smell of woodsmoke from the chimneys below. High above the garden walls, a bell sounds on Castle Hill.
 *elseif (current_district = "kilnshore")
   *if (street_life = "empty")
-    In Kilnshore the lake breaks over the end of the jetty. The barges pull hard at their lines.
+    In Kilnshore the lake breaks over the end of the pier. The barges pull hard at their lines.
   *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
     From the slips you can see the faint red glow of the kilns on the undersides of the shed roofs.
   *else

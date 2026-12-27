@@ -48,7 +48,8 @@
     oc: { place: "the Village Head's Hall", setting: "village", region: "marches" },   // Oatcroft (2026-12-24): its notice board is in the Village Head's Hall (dunmow/oatcroft/oatcroft_hall.txt oc_hl_board)
     rm: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Reedmere (2026-12-25): its notice board is in the Gathering Hall, the village head's hall (dunmow/reedmere/flax_hall.txt rm_fh_board)
     hk: { place: "Harwick Hall", setting: "town", region: "marches" },   // Harwick (2026-12-18): its Contract Board is in Harwick Hall (harwick/harwick/harwick_hall.txt hk_hall_board); town count [1, 3]
-    ht: { place: "Hartwell Hall", setting: "town", region: "marches" }   // Hartwell: its Contract Board is in Hartwell Hall (hartwell/hartwell/hartwell_hall.txt ht_hall_board); town count [1, 3]
+    ht: { place: "Hartwell Hall", setting: "town", region: "marches" },   // Hartwell: its Contract Board is in Hartwell Hall (hartwell/hartwell/hartwell_hall.txt ht_hall_board); town count [1, 3]
+    dm: { place: "Dunmow Hall", setting: "town", region: "marches" }   // Dunmow: its Contract Board is in Dunmow Hall (dunmow/dunmow_hall.txt dm_hall_board); city capital count
   };
   // count is how many postings a board shows on a given day, rolled between the two numbers from the day and the origin (so a refresh and a return visit show the same board): a city is busiest and a village is
   // sometimes empty (the user's call, 2026-10-11). A COURIER_TILES entry may give its own count: [min, max].
@@ -79,7 +80,7 @@
     var cands = [];
     Object.keys(NODES).forEach(function (id) {
       var w = COURIER_DEST_WEIGHT[NODES[id].kind];
-      if (!w || id === origin) return;
+      if (!w || id === origin || NODES[id].empty) return;
       var r = route(origin, id);
       if (!r.ok) return;
       cands.push({ id: id, miles: r.miles, weight: w * Math.max(1, 70 - r.miles) });
@@ -355,7 +356,7 @@
     Object.keys(NODES).forEach(function (id) {
       if (id === origin) return;
       var n = NODES[id];
-      if (!n || (n.kind !== "village" && n.kind !== "town" && n.kind !== "city")) return;
+      if (!n || n.empty || (n.kind !== "village" && n.kind !== "town" && n.kind !== "city")) return;
       if ((n.territory || "valen") !== orgTerr) return;
       if (n.requires && !s[n.requires]) return;
       var r = route(origin, id);

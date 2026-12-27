@@ -71,11 +71,6 @@
       tags: ["Longshade", "Valen Reach", "Timbermouth"],
       aliases: ["Longshade", "the Longshade", "West Longshade", "Deep Longshade", "Bark's Glade", "Flùràlainn's Grove", "Watchtower", "Hidden Spring", "Root Hollow", "Trampled Clearing", "Circle of Ferns"],
       link: ["Longshade Forest", "Deep Longshade", "West Longshade", "Longshade"],
-      unlock: function (s) {
-        return truthy(s.timbermouth_seen) || truthy(s.ah_seen) || truthy(s.bc_seen) ||
-          truthy(s.dg_seen_lsf_x1) || truthy(s.dg_seen_lsf_x2) ||
-          truthy(s.lsf_trapper_met) || truthy(s.lsf_bark_met) || truthy(s.lsf_grove_seen);
-      },
       body: function (s) {
         var out = [
           "A vast, dense forest stretching west of [[timbermouth|Timbermouth]] and [[barleycross|Barleycross]], fed by the headwaters of the Ashrun. Cutters, charcoal burners, and trappers work its outer edge around [[ashrun_holt|Ashrun Holt]], while narrow animal paths wind beneath a close canopy of pine, oak, and ash where open sky and wind quickly drop away."
@@ -469,12 +464,12 @@
       sub: "A Council House seated at Timbermouth",
       link: ["House Thorley"],
       tags: ["Timbermouth", "Gilded Scales", "Trade"], aliases: ["Thorley", "grey ox", "Thorley wagons"],
-      unlock: "met_judith_thorley",
       body: function (s) {
         var out = [
         "A merchant house seated at Timbermouth, and one of the nine Council Houses that govern the [[valen_reach|Valen Reach]] alongside the three Charter Houses of Port Valen. Its crest is a grey ox.",
-        "The Thorleys made their money hauling other people's goods by road. Their seat on the Council is the newest of the nine. Its head, [[judith_thorley|Judith Thorley]], is the Factor of Timbermouth."
+        "The Thorleys made their money hauling other people's goods by road. Their seat on the Council is the newest of the nine."
         ];
+        if (truthy(s.met_judith_thorley)) out.push("Its head, [[judith_thorley|Judith Thorley]], is the Factor of Timbermouth.");
         if (truthy(s.tm_jt_asked_ox)) out.push("The house began with Judith's great-grandmother, who hauled other people's timber with one cart and one ox. Judith says that it now has more wagons than any other house on the Council. It sells nothing of its own. If a load is stolen or lost on the way, the Thorleys pay for it.");
         return out;
       },

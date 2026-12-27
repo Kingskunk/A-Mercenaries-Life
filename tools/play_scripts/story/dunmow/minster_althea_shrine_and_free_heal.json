@@ -1,0 +1,55 @@
+{
+  "scene": "dunmow/minster_and_cloister",
+  "label": "dm_minster_enter",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Rain",
+  "time": "Midday",
+  "day": "Hallowday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "wx_zone": "vale",
+    "hp_current": 5,
+    "hp_max": 24,
+    "gold": 0,
+    "silver": 0,
+    "copper": 2,
+    "met_esther": false,
+    "codex_saint_althea": false
+  },
+  "steps": [
+    { "pick": "daily healing rite" },
+    { "pick": "Saint Althea's side shrine" },
+    { "pick": "offerings in the clay dish" },
+    { "pick": "sanctuary vigil" },
+    { "pick": "Rest a quiet moment" },
+    { "pick": "Return to the Minster nave" }
+  ],
+  "watch": [
+    "dm_althea_seen",
+    "codex_saint_althea",
+    "dm_minster_heal_day",
+    "af_chapel_vigil_day",
+    "copper",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "dm_althea_seen": true,
+      "codex_saint_althea": true,
+      "copper": 2,
+      "scenery_subplace": ""
+    },
+    "text": [
+      "Save what you have for a loaf",
+      "Minster Rite: Cure Wounds",
+      "SAINT ALTHEA'S SHRINE",
+      "broken wooden weaving shuttle",
+      "Sanctuary Vigil: +1 WIS for 4 Hours"
+    ]
+  }
+}

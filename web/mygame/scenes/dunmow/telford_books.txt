@@ -20,20 +20,20 @@
   *goto dm_books_closed
 *gosub dm_books_header
 *if (not(met_barnaby))
-  The room is slim and deep beneath a plaster ceiling crossed by dark beams, with worn floorboards and a faded woven runner leading straight to the counter. Tall wooden shelves crowd the left wall from floor to rafters, packed tight with bound volumes and guarded by a short wooden stool. Along the right side, a leaded casement window opens over a deep ledge where a map of Azure Lake lies weighted flat with stoneware inkpots across two stacks of folios.
+  The room is slim and deep beneath a plaster ceiling crossed by dark beams, with worn floorboards and a faded woven runner leading straight to the counter. Tall wooden shelves crowd the left wall from floor to rafters, packed tight with bound volumes and guarded by a short wooden stool. Along the right side, a leaded casement window opens over a deep ledge where a map of Azure Lake lies weighted flat with stoneware inkpots across two stacks of heavy ledgers.
 
   Across the center stands a scarred oak desk holding tied bundles of blank parchment, red and blue sealing wax, quills in a clay cup, a brass magnifier on a jointed stand, spectacles in an open calfskin case, a brass oil lamp, and two working manuals set apart near the right corner. Beyond it sit a wooden bookbinding press on a worktable and, against the rear wall, a tall glazed cabinet locked over rows of rolled spells tied in colored ribbons.
 
 *if (weather = "Rain")
   Rain patters briskly on the leaded window and turns the Castle Hill flagstones outside into a grey blur.
 *elseif (weather = "Snow")
-  Snow collects along the outer mullions and casts a pale brightness across the open map.
+  Snow collects along the outer window frames and casts a pale brightness across the open map.
 *elseif (weather = "Sleet")
   Sleet taps sharply at the panes and streaks down the frame in thin wet tracks.
 *elseif (weather = "Fog")
   Thick white fog presses against the window, leaving the far shelves dim and close.
 *elseif (weather = "Clear")
-  Clean daylight slants in from the right, catching the dust hanging over the stacked folios and tied sheets.
+  Clean daylight slants in from the right, catching the dust hanging over the stacked volumes and tied sheets.
 *else
   Soft overcast brightness enters from the square and settles evenly over the scarred oak and locked case.
 *if ((ground_state = "sodden") and (not(weather_wet)))
@@ -66,7 +66,7 @@
     # Talk with Barnaby Telford.
       *set shop_open ""
       *gosub dm_books_header
-      Barnaby leans both elbows on the scarred oak, bright eyes darting over your travel gear with open curiosity.
+      Barnaby leans both elbows on the scarred oak, bright eyes sizing you up with open curiosity.
       *goto dm_books_topics
   # Step back out onto Castle Hill.
     *set shop_open ""
@@ -86,50 +86,40 @@
 *label dm_books_topics
 *choice
   *if (not(dm_books_asked_wing))
-    # "This shop is wedged right up against Dunmow Hall. How did you end up with this spot?"
+    # "You're wedged so tight against Dunmow Hall I'm surprised they don't charge you rent."
       *set dm_books_asked_wing true
       *gosub dm_books_question
-      "You couldn't fit much closer to Dunmow Hall without knocking through the wall," you say. "How did you end up with this spot?"
+      "You couldn't fit much closer to Dunmow Hall without knocking a hole through their masonry," you say. "How'd you land this spot?"
 
-      Barnaby laughs and knocks twice on the timber post beside the book press.
+      Barnaby laughs and knocks twice on the timber post beside the book press. "My aunt bound ledgers in this room for thirty years. When she passed five winters ago, she left me the lease, the press, and four hundred unsold almanacs. Before that I spent my whole twenties down in the Hall's basement copying land writs for a copper a sheet. Damp air, bad lamps, and a registrar who made you redo an entire page if a drop of ink blotted the margin."
 
-      "My aunt bound ledgers in this room for thirty years. When she passed five winters ago, she left me the lease, the press, and four hundred unsold almanacs."
+      "Sounds like you broke out of prison and opened a stand outside the gate," you say with a grin.
 
-      "Before that I spent my whole twenties down in the Hall's basement copying land writs for a copper a sheet. Damp air, bad lamps, and a registrar who made you redo an entire page if a drop of ink blotted the margin."
-
-      He gestures toward the bundles of fresh vellum and colored wax sticks.
-
-      "Took me about a week to realize people waiting on those stone steps pay triple for clean forms and honest supplies. Same building, better light, and nobody breathing down my neck."
+      He gestures toward the bundles of fresh vellum and colored wax sticks. "Took me about a week to realize people waiting on those stone steps pay triple for clean forms and honest supplies. Same building, better light, and nobody breathing down my neck."
       *goto dm_books_after_topic
   *if (not(dm_books_asked_fenner))
-    # "Looks like most of your trade comes straight off the Hall steps next door."
+    # "Red wax, blue wax, fresh forms. Bet half the Hall's filing line stops in here first."
       *set dm_books_asked_fenner true
       *gosub dm_books_question
-      "Red sticks, blue wax, blank sheets stacked high," you say. "Looks like most of your trade comes straight off the Hall steps next door."
+      "Red sticks, blue wax, blank sheets stacked arm high," you say. "I'm guessing half the poor souls waiting on Dunmow Hall's steps stop here for a rescue."
 
-      Barnaby's grin widens and he drops his voice a notch.
+      Barnaby's grin widens and he drops his voice a notch. "A good share of them. Petitioners come up Castle Hill with crumpled deeds stuffed in their coats and no idea what gets a paper thrown out. You want blue wax for a land appeal, never red. Use crimson and the clerks won't even untie the string until autumn."
 
-      "A good share of it. Petitioners come up Castle Hill with crumpled deeds stuffed in their coats and no idea what gets a paper thrown out. You want blue wax for a land appeal, never red. Use crimson and the clerks won't even untie the string until autumn."
+      "And Chief Magistrate Fenner lets you get away with coaching her courtroom?"
 
-      "Magistrate Cordelia Fenner still buys her clean law digests from me because she remembers my handwriting from the records basement. Gives me a sharp look every time she walks in, though."
-
-      He taps the ivory bookmark in his pocket.
-
-      "She's pretty sure I coach folks on bringing two living witnesses who signed in the same room. I just tell her I'm saving her courtroom half an afternoon."
+      He taps the ivory bookmark in his pocket. "Magistrate Cordelia Fenner still buys her clean law digests from me because she remembers my handwriting from the records basement. Gives me a sharp look every time she walks in, though. She's pretty sure I tell folks to bring two living witnesses who signed in the same room. I just tell her I'm saving her bench half an afternoon."
       *goto dm_books_after_topic
   *if (not(dm_books_asked_scrolls))
-    # "That locked glass cabinet against the wall, how does a town bookshop stock licensed scrollwork?"
+    # "Locked glass case full of spell scrolls. That's ambitious stock for a cramped bookshop."
       *set dm_books_asked_scrolls true
       *gosub dm_books_question
-      You glance past the press toward the rows of rolls tied in ribbons inside the rear cupboard. "How does a small bookshop up here stock licensed scrollwork?"
+      You glance past the press toward the rows of ribboned rolls inside the rear cabinet. "Fancy locked case for a cramped stationer. How do you stock licensed scrollwork up here?"
 
-      "Between House Gault's seal checkers, the noble tutors down on Larkridge, and road casters passing through, there's steady traffic in good ink," Barnaby says, swinging around to tap the lock stile.
+      "Between House Gault's seal checkers, the noble tutors down on Larkridge, and road casters passing through, there's steady traffic in good ink," Barnaby says, swinging around to tap the cabinet frame. "Nothing goes into that cupboard until it's been checked clean. A sloppy copy can singe your eyebrows off or fizzle out right when you need it most. Folks here mostly want practical work for winter roads, court trouble, and armored riders, so my stock doesn't look quite like what you'd find down in Port Valen."
 
-      "Nothing goes into that cupboard until it's been checked clean. A sloppy copy can singe your eyebrows off or fizzle out right when you need it most. Folks here mostly want practical work for winter roads, court trouble, and armored riders, so my stock doesn't look quite like what you'd find down in Port Valen."
+      "And the older volumes on those shelves? Don't tell me they all walked in through the front door."
 
-      He lowers his voice with a sideways glance toward the front casement.
-
-      "Now, plain books and old maps? Those turn up anywhere. Plenty of broke ridge houses quietly clear out a study, and a good share of it washes into Niles Fisk's pawnshop down by the barge slips before finding its way uphill again. Good vellum shouldn't rot in a damp cellar."
+      He lowers his voice with a sideways glance toward the front casement. "Plain books and old maps turn up anywhere. Plenty of broke ridge houses quietly clear out a study, and plenty of it washes into Niles Fisk's pawnshop down by the barge slips before finding its way uphill again. Good vellum shouldn't rot in a damp cellar."
       *goto dm_books_after_topic
   # Return to the counter.
     *gosub_scene dunmow/loomgate dm_prepare_hours

@@ -2687,7 +2687,8 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
  * and define its job count, rank, courier count, registered flag and promotion flags in startup_parts/23.
  * Shared contract scenes get eligibility, gate copy and credit text from canTake, needText, line and courierLine.
  * The ranks are the user's: Gilded Scales Open > Bonded > Sealed > Named (commercial reliability and access to sensitive contracts); House Gault Listed > Proven > Vouched > Commissioned (service,
- * noble sponsorship and delegated authority; Commissioned is granted by the Countess and never earned by repetition, and it does not make the player noble or a retainer).
+ * noble sponsorship and delegated authority; Commissioned is granted by the Countess and never earned by repetition, and it does not make the player noble or a retainer); House Karr Hired > Tested > Trusted
+ * > Ironmarked (paid work, an appointee's word, the Baron's own mark; Ironmarked is no oath). House Karr is Stenmark's (Resources & Quest/STENMARK_PLAN.md, Insignia ranks): nothing registers with it until stenmark_open.
  */
 (typeof window !== "undefined" ? window : global).Insignia = (function () {
   var REGISTRATIONS = {
@@ -2709,12 +2710,21 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
       register: function (s) { s.hall_gault_registered = true; },
       // who has spoken for him toward Vouched: one steward, and Sir Gervase Thorne (Double Watch)
       sponsors: function (s) {
-        var steward = { kemp: "Steward Harland Kemp", garside: "Steward Edwin Garside" }[s.hall_gault_vouched_by], out = [];
+        var steward = { kemp: "Steward Harland Kemp", garside: "Steward Edwin Garside", balfour: "Mayor Eamon Balfour" }[s.hall_gault_vouched_by], out = [];
         if (steward) out.push(steward);
         if (truthy(s.hall_gault_vouched_thorne)) out.push("Sir Gervase Thorne");
         return out;
       },
       ladder: [{ id: "listed" }, { id: "proven", jobs: 20 }, { id: "vouched", jobs: 40, flag: "hall_gault_vouched", requirement: "A sponsor must vouch for you." }, { id: "commissioned", jobs: 65, flag: "hall_gault_commissioned", requirement: "Requires the Countess’s commission." }]
+    },
+    karr: {
+      region: "Stenmark", government: "House Karr", jobs: "hall_jobs_karr", rank: "hall_insignia_rank_karr", creditVar: "cr_credit_karr", registeredVar: "hall_karr_registered",
+      registered: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_karr_registered); },
+      // House Karr's work requires registration, Hired or above. Only the two towns have a counter.
+      canTake: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_karr_registered); },
+      needText: "The mark at the foot of the posting is House Karr's. You need a Contractor's Insignia registered with House Karr to take it. The Muster Halls in Brandreth and Black Pike can register one you carry or sell you one.",
+      register: function (s) { s.hall_karr_registered = true; },
+      ladder: [{ id: "hired" }, { id: "tested", jobs: 15 }, { id: "trusted", jobs: 35, flag: "hall_karr_trusted", requirement: "A Steward or a fort Captain must sign your Insignia." }, { id: "ironmarked", jobs: 60, flag: "hall_karr_ironmarked", requirement: "Requires the Baron’s own mark." }]
     }
   };
   // A sparse string stat survives ChoiceScript saves and page snapshots. Read-only queries never migrate a save.

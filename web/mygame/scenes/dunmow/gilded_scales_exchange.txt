@@ -1,0 +1,318 @@
+*comment Gilded Scales Exchange, Castle Hill (Dunmow).
+*comment Pure banking counter (shared Gilded Scales Letter of Credit + Contractor's Insignia seals).
+*comment Chief Teller Dallin Breck minds the rail; Factor Laurence Vernet stays upstairs off-screen.
+*comment Open Morning through Afternoon; closed Dusk through Pre-Dawn, Hallowday, and severe weather.
+
+*label dm_ex_enter
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))))
+  [b]◈ GILDED SCALES EXCHANGE[/b]
+  *line_break
+  A bronze bar lies across the oak doors beneath the hanging scales, and the high windows above the counting floor sit shuttered from within.
+
+  *gosub_scene dunmow/castle_hill dm_ch_header
+  *goto_scene dunmow/castle_hill dm_ch_menu
+
+*temp ex_first (not(met_dallin))
+*set dm_ex_seen true
+*set met_dallin true
+*temp ex_vignette (((campaign_day * 24) + clock_hour) modulo 3) + 1
+[b]◈ GILDED SCALES EXCHANGE[/b]
+*line_break
+Inside the oak doors, pale flagstones run up to a long counter edged with a polished metal bar and a barred teller window on the right. Nested lead weights and a balance scale stand ready at the center desk, backed by rows of wooden pigeonholes, a bolted strongbox, and a closed stair door leading to the upstairs office. Two Scales house guards in slate coats watch the doors and the vault chest.
+
+*if (weather = "Rain")
+  Rain patters against the barred upper panes, leaving wet footprints near the threshold mat.
+*elseif (weather = "Fog")
+  Pale mist hangs outside the high panes, forcing every wall lamp along the oak paneling to burn bright.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Slush melts off muddy soles onto the entrance slabs, turning the stone slick near the foot rail.
+*else
+  Clear light falls from the barred upper panes over sloped desks smelling of warm wax, sand, and dry ink.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Damp grit from the soaked forecourt marks the stone beside the entrance mat.
+  *elseif (ground_state = "wet")
+    Faint boot tracks dry on the pale slabs inside the doorway.
+
+*if (ex_first)
+  Behind the center desk stands a broad, compact dwarf man in his late forties with fair freckled skin, pale blue eyes, and a thick copper beard braided into two neat tails tucked inside his coat. He wears a forest green vest over crisp white sleeves with two heavy silver rings on his right hand, resting a thumb missing its nail along the rim of his balance pan.
+
+  "Dallin Breck, Chief Teller," he says, dipping his pen without looking away from his column. "Deposits, letters of credit, draws, and Scales stamps. If you want wholesale tariffs or Factor Vernet's ear, leave a writ at Dunmow Hall. Coin first, talk after."
+*else
+  Dallin Breck works steadily down a ledger page behind the balance scale, resting his scarred right thumb against the column line as he glances up and waits for your business.
+
+*if (time_period = "Morning")
+  Porters stack heavy bars of raw iron near the far balance while tellers check stamped weights and copy sums into bound cash books.
+*elseif (time_period = "Midday")
+  Merchants count silver marks onto felt pads along the lower rail while junior recorders ink receipts beside the barred window.
+*else
+  The counting floor stays unhurried through the afternoon, filled with the dry scratch of quills and the clink of weighed metal.
+
+*label dm_ex_status
+*if (has_letter_of_credit)
+  *set silver_amount_to_describe letter_of_credit_value
+  *gosub_scene economy describe_silver_amount
+  Dallin flips his index to your page, checks the Scales stamp in the corner, and taps the figure: ${coin_amount_desc} standing on your account.
+*else
+  No credit account stands under your name; a fresh one opens at ten Gold Crowns or more.
+
+*label dm_ex_menu
+*set wait_ok_page page_id
+*choice
+  *if (not(has_letter_of_credit))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 1000) # Open a letter of credit. [10 Gold Crowns or more]
+      *set bank_amount_mode "open"
+      *set bank_amount_gold 0
+      *goto dm_ex_bank_amount
+  *if ((has_letter_of_credit) and ((((gold * 100) + (silver * 10)) + copper) >= 100))
+    # Deposit Gold Crowns against your account.
+      *set bank_amount_mode "deposit"
+      *set bank_amount_gold 0
+      *goto dm_ex_bank_amount
+  *if (letter_of_credit_value >= 10)
+    # Draw Gold Crowns from your account.
+      *set bank_amount_mode "draw"
+      *set bank_amount_gold 0
+      *goto dm_ex_bank_amount
+  *if (has_letter_of_credit)
+    # Redeem the whole letter for coin.
+      *goto dm_ex_bank_redeem
+  *if (not(has_hall_insignia))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 10) # Take out a Contractor's Insignia. [1 Silver Mark]
+      *goto dm_ex_seals_buy
+  *if (has_hall_insignia)
+    # Hold your Contractor's Insignia up to the seals window.
+      *goto dm_ex_seals_show
+  *if (not((dm_ex_asked_hand and dm_ex_asked_family) and dm_ex_asked_trade))
+    # Talk with Dallin Breck at the counter.
+      *goto dm_ex_talk
+  # Step out onto Castle Hill.
+    *goto_scene dunmow/castle_hill dm_ch_return_exchange
+
+*label dm_ex_pass_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*gosub_scene calendar update_hub_condition
+*return
+
+*label dm_ex_check_open
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))))
+  A hand bell rings from the steps. Porters slide the steel shutter over the teller window while a guard holds the oak door open for the final callers, slipping the bronze bar home once you step past.
+
+  *gosub_scene dunmow/castle_hill dm_ch_header
+  *goto_scene dunmow/castle_hill dm_ch_menu
+*return
+
+*label dm_ex_bank_amount
+*gosub_scene economy bank_amount_bounds
+Dallin sets his pen beside the inkwell and waits, scale pan level.
+
+*if (bank_amount_mode = "draw")
+  Your credit stands at ${bank_amount_max} @{(bank_amount_max = 1) Gold Crown|Gold Crowns}. How many do you draw?
+*elseif (bank_amount_mode = "open")
+  Your purse holds enough for ${bank_amount_max} Gold Crowns. A new account opens at ten or more. How many do you put down?
+  *if (bank_amount_gold > 0)
+    ${bank_amount_gold} @{(bank_amount_gold = 1) crown|crowns} will not open one. Dallin leaves the blank sheet untouched.
+*else
+  Your purse holds enough for ${bank_amount_max} @{(bank_amount_max = 1) Gold Crown|Gold Crowns}. How many do you add to the total?
+
+[i]Type a number of Gold Crowns, or 0 to step back.[/i]
+*input_number bank_amount_gold 0 bank_amount_max
+*if (bank_amount_gold = 0)
+  *goto dm_ex_status
+*if ((bank_amount_mode = "open") and (bank_amount_gold < 10))
+  *goto dm_ex_bank_amount
+*if (bank_amount_mode = "draw")
+  *set ch_credit_withdraw_amount (bank_amount_gold * 10)
+  *goto dm_ex_bank_withdraw
+*set ch_credit_deposit_amount (bank_amount_gold * 10)
+*goto dm_ex_bank_deposit
+
+*label dm_ex_bank_deposit
+*temp ex_was_new (not(has_letter_of_credit))
+You count the gold onto the felt pad. "Put this against my credit."
+
+*if (ex_was_new)
+  Dallin checks each crown against his weights, inks a crisp square of vellum, and presses the Gilded Scales wax die hard into its corner. "Count it again before you pocket it," he tells you. "Honor it at Port Valen, Alderford, Timbermouth, or right here. Doesn't matter whose arms fly outside if the figures match."
+*else
+  Dallin weighs the stack, pulls your sheet from the pigeonhole, draws one clean stroke through the old total, and inks the new figure beneath his initials. "Done. Same promise, heavier balance."
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - (ch_credit_deposit_amount * 10))
+  *gosub_scene economy currency_add
+  *set letter_of_credit_value + ch_credit_deposit_amount
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set has_letter_of_credit true
+*set silver_amount_to_describe letter_of_credit_value
+*gosub_scene economy describe_silver_amount
+
+*if (ex_was_new)
+  [b][📜 Gilded Scales Letter of Credit Issued: ${coin_amount_desc}][/b]
+*else
+  [b][📜 Gilded Scales Letter of Credit Increased: ${coin_amount_desc} Total][/b]
+*set ch_credit_deposit_amount 0
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_ex_bank_deposit"
+*gosub dm_ex_pass_time
+*gosub dm_ex_check_open
+
+*goto dm_ex_menu
+
+*label dm_ex_bank_withdraw
+You slide your stamped entry under the grille. "I'll draw part of this in coin."
+
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set silver_amount_to_describe ch_credit_withdraw_amount
+  *gosub_scene economy describe_silver_amount
+  *set ch_bank_last_desc coin_amount_desc
+  *set currency_add_amount (ch_credit_withdraw_amount * 10)
+  *gosub_scene economy currency_add
+  *set letter_of_credit_value - ch_credit_withdraw_amount
+  *if (letter_of_credit_value <= 0)
+    *set letter_of_credit_value 0
+    *set has_letter_of_credit false
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+Dallin unlocks the bolted strongbox, stacks measured gold across the felt, strikes the withdrawn figure from your sheet, and initials the margin. "Count it before you turn around," he remarks. "Disputes end at the counter."
+
+[b][💰 Drawn from the Letter: ${ch_bank_last_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_ex_bank_withdraw"
+*gosub dm_ex_pass_time
+*gosub dm_ex_check_open
+
+*goto dm_ex_menu
+
+*label dm_ex_bank_redeem
+You lay the vellum square flat on the counter. "Close it out and pay me in coin."
+
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set silver_amount_to_describe letter_of_credit_value
+  *gosub_scene economy describe_silver_amount
+  *set ch_bank_last_desc coin_amount_desc
+  *set currency_add_amount (letter_of_credit_value * 10)
+  *gosub_scene economy currency_add
+  *set letter_of_credit_value 0
+  *set has_letter_of_credit false
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+Dallin cancels your sheet with two firm diagonal strokes, counts out the whole sum beside his weights, and files the closed paper in a lidded box. "Account squared," he notes. "Watch your purse on the Vale road."
+
+[b][💰 Letter Redeemed: ${ch_bank_last_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass 5
+*set time_advance_call_id "dm_ex_bank_redeem"
+*gosub dm_ex_pass_time
+*gosub dm_ex_check_open
+
+*goto dm_ex_menu
+
+*label dm_ex_seals_buy
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "dm_ex_seals_buy"
+*gosub dm_ex_pass_time
+[b]◈ GILDED SCALES EXCHANGE: THE SEALS[/b]
+*line_break
+At the barred window beside Dallin's desk, a young recorder lifts a blank brass disc from a wooden tray and readies a stylus tipped with gold. "Your name?" she asks.
+
+You give your name.
+
+She traces the letters in the air above the disc. The metal clouds warm under the stylus until the Scales crest and your name settle cleanly into its face. She taps the rim once; the disc answers with a clear chime. "Open rank," she says, passing it under the bars. "Saves you arguing at toll gates and factor desks."
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - 10)
+  *gosub_scene economy currency_add
+  *script window.Insignia.register(stats, "scales");
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+
+[b][🏷️ Acquired: Contractor's Insignia (Open)][/b]
+*gosub dm_ex_check_open
+
+*goto dm_ex_menu
+
+*label dm_ex_seals_show
+You hold the ${insignia_material} ${insignia_shape} up to the window. The recorder taps its rim with her gold stylus, waking a single chime.
+*temp ex_reg_new (not(hall_scales_registered))
+*if (ex_reg_new)
+  *script window.Insignia.register(stats, "scales");
+  "We can add you to the Scales roll here," she says, pressing a small metal die against the face until the twin pans appear on its surface. "Open rank. Since you already carry a disc, there's no fee." She passes it under the bars.
+*else
+  She reads the faint lines, nods once, and slides it under the bars. "$!{hall_insignia_rank_scales}, ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} completed for the Scales," she reports.
+  *if (hall_insignia_rank_scales = "open")
+    *temp ex_sc_left (25 - hall_jobs_scales)
+    *if (ex_sc_left > 0)
+      "Finish ${ex_sc_left} more @{(ex_sc_left = 1) job|jobs} and your standing rises to Bonded."
+  *elseif (hall_insignia_rank_scales = "bonded")
+    *temp ex_sc_left (50 - hall_jobs_scales)
+    *if (ex_sc_left > 0)
+      *if (hall_scales_sealed)
+        "A Factor has already endorsed you for the next rank. Finish ${ex_sc_left} more @{(ex_sc_left = 1) job|jobs} and it stands."
+      *else
+        "Sealed follows after ${ex_sc_left} more @{(ex_sc_left = 1) job|jobs} and a Factor's personal signature."
+    *else
+      "You have the count for Sealed. Only a Factor's signature remains."
+  *elseif (hall_insignia_rank_scales = "sealed")
+    "Only Named sits higher, and the Council grants that down in Port Valen."
+  *else
+    "Named. Every Scales hall from the Reach to the Vale answers that rank."
+
+*goto dm_ex_menu
+
+*label dm_ex_talk
+Dallin blots a dry line, caps his inkhorn, and folds his stubby hands beside the balance pan, waiting with clipped patience.
+
+*label dm_ex_talk_menu
+*choice
+  *if (not(dm_ex_asked_hand))
+    # "That crushed thumb looks like heavy road work, not ink and paper."
+      *set dm_ex_asked_hand true
+      You nod toward his right hand resting on the pan rim. "Doesn't look like a quill took that thumbnail off. Road work before they stuck you behind a desk?"
+
+      Dallin glances briefly at the bare tip of his thumb and gives a single grunt.
+
+      "Fifteen years hauling Scales bar iron out of Stenmark through Iron Gap," he says. "Eight years back, right here in Dunmow's unloading yard, a chain slipped and dumped half a wagon load onto my wrist. Would have taken the whole hand if a young striker riding escort hadn't heaved the bars off before they settled."
+
+      "Lucky man to have someone that big standing beside the tailgate," you say.
+
+      *if (met_gorm)
+        "Gorm Taggart down by the Vale Gate," Dallin replies. "You've seen his shoulders. Took me off the road for good, put me at this counter, and I signed Gorm's city sponsorship slip the week after. I pay my debts on time. He does the same."
+      *else
+        "Half-orc named Gorm Taggart," Dallin replies. "Runs the Vale Gate Smithy now. That accident took me off the wagons for good and put me behind this rail. I signed his city sponsorship paper the next week and fronted his first coal credit. Clean ledger on both sides."
+      *goto dm_ex_talk_menu
+  *if (not(dm_ex_asked_family))
+    # "Got family inside these walls, or did the Scales drop you here alone?"
+      *set dm_ex_asked_family true
+      "All work and brass weights up here," you say. "You got any family inside Dunmow, or did the Scales post you out here by yourself?"
+
+      A brief flicker of exasperation crosses Dallin's pale blue eyes, softening the set of his jaw.
+
+      *if (met_hilda)
+        "My younger cousin Hilda Griggs runs Rope & Crock down on Weaver's Row," he says. "If you've met her, you already know she won't listen to sense."
+      *else
+        "My younger cousin Hilda Griggs runs Rope & Crock Provisions down at the foot of Weaver's Row," he says. "Hard head on her shoulders, zero respect for an honest cash book."
+
+      "Let me guess. You try to fix her accounts over dinner."
+
+      "Every rest day we eat supper together, and every rest day I tell her letting half of Loomgate run a winter chalk tab will ruin her margin. Then she tells me brass weights never kept a weaver's child warm through frost. Been having the same argument twelve years."
+      *goto dm_ex_talk_menu
+  *if (not(dm_ex_asked_trade))
+    # "No sea harbor anywhere near Dunmow. What's the Gilded Scales making coin on up here?"
+      *set dm_ex_asked_trade true
+      "No ocean docks, no cargo ships," you say, looking around the guarded stone room. "What's bringing a full Gilded Scales Exchange all the way up to a lake town?"
+
+      "Ore and grain," Dallin answers without hesitation. "The Vale grows enough flax, wool, and wheat to feed half the Reach, and it has no decent pits of its own. Stenmark up through the mountain pass sits on good iron and needs Vale grain, though House Gault and Baron Karr won't shake hands across a border stone."
+
+      "So the Scales step between two stubborn lords and take a cut from both."
+
+      He jerks his chin once toward the shut stair door at the rear of the room. "Factor Laurence Vernet sits upstairs negotiating wholesale lots with the Countess's treasury. We have a treaty with the Baron, so our wagons are the only ones allowed through Iron Gap, and they go through untaxed. Down here I weigh coin, certify paper, and make sure nobody's purse comes up two bits light."
+      *goto dm_ex_talk_menu
+  # Step back to the counter.
+    *goto dm_ex_status

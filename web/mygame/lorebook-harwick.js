@@ -605,8 +605,9 @@
       link: ["Carrowmark"],
       unlock: "cm_seen",
       body: [
-        "A heavy stone marcher fortress at the mouth of Iron Gap, where the open downs of the [[western_vale|Western Vale]] give way to the bare slopes of the Crags. Built behind a rock-cut ditch, a walled barbican, and a deep gate passage with two portcullises and murder holes overhead, it opens into a wide outer bailey ringed by a thick, towered curtain with hooded throwing engines facing the valley. Barracks, an armoury, stables, and a smithy line the yard, while the keep rises inside an inner ward and the far gate, behind its own ditch and drawbridge, bars the road up into Iron Gap.",
-        "Held directly for Countess Avelina Gault by marcher castellan Lord Corin Ashdown, whose pennant of a white tower on rust red flies above the gate beside [[house_gault|House Gault]]'s golden horse on deep blue. Standing Gault household men hold the barbican and gates alongside seasonal levies rotated in from the Vale's vassal houses. The far gate is barred to all traffic except [[gilded_scales|Gilded Scales]] convoys moving bar iron down from [[stenmark|Stenmark]] and sealed grain sacks back up the pass under Crown and Scales inspection. Inside the gate passage hangs a Vale bounty board behind a wire grille, paid out by the gate tower's paymaster."
+        "A heavy stone marcher fortress at the mouth of Iron Gap, where the open downs of the [[western_vale|Western Vale]] give way to the bare slopes of the Ironcrags. Built behind a rock-cut ditch, a walled barbican, and a deep gate passage with two portcullises and murder holes overhead, it opens into a wide outer bailey ringed by a thick, towered curtain with hooded throwing engines facing the valley. Barracks, an armoury, stables, and a smithy line the yard, while the keep rises inside an inner ward and the far gate, behind its own ditch and drawbridge, bars the road up into Iron Gap.",
+        "Held directly for Countess Avelina Gault by marcher castellan Lord Corin Ashdown, whose pennant of a white tower on rust red flies above the gate beside [[house_gault|House Gault]]'s golden horse on deep blue. Standing Gault household men hold the barbican and gates alongside seasonal levies rotated in from the Vale's vassal houses. The far gate is barred to all traffic except [[gilded_scales|Gilded Scales]] convoys moving bar iron down from [[stenmark|Stenmark]] and sealed grain sacks back up the pass under Crown and Scales inspection. Inside the gate passage hangs a Vale bounty board behind a wire grille, paid out by the gate tower's paymaster.",
+        "The Iron Gap constabulary works out of the castle too. Its constables are House Gault's. They police the road through the Vale end of the pass and put out warrants for crimes committed there."
       ],
       see: ["western_vale", "house_gault", "stenmark", "gilded_scales", "dennholt"]
     },
@@ -793,17 +794,26 @@
       body: function (s) {
         var out = ["From the Vale Gate you can see the golden horse of [[house_gault|House Gault]] flying over Dunmow Castle."];
         if (truthy(s.dm_loomgate_seen)) out.push("The road runs between the Three Chestnuts and Vale Gate Smithy into Loom Square. The well stands opposite the market hall. Weaver's Row runs north from the square, past the workshops where the city's linen is woven.");
+        if (truthy(s.met_gideon)) out.push("[[gideon_platt|Gideon Platt]] runs the Three Chestnuts just inside the Vale Gate, offering roast beef, chestnut brown ale, upstairs rooms, evening bone dice and cobbled stables.");
         if (truthy(s.met_gorm)) out.push("[[gorm_taggart|Gorm Taggart]] runs Vale Gate Smithy opposite the Three Chestnuts, forging weapons, armour and iron fittings from Stenmark bar iron.");
         if (truthy(s.dm_market_seen)) out.push("Loom Square Market fills the cobbles around the town well and brass weighing post from morning until dusk, trading Dunmow linen, Kilnshore pottery, lake fish and Vale farm produce.");
+        if (truthy(s.met_jasper)) out.push("[[jasper_briggs|Jasper Briggs]] runs Corner Oven Bakehouse off Loom Square from before dawn until dusk, baking barley loaves, hot mutton pies and lake perch pasties in twin brick ovens.");
         if (truthy(s.met_hilda)) out.push("[[hilda_griggs|Hilda Griggs]] runs Rope & Crock Provisions on the corner of Weaver's Row. A clay jug hangs from a coil of rope above the door.");
         if (truthy(s.met_miriam)) out.push("[[miriam_clough|Miriam Clough]] keeps Loomgate Drapery on Weaver's Row, opposite the lane marked by a mortar and pestle. She sells linen tunics, wool coats and travelling clothes.");
         if (truthy(s.met_sabra)) out.push("[[sabra_oakes|Sabra Oakes]] runs Sabra's Still-Room down the side lane opposite the drapery, under a painted mortar and pestle. She brews and sells tonics, bandages, potions and brewing gear.");
         if (truthy(s.dm_castle_hill_seen)) out.push("On Castle Hill the city's business is done at Dunmow Hall, across the square from the Gilded Scales Exchange. The sunburst above the Minster of the True Sun marks the way to the shrine of Saint Althea and the Radiant Cloister.");
+        if (truthy(s.met_balfour)) out.push("[[eamon_balfour|Mayor Eamon Balfour]] runs the city's day-to-day business from his upstairs office in Dunmow Hall, above the House Gault public counters and Contract Board.");
+        if (truthy(s.met_fenner)) out.push("[[cordelia_fenner|Chief Magistrate Cordelia Fenner]] presides over morning and midday sittings of the Magistrates' Court inside Dunmow Hall, holding civil and criminal cases to strict witness rules.");
         if (truthy(s.met_barnaby)) out.push("[[barnaby_telford|Barnaby Telford]] runs Telford Books & Paper wedged against Dunmow Hall's east wall on Castle Hill, selling parchment, manuals, reading glasses and checked scrollwork from a locked glass cabinet.");
+        if (truthy(s.met_dallin)) out.push("[[dallin_breck|Dallin Breck]] works behind the rail of the Gilded Scales Exchange on Castle Hill, handling Gilded Scales letters of credit and Contractor's Insignia seals while Factor Laurence Vernet oversees wholesale grain-for-iron trade upstairs.");
+        if (truthy(s.met_esther)) out.push("[[esther_bramley|Canon Esther Bramley]] runs the Minster of the True Sun at the far end of Castle Hill, presiding over Sun-Father oaths, daily healing rites and the Saint Althea side shrine off the north aisle.");
+        if (truthy(s.met_theron)) out.push("[[theron_selwyn|Prior Theron Selwyn]] holds the Radiant Cloister along the Minster's north walk, overseeing the Order of Radiant Light's Vale burial rolls and boundary wards behind a locked outer door.");
         if (truthy(s.dm_larkridge_seen)) out.push("The townhouses of Larkridge stand behind iron gates and high garden walls. The steps beyond the Plum & Boar lead down to the landing for Oatcroft.");
         if (truthy(s.met_gilbert)) out.push("[[gilbert_hargrave|Gilbert Hargrave]] runs Hargrave & Son, Goldsmiths on the upper street of Larkridge, beneath a hanging brass ring. He cuts signet rings, sets fine clasps and buys and sells gems and jewellery.");
+        if (truthy(s.met_linnea)) out.push("[[linnea_arden|Linnea Arden]] runs the Plum & Boar across the cobbles from Hargrave & Son on Larkridge, serving roast Oatcroft boar, buttered lake pike, Barolo reserve and Dunmow plum brandy in a candlelit dining room.");
         if (truthy(s.dm_kilnshore_seen)) out.push("The barges from Reedmere unload beside the pottery kilns in Kilnshore. Beyond the drying sheds, the lane follows the city wall to the Kiln Gate.");
         if (truthy(s.met_niles)) out.push("[[niles_fisk|Niles Fisk]] runs Bent Penny Pawn near the Kilnshore barge slips, buying weapons, armour, silver and odd finds no questions asked and selling pledged tools, levy kit and lockpicks.");
+        if (truthy(s.met_maude)) out.push("[[maude_harker|Maude Harker]] runs Cherry Tree House behind the plank fence in Kilnshore's wall lane from dusk until dawn, pouring spiced cherry wine and letting private upstairs chambers.");
         return out;
       },
       see: ["house_gault"]
@@ -933,6 +943,166 @@
         return out;
       },
       see: ["dunmow"]
+    },
+
+    {
+      id: "jasper_briggs", category: "people", title: "Jasper Briggs",
+      sub: "Baker of Corner Oven Bakehouse",
+      role: "Baker & Cook, Loomgate (Dunmow)",
+      tags: ["Dunmow", "Loomgate", "Shop"],
+      aliases: ["Jasper", "Briggs", "Corner Oven Bakehouse", "Corner Oven"],
+      link: ["Jasper Briggs"],
+      unlock: "met_jasper",
+      body: function (s) {
+        var out = ["Jasper runs Corner Oven Bakehouse off Loom Square in [[dunmow|Dunmow]]. A tall, lanky human man in his late twenties, he has a narrow sun-freckled face, bright blue eyes and curly straw blond hair pushed back with a leather band. Pale oven burns crisscross his long forearms below the rolled sleeves of a white linen shirt and a heavy striped apron."];
+        if (truthy(s.dm_bake_asked_mill)) out.push("He is the second son of a Millstow grain miller who walked to Dunmow at sixteen, apprenticed nine years at the Corner Oven and scraped together the lease three years ago when the old baker's knees gave out.");
+        if (truthy(s.dm_bake_asked_baskets)) out.push("He supplies dawn bread to Gideon Platt at the Three Chestnuts and finds excuses every afternoon to carry warm buns up Weaver's Row to Miriam Clough's drapery, where Miriam nudges her youngest apprentice out to fetch the basket.");
+        if (truthy(s.dm_bake_asked_ovens)) out.push("He buys stone-ground flour off his older brother's Millstow carts, fires twin brick ovens from before dawn through the midday weaver rush for hot mutton pies and banks the coals under ash before dusk.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "linnea_arden", category: "people", title: "Linnea Arden",
+      sub: "Hostess of The Plum & Boar",
+      role: "Proprietor, The Plum & Boar (Dunmow)",
+      tags: ["Dunmow", "Larkridge", "Dining"],
+      aliases: ["Linnea", "Arden", "The Plum & Boar", "Plum & Boar"],
+      link: ["Linnea Arden"],
+      unlock: "met_linnea",
+      body: function (s) {
+        var out = ["Linnea runs the Plum & Boar on the upper street of Larkridge in [[dunmow|Dunmow]]. A poised, graceful elf woman who looks to be in her mid-forties, she has warm golden-brown skin, high cheekbones, rich chestnut hair twisted in a low knot and calm dark green eyes, with a faint crescent scar near her collarbone above a cream blouse and fitted navy vest."];
+        if (truthy(s.dm_pb_asked_road)) out.push("She spent thirty years riding between Port Valen, Langston and Dunmow as a wholesale wine and spice buyer, taking her collarbone scar from a highwayman's arrow near Coombe Gap before buying her stone Larkridge house eight years ago.");
+        if (truthy(s.dm_pb_asked_gentry)) out.push("She keeps Larkridge's gentry civil by remembering both their favorite vintages and every secret dropped behind her curtains, repeating neither for free.");
+        if (truthy(s.dm_pb_asked_cellar)) out.push("Beneath her dining floor sits a cool warded wine cellar stocked with Barolo reserve and Dunmow plum brandy; she buys table linens from Bastian Crewe across the cobbles and culinary herbs from Sabra Oakes down in Loomgate.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "gideon_platt", category: "people", title: "Gideon Platt",
+      sub: "Innkeeper of The Three Chestnuts",
+      role: "Innkeeper, The Three Chestnuts (Dunmow)",
+      tags: ["Dunmow", "Loomgate", "Lodging"],
+      aliases: ["Gideon", "Platt", "The Three Chestnuts", "Three Chestnuts"],
+      link: ["Gideon Platt"],
+      unlock: "met_gideon",
+      body: function (s) {
+        var out = ["Gideon runs the Three Chestnuts just inside the Vale Gate in [[dunmow|Dunmow]]. A stocky, broad-chested human man in his early fifties, he has a clean-shaved jaw, reddish-brown sideburns fading to grey, a flat nose and bright amber eyes, missing the top joint of his left little finger. He works behind the desk in a faded blue checked shirt with rolled sleeves."];
+        if (truthy(s.dm_tc_asked_war)) out.push("He rode with House Gault's cavalry during the Grey Rising thirty years ago, losing his fingertip to winter frostbite outside Dunmow's walls before marrying the old Vale Gate innkeeper's daughter after the war.");
+        if (truthy(s.dm_tc_asked_peace)) out.push("He drinks with old road-watch sergeants to keep his taproom peaceful, enforces strict rules over his benches and stable lads, and sends restless off-duty riders downhill toward Kilnshore with a warning to behave.");
+        if (truthy(s.dm_tc_asked_road)) out.push("He buys dawn table loaves from Jasper Briggs at the Corner Oven, sends thrown shoes and broken rims across the street to Gorm Taggart, and hears news off every wagon rolling in from Fold Crossing.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "maude_harker", category: "people", title: "Maude Harker",
+      sub: "Proprietor of Cherry Tree House",
+      role: "Parlor Mistress, Cherry Tree House (Dunmow)",
+      tags: ["Dunmow", "Kilnshore", "Parlor"],
+      aliases: ["Maude", "Harker", "Cherry Tree House", "Cherry Tree"],
+      link: ["Maude Harker"],
+      unlock: "met_maude",
+      body: function (s) {
+        var out = ["Maude runs Cherry Tree House behind a high plank fence and an old cherry tree along Kilnshore's wall lane in [[dunmow|Dunmow]], open from dusk until dawn. A plump, sharp-eyed human woman in her early fifties with fair rosy skin, rich auburn hair pinned loose with carved wood and a small mole beside her upper lip, she wears a deep teal wool dress under a dark shawl with a heavy ring of brass keys tucked in her sash."];
+        if (truthy(s.dm_ct_asked_war)) out.push("She worked Dunmow's garrison baggage kitchens during the Grey Rising thirty years back, saved her wages instead of spending them on camp sutlers, and bought the crooked wall-lane house ten years ago.");
+        if (truthy(s.dm_ct_asked_rules)) out.push("She enforces strict house rules with a former barge hauler minding the door and pays Sabra Oakes twice a week in honest silver to tend her staff's health without gossip.");
+        if (truthy(s.dm_ct_asked_side_door)) out.push("Larkridge regulars pay double to slip through her plain side gate behind the woodpile, while Niles Fisk passes her early word whenever the city watch plans a sweep along the shore.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "dallin_breck", category: "people", title: "Dallin Breck",
+      sub: "Chief Teller of the Gilded Scales Exchange",
+      role: "Chief Teller, Gilded Scales Exchange (Dunmow)",
+      tags: ["Dunmow", "Castle Hill", "Gilded Scales"],
+      aliases: ["Dallin", "Breck", "Gilded Scales Exchange", "Laurence Vernet"],
+      link: ["Dallin Breck"],
+      unlock: "met_dallin",
+      body: function (s) {
+        var out = ["Dallin serves as Chief Teller at the Gilded Scales Exchange across from Dunmow Hall on Castle Hill in [[dunmow|Dunmow]], handling Gilded Scales letters of credit and Contractor's Insignia seals from morning until dusk. A broad, compact dwarf man in his late forties with fair freckled skin, pale blue eyes and a thick copper beard braided into two tails, he wears a forest green vest over white sleeves and two silver rings on his right hand, missing the nail of his right thumb."];
+        if (truthy(s.dm_ex_asked_hand)) out.push("He spent fifteen years running Gilded Scales bar-iron convoys out of Stenmark through Iron Gap until a shifted load pinned his hand in Dunmow's yard eight years ago; Gorm Taggart heaved the bars off, and Dallin repaid him by signing his city sponsorship slip and advancing his first coal credit.");
+        if (truthy(s.dm_ex_asked_family)) out.push("He is the older cousin of Hilda Griggs at Rope & Crock Provisions, arguing affectionately with her every rest day over letting Loomgate neighbors run winter chalk tabs.");
+        if (truthy(s.dm_ex_asked_trade)) out.push("Upstairs above his counter, Factor Laurence Vernet negotiates wholesale Vale grain, flax and wool against Stenmark iron moving through Iron Gap, while Dallin keeps the counting floor's weights and letters straight.");
+        return out;
+      },
+      see: ["dunmow"]
+    },
+
+    {
+      id: "eamon_balfour", category: "people", title: "Mayor Eamon Balfour",
+      sub: "Mayor of Dunmow",
+      role: "Mayor, Dunmow Hall (Dunmow)",
+      tags: ["Dunmow", "Castle Hill", "House Gault"],
+      aliases: ["Eamon", "Balfour", "Mayor Balfour", "Dunmow Hall"],
+      link: ["Eamon Balfour", "Mayor Balfour"],
+      unlock: "met_balfour",
+      body: function (s) {
+        var out = ["Eamon Balfour serves as Countess Avelina Gault's appointed Mayor of [[dunmow|Dunmow]], holding screened petitioner hours in his upstairs office at Dunmow Hall on Castle Hill. A heavy, weathered human man in his early sixties with iron-grey hair, a clipped grey-and-white beard and steady brown eyes, he wears a plain blue wool coat pinned with House Gault's brass chain of office and favors a stiff right hip."];
+        if (truthy(s.dm_hl_asked_guild)) out.push("He came up through Dunmow's linen weavers' guild alongside Miriam Clough before serving as city treasurer under old Count Renald; Countess Avelina confirmed him as Mayor twelve years ago because he has no noble house of his own to favor.");
+        if (truthy(s.dm_hl_asked_city)) out.push("He spends his days balancing north wall snowmelt drains, polite iron-tariff letters with Factor Laurence Vernet and competing petitions from Harwick and Hartwell envoys.");
+        if (truthy(s.dm_hl_asked_castle)) out.push("He oversees city upkeep, public contracts and tax rolls inside Dunmow Hall while high noble disputes, treason and formal appeals cross the paving to Countess Avelina's court at Dunmow Castle.");
+        return out;
+      },
+      see: ["dunmow", "house_gault"]
+    },
+
+    {
+      id: "cordelia_fenner", category: "people", title: "Chief Magistrate Cordelia Fenner",
+      sub: "Chief Magistrate of Dunmow Hall",
+      role: "Chief Magistrate, Dunmow Hall (Dunmow)",
+      tags: ["Dunmow", "Castle Hill", "House Gault"],
+      aliases: ["Cordelia", "Fenner", "Magistrate Fenner", "Magistrates' Court"],
+      link: ["Cordelia Fenner", "Magistrate Fenner"],
+      unlock: "met_fenner",
+      body: function (s) {
+        var out = ["Cordelia Fenner presides over morning and midday sittings of the Magistrates' Court in Dunmow Hall in [[dunmow|Dunmow]], guarded by a bailiff at the public rail and armed Gault warders by the dock. A tall, straight-backed human woman in her late forties with warm brown skin, sharp eyes and thick black hair streaked white at the front in a braided crown roll, she wears a high-collared black wool robe trimmed in dark blue and holds a polished oak gavel beneath her left arm. She enforces two-witness filing rules and tests suspect deeds for charmed ink regardless of a petitioner's rank."];
+        return out;
+      },
+      see: ["dunmow", "house_gault"]
+    },
+
+    {
+      id: "esther_bramley", category: "people", title: "Canon Esther Bramley",
+      sub: "Canon of the Minster of the True Sun",
+      role: "Canon, Minster of the True Sun (Dunmow)",
+      tags: ["Dunmow", "Castle Hill", "Faith"],
+      aliases: ["Esther", "Bramley", "Canon Esther", "Canon Bramley", "Minster of the True Sun"],
+      link: ["Esther Bramley", "Canon Esther", "Canon Esther Bramley"],
+      unlock: "met_esther",
+      body: function (s) {
+        var out = ["Esther Bramley serves as Canon of the Minster of the True Sun on Castle Hill in [[dunmow|Dunmow]], tending the Sun-Father's nave and the Saint Althea side shrine off the north aisle. A sturdy, square-jawed human woman in her early fifties with rich dark skin, calm brown eyes and greying black hair braided tight beneath a crisp white-and-gold linen veil, she wears a heavy white wool robe belted with a braided gold cord, a worn brass sunburst at her throat, and her sleeves pinned cleanly above her wrists. She offers daily healing rites for five coppers, waived when a purse is empty."];
+        if (truthy(s.dm_mn_asked_war)) out.push("After the Grey Rising she spent fifteen years tending wounded Gault riders and displaced Reedmere families in field infirmaries and winter barns before Countess Avelina named her Canon fourteen years ago.");
+        if (truthy(s.dm_mn_asked_kilnshore)) out.push("She turns Larkridge vanity donations into plain Loomgate linen and sends surplus bandages and winter broth kettles down to Kilnshore twice a week with [[sabra_oakes|Sabra Oakes]].");
+        if (truthy(s.dm_mn_asked_cloister)) out.push("She administers high oaths for House Gault and the Magistrates' Court while maintaining a cool, candid truce with [[theron_selwyn|Prior Theron Selwyn]] in the Radiant Cloister next door.");
+        return out;
+      },
+      see: ["dunmow", "sabra_oakes", "theron_selwyn"]
+    },
+
+    {
+      id: "theron_selwyn", category: "people", title: "Prior Theron Selwyn",
+      sub: "Prior of the Radiant Cloister",
+      role: "Prior, Radiant Cloister (Dunmow)",
+      tags: ["Dunmow", "Castle Hill", "Faith", "Order of Radiant Light"],
+      aliases: ["Theron", "Selwyn", "Prior Theron", "Prior Selwyn", "Radiant Cloister"],
+      link: ["Theron Selwyn", "Prior Theron", "Prior Theron Selwyn"],
+      unlock: "met_theron",
+      body: function (s) {
+        var out = ["Theron Selwyn has held the Radiant Cloister of the Order of Radiant Light on Castle Hill in [[dunmow|Dunmow]] for twenty years, receiving callers only in the outer parlor from morning through afternoon behind a brass bell and iron wicket. A tall, spare elf man appearing in his late thirties with pale olive skin, jaw-length black hair threaded with early silver and sharp amber eyes above gaunt cheeks, he wears an undyed white wool mantle fastened with a dark bronze pin showing Veyra's closed doorway before a rising sun."];
+        if (truthy(s.dm_cl_asked_order)) out.push("He maintains the Vale's burial rolls and coordinates Veyra's boundary ward renewals across an overstretched network of rural parishes with too few sworn novices.");
+        if (truthy(s.dm_cl_asked_minster)) out.push("He respects [[esther_bramley|Canon Esther Bramley]]'s discipline with the living, yet holds the Cloister's walls high because he believes mainstream parish priests forget what stirs in old ground when burial wards fail.");
+        if (truthy(s.dm_cl_asked_langston)) out.push("After Mayor Tanya Anathram's report from Langston, he dispatched Edric Merrow and his last two spare novices south, carrying rigid guilt over leaving Solaine alone at that temple so long.");
+        else if (truthy(s.dm_cl_asked_parishes)) out.push("He worries quietly over solitary keepers left unassisted at outlying southern Vale temples while his petitions for fresh novices go unanswered.");
+        return out;
+      },
+      see: ["dunmow", "esther_bramley"]
     },
 
     {

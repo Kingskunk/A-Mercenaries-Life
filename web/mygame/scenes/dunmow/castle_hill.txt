@@ -4,8 +4,38 @@
 *return
 
 *label dm_ch_return
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
 *gosub dm_ch_header
 You step back onto the pale paving of Castle Hill beside Dunmow Hall's east wall.
+*goto dm_ch_menu
+
+*label dm_ch_return_exchange
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*gosub dm_ch_header
+You step back onto the pale paving of Castle Hill beneath the Exchange's hanging brass scales.
+*goto dm_ch_menu
+
+*label dm_ch_return_hall
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*gosub dm_ch_header
+You step down the worn stone steps of Dunmow Hall onto the Castle Hill forecourt.
+*goto dm_ch_menu
+
+*label dm_ch_return_minster
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*gosub dm_ch_header
+You descend the broad limestone stairs of the Minster of the True Sun onto the pale paving of Castle Hill.
+*goto dm_ch_menu
+
+*label dm_ch_return_cloister
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*gosub dm_ch_header
+You emerge from the covered north walk beside the Radiant Cloister onto the pale paving of Castle Hill.
 *goto dm_ch_menu
 
 *label castle_hill
@@ -53,30 +83,43 @@ You step back onto the pale paving of Castle Hill beside Dunmow Hall's east wall
 
 *comment Street
 *if (street_life = "empty")
-  The guards shelter in the arch. One keeps a hand on the wicket to stop it banging against the gate.
+  Guards shelter inside the gatehouse arch while the wicket rattles against its iron bolt.
 *elseif (time_period = "Pre-Dawn")
-  A groom comes out of the stable with a forkful of straw. From the other end of the square comes the first bell for prayers.
+  Grooms carry fresh straw across the yard while the first prayer bell sounds from the minster tower.
 *elseif (time_period = "Night")
-  A sentry calls down from the wall. His relief answers from somewhere under the arch, and you hear boots on a stone stair.
+  Sentries call the watch along the battlements while reliefs cross beneath the gatehouse arch.
 *elseif ((time_period = "Dusk") and (not(day_of_week = "Hallowday")))
-  A clerk takes down the day's list of hearings. A man on the bottom step gets up stiffly and gathers his papers.
+  Recorders take down the day's lists outside the Hall doors while late callers gather their papers.
 *elseif (day_of_week = "Hallowday")
-  The Hall steps are empty. Over by the minster, a line of families waits to light candles at Saint Althea's shrine.
+  The Hall stairs stand empty while families gather across the square to light candles at Saint Althea's shrine.
 *elseif (street_life = "thin")
-  A few petitioners huddle under the eaves with their papers tucked inside their coats.
+  Petitioners huddle under the stone eaves with tied papers tucked inside their coats.
 *elseif (time_period = "Morning")
-  A clerk reads names from a roll on the Hall steps. At the third name, two men on opposite sides of the square answer at once.
+  Recorders read dockets from the stone porch while claimants wait along the lower paving.
 *elseif (time_period = "Midday")
-  A file of riders crosses the square. The last horse stops at the familiar turn into the stables and takes some persuading to go on.
+  Files of Gault riders cross the forecourt between the gatehouse arch and the stables.
 *else
-  A woman on the steps reads a petition aloud to an old man. He stops her twice to put the same name right.
+  Townsfolk wait along the Hall landing in low conversation, checking ribboned deeds before the afternoon counters close.
+*if ((not(street_life = "empty")) and ((not(time_period = "Night")) and ((not(time_period = "Pre-Dawn")) and (not(day_of_week = "Hallowday")))))
+  *if (day_of_week = "Ironday")
+    Fresh supply carts from the Vale Gate climb the hill with weekly stores for the garrison.
+  *elseif (day_of_week = "Tideday")
+    Messengers from the lake landings carry canvas pouches up toward the Exchange and the Hall.
+  *elseif (day_of_week = "Marketday")
+    Country bailiffs and estate stewards crowd the hitching rails to settle rents and weigh deeds.
+  *elseif (day_of_week = "Hearthday")
+    Kitchen wagons roll through the castle wicket with sacks of flour and corded firewood.
+  *elseif (day_of_week = "Forgeday")
+    Armourers and farriers cross between the stables and the lower hill with bundles of new ironwork.
+  *elseif (day_of_week = "Greyday")
+    Stewards compare weekly rolls outside the Exchange while couriers pack saddlebags for the road.
 
 *label dm_ch_menu
 *temp dm_ch_closed ""
 *if (street_life = "empty")
   *set dm_ch_closed " (shut against the weather)"
 *elseif (day_of_week = "Hallowday")
-  *set dm_ch_closed " (shut for Hallowday)"
+  *set dm_ch_closed " (shut for the rest day)"
 *elseif (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
   *set dm_ch_closed " (shut until morning)"
 *set wait_ok_page page_id
@@ -84,12 +127,13 @@ You step back onto the pale paving of Castle Hill beside Dunmow Hall's east wall
   # [b]Dunmow Castle[/b] at the outer gate.
     A guard in Gault blue points out the line cut across the paving. Beyond it, entry to the Countess's household is by leave of the gate captain.
     *goto dm_ch_menu
-  # [b]Dunmow Hall[/b]${dm_ch_closed}.
-    *if (dm_ch_closed = "")
-      A board beside the steps directs petitioners upstairs to Records and Deeds. The magistrates hear cases on the ground floor, through the left door.
-    *else
+  *if (dm_ch_closed = "")
+    # [b]Dunmow Hall[/b]: @{(dm_hall_seen) counters, Contract Board, court and Mayor's office|the city hall} on the left steps.
+      *goto_scene dunmow/dunmow_hall dm_hall_enter
+  *if (not(dm_ch_closed = ""))
+    # [b]Dunmow Hall[/b]${dm_ch_closed}.
       The two iron rings on the Hall doors are chained together. The notices sit behind a stout wire grille.
-    *goto dm_ch_menu
+      *goto dm_ch_menu
   *if (dm_ch_closed = "")
     # [b]Telford Books & Paper[/b]: @{(met_barnaby) Barnaby Telford's shop|the bookshop} beside Dunmow Hall.
       *goto_scene dunmow/telford_books dm_books
@@ -97,18 +141,21 @@ You step back onto the pale paving of Castle Hill beside Dunmow Hall's east wall
     # [b]Telford Books & Paper[/b]${dm_ch_closed}.
       The shop door is locked. A row of leather spines fills the narrow window beside it.
       *goto dm_ch_menu
-  # [b]Gilded Scales Exchange[/b]${dm_ch_closed}.
-    *if (dm_ch_closed = "")
-      A porter balances a sample of iron against a set of brass weights just inside the doors. A buyer bends low to see the needle settle.
-    *else
+  *if (dm_ch_closed = "")
+    # [b]Gilded Scales Exchange[/b]: @{(met_dallin) Dallin Breck's counting counter|the Scales counting house} across the square.
+      *goto_scene dunmow/gilded_scales_exchange dm_ex_enter
+  *if (not(dm_ch_closed = ""))
+    # [b]Gilded Scales Exchange[/b]${dm_ch_closed}.
       A bronze bar lies across the oak doors beneath the Exchange's hanging scales.
-    *goto dm_ch_menu
-  # [b]Minster of the True Sun[/b] and Saint Althea's shrine.
-    In a niche beside the steps, Saint Althea holds a needle between two stone fingers. Loops of coloured thread cover her wrist all the way to the cuff.
-    *goto dm_ch_menu
-  # [b]Radiant Cloister[/b] along the north walk.
-    The Order's mark is cut into the lintel, a rising sun above a closed door. A little brass bell hangs within reach of anyone waiting outside.
-    *goto dm_ch_menu
+      *goto dm_ch_menu
+  # [b]Minster of the True Sun[/b]: @{(met_esther) Canon Esther Bramley's nave|the pale stone minster} and Saint Althea's shrine.
+    *goto_scene dunmow/minster_and_cloister dm_minster_enter
+  *if (dm_ch_closed = "")
+    # [b]Radiant Cloister[/b]: @{(met_theron) Prior Theron Selwyn's chapterhouse|the Order's cloister} along the north walk.
+      *goto_scene dunmow/minster_and_cloister dm_cloister_enter
+  *if (not(dm_ch_closed = ""))
+    # [b]Radiant Cloister[/b]${dm_ch_closed}.
+      *goto_scene dunmow/minster_and_cloister dm_cloister_enter
   # [Travel: Head to another district]
     *goto_scene dunmow/loomgate dm_travel
   # Leave Dunmow through the Vale Gate.

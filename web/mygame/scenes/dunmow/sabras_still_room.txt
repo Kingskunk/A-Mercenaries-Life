@@ -64,7 +64,7 @@
     # Talk with Sabra Oakes.
       *set shop_open ""
       *gosub dm_still_header
-      Sabra wipes her fingers on a clean cloth and leans one hip against the workbench. "Go ahead."
+      Sabra wipes her fingers on a clean cloth and leans one hip against the workbench, waiting.
       *goto dm_still_topics
   # Step back out onto Weaver's Row.
     *set shop_open ""
@@ -84,46 +84,40 @@
 *label dm_still_topics
 *choice
   *if (not(dm_still_asked_origin))
-    # "Where did you learn your trade?"
+    # "You sound less like a shopkeeper and more like a woman who's pulled arrows out of fools."
       *set dm_still_asked_origin true
       *gosub dm_still_question
-      "Where did you learn your trade?" you ask.
+      "You give dosing orders like a field surgeon," you say, eyeing the dripping copper still. "Where'd you pick up that bedside manner?"
 
-      "On the woods edge out by Oatcroft. My grandmother delivered half the babies on that side of the lake and kept a shelf of jars for everything else."
+      "On the woods edge out by Oatcroft," Sabra says. "My grandmother delivered half the babies on that side of the lake and had a shelf of jars for everything else. She had me digging bitterwort after the first frost when I was eight. Taught me which marsh reeds break a fever and which ones stop a heart."
 
-      "She had me digging bitterwort after the first frost when I was eight. Taught me which marsh reeds break a fever and which ones stop a heart."
+      "Handy to know the difference before dinner," you say dryly.
 
-      Sabra adjusts the brass collar beneath the dripping still bulb.
-
-      "Twenty-two years ago I packed one trunk and a copper still onto the Oatcroft ferry and rented this lane. A village only feeds one herb-woman. A city always has somebody coughing, cut or awake at three in the morning."
+      Sabra adjusts the brass collar beneath the dripping still bulb. "Twenty-two years ago I packed one trunk and a copper still onto the Oatcroft ferry and rented this lane. A village only feeds one herb-woman. A city always has somebody coughing, cut or awake at three in the morning."
       *goto dm_still_after_topic
   *if (not(dm_still_asked_rounds))
-    # "Do you spend all your days behind this counter?"
+    # "You stay behind this still all week, or do you walk the lower wards too?"
       *set dm_still_asked_rounds true
       *gosub dm_still_question
-      "Do you spend all your days behind this counter?" you ask.
+      "Half the jars here look mixed for coughs and burns," you say. "Do folks climb up from the kilns to find you, or do you walk the rounds yourself?"
 
-      "Not quite. Twice a week I lock the front door early and walk down to Kilnshore with a covered basket."
+      "Twice a week I lock the front door early and walk down to Kilnshore with a covered basket," Sabra says. "The stokers down by the pottery yards breathe charcoal smoke and clay dust twelve hours a day. By winter half of them sound like wet bellows. Canon Esther up at the Minster sends me down with spare linen bandages when the frost hits hard."
 
-      "The stokers down by the pottery yards breathe charcoal smoke and clay dust twelve hours a day. By winter half of them sound like wet bellows. Canon Esther up at the Minster sends me down with spare linen bandages when the frost hits hard."
+      "Sounds like steady work, if not the cleanest air."
 
-      She folds the cloth she was holding and tucks it beside the scales.
-
-      "I tend a few houses down by the wall too. Folks who can't afford a noisy doctor, and a few who pay honest silver to keep their business quiet. They get what they pay for."
+      She folds the cloth she was holding and tucks it beside the scales. "I tend a few houses down by the wall too. Folks who can't afford a noisy doctor, and a few who pay honest silver to keep their business quiet. They get what they pay for."
       *goto dm_still_after_topic
   *if (not(dm_still_asked_herbs))
-    # "Where do you get all your herbs?"
+    # "Ceiling's packed thick with dried stems. Where are you pulling all these herbs from?"
       *set dm_still_asked_herbs true
       *gosub dm_still_question
-      "Where do you get all your herbs?" you ask.
+      You glance up at the bunches hanging thick from the smoked rafters. "Half a forest up there. Where do you pull clean stock inside a walled town?"
 
-      "Forest roots and oak bark come across on the Oatcroft boats from cousins who still live out by the trees. Lake reeds I cut along the north shore myself before the barges stir the mud up."
+      "Forest roots and oak bark come across on the Oatcroft boats from cousins who still live out by the trees," Sabra answers. "Lake reeds I cut along the north shore myself before the barges stir the mud up. The milder stuff goes uphill. Juniper, dried thyme, cordial bark. Linnea Arden buys them by the sack for the Plum & Boar up on Larkridge."
 
-      "The milder stuff goes uphill. Juniper, dried thyme, cordial bark. Linnea Arden buys them by the sack for the Plum & Boar up on Larkridge."
+      "Better than the street charms people peddle down by the water," you remark.
 
-      Sabra taps a small stoppered bottle on the shelf with one knuckle.
-
-      "What wears me down is folk buying river-pebble charms off peddlers by the jetties, or boiling the wrong marsh stem because a neighbour swore by it. Good herbs work if you measure them right. Guesswork just buys you a bucket by the bed."
+      Sabra taps a small stoppered bottle on the shelf with one knuckle. "What wears me down is folk buying river-pebble charms off peddlers by the docks, or boiling the wrong marsh stem because a neighbour swore by it. Good herbs work if you measure them right. Guesswork just buys you a bucket by the bed."
       *goto dm_still_after_topic
   # Back to the goods.
     *gosub_scene dunmow/loomgate dm_prepare_hours
@@ -145,7 +139,7 @@
 
 *gosub_scene dunmow/loomgate dm_row_header
 *if (day_of_week = "Hallowday")
-  Sabra's Still-Room is shut for Hallowday. The door down the side lane is bolted.
+  Sabra's Still-Room is shut for the rest day. The door down the side lane is bolted.
 *elseif (street_life = "empty")
   The shutters of Sabra's Still-Room are fastened against the weather. You step out under the eaves on Weaver's Row.
 *else

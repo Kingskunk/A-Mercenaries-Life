@@ -1,0 +1,62 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "loomgate",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_loomgate_seen": true,
+    "campaign_day": 3,
+    "gold": 0,
+    "silver": 0,
+    "copper": 1,
+    "clock_hour": 19,
+    "clock_minute": 0
+  },
+  "steps": [
+    {
+      "pick": "Three Chestnuts"
+    },
+    {
+      "pick": "Roast beef trencher"
+    },
+    {
+      "pick": "chestnut brown ale"
+    },
+    {
+      "pick": "Take a private room upstairs"
+    },
+    {
+      "pick": "Check the bone dice table"
+    }
+  ],
+  "watch": [
+    "clock_time",
+    "copper",
+    "dm_tc_bunk_active"
+  ],
+  "expect": {
+    "vars": {
+      "clock_time": "19:05",
+      "copper": 1,
+      "dm_tc_bunk_active": false
+    },
+    "text": [
+      "short of three copper bits",
+      "short of two copper bits",
+      "short of five copper bits",
+      "purse is too light"
+    ],
+    "noText": [
+      "YOUR ROOM:"
+    ]
+  }
+}

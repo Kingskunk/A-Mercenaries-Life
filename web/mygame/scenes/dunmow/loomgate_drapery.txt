@@ -49,7 +49,7 @@
   "Miriam Clough. Have a look round, love. If you're after something to keep the rain off, the coats are over there. If you're after something to impress somebody, you'll have to tell me who."
   *set met_miriam true
 *elseif (time_period = "Dusk")
-  Miriam Clough ties off a parcel with twine and leaves it at the end of the table. "Still time to try something on, love."
+  Miriam Clough ties off a parcel with twine, sets it at the end of the table, and waves you in toward the racks.
 *else
   Miriam Clough looks up from measuring a length of linen and gives you a gap-toothed smile.
 *goto dm_draper_menu
@@ -64,7 +64,7 @@
     # Talk with Miriam Clough.
       *set shop_open ""
       *gosub dm_draper_header
-      Miriam leans across the cutting table. "What's on your mind, love?"
+      Miriam leans her forearms on the scarred cutting table and waits with an easy smile.
       *goto dm_draper_topics
   # Step back out onto Weaver's Row.
     *set shop_open ""
@@ -83,54 +83,42 @@
 *label dm_draper_topics
 *choice
   *if (not(dm_draper_asked_home))
-    # "Did you grow up in Dunmow?"
+    # "You know every weave on this street. Born inside Dunmow, or brought in off the road?"
       *set dm_draper_asked_home true
       *gosub dm_draper_question
-      "Did you grow up in Dunmow?" you ask.
+      "You talk about Dunmow flax like you grew up breathing it," you say. "Born inside these walls, or brought in off the road?"
 
-      "Reedmere. Twenty-two years I lived there, right up until Count Renald decided the Emperor's soldiers might fancy eating our supper."
+      "Reedmere," Miriam says. "Twenty-two years I lived there, right up until Count Renald decided the Emperor's soldiers might fancy eating our supper. That was during the Grey Rising. They gave us the morning to get out before they burnt the village. My father spent most of it trying to get a sow onto a cart, and my mother carried the good blankets all the way to Dunmow herself."
 
-      "That was during the Grey Rising. They gave us the morning to get out before they burnt the village. My father spent most of it trying to get a sow onto a cart. My mother carried the good blankets all the way to Dunmow herself."
+      "Hard way to move to the capital," you say quietly.
 
-      Miriam runs the edge of her yardstick along the cloth.
-
-      "We spent that winter in a weaver's house, eight of us upstairs and six of them below. Come spring, my parents went home to rebuild. I stayed and learned the trade."
-
-      "Father got the sow out, by the way. Never heard the end of it."
+      Miriam runs the edge of her yardstick along the cloth. "We spent that winter in a weaver's house, eight of us upstairs and six of them below. Come spring, my parents went home to rebuild. I stayed and learned the trade. Father got the sow out, by the way. Never heard the end of it."
       *goto dm_draper_after_topic
   *if (not(dm_draper_asked_husband))
-    # "Have you always run the shop on your own?"
+    # "That cutting table looks older than half the street. Have you always run this place alone?"
       *set dm_draper_asked_husband true
       *gosub dm_draper_question
-      "Have you always run the shop on your own?" you ask.
+      You run a hand along the scarred oak edge between you. "Table's seen decades of shears. Have you always run this shop on your own?"
 
-      "My husband helped me get started. He was a carter. Had two horses, one good wagon and a remarkable talent for spending money we hadn't earned yet."
+      "My husband helped me get started," Miriam says. "He was a carter. Had two horses, one good wagon and a remarkable talent for spending money we hadn't earned yet. He built that cutting table himself. Made it too high the first time, so I had him saw three inches off every leg. Then he spent twenty years complaining that it hurt his back."
 
-      "He built that cutting table himself. Made it too high the first time, so I had him saw three inches off every leg. Then he spent twenty years complaining that it hurt his back."
+      She smiles, running her palm over the worn timber. "He's been gone six years now."
 
-      She smiles, running her palm over the worn edge of the table.
+      "Sounds like he left good work behind," you say gently.
 
-      "He's been gone six years now."
-
-      "I had a fellow in here last spring offering to make me a new one. Told him I'd sooner have a new roof."
+      "I had a fellow in here last spring offering to make me a new one," Miriam replies. "Told him I'd rather have a new roof."
       *goto dm_draper_after_topic
   *if (not(dm_draper_asked_apprentices))
-    # "Have you trained many apprentices?"
+    # "Sounds like you've got hands working in the back. Trained many apprentices here?"
       *set dm_draper_asked_apprentices true
       *gosub dm_draper_question
-      "Have you trained many apprentices?" you ask.
+      You glance toward the back curtain where scissors snick steadily. "Busy shop. You trained many apprentices off this table?"
 
-      "Eleven who've finished their time with me. Two more in the back at the moment, and one of those is liable to marry a baker before she learns to cut a straight hem."
+      "Eleven who've finished their time with me," Miriam says. "Two more in the back at the moment, and one of those is liable to marry a baker before she learns to cut a straight hem. Best pair of hands I ever had belonged to a young tiefling from Port Valen. Bastian Crewe. Came in here with his needles rolled up in a handkerchief and asked if I'd give him a week's work."
 
-      "Best pair of hands I ever had belonged to a young tiefling from Port Valen. Bastian Crewe. Came in here with his needles rolled up in a handkerchief and asked if I'd give him a week's work."
+      "And I bet the guild masters rolled out the welcome mat for a Port Valen tiefling," you say dryly.
 
-      "Some of the guild masters had objections when I put his name forward. Wanted to know who'd stand for him if he took somebody's money and disappeared."
-
-      Miriam gives you a gap-toothed grin.
-
-      "I did. He's got his own place up in Larkridge now. Velvet Cuff Tailors. Charges more for a single coat than I could get for half that shelf."
-
-      "Still comes down for tea once a month. Still cuts his buttonholes the way I taught him."
+      Miriam gives you a gap-toothed grin. "Some of them wanted to know who'd stand for him if he took somebody's money and disappeared. I did. He's got his own place up in Larkridge now. Velvet Cuff Tailors. Charges more for a single coat than I could get for half that shelf. Still comes down for tea once a month. Still cuts his buttonholes the way I taught him."
       *goto dm_draper_after_topic
   # Back to the goods.
     *gosub_scene dunmow/loomgate dm_prepare_hours
@@ -152,7 +140,7 @@
 
 *gosub_scene dunmow/loomgate dm_row_header
 *if (day_of_week = "Hallowday")
-  Loomgate Drapery is shut for Hallowday. A wooden bar runs across the shutters.
+  Loomgate Drapery is shut for the rest day. A wooden bar runs across the shutters.
 *elseif (street_life = "empty")
   The drapery shutters are bolted against the weather. You take shelter under the overhang on Weaver's Row.
 *else

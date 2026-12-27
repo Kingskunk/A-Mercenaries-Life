@@ -677,7 +677,7 @@ let routes=0;
 for(const [ow_pos,node] of Object.entries(w.Overworld.nodes)){
   if(!["road","woodroad","forest","plains","hills"].includes(node.kind)) continue;
   const state={ow_pos,ow_on:true,current_district:"overworld"};
-  const hills={sj:"wild_ravine",gg:"wild_ravine",rf:"wild_ridge",sh:"wild_ridge",hm:"hill_breeze_grass"};
+  const hills={sj:"wild_ravine",gg:"wild_ravine",rf:"wild_ridge",sh:"wild_ridge",hm:"hill_breeze_grass",wn:"hill_breeze_grass"};
   const layer={road:node.also==="hills"?"hill_breeze_grass":"wild_verge",woodroad:"wood_edge",forest:"wood_holt",plains:"wild_meadow",hills:hills[ow_pos]}[node.kind];
   const day=enter(world,11,state);
   assert(day[layer] && day[walk] && !day.horseback_travel,node.name);

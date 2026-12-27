@@ -1,0 +1,51 @@
+{
+  "scene": "dunmow/dunmow_hall",
+  "label": "dm_hall_enter",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "wx_zone": "vale",
+    "dm_court_seen": false,
+    "met_fenner": false
+  },
+  "steps": [
+    { "pick": "Magistrates' Court" },
+    { "pick": "watch a hearing" },
+    { "pick": "watch a hearing" },
+    { "pick": "watch a hearing" },
+    { "pick": "watch a hearing" },
+    { "pick": "Read the court rules board" },
+    { "pick": "Return to the main chamber" }
+  ],
+  "watch": [
+    "dm_court_seen",
+    "dm_court_hearings",
+    "met_fenner",
+    "scenery_subplace"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "dm_court_seen": true,
+      "dm_court_hearings": 4,
+      "met_fenner": true,
+      "scenery_subplace": ""
+    },
+    "text": [
+      "Chief Magistrate Cordelia Fenner",
+      "two armed Gault warders",
+      "one living witness and one dead cousin",
+      "Half damage to the carrier",
+      "rewritten with charmed ink",
+      "property claims pass the bar in brisk succession",
+      "DUNMOW MAGISTRATES' COURT"
+    ]
+  }
+}

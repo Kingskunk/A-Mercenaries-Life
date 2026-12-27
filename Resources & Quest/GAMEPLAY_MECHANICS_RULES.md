@@ -471,7 +471,7 @@ A button is measured as the player sees it: tags removed, each `@{...}` counted 
 * **Port Valen District Travel (`current_district`, `get_district_distance`, `port_valen_travel_to`):** `current_district` tracks location across hubs; `get_district_distance` stores each district's distance from the compound (Harbor 15m, Civic Heights 35m, Patrician Quarter 40m, Dredge-End 60m), and `port_valen_travel_to` charges the sum of both ends.
 * **Derived Calendar, Weather & Memory (`day_of_week`, `weather`, `ground_state`):**
   * `day_of_week` (`(campaign_day - 1) modulo 7`: Ironday through Hallowday) is derived on every call (never write weekday names in prose).
-  * `weather` rolls once per calendar day inside `advance_time`'s `days_to_pass > 0` block via `roll_weather` and `fix_weather_season` (~55% persistence, stepping extremes down and converting out-of-season types).
+  * `weather` rolls once per calendar day inside `advance_time`'s `days_to_pass > 0` block via `roll_weather` and `fix_weather_season` (~55% persistence, stepping extremes down and converting out-of-season types; the `highland` profile, Stenmark's, also allows snow in months 9 and 1).
   * `weather_tomorrow` rolls a day ahead (~80% accurate; `forecast_missed` flags misses), exposing `tomorrow_severity` (0–3) and `forecast_str`.
   * `rain_streak` and `dry_streak` derive `ground_state` (`"dry"`, `"wet"`, `"sodden"` on 3+ wet days) for sky-layer ground-residue prose (`tools/lint_weather_names.js`).
   * End every outdoor sky chain with `*if ((ground_state = "sodden") and (not(weather_wet)))`, then `*elseif ((ground_state = "wet") and (not(weather_wet)))`. The dry state needs no residue. `tools/lint_weather_names.js` checks for missing memory blocks.

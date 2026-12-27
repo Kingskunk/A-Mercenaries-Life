@@ -18,8 +18,8 @@ RPKnowledge.pool("grey_marches", {
 
     {
       id: "grey_marches", title: "The Grey Marches", aliases: ["the Marches", "the frontier", "the borderland"], see: "grey_marches",
-      common: "The frontier country on Caldren's southern coast, split by the Grey River, which runs south to Port Valen. Four powers hold it: the Gaults at Dunmow (grain, hemp, horses), the Scales in Port Valen (money, barges, tolls), the Baron up in the Crags (iron) and the warlord in the bog (peat). None of them can close a road without going short.",
-      learned: "The frontier country on the southern edge of Caldren, between the coast and the northern highlands: highland valleys north of the Grey River, downland and farms west of it, peat bog and reed flats east of it. Countess Avelina Gault holds the Western Vale from Dunmow; the Gilded Scales' Council of Factors governs the Valen Reach from the free city of Port Valen; Baron Aldous Karr holds Stenmark under the southern Crags; Warlord Skell holds the Great Sedge from Gryke. Iron, grain and fuel tie them together: each holds something the others need. Most titles rest on imperial patents nobody has renewed since the legions left."
+      common: "The frontier country on Caldren's southern coast, split by the Grey River, which runs south to Port Valen. Four powers hold it: the Gaults at Dunmow (grain, hemp, horses), the Scales in Port Valen (money, barges, tolls), the Baron up in Stenmark (iron) and the warlord in the bog (peat). None of them can close a road without going short.",
+      learned: "The frontier country on the southern edge of Caldren, between the coast and the northern highlands: highland valleys north of the Grey River, downland and farms west of it, peat bog and reed flats east of it. Countess Avelina Gault holds the Western Vale from Dunmow; the Gilded Scales' Council of Factors governs the Valen Reach from the free city of Port Valen; Baron Aldous Karr holds Stenmark, between the Ironcrags and the Coldspine; Warlord Skell holds the Great Sedge from Gryke. Iron, grain and fuel tie them together: each holds something the others need. Most titles rest on imperial patents nobody has renewed since the legions left."
     },
     {
       id: "grey_river", title: "The Grey River", aliases: ["the Grey", "the river"], see: "grey_river",
@@ -39,7 +39,7 @@ RPKnowledge.pool("grey_marches", {
 
     {
       id: "church_true_sun", title: "The Church of the True Sun", aliases: ["the Church", "the True Sun", "the Sun-Father", "Sun-Father", "the High Prelate"], see: "church_true_sun",
-      common: "The church of the Marches. It honors many gods and saints and gives the high altar to the Sun-Father, god of oaths, rulers and high justice. Its cathedral stands above the Council Hall in Port Valen, and chapels and roadside shrines keep their own devotions. Out in the country, folk often pray first to his daughter, Saint Althea.",
+      common: "The church of the Marches. It honors many gods and saints and gives the high altar to the Sun-Father, god of oaths, rulers and high justice. Its cathedral stands above the Council Hall in Port Valen, and chapels and roadside shrines keep their own devotions. Out in the country, folk often pray first to his daughter, Saint Althea. Stenmark has none of his temples and keeps three older gods: Haldr, Varn and Yrsa.",
       learned: "The recognized church of Port Valen and the parishes round it. It honors many gods and saints and holds the Sun-Father highest in oaths, rulers and high justice. High Prelate Odran Marrow speaks for it before the Council, the merchant houses and visiting lords; deacons keep its records and rites, and sisters and friars do the work of its chapels. Within it, Veyra the Dawn-Warden guards the threshold of the dead, and the Order of Radiant Light keeps old wards in her name."
     },
     {
@@ -62,7 +62,7 @@ RPKnowledge.pool("grey_marches", {
     {
       id: "western_vale", title: "The Western Vale", aliases: ["the Vale", "the Gaults", "Gault country"], see: "western_vale",
       common: "The open farm country west of the Grey River: grain, hemp, vineyards, sheep and horses. The Gaults rule it from Dunmow, a walled city on a lake.",
-      learned: "Open grassland and river-fed farms west of the Grey, with market towns such as Fallowfield and Langston. House Gault rules it from Dunmow on Azure Lake. Coombe Gap leads east to the river; Iron Gap climbs north into Baron Karr's Crags."
+      learned: "Open grassland and river-fed farms west of the Grey, with market towns such as Fallowfield and Langston. House Gault rules it from Dunmow on Azure Lake. Coombe Gap leads east to the river; Iron Gap climbs east into Baron Karr's Stenmark."
     },
     {
       id: "valen_reach", title: "The Valen Reach", aliases: ["the Reach", "the Scales", "the free city"], see: "valen_reach",
@@ -70,9 +70,9 @@ RPKnowledge.pool("grey_marches", {
       learned: "The coastal and inland territory governed from Port Valen, a free city since the Old Charter of Meridian, spanning the tidal flats, eastern grainlands, the Grey and Ashrun valleys, the Longshade edge and the southern Coldspine foothills. It has no king or hereditary ruler: the Gilded Scales' Council of Factors governs through factors, customs houses, toll collectors and courts, and relies on local militias and chartered sellswords rather than a standing army. Formal documents style it the Free City of Port Valen and the Valen Reach."
     },
     {
-      id: "stenmark", title: "Stenmark", aliases: ["the Crags", "the Highland Crags", "Baron", "Karr", "the highlands"], see: "stenmark",
-      common: "The high valleys and passes up in the Crags, where the iron comes from. The Baron there is a hard man, and his tax riders take grain by force.",
-      learned: "Baron Aldous Karr's barony in the southern Crags, a range of steep granite ravines: high valleys, passes and forges, with Karr's Keep above the market town of Brandreth. His guards hold the roads south through Black Pike Gate and west through Iron Gap. His steel tax has emptied some of the highland shops."
+      id: "stenmark", title: "Stenmark", aliases: ["the Ironcrags", "the Crags", "Baron", "Karr", "the highlands"], see: "stenmark",
+      common: "The high country under the Ironcrags, where the iron comes from. The Baron there is a hard man, and his tax riders take grain by force.",
+      learned: "Baron Aldous Karr's barony, high open country between the Ironcrags in the north, where the mines and forges are, and the Coldspine in the south. Karr's Keep stands twelve miles north of the market town of Brandreth. His guards hold the roads south through Black Pike Gate and west through Iron Gap. His steel tax has emptied some of the highland shops."
     },
     {
       id: "great_sedge", title: "The Great Sedge", aliases: ["the Sedge", "the bog", "the fen", "the warlord", "Skell"], see: "great_sedge",
@@ -90,7 +90,7 @@ RPKnowledge.pool("grey_marches", {
     {
       id: "alderford", title: "Alderford", aliases: ["the weir"], see: "alderford", commonIn: ["grey_marches", "valen_reach", "stenmark"],
       common: "A river town at the old imperial weir where the highland road meets the head of the Grey. Sawmills, curing lofts and barges loading salt fish for the run downriver.",
-      learned: "A small salt-and-plank town built around an imperial limestone weir at the head of the Grey, where the highland road comes down from the Crags. Salt comes up the High Grey Road from Valen; the river catch is cured and packed into firkins for the barges. The Scales' barges and freight rates carry the power there, not the town."
+      learned: "A small salt-and-plank town built around an imperial limestone weir at the head of the Grey, where the highland road comes down from Stenmark. Salt comes up the High Grey Road from Valen; the river catch is cured and packed into firkins for the barges. The Scales' barges and freight rates carry the power there, not the town."
     },
     {
       id: "whitefold", title: "Whitefold", aliases: [], see: "whitefold", commonIn: ["valen_reach", "redvein"],
@@ -227,8 +227,8 @@ RPKnowledge.pool("grey_marches", {
     },
     {
       id: "carrowmark", title: "Carrowmark", aliases: ["Lord Ashdown", "House Ashdown"], see: "carrowmark", commonIn: ["western_vale", "harwick", "stenmark"],
-      common: "The Countess's great stone fortress at the mouth of Iron Gap, where the Vale's downs give way to the Crags. Its far gate is shut to everyone but the Gilded Scales' convoys, iron coming down the pass and grain going up.",
-      learned: "A marcher fortress held directly for Countess Gault by Lord Corin Ashdown, whose white tower on rust red flies beside Gault's golden horse. Gault household men and seasonal levies from the Vale's houses hold it. Only Scales convoys pass the far gate, bar iron down from Stenmark and sealed grain back up, under Crown and Scales inspection."
+      common: "The Countess's great stone fortress at the mouth of Iron Gap, where the Vale's downs give way to the Ironcrags. Its far gate is shut to everyone but the Gilded Scales' convoys, iron coming down the pass and grain going up.",
+      learned: "A marcher fortress held directly for Countess Gault by Lord Corin Ashdown, whose white tower on rust red flies beside Gault's golden horse. Gault household men and seasonal levies from the Vale's houses hold it. Only Scales convoys pass the far gate, bar iron down from Stenmark and sealed grain back up, under Crown and Scales inspection. House Gault's Iron Gap constables work out of the castle, police the road at the Vale end of the pass and put out warrants."
     },
     {
       id: "dennholt", title: "Dennholt", aliases: ["Lady Hollis", "House Hollis", "the Pick and Bridle", "the penal quarry"], see: "dennholt", commonIn: ["western_vale", "harwick"],
@@ -239,14 +239,80 @@ RPKnowledge.pool("grey_marches", {
     /* ------------------------------------------------------------------ STENMARK AND THE SEDGE */
 
     {
+      id: "vermilion_weald", title: "The Vermilion Weald", aliases: ["the Weald"], see: "vermilion_weald", commonIn: ["stenmark"],
+      common: "The big forest east of Stenmark, named for its red-brown bark. Monsters and fey come out of it, and the Baron has forts along the edge.",
+      learned: "A forest more than thirty miles long between Stenmark's eastern edge and the sea, named for the reddish-brown bark of its trees. Farther in, the ground turns to bog. Monsters, beasts and fey come out of it, and the Red Wardens hold three forts along its western edge to stop them."
+    },
+    {
       id: "brandreth", title: "Brandreth", aliases: ["Karr's Keep"], see: "karrs_keep", commonIn: ["grey_marches", "stenmark"],
-      common: "Stenmark's market town, under Karr's Keep, the Baron's granite fortress in the Crags.",
-      learned: "Stenmark's market town, under Karr's Keep. Karr's guards hold the roads south through Black Pike Gate and west through Iron Gap."
+      common: "Stenmark's market town, where the barony's iron ore is smelted into bars. Its furnaces never all go out, and half the houses are built of black slag because a fire took the old thatched ones in 411. Karr's Keep, the Baron's granite fortress, stands twelve miles north of it.",
+      learned: "A town of about 2,200, twelve miles south of Karr's Keep by road, with the biggest market in Stenmark. It began about 600 years ago as a furnace at a stream crossing. A fire from the furnaces burned a third of it in 411 and killed fifty-two people, and thatch has been against the law since. The Baron lends the furnaces to seven families, who live well, while the furnace workers rent single rooms. A Steward appointed by the Baron runs the town with about sixty guards, and every village's dues are brought there and counted in autumn."
+    },
+    {
+      id: "black_pike", title: "Black Pike", aliases: [], commonIn: ["valen_reach", "stenmark"],
+      common: "The town at Stenmark's southern gate, seven miles north of Stonewatch, squeezed between a black peak and a ravine. Nearly all the food going north passes through it. Travelers pay a toll going in, and the guards search everyone coming out for runaways. Sixty-one people starved there in the winter of 413 with a full storehouse beside the gate.",
+      learned: "A town of about 1,300, mostly human and halfling, that began as a toll on the south road about 500 years ago. The Empire built its wall and gate, and an unpaid garrison handed them to House Karr in 398 for a cartload of bread. In the winter of 413 snow closed the road from Stonewatch for nine weeks. The Steward wouldn't open the forts' storehouse without the Baron's word, and sixty-one people died before it came. Every household still leaves a loaf on the storehouse steps on the first night of heavy snow. The Steward runs the town and the gate with a sergeant and forty guards. Steel is smuggled south past them, and sometimes runaways, because some of the guards take bribes."
     },
     {
       id: "ashbrook", title: "Ashbrook", aliases: [], see: "ashbrook", commonIn: ["stenmark"],
       common: "A poor tenant-farming village in the high valleys. The Baron's riders burned it when his tax collectors came for the grain, salting cellars and all.",
       learned: "A tenant village in the high valley foothills, burned by Karr's riders while his collectors seized the grain tax by force. It is the example people give of the Baron's tax."
+    },
+    {
+      id: "haverdale", title: "Haverdale", aliases: [], commonIn: ["stenmark"],
+      common: "Stenmark's farm village, six miles from Brandreth: whitewashed houses on four straight lanes, and spears hung over the doors. The Baron's family gave the farms to people who fought for them in the Rising. A wet summer in 426 rotted the oats, and half the village has owed the Baron since.",
+      learned: "A village of about 450, human and halfling, on the best farmland in Stenmark. The Empire settled retired soldiers there about 250 years ago, partly to watch House Karr. After the Grey Rising the Karrs drove them out and gave the farms to their own veterans. The dues didn't change after the wet summer of 426, so about half the village is in debt to the Baron, some of those veterans included."
+    },
+    {
+      id: "stainbeck", title: "Stainbeck", aliases: [], commonIn: ["stenmark"],
+      common: "An iron-mining village seven miles from the Baron's fort at Drossgate, on a stream that runs rust-brown. It grew up around a long house where travelers snowed in at Iron Gap could shelter. Gault's patrols have raided it twice, and people there don't trust anyone who comes in from the west.",
+      learned: "A mining village of about 600, mostly human with some dwarves, digging iron ore near Iron Gap. It began about 300 years ago as a shelter for stranded travelers. Gault's patrols have raided it twice since the Grey Rising, and nine people died in the second raid. The Baron keeps ten guards there, who sleep in the old travelers' house, and the village resents it."
+    },
+    {
+      id: "argill", title: "Argill", aliases: [], commonIn: ["stenmark"],
+      common: "A silver and coal village seven miles from Karr's Keep, begun as a camp for the Empire's convicts. The coal under the east end caught fire around 388 and still burns, and snow never settles on that street. The guards search everyone who leaves the mine.",
+      learned: "A mining village of about 550 that digs silver and coal for the Baron. The Empire sent convicts there from every province about 400 years ago, and their descendants are the most mixed people in Stenmark. A coal seam under the east end caught fire around 388 and still burns, so a row of houses stands empty. Anyone caught with stolen silver is sentenced to the Red Wardens."
+    },
+    {
+      id: "kolgarth", title: "Kolgarth", aliases: [], commonIn: ["stenmark"],
+      common: "A dwarven steel village seven miles from Karr's Keep, with stone houses built into the slope and turf on the roofs. The steel tax has closed about a third of its forges, and those families went south. The dwarves are polite to strangers and tell them nothing.",
+      learned: "A village of about 500, three in four of them dwarves, and the main source of Stenmark's steel. A dwarven clan wintered its goats there about 900 years ago. Eleven of its thirty forges have closed since 418 because of the steel tax. The Baron's Overseer collects the tax, but the dwarves settle their quarrels among themselves."
+    },
+    {
+      id: "kettleby", title: "Kettleby", aliases: [], commonIn: ["stenmark"],
+      common: "A noisy ironware village between Brandreth and the fort at Harrock, known for pots, nails and hinges. The Baron's soldiers moved five border hamlets there after the Rising, and the five have argued ever since. A bad well killed forty people in the winter of 420, and every well has been kept locked from then on.",
+      learned: "A village of about 500, settled in 399 when Karr's soldiers cleared five hamlets off the eastern border to build the forts. Each hamlet still keeps its own green and picks someone to speak for it. It makes pots, nails and hinges, and it is the best off of Stenmark's villages. Forty people, mostly children, died of fever from a bad well in the winter of 420."
+    },
+    {
+      id: "hawkrigg", title: "Hawkrigg", aliases: [], commonIn: ["stenmark"],
+      common: "A windy ridge village of low stone houses under a broken beacon tower, seven miles from Black Pike, with the barony's main stone quarry below it. Its last Overseer hid how many grown people lived there, so that fewer were sent to the forts, and was painted red for it in 426. People there are kind to travelers and go quiet around the Baron's men.",
+      learned: "A village of about 350 that quarries limestone for Stenmark's buildings, forts and furnaces. It descends from six families the Empire paid to keep a beacon on the ridge about 200 years ago. Its last Overseer under-reported the village for the muster for six years and was sentenced to the Red Wardens in 426, and the village had to make up the shortfall at once. The new Overseer came from Brandreth and is not liked."
+    },
+    {
+      id: "thursby", title: "Thursby", aliases: [], commonIn: ["stenmark"],
+      common: "A walled timber village near the Vermilion Weald, seven miles from the fort at Fenward. People have sworn oaths at its tall stone, sacred to Haldr One-Hand, since before the Empire. Something came out of the Weald one winter night in 424 and took twenty houses. The gate shuts at dusk, but nobody is left outside it.",
+      learned: "A log village of about 400, human and half-orc, close to the western edge of the Weald. It grew up around an oath stone of Haldr One-Hand that is older than the Empire. The Empire built a temple of the Sun-Father over the stone, and the village pulled it down after the Grey Rising. Twenty houses were lost to an attack out of the Weald in the winter of 424. Everyone over fourteen takes a turn on the wall."
+    },
+    {
+      id: "wetherfell", title: "Wetherfell", aliases: [], commonIn: ["stenmark"],
+      common: "A sheep village under the Coldspine, six miles from Black Pike, its huts scattered over a mile of hillside. A spring blizzard in 419 killed eleven shepherds and most of the flock. People there are shy, but they never refuse anyone a bowl and a place by the fire.",
+      learned: "A village of about 300, human and halfling, that began about 150 years ago as summer huts for Black Pike's shepherds. It sells wool and a little cheese and butter. A blizzard in the spring of 419 killed eleven shepherds and two sheep in three, and the village is still paying for the new flock. It is poor and quiet, and the Baron keeps no guards there."
+    },
+    {
+      id: "keldrow", title: "Keldrow", aliases: [], commonIn: ["stenmark"],
+      common: "A nearly empty village under the Coldspine with a spring that never freezes. The sick used to walk for days to reach its winter-wife. A quarter of its families ran from their debts in one night in 424, and more have gone since. About eighty people are left, most of them old.",
+      learned: "A village that had about 300 people and has about 80, with twenty of its sixty houses lived in. It grew up around a healing spring about 200 years ago. A quarter of its families fled their debts over the Coldspine one night in 424, and the dues they left behind drove out more. It has had no Overseer since 426, so a tax collector rides over from Haverdale.",
+      secret: "The villagers let runaways sleep in the empty houses, and nobody reports them."
+    },
+    {
+      id: "drossgate", title: "Drossgate", aliases: [], commonIn: ["stenmark"],
+      common: "The Baron's fort at the Stenmark end of Iron Gap, built on a black bank of furnace waste. It's there to stop House Gault's raids, and only Gilded Scales wagons are let through. A length of the wall slid down in the thaw of 421 and took eight soldiers with it.",
+      learned: "Karr's western fort, built in 399, the year after his house won its independence and needed a wall against House Gault. Furnace waste was tipped across the valley to make a bank, and the stone wall was added on top later. The bank still shifts, and a slide in the spring of 421 killed eight soldiers. A captain holds it with about 120 of the Baron's own soldiers, not Red Wardens. The Gilded Scales have a treaty with the Baron for sole use of the pass. Their wagons go through untaxed and nobody else's are allowed, so the fort takes no toll at all."
+    },
+    {
+      id: "coldhearth", title: "Coldhearth", aliases: [], commonIn: ["stenmark"],
+      common: "An abandoned iron-mining village at the end of a rough track off Orecart Cross. When the ore ran out the last families put out the fire and swept the hearth in every house, as people in Stenmark do when they leave a home for good. Nobody lives there now.",
+      learned: "An iron-mining village, about 200 years old when it was abandoned in 387. The ore had been running thin for years. The last four families left together, after sweeping the hearth in every house. About forty roofless stone houses stand around a flooded mine mouth. It had another name once, and a few older people in Stainbeck still know it."
     },
     {
       id: "gryke", title: "Gryke", aliases: ["the sinking fort"], see: "great_sedge", commonIn: ["grey_marches", "great_sedge"],

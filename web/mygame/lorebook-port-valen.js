@@ -2257,12 +2257,14 @@
       sub: "The city's ruling council",
       tags: ["Civic Heights", "Gilded Scales", "Law"], aliases: ["council of factors", "free city", "Free City", "council hall", "plutocracy", "tax hall"],
       link: ["Council of Factors", "Council Hall", "Free City of Port Valen"],
-      unlock: "civic_heights_seen",
       body: function (s) {
         var out = [
-          "Port Valen calls itself a free city, and its ruling council sits in the Council Hall on Civic Heights, under a bronze balance-scale and the carved words <i>The Free City of Port Valen</i>. Each door on the plaza bears the city's three-masted seal.",
-          "Two lines run at the tax windows in the east wing. The long one winds out the door and down the steps. The other is a side window with no line at all, where clerks in river-serpent colors hand in leather cases and take out stamped receipts."
+          "Port Valen calls itself a free city, and its ruling council sits in the Council Hall on Civic Heights."
         ];
+        if (truthy(s.civic_heights_seen)) {
+          out.push("The hall stands under a bronze balance-scale and the carved words <i>The Free City of Port Valen</i>. Each door on the plaza bears the city's three-masted seal.");
+          out.push("Two lines run at the tax windows in the east wing. The long one winds out the door and down the steps. The other is a side window with no line at all, where clerks in river-serpent colors hand in leather cases and take out stamped receipts.");
+        }
         if (truthy(s.ch_hall_seen)) {
           out.push("The Council Hall is the one grand civic building on the plaza. Inside its bronze-banded doors a limestone concourse runs the width of the building, with the Hiring Hall through the arch at the east end, an iron-gated arch at the west end, and a stair to an upper floor behind a red cord. It is open from Seventh Bell until the evening horn, and shut on Hallowday.");
         }

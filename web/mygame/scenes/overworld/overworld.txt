@@ -745,6 +745,13 @@ ${ow_here_text}
         *set ow_direct_entry "oc_market"
         *goto ow_direct_entry
   *comment Both roads into Dunmow enter Loomgate by the Vale Gate.
+  *comment A prisoner in tow at Dunmow: the one way in is up to Dunmow Hall's watch room (forts/bounty_hold.txt bhd_door).
+  *if ((bty_tow_hold) and (ow_entry_pos = "dm"))
+    # Take your prisoner up to Dunmow Hall. [~15m]
+      *set ow_on false
+      *set climate_shift 0
+      *set bty_origin "dm"
+      *goto_scene forts/bounty_hold bhd_door
   *if ((ow_entry_pos = "dm") and (not(bty_tow_hold)))
     # Enter Dunmow.
       *set ow_on false
@@ -766,6 +773,12 @@ ${ow_here_text}
       # Kilnshore [15m]
         *set ow_direct_entry "dm_kilnshore"
         *goto ow_direct_entry
+  *comment Black Pike (bp): Stenmark's southern gate town. Stenmark is two steps colder, so climate_shift stays at -2 inside.
+  *if (ow_entry_pos = "bp")
+    # Enter Black Pike.
+      *set ow_on false
+      *set climate_shift (0 - 2)
+      *goto_scene stenmark/black_pike/black_pike bp_arrive
   *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
   *if (ow_entry_pos = "rm")
     # Go into Reedmere.

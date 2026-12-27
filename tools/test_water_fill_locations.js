@@ -121,6 +121,9 @@ const expectedScenes = [
   // Dunmow
   { file: 'web/mygame/scenes/dunmow/loomgate.txt', label: 'Loom Square town well' },
   { file: 'web/mygame/scenes/dunmow/loom_square_market.txt', label: 'Loom Square Market (the town well)' },
+  { file: 'web/mygame/scenes/dunmow/three_chestnuts.txt', label: 'The Three Chestnuts common hall, room, and stable yard' },
+  // Black Pike
+  { file: 'web/mygame/scenes/stenmark/black_pike/black_pike.txt', label: 'Black Pike storehouse trough' },
   // Oatcroft
   { file: 'web/mygame/scenes/dunmow/oatcroft/oatcroft.txt', label: 'Oatcroft green well' },
   { file: 'web/mygame/scenes/dunmow/oatcroft/lakefront.txt', label: 'Oatcroft lakefront shore' },
