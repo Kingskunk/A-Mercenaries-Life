@@ -168,6 +168,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Reedmere", steps: [S("rm_menu", "ow_here", "dunmow/reedmere/reedmere.txt")], done: "You take the road out of Reedmere." }
     }
   },
+  // Black Pike: the notice board hangs outside the Muster Hall, the inn is the Bread Cart Inn, and both roads out of town leave from the main street.
+  black_pike: {
+    name: "Black Pike", start: "black_pike", startScene: "stenmark/black_pike/black_pike", hubFile: "stenmark/black_pike/black_pike.txt", hubLabels: ["black_pike", "bp_menu", "bp_return", "bp_in_return", "bp_market_return", "bp_market_shut", "bp_mh_return", "bp_mh_shut", "bp_steps_up"],
+    files: ["stenmark/black_pike/bread_cart.txt", "stenmark/black_pike/muster_hall.txt", "stenmark/black_pike/black_pike_market.txt", "stenmark/black_pike/general_store.txt", "stenmark/black_pike/healers_house.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "bp_hall_seen", steps: [S("bp_menu", "bp_mh", "stenmark/black_pike/black_pike.txt"), S("bp_mh_menu", "bp_mh_board", "stenmark/black_pike/muster_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The Bread Cart Inn", seen: "met_marit", steps: [S("bp_menu", "bp_in", "stenmark/black_pike/black_pike.txt")], done: "You are at the Bread Cart Inn." },
+      leave: { name: "Leave Black Pike", steps: [S("bp_menu", "ow_here", "stenmark/black_pike/black_pike.txt")], done: "You take the road out of Black Pike." }
+    }
+  },
   // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.
   harwick: {
     name: "Harwick", start: "harwick", startScene: "harwick/harwick/harwick", hubFile: "harwick/harwick/harwick.txt", hubLabels: ["harwick", "hk_menu", "hk_return"],

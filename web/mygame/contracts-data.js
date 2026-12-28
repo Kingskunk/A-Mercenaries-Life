@@ -47,6 +47,7 @@
     cb: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Caldby: its notice rack is in the Gathering Hall (harwick/caldby/caldby_gathering_hall.txt cb_gh_board)
     oc: { place: "the Village Head's Hall", setting: "village", region: "marches" },   // Oatcroft (2026-12-24): its notice board is in the Village Head's Hall (dunmow/oatcroft/oatcroft_hall.txt oc_hl_board)
     rm: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Reedmere (2026-12-25): its notice board is in the Gathering Hall, the village head's hall (dunmow/reedmere/flax_hall.txt rm_fh_board)
+    bp: { place: "Black Pike Muster Hall", setting: "town", region: "marches" },   // Black Pike (2026-12-27): its notice board is inside the Muster Hall, by the door (stenmark/black_pike/muster_hall.txt bp_mh_board)
     hk: { place: "Harwick Hall", setting: "town", region: "marches" },   // Harwick (2026-12-18): its Contract Board is in Harwick Hall (harwick/harwick/harwick_hall.txt hk_hall_board); town count [1, 3]
     ht: { place: "Hartwell Hall", setting: "town", region: "marches" },   // Hartwell: its Contract Board is in Hartwell Hall (hartwell/hartwell/hartwell_hall.txt ht_hall_board); town count [1, 3]
     dm: { place: "Dunmow Hall", setting: "town", region: "marches" }   // Dunmow: its Contract Board is in Dunmow Hall (dunmow/dunmow_hall.txt dm_hall_board); city capital count
@@ -326,6 +327,8 @@
   // person in a neighboring settlement within the same territory, with the countersigned return slip brought back.
   // 5 writ kinds x 4 venues x 6 hidden complications x 12 trades.
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  // Boards that post no writs. In Stenmark a debt notice can put a whole family to forced work, so it needs its own writing first (BLACK_PIKE_PLAN.md section 12).
+  var NO_WRITS = { bp: true };
   var WRIT_KINDS = [
     { id: "debt", title: "Debt Demand", phrase: "a sealed debt demand" },
     { id: "witness", title: "Witness Summons", phrase: "a sealed witness summons" },
@@ -345,7 +348,7 @@
   ];
   function writPosting(origin, day, stats) {
     var orgNode = NODES[origin];
-    if (!orgNode || (orgNode.kind !== "town" && orgNode.kind !== "city")) return null;
+    if (NO_WRITS[origin] || !orgNode || (orgNode.kind !== "town" && orgNode.kind !== "city")) return null;
     var s = stats || root.stats || {};
     var orgHash = 0;
     for (var i = 0; i < origin.length; i++) orgHash = ((orgHash * 31) + origin.charCodeAt(i)) >>> 0;

@@ -656,6 +656,8 @@
       danger: 0,
       climate: -1,
       walk: "The road comes down between hedged fields to a high stone wall, a grey lake glinting beyond the rooftops crowded behind it.",
+      depart: "The watchmen at the Vale Gate wave the column past the barrier, and the freight wagons creak out onto the Vale road with their tarped linen bolts and straw-packed pottery crates swaying behind the oxen.",
+      arrive: "The road comes down between hedged fields to Dunmow's high pale stone wall, Azure Lake glinting beyond the steep roofs. The gate guards wave the teams aside, and the wagons turn into the fenced lot outside the Vale Gate.",
       info: "House Gault's walled seat on the eastern shore of Azure Lake. The road through the Vale Gate leads into Loomgate.",
       here: "The city's wall stands across the fields, pale stone under a crowd of steep roofs, the lake's grey water catching the light beyond them.",
       hereNight: "Lamps burn along the wall and its gate, and the roofs behind it are a dark mass against the stars.",
@@ -680,6 +682,8 @@
       danger: 0,
       climate: -1,
       walk: "The road climbs gently between fields toward a broad cart gate in a limestone wall, with the earthy smell of crushed olives coming from the arches just inside.",
+      depart: "The gate hands swing the bar clear, and the oil-and-hide wagons roll out of Hartwell's fenced lot onto the Vale road, casks creaking tight under oiled canvas.",
+      arrive: "The road climbs gently between fields to Hartwell's limestone curtain wall and broad cart gate. The wagons pull off into the trodden grit of the fenced lot outside the arch, where the earthy smell of crushed olives drifts out from the press-houses.",
       info: "A busy market town among well-kept fields, its approach thick with carts and wagons, with an olive press running near the gate.",
       here: "Tiled roofs and storehouse gables climb the gentle rise behind Hartwell's limestone wall. The square tower of Hartwell Keep stands above them, with low arched press-houses by the cart gate below.",
       hereNight: "Lamps burn thick along the streets, busier at this hour than a town its size might suggest.",
@@ -738,6 +742,7 @@
       water: "the lake",
       fish: "lake",
       walk: "The road turns to gravel and earth between leaning fence posts and the reedy shallows of Azure Lake, with two windmills on the knoll ahead.",
+      camp: "The column pulls onto the firm grass below Millstow's two windmills, within easy bucket-carry of Azure Lake's reedy shallows, and forms its half ring with the wind off the water.",
       info: "A lakeside milling village on the southeastern shore of Azure Lake, its cottages strung along the water beneath two wind-driven grain mills on the rise.",
       here: "Low cottages line the southeastern shore of Azure Lake, their thatch and shingles below two stone-and-timber windmills on a grassy knoll.",
       hereNight: "Warm lamps glow in Millstow's lakeside cottages beneath the dark silhouettes of the two windmills, while moonlight lies pale across Azure Lake.",
@@ -749,6 +754,7 @@
       danger: 1,
       climate: -1,
       walk: "The road crosses open grassland here, cut by a scatter of sheepfolds, with ways splitting toward Millstow, Reedmere, Dunmow's walls and on along Verdant Way.",
+      camp: "The column pulls off the gravel beside a stone sheepfold at Fold Crossing, forming its half ring on open turf with the wind sweeping across the junctions.",
       water: "the lake", // close enough to Dunmow's shore to reach it (the user's geography, 2026-11-14)
       fish: "lake",
       info: "A crossing on open grassland, named for the sheepfolds scattered along it, where the road splits toward Millstow, Reedmere, Dunmow and Verdant Way.",
@@ -953,7 +959,7 @@
       hereStorm: "The gate is shut against the weather, and the timber wall creaks in the wind. The log houses behind it are only dark shapes."
     },
     dr: {
-      name: "The Drovers' Road", kind: "road", x: -1.65, y: -6.26,
+      name: "Drovers' Way", kind: "road", x: -1.65, y: -6.26,
       territory: "karr",
       hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-27)
       climate: -2,
@@ -1022,7 +1028,7 @@
     },
     hv: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
-      name: "The Harvest Road", kind: "road", x: -2.58, y: -7.82,
+      name: "Old Harvest Road", kind: "road", x: -2.58, y: -7.82,
       territory: "karr",
       climate: -2,
       danger: 1,
@@ -1166,7 +1172,7 @@
     },
     fr: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
-      name: "The Furnace Road", kind: "road", x: 0.55, y: -8.85,
+      name: "Furnace Road", kind: "road", x: 0.55, y: -8.85,
       territory: "karr",
       climate: -2,
       danger: 2,
@@ -1203,7 +1209,7 @@
     },
     kr: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
-      name: "The Keep Road", kind: "road", x: -0.9, y: -9.04,
+      name: "Keep Road", kind: "road", x: -0.9, y: -9.04,
       territory: "karr",
       climate: -2,
       danger: 0,

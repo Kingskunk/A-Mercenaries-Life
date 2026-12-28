@@ -26,6 +26,18 @@ RPKnowledge.pool("stenmark", {
     {
       id: "marit_holmgren", title: "Marit Holmgren", aliases: ["The Bread Cart Inn", "Bread Cart Inn", "Marit Holmgren"], see: "marit_holmgren",
       common: "Marit Holmgren runs the Bread Cart Inn on the main street of Black Pike, just past the storehouse. She's a tall woman in her twenties with cropped fair hair and a chipped front tooth. She used to drive a grain cart, and she asks everybody for news of the road. Her blind uncle sits by the fire and knows people by their footsteps. She plays the fiddle on busy nights, and she isn't good at it."
+    },
+    {
+      id: "arvid_lindgren", title: "Arvid Lindgren", aliases: ["Black Pike Muster Hall", "Arvid Lindgren", "Steward Lindgren", "Steward of Black Pike"], see: "arvid_lindgren",
+      common: "Arvid Lindgren is the Steward of Black Pike, which means he runs the town for Baron Karr. He's a lean, stooped man in his early fifties with a short grey beard and two fingers missing from his left hand. He lost them to frostbite in the winter of 413, riding to Karr's Keep to ask for the storehouse to be opened. His office is at the back of Black Pike Muster Hall, the town hall, where people pay their dues, get cart passes stamped and settle arguments over houses and fields. A board on his office wall lists everyone from the town who is away at the Baron's forts this year, and he paints the names himself. He also grows a pear tree in a tub."
+    },
+    {
+      id: "nettie_pennycook", title: "Nettie Pennycook", aliases: ["Pennycook's General Store", "Nettie Pennycook", "Pennycook's"], see: "nettie_pennycook",
+      common: "Nettie Pennycook owns Pennycook's General Store, on the top landing of Tanner's Steps in Black Pike. She's a round, cheerful halfling woman past seventy with white curls, thick spectacles and a different knitted shawl every day, all of them made by her late husband. She sells ordinary travel goods and warm clothes, and tells people what they ought to be wearing. She has fourteen grandchildren and calls people by the wrong name on purpose. She and her neighbor have been fighting over a bench for years. She shuts one day a week for a family dinner."
+    },
+    {
+      id: "gudrun", title: "Gudrun", aliases: ["Gudrun", "the Healer's House"], see: "gudrun",
+      common: "Gudrun is a winter-wife in Black Pike. She's a very large, very gentle woman in her sixties with a broken nose and a long white braid, and she sees people in her own kitchen, on the bottom landing of Tanner's Steps, behind the door with the white bear. She treats wounds for five copper and sells a few remedies, such as healing potions, bandages and a tea that keeps the cold off. She fought in a ring at the tannery yards when she was young. She delivers most of the town's babies, so some days she isn't home, and she never promises anybody that they'll get better."
     }
   ]
 });

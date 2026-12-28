@@ -1,0 +1,66 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "loomgate",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "wx_zone": "vale",
+    "vane_independent_operative": true,
+    "dm_loomgate_seen": true,
+    "dm_row_seen": true,
+    "dm_castle_hill_seen": true,
+    "dm_larkridge_seen": true,
+    "dm_kilnshore_seen": true
+  },
+  "steps": [
+    { "pick": "[pvgo:dm_menu:dm_row]" },
+    { "pick": "[pvgo:dm_row_menu:dm_store]" },
+    { "set": { "dm_travel_dest": "castle_hill" }, "pick": "Walk to the district picked on the sidebar. [dunmow]" },
+    { "pick": "[pvgo:dm_ch_menu:dm_books]" },
+    { "set": { "dm_travel_dest": "castle_hill" }, "pick": "Walk to the district picked on the sidebar. [dunmow]" },
+    { "set": { "dm_travel_dest": "kilnshore" }, "pick": "Walk to the district picked on the sidebar. [dunmow]" },
+    { "pick": "[pvgo:dm_ks_menu:dm_pawn]" },
+    { "set": { "dm_travel_dest": "larkridge" }, "pick": "Walk to the district picked on the sidebar. [dunmow]" },
+    { "pick": "[pvgo:dm_lr_menu:dm_plum_boar]" }
+  ],
+  "watch": [
+    "current_district",
+    "shop_open",
+    "scenery_subplace",
+    "clock_time",
+    "met_hilda",
+    "met_barnaby",
+    "met_niles",
+    "met_linnea"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "current_district": "larkridge",
+      "shop_open": "",
+      "scenery_subplace": "",
+      "clock_time": "09:55",
+      "met_hilda": true,
+      "met_barnaby": true,
+      "met_niles": true,
+      "met_linnea": true
+    },
+    "text": [
+      "ROPE & CROCK PROVISIONS",
+      "DUNMOW · CASTLE HILL",
+      "TELFORD BOOKS & PAPER",
+      "DUNMOW · KILNSHORE",
+      "BENT PENNY PAWN",
+      "DUNMOW · LARKRIDGE",
+      "THE PLUM & BOAR"
+    ]
+  }
+}

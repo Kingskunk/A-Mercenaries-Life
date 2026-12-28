@@ -1,0 +1,419 @@
+*comment ====================================================================================
+*comment THE HEALER'S HOUSE (Black Pike, bottom landing of Tanner's Steps): Gudrun, a winter-wife in her middle sixties. Plan: Resources & Quest/BLACK_PIKE_PLAN.md, section 5. Draft: Resources & Quest/drafts/black_pike.md.
+*comment Treatment: 5 copper, 4 HP, once a day, and it eases the aches of age for three days. It shares last_mundane_treatment_day with the Dredge-End hedge-doctor and with healing potions out of a fight.
+*comment Counter shop "bphealer" on the trade panel. Stock: bphealer_buy in tools/gear_catalog.json. She only sells, so there is no buyback list. She is the only one who sells Winterward Tea.
+*comment Open Morning to Dusk in any weather, because she lives here. One day in nine she is out at a birth (hours helper: black_pike.txt bp_healer_hours). Never close it because it is Hallowday.
+*comment Backdrop: stenmark_healers_house (Wallpaper/Stenmark_Healers_House_Day.png and _Night.png). Keep the prose matching the picture.
+*comment ====================================================================================
+
+*label bp_hh
+*set minutes_to_pass 5
+*set time_advance_call_id "bp_hh_walk_1"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*gosub_scene stenmark/black_pike/black_pike bp_healer_hours
+*if (not(bp_ok_healer))
+  *goto bp_hh_closed
+
+*label bp_hh_front
+*set scenery_subplace ""
+*gosub bp_hh_header
+*gosub_scene stenmark/black_pike/black_pike bp_healer_hours
+*if (not(bp_ok_healer))
+  *goto bp_hh_closing
+*temp hh_vignette (((campaign_day * 24) + clock_hour) modulo 2) + 1
+*gosub hh_place
+*gosub hh_sky
+*if (met_gudrun)
+  *gosub hh_people
+*else
+  A very large woman is kneeling in front of the bench, with a man's arm in her hands. She's in her middle sixties, by the look of her. Her nose has been broken more than once, she has a white braid that goes all the way down her back, and her sleeves are rolled up. The man's face is grey, and he's staring hard at the ceiling.
+
+  "Come in, and shut the door," she says, without looking around. "Are you dying?"
+
+  "Not that I know of," you say.
+
+  "Then you can help me. Hold this, and pull it tight."
+
+  She passes you the end of a strip of linen, and you pull it tight. She winds the rest of it around the man's arm and two flat pieces of wood. She's so gentle about it that he only swears once.
+
+  "Is it going to be all right?" he asks her.
+
+  "I don't know," she says. "I've set it straight. Don't lift anything with it, and come back in four days so I can look at it again."
+
+  He thanks her, and he puts six eggs down on the table before he goes.
+
+  "You didn't hesitate, I know your type," she says to you, getting up off her knees. "Mercenary, adventurer. What's your name?"
+
+  "${name}. Do you put everybody to work when they come in here?"
+
+  "Only if they can stand up." She shakes your hand very carefully, like she's broken a few. "I'm Gudrun. If you're hurt, sit down on the bench. If you only want to buy something, it's all up on that shelf."
+
+  *set met_gudrun true
+*set bp_healer_seen true
+
+*label bp_hh_menu
+*gosub bp_hh_open_panel
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. No water to fill from in here; the trough is up on the street.
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Gudrun.
+    *goto bp_hh_settle
+  *if ((hp_current < hp_max) and (not(last_mundane_treatment_day = campaign_day)))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 5) # Have Gudrun treat your wounds. [5 Copper Bits | ~15 min]
+      *set shop_open ""
+      *goto bp_hh_treat
+  *if ((hp_current < hp_max) and (last_mundane_treatment_day = campaign_day))
+    # Have Gudrun treat your wounds. (Come back tomorrow.)
+      Gudrun looks at the linen you've already got on. She won't touch it again today, because taking it off now would only open everything up. She tells you to come back tomorrow.
+
+      *goto bp_hh_menu
+  *if (not((bp_hh_asked_nose and bp_hh_asked_promise) and bp_hh_asked_letter))
+    # Talk with Gudrun.
+      *set shop_open ""
+      Gudrun pushes a stool toward you with her foot, and she sits down across the table with a pile of linen to fold.
+
+      *if (not(bp_hh_asked_letter))
+        There's a letter lying on the table. She sees you looking at it, and she puts a jar down on top of it.
+
+      *goto bp_hh_topics
+  # Go back out to Tanner's Steps.
+    *set shop_open ""
+    *goto_scene stenmark/black_pike/black_pike bp_healer_return
+
+*label bp_hh_header
+[b]◈ THE HEALER'S HOUSE[/b]
+*line_break
+*return
+
+*comment ── CLOSED ── No time and no flags. The menu for Tanner's Steps follows on the same page.
+*comment The shut-door text is in black_pike.txt, so that waiting on that page draws it again.
+*label bp_hh_closed
+*set shop_open ""
+*goto_scene stenmark/black_pike/black_pike bp_healer_shut
+
+*comment Closing time has come while you were inside.
+*label bp_hh_closing
+*set shop_open ""
+It's late. Gudrun puts the last of the linen away, and sees you to the door.
+*page_break Go back to the stairs…
+*goto_scene stenmark/black_pike/black_pike bp_healer_return
+
+*comment ── LAYER 1: PLACE ── Fixed features only. The long description prints once.
+*label hh_place
+*if (bp_healer_seen)
+  The kettle is hanging over the fire, and there's clean linen folded on the end of the table.
+*else
+  The door opens straight into somebody's kitchen. It's a low stone room with a wide fireplace, a kettle hanging over the fire, and a long table scrubbed almost white. Bundles of dried herbs hang from the beams, so low that you have to push them out of the way.
+
+  There's a bench along the wall by the fire, and a shelf of jars and stoppered bottles behind the table. The room smells of vinegar and boiled linen, and a little of soup.
+
+*return
+
+*comment ── LAYER 2: SKY ── What shows or sounds from in here, then what comes in on people's boots.
+*label hh_sky
+*if ((weather = "Storm") or (weather = "Blizzard"))
+  The wind is rattling the shutters. There's a lamp burning in the window, so that people can find the door.
+*elseif (weather = "Rain")
+  Rain is running down the steps outside and past the door.
+*elseif (weather = "Sleet")
+  You can hear sleet hitting the shutters.
+*elseif (weather = "Snow")
+  Somebody's wet mittens are drying by the fire.
+*elseif (weather = "Fog")
+  There's nothing to see out of the window except fog.
+*elseif (time_period = "Dusk")
+  It gets dark early on the bottom landing, and the lantern in the window is already lit.
+*if ((ground_state = "sodden") and ((not(weather_wet)) and (not(weather_cold))))
+  An old sack has been put down inside the door for the mud.
+
+*return
+
+*comment ── LAYER 3: PEOPLE ── Who is on the bench, then what Gudrun is doing at this hour. Nobody else comes down the stairs in dangerous weather.
+*label hh_people
+*if (street_life = "empty")
+  Nobody is waiting on the bench.
+*elseif (current_season = "Autumn")
+  *if (hh_vignette = 1)
+    A boy is sitting on the bench with his foot in a bucket of cold water, and his mother is telling him what happens to boys who jump off walls.
+  *else
+    An old man on the bench is explaining his back to Gudrun. He looks like he's got a lot more to say about it.
+*elseif (current_season = "Winter")
+  *if (hh_vignette = 1)
+    A man on the bench has both of his bare feet in a basin of warm water. He says he can feel his toes again, and he wishes he couldn't.
+  *else
+    The bench is full of people with coughs, and there are two more of them standing by the wall.
+*elseif (hh_vignette = 1)
+  A woman who must be very close to having a baby is sitting on the bench. She's reading out a list of names, and asking Gudrun about every one of them.
+*else
+  Nobody is waiting on the bench.
+
+*if (time_period = "Morning")
+  Gudrun is rolling up strips of linen at the table, and she nods to you.
+*elseif (time_period = "Midday")
+  Gudrun is eating a bowl of soup standing up, with her back to the fire.
+*elseif (time_period = "Afternoon")
+  Gudrun is grinding something up in a stone bowl. She looks you over for blood before she says hello.
+*else
+  Gudrun is washing her hands and arms in a bucket, all the way up to the elbows.
+
+*return
+
+*comment ====================================================================================
+*comment TREATMENT: the first time is a scene, and every time after that is described, not quoted.
+*comment ====================================================================================
+
+*label bp_hh_treat
+*set minutes_to_pass 15
+*set time_advance_call_id "bp_hh_treat"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*if (bp_hh_treated)
+  You sit down on the bench. Gudrun washes the worst of it, spreads warm green paste over it, and wraps it up in clean linen. She tells you not to get it wet.
+*else
+  You sit down on the bench, and Gudrun pulls up a stool in front of you. "Where does it hurt?"
+
+  "It would be quicker to tell you where it doesn't," you say.
+
+  She takes hold of your chin and turns your head to the light, and then she looks over the rest of you. She washes the worst of it with something out of a brown bottle, and it burns so badly that your eyes water.
+
+  "You could have warned me!"
+
+  "Then you'd have pulled away from me." She spreads warm green paste over it and wraps it up in clean linen. "There. It's clean, and it's closed. After that it's up to you and Yrsa."
+
+  "So is it going to heal?"
+
+  "I don't know. I never tell people that it will. Don't get it wet, and get some sleep tonight."
+
+*set tavern_item_cost_copper 5
+*set tavern_item_hp_heal 4
+*set tavern_item_temp_hp 0
+*set tavern_item_type "drink"
+*set tavern_item_buff_name ""
+*set tavern_item_buff_desc ""
+*set tavern_item_buff_stat "none"
+*set tavern_item_buff_bonus 0
+*set tavern_item_buff_minutes 0
+*gosub_scene economy buy_tavern_item
+*set last_mundane_treatment_day campaign_day
+*set bp_hh_treated true
+*comment AGING (aging.txt): her treatment eases the ailments of age (all but failing eyes) for three days. A fixed-value set, safe to replay.
+*if ((((ail_joints) or (ail_back)) or ((ail_chest) or (ail_mending))) or (ail_hands))
+  *set ail_eased_day (campaign_day + 3)
+
+  Before she lets you up, she works some of the paste into your knees, your back and your hands. That part is only age, she tells you. She can't mend it, but it'll hurt less for the next three days.
+
+You pay her five copper.
+
+[b][🌿 Wounds Treated: HP ${hp_current} / ${hp_max}][/b]
+*page_break Get up off the bench…
+*goto bp_hh_front
+
+*comment ====================================================================================
+*comment TALK: three topics, once each. Every one of them costs five minutes.
+*comment ====================================================================================
+
+*label bp_hh_topics
+*choice
+  *if (not(bp_hh_asked_nose))
+    # "Somebody's broken your nose."
+      *set bp_hh_asked_nose true
+      *gosub hh_talk_time
+      "Somebody's broken your nose," you say. "I hope you hit him back."
+
+      "Four different people have broken it, and I hit all of them back." Gudrun rubs the bump on it with her thumb. "I used to fight for money. There was a ring down at the tannery yards, on the nights when the tanners got paid. Anybody who could knock me down won a silver."
+
+      "I'd have stayed out of the ring and bet on you."
+
+      "You'd have made money, until I was thirty or so. After that I was slower, and I was always getting hurt. Fingers, ribs, my nose again. An old winter-wife had this house then, and I was on that bench twice a month."
+
+      "She must have been sick of the sight of you," you say. "Did she ever tell you to stop?"
+
+      "Never. She made me watch what she was doing, so I could do it myself the next time. Then one night somebody carried in a boy who'd been run over by a cart. His arm was broken, and she was over eighty, and her hands were shaking too much to set it. So she told me to do it."
+
+      "Had you ever done one before?"
+
+      "Only my own." She holds out her left arm to show you, and there's a bend in it just above the wrist. "I'd had the same bone broken in the same place, so I knew which way to pull. He screamed at me the whole time. Then I tied it up, and he stopped crying, and he asked me if I'd really knocked down a blacksmith."
+
+      "Had you?"
+
+      "Twice," says Gudrun. "I never went back to the ring after that. I came here every morning, until she got tired of sending me home."
+
+      "It can't pay as well," you say.
+
+      "It doesn't. But I've still got all my teeth, and I get a lot of eggs."
+
+      *goto bp_hh_next
+  *if (not(bp_hh_asked_promise))
+    # "You told that man you didn't know if his arm would heal."
+      *set bp_hh_asked_promise true
+      *gosub hh_talk_time
+      "You told that man with the broken arm you didn't know if it would heal," you say. "He looked terrified. You could have just said yes."
+
+      "I could have. It would have made him feel better."
+
+      "So why didn't you?"
+
+      Gudrun puts down the linen she was folding. "Because I used to. Two decades ago a woman brought her little girl in to me with a fever. I'd seen a lot of children with worse, and they'd all got over it. So I told her that her daughter would be fine in the morning, and that she should go home and get some sleep. I said I'd sit up with her."
+
+      You can already tell where this is going. "She wasn't fine."
+
+      "She died before it got light. Her mother was asleep in bed, because I'd told her she didn't need to be here."
+
+      "You couldn't have known that," you say.
+
+      "No, I couldn't. So that's what I should have said to her." She picks up the linen again. "Winter-wives aren't supposed to promise people anything. It's Yrsa who decides which of us will still be here in the spring."
+
+      "I'd want you to tell me the truth," you say. "Even if I hated hearing it. Did you ever see the mother again?"
+
+      "I see her every day. She lives on the middle landing. She still came to me for both of her sons, after that."
+
+      "And the boys?"
+
+      "They're both bigger than she is now, and they eat like horses."
+
+      *goto bp_hh_next
+  *if (not(bp_hh_asked_letter))
+    # "If you're hiding that letter, it must be a good one."
+      *set bp_hh_asked_letter true
+      *gosub hh_talk_time
+      "If you're hiding that letter, it must be a good one," you say.
+
+      Gudrun's whole face goes red. "It's from a man in Wetherfell. His wife was sick for a long time, and I went up there and looked after her until she died. That was a few years back. He wrote to thank me, and I wrote back. Then he wrote to tell me about his sheep."
+
+      "His sheep?"
+
+      "He's written to me every month since then, and it's always about the sheep. Which ones are lame, and which ones have had lambs. He named one after me."
+
+      "Then it isn't about the sheep," you say. "I've never named a sheep after anybody I didn't like."
+
+      "I know it isn't. I'm old, I'm not stupid." She takes the jar off the letter and turns it around so that you can read it. The writing is big and very careful. It's half a page about a ewe with a bad foot. Then, right at the bottom, it says that he's mended the roof, and he's put a second chair by the fire.
+
+      "He's asking you to come and live with him."
+
+      "He is. I've read it nine times, and I don't know what to say to him. I can set a broken leg in the dark, and I can't answer a letter."
+
+      "Do you like him?"
+
+      "Very much. He's kind, and he doesn't talk when he's got nothing to say. But there are people here who need me, and he's got thirty sheep up there that need him." She pushes the letter a little closer to you. "What would you do?"
+
+      *choice
+        # "Tell him to bring the chair down here."
+          "Tell him to bring the chair down here," you say. "Somebody in Wetherfell must want thirty sheep."
+
+          "He'd never leave them."
+
+          "Have you asked him?"
+
+          Gudrun opens her mouth, and then she shuts it again. "No," she says. "I haven't."
+
+          She finds a pen, turns the letter over, and writes one line on the back of it. She has it folded up before the ink is dry, so that she can't change her mind.
+
+          *goto bp_hh_next
+        # "Go up there and sit in it."
+          "Go up there and sit in it," you say. "I didn't say move in. Sit in his chair, eat whatever he's cooked, and come home again the next day."
+
+          "And what would I talk to him about?"
+
+          "You already know everything there is to know about his sheep."
+
+          She laughs so loudly that the jars rattle on the shelf. "I could go for one night," she says. "There's another winter-wife up by the storehouse. She could look after my people for one night." She folds the letter up and puts it in her apron pocket, and she's still smiling when she goes back to the linen.
+
+          *goto bp_hh_next
+        # "I'm the wrong man to ask."
+          "I'm the wrong man to ask," you say. "But I wouldn't make him wait too long for an answer. He's mended a roof for you."
+
+          "That's what frightens me," says Gudrun. "If it was only the chair, I could say no."
+
+          She reads it through once more, and then she puts the jar back on top of it.
+
+          *goto bp_hh_next
+  # Let her get on with her work.
+    You let her get on with her work, and she takes the pile of linen over to the fire.
+
+    *goto bp_hh_menu
+
+*label bp_hh_next
+*gosub_scene stenmark/black_pike/black_pike bp_healer_hours
+*if (not(bp_ok_healer))
+  *goto bp_hh_closing
+*if ((bp_hh_asked_nose and bp_hh_asked_promise) and bp_hh_asked_letter)
+  Somebody bangs on the door, and a man comes in carrying a little girl with a bloody knee. Gudrun gets up and goes to look at it.
+  *page_break Leave them to it…
+  *goto bp_hh_front
+*goto bp_hh_topics
+
+*label hh_talk_time
+*set minutes_to_pass 5
+*set time_advance_call_id "bp_hh_talk"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*return
+
+*comment ====================================================================================
+*comment THE SHELF: the trade panel and settling up.
+*comment ====================================================================================
+
+*label bp_hh_open_panel
+*set shop_open "bphealer"
+*set shop_rows ""
+*comment GEN:BEGIN bphealer_panel_rows
+*set shop_rows (shop_rows & "cold_resistance_potion~|")
+*set shop_rows (shop_rows & "healing_potion~|")
+*set shop_rows (shop_rows & "winterward_tea~|")
+*set shop_rows (shop_rows & "warming_liniment~|")
+*set shop_rows (shop_rows & "linen_bandage~|")
+*comment GEN:END bphealer_panel_rows
+*return
+
+*label bp_hh_cart_pass
+*comment GEN:BEGIN bphealer_cart_pass
+*set gear_shop "bphealer"
+*if (cart_buy_cold_resistance_potion > 0)
+  *gosub_scene equipment shop_cart_buy "cold_resistance_potion"
+*if (cart_buy_healing_potion > 0)
+  *gosub_scene equipment shop_cart_buy "healing_potion"
+*if (cart_buy_winterward_tea > 0)
+  *gosub_scene equipment shop_cart_buy "winterward_tea"
+*if (cart_buy_warming_liniment > 0)
+  *gosub_scene equipment shop_cart_buy "warming_liniment"
+*if (cart_buy_linen_bandage > 0)
+  *gosub_scene equipment shop_cart_buy "linen_bandage"
+*comment GEN:END bphealer_cart_pass
+*return
+
+*label bp_hh_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub bp_hh_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub bp_hh_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub bp_hh_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set shop_open ""
+*if (shop_verdict = "empty")
+  You haven't picked anything out. Gudrun tells you to ask her if you don't know what something is for.
+  *page_break Go back to the table…
+  *goto bp_hh_front
+*if (shop_verdict = "short")
+  You count your money, and there isn't enough of it. Gudrun puts everything back on the shelf.
+  *page_break Go back to the table…
+  *goto bp_hh_front
+Gudrun gets everything down off the shelf for you. She tells you how to use it, and then she makes you say it back to her.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*line_break
+[b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set minutes_to_pass shop_tot_minutes
+*set time_advance_call_id "bp_hh_trade"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*page_break Go back to the table…
+*goto bp_hh_front

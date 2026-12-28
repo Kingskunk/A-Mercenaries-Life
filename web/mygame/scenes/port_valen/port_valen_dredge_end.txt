@@ -246,19 +246,19 @@
 *comment conditional, so no [b] and @{...} interleaving is needed here.
 *choice
   *if (cut_outdoors)
-    # [b]Duckboard Market[/b]: the market street beneath the shuttered awnings. [~15 min]
+    # [b]Duckboard Market[/b]: the market street beneath the shuttered awnings. [~5 min]
       *goto cut_market
   *if (not(cut_outdoors))
     # [b]Duckboard Market[/b]: stalls lashed flat, the market street deserted.
       *goto cut_market_closed
   *if (cut_outdoors)
-    # [b]Upper Gangways[/b]: the walkways over the lanes. [~15 min]
+    # [b]Upper Gangways[/b]: the walkways over the lanes. [~5 min]
       *goto cut_gangways
   *if (not(cut_outdoors))
     # [b]Upper Gangways[/b]: the walkways empty in the wind.
       *goto cut_gangways_closed
   *if (cut_sheds_open)
-    # [b]Boat-Sheds and Scrap Yard[/b]: the smith and the scrap dealer. [~15 min]
+    # [b]Boat-Sheds and Scrap Yard[/b]: the smith and the scrap dealer. [~5 min]
       *goto cut_sheds
   *if (not(cut_outdoors))
     # [b]Boat-Sheds and Scrap Yard[/b]: lashed shut against the weather.
@@ -270,7 +270,7 @@
     # [b]Boat-Sheds and Scrap Yard[/b]: shuttered for the rest day.
       *goto cut_sheds_closed
   *if ((cut_low_water) and (cut_boats))
-    # [b]Dredge Landing[/b]: where the barges unload. [~15 min]
+    # [b]Dredge Landing[/b]: where the barges unload. [~5 min]
       *goto cut_landing
   *if (not(cut_low_water))
     # [b]Dredge Landing[/b]: the basin full, the scows sitting idle.
@@ -278,24 +278,24 @@
   *if ((cut_low_water) and (not(cut_boats)))
     # [b]Dredge Landing[/b]: the scows tied up, the crews stood down.
       *goto cut_landing_closed
-  # [b]Lamp Stair[/b]: the red-lamp street under the seawall. [~15 min]
+  # [b]Lamp Stair[/b]: the red-lamp street under the seawall. [~5 min]
     *goto cut_lamp
-  # [b]Alley Shrine[/b]: the tallow arch and the broth line. [~15 min]
+  # [b]Alley Shrine[/b]: the tallow arch and the broth line. [~5 min]
     *goto cut_shrine
   *if (not(cut_outdoors))
     # [b]Flooded Lower Steps[/b]: the seawall stair, awash and deserted.
       *goto cut_steps_closed
   *if ((cut_outdoors) and (cut_low_water))
-    # [b]Flooded Lower Steps[/b]: the seawall stair, tide out. [~15 min]
+    # [b]Flooded Lower Steps[/b]: the seawall stair, tide out. [~5 min]
       *goto cut_steps
   *if ((cut_outdoors) and (not(cut_low_water)))
-    # [b]Flooded Lower Steps[/b]: the seawall stair, tide in. [~15 min]
+    # [b]Flooded Lower Steps[/b]: the seawall stair, tide in. [~5 min]
       *goto cut_steps
   *if (silt_gate_quest_stage = "active")
-    # [b]The Silt-Gates[/b]: the drainage channel under the slums. [~15–45 min]
+    # [b]The Silt-Gates[/b]: the drainage channel under the slums. [~5–45 min]
       *goto pv_dredge_silt_gates
   *if (silt_gate_quest_stage = "resolved")
-    # [b]The Silt-Gates[/b]: walking past the quiet channel. [~15 min]
+    # [b]The Silt-Gates[/b]: walking past the quiet channel. [~5 min]
       *goto pv_dredge_silt_gates
   *comment Lyra's errand. This is the only thing in the district menu that is not a place, so it is
   *comment not [b]-bolded and it is placed last, after the Silt-Gates, so it reads as the last thing
@@ -676,7 +676,7 @@ A blow you never see puts you on the planks. The boards are cold against your ch
 
 *label pv_dredge_silt_gates
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 5
 *set time_advance_call_id "pv_dredge_silt_gates_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -1035,7 +1035,7 @@ The Silt-Gate run is not broken, only interrupted. What you hold is worth the mo
 *label cut_market
 *set cut_seen_market true
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 5
 *set time_advance_call_id "cut_market_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -1233,7 +1233,7 @@ The market runs along the canal street on broken stone and packed cinder, with p
 *label cut_gangways
 *set cut_seen_gangways true
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 5
 *set time_advance_call_id "cut_gangways_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -1366,7 +1366,7 @@ A flight of outside stairs climbs the leaning wall of the tenements to a network
 *label cut_sheds
 *set cut_seen_sheds true
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 5
 *set time_advance_call_id "cut_sheds_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -1705,7 +1705,7 @@ Hask has taken the balance pans off their hook and laid them beneath the bench. 
 *label cut_landing
 *set cut_seen_landing true
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 5
 *set time_advance_call_id "cut_landing_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -1911,7 +1911,7 @@ A thickset foreman in a stiff oxhide coat stands on an upturned nail-keg, whittl
 *label cut_lamp
 *set cut_seen_lamp_stair true
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 5
 *set time_advance_call_id "cut_lamp_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -3459,7 +3459,7 @@ followed by the rest of your kit, leaving you bare to the dim candlelight.
 *set cut_seen_shrine true
 *set codex_saint_althea true
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 5
 *set time_advance_call_id "cut_shrine_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -4043,7 +4043,7 @@ He keeps his eyes on the kettle. "Not to you."
 *label cut_steps
 *set cut_seen_lower_steps true
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 5
 *set time_advance_call_id "cut_steps_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect

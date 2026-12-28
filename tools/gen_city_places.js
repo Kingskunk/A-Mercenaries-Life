@@ -26,9 +26,13 @@ const MARK = "⇥";   // ⇥, a hidden step option's label starts with it
 // The registry. steps: [page, target] pairs along the route, after the district walk; file: the scene file (relative to scenes/) that holds the page.
 const P = {
   harbor: "port_valen/port_valen.txt", compound: "port_valen/port_valen.txt", civic_heights: "port_valen/port_valen_civic_heights.txt", upper_wharves: "port_valen/port_valen_upper_wharves.txt",
-  dredge_end: "port_valen/port_valen_dredge_end.txt", middle_ward: "port_valen/port_valen_middle_ward.txt"
+  dredge_end: "port_valen/port_valen_dredge_end.txt", middle_ward: "port_valen/port_valen_middle_ward.txt",
+  loomgate: "dunmow/loomgate.txt", castle_hill: "dunmow/castle_hill.txt", larkridge: "dunmow/larkridge.txt", kilnshore: "dunmow/kilnshore.txt"
 };
-const HUB = { harbor: "port_valen_harbor_pois", compound: "port_valen_hub", civic_heights: "port_valen_civic_heights", upper_wharves: "pq_avenue", dredge_end: "port_valen_dredge_end", middle_ward: "mw_conduit_square" };
+const HUB = {
+  harbor: "port_valen_harbor_pois", compound: "port_valen_hub", civic_heights: "port_valen_civic_heights", upper_wharves: "pq_avenue", dredge_end: "port_valen_dredge_end", middle_ward: "mw_conduit_square",
+  loomgate: "dm_menu", castle_hill: "dm_ch_menu", larkridge: "dm_lr_menu", kilnshore: "dm_ks_menu"
+};
 function place(id, name, district, kind, seen, steps, extra) {
   return { id: id, name: name, district: district, kind: kind, seen: seen, file: P[district], steps: steps, extra: extra || 0, gate: district === "upper_wharves" ? "writ" : "" };
 }
@@ -71,6 +75,29 @@ const PLACES = {
     place("simeon_penn", "Simeon Penn's Shop", "middle_ward", "services", "sp_shop_seen", [[HUB.middle_ward, "mw_lantern_lane"], ["mw_lantern_lane", "sp_shop"]]),
     place("halda_forge", "Halda's Forge", "middle_ward", "shops", "mw_forge_seen", [[HUB.middle_ward, "mw_gate_road"], ["mw_gate_road", "mw_smiths_row"], ["mw_smiths_row", "mw_smiths_forge"]]),
     place("mw_holding", "No. 7 Lantern Lane", "middle_ward", "food", "mw_holding_seen", [[HUB.middle_ward, "mw_lantern_lane"], ["mw_lantern_lane", "mw_holding_interior"]])
+  ],
+  dunmow: [
+    // Loomgate
+    place("dm_three_chestnuts", "The Three Chestnuts", "loomgate", "food", "dm_tc_seen", [[HUB.loomgate, "dm_tc"]]),
+    place("dm_bakehouse", "Corner Oven Bakehouse", "loomgate", "food", "met_jasper", [[HUB.loomgate, "dm_bake"]]),
+    place("dm_market", "Loom Square Market", "loomgate", "shops", "dm_market_seen", [[HUB.loomgate, "dm_market"]]),
+    place("dm_smithy", "Vale Gate Smithy", "loomgate", "shops", "met_gorm", [[HUB.loomgate, "dm_smith"]]),
+    place("dm_rope_and_crock", "Rope & Crock Provisions", "loomgate", "shops", "met_hilda", [[HUB.loomgate, "dm_row"], ["dm_row_menu", "dm_store"]]),
+    place("dm_drapery", "Loomgate Drapery", "loomgate", "shops", "met_miriam", [[HUB.loomgate, "dm_row"], ["dm_row_menu", "dm_draper"]]),
+    place("dm_still_room", "Sabra's Still-Room", "loomgate", "shops", "met_sabra", [[HUB.loomgate, "dm_row"], ["dm_row_menu", "dm_still"]]),
+    // Castle Hill
+    place("dm_castle", "Dunmow Castle", "castle_hill", "services", "dm_castle_seen", [[HUB.castle_hill, "dm_castle_enter"]]),
+    place("dm_hall", "Dunmow Hall", "castle_hill", "work", "dm_hall_seen", [[HUB.castle_hill, "dm_hall_enter"]]),
+    place("dm_telford_books", "Telford Books & Paper", "castle_hill", "shops", "met_barnaby", [[HUB.castle_hill, "dm_books"]]),
+    place("dm_exchange", "Gilded Scales Exchange", "castle_hill", "services", "dm_ex_seen", [[HUB.castle_hill, "dm_ex_enter"]]),
+    place("dm_minster", "Minster of the True Sun", "castle_hill", "healing", "dm_minster_seen", [[HUB.castle_hill, "dm_minster_enter"]]),
+    place("dm_cloister", "Radiant Cloister", "castle_hill", "services", "dm_cloister_seen", [[HUB.castle_hill, "dm_cloister_enter"]]),
+    // Larkridge
+    place("dm_goldsmiths", "Hargrave & Son, Goldsmiths", "larkridge", "shops", "met_gilbert", [[HUB.larkridge, "dm_jeweler"]]),
+    place("dm_plum_and_boar", "The Plum & Boar", "larkridge", "food", "met_linnea", [[HUB.larkridge, "dm_plum_boar"]]),
+    // Kilnshore
+    place("dm_pawn", "Bent Penny Pawn", "kilnshore", "shops", "met_niles", [[HUB.kilnshore, "dm_pawn"]]),
+    place("dm_cherry_tree", "Cherry Tree House", "kilnshore", "services", "dm_ct_seen", [[HUB.kilnshore, "dm_ct_enter"]])
   ]
 };
 
@@ -215,6 +242,8 @@ function run(city, opts) {
 module.exports = { run: run, PLACES: PLACES, MARK: MARK, label: label, key: key, ind: ind, stripBlocks: stripBlocks, optionsOf: optionsOf, cloneLines: cloneLines, SCENES: SCENES };
 
 if (require.main === module) {
-  const res = run("port_valen", { dry: process.argv.indexOf("--dry") >= 0 });
-  console.log("gen_city_places: " + res.length + " places, steps checked against the real options" + (process.argv.indexOf("--dry") >= 0 ? " (dry run)" : "; hidden copies written"));
+  const dry = process.argv.indexOf("--dry") >= 0;
+  let total = 0;
+  Object.keys(PLACES).forEach(city => { total += run(city, { dry: dry }).length; });
+  console.log("gen_city_places: " + total + " places across " + Object.keys(PLACES).length + " cities, steps checked against the real options" + (dry ? " (dry run)" : "; hidden copies written"));
 }

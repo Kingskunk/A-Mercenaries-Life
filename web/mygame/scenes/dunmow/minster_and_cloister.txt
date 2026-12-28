@@ -118,6 +118,8 @@
     *goto dm_cloister_enter
   # Step back out onto Castle Hill.
     *goto_scene dunmow/castle_hill dm_ch_return_minster
+  # ↦ Walk to the district picked on the sidebar. [dunmow]
+    *goto_scene dunmow/loomgate dm_walk_picked
 
 *label dm_mc_pass_time
 *gosub_scene calendar advance_time
@@ -300,6 +302,8 @@ Esther sets her cloth stack square on the oak desk and gives you her full attent
     *goto dm_althea_menu
   # Return to the Minster nave.
     *goto dm_minster_nave
+  # ↦ Walk to the district picked on the sidebar. [dunmow]
+    *goto_scene dunmow/loomgate dm_walk_picked
 
 *label dm_althea_vigil
 *set hours_to_pass 0
@@ -349,6 +353,8 @@ You let the hurry of the road loosen from your shoulders and stay there until yo
       *goto dm_minster_nave
     # Return to Castle Hill.
       *goto_scene dunmow/castle_hill dm_ch_return_cloister
+    # ↦ Walk to the district picked on the sidebar. [dunmow]
+      *goto_scene dunmow/loomgate dm_walk_picked
 
 *label dm_cloister_parlor
 *set scenery_subplace "dm_radiant_cloister"
@@ -359,9 +365,9 @@ You let the hurry of the road loosen from your shoulders and stay there until yo
 [b]◈ RADIANT CLOISTER · OUTER PARLOR[/b]
 *line_break
 *if (cl_first)
-  You pull the brass bell beside the lintel carved with Veyra's closed doorway and rising sun. Moments later a grating slides open, a lay porter in undyed wool takes your name, and the heavy oak portal swings wide enough to admit you into the outer parlor. Beyond a bolted inner threshold lie the cloister cells and closed ward archives; no visitor passes that line. Here, bare pale masonry holds tall shelves of bound Vale burial rolls, a plain table laid with waxed writing boards and black sealing wax, and two straight wooden benches facing a high barred casement. The room smells of old vellum, cold metal, and dry rosemary.
+  You pull the brass bell beside the lintel carved with Veyra's closed doorway and rising sun. Moments later a grating slides open, a lay porter in undyed wool takes your name, and the heavy oak portal swings wide enough to admit you into the outer parlor. Beyond a bolted inner threshold lie the cloister cells and closed ward archives; no visitor passes that line. Here, bare pale masonry holds tall shelves of bound Vale burial rolls, a black parish notice slate hung by the porter's desk with half its autumn columns left blank, a plain table laid with waxed writing boards and black sealing wax, and two straight wooden benches facing a high barred casement. The room smells of old vellum, cold metal, and dry rosemary.
 *else
-  The lay porter admits you past the outer threshold into the reception parlor of the Radiant Cloister, where shelves of Vale burial rolls line the bare walls beside the writing table and the inner archive entrance remains bolted shut.
+  The lay porter admits you past the outer threshold into the reception parlor of the Radiant Cloister, where shelves of Vale burial rolls and the half-blank parish notice slate line the bare walls beside the writing table and the inner archive entrance remains bolted shut.
 
 *if (weather = "Rain")
   Rain runs in thin streams down the high barred panes, muting the light over the spines of the burial registers.
@@ -422,6 +428,8 @@ You let the hurry of the road loosen from your shoulders and stay there until yo
     *goto dm_minster_nave
   # Step back out onto Castle Hill.
     *goto_scene dunmow/castle_hill dm_ch_return_cloister
+  # ↦ Walk to the district picked on the sidebar. [dunmow]
+    *goto_scene dunmow/loomgate dm_walk_picked
 
 *label dm_theron_talk
 Theron folds his hands inside his white wool sleeves and listens without shifting his stance.
@@ -440,9 +448,12 @@ Theron folds his hands inside his white wool sleeves and listens without shiftin
       His amber eyes flick toward the tall ledger shelves. "Twenty years ago I could send two brothers to every outlying yard before frost. Today I ration novices as scarce grain and lock this outer entrance so my scribes can finish their lists without answering every gossip on Castle Hill."
       *goto dm_theron_talk_menu
   *if (not(dm_cl_asked_minster))
-    # "Canon Esther next door thinks your walls are too high. I'm guessing you have an answer for that."
+    # "@{(dm_mn_asked_cloister) Canon Esther next door thinks your walls are too high. I'm guessing you have an answer for that.|The Minster next door leaves its doors wide open. Why the cold shoulder from your Order?}"
       *set dm_cl_asked_minster true
-      "Canon Esther runs her minster wide open ten paces south of your door," you say. "Didn't sound overly fond of locked walls. I'm guessing you have an answer for her."
+      *if (dm_mn_asked_cloister)
+        "Canon Esther runs her minster wide open ten paces south of your door," you say. "Didn't sound overly fond of locked walls. I'm guessing you have an answer for her."
+      *else
+        "Ten paces south of this latch, the Minster leaves its doors wide open to anyone off the street," you say. "Doesn't look like you and the parish clergy see eye to eye."
 
       "Canon Bramley tends the living with admirable discipline," Theron replies, his tone strictly courteous and utterly cool. "Her infirmary years taught her to mend torn flesh and organize soup pots, and Dunmow is safer for it."
 

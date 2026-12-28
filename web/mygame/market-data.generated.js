@@ -7433,8 +7433,8 @@ window.MARKET_DEFS = {
    },
    "leather": {
     "base": 12,
-    "target": 49,
-    "stock0": 49,
+    "target": 54,
+    "stock0": 54,
     "buyPct": 0.8,
     "mult": 1.07,
     "world": {
@@ -8429,8 +8429,8 @@ window.MARKET_DEFS = {
    },
    "leather": {
     "base": 12,
-    "target": 52,
-    "stock0": 52,
+    "target": 54,
+    "stock0": 54,
     "buyPct": 0.8,
     "mult": 1.05,
     "world": {
@@ -8927,8 +8927,8 @@ window.MARKET_DEFS = {
    },
    "leather": {
     "base": 12,
-    "target": 47,
-    "stock0": 47,
+    "target": 53,
+    "stock0": 53,
     "buyPct": 0.8,
     "mult": 1.085,
     "world": {
@@ -11419,8 +11419,8 @@ window.MARKET_DEFS = {
    },
    "leather": {
     "base": 12,
-    "target": 52,
-    "stock0": 52,
+    "target": 54,
+    "stock0": 54,
     "buyPct": 0.8,
     "mult": 1.025,
     "world": {
@@ -14471,8 +14471,8 @@ window.MARKET_DEFS = {
    },
    "leather": {
     "base": 12,
-    "target": 47,
-    "stock0": 47,
+    "target": 50,
+    "stock0": 50,
     "buyPct": 0.8,
     "mult": 1.06,
     "world": {
@@ -15585,6 +15585,505 @@ window.MARKET_DEFS = {
    "unstocked": 0.03
   },
   "tile": "ht",
+  "rumorDc": 12
+ },
+ "bp_market": {
+  "id": "bp_market",
+  "title": "Black Pike Market",
+  "tier": "town market",
+  "purseTarget": 3000,
+  "regen": {
+   "stock": 0.2,
+   "purse": 0.1
+  },
+  "goods": {
+   "honey": {
+    "base": 4,
+    "target": 56,
+    "stock0": 56,
+    "buyPct": 0.8,
+    "mult": 1.115,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.2
+   },
+   "boar_meat": {
+    "base": 6,
+    "target": 77,
+    "stock0": 77,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.5
+   },
+   "venison": {
+    "base": 7,
+    "target": 63,
+    "stock0": 63,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "beef": {
+    "base": 7,
+    "target": 33,
+    "stock0": 33,
+    "buyPct": 0.8,
+    "mult": 1.29,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "barley_loaf": {
+    "base": 2,
+    "target": 115,
+    "stock0": 115,
+    "buyPct": 0.8,
+    "mult": 1.1,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 1
+   },
+   "grain": {
+    "base": 2,
+    "target": 192,
+    "stock0": 192,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 1
+   },
+   "cheese": {
+    "base": 3,
+    "target": 85,
+    "stock0": 85,
+    "buyPct": 0.8,
+    "mult": 1.115,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.6
+   },
+   "butter": {
+    "base": 5,
+    "target": 80,
+    "stock0": 80,
+    "buyPct": 0.8,
+    "mult": 1.115,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.6
+   },
+   "animal_fat": {
+    "base": 3,
+    "target": 136,
+    "stock0": 136,
+    "buyPct": 0.8,
+    "mult": 1.115,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.5
+   },
+   "orchard_apple": {
+    "base": 1,
+    "target": 128,
+    "stock0": 128,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "grapes": {
+    "base": 2,
+    "target": 39,
+    "stock0": 39,
+    "buyPct": 0.8,
+    "mult": 1.24,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "wine": {
+    "base": 30,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.8,
+    "mult": 1.24,
+    "hi": 1.67,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.3
+   },
+   "olives": {
+    "base": 2,
+    "target": 38,
+    "stock0": 38,
+    "buyPct": 0.8,
+    "mult": 1.255,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "oil": {
+    "base": 18,
+    "target": 20,
+    "stock0": 20,
+    "buyPct": 0.8,
+    "mult": 1.29,
+    "hi": 1.695,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.3
+   },
+   "flax": {
+    "base": 5,
+    "target": 31,
+    "stock0": 31,
+    "buyPct": 0.8,
+    "mult": 1.33,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.5
+   },
+   "linen": {
+    "base": 18,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.8,
+    "mult": 1.355,
+    "hi": 1.728,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.5
+   },
+   "root_vegetable_bundle": {
+    "base": 2,
+    "target": 66,
+    "stock0": 66,
+    "buyPct": 0.8,
+    "mult": 1.285,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.9
+   },
+   "farm_eggs": {
+    "base": 3,
+    "target": 192,
+    "stock0": 192,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.7
+   },
+   "onions": {
+    "base": 2,
+    "target": 95,
+    "stock0": 95,
+    "buyPct": 0.8,
+    "mult": 1.1,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.8
+   },
+   "potatoes": {
+    "base": 1,
+    "target": 82,
+    "stock0": 82,
+    "buyPct": 0.8,
+    "mult": 1.1,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.9
+   },
+   "tomatoes": {
+    "base": 3,
+    "target": 129,
+    "stock0": 129,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.3
+   },
+   "dressed_chicken": {
+    "base": 7,
+    "target": 110,
+    "stock0": 110,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.6
+   },
+   "fish": {
+    "base": 4,
+    "target": 120,
+    "stock0": 120,
+    "buyPct": 0.8,
+    "mult": 1.105,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.8
+   },
+   "cabbage": {
+    "base": 2,
+    "target": 54,
+    "stock0": 54,
+    "buyPct": 0.8,
+    "mult": 1.285,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.8
+   },
+   "pumpkin": {
+    "base": 3,
+    "target": 129,
+    "stock0": 129,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "iron_ore": {
+    "base": 3,
+    "target": 116,
+    "stock0": 116,
+    "buyPct": 0.8,
+    "mult": 1.055,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.1
+   },
+   "limestone": {
+    "base": 2,
+    "target": 97,
+    "stock0": 97,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "iron_bar": {
+    "base": 8,
+    "target": 68,
+    "stock0": 68,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.5
+   },
+   "longshade_timber": {
+    "base": 6,
+    "target": 96,
+    "stock0": 96,
+    "buyPct": 0.8,
+    "mult": 1.069,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "charcoal": {
+    "base": 3,
+    "target": 171,
+    "stock0": 171,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.8
+   },
+   "salt": {
+    "base": 6,
+    "target": 62,
+    "stock0": 62,
+    "buyPct": 0.8,
+    "mult": 1.115,
+    "hi": 1.603,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.8
+   },
+   "beeswax": {
+    "base": 8,
+    "target": 81,
+    "stock0": 81,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.5
+   },
+   "furs": {
+    "base": 14,
+    "target": 63,
+    "stock0": 63,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "hi": 1.578,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.3
+   },
+   "leather": {
+    "base": 12,
+    "target": 72,
+    "stock0": 72,
+    "buyPct": 0.8,
+    "mult": 1,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "wool": {
+    "base": 4,
+    "target": 120,
+    "stock0": 120,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "hemp": {
+    "base": 5,
+    "target": 69,
+    "stock0": 69,
+    "buyPct": 0.8,
+    "mult": 1.32,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 99,
+    "stock0": 99,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 77,
+    "stock0": 77,
+    "buyPct": 0.8,
+    "mult": 1.115,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 30,
+    "stock0": 30,
+    "buyPct": 0.8,
+    "mult": 1.355,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.5
+   },
+   "wool_cloth": {
+    "base": 15,
+    "target": 66,
+    "stock0": 66,
+    "buyPct": 0.8,
+    "mult": 1.015,
+    "hi": 1.558,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.5
+   },
+   "raw_hide": {
+    "base": 8,
+    "target": 109,
+    "stock0": 109,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.2
+   },
+   "boar_tusk": {
+    "base": 10,
+    "target": 63,
+    "stock0": 63,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.1
+   },
+   "elk_antler": {
+    "base": 7,
+    "target": 63,
+    "stock0": 63,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "bp"
+    },
+    "need": 0.1
+   }
+  },
+  "commodities": true,
+  "appetite": {
+   "_readme": "A commodity market spends at most this share of its purse (its target) on ONE good a day (2026-10-24, the user: a hill village would not throw all its gold at wool or timber it has lived without). stocked: a good the market holds; unstocked: a good with no maker in its reach.",
+   "stocked": 0.1,
+   "unstocked": 0.03
+  },
+  "tile": "bp",
   "rumorDc": 12
  },
  "hk_market": {
@@ -19798,8 +20297,8 @@ window.MARKET_DEFS = {
    },
    "leather": {
     "base": 12,
-    "target": 79,
-    "stock0": 79,
+    "target": 84,
+    "stock0": 84,
     "buyPct": 0.8,
     "mult": 1.055,
     "world": {
@@ -19916,6 +20415,302 @@ window.MARKET_DEFS = {
   },
   "tile": "dm",
   "rumorDc": 14
+ },
+ "bpstore": {
+  "id": "bpstore",
+  "title": "Pennycook's General Store",
+  "tier": "town shop",
+  "purseTarget": 1000,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "wool_cloak": {
+    "base": 35,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.486,
+    "mult": 1,
+    "world": {
+     "tile": "bp",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.55
+      }
+     ]
+    }
+   },
+   "winter_cloak": {
+    "base": 120,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "bp",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "winter_boots": {
+    "base": 50,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "bp",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "lined_gloves": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "bp",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "wool_cap": {
+    "base": 12,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "bp",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "fur_cap": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "bp",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.2
+      },
+      {
+       "good": "wool_cloth",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "wool_muffler": {
+    "base": 10,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "bp",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "camp_kit": {
+    "base": 30,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "tool_kit": {
+    "base": 20,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "hooded_lantern": {
+    "base": 12,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "hemp_rope": {
+    "base": 8,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "shovel": {
+    "base": 8,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "cooking_pot": {
+    "base": 6,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "waxed_oilcloth": {
+    "base": 6,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "water_jug": {
+    "base": 5,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.4,
+    "mult": 1
+   },
+   "tinderbox": {
+    "base": 4,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "lamp_oil": {
+    "base": 3,
+    "target": 29,
+    "stock0": 29,
+    "buyPct": 0.333,
+    "mult": 1
+   },
+   "trail_rations": {
+    "base": 2,
+    "target": 38,
+    "stock0": 38,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "pitch_torch": {
+    "base": 2,
+    "target": 29,
+    "stock0": 29,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "chalk_sticks": {
+    "base": 2,
+    "target": 29,
+    "stock0": 29,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "lye_soap": {
+    "base": 2,
+    "target": 38,
+    "stock0": 38,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "bp",
+     "inputs": [
+      {
+       "good": "animal_fat",
+       "share": 0.5
+      }
+     ]
+    }
+   }
+  }
+ },
+ "bphealer": {
+  "id": "bphealer",
+  "title": "The Healer's House",
+  "tier": "town shop",
+  "purseTarget": 300,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "cold_resistance_potion": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "healing_potion": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "winterward_tea": {
+    "base": 25,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   },
+   "warming_liniment": {
+    "base": 10,
+    "target": 20,
+    "stock0": 20,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false,
+    "world": {
+     "tile": "bp",
+     "inputs": [
+      {
+       "good": "animal_fat",
+       "share": 0.25
+      }
+     ]
+    }
+   },
+   "linen_bandage": {
+    "base": 5,
+    "target": 20,
+    "stock0": 20,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   }
+  }
  },
  "hkstore": {
   "id": "hkstore",

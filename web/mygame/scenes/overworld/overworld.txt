@@ -391,7 +391,7 @@ ${ow_here_text}
         *goto ow_direct_entry
   *comment A prisoner in tow at Port Valen (FORTS_AND_JAILS_PLAN.md): the one way in is to the Port Watch, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and ((ow_entry_pos = "pv") and (civic_heights_open)))
-    # Take your prisoner to the Port Watch. [~35m]
+    # Take your prisoner to the Port Watch. [~15m]
       *set ow_on false
       *set climate_shift 0
       *set bty_origin "pv"
@@ -403,19 +403,19 @@ ${ow_here_text}
       *set current_district "middle_ward"
       *goto_scene port_valen/port_valen port_valen_travel
     *if (civic_heights_open)
-      # Civic Heights [35m]
+      # Civic Heights [15m]
         *set ow_direct_entry "pv_civic"
         *goto ow_direct_entry
     *if (upper_wharves_open)
-      # Patrician Quarter [40m]
+      # Patrician Quarter [15m]
         *set ow_direct_entry "pv_upper"
         *goto ow_direct_entry
     *if (dredge_end_open)
-      # Dredge-End [60m]
+      # Dredge-End [20m]
         *set ow_direct_entry "pv_dredge"
         *goto ow_direct_entry
     *if (middle_ward_open)
-      # Middle Ward [25m]
+      # Middle Ward [10m]
         *set ow_direct_entry "pv_middle"
         *goto ow_direct_entry
   *if (ow_entry_pos = "fv")
@@ -766,11 +766,11 @@ ${ow_here_text}
         *set ow_direct_entry "dm_castle_hill"
         *goto ow_direct_entry
     *if (dm_larkridge_seen)
-      # Larkridge [15m]
+      # Larkridge [10m]
         *set ow_direct_entry "dm_larkridge"
         *goto ow_direct_entry
     *if (dm_kilnshore_seen)
-      # Kilnshore [15m]
+      # Kilnshore [10m]
         *set ow_direct_entry "dm_kilnshore"
         *goto ow_direct_entry
   *comment Black Pike (bp): Stenmark's southern gate town. Stenmark is two steps colder, so climate_shift stays at -2 inside.
@@ -782,6 +782,14 @@ ${ow_here_text}
     *if (met_marit)
       # The Bread Cart Inn [10m]
         *set ow_direct_entry "bp_inn"
+        *goto ow_direct_entry
+    *if (bp_market_seen)
+      # Black Pike Market [10m]
+        *set ow_direct_entry "bp_market"
+        *goto ow_direct_entry
+    *if (bp_hall_seen)
+      # Black Pike Muster Hall [10m]
+        *set ow_direct_entry "bp_hall"
         *goto ow_direct_entry
   *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
   *if (ow_entry_pos = "rm")
@@ -1084,6 +1092,26 @@ ${ow_here_text}
   *set time_advance_call_id "ow_direct_bp"
   *gosub_scene stenmark/black_pike/black_pike bp_walk_time
   *goto_scene stenmark/black_pike/bread_cart bp_in
+*if (ow_direct_entry = "bp_market")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/black_pike/black_pike bp_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_bp_market"
+  *gosub_scene stenmark/black_pike/black_pike bp_walk_time
+  *gosub_scene stenmark/black_pike/black_pike bp_market_hours
+  *if (bp_ok_market)
+    *goto_scene stenmark/black_pike/black_pike_market bp_market
+  *goto_scene stenmark/black_pike/black_pike_market bp_market_closed
+*if (ow_direct_entry = "bp_hall")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/black_pike/black_pike bp_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_bp_hall"
+  *gosub_scene stenmark/black_pike/black_pike bp_walk_time
+  *gosub_scene stenmark/black_pike/black_pike bp_hall_hours
+  *if (bp_ok_hall)
+    *goto_scene stenmark/black_pike/muster_hall bp_mh
+  *goto_scene stenmark/black_pike/muster_hall bp_mh_closed
 *if (ow_direct_entry = "rm_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5

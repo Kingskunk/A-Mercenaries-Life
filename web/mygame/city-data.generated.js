@@ -14,31 +14,31 @@ window.CITY_TRAVEL = {
    {
     "id": "harbor",
     "name": "Harbor Quayside",
-    "dist": 15,
+    "dist": 5,
     "open": ""
    },
    {
     "id": "civic_heights",
     "name": "Civic Heights",
-    "dist": 35,
+    "dist": 15,
     "open": "civic_heights_open"
    },
    {
     "id": "upper_wharves",
     "name": "The Patrician Quarter",
-    "dist": 40,
+    "dist": 15,
     "open": "upper_wharves_open"
    },
    {
     "id": "dredge_end",
     "name": "Dredge-End",
-    "dist": 60,
+    "dist": 20,
     "open": "dredge_end_open"
    },
    {
     "id": "middle_ward",
     "name": "The Middle Ward",
-    "dist": 25,
+    "dist": 10,
     "open": "middle_ward_open"
    }
   ],
@@ -50,9 +50,9 @@ window.CITY_TRAVEL = {
     "kind": "food",
     "seen": "pv_tavern_seen",
     "gate": "",
-    "extra": 10,
+    "extra": 5,
     "stepMin": [
-     10
+     5
     ],
     "steps": [
      "port_valen_harbor_pois:pv_poi_tavern"
@@ -65,9 +65,9 @@ window.CITY_TRAVEL = {
     "kind": "shops",
     "seen": "pv_slip_seen",
     "gate": "",
-    "extra": 15,
+    "extra": 10,
     "stepMin": [
-     15
+     10
     ],
     "steps": [
      "port_valen_harbor_pois:pv_poi_fish_slip"
@@ -187,9 +187,9 @@ window.CITY_TRAVEL = {
     "kind": "healing",
     "seen": "cath_seen",
     "gate": "",
-    "extra": 15,
+    "extra": 10,
     "stepMin": [
-     10,
+     5,
      5,
      0
     ],
@@ -251,9 +251,9 @@ window.CITY_TRAVEL = {
     "kind": "shops",
     "seen": "cut_seen_market",
     "gate": "",
-    "extra": 15,
+    "extra": 5,
     "stepMin": [
-     15
+     5
     ],
     "steps": [
      "port_valen_dredge_end:cut_market"
@@ -266,9 +266,9 @@ window.CITY_TRAVEL = {
     "kind": "shops",
     "seen": "cut_seen_sheds",
     "gate": "",
-    "extra": 15,
+    "extra": 5,
     "stepMin": [
-     15
+     5
     ],
     "steps": [
      "port_valen_dredge_end:cut_sheds"
@@ -281,9 +281,9 @@ window.CITY_TRAVEL = {
     "kind": "work",
     "seen": "cut_seen_landing",
     "gate": "",
-    "extra": 15,
+    "extra": 5,
     "stepMin": [
-     15
+     5
     ],
     "steps": [
      "port_valen_dredge_end:cut_landing"
@@ -296,9 +296,9 @@ window.CITY_TRAVEL = {
     "kind": "healing",
     "seen": "cut_seen_shrine",
     "gate": "",
-    "extra": 15,
+    "extra": 5,
     "stepMin": [
-     15
+     5
     ],
     "steps": [
      "port_valen_dredge_end:cut_shrine"
@@ -311,9 +311,9 @@ window.CITY_TRAVEL = {
     "kind": "healing",
     "seen": "cut_seen_lamp_stair",
     "gate": "",
-    "extra": 15,
+    "extra": 5,
     "stepMin": [
-     15
+     5
     ],
     "steps": [
      "port_valen_dredge_end:cut_lamp"
@@ -326,9 +326,9 @@ window.CITY_TRAVEL = {
     "kind": "shops",
     "seen": "cut_seen_lamp_stair",
     "gate": "",
-    "extra": 15,
+    "extra": 5,
     "stepMin": [
-     15,
+     5,
      0
     ],
     "steps": [
@@ -343,9 +343,9 @@ window.CITY_TRAVEL = {
     "kind": "services",
     "seen": "cut_seen_lamp_stair",
     "gate": "",
-    "extra": 15,
+    "extra": 5,
     "stepMin": [
-     15,
+     5,
      0
     ],
     "steps": [
@@ -523,6 +523,300 @@ window.CITY_TRAVEL = {
     "steps": [
      "mw_conduit_square:mw_lantern_lane",
      "mw_lantern_lane:mw_holding_interior"
+    ]
+   }
+  ]
+ },
+ "dunmow": {
+  "name": "Dunmow",
+  "hereVar": "current_district",
+  "destVar": "dm_travel_dest",
+  "districts": [
+   {
+    "id": "loomgate",
+    "name": "Loomgate",
+    "dist": 0,
+    "open": ""
+   },
+   {
+    "id": "castle_hill",
+    "name": "Castle Hill",
+    "dist": 10,
+    "open": ""
+   },
+   {
+    "id": "larkridge",
+    "name": "Larkridge",
+    "dist": 5,
+    "open": ""
+   },
+   {
+    "id": "kilnshore",
+    "name": "Kilnshore",
+    "dist": 5,
+    "open": ""
+   }
+  ],
+  "places": [
+   {
+    "id": "dm_three_chestnuts",
+    "name": "The Three Chestnuts",
+    "district": "loomgate",
+    "kind": "food",
+    "seen": "dm_tc_seen",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     5
+    ],
+    "steps": [
+     "dm_menu:dm_tc"
+    ]
+   },
+   {
+    "id": "dm_bakehouse",
+    "name": "Corner Oven Bakehouse",
+    "district": "loomgate",
+    "kind": "food",
+    "seen": "met_jasper",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     5
+    ],
+    "steps": [
+     "dm_menu:dm_bake"
+    ]
+   },
+   {
+    "id": "dm_market",
+    "name": "Loom Square Market",
+    "district": "loomgate",
+    "kind": "shops",
+    "seen": "dm_market_seen",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     5
+    ],
+    "steps": [
+     "dm_menu:dm_market"
+    ]
+   },
+   {
+    "id": "dm_smithy",
+    "name": "Vale Gate Smithy",
+    "district": "loomgate",
+    "kind": "shops",
+    "seen": "met_gorm",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     5
+    ],
+    "steps": [
+     "dm_menu:dm_smith"
+    ]
+   },
+   {
+    "id": "dm_rope_and_crock",
+    "name": "Rope & Crock Provisions",
+    "district": "loomgate",
+    "kind": "shops",
+    "seen": "met_hilda",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     0,
+     5
+    ],
+    "steps": [
+     "dm_menu:dm_row",
+     "dm_row_menu:dm_store"
+    ]
+   },
+   {
+    "id": "dm_drapery",
+    "name": "Loomgate Drapery",
+    "district": "loomgate",
+    "kind": "shops",
+    "seen": "met_miriam",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     0,
+     5
+    ],
+    "steps": [
+     "dm_menu:dm_row",
+     "dm_row_menu:dm_draper"
+    ]
+   },
+   {
+    "id": "dm_still_room",
+    "name": "Sabra's Still-Room",
+    "district": "loomgate",
+    "kind": "shops",
+    "seen": "met_sabra",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     0,
+     5
+    ],
+    "steps": [
+     "dm_menu:dm_row",
+     "dm_row_menu:dm_still"
+    ]
+   },
+   {
+    "id": "dm_castle",
+    "name": "Dunmow Castle",
+    "district": "castle_hill",
+    "kind": "services",
+    "seen": "dm_castle_seen",
+    "gate": "",
+    "extra": 0,
+    "stepMin": [
+     0
+    ],
+    "steps": [
+     "dm_ch_menu:dm_castle_enter"
+    ]
+   },
+   {
+    "id": "dm_hall",
+    "name": "Dunmow Hall",
+    "district": "castle_hill",
+    "kind": "work",
+    "seen": "dm_hall_seen",
+    "gate": "",
+    "extra": 0,
+    "stepMin": [
+     0
+    ],
+    "steps": [
+     "dm_ch_menu:dm_hall_enter"
+    ]
+   },
+   {
+    "id": "dm_telford_books",
+    "name": "Telford Books & Paper",
+    "district": "castle_hill",
+    "kind": "shops",
+    "seen": "met_barnaby",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     5
+    ],
+    "steps": [
+     "dm_ch_menu:dm_books"
+    ]
+   },
+   {
+    "id": "dm_exchange",
+    "name": "Gilded Scales Exchange",
+    "district": "castle_hill",
+    "kind": "services",
+    "seen": "dm_ex_seen",
+    "gate": "",
+    "extra": 0,
+    "stepMin": [
+     0
+    ],
+    "steps": [
+     "dm_ch_menu:dm_ex_enter"
+    ]
+   },
+   {
+    "id": "dm_minster",
+    "name": "Minster of the True Sun",
+    "district": "castle_hill",
+    "kind": "healing",
+    "seen": "dm_minster_seen",
+    "gate": "",
+    "extra": 0,
+    "stepMin": [
+     0
+    ],
+    "steps": [
+     "dm_ch_menu:dm_minster_enter"
+    ]
+   },
+   {
+    "id": "dm_cloister",
+    "name": "Radiant Cloister",
+    "district": "castle_hill",
+    "kind": "services",
+    "seen": "dm_cloister_seen",
+    "gate": "",
+    "extra": 0,
+    "stepMin": [
+     0
+    ],
+    "steps": [
+     "dm_ch_menu:dm_cloister_enter"
+    ]
+   },
+   {
+    "id": "dm_goldsmiths",
+    "name": "Hargrave & Son, Goldsmiths",
+    "district": "larkridge",
+    "kind": "shops",
+    "seen": "met_gilbert",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     5
+    ],
+    "steps": [
+     "dm_lr_menu:dm_jeweler"
+    ]
+   },
+   {
+    "id": "dm_plum_and_boar",
+    "name": "The Plum & Boar",
+    "district": "larkridge",
+    "kind": "food",
+    "seen": "met_linnea",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     5
+    ],
+    "steps": [
+     "dm_lr_menu:dm_plum_boar"
+    ]
+   },
+   {
+    "id": "dm_pawn",
+    "name": "Bent Penny Pawn",
+    "district": "kilnshore",
+    "kind": "shops",
+    "seen": "met_niles",
+    "gate": "",
+    "extra": 5,
+    "stepMin": [
+     5
+    ],
+    "steps": [
+     "dm_ks_menu:dm_pawn"
+    ]
+   },
+   {
+    "id": "dm_cherry_tree",
+    "name": "Cherry Tree House",
+    "district": "kilnshore",
+    "kind": "services",
+    "seen": "dm_ct_seen",
+    "gate": "",
+    "extra": 0,
+    "stepMin": [
+     0
+    ],
+    "steps": [
+     "dm_ks_menu:dm_ct_enter"
     ]
    }
   ]
@@ -1382,6 +1676,64 @@ window.CITY_SETTLEMENTS = {
     "done": "You take the road out of Reedmere.",
     "steps": [
      "rm_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
+ "black_pike": {
+  "name": "Black Pike",
+  "keys": [
+   "bp_menu:bp_mh",
+   "bp_mh_menu:bp_mh_board",
+   "bp_menu:bp_in",
+   "bp_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "bp_hall_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "bp_menu:bp_mh",
+     "bp_mh_menu:bp_mh_board"
+    ],
+    "stepMin": [
+     5,
+     5
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Bread Cart Inn",
+    "seen": "met_marit",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Bread Cart Inn.",
+    "steps": [
+     "bp_menu:bp_in"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Black Pike",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Black Pike.",
+    "steps": [
+     "bp_menu:ow_here"
     ],
     "stepMin": [
      0

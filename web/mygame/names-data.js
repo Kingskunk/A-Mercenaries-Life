@@ -48,7 +48,11 @@
     "Granary", "Dallin", "Breck",
     "Eamon", "Balfour", "Magistrate", "Cordelia", "Fenner",
     "Canon", "Esther", "Bramley", "Theron", "Selwyn",
-    "Marit", "Holmgren"];
+    "Marit", "Holmgren",
+    "Arvid", "Lindgren",
+    "Nettie", "Pennycook",
+    "Gudrun",
+    "Beric", "Weyland"];
 
   var HUMAN = {
     male: [

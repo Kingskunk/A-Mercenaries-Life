@@ -350,8 +350,8 @@ The hub, its shops and its people are drafted in [BLACK_PIKE_PLAN.md](BLACK_PIKE
 **Approved by the designer on 2026-12-27. Not in the game yet.** Every village and town in Stenmark uses one name for its hall, so it reads as one lord's system and not a set of free places.
 
 - **On a button or a heading, the hall carries its place's name:** "Black Pike Muster Hall" (designer, 2026-12-27).
-- **One name, one building.** House Karr built them all after the Grey Rising, to the same plan: one long stone room under a slate roof, with a wide door facing the road. Somebody who has been in one can find their way around any of them.
-- **What it's for.** The autumn muster is called here, and the dues are handed in here. The Overseer or Steward works here. The names of everyone away at the forts are painted on the end wall, and a name is painted over when that person dies.
+- **One name, one building.** House Karr built them all after the Grey Rising, to the same plan: a stone hall under a slate roof, with a wide door facing the road, a public counter across it, and an office at the back. Somebody who has been in one can find their way around any of them.
+- **What it's for.** The autumn muster is called here, and the dues are handed in here. It's a town hall, where official business is done: dues, road tolls, houses and fields, and contract work. The Overseer or Steward has an office at the back. A black board in the office lists everyone away at the forts this year. It's painted fresh every autumn, and a name comes off the same day that person dies (designer, 2026-12-27: the hall must not feel like a memorial).
 - **The notice board** is beside the door, under the eaves. It holds the job postings, the bounties, and the rewards for runaways and deserters.
 - **In the two towns** the hall is larger and has a clerk's counter, where a contractor can register and buy an insignia. Villages have the board and no counter.
 - **What it isn't.** Nobody goes there for company. People meet at a well, a forge or an inn, and go to the Muster Hall when they have to.
@@ -425,7 +425,7 @@ The hub, its shops and its people are drafted in [BLACK_PIKE_PLAN.md](BLACK_PIKE
 
 ## Trade
 
-**Settled by the designer on 2026-12-27. Not in the game yet.** Stenmark has a strong focus on metals, with little local food. The trades, the four new goods and the extra cost at the barred gate are settled. Prices, weights and headcounts are the trial's numbers, and can be tuned when it is built.
+**Settled by the designer on 2026-12-27. Only Black Pike's market is in the game** (its people, its leather, and what its trades use). The other places, the four new goods and the barred gate are not. Stenmark has a strong focus on metals, with little local food. The trades, the four new goods and the extra cost at the barred gate are settled. Prices, weights and headcounts are the trial's numbers, and can be tuned when it is built.
 
 **The chain:** Stainbeck digs iron ore. Brandreth smelts it into bars. Kettleby turns bars into ironware, and Kolgarth turns bars and Argill's coal into steel. Building stone comes from Hawkrigg's quarry, and the furnaces and forts use most of it. Food, oil, wine, cloth, salt and pottery come in from outside.
 

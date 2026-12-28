@@ -1190,6 +1190,55 @@
         see: ["valen_reach", "alderford", "mara_venn", "ilyra_fen", "overseer_berek"]
       },
       {
+        id: "arvid_lindgren", category: "people", title: "Arvid Lindgren",
+        sub: "Steward of Black Pike",
+        role: "Steward of Black Pike",
+        tags: ["Black Pike", "Karr"], aliases: ["Arvid", "Lindgren", "Steward Lindgren", "Steward of Black Pike"],
+        link: ["Arvid Lindgren", "Steward Lindgren"],
+        unlock: "met_arvid",
+        body: function (s) {
+          var out = ["Arvid runs [[black_pike|Black Pike]] for the Baron, from an office at the back of the Muster Hall. He's a lean, stooped human man somewhere past fifty, with a short grey beard and two fingers missing from his left hand. He writes down the name of everybody he meets, so he'll get it right the next time."];
+          if (truthy(s.bp_mh_asked_names)) out.push("The names on the board in his office are the people from the town who are serving in the Baron's forts. Arvid paints them up himself every autumn. Those who come home in spring scrub their own names off. When somebody dies, he sends word to the family and takes the name off the same day. He has had to do that ninety-four times.");
+          if (truthy(s.bp_mh_asked_hand)) out.push("He lost the fingers to frostbite in the winter of 413, when he was a rider at the gate. The town was starving, and the old Steward sent him to Karr's Keep to ask if the storehouse could be opened. The Baron said yes at once, but sixty-one people had died by the time Arvid got home. Offered silver for it, he asked for the Steward to be able to open the storehouse without asking anybody. The Baron agreed, and gave him the post.");
+          if (truthy(s.bp_mh_asked_tree)) out.push("His family are farmers in Haverdale. He grew the pear tree in his office from a carter's leftover core, and he drags it from window to window to follow the sun. The pears are terrible. He has promised you one.");
+          if (truthy(s.bp_mh_asked_sign)) out.push("He won't sign an Insignia for small jobs. He wants to see you stop something that's killing people, and that his guards couldn't stop themselves.");
+          return out;
+        },
+        see: ["black_pike"]
+      },
+      {
+        id: "nettie_pennycook", category: "people", title: "Nettie Pennycook",
+        sub: "Owner of Pennycook's General Store",
+        role: "Shopkeeper, Pennycook's General Store (Black Pike)",
+        tags: ["Black Pike", "Trade"], aliases: ["Nettie", "Pennycook", "Pennycook's General Store", "general store"],
+        link: ["Nettie Pennycook"],
+        unlock: "met_nettie",
+        body: function (s) {
+          var out = ["Nettie runs Pennycook's General Store on Tanner's Steps in [[black_pike|Black Pike]]. She's a halfling woman past seventy, small and round, with white curls, thick spectacles and a different knitted shawl every day. She has fourteen grandchildren, and she calls all of them by the wrong name to see who's paying attention. She tried it on you too."];
+          if (truthy(s.bp_gs_asked_owed)) out.push("She lets people pay her later, and she never writes it down. In 409 a family from the bottom landing was conscripted, and eleven copper of what they owed was in her book. She burned the book that night. She remembers what everybody owes her, and tells anyone who asks that she can't.");
+          if (truthy(s.bp_gs_asked_bench)) out.push("She and the woman across the landing have been dragging the same bench back and forth between their doors since 417. The winter her neighbor was sick in bed, Nettie moved it both ways herself, as loudly as she could. Don't ever tell the neighbor that.");
+          if (truthy(s.bp_gs_asked_shawl)) out.push("Her husband learned to knit the winter he broke his leg, and made her a shawl every winter after that, thirty-one in all. He died in 421. She wears them in turn, and the first one is nearly all holes. If she's shivering, that's the one she's got on.");
+          return out;
+        },
+        see: ["black_pike"]
+      },
+      {
+        id: "gudrun", category: "people", title: "Gudrun",
+        sub: "Winter-wife of Black Pike",
+        role: "Healer, the Healer's House (Black Pike)",
+        tags: ["Black Pike", "Healer"], aliases: ["Gudrun", "the Healer's House", "winter-wife", "healer"],
+        link: ["Gudrun"],
+        unlock: "met_gudrun",
+        body: function (s) {
+          var out = ["Gudrun is a winter-wife, one of [[stenmark_gods|Yrsa]]'s healers, and she sees people in her own kitchen at the bottom of Tanner's Steps in [[black_pike|Black Pike]]. She's a very large woman in her sixties with a broken nose and a long white braid, and she has the gentlest hands in town. She treats wounds for five copper, once a day, and sells a few remedies off her shelf. She never tells anybody that they'll get better."];
+          if (truthy(s.bp_hh_asked_nose)) out.push("She used to fight for money in a ring at the tannery yards. She was hurt so often that the old winter-wife taught her to patch herself up. Then one night she had to set a boy's broken arm, because the old woman's hands were shaking too much, and she never went back to the ring.");
+          if (truthy(s.bp_hh_asked_promise)) out.push("About twenty years ago she told a woman that her little girl would be fine in the morning, and sent her home to sleep. The girl died before it got light. Gudrun hasn't promised anybody anything since.");
+          if (truthy(s.bp_hh_asked_letter)) out.push("A man in Wetherfell writes to her every month, about his sheep. She nursed his wife until she died. In his last letter he told her that he's mended the roof and put a second chair by the fire.");
+          return out;
+        },
+        see: ["black_pike", "stenmark_gods"]
+      },
+      {
         id: "marit_holmgren", category: "people", title: "Marit Holmgren",
         sub: "Innkeeper of the Bread Cart Inn",
         role: "Innkeeper, the Bread Cart Inn (Black Pike)",
@@ -1303,7 +1352,7 @@
         id: "black_pike", category: "places", title: "Black Pike",
         link: ["Black Pike", "Tanner's Steps", "Bread Cart Inn"],
         sub: "Stenmark's southern gate town",
-        tags: ["Karr", "Highlands", "Trade"], aliases: ["Black Pike", "Tanner's Steps", "Bread Cart Inn", "Black Pike Muster Hall", "storehouse", "tanneries"],
+        tags: ["Karr", "Highlands", "Trade"], aliases: ["Black Pike", "Tanner's Steps", "Bread Cart Inn", "Black Pike Muster Hall", "Black Pike Market", "storehouse", "tanneries"],
         unlock: function (s) { return truthy(s.bp_seen); },
         body: function (s) {
           var out = [
@@ -1312,7 +1361,12 @@
           ];
           if (truthy(s.met_marit)) out.push("[[marit_holmgren|Marit Holmgren]] runs the Bread Cart Inn, the building with the timber porch just past the storehouse. It has mutton stew, black ale, rooms upstairs and a stable yard at the back, and it never closes.");
           if (truthy(s.bp_in_asked_name)) out.push("The inn is named after the cartload of bread that bought the town's gate. In 398 the imperial soldiers guarding it hadn't been paid for months, and they opened it to House Karr's men in exchange for the bread.");
-          if (truthy(s.bp_steps_seen)) out.push("Tanner's Steps are a long stone stair going down from the main street. Pennycook's General Store is on the top landing, Aske Leather on the middle one and the healer on the bottom one. The bridge past them only goes to the tannery yards.");
+          if (truthy(s.bp_market_seen)) out.push("Black Pike Market is a row of carts at the foot of the storehouse steps, and the traders sell straight off the back of them. It's open from morning to dusk, every day, except in dangerous weather. The town makes a little leather of its own, and the tanneries buy hides.");
+          if (truthy(s.bp_hall_seen)) out.push("Black Pike Muster Hall is the town hall, where the cart road bends. People go there to pay their dues, get cart passes stamped and settle arguments over houses and fields. A Contractor's Insignia can be bought there or registered with House Karr. The notice board is by the door, and the Steward's office is at the back. It's open from morning to dusk, every day." + (truthy(s.met_arvid) ? " [[arvid_lindgren|Arvid Lindgren]] is the Steward." : ""));
+          if (truthy(s.bp_mh_asked_hand)) out.push("Since the winter of 413, the Steward has been allowed to open the storehouse in a bad winter without asking the Baron first.");
+          if (truthy(s.bp_steps_seen)) out.push("Tanner's Steps are a long stone stair going down from the main street. Pennycook's General Store is on the top landing and the healer is on the bottom one, with houses in between. The bridge past them only goes to the tannery yards.");
+          if (truthy(s.met_nettie)) out.push("[[nettie_pennycook|Nettie Pennycook]] runs the general store. It's open from morning to dusk, except in dangerous weather, and she shuts it one day a week to have her family over for dinner.");
+          if (truthy(s.met_gudrun)) out.push("[[gudrun|Gudrun]] is the healer. Her door is open from morning to dusk in any weather, unless she's out at a birth.");
           return out;
         }
       },

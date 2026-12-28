@@ -3612,7 +3612,8 @@
         "tailor": "\"In January you will think of me kindly,\" Fenwick says. \"In August you will think of me less kindly. Own something lighter as well.\""
       },
       "sell": {
-        "tailor": 40
+        "tailor": 40,
+        "general": 50
       },
       "traits": {
         "cold": 90,
@@ -3696,7 +3697,8 @@
       "minutes": 15,
       "blurb": "A close wool cap with turn-down flaps trimmed in rabbit fur, tied under the chin with a leather lace.",
       "sell": {
-        "tailor": 40
+        "tailor": 40,
+        "general": 50
       },
       "traits": {
         "cold": 20
@@ -3775,7 +3777,8 @@
       "minutes": 15,
       "blurb": "Supple leather gloves lined with combed fleece, with a long cuff that tucks under a sleeve.",
       "sell": {
-        "tailor": 40
+        "tailor": 40,
+        "general": 50
       },
       "traits": {
         "cold": 20
@@ -3887,7 +3890,8 @@
       "minutes": 20,
       "blurb": "Thick-soled boots of stiff leather lined with pressed felt, laced high with a snow-cuff of wool.",
       "sell": {
-        "tailor": 40
+        "tailor": 40,
+        "general": 50
       },
       "traits": {
         "cold": 25
@@ -3941,7 +3945,8 @@
       "minutes": 10,
       "blurb": "A long knitted muffler of thick grey wool, wound twice about the neck and tucked into the collar.",
       "sell": {
-        "tailor": 40
+        "tailor": 40,
+        "general": 50
       },
       "traits": {
         "cold": 10
@@ -4495,7 +4500,8 @@
           "tm": "major",
           "fo": "minor",
           "pv": "minor",
-          "hk": "major"
+          "hk": "major",
+          "bp": "minor"
         },
         "season": [
           1,
@@ -8512,6 +8518,35 @@
       "commodities": true
     },
     {
+      "name": "bp_market",
+      "title": "Black Pike Market",
+      "file": "stenmark/black_pike/black_pike_market.txt",
+      "labelPrefix": "bp_market",
+      "buyShop": "bp_market_buy",
+      "buyKey": "bp_market",
+      "sellShop": "bp_market_sell",
+      "sellKey": "bp_market_sell",
+      "commodities": true
+    },
+    {
+      "name": "bpstore",
+      "title": "Pennycook's General Store",
+      "file": "stenmark/black_pike/general_store.txt",
+      "labelPrefix": "bp_gs",
+      "buyShop": "bpstore_buy",
+      "buyKey": "bpstore",
+      "sellShop": "bpstore_sell",
+      "sellKey": "bpstore_sell"
+    },
+    {
+      "name": "bphealer",
+      "title": "The Healer's House",
+      "file": "stenmark/black_pike/healers_house.txt",
+      "labelPrefix": "bp_hh",
+      "buyShop": "bphealer_buy",
+      "buyKey": "bphealer"
+    },
+    {
       "name": "dmdraper",
       "title": "Loomgate Drapery",
       "file": "dunmow/loomgate_drapery.txt",
@@ -11427,6 +11462,197 @@
       "goto": "hk_market_ground",
       "menu": false,
       "items": []
+    },
+    {
+      "name": "bp_market_buy",
+      "type": "buy",
+      "file": "stenmark/black_pike/black_pike_market.txt",
+      "prefix": "bpm",
+      "goto": "bp_market_ground",
+      "menu": false,
+      "items": []
+    },
+    {
+      "name": "bp_market_sell",
+      "type": "sell",
+      "buyer": "market",
+      "file": "stenmark/black_pike/black_pike_market.txt",
+      "prefix": "bpms",
+      "goto": "bp_market_ground",
+      "menu": false,
+      "items": []
+    },
+    {
+      "name": "bpstore_buy",
+      "type": "buy",
+      "file": "stenmark/black_pike/general_store.txt",
+      "prefix": "bpgb",
+      "goto": "bp_gs_front",
+      "menu": false,
+      "items": [
+        {
+          "id": "wool_cloak"
+        },
+        {
+          "id": "winter_cloak"
+        },
+        {
+          "id": "winter_boots"
+        },
+        {
+          "id": "lined_gloves"
+        },
+        {
+          "id": "wool_cap"
+        },
+        {
+          "id": "fur_cap"
+        },
+        {
+          "id": "wool_muffler"
+        },
+        {
+          "id": "camp_kit"
+        },
+        {
+          "id": "tool_kit"
+        },
+        {
+          "id": "hooded_lantern"
+        },
+        {
+          "id": "hemp_rope"
+        },
+        {
+          "id": "shovel"
+        },
+        {
+          "id": "cooking_pot"
+        },
+        {
+          "id": "waxed_oilcloth"
+        },
+        {
+          "id": "water_jug"
+        },
+        {
+          "id": "tinderbox"
+        },
+        {
+          "id": "lamp_oil"
+        },
+        {
+          "id": "trail_rations"
+        },
+        {
+          "id": "pitch_torch"
+        },
+        {
+          "id": "chalk_sticks"
+        },
+        {
+          "id": "lye_soap"
+        }
+      ]
+    },
+    {
+      "name": "bpstore_sell",
+      "type": "sell",
+      "buyer": "general",
+      "file": "stenmark/black_pike/general_store.txt",
+      "prefix": "bpgs",
+      "goto": "bp_gs_front",
+      "menu": false,
+      "items": [
+        {
+          "id": "wool_cloak"
+        },
+        {
+          "id": "winter_cloak"
+        },
+        {
+          "id": "winter_boots"
+        },
+        {
+          "id": "lined_gloves"
+        },
+        {
+          "id": "wool_cap"
+        },
+        {
+          "id": "fur_cap"
+        },
+        {
+          "id": "wool_muffler"
+        },
+        {
+          "id": "camp_kit"
+        },
+        {
+          "id": "tool_kit"
+        },
+        {
+          "id": "hooded_lantern"
+        },
+        {
+          "id": "hemp_rope"
+        },
+        {
+          "id": "shovel"
+        },
+        {
+          "id": "cooking_pot"
+        },
+        {
+          "id": "waxed_oilcloth"
+        },
+        {
+          "id": "water_jug"
+        },
+        {
+          "id": "tinderbox"
+        },
+        {
+          "id": "lamp_oil"
+        },
+        {
+          "id": "trail_rations"
+        },
+        {
+          "id": "pitch_torch"
+        },
+        {
+          "id": "chalk_sticks"
+        },
+        {
+          "id": "lye_soap"
+        }
+      ]
+    },
+    {
+      "name": "bphealer_buy",
+      "type": "buy",
+      "file": "stenmark/black_pike/healers_house.txt",
+      "prefix": "bphb",
+      "goto": "bp_hh_front",
+      "menu": false,
+      "items": [
+        {
+          "id": "cold_resistance_potion"
+        },
+        {
+          "id": "healing_potion"
+        },
+        {
+          "id": "winterward_tea"
+        },
+        {
+          "id": "warming_liniment"
+        },
+        {
+          "id": "linen_bandage"
+        }
+      ]
     },
     {
       "name": "dm_market_buy",

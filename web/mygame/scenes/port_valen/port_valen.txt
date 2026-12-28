@@ -776,15 +776,15 @@ The port city climbs from the tideline in uneven tiers of granite, timber, canal
 *comment already 20 entries and only gets worse as the map grows.
 *set gdd_distance 0
 *if (gdd_district = "harbor")
-  *set gdd_distance 15
+  *set gdd_distance 5
 *if (gdd_district = "civic_heights")
-  *set gdd_distance 35
+  *set gdd_distance 15
 *if (gdd_district = "upper_wharves")
-  *set gdd_distance 40
+  *set gdd_distance 15
 *if (gdd_district = "dredge_end")
-  *set gdd_distance 60
+  *set gdd_distance 20
 *if (gdd_district = "middle_ward")
-  *set gdd_distance 25
+  *set gdd_distance 10
 *return
 
 *label port_valen_travel_to
@@ -1038,8 +1038,8 @@ The port city climbs from the tideline in uneven tiers of granite, timber, canal
 
 *comment SHORELINE, west to east: Fishmongers' Slip, Cleaved Keel, the Weigh House on the cargo quay, customs tower and
 *comment quay gate (the road down from the terraces arrives here), Iron Wharves, breakwater and Pier. The hub stands on
-*comment the open quay near the middle, so walking times follow the distance: the Weigh House and the tower are 5
-*comment minutes away, the Keel and the Iron Wharves 10, the Slip and the Pier 15.
+*comment the open quay near the middle, so walking times follow the distance: the Weigh House, the tower, the Keel,
+*comment and Iron Wharves are 5 minutes away; Fishmongers' Slip and the Pier are 10.
 *comment BUTTON FORMAT (2026-09-26): destination first, bold, then the flavour -- [b]Place[/b]: what it is like.
 *comment Six prose sentences all opening on a verb are hard to skim when you are only trying to work out where
 *comment each one goes, so the place name now leads and the [~N min] suffix is the scannable right-hand column.
@@ -1049,9 +1049,9 @@ The port city climbs from the tideline in uneven tiers of granite, timber, canal
 *comment render bold AND underlined once the player has been there; that is intended, not a styling bug.
 *gosub_scene port_valen/radiant/radiant_hub rh_check
 *choice
-  # [b]Fishmongers' Slip[/b]: follow the smell of brine and woodsmoke. [~15 min]
+  # [b]Fishmongers' Slip[/b]: follow the smell of brine and woodsmoke. [~10 min]
     *goto pv_poi_fish_slip
-  # [b]The Cleaved Keel[/b]: where the porter crews drink their wages. [~10 min]
+  # [b]The Cleaved Keel[/b]: where the porter crews drink their wages. [~5 min]
     *goto pv_poi_tavern
   # [b]The Weigh House[/b]: the city's scales. [~5 min]
     *set minutes_to_pass 5
@@ -1060,9 +1060,9 @@ The port city climbs from the tideline in uneven tiers of granite, timber, canal
     *goto pv_wh_door
   # [b]Cargo Quay[/b]: walk to the customs tower, where the dockmaster logs every hull. [~5 min]
     *goto pv_poi_quays
-  # [b]Iron Wharves[/b]: step down to the shipwrights' ways. [~10 min]
+  # [b]Iron Wharves[/b]: step down to the shipwrights' ways. [~5 min]
     *goto pv_poi_drydock
-  # [b]The Pier[/b]: walk out the long pier to the wreck-bell over the shoals. [~15 min]
+  # [b]The Pier[/b]: walk out the long pier to the wreck-bell over the shoals. [~10 min]
     *goto pv_poi_pier
   *if (((time_period = "Dusk") or (time_period = "Night")) and ((dv_quest_stage = "active") and ((dv_rudge_found) or (dv_fountain_traced))))
     # Slip into the quayside street beside Rudge & Sons.
@@ -1093,7 +1093,7 @@ The port city climbs from the tideline in uneven tiers of granite, timber, canal
 *label pv_poi_tavern
 *set scenery_subplace "generic_tavern_inn"
 *set hours_to_pass 0
-*set minutes_to_pass 10
+*set minutes_to_pass 5
 *set time_advance_call_id "pv_poi_tavern_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -2580,7 +2580,7 @@ He looks you over again, more carefully this time.
 *label pv_poi_drydock
 *set scenery_subplace "port_valen_iron_wharves"
 *set hours_to_pass 0
-*set minutes_to_pass 10
+*set minutes_to_pass 5
 *set time_advance_call_id "pv_poi_drydock_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -3644,7 +3644,7 @@ When he spots you on the staging, the old shipwright lays down his blade and wip
 *label pv_poi_pier
 *set scenery_subplace "port_valen_wreck_bell_pier"
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 10
 *set time_advance_call_id "pv_poi_pier_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -4284,7 +4284,7 @@ Two watchmen in greased sheepskins reach the head of the breakwater, a lantern s
 *label pv_poi_fish_slip
 *set scenery_subplace "port_valen_fishmongers_slip"
 *set hours_to_pass 0
-*set minutes_to_pass 15
+*set minutes_to_pass 10
 *set time_advance_call_id "pv_poi_fish_slip_1"
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect

@@ -35,6 +35,21 @@ const CITIES = {
       { id: "dredge_end", name: "Dredge-End", open: "dredge_end_open" },
       { id: "middle_ward", name: "The Middle Ward", open: "middle_ward_open" }
     ]
+  },
+  dunmow: {
+    name: "Dunmow",
+    file: "dunmow/loomgate.txt",
+    distanceLabel: "dm_district_distance",
+    districtVar: "gdd_district",
+    distanceVar: "gdd_distance",
+    hereVar: "current_district",
+    destVar: "dm_travel_dest",
+    districts: [
+      { id: "loomgate", name: "Loomgate", open: "" },
+      { id: "castle_hill", name: "Castle Hill", open: "" },
+      { id: "larkridge", name: "Larkridge", open: "" },
+      { id: "kilnshore", name: "Kilnshore", open: "" }
+    ]
   }
 };
 
@@ -66,7 +81,8 @@ Object.keys(CITIES).forEach(function (id) {
 });
 
 // The sidebar's list of known places (tools/gen_city_places.js): it also writes the hidden step options into the scene files, so it runs here, on every compile.
-Object.keys(data).forEach(function (id) { if (id === "port_valen") data[id].places = require("./gen_city_places.js").run(id); });
+const cityPlaces = require("./gen_city_places.js");
+Object.keys(data).forEach(function (id) { if (cityPlaces.PLACES[id]) data[id].places = cityPlaces.run(id); });
 
 // The towns and villages (tools/gen_city_settlements.js): the Town card's notice board, inn and way out. It too writes hidden options into the scene files.
 const settlements = require("./gen_city_settlements.js").run();

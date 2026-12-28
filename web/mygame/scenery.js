@@ -33,7 +33,7 @@
   // A single is a room unless it is in OUTDOOR_SINGLES, and a pair is outdoors unless it is in INDOOR_PAIRS. So a new room with day and night pictures needs its key here; check_ambience.js says so if it is missing.
   var INDOOR_PAIRS = wordSet(
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
-    "broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
+    "stenmark_healers_house stenmark_town_inn stenmark_town_inn_room broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
     "generic_bookshop generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed generic_goldsmith_shop " +
     "generic_parlour generic_pawnshop generic_quiet_lodgings generic_supper_house generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
     "generic_village_gathering_hall generic_village_inn generic_village_inn_room generic_warehouse_undercroft generic_workshop_smithy " +
@@ -68,7 +68,7 @@
     the_keep_road: "stenmark_road",
     the_harvest_road: "stenmark_road",
     the_underspine: "stenmark_road",
-    the_drovers_road: "stenmark_road",
+    drovers_way: "stenmark_road",
     the_pike_road: "stenmark_road",
     the_furnace_road: "stenmark_road",
     the_muster_road: "stenmark_road",
@@ -166,7 +166,11 @@
     "harwick/addercombe/thorne_hall": "thorne_hall",
     "dunmow/loomgate": "dunmow",
     "stenmark/black_pike/black_pike": "black_pike",
-    "stenmark/black_pike/bread_cart": "generic_coaching_inn",
+    "stenmark/black_pike/bread_cart": "stenmark_town_inn",
+    "stenmark/black_pike/black_pike_market": "black_pike_market",
+    "stenmark/black_pike/general_store": "stenmark_general_store",   // any general store in Stenmark can use this picture
+    "stenmark/black_pike/healers_house": "stenmark_healers_house",   // Gudrun's kitchen
+    "stenmark/black_pike/muster_hall": "stenmark_muster_hall",   // every Muster Hall in Stenmark can use this picture
     "dunmow/rope_and_crock": "generic_trade_shop_open", // Stay at Hilda's counter when conversation hides the Trade button.
     "dunmow/loomgate_drapery": "generic_clothing_store",
     "dunmow/sabras_still_room": "tomlin_herbalist_workroom",
@@ -175,6 +179,7 @@
     "dunmow/corner_oven_bakehouse": "middle_ward_bakehouse",
     "dunmow/loom_square_market": "town_market",
     "dunmow/castle_hill": "dunmow_castle_hill",
+    "dunmow/dunmow_castle": "dunmow_castle_gate",
     "dunmow/dunmow_hall": "langston_hall",
     "dunmow/minster_and_cloister": "civic_cathedral_nave",
     "dunmow/telford_books": "generic_bookshop",
@@ -241,7 +246,6 @@
     "forts/carrowmark_watch": "carrowmark_bailey",   // Double Watch's three nights; the pages set scenery_subplace
     "forts/carrowmark": "carrowmark_bailey", // the outer bailey, looking to the far gate
     "forts/black_sinks": "black_sinks_gilded_scales_toll_fort", // the toll yard wears the tile picture until a yard picture exists
-    "forts/bounty_board": "fellgate",      // Fellgate's board uses this default; other boards resolve by bty_origin.
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
     "port_valen/port_valen_silt_conduits": "silt_conduits",
     "port_valen/MiddlewardQuest/the_dry_vault": "middle_ward",
@@ -361,6 +365,7 @@
   function tile(s) { var O = window.Overworld; return (s.ow_on || ((s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_writ" || s.sceneName === "port_valen/radiant/hall_stray" || s.sceneName === "forts/bounty_hunt") && s.current_district === "overworld")) && O && O.nodes ? O.nodes[s.ow_pos] : null; }
   // Settlements whose overworld stable uses a non-default backdrop (not <tile_name>_stable and not generic_town_stable / village_stable_yard).
   var STABLE_PLACES = {
+    bp: "stenmark_stable_yard",    // Black Pike
     fo: "forrest_village_stable"   // Ashrun Holt's forest-clearing stable rails
   };
   function overworldStable(s) {
@@ -380,9 +385,23 @@
     pv: "civic_hiring_hall", tm: "shared_factors_hall", af: "shared_factors_hall",
     lg: "langston_hall", ht: "langston_hall", hk: "harwick_hall", dm: "langston_hall", nv: "barolo_village_heads_hall", bm: "broadmead_villageheadhall",
     fm: "generic_village_gathering_hall", rn2: "generic_village_gathering_hall", pc: "generic_village_gathering_hall",
-    ml: "generic_village_gathering_hall", oc: "generic_village_gathering_hall", rm: "reedmere_flax_hall",
+    ml: "generic_village_gathering_hall", es: "generic_village_gathering_hall", ad: "generic_village_gathering_hall", cb: "generic_village_gathering_hall",
+    oc: "generic_village_gathering_hall", rm: "reedmere_flax_hall",
+    bp: "stenmark_muster_hall",   // Black Pike's board is on the wall by the door
     bw: "brinewick_tide_house", mc: "generic_village_gathering_hall", rv: "generic_village_gathering_hall",
     wf: "whitefold_fleecefold", fv: "generic_village_gathering_hall", fo: "ashrun_holt_longhouse"
+  };
+  // Every bty_origin wired in forts/bounty_board.txt bb_back must be listed here (enforced by tools/check_scenery.js) so a new board can never silently inherit another fort's backdrop.
+  var BOUNTY_BOARD_PLACES = {
+    fg: "fellgate",
+    sw: "stonewatch",
+    fn: "carrowmark_bailey",
+    fw: "dennholt_gate",
+    bs: "black_sinks_gilded_scales_toll_fort",
+    pv: "civic_port_watch",
+    ht: "hartwell_keep",
+    hk: "hartwell_keep",   // Harwick Castle's board (its gate uses Hartwell Keep's picture for now)
+    dm: "dunmow_castle_gate"
   };
   // The trade panel's shop_open names an OPEN MARKET (a lane, a green, a trading ground: web/mygame/market-data.generated.js, commodities) outdoors, not a shop counter, and the stat stays set
   // when the player walks on, so it must never choose the shop interior picture or the "shop" place.
@@ -514,6 +533,7 @@
       if (s.rj_perf_origin === "af") return "generic_tavern_inn";
       if (s.rj_perf_origin === "nv") return "barolo_red_stave";
       if (s.rj_perf_origin === "bm") return "the_crooked_halter";
+      if (s.rj_perf_origin === "bp") return "stenmark_town_inn";
       if (s.rj_perf_where === "village") return "generic_village_inn";
       return "generic_town_inn";
     }, // Inn common room (Wagoner's Rest, regional town inns, wealthy village inns)
@@ -537,7 +557,7 @@
       }
       var org = String(s.rj_pest_origin || "pv");
       if (org === "pv") return s.rj_pest_where === "quarter" ? "patrician_avenue" : "middle_ward";
-      var PEST_EXT = { ht: "hartwell", lg: "langston", tm: "timbermouth", af: "alderford", nv: "barolo", bm: "broadmead", fm: "fallowmere_pond_green", rn2: "oxworth_market", pc: "palmcote", ml: "millstow", es: "esthorpe", oc: "oatcroft", rm: "reedmere", rv: "redvein", wf: "whitefold", fo: "ashrun_holt_clearing", bw: "brinewick" };
+      var PEST_EXT = { ht: "hartwell", lg: "langston", tm: "timbermouth", af: "alderford", nv: "barolo", bm: "broadmead", fm: "fallowmere_pond_green", rn2: "oxworth_market", pc: "palmcote", ml: "millstow", es: "esthorpe", oc: "oatcroft", rm: "reedmere", bp: "black_pike", rv: "redvein", wf: "whitefold", fo: "ashrun_holt_clearing", bw: "brinewick" };
       if (PEST_EXT[org]) return PEST_EXT[org];
       return s.rj_pest_where === "town" ? "generic_town_street" : "village_green";
     },
@@ -620,6 +640,7 @@
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "mw" ? "village_stable_yard" : undefined; }, // Port Valen's dealer works from the Middle Ward yard
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bm" ? "remount_yard" : undefined; }, // Broadmead's Countess's Remount Yard
     function (s) { return s.sceneName === "stable_yard" && s.current_district === "oatcroft" ? "oatcroft_stable" : undefined; }, // the stalls at the Blue Heron, which has its own picture (the map tile finds it by name)
+    function (s) { return s.sceneName === "stable_yard" && s.current_district === "black_pike" ? "stenmark_stable_yard" : undefined; }, // the stalls at the Bread Cart Inn
     function (s) { return s.sceneName === "stable_yard" ? (Number(s.horse_rate) === 1 ? "village_stable_yard" : "generic_town_stable") : undefined; }, // shared interactive stable stall view matches village vs town stable backdrop
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_stable" ? overworldStable(s) : undefined; }, // overworld stabling matches the settlement's stable automatically
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_home_stable" ? (s.ow_pos === "fv" ? "pellam_farm" : "7_lantern_lane") : undefined; }, // stalling or collecting a mount at the player's own home
@@ -629,6 +650,8 @@
     function (s) { return (s.sceneName === "dunmow/telford_books" || s.shop_open === "inklamp") ? "generic_bookshop" : undefined; }, // bookshop interiors keep their own picture while the trade panel is open (Telford Books & Paper in Dunmow and The Ink & Lamp in Port Valen)
     function (s) { return (s.sceneName === "dunmow/hargrave_goldsmiths" || s.shop_open === "jeweler") ? "generic_goldsmith_shop" : undefined; }, // goldsmith and jeweler interiors keep their own picture while the trade panel is open (Hargrave & Son in Dunmow and The Bright Setting in Port Valen)
     function (s) { return (s.sceneName === "Langston/tomlin_shop" || s.sceneName === "dunmow/sabras_still_room") ? "tomlin_herbalist_workroom" : undefined; }, // herbalist workrooms keep their own picture while the trade panel is open (so the generic open-counter picture below must not take over)
+    function (s) { return s.sceneName === "stenmark/black_pike/healers_house" ? "stenmark_healers_house" : undefined; }, // the Healer's House keeps its picture while the trade panel is open
+    function (s) { return s.sceneName === "stenmark/black_pike/general_store" ? "stenmark_general_store" : undefined; }, // Pennycook's keeps its own dark stone picture while the trade panel is open
     function (s) { return counterShop(s) && s.shop_open !== "trapper" && s.shop_open !== "halda" ? "generic_trade_shop_open" : undefined; }, // unobstructed shop counters; Halda has a scoped forge rule above and the forest trapper stays outdoors
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_inn_room" ? "generic_town_inn_room" : undefined; }, // Wagoner's Rest guest room and Kess's rented chamber
     function (s) { return s.sceneName === "timbermouth/split_pine_inn" && s.scenery_subplace === "town_inn_room" ? "generic_town_inn_room" : undefined; }, // Split Pine guest room
@@ -652,8 +675,9 @@
     function (s) { return s.sceneName === "dunmow/three_chestnuts" && s.scenery_subplace === "dm_tc_yard" ? "generic_town_stable" : undefined; }, // Three Chestnuts cobbled stable yard
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_room" ? "generic_town_inn_room" : undefined; }, // a bedroom at the Blue Heron
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_yard" ? "oatcroft_stable" : undefined; }, // the Blue Heron's old coach house and stable yard
-    function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_room" ? "generic_coaching_inn_room" : undefined; }, // a room at the Bread Cart Inn
-    function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_yard" ? "generic_town_stable" : undefined; }, // the Bread Cart Inn's stable yard
+    function (s) { return s.sceneName === "stenmark/black_pike/muster_hall" && s.scenery_subplace === "bp_mh_office" ? "stenmark_muster_hall_office" : undefined; }, // Steward Lindgren's office
+    function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Bread Cart Inn
+    function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_yard" ? "stenmark_stable_yard" : undefined; }, // the Bread Cart Inn's stable yard
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_room" ? "generic_village_inn_room" : undefined; }, // a bedroom at the Dry Step
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_yard" ? "village_stable_yard" : undefined; }, // the Dry Step's stable yard (the big room keeps its own picture)
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_room" ? "generic_coaching_inn_room" : undefined; }, // a room at the Grey Ram
@@ -770,13 +794,7 @@
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_gilded_scales" ? "civic_gilded_scales" : undefined; }, // Gilded Scales Head House
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_port_watch" ? "civic_port_watch" : undefined; }, // Port Watch headquarters yard
     function (s) { return s.sceneName === "forts/bounty_hold" && s.scenery_subplace ? s.scenery_subplace : undefined; },
-    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "sw" ? "stonewatch" : undefined; },
-    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "fn" ? "carrowmark_bailey" : undefined; }, // the Vale board read in Carrowmark's gate passage
-    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "fw" ? "dennholt_gate" : undefined; }, // the Vale board beside Dennholt's guardroom window
-    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "bs" ? "black_sinks_gilded_scales_toll_fort" : undefined; }, // the Reach board read at the Black Sinks Gatehouse
-    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "ht" ? "hartwell_keep" : undefined; },
-    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "hk" ? "hartwell_keep" : undefined; }, // Harwick Castle's board (its gate uses Hartwell Keep's picture for now)
-    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "pv" ? "civic_port_watch" : undefined; },
+    function (s) { return s.sceneName === "forts/bounty_board" ? BOUNTY_BOARD_PLACES[s.bty_origin] : undefined; }, // each bounty board keeps its own fort/castle/watch backdrop (checked by check_scenery.js)
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_exterior" ? "civic_cathedral_exterior" : undefined; }, // cathedral steps and doors
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_nave" ? "civic_cathedral_nave" : undefined; }, // cathedral's main hall
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_saint_althea_chapel" ? "civic_saint_althea_chapel" : undefined; }, // Saint Althea's side chapel
@@ -790,6 +808,7 @@
       if (s.scenery_subplace === "dunmow_weavers_row" || s.scenery_subplace === "dunmow_weavers_row_closed") return s.scenery_subplace;
       return SCENE_PLACES["dunmow/" + s.current_district];
     },
+    function (s) { return s.sceneName === "stenmark/black_pike/black_pike" && s.scenery_subplace === "black_pike_market" ? "black_pike_market" : undefined; }, // the shut market at night, which shares the page with the street menu
     function (s) { return s.sceneName === "stenmark/black_pike/black_pike" && s.scenery_subplace === "black_pike_tanners_steps" ? "black_pike_tanners_steps" : undefined; }, // the stair with the three shops
     function (s) { return SCENE_PLACES[s.sceneName]; },                                                // a scene that is a place of its own: an inn, the battle
     function (s) { if (counterShop(s)) return "shop"; },                                                  // at a shop's counter
@@ -1132,7 +1151,7 @@
   window.Scenery = {
     // Art keys and the additional location names that share their pictures.
     backdropNames: function () { return Object.keys(have()).concat(Object.keys(ALIAS)); },
-    tables: function () { return { ALIAS: ALIAS, SCENE_PLACES: SCENE_PLACES, CONTEXT_CHILD_SCENES: CONTEXT_CHILD_SCENES }; },
+    tables: function () { return { ALIAS: ALIAS, SCENE_PLACES: SCENE_PLACES, CONTEXT_CHILD_SCENES: CONTEXT_CHILD_SCENES, BOARD_PLACES: BOARD_PLACES, BOUNTY_BOARD_PLACES: BOUNTY_BOARD_PLACES }; },
     update: update, daylight: daylight, placeNames: placeNames, indoorPicture: indoorPicture, weatherLook: weatherLook,
     weatherLists: function () { return { INDOOR_PAIRS: INDOOR_PAIRS, OUTDOOR_SINGLES: OUTDOOR_SINGLES }; },
     storyScene: function (s) { return storyContext(s, s.choice_subscene_stack || []).sceneName; },

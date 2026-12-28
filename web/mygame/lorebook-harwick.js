@@ -802,6 +802,7 @@
         if (truthy(s.met_miriam)) out.push("[[miriam_clough|Miriam Clough]] keeps Loomgate Drapery on Weaver's Row, opposite the lane marked by a mortar and pestle. She sells linen tunics, wool coats and travelling clothes.");
         if (truthy(s.met_sabra)) out.push("[[sabra_oakes|Sabra Oakes]] runs Sabra's Still-Room down the side lane opposite the drapery, under a painted mortar and pestle. She brews and sells tonics, bandages, potions and brewing gear.");
         if (truthy(s.dm_castle_hill_seen)) out.push("On Castle Hill the city's business is done at Dunmow Hall, across the square from the Gilded Scales Exchange. The sunburst above the Minster of the True Sun marks the way to the shrine of Saint Althea and the Radiant Cloister.");
+        if (truthy(s.met_weyland)) out.push("[[beric_weyland|Captain Beric Weyland]] holds the outer gatehouse of Dunmow Castle, guarding the cut threshold line and posting the Western Vale's wanted notices at the watch-box.");
         if (truthy(s.met_balfour)) out.push("[[eamon_balfour|Mayor Eamon Balfour]] runs the city's day-to-day business from his upstairs office in Dunmow Hall, above the House Gault public counters and Contract Board.");
         if (truthy(s.met_fenner)) out.push("[[cordelia_fenner|Chief Magistrate Cordelia Fenner]] presides over morning and midday sittings of the Magistrates' Court inside Dunmow Hall, holding civil and criminal cases to strict witness rules.");
         if (truthy(s.met_barnaby)) out.push("[[barnaby_telford|Barnaby Telford]] runs Telford Books & Paper wedged against Dunmow Hall's east wall on Castle Hill, selling parchment, manuals, reading glasses and checked scrollwork from a locked glass cabinet.");
@@ -1103,6 +1104,24 @@
         return out;
       },
       see: ["dunmow", "esther_bramley"]
+    },
+
+    {
+      id: "beric_weyland", category: "people", title: "Captain Beric Weyland",
+      sub: "Captain of the Outer Gate, Dunmow Castle",
+      role: "Gate Captain, Dunmow Castle (Dunmow)",
+      tags: ["Dunmow", "Castle Hill", "House Gault"],
+      aliases: ["Beric", "Weyland", "Captain Weyland", "Dunmow Castle"],
+      link: ["Beric Weyland", "Captain Weyland", "Captain Beric Weyland"],
+      unlock: "met_weyland",
+      body: function (s) {
+        var out = ["Beric Weyland holds the outer gatehouse of Dunmow Castle on Castle Hill in [[dunmow|Dunmow]], enforcing the cut threshold line and paying out Western Vale bounties from the coffer beneath the watch-box bench. A broad, weathered human knight-captain in his late forties with sun-browned skin, a short greying dark beard, steady dark eyes and a pale nick across his left cheekbone, he wears House Gault's blue surcoat with the golden horse, gilded spurs and a leather dispatch case at his side."];
+        if (truthy(s.dm_cs_asked_access)) out.push("He bars anyone past the gatehouse groove without a castle writ, noble crest or direct summons, routing city business and formal appeals to [[eamon_balfour|Mayor Eamon Balfour]] and Dunmow Hall across the paving.");
+        if (truthy(s.dm_cs_asked_garrison)) out.push("A twenty-year veteran of House Gault's household horse, he earned the scar on his cheekbone chasing raiders out of Iron Gap ten winters ago and oversees the capital's remounts and dispatch riders.");
+        if (truthy(s.dm_cs_asked_border)) out.push("With Gault riders stretched across Carrowmark, Dennholt and Iron Gap escort duties, he relies on the watch-box wanted board to pay independent Insignia holders to clear road thieves and beasts.");
+        return out;
+      },
+      see: ["dunmow", "house_gault", "eamon_balfour"]
     },
 
     {

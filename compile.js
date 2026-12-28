@@ -469,6 +469,10 @@ function compile(){
   verifyFileName("dunmow/oatcroft/the_empty_chair.txt");
   verifyFileName("stenmark/black_pike/black_pike.txt");
   verifyFileName("stenmark/black_pike/bread_cart.txt");
+  verifyFileName("stenmark/black_pike/muster_hall.txt");
+  verifyFileName("stenmark/black_pike/black_pike_market.txt");
+  verifyFileName("stenmark/black_pike/general_store.txt");
+  verifyFileName("stenmark/black_pike/healers_house.txt");
   verifyFileName("timbermouth/ashrun_holt/ashrun_holt.txt");
   verifyFileName("timbermouth/ashrun_holt/longhouse.txt");
   verifyFileName("timbermouth/ashrun_holt/hide_yard.txt");

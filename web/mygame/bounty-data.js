@@ -26,7 +26,7 @@
       territory: "gault", gov: "gault", lanes: 5, salt: 23, name: "the Western Vale",
       areas: ["cp", "sh", "tf", "gg"],   // the Western Vale's hunting grounds (The Chalk Plains, The Scar Hills, The Tangled Forest, The Gullet Gorge)
       words: { roads: "the Vale roads", militia: "the Vale's patrols", lockup: "a Vale lockup" },
-      payAt: "Dennholt, Carrowmark, Langston Hall, Hartwell Keep, Harwick Castle or Dunmow Hall",
+      payAt: "Dennholt, Carrowmark, Langston Hall, Hartwell Keep, Harwick Castle or Dunmow",
       boards: ["fw", "fn"],
       holds: ["lg", "ht", "hk", "dm"],
       needText: "The notices are marked for bearers of a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered."
@@ -101,7 +101,15 @@
     { id: "toad", beast: true, title: "A giant toad", short: "the giant toad", grounds: ["marsh"], pay: [5, 7], hp: [16, 22], ac: 11, atk: [3, 4], crimes: [
       "It has swallowed ducks and geese whole and taken a dog.",
       "It has dragged a goat into a pool.",
-      "It has knocked a fowler into the water and tried to swallow his leg."] }
+      "It has knocked a fowler into the water and tried to swallow his leg."] },
+    { id: "bat", beast: true, regions: ["vale"], title: "A giant bat", short: "the giant bat", grounds: ["hills", "forest"], pay: [6, 8], hp: [18, 24], ac: 13, atk: [4, 4], crimes: [
+      "It has dropped onto lambs after dusk and carried them up to the cliffs.",
+      "It has struck a post rider's horse on a hill road at twilight.",
+      "It has taken sheep from an upland fold three evenings running."] },
+    { id: "wasp", beast: true, regions: ["vale"], title: "A giant wasp", short: "the giant wasp", grounds: ["forest", "plains"], pay: [5, 7], hp: [12, 16], ac: 12, atk: [4, 5], crimes: [
+      "It has stung a plough horse dead and driven woodcutters out of the copse.",
+      "It has carried off a lamb and left a shepherd feverish from its sting.",
+      "It has driven carters off a timber track near its nest."] }
   ];
   // Each lead type's own health in the fight library (combat_types.txt apply_type_*), for the named outlaw's tougher figure; keep in step if a type's max_hp changes.
   var BOUNTY_TYPE_HP = { knifeman: 10, swordsman: 10, archer: 7, spearman: 10, slinger: 6, axeman: 10, maceman: 10, guard: 8, hedge_mage: 22, hookman: 10 };
@@ -217,6 +225,14 @@
       "A pool is ringed with flattened rushes, and something huge has left wide, wet prints on the mud bank.",
       "Duck feathers float on still water, and a deep croak rolls across the marsh, too loud for any frog.",
       "A trail of crushed reeds leads from one pool to the next, wide enough for a wheelbarrow."],
+    trail_bat: [
+      "Dark droppings coat the stone beneath a rocky overhang, and clean-picked lamb bones lie scattered in the scree below.",
+      "Deep claw scrapes score the bark high up a dead oak, with torn fleece caught on the lowest branch.",
+      "Wide, swept marks brush the dust outside a cleft in the rock, and the air from inside smells sharp and sour."],
+    trail_wasp: [
+      "Strips of chewed grey bark hang in damp rags beneath a hollow limb, where a papery nest swells as wide as a cask.",
+      "A dead hare lies wedged under a thorn bush, stiff and unmarked save for a single black puncture behind the ear.",
+      "A dry, steady buzz hums from a split trunk above the grass, and no bird comes near the clearing."],
     // Speak with Animals on the search (bounty_hunt.txt bh_hunt_animals): who is asked, by the ground's kind, then what it says. A beast remembers the last day, so in the right
     // area it has seen the quarry, and in any other it has not.
     animals_marsh: [
@@ -419,10 +435,15 @@
   // lower lanes show on its first day, so one quarry is never posted twice at once.
   function bountyMake(region, lane, k, t, end, avoid) {
     var R = BOUNTY_REGIONS[region], s = bountySeed(region, lane, k);
-    var qi = hash100(s, 31) % BOUNTY_QUARRY.length;
-    var Q = BOUNTY_QUARRY[qi], areas = [];
-    for (var tries = 0; tries < BOUNTY_QUARRY.length; tries++) {
-      Q = BOUNTY_QUARRY[(qi + tries) % BOUNTY_QUARRY.length];
+    var pool = BOUNTY_QUARRY.filter(function (q) {
+      if (q.regions && q.regions.indexOf(region) < 0) return false;
+      if (q.grounds && !R.areas.some(function (a) { return NODES[a] && q.grounds.indexOf(NODES[a].kind) >= 0; })) return false;
+      return true;
+    });
+    var qi = hash100(s, 31) % pool.length;
+    var Q = pool[qi], areas = [];
+    for (var tries = 0; tries < pool.length; tries++) {
+      Q = pool[(qi + tries) % pool.length];
       if (avoid.indexOf(Q.id) >= 0) continue;
       areas = R.areas.filter(function (a) { return NODES[a] && (!Q.grounds || Q.grounds.indexOf(NODES[a].kind) >= 0); });
       if (areas.length) break;
@@ -591,7 +612,7 @@
   // versions of look, payer, take (the prisoner led away, {short}) and desk (the line on stepping up from the town's own page); look has {who}, the prisoners on the rope. Night is Dusk to Pre-Dawn.
   var BOUNTY_HOLDS = {
     pv: {
-      title: "THE PORT WATCH HEADQUARTERS", place: "the Port Watch", town: "Port Valen", walk: 35, scenery: "civic_port_watch",
+      title: "THE PORT WATCH HEADQUARTERS", place: "the Port Watch", town: "Port Valen", walk: 15, scenery: "civic_port_watch",
       deskDay: "You step up to the duty desk and lay your Insignia on the counter.",
       deskNight: "You step up to the hatch, and the sentry behind it looks you over.",
       lookDay: "You lead {who} up through the city on the rope, and people step out of your way all the way to Civic Heights. In the Watch gatehouse passage, the line at the duty desk parts to let you through.",

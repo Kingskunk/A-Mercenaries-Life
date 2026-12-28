@@ -87,6 +87,8 @@
       *goto_scene forts/bounty_hold bhd_desk
   # Step out onto Castle Hill.
     *goto_scene dunmow/castle_hill dm_ch_return_hall
+  # ↦ Walk to the district picked on the sidebar. [dunmow]
+    *goto_scene dunmow/loomgate dm_walk_picked
 
 *label dm_hall_watch_back
 *set scenery_subplace ""
@@ -236,7 +238,15 @@ The Contract Board hangs beside the front doors beneath House Gault's blue banne
 *if (forecast_missed)
   An older weather slip pinned beside it has been crossed through with a single black line.
 
-*set cr_lot_link false
+*set es_start "dm"
+*gosub_scene port_valen/radiant/hall_escort es_set_line
+*if ((not(rj_escort_stage = "active")) and (day_of_week = es_ctx_dow))
+  *temp dm_pno (7600 + ((campaign_day - (campaign_day modulo 7)) / 7))
+
+  [b]POSTING No. ${dm_pno} (Wagon Escort: ${es_ctx_dest_name})[/b]
+  *line_break
+  [i]${es_ctx_notice}[/i]
+*script stats.cr_lot_link = window.Overworld.lotShows(stats, "dm");
 *set cr_origin "dm"
 *set cr_inline true
 *goto_scene port_valen/radiant/notice_board nb_read

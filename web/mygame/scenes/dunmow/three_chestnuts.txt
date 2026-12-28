@@ -87,6 +87,10 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  *if (((rj_perf_stage = "active") and ((rj_perf_origin = "dm") and (campaign_day <= rj_perf_until))) and ((rj_perf_venue = 1) and (time_period = "Dusk")))
+    # [b]Play tonight's booking.[/b] [~10 min]
+      *set rj_perf_walked_in true
+      *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
   # [3c] Roast beef trencher and boiled greens. [~20 min]@{show_stat_hints  [+3 Temp HP, +1 CON 4h]|}
     *if ((((gold * 100) + (silver * 10)) + copper) < 3)
       *gosub dm_tc_header
@@ -166,6 +170,8 @@
     *goto dm_tc_yard
   # Step out onto Loom Square.
     *goto_scene dunmow/loomgate dm_tc_return
+  # ↦ Walk to the district picked on the sidebar. [dunmow]
+    *goto_scene dunmow/loomgate dm_walk_picked
 
 *comment ── CONVERSATIONS WITH GIDEON PLATT ──
 *label dm_tc_question
@@ -314,6 +320,8 @@ The upstairs chamber is clean and plain between dark timber posts and smooth pla
     *goto dm_tc_hall
   # Step out onto Loom Square.
     *goto_scene dunmow/loomgate dm_tc_return
+  # ↦ Walk to the district picked on the sidebar. [dunmow]
+    *goto_scene dunmow/loomgate dm_walk_picked
 
 *label dm_tc_sleep
 *set hours_to_pass 8
@@ -396,3 +404,5 @@ Past the stone archway opens a broad cobbled court bordered by the half framed w
     *goto dm_tc_hall
   # Step out onto Loom Square.
     *goto_scene dunmow/loomgate dm_tc_return
+  # ↦ Walk to the district picked on the sidebar. [dunmow]
+    *goto_scene dunmow/loomgate dm_walk_picked

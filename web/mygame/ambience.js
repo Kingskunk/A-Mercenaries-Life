@@ -241,7 +241,7 @@
     dunmow_weavers_row: "city",
     dunmow_weavers_row_closed: "city",
     loomgate: "city",
-    castle_hill: "hartwell_keep", dunmow_castle_hill: "hartwell_keep",
+    castle_hill: "hartwell_keep", dunmow_castle_hill: "hartwell_keep", dunmow_castle_gate: "hartwell_keep",
     larkridge: "city", dunmow_larkridge: "city",
     kilnshore: "city", dunmow_kilnshore: "city",
     redvein_south_tunnel: "mine_tunnel",
@@ -249,11 +249,14 @@
     redvein_red_lantern: "tavern",
     village_green: "village", barleycross_harvest_home: "village", dennholt_village: "village", dennholt_market: "village",
     town_market: "village",
+    black_pike_market: "village",   // the carts at the storehouse steps; townView plays the market bed
     harwick_market: "village",   // Harwick Market's own picture; townView plays the market bed while it is open
     harwick_arena: "village",   // Harwick's old arena: the town's own day and night sound
     generic_village_pasture: "village",
     generic_village_gathering_hall: "village_hall",
     reedmere_flax_hall: "village_hall",
+    stenmark_healers_house: "lodgings",   // Gudrun's kitchen in Black Pike (homes below adds the fire and crockery)
+    stenmark_muster_hall: "village_hall", stenmark_muster_hall_office: "lodgings",   // the office is a quiet room behind the hall
     generic_farm_hayloft: "lodgings",
     thorne_hall: "lodgings", thorne_hall_room: "lodgings", thorne_hall_yard: "village",   // Sir Gervase's manor above Addercombe
     carrowmark_keep_room: "lodgings", harwick_castle_hall: "village_hall", iron_gap_low_post: "fort",   // Double Watch
@@ -270,6 +273,7 @@
     generic_village_inn: "tavern",
     generic_village_inn_room: "village_room",
     generic_coaching_inn: "tavern",
+    stenmark_town_inn: "tavern", stenmark_town_inn_room: "village_room", stenmark_stable_yard: "generic_town_stable",   // Stenmark's town inns (2026-12-27)
     oatcroft_blue_heron: "tavern",
     oatcroft_amory_dining_room: "private_supper", oatcroft_amory_study: "private_supper", oatcroft_amory_hall: "private_supper", oatcroft_amory_kitchen_room: "lodgings",   // The Empty Chair: the rooms of the fourth villa
     generic_coaching_inn_room: "village_room",
@@ -279,7 +283,7 @@
     middle_ward_bathhouse: "bathhouse",
     generic_workshop_smithy: "blacksmith",
     generic_tavern_inn: "tavern",
-    generic_trade_shop: "shop",
+    generic_trade_shop: "shop", stenmark_general_store: "shop",
     generic_counting_house_office: "civic_indoor",
     rudge_shipping_yard: "harbor",
     generic_clothing_store: "shop",
@@ -526,6 +530,7 @@
     var work = !rest && hour >= 7 && hour < 18;
     if (name === "town_market" && (s.sceneName === "Langston/market" || s.sceneName === "hartwell/hartwell/hartwell_market" ||
         s.sceneName === "alderford/lower_wharf_market" || s.sceneName === "dunmow/loom_square_market")) return open ? market : quietStreet;
+    if (name === "black_pike_market") return hour >= 7 && hour < 21 ? market : quietStreet;   // no rest day in Stenmark
     if (name === "harwick_market") return open ? market : quietStreet;
     if (name === "stonehouse_lane") return quietStreet;
     if (name === "generic_town_street" && s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
@@ -607,7 +612,8 @@
     "harwick/addercombe/reeves_hall": "adc_ok_hall",
     "harwick/caldby/caldby_gathering_hall": "cb_ok_hall",
     "dunmow/oatcroft/oatcroft_hall": "oc_ok_hall",
-    "dunmow/reedmere/flax_hall": "rm_ok_hall"
+    "dunmow/reedmere/flax_hall": "rm_ok_hall",
+    "stenmark/black_pike/muster_hall": "bp_ok_hall"
   };
   var concourse = { accents: ["steps", "bench", "papers"] };
   var publicGallery = { accents: ["papers", "bench"] };
@@ -713,6 +719,7 @@
     timbermouth_clara_loft: { level: 0.4, street: 0.12, activity: boards },
     talia_loft: { level: 0.38, fire: 0.15, activity: table },
     janna_hearth_alcove: { level: 0.36, fire: 0.32 },
+    stenmark_healers_house: { level: 0.42, fire: 0.3, activity: table },
     generic_quiet_lodgings: { level: 0.47, street: 0.15, activity: boards },
     "7_lantern_lane": { level: 0.55, activity: boards },
     dredge_ede_room: quietBedroom, dredge_anneth_rooms: quietBedroom,
@@ -732,7 +739,7 @@
     verdant_way: "road", mossy_road: "road", maple_turn: "road",
     // Stenmark (2026-12-27)
     iron_gap: "road", orecart_cross: "road", the_charcoal_road: "road", silver_fork: "road", the_keep_road: "road", the_harvest_road: "road",
-    the_underspine: "road", the_drovers_road: "road", the_pike_road: "road", the_furnace_road: "road", the_muster_road: "road", the_barred_road: "road", the_whin_hills: "hills"
+    the_underspine: "road", drovers_way: "road", the_pike_road: "road", the_furnace_road: "road", the_muster_road: "road", the_barred_road: "road", the_whin_hills: "hills"
   };
   function place(s, names) {
     names = names || placeNames(s);
@@ -767,7 +774,7 @@
     var scene = window.Scenery.storyScene ? window.Scenery.storyScene(s) : s.sceneName;
     if (scene === "port_valen/radiant/hall_perform" && Number(s.rj_perf_venue) === 1) {
       var origin = { ht: "merchant", lg: "coaching", pv: "coaching", tm: "coaching", af: "rough",
-        nv: "coaching", bm: "coaching", mc: "coaching", ml: "rural", rv: "rough", rn2: "rough" };
+        nv: "coaching", bm: "coaching", bp: "coaching", mc: "coaching", ml: "rural", rv: "rough", rn2: "rough" };
       if (origin[s.rj_perf_origin]) return origin[s.rj_perf_origin];
     }
     if (/^hartwell\/hartwell\//.test(scene)) return "merchant";

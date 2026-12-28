@@ -71,6 +71,10 @@ RPKnowledge.pool("western_vale", {
       common: "Prior Theron Selwyn holds the Radiant Cloister of the Order of Radiant Light beside Dunmow's Minster on Castle Hill, receiving outside callers only in the outer parlor from morning through afternoon. A tall, gaunt, duty-bound elf man wearing Veyra's closed-door bronze pin, he oversees the Vale's burial rolls and boundary ward renewals with too few clerics and keeps a cool truce with Canon Esther next door."
     },
     {
+      id: "beric_weyland", title: "Captain Beric Weyland", aliases: ["Dunmow Castle", "Captain Weyland", "Beric Weyland"], see: "beric_weyland",
+      common: "Captain Beric Weyland commands the outer gatehouse of Dunmow Castle on Castle Hill in Dunmow, keeping visitors outside the carved threshold line unless they carry a castle writ and running the Western Vale's wanted board and bounty coffer from the covered watch-box. Broad, weathered and twenty years in House Gault's cavalry, he carries a cheekbone scar from Iron Gap."
+    },
+    {
       id: "house_gault", title: "House Gault", aliases: ["the Gaults", "the Countess", "Countess Avelina", "Avelina Gault", "the golden horse"], see: "house_gault",
       common: "The great lords of the Vale, at Dunmow. A Countess heads the house now. Their riders pass on the roads now and then, their arms are a golden horse on blue, and the taxes go up to them in the end.",
       learned: "Countess Avelina Gault holds the Vale from Dunmow. Under her are two viscounties, Hartwell under House Falwick and Harwick under House Reyner, and the Crown castles at Carrowmark and Dennholt, sworn to her directly. Gault fields mounted riders and archers, keeps no harbor or fleet, and sends its hemp, wool and wine to the sea on Scales barges. It has no ore of its own, so its iron comes from Stenmark or on Scales wagons. Gault and Baron Karr raid each other along Iron Gap, and in 416 it turned into a real battle, the Battle of Iron Gap. Neither house has let it go that far since.",

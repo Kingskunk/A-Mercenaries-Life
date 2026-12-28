@@ -400,6 +400,14 @@ He touches his gold-tipped stylus to the rim. It rings once, and your rank shows
 [b]◈ HARTWELL HALL: CONTRACT BOARD[/b]
 *line_break
 Beneath House Gault's golden-horse banners on the left wall, the broad ruled timber board holds wax-closed courier dispatches and road contracts bound across the Western Vale. Every sheet carries the Hall's stamp and names the officer who settles the slip.
+*set es_start "ht"
+*gosub_scene port_valen/radiant/hall_escort es_set_line
+*if ((not(rj_escort_stage = "active")) and (day_of_week = es_ctx_dow))
+  *temp ht_pno (7400 + ((campaign_day - (campaign_day modulo 7)) / 7))
+
+  [b]POSTING No. ${ht_pno} (Wagon Escort: ${es_ctx_dest_name})[/b]
+  *line_break
+  [i]${es_ctx_notice}[/i]
 *set cr_origin "ht"
 *set cr_inline true
 *script stats.cr_lot_link = window.Overworld.lotShows(stats, "ht");

@@ -69,6 +69,8 @@
   # Step back out onto Weaver's Row.
     *set shop_open ""
     *goto_scene dunmow/loomgate dm_row_return
+  # ↦ Walk to the district picked on the sidebar. [dunmow]
+    *goto_scene dunmow/loomgate dm_walk_picked
 
 *comment Pick the location banner after the five minutes pass. A last answer can run past closing.
 *label dm_store_question
@@ -96,10 +98,13 @@
       She turns the brass key between her fingers. "When he died, my aunt wanted to go home. I bought the place off her. Took me seven years to pay her the last of it. Longest two weeks I've ever worked."
       *goto dm_store_after_topic
   *if (not(dm_store_asked_family))
-    # "Any family left in Dunmow besides the uncle who stuck you with the lease?"
+    # "@{(dm_store_asked_shop) Any family left in Dunmow besides the uncle who stuck you with the lease?|Any family left in Dunmow, or are you running Weaver's Row on your own?}"
       *set dm_store_asked_family true
       *gosub dm_store_question
-      "You came all this way for an uncle," you note. "Any kin left in Dunmow, or are you holding down the row by yourself?"
+      *if (dm_store_asked_shop)
+        "You came all this way for an uncle," you note. "Any kin left in Dunmow, or are you holding down the row by yourself?"
+      *else
+        "Got any family left in Dunmow," you ask, "or are you holding down the row by yourself?"
 
       *if (met_dallin)
         "You've met Dallin Breck up at the Exchange? He's my cousin," Hilda replies. "You should see what happens when he gets a look at my books."

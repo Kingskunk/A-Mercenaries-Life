@@ -1,0 +1,57 @@
+{
+  "scene": "dunmow/dunmow_hall",
+  "label": "dm_hall_enter",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Forgeday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "ow_pos": "dm",
+    "ow_on": false,
+    "wx_zone": "vale",
+    "current_district": "castle_hill",
+    "campaign_day": 12,
+    "dm_hall_seen": true,
+    "dm_loomgate_seen": true,
+    "has_hall_insignia": true,
+    "hall_gault_registered": true
+  },
+  "steps": [
+    { "pick": "Read the Contract Board" },
+    { "pick": "Walk over to the wagon lot" },
+    { "pick": "Speak to the wagon master" },
+    { "pick": "Ask what the road is like" },
+    { "pick": "Take the work" },
+    { "pick": "Walk back in through the Vale Gate" }
+  ],
+  "watch": [
+    "rj_escort_stage",
+    "rj_escort_from",
+    "rj_escort_to",
+    "rj_escort_gov",
+    "current_district",
+    "dm_lot_show"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "rj_escort_stage": "active",
+      "rj_escort_from": "dm",
+      "rj_escort_to": "ht",
+      "rj_escort_gov": "gault",
+      "current_district": "loomgate",
+      "dm_lot_show": true
+    },
+    "text": [
+      "Wagon Escort: Hartwell",
+      "outside Dunmow's Vale Gate",
+      "Fold Crossing",
+      "Millstow",
+      "Job taken: Wagon Escort to Hartwell"
+    ]
+  }
+}

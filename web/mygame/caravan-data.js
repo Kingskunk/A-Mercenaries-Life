@@ -115,6 +115,14 @@
       placeLong: "Just outside Harwick's road gate, a stretch of trodden ground has been fenced off with heavy rails beside the road. Wool wagons stand along the fence nose to tail, their beds stacked high with roped bales of fleece, and a hide wagon waits further down under a tarp that does little to stop the smell. Ox yokes and spare wheels lean against the posts, and a picket line of beasts runs along the far end. The air smells of greasy wool, dung, the tan pits over the wall and hot iron.",
       idle: "The hand sets the bucket down and wipes his hands on his breeches. \"Nothing making up today,\" he says. \"The wool goes out once the buyers have filled the wagons. The Contract Board at the Hall carries the posting when a line is open, and the wagon master pays only the ones who walk with the column.\"",
       missed: "The lot stands almost empty. A couple of hands sweep loose wool and straw into a heap by the rails, and fresh wheel ruts lead away past the last post along the east road. A hand tells you the caravan pulled out this morning without you, and that the wagon master pays only the ones who walk with the column."
+    },
+    // Dunmow: the linen and pottery wagons outside the Vale Gate, using the shared lot scene. Runs to Hartwell and back (19 miles, two days each way via Fold Crossing and Millstow).
+    dm: {
+      place: "glot", seed: 11000, setting: "town", walkMinutes: 5,
+      heading: "THE WAGON LOT", endName: "gate end", roadWord: "Vale road", horizon: "the pale stone wall behind them", leaveText: "Walk back in through the Vale Gate. [~5 min]",
+      placeLong: "Just outside Dunmow's Vale Gate, a broad yard of packed gravel and limestone grit is fenced with timber rails beside the Vale road. Long freight wagons stand along the fence nose to tail, loaded high with roped bolts of bleached linen and straw-packed crates of Kilnshore pottery under oiled tarps, with ox yokes and spare iron-rimmed wheels propped against the posts and a picket line of beasts at the far end. The air smells of damp flax, kiln charcoal, axle grease and hot iron from the smithy inside the arch.",
+      idle: "The hand sets the bucket down and wipes his palms on his apron. \"Nothing making up today,\" he says. \"The carriers pull out once the weavers' bolts and pottery crates are weighed and tallied. The Contract Board at Dunmow Hall carries the posting when a line is open, and the wagon master pays only the ones who walk with the column.\"",
+      missed: "The lot stands nearly empty. A couple of hands rake loose straw and flax twine into a heap by the rails, and fresh wheel ruts lead away past the last post along the Vale road. A hand tells you the caravan pulled out this morning without you, and that the wagon master pays only the ones who walk with the column."
     }
   };
   var CARAVAN_LINES = [
@@ -203,6 +211,21 @@
       opens: "the gate opens",
       placeText: "the wagon lot outside Langston's gate",
       roadTalk: "tips a hand toward the north-west. \"Up the Northwest Road, then west through the fields to Fallowmere, and the first night is on the green by the pond. The second day crosses the West Downs past the castle at Dennholt and comes down to Esthorpe for the night. The third morning is a short walk up the open ground to Harwick's gate. The empty miles on the downs are where a column gets hit, with no farm in sight to run to.\""
+    },
+    // Dunmow and Hartwell (19 miles, two days each way via Fold Crossing and Millstow).
+    {
+      from: "dm", to: "ht", dow: "Forgeday",
+      notice: "Sealed: a linen-and-pottery carrier and Dunmow Hall. Work: wagon escort to Hartwell. Pay: the fee named at the lot. Term: two days out. Apply: the wagon lot, outside the Vale Gate.",
+      opens: "the Vale Gate opens",
+      placeText: "the wagon lot outside Dunmow's Vale Gate",
+      roadTalk: "tips a hand toward the south-east. \"Out of the Vale Gate to Fold Crossing, then along the shore road to Millstow, where we camp below the windmills with lake water for the teams. The second morning climbs out of the shallows straight into Hartwell's cart gate. Carriers lose what they lose on the quiet miles either side of Fold Crossing, where the wagons slow on the gravel and nobody hears a shout.\""
+    },
+    {
+      from: "ht", to: "dm", dow: "Greyday",
+      notice: "Sealed: a Vale oil-and-hide carrier and Hartwell Hall. Work: wagon escort to Dunmow. Pay: the fee named at the lot. Term: two days out. Apply: the wagon lot, outside the cart gate.",
+      opens: "the cart gate opens",
+      placeText: "the wagon lot outside Hartwell's cart gate",
+      roadTalk: "tips a hand toward the north-west. \"Out of the cart gate past Millstow's windmills to Fold Crossing, where we pull off beside the sheepfolds for the night. The second morning runs straight through the hedged fields to Dunmow's Vale Gate. Carriers lose what they lose on the open miles around Fold Crossing, where the wind crosses bare turf and a stalled wheel halts the whole column.\""
     }
   ];
   function caravanYard(id) { return CARAVAN_YARDS[id] || CARAVAN_YARDS.pv; }

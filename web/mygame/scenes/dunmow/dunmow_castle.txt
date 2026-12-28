@@ -1,0 +1,211 @@
+*comment Dunmow Castle (Outer Gatehouse), Castle Hill (Dunmow).
+*comment Outer gatehouse only (matching Hartwell Keep and Harwick Castle):
+*comment   - Open 24/7 for Western Vale Wanted Board and bounty payout (forts/bounty_board bb_open, bty_origin "dm").
+*comment   - Day/Dusk: raised iron grate, outer cavalry yard look, Captain Beric Weyland (3 one-time topics).
+*comment   - Night/Pre-Dawn: lowered iron grate, barred side wicket sentry, booth lantern.
+*comment Backdrop: dunmow_castle_gate (scenery.js); ambience: hartwell_keep (ambience.js).
+
+*label dm_castle_enter
+*label dm_castle_front
+*set current_district "castle_hill"
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*temp cs_first (not(dm_castle_seen))
+*set dm_castle_seen true
+*temp cs_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set cs_night true
+
+[b]◈ DUNMOW CASTLE[/b]
+*line_break
+*if (cs_first)
+  The wide paving of Castle Hill ends at a low groove cut straight along the flagstones in front of Dunmow Castle's gatehouse. Twin round limestone drum towers flank a deep pointed archway fitted with a heavy iron grate, each draped in a long indigo banner bearing House Gault's golden horse. High behind the battlements rises the square four-turret keep on its rocky shelf, flying a standard against the sky. Tucked by the right flank sits a covered timber booth holding an oak bench and a wide wooden board pinned with wanted notices, just ahead of the shingled roofs of the cavalry stables.
+*else
+  Twin round limestone drum towers and House Gault's banners frame the pointed archway of Dunmow Castle above the cut boundary mark, with the four-turret keep rising overhead and the timber notice booth tucked to the right.
+
+*if (weather = "Blizzard")
+  Snow drives sideways over the open apron, piling in sharp drifts against the low curb while sentries pull deep under the masonry vault.
+*elseif (weather = "Storm")
+  Gales snap the banners flat against the stonework and lash rain sideways under the booth's low eaves.
+*elseif (weather = "Rain")
+  Steady rain darkens the limestone walls to dull grey and streams from the shingled porch roof onto the flags.
+*elseif (weather = "Fog")
+  Thick mist off Azure Lake hides the upper turrets of the keep, leaving only the lower masonry, wall torches, and timber porch visible.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wind-driven snow clings along the battlements and coats the lower teeth of the iron barrier.
+*elseif (cs_night)
+  The heavy iron grate stands lowered all the way to the flagstones. Twin wall torches flare on the masonry, and a warm hooded lantern beneath the pitched eaves lights the wanted notices and oak bench.
+*elseif (time_period = "Dusk")
+  Fading gold light catches the high turrets of the keep while soldiers kindle the wall torches flanking the opening.
+*elseif (weather = "Clear")
+  Clean Vale daylight sharpens every dressed block of the gatehouse and casts crisp shadows beneath the raised spiked bars.
+*else
+  Cool overcast sky lays even grey brightness over the light stone walls and the pinned sheets beneath the timber porch.
+*if ((not(weather_wet)) and (not(weather_cold)))
+  *if (ground_state = "sodden")
+    Standing water pools along the cut mark and darkens the flagstones under the vault.
+  *elseif (ground_state = "wet")
+    Damp hoof marks lead out from the passage over the broad stone apron.
+
+*if (cs_night)
+  Halberdiers in heavy wool cloaks over blue surcoats watch the apron from behind the lowered bars, holding the paving clear without idle talk.
+*elseif (street_life = "empty")
+  The apron stands bare save for cloaked sentries huddled under the deep stone vault out of the wind.
+*elseif (day_of_week = "Hallowday")
+  The gate watch stands quiet on the rest day, with mounted patrols resting in the stables and only a pair of household men at arms posted by the threshold step.
+*elseif (time_period = "Morning")
+  Gault riders lead saddled horses out from the long stables while sentries inspect supply wagons and stamped dispatch pouches at the curb.
+*elseif (time_period = "Midday")
+  Armored horsemen cross the vaulted passage in neat pairs while couriers pass ribboned packets to the sergeant on duty.
+*elseif (time_period = "Afternoon")
+  Sentries rotate posts beneath the raised grate while stable hands lead lathered mounts home toward the water troughs.
+*else
+  Lantern bearers move along the ramparts as evening reliefs form up by the guard post ahead of the curfew bell.
+
+*label dm_castle_menu
+*set scenery_subplace ""
+*set cs_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set cs_night true
+*set bty_origin "dm"
+*gosub_scene forts/bounty_board bb_hand_flags
+*set wait_ok_page page_id
+*choice
+  *if ((not(cs_night)) and (not((dm_cs_asked_access and dm_cs_asked_garrison) and dm_cs_asked_border)))
+    # Speak with @{(met_weyland) Captain Beric Weyland|the gate captain} by the guard shelter.
+      *goto dm_castle_captain
+  *if (cs_night)
+    # Walk up to the barred wicket beside the lowered grate.
+      *goto dm_castle_night_gate
+  *if (not(cs_night))
+    # Look past the raised grate into the outer yard.
+      *goto dm_castle_bailey
+  # Read the Western Vale's wanted notices at the guard shelter.
+    *goto dm_castle_bounties
+  # Step back onto the Castle Hill forecourt.
+    *goto_scene dunmow/castle_hill dm_ch_return_castle
+  # ↦ Walk to the district picked on the sidebar. [dunmow]
+    *goto_scene dunmow/loomgate dm_walk_picked
+
+*label dm_cs_pass_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment ── WESTERN VALE WANTED BOARD & 24/7 BOUNTY PAYOUT ──
+*label dm_castle_bounties
+*set bty_origin "dm"
+*if (cs_night)
+  *set bty_payer_line "The night sergeant checks your Insignia under the porch lantern until the notice shows on its face, unlocks the metal coffer beneath the bench, and counts the reward into your palm."
+*else
+  *set bty_payer_line "The gate captain turns your Insignia in the daylight until the notice shows on its face, then counts your reward straight out of the garrison coffer under the booth bench."
+*set bty_board_look "Beneath the pitched roof of the guard shelter hangs a wide oak notice board. Below House Gault's patrol rosters, the Western Vale's wanted notices are pinned in an orderly row under the Countess's wax."
+*goto_scene forts/bounty_board bb_open
+
+*label dm_cs_watch_back
+*set current_district "castle_hill"
+*set scenery_subplace ""
+*gosub_scene calendar update_hub_condition
+*temp cs_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set cs_night true
+*if (cs_night)
+  You turn away from the lit notice board onto the dark flags outside the boundary line.
+*else
+  You turn away from the notice board onto the pale paving outside the boundary line.
+*goto dm_castle_menu
+
+*comment ── OUTER YARD GLANCE (DAY / DUSK) ──
+*label dm_castle_bailey
+[b]◈ DUNMOW CASTLE · OUTER YARD[/b]
+*line_break
+You halt cleanly short of the cut curb and look through the vaulted passage beneath the raised iron teeth. Beyond the gatehouse stretches a broad cobbled yard flanked by long horse stables and whitewashed barracks. Grooms walk tall bay warhorses in cool-down circles near a water trough while archers check bowstrings under the covered porch of the armory.
+
+At the far end of the yard, broad steps climb toward the studded oak doors of the four-turret keep, watched by four household men at arms in polished mail and blue surcoats. No idle townsfolk cross that courtyard; every figure moving within wears House Gault's colors or carries a stamped dispatch case.
+*page_break Turn away from the archway…
+*goto dm_castle_front
+
+*comment ── NIGHT / PRE-DAWN BARRED WICKET ──
+*label dm_castle_night_gate
+[b]◈ DUNMOW CASTLE · NIGHT WATCH[/b]
+*line_break
+A hooded lantern swings behind the lowered bars as a halberdier steps up to the barred side wicket, studying you evenly without moving his hand from his polearm shaft.
+
+"Thought I'd see if the Countess was up for late company," you say dryly.
+
+The sentry doesn't crack a smile. "Grate stays down until sunrise. Unless you carry a waxed courier pouch from Carrowmark, Dennholt, or a viscount's hall, you stay on your side of the groove. Wanted board's lit under the shingled roof if you're hunting bounties; everything else waits for Dunmow Hall in the morning."
+
+He withdraws into the shadow of the vault, resting his polearm against the stone jamb.
+*page_break Turn away from the wicket…
+*goto dm_castle_front
+
+*comment ── CAPTAIN BERIC WEYLAND (CAPTAIN OF THE OUTER GATE) ──
+*label dm_castle_captain
+[b]◈ DUNMOW CASTLE · GATEHOUSE[/b]
+*line_break
+*if (not(met_weyland))
+  *set met_weyland true
+  By the covered watch booth stands a broad, weathered human officer in his late forties with sun-browned skin, a short dark beard going grey at the chin, steady dark eyes, and a faint horizontal nick over his left cheekbone. He wears a steel neck plate over House Gault's deep blue wool surcoat bearing the golden horse, gilded spurs at his heels, and a leather dispatch case belted at his side.
+
+  He taps the scored threshold mark with the toe of his boot as you stop. "Captain Beric Weyland, Captain of the Outer Gate," he says in a clipped, unhurried voice. "You stay on that side of the curb unless you hold a castle writ or a noble crest. Wanted notices hang under the shingled roof if you're working on an Insignia. Otherwise, state your business."
+*elseif (time_period = "Morning")
+  Captain Beric Weyland reviews the morning patrol roster by the shelter bench, pausing with steady eyes as you walk up to the curb.
+*elseif (time_period = "Dusk")
+  Captain Beric Weyland inspects the newly lit wall torches above the archway before turning toward you at the curb.
+*else
+  Captain Beric Weyland rests one gloved hand on the dispatch case at his hip, waiting by the watch booth for you to speak.
+
+*label dm_castle_captain_menu
+*choice
+  *if (not(dm_cs_asked_access))
+    # "Sharp line cut in the paving. What does it actually take to get past your gate?"
+      *set dm_cs_asked_access true
+      *set hours_to_pass 0
+      *set minutes_to_pass 5
+      *set time_advance_call_id "dm_cs_access"
+      *gosub dm_cs_pass_time
+      You toe the scored line on the flagstones and glance up at the four-turret keep. "Dramatic mark in the stone. What does a man actually need to get invited past your bars?"
+
+      "A castle writ bearing Countess Avelina's wax, a vassal's crest, or an armed escort answering a direct summons," Weyland says without blinking. "No walk-ins, no matter how loud they shout about family honor or urgent petitions."
+
+      "Let me guess. Everybody else gets sent straight over to @{(met_balfour) Mayor Balfour|the Mayor}?"
+
+      Weyland gives a brief, dry nod toward Dunmow Hall on the opposite side of the square. "Mayor Balfour handles city charters, contracts, and tax rolls. Chief Magistrate Fenner handles civil claims downstairs. If a dispute truly calls for the Countess's bench, it gets filed upstairs at Records and Deeds and climbs this hill in its turn. Keeps my yard clear for horses instead of angry litigants."
+      *goto dm_castle_captain_menu
+  *if (not(dm_cs_asked_garrison))
+    # "Cavalry stables, gilded spurs, and a border nick on your cheek. Busy post?"
+      *set dm_cs_asked_garrison true
+      *set hours_to_pass 0
+      *set minutes_to_pass 5
+      *set time_advance_call_id "dm_cs_garrison"
+      *gosub dm_cs_pass_time
+      "Long stables, fresh hoof marks on the flags, and a neat scar on your cheek," you remark, eyeing his gilded spurs. "Doesn't look like a quiet ceremonial desk."
+
+      Weyland touches the faint nick below his eye once, then drops his hand to his belt. "Twenty years in House Gault's household horse. Took that edge ten winters ago chasing highland raiders out of Iron Gap before the truce cooled things down. Now I run the outer gate, inspect every dispatch rider leaving the yard, and make sure the Countess's remounts from Broadmead don't go soft standing in dry straw."
+
+      "And the spellwork? Word on the hill says Gault officers drill with more than steel."
+
+      "Noble blood runs strong in the household captains," Weyland replies evenly. "Our senior riders drill sword and ward work together, and the Seal-Keeper checks every granary lock and high charter within the walls. Out here at the gate, though, sharp steel and good discipline do ninety percent of the job."
+      *goto dm_castle_captain_menu
+  *if (not(dm_cs_asked_border))
+    # "With a castle full of riders right here, why's that wanted board so crowded?"
+      *set dm_cs_asked_border true
+      *set hours_to_pass 0
+      *set minutes_to_pass 5
+      *set time_advance_call_id "dm_cs_border"
+      *gosub dm_cs_pass_time
+      You jerk your chin toward the sheets pinned under the pitched eaves. "Full garrison behind you, blue banners overhead, and yet you're paying contractors to clear the Vale roads. Short on saddles?"
+
+      "Short on miles," Weyland answers flatly. "House Gault holds two Crown castles east at Carrowmark and Dennholt, watching Baron Karr's side of Iron Gap while Gilded Scales metal wagons roll through under treaty. Between border patrols, escorting grain columns, and backing Viscount Reyner's levies up from Harwick, our riders are spread thin from the lake to the gorge."
+
+      "So you pin the outlaws and stray beasts to the oak board and let independent hands earn their silver."
+
+      "Cleaner for everyone," Weyland says. "You carry a House Gault Insignia, you clear a road thief or a pack of beasts out of the Chalk Plains, and I count your silver straight out of the coffer under that bench. No army muster required."
+      *goto dm_castle_captain_menu
+  # Step away from the guard shelter.
+    Weyland gives you a brisk nod and returns his eyes to the forecourt.
+    *goto dm_castle_menu

@@ -1,0 +1,454 @@
+*comment ====================================================================================
+*comment PENNYCOOK'S GENERAL STORE (Black Pike, top landing of Tanner's Steps): Nettie Pennycook, halfling, past seventy. Plan: Resources & Quest/BLACK_PIKE_PLAN.md, section 14. Draft: Resources & Quest/drafts/black_pike.md.
+*comment Counter shop "bpstore" on the trade panel. Stock and buyback: bpstore_buy and bpstore_sell in tools/gear_catalog.json. Warm clothes and travel goods.
+*comment Open Morning to Dusk. Shut at night, in dangerous weather, and on Greyday, when her family comes to dinner (hours helper: black_pike.txt bp_store_hours). Never close it because it is Hallowday.
+*comment Backdrop: stenmark_general_store (Wallpaper/Stenmark_General_Store.png), one picture for every hour, because nobody is inside at night. The shut page shows Tanner's Steps. Keep the prose matching the picture.
+*comment ====================================================================================
+
+*label bp_gs
+*set minutes_to_pass 5
+*set time_advance_call_id "bp_gs_walk_1"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*gosub_scene stenmark/black_pike/black_pike bp_store_hours
+*if (not(bp_ok_store))
+  *goto bp_gs_closed
+
+*label bp_gs_front
+*set scenery_subplace ""
+*gosub bp_gs_header
+*gosub_scene stenmark/black_pike/black_pike bp_store_hours
+*if (not(bp_ok_store))
+  *goto bp_gs_closing
+*temp gs_vignette (((campaign_day * 24) + clock_hour) modulo 2) + 1
+*gosub gs_place
+*gosub gs_sky
+*if (met_nettie)
+  *gosub gs_people
+*else
+  A halfling woman is standing on a box behind the counter. She must be past seventy, small and round, with white curls, thick spectacles and a knitted shawl. She looks you over from your feet up, and gets to your face last.
+
+  "Are you going north?" she asks.
+
+  "I only just got here," you say.
+
+  "Everybody who comes in here is on the way to somewhere else. If it's north, don't go without a good cloak. What's your name?"
+
+  "${name}."
+
+  "Nice to meet you, Norbert."
+
+  "It's ${name}."
+
+  "Good!" She looks very pleased with you. "You'd be surprised how many people just say yes. I've got fourteen grandchildren, and I call all of them by the wrong name, to see who's paying attention."
+
+  "And that works?"
+
+  "You'd be surprised." She holds out her hand to you across the counter. "Nettie Pennycook. This is my shop. If you want something off a high shelf, you'll have to get it down yourself."
+
+  *set met_nettie true
+*set bp_store_seen true
+
+*label bp_gs_menu
+*gosub bp_gs_open_panel
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. No fresh water in here; the trough is up on the street.
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Nettie Pennycook.
+    *goto bp_gs_settle
+  *if (not((bp_gs_asked_owed and bp_gs_asked_bench) and bp_gs_asked_shawl))
+    # Talk with Nettie Pennycook.
+      *set shop_open ""
+      You go up to the counter, and Nettie pushes her spectacles up her nose to look at you.
+
+      *if (not(bp_gs_asked_owed))
+        *if (bp_gs_saw_owed)
+          While you're standing there, a man comes in for candles, thanks her and walks out with them. He hasn't paid.
+        *else
+          While you're standing there, a man comes in, picks up a sack of oats, and thanks her. Then he walks out with it on his shoulder. He hasn't paid.
+        *set bp_gs_saw_owed true
+      *goto bp_gs_topics
+  # Go back out to Tanner's Steps.
+    *set shop_open ""
+    *goto_scene stenmark/black_pike/black_pike bp_store_return
+
+*label bp_gs_header
+[b]◈ PENNYCOOK'S GENERAL STORE[/b]
+*line_break
+*return
+
+*comment ── CLOSED ── No time and no flags. The menu for Tanner's Steps follows on the same page.
+*comment The shut-door text is in black_pike.txt, so that waiting on that page draws it again.
+*label bp_gs_closed
+*set shop_open ""
+*goto_scene stenmark/black_pike/black_pike bp_store_shut
+
+*comment Closing time, or dangerous weather, has come while you were inside.
+*label bp_gs_closing
+*set shop_open ""
+Nettie is closing up. She walks you to the door and locks it behind you.
+*page_break Go back to the stairs…
+*goto_scene stenmark/black_pike/black_pike bp_store_return
+
+*comment ── LAYER 1: PLACE ── Fixed features only. The long description prints once.
+*label gs_place
+*if (bp_store_seen)
+  The shelves are full all the way up on both sides, and the fire is burning beside the counter.
+*else
+  Pennycook's General Store is a long stone room under black beams, and there's something for sale everywhere you look. Folded blankets and furs are piled up under the window, with wool caps and mittens laid out below them. There are cheeses, sausages and coils of rope on the right, and a pair of snowshoes hanging from a beam.
+
+  The counter is at the back, with a small fireplace beside it and rows of clay jars on the shelves behind it. The whole place smells of wool and smoked meat.
+
+*return
+
+*comment ── LAYER 2: SKY ── What shows at the window, then what comes in on people's boots.
+*label gs_sky
+*if (weather = "Rain")
+  Rain is running down the window.
+*elseif (weather = "Sleet")
+  Sleet taps on the window.
+*elseif (weather = "Snow")
+  Snow has built up on the window ledge outside.
+*elseif (weather = "Fog")
+  The window is solid grey with fog.
+*elseif (time_period = "Dusk")
+  It's getting dark outside, and the lantern on the counter is lit.
+*if ((ground_state = "sodden") and (not((weather = "Rain") or (weather = "Sleet"))))
+  There are muddy footprints all the way from the door to the counter.
+
+*return
+
+*comment ── LAYER 3: PEOPLE ── A customer for the season, then what Nettie is doing at this hour.
+*label gs_people
+*if (current_season = "Autumn")
+  *if (gs_vignette = 1)
+    A woman is buying a cap, a muffler and two pairs of gloves for her son, who's leaving for the forts. He's asking her to please stop.
+  *else
+    Two carters are arguing about how much rope they need to get to Brandreth and back.
+*elseif (current_season = "Winter")
+  *if (gs_vignette = 1)
+    Three carters are standing around the fire with their hands out. None of them is buying anything, and Nettie hasn't thrown them out.
+  *else
+    A man is buying lamp oil, and telling everybody it's the coldest winter he can remember.
+*elseif (gs_vignette = 1)
+  One of Nettie's grandchildren is sweeping the floor, and mostly moving the dirt from one side to the other.
+*else
+  Nobody else is in the shop.
+
+*if (time_period = "Morning")
+  Nettie is standing on a box behind the counter, filling up the jars.
+*elseif (time_period = "Midday")
+  Nettie is eating her lunch at the counter, and she waves you in with the spoon.
+*elseif (time_period = "Afternoon")
+  Nettie is folding blankets. She looks over what you're wearing before she nods to you.
+*else
+  Nettie is counting the day's money into a box, and she holds up a finger to ask you to wait.
+
+*return
+
+*comment ====================================================================================
+*comment TALK: three topics, once each. Every one of them costs five minutes.
+*comment ====================================================================================
+
+*label bp_gs_topics
+*choice
+  *if (not(bp_gs_asked_owed))
+    # "Do you always let people walk out without paying?"
+      *set bp_gs_asked_owed true
+      *gosub gs_talk_time
+      "Do you always let people walk out without paying?" you ask. "I was about to go after him for you."
+
+      "No, leave him alone. He'll pay me when he's got it."
+
+      "Then you should write it down. I'd have forgotten about it by tomorrow."
+
+      "I never write it down," Nettie says. "If anybody asks me who owes me money, I'm an old woman, and I can't remember a thing."
+
+      "And do you remember?"
+
+      "He owes me one silver and four copper." She doesn't even have to think about it. "His sister owes me nine copper. Her husband thinks he's paid me, and he hasn't."
+
+      "So who are you hiding it from?"
+
+      She looks over at the door, and she lowers her voice. "Every family here pays dues to the Baron, once a year. If they get more than a year behind, they're conscripted. The whole family has to work for him until it's paid off, and that means the children too. But it isn't only the dues that count. If there's a piece of paper that says they owe money to somebody else, that gets added on."
+
+      "So it could be your sack of oats that does it."
+
+      "It was, once. I used to write everything down in a book. In 409 they conscripted a family from the bottom landing, and eleven copper of what they owed was in my book." She takes off her spectacles and wipes them on her shawl. "I threw it in the fire that night, and I haven't written anything down since."
+
+      "That was the Baron's doing," you say. "All you did was sell them something. But why would you tell me about it? I could be anybody."
+
+      "Because you were about to run down the stairs after that man, shouting that he was a thief." She puts her spectacles back on. "Now you won't."
+
+      "No, I won't. I never even saw him."
+
+      *goto bp_gs_next
+  *if (not(bp_gs_asked_bench))
+    # "Somebody's left a bench right in the middle of the landing."
+      *set bp_gs_asked_bench true
+      *gosub gs_talk_time
+      "Somebody's left a bench right in the middle of the landing," you say. "I nearly fell over it."
+
+      "In the middle?" Nettie looks delighted. "Then she got tired halfway! It was outside my door last night."
+
+      "Who got tired?"
+
+      "The woman across the landing. It's my bench, and she says it's hers. When she isn't looking, I drag it over to my door. When I'm not looking, she drags it back to hers. We've been doing that since 417."
+
+      "You own a shop," you say. "You could just buy another bench."
+
+      "I don't want another bench. I want that one."
+
+      "Do you ever sit on it?"
+
+      "Never. My feet don't touch the ground." Nettie leans on the counter. "She was very sick one winter. She was in bed for a month, and she couldn't come out and move it. So I did it for her. I dragged it over to her door every evening, and I dragged it back to mine every morning, and I made as much noise as I could."
+
+      "So that she'd hear it."
+
+      "So that she'd know I wasn't finished with her. In the fourth week she came out in her nightgown and shouted at me. I was so happy that I went back inside and cried."
+
+      "It sounds like you missed her," you say.
+
+      "Don't you ever tell her that." She points at the door. "She isn't home. Go out there and pull it over to my side, would you?"
+
+      *choice
+        # Drag the bench over to Nettie's door.
+          You go out and drag the bench over to Nettie's door. It's heavier than it looks, and the legs scrape on the stone so loudly that somebody opens a window farther down the stairs to see what's going on.
+
+          When you come back in, Nettie thanks you and gives you a dried apple ring. She gives you another one for making so much noise.
+
+          *goto bp_gs_next
+        # Drag the bench over to her neighbor's door.
+          You go out and drag the bench all the way over to the other door. When you come back in, Nettie is standing in the doorway with her hands on her hips.
+
+          "That's the wrong side!"
+
+          "I know," you say. "Now you've got something to do tonight."
+
+          She tells you that you're a terrible man, and she's grinning before she's finished saying it.
+
+          *goto bp_gs_next
+        # Stay out of it.
+          "I'm staying out of this one," you say. "If I help you, I'll have her after me every time I use these stairs."
+
+          "That's what my husband always said." Nettie sighs. "All right. I'll do it myself, when it's dark."
+
+          *goto bp_gs_next
+  *if (not(bp_gs_asked_shawl))
+    # "Did you knit that shawl yourself?"
+      *set bp_gs_asked_shawl true
+      *gosub gs_talk_time
+      "Did you knit that shawl yourself?" you ask. "It's good work."
+
+      "I can't knit at all. I have to buy in the caps I sell." Nettie holds out a corner of it so you can see. "My husband made it. He broke his leg on these stairs one winter, and he was stuck in bed for two months. He was so bored that he was driving me mad, so I gave him some wool and told him to make something."
+
+      "And he made you a shawl."
+
+      "He made me a fishing net!" She laughs. "But he was so proud of it that I wore it. He made me another one the winter after that, and another one every winter from then on. He got very good at it."
+
+      "How many have you got?"
+
+      "Thirty-one. He died in 421." She smooths the corner down again. "I wear a different one every day, and when I get to the end, I go back to the beginning. My daughter thinks I should put the best ones away, so they'll last. I told her they only have to last as long as I do."
+
+      "I'm sorry about your husband," you say. "I'd wear them too. Do you still wear the first one?"
+
+      "Once a month. It's nearly all holes, and I'm cold the whole day. If you ever come in here and I'm shivering, that's the one I've got on."
+
+      "Then I'll tell you how nice it looks."
+
+      "You'd better," she says.
+
+      *goto bp_gs_next
+  # Let her get back to work.
+    You let her get back to work, and she climbs up on her box to straighten the jars.
+
+    *goto bp_gs_menu
+
+*label bp_gs_next
+*gosub_scene stenmark/black_pike/black_pike bp_store_hours
+*if (not(bp_ok_store))
+  *goto bp_gs_closing
+*if ((bp_gs_asked_owed and bp_gs_asked_bench) and bp_gs_asked_shawl)
+  A customer comes in and starts looking through the gloves, and Nettie goes over to tell them which pair to buy.
+  *page_break Go back to the counter.
+  *goto bp_gs_front
+*goto bp_gs_topics
+
+*label gs_talk_time
+*set minutes_to_pass 5
+*set time_advance_call_id "bp_gs_talk"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*return
+
+*comment ====================================================================================
+*comment THE COUNTER: the trade panel and settling up.
+*comment ====================================================================================
+
+*label bp_gs_open_panel
+*set shop_open "bpstore"
+*set shop_rows ""
+*comment GEN:BEGIN bpstore_panel_rows
+*set shop_rows (shop_rows & "wool_cloak~|")
+*set shop_rows (shop_rows & "winter_cloak~|")
+*set shop_rows (shop_rows & "winter_boots~|")
+*set shop_rows (shop_rows & "lined_gloves~|")
+*set shop_rows (shop_rows & "wool_cap~|")
+*set shop_rows (shop_rows & "fur_cap~|")
+*set shop_rows (shop_rows & "wool_muffler~|")
+*set shop_rows (shop_rows & "camp_kit~|")
+*set shop_rows (shop_rows & "tool_kit~|")
+*set shop_rows (shop_rows & "hooded_lantern~|")
+*set shop_rows (shop_rows & "hemp_rope~|")
+*set shop_rows (shop_rows & "shovel~|")
+*set shop_rows (shop_rows & "cooking_pot~|")
+*set shop_rows (shop_rows & "waxed_oilcloth~|")
+*set shop_rows (shop_rows & "water_jug~|")
+*set shop_rows (shop_rows & "tinderbox~|")
+*set shop_rows (shop_rows & "lamp_oil~|")
+*set shop_rows (shop_rows & "trail_rations~|")
+*set shop_rows (shop_rows & "pitch_torch~|")
+*set shop_rows (shop_rows & "chalk_sticks~|")
+*set shop_rows (shop_rows & "lye_soap~|")
+*comment GEN:END bpstore_panel_rows
+*return
+
+*label bp_gs_cart_pass
+*comment GEN:BEGIN bpstore_cart_pass
+*set shop_buyer "general"
+*set gear_shop "bpstore_sell"
+*if (cart_sell_wool_cloak > 0)
+  *gosub_scene equipment shop_cart_sell "wool_cloak"
+*if (cart_sell_winter_cloak > 0)
+  *gosub_scene equipment shop_cart_sell "winter_cloak"
+*if (cart_sell_winter_boots > 0)
+  *gosub_scene equipment shop_cart_sell "winter_boots"
+*if (cart_sell_lined_gloves > 0)
+  *gosub_scene equipment shop_cart_sell "lined_gloves"
+*if (cart_sell_wool_cap > 0)
+  *gosub_scene equipment shop_cart_sell "wool_cap"
+*if (cart_sell_fur_cap > 0)
+  *gosub_scene equipment shop_cart_sell "fur_cap"
+*if (cart_sell_wool_muffler > 0)
+  *gosub_scene equipment shop_cart_sell "wool_muffler"
+*if (cart_sell_camp_kit > 0)
+  *gosub_scene equipment shop_cart_sell "camp_kit"
+*if (cart_sell_tool_kit > 0)
+  *gosub_scene equipment shop_cart_sell "tool_kit"
+*if (cart_sell_hooded_lantern > 0)
+  *gosub_scene equipment shop_cart_sell "hooded_lantern"
+*if (cart_sell_hemp_rope > 0)
+  *gosub_scene equipment shop_cart_sell "hemp_rope"
+*if (cart_sell_shovel > 0)
+  *gosub_scene equipment shop_cart_sell "shovel"
+*if (cart_sell_cooking_pot > 0)
+  *gosub_scene equipment shop_cart_sell "cooking_pot"
+*if (cart_sell_waxed_oilcloth > 0)
+  *gosub_scene equipment shop_cart_sell "waxed_oilcloth"
+*if (cart_sell_water_jug > 0)
+  *gosub_scene equipment shop_cart_sell "water_jug"
+*if (cart_sell_tinderbox > 0)
+  *gosub_scene equipment shop_cart_sell "tinderbox"
+*if (cart_sell_lamp_oil > 0)
+  *gosub_scene equipment shop_cart_sell "lamp_oil"
+*if (cart_sell_trail_rations > 0)
+  *gosub_scene equipment shop_cart_sell "trail_rations"
+*if (cart_sell_pitch_torch > 0)
+  *gosub_scene equipment shop_cart_sell "pitch_torch"
+*if (cart_sell_chalk_sticks > 0)
+  *gosub_scene equipment shop_cart_sell "chalk_sticks"
+*if (cart_sell_lye_soap > 0)
+  *gosub_scene equipment shop_cart_sell "lye_soap"
+*set gear_shop "bpstore"
+*if (cart_buy_wool_cloak > 0)
+  *gosub_scene equipment shop_cart_buy "wool_cloak"
+*if (cart_buy_winter_cloak > 0)
+  *gosub_scene equipment shop_cart_buy "winter_cloak"
+*if (cart_buy_winter_boots > 0)
+  *gosub_scene equipment shop_cart_buy "winter_boots"
+*if (cart_buy_lined_gloves > 0)
+  *gosub_scene equipment shop_cart_buy "lined_gloves"
+*if (cart_buy_wool_cap > 0)
+  *gosub_scene equipment shop_cart_buy "wool_cap"
+*if (cart_buy_fur_cap > 0)
+  *gosub_scene equipment shop_cart_buy "fur_cap"
+*if (cart_buy_wool_muffler > 0)
+  *gosub_scene equipment shop_cart_buy "wool_muffler"
+*if (cart_buy_camp_kit > 0)
+  *gosub_scene equipment shop_cart_buy "camp_kit"
+*if (cart_buy_tool_kit > 0)
+  *gosub_scene equipment shop_cart_buy "tool_kit"
+*if (cart_buy_hooded_lantern > 0)
+  *gosub_scene equipment shop_cart_buy "hooded_lantern"
+*if (cart_buy_hemp_rope > 0)
+  *gosub_scene equipment shop_cart_buy "hemp_rope"
+*if (cart_buy_shovel > 0)
+  *gosub_scene equipment shop_cart_buy "shovel"
+*if (cart_buy_cooking_pot > 0)
+  *gosub_scene equipment shop_cart_buy "cooking_pot"
+*if (cart_buy_waxed_oilcloth > 0)
+  *gosub_scene equipment shop_cart_buy "waxed_oilcloth"
+*if (cart_buy_water_jug > 0)
+  *gosub_scene equipment shop_cart_buy "water_jug"
+*if (cart_buy_tinderbox > 0)
+  *gosub_scene equipment shop_cart_buy "tinderbox"
+*if (cart_buy_lamp_oil > 0)
+  *gosub_scene equipment shop_cart_buy "lamp_oil"
+*if (cart_buy_trail_rations > 0)
+  *gosub_scene equipment shop_cart_buy "trail_rations"
+*if (cart_buy_pitch_torch > 0)
+  *gosub_scene equipment shop_cart_buy "pitch_torch"
+*if (cart_buy_chalk_sticks > 0)
+  *gosub_scene equipment shop_cart_buy "chalk_sticks"
+*if (cart_buy_lye_soap > 0)
+  *gosub_scene equipment shop_cart_buy "lye_soap"
+*comment GEN:END bpstore_cart_pass
+*return
+
+*label bp_gs_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub bp_gs_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub bp_gs_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub bp_gs_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set shop_open ""
+*if (shop_verdict = "empty")
+  You haven't picked anything out. Nettie tells you to take your time.
+  *page_break Go back to the counter.
+  *goto bp_gs_front
+*if (shop_verdict = "short")
+  You count your money, and there isn't enough of it. Nettie puts everything back on the shelves.
+  *page_break Go back to the counter.
+  *goto bp_gs_front
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  Nettie looks over what you've brought in, takes it off the price of what you're buying, and the two of you settle the difference.
+*elseif (shop_tot_bought > 0)
+  Nettie adds it all up in her head, takes your money, and ties everything together with string.
+*else
+  Nettie holds everything you've brought in up to her spectacles, one thing at a time, and then she counts out your money.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "bp_gs_trade"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*page_break Go back to the counter.
+*goto bp_gs_front

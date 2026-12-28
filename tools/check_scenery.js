@@ -88,7 +88,7 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
   w.window = w;
   const context = vm.createContext(w);
 
-  for (const file of ["overworld-data", "scenery-data", "scenery"]) {
+  for (const file of ["overworld-data", "bounty-data", "scenery-data", "scenery"]) {
     const filename = path.join(gameDir, file + ".js");
     vm.runInContext(fs.readFileSync(filename, "utf8"), context, { filename });
   }
@@ -101,6 +101,8 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
   const ALIAS = tables.ALIAS;
   const SCENE_PLACES = tables.SCENE_PLACES;
   const CONTEXT_CHILD = tables.CONTEXT_CHILD_SCENES;
+  const BOARD_PLACES = tables.BOARD_PLACES || {};
+  const BOUNTY_BOARD_PLACES = tables.BOUNTY_BOARD_PLACES || {};
   const ART = w.SCENERY_ART;
   const pick = (names) => names.map((x) => (ART[x] ? x : (ALIAS[x] || x))).find((k) => ART[k]);
   const hasArt = (key) => Boolean(pick([slug(key)]));
@@ -128,6 +130,12 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
   }
   for (const [scene, target] of Object.entries(SCENE_PLACES)) {
     if (!hasArt(target)) errors.push(`scenery.js SCENE_PLACES["${scene}"] -> "${target}" has no art in scenery-data.js`);
+  }
+  for (const [origin, target] of Object.entries(BOUNTY_BOARD_PLACES)) {
+    if (!hasArt(target)) errors.push(`scenery.js BOUNTY_BOARD_PLACES["${origin}"] -> "${target}" has no art in scenery-data.js`);
+  }
+  for (const [origin, target] of Object.entries(BOARD_PLACES)) {
+    if (!hasArt(target)) errors.push(`scenery.js BOARD_PLACES["${origin}"] -> "${target}" has no art in scenery-data.js`);
   }
 
   // Hilda stays behind the same counter when conversation hides the trade panel.
@@ -292,6 +300,56 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
       if (!inSceneryJs && !hasValidDistrict && !INHERITED_FOLDERS.has(topFolder)) {
         errors.push(`${sn}.txt has no backdrop in scenery.js (add it to SCENE_PLACES, RULES, or CONTEXT_CHILD_SCENES)`);
       }
+    }
+  }
+
+  // 5. Shared board & jail scenes must map every wired origin to its own backdrop (never fall back silently to another fort or district).
+  const sectionOrigins = (relFile, labelName, varName) => {
+    const raw = fs.readFileSync(path.join(scenesDir, relFile), "utf8");
+    const m = new RegExp(`^\\*label\\s+${labelName}\\b[\\s\\S]*?(?=^\\*label\\s|$)`, "m").exec(raw);
+    if (!m) {
+      errors.push(`${relFile} is missing *label ${labelName} (needed to verify shared board/jail scenery)`);
+      return [];
+    }
+    const found = [];
+    const rx = new RegExp(`^\\s*\\*if\\s+\\(${varName}\\s*=\\s*"([^"]+)"\\)`, "gm");
+    let hit;
+    while ((hit = rx.exec(m[0]))) {
+      if (!found.includes(hit[1])) found.push(hit[1]);
+    }
+    return found;
+  };
+  for (const id of sectionOrigins("forts/bounty_board.txt", "bb_back", "bty_origin")) {
+    const target = BOUNTY_BOARD_PLACES[id];
+    if (!target) {
+      errors.push(`forts/bounty_board.txt wires bty_origin "${id}" in bb_back, but scenery.js BOUNTY_BOARD_PLACES["${id}"] is missing`);
+      continue;
+    }
+    const resolved = pick(w.Scenery.placeNames({ sceneName: "forts/bounty_board", bty_origin: id, current_district: "" }));
+    const expected = pick([slug(target)]);
+    if (!resolved || resolved !== expected) {
+      errors.push(`forts/bounty_board.txt bty_origin "${id}" resolved to "${resolved || "none"}" instead of "${expected || target}"`);
+    }
+  }
+  for (const id of sectionOrigins("port_valen/radiant/hall_courier.txt", "cr_back", "cr_origin")) {
+    const target = BOARD_PLACES[id];
+    if (!target) {
+      errors.push(`port_valen/radiant/hall_courier.txt wires cr_origin "${id}" in cr_back, but scenery.js BOARD_PLACES["${id}"] is missing`);
+      continue;
+    }
+    const resolved = pick(w.Scenery.placeNames({ sceneName: "port_valen/radiant/notice_board", cr_origin: id, current_district: "" }));
+    const expected = pick([slug(target)]);
+    if (!resolved || resolved !== expected) {
+      errors.push(`port_valen/radiant/notice_board.txt cr_origin "${id}" resolved to "${resolved || "none"}" instead of "${expected || target}"`);
+    }
+  }
+  const holds = (w.Overworld && w.Overworld.bountyHolds) || {};
+  for (const id of sectionOrigins("forts/bounty_hold.txt", "bhd_back", "bty_origin")) {
+    const hold = holds[id];
+    if (!hold || !hold.scenery || !hasArt(hold.scenery)) {
+      errors.push(`forts/bounty_hold.txt wires bty_origin "${id}" in bhd_back, but bounty-data.js BOUNTY_HOLDS["${id}"].scenery is missing or has no art`);
+    } else if (hold.sceneryNight && !hasArt(hold.sceneryNight)) {
+      errors.push(`bounty-data.js BOUNTY_HOLDS["${id}"].sceneryNight ("${hold.sceneryNight}") has no art in scenery-data.js`);
     }
   }
 

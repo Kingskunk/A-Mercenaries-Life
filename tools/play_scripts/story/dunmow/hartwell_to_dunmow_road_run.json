@@ -1,0 +1,59 @@
+{
+  "scene": "port_valen/radiant/hall_escort",
+  "label": "es_pull_out",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Hallowday",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 14,
+    "clock_hour": 7,
+    "clock_minute": 40,
+    "wx_zone": "vale",
+    "ow_pos": "ht",
+    "rj_escort_stage": "active",
+    "rj_escort_from": "ht",
+    "rj_escort_to": "dm",
+    "rj_escort_until": 14,
+    "rj_escort_block": 2,
+    "rj_escort_gov": "gault",
+    "rj_escort_dest_name": "Dunmow",
+    "rj_escort_opens": "the cart gate opens",
+    "rj_escort_place_text": "the wagon lot outside Hartwell's cart gate",
+    "rj_escort_master": "Bram Hale",
+    "rj_escort_look": "A heavy man",
+    "rj_escort_sex": "m",
+    "rj_escort_pos": "rear",
+    "es_start": "ht",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "dm_loomgate_seen": true
+  },
+  "steps": [],
+  "watch": [
+    "rj_escort_stage",
+    "ow_pos",
+    "current_district",
+    "hall_jobs_gault"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "rj_escort_stage": "done",
+      "ow_pos": "dm",
+      "current_district": "loomgate",
+      "hall_jobs_gault": 1
+    },
+    "text": [
+      "Hartwell's fenced lot",
+      "Fold Crossing",
+      "Dunmow's high pale stone wall",
+      "Paid by Bram Hale: 1 Silver Mark, 4 Copper Bits",
+      "DUNMOW · LOOMGATE"
+    ]
+  }
+}

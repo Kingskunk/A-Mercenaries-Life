@@ -121,7 +121,7 @@
     [/\b(stirge|bat)\b/, "stirge"], [/\b(skeleton|skeletal)\b/, "skeleton"],
     [/\b(lacedon|ghoul|silt-lurker)\b/, "ghoul"], [/\b(zombie|risen corpse)\b/, "zombie"],
     [/\bdraugr\b/, "draugr"], [/\bwight\b/, "wight"], [/\b(undead|shade)\b/, "undead"],
-    [/\b(blight|plant|treant)\b/, "plant"], [/\bfrog\b/, "frog"], [/\b(elk|deer)\b/, "elk"],
+    [/\b(blight|plant|treant)\b/, "plant"], [/\b(frog|toad)\b/, "frog"], [/\b(elk|deer)\b/, "elk"],
     [/\bmimic\b/, "mimic"], [/\bburrower\b/, "burrower"], [/\blake jaw\b/, "lake_jaw"],
     [/\bfrost giant\b/, "frost_giant"], [/\bcolossus\b/, "colossus"],
     [/\b(horse|goat|hawk|raven)\b/, "quiet"], [/\b(bear|lion|beast)\b/, "beast"]

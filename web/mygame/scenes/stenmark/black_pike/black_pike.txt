@@ -1,8 +1,6 @@
 *comment ====================================================================================
 *comment BLACK PIKE: Stenmark's southern gate town (overworld tile "bp"). Plan: Resources & Quest/BLACK_PIKE_PLAN.md.
-*comment Built so far (2026-12-27): the Bread Cart Inn (bread_cart.txt), the main street and Tanner's Steps, each with place, sky and street layers, the way in from the map from either side, and the way out.
-*comment Still to build, each in its own file in this folder, with a button here: Black Pike Muster Hall, Black Pike Market, and on Tanner's Steps Pennycook's General Store, Aske Leather and the Healer's House.
-*comment The Town card in the sidebar (tools/gen_city_settlements.js) needs a notice board as well as an inn, so Black Pike joins it when the Muster Hall is built.
+*comment Built so far (2026-12-27): the Bread Cart Inn (bread_cart.txt), Black Pike Muster Hall (muster_hall.txt), Black Pike Market (black_pike_market.txt), Pennycook's General Store (general_store.txt) and the Healer's House (healers_house.txt) on Tanner's Steps, the main street and Tanner's Steps, each with place, sky and street layers, the way in from the map from either side, and the way out.
 *comment Climate: Stenmark is two steps colder than the coast, so bp_enter sets climate_shift to minus 2, written (0 - 2) because "*set x -2" takes 2 away each time. The overworld sets it again from its own tile on the way out.
 *comment Rest days: Stenmark has none in common. Never close anything here because it is Hallowday.
 *comment ====================================================================================
@@ -23,6 +21,59 @@
 *set climate_shift (0 - 2)
 *set bp_seen true
 *gosub_scene calendar update_hub_condition
+*gosub bp_hall_hours
+*gosub bp_market_hours
+*gosub bp_store_hours
+*gosub bp_healer_hours
+*return
+
+*comment Black Pike Market: Morning to Dusk, every day. It shuts at night, and when dangerous weather has emptied the street.
+*label bp_market_hours
+*set bp_ok_market false
+*set bp_market_closed_reason "packed up for the night"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *return
+*if (street_life = "empty")
+  *set bp_market_closed_reason "cleared by the weather"
+  *return
+*set bp_ok_market true
+*set bp_market_closed_reason ""
+*return
+
+*comment Black Pike Muster Hall: Morning to Dusk, every day, in any weather. The notice board follows the same hours.
+*label bp_hall_hours
+*set bp_ok_hall true
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set bp_ok_hall false
+*return
+
+*comment Pennycook's General Store: Morning to Dusk, shut in dangerous weather, and on Greyday, when Nettie's family comes to dinner.
+*label bp_store_hours
+*set bp_ok_store false
+*set bp_store_closed_reason "shut until morning"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *return
+*if (street_life = "empty")
+  *set bp_store_closed_reason "shut against the weather"
+  *return
+*if (day_of_week = "Greyday")
+  *set bp_store_closed_reason "shut for the day"
+  *return
+*set bp_ok_store true
+*set bp_store_closed_reason ""
+*return
+
+*comment The Healer's House: Morning to Dusk, in any weather, because Gudrun lives there. One day in nine she is out at a birth all day.
+*label bp_healer_hours
+*set bp_ok_healer false
+*set bp_healer_closed_reason "shut until morning"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *return
+*if ((campaign_day modulo 9) = 4)
+  *set bp_healer_closed_reason "nobody's home"
+  *return
+*set bp_ok_healer true
+*set bp_healer_closed_reason ""
 *return
 
 *comment The overworld's Black Pike tile (bp) enters here. The walk in costs five minutes. A trip whose last leg came up from Stonewatch (sw) comes in by the gate, and any other comes in by the cart road.
@@ -95,6 +146,51 @@
 You step back out onto the main street, across from the ravine wall.
 *goto bp_menu
 
+*comment Black Pike Muster Hall returns here. bp_mh_shut is the shut hall.
+*label bp_mh_return
+*gosub bp_enter
+*gosub bp_header
+You come out of the hall and walk back down to the bottom of the street.
+*goto bp_menu
+
+*comment A door that has opened while the player waited on this page says so.
+*label bp_mh_shut
+*gosub bp_enter
+*if (bp_ok_hall)
+  *gosub bp_header
+  The door is open now.
+  *goto bp_menu
+[b]◈ BLACK PIKE MUSTER HALL[/b]
+*line_break
+The wide door is locked, and the windows are dark.
+
+*goto bp_menu
+
+*comment Black Pike Market returns here. bp_market_shut is the shut market.
+*label bp_market_return
+*gosub bp_enter
+*gosub bp_header
+You leave the carts behind and walk back out into the middle of the street.
+*goto bp_menu
+
+*comment At night this page wears the market's own night picture. A daytime storm wears the street's, because the market's day picture has goods laid out.
+*label bp_market_shut
+*gosub bp_enter
+*if (bp_ok_market)
+  *gosub bp_header
+  The traders are back at their carts.
+  *goto bp_menu
+[b]◈ BLACK PIKE MARKET[/b]
+*line_break
+*if (street_life = "empty")
+  Nobody is trying to sell anything in this weather. The carts have been roped down at the foot of the storehouse steps, and the traders have gone inside.
+*else
+  The traders have gone home for the night. A few empty carts are parked at the foot of the storehouse steps.
+
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set scenery_subplace "black_pike_market"
+*goto bp_menu
+
 *comment The Bread Cart Inn returns here.
 *label bp_in_return
 *gosub bp_enter
@@ -109,11 +205,33 @@ You step down off the porch of the inn and into the street.
 *choice
   # [b]The Bread Cart Inn[/b]: the building with the timber porch. [~5 min]
     *goto_scene stenmark/black_pike/bread_cart bp_in
+  *if (bp_ok_market)
+    # [b]Black Pike Market[/b]: at the foot of the storehouse steps. [~5 min]
+      *goto_scene stenmark/black_pike/black_pike_market bp_market
+  *else
+    # [b]Black Pike Market[/b] (${bp_market_closed_reason}).
+      *goto_scene stenmark/black_pike/black_pike_market bp_market_closed
+  *if (bp_ok_hall)
+    # [b]Black Pike Muster Hall[/b]: the town hall, where the road bends. [~5 min]
+      *goto_scene stenmark/black_pike/muster_hall bp_mh
+  *else
+    # [b]Black Pike Muster Hall[/b] (locked until morning).
+      *goto_scene stenmark/black_pike/muster_hall bp_mh_closed
   # [b]Tanner's Steps[/b], down toward the ravine.
     *goto bp_steps
   # Leave Black Pike.
     *set ow_pos "bp"
     *goto_scene overworld/overworld ow_here
+  *comment GEN:BEGIN place_steps bp_menu:bp_mh bp_menu:bp_in bp_menu:ow_here -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  *if (bp_ok_hall)
+    # ⇥ [pvgo:bp_menu:bp_mh]
+      *goto_scene stenmark/black_pike/muster_hall bp_mh
+  # ⇥ [pvgo:bp_menu:bp_in]
+    *goto_scene stenmark/black_pike/bread_cart bp_in
+  # ⇥ [pvgo:bp_menu:ow_here]
+    *set ow_pos "bp"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:END place_steps bp_menu:bp_mh bp_menu:bp_in bp_menu:ow_here
 
 *comment ── LAYER 1: PLACE ── Fixed buildings and ground only. The long description prints once.
 *label bp_place
@@ -219,7 +337,7 @@ You step down off the porch of the inn and into the street.
 *return
 
 *comment ====================================================================================
-*comment TANNER'S STEPS: the shopping street, a long stair from the main street down to the ravine. Its three shops go on bp_steps_menu as each is built, and return to bp_steps_return.
+*comment TANNER'S STEPS: the shopping street, a long stair from the main street down to the ravine. Its shops are on bp_steps_menu. The boot sign in the picture is an old cobbler's: the middle landing is houses, and has no shop.
 *comment ====================================================================================
 
 *label bp_steps_header
@@ -235,7 +353,7 @@ You step down off the porch of the inn and into the street.
 *if (not(bp_steps_seen))
   Tanner's Steps is a stone staircase with houses on both sides. It drops toward the ravine in three long flights, and the middle of every step has been worn into a dip. Each landing is just wide enough for a couple of doors and a bench.
 
-  Pennycook's General Store is on the top landing, with brooms, buckets and coils of rope hung around the door. Aske Leather is on the next one down, under a wooden boot as long as your arm. On the bottom landing, the healer's door has a white bear painted on it. Past that, a small stone bridge crosses the ravine to the tannery yards. They're built on a ledge under the cliff, and the bridge is the only way on or off it.
+  Pennycook's General Store is on the top landing, with brooms, buckets and coils of rope hung around the door. The next one down is all houses now, though a wooden boot as long as your arm still hangs over one of the doors. On the bottom landing, the healer's door has a white bear painted on it. Past that, a small stone bridge crosses the ravine to the tannery yards. They're built on a ledge under the cliff, and the bridge is the only way on or off it.
   *set bp_steps_seen true
 *else
   You start down Tanner's Steps from the main street. The tannery yards are at the bottom, on the far side of the ravine.
@@ -290,13 +408,77 @@ You step down off the porch of the inn and into the street.
 *else
   A woman sits on one of the benches plucking a chicken, and there are feathers all the way down the stairs.
 
-*comment The shops' way back to the stairs lands on this menu too.
+*goto bp_steps_menu
+
+*comment Pennycook's General Store and the Healer's House return here. bp_store_shut and bp_healer_shut are the shut doors.
+*label bp_store_return
+*gosub bp_enter
+*gosub bp_steps_header
+You go back out onto the top landing.
+*goto bp_steps_menu
+
+*label bp_healer_return
+*gosub bp_enter
+*gosub bp_steps_header
+You go back out onto the bottom landing, next to the bridge.
+*goto bp_steps_menu
+
+*comment A door that has opened while the player waited on this page says so.
+*label bp_store_shut
+*gosub bp_enter
+*if (bp_ok_store)
+  *gosub bp_steps_header
+  The door is open now.
+  *goto bp_steps_menu
+[b]◈ PENNYCOOK'S GENERAL STORE[/b]
+*line_break
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The door is locked. The brooms and buckets that hang around it have been taken inside for the night.
+*elseif (street_life = "empty")
+  The shutters are barred, and everything that hangs around the door has been taken inside.
+*else
+  The door is locked. Upstairs, a lot of people are all talking at the same time, and somebody is banging on a table and laughing.
+
+*goto bp_steps_menu
+
+*label bp_healer_shut
+*gosub bp_enter
+*if (bp_ok_healer)
+  *gosub bp_steps_header
+  The door is open now.
+  *goto bp_steps_menu
+[b]◈ THE HEALER'S HOUSE[/b]
+*line_break
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The door with the white bear on it is locked, and there's no light behind the shutters.
+*else
+  You knock, and nobody answers. A slate is hanging on the door, and somebody has written on it in chalk: [i]GONE TO A BIRTH. IF YOU'RE BLEEDING, PRESS ON IT UNTIL I GET BACK.[/i]
+
+*goto bp_steps_menu
+
 *label bp_steps_menu
 *set scenery_subplace "black_pike_tanners_steps"
-*comment back-choice: ok the three shops are not built yet; their buttons go above this one
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. No fresh water; the trough is up on the street.
+*set wait_ok_page page_id
 *choice
+  *if (bp_ok_store)
+    # [b]Pennycook's General Store[/b]: on the top landing. [~5 min]
+      *goto_scene stenmark/black_pike/general_store bp_gs
+  *else
+    # [b]Pennycook's General Store[/b] (${bp_store_closed_reason}).
+      *goto_scene stenmark/black_pike/general_store bp_gs_closed
+  *if (bp_ok_healer)
+    # [b]The Healer's House[/b]: the door with the white bear. [~5 min]
+      *goto_scene stenmark/black_pike/healers_house bp_hh
+  *else
+    # [b]The Healer's House[/b] (${bp_healer_closed_reason}).
+      *goto_scene stenmark/black_pike/healers_house bp_hh_closed
   # Climb back up to the main street.
     *goto bp_steps_up
+  *comment GEN:BEGIN place_steps home:black_pike -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:black_pike]
+    *goto bp_steps_up
+  *comment GEN:END place_steps home:black_pike
 
 *label bp_steps_up
 *gosub bp_enter
