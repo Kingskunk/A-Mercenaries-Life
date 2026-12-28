@@ -1,0 +1,254 @@
+*comment ====================================================================================
+*comment ANDERS RASK'S HOUSE (Wetherfell): the last house on the hill. The widower whose letter Gudrun of Black Pike asks the player about (stenmark/black_pike/healers_house.txt). Plan: Resources & Quest/WETHERFELL_PLAN.md, sections 5, 6 and 9.
+*comment Anders Rask (human man, late 60s), slow and quiet. His wife Inge was Wetherfell's winter-wife, so Gudrun came up to nurse her. A younger woman does the job now.
+*comment It shows on the menu ten days after the letter was talked about (wetherfell.txt wt_now), so that Gudrun's answer, the walk and the letters after it have had time to happen.
+*comment bp_hh_letter_advice changes the room and what he says about her answer: "here" (he carried the second chair down to her), "go" (she came up for a night) and "out" (she is still thinking about it).
+*comment Backdrop: stenmark_shepherds_cottage. It shows no chairs, because how many he has depends on the answer.
+*comment Open Morning to Dusk. He is in bed at night.
+*comment ====================================================================================
+
+*label wt_an
+*set minutes_to_pass 15
+*set time_advance_call_id "wt_an_walk_1"
+*gosub_scene stenmark/wetherfell/wetherfell wt_walk_time
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *goto_scene stenmark/wetherfell/wetherfell wt_an_shut
+
+*label wt_an_front
+*set scenery_subplace ""
+*if (not(met_anders))
+  *goto wt_an_first
+
+[b]◈ ANDERS RASK'S HOUSE[/b]
+*line_break
+*if (bp_hh_letter_advice = "here")
+  Anders lets you in and gives you the only chair, and he sits down on the wood box.
+*else
+  Anders lets you in and gives you the stool. Nobody gets the chair with the cushion.
+
+*gosub an_sky
+
+*goto wt_an_menu
+
+*comment ── LAYER 2: SKY ── One weather line, or what the hour and the season have done to the room.
+*label an_sky
+*if (street_life = "empty")
+  The wind is howling down off the mountain, and he doesn't seem to hear it.
+*elseif (weather = "Rain")
+  The rain is loud on the roof, but none of it is coming in.
+*elseif (weather = "Sleet")
+  Sleet is rattling on the shutters.
+*elseif (weather = "Snow")
+  It's very quiet, with the snow coming down outside.
+*elseif (weather = "Fog")
+  There's nothing outside but fog, and a sheep bell somewhere in it.
+*elseif (not(ground_state = "dry"))
+  His boots are drying in front of the fire, with mud up to the ankles.
+*elseif (time_period = "Dusk")
+  He's just lit the lamp.
+*elseif (current_season = "Winter")
+  He's built the fire up high, and there's a dog asleep in front of it.
+*else
+  The door is propped open with a stone, so that he can hear the sheep.
+*return
+
+*comment ── THE FIRST VISIT ──
+*label wt_an_first
+*set met_anders true
+[b]◈ THE LAST HOUSE ON THE HILL[/b]
+*line_break
+You knock on the first door you come to, and you ask the woman who opens it. She doesn't say anything. She just points up the path, to the very last house before the mountain.
+
+It's a small house with a sheep pen behind it, and you can see where the roof has been mended. The man who opens the door is tall and thin, and close to seventy by the look of him, with white hair and big, slow hands. He looks at you, and he waits for you to start.
+
+"You must be the man with the sheep," you say. "I'm ${name}. I know Gudrun, down in Black Pike."
+
+He thinks about that. Then he opens the door the rest of the way. "Anders Rask," he says. "Come in and sit down."
+
+*if (bp_hh_letter_advice = "here")
+  It's one room, with a bed in the corner and a fire. There's one chair beside the fire, and a pale patch on the floor where there used to be another one. He gives you the chair, and he sits down on the wood box.
+*else
+  It's one room, with a bed in the corner and a fire. There are two chairs beside the fire. One is old, and the arms have been worn smooth. The other one is newer, and it has a cushion on it. He sees you looking at that one, and he gives you a stool.
+
+"What did she tell you about me?" he asks.
+
+"That you've got thirty sheep, and that you named one of them after her."
+
+"Thirty-one," says Anders.
+
+*comment ── TALKING WITH ANDERS ── Three one-time topics, then sitting by the fire with him, as often as the player likes.
+*label wt_an_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  *if (not(wt_an_asked_answer))
+    # "Did Gudrun ever answer that letter?"
+      *set wt_an_asked_answer true
+      *gosub an_talk_time
+      "Did Gudrun ever answer that letter?" you ask. "The one about the ewe with the bad foot."
+
+      *if (bp_hh_letter_advice = "here")
+        *goto wt_an_answer_here
+      *if (bp_hh_letter_advice = "go")
+        *goto wt_an_answer_go
+      *goto wt_an_answer_out
+  *if (not(wt_an_asked_writing))
+    # "You've got very careful handwriting."
+      *set wt_an_asked_writing true
+      *gosub an_talk_time
+      "Gudrun showed me one of your letters," you say. "You've got very careful handwriting."
+
+      "I'm new at it. My wife taught me, the winter that she was sick."
+
+      "I'm sorry. Gudrun told me that she'd nursed her."
+
+      He nods. "Inge was the winter-wife here. When somebody was sick, she was the one you sent for. So when it was her, there wasn't anybody to send for. Gudrun walked up from Black Pike." He's quiet for a moment, and you let him be. "Inge had it all in her head. What you give people for a cough, and how much, and what you never give to a child. She wanted it written down for the girl who'd be doing it after her. But her hands shook too much to hold the pen."
+
+      "So she taught you, just so that you could write it down for her?"
+
+      "It took us the whole winter. She was very strict about the spelling."
+
+      "What was the first word you learned?"
+
+      "Vinegar," says Anders.
+
+      He looks at the fire for a while. "When I read it all back to her, there was a page in it about me. What I like to eat, and that I won't tell anybody when I'm ill. I'd told her that it wasn't medicine. She said to write it down."
+
+      You need a moment before you can answer him. "Where's the book now?"
+
+      "The new winter-wife has it. She comes up here to make sure that I'm eating." He shakes his head, but he doesn't look like he minds. "She's read that page."
+
+      *goto wt_an_after_topic
+  *if (not(wt_an_asked_ewe))
+    # "Which one of the sheep is Gudrun? I'd like to meet her."
+      *set wt_an_asked_ewe true
+      *gosub an_talk_time
+      "Which one of the sheep is Gudrun?" you ask. "I'd like to meet her."
+
+      Anders is up and has his hat on before you've finished asking. He takes you around the back of the house to the pen, and he points over the wall.
+
+      A very big ewe with a torn ear is standing in front of a small one. She's looking at you as if she'd like to know what you want.
+
+      "She's huge," you say. "Did you tell Gudrun that part?"
+
+      "I told her that she was strong." He leans on the wall. "The little one went lame, one winter, and the others kept pushing her away from the hay. So the big one went and stood in front of her until she'd finished eating. She did it every day, and nobody taught her to."
+
+      You think about Gudrun, on her knees in front of that bench with a stranger's arm in her hands. "All right. I'd have called her that too."
+
+      You hold your hand out over the wall. Gudrun the sheep smells it, and then she puts her head down and butts it so hard that you feel it in your shoulder.
+
+      "Don't take it badly," says Anders. "She did that to the Overseer."
+
+      He lets you have one more look at her, and then he takes you back in to the fire.
+
+      *goto wt_an_after_topic
+  *if (((wt_an_asked_answer) and (wt_an_asked_writing)) and (wt_an_asked_ewe))
+    # Sit by the fire with Anders. [~30 min]
+      *set minutes_to_pass 30
+      *set time_advance_call_id "wt_an_sit"
+      *gosub_scene stenmark/wetherfell/wetherfell wt_walk_time
+      You sit by the fire with Anders. He doesn't say anything for half an hour, and you don't either. One of the dogs comes in, lies down across both of your feet, and goes to sleep.
+
+      *goto wt_an_after_topic
+  # Go back down the hill.
+    *goto_scene stenmark/wetherfell/wetherfell wt_an_return
+  *comment GEN:BEGIN place_steps home:wetherfell -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:wetherfell]
+    *goto_scene stenmark/wetherfell/wetherfell wt_an_return
+  *comment GEN:END place_steps home:wetherfell
+
+*label an_talk_time
+*set minutes_to_pass 5
+*set time_advance_call_id "wt_an_talk"
+*gosub_scene stenmark/wetherfell/wetherfell wt_walk_time
+*return
+
+*comment Night has come while the player was inside.
+*label wt_an_after_topic
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  It's got dark. Anders lights a lantern and stands in the doorway with it, so that you can see where the rope starts.
+  *page_break Go back down the hill…
+  *goto_scene stenmark/wetherfell/wetherfell wt_an_return
+*goto wt_an_menu
+
+*comment ── WHAT GUDRUN ANSWERED ── One version for each piece of advice.
+*label wt_an_answer_here
+"She did." He takes a piece of paper down from the shelf over the fire. It's his own letter, and there's one line written on the back of it. It says, [i]Could you bring the chair down here?[/i]
+
+"That was my idea," you say. "So if it went badly, I'm sorry."
+
+"I took it down to her," says Anders.
+
+"The chair? It's six miles!"
+
+"It was on my back. It wasn't bad, once it stopped raining." He looks at the pale patch on the floor. "She opened the door, and she looked at me, and she looked at the chair. Then she went and put the kettle on."
+
+"And you're still living up here."
+
+"I've got the sheep. But the girl from the next house looks after them for me, a few days every month, and I go down there. I sit in my chair. People come in bleeding, and she gives me something to hold."
+
+"She did that to me as well, before she'd even asked me my name," you say. "I think it means she likes you."
+
+"I hope so," says Anders. "I faint, sometimes."
+
+*goto wt_an_after_topic
+
+*label wt_an_answer_go
+"She came up here herself," says Anders. "She stayed for one night."
+
+"And how was it?"
+
+"I cleaned the house for three days. I thought of some things to talk about, and I wrote them down, so that I wouldn't forget them."
+
+"That's more than I ever do," you say. "How many of them did you get through?"
+
+"None. She sat down there, and she ate her supper, and she went to sleep." He nods at the chair with the cushion on it. "She snores."
+
+"She'd just walked six miles up a hill."
+
+"I put a blanket on her, and I sat here." He puts his hand on the arm of the old chair. "It was the best night I've had in years."
+
+"Did you tell her that?"
+
+"I wrote it to her. She wrote back that she's coming again, and that next time I have to wake her up." He thinks about it. "I don't think I will."
+
+*goto wt_an_after_topic
+
+*label wt_an_answer_out
+"She sent me two pages." He takes them down from the shelf over the fire. "It's about the foot. What to put on it, and how often, and how to tie it up so that the ewe can't chew it off."
+
+"Two pages about a foot," you say. "Did it work?"
+
+"It did."
+
+"And she didn't say anything about the chair?"
+
+"At the bottom." He holds the second page out so that you can read it. The last line says, [i]I haven't answered you about the chair. I'm still thinking about it. Please don't give it to anybody else.[/i]
+
+"That isn't a no," you say.
+
+"No," says Anders. He folds the pages up again along the same lines. "I can wait."
+
+*choice
+  # "She's read your letter nine times. She told me so."
+    "She's read your letter nine times," you say. "She told me so."
+
+    Anders gets up and moves one of the logs on the fire, although there's nothing wrong with it. He stays there with his back to you.
+
+    "Nine," he says.
+
+    "And she was going to read it again."
+
+    "I wrote it out four times," says Anders. "The first three said too much."
+
+    *goto wt_an_after_topic
+  # "I couldn't wait. I'd go down there and ask her."
+    "I couldn't wait," you say. "I'd go down there and ask her."
+
+    "She'd say no. If you're standing in front of her, she thinks about everybody else who needs her that day." He puts the pages back up on the shelf. "If it's in a letter, she's got time to think about herself."
+
+    "You know her pretty well."
+
+    "She writes good letters," says Anders.
+
+    *goto wt_an_after_topic

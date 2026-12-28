@@ -1,0 +1,45 @@
+{
+  "note": "Lina's Place hub bath (lina_verner.txt lv_bath): heats water for the staved oak hip-tub, advances 30 min, restores hygiene to Clean, stamps lv_bath_day (hiding the button for today), and logs 'bath' in lv_visit_log with refresh safety.",
+  "scene": "hartwell/palmcote/lina_verner",
+  "label": "lv_door",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Ironday",
+  "rand": "low",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "palmcote",
+    "wx_zone": "vale",
+    "ow_pos": "pc",
+    "campaign_day": 7,
+    "pc_seen": true,
+    "pc_arrival_seen": true,
+    "pc_sw_stage": 5,
+    "pc_sw_finished": true,
+    "pc_sw_success": true,
+    "pc_sw_ending": "exposed",
+    "pc_sw_lina_stays": true,
+    "met_lina_verner": true,
+    "lv_first_visit_done": true,
+    "lv_meal_day": 7,
+    "lv_bath_day": 0,
+    "minutes_since_wash": 3000,
+    "hygiene_stage": "Grimy"
+  },
+  "steps": [
+    { "pick": "Heat water for the tub and take a bath" },
+    { "absent": ["Heat water for the tub and take a bath"] }
+  ],
+  "watch": ["minutes_since_wash", "hygiene_stage", "lv_bath_day", "lv_visit_log", "clock_time"],
+  "expect": {
+    "vars": {
+      "minutes_since_wash": 0,
+      "hygiene_stage": "Clean",
+      "lv_bath_day": 7
+    },
+    "text": ["Washed: Hygiene Restored to Clean"],
+    "status": "menu"
+  }
+}

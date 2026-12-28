@@ -105,7 +105,7 @@
   };
   var DEFAULT_WEATHER_ZONE = "reach";
   // A district (stats.current_district) the player is in while NOT on the overworld, where it is not the default zone. Langston is a town, not a tile; a Vale dungeon or farm would be listed here too.
-  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale", black_pike: "stenmark" };
+  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale", black_pike: "stenmark", wetherfell: "stenmark" };
   // The fields a zone owns: its key in a parked slot -> the stat it is swapped with. day/dayWet is the zone's actual rolled condition for today (calendar.txt weather_day/weather_day_wet); weather itself
   // is the live value calendar.txt's weather_now derives from day/winStart/winLen/winFiller and the clock, re-derived right after a swap, so parking it here is only a belt-and-braces copy.
   var WEATHER_FIELDS = { weather: "weather", day: "weather_day", dayWet: "weather_day_wet", tomorrow: "weather_tomorrow", missed: "forecast_missed", rain: "rain_streak", dry: "dry_streak", winStart: "wx_window_start", winLen: "wx_window_len", winFiller: "wx_window_filler" };
@@ -1457,11 +1457,11 @@
     return { ok: true, path: path, legs: legs, miles: miles, minutes: minutes };
   }
 
-  // Tolls (2026-12-03, the user's design): a gate that charges a rider for crossing INTO a territory, once a day. Only Fellgate's western gate so far: riding in from the
-  // Western Vale Road into the Valen Reach costs 5c for a horse the player owns (ridden or led); walkers pass free, leaving is free, and an escort's caravan never comes
-  // this way (hall_escort.txt has its own road). tollOn(from, to) gives the toll on the quickest route, or null; overworld.txt ow_travel charges it (fg_toll_day) and
+  // Tolls (2026-12-03, the user's design): a gate that charges a rider for crossing INTO a territory, once a day. Two gates: Fellgate's western gate (from the
+  // Western Vale Road) and Stonewatch's north gate (from Black Pike; 2026-12-28, the user). Riding in to the Valen Reach costs 5c for a horse the player owns (ridden or led); walkers pass free, leaving is free, and an escort's caravan never comes
+  // this way (hall_escort.txt has its own road). tollOn(from, to) gives the toll on the quickest route, or null; overworld.txt ow_travel charges it (each gate marks its own `day` variable) and
   // turns a rider with no coin back at the gate, and the map card shows it before the player sets off.
-  var TOLLS = [{ from: "wv", to: "fg", fee: 5, gate: "Fellgate" }];
+  var TOLLS = [{ from: "wv", to: "fg", fee: 5, gate: "Fellgate", day: "fg_toll_day" }, { from: "bp", to: "sw", fee: 5, gate: "Stonewatch", day: "sw_toll_day" }];
   function tollOn(from, to) {
     var r = route(from, to);
     for (var i = 0; i < r.legs.length; i++) for (var j = 0; j < TOLLS.length; j++) if (r.legs[i].from === TOLLS[j].from && r.legs[i].to === TOLLS[j].to) return TOLLS[j];

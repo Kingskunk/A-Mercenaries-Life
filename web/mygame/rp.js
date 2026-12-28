@@ -566,8 +566,9 @@
     var meal = typeof h.meal === "function" ? !!h.meal(s) : !!h.meal;
     var drink = typeof h.drink === "function" ? !!h.drink(s) : !!h.drink;
     var sleep = typeof h.sleep === "function" ? !!h.sleep(s) : !!h.sleep;
-    if (!meal && !drink && !sleep) return null;
-    return { meal: meal, drink: drink, sleep: sleep };
+    var wash = typeof h.wash === "function" ? !!h.wash(s) : !!h.wash;
+    if (!meal && !drink && !sleep && !wash) return null;
+    return { meal: meal, drink: drink, sleep: sleep, wash: wash };
   }
 
   function resolveSceneOutcomesSpec(baseCfg, curCfg, s) {
@@ -578,9 +579,10 @@
       hosp = {
         meal: !!((hBase && hBase.meal) || (hCur && hCur.meal)),
         drink: !!((hBase && hBase.drink) || (hCur && hCur.drink)),
-        sleep: !!((hBase && hBase.sleep) || (hCur && hCur.sleep))
+        sleep: !!((hBase && hBase.sleep) || (hCur && hCur.sleep)),
+        wash: !!((hBase && hBase.wash) || (hCur && hCur.wash))
       };
-      if (!hosp.meal && !hosp.drink && !hosp.sleep) hosp = null;
+      if (!hosp.meal && !hosp.drink && !hosp.sleep && !hosp.wash) hosp = null;
     }
     var ex = resolveExchange(baseCfg, s);
     var tip = resolveTradeTip(baseCfg, s);
@@ -944,6 +946,7 @@
       ateMeal: !!(hosp && hosp.meal && (r.ateMeal || r.ate_meal)),
       hadDrink: !!(hosp && hosp.drink && (r.hadDrink || r.had_drink)),
       slept: sleptVal,
+      washed: !!(hosp && hosp.wash && (r.washed || r.bathed || r.took_bath)),
       sharedTradeTip: !!(tip && !tip.onCooldown && (r.sharedTradeTip || r.shared_trade_tip)),
       extraMinutes: extraMin,
       tookId: "",
@@ -1002,6 +1005,10 @@
     if (hosp && hosp.sleep) {
       keys.push('"slept": true|false');
       rules.push("- slept: true ONLY if " + P + " and " + C + " actually settled down and went to sleep for the night by the end of the scene (not merely rested briefly, lay in bed talking, or parted ways awake).");
+    }
+    if (hosp && hosp.wash) {
+      keys.push('"washed": true|false');
+      rules.push("- washed: true ONLY if " + P + " actually bathed or thoroughly washed up with water (in a tub, washbasin, or clear stream/spring) during this scene (not merely talked about bathing, dipped fingers, or splashed hands).");
     }
     if (ex) {
       var av = exchangeAvailability(ex, s, "", 0);
@@ -1617,6 +1624,7 @@
       "PERSPECTIVE & VOICE RULES:",
       "- Write strictly in SECOND PERSON PRESENT TENSE ('You...'), matching the opening scene prose.",
       whoIsWhoRule(cfg, s),
+      "- Use names sparingly: two people alone in a room do not say each other's name in every exchange. Have the companion speak the player's name only on rare beats (real emphasis, teasing, or peak intimacy), never as a filler tag in every reply. In narration, use 'she'/'her' naturally once she is in view rather than repeating her name every sentence.",
       "- Keep the prose grounded, tactile, physical, and sensory.",
       "- Stay strictly faithful to the clothing, materials, and setting established in the scene (do not invent luxury fabrics or props that are not there, and never refer to trousers, shifts, or other garments that have already been taken off).",
       "- Never dictate the player's spoken words, internal thoughts, or involuntary emotional reactions (never tell the player they are trembling, nervous, or overwhelmed; only describe physical sensations and the companion's actions).",
@@ -1872,6 +1880,7 @@
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*TOOK\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*GAVE\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SLEPT[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*WASHED[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .trim();
     return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, cues: cues, sold: sold, took: took, gave: gave };
   }
@@ -3411,6 +3420,7 @@
         if (spec.hosp.meal) st.rp_ate_meal = !!o.ateMeal;
         if (spec.hosp.drink) st.rp_had_drink = !!o.hadDrink;
         if (spec.hosp.sleep) st.rp_slept = !!o.slept;
+        if (spec.hosp.wash) st.rp_washed = !!o.washed;
       }
       if (spec.ex) {
         st.rp_took_id = o.tookId || "none";
@@ -3460,6 +3470,9 @@
       }
       if (hosp && hosp.sleep) {
         checks.push('<label class="rp-outcome-check"><input type="checkbox" data-outcome="slept"' + (o.slept ? ' checked' : '') + '><span>Stayed the night (slept)</span></label>');
+      }
+      if (hosp && hosp.wash) {
+        checks.push('<label class="rp-outcome-check"><input type="checkbox" data-outcome="washed"' + (o.washed ? ' checked' : '') + '><span>Bathed / washed up</span></label>');
       }
       if (tip && !tip.onCooldown) {
         checks.push('<label class="rp-outcome-check"><input type="checkbox" data-outcome="sharedTradeTip"' + (o.sharedTradeTip ? ' checked' : '') + '><span>Trade tip: ' + esc(tip.place) + ' (update Tradebook)</span></label>');
@@ -3581,6 +3594,7 @@
             if (field === "ateMeal") cur.ateMeal = !!el.checked;
             else if (field === "hadDrink") cur.hadDrink = !!el.checked;
             else if (field === "slept") cur.slept = !!el.checked;
+            else if (field === "washed") cur.washed = !!el.checked;
             else if (field === "sharedTradeTip") cur.sharedTradeTip = !!el.checked;
             else if (field === "extraMinutes") cur.extraMinutes = Number(el.value) || 0;
             else if (field === "took") {

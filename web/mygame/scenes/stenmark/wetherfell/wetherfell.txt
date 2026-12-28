@@ -1,0 +1,342 @@
+*comment ====================================================================================
+*comment WETHERFELL: a sheep village scattered over a hillside under the Coldspine (overworld tile "wt"). Plan: Resources & Quest/WETHERFELL_PLAN.md. Approved draft: Resources & Quest/drafts/wetherfell.md.
+*comment Places: the Spare Bed Inn (spare_bed_inn.txt), Wetherfell Market (wetherfell_market.txt), the Overseer's Hall (overseers_hall.txt) and Anders Rask's house (anders_house.txt), which only shows once Gudrun of Black Pike has told the player about her letter and her answer has had time to arrive.
+*comment There is no healer, no stable, no general store and no Insignia counter here. Black Pike has all of them.
+*comment Climate: Stenmark is two steps colder than the coast, so wt_enter sets climate_shift to minus 2, written (0 - 2) because "*set x -2" takes 2 away each time.
+*comment Rest days: Stenmark has none in common. Never close anything here because it is Hallowday.
+*comment Backdrop: wetherfell (day and night). The sheepfold is at the front of the picture, so the market uses it too.
+*comment ====================================================================================
+
+*label wetherfell
+*gosub wt_enter
+*gosub wt_header
+*gosub wt_layers
+*goto wt_menu
+
+*comment Shared setup, so a direct visit and a later return land in the same state. wt_first_hub is true only on the first visit.
+*label wt_enter
+*temp wt_first_hub false
+*if (not(wt_seen))
+  *set wt_first_hub true
+*set current_district "wetherfell"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set wt_seen true
+*gosub_scene calendar update_hub_condition
+*gosub wt_market_hours
+*gosub wt_overseer_hours
+*gosub wt_now
+*return
+
+*comment What this hour allows on the hillside: whether it is dark, which small scene shows, whether Dilly is singing, and whether Anders's house is on the menu.
+*label wt_now
+*temp wt_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set wt_dark true
+*comment The day is added to the hour, so that the same hour looks different tomorrow.
+*temp wt_vignette ((campaign_day + clock_hour) modulo 6) + 1
+*temp wt_singing false
+*if (((time_period = "Midday") or (time_period = "Afternoon")) and ((street_life = "normal") and (not(day_of_week = "Marketday"))))
+  *comment She sings for two of the six daylight hours after noon.
+  *if (((campaign_day + clock_hour) modulo 3) = 2)
+    *set wt_singing true
+*comment Ten days: Gudrun's answer goes up the hill, one of them makes the walk, and the letters go back and forth again.
+*temp wt_anders_on false
+*if ((not(bp_hh_letter_advice = "")) and (campaign_day >= (bp_hh_letter_day + 10)))
+  *set wt_anders_on true
+*return
+
+*comment Wetherfell Market: Morning to Dusk, every day. It shuts at night, and when dangerous weather has emptied the hill.
+*label wt_market_hours
+*set wt_ok_market false
+*set wt_market_closed_reason "gone home for the night"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *return
+*if (street_life = "empty")
+  *set wt_market_closed_reason "cleared by the weather"
+  *return
+*set wt_ok_market true
+*set wt_market_closed_reason ""
+*return
+
+*comment The Overseer's Hall is never locked. Dilly Hayward is in it in the Morning, and from Morning to Dusk in dangerous weather, when she counts everybody in.
+*label wt_overseer_hours
+*set wt_ok_overseer false
+*if (time_period = "Morning")
+  *set wt_ok_overseer true
+*if ((street_life = "empty") and (((time_period = "Midday") or (time_period = "Afternoon")) or (time_period = "Dusk")))
+  *set wt_ok_overseer true
+*return
+
+*comment The overworld's Wetherfell tile (wt) enters here. Both roads meet at the sheepfold, so every trip comes in at the bottom of the hill. The walk in costs five minutes.
+*label wt_arrive
+*set current_district "wetherfell"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set minutes_to_pass 5
+*set time_advance_call_id "wt_arrive_1"
+*gosub wt_walk_time
+*temp wt_first_arrival false
+*if (not(wt_arrival_seen))
+  *set wt_first_arrival true
+*set wt_arrival_seen true
+*gosub wt_enter
+*gosub wt_header
+*temp wt_dark ((time_period = "Night") or (time_period = "Pre-Dawn"))
+*if (street_life = "empty")
+  You come in off the road with your head down, and you nearly walk into an iron post. There's a rope tied to it, going up the hill. You take hold of it.
+*elseif (wt_dark)
+  You come in off the road in the dark. A dog starts barking at you, and then another one farther up, until every dog on the hill knows that you're here.
+*elseif (wt_first_arrival)
+  A man is mending a wall beside the road. He looks up at you, nods, and then takes a sudden interest in his wall.
+*else
+  You come in off the road at the bottom of the hill. A dog barks at you until it's had a good look.
+
+*gosub wt_layers
+*goto wt_menu
+
+*label wt_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label wt_header
+[b]◈ WETHERFELL[/b]
+*line_break
+*return
+
+*label wt_layers
+*gosub wt_place
+*gosub wt_sky
+*gosub wt_street
+*return
+
+*comment Anything that sends the player back to the village without a place of its own returns here.
+*label wt_return
+*gosub wt_enter
+*gosub wt_header
+You're back at the bottom of the path, beside the sheepfold.
+*goto wt_menu
+
+*comment The Spare Bed Inn returns here.
+*label wt_in_return
+*gosub wt_enter
+*gosub wt_header
+You go out by the middle door, and you're back on the path.
+*goto wt_menu
+
+*comment Wetherfell Market returns here. wt_market_shut is the shut market.
+*label wt_market_return
+*gosub wt_enter
+*gosub wt_header
+You go out through the gate of the sheepfold and back to the bottom of the path.
+*goto wt_menu
+
+*comment A market that has opened while the player waited on this page says so.
+*label wt_market_shut
+*gosub wt_enter
+*if (wt_ok_market)
+  *gosub wt_header
+  The sheep have been let out of the sheepfold, and the sellers are laying out their goods.
+  *goto wt_menu
+[b]◈ WETHERFELL MARKET[/b]
+*line_break
+*if (street_life = "empty")
+  Nobody is selling anything in this weather. The sheepfold is full of sheep, packed in along the side that's out of the wind.
+*else
+  The sellers have gone home, and the sheepfold is full of sheep for the night. They all turn their heads to look at you.
+
+*goto wt_menu
+
+*comment The Overseer's Hall returns here.
+*label wt_oh_return
+*gosub wt_enter
+*gosub wt_header
+You leave the hall and walk back down the path to the bottom of the hill.
+*goto wt_menu
+
+*comment Anders Rask's house returns here. wt_an_shut is his dark window.
+*label wt_an_return
+*gosub wt_enter
+*gosub wt_header
+It's a long way back down, and you're glad of the rope on the steep part.
+*goto wt_menu
+
+*label wt_an_shut
+*gosub wt_enter
+*if (not((time_period = "Night") or (time_period = "Pre-Dawn")))
+  *gosub wt_header
+  There's smoke coming out of the last chimney on the hill now.
+  *goto wt_menu
+[b]◈ THE LAST HOUSE ON THE HILL[/b]
+*line_break
+There's no light in the window, and no sound except for the sheep. He's gone to bed.
+
+*goto wt_menu
+
+*label wt_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The stone trough outside the sheepfold gives fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # [b]The Spare Bed Inn[/b]: the house with three front doors. [~5 min]
+    *goto_scene stenmark/wetherfell/spare_bed_inn wt_in
+  *if (wt_ok_market)
+    # [b]Wetherfell Market[/b]: in the sheepfold beside the road. [~5 min]
+      *goto_scene stenmark/wetherfell/wetherfell_market wt_market
+  *else
+    # [b]Wetherfell Market[/b] (${wt_market_closed_reason}).
+      *goto_scene stenmark/wetherfell/wetherfell_market wt_market_closed
+  # [b]The Overseer's Hall[/b]: the slate roof halfway up the hill. [~10 min]
+    *goto_scene stenmark/wetherfell/overseers_hall wt_oh
+  *if (wt_anders_on)
+    *if (wt_dark)
+      *if (met_anders)
+        # [b]Anders Rask's House[/b] (the window is dark).
+          *goto wt_an_shut
+    *elseif (met_anders)
+      # [b]Anders Rask's House[/b]: the last one, under the mountain. [~15 min]
+        *goto_scene stenmark/wetherfell/anders_house wt_an
+    *else
+      # Look for the man who writes to Gudrun about his sheep. [~15 min]
+        *goto_scene stenmark/wetherfell/anders_house wt_an
+  *if ((wt_singing) and (not(wt_heard_singing)))
+    # Stop and listen to the singing. [~5 min]
+      *goto wt_listen
+  # Leave Wetherfell.
+    *set ow_pos "wt"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:BEGIN place_steps wt_menu:wt_oh wt_menu:wt_in wt_menu:ow_here -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:wt_menu:wt_oh]
+    *goto_scene stenmark/wetherfell/overseers_hall wt_oh
+  # ⇥ [pvgo:wt_menu:wt_in]
+    *goto_scene stenmark/wetherfell/spare_bed_inn wt_in
+  # ⇥ [pvgo:wt_menu:ow_here]
+    *set ow_pos "wt"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:END place_steps wt_menu:wt_oh wt_menu:wt_in wt_menu:ow_here
+
+*label wt_listen
+*set wt_heard_singing true
+*set minutes_to_pass 5
+*set time_advance_call_id "wt_listen"
+*gosub wt_walk_time
+*gosub wt_enter
+You stop beside a wall and listen. It's a woman's voice, big and clear, and she's a long way up the hill. The song is about a man who lost his hat in a river and has been looking for it ever since. It has a lot of verses.
+
+There's a woman out on her front step, and she sees you listening too. She puts a finger to her lips.
+
+*goto wt_menu
+
+*comment ── LAYER 1: PLACE ── Fixed buildings and ground only. The long description prints once.
+*label wt_place
+*if (wt_first_hub)
+  Wetherfell has no street. Small stone houses are scattered over a mile of hillside, each with a low wall around it, and most of them are old shepherds' huts with a room or two built onto the side. The Coldspine goes straight up behind the highest ones.
+
+  A rope runs along the path at about the height of your waist, tied to an iron post every few yards. Wherever the path splits, the rope splits too, and there's a line going off to every front door on the hill.
+
+  At the bottom, beside the road, is a round stone sheepfold with walls as high as your chest. That's where Wetherfell Market is held, and there's a water trough outside the gate. The Spare Bed Inn is the first house up the path, three huts joined together, with three front doors in a row. The Overseer's Hall is halfway up the hill, square and plain, with the only slate roof in the village.
+
+*else
+  The path climbs from the sheepfold past the Spare Bed Inn and the Overseer's Hall, with the rope beside it all the way up.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then what the last rain left behind.
+*label wt_sky
+*if (weather = "Blizzard")
+  Snow is blowing straight across the hill. You can see the rope, and the next post, and nothing after that.
+*elseif (weather = "Storm")
+  The wind comes down off the mountains hard enough to push you sideways, and the rain comes with it.
+*elseif (weather = "Rain")
+  Rain is running down the path in a dozen little streams, and the whole hillside smells of wet grass.
+*elseif (weather = "Sleet")
+  The sleet stings your face, and it's turning the path to grey slush.
+*elseif (weather = "Snow")
+  Snow is coming down, and every wall on the hill has a white top.
+*elseif (weather = "Fog")
+  The fog is down. The nearest houses are only grey shapes, and the rope goes up into it and disappears.
+*elseif ((weather = "Clear") and (wt_dark))
+  The stars are out, all the way down to the black edge of the mountains.
+*elseif (wt_dark)
+  There are no stars, and you can't tell where the hill stops and the mountains start.
+*elseif ((weather = "Clear") and (time_period = "Dusk"))
+  The sun is down, and the last of the light is on the snow at the top of the Coldspine.
+*elseif ((weather = "Clear") and (current_season = "Winter"))
+  The sky is bright blue, and it's so cold that it hurts to breathe in.
+*elseif (weather = "Clear")
+  The sun is out, and you can see for miles back down the road.
+*else
+  The cloud is low and grey, and the tops of the mountains are hidden in it.
+
+*if ((ground_state = "sodden") and (not((weather_wet) or (weather_cold))))
+  The path is mostly mud.
+*elseif ((ground_state = "wet") and (not((weather_wet) or (weather_cold))))
+  The grass is soaked, and the stones on the path are slippery.
+*return
+
+*comment ── LAYER 3: THE HILL ── Who is about. One line for the hour, the market day or the season, then a small scene that changes with the clock.
+*label wt_street
+*if (street_life = "empty")
+  Nobody is out. Every door on the hill is shut, and there's a light in nearly every window.
+  *return
+*if (time_period = "Pre-Dawn")
+  A few lanterns are already moving around on the hill, where people have gone up to look at their sheep.
+  *return
+*if (time_period = "Night")
+  *if (wt_vignette = 1)
+    A dog is lying across somebody's front step. It lifts its head to look at you, and then it puts it down again.
+  *elseif (wt_vignette = 2)
+    Somebody is walking home up the path with one hand on the rope and no lantern.
+  *elseif (wt_vignette = 3)
+    A sheep coughs behind a wall, and it sounds so much like a man that you turn around.
+  *elseif (wt_vignette = 4)
+    One window is still lit, near the top of the hill.
+  *elseif (wt_vignette = 5)
+    Two people are talking quietly in a doorway. They stop until you've gone past.
+  *else
+    An owl is calling, somewhere up by the last houses.
+  *return
+*if (time_period = "Dusk")
+  People are coming down off the high ground with their dogs, and the lamps are being lit, one house at a time.
+  *return
+*if (street_life = "thin")
+  There aren't many people out. The ones who are have sacks over their shoulders, and they nod to you and don't stop.
+  *return
+*if (day_of_week = "Marketday")
+  Carts are pulled up all around the sheepfold, and there are more people on the path than you'd think lived here.
+  *return
+*if (wt_singing)
+  *if (wt_oh_told_singing)
+    Dilly is singing to her sheep, high up on the hill. When she gets to the end of the song somebody claps, and it's a while before she starts the next one.
+  *elseif (wt_oh_asked_singing)
+    Dilly is singing to her sheep, high up on the hill, at the top of her voice. The same woman is out on her front step again, listening.
+  *else
+    Somebody is singing, high up on the hill, at the top of her voice. A woman has come out onto her front step to listen to it.
+  *return
+*if (current_season = "Spring")
+  There are lambs everywhere, and most of them are on the wrong side of a wall.
+*elseif (current_season = "Summer")
+  The sheep have all been sheared, and they look half the size they should be.
+*elseif (current_season = "Autumn")
+  A flock is being brought down from the high ground, and you have to stand against a wall while it goes by.
+*else
+  Somebody has put clean straw down on the steepest part of the path, so that people won't slip.
+*if (wt_vignette = 1)
+  A little boy is hanging off the rope by his knees. When he sees you he drops off it, and hides behind a wall that's much too low for him.
+*elseif (wt_vignette = 2)
+  A woman is knitting while she walks up the path, with a basket on her back. She nods to you and doesn't slow down.
+*elseif (wt_vignette = 3)
+  A dog is trying to herd three chickens through a gate. The chickens don't know that they're supposed to be frightened of it.
+*elseif (wt_vignette = 4)
+  An old man comes out of his house to look at you. When you look back at him, he picks up some firewood and goes in again.
+*elseif (wt_vignette = 5)
+  Somebody has left a bowl out on a wall, with a cloth over it. A girl comes along, takes the bowl, and leaves a cabbage.
+*else
+  Two women are carrying a table up the path. They stop to let you past, and they won't hear of you waiting for them.
+*return

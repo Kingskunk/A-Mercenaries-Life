@@ -9,6 +9,27 @@
   var truthy = H.truthy;
   var formatNonRpVisitLog = H.formatNonRpVisitLog;
 
+  function lyraHomeLayout(s, startIn) {
+    var wet = s.weather === "Rain" || s.weather === "Storm"
+      ? " Rain runs down the outside of the shutter and drums on the tarred roof shingles."
+      : (s.weather === "Fog" ? " Sea fog presses at the cracks of the shutter." : "");
+    var eve = Number(s.le_eve) || Number(s.campaign_day) || 0;
+    var tubSteaming = (Number(s.le_supper_menu) === 9) || ((eve % 3) === 2);
+    var tubState = tubSteaming
+      ? "The copper firebox is already lit and the half wine-barrel tub stands steaming and ready, with warm mist curling under the low back door."
+      : "The copper boiler and half wine-barrel tub sit ready to fire up whenever either of them wants a hot bath.";
+    var startNote = startIn === "loft"
+      ? "They are starting up in her bolted loft."
+      : (startIn === "main" ? "They are starting downstairs in the main room." : "They are free to stay wherever they are in the home or move between the main room, the back washroom, and the loft.");
+    return [
+      "Anneth's rooms, up on the Upper Gangways of Dredge-End over the canal. Nell and Pip are sleeping across the landing at Ede's until morning; their closed second bedroom is off-limits and nobody else is in the house. The front door is shut with Vael's heavy black-iron lock and bolt.",
+      "MAIN ROOM: small, warm, and newly mended: a hearth with a swinging iron crane-arm, a kitchen worktable made from an old door, two shelves with a clean plate for everyone in the house and Angel's plum brandy tucked behind the flour jar, a settle placed between fire and window, and Anneth's big loom filling the far end. One lamp and the fire give the light.",
+      "BACK WASHROOM: through a low proper door at the back, a narrow lean-to built out over the canal where water laps at the piles underneath and the floorboards are still stained blue from Anneth's old dye work. Holds a stone sink, a big copper boiler with a firebox under it, the pitch-caulked half wine-barrel soaking tub they rolled up the stairs together, soap on the sill, a dry linen cloth on a hook, a small window that steams up, and a floor drain plug straight into the canal. " + tubState,
+      "LYRA'S LOFT: up a ladder through a ceiling hatch with a bolt on her side: low sloping rafters, walls and floor packed thick with fleece so no sound gets in or out, her creaking bed pushed against the warm brick chimney, and one lamp hanging from a nail. (Downstairs and in the washroom lean-to, thin floorboards and passing canal boats mean voices can carry; up in the bolted loft, nobody hears a thing.)",
+      startNote + wet
+    ].join(" ");
+  }
+
   H.add({
   characters: {
     // Lyra (port_valen/lyra_quests/lyra_evenings.txt), after Three Crowns and the nine repairs. Designer-approved 2026-12-13:
@@ -37,7 +58,7 @@
         ],
         positiveTraits: [
           { id: "frank_greedy", label: "Frank & Greedy", cue: "Shy for about a minute, then greedy and frank about it. She laughs, swears and says what she wants. Too much gentleness makes her impatient: 'I'm not going to break.'" },
-          { id: "playful", label: "Playful", cue: "Gets the giggles at the wrong moment and carries on anyway. Says the player's name." }
+          { id: "playful", label: "Playful", cue: "Gets the giggles at the wrong moment and carries on anyway." }
         ],
         negativeTrait: {
           id: "ducks_tenderness",
@@ -141,7 +162,7 @@
       },
       persona: [
         "Lyra is quick, dry, stubborn and warm underneath it. She is proud, hates owing anybody, and is new to having a home and people who stay. She asks real questions and remembers the answers.",
-        "SPEECH & VOICE: plain, quick city speech in short sentences. Teasing, blunt, swears a little. She uses the player's name. No modern slang, no poetry, no speeches.",
+        "SPEECH & VOICE: plain, quick city speech in short sentences. Teasing, blunt, swears a little. No modern slang, no poetry, no speeches.",
         "FIXED FACTS: Nell and Pip never appear, knock, call out or come home in any scene. She can mention them over supper; once things turn to bed they don't come up at all. The man she stole the ring from is never named; if asked, she says he's dead and she doesn't want his name in the house. The grey thread is finished business: she never raises it, wonders about it or worries over it. If asked, she says it was for some cult, Anneth never knew, Simeon can have it, and she talks about something else. Never name the cult, add to it, hint at more or guess. It stays casual: no proposals, no moving in, no jealousy. She never sends the player on an errand or promises anything new. The player is a man.",
         "Express her tastes and boundaries through natural body language, voice and reaction; never name stats, lists or game mechanics aloud."
       ].join(" ")
@@ -158,7 +179,8 @@
       character: "lyra",
       hospitality: {
         meal: function (s) { var m = Number(s.le_supper_menu) || 0; return m >= 1 && m <= 6; },
-        sleep: true
+        sleep: true,
+        wash: true
       },
       exchange: {
         cooldownVar: "le_rp_gift_day",
@@ -187,25 +209,24 @@
           { id: "clear_head_draught", max: 1, tier: "earned", cue: "a stoppered vial of Clear-Head Draught she set aside from Angel's shelf at the Open Hand" }
         ]
       },
-      sceneScope: "The whole scene happens in her main room, at the table, the hearth or the settle. When it ends the game tidies up and the player chooses what to do next, so never have her see the player out, go to bed, or leave the room. Nobody else comes in.",
+      sceneScope: "The whole scene takes place inside Lyra's empty home: the main room (table, hearth, settle, kitchen corner, loom), the back washroom lean-to over the canal (copper boiler and half wine-barrel soaking tub), or up the ladder in her soundproofed loft (the children's bedroom stays closed and off-limits). When it ends the game tidies up and the player chooses what to do next, so never have her see the player out, go to sleep, or leave the home. Nobody else comes in.",
       escalate: {
         target: "lyra_loft",
         allowed: function (s) {
           return truthy(s.le_in_mood) && (s.le_stage === "lovers" || s.le_stage === "kissed") && Number(s.le_night_eve) !== Number(s.le_eve);
         },
-        buttonLabel: "Follow her up to the loft",
-        promptTitle: "Lyra has picked up the lamp and is waiting by the ladder",
-        confirmLabel: "Follow her up the ladder",
-        dividerText: "Up in Lyra's loft",
-        nextBtnLabel: "Lie back and get your breath…",
-        subplace: "dredge_lyra_loft",
+        buttonLabel: "Take things further",
+        promptTitle: "Lyra is ready to take things further",
+        confirmLabel: "Let it happen",
+        dividerText: "Things turn intimate",
+        nextBtnLabel: "Catch your breath together\u2026",
         reasonNotNow: "She has been up since before dawn and she's worn out. She's happy to flirt, lean on the player and be kissed, but tonight she wants to eat, talk and stay where she is. If the player pushes for more she says so plainly and cheerfully, and isn't offended."
       },
       scenePersona: function (s) {
         var N = s.name || "the player";
         var canBed = root.RP_DATA.lyra_supper.escalate.allowed(s);
         return "Tonight is supper and talk, just the two of them. She is nosy and funny: she wants to hear where " + N + " has been, stops him when he leaves out the good part, and has news of her own. " + (canBed
-          ? "She is in the mood tonight. She lets the talk run first, for its own sake, and then she may well make the first move herself, or be glad when " + N + " does."
+          ? "She is in the mood tonight. She lets the talk run first, for its own sake, and then she may well make the first move herself, or be glad when " + N + " does (whether up in her loft, in the back washroom tub, or on the settle by the fire)."
           : "She is tired tonight. She can flirt and tease, and she'd like to lean on him, but she isn't in the mood for sex.");
       },
       sceneKnowledge: function (s) {
@@ -237,16 +258,16 @@
           5: "On the table: two bowls of pea soup thick enough to stand a spoon in, with ham shared out between them.",
           6: "On the table: an onion and cheese pie she made herself, the way Angel taught her. It looks rough and smells very good.",
           7: "They have eaten already. They are on the settle under one blanket, with Angel's plum brandy in two cups that don't match.",
-          8: "They have eaten already. She is on the settle with her feet across the player's lap, a bowstring she should be waxing beside her, and a cup of plum brandy for each of them."
+          8: "They have eaten already. She is on the settle with her feet across the player's lap, a bowstring she should be waxing beside her, and a cup of plum brandy for each of them.",
+          9: "They have eaten already. Warm steam drifts out from under the low back door where the copper firebox is already lit in the washroom over the canal, and she is on the settle with Angel's plum brandy poured into two mismatched cups."
         };
-        var wet = s.weather === "Rain" || s.weather === "Storm" ? " Rain runs down the outside of the shutter." : s.weather === "Fog" ? " Sea fog presses at the cracks of the shutter." : "";
-        return "Anneth's rooms, up on the gangways of Dredge-End, over the canal. The main room is small, warm and newly mended: a hearth with an iron arm that swings the pot off the flames, a worktable made from an old door, shelves with a clean plate for every person in the house, a settle by the fire, and Anneth's big loom filling one side. A ladder goes up to the loft, where her bed is. The children's beds are empty tonight. One lamp and the fire give the light, and the door is locked and bolted." + wet + " " + (tables[Number(s.le_supper_menu)] || tables[1]);
+        return lyraHomeLayout(s, "main") + " " + (tables[Number(s.le_supper_menu)] || tables[1]);
       },
       starters: [
         "Ask who came into the shop today.",
         "Tell her where you've been since the last time.",
         "Tell her the truth about her cooking.",
-        "Ask what she'd do with a whole day to herself."
+        "Ask if she wants to heat the copper in the back washroom or stay by the fire."
       ],
       beats: [
         { label: "▸ Let her talk", prompt: "Listen, letting Lyra carry the talk where she likes." },
@@ -258,17 +279,17 @@
       ]
     },
 
-    // The loft, reached from lyra_supper. The grade stretches her boon: formatBoon below, mirrored in lyra_evenings.txt le_rp_night.
+    // Intimate scene, reached from lyra_supper or directly up the loft ladder. The grade stretches her boon: formatBoon below, mirrored in lyra_evenings.txt le_rp_night.
     lyra_loft: {
       voiceGender: "female", bedFrame: true,
       id: "lyra_loft",
       kind: "intimate",
       character: "lyra",
-      hospitality: { sleep: true },
-      // This scene's own short notes in place of the character's (scene fields win): her family never comes up in the loft.
+      hospitality: { sleep: true, wash: true },
+      // This scene's own short notes in place of the character's (scene fields win): her family never comes up here.
       persona: [
         "Lyra is quick, dry, stubborn and warm underneath it. She is proud and hates owing anybody.",
-        "SPEECH & VOICE: plain, quick city speech in short sentences. Teasing, blunt, swears a little. She uses the player's name. No modern slang, no poetry, no speeches.",
+        "SPEECH & VOICE: plain, quick city speech in short sentences. Teasing, blunt, swears a little. No modern slang, no poetry, no speeches.",
         "FIXED FACTS: they are alone, nobody interrupts, and her family is never mentioned here. It stays casual: no proposals, no moving in, no jealousy, no new promises. The player is a man.",
         "Express her tastes and boundaries through natural body language, voice and reaction; never name stats, lists or game mechanics aloud."
       ].join(" "),
@@ -278,28 +299,28 @@
         var f = [];
         f.push("- " + N + " and Lyra marched in the same mercenary company, and became friends slowly. " + N + " helped her when she had nobody else, and helped her find the man who murdered her aunt. She trusts " + N + ", and that is not a long list." + (truthy(s.tc_fled) ? " " + N + " once ran from a fight and left her in it; she has mostly forgiven it and teases him about it." : ""));
         f.push("- The scars on her forearms: a man with a knife held her arms down and cut them, trying to make her say where she'd hidden something she stole. She didn't tell him. He's dead. " + N + " knows.");
-        f.push("- They built this loft together. " + N + " nailed the boards while she packed the fleece, and they tested it: she yelled her head off and nobody below heard a thing. It is the first door she has ever been able to shut.");
+        f.push("- They built this home back together: the loft with packed fleece behind the boards (she yelled her head off to test it and Ede heard nothing), the kitchen crane-arm, and the back washroom over the canal where they rolled a half wine-barrel tub up the stairs and caulked it with pitch.");
         f.push("- " + (truthy(s.le_terms) ? "They have agreed it: no" : "What she wants is simple: no") + " husband, no promises, his company some evenings, and no lies if either of them sees somebody else.");
         return f.join("\n");
       },
-      scenePersona: "She chose this and she wants it. She takes the lead or fights for it, and she is loud because up here she can be. She laughs, swears, says what she wants and says the player's name. She never treats it as thanks for anything.",
+      scenePersona: "She chose this and she wants it. She takes the lead or fights for it; up in her soundproofed loft she is loud because no sound gets out, while downstairs by the hearth or in the steamy washroom over the canal she bites back her noise or teases about thin floorboards and passing boats below. She laughs, swears, and says plainly what she wants. She never treats it as thanks for anything.",
       sceneKnowledge: function (s) {
         var N = s.name || "the player";
         // lyra_evenings.txt counts tonight only on the page after the roleplay.
         var before = Number(s.le_nights) || 0;
-        if (before === 0) return "This is the first time Lyra and " + N + " have slept together, and the first time she has had anybody up here. She is nervous for about a minute.";
-        if (before === 1) return N + " has spent one night up here before; they are still finding out what the other likes.";
-        return N + " has spent " + before + " nights up here before; they know each other's bodies well.";
+        if (before === 0) return "This is the first time Lyra and " + N + " have slept together, and the first time she has had anybody here like this. She is nervous for about a minute.";
+        if (before === 1) return N + " has spent one night with her here before; they are still finding out what the other likes.";
+        return N + " has spent " + before + " nights with her here before; they know each other's bodies well.";
       },
       supportsEvaluation: true,
       pillowTalk: {
         target: "lyra_afterglow",
         buttonLabel: "Accept Grade & Pillow Talk",
         dividerText: "Quiet afterglow",
-        settingNote: "They have just finished being intimate, and the lamp has burned low."
+        settingNote: "They have just finished being intimate, and the house is quiet around them."
       },
-      title: "Lyra: The Loft",
-      subtitle: "Lyra's Loft, Dredge-End · Night",
+      title: "Lyra: Tonight",
+      subtitle: "Anneth's Rooms, Dredge-End · Night",
       undressed: false,
       reciprocity: "She owes the player nothing and is owed nothing. She is here because she wants to be, and she wants them both worn out and grinning by the end.",
       formatBoon: function (rating) {
@@ -318,8 +339,7 @@
         };
       },
       setting: function (s) {
-        var wet = s.weather === "Rain" || s.weather === "Storm" ? " Rain drums on the new shingles." : "";
-        return "Lyra's loft, up a ladder and through a hatch, which she has bolted. It is low, warm and hers: sloping rafters, boards nailed over thick packed fleece so that no sound gets in or out, and a bed pushed up against the brick chimney, which comes through the floor and is always warm. The bed creaks. One lamp hangs from a nail." + wet;
+        return lyraHomeLayout(s, truthy(s.rp_escalated) ? "any" : "loft");
       },
       starters: [
         "Catch her by the hips before she can hang up the lamp.",
@@ -333,19 +353,19 @@
         { label: "Harder", prompt: "Pick up the pace and stop holding back." },
         { label: "Make her loud", prompt: "Find what makes her loud, and keep doing it." },
         { label: "Ask what she wants", prompt: "Ask her plainly what she wants." },
-        { label: "Against the chimney", prompt: "Lift her and put her back against the warm chimney bricks." }
+        { label: "Shift position", prompt: "Shift position together, moving her into a new angle." }
       ]
     },
 
-    // Pillow talk after lyra_loft: its own scene, so the room doesn't jump back down to the supper table.
+    // Pillow talk after lyra_loft: stays wherever in her home they ended up.
     lyra_afterglow: {
       id: "lyra_afterglow",
       kind: "talk",
       character: "lyra",
-      hospitality: { sleep: true },
+      hospitality: { sleep: true, wash: true },
       persona: [
         "Lyra is quick, dry, stubborn and warm underneath it. She is proud and hates owing anybody.",
-        "SPEECH & VOICE: plain, quick city speech in short sentences. Teasing, blunt, swears a little. She uses the player's name. No modern slang, no poetry, no speeches.",
+        "SPEECH & VOICE: plain, quick city speech in short sentences. Teasing, blunt, swears a little. No modern slang, no poetry, no speeches.",
         "FIXED FACTS: they are alone, nobody interrupts, and her family is never mentioned here. It stays casual: no proposals, no moving in, no jealousy, no new promises. The player is a man.",
         "Express her tastes and boundaries through natural body language, voice and reaction; never name stats, lists or game mechanics aloud."
       ].join(" "),
@@ -356,13 +376,13 @@
           return !/\b(Nell|Pip|child|children|cousins?)\b/i.test(line);
         }).join("\n");
       },
-      sceneScope: "The whole scene happens in her bed in the loft. When it ends the game asks whether the player stays the night, so never have her fall asleep, get up, see the player out or settle whether he stays. Nobody else comes in.",
+      sceneScope: "The whole scene happens wherever they ended up inside her home (her bed in the loft, the back washroom tub over the canal, or the settle by the fire). When it ends the game asks whether the player stays the night, so never have her fall asleep, see the player out, or settle whether he stays. Nobody else comes in.",
       scenePersona: "She is worn out, warm and pleased with herself. She'll joke to get out of anything tender, and if the player waits she comes back and says it.",
       supportsEvaluation: false,
       memory: true,
       title: "Lyra: Afterwards",
-      subtitle: "Lyra's Loft, Dredge-End · Night",
-      setting: function (s) { return root.RP_DATA.lyra_loft.setting(s); },
+      subtitle: "Anneth's Rooms, Dredge-End · Night",
+      setting: function (s) { return lyraHomeLayout(s, "any"); },
       starters: [
         "Pull the blanket up and ask what she's grinning at.",
         "Ask if the neighbours heard that.",

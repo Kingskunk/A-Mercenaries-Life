@@ -791,6 +791,24 @@ ${ow_here_text}
       # Black Pike Muster Hall [10m]
         *set ow_direct_entry "bp_hall"
         *goto ow_direct_entry
+  *comment Wetherfell (wt): Stenmark's sheep village. climate_shift stays at -2 inside, as in Black Pike.
+  *if (ow_entry_pos = "wt")
+    # Go into Wetherfell.
+      *set ow_on false
+      *set climate_shift (0 - 2)
+      *goto_scene stenmark/wetherfell/wetherfell wt_arrive
+    *if (met_sten)
+      # The Spare Bed Inn [10m]
+        *set ow_direct_entry "wt_inn"
+        *goto ow_direct_entry
+    *if (wt_market_seen)
+      # Wetherfell Market [10m]
+        *set ow_direct_entry "wt_market"
+        *goto ow_direct_entry
+    *if (wt_hall_seen)
+      # The Overseer's Hall [15m]
+        *set ow_direct_entry "wt_hall"
+        *goto ow_direct_entry
   *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
   *if (ow_entry_pos = "rm")
     # Go into Reedmere.
@@ -1112,6 +1130,28 @@ ${ow_here_text}
   *if (bp_ok_hall)
     *goto_scene stenmark/black_pike/muster_hall bp_mh
   *goto_scene stenmark/black_pike/muster_hall bp_mh_closed
+*comment wt_enter sets the colder climate_shift again, as bp_enter does for Black Pike.
+*if (ow_direct_entry = "wt_inn")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/wetherfell/wetherfell wt_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_wt_inn"
+  *gosub_scene stenmark/wetherfell/wetherfell wt_walk_time
+  *goto_scene stenmark/wetherfell/spare_bed_inn wt_in
+*if (ow_direct_entry = "wt_market")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/wetherfell/wetherfell wt_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_wt_market"
+  *gosub_scene stenmark/wetherfell/wetherfell wt_walk_time
+  *goto_scene stenmark/wetherfell/wetherfell_market wt_market
+*if (ow_direct_entry = "wt_hall")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/wetherfell/wetherfell wt_enter
+  *set minutes_to_pass 10
+  *set time_advance_call_id "ow_direct_wt_hall"
+  *gosub_scene stenmark/wetherfell/wetherfell wt_walk_time
+  *goto_scene stenmark/wetherfell/overseers_hall wt_oh
 *if (ow_direct_entry = "rm_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5
@@ -1635,7 +1675,7 @@ ${ow_here_text}
   *comment Worked out once per page: is this a real tile with a road to it, where the player stood, and what the road costs from there. ow_pos moves to the destination inside this same
   *comment lock (only for a valid trip), so a replay reads the stored values back instead of working a route from a position that has already changed.
   *comment The forecast in Overworld.travelPlan is also what the map card shows. Miles are resolved one at a time below so dusk, darkness and dawn change the pace at the same moments in the actual trip.
-  *script var o = window.Overworld; var slow = Number(stats.load_over_pct) || 0; var evLast = Number(stats.ow_event_last_day); var d = String(stats.ow_dest); var ok = !!(o.nodes[d] && o.nodes[stats.ow_pos] && d !== stats.ow_pos); var day = Number(stats.campaign_day); var light = !!((stats.has_hooded_lantern && stats.has_lamp_oil) || (stats.has_pitch_torch && stats.has_tinderbox) || stats.race_darkvision || stats.inv_devils_sight || stats.feature_dread_ambusher || stats.equipped_ring1_id === "night_eye_ring" || stats.equipped_ring2_id === "night_eye_ring"); var now = Number(stats.clock_hour) * 60 + Number(stats.clock_minute); var poor = String(stats.weather_visibility) === "poor"; var leading = (String(stats.sts_stage) === "ready" && !!stats.sts_beast) || o.bountyHeld(stats, "tow").length > 0; var mounted = !!stats.has_horse && !leading; var bonded = mounted && (Number(stats.horse_bond) >= 6) && !stats.horse_loose_shoe; var seed = day * 1440 + now; var force = String(stats.ow_event_force); var hale = (ok && String(stats.hale_ring_stage) === "none") ? o.haleRingPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted, slow, bonded) : null; var pan = (ok && (String(stats.gbp_stage) === "unstarted" || String(stats.gbp_stage) === "declined")) ? o.greybankPanPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted, slow, bonded) : null; var wolves = (ok && !force && stats.wol_ch1_due === true) ? o.wolvesStartPlan(String(stats.ow_pos), d, now, light, poor, mounted, true, slow, bonded) : null; var ev = wolves || hale || pan || (ok ? o.travelEventPlan(String(stats.ow_pos), d, seed, day, Number(stats.ow_event_last_day), force, now, light, poor, mounted, slow, bonded) : null); stats.ow_goal = ev ? d : "none"; stats.ow_event_id = ev ? ev.id : "none"; stats.ow_event_seed = ev ? seed : 0; if (ev) { d = ev.tile; stats.ow_dest = d; stats.ow_event_last_day = day; stats.ow_event_force = ""; } var tl = (ok && stats.has_horse && Number(stats.fg_toll_day) !== day) ? o.tollOn(String(stats.ow_pos), d) : null; stats.ow_toll = "none"; stats.ow_toll_fee = 0; stats.ow_toll_mins = 0; if (tl) { stats.ow_toll_fee = tl.fee; if (Number(stats.gold) * 100 + Number(stats.silver) * 10 + Number(stats.copper) >= tl.fee) { stats.ow_toll = "paid"; stats.fg_toll_day = day; } else { stats.ow_toll = "refused"; if (ev) { stats.ow_goal = "none"; stats.ow_event_id = "none"; stats.ow_event_seed = 0; stats.ow_event_last_day = evLast; ev = null; } d = tl.from; stats.ow_dest = d; stats.ow_toll_mins = 2 * o.travelPlan(tl.from, tl.to, now, light, poor, mounted, bonded, slow).minutes; } } var r = ok ? o.route(stats.ow_pos, d) : { ok: false, miles: 0, legs: [] }; var p = ok ? o.travelPlan(stats.ow_pos, d, now, light, String(stats.weather_visibility) === "poor", mounted, bonded, slow) : { ok: false, miles: 0, minutes: 0, nightStops: 0 }; ok = ok && r.ok && p.ok; stats.ow_trip_ok = ok; stats.ow_from = stats.ow_pos; stats.ow_miles = ok ? p.miles : 0; stats.ow_minutes = ok ? p.minutes : 0; stats.ow_legs = ok ? r.legs.length : 0; stats.ow_text = ok ? o.duration(p.minutes) : ""; stats.ow_from_name = o.nodes[stats.ow_pos].name; stats.ow_dest_name = ok ? o.nodes[d].name : ""; stats.ow_has_night_light = light; stats.ow_night_stops = 0; stats.ow_night_wait_mins = 0; stats.ow_night_halt_reason = "light";
+  *script var o = window.Overworld; var slow = Number(stats.load_over_pct) || 0; var evLast = Number(stats.ow_event_last_day); var d = String(stats.ow_dest); var ok = !!(o.nodes[d] && o.nodes[stats.ow_pos] && d !== stats.ow_pos); var day = Number(stats.campaign_day); var light = !!((stats.has_hooded_lantern && stats.has_lamp_oil) || (stats.has_pitch_torch && stats.has_tinderbox) || stats.race_darkvision || stats.inv_devils_sight || stats.feature_dread_ambusher || stats.equipped_ring1_id === "night_eye_ring" || stats.equipped_ring2_id === "night_eye_ring"); var now = Number(stats.clock_hour) * 60 + Number(stats.clock_minute); var poor = String(stats.weather_visibility) === "poor"; var leading = (String(stats.sts_stage) === "ready" && !!stats.sts_beast) || o.bountyHeld(stats, "tow").length > 0; var mounted = !!stats.has_horse && !leading; var bonded = mounted && (Number(stats.horse_bond) >= 6) && !stats.horse_loose_shoe; var seed = day * 1440 + now; var force = String(stats.ow_event_force); var hale = (ok && String(stats.hale_ring_stage) === "none") ? o.haleRingPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted, slow, bonded) : null; var pan = (ok && (String(stats.gbp_stage) === "unstarted" || String(stats.gbp_stage) === "declined")) ? o.greybankPanPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted, slow, bonded) : null; var wolves = (ok && !force && stats.wol_ch1_due === true) ? o.wolvesStartPlan(String(stats.ow_pos), d, now, light, poor, mounted, true, slow, bonded) : null; var ev = wolves || hale || pan || (ok ? o.travelEventPlan(String(stats.ow_pos), d, seed, day, Number(stats.ow_event_last_day), force, now, light, poor, mounted, slow, bonded) : null); stats.ow_goal = ev ? d : "none"; stats.ow_event_id = ev ? ev.id : "none"; stats.ow_event_seed = ev ? seed : 0; if (ev) { d = ev.tile; stats.ow_dest = d; stats.ow_event_last_day = day; stats.ow_event_force = ""; } var tl = (ok && stats.has_horse) ? o.tollOn(String(stats.ow_pos), d) : null; if (tl && Number(stats[tl.day]) === day) tl = null; stats.ow_toll_gate = tl ? tl.gate : ""; stats.ow_toll = "none"; stats.ow_toll_fee = 0; stats.ow_toll_mins = 0; if (tl) { stats.ow_toll_fee = tl.fee; if (Number(stats.gold) * 100 + Number(stats.silver) * 10 + Number(stats.copper) >= tl.fee) { stats.ow_toll = "paid"; stats[tl.day] = day; } else { stats.ow_toll = "refused"; if (ev) { stats.ow_goal = "none"; stats.ow_event_id = "none"; stats.ow_event_seed = 0; stats.ow_event_last_day = evLast; ev = null; } d = tl.from; stats.ow_dest = d; stats.ow_toll_mins = 2 * o.travelPlan(tl.from, tl.to, now, light, poor, mounted, bonded, slow).minutes; } } var r = ok ? o.route(stats.ow_pos, d) : { ok: false, miles: 0, legs: [] }; var p = ok ? o.travelPlan(stats.ow_pos, d, now, light, String(stats.weather_visibility) === "poor", mounted, bonded, slow) : { ok: false, miles: 0, minutes: 0, nightStops: 0 }; ok = ok && r.ok && p.ok; stats.ow_trip_ok = ok; stats.ow_from = stats.ow_pos; stats.ow_miles = ok ? p.miles : 0; stats.ow_minutes = ok ? p.minutes : 0; stats.ow_legs = ok ? r.legs.length : 0; stats.ow_text = ok ? o.duration(p.minutes) : ""; stats.ow_from_name = o.nodes[stats.ow_pos].name; stats.ow_dest_name = ok ? o.nodes[d].name : ""; stats.ow_has_night_light = light; stats.ow_night_stops = 0; stats.ow_night_wait_mins = 0; stats.ow_night_halt_reason = "light";
   *gosub_scene calendar food_note_clear
   *if (ow_trip_ok)
     *set ow_pos ow_dest
@@ -1666,7 +1706,7 @@ ${ow_here_text}
       *set horse_miles_since_shoe (horse_miles_since_shoe + ow_miles)
       *if (horse_miles_since_shoe >= 180)
         *set horse_loose_shoe true
-    *comment The Fellgate toll (Overworld.tollOn, set by the plan above): paid at the gate, or the ride up to the gate and back again when the purse can't meet it.
+    *comment The toll at Fellgate or Stonewatch (Overworld.tollOn, set by the plan above): paid at the gate, or the ride up to the gate and back again when the purse can't meet it.
     *if (ow_toll = "paid")
       *set currency_add_amount (0 - ow_toll_fee)
       *gosub_scene economy currency_add
@@ -1691,7 +1731,7 @@ ${ow_here_text}
   *goto_scene death death_screen
 *temp ow_tr_leading (((sts_stage = "ready") and (sts_beast)) or (bty_towing))
 *if (ow_from = ow_dest)
-  *comment Turned back at Fellgate from the Western Vale Road itself: the ride was only up to the gate and back, told below.
+  *comment Turned back at Fellgate from the Western Vale Road itself, or at Stonewatch from Black Pike: the ride was only up to the gate and back, told below.
 *elseif ((has_horse) and (not(ow_tr_leading)))
   [b][🐎 ${ow_from_name} to ${ow_dest_name}: ${ow_miles} miles, ${ow_text}][/b]
   *line_break
@@ -1718,18 +1758,30 @@ ${ow_here_text}
   [b][🍞 You ate ${food_eaten_note} on the way.][/b]
   *line_break
 *if (ow_toll = "paid")
-  [b][🏰 Fellgate toll: ${ow_toll_fee}c for ${horse_name}.][/b]
+  [b][🏰 ${ow_toll_gate} toll: ${ow_toll_fee}c for ${horse_name}.][/b]
 
-  At Fellgate's western gate a militiaman in a Scales tabard steps out and holds up a hand. "Toll for the ${mount_noun}. Five copper." You count it into his palm, and he drops it in the box by the gate and waves you on under the arch.
+  *if (ow_toll_gate = "Stonewatch")
+    One of the Scales militia comes out from behind the barrier at Stonewatch's north gate, with a wooden box under her arm. "It's five copper for the ${mount_noun}," she says. "You get in free." You push the coins through the slot in the lid, and she lifts the pole for you.
+
+  *else
+    At Fellgate's western gate a militiaman in a Scales tabard steps out and holds up a hand. "Toll for the ${mount_noun}. Five copper." You count it into his palm, and he drops it in the box by the gate and waves you on under the arch.
 
 *elseif (ow_toll = "refused")
-  [b][🏰 Turned back at Fellgate: no coin for the ${mount_noun}'s toll.][/b]
+  [b][🏰 Turned back at ${ow_toll_gate}: no coin for the ${mount_noun}'s toll.][/b]
 
-  At Fellgate's western gate a militiaman in a Scales tabard steps out and holds up a hand. "Toll for the ${mount_noun}. Five copper." You turn out your purse, and it doesn't come to five.
+  *if (ow_toll_gate = "Stonewatch")
+    One of the Scales militia comes out from behind the barrier at Stonewatch's north gate, with a wooden box under her arm. "It's five copper for the ${mount_noun}," she says. "You get in free." You turn out your purse, and it doesn't come to five.
 
-  "Then the ${mount_noun} doesn't come in," he says, and nods back down the road.
+    "I can't leave ${horse_obj} out here," you say.
 
-  "Five copper," you say. "You'd turn a rider back for five copper?" He would. You ride back down to the Western Vale Road with the gate shut on your heels.
+    "No," she says, "you can't." She waits, in case you find some more money. You don't, so you go all the way back to Black Pike.
+
+  *else
+    At Fellgate's western gate a militiaman in a Scales tabard steps out and holds up a hand. "Toll for the ${mount_noun}. Five copper." You turn out your purse, and it doesn't come to five.
+
+    "Then the ${mount_noun} doesn't come in," he says, and nods back down the road.
+
+    "Five copper," you say. "You'd turn a rider back for five copper?" He would. You ride back down to the Western Vale Road with the gate shut on your heels.
 
 *if (ow_event_id = "none")
   *goto ow_here

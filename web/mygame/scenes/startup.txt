@@ -2858,9 +2858,11 @@
 *create te_cb_wolves 1
 *create te_cb_cast_cost ""
 *create te_cb_force_beast ""
-*comment The Fellgate toll (2026-12-03; overworld-data.js TOLLS, overworld.txt ow_travel): a rider crossing into the Valen Reach at Fellgate pays once a day. fg_toll_day is the
-*comment campaign day it was last paid. ow_toll is what this trip met at the gate ("none", "paid" or "refused"), ow_toll_fee the fee, ow_toll_mins the ride up to the gate and back when refused.
+*comment The tolls (2026-12-03; overworld-data.js TOLLS, overworld.txt ow_travel): a rider crossing into the Valen Reach at Fellgate or Stonewatch pays once a day at each. fg_toll_day and sw_toll_day are the
+*comment campaign day each was last paid. ow_toll_gate is the gate's name on this trip. ow_toll is what this trip met at the gate ("none", "paid" or "refused"), ow_toll_fee the fee, ow_toll_mins the ride up to the gate and back when refused.
 *create fg_toll_day 0
+*create sw_toll_day 0
+*create ow_toll_gate ""
 *create ow_toll "none"
 *create ow_toll_fee 0
 *create ow_toll_mins 0
@@ -12884,6 +12886,7 @@
 *create rp_ate_meal false
 *create rp_had_drink false
 *create rp_slept false
+*create rp_washed false
 *comment The house bill of a roleplay talk with a menu (rp.js HOUSE MENU writes these; economy.txt rp_settle_tab pays them).
 *create rp_tab_cost 0
 *create rp_tab_food "none"
@@ -13284,6 +13287,7 @@
 *create market_bp_market ""
 *create market_bpstore ""
 *create market_bphealer ""
+*create market_wt_market ""
 *create market_hkstore ""
 *create market_dmstore ""
 *create market_dmdraper ""
@@ -13916,7 +13920,8 @@
 *create lv_tryst_week 0
 *create lv_trysts 0
 *create lv_meal_day 0
-*comment lv_supper_menu: which opening the roleplay supper showed (lina_verner.txt lv_supper; rp-data.js lina_supper reads it): 1-4 a supper, 5-7 tea after one. lv_supper_page: the page that picked it, so a refresh shows the same table.
+*create lv_bath_day 0
+*comment lv_supper_menu: which opening the roleplay supper showed (lina_verner.txt lv_supper; rp-characters/lina_verner.js lina_supper reads it): 1-4 a supper (4 also has the oak tub drawn by the hearth), 5-8 tea/evening after one (8 also has the oak tub drawn by the hearth). lv_supper_page: the page that picked it, so a refresh shows the same table.
 *create lv_supper_menu 0
 *comment lv_rp_talk_day: the day of the last roleplay supper or talk (once a day).
 *create lv_rp_talk_day 0
@@ -13979,6 +13984,7 @@
 *create vm_talk_menu 0
 *comment vm_rp_talk_day: the day of the last roleplay talk (once a day).
 *create vm_rp_talk_day 0
+*create vm_bath_day 0
 *create vm_rp_tip_day 0
 *create vm_visit_log ""
 *create ox_hh_done_day 0
@@ -16617,6 +16623,9 @@
 *create bp_hh_asked_nose false
 *create bp_hh_asked_promise false
 *create bp_hh_asked_letter false
+*comment What the player told Gudrun to do about the letter from Wetherfell ("here", "go", "out", or "" before he has been asked), and the day. Anders Rask's house in Wetherfell reads both (stenmark/wetherfell/anders_house.txt).
+*create bp_hh_letter_advice ""
+*create bp_hh_letter_day 0
 
 *comment Dunmow, Vale Gate and Loom Square.
 *create dm_travel_dest ""
@@ -16834,6 +16843,39 @@
 *create met_ros_hay false
 *create met_ned_tarrant false
 *create met_dunstan_penrose false
+*comment Wetherfell, Stenmark's sheep village (stenmark/wetherfell/wetherfell.txt, Resources & Quest/WETHERFELL_PLAN.md). wt_seen also opens its Lorebook entry. wt_heard_singing: the player stopped to listen to the Overseer on the hill.
+*create wt_seen false
+*create wt_arrival_seen false
+*create wt_heard_singing false
+*comment The Spare Bed Inn (stenmark/wetherfell/spare_bed_inn.txt): Sten Nygaard and Ebba, the day of the last free bowl, when the rented room runs out (in minutes), first looks, their two one-time topics, Sten's talk by the fire, whether the player told him to say hello himself and whether he has, and the kitchen, which no quest opens yet.
+*create met_sten false
+*create wt_in_bowl_day 0
+*create wt_in_room_until 0
+*create wt_in_room_seen false
+*create wt_in_had_dumplings false
+*create wt_in_asked_doors false
+*create wt_in_asked_fort false
+*create wt_in_asked_stuck false
+*create wt_in_sten_try false
+*create wt_in_sten_hello false
+*create wt_in_kitchen_unlocked false
+*comment Wetherfell Market (stenmark/wetherfell/wetherfell_market.txt): hours and first look. Its shelf and purse are market_wt_market in 48_market.txt.
+*create wt_ok_market false
+*create wt_market_closed_reason ""
+*create wt_market_seen false
+*comment The Overseer's Hall (stenmark/wetherfell/overseers_hall.txt): the door is never locked. wt_ok_overseer is true while Dilly Hayward is in. Then the first look, her three one-time topics, and whether the player told her that the whole hill can hear her sing.
+*create wt_ok_overseer false
+*create wt_hall_seen false
+*create met_dilly false
+*create wt_oh_asked_job false
+*create wt_oh_asked_cups false
+*create wt_oh_asked_singing false
+*create wt_oh_told_singing false
+*comment Anders Rask's house (stenmark/wetherfell/anders_house.txt): his three one-time topics. The house opens ten days after Gudrun's letter was talked about (bp_hh_letter_advice and bp_hh_letter_day in 98_black_pike.txt).
+*create met_anders false
+*create wt_an_asked_answer false
+*create wt_an_asked_writing false
+*create wt_an_asked_ewe false
 *comment --- GAME START ---
 *comment Reached the instant the *create preamble above finishes. The start menu (Begin Campaign vs. Developer,
 *comment the character presets, the combat dev-test hub) lives in dev_hub.txt, reached one-way with *goto_scene.

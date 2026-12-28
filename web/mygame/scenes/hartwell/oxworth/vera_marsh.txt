@@ -93,6 +93,7 @@
 *set vm_rp_talk_day campaign_day
 *set rp_ate_meal false
 *set rp_had_drink false
+*set rp_washed false
 *set rp_extra_minutes 0
 *gosub_scene equipment rp_reset_trade_tip
 *set minutes_to_pass 30
@@ -111,7 +112,7 @@
   The window is propped open on the evening air, and Vera leans on the sill with a cup of red wine, watching the inn yard below. She tips her chin at a second cup waiting on the table.
 
 [RP_SESSION:${rp_active_scene}]
-*page_break Set down the cups…
+*page_break Step back for a moment…
 *goto vm_rp_talk_after
 
 *label vm_rp_talk_after
@@ -131,6 +132,15 @@
   *gosub_scene economy buy_tavern_item
 *set rp_ate_meal false
 *set rp_had_drink false
+*if (rp_washed)
+  *set vm_bath_day campaign_day
+  *set minutes_since_wash 0
+  *set hygiene_stage "Clean"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene economy record_visit_log "vm_visit_log" "bath"
+  *set rp_washed false
+  [b][🧼 Washed: Hygiene Restored to Clean][/b]
+
 *if (rp_escalated)
   *set minutes_to_pass 60
   *set time_advance_call_id "vm_talk_tryst"
@@ -142,7 +152,7 @@
   *goto vm_tryst_after
 *set rp_active_scene "none"
 *set rp_escalated false
-Vera sets her empty cup beside the candle and stretches lazily.
+The tallow candle burns a little lower on the chest.
 *goto vm_menu
 
 *label vm_tryst
@@ -157,6 +167,7 @@ Vera sets her empty cup beside the candle and stretches lazily.
 *set ambience_intimacy true
 *if (not(rp_active_scene = "none"))
   *set rp_encounter_rating 0
+  *set rp_washed false
   *comment Rotates by day so a repeat night opens fresh (designer, 2026-11-28).
   *temp vm_open ((campaign_day modulo 3) + 1)
   *if (vm_open = 1)
@@ -190,6 +201,15 @@ Vera sets her empty cup beside the candle and stretches lazily.
 
 *label vm_tryst_after
 *set scenery_subplace "village_inn_room"
+*if (rp_washed)
+  *set vm_bath_day campaign_day
+  *set minutes_since_wash 0
+  *set hygiene_stage "Clean"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene economy record_visit_log "vm_visit_log" "bath"
+  *set rp_washed false
+  [b][🧼 Washed: Hygiene Restored to Clean][/b]
+
 *temp vm_rating 0
 *if (not(rp_active_scene = "none"))
   *set vm_rating rp_encounter_rating

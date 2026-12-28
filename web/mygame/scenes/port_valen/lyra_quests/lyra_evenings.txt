@@ -203,6 +203,9 @@ The children are across the landing at Ede's for the night.
 *if (weather_wet)
   Rain runs down the outside of the shutter.
 
+*if (((le_eve modulo 3) = 2) and (not(le_v_bath)))
+  Warm steam curls out from under the low back door, where the copper firebox is already ticking in the washroom over the canal.
+
 *if (((le_stage = "lovers") or (le_stage = "kissed")) and (le_in_mood))
   The lamp is already lit at the foot of the loft ladder.
 
@@ -221,7 +224,7 @@ The children are across the landing at Ede's for the night.
       *goto le_rp_dish
   *if ((le_close) and ((le_ate) and (not(le_talk_eve = le_eve))))
     # [Roleplay] Share the settle and a cup of Angel's brandy. [~1 hour]
-      *set le_supper_menu (7 + (le_eve modulo 2))
+      *set le_supper_menu (7 + (le_eve modulo 3))
       *goto le_rp_supper
   *if (((rp_direct_bed) and (le_stage = "kissed")) and (le_rp_eve = 0))
     # Take her hand and follow her up the ladder. [~1 hour]
@@ -267,6 +270,7 @@ The children are across the landing at Ede's for the night.
       *set minutes_since_wash 0
       *set hygiene_stage "Clean"
       *gosub_scene calendar update_hub_condition
+      *gosub_scene economy record_visit_log "le_visit_log" "bath"
       You light the fire under the copper, and wait for it to steam. The water's hot enough to turn you pink, and for once nobody hammers on the door wanting to know how long you'll be.
 
       [b][🧼 Washed: Hygiene Restored to Clean][/b]
@@ -728,6 +732,7 @@ Lyra can make six things now, and there's enough in the house for three of them.
 *set rp_ate_meal false
 *set rp_had_drink false
 *set rp_slept false
+*set rp_washed false
 *set rp_extra_minutes 0
 *gosub_scene equipment rp_reset_exchange
 *set le_talk_eve le_eve
@@ -749,8 +754,13 @@ Lyra can make six things now, and there's enough in the house for three of them.
   Lyra puts the pie down between you and breaks the crust with a spoon. Onion and cheese run out of the side. It looks nothing like one of Angel's, and it smells very good.
 *elseif (le_supper_menu = 7)
   Lyra reaches behind the flour jar for the brandy and pours it into two cups that don't match. She drops onto the settle, puts her heels up on the hearthstone, and lifts the edge of the blanket for you to get under.
-*else
+*elseif (le_supper_menu = 8)
   Lyra puts another log on and settles into the corner of the settle with her feet across your lap. There's a cup of plum brandy for each of you on the hearthstone, and a bowstring she's supposed to be waxing beside them.
+*else
+  Warm steam drifts out from under the low back door where the copper firebox is already lit in the washroom over the canal. Lyra reaches behind the flour jar for Angel's plum brandy, pours two cups that don't match, and drops onto the settle with her heels up on the hearthstone.
+
+*if ((le_supper_menu <= 6) and ((le_eve modulo 3) = 2))
+  Warm steam drifts out from under the low back door, where she already has the copper fired up in the washroom over the canal.
 
 [RP_SESSION:${rp_active_scene}]
 *page_break Finish your evening with her…
@@ -765,6 +775,15 @@ Lyra can make six things now, and there's enough in the house for three of them.
   *set le_ate true
 *set rp_ate_meal false
 *set rp_had_drink false
+*if (rp_washed)
+  *set le_v_bath true
+  *set minutes_since_wash 0
+  *set hygiene_stage "Clean"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene economy record_visit_log "le_visit_log" "bath"
+  *set rp_washed false
+  [b][🧼 Washed: Hygiene Restored to Clean][/b]
+
 *if (rp_escalated)
   *goto le_rp_night
 *if (rp_slept)
@@ -821,6 +840,7 @@ The evening has moved on, and the fire has burned a little lower.
 *set le_rp_eve le_eve
 *set rp_escalated false
 *set rp_slept false
+*set rp_washed false
 *set rp_encounter_rating 0
 *gosub_scene equipment rp_reset_exchange
 *temp le_o (le_eve modulo 3)
@@ -845,6 +865,15 @@ The evening has moved on, and the fire has burned a little lower.
 *if (le_plain)
   *set scenery_subplace "dredge_anneth_rooms"
   *set ambience_intimacy false
+*if (rp_washed)
+  *set le_v_bath true
+  *set minutes_since_wash 0
+  *set hygiene_stage "Clean"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene economy record_visit_log "le_visit_log" "bath"
+  *set rp_washed false
+  [b][🧼 Washed: Hygiene Restored to Clean][/b]
+
 *if (not(le_stage = "lovers"))
   *set le_stage "lovers"
   *set le_first_day campaign_day

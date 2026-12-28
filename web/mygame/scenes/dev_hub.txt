@@ -878,6 +878,19 @@ Start in a settlement:
     *set wx_zone "stenmark"
     *set wx_profile "highland"
     *goto_scene stenmark/black_pike/black_pike bp_arrive
+  # 🐑 Wetherfell -- the hillside on a first visit, with Gudrun's letter already answered
+    *gosub dev_town_morning
+    *set wt_seen false
+    *set wt_arrival_seen false
+    *set bp_hh_asked_letter true
+    *set bp_hh_letter_advice "go"
+    *set bp_hh_letter_day (campaign_day - 10)
+    *set ow_on false
+    *set ow_from "bp"
+    *set ow_pos "wt"
+    *set wx_zone "stenmark"
+    *set wx_profile "highland"
+    *goto_scene stenmark/wetherfell/wetherfell wt_arrive
   # ← Back to the categories
     *goto dev_scene_select
 

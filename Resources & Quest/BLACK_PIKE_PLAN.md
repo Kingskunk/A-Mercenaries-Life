@@ -209,7 +209,7 @@ The shared town market picture won't work here. It shows plaster houses and a te
 ## 9. For the designer to decide
 
 1. **The Steward's story.** Making him the rider from 413 ties him to the worst thing that ever happened here. The other choice is a newcomer from Brandreth whom nobody trusts yet. **Settled 2026-12-27: the rider.**
-2. **The toll.** The lore says the gate charges everyone who passes. Fellgate's toll in the game only charges for a horse, 5 copper, on the road in. *Recommended: do the same here, coming up from Stonewatch, and change the lore line to say carts and horses. It's a small separate job, and the hub doesn't need it.*
+2. **The toll.** The lore says the gate charges everyone who passes. Fellgate's toll in the game only charges for a horse, 5 copper, on the road in. *Recommended: do the same here, coming up from Stonewatch, and change the lore line to say carts and horses. It's a small separate job, and the hub doesn't need it.* **Stonewatch now has the Scales' own toll (designer, 2026-12-28): 5 copper for a horse, once a day, riding south out of Stenmark. Black Pike's toll is still open.**
 
 ---
 

@@ -1,0 +1,48 @@
+{
+  "note": "Lina supper roleplay where end-of-scene outcomes mark washed (rp_washed true): restores hygiene to Clean, stamps lv_bath_day, clears rp_washed to false, and prints the wash notice cleanly with refresh safety.",
+  "scene": "hartwell/palmcote/lina_verner",
+  "label": "lv_supper_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Ironday",
+  "rand": "low",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "palmcote",
+    "wx_zone": "vale",
+    "ow_pos": "pc",
+    "campaign_day": 8,
+    "pc_seen": true,
+    "pc_arrival_seen": true,
+    "pc_sw_stage": 5,
+    "pc_sw_finished": true,
+    "pc_sw_success": true,
+    "pc_sw_ending": "exposed",
+    "pc_sw_lina_stays": true,
+    "met_lina_verner": true,
+    "lv_first_visit_done": true,
+    "lv_bath_day": 0,
+    "minutes_since_wash": 2800,
+    "hygiene_stage": "Grimy",
+    "rp_active_scene": "lina_supper",
+    "rp_escalated": false,
+    "rp_ate_meal": false,
+    "rp_slept": false,
+    "rp_washed": true
+  },
+  "steps": [],
+  "watch": ["minutes_since_wash", "hygiene_stage", "lv_bath_day", "rp_washed", "rp_active_scene"],
+  "expect": {
+    "vars": {
+      "minutes_since_wash": 0,
+      "hygiene_stage": "Clean",
+      "lv_bath_day": 8,
+      "rp_washed": false,
+      "rp_active_scene": "none"
+    },
+    "text": ["Washed: Hygiene Restored to Clean", "Lina sweeps the table clean"],
+    "status": "menu"
+  }
+}

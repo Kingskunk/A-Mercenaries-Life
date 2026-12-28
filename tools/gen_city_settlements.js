@@ -178,6 +178,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Black Pike", steps: [S("bp_menu", "ow_here", "stenmark/black_pike/black_pike.txt")], done: "You take the road out of Black Pike." }
     }
   },
+  // Wetherfell: the notice board is inside the Overseer's Hall, which is never locked, the inn is the Spare Bed Inn, and both roads leave from the bottom of the hill.
+  wetherfell: {
+    name: "Wetherfell", start: "wetherfell", startScene: "stenmark/wetherfell/wetherfell", hubFile: "stenmark/wetherfell/wetherfell.txt", hubLabels: ["wetherfell", "wt_menu", "wt_return", "wt_in_return", "wt_market_return", "wt_market_shut", "wt_oh_return", "wt_an_return", "wt_an_shut"],
+    files: ["stenmark/wetherfell/spare_bed_inn.txt", "stenmark/wetherfell/overseers_hall.txt", "stenmark/wetherfell/wetherfell_market.txt", "stenmark/wetherfell/anders_house.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "wt_hall_seen", steps: [S("wt_menu", "wt_oh", "stenmark/wetherfell/wetherfell.txt"), S("wt_oh_menu", "wt_oh_board", "stenmark/wetherfell/overseers_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The Spare Bed Inn", seen: "met_sten", steps: [S("wt_menu", "wt_in", "stenmark/wetherfell/wetherfell.txt")], done: "You are at the Spare Bed Inn." },
+      leave: { name: "Leave Wetherfell", steps: [S("wt_menu", "ow_here", "stenmark/wetherfell/wetherfell.txt")], done: "You take the road out of Wetherfell." }
+    }
+  },
   // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.
   harwick: {
     name: "Harwick", start: "harwick", startScene: "harwick/harwick/harwick", hubFile: "harwick/harwick/harwick.txt", hubLabels: ["harwick", "hk_menu", "hk_return"],

@@ -1233,7 +1233,12 @@
           var out = ["Gudrun is a winter-wife, one of [[stenmark_gods|Yrsa]]'s healers, and she sees people in her own kitchen at the bottom of Tanner's Steps in [[black_pike|Black Pike]]. She's a very large woman in her sixties with a broken nose and a long white braid, and she has the gentlest hands in town. She treats wounds for five copper, once a day, and sells a few remedies off her shelf. She never tells anybody that they'll get better."];
           if (truthy(s.bp_hh_asked_nose)) out.push("She used to fight for money in a ring at the tannery yards. She was hurt so often that the old winter-wife taught her to patch herself up. Then one night she had to set a boy's broken arm, because the old woman's hands were shaking too much, and she never went back to the ring.");
           if (truthy(s.bp_hh_asked_promise)) out.push("About twenty years ago she told a woman that her little girl would be fine in the morning, and sent her home to sleep. The girl died before it got light. Gudrun hasn't promised anybody anything since.");
-          if (truthy(s.bp_hh_asked_letter)) out.push("A man in Wetherfell writes to her every month, about his sheep. She nursed his wife until she died. In his last letter he told her that he's mended the roof and put a second chair by the fire.");
+          if (truthy(s.bp_hh_asked_letter)) out.push("A man in [[wetherfell|Wetherfell]] writes to her every month, about his sheep. She nursed his wife until she died. In his last letter he told her that he's mended the roof and put a second chair by the fire.");
+          if (truthy(s.wt_an_asked_answer)) {
+            if (s.bp_hh_letter_advice === "here") out.push("She asked him to bring the chair down to her, and he did. [[anders_rask|Anders Rask]] stays with her for a few days every month, and she gives him things to hold.");
+            else if (s.bp_hh_letter_advice === "go") out.push("She went up to Wetherfell for a night, ate the supper that [[anders_rask|Anders Rask]] had cooked for her, and fell asleep in the chair. She's going again.");
+            else out.push("She wrote [[anders_rask|Anders Rask]] two pages about the sheep's foot. At the bottom she told him that she's still thinking about the chair, and not to give it to anybody else.");
+          }
           return out;
         },
         see: ["black_pike", "stenmark_gods"]
@@ -1252,6 +1257,53 @@
           return out;
         },
         see: ["black_pike"]
+      },
+      {
+        id: "sten_nygaard", category: "people", title: "Sten Nygaard",
+        sub: "Innkeeper of the Spare Bed Inn",
+        role: "Innkeeper, the Spare Bed Inn (Wetherfell)",
+        tags: ["Wetherfell", "Lodging"], aliases: ["Sten", "Nygaard", "Ebba", "Signe", "The Spare Bed Inn", "Spare Bed Inn"],
+        link: ["Sten Nygaard"],
+        unlock: "met_sten",
+        body: function (s) {
+          var out = ["Sten runs the Spare Bed Inn in [[wetherfell|Wetherfell]]. He's an enormous human man in his thirties with a fair beard, he's a very good cook, and talking to strangers turns him bright red. His little daughter Ebba does the talking for him. She tells people a lot of things he'd rather she didn't."];
+          if (truthy(s.wt_in_asked_doors)) out.push("The inn used to be three houses. Nobody in the village ever turned a drover away, and it got so crowded that Sten's father had to sleep with the sheep. So the village joined three empty huts together and asked him to look after it. The broth is free because everybody puts something in the pot. One man always brings turnips, and Sten cuts them up very small.");
+          if (truthy(s.wt_in_asked_fort)) out.push("His wife Signe is a Red Warden. She enlisted, and she lives at her fort. Sten met her at Harrock, when it was his turn to serve there and they'd made him the cook. She came back every night for more dumplings, so that she could talk to him. In the end she had to ask him to marry her. He said yes on the first try.");
+          if (truthy(s.wt_in_asked_stuck)) out.push("He's got stuck on words since he was small, and people always finish them for him. It doesn't happen with Signe or with Ebba. He worries that Ebba ought to be outside playing with the other children." + (truthy(s.wt_in_sten_hello) ? " You told him to say the next hello himself. It took him a while, and he said it." : ""));
+          return out;
+        },
+        see: ["wetherfell"]
+      },
+      {
+        id: "dilly_hayward", category: "people", title: "Dilly Hayward",
+        sub: "Overseer of Wetherfell",
+        role: "Overseer of Wetherfell",
+        tags: ["Wetherfell", "Karr"], aliases: ["Dilly", "Hayward", "Overseer Hayward", "Overseer of Wetherfell"],
+        link: ["Dilly Hayward", "Overseer Hayward"],
+        unlock: "met_dilly",
+        body: function (s) {
+          var out = ["Dilly runs [[wetherfell|Wetherfell]] for the Baron, and looks after her own sheep as well. She's a halfling woman in her forties with a brown, lined face, a pencil behind one ear and wet boots. She's in the Overseer's Hall in the morning, and she's the only person on the hill who asks questions."];
+          if (truthy(s.wt_oh_asked_job)) out.push("After a spring blizzard killed eleven people and two sheep out of every three, somebody had to ask the Baron to lend the village money for a new flock. Nobody at the meeting said a word for an hour, so Dilly said she'd go. She got the money. Then she got the job of making sure it's paid back.");
+          if (truthy(s.wt_oh_asked_cups)) out.push("Nobody here will ever tell her that anything is wrong. She visits every house once a month and looks at the cups. If they've got the good ones out for her, they're hiding something. If she can't see what it is, she asks for more tea until they give in.");
+          if (truthy(s.wt_oh_asked_singing)) out.push("She sings to her sheep at the top of the hill, where she thinks nobody can hear her. Everybody can, and they come out of their houses to listen." + (truthy(s.wt_oh_told_singing) ? " You told her so, and now she wants to know which songs they like." : " You didn't tell her."));
+          return out;
+        },
+        see: ["wetherfell"]
+      },
+      {
+        id: "anders_rask", category: "people", title: "Anders Rask",
+        sub: "Shepherd in Wetherfell",
+        role: "Shepherd, Wetherfell",
+        tags: ["Wetherfell"], aliases: ["Anders", "Rask", "Inge"],
+        link: ["Anders Rask"],
+        unlock: "met_anders",
+        body: function (s) {
+          var out = ["Anders is the man who writes to [[gudrun|Gudrun]] about his sheep. He's a tall, thin human man close to seventy, with white hair and big, slow hands, and he lives in the last house on the hill in [[wetherfell|Wetherfell]]. He's got thirty-one sheep, and he doesn't talk when he's got nothing to say."];
+          if (truthy(s.wt_an_asked_writing)) out.push("His wife Inge was the village's winter-wife. When she was dying she taught him to read and write, so that he could write down everything she knew for the girl who'd be doing it after her. It took them the whole winter. The first word he learned was \"vinegar\", and there's a page in the book about him.");
+          if (truthy(s.wt_an_asked_ewe)) out.push("The sheep he named after Gudrun is a very big ewe with a torn ear. One winter she stood in front of a lame one every day until it had finished eating. She butts strangers.");
+          return out;
+        },
+        see: ["wetherfell", "gudrun"]
       },
       {
         id: "nessa_pell", category: "people", title: "Nessa Pell",
@@ -1369,6 +1421,24 @@
           if (truthy(s.met_gudrun)) out.push("[[gudrun|Gudrun]] is the healer. Her door is open from morning to dusk in any weather, unless she's out at a birth.");
           return out;
         }
+      },
+      {
+        id: "wetherfell", category: "places", title: "Wetherfell",
+        link: ["Wetherfell"],
+        sub: "A sheep village in Stenmark",
+        tags: ["Karr", "Highlands", "Trade"], aliases: ["Wetherfell", "Spare Bed Inn", "Wetherfell Market", "The Overseer's Hall", "sheepfold", "sheep village", "wool"],
+        unlock: function (s) { return truthy(s.wt_seen); },
+        body: function (s) {
+          var out = [
+            "A village of about three hundred humans and halflings in [[stenmark|Stenmark]], six miles from [[black_pike|Black Pike]], right under the Coldspine. It has no street. The houses are scattered over a mile of hillside, and ropes run from door to door. People here are shy, and they never refuse anybody a bowl and a place by the fire."
+          ];
+          if (truthy(s.met_sten)) out.push("The Spare Bed Inn is the first house up the path, with three front doors. Only the middle one opens. [[sten_nygaard|Sten Nygaard]] runs it. Everybody gets one free bowl of broth a day, and there are dumplings, ale and a room to pay for. It never closes.");
+          if (truthy(s.wt_market_seen)) out.push("Wetherfell Market is held inside the round stone sheepfold beside the road, out of the wind. The village sells wool, and a little cheese, butter and fat. It's open from morning to dusk, every day, except in dangerous weather.");
+          if (truthy(s.wt_hall_seen)) out.push("The Overseer's Hall is the one slate roof on the hill. The notice board is inside, and the door is never locked." + (truthy(s.met_dilly) ? " [[dilly_hayward|Dilly Hayward]] is the Overseer. She's there in the morning, and all day in dangerous weather. Nobody can buy a Contractor's Insignia here." : ""));
+          if (truthy(s.met_anders)) out.push("[[anders_rask|Anders Rask]] lives in the last house before the mountain.");
+          return out;
+        },
+        see: ["stenmark", "black_pike"]
       },
       {
         id: "stenmark", category: "places", title: "Stenmark",

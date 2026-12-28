@@ -102,6 +102,9 @@ It's late. Gudrun puts the last of the linen away, and sees you to the door.
 *label hh_place
 *if (bp_healer_seen)
   The kettle is hanging over the fire, and there's clean linen folded on the end of the table.
+  *comment Anders Rask's chair, once her answer has had time to reach Wetherfell (the same ten days as wetherfell.txt wt_now).
+  *if ((bp_hh_letter_advice = "here") and (campaign_day >= (bp_hh_letter_day + 10)))
+    There's a chair by the fire that wasn't there before, with a cushion on it. It was made for somebody a lot narrower than Gudrun.
 *else
   The door opens straight into somebody's kitchen. It's a low stone room with a wide fireplace, a kettle hanging over the fire, and a long table scrubbed almost white. Bundles of dried herbs hang from the beams, so low that you have to push them out of the way.
 
@@ -297,6 +300,8 @@ You pay her five copper.
 
       *choice
         # "Tell him to bring the chair down here."
+          *set bp_hh_letter_advice "here"
+          *set bp_hh_letter_day campaign_day
           "Tell him to bring the chair down here," you say. "Somebody in Wetherfell must want thirty sheep."
 
           "He'd never leave them."
@@ -309,6 +314,8 @@ You pay her five copper.
 
           *goto bp_hh_next
         # "Go up there and sit in it."
+          *set bp_hh_letter_advice "go"
+          *set bp_hh_letter_day campaign_day
           "Go up there and sit in it," you say. "I didn't say move in. Sit in his chair, eat whatever he's cooked, and come home again the next day."
 
           "And what would I talk to him about?"
@@ -319,6 +326,8 @@ You pay her five copper.
 
           *goto bp_hh_next
         # "I'm the wrong man to ask."
+          *set bp_hh_letter_advice "out"
+          *set bp_hh_letter_day campaign_day
           "I'm the wrong man to ask," you say. "But I wouldn't make him wait too long for an answer. He's mended a roof for you."
 
           "That's what frightens me," says Gudrun. "If it was only the chair, I could say no."

@@ -1,0 +1,39 @@
+{
+  "note": "Marsh House hub bath (hartwell_terrace.txt ht_marsh_bath): uses Vera's upstairs copper-hooped soaking tub, advances 30 min, restores Clean hygiene, stamps vm_bath_day (hiding the button for today), and logs 'bath' in vm_visit_log with refresh safety.",
+  "scene": "hartwell/hartwell/hartwell_terrace",
+  "label": "ht_marsh_house",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Ironday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "hartwell",
+    "wx_zone": "vale",
+    "ow_pos": "ht",
+    "campaign_day": 9,
+    "ox_hh_finished": true,
+    "ox_hh_ending": "exposed_to_bram",
+    "met_vera_marsh": true,
+    "vm_bath_day": 0,
+    "minutes_since_wash": 2900,
+    "hygiene_stage": "Grimy"
+  },
+  "steps": [
+    { "pick": "Use the upstairs bathing tub" },
+    { "absent": ["Use the upstairs bathing tub"] }
+  ],
+  "watch": ["minutes_since_wash", "hygiene_stage", "vm_bath_day", "vm_visit_log", "clock_time"],
+  "expect": {
+    "vars": {
+      "minutes_since_wash": 0,
+      "hygiene_stage": "Clean",
+      "vm_bath_day": 9
+    },
+    "text": ["Washed: Hygiene Restored to Clean"],
+    "status": "menu"
+  }
+}

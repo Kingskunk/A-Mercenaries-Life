@@ -1,0 +1,59 @@
+{
+  "note": "Flùràlainn RP visit with rp_washed: settling ld_talk_rp_after clears hygiene to Clean, logs bath, clears rp_washed, and survives refresh cleanly.",
+  "scene": "longshade/longshade_dryad",
+  "label": "ld_talk_rp_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Tideday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 15,
+    "lsf_dryad_friend": true,
+    "lsf_dubhar_dead": true,
+    "lsf_dubhar_killed_by": "player",
+    "lsf_sprite_dead_pct": 10,
+    "dryad_bond": 14,
+    "dryad_bond_seeded": true,
+    "dryad_first_met": true,
+    "dryad_rp_talk_day": 15,
+    "rp_active_scene": "fluralainn_talk",
+    "rp_ate_meal": false,
+    "rp_had_drink": false,
+    "rp_washed": true,
+    "rp_escalated": false,
+    "minutes_since_wash": 2800,
+    "hygiene_stage": "Grimy"
+  },
+  "steps": [
+    {
+      "pick": "Leave her to the grove"
+    }
+  ],
+  "watch": [
+    "minutes_since_wash",
+    "hygiene_stage",
+    "rp_washed",
+    "dryad_visit_log",
+    "dryad_bond",
+    "rp_active_scene"
+  ],
+  "expect": {
+    "text": [
+      "Washed: Hygiene Restored to Clean",
+      "Flùràlainn rests her palm back against the warm oak bark"
+    ],
+    "vars": {
+      "minutes_since_wash": 0,
+      "hygiene_stage": "Clean",
+      "rp_washed": false,
+      "dryad_visit_log": "15:bath",
+      "dryad_bond": 17,
+      "rp_active_scene": "none"
+    },
+    "status": "exit"
+  }
+}

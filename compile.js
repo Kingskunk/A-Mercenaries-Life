@@ -473,6 +473,11 @@ function compile(){
   verifyFileName("stenmark/black_pike/black_pike_market.txt");
   verifyFileName("stenmark/black_pike/general_store.txt");
   verifyFileName("stenmark/black_pike/healers_house.txt");
+  verifyFileName("stenmark/wetherfell/wetherfell.txt");
+  verifyFileName("stenmark/wetherfell/spare_bed_inn.txt");
+  verifyFileName("stenmark/wetherfell/wetherfell_market.txt");
+  verifyFileName("stenmark/wetherfell/overseers_hall.txt");
+  verifyFileName("stenmark/wetherfell/anders_house.txt");
   verifyFileName("timbermouth/ashrun_holt/ashrun_holt.txt");
   verifyFileName("timbermouth/ashrun_holt/longhouse.txt");
   verifyFileName("timbermouth/ashrun_holt/hide_yard.txt");

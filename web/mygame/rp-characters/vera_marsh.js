@@ -10,6 +10,25 @@
   var formatHowLongAgo = H.formatHowLongAgo;
   var formatNonRpVisitLog = H.formatNonRpVisitLog;
 
+  function marshHouseLayout(s, startIn) {
+    var davenNote = (s.ox_hh_ending === "paid_clean" || s.ox_hh_ending === "extorted")
+      ? "Daven Marsh is out at Hartwell's counting-house and cattle yards for the afternoon, leaving them a stolen hour before dusk."
+      : "The townhouse is completely hers now; nobody is coming up the oak stair.";
+    var tubDrawn = Number(s.vm_talk_menu) === 4;
+    var tubState = tubDrawn
+      ? "The copper-hooped oak soaking tub already stands drawn and steaming beside the upstairs bedroom hearth, warm mist curling across the slate flags."
+      : "The copper-hooped oak soaking tub sits beside the upstairs bedroom hearth with a copper kettle on the hob and full water pitchers ready whenever either of them wants a hot soak.";
+    var startNote = startIn === "upstairs"
+      ? "They are starting upstairs in the bedroom and dressing corner."
+      : (startIn === "parlor" ? "They are starting downstairs in the front parlor." : "They are free to stay where they are or move between the front parlor and the upstairs bedroom and bathing corner.");
+    return [
+      "Marsh House, Vera Marsh's blue-shuttered limestone townhouse on Stonehouse Lane in Hartwell, just below Hartwell Keep. The heavy front oak door is bolted and the servant has been sent out on errands.",
+      "GROUND-FLOOR PARLOR: dressed limestone walls, a warm coal hearth under a carved oak mantel with a brass candlestick, leather-backed oak armchairs on a woven rug, a round oak table holding a decanter of Vale red wine, stemmed glasses, and tied cattle ledgers, a carved sideboard, and tall shuttered windows over the quiet lane.",
+      "UPSTAIRS BEDROOM & BATHING CORNER (up the oak stair): wide oak bedstead dressed in crisp bleached linen and a folded dark wool coverlet, latched blue shutters over the walled garden, a chest of wool gowns and riding cloaks, and a private dressing corner beside the upstairs fireplace holding a proper copper-hooped oak soaking tub on slate flags, a glazed washstand and brass pitcher, a cake of scented Hartwell olive-oil and lavender soap, a wooden stool, and thick linen bath sheets warmed on a rail. " + tubState,
+      startNote + " " + davenNote
+    ].join(" ");
+  }
+
   H.add({
   characters: {
     vera_marsh: {
@@ -159,12 +178,15 @@
       id: "vera_marsh",
       kind: "intimate",
       character: "vera_marsh",
+      hospitality: {
+        wash: true
+      },
       supportsEvaluation: true,
       pillowTalk: {
         target: "vera_marsh_talk",
         buttonLabel: "Accept Grade & Pillow Talk",
         dividerText: "Lingering over the wine",
-        settingNote: "They have just finished being intimate; the bedroom is quiet and still."
+        settingNote: "They have just finished being intimate; the house is quiet and still around them."
       },
       title: "Vera Marsh",
       subtitle: function (s) {
@@ -174,10 +196,7 @@
       reciprocity: "She invited the player up on her own terms because she wants them and enjoys the nerve of it; she expects bold, assured confidence.",
       setting: function (s) {
         if (s.current_district === "hartwell") {
-          var davenNote = (s.ox_hh_ending === "paid_clean" || s.ox_hh_ending === "extorted")
-            ? "Daven Marsh is out at Hartwell's counting-house and cattle yards for the afternoon, leaving them a stolen hour before dusk."
-            : "The townhouse is completely hers now; nobody is coming up the oak stair.";
-          return "Vera Marsh's upstairs bedroom in her blue-shuttered limestone townhouse on Stonehouse Lane in Hartwell, just below Hartwell Keep. Wide oak bedstead with clean linen and a folded wool coverlet, latched blue shutters, brass candlestick. " + davenNote;
+          return marshHouseLayout(s, truthy(s.rp_escalated) ? "any" : "upstairs");
         }
         var davenHere = !truthy(s.ox_hh_finished) || truthy(s.vm_daven_downstairs);
         var below = davenHere
@@ -186,19 +205,20 @@
         var owner = davenHere
           ? "Daven Marsh's private rented loft room"
           : "The private loft room Vera Marsh rents for her market-day visits";
-        return owner + " at The Yoke & Horn in Oxworth, the end room off the loft landing at the top of the corner stair. Low beams and a bare stone gable wall; a timber bed with a thick wool blanket, a washstand with a clay jug, a wooden chest and stool against the wall, a narrow wooden chair beside the bed, and a shuttered window over the inn yard. A tallow candle burns on the chest and the door has a wooden bolt. " + below;
+        return owner + " at The Yoke & Horn in Oxworth, the end room off the loft landing at the top of the corner stair. Low beams and a bare stone gable wall; a timber bed with a thick wool blanket, a washstand with a clay jug, basin, soap, and linen cloth, a wooden chest and stool against the wall, a narrow wooden chair beside the bed, and a shuttered window over the inn yard. A tallow candle burns on the chest and the door has a wooden bolt. " + below;
       },
       starters: [
         "Pull her back against the latched door and kiss her slow.",
         "Sit on the edge of the bed and tell her to come here.",
-        "Ask her how long we really have before the world intrudes."
+        "Ask her how long we really have before the world intrudes.",
+        "Draw her toward the warm hearthside tub or the bed and ask how she wants this hour."
       ],
       beats: [
         { label: "▸ Let Vera lead", prompt: "Continue the moment naturally, letting Vera take control and set the heat." },
         { label: "Tease her back", prompt: "Match her dry wit with mocking heat, whispering close against her ear." },
-        { label: "Take charge", prompt: "Pin her back onto the wool blanket and drive the rhythm deeper." },
+        { label: "Take charge", prompt: "Pin her back and drive the rhythm deeper." },
         { label: "Slow & wicked", prompt: "Slow the pace down, savoring the heat and the risk of the room." },
-        { label: "Shift position", prompt: "Shift position in the candlelit room, guiding her into a new angle." }
+        { label: "Shift position", prompt: "Shift position together in the candlelit room, guiding her into a new angle." }
       ],
       formatBoon: function (rating) {
         var r = Math.max(0, Math.min(20, Math.round(Number(rating) || 0)));
@@ -221,7 +241,8 @@
       kind: "talk",
       baseMinutes: 30,
       hospitality: {
-        drink: true
+        drink: true,
+        wash: true
       },
       tradeTip: {
         fromKey: function (s) {
@@ -232,49 +253,46 @@
         note: "she runs a hide and tallow brokerage and hears fresh freight rates from Hartwell counting-houses and cattle drovers"
       },
       character: "vera_marsh",
-      // Location-aware scope: Hartwell parlor (hartwell_terrace.txt) vs Oxworth loft room (vera_marsh.txt).
+      // Location-aware scope: Hartwell townhouse (hartwell_terrace.txt) vs Oxworth loft room (vera_marsh.txt).
       sceneScope: function (s) {
         if (s.current_district === "hartwell") {
-          return "The whole scene happens in the front parlor of Vera's Stonehouse Lane townhouse, over wine. When it ends, the player sets down their glass by the hearth, so never have her see the player out, leave the parlor, or go upstairs unless the player escalates.";
+          return "The whole scene takes place inside Marsh House: the front parlor over wine, or upstairs in the bedroom and copper-hooped bathing corner. When it ends, the house settles back into quiet, so never have her see the player out or leave the townhouse.";
         }
-        return "The whole scene happens in the end room upstairs, over the wine. When it ends, the player sets down the cups and she puts her empty one by the candle, so never have her see the player out, go downstairs or leave the room.";
+        return "The whole scene happens in the end room upstairs (table, bed, chest, and washstand). When it ends, the player steps back for a moment, so never have her see the player out, go downstairs, or leave the room.";
       },
       escalate: {
         target: "vera_marsh",
         allowed: function (s) {
           return truthy(s.vm_in_mood) && Number(s.vm_tryst_day) !== (Number(s.campaign_day) || 1);
         },
-        buttonLabel: "Pull her to bed",
-        promptTitle: "Vera is ready to pull you onto the bed",
-        confirmLabel: "Move to the bed",
-        dividerText: "Bolting the bedroom door",
+        buttonLabel: "Take things further",
+        promptTitle: "Vera is ready to take things further",
+        confirmLabel: "Let it happen",
+        dividerText: "Things turn intimate",
         nextBtnLabel: "Catch your breath\u2026",
         reasonNotNow: function (s) {
           var whenWord = (s.time_period === "Night" || s.time_period === "Dusk" || s.time_period === "Pre-Dawn") ? "tonight" : "today";
           if (Number(s.vm_tryst_day) === (Number(s.campaign_day) || 1)) {
-            return "They already spent a fierce hour in bed today; she stays sharp, amused, and warmly flirtatious over the wine without starting a second round.";
+            return "They already spent a fierce hour together today; she stays sharp, amused, and warmly flirtatious over the wine without starting a second round.";
           }
-          return "She has cattle contracts on her mind and prefers wine and sharp banter " + whenWord + "; she can still flirt and tease back effortlessly, without taking it to the bed.";
+          return "She has cattle contracts on her mind and prefers wine and sharp banter " + whenWord + "; she can still flirt and tease back effortlessly, without taking things further.";
         }
       },
       supportsEvaluation: false,
       memory: true,
       title: "Vera Marsh",
       subtitle: function (s) {
-        return s.current_district === "hartwell" ? "Parlor at Marsh House, Hartwell" : "Wine Upstairs at The Yoke & Horn";
+        return s.current_district === "hartwell" ? "Marsh House, Hartwell" : "Wine Upstairs at The Yoke & Horn";
       },
       setting: function (s) {
         if (s.current_district === "hartwell") {
-          var htDaven = (s.ox_hh_ending === "paid_clean" || s.ox_hh_ending === "extorted")
-            ? "Daven is out at Hartwell's counting-house and cattle yards for the day, so the house is quiet until dusk."
-            : "The townhouse is completely hers, warm and quiet behind its bolted oak door.";
           var parlor = {
             1: "Two stemmed glasses of Hartwell red wine stand poured by the warm coal hearth.",
             2: "Her cattle contracts are squared neatly beside the brass candlestick on the parlor table with the wine decanter between them.",
             3: "A fresh bottle of Vale red is uncorked beside the hearth with two full stemmed glasses.",
-            4: "The blue shutters are cracked open on quiet Stonehouse Lane, with a glass of red wine on the oak mantel and a second on the table."
+            4: "The blue shutters are cracked open on quiet Stonehouse Lane, with a glass of red wine on the oak mantel and a second on the table, while faint warm steam drifts down from the copper-hooped soaking tub already drawn upstairs."
           };
-          return "The front parlor of Vera Marsh's blue-shuttered limestone townhouse on Stonehouse Lane in Hartwell, below Hartwell Keep. Small coal hearth, polished oak chairs, wine decanter and cattle ledgers on the sideboard. " + (parlor[Number(s.vm_talk_menu)] || parlor[1]) + " " + htDaven;
+          return marshHouseLayout(s, "parlor") + " " + (parlor[Number(s.vm_talk_menu)] || parlor[1]);
         }
         var below = truthy(s.vm_daven_downstairs)
           ? "Muffled voices and Daven's loud laugh drift up through the floor from the taproom below."
@@ -286,12 +304,15 @@
           3: "A bottle of Hartwell red is open beside two full cups on the table, and the washstand is still damp from the yard dust.",
           4: "The window is propped open over the inn yard, and two cups of red wine stand on the table."
         };
-        return "The end room upstairs at The Yoke & Horn in Oxworth. Candlelit, thick stone gable against the wind; a timber bed with a thick wool blanket, a washstand, a wooden chest and stool against the wall, and a small table. " + (tables[Number(s.vm_talk_menu)] || tables[1]) + " " + below;
+        return "The end room upstairs at The Yoke & Horn in Oxworth. Candlelit, thick stone gable against the wind; a timber bed with a thick wool blanket, a washstand with a clay jug, basin, soap, and linen cloth, a wooden chest and stool against the wall, and a small table. " + (tables[Number(s.vm_talk_menu)] || tables[1]) + " " + below;
       },
       scenePersona: function (s) {
         var canBed = root.RP_DATA.vera_marsh_talk.escalate.allowed(s);
         var whenWord = (s.time_period === "Night" || s.time_period === "Dusk" || s.time_period === "Pre-Dawn") ? "tonight" : "today";
-        return "Relaxed, sharp-tongued, enjoying wine and conversation. " + (canBed ? ("She is in the mood " + whenWord + ": if the player pushes past banter and draws her toward the bed, she welcomes it with a wicked smile.") : "Enjoys flirting and dry banter over wine while keeping this visit to conversation.");
+        var whereNote = s.current_district === "hartwell"
+          ? " (whether upstairs in the bedroom, in the copper-hooped soaking tub, or right by the hearth)"
+          : "";
+        return "Relaxed, sharp-tongued, enjoying wine and conversation. " + (canBed ? ("She is in the mood " + whenWord + ": if the player pushes past banter and takes things further" + whereNote + ", she welcomes it with a wicked smile.") : "Enjoys flirting and dry banter over wine while keeping this visit to conversation.");
       },
       sceneKnowledge: function (s) {
         var p = s.name || "the player";

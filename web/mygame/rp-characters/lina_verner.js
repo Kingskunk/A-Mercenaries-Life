@@ -35,7 +35,7 @@
         ],
         positiveTraits: [
           { id: "candid_grounded", label: "Candid & Grounded", cue: "Says plainly what she likes and what she doesn't, laughs at herself, guides the player's hands without fuss." },
-          { id: "expressive_vocal", label: "Expressive & Vocal", cue: "Loud and unembarrassed: gasps, laughter, a muttered curse, the player's name; she does not hush herself, which is why she lives in her own room." }
+          { id: "expressive_vocal", label: "Expressive & Vocal", cue: "Loud and unembarrassed: gasps, laughter, a muttered curse; she does not hush herself, which is why she lives in her own room." }
         ],
         negativeTrait: {
           id: "impatient_stalled",
@@ -137,7 +137,7 @@
       },
       persona: [
         "Lina is a village olive picker: warm, quick to laugh, blunt, and nobody's fool. Sharp with people who talk down to her, easy with people who don't.",
-        "SPEECH & VOICE: plain country speech in short sentences, the way a working woman actually talks: teasing, frank, a little crude when she's worked up ('hill take it', 'gods, there'), and she uses the player's name. No modern slang, no flowery or poetic lines, no speeches.",
+        "SPEECH & VOICE: plain country speech in short sentences, the way a working woman actually talks: teasing, frank, a little crude when she's worked up ('hill take it', 'gods, there'). No modern slang, no flowery or poetic lines, no speeches.",
         "Express her tastes and boundaries through natural body language, voice and reaction; never name stats, lists or game mechanics aloud."
       ].join(" ")
     }
@@ -159,12 +159,13 @@
       hospitality: {
         sleep: function (s) {
           return s.time_period === "Dusk" || s.time_period === "Night" || (s.time_period === "Pre-Dawn" && Number(s.lv_woke_day) !== (Number(s.campaign_day) || 1));
-        }
+        },
+        wash: true
       },
       // This scene's own lines, added after the character's persona and knowledge (rp.js scenePersona / sceneKnowledge).
       scenePersona: function (s) {
         var N = s.name || "the player";
-        return "Tonight is a tryst in her own room. She is not shy and does not wait to be led; she chose to bring " + N + " here. She never thanks " + N + " for saving her, and never treats tonight as payment for it. Promises between them are another matter: she remembers them and holds " + N + " to them, teasing. She has a working body and an appetite to match, and she is loud about it. She talks during sex: laughing, swearing, saying what she wants, saying " + N + "'s name.";
+        return "Tonight is a tryst in her own home. She is not shy and does not wait to be led; she chose to bring " + N + " here. Whether they stay by the hearthside tub, on the woven rug, or move to the bed alcove, she never thanks " + N + " for saving her, and never treats tonight as payment for it. Promises between them are another matter: she remembers them and holds " + N + " to them, teasing. She has a working body and an appetite to match, and she is loud about it. She talks during sex: laughing, swearing, and saying plainly what she wants.";
       },
       sceneKnowledge: function (s) {
         // lina_verner.txt lv_tryst counts tonight before the session starts, so the nights before this one are lv_trysts - 1;
@@ -223,9 +224,16 @@
         if (s.weather === "Rain" || s.weather === "Storm") weather = " Rain drums on the clay roof tiles and runs off the eaves outside.";
         else if (s.weather === "Fog") weather = " Fog presses grey against the shutter cracks.";
         else if (s.weather === "Snow" || s.weather === "Sleet") weather = " Sleet ticks on the shutter, and the room is cold away from the hearth.";
+        var m = Number(s.lv_supper_menu) || 0;
+        var tubDrawn = (m === 4 || m === 8);
+        var tubLine = tubDrawn
+          ? "A staved oak hip-tub sits already drawn and steaming beside the hearth, filled from the copper kettle and water bucket after a long day on the terraces, with a clay washbasin, a pale-green bar of olive-oil soap on a low stool, and a coarse linen towel hanging on a peg beside it."
+          : "A staved oak hip-tub sits empty beside the hearth with a full wooden water bucket ready beside it, a copper kettle warming on the hob, a clay washbasin with a pale-green bar of olive-oil soap on a low stool, and a coarse linen towel on a wall peg (quick to draw hot whenever either of them wants a bath).";
         return [
           "Lina Verner's home in Palmcote, a hillside olive village under Hartwell: a one-room cottage near the foot of the lane that her late father once used to store olives. It is only her home now, not a shop or a storehouse: one whitewashed stone room with thick walls and a beamed ceiling.",
-          "A black iron pot hangs on a trivet over the hearth. Bundles of thyme and oregano dry from the beams; wicker picking baskets hang on pegs. A plain table with two stools holds bread, cups and a bowl of olives. The bed sits in an alcove at the back: a rope-strung frame, a straw-ticked mattress and grey wool blankets. The frame creaks and knocks the wall.",
+          "A black iron pot hangs on a trivet over the hearth, with a copper kettle on the hob. Behind the hearth sits a rough plank wall-shelf and narrow kitchen counter holding corked earthenware olive-oil jugs, a lidded flour crock, stacked terracotta bowls, wooden spoons, a salt box, a battered iron skillet on a nail, and a stoneware brining crock and egg basket underneath. Bundles of thyme, oregano, and braided onions and garlic dry from the beams; wicker picking baskets hang on pegs.",
+          tubLine,
+          "A worn woven rush mat covers the flagstones between the hearth, the table, and the bed alcove. Her late father's battered almanac, a folded Hartwell broadsheet, and a tallow candle stub sit on the deep whitewashed stone window sill. A plain table with two stools holds bread, cups, and a bowl of olives. The bed sits in an alcove at the back behind a tied-back off-white linen curtain, with a weathered pine chest at its foot: a rope-strung frame, a straw-ticked mattress, and grey wool blankets. The frame creaks and knocks the wall.",
           light + weather,
           "The door is latched. Her mother Berta's cottage is two doors down the lane, and the thick stone walls keep the noise in."
         ].join(" ");
@@ -234,14 +242,14 @@
         "Let Lina pull you toward the alcove by your shirt.",
         "Catch her round the waist as she passes and kiss her.",
         "Take the pins out of her hair, one at a time.",
-        "Sit on the edge of the bed and ask her what she wants tonight."
+        "Draw her close by the hearth and ask whether she wants the tub or the bed tonight."
       ],
       beats: [
         { label: "▸ Let Lina lead", prompt: "Continue the moment naturally, letting Lina take the lead." },
         { label: "Ask what she wants", prompt: "Pause, look at her, and ask her plainly what she wants." },
         { label: "Slow it down", prompt: "Slow everything down, taking your time with her." },
         { label: "Harder", prompt: "Pick up the pace and stop holding back." },
-        { label: "Shift position", prompt: "Shift position on the creaking bed, moving her into a new angle." },
+        { label: "Shift position", prompt: "Shift position together, moving her into a new angle." },
         { label: "Say something", prompt: "Say something low to her, close to her ear." }
       ]
     },
@@ -259,7 +267,8 @@
         },
         sleep: function (s) {
           return s.time_period === "Dusk" || s.time_period === "Night" || (s.time_period === "Pre-Dawn" && Number(s.lv_woke_day) !== (Number(s.campaign_day) || 1));
-        }
+        },
+        wash: true
       },
       exchange: {
         cooldownVar: "lv_rp_gift_day",
@@ -280,12 +289,13 @@
           { id: "olives", max: 1, tier: "token", cue: "a cloth twist of cured black olives from her basket for the road" },
           { id: "barley_loaf", max: 1, tier: "token", cue: "bread from her board wrapped for the road" },
           { id: "cheese", max: 1, tier: "token", cue: "a wedge of hard sheep's cheese wrapped for the road" },
+          { id: "trail_rations", max: 1, tier: "token", cue: "leftover bread, sheep's cheese, and cured olives wrapped in cloth for the road" },
           { id: "linen_bandage", max: 1, tier: "earned", cue: "clean linen binding if the player arrives scraped up or heads toward rough work" },
           { id: "oil", max: 1, tier: "earned", cue: "a stoppered jar of Palmcote olive oil pressed from the terraces" }
         ]
       },
-      // lina_verner.txt lv_supper: the exit is "Step back from the table", then she sweeps the table clean (lv_supper_after).
-      sceneScope: "The whole scene happens in her one room, at the table and the hearth. When it ends, the player steps back from the table and she sweeps it clean herself, so never have her clear the table, see the player out or leave the room. Wherever the talk goes, it stays in this room.",
+      // lina_verner.txt lv_supper: the exit is "Step back from the table", then she tidies up (lv_supper_after).
+      sceneScope: "The whole scene happens inside her one-room cottage (the table, the hearth, the kitchen shelf, the window sill, the hearthside tub, or the bed alcove). When it ends, the player steps back and she tidies up herself, so never have her see the player out or leave the cottage. Wherever the talk goes, it stays in this room.",
       character: "lina_verner",
       escalate: {
         target: "lina_verner",
@@ -295,27 +305,27 @@
           var lateEvening = s.time_period === "Dusk" || s.time_period === "Night" || (s.time_period === "Pre-Dawn" && Number(s.clock_hour) < 2);
           return truthy(s.lv_in_mood) && Number(s.lv_tryst_week) !== w && lateEvening;
         },
-        buttonLabel: "Draw her to bed",
-        promptTitle: "Lina is ready to move this to the bed",
-        confirmLabel: "Move to the bed",
-        dividerText: "Drawn to the alcove",
-        nextBtnLabel: "Lie back together\u2026",
+        buttonLabel: "Take things further",
+        promptTitle: "Lina is ready to take things further",
+        confirmLabel: "Let it happen",
+        dividerText: "Things turn intimate",
+        nextBtnLabel: "Catch your breath together\u2026",
         reasonNotNow: function (s) {
           var day = Math.max(1, Number(s.campaign_day) || 1);
           var w = Math.floor((day - 1) / 7) + 1;
           if (s.time_period !== "Dusk" && s.time_period !== "Night") {
-            return "It is still daylight and the cottage door sits near the village lane; she can flirt, tease, or lean close, but she keeps the bed for the evening.";
+            return "It is still daylight and the cottage door sits near the village lane; she can flirt, tease, or lean close, but she keeps intimacy for the evening.";
           }
           if (Number(s.lv_tryst_week) === w) {
             return "They already had a night together this week; she is warm, affectionate, and happy to flirt, but content to keep tonight to supper and company.";
           }
-          return "She is tired from the olive terraces tonight; she stays warm and teasing, but prefers supper and talk over taking it to bed.";
+          return "She is tired from the olive terraces tonight; she stays warm and teasing, but prefers supper and talk over taking things further.";
         }
       },
       scenePersona: function (s) {
         var N = s.name || "the player";
         var canBed = root.RP_DATA.lina_supper.escalate.allowed(s);
-        return "Tonight is supper and talk. She is easy and curious: she asks " + N + " questions and has opinions of her own and whatever " + N + " brings up. " + (canBed ? ("She is in the mood tonight: if " + N + " flirts or pushes things toward the bed, she welcomes it warmly.") : "If the talk turns warm she can flirt and tease back easily, though tonight she is not in the mood for sex.");
+        return "Tonight is supper and talk. She is easy and curious: she asks " + N + " questions and has opinions of her own and whatever " + N + " brings up. " + (canBed ? ("She is in the mood tonight: if " + N + " flirts or pushes things further (to the bed, the hearthside tub, or the rug), she welcomes it warmly.") : "If the talk turns warm she can flirt and tease back easily, though tonight she is not in the mood for sex.");
       },
       // Things she can tell (from the written talks, cut 2026-11-28 so every talk is the roleplay one and lands in her memories).
       sceneKnowledge: function (s) {
@@ -340,15 +350,16 @@
         return "Lina's Home, Palmcote · " + ((s.time_period === "Night" || s.time_period === "Pre-Dawn") ? "Night" : (s.time_period === "Dusk" ? "Evening" : "Supper"));
       },
       setting: function (s) {
-        // lina_verner.txt lv_supper sets lv_supper_menu and prints the matching opening (1-4 a supper, 5-7 tea after one).
+        // lina_verner.txt lv_supper sets lv_supper_menu and prints the matching opening (1-4 a supper, 5-8 tea/evening after one).
         var tables = {
           1: "Supper is on the table: bowls of beans and onion and a torn loaf.",
           2: "Supper is on the table: lentils and garlic spooned over flatbread, a wedge of hard sheep's cheese with a knife, and two cups of water.",
           3: "Supper is on the table: eggs fried with wild greens on thick slices of bread, and a bowl of black olives.",
-          4: "Supper is a cold one, laid out on the board: a heel of bread, hard sheep's cheese, black olives and a thin-sliced onion with salt.",
+          4: "Supper is a cold one, laid out on the board while the hearth heated bath water: a heel of bread, hard sheep's cheese, black olives, and a thin-sliced onion with salt. The oak hip-tub is already drawn and steaming beside the hearth.",
           5: "Supper is already eaten; two cups of herb tea are on the table.",
           6: "Supper is already eaten; a basket of olives sits half picked over on the table, with two cups of herb tea.",
-          7: "Supper is already eaten; a picking basket with a split rim sits by the hearth, half rewoven with willow strips, and two cups of herb tea are on the table."
+          7: "Supper is already eaten; a picking basket with a split rim sits by the hearth, half rewoven with willow strips, and two cups of herb tea are on the table.",
+          8: "Supper is already eaten; two cups of herb tea sit on the table, and the oak hip-tub is already drawn and steaming beside the hearth with olive-oil soap and a folded linen towel ready on the stool."
         };
         return root.RP_DATA.lina_verner.setting(s) + " " + (tables[Number(s.lv_supper_menu)] || tables[1]);
       },

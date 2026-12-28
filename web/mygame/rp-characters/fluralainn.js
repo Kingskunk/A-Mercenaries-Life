@@ -133,6 +133,9 @@
       kind: "intimate",
       character: "fluralainn",
       supportsEvaluation: true,
+      hospitality: {
+        wash: true
+      },
       pillowTalk: {
         target: "fluralainn_talk",
         buttonLabel: "Accept Grade & Pillow Talk",
@@ -211,7 +214,8 @@
         drink: function (s) {
           var m = Number(s.dryad_rp_menu) || 0;
           return Number(s.dryad_meal_day) !== (Number(s.campaign_day) || 1) && m >= 1 && m <= 3;
-        }
+        },
+        wash: true
       },
       exchange: {
         cooldownVar: "dryad_rp_gift_day",

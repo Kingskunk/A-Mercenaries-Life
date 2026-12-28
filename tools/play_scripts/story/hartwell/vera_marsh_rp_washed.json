@@ -1,0 +1,43 @@
+{
+  "note": "Vera Marsh RP talk at Marsh House with rp_washed true: restores Clean hygiene, stamps vm_bath_day, clears rp_washed, logs 'bath', and prints the wash notice cleanly with refresh safety.",
+  "scene": "hartwell/hartwell/hartwell_terrace",
+  "label": "ht_marsh_rp_talk_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Ironday",
+  "rand": "low",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "hartwell",
+    "wx_zone": "vale",
+    "ow_pos": "ht",
+    "campaign_day": 11,
+    "ox_hh_finished": true,
+    "ox_hh_ending": "exposed_to_bram",
+    "met_vera_marsh": true,
+    "vm_bath_day": 0,
+    "minutes_since_wash": 2900,
+    "hygiene_stage": "Grimy",
+    "rp_active_scene": "vera_marsh_talk",
+    "rp_had_drink": false,
+    "rp_washed": true,
+    "rp_escalated": false
+  },
+  "steps": [
+    { "absent": ["Use the upstairs bathing tub"] }
+  ],
+  "watch": ["minutes_since_wash", "hygiene_stage", "vm_bath_day", "rp_washed", "vm_visit_log"],
+  "expect": {
+    "vars": {
+      "minutes_since_wash": 0,
+      "hygiene_stage": "Clean",
+      "vm_bath_day": 11,
+      "rp_washed": false,
+      "rp_active_scene": "none"
+    },
+    "text": ["Washed: Hygiene Restored to Clean", "The coal hearth ticks softly, and the townhouse settles back into quiet."],
+    "status": "menu"
+  }
+}

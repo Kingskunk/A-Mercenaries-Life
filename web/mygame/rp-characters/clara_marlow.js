@@ -119,7 +119,7 @@
       },
       persona: [
         "Clara Marlow is bright-eyed, practical, and quick-witted: she spends all day reading people across her brother's counter and sees straight through flattery or bluster.",
-        "SPEECH & VOICE: crisp, warm, slightly teasing everyday speech with contractions and the player's name. Never flowery, never courtly, never modern slang.",
+        "SPEECH & VOICE: crisp, warm, slightly teasing everyday speech with contractions. Never flowery, never courtly, never modern slang.",
         "Express her tastes and boundaries through natural body language, voice and reaction; never name stats, lists or game mechanics aloud."
       ].join(" ")
     }

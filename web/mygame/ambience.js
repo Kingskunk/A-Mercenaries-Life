@@ -255,8 +255,9 @@
     generic_village_pasture: "village",
     generic_village_gathering_hall: "village_hall",
     reedmere_flax_hall: "village_hall",
+    stenmark_village_inn: "lodgings", stenmark_shepherds_cottage: "lodgings",   // Stenmark village rooms (2026-12-28): a fire and crockery (homes below), and no tavern crowd, because nobody in Wetherfell talks
     stenmark_healers_house: "lodgings",   // Gudrun's kitchen in Black Pike (homes below adds the fire and crockery)
-    stenmark_muster_hall: "village_hall", stenmark_muster_hall_office: "lodgings",   // the office is a quiet room behind the hall
+    stenmark_muster_hall: "village_hall", stenmark_overseers_hall: "village_hall", stenmark_muster_hall_office: "lodgings",   // the office is a quiet room behind the hall
     generic_farm_hayloft: "lodgings",
     thorne_hall: "lodgings", thorne_hall_room: "lodgings", thorne_hall_yard: "village",   // Sir Gervase's manor above Addercombe
     carrowmark_keep_room: "lodgings", harwick_castle_hall: "village_hall", iron_gap_low_post: "fort",   // Double Watch
@@ -531,6 +532,7 @@
     if (name === "town_market" && (s.sceneName === "Langston/market" || s.sceneName === "hartwell/hartwell/hartwell_market" ||
         s.sceneName === "alderford/lower_wharf_market" || s.sceneName === "dunmow/loom_square_market")) return open ? market : quietStreet;
     if (name === "black_pike_market") return hour >= 7 && hour < 21 ? market : quietStreet;   // no rest day in Stenmark
+    if (s.sceneName === "stenmark/wetherfell/wetherfell_market") return hour >= 7 && hour < 21 ? market : quietStreet;
     if (name === "harwick_market") return open ? market : quietStreet;
     if (name === "stonehouse_lane") return quietStreet;
     if (name === "generic_town_street" && s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
@@ -613,7 +615,8 @@
     "harwick/caldby/caldby_gathering_hall": "cb_ok_hall",
     "dunmow/oatcroft/oatcroft_hall": "oc_ok_hall",
     "dunmow/reedmere/flax_hall": "rm_ok_hall",
-    "stenmark/black_pike/muster_hall": "bp_ok_hall"
+    "stenmark/black_pike/muster_hall": "bp_ok_hall",
+    "stenmark/wetherfell/overseers_hall": "wt_ok_overseer"
   };
   var concourse = { accents: ["steps", "bench", "papers"] };
   var publicGallery = { accents: ["papers", "bench"] };
@@ -720,6 +723,8 @@
     talia_loft: { level: 0.38, fire: 0.15, activity: table },
     janna_hearth_alcove: { level: 0.36, fire: 0.32 },
     stenmark_healers_house: { level: 0.42, fire: 0.3, activity: table },
+    stenmark_village_inn: { level: 0.44, fire: 0.32, activity: table },
+    stenmark_shepherds_cottage: { level: 0.4, fire: 0.32 },
     generic_quiet_lodgings: { level: 0.47, street: 0.15, activity: boards },
     "7_lantern_lane": { level: 0.55, activity: boards },
     dredge_ede_room: quietBedroom, dredge_anneth_rooms: quietBedroom,

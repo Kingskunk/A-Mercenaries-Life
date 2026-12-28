@@ -12,7 +12,7 @@ I'm designing a side quest for my ChoiceScript game. The planning bundle holds m
 - WESTERN_VALE_NOBILITY_PLAN.md, the lorebook files, and names-data.js (factions, economy, RESERVED names, and local tone)
 - For a sequel: the earlier part's scene file itself, not only its board. List each of its endings with the flags it leaves set, who the player met, and who saw the player's face or heard their name.
 
-INSPIRATION: Any quest from popular games, books, web novels, movies or TV series that doesn't overlap significantly with one of my current quests
+INSPIRATION: Any quest from popular games, books, web novels, movies or TV series that doesn't overlap significantly with your suggested quest.
 
 GOAL: <what this quest is for, e.g. design and continue the Sour Casks quest chain in Barolo>
 
@@ -48,7 +48,7 @@ Then stop and wait for me to pick.
 ## STEP 2: OUTLINE & SELF-AUDIT (for the one I pick)
 
 Write a complete outline covering:
-- **Trigger & level:** recommended player level, organic entry, and a delayed-visit trigger if it fits. No save-safety triggers or fallback flags: there are no old saves.
+- **Trigger & level:** recommended player level, organic entry, job board contract or a delayed-visit trigger if it fits. No save-safety triggers or fallback flags: there are no old saves. If there are no guard at all, we have to consider if launching the player into a quest on the first visit on the same day to a pre built open world location and how we want to introduce this location to the player before they can experience anything else about it. 
 - **Start:** the hook, who asks, what they want, and what they are hiding.
 - **Dramatis Personae:** the named characters, their purpose in the story, their goals, and the challenges they present to the player. Briefly describe the NPC's physical features. skin, hair, and eye colors, as well as the NPC's species and any distinctive physical features.
 - **Flow choice:** a contained loop once committed OR open-world free roam, and why.

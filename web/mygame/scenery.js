@@ -33,7 +33,7 @@
   // A single is a room unless it is in OUTDOOR_SINGLES, and a pair is outdoors unless it is in INDOOR_PAIRS. So a new room with day and night pictures needs its key here; check_ambience.js says so if it is missing.
   var INDOOR_PAIRS = wordSet(
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
-    "stenmark_healers_house stenmark_town_inn stenmark_town_inn_room broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
+    "stenmark_healers_house stenmark_town_inn stenmark_town_inn_room stenmark_village_inn broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
     "generic_bookshop generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed generic_goldsmith_shop " +
     "generic_parlour generic_pawnshop generic_quiet_lodgings generic_supper_house generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
     "generic_village_gathering_hall generic_village_inn generic_village_inn_room generic_warehouse_undercroft generic_workshop_smithy " +
@@ -73,7 +73,6 @@
     the_furnace_road: "stenmark_road",
     the_muster_road: "stenmark_road",
     // Stand-ins until each settlement gets its own picture with its hub (2026-12-27)
-    wetherfell: "stenmark_road",
     hawkrigg: "stenmark_road",
     thursby: "stenmark_road",
     the_barred_road: "western_vale_road",   // the Vale side of Iron Gap
@@ -170,6 +169,11 @@
     "stenmark/black_pike/black_pike_market": "black_pike_market",
     "stenmark/black_pike/general_store": "stenmark_general_store",   // any general store in Stenmark can use this picture
     "stenmark/black_pike/healers_house": "stenmark_healers_house",   // Gudrun's kitchen
+    "stenmark/wetherfell/wetherfell": "wetherfell",
+    "stenmark/wetherfell/wetherfell_market": "wetherfell",   // the sheepfold is at the front of the hillside picture
+    "stenmark/wetherfell/spare_bed_inn": "stenmark_village_inn",   // any village inn in Stenmark can use this picture
+    "stenmark/wetherfell/overseers_hall": "stenmark_overseers_hall",   // every Overseer's Hall in Stenmark can use this picture
+    "stenmark/wetherfell/anders_house": "stenmark_shepherds_cottage",
     "stenmark/black_pike/muster_hall": "stenmark_muster_hall",   // every Muster Hall in Stenmark can use this picture
     "dunmow/rope_and_crock": "generic_trade_shop_open", // Stay at Hilda's counter when conversation hides the Trade button.
     "dunmow/loomgate_drapery": "generic_clothing_store",
@@ -388,6 +392,7 @@
     ml: "generic_village_gathering_hall", es: "generic_village_gathering_hall", ad: "generic_village_gathering_hall", cb: "generic_village_gathering_hall",
     oc: "generic_village_gathering_hall", rm: "reedmere_flax_hall",
     bp: "stenmark_muster_hall",   // Black Pike's board is on the wall by the door
+    wt: "stenmark_overseers_hall",   // Wetherfell's board is inside the hall, by the door
     bw: "brinewick_tide_house", mc: "generic_village_gathering_hall", rv: "generic_village_gathering_hall",
     wf: "whitefold_fleecefold", fv: "generic_village_gathering_hall", fo: "ashrun_holt_longhouse"
   };
@@ -534,6 +539,7 @@
       if (s.rj_perf_origin === "nv") return "barolo_red_stave";
       if (s.rj_perf_origin === "bm") return "the_crooked_halter";
       if (s.rj_perf_origin === "bp") return "stenmark_town_inn";
+      if (s.rj_perf_origin === "wt") return "stenmark_village_inn";
       if (s.rj_perf_where === "village") return "generic_village_inn";
       return "generic_town_inn";
     }, // Inn common room (Wagoner's Rest, regional town inns, wealthy village inns)
@@ -557,7 +563,7 @@
       }
       var org = String(s.rj_pest_origin || "pv");
       if (org === "pv") return s.rj_pest_where === "quarter" ? "patrician_avenue" : "middle_ward";
-      var PEST_EXT = { ht: "hartwell", lg: "langston", tm: "timbermouth", af: "alderford", nv: "barolo", bm: "broadmead", fm: "fallowmere_pond_green", rn2: "oxworth_market", pc: "palmcote", ml: "millstow", es: "esthorpe", oc: "oatcroft", rm: "reedmere", bp: "black_pike", rv: "redvein", wf: "whitefold", fo: "ashrun_holt_clearing", bw: "brinewick" };
+      var PEST_EXT = { ht: "hartwell", lg: "langston", tm: "timbermouth", af: "alderford", nv: "barolo", bm: "broadmead", fm: "fallowmere_pond_green", rn2: "oxworth_market", pc: "palmcote", ml: "millstow", es: "esthorpe", oc: "oatcroft", rm: "reedmere", bp: "black_pike", wt: "wetherfell", rv: "redvein", wf: "whitefold", fo: "ashrun_holt_clearing", bw: "brinewick" };
       if (PEST_EXT[org]) return PEST_EXT[org];
       return s.rj_pest_where === "town" ? "generic_town_street" : "village_green";
     },
@@ -677,6 +683,7 @@
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_yard" ? "oatcroft_stable" : undefined; }, // the Blue Heron's old coach house and stable yard
     function (s) { return s.sceneName === "stenmark/black_pike/muster_hall" && s.scenery_subplace === "bp_mh_office" ? "stenmark_muster_hall_office" : undefined; }, // Steward Lindgren's office
     function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Bread Cart Inn
+    function (s) { return s.sceneName === "stenmark/wetherfell/spare_bed_inn" && s.scenery_subplace === "wt_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Spare Bed Inn
     function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_yard" ? "stenmark_stable_yard" : undefined; }, // the Bread Cart Inn's stable yard
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_room" ? "generic_village_inn_room" : undefined; }, // a bedroom at the Dry Step
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_yard" ? "village_stable_yard" : undefined; }, // the Dry Step's stable yard (the big room keeps its own picture)

@@ -38,6 +38,18 @@ RPKnowledge.pool("stenmark", {
     {
       id: "gudrun", title: "Gudrun", aliases: ["Gudrun", "the Healer's House"], see: "gudrun",
       common: "Gudrun is a winter-wife in Black Pike. She's a very large, very gentle woman in her sixties with a broken nose and a long white braid, and she sees people in her own kitchen, on the bottom landing of Tanner's Steps, behind the door with the white bear. She treats wounds for five copper and sells a few remedies, such as healing potions, bandages and a tea that keeps the cold off. She fought in a ring at the tannery yards when she was young. She delivers most of the town's babies, so some days she isn't home, and she never promises anybody that they'll get better."
+    },
+    {
+      id: "sten_nygaard", title: "Sten Nygaard", aliases: ["The Spare Bed Inn", "Spare Bed Inn", "Sten Nygaard"], see: "sten_nygaard",
+      common: "Sten Nygaard runs the Spare Bed Inn in Wetherfell, three old huts joined together at the bottom of the hill. He's a huge, shy man in his early thirties with a fair beard, and he gets stuck on his words, so his small daughter Ebba talks to the guests for him. He cooks very good cheese dumplings. His wife Signe is a Red Warden who enlisted, and she lives at her fort. Everybody who comes in gets one free bowl of broth a day, because the whole village puts something in the pot."
+    },
+    {
+      id: "dilly_hayward", title: "Dilly Hayward", aliases: ["Overseer Hayward", "Dilly Hayward", "Overseer of Wetherfell"], see: "dilly_hayward",
+      common: "Dilly Hayward is the Overseer of Wetherfell, which means she runs the village for Baron Karr. She's a small, weather-beaten halfling woman in her late forties, always in a hurry, with a pencil behind one ear. After the blizzard of 419 she was the one who went to Karr's Keep and borrowed the money for a new flock, and the village is still paying it back. She has her own sheep, so she's only in the Overseer's Hall in the morning. She sings to the flock at the top of the hill, and everybody can hear her."
+    },
+    {
+      id: "anders_rask", title: "Anders Rask", aliases: ["Anders Rask"], see: "anders_rask",
+      common: "Anders Rask is a shepherd who lives in the last house on the hill in Wetherfell. He's a tall, thin, quiet widower in his late sixties with about thirty sheep. His wife Inge was the village's winter-wife, and before she died she taught him to write, so that he could put down everything she knew. He writes to Gudrun, the healer in Black Pike, every month."
     }
   ]
 });

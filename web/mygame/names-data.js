@@ -52,7 +52,8 @@
     "Arvid", "Lindgren",
     "Nettie", "Pennycook",
     "Gudrun",
-    "Beric", "Weyland"];
+    "Beric", "Weyland",
+    "Sten", "Nygaard", "Dilly", "Hayward", "Anders", "Rask"];
 
   var HUMAN = {
     male: [

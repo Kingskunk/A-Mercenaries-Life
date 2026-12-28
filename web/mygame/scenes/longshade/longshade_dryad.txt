@@ -829,6 +829,7 @@ Afterward, you lie tangled together within the quiet shelter of the bower, letti
     *set dryad_boon_label "3.5 days"
 *set rp_active_scene "none"
 *set rp_escalated false
+*set rp_washed false
 *set unique_buff_input_name "Rooted Calm"
 *set unique_buff_input_desc "+1 CON (Flùràlainn's Rooted Calm)"
 *set unique_buff_input_stat "con"
@@ -991,6 +992,7 @@ When you stir, she tightens her arm around you for a moment before letting go wi
 *set dryad_rp_talk_day campaign_day
 *set rp_ate_meal false
 *set rp_had_drink false
+*set rp_washed false
 *set rp_extra_minutes 0
 *gosub_scene equipment rp_reset_exchange
 *temp ld_talk_fed false
@@ -1067,14 +1069,24 @@ When you stir, she tightens her arm around you for a moment before letting go wi
 *if (rp_escalated)
   *set dryad_first_intimacy_done true
   *goto ld_night_after
+*if (rp_washed)
+  *set minutes_since_wash 0
+  *set hygiene_stage "Clean"
+  *gosub_scene calendar update_hub_condition
+  *gosub_scene economy record_visit_log "dryad_visit_log" "bath"
+  *set rp_washed false
+  [b][🧼 Washed: Hygiene Restored to Clean][/b]
+
 *set rp_active_scene "none"
 *set rp_escalated false
+*set rp_washed false
 Flùràlainn rests her palm back against the warm oak bark as the sprites settle quietly into the green boughs above.
 *goto ld_hub_menu
 
 *label ld_night_rp
 *set scenery_subplace "longshade_fluralainns_bower"
 *set rp_encounter_rating 0
+*set rp_washed false
 *set dryad_first_intimacy_done true
 *temp ld_open ((campaign_day modulo 3) + 1)
 *if (ld_open = 1)

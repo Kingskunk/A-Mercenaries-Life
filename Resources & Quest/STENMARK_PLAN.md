@@ -6,7 +6,7 @@ Planning only. Nothing in this file is in the game unless the "Already in the ga
 
 **The map comes first.** Stenmark is a territory in `web/mygame/overworld-data.js` (id `karr`, with its own weather zone), and it is plotted in the Overworld tool. The lore is settled around it.
 
-**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, the Drovers' Road, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). None of the four settlements has a hub yet, so there is no way in. The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
+**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). Black Pike and Wetherfell have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`). Hawkrigg and Thursby don't yet, so there is no way into them. The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
 
 ## The idea
 
@@ -72,7 +72,7 @@ The names are settled. What each place trades is settled too (see Trade).
 | `kr` | The Keep Road | Between Brandreth and Karr's Keep |
 | `hv` | The Harvest Road | Between Haverdale and Keldrow |
 | `un` | The Underspine | Between Keldrow and Ashbrook, along the Coldspine |
-| `dr` | The Drovers' Road | Between Wetherfell and Keldrow |
+| `dr` | Drovers' Way | Between Wetherfell and Keldrow |
 | `pr` | The Pike Road | South of Brandreth, toward Hawkrigg |
 | `fr` | The Furnace Road | Below Kolgarth |
 | `mr` | The Muster Road | Between Wolfscar and Harrock |
@@ -224,7 +224,7 @@ The seven open tiles have their own map text, with night and storm lines (2026-1
 
 - **Origin and age.** About 200 years old. The Empire built a beacon on the ridge and paid six families to keep it ready. It was lit once, by mistake.
 - **Hardships.** Its last Overseer reported fewer grown people than there were, for six years, so that fewer were sent to the forts. In 426 someone counted. The Overseer was painted red, and the village had to make up all six years at once.
-- **Specialty.** Stone. The quarry is cut into the sheltered side of the ridge. It opened when the Empire needed stone for its roads and the beacon, and it grew after the Grey Rising, when House Karr built the Muster Halls and the forts from it. The furnaces take the broken pieces.
+- **Specialty.** Stone. The quarry is cut into the sheltered side of the ridge. It opened when the Empire needed stone for its roads and the beacon, and it grew after the Grey Rising, when House Karr built the halls and the forts from it. The furnaces take the broken pieces.
 - **Size, condition and surroundings.** About 70 low stone houses strung along the ridge above the quarry, with their backs to the wind and hardly a window on that side. The beacon tower has lost its top. You can see Black Pike and Harrock on a clear day. Four roads meet nearby, so it gets steady traffic.
 
 **Step 2: The community**
@@ -345,16 +345,17 @@ The hub, its shops and its people are drafted in [BLACK_PIKE_PLAN.md](BLACK_PIKE
 
 **For the hub:** the black peak over the roofs, the line of carts at the gate, and the storehouse steps.
 
-## Muster Halls
+## Muster Halls and Overseer's Halls
 
-**Approved by the designer on 2026-12-27. Not in the game yet.** Every village and town in Stenmark uses one name for its hall, so it reads as one lord's system and not a set of free places.
+**Approved by the designer on 2026-12-27, and split in two on 2026-12-28.** The two towns, Black Pike and Brandreth, each have a **Muster Hall**, run by a Steward. Every village has an **Overseer's Hall**. The same two names are used everywhere, so it still reads as one lord's system and not a set of free places.
 
-- **On a button or a heading, the hall carries its place's name:** "Black Pike Muster Hall" (designer, 2026-12-27).
-- **One name, one building.** House Karr built them all after the Grey Rising, to the same plan: a stone hall under a slate roof, with a wide door facing the road, a public counter across it, and an office at the back. Somebody who has been in one can find their way around any of them.
-- **What it's for.** The autumn muster is called here, and the dues are handed in here. It's a town hall, where official business is done: dues, road tolls, houses and fields, and contract work. The Overseer or Steward has an office at the back. A black board in the office lists everyone away at the forts this year. It's painted fresh every autumn, and a name comes off the same day that person dies (designer, 2026-12-27: the hall must not feel like a memorial).
+- **On a button or a heading, the hall carries its place's name:** "Black Pike Muster Hall" (designer, 2026-12-27). In a village it's always "The Overseer's Hall".
+- **One plan for each kind.** House Karr built them all after the Grey Rising. A Muster Hall is a stone hall under a slate roof, with a wide door facing the road, a public counter across it, and an office at the back. An Overseer's Hall is one stone room under a slate roof, with a fireplace, a table and an iron-bound chest for the dues. Somebody who has been in one can find their way around any of them.
+- **What it's for.** The autumn muster is called here, and the dues are handed in here. It's a town hall, where official business is done: dues, road tolls, houses and fields, and contract work. In a village, the muster is called outside, in front of the door. The Steward has an office at the back of a Muster Hall, and an Overseer works at the table. A black board lists everyone away at the forts this year. It's painted fresh every autumn, and a name comes off the same day that person dies (designer, 2026-12-27: the hall must not feel like a memorial).
 - **The notice board** is beside the door, under the eaves. It holds the job postings, the bounties, and the rewards for runaways and deserters.
-- **In the two towns** the hall is larger and has a clerk's counter, where a contractor can register and buy an insignia. Villages have the board and no counter.
-- **What it isn't.** Nobody goes there for company. People meet at a well, a forge or an inn, and go to the Muster Hall when they have to.
+- **Insignias** are bought and ranked up only in the two towns. A village has the board and no counter, and sends people to Black Pike or Brandreth.
+- **Who's there.** A Muster Hall has a Steward, counter staff and guards. An Overseer's Hall has the Overseer, for some of the day.
+- **What it isn't.** Nobody goes there for company. People meet at a well, a forge or an inn, and go to the hall when they have to.
 
 **Where a village differs**
 
@@ -419,7 +420,7 @@ The hub, its shops and its people are drafted in [BLACK_PIKE_PLAN.md](BLACK_PIKE
 - **What happened.** In the summer of 428 the Baron's riders burned it over an unpaid grain tax, with the shared granary and the salting cellars. (In the lorebook.) The crop in the fields went with it.
 - **Why it's still in ruins.** The Baron has forbidden anyone to rebuild it. Three roads meet there, and he wants the other villages to walk past it.
 - **The people.** Some died in the fire. Most of the rest were conscripted for the unpaid tax and split up among the other villages. A few got away south.
-- **Size, condition and surroundings.** About 80 houses, burned down to stone walls and chimneys. The manor has no roof. The Muster Hall stands untouched in the middle of it.
+- **Size, condition and surroundings.** About 80 houses, burned down to stone walls and chimneys. The manor has no roof. The Overseer's Hall stands untouched in the middle of it.
 
 **For the place:** rows of chimneys, black fields, and one whole building with a locked door.
 
@@ -613,7 +614,7 @@ Reviewed on 2026-12-27. 0 is safe, 1 uneasy, 2 rough, 3 dangerous. The number ra
 | Danger | Tiles | Why |
 | --- | --- | --- |
 | **0** | Karr's Keep, the Keep Road | The Baron's own garrison |
-| **1** | Black Pike, Brandreth, Wetherfell, Hawkrigg, Haverdale, Kettleby, Kolgarth, Argill, Stainbeck, the Drovers' Road, the Pike Road, the Harvest Road, the Charcoal Road, Orecart Cross, Silver Fork | Settled country and its roads |
+| **1** | Black Pike, Brandreth, Wetherfell, Hawkrigg, Haverdale, Kettleby, Kolgarth, Argill, Stainbeck, Drovers' Way, the Pike Road, the Harvest Road, the Charcoal Road, Orecart Cross, Silver Fork | Settled country and its roads |
 | **2** | Iron Gap, Drossgate | Karr's riders and Gault's patrols fight here |
 | **2** | Keldrow, the Underspine, the Whin Hills, Coldhearth, Ashbrook | Emptied or empty ground, with nobody to call for help |
 | **2** | The Furnace Road | The road in from Wolfscar |

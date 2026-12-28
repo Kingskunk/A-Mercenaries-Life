@@ -54,6 +54,7 @@
         if (tags[j] === "meal") acts.push("shared a meal");
         else if (tags[j] === "sex") acts.push("spent an intimate hour together");
         else if (tags[j] === "sleep") acts.push("stayed the night");
+        else if (tags[j] === "bath") acts.push("bathed");
       }
       if (!acts.length) continue;
       var diff = Math.max(0, today - d);

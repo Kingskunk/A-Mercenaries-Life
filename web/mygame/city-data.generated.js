@@ -1741,6 +1741,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "wetherfell": {
+  "name": "Wetherfell",
+  "keys": [
+   "wt_menu:wt_oh",
+   "wt_oh_menu:wt_oh_board",
+   "wt_menu:wt_in",
+   "wt_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "wt_hall_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "wt_menu:wt_oh",
+     "wt_oh_menu:wt_oh_board"
+    ],
+    "stepMin": [
+     10,
+     5
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Spare Bed Inn",
+    "seen": "met_sten",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Spare Bed Inn.",
+    "steps": [
+     "wt_menu:wt_in"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Wetherfell",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Wetherfell.",
+    "steps": [
+     "wt_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "harwick": {
   "name": "Harwick",
   "keys": [

@@ -1,0 +1,62 @@
+{
+  "_why": "Lyra evening roleplay where end-of-scene outcomes mark washed (rp_washed true): restores hygiene to Clean, hides the hub bath for tonight, logs 'bath' in le_visit_log, and clears rp_washed cleanly with refresh safety.",
+  "scene": "port_valen/lyra_quests/lyra_evenings",
+  "label": "dev_rp_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "followScenes": false,
+  "refresh": true,
+  "time": "Night",
+  "day": "Tideday",
+  "rand": "high",
+  "stats": {
+    "name": "Corin",
+    "current_district": "dredge_end",
+    "campaign_day": 38,
+    "minutes_since_wash": 2800,
+    "hygiene_stage": "Grimy",
+    "tc_finished": true,
+    "tc_fix_loom": true,
+    "cut_seen_gangways": true,
+    "le_stage": "lovers",
+    "le_nights": 1,
+    "le_eve": 38,
+    "le_mood_eve": 38,
+    "le_talk_eve": 38,
+    "le_supper_menu": 9,
+    "rp_active_scene": "lyra_supper",
+    "rp_ate_meal": false,
+    "rp_slept": false,
+    "rp_washed": true
+  },
+  "steps": [
+    {
+      "absent": [
+        "Heat some water and have a bath"
+      ]
+    },
+    {
+      "pick": "Say goodnight"
+    }
+  ],
+  "watch": [
+    "minutes_since_wash",
+    "hygiene_stage",
+    "rp_washed",
+    "rp_active_scene",
+    "le_visit_log"
+  ],
+  "expect": {
+    "status": "exit",
+    "text": [
+      "Washed: Hygiene Restored to Clean",
+      "The evening has moved on"
+    ],
+    "vars": {
+      "minutes_since_wash": 0,
+      "hygiene_stage": "Clean",
+      "rp_washed": false,
+      "rp_active_scene": "none"
+    }
+  }
+}
