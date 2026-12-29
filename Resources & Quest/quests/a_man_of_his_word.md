@@ -1,6 +1,6 @@
 # A Man of His Word: outline
 
-Step 2 of [quest_design_prompt.md](../prompts/quest_design_prompt.md), built from your pitch in [Random Quest Ideas.md](../Random%20Quest%20Ideas.md#a-man-of-his-word). Nothing here is in the game yet. The story steps are written the way you'd run them at the table. Code names and numbers are in the **Build notes** under each step, so you can skip them on a first read.
+Step 2 of [quest_design_prompt.md](../prompts/quest_design_prompt.md), built from your pitch in [Random Quest Ideas.md](../Random%20Quest%20Ideas.md#a-man-of-his-word). The quest isn't in the game yet. The one engine change it needs is. The story steps are written the way you'd run them at the table. Code names and numbers are in the **Build notes** under each step, so you can skip them on a first read.
 
 ## At a glance
 
@@ -8,13 +8,13 @@ Step 2 of [quest_design_prompt.md](../prompts/quest_design_prompt.md), built fro
 - **When:** one evening, about two and a half hours. It starts when you sit down to supper there, any night after your first visit.
 - **Flow:** contained. Once you say yes you stay with it to the end, because it's one evening in one building.
 - **Level:** 2 and up.
-- **Fight:** one duel, one against one. Nobody can die in it. You can talk your way past it, or refuse it.
+- **Fight:** one duel, one against one, and it's a boss fight. Nobody can die in it. You can talk your way past it, or refuse it.
 - **Endings:** An Apology, or First Blood.
 - **Size:** 14 to 16 pages on one playthrough, about 26 pages written.
 
 ## Changes to your pitch
 
-Everything else in the pitch stands as you wrote it.
+These are the only changes. Everything else in the pitch stands as you wrote it.
 
 | Your pitch | This outline | Why |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Everything else in the pitch stands as you wrote it.
 - *Purpose:* the man you've been hired to fight.
 - *Wants:* the lie taken back. He'd rather have that than a fight.
 - *Voice:* short, flat sentences. He never raises his voice.
-- *What makes him hard:* he answers for his sister without noticing he's doing it. He's also very good with a sword.
+- *What makes him hard:* he answers for his sister without noticing he's doing it. He also fights with a sword and with spells, and he's trained to use them together.
 
 **Juliana Marchmont** (new). Human, twenty-four. The same dark skin and straight brows as her brother, dark brown eyes, and one thick black braid over her shoulder.
 - *Purpose:* she's the one it happened to, and she's the only person who knows what would settle it.
@@ -68,6 +68,10 @@ None of it was true. Everard asked him to take it back. Lionel challenged him to
 *The Plum & Boar, evening. You've come in for supper.*
 
 The room's full tonight. Linnea looks over at the corner behind the folding screen, sees that it's taken, and gives you the table right beside it.
+
+> "You've given me the best table," you tell her. "I knew you liked me."
+>
+> "It's the only one left," Linnea says. She nearly smiles. Then she looks up at the ceiling, and it's gone.
 
 Your food comes, and it's as good as it always looks on other people's plates. It takes you a few mouthfuls to work out what's wrong with the room. Nobody's talking. Ten people at four tables, and they're all being very careful with their forks. Every so often one of them looks at the folding screen. Then they look up at the ceiling.
 
@@ -130,7 +134,7 @@ Nobody agrees to ten that quickly unless there's something he hasn't told you.
 - **Watch the friend's face.** [Insight DC 11]
   - *You catch it.* "His family," you say to the friend. "Anybody in particular?" His neck goes red. "His sister," he says, and Lionel shuts his eyes. You'll walk in knowing whose story this is.
   - *You don't.* "Are you interested or not?" Lionel says. That's the end of the questions.
-- **"How good is he?"** The friend answers that one. "Six years on the wall at Carrowmark. I've watched him practice up in the castle yard. He's got a ward, too. I saw a man's sword stop dead in the air in front of him."
+- **"How good is he?"** The friend answers that one. "Six years on the wall at Carrowmark," he says. "I've watched him practice up in the castle yard. If you stay back, he throws frost at you. If you go in close, there's the sword, and it's got thunder on it. And he's got a ward. I saw a man's blade stop dead in the air in front of him."
 - **"I'll stand in for you."** You're in, for the evening.
 - **"Find somebody else."** Lionel nods as if he'd expected it. *This closes the quest.*
 
@@ -231,7 +235,7 @@ Either way, Everard gives you a quarter of an hour. Then it's the yard.
 > - Success sets `dm_mw_terms` (worth 2 off the roll in Step 5). Failure costs you that for good. There's no second try.
 > - The Stealth route needs its own two lines on the way back into the room, since you left it.
 > - *Message* goes through `dungeon dg_spell_source "message"`, as in Room Four's Baggage. No roll. It does something no skill here does.
-> - No flirting with Juliana, on any route. See decision 7.
+> - No flirting with Juliana, on any route. He has tact, and tonight isn't the night.
 > - Time: 15 minutes.
 
 ## Step 5. A quarter of an hour
@@ -250,7 +254,7 @@ You've got time for one thing before you talk to Lionel.
   >
   > He thinks about it for so long that you've nearly got up again. "All right," he says.
 
-- **Watch Everard get ready.** [Perception DC 12] He's out by the horse trough, running through the same four cuts. Look long enough and you'll see where he leaves himself open. If you miss it, all you've learned is that he's fast.
+- **Watch Everard get ready.** [Perception DC 12] He's out by the horse trough, running through the same four cuts, and after the last one he flicks his free hand at the hitching post. There's frost all down one side of it. Look long enough and you'll see that he drops his guard every time he casts. If you miss it, all you've learned is that he's fast.
 - **Ask Linnea what she heard that night.**
 
   > "They're telling me he said nobody would have her," you say.
@@ -290,7 +294,7 @@ You've had your one try at him. You can fight for him, or you can walk away.
 > **Build notes**
 > - The DC is 15. Knowing her terms (`dm_mw_terms`) takes 2 off, and so does Fabian standing up too (`dm_mw_fabian`). At best it's 11.
 > - With `dm_mw_terms`, "It's two sentences" replaces the first half of the Persuasion line.
-> - Watching Everard: success sets `dm_mw_read` and lowers his AC by 1 in the duel. Failure costs only the time. Nothing gets worse for skipping any of this.
+> - Watching Everard: success sets `dm_mw_read` and takes 1 off his AC in the duel, whatever the Spell Knight's AC turns out to be. Failure costs only the time. Nothing gets worse for skipping any of this.
 > - Linnea gives no bonus. She's there for players who don't trust the Marchmonts yet, and she's the witness who isn't on anybody's side.
 > - This roll is outside a fight, so Heroic Inspiration, Guidance and Thaumaturgy all work on it.
 > - No charm or suggestion option. An apology made under a spell isn't one, and two noble families would know a spell when they saw it.
@@ -346,7 +350,7 @@ When you look back, Juliana has sat down at your table, in the middle of all of 
 
 *The yard behind the Plum & Boar. Three ways in: Lionel turned you down and you'll fight for him anyway, you never tried to change his mind, or you've walked away and he has to go out there himself.*
 
-The guests file out through the kitchen and stand along the wall with their cloaks pulled round them. There's a lantern on the hitching rail and another by the horse trough. It smells of straw and roasting meat. Somebody's brought his wine.
+The guests file out through the kitchen and stand along the wall with their cloaks pulled round them. There's a lantern on the hitching rail and another by the horse trough. (If it's raining or snowing, everybody's under the long stable roof, and so is the duel.) It smells of straw and roasting meat. Somebody's brought his wine.
 
 Juliana comes out last. Everard looks at her. "It's about me," she tells him. "I'm going to watch it."
 
@@ -362,9 +366,11 @@ Everard's already standing where he wants to stand. He gives you a small, seriou
 >
 > "So can you."
 
-He draws. So this is what six years on the wall looks like.
+He draws with his right hand and leaves the left one empty. Frost creeps along the blade from the hilt. So this is what six years on the wall looks like.
 
-**The duel.** You use what you came with. It lasts until one of you takes that one bad wound, and it usually takes two to six rounds. Everard doesn't rush, he doesn't get angry, and the first time you're sure you've got him, there may be a flash in the air and it stops short. You can't run, and neither of you can die.
+**The duel.** You use what you came with. Everard makes you choose. Stand off from him, and his left hand comes up and the cold hits you from across the yard. Go in after him, and you're inside the reach of a very good sword, and when it lands it cracks like thunder. Step away from that too fast and the thunder goes off a second time. He doesn't rush and he doesn't get angry. The first time you're sure you've got him, there may be a flash in the air, and your blow stops short.
+
+It lasts until one of you takes that one bad wound. You can't run, and neither of you can die.
 
 **If you win:** "Stop," Linnea says, and you both do. A minute later Everard's sitting on the edge of the trough with a cloth pressed to the wound, and it's going red.
 
@@ -426,6 +432,7 @@ She goes out by the alley gate, on her own. Everard goes after her. She doesn't 
 > - `dm_mw_ending "first_blood"`, with `dm_mw_duel` as `won`, `lost` or `walked`.
 > - *Won:* 10 silver, counts toward leveling up. *Lost* or *walked:* no pay, doesn't count.
 > - The game's finishing lines sometimes knock a man out cold, so the page after the win only ever shows him sitting up with a cloth. That's true after all of them.
+> - It's a boss fight: `combat_boss_slot 1`. See "How the duel works in the game".
 > - The three ways in need their own first line: turned down ("You did try"), never tried, or walked.
 > - Time: 30 minutes.
 
@@ -440,42 +447,42 @@ One line each, the next time you're in the Plum & Boar at least three days later
 
 # How the duel works in the game
 
-I read the fight code to check this. **The duel can be built today with nothing new, but a loss would hurt too much. One small addition fixes that.**
+**Nobody dies, and a loss leaves you at half.** The settings are the ones Harwick's arena uses: Everard yields instead of dying (`combat_is_nonlethal true`), you can't die (`combat_player_can_die false`), and nobody can run (`combat_no_flee true`). The fight comes back as `victory` or `rescued`, and never as a death or an escape.
 
-**What already works.** Harwick's arena runs the same kind of bout. Settings there already give you a fight where the other man yields instead of dying (`combat_is_nonlethal true`), you can't die (`combat_player_can_die false`) and nobody can run (`combat_no_flee true`). It comes back as `victory` or `rescued`, and never as a death or an escape.
+Until now, a fight like that only ended for the player at 1 hit point. That's too much for a duel to first blood, because a night's sleep gives back 1 to 3. So there's a new setting, `combat_player_floor`: the hit points at which you've lost. It's built. It's 1 unless a fight changes it, so every other fight still ends where it did, and `fight_cleanup` puts it back to 1. The duel sets it to half of what you walked in with, rounded down.
 
-**The problem.** A non-lethal fight only ends for the player at 1 hit point. For a duel to first blood that's far too much, because a night's sleep only gives back 1 to 3. Without a healer or a potion, you'd need a week or more to sleep off a polite duel.
+**Yes, it's a boss fight.** It sets `combat_boss_slot 1`. That flag does one thing today: when you use a Heroic Surge and cast a spell that takes control of an enemy (*Hold Person*, for example), an ordinary enemy fails the save automatically, and a boss still gets to roll, with disadvantage. It doesn't change his hit points, his damage or his pay. It works the same in a fight nobody dies in, and there's a play script that proves it. Without the flag, one Heroic Inspiration point and one *Hold Person* could decide the duel.
 
-**What I recommend.** One new number, `combat_player_floor`: the hit points at which you've lost. It's 1 unless a fight changes it, so every fight in the game today stays exactly as it is. The duel sets it to half of what you walked in with. It means changing about 28 lines in `combat.txt`, `combat_dice.txt` and `combat_spells.txt` that now say "1", creating the variable, and putting it back to 1 in `fight_cleanup`. The arena could use it too, if you like it.
+`combat_leader_slot` is the other boss flag. It's for a boss whose fall ends the fight while his men are still standing, so it isn't needed here.
 
-**If you'd rather not touch the engine,** build it exactly like the arena and accept that a loss leaves you on 1 hit point.
-
-**Everard's numbers**
+**Everard is a Spell Knight.** He's the first use of the new `spell_knight` enemy type, which blends cantrips and sword work. The type is being built on its own, and its balance run sets the numbers. Nothing in this table is a guess at them.
 
 | | |
 | --- | --- |
-| Type | `swordsman`, slot 1, name "Everard Marchmont", epithet "Everard" |
-| Hit points | 8 + 3 for each of your levels (14 at level 2). It stands for how much he can take before Linnea calls it |
-| AC | 14, or 13 if you watched him practice |
-| Attack | The arena's "hard" formula: +4 at level 2, +5 at levels 3 and 4 |
-| Moves | The swordsman's own Feint |
-| Spell | Shield, once a fight. It's his noble blood, and Fabian warns you about it |
+| Type | `spell_knight`, slot 1, name "Everard Marchmont", epithet "Everard" |
+| Hit points | Fixed, suited to levels 2 to 4. *From the Spell Knight's balance run.* It stands for how much he can take before Linnea calls it |
+| AC | *From the balance run.* 1 lower if you watched him practice |
+| Attack and damage | *From the balance run* |
+| Spells and moves | The type's own. The story text assumes a frost cantrip at range, thunder on the blade up close, and one Shield. If the finished type differs, Fabian's warning, the practice in Step 5 and the opening of the duel change to match |
+| Boss | `combat_boss_slot 1` |
+| Where you lose | `combat_player_floor`, half of `hp_current` rounded down |
 | Start | You at 3, him at 4 (`combat_enemy_range 1`) |
 | Terrain | `combat_terrain_layout "fixed"`, no terrain in any slot |
-| Other settings | `combat_no_morale true`, `combat_open_sky true`, no allies |
+| Other settings | `combat_no_morale true`, `combat_open_sky false`, no allies |
 
-It scales with your level, so there's nothing to come back and update.
+**Why the sky is off.** Rain makes everybody Wet, and Wet doubles cold and lightning damage. Everard throws frost, so rain would make him far more dangerous than his numbers say. In bad weather Linnea moves the duel under the stable roof, and it's the same fight every time.
 
-**Rough odds.** I ran a simple simulation with no class features, spells or potions. A plain fighter at level 2 wins about 6 times in 10, a rogue between 4 and 5, and a caster using a cantrip about 3. The fight lasts two to six rounds. This needs a proper balance pass when it's built.
-
-**Two things to watch.** Magic Missile never misses and his Shield doesn't stop it in our engine, so a caster can shorten this fight a lot. And any of Linnea's three plates gives temporary hit points, which is a nice reward for eating first.
+**Three things to watch.**
+- His hit points are fixed, so he gets easier after level 4. That's what you asked for, and he's still worth ten silver.
+- Magic Missile never misses, and an enemy's Shield doesn't stop it in our engine, so a caster can shorten this fight a lot.
+- Any of Linnea's three plates gives temporary hit points, which is a nice reward for eating first.
 
 # What it touches
 
 - **Dice:** Insight, Persuasion, Deception, Stealth, Intimidation and Perception. Most evenings take two to four rolls.
 - **Spells:** *Message*. Guidance, Thaumaturgy and Heroic Inspiration work on the rolls as usual.
-- **Combat:** one non-lethal duel with no allies.
-- **Weather:** the yard is outdoors, so rain soaks both fighters, as in any open-sky fight. Everything else is inside.
+- **Combat:** one non-lethal boss duel with no allies.
+- **Weather:** the yard is outdoors, and in rain or snow everybody moves under the stable roof. Everything else is inside.
 - **Clock:** starts between 6 and 10 in the evening, ends about two and a half hours later. The Plum & Boar is open until 4 in the morning, so it never shuts on you.
 - **Food:** you've already eaten. It uses the meal you bought.
 - **Reused places and people:** the Plum & Boar, its yard and alley gate (both already mentioned in the live scene), Linnea Arden.
@@ -488,7 +495,8 @@ It scales with your level, so there's nothing to come back and update.
 - **Rooms:** an upstairs room at the Plum & Boar, only ever seen in this quest.
 - **Items:** none.
 - **Pictures:** none to make. `generic_supper_house` for the dining room, `generic_parlour` upstairs, `generic_town_stable` for the yard. All three have day and night versions.
-- **Engine:** `combat_player_floor`, if you say yes to it.
+- **Engine:** `combat_player_floor`, already built.
+- **Enemy type:** `spell_knight`, being built separately. The quest can't be built until it's in.
 
 # Reward
 
@@ -512,7 +520,7 @@ These are your numbers. A soldier earns about 6 silver a month, so ten for one f
 | Fabian | "You told half the room you'd run him through" | He was there |
 | Fabian | Everard's been upstairs an hour | He and Lionel have been sitting under him the whole time |
 | Lionel | You can send somebody in your place | His grandfather's brother did it |
-| Fabian | Six years at Carrowmark, and the ward | He's watched Everard practice in the castle yard |
+| Fabian | Six years at Carrowmark, the frost, the thunder and the ward | He's watched Everard practice in the castle yard |
 | Lionel | Everard asked the same people back | Everard's message told him, and he can see them |
 | Everard | What was said, that she'd refused before, that they laughed | He was at the table, and she's his sister |
 | Juliana | It wasn't true, and what would settle it | It's her life |
@@ -530,8 +538,8 @@ These are your numbers. A soldier earns about 6 silver a month, so ten for one f
 ## Weather
 
 - Hook, upstairs and apology are indoors: one muffled line of rain or wind at most.
-- The yard needs lines for dry, rain, snow, fog and storm. In bad weather the guests stand under the stable roof, and Linnea asks both men if they're sure. Weather never blocks the duel.
-- In rain, both fighters are Wet, so cold and lightning do double. The engine does this by itself.
+- The yard needs lines for dry, rain, snow, fog and storm. In rain or snow the guests and the duel are under the stable roof, and Linnea asks both men if they're sure. Weather never blocks the duel.
+- Nobody gets Wet, because the duel sets `combat_open_sky false`.
 
 ## Continuity
 
@@ -539,7 +547,7 @@ These are your numbers. A soldier earns about 6 silver a month, so ten for one f
 - **"Two sentences"** is only said back to Lionel if you got Juliana to say it.
 - **Fabian standing up** in Ending A only happens if you talked to him.
 - **Linnea's "every word"** is optional, and nothing later depends on it.
-- **Everard's ward:** if you never asked how good he is, the first flash in the air is a surprise. The fight's own lines cover it.
+- **Everard's magic:** if you never asked how good he is, the frost on his sword is your first warning, just before the fight starts. Every route sees that.
 
 ## Who knows what
 
@@ -555,6 +563,7 @@ These are your numbers. A soldier earns about 6 silver a month, so ten for one f
 | She'd settle for two sentences | Step 4, if it works | No (`dm_mw_terms`) |
 | Fabian laughed | Step 5 | No (`dm_mw_fabian`). Ending A has him say it himself |
 | What each side gives up by losing | Everard, Step 3 | Yes |
+| Everard fights with spells as well | Fabian in Step 2, the practice in Step 5, or the frost on his blade | Yes, by the time you fight him |
 
 ## Shared pages
 
@@ -584,22 +593,24 @@ None. It reads no flag from another quest, and it doesn't set one up.
 
 ---
 
-# Decisions you may want to change
+# Settled on 29 December 2026
 
-1. **It all happens at the Plum & Boar.** If you want the separate house from the pitch, only Step 3 moves. The apology should still happen in the dining room, because that's where the lie was told.
-2. **Walking away isn't a third ending.** Lionel has to go out there himself, he gets cut once, and it's First Blood without you. It closes the conflict, and nobody's left waiting on you. It pays nothing and doesn't count toward leveling up.
-3. **Linnea is the judge.** She's seen it from the start, it's her property, and everyone does what she says. She'd rather have them in her yard than on the lake steps.
-4. **You only get one try at Lionel,** and it's a hard roll if you did nothing first. A failed roll sends you to the duel, which is the point of having one.
-5. **Losing pays nothing,** as you wrote it. Lionel leaves without telling you himself.
-6. **Juliana clears her own name in First Blood.** You asked for her opinion to be abundantly clear. This way the lie still gets answered, even when nobody apologizes.
-7. **You can't flirt with Juliana.** Section 4 lets the player flirt with attractive young women. I left it out here, because the whole quest is about a man who wouldn't take no for an answer.
-8. **The hook only plays once.** If you leave them to it, it's gone, as with The Empty Chair.
+- **Sending a stand-in to a duel** is a custom on Larkridge, and both sides stand by the result. Nobody in the quest claims it's the law.
+- **It all happens at the Plum & Boar.** No separate house.
+- **Walking away isn't a third ending.** Lionel has to go out there himself, he gets cut once, and it's First Blood without you. It pays nothing and doesn't count toward leveling up.
+- **Lionel's hook line** is "I was hoping somebody would stop me." The guidelines now leave room for a funny line from somebody other than the player, so it doesn't bend a rule anymore.
+- **The middle has no Strength option.** The duel is where a fighter gets to shine.
+- **A lost duel ends at half your hit points.** Built, as `combat_player_floor`.
+- **Everard is a Spell Knight** with a fixed number of hit points for levels 2 to 4, and the duel is a boss fight.
+- **You can't flirt with Juliana.** The new Flirting line says he has tact and knows when it's okay. The whole quest is about a man who wouldn't take no for an answer, so he leaves her alone. He gets one line with Linnea in Step 1 instead.
 
-# Where it bends one of your rules
+# Smaller choices of mine
 
-- **"Only the Player Is the Wit"** (Narrative Guidelines, section 4). Lionel's "I was hoping somebody would stop me" is funny. I've kept it because it's yours and he means it. The rest of the dry lines are the player's.
-- **Balanced approaches** (Quest Design, section 2). This is a social quest, so there's no Strength option before the yard. Step 4 has Stealth and a spell, and Step 5 has Perception, but the middle leans on talking. The duel is where a fighter gets to shine.
-- **It invents a custom:** on Larkridge, a man can send somebody to fight a duel in his place, and both sides stand by the result. I found nothing about dueling in the lorebooks or the Dunmow plan, so this needs your yes. No one in the quest claims it's the law.
-- **It needs one engine change** to end a loss at a sensible number of hit points, as above.
+You haven't said anything about these, and they stand unless you do.
 
-I found nothing else that breaks a rule. Stopping here for your review.
+1. **Linnea is the judge.** It's her property, she's seen it from the start, and everyone does what she says.
+2. **You only get one try at Lionel,** and it's a hard roll if you did nothing first. A failed roll sends you to the duel.
+3. **Juliana clears her own name in First Blood.** You asked for her opinion to be abundantly clear. This way the lie still gets answered, even when nobody apologizes.
+4. **The hook only plays once.** If you leave them to it, it's gone, as with The Empty Chair.
+
+I found nothing left that breaks one of your rules.

@@ -1,0 +1,50 @@
+{
+  "_why": "combat_player_floor: a blow that leaves the player above the floor takes its full damage and the fight goes on.",
+  "scene": "simfight",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "stats": {
+    "hp_current": 30,
+    "hp_max": 40,
+    "armor_class": 13,
+    "combat_opens_engaged": true,
+    "combat_lib_1": "",
+    "combat_enemy_name": "Wild Boar",
+    "combat_enemy_epithet": "the wild boar",
+    "combat_enemy_hp": 30,
+    "combat_enemy_max_hp": 30,
+    "combat_enemy_ac": 11,
+    "combat_enemy_atk_bonus": 3,
+    "combat_enemy_dmg_dice_sides": 6,
+    "combat_enemy_dmg_bonus": 2,
+    "combat_enemy_dmg_type": "piercing",
+    "combat_enemy_dexterity": 0,
+    "combat_player_can_die": false,
+    "combat_no_flee": true,
+    "combat_player_floor": 7
+  },
+  "steps": [
+    {
+      "pick": "Fall back",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_player_floor",
+    "combat_outcome",
+    "combat_engaged"
+  ],
+  "refreshText": true,
+  "expect": {
+    "vars": {
+      "hp_current": 16,
+      "combat_player_floor": 7,
+      "combat_engaged": true
+    }
+  }
+}

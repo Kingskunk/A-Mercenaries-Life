@@ -565,8 +565,8 @@ ${combat_player_dmg_roll_banner}
 *set hp_current - eab_dmg
 *if (hp_current < 0)
   *set hp_current 0
-*if ((not(combat_player_can_die)) and (hp_current < 1))
-  *set hp_current 1
+*if ((not(combat_player_can_die)) and (hp_current < combat_player_floor))
+  *set hp_current combat_player_floor
 *gosub_scene combat player_fortitude_check eab_dmg "cold" false
 *if (not(combat_enemy_agathys_page = page_id))
   *set combat_enemy_agathys_banner ""
@@ -1640,8 +1640,8 @@ ${combat_player_dmg_roll_banner}
       *if (hp_current < 0)
         *set hp_current 0
     *else
-      *if (hp_current < 1)
-        *set hp_current 1
+      *if (hp_current < combat_player_floor)
+        *set hp_current combat_player_floor
     *comment The Draugr's Grave-Mantle (combat.txt player_fortitude_check): its line goes after this hit's damage banner.
     *gosub_scene combat player_fortitude_check cea_post_ward combat_enemy_dmg_type combat_enemy_crit
     *if (not(player_fort_tail = ""))
@@ -1649,7 +1649,7 @@ ${combat_player_dmg_roll_banner}
       *set {(cea_bannername)} (cea_fort_b & player_fort_tail)
     *comment A hit that stuns (2026-11-15, the user, 2024 rules): Stunned includes Incapacitated, which ends concentration outright, so no save is rolled. A blow that also ends the fight
     *comment (0 HP, or 1 HP in a non-lethal fight) falls through to the damage check, which skips itself.
-    *temp cea_conc_down ((hp_current <= 0) or ((not(combat_player_can_die)) and (hp_current <= 1)))
+    *temp cea_conc_down ((hp_current <= 0) or ((not(combat_player_can_die)) and (hp_current <= combat_player_floor)))
     *if ((combat_stun_inflicted) and (not(cea_conc_down)))
       *gosub concentration_end_incapacitated "combat_player_"
     *else
@@ -4661,7 +4661,7 @@ ${combat_player_dmg_roll_banner}
 *if ((cdc_prefix = "combat_player_") and (hp_current <= 0))
   *return
 *comment A non-lethal fight stops the player at 1 HP and ends there as a rescue (combat_next_turn), so that blow is the same as dropping to 0: no save.
-*if (((cdc_prefix = "combat_player_") and (not(combat_player_can_die))) and (hp_current <= 1))
+*if (((cdc_prefix = "combat_player_") and (not(combat_player_can_die))) and (hp_current <= combat_player_floor))
   *return
 *temp cdc_half ((cdc_dmg - (cdc_dmg modulo 2)) / 2)
 *temp cdc_dc 10

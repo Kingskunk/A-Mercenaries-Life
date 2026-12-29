@@ -1,0 +1,40 @@
+{
+  "_why": "combat_player_floor: a bleed tick (combat.txt combat_player_bleed_tick) stops at the floor and loses the fight there.",
+  "scene": "simfight",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "low",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 61,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "axeman",
+    "combat_enemy_range": 0,
+    "combat_player_floor": 60,
+    "combat_player_bleeding": 3,
+    "combat_is_nonlethal": true
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_outcome",
+    "combat_player_floor",
+    "combat_player_bleeding"
+  ],
+  "expect": {
+    "vars": {
+      "hp_current": 60,
+      "combat_outcome": "rescued",
+      "combat_player_floor": 1
+    }
+  }
+}
