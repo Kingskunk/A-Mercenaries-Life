@@ -1,0 +1,69 @@
+{
+  "_why": "Verify Dev Cheats: God Mode freezes hunger/sleep/hygiene across calendar advance_time, and Always Pass forces Stealth DC 12 to succeed even with rand=low.",
+  "scene": "port_valen/stolen_raven",
+  "label": "sr_ram",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "rand": "low",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Rowan",
+    "vane_independent_operative": true,
+    "dev_mode_unlocked": true,
+    "dev_cheat_godmode": true,
+    "dev_cheat_roll": "succeed",
+    "current_district": "whitefold",
+    "wx_zone": "reach",
+    "wx_profile": "open_country",
+    "wf_ram_seen": true,
+    "met_ros_hay": true,
+    "sr_stage": 1,
+    "has_lamp_oil": true,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "time_period": "Midday",
+    "minutes_since_meal": 900,
+    "minutes_since_rest": 900,
+    "minutes_since_wash": 2000
+  },
+  "steps": [
+    {
+      "pick": "Stay down in the grass and take them by surprise",
+      "rand": "low"
+    },
+    {
+      "pick": "End your turn",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "hp_max",
+    "minutes_since_meal",
+    "minutes_since_rest",
+    "minutes_since_wash",
+    "hunger_stage",
+    "fatigue_stage",
+    "hygiene_stage",
+    "sr_p_edge"
+  ],
+  "expect": {
+    "vars": {
+      "hp_current": 13,
+      "minutes_since_meal": 0,
+      "minutes_since_rest": 0,
+      "minutes_since_wash": 0,
+      "hunger_stage": "Fed",
+      "fatigue_stage": "Rested",
+      "hygiene_stage": "Clean",
+      "sr_p_edge": true
+    },
+    "text": [
+      "[DEV: PASS]",
+      "CRITICAL SUCCESS",
+      "You act first, and they're off guard"
+    ]
+  }
+}

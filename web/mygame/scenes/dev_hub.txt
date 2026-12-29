@@ -23,6 +23,7 @@
   # [Begin Campaign from Prologue]
     *goto_scene prologue/company_intake
   # 🛠️ [Developer: Quick Scene Jump & Character Presets]
+    *set dev_mode_unlocked true
     *goto dev_jump_menu
 
 *label dev_jump_menu
@@ -2797,7 +2798,7 @@ Early story encounters archived here for retesting.
 *comment leave the first one's armor, weapon, base scores, skills, spells and feat on it. Every variable the game creates now goes back to its *create value, so nothing has to be listed here
 *comment when a variable is added. Kept: the engine's own page and save fields, and the player's settings (the dossier's Settings choices). Runs only once a preset has been chosen.
 *if (class_assigned)
-  *script (function (s, from) { var keep = /^(page_|choice_|save_|implicit_|mature_content$|show_stat_hints$|rp_direct_bed$)/; Object.keys(from).forEach(function (k) { if (keep.test(k)) return; var v = from[k]; s[k] = v === "true" ? true : (v === "false" ? false : v); }); })(stats, this.nav.startingStats);
+  *script (function (s, from) { var keep = /^(page_|choice_|save_|implicit_|mature_content$|show_stat_hints$|rp_direct_bed$|dev_mode_unlocked$|dev_cheat_godmode$|dev_cheat_roll$)/; Object.keys(from).forEach(function (k) { if (keep.test(k)) return; var v = from[k]; s[k] = v === "true" ? true : (v === "false" ? false : v); }); })(stats, this.nav.startingStats);
 *return
 
 *label dev_combat_test_run

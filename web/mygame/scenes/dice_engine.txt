@@ -165,6 +165,13 @@
     *comment Halfling Lucky: reroll natural 1
     *rand d20_roll 1 20
 
+  *if (dev_cheat_roll = "succeed")
+    *set d20_roll 20
+    *set adv_label "${adv_label} [DEV: PASS]"
+  *elseif (dev_cheat_roll = "fail")
+    *set d20_roll 1
+    *set adv_label "${adv_label} [DEV: FAIL]"
+
   *comment check_mod is a persistent global (startup.txt), only ever reassigned by the six branches below --
   *comment a check_stat of "none" (a true straight roll: resolve_wager's tavern dice, the Black Lantern's honest
   *comment tables) matched none of them and silently inherited whatever ability modifier the last REAL check left
@@ -286,6 +293,10 @@
   *set check_total ((d20_roll + check_mod) - bane_die)
   *if ((guidance_active) and ((not(combat_engaged)) and (not(check_no_guidance))))
     *set check_total + guidance_roll
+  *if ((dev_cheat_roll = "succeed") and (check_total < check_dc))
+    *set check_total check_dc
+  *elseif ((dev_cheat_roll = "fail") and (check_total >= check_dc))
+    *set check_total (check_dc - 1)
 
   *comment Bardic Inspiration (the Bard's own die, see startup.txt): added to ANY roll through here (attack roll, ability check or saving throw) that would
   *comment otherwise fail, deciding after the d20 like 5e. Never on a natural 1 (an automatic failure) or a natural 20 (already a success). It is rolled and

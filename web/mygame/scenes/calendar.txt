@@ -308,7 +308,7 @@
     *if (sb_days < 1)
       *set sb_days 1
     *set meal_mins round((meal_mins * 2160) / (2160 + (1440 * sb_days)))
-  *if ((vane_independent_operative) and ((ow_on) or (dg_in_run)))
+  *if (((vane_independent_operative) and (not(dev_cheat_godmode))) and ((ow_on) or (dg_in_run)))
     *temp fe_left meal_mins
     *temp fe_clock minutes_since_meal
     *temp fe_ate 0
@@ -340,7 +340,16 @@
       *set meal_mins fe_left
       *if (fe_clock <= 2160)
         *set neglect_damage_hunger 0
-  *if (vane_independent_operative)
+  *if ((vane_independent_operative) and (dev_cheat_godmode))
+    *set minutes_since_meal 0
+    *set minutes_since_rest 0
+    *set minutes_since_wash 0
+    *set neglect_damage_hunger 0
+    *set neglect_damage_fatigue 0
+    *set hunger_stage "Fed"
+    *set fatigue_stage "Rested"
+    *set hygiene_stage "Clean"
+  *elseif (vane_independent_operative)
     *set minutes_since_meal + meal_mins
     *set minutes_since_rest + rest_mins
     *comment Weather wear burns food and rest, but it does not make you dirtier, so the wash clock takes the real minutes only.

@@ -196,7 +196,7 @@ He reaches under the counter and sets a stoppered clay flask on the wood. "Three
     *set death_cause "exhaustion"
     *goto_scene death death_screen
 *gosub_scene calendar ensure_navigable_weather
-*set scenery_subplace "whitefold"
+*set scenery_subplace "whitefold_outer_pasture"
 [b]◈ THE OUTER PASTURE[/b]
 *line_break
 The outer pasture sits at the top of the village, a stretch of rough grass cut up by dry-stone sheep pens. Forty or so ewes are packed into the near enclosure. Above it a wooden latch opens onto the goat path, which climbs away between split limestone toward the shadows of the ravines.
@@ -294,7 +294,9 @@ They climb over the upper ridge above the latch: four of them, in Carrion colors
 *set combat_terrain2_type "cover"
 *set combat_terrain2_position 5
 *set combat_terrain2_capacity 1
+*set scenery_combat_place "whitefold_outer_pasture"
 *gosub_scene combat fight_library
+*set scenery_combat_place ""
 *set hours_to_pass 0
 *set minutes_to_pass 30
 *set time_advance_call_id "sr_fight1_time"
@@ -322,7 +324,7 @@ Ros sends him down to the White Ram, then kneels beside you with a bandage roll 
 *goto sr_ned
 
 *label sr_ned
-*set scenery_subplace "whitefold"
+*set scenery_subplace "whitefold_outer_pasture"
 *set met_ned_tarrant true
 *set sr_knows_split true
 *set sr_knows_track true
@@ -556,7 +558,9 @@ Three figures in raven colors hold the rim fifteen feet above: a bowman drawing 
   *set combat_terrain3_type "high_ground"
   *set combat_terrain3_position 6
   *set combat_terrain3_capacity 2
+*set scenery_combat_place "the_splitjaw_ravines"
 *gosub_scene combat fight_library
+*set scenery_combat_place ""
 *set hours_to_pass 0
 *set minutes_to_pass 30
 *set time_advance_call_id "sr_fight2_time"
@@ -947,7 +951,9 @@ Defenders stumble out through the smoke one or two at a time, coughing, some of 
   *set combat_terrain2_type "fire"
   *set combat_terrain2_position 6
   *set combat_terrain2_capacity 1
+*set scenery_combat_place "splitjaw_deserters_palisade"
 *gosub_scene combat fight_library
+*set scenery_combat_place ""
 *if (not(combat_outcome = "victory"))
   *set death_cause "combat"
   *goto_scene death death_screen
@@ -1054,7 +1060,9 @@ A big man drops a leather bridle beside the box and steps forward with four othe
 *set combat_terrain3_type "fire"
 *set combat_terrain3_position 6
 *set combat_terrain3_capacity 1
+*set scenery_combat_place "splitjaw_deserters_palisade"
 *gosub_scene combat fight_library
+*set scenery_combat_place ""
 *if (not(combat_outcome = "victory"))
   *set death_cause "combat"
   *goto_scene death death_screen
