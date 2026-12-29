@@ -34,13 +34,14 @@
 *label pc_hours
 *set pc_ok_market false
 *set pc_market_closed_reason "cleared and sheeted for the night"
+*comment First, before the *return below: the hall keeps its own weather reason.
+*gosub pc_hall_hours
 *if (street_life = "empty")
   *set pc_market_closed_reason "empty in the weather"
   *return
 *if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
   *set pc_ok_market true
   *set pc_market_closed_reason ""
-*gosub pc_hall_hours
 *return
 
 *comment Gathering Hall hours: Morning through Afternoon, shut at dusk, at night, on the rest day and while dangerous weather has emptied the lane.

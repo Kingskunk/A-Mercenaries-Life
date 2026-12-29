@@ -44,6 +44,8 @@
   Cask sellers grumble that Langston inns still haggle hard over anything with a Barolo mark since the forged Durnell barrels.
 *gosub ba_market_open_panel
 
+*comment The market's choices, under the description.
+*label ba_market_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
 *set fresh_water_page page_id
@@ -66,6 +68,17 @@
     *set shop_open ""
     *goto_scene Langston/barolo/barolo ba_return
   *comment GEN:END place_steps home:barolo
+
+*comment Back from a short scene in the market itself (false_mark.txt): the market's choices on the same page, with no second title.
+*label ba_market_back
+*gosub_scene Langston/barolo/barolo ba_hours
+*if (not(ba_ok_market))
+  *set shop_open ""
+  *goto ba_mk_closed
+*set scenery_subplace "barolo_market"
+
+*gosub ba_market_open_panel
+*goto ba_market_menu
 
 *comment The trade panel's home: one open market for the whole ground, every commodity bought and the shelf sold from what it holds. Settling takes the panel's agreed totals (equipment.txt shop_check).
 *label ba_market_open_panel

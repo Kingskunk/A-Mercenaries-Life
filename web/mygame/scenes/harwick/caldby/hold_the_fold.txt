@@ -118,7 +118,15 @@ Nolan shoulders his ash spear in tight silence and heads for the door, Lyle hurr
 Nolan and Lyle have already started up toward the West Slope Fold. You have a few minutes to ask around the village before following them up the track, or you can head straight up now.
 *if (not(cb_ok_hall))
   Across the crossroads, the heavy plank doors of The Gathering Hall stand ${cb_hall_closed_reason}.
+*goto cb_hf_prep_menu
 
+*comment Back from Colm or Dagna, on the same page as the talk (the talk's own picture stays).
+*label cb_hf_prep_back
+*gosub_scene harwick/caldby/caldby cb_hall_hours
+You go back out onto the square.
+*goto cb_hf_prep_menu
+
+*label cb_hf_prep_menu
 *choice
   *if ((cb_ok_hall) and (not(cb_hf_prep_colm)))
     # Speak with @{(met_cb_head) Colm Wetherby|the village head} at The Gathering Hall. [~10 min]
@@ -164,8 +172,8 @@ He taps a folded slip of paper tucked under a stone on his table. "And here's wh
 "Anything up on that slope I can put to use?" you ask.
 
 "Charcoal burners stacked dry pine brush just inside the trees west of the fold," Colm says. "Good resin in it. Burns hot and smokes thick."
-*page_break Walk back out onto Caldby's square…
-*goto cb_hf_caldby_prep_hub
+
+*goto cb_hf_prep_back
 
 *label cb_hf_lead_dagna
 *set scenery_subplace "generic_village_inn"
@@ -192,8 +200,8 @@ He taps a folded slip of paper tucked under a stone on his table. "And here's wh
 Dagna glances once toward Ewan's hunched back and lowers her voice. "No sheep of mine up there, ${name}, so take it for plain tavern talk. Ordinary hill wolves hate two things: stinging pine smoke in their noses and loud iron clatter echoing off stone. You don't always have to bleed them to break their nerve, long as they don't smell fresh carrion waiting for them."
 
 She sets a mug down with a flat clink. "And watch young Lyle. The lad can knock a crow off a post with that sling when his feet are behind a stone wall. Out in open grass, he forgets to shoot and runs right after his brother."
-*page_break Step back out onto Caldby's square…
-*goto cb_hf_caldby_prep_hub
+
+*goto cb_hf_prep_back
 
 *comment ── BEAT 1: WEST SLOPE FOLD (DAYLIGHT / HASTY DUSK PREP) ──
 *label cb_hf_climb_fold
@@ -1190,8 +1198,8 @@ He sits without moving for a long minute, then pulls two silver marks from his p
 Word runs fast around the granite trough: once the Harwick wool buyer hears the flock is broken, Ewan has no silver left to pay anyone, and the village head will have to strike the Hurst grazing share off the village roll.
 *line_break
 [b][Outcome: The Fold Fell][/b]
-*page_break Step back out onto Caldby's square…
-*goto_scene harwick/caldby/caldby cb_return
+
+*goto_scene harwick/caldby/caldby cb_back
 
 *comment ── LEVEL-UP POOL COUNTING LABEL ── Called from character_progression.txt refresh_quests_finished.
 *label count_finished_caldby_hold_fold

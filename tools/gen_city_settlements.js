@@ -61,7 +61,7 @@ const SETTLEMENTS = {
   },
   // Barolo and Broadmead (2026-11-02, the user): the Contract Board is in the Village Head's Hall, the inn is the Red Stave / the Crooked Halter, and the way out is the road out of the village / the pasture lane.
   barolo: {
-    name: "Barolo", start: "barolo", startScene: "Langston/barolo/barolo", hubFile: "Langston/barolo/barolo.txt", hubLabels: ["barolo", "ba_menu", "ba_return"],
+    name: "Barolo", start: "barolo", startScene: "Langston/barolo/barolo", hubFile: "Langston/barolo/barolo.txt", hubLabels: ["barolo", "ba_menu", "ba_return"], menus: { ba_rs_hall: "ba_rs_menu", ba_market_ground: "ba_market_menu" },
     files: ["Langston/barolo/red_stave.txt", "Langston/barolo/village_heads_hall.txt", "Langston/barolo/market.txt", "Langston/barolo/vineyard_roads.txt", "Langston/barolo/durnell_yard.txt"],
     services: {
       board: { name: "Contract Board", seen: "ba_hall_seen", steps: [S("ba_menu", "ba_hall", "Langston/barolo/barolo.txt"), S("ba_hall_menu", "ba_hall_board", "Langston/barolo/village_heads_hall.txt")], done: "You are at the Contract Board." },
@@ -70,7 +70,7 @@ const SETTLEMENTS = {
     }
   },
   broadmead: {
-    name: "Broadmead", start: "broadmead", startScene: "Langston/broadmead/broadmead", hubFile: "Langston/broadmead/broadmead.txt", hubLabels: ["broadmead", "bm_menu", "bm_return"],
+    name: "Broadmead", start: "broadmead", startScene: "Langston/broadmead/broadmead", hubFile: "Langston/broadmead/broadmead.txt", hubLabels: ["broadmead", "bm_menu", "bm_return"], menus: { bm_ch_hall: "bm_ch_menu" },
     files: ["Langston/broadmead/crooked_halter.txt", "Langston/broadmead/village_heads_hall.txt", "Langston/broadmead/longfold_fair.txt", "Langston/broadmead/remount_yard.txt"],
     services: {
       board: { name: "Contract Board", seen: "bm_hall_seen", steps: [S("bm_menu", "bm_hall", "Langston/broadmead/broadmead.txt"), S("bm_hall_menu", "bm_hall_board", "Langston/broadmead/village_heads_hall.txt")], done: "You are at the Contract Board." },
@@ -80,7 +80,7 @@ const SETTLEMENTS = {
   },
   // Fallowmere (2026-11-02, the user): the Contract Board is in the Village Head's Hall, the inn is the Grey Gander, and the way out is the road out of the village.
   fallowmere: {
-    name: "Fallowmere", start: "fallowmere", startScene: "Langston/fallowmere/fallowmere", hubFile: "Langston/fallowmere/fallowmere.txt", hubLabels: ["fallowmere", "fm_menu", "fm_return"],
+    name: "Fallowmere", start: "fallowmere", startScene: "Langston/fallowmere/fallowmere", hubFile: "Langston/fallowmere/fallowmere.txt", hubLabels: ["fallowmere", "fm_menu", "fm_return"], menus: { fm_gg_hall: "fm_gg_menu" },
     files: ["Langston/fallowmere/grey_gander.txt", "Langston/fallowmere/village_heads_hall.txt", "Langston/fallowmere/market.txt"],
     services: {
       board: { name: "Contract Board", seen: "fm_hall_seen", steps: [S("fm_menu", "fm_hall", "Langston/fallowmere/fallowmere.txt"), S("fm_hall_menu", "fm_hall_board", "Langston/fallowmere/village_heads_hall.txt")], done: "You are at the Contract Board." },
@@ -90,7 +90,7 @@ const SETTLEMENTS = {
   },
   // Oxworth (2026-11-16): the Contract Board is in the Village Head's Hall, the inn is The Yoke & Horn, and the way out is the roads out of the village.
   oxworth: {
-    name: "Oxworth", start: "oxworth", startScene: "hartwell/oxworth/oxworth", hubFile: "hartwell/oxworth/oxworth.txt", hubLabels: ["oxworth", "ox_menu", "ox_return"],
+    name: "Oxworth", start: "oxworth", startScene: "hartwell/oxworth/oxworth", hubFile: "hartwell/oxworth/oxworth.txt", hubLabels: ["oxworth", "ox_menu", "ox_return"], menus: { ox_yh_hall: "ox_yh_menu" },
     files: ["hartwell/oxworth/yoke_and_horn.txt", "hartwell/oxworth/village_heads_hall.txt", "hartwell/oxworth/oxworth_market.txt", "hartwell/oxworth/salting_yard.txt"],
     services: {
       board: { name: "Contract Board", seen: "ox_hall_seen", steps: [S("ox_menu", "ox_hall", "hartwell/oxworth/oxworth.txt"), S("ox_hall_menu", "ox_hall_board", "hartwell/oxworth/village_heads_hall.txt")], done: "You are at the Contract Board." },
@@ -110,17 +110,17 @@ const SETTLEMENTS = {
   },
   // Millstow: the Notice Board is in the Gathering Hall, the inn is The Turning Sail, and the way out is the road out of the village.
   millstow: {
-    name: "Millstow", start: "millstow", startScene: "hartwell/millstow/millstow", hubFile: "hartwell/millstow/millstow.txt", hubLabels: ["millstow", "ml_menu", "ml_return"],
+    name: "Millstow", start: "millstow", startScene: "hartwell/millstow/millstow", hubFile: "hartwell/millstow/millstow.txt", hubLabels: ["millstow", "ml_menu", "ml_return"], menus: { ml_ts_hall: "ml_ts_menu", ml_landing_front: "ml_landing_menu", ml_gh_front: "ml_gh_menu" },
     files: ["hartwell/millstow/turning_sail.txt", "hartwell/millstow/millstow_gathering_hall.txt", "hartwell/millstow/millstow_market.txt", "hartwell/millstow/lake_landing.txt"],
     services: {
-      board: { name: "Notice Board", seen: "ml_hall_seen", steps: [S("ml_menu", "ml_gh", "hartwell/millstow/millstow.txt"), S("ml_gh_front", "ml_gh_board", "hartwell/millstow/millstow_gathering_hall.txt")], done: "You are at the Notice Board." },
+      board: { name: "Notice Board", seen: "ml_hall_seen", steps: [S("ml_menu", "ml_gh", "hartwell/millstow/millstow.txt"), S("ml_gh_menu", "ml_gh_board", "hartwell/millstow/millstow_gathering_hall.txt")], done: "You are at the Notice Board." },
       inn: { name: "The Turning Sail", seen: "ml_ts_seen", steps: [S("ml_menu", "ml_ts", "hartwell/millstow/millstow.txt")], done: "You are at the Turning Sail." },
       leave: { name: "Leave Millstow", steps: [S("ml_menu", "ow_here", "hartwell/millstow/millstow.txt")], done: "You take the road out of Millstow." }
     }
   },
   // Esthorpe: the Notice Board is in the Gathering Hall, the inn is The Bent Bow, and the way out is the road out of the hamlet.
   esthorpe: {
-    name: "Esthorpe", start: "esthorpe", startScene: "harwick/esthorpe/esthorpe", hubFile: "harwick/esthorpe/esthorpe.txt", hubLabels: ["esthorpe", "eth_menu", "eth_return"],
+    name: "Esthorpe", start: "esthorpe", startScene: "harwick/esthorpe/esthorpe", hubFile: "harwick/esthorpe/esthorpe.txt", hubLabels: ["esthorpe", "eth_menu", "eth_return"], menus: { eth_bb_hall: "eth_bb_menu" },
     files: ["harwick/esthorpe/bent_bow.txt", "harwick/esthorpe/esthorpe_gathering_hall.txt", "harwick/esthorpe/esthorpe_market.txt", "harwick/esthorpe/archery_lodge.txt"],
     services: {
       board: { name: "Notice Board", seen: "eth_hall_seen", steps: [S("eth_menu", "eth_gh", "harwick/esthorpe/esthorpe.txt"), S("eth_gh_front", "eth_gh_board", "harwick/esthorpe/esthorpe_gathering_hall.txt")], done: "You are at the Notice Board." },
@@ -221,7 +221,7 @@ const SETTLEMENTS = {
   },
   // Hartwell: the Contract Board is in Hartwell Hall, the inn is The Golden Press, and the way out is the roads out of town.
   hartwell: {
-    name: "Hartwell", start: "hartwell", startScene: "hartwell/hartwell/hartwell", hubFile: "hartwell/hartwell/hartwell.txt", hubLabels: ["hartwell", "ht_menu", "ht_return"],
+    name: "Hartwell", start: "hartwell", startScene: "hartwell/hartwell/hartwell", hubFile: "hartwell/hartwell/hartwell.txt", hubLabels: ["hartwell", "ht_menu", "ht_return"], menus: { ht_gp_hall: "ht_gp_menu", ht_trades_front: "ht_trades_menu", ht_terrace_front: "ht_terrace_menu" },
     files: ["hartwell/hartwell/golden_press.txt", "hartwell/hartwell/hartwell_hall.txt", "hartwell/hartwell/hartwell_market.txt", "hartwell/hartwell/hartwell_trades_row.txt", "hartwell/hartwell/hartwell_terrace.txt", "hartwell/hartwell/hartwell_keep.txt"],
     services: {
       board: { name: "Contract Board", seen: "ht_hall_seen", steps: [S("ht_menu", "ht_hall", "hartwell/hartwell/hartwell.txt"), S("ht_hall_front", "ht_hall_board", "hartwell/hartwell/hartwell_hall.txt")], done: "You are at the Contract Board." },
@@ -319,6 +319,8 @@ function homeLevels(def, files) {
   let changed = true;
   while (changed) {
     changed = false;
+    // menus: a page whose *choice sits under a label of its own ("ht_gp_hall" runs on into "ht_gp_menu") is as far from the hub as that menu, so the rooms behind it still find the way home.
+    Object.keys(def.menus || {}).forEach(p => { const m = level.get(def.menus[p]); if (m !== undefined && level.get(p) !== m) { level.set(p, m); changed = true; } });
     files.forEach(f => {
       const L = cache[f];
       labelsOf(L).forEach(lab => {

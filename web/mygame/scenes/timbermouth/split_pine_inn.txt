@@ -311,6 +311,23 @@ A long two-storey house of dark timber stands at the road end of the square, wit
     *goto_scene timbermouth/timbermouth timbermouth
   *comment GEN:END place_steps home:timbermouth
 
+*comment Back from a talk in another scene file (sound_ash.txt, any_questions.txt): the hall's settings, then its menu under the talk.
+*label tm_inn_hall_back
+*gosub_scene timbermouth/sound_ash sa_clock
+*if (tm_sa_lapsed)
+  *goto_scene timbermouth/sound_ash sa_expired
+*set scenery_subplace "town_inn_hall"
+*gosub_scene crafting cook_site_set "split_pine"
+*temp inn_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (inn_now >= tm_inn_room_until)
+  *set tm_inn_room_active false
+*temp tm_room_price tm_inn_rate_copper
+*if (tm_hale_ring_discount)
+  *set tm_room_price 2
+*temp sa_hours (((time_period = "Morning") or (time_period = "Midday")) or ((time_period = "Afternoon") or (time_period = "Dusk")))
+*temp sa_hook ((((tm_sa_live) and (sa_hours)) and (tm_roan_seen)) and (not(met_imke_pruett)))
+*goto tm_inn_hall_menu
+
 *label tm_inn_hale_ring
 You set the ring on the plank between you. "I found this on the River Road," you say. Ressa does not reach for it. First she reads the initials; then she turns the band until she finds the old join in the gold.
 
@@ -464,6 +481,13 @@ Behind the house, a cobbled yard runs between a long range of stalls and a lean-
     *goto tm_inn_yard_menu
   # Go back through the arch to the hall.
     *goto tm_inn_hall
+
+*comment Back from Prosser's wagon (sound_ash.txt sa_wheel): one try, so its button is gone.
+*label tm_inn_yard_back
+*set scenery_subplace "tm_inn_yard"
+*set fresh_water_page page_id
+*temp sa_wagon false
+*goto tm_inn_yard_menu
 
 *label tm_inn_room
 *set scenery_subplace "town_inn_room"

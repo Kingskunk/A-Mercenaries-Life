@@ -9,14 +9,8 @@
 *gosub_scene alderford/redvein/redvein rv_walk_time
 *goto rv_lantern_main
 
-*label rv_lantern_main
-*set scenery_subplace "village_inn_hall"
-*if (rv_lantern_barred)
-  *goto_scene alderford/redvein/old_debt rv_od_barred_door
-*if ((rv_st_mara_exposed) and (not(rv_st_aftermath_lantern)))
-  *goto_scene alderford/redvein/singing_tunnel rv_st_ilyra_aftermath
-*if (((rv_od_stage = 0) and ((rv_st_aftermath_lantern) and (campaign_day >= (rv_st_done_day + 2)))) and ((time_period = "Dusk") or (time_period = "Night")))
-  *goto_scene alderford/redvein/old_debt rv_od_trigger
+*comment What the menu needs besides the description: the week, Ilyra's mood and the room's hours.
+*label rv_lantern_set
 *temp if_cur_w ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
 *if ((rv_od_ending = "soren_dead") and ((time_period = "Night") and (not(if_mood_week = if_cur_w))))
   *set if_mood_week if_cur_w
@@ -26,6 +20,25 @@
 *temp rv_lantern_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
 *if (rv_lantern_now >= rv_lantern_room_until)
   *set rv_lantern_room_active false
+*return
+
+*comment Back from a quest talk in this same room: the room's own settings, then the menu, with no second title.
+*label rv_lantern_back
+*set scenery_subplace "village_inn_hall"
+*gosub rv_lantern_set
+*set wait_ok_page page_id
+*gosub_scene crafting cook_site_set "red_lantern"
+*goto rv_lantern_menu
+
+*label rv_lantern_main
+*set scenery_subplace "village_inn_hall"
+*if (rv_lantern_barred)
+  *goto_scene alderford/redvein/old_debt rv_od_barred_door
+*if ((rv_st_mara_exposed) and (not(rv_st_aftermath_lantern)))
+  *goto_scene alderford/redvein/singing_tunnel rv_st_ilyra_aftermath
+*if (((rv_od_stage = 0) and ((rv_st_aftermath_lantern) and (campaign_day >= (rv_st_done_day + 2)))) and ((time_period = "Dusk") or (time_period = "Night")))
+  *goto_scene alderford/redvein/old_debt rv_od_trigger
+*gosub rv_lantern_set
 *temp rv_lantern_first false
 *if (not(rv_lantern_seen))
   *set rv_lantern_first true

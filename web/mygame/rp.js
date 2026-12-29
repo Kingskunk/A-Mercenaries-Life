@@ -106,6 +106,8 @@
     memoryCommitted: false,
     sceneReady: false,     // true once AI emits [ACT_COMPLETE] or player runs /end
     naturalComplete: false,
+    exitLabel: "",         // optional soft exit button label emitted by AI via [ACT_COMPLETE: ...]
+    defaultNextLabel: "",  // baseline ChoiceScript Next button label captured on mount / escalation
     settled: false,        // a talk the AI ended: the composer is swapped for "Keep talking" (setSettled)
     triggerEval: null,
     triggerMemReview: null,
@@ -167,6 +169,7 @@
       } : null,
       sceneReady: !!session.sceneReady,
       naturalComplete: !!session.naturalComplete,
+      exitLabel: session.exitLabel || "",
       settled: !!session.settled,
       saveMemory: session.saveMemory !== false,
       draft: typeof draftText === "string" ? draftText : ""
@@ -511,7 +514,7 @@
         return [
           "- ATTENTIVE RECIPROCITY: " + (evalField(cfg.reciprocity, s) || "Remember the player is a paying guest she genuinely wants to leave thoroughly spent and satisfied.") + " Her Kinks, Dislikes, and Traits shape HOW she enjoys the encounter and how she responds—they do NOT make her a passive or entitled receiver. She takes active physical initiative with her own hands, mouth, hips, and rhythm to pleasure the player, and rewards the player eagerly whenever they read her cues well.",
           "- LIVE PREFERENCE & DISLIKE CUES: When untouched or between beats, weave subtle physical invitations toward one of her Kinks. STRICT BOUNDARY RULE: If the player triggers one of her Dislikes, she MUST visibly resist right away in-character (stiffen, catch or push their hands off, recoil, or give a sharp quiet warning)—never reward or eagerly escalate through an active Dislike unless they soften or adjust. If the player asks in-character what she wants, let her answer authentically according to her traits (candid if Candid/Bold, teasingly reserved if Guarded/Stubborn).",
-          "- PACING & CLIMAX SIGNAL: Do NOT rush to finish early. Do NOT emit the completion tag merely because SHE has climaxed—if she finishes first, she should naturally shift her focus to bringing the player to release too. End a reply with the tag [ACT_COMPLETE] only once the PLAYER ('you') has genuinely reached climax and the scene is settling into afterglow, or the player clearly winds the encounter down; never earlier.",
+          "- PACING & CLIMAX SIGNAL: Do NOT rush to finish early. Do NOT emit the completion tag merely because SHE has climaxed—if she finishes first, she should naturally shift her focus to bringing the player to release too. End a reply with the tag [ACT_COMPLETE] only once the PLAYER ('you') has genuinely reached climax and the scene is settling into afterglow, or the player clearly winds the encounter down; never earlier. You may optionally put a soft, natural 2-5 word exit button phrase matching how the scene actually closes inside the tag (e.g. [ACT_COMPLETE: Drift off to sleep…], [ACT_COMPLETE: Linger in the quiet…], [ACT_COMPLETE: Dry off by the hearth…], or [ACT_COMPLETE: Gather your gear and go…]), or use plain [ACT_COMPLETE].",
           audioRule
         ];
       },
@@ -526,14 +529,14 @@
         if (cfg && cfg._pillowTalk) {
           return [
             "- POST-INTIMACY AFTERGLOW CONVERSATION: They have just finished being intimate and are resting together in quiet, easy afterglow. Keep the scene to relaxed talk, small affectionate gestures, and the quiet room around them. The companion speaks like a person, never like a guidebook, and does NOT push into another sexual round.",
-            "- SCENE END: End a reply with the tag [ACT_COMPLETE] once the talk reaches a natural close or the player takes their leave; never earlier."
+            "- SCENE END: End a reply with the tag [ACT_COMPLETE] once the talk reaches a natural close or the player takes their leave; never earlier. You may optionally put a soft 2-5 word exit button phrase matching how the scene ends inside the tag (e.g. [ACT_COMPLETE: Drift off to sleep…] or [ACT_COMPLETE: Step out into the lane…]), or use plain [ACT_COMPLETE]."
           ];
         }
         // SCENE SCOPE (2026-11-28): where the talk happens and how the game closes it (rp-data.js sceneScope), and what
         // [ACT_COMPLETE] does in a talk: it settles the console and shows the scene's exit, so the reply that carries it is the
         // last one unless the player chooses to keep talking.
         var scope = evalField(cfg && cfg.sceneScope, s);
-        var talkEnd = "- SCENE END: You decide when this talk is over. End a reply with the tag [ACT_COMPLETE] once the talk reaches a natural close or the player takes their leave; never earlier. That tag ends the scene: the game then offers the player the way out and writes the parting itself, so that reply leaves her where she is, without seeing the player out, tidying up or leaving the room.";
+        var talkEnd = "- SCENE END: You decide when this talk is over. End a reply with the tag [ACT_COMPLETE] once the talk reaches a natural close or the player takes their leave; never earlier. You may optionally put a soft 2-5 word exit button phrase matching how the visit ends inside the tag (e.g. [ACT_COMPLETE: Step out into the lane…] or [ACT_COMPLETE: Linger a moment longer…]), or use plain [ACT_COMPLETE]. That tag ends the scene: the game then offers the player the way out and writes the parting itself, so that reply leaves her where she is, without seeing the player out, tidying up or leaving the room.";
         var scopeLines = scope ? ["- SCENE SCOPE: " + scope, talkEnd] : [talkEnd];
         scopeLines = scopeLines.concat(menuPromptLines(cfg, s));
         scopeLines = scopeLines.concat(exchangePromptLines(cfg, s));
@@ -1819,13 +1822,30 @@
     body_slap: ["slow", "fast", "off"], pace: ["slower", "normal", "faster"], sfx: ["kiss", "gasp"]
   };
 
+  function sanitizeExitLabel(raw) {
+    var t = String(raw || "")
+      .replace(/^["'\u201c\u2018`*\[\s]+|["'\u201d\u2019`*\]\s]+$/g, "")
+      .replace(/^(?:exit|button|label|next)\s*[:=\-]\s*/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!t || t.length < 3 || t.length > 52) return "";
+    if (/\b(?:act[_\s-]?complete|next\s+button|scene\s+end|tag|prompt|json)\b/i.test(t)) return "";
+    if (/[\[\]{}<>|]/.test(t)) return "";
+    t = t.replace(/[.!?]+$/, "").trim();
+    if (!t || t.length < 3) return "";
+    if (t.charAt(t.length - 1) !== "\u2026") t += "\u2026";
+    return t;
+  }
+
   function parseSceneReadyResponse(rawText) {
     var s = String(rawText || "");
-    var actRe = /\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE[\s.!]*\\?\]{1,2}/i;
+    var actRe = /\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE(?:\s*[:=\-]\s*([^\[\]\r\n]+?))?[\s.!]*\\?\]{1,2}/i;
     var escRe = /\\?\[{1,2}\s*ESCALATE[\s_\\-]+INTIMATE[\s.!]*\\?\]{1,2}/i;
     var ateRe = /\\?\[{1,2}\s*ATE[\s_\\-]+MEAL[\s.!]*\\?\]{1,2}/i;
     var drinkRe = /\\?\[{1,2}\s*HAD[\s_\\-]+DRINK[\s.!]*\\?\]{1,2}/i;
-    var actComplete = actRe.test(s);
+    var actMatch = s.match(actRe);
+    var actComplete = !!actMatch;
+    var exitLabel = (actMatch && actMatch[1]) ? sanitizeExitLabel(actMatch[1]) : "";
     var escalateIntimate = escRe.test(s);
     var ateMeal = ateRe.test(s);
     var hadDrink = drinkRe.test(s);
@@ -1872,7 +1892,7 @@
       for (var gn = 0; gn < gtimes; gn++) gave.push(gref);
     }
     var cleaned = s
-      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE(?:\s*[:=\-][^\[\]\r\n]*)?[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ESCALATE[\s_\\-]+INTIMATE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ATE[\s_\\-]+MEAL[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*HAD[\s_\\-]+DRINK[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
@@ -1882,7 +1902,7 @@
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SLEPT[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*WASHED[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .trim();
-    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, cues: cues, sold: sold, took: took, gave: gave };
+    return { text: cleaned, actComplete: actComplete, exitLabel: exitLabel, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, cues: cues, sold: sold, took: took, gave: gave };
   }
 
   function shortenChipLabel(promptText) {
@@ -2353,7 +2373,7 @@
     session.memReview = null;
     session.memoryCommitted = false;
     session.sceneReady = false;
-    session.naturalComplete = false; session.settled = false;
+    session.naturalComplete = false; session.exitLabel = ""; session.defaultNextLabel = ""; session.settled = false;
     session.triggerEval = null;
     session.triggerMemReview = null;
     session.handleTurnAction = null;
@@ -2613,7 +2633,7 @@
     session.memReview = null;
     session.memoryCommitted = false;
     session.sceneReady = false;
-    session.naturalComplete = false; session.settled = false;
+    session.naturalComplete = false; session.exitLabel = ""; session.defaultNextLabel = ""; session.settled = false;
     session.triggerEval = null;
     session.triggerMemReview = null;
     session.handleTurnAction = null;
@@ -2852,7 +2872,7 @@
       session.escalated = true;
       session.pendingEscalate = false;
       session.sceneReady = false;
-      session.naturalComplete = false; setSettled(false);
+      session.naturalComplete = false; session.exitLabel = ""; setSettled(false);
       session.sessionNonce = "_esc";
       if (!isRestore) {
         session.escalatedAtTurn = session.turns.length;
@@ -2873,9 +2893,12 @@
       if (window.Ambience && typeof window.Ambience.refresh === "function") {
         try { window.Ambience.refresh(); } catch (e) { }
       }
+      if (escInfo.spec.nextBtnLabel) {
+        session.defaultNextLabel = escInfo.spec.nextBtnLabel;
+      }
       var nextBtn = document.querySelector("#main button.next");
-      if (nextBtn && escInfo.spec.nextBtnLabel) {
-        nextBtn.textContent = escInfo.spec.nextBtnLabel;
+      if (nextBtn && session.defaultNextLabel) {
+        nextBtn.textContent = session.defaultNextLabel;
       }
       updateHeaderForCfg();
       renderEscalateControls();
@@ -2916,6 +2939,7 @@
       session.evalResult = null;
       session.evalBypass = true;
       session.sceneReady = true;
+      if (!isRestore) session.exitLabel = "";
       session.sessionNonce = "_pt";
       if (!isRestore) {
         session.advisedStarters = null;
@@ -3042,6 +3066,13 @@
       var nb = nextBtn || document.querySelector("#main button.next");
       if (!nb) return;
       // A talk scene (2026-11-28) shows its exit only once it is over: [ACT_COMPLETE] from the AI or /end from the player.
+      if (!session.defaultNextLabel && nb.textContent) {
+        session.defaultNextLabel = nb.textContent.trim();
+      }
+      var desiredLabel = (!cfg.fixedExitLabel && session.exitLabel) ? session.exitLabel : session.defaultNextLabel;
+      if (desiredLabel && nb.textContent !== desiredLabel) {
+        nb.textContent = desiredLabel;
+      }
       var isTalkScene = sceneKind(cfg) === SCENE_KINDS.talk;
       var showNext = !session.evalResult && !session.memReview && (!!session.sceneReady || (!isTalkScene && !resolveSceneProfile(cfg, statsNow())));
       nb.style.display = showNext ? "" : "none";
@@ -3945,6 +3976,9 @@
     if (restored && typeof restored.naturalComplete === "boolean") {
       session.naturalComplete = restored.naturalComplete;
     }
+    if (restored && typeof restored.exitLabel === "string") {
+      session.exitLabel = sanitizeExitLabel(restored.exitLabel);
+    }
     setIntimacyAudio(restored && restored.intimacyAudio);
     if (restored && restored.settled && !session.evalResult && !session.memReview) {
       setSettled(true);
@@ -4292,6 +4326,9 @@
           if (readyInfo.actComplete) {
             session.sceneReady = true;
             session.naturalComplete = true;
+            if (!cfg.fixedExitLabel) {
+              session.exitLabel = readyInfo.exitLabel || "";
+            }
             setIntimacyAudio(false);
           } else if (sceneKind(cfg) === SCENE_KINDS.intimate) {
             setIntimacyAudio(session.intimacyAudio, readyInfo.cues);
@@ -4315,8 +4352,8 @@
             var isIntimatePhase = !!resolveSceneProfile(cfg, statsNow());
             if (sceneKind(cfg) === SCENE_KINDS.talk) setSettled(true);
             setStatus(isIntimatePhase
-              ? "Climax reached (" + engineTag + ")" + hospSuffix + " — click the Next button below when ready to review & finish."
-              : "Natural close reached (" + engineTag + ")" + hospSuffix + " — click the Next button below whenever you are ready to leave.");
+              ? "Scene winding down (" + engineTag + ")" + hospSuffix + " — click the button below when ready to review & finish."
+              : "Natural close reached (" + engineTag + ")" + hospSuffix + " — click the button below whenever you are ready to move on.");
           } else {
             setStatus("Turn complete (" + engineTag + ")" + hospSuffix + ".");
           }
@@ -4459,7 +4496,7 @@
           saveActiveSession(inputEl.value);
           updateButtons();
           setStatus(session.sceneReady
-            ? "Roleplay resumed. Click \"Rest together\u2026\" below whenever you wish to finish."
+            ? "Roleplay resumed. Click the button below whenever you wish to finish."
             : "Roleplay resumed. Type \"/end\" anytime to wrap up early.");
           if (inputEl && inputEl.focus) inputEl.focus();
           return;

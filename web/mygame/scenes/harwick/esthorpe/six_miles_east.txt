@@ -75,10 +75,9 @@
 *return
 
 *label village
-*page_break Leave them to it…
 *if (eth_sme_severe)
-  *goto_scene harwick/esthorpe/bent_bow eth_bb_hall
-*goto_scene harwick/esthorpe/esthorpe eth_return
+  *goto_scene harwick/esthorpe/bent_bow eth_bb_back
+*goto_scene harwick/esthorpe/esthorpe eth_back
 
 *label return_inn
 *page_break Stay at The Bent Bow…
@@ -199,7 +198,6 @@ An iron chain runs from his other hand to the cuffs of a wiry human man about hi
   # Step over to the rider.
     *goto job
   # Leave them to it.
-    You leave the two men by the well.
     *goto village
 
 *label porch
@@ -224,6 +222,7 @@ At his feet sits a wiry human man of much the same age in a damp linen shirt. He
     *goto job
   # Step around them and find a seat.
     You step around the chain and find a seat.
+
     *goto village
 
 *label job
@@ -318,12 +317,14 @@ You hold out your Contractor's Insignia. Owen turns the ${insignia_material} ${i
 "I'll need a little time to get ready. If you find somebody else, take him."
 
 "I'll be here till I can get Brook on the road," Owen says.
+
 *goto village
 
 *label decline
 "Sorry, Owen. You'll have to ask somebody else."
 
 He shifts the chain to his other hand. "I'd best get on with asking, then."
+
 *goto village
 
 *label reconsider
@@ -393,7 +394,7 @@ With a pen borrowed from the inn, Owen writes your name on the back of Lady Holl
 
 "Right up to the sheep pens. Watch the west end of the barn. The upper window's broken. Anyone with a bow up there can shoot the length of the yard."
 *set eth_sme_prep_orla true
-*page_break Return to Owen…
+
 *goto back
 
 *label hugh
@@ -423,22 +424,19 @@ With a pen borrowed from the inn, Owen writes your name on the back of Lady Holl
 
 You do, and he signs beneath it. "Listen for two short blasts on a horn. Their driver gives you half a mile's warning. Get Brook to them and I'll pay you a silver mark from the village box myself."
 *set eth_sme_prep_hugh true
-*page_break Go back with Hugh's note…
+
 *goto back
 
+*comment Back from Orla or Hugh, on the same page as the talk (the talk's own picture stays until the next stop).
 *label back
-*set scenery_subplace ""
-*if (eth_sme_severe)
-  *set scenery_subplace "village_inn_hall"
-*if (not(eth_sme_severe))
-  [b]◈ ESTHORPE[/b]
-*if (eth_sme_severe)
-  [b]◈ THE BENT BOW[/b]
+You go back to Owen, who still has the chain. Kellan turns his wrists to ease the iron off the joints.
 
-Owen still has the chain. Kellan turns his wrists to ease the iron off the joints.
 *goto prepare
 
 *label owen
+*set scenery_subplace ""
+*if (eth_sme_severe)
+  *set scenery_subplace "village_inn_hall"
 *set eth_sme_checked true
 You go to the bay's head. His left stirrup hangs by a strip of leather. When Owen reaches across to show you, he catches his breath.
 
@@ -534,7 +532,7 @@ You ask Owen who feeds the bay apples.
 "Aye. The two men on the road knew when we were coming. Somebody in Hartwell must've talked after our messenger got there. I was afraid you'd walk away if I told you."
 *if (eth_sme_prep_hugh)
   You tell him how much of Esthorpe's last shipment went missing. Owen asks you to show Hugh's note to the guards before they take Kellan away.
-*page_break Check the time…
+
 *goto prepare
 
 *label dirt
@@ -543,21 +541,21 @@ You work the buckle free. A few grey threads come apart between your fingers. Th
 "You'll need a new strap before you ride," you tell Owen.
 
 "I'll need a few days before I can get a leg over him."
-*page_break Check the time…
+
 *goto prepare
 
 *label sore
 You ask Owen to raise his arm. He makes it halfway before a spasm doubles him up. You ease him down and wait with him till he can draw a steady breath.
 
 "That's as much poking about as I can stand," he says.
-*page_break Check the time…
+
 *goto prepare
 
 *label blank
 "Take it from when you saw them," you say. "I'll wait."
 
 "I saw the ground coming up at me. After that I had a mouth full of grass and somebody was kicking me in the side." Owen spits a bit of blood. "I wish I could give you more."
-*page_break Check the time…
+
 *goto prepare
 
 *label road
@@ -1500,7 +1498,8 @@ He counts six silver marks out of Lady Hollis's purse and pushes them across the
 "Thanks, Petra. I'll be back for it."
 
 She sets a bowl aside for you and goes to help Owen up the stairs.
-*goto return_inn
+
+*goto_scene harwick/esthorpe/bent_bow eth_bb_back
 
 *label confess
 "I took ten silver marks to let him go. I unlocked the cuffs myself."

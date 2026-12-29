@@ -92,6 +92,15 @@ A lane of low, open-fronted workshops runs back from the square beside the mill,
     *goto_scene timbermouth/timbermouth timbermouth
   *comment GEN:END place_steps home:timbermouth
 
+*comment Back from a talk in sound_ash.txt: the lane's menu under the talk, or the square once the shops have closed.
+*label tm_works_lane_back
+*gosub_scene timbermouth/timbermouth tm_hours
+*if (not(tm_ok_works))
+  *set shop_open ""
+  *goto_scene timbermouth/timbermouth timbermouth
+*gosub_scene timbermouth/sound_ash sa_clock
+*goto tm_works_lane_menu
+
 *label tm_works_cooper
 The cooper works at a bench with a half-raised barrel clamped in an iron hoop before him, its staves splayed like the petals of a flower. He wets each stave with a rag, draws the hoop down, and checks the gaps with a thumbnail. A finished cask stands beside him on a trestle with its bung out, and the smell of fresh oak and char comes off it.
 
@@ -190,6 +199,13 @@ The wainwright's shed is wide enough to take a wagon, and one stands inside it o
 *comment Same pieces as Hollis's shelves: menus generated from the catalog, one purchase label and one sale label, each with the currency lock, and the panel hooks (open_panel, cart_pass, settle).
 *comment Everything is stackable. Each trade ends in the open-hours check: once the day's work is over the hub's closed view takes over.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment Back from the talk at Edda's bench (sound_ash.txt sa_edda): the trade panel again, then the menu under the talk.
+*label tm_works_shop_back
+*set scenery_subplace ""
+*gosub tm_works_open_panel
+*gosub_scene timbermouth/sound_ash sa_clock
+*goto tm_works_shop_menu
 
 *label tm_works_stock
 *gosub tm_works_open_panel

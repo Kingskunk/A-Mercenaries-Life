@@ -219,7 +219,7 @@
         promptTitle: "Lyra is ready to take things further",
         confirmLabel: "Let it happen",
         dividerText: "Things turn intimate",
-        nextBtnLabel: "Catch your breath together\u2026",
+        nextBtnLabel: "Let the moment pass\u2026",
         reasonNotNow: "She has been up since before dawn and she's worn out. She's happy to flirt, lean on the player and be kissed, but tonight she wants to eat, talk and stay where she is. If the player pushes for more she says so plainly and cheerfully, and isn't offended."
       },
       scenePersona: function (s) {

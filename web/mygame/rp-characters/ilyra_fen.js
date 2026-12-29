@@ -198,7 +198,7 @@
         promptTitle: "Ilyra bars the taproom door and nods toward the stairs",
         confirmLabel: "Follow her upstairs",
         dividerText: "Upstairs in Ilyra's room",
-        nextBtnLabel: "Catch your breath\u2026",
+        nextBtnLabel: "Let the moment pass\u2026",
         subplace: "village_inn_room",
         reasonNotNow: function (s) {
           var day = Math.max(1, Number(s.campaign_day) || 1);

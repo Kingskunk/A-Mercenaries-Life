@@ -1339,7 +1339,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Millstow",
   "keys": [
    "ml_menu:ml_gh",
-   "ml_gh_front:ml_gh_board",
+   "ml_gh_menu:ml_gh_board",
    "ml_menu:ml_ts",
    "ml_menu:ow_here"
   ],
@@ -1354,7 +1354,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the Notice Board.",
     "steps": [
      "ml_menu:ml_gh",
-     "ml_gh_front:ml_gh_board"
+     "ml_gh_menu:ml_gh_board"
     ],
     "stepMin": [
      5,

@@ -17,26 +17,7 @@
 *gosub_scene Langston/wolves_of_langston_chapter_6 wol_ch6_summons_check
 *if (wol_ch6_hen_due)
   *goto_scene Langston/wolves_of_langston_chapter_6 wol_ch6_breakfast
-*set scenery_subplace "pickled_hen_hall"
-*temp hen_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
-*temp hen_sponsored false
-*if (wol_quest_stage = "active")
-  *set hen_sponsored true
-*if (hen_sponsored)
-  *set lg_hen_room_active true
-*elseif (hen_now >= lg_hen_room_until)
-  *set lg_hen_room_active false
-*temp hen_first false
-*if (not(lg_hen_seen))
-  *set hen_first true
-*set lg_hen_seen true
-*temp hen_state "day"
-*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
-  *set hen_state "night"
-*elseif (time_period = "Morning")
-  *set hen_state "morning"
-*elseif (time_period = "Dusk")
-  *set hen_state "dusk"
+*gosub lg_hen_set
 
 [b]◈ THE PICKLED HEN[/b]
 *line_break
@@ -98,6 +79,36 @@
   # ⇥ [pvgo:home:langston]
     *goto_scene Langston/langston lg_return
   *comment GEN:END place_steps home:langston
+
+*comment The common room's settings for this visit: the picture, the hour, the room and the town's account.
+*label lg_hen_set
+*set scenery_subplace "pickled_hen_hall"
+*temp hen_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*temp hen_sponsored false
+*if (wol_quest_stage = "active")
+  *set hen_sponsored true
+*if (hen_sponsored)
+  *set lg_hen_room_active true
+*elseif (hen_now >= lg_hen_room_until)
+  *set lg_hen_room_active false
+*temp hen_first false
+*if (not(lg_hen_seen))
+  *set hen_first true
+*set lg_hen_seen true
+*temp hen_state "day"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set hen_state "night"
+*elseif (time_period = "Morning")
+  *set hen_state "morning"
+*elseif (time_period = "Dusk")
+  *set hen_state "dusk"
+*return
+
+*comment Back from the mayor's breakfast (wolves_of_langston_chapter_6.txt): the room's choices on the same page, with no second title.
+*label lg_hen_back
+*gosub lg_hen_set
+
+*goto lg_hen_hall_menu
 
 *comment ── LAYERS: the common room uses the same place, sky and activity contract as the town.
 *label lg_hen_layers

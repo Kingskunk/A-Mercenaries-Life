@@ -82,8 +82,8 @@ You ask where to find her when you are ready.
 
 She stands and squares her shoulders. "Whatever happens next, the people of Langston owe you a great debt." She nods to you, then to the innkeeper at the counter, and the door closes behind her.
 *set wol_ch6_ready true
-*page_break Back to the common room…
-*goto_scene Langston/pickled_hen lg_hen_hall
+
+*goto_scene Langston/pickled_hen lg_hen_back
 
 *comment ── THE HALL AND THE WALK TO THE SQUARE ── The Hall button (langston_hall.txt lg_hall_menu) lands here. A closed run from the steps on: the checkpoint sends a re-entry to where the player was.
 *label wol_ch6_start
@@ -124,7 +124,7 @@ You tell her you are ready.
   # Say you need a little longer first.
     You ask for a little longer, and she dips her head. "I'll be here when the day allows it."
     *set wol_chapter_6_checkpoint ""
-    *page_break Back to the chamber…
+
     *goto_scene Langston/langston_hall lg_hall_front
   # Tell her you are ready to go.
     *goto wol_ch6_to_square
@@ -699,10 +699,12 @@ Solaine is nowhere in sight. Claw marks on the ground, a trail of blood and the 
     # Study the scene for what it tells you about Solaine.@{show_stat_hints  [Investigation or Perception DC 10]|}
       *goto wol_ch6_court_read
   # Follow Solaine into the temple.
-    *goto wol_ch6_temple
+    *set wol_chapter_6_checkpoint "temple"
+    *goto wol_ch6_entry
   *if (wol_ch6_court_n = 1)
     # Go in after her.
-      *goto wol_ch6_temple
+      *set wol_chapter_6_checkpoint "temple"
+      *goto wol_ch6_entry
 
 *label wol_ch6_tend
 *set wol_ch6_tomlin_tended true

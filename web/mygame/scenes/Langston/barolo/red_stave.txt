@@ -37,6 +37,8 @@
 *line_break
 *gosub ba_rs_layers
 
+*comment The room's choices, under the description. A finished talk with Odalie comes back here on the same page.
+*label ba_rs_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
 *choice
@@ -425,8 +427,9 @@ You pour water into the basin and wash the road dust away with the soap beside t
 *if (((((ba_rs_asked_head) and (ba_rs_asked_houses)) and (ba_rs_asked_self)) and (not(rs_durnell_topic))) and (not(rs_fm_topic)))
 
   Odalie turns back to her glasses and the hall goes on around you.
-  *page_break Back to the counter…
-  *goto ba_rs_hall
+
+  *set ba_rs_talk_done true
+  *goto ba_rs_menu
 *choice
   *if (not(ba_rs_asked_head))
     # Ask who looks after the village.

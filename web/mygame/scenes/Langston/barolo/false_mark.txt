@@ -75,8 +75,7 @@ Beside the lower drain, a thick-armed human in a plain wool coat has rolled a ha
       *goto ba_fm_hobart_start
   # Step back and leave the crowd to its argument.
     You leave the shouting man beside the drain and turn back to the market tables.
-    *page_break Back to the market…
-    *goto_scene Langston/barolo/market ba_market_ground
+    *goto_scene Langston/barolo/market ba_market_back
 
 *comment Path A's offer. Reached from the market tell, or straight from Durnell Yard.
 *label ba_fm_durnell_start
@@ -247,7 +246,7 @@ Cellan reaches inside his wool coat and pulls out a heavy leather purse, resting
 *if ((time_period = "Afternoon") and (clock_hour >= 16))
   *set ba_fm_prep_cap 1
   "Sun is already dropping behind the hill," Margot adds quickly. "You have time for one quick check in the village before you have to ride out."
-*page_break Step out onto Barolo's street…
+
 *goto ba_fm_prep_hub
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -272,7 +271,7 @@ The wooden hatch slams shut and the iron latch drops.
     *goto ba_fm_hobart_start
   # Leave Barolo's wine troubles alone.
     You turn away from the bolted gate and leave House Durnell to its troubles.
-    *page_break Back to the Vineyard Roads…
+
     *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
 
 *comment Path B's offer. Reached from the market tell, the shut gate, or straight from the hall.
@@ -353,7 +352,7 @@ Hobart writes your name neatly at the foot of the page and blots it dry. "Agreed
 *if ((time_period = "Afternoon") and (clock_hour >= 16))
   *set ba_fm_prep_cap 1
   "The shadows are already stretching across the street," he notes, glancing out the window. "You have time for one quick stop before you head east."
-*page_break Step out onto Barolo's street…
+
 *goto ba_fm_prep_hub
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -454,7 +453,7 @@ Hobart writes your name neatly at the foot of the page and blots it dry. "Agreed
   You run a thumb along the clean angled bevel of the sliced leather: cut by someone who knows draught tackle, aiming to disable the wagon without maiming the animal. Packed into the horse's iron shoes and brushed across the cart axle is gritty red clay, nothing like the pale chalk of Barolo's lanes. Wherever those straps were cut, the ground was red.
 *else
   You turn the cut leather over in your hands and check the horse's hooves, yet Barolo's own mud and gravel have already packed over anything left from the Langston road. Twenty minutes slip by with nothing useful to show for it.
-*page_break Return to Barolo's street…
+
 *goto ba_fm_prep_hub
 
 *label ba_fm_harness_swa
@@ -482,7 +481,7 @@ You step to the horse's shoulder and lay a flat palm against its warm neck.
 The horse's nervous snorts resolve into quick, startled phrases. [i]Four loud two-legs at the narrow stone water-crossing. Big one smelled of pine pitch and iron. Cut my straps, shouted at the little driver, shoved a broken cart across the stones. Sour crushed berries stinking down the wind from the stone barn right up the hill.[/i]
 
 You give it a last pat and move back with a clean picture of both the bridge picket and the barn just beyond it.
-*page_break Return to Barolo's street…
+
 *goto ba_fm_prep_hub
 
 *comment ── Asking about Pym: Giles at Durnell Yard (Path A, turned_in or quiet_leverage), Odalie at the Red Stave ──
@@ -515,7 +514,7 @@ Behind the wine barn, Giles Stroud is stacking seasoned oak staves while a man b
 "Your friend Lester Pym is still making trouble, Giles," you say, stopping beside the stack. "Cut harness on the Langston road and four hired men holding the stone bridge. Tell me how he pays muscle."
 
 Giles glances toward Margot's door and drops his voice at once. "You kept my name out of Hobart's book, ${name}, so I'll give it to you straight. Pym is tighter with coin than a miser's fist. He never pays road hands in full up front. Gives them two silver to start and writes paper debt slips for the rest until his buyer pays. Show those men his strongbox is light and they won't bleed for him."
-*page_break Head back to Barolo's street…
+
 *goto ba_fm_prep_hub
 
 *label ba_fm_word_giles_turned
@@ -551,7 +550,7 @@ Giles tightens his grip on an oak stave and looks away. "I'm working off my debt
   "Tell me what you know, Giles, before Margot hears you're still covering for him," you press.
 
   Giles shakes his head stubbornly and slams another stave onto the pile. "I told you everything I knew before. I never knew more than his face and his coin. Ask someone else."
-*page_break Head back to Barolo's street…
+
 *goto ba_fm_prep_hub
 
 *label ba_fm_word_odalie
@@ -613,7 +612,7 @@ A dumped barrel rests on its side beside the lower stone drain, staining the pav
   You dip a fingertip into the spilled sediment and sniff it carefully: raw elderberry pulp and toasted oak shavings, tossed into thin sour valley wine to fake the dark colour and tannin bite of Barolo reserve. Then you crouch beside the burned wheel-and-vine mark on the barrel head. Whoever cut the iron slipped once on the upper vine leaf, leaving a crisp triangular nick that no genuine House Durnell barrel carries.
 *else
   You sniff the wet puddle and squint at the charred wheel-and-vine mark, yet the wine has already watered down in the gutter and the black scorch lines look plain enough to an untrained eye. Nothing jumps out that you can prove to a buyer tonight.
-*page_break Head back to Barolo's street…
+
 *goto ba_fm_prep_hub
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -745,6 +744,7 @@ The half-orc scoops the coins into his palm, bites one once, and jerks his chin 
 Your clothes and features blur into the clipped beard and dark blue riding cloak of an outrider for a Dunmow merchant, and you stride up to the tipped handcart as if you own the road.
 
 The man on the parapet straightens at once. "Move the cart, you idiot, that's one of the Dunmow buyer's men!" The half-orc mutters a curse and hauls the wheel aside, waving you straight up toward the barn without another question.
+*comment page-break: ok the walk from the bridge up to the barn, ten minutes on the clock
 *page_break Stride up toward the barn…
 *goto ba_fm_barn_approach
 
@@ -811,6 +811,7 @@ Your timing misses by two heartbeats. The man on the wall spots your shadow movi
 *label ba_fm_break_past
 *set ba_fm_alarm true
 You duck a whistling sling stone, vault the broken cart tongue, and sprint up the road toward the barn while the half-orc shouts a warning after you into the night.
+*comment page-break: ok the run from the bridge up to the barn, ten minutes on the clock
 *page_break Reach the lane above the bridge…
 *goto ba_fm_barn_approach
 

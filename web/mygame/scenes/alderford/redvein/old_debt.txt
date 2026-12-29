@@ -346,8 +346,11 @@ Back inside The Red Lantern, the taproom lies silent and empty except for the ba
   She sinks slowly onto a bench beside the stove, letting out a long breath as she pours two stiff tin cups of highland spirits with her good right hand and slides one across the wood to you.
 
   "You pulled me off that hill in one piece," Ilyra says flatly, touching her cup to yours. "I'm too patched up for anything tonight except a pillow, ${name}, though you've earned a roof here for life. Get some sleep."
-  *page_break Step back to the common room…
-  *goto_scene alderford/redvein/red_lantern rv_lantern_main
+  *comment She has said no for tonight, so her weekly mood roll (red_lantern.txt rv_lantern_set) is spent as a no.
+  *set if_mood_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+  *set if_in_mood false
+
+  *goto_scene alderford/redvein/red_lantern rv_lantern_back
 
 Both of you still smell of pine smoke, sweat, and dried blood. Ilyra pours two tin cups of sharp highland spirits, drains half of hers in one swallow, and steps right inside your reach beside the warm stove. She hooks one scarred hand firmly at your hip, looking straight up at you with that dark, steady right eye.
 
@@ -472,7 +475,7 @@ The last drinker has gone home and the stove is banked down low. Ilyra slides th
     Ilyra kicks off her boots on the way across her bedroom and drags you down onto the narrow bed by the wrist.
 
   [RP_SESSION:${rp_active_scene}]
-  *page_break Catch your breath…
+  *page_break Let the moment pass…
   *goto rv_od_tryst_after
 
 *temp if_v (if_trysts modulo 3)
@@ -578,7 +581,7 @@ You sleep hard and heavy beside her while the mountain wind rattles the shutter.
 The moment your foot crosses the threshold, Ilyra Fen stops wiping the counter and sets her heavy iron butcher's knife squarely on the scrubbed wood in front of her. Her single sharp dark eye fixes on you without blinking.
 
 "I told you once up on the ridge, ${name}," she says coldly, loud enough to quiet the nearest table. "No bed, no stew, no ale, and no stove under my roof. Turn around and get out before I throw this."
-*page_break Leave The Red Lantern…
+
 *goto_scene alderford/redvein/redvein redvein
 
 *comment ====================================================================================

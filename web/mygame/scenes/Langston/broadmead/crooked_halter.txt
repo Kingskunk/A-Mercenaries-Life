@@ -37,6 +37,8 @@
 *line_break
 *gosub bm_ch_layers
 
+*comment The room's choices, under the description. A finished talk with Olof comes back here on the same page.
+*label bm_ch_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
 *choice
@@ -439,8 +441,9 @@ You pour water into the basin and wash the road dust away with the grey soap bes
 *if ((bm_ch_asked_sergeant) and (bm_ch_asked_self))
   *line_break
   Olof turns back to his mugs, and the room goes on around you.
-  *page_break Back to the bar…
-  *goto bm_ch_hall
+
+  *set bm_ch_talk_done true
+  *goto bm_ch_menu
 *choice
   *if (not(bm_ch_asked_sergeant))
     # Ask who runs the grey lodge across the stream.

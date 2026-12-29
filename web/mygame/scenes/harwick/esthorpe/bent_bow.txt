@@ -13,7 +13,12 @@
 *gosub_scene harwick/esthorpe/esthorpe eth_walk_time
 *goto eth_bb_hall
 
-*label eth_bb_hall
+*comment Back from a talk or a quest page in this same room: the room's own settings, then the menu, with no second title.
+*label eth_bb_back
+*gosub eth_bb_set
+*goto eth_bb_menu
+
+*label eth_bb_set
 *set scenery_subplace "village_inn_hall"
 *gosub_scene crafting cook_site_set "bent_bow"
 *temp bb_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
@@ -31,10 +36,15 @@
 *elseif (time_period = "Dusk")
   *set bb_state "dusk"
 *temp bb_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*return
+
+*label eth_bb_hall
+*gosub eth_bb_set
 
 [b]◈ THE BENT BOW[/b]
 *line_break
 *gosub eth_bb_layers
+*label eth_bb_menu
 *gosub_scene harwick/esthorpe/six_miles_east available
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The clay pitcher on the sideboard holds fresh water.

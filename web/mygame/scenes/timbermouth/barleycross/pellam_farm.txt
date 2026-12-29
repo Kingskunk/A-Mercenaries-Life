@@ -1313,7 +1313,7 @@ She looks at you sideways, and then she laughs: a short, surprised sound, out be
     "Go on in," you tell her. "Linnet's losing to the hens."
 
     Merel snorts and gets up, brushing the dust off her apron. "She always loses to that speckled one." At the door she stops. "Thank you. For today." Then she's gone in after her daughter, and you hear Linnet arguing her case through the shutter.
-    *page_break Back to the yard…
+
     *goto pf_yard
 
 *comment The farm's own clock step for a work day: like the village walk but without the settlement event roll, so no wedding interrupts the day.
@@ -1374,9 +1374,6 @@ Merel looks at the corner, then at you, for long enough that you wonder whether 
 *comment oven (crafting.txt cook_site_eval "pellam_cottage"), a washtub, and drinking water from the yard well. It gates the Harvest Home night and every lover scene (FARM_PLAN §11). ──
 *label pf_cottage_home
 *set scenery_subplace "pellam_cottage"
-*set wait_ok_page page_id
-*set fresh_water_page page_id
-*gosub_scene crafting cook_site_set "pellam_cottage"
 [b]◈ YOUR COTTAGE: THE PELLAM FARM[/b]
 *line_break
 One room under the thatch, with cob walls limewashed white inside and a beaten-earth floor laid with rushes. The hearth takes up the gable end, with a bread oven built into its side and an iron crane over the fire. A bed frame with a wool mattress stands against the back wall with a lidded chest at its foot, and a table and two stools sit under the window. A wooden washtub leans by the door, with a pail beside it for water from the well.
@@ -1391,6 +1388,12 @@ One room under the thatch, with cob walls limewashed white inside and a beaten-e
   The last of the light comes in at the window and lies orange across the table.
 *else
   Light comes in at the open shutter, and the hens are busy in the yard outside.
+
+*comment Menu label: a wash comes back here, under the description. Free time, water and cooking belong to the page the menu is on.
+*label pf_cottage_menu
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*gosub_scene crafting cook_site_set "pellam_cottage"
 *choice
   # Train in the cottage. [~${training_hours} Hours]
     *gosub_scene character_progression inn_room_training "pellam_cottage"
@@ -1413,8 +1416,8 @@ One room under the thatch, with cob walls limewashed white inside and a beaten-e
 You haul two pails up from the well, heat one in the pot over the fire, and wash in the tub with the door barred, scrubbing off the road with hard soap and hot water.
 *line_break
 [b][🧼 Washed Up: Hygiene Restored to Clean][/b]
-*page_break Back to the cottage…
-*goto pf_cottage_home
+
+*goto pf_cottage_menu
 
 *label pf_cottage_sleep
 *comment MEREL'S VISITS (harvest_home.txt mv_check, mv_visit): her lover turning in at Dusk or Night, once a week on a 50% weekly roll, never in harvest week or while Linnet is lost.

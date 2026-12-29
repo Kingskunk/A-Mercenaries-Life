@@ -282,6 +282,7 @@ Corbin hoists his pack and gets to his feet. "That's every word I know. I'm taki
 
 He's out the door before his stool stops rocking.
 
+*comment page-break: ok the player leaves the inn, and the next part of the quest starts on the lane
 *page_break Step out onto the lane…
 *goto adc_uc_lane
 
@@ -298,6 +299,7 @@ The nearest benches go quiet for half a breath.
 
 He pushes out through the front door before you can catch his sleeve without starting a brawl in the taproom. Through the window you watch him set off south past the last cottages at a brisk trot.
 
+*comment page-break: ok the player leaves the inn, and the next part of the quest starts on the lane
 *page_break Step out onto the lane…
 *goto adc_uc_lane
 
@@ -313,12 +315,16 @@ He pushes out through the front door before you can catch his sleeve without sta
 *line_break
 *gosub_scene harwick/addercombe/addercombe adc_sky
 
-*if ((adc_uc_prep_marion) or (adc_uc_prep_mabel))
-  You come out onto the lower lane again, where it bends south past the last cottages.
-*elseif (adc_uc_knows_hanging)
+*if (adc_uc_knows_hanging)
   South of the bend, the road climbs away toward Dennholt. Somewhere a mile down it, Sergeant Halden Pryce is resting his horses with the watch book in his saddlebags.
 *else
   South of the bend, the road climbs away toward Dennholt. The soldier went down it at a trot to find his sergeant, and he has a head start on you now.
+*goto adc_uc_lane_menu
+
+*comment Back from Marion or Mabel, on the same page as the talk (the talk's own picture stays).
+*label adc_uc_lane_back
+*gosub_scene harwick/addercombe/addercombe adc_hall_hours
+You come out onto the lower lane again, where it bends south past the last cottages.
 *goto adc_uc_lane_menu
 
 *label adc_uc_lane_menu
@@ -368,8 +374,8 @@ Three short lines in stiff black ink: [i]Toby Barker, Thorne levy. Lost on borde
 
 "Not a copper of his four months' garrison pay came with it," Marion says evenly. "I wrote to Carrowmark twice. Nobody answered." She lays one finger on the signature. "If you find this sergeant, ${name}, ask him why Carrowmark kept a dead boy's wages."
 
-*page_break Head out onto the lane…
-*goto adc_uc_lane
+
+*goto adc_uc_lane_back
 
 *label adc_uc_lead_mabel
 *set scenery_subplace "generic_village_inn"
@@ -394,8 +400,8 @@ Three short lines in stiff black ink: [i]Toby Barker, Thorne levy. Lost on borde
 
 Mabel lowers her voice to match. "Three of them, an hour or so ago, leading a grey mule. Blue and gold surcoats, and a lot of Carrowmark mud on their boots. One of them said they'd stop at the split pine a mile down the Dennholt road to rest the horses before the climb." She sets the pewter down. "Split pine's the tall one the lightning took, above the dry gully. You can't miss it, and they won't see you coming if you keep to the bank above the road."
 
-*page_break Go out onto the lane…
-*goto adc_uc_lane
+
+*goto adc_uc_lane_back
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment BEAT 2: THE SPLIT PINE CAMP (outdoors; exposure on every outdoor stretch)
@@ -1131,6 +1137,7 @@ Rafe lets out a heavy grunt and stares at the door. "Then all we've got is a bad
 *label adc_uc_leave
 *gosub_scene calendar update_hub_condition
 *if (adc_uc_turnin_inn)
+  *comment page-break: ok the quest is over, and most ways here pay
   *page_break Step out onto Addercombe's street…
   *goto_scene harwick/addercombe/addercombe adc_return
 *page_break Step out into Addercombe Market…

@@ -28,8 +28,6 @@ Marlow is in the middle of weighing a sack of nails. He looks over, and he lets 
 *if (not(met_tm_clara))
   "This is my sister, Clara," Marlow tells you. He's still looking at the amulet.
 
-*page_break Wait for him to answer her…
-*set met_tm_clara true
 "There wasn't any trapper," says Jonas. "It was Father's. He had it from his mother, and she had it from hers, and it goes back a long way before that. It's been in a box under my bed since he died."
 
 "Then why did you tell me that?" says Clara.
@@ -67,6 +65,8 @@ Clara opens her mouth, and then she shuts it again and puts the twine down.
     *goto ma_given
 
 *label ma_given
+*comment Set here, not on the page before: that page calls her "the young woman" until she is introduced, and must print the same after Stats.
+*set met_tm_clara true
 "Did your father ever say where it came from?" you ask him.
 
 "He didn't know. Nobody did, by then. My grandmother always said it was given to us, but she couldn't tell you who by, or what for." He picks the amulet up and frowns at the cord. "This is wrong. It had a chain."
@@ -85,7 +85,6 @@ Clara looks down at it. She slips it inside her collar, and then she yelps and p
 
 She laughs, and she wipes her eyes with the back of her wrist.
 
-*page_break Give them a moment…
 Jonas comes round the counter and holds out his hand. "I never asked your name."
 
 *if (tm_ll_bluff_failed)

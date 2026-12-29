@@ -11,7 +11,12 @@
 *gosub_scene hartwell/oxworth/oxworth ox_walk_time
 *goto ox_yh_hall
 
-*label ox_yh_hall
+*comment Back from a talk or a quest page in this same room: the room's own settings, then the menu, with no second title.
+*label ox_yh_back
+*gosub ox_yh_set
+*goto ox_yh_menu
+
+*label ox_yh_set
 *set scenery_subplace "village_inn_hall"
 *temp yh_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
 *if (yh_now >= ox_yh_room_until)
@@ -39,11 +44,16 @@
 *if (((ox_yh_asked_work) and (ox_yh_asked_self)) and ((ox_yh_asked_dice) or (yh_dice_open)))
   *if ((ox_yh_asked_dagna) or (not(met_dagna)))
     *set yh_talk_done true
+*return
+
+*label ox_yh_hall
+*gosub ox_yh_set
 
 [b]◈ THE YOKE & HORN[/b]
 *line_break
 *gosub ox_yh_layers
 
+*label ox_yh_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The stoneware jugs on the counter hold well water.
 *set wait_ok_page page_id
 *set fresh_water_page page_id

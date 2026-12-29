@@ -269,7 +269,7 @@
         promptTitle: "Vera is ready to take things further",
         confirmLabel: "Let it happen",
         dividerText: "Things turn intimate",
-        nextBtnLabel: "Catch your breath\u2026",
+        nextBtnLabel: "Let the moment pass\u2026",
         reasonNotNow: function (s) {
           var whenWord = (s.time_period === "Night" || s.time_period === "Dusk" || s.time_period === "Pre-Dawn") ? "tonight" : "today";
           if (Number(s.vm_tryst_day) === (Number(s.campaign_day) || 1)) {

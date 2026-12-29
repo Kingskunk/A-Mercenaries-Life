@@ -140,6 +140,7 @@
       kind: "intimate",
       character: "fluralainn",
       supportsEvaluation: true,
+      fixedExitLabel: true,
       hospitality: {
         wash: true
       },

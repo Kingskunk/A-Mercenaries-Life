@@ -13,7 +13,12 @@
 *gosub_scene hartwell/millstow/millstow ml_walk_time
 *goto ml_ts_hall
 
-*label ml_ts_hall
+*comment Back from a talk or a quest page in this same room: the room's own settings, then the menu, with no second title.
+*label ml_ts_back
+*gosub ml_ts_set
+*goto ml_ts_menu
+
+*label ml_ts_set
 *set scenery_subplace "village_inn_hall"
 *gosub_scene crafting cook_site_set "turning_sail"
 *temp ts_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
@@ -31,11 +36,16 @@
 *elseif (time_period = "Dusk")
   *set ts_state "dusk"
 *temp ts_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*return
+
+*label ml_ts_hall
+*gosub ml_ts_set
 
 [b]◈ THE TURNING SAIL[/b]
 *line_break
 *gosub ml_ts_layers
 
+*label ml_ts_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The clay pitcher on the sideboard holds fresh water.
 *set wait_ok_page page_id
 *set fresh_water_page page_id

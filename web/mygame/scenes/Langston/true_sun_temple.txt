@@ -17,7 +17,8 @@
 
 *comment ── LAYER 1: PLACE ── The temple itself, always true.
 *label tst_place
-[b]◈ THE SUN Temple[/b]
+[b]◈ THE SUN TEMPLE[/b]
+*line_break
 The sun temple is easy to find, since it towers over every other building in Langston and pierces the sky on the eastern edge of town. Unlike the timber walls and whitewash around it, the temple is built of limestone, scoured smooth by centuries of rain and wind. It stood here long before the rest of Langston, and it will likely stand long after Langston is lost to history.
 *return
 
@@ -71,8 +72,12 @@ The courtyard in front of the temple holds an altar left open to the sky, surrou
 *elseif (tst_cleric_arrived)
   The temple's doors stand open, and the front steps are scrubbed pale.
 *if (not(wol_chapter_6_complete))
-  *page_break Walk back to the square…
+
   *goto_scene Langston/langston lg_return
+*goto tst_look_menu
+
+*comment The courtyard's choices, under the description. The night's first call comes back here on the same page.
+*label tst_look_menu
 *choice
   # Follow the flagstone path around to the cemetery.
     *goto tst_cemetery
@@ -258,17 +263,20 @@ You tell him you will remember it.
 *set minutes_to_pass 5
 *set time_advance_call_id "tst_cleric_intro_1"
 *gosub_scene Langston/langston lg_walk_time
-*page_break Look around the rotunda…
-*goto tst_hall_front
+
+*gosub tst_receiving_check
+*goto tst_hall_menu
 
 *label tst_hall_night_first
 The temple's doors stand open, and the rotunda lies in the cool light of the ceiling orbs. A young woman sits on the bottom step of the mortuary stair with a lamp beside her and a blanket over her knees. She looks up and gets to her feet.
 
 "Forgive me," she says quietly. "Cleric Merrow has retired for the night, and he'll receive visitors in the morning. You're welcome to sit a while if you like."
 
-You thank her, and she settles back onto the step. The introduction will have to wait for daylight.
-*page_break Step back outside…
-*goto tst_look_in
+You thank her, and she settles back onto the step. The introduction will have to wait for daylight, and you step back outside.
+
+*set scenery_subplace "langston_true_sun_temple_exterior"
+*gosub tst_cleric_check
+*goto tst_look_menu
 
 *label tst_hall_front
 *gosub tst_receiving_check
@@ -302,6 +310,8 @@ Inside the doors the rotunda rises round and pale, with benches along its walls,
 
     As you come in, Edric tells you quietly that the Order's escort has taken Solaine to its closed house, and that he said the dawn rite over her leaving himself.
 
+*comment The rotunda's choices, under the description. Edric's introduction comes back here on the same page.
+*label tst_hall_menu
 *set wait_ok_page page_id
 *choice
   *if ((tst_receiving) and ((hp_current < hp_max) and (not(tst_heal_day = campaign_day))))

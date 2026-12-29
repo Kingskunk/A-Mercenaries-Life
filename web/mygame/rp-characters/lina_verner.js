@@ -309,7 +309,7 @@
         promptTitle: "Lina is ready to take things further",
         confirmLabel: "Let it happen",
         dividerText: "Things turn intimate",
-        nextBtnLabel: "Catch your breath together\u2026",
+        nextBtnLabel: "Let the moment pass\u2026",
         reasonNotNow: function (s) {
           var day = Math.max(1, Number(s.campaign_day) || 1);
           var w = Math.floor((day - 1) / 7) + 1;

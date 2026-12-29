@@ -68,8 +68,7 @@ You look at the mark again. "Have you asked Edda Roan about it?"
 
 "Thank you for asking about him, anyway." Imke puts the spoke back under her arm and looks round for a table she hasn't tried.
 
-*page_break Leave her to it…
-*goto_scene timbermouth/split_pine_inn tm_inn_hall
+*goto_scene timbermouth/split_pine_inn tm_inn_hall_back
 
 *label sa_again
 *set scenery_subplace "generic_town_inn"
@@ -89,11 +88,10 @@ Imke sees you coming and gets the spoke out from under her arm. "Have you change
 
 [b]Quest started: Sound Ash[/b]
 
-*page_break Take the spoke and look around…
-*goto_scene timbermouth/split_pine_inn tm_inn_hall
+*goto_scene timbermouth/split_pine_inn tm_inn_hall_back
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-*comment TOO LATE: three days after the first talk with Imke, Ressa tells it. The ending is set after the page, so a refresh prints the page again.
+*comment TOO LATE: three days after the first talk with Imke, Ressa tells it.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *label sa_expired
@@ -131,13 +129,13 @@ You look round the hall for Imke, but she isn't here.
 
 [b]Quest over: Sound Ash[/b]
 
-*page_break Look round the hall…
+*comment The ending is set after the text. The page then starts again at the inn, so reopening Stats shows only the hall.
 *set tm_sa_ending "lost"
 *set tm_sa_tibbet "dead"
 *set tm_sa_missed true
 *if (tm_sa_day = 0)
   *set tm_sa_day (tm_sa_start_day + 3)
-*goto_scene timbermouth/split_pine_inn tm_inn_hall
+*goto_scene timbermouth/split_pine_inn tm_inn_hall_back
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment THE LEADS: one try each, and a failure closes the lead
@@ -160,8 +158,7 @@ Prosser moves his plate over to make room when you sit down. He has a thin face 
 
 "Then I'd owe him two gold crowns, and I'd have to pay it." He points his knife at the spoke. "But that's a Roan wheel. Ask anybody in this room about Roan wheels."
 
-*page_break Leave him to his dinner…
-*goto_scene timbermouth/split_pine_inn tm_inn_hall
+*goto_scene timbermouth/split_pine_inn tm_inn_hall_back
 
 *label sa_wheel
 *set scenery_subplace "generic_town_stable"
@@ -204,8 +201,7 @@ You scrape the mud off the wheel and turn it over twice. The spokes came out, an
 
 *label sa_wheel_done
 
-*page_break Step out from under the lean-to…
-*goto_scene timbermouth/split_pine_inn tm_inn_yard
+*goto_scene timbermouth/split_pine_inn tm_inn_yard_back
 
 *label sa_wheel_time
 *set minutes_to_pass 20
@@ -280,7 +276,6 @@ It's the wrong thing to start with. "You as well," he says. "All right. I was go
 
 *label sa_garth_done
 
-*page_break Go back down to the hall…
 *goto_scene timbermouth/split_pine_inn tm_inn_hall
 
 *label sa_garth_time
@@ -371,8 +366,7 @@ Edda's drying shed is behind her shop. It has gaps between its boards to let the
 
 *label sa_lane_done
 
-*page_break Walk back up the lane…
-*goto_scene timbermouth/workshops tm_works_lane
+*goto_scene timbermouth/workshops tm_works_lane_back
 
 *label sa_lane_time
 *set minutes_to_pass 20
@@ -485,8 +479,7 @@ Edda puts her tools down.
 
     "You'll get the same answer," says Edda.
 
-    *page_break Step back from the bench…
-    *goto_scene timbermouth/workshops tm_works_shop
+    *goto_scene timbermouth/workshops tm_works_shop_back
 
 *label sa_edda_time
 *set tm_sa_stage 2

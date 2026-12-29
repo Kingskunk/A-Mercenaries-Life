@@ -12,7 +12,12 @@
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
 *goto ht_gp_hall
 
-*label ht_gp_hall
+*comment Back from a talk or a quest page in this same room: the room's own settings, then the menu, with no second title.
+*label ht_gp_back
+*gosub ht_gp_set
+*goto ht_gp_menu
+
+*label ht_gp_set
 *set scenery_subplace "golden_press_hall"
 *gosub_scene crafting cook_site_set "golden_press"
 *temp gp_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
@@ -43,6 +48,10 @@
 *temp gp_rb_live false
 *if (((ht_rb_ready) and ((ht_rb_stage = 0) and (not(ht_rb_lapsed)))) and ((time_period = "Dusk") or (time_period = "Night")))
   *set gp_rb_live true
+*return
+
+*label ht_gp_hall
+*gosub ht_gp_set
 
 [b]◈ THE GOLDEN PRESS[/b]
 *line_break
@@ -64,6 +73,7 @@
 
     "New door's hung," Renata says, without any warmth. "You can have a bed again if you pay for it. I won't be asking you for favors."
 
+*label ht_gp_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The glazed pitcher on the oak counter holds fresh water.
 *set wait_ok_page page_id
 *set fresh_water_page page_id
