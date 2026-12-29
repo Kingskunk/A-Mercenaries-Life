@@ -1,0 +1,101 @@
+{
+  "scene": "dunmow/kilnshore",
+  "label": "kilnshore",
+  "preset": "Scout Company Rogue",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "rand": "high",
+  "stats": {
+    "clock_hour": 15,
+    "clock_minute": 59,
+    "campaign_day": 3,
+    "time_period": "Afternoon",
+    "day_of_week": "Marketday",
+    "dm_kilnshore_seen": true,
+    "dm_kf_first_day": 2,
+    "has_hemp_rope": true,
+    "known_mage_hand": false,
+    "known_control_flames": false,
+    "weather": "Clear"
+  },
+  "steps": [
+    {
+      "pick": "Take the other"
+    },
+    {
+      "absent": [
+        "Mage Hand",
+        "Control Flames"
+      ]
+    },
+    {
+      "pick": "Lift the cart",
+      "rand": "low"
+    },
+    {
+      "pick": "\"Tansy, bring him to the wi"
+    },
+    {
+      "pick": "\"Perkin, can you pull yours"
+    },
+    {
+      "pick": "Use your Hemp Rope"
+    },
+    {
+      "pick": "Line up the braces",
+      "rand": "low"
+    },
+    {
+      "pick": "\"Keep your eyes on me, Tans"
+    },
+    {
+      "pick": "Find the open",
+      "rand": "low"
+    },
+    {
+      "pick": "\"Tansy, come down with me. "
+    },
+    {
+      "pick": "Lead the families"
+    },
+    {
+      "pick": "\"Make sure you tell them wh"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "dm_kf_state": "one_short",
+      "dm_kf_won": false,
+      "dm_kf_paid": false,
+      "dm_kf_helper": false,
+      "dm_kf_braced": false,
+      "dm_kf_rope": true,
+      "has_hemp_rope": true,
+      "met_perkin_dallow": true,
+      "quests_finished": 0,
+      "clock_hour": 17,
+      "clock_minute": 14,
+      "heroic_inspiration": 0,
+      "time_period": "Afternoon"
+    },
+    "text": [
+      "We found him",
+      "You cup your hands around your mouth. \"Tansy, bring him to the window. We'll lay a plank across from next door.\"",
+      "You raise your voice over the shouting below. \"Perkin, can you pull yourself along if I get you a rope?\"",
+      "\"Keep your eyes on me, Tansy. I'll tell you when to reach.\"",
+      "You put a hand on her shoulder. \"Tansy, come down with me. We can show them where to look.\"",
+      "You turn to Clemency. \"Make sure you tell them whose idea the bridge was.\""
+    ],
+    "noText": [
+      "Silver Marks"
+    ]
+  },
+  "watch": [
+    "dm_kf_state",
+    "dm_kf_paid",
+    "quests_finished",
+    "heroic_inspiration",
+    "silver"
+  ]
+}

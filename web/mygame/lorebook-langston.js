@@ -280,7 +280,7 @@
       sub: "Mayor of Langston",
       role: "Mayor of Langston, Langston Hall",
       tags: ["Langston"], aliases: ["mayor", "Tanya", "Anathram", "half-orc", "Buttercup"],
-      link: ["Mayor Anathram", "Mayor Tanya Anathram", "Tanya Anathram", "Anathram"],
+      link: ["Mayor Anathram", "Mayor Tanya Anathram", "Tanya Anathram", "Anathram", "Tanya"],
       unlock: "wol_met_mayor",
       body: function (s) {
         var out = [
@@ -551,7 +551,7 @@
       role: "Wine Buyer (Langston)",
       tags: ["Barolo", "Langston", "Trade"],
       aliases: ["Pym"],
-      link: ["Lester Pym", "Pym"],
+      link: ["Lester Pym", "Pym", "Lester"],
       unlock: "met_lester_pym",
       body: function (s) {
         var out = [
@@ -578,7 +578,7 @@
       role: "Hired Muscle (Langston)",
       tags: ["Barolo", "Langston"],
       aliases: ["Kestner"],
-      link: ["Derrick Kestner", "Kestner"],
+      link: ["Derrick Kestner", "Kestner", "Derrick"],
       unlock: "met_derrick_kestner",
       body: function (s) {
         var out = [
@@ -732,7 +732,7 @@
       sub: "Junior groom at the Remount Yard",
       role: "Junior Groom, the Remount Yard (Broadmead)",
       tags: ["Broadmead", "House Gault"], aliases: ["Myles", "Buckman", "junior groom", "groom", "stable lad"],
-      link: ["Myles Buckman"],
+      link: ["Myles Buckman", "Myles"],
       unlock: "bm_mare_prep_groom",
       body: function (s) {
         var out = [
@@ -868,7 +868,7 @@
       sub: "The temple's new caretaker",
       role: "Cleric of the Order of Radiant Light, Langston",
       tags: ["Langston", "Faith"], aliases: ["cleric", "caretaker", "Wynne", "Tamsin", "novices"],
-      link: ["Edric Merrow", "Cleric Merrow"],
+      link: ["Edric Merrow", "Cleric Merrow", "Edric"],
       unlock: "wol_cleric_met",
       body: function (s) {
         var out = [

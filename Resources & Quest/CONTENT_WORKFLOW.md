@@ -396,7 +396,7 @@ Read first, in the narrative guidelines: "Character Introductions & Recognition"
 | What | Where |
 | --- | --- |
 | The name | `RESERVED` in `web/mygame/names-data.js`, first and last name |
-| Lorebook | A people entry unlocked by the `met_` flag. `link` phrases are full proper names only. Follow [Writing lore](#8-writing-lore) when adapting the first meeting into an entry. |
+| Lorebook | A people entry unlocked by the `met_` flag. `link` includes the character's full proper name (plus any title forms) **and their first name** (and nickname, if any). If a first name is shared with another Lorebook person, `lorebook.js` automatically scopes it to the character's place (`linkPlaces` or `tags`); if a first name collides with an un-lorebooked NPC elsewhere, put it in `localLink` instead. Follow [Writing lore](#8-writing-lore) when adapting the first meeting into an entry. |
 | Roleplay knowledge | If the town's own people would know them (a keeper, a village head, an official), an entry in the settlement's local pool `web/mygame/rp-knowledge/<settlement id>.js`, written as what locals know, story changes behind the quest's flags. A roleplay companion's `knowledge` needs `home` (see `ROLEPLAY_SYSTEM.md` section 5); `node tools/rp_knowledge_check.js` fails without it. |
 | Portrait (optional) | `portraits/<id>.webp` (`512×768`). `web/mygame/lorebook.js` loads it automatically by entry `id`; `tools/build_app.js` copies `portraits/` into `dist/`. |
 

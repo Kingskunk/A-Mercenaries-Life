@@ -89,7 +89,7 @@
 
       {
         id: "vane", category: "people", title: "Captain Joshua Vane",
-        link: ["Captain Joshua Vane", "Captain Vane", "Joshua Vane", "Vane"],
+        link: ["Captain Joshua Vane", "Captain Vane", "Joshua Vane", "Vane", "Joshua"],
         sub: "Founding Captain of the Iron Carrion",
         role: "Iron Carrion — Company Commander",
         tags: ["Iron Carrion"], aliases: ["Vane", "Joshua Vane", "captain", "commander", "founding captain"],
@@ -593,7 +593,7 @@
         id: "edda_cale", category: "people", title: "Edda Cale",
         sub: "Commonwarden of Whitefold",
         role: "Commonwarden, Whitefold Common",
-        link: ["Edda Cale", "Commonwarden Cale"],
+        link: ["Edda Cale", "Commonwarden Cale", "Edda"],
         tags: ["Alderford", "Whitefold"], aliases: ["Edda", "Cale", "Commonwarden", "Whitefold Common"],
         unlock: "wf_common_seen",
         body: function (s) {
@@ -618,7 +618,7 @@
         id: "nerin_bale", category: "people", title: "Nerin Bale",
         sub: "Wool grader at the Fleecefold",
         role: "Weighs and grades wool at Whitefold's Fleecefold",
-        link: ["Nerin Bale"],
+        link: ["Nerin Bale", "Nerin"],
         tags: ["Whitefold", "Trade"], aliases: ["Nerin", "Bale", "Fleecefold", "wool grader", "weighing floor"],
         unlock: "wf_fold_seen",
         body: function (s) {
@@ -649,7 +649,7 @@
         id: "hessa_vail", category: "people", title: "Hessa Vail",
         sub: "Weighkeeper at the Quarry Yard",
         role: "Weighs and records the loads at Whitefold's Quarry Yard",
-        link: ["Hessa Vail"],
+        link: ["Hessa Vail", "Hessa"],
         tags: ["Whitefold", "Trade"], aliases: ["Hessa", "Vail", "Quarry Yard", "quarry", "weigh platform", "stone"],
         unlock: "wf_yard_seen",
         body: function (s) {
@@ -684,7 +684,7 @@
         id: "perrin_holt", category: "people", title: "Perrin Holt",
         sub: "Keeper of the White Ram",
         role: "Innkeeper, the White Ram in Whitefold",
-        link: ["Perrin Holt"],
+        link: ["Perrin Holt", "Perrin"],
         tags: ["Whitefold"], aliases: ["Perrin", "Holt", "innkeeper", "White Ram", "rooms", "stable yard"],
         unlock: "wf_ram_seen",
         body: function (s) {
@@ -706,7 +706,7 @@
         id: "mara_venn", category: "people", title: "Mara Venn",
         sub: "Keeper of Redvein's Gather House",
         role: "Keeps the notices and relief stores at Redvein's Gather House",
-        link: ["Mara Venn"],
+        link: ["Mara Venn", "Mara"],
         tags: ["Redvein"], aliases: ["Mara", "Venn", "Gather House", "notices", "collection box"],
         unlock: "rv_hall_seen",
         body: [
@@ -719,7 +719,7 @@
         id: "ilyra_fen", category: "people", title: "Ilyra Fen",
         sub: "Keeper of the Red Lantern",
         role: "Innkeeper, the Red Lantern in Redvein",
-        link: ["Ilyra Fen"],
+        link: ["Ilyra Fen", "Ilyra"],
         tags: ["Redvein"], aliases: ["Ilyra", "Fen", "innkeeper", "Red Lantern", "rooms", "stable yard"],
         unlock: "rv_lantern_seen",
         body: function (s) {
@@ -777,7 +777,7 @@
 
       {
         id: "baron_karr", category: "people", title: "Baron Aldous Karr",
-        link: ["Baron Aldous Karr", "Baron Karr", "Aldous Karr"],
+        link: ["Baron Aldous Karr", "Baron Karr", "Aldous Karr", "Aldous"],
         sub: "Feudal lord of Karr's Keep",
         tags: ["Karr", "Highlands"], aliases: ["Karr", "the Baron", "Baron of Stenmark"],
         unlock: "codex_baron_karr",
@@ -815,7 +815,7 @@
       },
       {
         id: "agnes_fenwick", category: "people", title: "Agnes Fenwick",
-        link: ["Agnes Fenwick"],
+        link: ["Agnes Fenwick", "Agnes"],
         sub: "Riverside cottager below Greybank Rise",
         role: "Cottager, Grey River bank below Greybank Rise",
         tags: ["Valen Reach"], aliases: ["Agnes", "Fenwick", "cottager", "Greybank Rise", "frying pan", "skillet"],
@@ -1190,7 +1190,7 @@
         sub: "Steward of Black Pike",
         role: "Steward of Black Pike",
         tags: ["Black Pike", "Karr"], aliases: ["Arvid", "Lindgren", "Steward Lindgren", "Steward of Black Pike"],
-        link: ["Arvid Lindgren", "Steward Lindgren"],
+        link: ["Arvid Lindgren", "Steward Lindgren", "Arvid"],
         unlock: "met_arvid",
         body: function (s) {
           var out = ["Arvid runs [[black_pike|Black Pike]] for the Baron, from an office at the back of the Muster Hall. He's a lean, stooped human man somewhere past fifty, with a short grey beard and two fingers missing from his left hand. He writes down the name of everybody he meets, so he'll get it right the next time."];
@@ -1207,7 +1207,7 @@
         sub: "Owner of Pennycook's General Store",
         role: "Shopkeeper, Pennycook's General Store (Black Pike)",
         tags: ["Black Pike", "Trade"], aliases: ["Nettie", "Pennycook", "Pennycook's General Store", "general store"],
-        link: ["Nettie Pennycook"],
+        link: ["Nettie Pennycook", "Nettie"],
         unlock: "met_nettie",
         body: function (s) {
           var out = ["Nettie runs Pennycook's General Store on Tanner's Steps in [[black_pike|Black Pike]]. She's a halfling woman past seventy, small and round, with white curls, thick spectacles and a different knitted shawl every day. She has fourteen grandchildren, and she calls all of them by the wrong name to see who's paying attention. She tried it on you too."];
@@ -1244,7 +1244,7 @@
         sub: "Innkeeper of the Bread Cart Inn",
         role: "Innkeeper, the Bread Cart Inn (Black Pike)",
         tags: ["Black Pike", "Lodging"], aliases: ["Marit", "Holmgren", "The Bread Cart Inn", "Bread Cart Inn"],
-        link: ["Marit Holmgren"],
+        link: ["Marit Holmgren", "Marit"],
         unlock: "met_marit",
         body: function (s) {
           var out = ["Marit runs the Bread Cart Inn in [[black_pike|Black Pike]]. She's a tall human woman in her twenties, with fair hair cropped short and a chipped front tooth. She broke it biting a coin to see if it was real silver, and it was. She asks everybody who comes in about the road, and her uncle sits by the fire and tells her who it is by their footsteps."];
@@ -1259,7 +1259,7 @@
         sub: "Innkeeper of the Spare Bed Inn",
         role: "Innkeeper, the Spare Bed Inn (Wetherfell)",
         tags: ["Wetherfell", "Lodging"], aliases: ["Sten", "Nygaard", "Ebba", "Signe", "The Spare Bed Inn", "Spare Bed Inn"],
-        link: ["Sten Nygaard"],
+        link: ["Sten Nygaard", "Sten"],
         unlock: "met_sten",
         body: function (s) {
           var out = ["Sten runs the Spare Bed Inn in [[wetherfell|Wetherfell]]. He's an enormous human man in his thirties with a fair beard, he's a very good cook, and talking to strangers turns him bright red. His little daughter Ebba does the talking for him. She tells people a lot of things he'd rather she didn't."];
@@ -1275,7 +1275,7 @@
         sub: "Overseer of Wetherfell",
         role: "Overseer of Wetherfell",
         tags: ["Wetherfell", "Karr"], aliases: ["Dilly", "Hayward", "Overseer Hayward", "Overseer of Wetherfell"],
-        link: ["Dilly Hayward", "Overseer Hayward"],
+        link: ["Dilly Hayward", "Overseer Hayward", "Dilly"],
         unlock: "met_dilly",
         body: function (s) {
           var out = ["Dilly runs [[wetherfell|Wetherfell]] for the Baron, and looks after her own sheep as well. She's a halfling woman in her forties with a brown, lined face, a pencil behind one ear and wet boots. She's in the Overseer's Hall in the morning, and she's the only person on the hill who asks questions."];
@@ -1291,7 +1291,7 @@
         sub: "Shepherd in Wetherfell",
         role: "Shepherd, Wetherfell",
         tags: ["Wetherfell"], aliases: ["Anders", "Rask", "Inge"],
-        link: ["Anders Rask"],
+        link: ["Anders Rask", "Anders"],
         unlock: "met_anders",
         body: function (s) {
           var out = ["Anders is the man who writes to [[gudrun|Gudrun]] about his sheep. He's a tall, thin human man close to seventy, with white hair and big, slow hands, and he lives in the last house on the hill in [[wetherfell|Wetherfell]]. He's got thirty-one sheep, and he doesn't talk when he's got nothing to say."];
@@ -1306,7 +1306,7 @@
         sub: "Innkeeper of the False Alarm Inn",
         role: "Innkeeper, the False Alarm Inn (Hawkrigg)",
         tags: ["Hawkrigg", "Lodging"], aliases: ["Ragna", "Aune", "Torsten", "The False Alarm Inn", "False Alarm Inn"],
-        link: ["Ragna Aune"],
+        link: ["Ragna Aune", "Ragna"],
         unlock: "met_ragna",
         body: function (s) {
           var out = ["Ragna runs the False Alarm Inn in [[hawkrigg|Hawkrigg]]. She's a short, wide human woman in her fifties with a round red face, and she pins up her grey hair with a wooden spoon. She's deaf in her left ear, so stay on her right. She asks a question and answers it herself."];
@@ -1324,7 +1324,7 @@
         sub: "Overseer of Hawkrigg",
         role: "Overseer of Hawkrigg",
         tags: ["Hawkrigg", "Karr"], aliases: ["Kaspar", "Wendel", "Overseer Wendel", "Overseer of Hawkrigg", "Halvard Strand"],
-        link: ["Kaspar Wendel", "Overseer Wendel"],
+        link: ["Kaspar Wendel", "Overseer Wendel", "Kaspar"],
         unlock: "met_kaspar",
         body: function (s) {
           var out = ["Kaspar runs [[hawkrigg|Hawkrigg]] for the Baron. He's a thin human man in his thirties with a long serious face and a dark coat that's always been brushed. He's in the Overseer's Hall from morning to afternoon, and he has his supper at the inn. He's very polite, and he'll offer you a chair more than once."];

@@ -26,7 +26,7 @@
       id: "voss", category: "people", title: "Dockmaster Harl Voss",
       sub: "Harbor registry and customs",
       role: "Dockmaster, Harbor Registry (Cargo Quay)",
-      link: ["Dockmaster Harl Voss", "Harl Voss", "Dockmaster Voss", "Voss"],
+      link: ["Dockmaster Harl Voss", "Harl Voss", "Dockmaster Voss", "Voss", "Harl"], linkPlaces: ["Quayside","Harbor"],
       tags: ["Quayside", "Law"], aliases: ["Voss", "Harl", "dockmaster", "customs", "harbor registry"],
       unlock: "pv_quays_seen",
       body: [
@@ -52,6 +52,7 @@
       id: "cutter", category: "people", title: "Cutter",
       sub: "Table-master of the Keel's dice game",
       role: "Runs the porter-crew dice game, The Cleaved Keel",
+      link: ["Cutter"],
       tags: ["Quayside"], aliases: ["dice", "gambling", "table-master"],
       unlock: "pv_dice_met",
       body: [
@@ -149,7 +150,7 @@
       id: "wenna", category: "people", title: "Wenna Rusk",
       sub: "Boat-widow of the Patience",
       role: "Fisherwoman, boat Patience",
-      link: ["Wenna Rusk", "Wenna"],
+      link: ["Wenna Rusk", "Wenna"], linkPlaces: ["Port Valen","Fishmongers' Slip","Harbor","Compound"],
       tags: ["Fishmongers' Slip"], aliases: ["widow", "Patience", "fishwife"],
       unlock: "fish_met_wenna",
       body: function (s) {
@@ -195,7 +196,7 @@
       id: "kess", category: "people", title: "Mistress Kess",
       sub: "Landlady of Terrace Lodgings",
       role: "Landlady, Terrace Lodgings (Locksmiths' Close)",
-      link: ["Mistress Kess"],
+      link: ["Mistress Kess", "Kess"],
       tags: ["Middle Ward"], aliases: ["Kess", "landlady", "lodgings", "rent"],
       unlock: "mw_lodgings_seen",
       body: function (s) {
@@ -220,7 +221,7 @@
       id: "marda", category: "people", title: "Mother Marda",
       sub: "Keeper of the communal oven",
       role: "Baker, Mother Marda's Communal Oven (Conduit Square)",
-      link: ["Mother Marda"],
+      link: ["Mother Marda", "Marda"],
       tags: ["Middle Ward"], aliases: ["Marda", "baker", "bakehouse", "oven", "pasties"],
       unlock: "mw_bakehouse_seen",
       body: [
@@ -283,7 +284,7 @@
       role: "Rent-Collector (Middle Ward tenements)",
       tags: ["Middle Ward"],
       aliases: ["Keldmer", "Esmond", "rent-collector"],
-      link: ["Esmond Keldmer", "Keldmer"],
+      link: ["Esmond Keldmer", "Keldmer", "Esmond"],
       unlock: "met_esmond_keldmer",
       body: function (s) {
         var out = [
@@ -354,7 +355,7 @@
       id: "ambrose", category: "people", title: "Master Ambrose",
       sub: "Herbalist and physic",
       role: "Herbalist, Ambrose's Still-Room & Physic (Herb-Pounder Close)",
-      link: ["Master Ambrose"],
+      link: ["Master Ambrose", "Ambrose"],
       tags: ["Middle Ward"], aliases: ["Ambrose", "herbalist", "physic", "salve", "still-room"],
       unlock: "mw_herb_seen",
       body: [
@@ -399,7 +400,7 @@
       id: "ruth_hollis", category: "people", title: "Ruth Hollis",
       sub: "Buyer for Hollis & Daughters",
       role: "Buyer, Hollis & Daughters General Goods (Lantern Lane)",
-      link: ["Ruth Hollis"],
+      link: ["Ruth Hollis", "Ruth"],
       tags: ["Middle Ward", "Trade"],
       aliases: ["Ruth", "Hollis's daughter", "Hollis & Daughters"],
       unlock: "met_ruth_hollis",
@@ -422,7 +423,7 @@
       id: "doran_creel", category: "people", title: "Doran Creel",
       sub: "Chief buyer, Rudge & Sons",
       role: "Chief buyer, Rudge & Sons (Cargo Quay)",
-      link: ["Doran Creel", "Creel"],
+      link: ["Doran Creel", "Creel", "Doran"],
       tags: ["Quayside", "Middle Ward", "Trade"],
       aliases: ["Doran", "Creel", "man in a grey coat", "Rudge & Sons"],
       unlock: "met_doran_creel",
@@ -478,7 +479,7 @@
       id: "halda", category: "people", title: "Master Halda",
       sub: "Smith, Smiths' Row",
       role: "Smith, Halda's Forge (Smiths' Row)",
-      link: ["Master Halda"],
+      link: ["Master Halda", "Halda"],
       tags: ["Middle Ward", "Trade"], aliases: ["Halda", "smith", "blacksmith", "armorer", "forge", "blades", "steel"],
       unlock: "mw_forge_seen",
       body: function (s) {
@@ -544,7 +545,7 @@
       id: "sella_morren", category: "people", title: "Sella Morren",
       sub: "Elder of Marlcross",
       role: "Holds the elder's chair, Marlcross Cross Hall",
-      link: ["Sella Morren"],
+      link: ["Sella Morren", "Sella"],
       tags: ["Marlcross"], aliases: ["Sella", "Elder Morren", "elder", "Cross Hall"],
       unlock: "mc_sella_met",
       body: [
@@ -557,7 +558,7 @@
       id: "tamsin_pike", category: "people", title: "Tamsin Pike",
       sub: "Keeper of the Wayfarer's Rest",
       role: "Innkeeper, The Wayfarer's Rest in Marlcross",
-      link: ["Tamsin Pike"],
+      link: ["Tamsin Pike", "Tamsin"],
       tags: ["Marlcross"], aliases: ["Tamsin", "innkeeper", "Wayfarer's Rest", "rooms", "stable yard"],
       unlock: "mc_rest_seen",
       body: [
@@ -570,7 +571,7 @@
       id: "hanna_croft", category: "people", title: "Hanna Croft",
       sub: "Server at the Wayfarer's Rest",
       role: "Floor server and kitchen hand, The Wayfarer's Rest in Marlcross",
-      link: ["Hanna Croft"],
+      link: ["Hanna Croft", "Hanna"],
       tags: ["Marlcross"], aliases: ["Hanna", "Croft", "server", "windmill"],
       unlock: "met_mc_hanna",
       body: function (s) {
@@ -598,7 +599,7 @@
       id: "broadbelt_cousins", category: "people", title: "The Broadbelt Cousins",
       sub: "Repeat entrants in Marlcross's Milling Fair",
       role: "Pie-eating contestants, the Milling Fair",
-      link: ["Boro Broadbelt", "Tov Broadbelt", "Keda Broadbelt"],
+      link: ["Boro Broadbelt", "Tov Broadbelt", "Keda Broadbelt", "Boro", "Tov", "Keda"],
       tags: ["Marlcross"], aliases: ["Boro", "Tov", "Keda", "Broadbelt", "Broadbelts", "pie-eating contest"],
       unlock: function (s) {
         return truthy(s.marlcross_milling_fair_completed) || truthy(s.marlcross_milling_fair_spotted_trick) || truthy(s.marlcross_milling_fair_boro_out);
@@ -621,7 +622,7 @@
       id: "hesta_rill", category: "people", title: "Hesta Rill",
       sub: "Elder of Brinewick",
       role: "Holds the elder's chair, Brinewick Tide House",
-      link: ["Hesta Rill"],
+      link: ["Hesta Rill", "Hesta"],
       tags: ["Brinewick"], aliases: ["Hesta", "Elder Rill", "elder", "Tide House", "tide gates"],
       unlock: "bw_tide_house_seen",
       body: [
@@ -634,7 +635,7 @@
       id: "nessa_cale", category: "people", title: "Nessa Cale",
       sub: "Keeper of the Reedhouse",
       role: "Innkeeper, the Reedhouse in Brinewick",
-      link: ["Nessa Cale"],
+      link: ["Nessa Cale", "Nessa"],
       tags: ["Brinewick"], aliases: ["Nessa", "innkeeper", "Reedhouse", "rooms", "stable yard"],
       unlock: "bw_reedhouse_seen",
       body: function (s) {
@@ -654,7 +655,7 @@
       id: "iria_cale", category: "people", title: "Iria Cale",
       sub: "Server at the Reedhouse",
       role: "Reedhouse server, Brinewick",
-      link: ["Iria Cale"],
+      link: ["Iria Cale", "Iria"],
       tags: ["Brinewick"], aliases: ["Iria", "Iria Cale", "Cale", "iria_tovin"],
       unlock: "bw_daughter_met",
       body: function (s) {
@@ -676,7 +677,7 @@
       id: "tovin_rusk", category: "people", title: "Tovin Rusk",
       sub: "Tanner's son of Brinewick",
       role: "Tanner, Brinewick",
-      link: ["Tovin Rusk"],
+      link: ["Tovin Rusk", "Tovin"],
       tags: ["Brinewick"], aliases: ["Tovin", "Tovin Rusk", "Rusk", "tanyard", "tannery"],
       unlock: "bw_daughter_met",
       body: function (s) {
@@ -854,7 +855,7 @@
       id: "odo_farrow", category: "people", title: "Odo Farrow",
       sub: "Weighmaster of the Weigh House",
       role: "Weighmaster, the Weigh House",
-      link: ["Odo Farrow", "Weighmaster Farrow", "Farrow"],
+      link: ["Odo Farrow", "Weighmaster Farrow", "Farrow", "Odo"],
       tags: ["Quayside", "Trade"], aliases: ["Farrow", "Odo", "weighmaster"],
       unlock: "wh_seen",
       body: [
@@ -1077,7 +1078,7 @@
       id: "joss_grell", category: "people", title: "Joss Grell",
       sub: "Room-clearer for the rent office",
       role: "Room-clearer for the rent office (Dredge-End)",
-      link: ["Joss Grell", "Grell"],
+      link: ["Joss Grell", "Grell", "Joss"],
       tags: ["Dredge-End"], aliases: ["Grell", "three crowns"],
       unlock: function (s) { return truthy(s.tc_tried_lantern) || ["ready", "caught", "home", "done"].indexOf(s.tc_stage) !== -1; },
       body: function (s) {
@@ -1692,7 +1693,7 @@
       id: "denna_brask", category: "people", title: "Denna Brask",
       sub: "A captain of the Port Watch",
       role: "Captain, Port Watch (the quays and the lower city)",
-      link: ["Denna Brask", "Captain Brask", "Brask"],
+      link: ["Denna Brask", "Captain Brask", "Brask", "Denna"],
       tags: ["Civic Heights", "Law"], aliases: ["Brask", "Denna", "watch captain"],
       unlock: "pw_captain_seen",
       body: function (s) {
@@ -1707,7 +1708,7 @@
       id: "gerrit_lund", category: "people", title: "Gerrit Lund",
       sub: "Duty sergeant of the Port Watch",
       role: "Duty sergeant, Port Watch",
-      link: ["Gerrit Lund", "Sergeant Lund", "Lund"],
+      link: ["Gerrit Lund", "Sergeant Lund", "Lund", "Gerrit"],
       tags: ["Civic Heights", "Law"], aliases: ["Lund", "Gerrit", "duty sergeant"],
       unlock: "pw_desk_seen",
       body: [
@@ -1737,7 +1738,7 @@
       id: "maris_quillon", category: "people", title: "Maris Quillon",
       sub: "Teller of Deposits and Letters",
       role: "Teller, Gilded Scales head house",
-      link: ["Maris Quillon", "Teller Quillon", "Quillon"],
+      link: ["Maris Quillon", "Teller Quillon", "Quillon", "Maris"],
       tags: ["Civic Heights", "Gilded Scales"], aliases: ["Quillon", "Maris", "teller"],
       unlock: "ch_head_seen",
       body: [
@@ -1749,7 +1750,7 @@
       id: "corwin_ashe", category: "people", title: "Corwin Ashe",
       sub: "Registrar of Writs and Registers",
       role: "Registrar, Gilded Scales head house",
-      link: ["Corwin Ashe", "Registrar Ashe", "Ashe"],
+      link: ["Corwin Ashe", "Registrar Ashe", "Ashe", "Corwin"],
       tags: ["Civic Heights", "Gilded Scales", "Law"], aliases: ["Ashe", "Corwin", "registrar"],
       unlock: "ch_head_writ_seen",
       body: function (s) {
@@ -1810,7 +1811,7 @@
       id: "alys_threnn", category: "people", title: "Alys Threnn",
       sub: "Gate-Warden of the Inner Gate",
       role: "Gate-Warden, Patrician Quarter (house guard)",
-      link: ["Alys Threnn", "Warden Threnn", "Threnn"],
+      link: ["Alys Threnn", "Warden Threnn", "Threnn", "Alys"],
       tags: ["Patrician Quarter", "Law"], aliases: ["Threnn", "Alys", "gate-warden"],
       unlock: "pq_gate_seen",
       body: [
@@ -1839,7 +1840,7 @@
       id: "bronner_trent", category: "people", title: "Bronner Trent",
       sub: "Captain of the militia post on the Trunk Road",
       role: "Captain, city militia",
-      link: ["Bronner Trent", "Captain Trent", "Trent"],
+      link: ["Bronner Trent", "Captain Trent", "Trent", "Bronner"],
       tags: ["Middle Ward", "Law"], aliases: ["Trent", "captain", "militia captain"],
       unlock: "slasher_hook_seen",
       body: function (s) {
@@ -1928,7 +1929,7 @@
       id: "deacon_vey", category: "people", title: "Deacon Harl Vey",
       sub: "Keeps the oath desk at the Cathedral",
       role: "Deacon, Cathedral of the True Sun",
-      link: ["Deacon Harl Vey", "Harl Vey", "Deacon Vey"],
+      link: ["Deacon Harl Vey", "Harl Vey", "Deacon Vey", "Harl"],
       tags: ["Civic Heights", "Faith"], aliases: ["Vey", "Harl", "deacon"],
       unlock: "met_deacon_vey",
       body: function (s) {
@@ -1946,7 +1947,7 @@
       id: "sister_anwen", category: "people", title: "Sister Anwen Pell",
       sub: "Runs the charity soup kettles at the Cathedral",
       role: "Sister of Charity, Cathedral of the True Sun (Civic Heights)",
-      link: ["Sister Anwen Pell", "Sister Anwen", "Anwen Pell"],
+      link: ["Sister Anwen Pell", "Sister Anwen", "Anwen Pell", "Anwen"],
       tags: ["Civic Heights", "Faith"],
       aliases: ["Anwen", "Sister Anwen", "Pell", "kettles", "soup line"],
       unlock: "met_sister_anwen",
@@ -2057,7 +2058,7 @@
       id: "idris_fenwick", category: "people", title: "Idris Fenwick",
       sub: "Tailor to the Quarter",
       role: "Master tailor, the Gilt Needle",
-      link: ["Idris Fenwick", "Master Fenwick", "Fenwick"],
+      link: ["Idris Fenwick", "Master Fenwick", "Fenwick", "Idris"],
       tags: ["Patrician Quarter"], aliases: ["Fenwick", "Idris", "tailor"],
       unlock: "pq_tailor_seen",
       body: function (s) {
@@ -2287,7 +2288,7 @@
       id: "ros_hay", category: "people", title: "Corporal Rosamund \"Ros\" Hay",
       sub: "Iron Carrion corporal",
       role: "Corporal, The Iron Carrion",
-      link: ["Corporal Rosamund \"Ros\" Hay", "Corporal Ros Hay", "Ros Hay", "Ros"],
+      link: ["Corporal Rosamund \"Ros\" Hay", "Corporal Ros Hay", "Ros Hay", "Ros", "Rosamund"],
       tags: ["Iron Carrion", "Port Valen"], aliases: ["Ros", "Rosamund", "Hay", "corporal"],
       unlock: "met_ros_hay",
       body: function (s) {
@@ -2305,7 +2306,7 @@
       id: "dunstan_penrose", category: "people", title: "Sergeant Dunstan Penrose",
       sub: "Renegade Carrion sergeant",
       role: "Former Sergeant, The Iron Carrion",
-      link: ["Sergeant Dunstan Penrose", "Dunstan Penrose", "Penrose"],
+      link: ["Sergeant Dunstan Penrose", "Dunstan Penrose", "Penrose", "Dunstan"],
       tags: ["Iron Carrion", "Whitefold"], aliases: ["Dunstan", "Penrose", "deserter"],
       unlock: function (s) { return (Number(s.sr_stage) || 0) >= 1 && (Number(s.sr_stage) || 0) !== 9; },
       body: function (s) {
@@ -2323,7 +2324,7 @@
       id: "ned_tarrant", category: "people", title: "Ned Tarrant",
       sub: "Young Carrion deserter",
       role: "Private, The Iron Carrion",
-      link: ["Ned Tarrant"],
+      link: ["Ned Tarrant", "Ned"],
       tags: ["Iron Carrion", "Whitefold"], aliases: ["Tarrant", "red-haired boy"],
       unlock: "met_ned_tarrant",
       body: function (s) {

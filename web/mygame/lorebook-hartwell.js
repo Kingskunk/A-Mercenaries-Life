@@ -214,7 +214,7 @@
       role: "Village Head, the Village Head's Hall (Oxworth)",
       tags: ["Oxworth", "Hartwell"],
       aliases: ["Bramwell", "Bram", "Tallow", "village head"],
-      link: ["Bramwell Tallow", "Bram Tallow", "Bram"],
+      link: ["Bramwell Tallow", "Bram Tallow", "Bram", "Bramwell"],
       unlock: "met_ox_head",
       body: function (s) {
         var out = [
@@ -279,7 +279,7 @@
       role: "Village Head, the Gathering Hall (Palmcote)",
       tags: ["Palmcote", "Hartwell"],
       aliases: ["Nora", "Greer", "village head"],
-      link: ["Nora Greer"],
+      link: ["Nora Greer", "Nora"],
       unlock: "met_pc_head",
       body: function (s) {
         var out = [
@@ -389,7 +389,7 @@
       role: "Cattle buyer & tax collector, Hartwell",
       tags: ["Oxworth", "Hartwell", "Trade"],
       aliases: ["Daven", "Marsh", "tax collector", "cattle buyer"],
-      link: ["Daven Marsh"],
+      link: ["Daven Marsh", "Daven"],
       unlock: "met_daven_marsh",
       body: function (s) {
         var out = [
@@ -418,7 +418,7 @@
       role: "Hartwell townswoman, visiting Oxworth",
       tags: ["Oxworth", "Hartwell"],
       aliases: ["Vera", "Marsh", "Widow Marsh"],
-      link: ["Vera Marsh"],
+      link: ["Vera Marsh", "Vera"],
       unlock: "met_vera_marsh",
       body: function (s) {
         var out = [
@@ -614,7 +614,7 @@
       sub: "Claimant at The Golden Press",
       tags: ["Hartwell"],
       aliases: ["Martin", "Crake", "Martin Crake"],
-      link: ["Martin Crake", "Crake"],
+      link: ["Martin Crake", "Crake", "Martin"],
       unlock: function (s) { return truthy(s.met_martin_crake); },
       body: function (s) {
         var out = ["A lean half-elf in his late thirties with a pale scar along his jaw, in a neat dark wool coat with brass buttons. He came to The Golden Press claiming a dead guest's tool chest against a debt."];
@@ -634,7 +634,7 @@
       role: "Town Steward, Hartwell Hall (Hartwell)",
       tags: ["Hartwell", "Western Vale"],
       aliases: ["Harland", "Kemp", "Steward", "Town Steward"],
-      link: ["Harland Kemp", "Steward Harland Kemp"],
+      link: ["Harland Kemp", "Steward Harland Kemp", "Harland"],
       unlock: "met_ht_steward",
       body: function (s) {
         var out = [
@@ -657,7 +657,7 @@
       role: "General storekeeper, Tradesmen's Row (Hartwell)",
       tags: ["Hartwell", "Trade"],
       aliases: ["Tamsin", "Webb", "Measure & Pack"],
-      link: ["Tamsin Webb"],
+      link: ["Tamsin Webb", "Tamsin"],
       unlock: "met_tamsin",
       body: function (s) {
         var out = [
@@ -677,7 +677,7 @@
       role: "Blacksmith & armorer, Tradesmen's Row (Hartwell)",
       tags: ["Hartwell", "Trade"],
       aliases: ["Gavin", "Holt", "Anvil & Bit", "smith"],
-      link: ["Gavin Holt"],
+      link: ["Gavin Holt", "Gavin"],
       unlock: "met_gavin",
       body: function (s) {
         var out = [
@@ -700,7 +700,7 @@
       role: "Clothier & bootmaker, Tradesmen's Row (Hartwell)",
       tags: ["Hartwell", "Trade"],
       aliases: ["Ilsa", "Darrow", "Awl & Fleece", "clothier"],
-      link: ["Ilsa Darrow"],
+      link: ["Ilsa Darrow", "Ilsa"],
       unlock: "met_ilsa",
       body: function (s) {
         var out = [
@@ -726,7 +726,7 @@
       role: "Knight-Captain of the Gate, Hartwell Keep (Hartwell)",
       tags: ["Hartwell", "House Falwick"],
       aliases: ["Rowland", "Shaw", "Knight-Captain Shaw", "Captain Shaw", "Captain Rowland Shaw", "Gate Captain"],
-      link: ["Knight-Captain Rowland Shaw", "Knight-Captain Shaw", "Rowland Shaw"],
+      link: ["Knight-Captain Rowland Shaw", "Knight-Captain Shaw", "Rowland Shaw", "Rowland"],
       unlock: "met_ht_captain",
       body: function (s) {
         var out = [
@@ -749,7 +749,7 @@
       role: "Oil merchant, Hartwell",
       tags: ["Hartwell", "Trade"],
       aliases: ["Osbert", "Waddon", "oil storehouse"],
-      link: ["Osbert Waddon"],
+      link: ["Osbert Waddon", "Osbert"],
       unlock: "met_osbert",
       body: function (s) {
         var out = [
@@ -776,7 +776,7 @@
       role: "Storehouse carrier, Hartwell",
       tags: ["Hartwell", "Trade"],
       aliases: ["Ellis", "Thacker"],
-      link: ["Ellis Thacker"],
+      link: ["Ellis Thacker", "Ellis"],
       unlock: "met_ellis",
       body: function (s) {
         var out = [
@@ -798,7 +798,7 @@
       role: "Night watchman, Hartwell",
       tags: ["Hartwell", "Trade"],
       aliases: ["Wilf", "Henshaw"],
-      link: ["Wilf Henshaw"],
+      link: ["Wilf Henshaw", "Wilf"],
       unlock: "met_wilf",
       body: function (s) {
         var out = [

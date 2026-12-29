@@ -278,7 +278,7 @@
       id: "ludo_prosser", category: "people", title: "Ludo Prosser",
       sub: "Owns freight wagons",
       role: "Freight wagon owner (Timbermouth)",
-      link: ["Ludo Prosser", "Prosser"],
+      link: ["Ludo Prosser", "Prosser", "Ludo"],
       tags: ["Timbermouth"], aliases: ["Ludo", "Prosser"],
       unlock: "met_imke_pruett",
       body: function (s) {
@@ -336,7 +336,7 @@
       id: "wenna_hart", category: "people", title: "Wenna Hart",
       sub: "Village head of Barleycross",
       role: "Village head, Barleycross",
-      link: ["Wenna Hart", "Wenna"],
+      link: ["Wenna Hart", "Wenna"], linkPlaces: ["Barleycross","Timbermouth"],
       tags: ["Barleycross"], aliases: ["Wenna", "Hart", "village head"],
       unlock: "bc_head_seen",
       body: function (s) {
@@ -442,7 +442,7 @@
       id: "tam_garrow", category: "people", title: "Tam Garrow",
       sub: "The Pellams' neighbour",
       role: "Smallholder, the Barleycross Lane",
-      link: ["Tam Garrow"],
+      link: ["Tam Garrow", "Tam"],
       tags: ["Barleycross"], aliases: ["Tam", "Garrow", "the Garrows"],
       unlock: "met_tam",
       body: function (s) {
@@ -462,7 +462,7 @@
       id: "judith_thorley", category: "people", title: "Judith Thorley",
       sub: "The Factor of Timbermouth",
       role: "Factor, Timbermouth; head of House Thorley",
-      link: ["Judith Thorley", "Factor Thorley", "House Thorley"],
+      link: ["Judith Thorley", "Factor Thorley", "House Thorley", "Judith"],
       tags: ["Timbermouth", "Gilded Scales", "Trade"], aliases: ["Judith", "Thorley", "House Thorley", "grey ox", "Thorley wagons", "the Factor", "factor"],
       unlock: "met_judith_thorley",
       body: function (s) {
@@ -488,7 +488,7 @@
       id: "philippa_nance", category: "people", title: "Philippa Nance",
       sub: "Records clerk at the Factor's Hall",
       role: "Records clerk, Timbermouth",
-      link: ["Philippa Nance"],
+      link: ["Philippa Nance", "Philippa"],
       tags: ["Timbermouth", "Gilded Scales"], aliases: ["Nance", "Philippa", "the records clerk", "the forger"],
       unlock: "met_philippa_nance",
       body: function (s) {
@@ -511,7 +511,7 @@
       id: "jerrold_quayle", category: "people", title: "Jerrold Quayle",
       sub: "Assessor for the Factor's Hall",
       role: "Assessor, Timbermouth",
-      link: ["Jerrold Quayle"],
+      link: ["Jerrold Quayle", "Jerrold"],
       tags: ["Barleycross", "Timbermouth"], aliases: ["Quayle", "the assessor", "the taxman", "land rate", "land tax"],
       unlock: "met_quayle",
       body: function (s) {
@@ -529,7 +529,7 @@
       id: "osmund_tredge", category: "people", title: "Osmund Tredge",
       sub: "Sefton Strickland's clerk",
       role: "Clerk, Timbermouth",
-      link: ["Osmund Tredge"],
+      link: ["Osmund Tredge", "Osmund"],
       tags: ["Barleycross", "Timbermouth"], aliases: ["Tredge", "the clerk", "Strickland's clerk"],
       unlock: "met_osmund",
       body: function (s) {
@@ -548,7 +548,7 @@
       id: "sefton_strickland", category: "people", title: "Sefton Strickland",
       sub: "A Timbermouth landholder",
       role: "Landholder, Timbermouth",
-      link: ["Sefton Strickland"],
+      link: ["Sefton Strickland"], localLink: ["Sefton"],
       tags: ["Timbermouth", "Barleycross"], aliases: ["Strickland", "Master Strickland"],
       unlock: function (s) { return truthy(s.met_osmund) || truthy(s.met_sefton_strickland); },
       body: function (s) {
@@ -637,7 +637,7 @@
       id: "lysa_thorn", category: "people", title: "Lysa Thorn",
       sub: "Speaker of Ashrun Holt",
       role: "Speaker, Ashrun Holt",
-      link: ["Lysa Thorn"],
+      link: ["Lysa Thorn", "Lysa"],
       tags: ["Ashrun Holt"], aliases: ["Lysa", "Thorn", "speaker"],
       unlock: "ah_speaker_seen",
       body: [
@@ -760,7 +760,7 @@
       id: "marlow", category: "people", title: "Jonas Marlow",
       sub: "Keeper of the general store",
       role: "Storekeeper, Marlow's General Store (Timbermouth)",
-      link: ["Jonas Marlow", "Marlow"],
+      link: ["Jonas Marlow", "Marlow", "Jonas"],
       tags: ["Timbermouth"], aliases: ["Jonas", "storekeeper", "shopkeeper"],
       unlock: "tm_marlow_seen",
       body: function (s) {

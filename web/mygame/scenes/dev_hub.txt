@@ -1166,6 +1166,16 @@ Jump into a quest:
     *goto dev_start_show_of_hands
   # 📜 Any Questions (Barleycross) -- the bench, after Show of Hands (turned)
     *goto dev_start_any_questions
+  # Fire on Kilnshore (Dunmow) -- rescue with ordinary gear
+    *gosub dev_kf_start
+    *goto_scene dunmow/kilnshore kilnshore
+  # Fire on Kilnshore (Dunmow) -- Hemp Rope and both cantrips
+    *gosub dev_kf_start
+    *set has_hemp_rope true
+    *set wizard_cantrip "mage_hand"
+    *set wizard_cantrip_2 "control_flames"
+    *gosub_scene character_progression refresh_known_spells
+    *goto_scene dunmow/kilnshore kilnshore
   # 🍽 The Empty Chair (Oatcroft) -- the Blue Heron, Midday in autumn, Honora already met
     *goto dev_start_empty_chair
   # 🐦 Under a Stolen Raven (Port Valen / Whitefold) -- Level 3, Vane summons by day
@@ -2094,6 +2104,17 @@ Jump to a system's test harness:
 *return
 
 *comment The shared start for the town jumps in Cities and towns: day 4, a clear market morning at 09:00 (every shop open), with the Chapter 3 state. Each jump then resets its own town's seen flags and map tile.
+*label dev_kf_start
+*gosub dev_town_morning
+*set ow_on false
+*set ow_pos "dm"
+*set wx_zone "vale"
+*set wx_profile "open_country"
+*set dm_loomgate_seen true
+*set dm_kilnshore_seen true
+*set dm_kf_first_day 3
+*return
+
 *label dev_town_morning
 *set campaign_day 4
 *set calendar_day 17

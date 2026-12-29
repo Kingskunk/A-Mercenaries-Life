@@ -1232,6 +1232,27 @@
       active: function (s) { return Number(s.sp_home_day) > 0 && !(Number(s.sp_research_day) > 0); }
     },
     {
+      id: "fire_on_kilnshore", title: "Fire on Kilnshore",
+      giver: "Clemency",
+      place: function (s) { return s.dm_kf_state === "active" ? "Dunmow · Kilnshore" : "Dunmow Hall · Castle Hill"; },
+      goal: function (s) {
+        if (s.dm_kf_state !== "active") return (s.dm_kf_state === "all_safe" ? "Both rescued. " : "Tansy rescued. ") +
+          (Number(s.campaign_day) > Number(s.dm_kf_incident_day) ? "Give your name at the public counters for the reward." : "Ask at the public counters from tomorrow onward.");
+        return ["", "Get the buckets past the cart.", "Reach Tansy and her father from next door.",
+          "Bridge the windows with the workbench top.", "Help Tansy and Perkin across the alley.",
+          "Help the watch contain the fire.", "Join the families at the pier shelter."][Number(s.dm_kf_step)];
+      },
+      clues: function (s) {
+        var c = ["The outside stairs caught fire. Tansy cannot get her father down alone."];
+        if (Number(s.dm_kf_step) >= 2) c.push("Clemency's workbench has a removable top long enough to span the alley.");
+        if (truthy(s.dm_kf_perkin_named)) c.push("Perkin needs support to stand.");
+        if (Number(s.dm_kf_step) >= 4) c.push("A shutter hook sticks out beside Perkin's left boot.");
+        if (s.dm_kf_state === "one_short") c.push("The watch recovered Perkin's body under the window.");
+        return c;
+      },
+      active: function (s) { return s.dm_kf_state === "active" || (!truthy(s.dm_kf_paid) && (s.dm_kf_state === "all_safe" || s.dm_kf_state === "one_short")); }
+    },
+    {
       // The Empty Chair (dunmow/oatcroft/the_empty_chair.txt): Wilmot at the Blue Heron in Oatcroft. Listed while he waits for an answer, and through the one evening.
       id: "empty_chair", title: "The Empty Chair",
       giver: "Wilmot, steward to Lady Constance Amory",

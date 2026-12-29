@@ -32,6 +32,7 @@
   // WEATHER STAYS OUTSIDE (2026-12-24): a picture of a room gets no haze, greying or dimming from the weather. It goes by what the PICTURE shows, not by the place (the Grey Gander's is its front, from the road).
   // A single is a room unless it is in OUTDOOR_SINGLES, and a pair is outdoors unless it is in INDOOR_PAIRS. So a new room with day and night pictures needs its key here; check_ambience.js says so if it is missing.
   var INDOOR_PAIRS = wordSet(
+    "dunmow_kilnshore_upper_room " +
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
     "stenmark_healers_house stenmark_town_inn stenmark_town_inn_room stenmark_village_inn broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
     "generic_bookshop generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed generic_goldsmith_shop " +
@@ -194,6 +195,7 @@
     "dunmow/larkridge": "dunmow_larkridge",
     "dunmow/hargrave_goldsmiths": "generic_goldsmith_shop",
     "dunmow/plum_and_boar": "generic_supper_house",
+    "dunmow/fire_on_kilnshore": "dunmow_kilnshore_fire",
     "dunmow/kilnshore": "dunmow_kilnshore",
     "dunmow/bent_penny_pawn": "generic_pawnshop",
     "dunmow/cherry_tree_house": "dredge_corve_parlor",
@@ -491,6 +493,12 @@
     return base;
   }
   var RULES = [
+    function (s) {
+      if (s.sceneName === "dunmow/fire_on_kilnshore") return s.scenery_subplace || "dunmow_kilnshore_fire";
+      if (s.sceneName !== "dunmow/kilnshore" || !(Number(s.dm_kf_incident_day) > 0)) return;
+      var days = Number(s.campaign_day) - Number(s.dm_kf_incident_day);
+      if (days >= (s.dm_kf_state === "declined" ? 1 : 0) && days < 7) return "dunmow_kilnshore_aftermath";
+    },
     function (s) { return s.sceneName === "combat" && s.scenery_combat_place ? s.scenery_combat_place : undefined; }, // a temporary combat scene keeps the location it was entered from
     function (s) { return s.sceneName === "longshade/longshade_dryad" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Flùràlainn's secluded bower subplace when staying the night
     function (s) { var k = s.dg_in_run && s.dg_table === "ashstone_barrow" ? s.scenery_subplace : undefined; return k && (window.SCENERY_ART || {})[k] ? k : undefined; }, // a passing view inside a barrow room (the dive into the pool at the hidden cave mouth: ashstone_barrow_underwater_pool); without its art the room's own picture stays

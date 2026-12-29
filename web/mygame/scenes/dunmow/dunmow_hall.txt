@@ -122,6 +122,9 @@ Behind the oak rail, recorders sit beside sloped desks set with quartz reading s
   *gosub_scene dunmow/castle_hill dm_ch_header
   *goto_scene dunmow/castle_hill dm_ch_menu
 *choice
+  *if (((campaign_day > dm_kf_incident_day) and ((dm_kf_state = "all_safe") or (dm_kf_state = "one_short"))) and (not(dm_kf_paid)))
+    # Give your name and ask about the reward for the Kilnshore fire.
+      *goto dm_kf_claim
   *if ((has_hall_insignia) and (not(hall_gault_registered)))
     # Present your Insignia for House Gault registration. [~10 min]
       *goto dm_hall_present
@@ -448,3 +451,36 @@ Presiding from the upper bench is Chief Magistrate Cordelia Fenner, a tall, stra
     *goto dm_hall_court_menu
   # Return to the main chamber.
     *goto dm_hall_front
+
+*label dm_kf_claim
+*if ((street_life = "empty") or ((day_of_week = "Hallowday") or (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))))
+  *goto dm_hall_counters_menu
+*if (not((((campaign_day > dm_kf_incident_day) and ((dm_kf_state = "all_safe") or (dm_kf_state = "one_short"))) and (not(dm_kf_paid)))))
+  *goto dm_hall_counters_menu
+The woman across the rail puts down a brass stamp. "What can I do for you?"
+
+You give her your name. "It's about the fire on Kilnshore. Sergeant Holbeck said there'd be a reward."
+
+"Kilnshore. Let's see."
+
+She takes a bundle of papers out of a pigeonhole. You recognize your name on the sheet she turns toward you. Above it, pressed into a spot of wax, is the seal of the watch.
+
+*if (dm_kf_state = "all_safe")
+  "Two people brought out of the upper room." She checks the figure beside your name. "Eight silver marks."
+*if (dm_kf_state = "one_short")
+  "You brought a woman out of the upper room and helped save the house next door." She checks the figure beside your name. "Four silver marks."
+
+She counts the coins out along the rail. You sweep them into your hand. By the time you've put them away, she's drawn a neat line through the figure.
+
+*set dm_kf_paid true
+*set currency_add_amount 40
+*if (dm_kf_state = "all_safe")
+  *set currency_add_amount 80
+*gosub_scene economy currency_add
+*if (dm_kf_state = "all_safe")
+  [b]+8 Silver Marks[/b]
+*if (dm_kf_state = "one_short")
+  [b]+4 Silver Marks[/b]
+*page_break Step away from the rail…
+You make room for the next person in line and look along the counters.
+*goto dm_hall_counters_menu

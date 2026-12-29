@@ -55,6 +55,23 @@ The low room is paneled in smoked timber and lit by tallow sconces on the posts.
   "Maude Harker," she says, wiping a glazed cup with a dry cloth. "House rules are plain, and I only say them once. Buy a drink if you mean to sit, mind where your hands go unless invited,@{ct_armed  rack your ${weapon_prose} by the coat pegs if you climb the stair,|} and settle your silver before you head up. Break none of those and we'll get along fine."
 *else
   Maude Harker leans on her forearms at the serving rail, brass keys clinking faintly at her waist as she tracks the benches and nods you toward an open seat.
+*if (((campaign_day > dm_kf_incident_day) and ((dm_kf_state = "all_safe") or (dm_kf_state = "one_short"))) and ((met_maude) and (not(dm_kf_maude_told))))
+
+  As you come up to the serving rail, the auburn-haired woman leans across to get a better look at you. The keys at her waist brush the wood.
+
+  "Were you the one who went upstairs at Clemency's during the fire?"
+
+  "Has Clemency been in?"
+
+  "How did you guess?"
+
+  *if (dm_kf_won)
+    She sets down the cup she's drying. "Perkin came by to show me where to put a ring in the upstairs wall. Even brought the rope with him."
+  *if (not(dm_kf_won))
+    "We sent some sheets round to Tansy. She's got work here whenever she wants it." She puts a hand on yours. "I'm glad you got her out."
+
+  *set dm_kf_maude_told true
+
 
 *if (hygiene_stage = "Filthy")
   Maude's eyes flick down your muddy clothes, and she lets out a dry chuckle. "Rough stretch outside the walls? There's fresh water and soap in every basin upstairs if you plan on climbing the timber."

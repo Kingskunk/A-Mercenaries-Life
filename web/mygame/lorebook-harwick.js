@@ -71,7 +71,7 @@
     {
       id: "owen_yardley", category: "people", title: "Owen Yardley",
       sub: "Dennholt escort", role: "Escort under Sergeant Corbett", tags: ["Esthorpe", "Dennholt"],
-      aliases: ["Yardley"], link: ["Owen Yardley"], unlock: "met_owen_yardley",
+      aliases: ["Yardley"], link: ["Owen Yardley", "Owen"], unlock: "met_owen_yardley",
       body: function (s) {
         var out = ["A broad human man in his late thirties, Owen rides escort from Dennholt in House Gault’s blue and gold. He reached [[esthorpe|Esthorpe]] on foot after an ambush killed his fellow rider."];
         if (truthy(s.eth_sme_receipt) || s.eth_sme_ending === "delivered") out.push("The guards from Hartwell signed for his prisoner at the Old Shearing Barn.");
@@ -81,7 +81,7 @@
     {
       id: "kellan_brook", category: "people", title: "Kellan Brook",
       sub: "Prisoner from Dennholt", role: "Smuggler", tags: ["Esthorpe", "Dennholt"],
-      aliases: ["Kellan"], link: ["Kellan Brook"], unlock: "met_kellan_brook",
+      aliases: ["Kellan"], link: ["Kellan Brook", "Kellan"], unlock: "met_kellan_brook",
       body: function (s) {
         var out = ["A wiry human man in his late thirties, Kellan is serving a sentence for smuggling at the Dennholt quarry. He was summoned to give evidence at Hartwell Keep."];
         if (truthy(s.eth_sme_message)) out.push("He sent word of the journey through a limestone driver.");
@@ -92,7 +92,7 @@
     {
       id: "bryn_caldwell", category: "people", title: "Bryn Caldwell",
       sub: "Kellan’s former lieutenant", role: "Rider", tags: ["Esthorpe"],
-      aliases: ["Bryn"], link: ["Bryn Caldwell"], unlock: "met_bryn_caldwell",
+      aliases: ["Bryn"], link: ["Bryn Caldwell", "Bryn"], unlock: "met_bryn_caldwell",
       body: function () { return ["A human woman in her early thirties with a pale scar along one cheekbone. She used to ride second to Kellan Brook. At the Old Shearing Barn she offered ten silver marks for his freedom."]; }
     },
     {
@@ -101,7 +101,7 @@
       role: "Village Head, The Gathering Hall (Esthorpe)",
       tags: ["Esthorpe", "Harwick"],
       aliases: ["Hugh", "Carver", "village head", "Muster Roll"],
-      link: ["Hugh Carver"],
+      link: ["Hugh Carver", "Hugh"],
       unlock: "met_es_head",
       body: function (s) {
         var out = [
@@ -230,7 +230,7 @@
       role: "Quartermaster, The Old Levy Store (Addercombe)",
       tags: ["Addercombe", "Harwick", "Trade"],
       aliases: ["Rafe", "Sutton", "quartermaster", "Old Levy Store"],
-      link: ["Rafe Sutton"],
+      link: ["Rafe Sutton", "Rafe"],
       unlock: "met_rafe",
       body: function (s) {
         var out = [
@@ -295,7 +295,7 @@
       role: "Reeve, The Reeve's Hall (Addercombe)",
       tags: ["Addercombe", "Harwick"],
       aliases: ["Marion", "Cole", "reeve", "Reeve's Hall"],
-      link: ["Marion Cole"],
+      link: ["Marion Cole", "Marion"],
       unlock: "met_marion",
       body: function (s) {
         var out = [
@@ -330,7 +330,7 @@
       role: "Sir Gervase Thorne's daughter (Addercombe)",
       tags: ["Addercombe", "Harwick"],
       aliases: ["Elinor"],
-      link: ["Elinor Thorne"],
+      link: ["Elinor Thorne", "Elinor"],
       unlock: "met_elinor_thorne",
       body: function (s) {
         var out = [
@@ -357,7 +357,7 @@
       role: "Head of House Thorne, Thorne Hall (Addercombe)",
       tags: ["Addercombe", "Harwick"],
       aliases: ["Gervase", "Sir Gervase", "House Thorne"],
-      link: ["Sir Gervase Thorne", "Gervase Thorne"],
+      link: ["Sir Gervase Thorne", "Gervase Thorne", "Gervase"],
       unlock: "met_gervase_thorne",
       body: function (s) {
         var out = [
@@ -395,7 +395,7 @@
       role: "Sir Gervase Thorne's wife (Addercombe)",
       tags: ["Addercombe", "Harwick"],
       aliases: ["Cecily", "Lady Cecily", "Lady Thorne"],
-      link: ["Lady Cecily Thorne", "Lady Cecily", "Cecily Thorne"],
+      link: ["Lady Cecily Thorne", "Lady Cecily", "Cecily Thorne", "Cecily"],
       unlock: "met_cecily_thorne",
       body: function (s) {
         var out = [
@@ -418,7 +418,7 @@
       role: "Man-at-arms, Thorne Hall (Addercombe)",
       tags: ["Addercombe", "Harwick"],
       aliases: ["Bennet"],
-      link: ["Bennet Cole"],
+      link: ["Bennet Cole", "Bennet"],
       unlock: "met_bennet_cole",
       body: function (s) {
         var out = [
@@ -449,7 +449,7 @@
       role: "Discharged levy, on the road to Dennholt",
       tags: ["Addercombe", "Harwick", "Carrowmark"],
       aliases: ["Corbin", "Moss"],
-      link: ["Corbin Moss"],
+      link: ["Corbin Moss", "Corbin"],
       unlock: "met_corbin_moss",
       body: function (s) {
         var out = [
@@ -469,7 +469,7 @@
       role: "Sergeant, Carrowmark garrison",
       tags: ["Carrowmark", "House Gault", "Harwick"],
       aliases: ["Pryce", "Sergeant Pryce", "Halden", "Sgt. H. Pryce"],
-      link: ["Halden Pryce", "Sergeant Halden Pryce", "Sergeant Pryce"],
+      link: ["Halden Pryce", "Sergeant Halden Pryce", "Sergeant Pryce", "Halden"],
       unlock: "adc_uc_knows_pryce_name",
       body: function (s) {
         var out = [
@@ -501,7 +501,7 @@
       role: "Shepherd, on Harwick's levy at Carrowmark",
       tags: ["Caldby", "Harwick", "Carrowmark"],
       aliases: ["Hew"],
-      link: ["Hew Sayer"],
+      link: ["Hew Sayer", "Hew"],
       unlock: "met_hew_sayer",
       body: function (s) {
         var out = [
@@ -521,7 +521,7 @@
       role: "Marcher castellan of Carrowmark, sworn to Countess Gault",
       tags: ["Carrowmark", "House Gault"],
       aliases: ["Lord Ashdown", "Corin Ashdown"],
-      link: ["Lord Corin Ashdown", "Lord Ashdown"],
+      link: ["Lord Corin Ashdown", "Lord Ashdown", "Corin"],
       unlock: "met_ashdown",
       body: function (s) {
         var out = [
@@ -544,7 +544,7 @@
       role: "Ran from Baron Karr's land with her family",
       tags: ["Stenmark", "Carrowmark"],
       aliases: ["Tove", "Liv", "Arne", "Moberg"],
-      link: ["Tove Moberg"],
+      link: ["Tove Moberg", "Tove"],
       unlock: "met_tove_moberg",
       body: function (s) {
         var out = [
@@ -565,7 +565,7 @@
       role: "Head of House Reyner, Harwick Castle",
       tags: ["Harwick", "House Reyner"],
       aliases: ["Viscount Reyner", "Baldric", "Reyner"],
-      link: ["Viscount Baldric Reyner", "Viscount Reyner"],
+      link: ["Viscount Baldric Reyner", "Viscount Reyner", "Baldric"],
       unlock: "met_reyner",
       body: function (s) {
         var out = [
@@ -587,7 +587,7 @@
       role: "Marcher castellan of Dennholt, sworn to Countess Gault",
       tags: ["Dennholt", "House Gault"],
       aliases: ["Lady Hollis", "Perrin"],
-      link: ["Lady Perrin Hollis", "Lady Hollis"],
+      link: ["Lady Perrin Hollis", "Lady Hollis", "Lady Perrin", "Perrin"],
       unlock: "met_perrin_hollis",
       body: [
         "A small, olive-skinned human woman in her forties, with black hair in a plain knot, tired dark eyes and usually a pen in her hand. She holds [[dennholt|Dennholt]] for the Countess, and nobody but the Countess can tell her what to do there.",
@@ -671,7 +671,7 @@
       role: "Gatehouse Sergeant, Dennholt Castle Gate",
       tags: ["Dennholt", "Western Vale", "House Gault", "Fort"],
       aliases: ["Merek", "Corbett", "Sergeant Corbett", "gatehouse sergeant"],
-      link: ["Sergeant Merek Corbett", "Sergeant Corbett", "Corbett"],
+      link: ["Sergeant Merek Corbett", "Sergeant Corbett", "Corbett", "Merek"],
       unlock: "met_corbett",
       body: function (s) {
         var out = [
@@ -771,7 +771,7 @@
       role: "Village head (Oatcroft)",
       tags: ["Oatcroft"],
       aliases: ["Marta", "Berrin", "village head"],
-      link: ["Marta Berrin"],
+      link: ["Marta Berrin", "Marta"],
       unlock: "met_marta",
       body: function (s) {
         var out = [
@@ -826,7 +826,7 @@
       role: "Shopkeeper, Weaver's Row (Dunmow)",
       tags: ["Dunmow", "Loomgate", "Shop"],
       aliases: ["Hilda", "Griggs", "Rope & Crock Provisions", "Rope & Crock"],
-      link: ["Hilda Griggs"],
+      link: ["Hilda Griggs", "Hilda"],
       unlock: "met_hilda",
       body: function (s) {
         var out = ["A stocky dwarf woman in her late thirties who runs Rope & Crock Provisions on Weaver's Row in [[dunmow|Dunmow]]. She has black hair cut straight at the jaw, grey-green eyes and freckles across her nose. She wears a mustard-yellow vest and a brass key on a cord."];
@@ -844,7 +844,7 @@
       role: "Draper, Weaver's Row (Dunmow)",
       tags: ["Dunmow", "Loomgate", "Shop"],
       aliases: ["Miriam", "Clough", "Loomgate Drapery"],
-      link: ["Miriam Clough"],
+      link: ["Miriam Clough", "Miriam"],
       unlock: "met_miriam",
       body: function (s) {
         var out = ["Miriam keeps Loomgate Drapery on Weaver's Row in [[dunmow|Dunmow]]. A heavyset human woman in her early fifties, she has dark brown skin, short, tightly coiled black hair and a wide gap-toothed smile. She wears a bleached linen tunic and an indigo skirt, with a notched yardstick tucked through her belt."];
@@ -862,7 +862,7 @@
       role: "Herbalist, Weaver's Row (Dunmow)",
       tags: ["Dunmow", "Loomgate", "Shop"],
       aliases: ["Sabra", "Oakes", "Sabra's Still-Room", "Still-Room"],
-      link: ["Sabra Oakes"],
+      link: ["Sabra Oakes", "Sabra"],
       unlock: "met_sabra",
       body: function (s) {
         var out = ["Sabra runs Sabra's Still-Room down the side lane opposite Loomgate Drapery in [[dunmow|Dunmow]]. A lean, wiry human woman in her late forties, she has warm olive-tan skin, sharp cheekbones, keen dark eyes and short silver-streaked dark curls. She wears a long ochre linen smock, a soft leather belt pouch and small silver hoops in both ears."];
@@ -880,7 +880,7 @@
       role: "Goldsmith, Larkridge (Dunmow)",
       tags: ["Dunmow", "Larkridge", "Shop"],
       aliases: ["Gilbert", "Hargrave", "Hargrave & Son", "Hargrave & Son, Goldsmiths"],
-      link: ["Gilbert Hargrave"],
+      link: ["Gilbert Hargrave", "Gilbert"],
       unlock: "met_gilbert",
       body: function (s) {
         var out = ["Gilbert runs Hargrave & Son, Goldsmiths on the upper street of Larkridge in [[dunmow|Dunmow]]. A compact, immaculate human man in his late fifties, he has a smooth bald head, bushy white eyebrows, calm brown eyes and a neatly waxed white mustache. He wears a slate wool coat with silver buttons and carries a folding magnifying lens."];
@@ -898,7 +898,7 @@
       role: "Blacksmith, Loomgate (Dunmow)",
       tags: ["Dunmow", "Loomgate", "Shop"],
       aliases: ["Gorm", "Taggart", "Vale Gate Smithy"],
-      link: ["Gorm Taggart"],
+      link: ["Gorm Taggart", "Gorm"],
       unlock: "met_gorm",
       body: function (s) {
         var out = ["Gorm runs Vale Gate Smithy opposite the Three Chestnuts in [[dunmow|Dunmow]]. A heavy-shouldered half-orc man in his mid-thirties, he has slate-grey skin, blunt lower tusks, calm brown eyes and black hair shaved close at the sides. He wears a thick leather apron over bare arms marked by a ring of pale link scars around his right wrist."];
@@ -916,7 +916,7 @@
       role: "Bookseller & Stationer, Castle Hill (Dunmow)",
       tags: ["Dunmow", "Castle Hill", "Shop"],
       aliases: ["Barnaby", "Telford", "Telford Books & Paper", "Telford Books"],
-      link: ["Barnaby Telford"],
+      link: ["Barnaby Telford", "Barnaby"],
       unlock: "met_barnaby",
       body: function (s) {
         var out = ["Barnaby runs Telford Books & Paper wedged beside Dunmow Hall on Castle Hill in [[dunmow|Dunmow]]. A slight, nimble halfling man in his early thirties, he has a sharp chin, bright hazel eyes and unruly dark red hair sticking up at the crown. He wears a worn brown wool jacket with leather elbow patches and keeps a flat ivory bookmark in his breast pocket."];
@@ -929,12 +929,60 @@
     },
 
     {
+      id: "clemency_wickes", category: "people", title: "Clemency Wickes",
+      sub: "Potter of Kilnshore", role: "Potter of Kilnshore",
+      tags: ["Dunmow", "Kilnshore"], aliases: ["Clemency"], link: ["Clemency Wickes", "Clemency"],
+      unlock: "met_clemency_wickes",
+      body: function (s) {
+        var out = ["Clemency lives beside the pottery steps in [[dunmow|Dunmow]]. She has dark brown skin, close grey curls and a split in her left eyebrow. It was her idea to use the top of her workbench to bridge the alley."];
+        if (s.dm_kf_state === "all_safe") out.push("She offered the Dallows a room in her house.");
+        if (s.dm_kf_state === "one_short") out.push("She took Tansy in after the fire.");
+        return out;
+      }
+    },
+    {
+      id: "tansy_dallow", category: "people", title: "Tansy Dallow",
+      sub: "Laundress of Kilnshore", role: "Laundress of Kilnshore",
+      tags: ["Dunmow", "Kilnshore"], aliases: ["Tansy"], link: ["Tansy Dallow", "Tansy"],
+      unlock: "met_tansy_dallow",
+      body: function (s) {
+        var out = ["Tansy takes in washing on Kilnshore in [[dunmow|Dunmow]]. She has warm brown skin and wears her black hair in two long plaits. She helped her father onto the sill before she crossed the alley."];
+        if (s.dm_kf_state === "all_safe") out.push("She helped you pull Perkin through the window.");
+        if (s.dm_kf_state === "one_short") out.push("She waited by the pier with her father's walking stick until the watch brought him back.");
+        return out;
+      }
+    },
+    {
+      id: "perkin_dallow", category: "people", title: "Perkin Dallow",
+      sub: "Retired boatman of Kilnshore", role: "Retired boatman of Kilnshore",
+      tags: ["Dunmow", "Kilnshore"], aliases: ["Perkin"], link: ["Perkin Dallow", "Perkin"],
+      unlock: "met_perkin_dallow",
+      body: function (s) {
+        var out = ["Perkin is Tansy's father. He has close white hair and a left knee that turns inward. He walks with a stick. He showed you how to rig a knotted handhold across the alley in [[dunmow|Dunmow]]."];
+        if (s.dm_kf_state === "all_safe") out.push("He hauled himself across the plank one knot at a time.");
+        if (s.dm_kf_state === "one_short") out.push("He died when the upstairs window gave way. The watch recovered his body.");
+        return out;
+      }
+    },
+    {
+      id: "warin_holbeck", category: "people", title: "Warin Holbeck",
+      sub: "Sergeant of the Dunmow watch", role: "Sergeant of the Dunmow watch",
+      tags: ["Dunmow", "Kilnshore"], aliases: ["Holbeck"], link: ["Warin Holbeck", "Sergeant Holbeck", "Holbeck", "Warin"],
+      unlock: "met_warin_holbeck",
+      body: function (s) {
+        var out = ["A tall man with black hair greying at the temples, Sergeant Holbeck commands the watch at the fire on Kilnshore in [[dunmow|Dunmow]]. He cleared the alley below the windows and sent for a ladder."];
+        if (s.dm_kf_state === "all_safe") out.push("He recorded the rescue of both Dallows for Dunmow Hall.");
+        if (s.dm_kf_state === "one_short") out.push("He told Tansy the watch had found her father and recorded her rescue for the Hall.");
+        return out;
+      }
+    },
+    {
       id: "niles_fisk", category: "people", title: "Niles Fisk",
       sub: "Pawnbroker of Bent Penny Pawn",
       role: "Pawnbroker & Fence, Kilnshore (Dunmow)",
       tags: ["Dunmow", "Kilnshore", "Shop"],
       aliases: ["Niles", "Fisk", "Bent Penny Pawn", "Bent Penny"],
-      link: ["Niles Fisk"],
+      link: ["Niles Fisk", "Niles"],
       unlock: "met_niles",
       body: function (s) {
         var out = ["Niles runs Bent Penny Pawn near the barge slips in Kilnshore in [[dunmow|Dunmow]]. A short, slight half-elf man who looks to be in his early forties, he has thinning sandy blond hair combed straight back, restless green eyes and a pale cleft scar on his pointed chin. He wears a faded brown wool coat with patched cuffs and two plain brass rings on his left hand."];
@@ -952,7 +1000,7 @@
       role: "Baker & Cook, Loomgate (Dunmow)",
       tags: ["Dunmow", "Loomgate", "Shop"],
       aliases: ["Jasper", "Briggs", "Corner Oven Bakehouse", "Corner Oven"],
-      link: ["Jasper Briggs"],
+      link: ["Jasper Briggs", "Jasper"],
       unlock: "met_jasper",
       body: function (s) {
         var out = ["Jasper runs Corner Oven Bakehouse off Loom Square in [[dunmow|Dunmow]]. A tall, lanky human man in his late twenties, he has a narrow sun-freckled face, bright blue eyes and curly straw blond hair pushed back with a leather band. Pale oven burns crisscross his long forearms below the rolled sleeves of a white linen shirt and a heavy striped apron."];
@@ -970,7 +1018,7 @@
       role: "Proprietor, The Plum & Boar (Dunmow)",
       tags: ["Dunmow", "Larkridge", "Dining"],
       aliases: ["Linnea", "Arden", "The Plum & Boar", "Plum & Boar"],
-      link: ["Linnea Arden"],
+      link: ["Linnea Arden", "Linnea"],
       unlock: "met_linnea",
       body: function (s) {
         var out = ["Linnea runs the Plum & Boar on the upper street of Larkridge in [[dunmow|Dunmow]]. A poised, graceful elf woman who looks to be in her mid-forties, she has warm golden-brown skin, high cheekbones, rich chestnut hair twisted in a low knot and calm dark green eyes, with a faint crescent scar near her collarbone above a cream blouse and fitted navy vest."];
@@ -988,7 +1036,7 @@
       role: "Innkeeper, The Three Chestnuts (Dunmow)",
       tags: ["Dunmow", "Loomgate", "Lodging"],
       aliases: ["Gideon", "Platt", "The Three Chestnuts", "Three Chestnuts"],
-      link: ["Gideon Platt"],
+      link: ["Gideon Platt", "Gideon"],
       unlock: "met_gideon",
       body: function (s) {
         var out = ["Gideon runs the Three Chestnuts just inside the Vale Gate in [[dunmow|Dunmow]]. A stocky, broad-chested human man in his early fifties, he has a clean-shaved jaw, reddish-brown sideburns fading to grey, a flat nose and bright amber eyes, missing the top joint of his left little finger. He works behind the desk in a faded blue checked shirt with rolled sleeves."];
@@ -1006,7 +1054,7 @@
       role: "Parlor Mistress, Cherry Tree House (Dunmow)",
       tags: ["Dunmow", "Kilnshore", "Parlor"],
       aliases: ["Maude", "Harker", "Cherry Tree House", "Cherry Tree"],
-      link: ["Maude Harker"],
+      link: ["Maude Harker", "Maude"],
       unlock: "met_maude",
       body: function (s) {
         var out = ["Maude runs Cherry Tree House behind a high plank fence and an old cherry tree along Kilnshore's wall lane in [[dunmow|Dunmow]], open from dusk until dawn. A plump, sharp-eyed human woman in her early fifties with fair rosy skin, rich auburn hair pinned loose with carved wood and a small mole beside her upper lip, she wears a deep teal wool dress under a dark shawl with a heavy ring of brass keys tucked in her sash."];
@@ -1024,7 +1072,7 @@
       role: "Chief Teller, Gilded Scales Exchange (Dunmow)",
       tags: ["Dunmow", "Castle Hill", "Gilded Scales"],
       aliases: ["Dallin", "Breck", "Gilded Scales Exchange", "Laurence Vernet"],
-      link: ["Dallin Breck"],
+      link: ["Dallin Breck", "Dallin"],
       unlock: "met_dallin",
       body: function (s) {
         var out = ["Dallin serves as Chief Teller at the Gilded Scales Exchange across from Dunmow Hall on Castle Hill in [[dunmow|Dunmow]], handling Gilded Scales letters of credit and Contractor's Insignia seals from morning until dusk. A broad, compact dwarf man in his late forties with fair freckled skin, pale blue eyes and a thick copper beard braided into two tails, he wears a forest green vest over white sleeves and two silver rings on his right hand, missing the nail of his right thumb."];
@@ -1042,7 +1090,7 @@
       role: "Mayor, Dunmow Hall (Dunmow)",
       tags: ["Dunmow", "Castle Hill", "House Gault"],
       aliases: ["Eamon", "Balfour", "Mayor Balfour", "Dunmow Hall"],
-      link: ["Eamon Balfour", "Mayor Balfour"],
+      link: ["Eamon Balfour", "Mayor Balfour", "Mayor Eamon Balfour", "Eamon"],
       unlock: "met_balfour",
       body: function (s) {
         var out = ["Eamon Balfour serves as Countess Avelina Gault's appointed Mayor of [[dunmow|Dunmow]], holding screened petitioner hours in his upstairs office at Dunmow Hall on Castle Hill. A heavy, weathered human man in his early sixties with iron-grey hair, a clipped grey-and-white beard and steady brown eyes, he wears a plain blue wool coat pinned with House Gault's brass chain of office and favors a stiff right hip."];
@@ -1060,7 +1108,7 @@
       role: "Chief Magistrate, Dunmow Hall (Dunmow)",
       tags: ["Dunmow", "Castle Hill", "House Gault"],
       aliases: ["Cordelia", "Fenner", "Magistrate Fenner", "Magistrates' Court"],
-      link: ["Cordelia Fenner", "Magistrate Fenner"],
+      link: ["Cordelia Fenner", "Magistrate Fenner", "Chief Magistrate Cordelia Fenner", "Chief Magistrate Fenner", "Cordelia"],
       unlock: "met_fenner",
       body: function (s) {
         var out = ["Cordelia Fenner presides over morning and midday sittings of the Magistrates' Court in Dunmow Hall in [[dunmow|Dunmow]], guarded by a bailiff at the public rail and armed Gault warders by the dock. A tall, straight-backed human woman in her late forties with warm brown skin, sharp eyes and thick black hair streaked white at the front in a braided crown roll, she wears a high-collared black wool robe trimmed in dark blue and holds a polished oak gavel beneath her left arm. She enforces two-witness filing rules and tests suspect deeds for charmed ink regardless of a petitioner's rank."];
@@ -1075,7 +1123,7 @@
       role: "Canon, Minster of the True Sun (Dunmow)",
       tags: ["Dunmow", "Castle Hill", "Faith"],
       aliases: ["Esther", "Bramley", "Canon Esther", "Canon Bramley", "Minster of the True Sun"],
-      link: ["Esther Bramley", "Canon Esther", "Canon Esther Bramley"],
+      link: ["Esther Bramley", "Canon Esther", "Canon Esther Bramley", "Esther"],
       unlock: "met_esther",
       body: function (s) {
         var out = ["Esther Bramley serves as Canon of the Minster of the True Sun on Castle Hill in [[dunmow|Dunmow]], tending the Sun-Father's nave and the Saint Althea side shrine off the north aisle. A sturdy, square-jawed human woman in her early fifties with rich dark skin, calm brown eyes and greying black hair braided tight beneath a crisp white-and-gold linen veil, she wears a heavy white wool robe belted with a braided gold cord, a worn brass sunburst at her throat, and her sleeves pinned cleanly above her wrists. She offers daily healing rites for five coppers, waived when a purse is empty."];
@@ -1093,7 +1141,7 @@
       role: "Prior, Radiant Cloister (Dunmow)",
       tags: ["Dunmow", "Castle Hill", "Faith", "Order of Radiant Light"],
       aliases: ["Theron", "Selwyn", "Prior Theron", "Prior Selwyn", "Radiant Cloister"],
-      link: ["Theron Selwyn", "Prior Theron", "Prior Theron Selwyn"],
+      link: ["Theron Selwyn", "Prior Theron", "Prior Theron Selwyn", "Theron"],
       unlock: "met_theron",
       body: function (s) {
         var out = ["Theron Selwyn has held the Radiant Cloister of the Order of Radiant Light on Castle Hill in [[dunmow|Dunmow]] for twenty years, receiving callers only in the outer parlor from morning through afternoon behind a brass bell and iron wicket. A tall, spare elf man appearing in his late thirties with pale olive skin, jaw-length black hair threaded with early silver and sharp amber eyes above gaunt cheeks, he wears an undyed white wool mantle fastened with a dark bronze pin showing Veyra's closed doorway before a rising sun."];
@@ -1112,7 +1160,7 @@
       role: "Gate Captain, Dunmow Castle (Dunmow)",
       tags: ["Dunmow", "Castle Hill", "House Gault"],
       aliases: ["Beric", "Weyland", "Captain Weyland", "Dunmow Castle"],
-      link: ["Beric Weyland", "Captain Weyland", "Captain Beric Weyland"],
+      link: ["Beric Weyland", "Captain Weyland", "Captain Beric Weyland", "Beric"],
       unlock: "met_weyland",
       body: function (s) {
         var out = ["Beric Weyland holds the outer gatehouse of Dunmow Castle on Castle Hill in [[dunmow|Dunmow]], enforcing the cut threshold line and paying out Western Vale bounties from the coffer beneath the watch-box bench. A broad, weathered human knight-captain in his late forties with sun-browned skin, a short greying dark beard, steady dark eyes and a pale nick across his left cheekbone, he wears House Gault's blue surcoat with the golden horse, gilded spurs and a leather dispatch case at his side."];
@@ -1321,7 +1369,7 @@
       role: "Noblewoman (Oatcroft)",
       tags: ["Oatcroft"],
       aliases: ["Constance", "Amory", "fourth villa"],
-      link: ["Lady Constance Amory", "Lady Constance"],
+      link: ["Lady Constance Amory", "Lady Constance", "Constance"],
       unlock: "met_constance_amory",
       body: function (s) {
         var out = ["The owner of the fourth villa along the lakefront at [[oatcroft|Oatcroft]]. She has never sat down to dinner with thirteen at the table since the night her husband was lost on the lake, nineteen years ago. When Honora Lisle had to sell her father's pictures, Lady Constance was the only neighbor who came to call."];
@@ -1377,7 +1425,7 @@
       role: "Noblewoman (Oatcroft)",
       tags: ["Oatcroft"],
       aliases: ["Rosalind", "Harcourt", "Lady Harcourt"],
-      link: ["Lady Harcourt"],
+      link: ["Lady Harcourt", "Lady Rosalind Harcourt", "Lady Rosalind", "Rosalind Harcourt", "Rosalind"],
       unlock: "met_rosalind_harcourt",
       body: function (s) {
         var out = ["She has the villa next door to [[constance_amory|Lady Constance Amory]] at [[oatcroft|Oatcroft]], and she asks a lot of questions."];
@@ -1467,7 +1515,7 @@
       role: "Shepherd, Caldby",
       tags: ["Caldby", "Harwick"],
       aliases: ["Ewan", "Hurst", "west fold"],
-      link: ["Ewan Hurst"],
+      link: ["Ewan Hurst", "Ewan"],
       unlock: "met_ewan_hurst",
       body: function (s) {
         var out = [
@@ -1493,7 +1541,7 @@
       role: "Shepherd, Caldby",
       tags: ["Caldby", "Harwick"],
       aliases: ["Nolan", "Hurst"],
-      link: ["Nolan Hurst"],
+      link: ["Nolan Hurst", "Nolan"],
       unlock: "met_nolan_hurst",
       body: function (s) {
         var out = [
@@ -1527,7 +1575,7 @@
       role: "Shepherd, Caldby",
       tags: ["Caldby", "Harwick"],
       aliases: ["Lyle", "Hurst"],
-      link: ["Lyle Hurst"],
+      link: ["Lyle Hurst", "Lyle"],
       unlock: "met_lyle_hurst",
       body: function (s) {
         var out = [
@@ -1683,7 +1731,7 @@
       role: "Levy sergeant, Harwick Castle",
       tags: ["Harwick", "Garrison"],
       aliases: ["Ralf", "Cotter", "Sergeant Cotter"],
-      link: ["Ralf Cotter", "Sergeant Cotter"],
+      link: ["Ralf Cotter", "Sergeant Cotter", "Ralf"],
       unlock: "met_cotter",
       body: function (s) {
         var out = [
@@ -1706,7 +1754,7 @@
       role: "Arena Master, Harwick",
       tags: ["Harwick", "Arena"],
       aliases: ["Royce", "Bellamy", "Arena Master"],
-      link: ["Royce Bellamy", "Bellamy"],
+      link: ["Royce Bellamy", "Bellamy", "Royce"],
       unlock: "met_bellamy",
       body: function (s) {
         var out = [
@@ -1729,7 +1777,7 @@
       role: "Bailiff, Harwick Hall",
       tags: ["Harwick"],
       aliases: ["Mabry", "Hadley", "Bailiff Hadley"],
-      link: ["Mabry Hadley", "Bailiff Hadley"],
+      link: ["Mabry Hadley", "Bailiff Hadley", "Mabry"],
       unlock: "met_hadley",
       body: function (s) {
         var out = [
@@ -1749,7 +1797,7 @@
       role: "Town Steward for House Reyner, Harwick Hall",
       tags: ["Harwick", "House Reyner"],
       aliases: ["Edwin", "Garside", "Steward Garside"],
-      link: ["Edwin Garside", "Steward Garside"],
+      link: ["Edwin Garside", "Steward Garside", "Edwin"],
       unlock: "met_hk_steward",
       body: function (s) {
         var out = [

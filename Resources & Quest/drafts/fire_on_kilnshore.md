@@ -54,7 +54,7 @@ set known_control_flames
 
 Something drips down the back of your neck as you turn off Weaver's Row.
 
-You look up just in time to see a wet sleeve disappear into a window. A little basket comes rattling back along the washing line, just over your head. Two wooden wheels carry it across the alley to the house opposite.
+You look up just in time to see a wet sleeve disappear into an upstairs window. Two little wooden wheels squeak as a basket rattles back along the washing line to the window opposite.
 
 "Sorry!" a voice calls down.
 
@@ -62,7 +62,7 @@ You step out from under the line before they send the rest of the wash across.
 
 *(First visit only. Resume the ordinary district menu here. The next page is a fresh arrival on a later day.)*
 
-=== Return to Kilnshore on another day. -> fire
+=== Return to Kilnshore on another day… -> fire
 
 # fire
 set dm_kf_state = offered
@@ -80,7 +80,7 @@ One of the drying sheds is ablaze. Across the track, flames are climbing the out
 
 "Give us a hand here!"
 
-You look down. A grey-haired woman is struggling to lift an overturned handcart. Behind her, a line of people carrying buckets up from the lake has come to a standstill.
+You look down. A grey-haired woman is struggling to lift a handcart tipped against a low stone doorstep. Behind her, a line of people carrying buckets up from the lake has come to a standstill.
 
 "Clemency!"
 
@@ -116,13 +116,13 @@ A rope bars the alley between the houses. The watch waves you along the bank bef
 - Start again. -> start
 
 # testimony
-Through a gap in the washing you can see straight into what's left of the upper room. You stop beside the woman hanging out the sheets.
+You catch a glimpse of the upstairs window through a gap in the washing. You stop beside the woman hanging out the sheets.
 
 "Did Tansy and her father get out?"
 
 "Tansy did." She takes a peg from between her teeth. "They found her father under the floor."
 
-She nods toward the house across the alley. "She's staying in there now."
+She nods toward the house across the alley. "Her neighbor took her in."
 
 *(No personal recognition. The same frontage repairs appear from day seven.)*
 
@@ -131,13 +131,11 @@ She nods toward the house across the alley. "She's staying in there now."
 # cart
 set dm_kf_state = active
 set dm_kf_step = 1
-[b]Fire on Kilnshore[/b]
-
-You get a hand under the axle and lift. The cart rocks back against you. A loose wheel is wedged under it, and somebody's got what feels like an entire bedroom piled on top.
+You take the other end of the cart, get a hand under the axle and lift. The cart rocks back against you. A loose wheel is wedged under it, and somebody's got what feels like an entire bedroom piled on top.
 
 "Tell me there's another way up to that room."
 
-"Mine, if we can get across from my window." Clemency points to the house on the other side of the alley.
+"Mine, if we can get across from my window." Clemency points up the stair behind you. It runs up the side of the house just across the alley from Tansy's.
 
 You follow her gaze. There's that washing line again, running from one upstairs window to the other.
 
@@ -170,7 +168,7 @@ You ease the axle down. There's a narrow strip of gravel behind the mooring post
 set dm_kf_cart = lift
 "On three, pull that wheel out."
 
-You get as far as two before Clemency gives it a good hard yank. You straighten up in a hurry. The wheel comes free and together you heave the cart against the wall.
+You brace your feet and lift the axle. You only get as far as two before Clemency gives the wheel a good hard yank. The wheel comes free and together you heave the cart against the wall.
 -> fast
 
 # detour
@@ -237,7 +235,7 @@ You take a bucket as it comes past and throw the water up over the window. The s
 -> watch
 
 # watch
-=== Look for Tansy. -> sergeant
+-> sergeant
 
 # sergeant
 set dm_kf_step = 2
@@ -250,29 +248,63 @@ The top step falls away from the house. You look up. Tansy's gone from the windo
 
 "Over here!" Her head appears at the side window above the alley. "The smoke's coming through the floor!"
 
-A voice behind you cuts through the shouting. "Keep that alley clear! Get a ladder up here and check the rooms below!"
+A voice behind you cuts through the shouting. "Keep that alley clear! Send someone up the hill for a ladder! Check the rooms below!"
 
 A tall man in a blue surcoat comes up beside you. At his word the watch clears the alley.
 
 "Sergeant Warin Holbeck, city watch. How many upstairs?"
 
 set met_warin_holbeck
-"Two," you tell him. "We're going to try to reach them from next door."
+"Two," you tell him. "We can reach them from next door."
 
 Clemency calls up, "Tansy! Can Perkin stand?"
 
-"Only if I hold him up! The stairs are gone, Clemency. How am I supposed to get him down?"
+"Only if I hold him up!"
 
 set dm_kf_perkin_named
-"Get him to that window," you call. "We'll bring the bridge to you."
+Clemency pulls a key from her apron. "Up those steps. The door at the top's locked."
 
 Holbeck looks from one window to the other. "I'll keep the fire off that side as long as I can."
 
-=== if dm_kf_helper: Go upstairs with Clemency. -> help
-=== Take the key and go up alone. -> alone
+- if dm_kf_helper: "Tansy, bring him to the window. We'll lay a plank across from next door." -> sergeant_help_1
+- if dm_kf_helper: Ask Tansy what she needs to move her father. -> sergeant_help_2
+- if !dm_kf_helper: "Tansy, bring him to the window. We'll lay a plank across from next door." -> sergeant_alone_1
+- if !dm_kf_helper: Ask Tansy what she needs to move her father. -> sergeant_alone_2
+
+# sergeant_help_1
+You cup your hands around your mouth. "Tansy, bring him to the window. We'll lay a plank across from next door."
+
+"I'll have him there." She ducks back inside.
+
+-> help
+
+# sergeant_help_2
+"Tansy, what do you need to get your father over to the window?"
+
+"Something to sit him on. There's a chair here!"
+
+"Bring it up to the window. We'll lay a plank across from next door."
+
+-> help
+
+# sergeant_alone_1
+You cup your hands around your mouth. "Tansy, bring him to the window. We'll lay a plank across from next door."
+
+"I'll have him there." She ducks back inside.
+
+-> alone
+
+# sergeant_alone_2
+"Tansy, what do you need to get your father over to the window?"
+
+"Something to sit him on. There's a chair here!"
+
+"Bring it up to the window. We'll lay a plank across from next door."
+
+-> alone
 
 # alone
-Clemency starts down from the cart. The line stalls.
+Clemency starts to climb down. The line stalls.
 
 "Stay there. Just give me the key."
 
@@ -282,7 +314,7 @@ You run up next door.
 -> window
 
 # help
-Clemency fishes a key out of her apron. "This way!"
+"This way!"
 
 You follow her up the steps next door. She hands you the key at the top.
 -> window
@@ -291,10 +323,10 @@ You follow her up the steps next door. She hands you the key at the top.
 set dm_kf_step = 3
 You turn the key and shoulder the door open.
 
-? dm_kf_helper: "Get the other end, will you?" You and Clemency drag the workbench up to the window.
-? !dm_kf_helper: You drag the workbench up to the window. Halfway there you have to stop and take a fresh grip. Clemency might have mentioned it was oak.
+? dm_kf_helper: "Get the other end, will you?" You and Clemency drag the workbench alongside the window.
+? !dm_kf_helper: You drag the workbench alongside the window. Halfway there you have to stop and take a fresh grip. Clemency might have mentioned it was oak.
 
-You reach across the bench and throw open the shutters.
+You step past the end of the bench and throw open the shutters.
 
 ? dm_kf_helper: Well, that's closer than you expected. You lean out and Tansy reaches for you.
 ? !dm_kf_helper: Smoke stings your eyes. You lean out for a better look. Tansy's hand comes through the smoke toward yours.
@@ -313,8 +345,42 @@ Tansy eases a white-haired man into a chair by the window. His left knee turns i
 
 "You go first," he tells her.
 
-"And who's going to get you up here if I do?" She eases his foot past an iron hook on the inside of the window. "Mind that, Father."
+"And who's going to get you up here if I do?" She guides his foot past an iron shutter hook that sticks out from the side of the window. "Mind that, Father."
 
+- if has_hemp_rope: "Perkin, can you pull yourself along if I get you a rope?" -> window_grip_1
+- if has_hemp_rope: "Tansy, I'll need both your hands for a moment. Is he steady?" -> window_grip_2
+- if !has_hemp_rope: "Perkin, can you pull yourself along if I get you a rope?" -> window_plain_1
+- if !has_hemp_rope: "Tansy, I'll need both your hands for a moment. Is he steady?" -> window_plain_2
+
+# window_grip_1
+You raise your voice over the shouting below. "Perkin, can you pull yourself along if I get you a rope?"
+
+He lifts both hands for you to see. "Nothing wrong with these."
+
+-> grip
+
+# window_grip_2
+"Tansy, I'll need both your hands for a moment. Is he steady?"
+
+She lets go of his shoulder. Perkin settles back in the chair. "I can manage sitting down, love."
+
+-> grip
+
+# window_plain_1
+You raise your voice over the shouting below. "Perkin, can you pull yourself along if I get you a rope?"
+
+He lifts both hands for you to see. "Nothing wrong with these."
+
+-> unassisted
+
+# window_plain_2
+"Tansy, I'll need both your hands for a moment. Is he steady?"
+
+She lets go of his shoulder. Perkin settles back in the chair. "I can manage sitting down, love."
+
+-> unassisted
+
+# grip
 You feel under the bench top. Two wooden braces, a peg at each end. The top shifts when you push up.
 
 You measure the top against the span of your arms. A good six feet of oak. The gap's only four, give or take, and the sills are level. You could rest a foot of it on either side.
@@ -327,10 +393,23 @@ There's a coil of rope on an iron ring beside your window. Just outside, the lit
 
 ? has_hemp_rope: You've got your own rope as well. A loop around this end would give you a better grip once most of that weight is hanging out over the alley.
 
-=== if !has_hemp_rope: Lift the top off the bench. -> plain
-
 - Lift the top straight off its pegs. -> plain
 - if has_hemp_rope: Use your Hemp Rope to steady the near end as you lower it. -> rope
+
+# unassisted
+You feel under the bench top. Two wooden braces, a peg at each end. The top shifts when you push up.
+
+You measure the top against the span of your arms. A good six feet of oak. The gap's only four, give or take, and the sills are level. You could rest a foot of it on either side.
+
+Clemency was right. There's your bridge.
+
+You point to the right side of the opening. "I'm going to lay it across there. Leave room for your father to sit beside it."
+
+There's a coil of rope on an iron ring beside your window. Just outside, the little laundry basket hangs within reach.
+
+? has_hemp_rope: You've got your own rope as well. A loop around this end would give you a better grip once most of that weight is hanging out over the alley.
+
+-> plain
 
 # plain
 unset dm_kf_rope
@@ -367,13 +446,13 @@ You push hard. For a moment you have the whole weight of the oak pressing back a
 # guide
 "See the basket? There's a loop coming your way."
 
-You take a length from the coil by the window and send a loop across on the washing line. Tansy slips it over the end of the plank. With her guiding it down, you can feel exactly when it settles. You draw the rope back in.
+You draw a length of rope from the coil, lay a loose loop in the basket and send it across to Tansy. Tansy slips it over the end of the plank. With her guiding it down, you can feel exactly when it settles. Tansy slips the loop off and you reel the basket and rope back in.
 -> seat
 
 # fit
 "Give me a moment."
 
-You feel along the underside. One brace is farther from the end than the other. You draw the plank in, turn it end for end and try again.
+You feel along the underside. One brace is farther from the end than the other. You draw the plank in, turn it end for end and line the nearer brace up with the edge of your sill.
 
 "There. Pull it toward you."
 
@@ -391,10 +470,12 @@ You make a loop in the rope from the wall and send it over in the basket.
 
 "Slip that over the end. I'll feed it out."
 
-The loop slides off the polished wood. Tansy catches the corner with both hands and drags it onto the sill. You pull the loose rope back.
+The loop slides off the polished wood. Tansy catches the corner with both hands and drags it onto the sill. You haul the basket and the loose rope back.
 -> rock
 
 # short
+You sight along the plank and ease it forward until the far brace lines up with the edge of Tansy's sill.
+
 "Pull it another inch. Just enough to get that brace over."
 
 The brace on your side catches. You've misjudged the distance. The other end comes down with one corner propped up on the lip of the window.
@@ -427,7 +508,7 @@ You give it a hard pull. "Sounder than the floor you're sitting on."
 
 "Good. Tie one end there. Give me a knot every handspan and send the rest over."
 
-You tie the rope to the ring, work a few knots into it and send the loose end across in the basket. Perkin hooks his fingers behind the first knot and pulls himself forward in the chair.
+You tie the rope to the ring, work a few knots into it and send the loose end across in the basket. Tansy hands him the rope and pushes the basket clear. Perkin hooks his fingers behind the first knot and pulls himself forward in the chair.
 
 "That'll do nicely."
 
@@ -439,13 +520,28 @@ You hear a crack. One of the boards beneath his chair splits along its length.
 
 Tansy picks up his stick and slides it across the plank. You catch it before it goes over the edge and prop it against the wall beside you.
 
-=== Make room for Tansy. -> crossing
+- "Keep your eyes on me, Tansy. I'll tell you when to reach." -> cross_crossing_1
+- Reach out so she can see how little ground she has to cover. -> cross_crossing_2
+
+# cross_crossing_1
+"Keep your eyes on me, Tansy. I'll tell you when to reach."
+
+She fixes her eyes on yours. "All right. Don't move."
+
+-> crossing
+
+# cross_crossing_2
+You stretch an arm over the alley. "See? Halfway and you're within reach."
+
+She measures the distance with her own hand, then nods.
+
+-> crossing
 
 # crossing
-"Come on, Tansy. I've got you."
-
 ? dm_kf_braced: She comes across on hands and knees. You can feel each knee come down through the wood under your palm.
 ? !dm_kf_braced: The cloth flattens as she puts her weight on the plank. You feel it roll. "Down flat!" She drops onto her stomach and pulls herself along on her elbows.
+
+"Now, Tansy. Reach for me!"
 
 ? dm_kf_helper: Clemency holds the plank steady. You take Tansy under the arms and lift her in.
 ? !dm_kf_helper: You keep your forearm across the plank and offer Tansy your shoulder. She grabs it and swings both feet inside.
@@ -455,15 +551,15 @@ Tansy picks up his stick and slides it across the plank. You catch it before it 
 
 "Your turn," you call.
 
-He swings his right leg round. The left stops short. He tries again. You can see the leather pull tight at the heel.
+His right foot lands on the plank. His left boot comes up level with the sill and sticks there. He tugs. You see the leather pull tight at the heel.
 
 "The hook!" Tansy leans past you. "He's caught on it!"
 
 Perkin gives the rope a sharp tug. "Get my foot free and I can pull myself across."
 
-You're four feet away. You can't reach the boot. But from here you can see the part of the hook that's hidden from him. And if you can hold the plank still, he could push himself up on it.
+You're four feet away. You can't reach his boot, but you can see the curve of the hook just behind his heel. He'd have to lean right out over the alley to get the same look.
 
-His free hand is still clamped around the window frame.
+His free hand is clamped around the frame, inches above the plank.
 -> pull
 
 # pull
@@ -525,9 +621,9 @@ His shoulders move. His hand stays right where it is.
 
 # catch
 set dm_kf_step = 5
-Perkin swings his legs onto the plank. You reach for him.
+Perkin slides onto the plank. You reach for him.
 
-"Let me get a bit closer, lad."
+"Let me get a bit closer."
 
 He pulls himself along the rope, one knot at a time. You get your hand under his arm just as Tansy catches his sleeve.
 
@@ -535,13 +631,32 @@ He pulls himself along the rope, one knot at a time. You get your hand under his
 
 You fall back with Perkin half across your lap. His heels hit the floor. Behind him the far window tears away from the wall and the plank tips into the empty alley.
 
-For a moment the three of you sit there listening to the crash below.
+For a moment you sit there listening to the crash below.
 
 Then Perkin holds up a hand.
 
 "Where's my stick?"
 
-=== Help Perkin downstairs. -> contain_safe
+- "Right here. How about we get you downstairs?" -> catch_contain_safe_1
+- "I think I've earned a turn with it." -> catch_contain_safe_2
+
+# catch_contain_safe_1
+"Right here. How about we get you downstairs?"
+
+You pick up the stick. Perkin takes one look at the stairs and offers you his arm instead.
+
+"On second thought, I'll have you."
+
+-> contain_safe
+
+# catch_contain_safe_2
+"I think I've earned a turn with it."
+
+You pick up the stick and lean on it. Perkin gives you a long look.
+
+"All right. But you'll have to carry me."
+
+-> contain_safe
 
 # fall
 set dm_kf_step = 5
@@ -549,7 +664,7 @@ The sill drops out from under him.
 
 You reach across the plank. Your fingers close on air.
 
-For an instant both his hands are on the rope. Then the last knot slips through his fingers and he's gone. The plank goes over with him.
+The rope snaps taut. For an instant he hangs there by one hand. Then the last knot slips through his fingers and he's gone. The plank goes over with him.
 
 You catch Tansy round the waist as she leans out.
 
@@ -564,16 +679,27 @@ The loose end of the rope swings back and taps the wall below you.
 
 You stay with her at the sill until the dust clears enough to see the broken timbers below. You can't see him.
 
-=== Take Tansy downstairs. -> contain_loss
+- "Tansy, come down with me. We can show them where to look." -> fall_contain_loss_1
+- Stay beside her and hold out your arm. -> fall_contain_loss_2
+
+# fall_contain_loss_1
+You put a hand on her shoulder. "Tansy, come down with me. We can show them where to look."
+
+She points through the gap in the wall. "Just there. Tell them he was just there."
+
+-> contain_loss
+
+# fall_contain_loss_2
+You stay beside Tansy and hold out your arm.
+
+For a moment she keeps looking down. Then her fingers close round your sleeve.
+
+"Get me down there. Please."
+
+-> contain_loss
 
 # contain_safe
 set dm_kf_saved
-"Right here."
-
-You pick up the stick. Perkin takes one look at the stairs and offers you his arm instead.
-
-"On second thought, I'll have you."
-
 With you on one side and Tansy on the other, he takes the steps one at a time.
 
 ? dm_kf_helper: Clemency goes ahead to clear the way. At the bottom she pulls a stool over for Perkin.
@@ -588,14 +714,14 @@ You help Perkin sit, hand Tansy the stick and give Clemency back her key.
 
 # contain_loss
 unset dm_kf_saved
-You pick up the walking stick. Tansy takes your arm, and the two of you make your way down.
+You pick up the walking stick and help Tansy down the stairs.
 
 ? dm_kf_helper: Clemency waits for you on the bottom step, one hand held out to Tansy.
 ? !dm_kf_helper: Clemency sees you coming down the stairs. She hands her bucket to the watch and hurries over. "Where's Perkin?"
 
 Holbeck meets you at the foot of the stairs. He looks up past you at the empty landing.
 
-"He went down with the floor. Under the side window, just across from this house."
+"Perkin went down with the floor," you tell Holbeck. "Under the side window, just across from this house."
 
 He turns to his men. "Under the side window! Get in there as soon as it's safe."
 
@@ -625,7 +751,7 @@ You follow her pointing finger. Half a dozen people are trying to squeeze past t
 # buckets
 "I'll get water up to the roof. Take them along the bank!"
 
-You duck under the ladder and take a full bucket from the line. By the time you turn back, the watch has cleared a space and the first man is halfway up.
+You duck under the ladder, slip into the line and take the next full bucket. By the time you turn back, the watch has cleared a space and the first man is halfway up.
 
 For a while all you see of him is a hand coming down for the next bucket. Then water starts running off the roof and straight down the back of your neck.
 
@@ -651,12 +777,13 @@ By the time you reach the shelter, water is running off the roof.
 -> shore
 
 # shore
+=== Look back from the pier… -> pier
+
+# pier
 set dm_kf_step = 6
-[b]KILNSHORE · THE PIER[/b]
+From the pier you can see Clemency's open shutters through a gap where the shed roof fell in.
 
-From the pier you can see where the shed roof fell in. Through the gap you can see Clemency's open shutters.
-
-There's nothing left of the one opposite.
+Across the alley, there's a jagged hole where Tansy's window used to be.
 
 ? dm_kf_cart = lift: The cart is still up against the wall where you and Clemency left it. The loose wheel lies flat in the bed of it now.
 ? dm_kf_cart = detour: You can pick out the path you found behind the posts by the deep prints in the mud. The cart is being hauled away.
@@ -666,37 +793,36 @@ There's nothing left of the one opposite.
 
 "Fire's out!" Holbeck calls from the foot of the ladder. He waits for the last of his men to come down, then heads your way.
 
-=== if dm_kf_saved: Join the family under the shelter. -> shelter_safe
-=== Go to the shelter beside the pier. -> shelter_loss
+-> shelter_safe
 
 # shelter_safe
-You find Tansy and her father on an upturned skiff under the awning. He's sitting with both hands open on his knees. She's teasing a strand of hemp out of his palm with a pin.
+? dm_kf_saved: You find Tansy and her father on an upturned skiff under the awning. He's sitting with both hands open on his knees. She's teasing a strand of hemp out of his palm with a pin.
 
-"How bad is it?" you ask.
+? dm_kf_saved: "How bad is it?" you ask.
 
-"I've had worse." Perkin winces. "There's one under the thumb as well, love."
+? dm_kf_saved: "I've had worse." Perkin winces. "There's one under the thumb as well, love."
 
-Tansy stops long enough to give him a look.
+? dm_kf_saved: Tansy stops long enough to give him a look.
 
-Holbeck joins you under the awning. "We've had a look round your house," he tells Clemency. "You can go back in."
+? dm_kf_saved: Holbeck joins you under the awning. "We've had a look round your house," he tells Clemency. "You can go back in."
 
-"Good. These two are coming with me."
--> register
+? dm_kf_saved: "Good. These two are coming with me."
+-> shelter_loss
 
 # shelter_loss
-You find Tansy on an upturned skiff beneath the awning, her father's stick across her knees. You sit down beside her. From here you can see straight up the alley.
+? !dm_kf_saved: You find Tansy on an upturned skiff beneath the awning, her father's stick across her knees. You sit down beside her. From here you can see straight up the alley.
 
-Every time somebody comes round the corner she leans forward.
+? !dm_kf_saved: Every time somebody comes round the corner she leans forward.
 
-"Your house is sound," Holbeck tells Clemency. "You can take her home if she'll go."
+? !dm_kf_saved: "Your house is sound," Holbeck tells Clemency. "You can take her home if she'll go."
 
-Clemency looks at Tansy, then sits down on the other side of her.
+? !dm_kf_saved: Clemency looks at Tansy, then sits down on the other side of her.
 
-"We'll wait here."
+? !dm_kf_saved: "We'll wait here."
 -> register
 
 # register
-Holbeck turns to Clemency and opens a small book. "Will you give me your full name for the register, please?"
+Holbeck turns to Clemency and opens a small book. "I need to put down who's staying where. Can I have your full name, please?"
 
 Clemency leans over the page. "Clemency Wickes. You'll find me at the pottery beside the steps."
 
@@ -716,8 +842,38 @@ set met_perkin_dallow
 
 Clemency touches your elbow. "They'll be asking me at the Bent Penny who went up there. At the house by the cherry tree, too." She gives your arm a squeeze. "I'll make sure they know."
 
-=== if dm_kf_saved: See them off. -> safe
-=== Stay with them while the watch searches. -> loss
+- if dm_kf_saved: "Make sure you tell them whose idea the bridge was." -> register_safe_1
+- if dm_kf_saved: "You were the first person she called for." -> register_safe_2
+- if !dm_kf_saved: "Make sure you tell them whose idea the bridge was." -> register_loss_1
+- if !dm_kf_saved: "You were the first person she called for." -> register_loss_2
+
+# register_safe_1
+You turn to Clemency. "Make sure you tell them whose idea the bridge was."
+
+She shakes her head. "That girl got her father up to the window all on her own. I'll tell them that, too."
+
+-> safe
+
+# register_safe_2
+You lower your voice so only Clemency can hear. "You were the first person she called for."
+
+"I've known Tansy since she was small enough to fit in that washing basket." She glances over at her. "She used to shout down the stairs for me every morning."
+
+-> safe
+
+# register_loss_1
+You turn to Clemency. "Make sure you tell them whose idea the bridge was."
+
+She shakes her head. "That girl got her father up to the window all on her own. I'll tell them that, too."
+
+-> loss
+
+# register_loss_2
+You lower your voice so only Clemency can hear. "You were the first person she called for."
+
+"I've known Tansy since she was small enough to fit in that washing basket." She glances over at her. "She used to shout down the stairs for me every morning."
+
+-> loss
 
 # safe
 set dm_kf_state = all_safe
@@ -730,9 +886,9 @@ Someone beside you starts clapping. Perkin looks at his palms and settles for a 
 
 Tansy puts the stick in his hand. He tries to give it back.
 
-"You'll want it for the walk."
+"I'll need both hands if I'm going to lean on you," he says.
 
-"You'll be walking with me," she says.
+"One for me, one for the stick." She closes his fingers round the handle.
 
 "Spare room's on the ground floor," Clemency tells him.
 
@@ -756,8 +912,6 @@ You give him your name. He reads it back to you.
 ? !dm_kf_helper: "Clemency kept the water coming," you tell him. "Make sure that's in there." He nods and adds a line.
 
 "The Hall pays a reward for a rescue like that. I'll take this up when we're done here. Give them until tomorrow, then ask at the public counters on Castle Hill."
-
-[b]Quest complete · Fire on Kilnshore[/b]
 
 *(Award Heroic Inspiration once within the cap. Count one successful quest.)*
 -> visits
@@ -796,8 +950,6 @@ You give it to him. He writes it down, blows the ink dry and closes the book.
 "The Hall pays a reward for what you did here. I'll see they get this. From tomorrow on, you can ask at the public counters on Castle Hill."
 
 You leave him at the pier. The watch is still on duty at the mouth of the alley.
-
-[b]Fire on Kilnshore · One Short[/b]
 
 *(No Inspiration or progression credit. The watch takes charge of the body.)*
 -> visits
@@ -903,7 +1055,7 @@ set dm_kf_niles_told
 
 As you come up to the serving rail, the auburn-haired woman leans across to get a better look at you. The keys at her waist brush the wood.
 
-"Did you climb up to that window during the fire?"
+"Were you the one who went upstairs at Clemency's during the fire?"
 
 "Has Clemency been in?"
 

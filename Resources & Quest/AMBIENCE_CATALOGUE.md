@@ -124,7 +124,7 @@ Langston, Hartwell and Harwick use a staffed municipal counter with street noise
 
 ## Offices, watch rooms and warehouses
 
-Offices and guardrooms use `shop_room` with separate work sounds and daytime street activity. Match the specific room because chapels and other public buildings share the civic background. Office work stops after hours. The watch keeps a night shift.
+Offices and guardrooms use `shop_room` with separate work sounds and daytime street activity. Match the specific room because chapels and other public buildings share the civic background. Office work stops after hours. The watch keeps a night shift. The Black Pike Steward's office shares the Muster Hall's `interior_village` street, a little softer, with faint `ambience_background_chatter` from the people waiting next door.
 
 | Stem | Use |
 |---|---|
