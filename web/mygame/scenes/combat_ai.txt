@@ -1938,6 +1938,11 @@
   *if (sspc_dis)
     *set sspc_ledge 0
 *temp sspc_cap (2 * hp_current)
+*comment In a fight the player cannot die in, only the health above the floor is there to take.
+*if (not(combat_player_can_die))
+  *set sspc_cap (2 * (hp_current - combat_player_floor))
+  *if (sspc_cap < 2)
+    *set sspc_cap 2
 *temp sspc_sides {(sspc_p & "dmg_dice_sides")}
 *temp sspc_bonus {(sspc_p & "dmg_bonus")}
 *temp sspc_sword2 ((sspc_sides + 1) + (2 * sspc_bonus))

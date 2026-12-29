@@ -1955,8 +1955,8 @@ ${combat_player_web_check_banner}
 *set hp_current - pbc_dealt
 *if (hp_current < 0)
   *set hp_current 0
-*if ((not(combat_player_can_die)) and (hp_current < 1))
-  *set hp_current 1
+*if ((not(combat_player_can_die)) and (hp_current < combat_player_floor))
+  *set hp_current combat_player_floor
 *gosub_scene combat player_fortitude_check pbc_dealt "thunder" false
 *temp pbc_tail player_fort_tail
 *if (pbc_dealt > 0)
