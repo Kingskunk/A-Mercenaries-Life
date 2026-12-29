@@ -181,7 +181,7 @@
   *goto ht_hall_front
 *choice
   *if (not(ht_hl_asked_duties))
-    # "What business runs through Hartwell Hall?"
+    # Ask what business runs through Hartwell Hall.
       *set ht_hl_asked_duties true
       *set minutes_to_pass 5
       *set time_advance_call_id "ht_hl_talk_duties"
@@ -194,7 +194,7 @@
 
       *goto ht_hall_talk_menu
   *if (not(ht_hl_asked_villages))
-    # "How do the three villages under Hartwell stand right now?"
+    # Ask how the three villages under Hartwell stand right now.
       *set ht_hl_asked_villages true
       *set minutes_to_pass 5
       *set time_advance_call_id "ht_hl_talk_villages"
@@ -213,7 +213,7 @@
 
       *goto ht_hall_talk_menu
   *if (not(ht_hl_asked_langston))
-    # "Why is there friction between Hartwell and Langston?"
+    # Ask why there is friction between Hartwell and Langston.
       *set ht_hl_asked_langston true
       *set minutes_to_pass 5
       *set time_advance_call_id "ht_hl_talk_langston"
@@ -226,7 +226,7 @@
 
       *goto ht_hall_talk_menu
   *if ((hl_vouch_ask) and ((hl_vouch_ok) or (not(ht_hl_vouch_refused))))
-    # "I'm Proven with House Gault. Would you speak for me toward Vouched?"
+    # Ask him to speak for you toward Vouched standing with House Gault.
       *set minutes_to_pass 15
       *set time_advance_call_id "ht_hl_vouch"
       *gosub_scene calendar advance_time

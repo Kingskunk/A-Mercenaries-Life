@@ -82,6 +82,7 @@
   .dev button { margin: 4px 6px 0 0; }
   .endnote { font: 13px var(--ch-font-ui); color: var(--pg-dim); font-style: italic; }
 
+  #side, #grip { position: relative; z-index: 2; }  /* above the shade that #stage.has-bg::before lays over the whole window */
   #side { flex: none; box-sizing: border-box; width: 355px; max-width: calc(100vw - 60px); overflow-y: auto; background: var(--ch-bg); padding: 10px 12px; font-size: 13px; }
   #grip { flex: none; width: 18px; display: flex; align-items: flex-start; background: var(--ch-bg); border-left: 1px solid var(--ch-line-hi); border-right: 1px solid var(--ch-line); cursor: col-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
   #grip:hover, #grip.drag { background: var(--ch-hover); }
@@ -678,6 +679,13 @@ function check(d) {
           .replace(/@\{\w+\s+([^|}]*)\|([^}]*)\}/g, function (_, a, b) { return a.length >= b.length ? a : b; }); // the longer wording a player can see
         if (shown.length > 109) d.warns.push({ ln: x.ln, sec: k, msg: "button is " + shown.length + " characters (109 is the most, 100 the aim): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
         else if (shown.length > 100) d.warns.push({ ln: x.ln, sec: k, msg: "button is " + shown.length + " characters (aim for 100): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
+        if (x.t === "choice" && !/^start/.test(k)) {
+          var qCheck = shown.replace(/`[^`]*`/g, "").trim();
+          if (/"[^"]+"|“[^”]+”|^["“]/.test(qCheck)) {
+            var qSnip = shown.length > 48 ? shown.slice(0, 46) + "…" : shown;
+            d.warns.push({ ln: x.ln, sec: k, msg: "choice has quoted dialogue (<b>" + esc(qSnip) + "</b>) — summarize intent on the button and put the spoken line in the branch" });
+          }
+        }
       }
       var str = x.t === "text" ? x.text : (x.t === "choice" || x.t === "break") ? x.label : "";
       if (str) {

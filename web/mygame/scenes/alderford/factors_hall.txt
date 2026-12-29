@@ -471,7 +471,7 @@ The back office is narrow and warm, lined with shelved account books and rolled 
   *goto af_hall_floor
 *choice
   *if (not(af_mz_asked_morzan))
-    # "How did you end up in Alderford's chair?"
+    # Ask how he ended up in Alderford's chair.
       *set af_mz_asked_morzan true
       *set minutes_to_pass 5
       *set time_advance_call_id "af_mz_talk_morzan"
@@ -486,7 +486,7 @@ The back office is narrow and warm, lined with shelved account books and rolled 
 
       *goto af_hall_morzan_menu
   *if (not(af_mz_asked_border))
-    # "You sit right between the Vale and Stenmark. Does that get uncomfortable?"
+    # Ask whether sitting between the Vale and Stenmark gets uncomfortable.
       *set af_mz_asked_border true
       *set minutes_to_pass 5
       *set time_advance_call_id "af_mz_talk_border"
@@ -499,7 +499,7 @@ The back office is narrow and warm, lined with shelved account books and rolled 
 
       *goto af_hall_morzan_menu
   *if (not(af_mz_asked_contractors))
-    # "Why does a Factor bother with outside contractors?"
+    # Ask why a Factor bothers with outside contractors.
       *set af_mz_asked_contractors true
       *set minutes_to_pass 5
       *set time_advance_call_id "af_mz_talk_contractors"
@@ -515,7 +515,7 @@ The back office is narrow and warm, lined with shelved account books and rolled 
 
       *goto af_hall_morzan_menu
   *if ((mz_seal_ask) and ((mz_seal_ok) or (not(af_mz_seal_refused))))
-    # "I'm Bonded with the Gilded Scales. Will you endorse me for Sealed?"
+    # Ask him to endorse you for Sealed standing with the Gilded Scales.
       *set minutes_to_pass 5
       *set time_advance_call_id "af_mz_sealed"
       *gosub_scene alderford/alderford af_pass_time

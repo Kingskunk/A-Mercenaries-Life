@@ -644,7 +644,7 @@ For a moment, she pauses, swirling the amber cider in her cup as she studies you
 "You hauled eighty-pound casks out of a flooded culvert for me and got Rennick out of my shed," she murmurs softly, "and I'm still calling you 'sellsword.' Do you have a name, or am I supposed to call you 'Carrion' like the rest of the wharf?"
 
 *choice
-  # "${name}."
+  # Give her your name plainly.
     "${name}," you say simply, meeting her sea-green gaze.
     
     Talia smiles softly, the corners of her eyes crinkling.
@@ -652,7 +652,7 @@ For a moment, she pauses, swirling the amber cider in her cup as she studies you
     "${name}." She nods, her fingers brushing against yours on the bench. "Good, plain name. Easy to remember."
     *goto talia_hearth_conversation
 
-  # "${name}. Though 'sellsword' works fine as long as the cider stays hot."
+  # Give her your name with a wry joke about being a sellsword.
     "${name}," you reply with a faint, wry smirk, lifting your mug. "Though out on the road, I answer to 'sellsword,' 'recruit,' or whatever the file sergeant is screaming at dawn."
     
     Talia lets out a quiet, throaty laugh, leaning her shoulder lightly against yours. 
@@ -660,7 +660,7 @@ For a moment, she pauses, swirling the amber cider in her cup as she studies you
     "${name}, then," she says, her tone softening into genuine warmth. "Around this hearth, nobody is screaming at you. And the cider is definitely hot."
     *goto talia_hearth_conversation
 
-  # "Just ${name}. Out here in the mud, names don't usually buy much."
+  # Give her your name, adding that names don't buy much on the road.
     "Just ${name}," you say quietly, staring into the flickering orange coals of the grate. "Out here, names don't stop crossbow bolts or buy dry oats."
     
     Talia watches you in the amber light, her expression turning quiet and understanding. 
@@ -683,8 +683,10 @@ Talia follows your gaze, a faint, rueful smile touching her lips as she rests he
 
 *choice
   *if (not(discussed_talia_craft))
-    # "He taught you how to render tallow and waterproof boots?"
+    # Ask if her father taught her how to render tallow and waterproof boots.
       *set discussed_talia_craft true
+      "He taught you how to render tallow and waterproof boots?" you ask.
+
       Talia nods, looking down at her rough, capable hands.
       
       "Taught me the mix from the old rivermen before the weir locks were ever cut," she says quietly. "Three parts refined mutton wax to one part hoof oil, boiled slow over wood coals. He could look at a batch of cured sturgeon in the dark and tell you to the hour if it would survive the barge trip down to Port Valen."
@@ -693,8 +695,10 @@ Talia follows your gaze, a faint, rueful smile touching her lips as she rests he
       *goto talia_hearth_hub
 
   *if (not(discussed_talia_exemption))
-    # "Why stay and fight Rennick? You could sell your craft in Port Valen."
+    # Ask why she stays to fight Rennick instead of moving to Port Valen.
       *set discussed_talia_exemption true
+      "Why stay and fight Rennick?" you ask. "You could sell your craft in Port Valen."
+
       Talia gives a short, defiant shake of her head, her jaw tightening.
       
       "And let the Gilded Scales have the slips my father died building?" She gestures toward the pinned paper above the hearth. "That's an imperial free-wharf exemption, signed under the old provincial seal. The week my father went into the chapel yard, Rennick showed up with his shaved lead weights, claiming two silver marks and five copper bits in back-taxes that never existed."
@@ -703,8 +707,10 @@ Talia follows your gaze, a faint, rueful smile touching her lips as she rests he
       *goto talia_hearth_hub
 
   *if (not(discussed_talia_nerve))
-    # "You stood up to his guards without blinking. Half our recruits don't have that nerve."
+    # Tell her she showed more nerve against his guards than half the recruits.
       *set discussed_talia_nerve true
+      "You stood up to his guards without blinking," you say. "Half our recruits don't have that nerve."
+
       Talia lets out a quiet chuckle, nudging your shoulder with hers.
       
       "When you grow up hauling seventy-pound salt blocks out of freezing culverts, a fat collector with a cane isn't the scariest thing on the river," she says dryly. "Though having someone step in when Rennick came knocking didn't hurt."
@@ -907,21 +913,21 @@ Ysolde turns the chart toward the lantern. "Under the southern foundation, in a 
 
 *if ((found_customs_vellum) and (not(turned_in_customs_vellum)))
   *choice
-    # [b]Imperial Register[/b]: "I salvaged a toll register at the Sinks."@{show_stat_hints  [Ysolde Regard, +2 Silver]|}
+    # [b]Imperial Register[/b]: hand over the toll register you salvaged at the Sinks.@{show_stat_hints  [Ysolde Regard, +2 Silver]|}
       *set turned_in_customs_vellum true
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount 20
         *gosub_scene economy currency_add
         *set currency_txn_locked true
         *set locked_currency_txn_page_id page_id
-      You pull the water-damaged register from your kit and lay it across her table, the three-headed hawk wax seal catching the lantern light.
+      "I salvaged a toll register at the Sinks," you say, pulling the water-damaged pages from your kit and laying them across her table, the three-headed hawk wax seal catching the lantern light.
 
       Ysolde's eyes widen behind her spectacles as she unrolls the pages with gloved fingers. "By the archives... this is the Sinks gatehouse toll register!" she breathes, running her pointer down the faded columns. "The river charters, weir depths, and drawings of the winch counterweight. All of it, dry."
 
       She counts out two silver marks from her chest. "Thirty years of guesswork, and the answer was sitting in a marsh strongbox. Thank you, ${name}. Now we know exactly which hatch to open."
       *goto cadre_action_prep
 
-    # [b]Haggle[/b]: "I have the register, for a fee."@{show_stat_hints  [Haggle, Ysolde Regard, +3 Silver]|}
+    # [b]Haggle[/b]: offer her the register for a fee.@{show_stat_hints  [Haggle, Ysolde Regard, +3 Silver]|}
       *set turned_in_customs_vellum true
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount 30
@@ -1364,7 +1370,7 @@ She wrings a cloth in the hot water and hands you a dry towel, pausing as she st
 "You stayed through sixteen mooring pins and helped me beat Torvald's quota," she says, her tone warm and frank, "and I'm still calling you 'sellsword.' What's your name?"
 
 *choice
-  # "${name}."
+  # Give her your name plainly.
     "${name}," you tell her, meeting her amber gaze.
     
     Janna nods with a broad grin, wiping her palms on her knees.
@@ -1372,7 +1378,7 @@ She wrings a cloth in the hot water and hands you a dry towel, pausing as she st
     "${name}," she repeats, sizing you up with a smith's blunt eye. "Good. Short enough to shout over a trip-hammer."
     *goto janna_hearth_conversation
 
-  # "${name}. Mostly I just answer to whatever the sergeant yells."
+  # Give her your name with a wry remark about the sergeant.
     "${name}," you reply with a wry smirk. "Mostly I just answer to whatever the sergeant yells."
     
     Janna lets out a throaty chuckle, nudging your shoulder with hers as she passes you a tin cup of water.
@@ -1380,7 +1386,7 @@ She wrings a cloth in the hot water and hands you a dry towel, pausing as she st
     "Try working under Torvald for three winters," she grins. "You'll forget you ever had a given name, ${name}."
     *goto janna_hearth_conversation
 
-  # "Just ${name}. Keep it simple."
+  # Give her your name and tell her to keep it simple.
     "Just ${name}," you say quietly, watching sparks drift toward the chimney flue. "Keep it simple."
     
     Janna gives a short, approving nod and dips a fresh cloth into the warm basin for you.
@@ -1403,9 +1409,11 @@ Janna catches your glance and smiles with dry, unhurried pride as she sits besid
 
 *choice
   *if (not(discussed_janna_cadence))
-    # "How did a lowlander woman end up learning the sacred Crag cadence?"
+    # Ask how a lowlander woman learned the Crag striking cadence.
       *set discussed_janna_cadence true
       *set codex_broken_crags true
+      "How did a lowlander woman end up learning the sacred Crag cadence?" you ask.
+
       Janna looks toward the glowing coals, a nostalgic, flinty smile touching her lips.
       
       "Grew up in the northern foothills beneath the Ironcrags," she explains quietly. "While other girls were steered toward carding wool or baking bread, I spent my childhood sneaking into the foundry pits, watching the dwarven blast furnaces run white-hot."
@@ -1414,8 +1422,10 @@ Janna catches your glance and smiles with dry, unhurried pride as she sits besid
       *goto janna_hearth_hub
 
   *if (not(discussed_janna_temper))
-    # "Torvald roars enough to shake the mill timbers. Why put up with his temper?"
+    # Ask why she puts up with Torvald's temper.
       *set discussed_janna_temper true
+      "Torvald roars enough to shake the mill timbers," you say. "Why put up with his temper?"
+
       Janna lets out a rich, smoky laugh, shaking her head.
       
       "Torvald's temper is like blast-furnace slag," she chuckles. "Loud, hot, and full of sparks, but once you skim it off the crucible, the craft underneath is honest. The old dwarf curses at me from dawn to dusk, but he's teaching me highland trade secrets: quenched blades, case-hardening in bone meal, and waterwheel gearing that no lowlander shop would ever teach an outsider."
@@ -1424,8 +1434,10 @@ Janna catches your glance and smiles with dry, unhurried pride as she sits besid
       *goto janna_hearth_hub
 
   *if (not(discussed_janna_pride))
-    # "You wield that sledge better than half the vanguard. You don't need a master's stamp."
+    # Tell her she swings that sledge better than half the vanguard.
       *set discussed_janna_pride true
+      "You wield that sledge better than half the vanguard," you tell her. "You don't need a master's stamp."
+
       Janna beams with fierce, unvarnished pride, her amber eyes flashing in the firelight.
       
       "Damn right," she says with a confident grin. "Highland elders like their stamped parchment and silver ribbons, but the river doesn't care about paper. A mooring pin either holds against a twenty-ton grain barge in a flash surge, or it snaps in half. My work holds."
@@ -1851,7 +1863,7 @@ The taproom hums with quiet comfort and warmth.
 *label lyra_dialogue_hub
 *choice
   *if (not(discussed_lyra_valen))
-    # "What are we walking into at Port Valen tomorrow?"
+    # Ask what you're walking into at Port Valen tomorrow.
       *set discussed_lyra_valen true
       *set codex_port_valen true
       *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
@@ -1859,6 +1871,8 @@ The taproom hums with quiet comfort and warmth.
           *set lyra_bond +2
         *set stat_bump_locked true
         *set locked_stat_bump_page_id page_id
+      "What are we walking into at Port Valen tomorrow?" you ask.
+
       *if (lyra_bond >= 8)
         "Dredge-End," Lyra says quietly, staring into her cup. "When I left three winters back, I was bolting barefoot through freezing canal silt with half a sack of barley meal and two watch hounds baying behind me. Tomorrow we tie up at the timber slips with two companies of steel and crossbows at our backs."
 
@@ -1870,19 +1884,21 @@ The taproom hums with quiet comfort and warmth.
         *goto lyra_dialogue_hub
 
   *if ((lyra_bond >= 8) and (not(discussed_lyra_archery)))
-    # "Most recruits from the alleys grab a billhook or a spear. How'd you end up with a bow?"
+    # Ask how she ended up with a bow instead of a spear or billhook.
       *set discussed_lyra_archery true
       *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
         *set lyra_bond +2
         *set stat_bump_locked true
         *set locked_stat_bump_page_id page_id
+      "Most recruits from the alleys grab a billhook or a spear," you say. "How'd you end up with a bow?"
+
       Lyra lets out a low, dry chuckle, tapping the horn tip of her bow propped against the table. "Spears are for people who like wrestling in the mud. I started down on the timber slips with a bent ash stave and boiled cord, shooting greasy wharf-rats out of the granary rafters and mud-ducks off the canal pilings so my cousins had meat in the pot."
 
       Her expression turns distant, shadowed by old memory. "Granary bosses started tossing me copper bits to clear vermin without setting the timber on fire with lanterns, and you learn to shoot fast when a miss means an empty belly. In the alleys, a blade means slipping in canal grease and watching a man's eyes while his breath leaves him. Across forty paces of water, it's just wind off the canal, drop, and letting go."
       *goto lyra_dialogue_hub
 
   *if (not(discussed_lyra_pay))
-    # "Got any plans for your pay once the full moon muster rolls around?"
+    # Ask if she has plans for her pay at the full moon muster.
       *set discussed_lyra_pay true
       *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
         *set lyra_pay_generous (lyra_bond >= 15)
@@ -1892,6 +1908,8 @@ The taproom hums with quiet comfort and warmth.
           *set lyra_bond +1
         *set stat_bump_locked true
         *set locked_stat_bump_page_id page_id
+      "Got any plans for your pay once the full moon muster rolls around?" you ask.
+
       *if (lyra_pay_generous)
         Lyra pauses, looking down into her cider. Her voice drops, losing its usual caustic edge. "First thing? Buy a pair of lined leather boots that don't split at the welt. Then track down my aunt's kids in the lower tenements. If they made it through the frost, buy them a sack of dry rye flour and square their debt with the tenement rent-collector before they get turned out into the silt. That's the only reason I took Vane's coin."
         *goto lyra_dialogue_hub
@@ -1900,16 +1918,20 @@ The taproom hums with quiet comfort and warmth.
         *goto lyra_dialogue_hub
 
   *if (((prep_lyra_pact) and (lyra_bond >= 12)) and (not(discussed_lyra_pact)))
-    # "Glad we kept each other in one piece back at the ditch."
+    # Raise your cup to keeping each other in one piece at the ditch.
       *set discussed_lyra_pact true
       *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
         *set lyra_bond +2
         *set stat_bump_locked true
         *set locked_stat_bump_page_id page_id
+      "Glad we kept each other in one piece back at the ditch," you say, lifting your cup.
+
       Lyra clinks her battered tin cup against yours with a dull ring. "Aye. When the shield wall buckled, having someone watching the flanks was the only reason I didn't catch an iron point in the ribs." She takes a slow drink, shaking her head. "Here's to not feeding crows in the reeds, ${name}."
       *goto lyra_dialogue_hub
 
-  # "Take it easy by the fire. I'm going to stretch my legs."
+  # Tell her to take it easy by the fire while you stretch your legs.
+    "Take it easy by the fire," you say, getting to your feet. "I'm going to stretch my legs."
+
     "Don't let Rorik talk you out of your coin at the dice table," Lyra smirks, lifting her cup in a parting nod. "See you on the morning barges, ${name}."
 
     *goto taphouse_menu_hub
@@ -2093,10 +2115,14 @@ You step up to the wide oak bar.
 
   *if ((discussed_alderford_life) and (not(maura_cellar_cleared)))
     *if (not(visited_maura_cellar))
-      # [b]Cellar job[/b]: "What's the headache in your back vault?"
+      # [b]Cellar job[/b]: ask about the headache in her back vault.
+        "What's the headache in your back vault?" you ask.
+
         *goto maura_cellar_pitch_full
     *else
-      # [b]Cellar bounty (2 Silver)[/b]: "About that breach in your back vault."
+      # [b]Cellar bounty (2 Silver)[/b]: ask again about the breach in her back vault.
+        "About that breach in your back vault," you say.
+
         *goto maura_cellar_pitch_full
 
   # Step back from the counter.
@@ -2154,14 +2180,18 @@ She looks you dead in the eye.
 "I'll give you two silver marks to clear it. Do we have a deal?"
 
 *choice
-  # "Light the torch. I'll head into the back vault and clear the breach."
+  # Take the job and tell her to light the torch.
     *set culvert_bounty_silver 2
+    "Light the torch," you say. "I'll head into the back vault and clear the breach."
+
     Maura nods once, her jaw setting in firm approval. She produces a seasoned pine torch dipped in thick pitch and a strike-a-light flint.
 
     "Keep sharp," she murmurs. "Watch your footing in the muck; the current down there is slow, but the silt will suck your boots down if you stand still too long."
     *goto culvert_breach_start
 
-  # "Two silver is light for a black drain. Make it three."@{show_stat_hints  [CHA DC 11]|}
+  # Push for three silver instead of two.@{show_stat_hints  [CHA DC 11]|}
+    "Two silver is light for a black drain," you tell her. "Make it three."
+
     *gosub_scene dice_engine roll_skill_check 11 "persuasion" "" "" "" "" ""
     *if (check_success)
       Maura narrows her eyes, then gives a sharp, appreciative smirk. "Mercenaries. Never met one who doesn't smell a mark. Fine. Three silver if you bring back whatever's nesting down there in pieces."
@@ -2171,7 +2201,9 @@ She looks you dead in the eye.
       *set culvert_bounty_silver 2
     *goto culvert_breach_start
 
-  # "I need to finish up out front first. Hold that thought."
+  # Tell her you need to finish up out front first.
+    "I need to finish up out front first," you say. "Hold that thought."
+
     Maura nods with a dry smirk, slipping the torch back under the shelf. "Fair enough. Take your time, soldier, just don't wait until it chews through the lard casks."
     *goto taphouse_bar_loop
 
@@ -2632,8 +2664,10 @@ A weary, big-jointed man in his early fifties works near the balance scales, che
         *set discussed_granary_aftermath true
         *goto granary_chat_aftermath
     *if (not(quest_chapel_flour_offered))
-      # "What happens to the torn sacks the vermin chewed through?"
+      # Ask what happens to the torn sacks the vermin chewed through.
         *set quest_chapel_flour_offered true
+        "What happens to the torn sacks the vermin chewed through?" you ask.
+
         *goto granary_chapel_quest_pitch
     *if (not(discussed_bran_past))
       # Ask Bran how a man comes to be master of a granary floor.
@@ -2667,9 +2701,13 @@ Bran shakes his head with a tired shrug, pointing to the chalk marks on the hund
 He shakes his head with bitter frustration. "I went to the Gilded Scales sergeant at the customs gate to ask for a couple of spearmen. He laughed in my face, told me the garrison doesn't do pest clearance, and said it'd cost two silver marks just to stamp the request petition. Fifteen copper bits from my own petty pouch to whoever goes down into the foundation undercroft and puts an end to them. Just need someone with the stomach for foul work who can take care of business in the dark."
 
 *choice
-  # "Give me the lantern. I'll take care of them now."
+  # Take the lantern and head down to clear them now.
+    "Give me the lantern," you say. "I'll take care of them now."
+
     *goto granary_undercroft_approach
-  # "Fifteen copper is fair. I have a few things to see to first, but I'll return."
+  # Say the pay is fair, but you'll return after seeing to other errands.
+    "Fifteen copper is fair," you tell him. "I have a few things to see to first, but I'll be back."
+
     "I'll be here," Bran says, picking up his chalk again.
     *goto granary_menu
 
@@ -2685,14 +2723,18 @@ He looks toward the timber doorway, where the high ridge of the town rises into 
 "If you take this thirty-pound sack of sound rye flour up to Deacon Corbel at Saint Althea's chapel, I'll count it as a true favor, and the deacon will make sure you don't leave empty-handed."
 
 *choice
-  # "Heft it onto my shoulder. I'll carry the sack up to the chapel weavers."
+  # Offer to carry the sack up to the chapel weavers.
     *set carries_chapel_grain true
+    "Heft it onto my shoulder," you tell him. "I'll carry the sack up to the chapel weavers."
+
     Bran's face eases with genuine, unburdened relief. He helps hoist the coarse burlap sack onto your shoulder, covering the split seam with an oiled wool sack-cloth.
     
     "Deacon Corbel is usually near the inner looms," Bran murmurs, clapping your arm. "Tell him Bran sent it before the river took it."
     *goto granary_menu
 
-  # "Hauling thirty pounds of rye past the Scales? Sweeten the deal."
+  # Ask him to sweeten the deal for smuggling rye past the Scales.
+    "Hauling thirty pounds of rye past the Scales?" you say. "Sweeten the deal."
+
     Bran grimaces, looking down at his chalk-stained fingers, but gives a grudging nod of respect for sellsword realism.
     
     "Fair enough," Bran mutters, digging five copper bits from his pouch and pressing them into your hand. "Five copper from my own pocket. Just don't let Rennick's boys catch you."
@@ -2706,7 +2748,9 @@ He looks toward the timber doorway, where the high ridge of the town rises into 
     [b][💰 Paid: 5 Copper Bits][/b]
     *goto granary_menu
 
-  # "I'm already weighed down with gear, Bran. I can't be hauling grain sacks through town."
+  # Turn him down; you're already weighed down with gear.
+    "I'm already weighed down with gear, Bran," you say. "I can't be hauling grain sacks through town."
+
     Bran nods slowly, not holding it against you. "Fair enough, sellsword. You did your part with the mire-rats below and I'm thankful for it. I'll figure something out before the inspectors come for the morning count."
     *goto granary_menu
 
@@ -3167,8 +3211,10 @@ The dice cup sits waiting on the chalk circle, bone cubes rattling faintly as Ro
 
   *if ((won_rorik_dice) and (not(asked_rorik_alderford)))
     *if (knows_torvald_sluice_trick)
-      # "You mentioned swinging sledge on the weir race. That the waterwheel forge you and Torvald framed?"
+      # Ask if the weir race forge is the one he and Torvald framed.
         *set asked_rorik_alderford true
+        "You mentioned swinging sledge on the weir race," you say. "That the waterwheel forge you and Torvald framed?"
+
         Rorik pauses with the leather cup mid-shake, his scarred eyebrows shooting up in surprise. He lets out a low, gravelly bark of laughter that turns heads at the adjacent bench.
 
         "Aye, that's the one," the veteran smirks, setting the cup down with a shake of his head. "Old Torvald's still pounding iron over that weir. If you head up to true your edge, watch your tongue; that one-eyed bastard will shove a fourteen-pound sledge into your hands before you can even ask the price of a whetstone. Don't forget what I told you about that intake dog if his mill-wheel is jammed with drift-pine."
@@ -3177,10 +3223,12 @@ The dice cup sits waiting on the chalk circle, bone cubes rattling faintly as Ro
 
         *goto taphouse_dice_menu
     *else
-      # "You mentioned swinging sledge on the weir race. Know anything about the smith running that forge?"
+      # Ask what he knows about the smith running the weir race forge.
         *set asked_rorik_alderford true
         *set knows_torvald_sluice_trick true
         *set knows_highland_striking_cadence true
+        "You mentioned swinging sledge on the weir race," you say. "Know anything about the smith running that forge?"
+
         Rorik pauses with the leather cup mid-shake, his scarred eyebrows shooting up in surprise. He lets out a low, gravelly bark of laughter that turns heads at the adjacent bench.
 
         "Up on the weir race? That'll be Master Torvald," Rorik says with a wry smirk, setting the cup down. "Foulest-tempered dwarven smith who ever swung a hammer. Swung sledge for him back in the Ironcrags before the baron's tax-reeves taxed the high valleys out, and helped him frame that timber mill when he set up here. If you head up to true your edge, watch your tongue; he'll shove a fourteen-pound sledge into your hands before you can even ask the price of a whetstone."
@@ -3256,11 +3304,13 @@ You step over to the wide hearthside table. Master Torvald and Veteran Rorik sit
       *goto taphouse_menu_hub
 
   *if (not(discussed_smiths_past))
-    # "How did the two of you end up parting ways after the Ironcrags?"
+    # Ask how the two of them parted ways after the Ironcrags.
       *set discussed_smiths_past true
       *set codex_iron_bailiffs true
       *set codex_baron_karr true
       *set codex_broken_crags true
+      "How did the two of you end up parting ways after the Ironcrags?" you ask.
+
       The two veterans fall quiet for a beat, the firelight catching the old burn-scars across their forearms.
 
       "The tax-collectors came with the baron's writs and thirty mounted men-at-arms," Torvald says quietly, staring into the dark amber of his ale. "Taxed three marks on every hundredweight of refined crucible steel. We couldn't buy stone-coal, couldn't feed strikers, and couldn't pay the iron ore carters. I took my tools and came down to the river where water runs free and no baron owns the current."

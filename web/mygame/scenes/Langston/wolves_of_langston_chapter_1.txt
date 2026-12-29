@@ -223,9 +223,9 @@ A few nearby heads turn as he throws his hands up into a fighting stance and sta
 The half-orc crosses her arms and watches both of you carefully. Starting a fight amid a roomful of mourners is not an option.
 
 *choice
-  # "There is a mistake. I won't dishonor this funeral with a fight."@{show_stat_hints  [Persuasion DC 12]|}
+  # Try to calm him down and avoid a fight at a funeral.@{show_stat_hints  [Persuasion DC 12]|}
+    You raise your open hands. "There's been a mistake," you say calmly. "I'm not going to turn a funeral into a brawl."
     *label wol_ch1_drunk_persuade
-    You raise your open hands and calmly assure the man that there must be some kind of mistake. There is no need to fight, and certainly no need to ruin such a somber event.
 
     *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
     *if (check_success)
@@ -240,8 +240,8 @@ The half-orc crosses her arms and watches both of you carefully. Starting a figh
 
       "Yeah, sure, Tanya. I mean Mayor Anathram. I mean... goodbye." The drunk slinks unsteadily out the door. The half-orc's hard stare follows him until the door closes.
     *goto wol_ch1_mayor_intro
-  # "If you mean to swing at someone, try me."@{show_stat_hints  [Intimidation with STR or CHA DC 10]|}
-    You take an aggressive stance and scowl, telling the man that you are not in the habit of starting fights at funerals, but you do not mind finishing them.
+  # Dare him to try swinging at you.@{show_stat_hints  [Intimidation with STR or CHA DC 10]|}
+    You hold your ground and meet his eyes. "If you mean to swing at someone, try me," you tell him. "I don't start fights at funerals, but I don't mind finishing them."
 
     *gosub_scene dice_engine roll_skill_check 10 "intimidation" "str" "intimidation" "" "" ""
     *if (check_success)
@@ -256,7 +256,8 @@ The half-orc crosses her arms and watches both of you carefully. Starting a figh
 
       "Yeah, sure, Tanya. I mean Mayor Anathram. I mean... goodbye." The drunk slinks unsteadily out the door. The half-orc's hard stare follows him until the door closes.
     *goto wol_ch1_mayor_intro
-  # "I only came to pay my respects."@{show_stat_hints  [Persuasion DC 12]|}
+  # Tell him you only came to pay your respects.@{show_stat_hints  [Persuasion DC 12]|}
+    You raise your open hands. "I only came to pay my respects," you say calmly. "There's no need to fight here."
     *goto wol_ch1_drunk_persuade
 *label wol_ch1_mayor_intro
 Standing before you is Mayor Tanya Anathram—an imposing, heavily muscled half-orc woman in her mid-forties with a commanding noble bearing. Her pale olive-green face is crisscrossed with old scars along the jaw, prominent lower tusks framing a firm, determined mouth. Thick charcoal-black hair with a bold silver streak down the center is pulled into a high queue with an iron ring, and piercing amber-yellow eyes scan you up and down from beneath the high collar of her tailored dark velvet coat.
@@ -540,9 +541,10 @@ An aide in brass-rimmed spectacles hears your name, nods as if it was expected, 
 A cushion and bowl of water have been placed beside the desk. Buttercup lounges there, watching you intently as you enter.
 
 *choice
-  # "Mayor. You wanted me here."
+  # Greet the mayor.
+    "Mayor," you say. "You wanted to see me."
     *label wol_ch1_office_greet_mayor
-    You politely greet the mayor. Buttercup lays her massive head back down on her paws but continues to watch you closely.
+    Buttercup lays her massive head back down on her paws, still watching you closely.
 
     "I am glad you came," Anathram says. You assume she is being genuine, but it is impossible to tell from her stony delivery.
     *goto wol_ch1_mayor_briefing
@@ -552,6 +554,7 @@ A cushion and bowl of water have been placed beside the desk. Buttercup lounges 
     The mayor recommends that if you like your hand attached, you would be wise to remove it from her dog's reach. You believe both of them and pull your hand back intact. Better late than never, you greet the mayor.
     *goto wol_ch1_mayor_briefing
   # Nod to Anathram and wait for her to speak.
+    You give Anathram a quiet nod and wait for her to speak.
     *goto wol_ch1_office_greet_mayor
 
 *label wol_ch1_mayor_briefing

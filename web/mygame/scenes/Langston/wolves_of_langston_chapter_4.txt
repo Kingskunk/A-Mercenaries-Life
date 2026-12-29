@@ -36,7 +36,9 @@ After a short greeting, the mayor comes to the point.
 
       "I'll find them," you say.
       *goto wol_ch4_map
-  # "May I see the reports?"@{show_stat_hints  [Investigation DC 15]|}
+  # Ask to see the reports.@{show_stat_hints  [Investigation DC 15]|}
+    "May I see the reports?" you ask.
+
     "They are few," Anathram says, and slides a slim bundle of farmers' notes across the desk.
     *gosub_scene dice_engine roll_skill_check 15 "investigation" "" "" "" "" ""
     *if (check_success)
@@ -50,17 +52,25 @@ After a short greeting, the mayor comes to the point.
 
       "I'll find them," you say.
       *goto wol_ch4_map
-  # "Where do I begin?"
+  # Ask where to begin.
+    "Where do I begin?" you ask.
+
     "I will show you," she says.
     *goto wol_ch4_map
 
 *label wol_ch4_pay_choice
 *choice
-  # "A second task deserves a second fee."
+  # Ask for a second fee for a second task.
+    "A second task deserves a second fee," you say.
+
     *goto wol_ch4_extra_pay
-  # "Then I'll find out."
+  # Agree to find out.
+    "Then I'll find out," you tell her.
+
     *goto wol_ch4_map
-  # "Where were these strangers last seen?"
+  # Ask where the strangers were last seen.
+    "Where were these strangers last seen?" you ask.
+
     "That is what the map is for," Anathram says.
     *goto wol_ch4_map
 

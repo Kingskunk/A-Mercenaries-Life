@@ -2187,31 +2187,31 @@ The notes give three formulas: Green Honey Mash, made from shadefern and honeyco
 *gosub_scene dungeon dg_status_line
 *choice
   *if (not(lsf_bark_asked_what))
-    # "What are you, exactly?"
+    # Ask what he is, exactly.
       *goto lsf_bark_what
   *if (not(lsf_bark_asked_glade))
-    # "What is this place?"
+    # Ask what this quiet glade is.
       *goto lsf_bark_glade
   *if (not(lsf_bark_quest))
-    # "Do the trees speak of any trouble in this forest?"
+    # Ask if the trees speak of any trouble in the forest.
       *goto lsf_bark_ask_trouble
   *if (lsf_bark_quest and not(lsf_bark_accepted))
-    # "Tell me more about the poisoned water to the northwest."
+    # Ask more about the poisoned water to the northwest.
       *goto lsf_bark_ask_poison
   *if (lsf_bark_quest and not(lsf_bark_accepted))
-    # "I'll find what poisons the stream and put an end to it."
+    # Promise to find what poisons the stream and end it.
       *goto lsf_bark_accept
   *if (lsf_bark_accepted and not(lsf_corruption_cleared))
-    # "I am still searching for the foul spring."
+    # Tell him you are still searching for the foul spring.
       *goto lsf_bark_searching
   *if (lsf_corruption_cleared and not(lsf_bark_reward))
-    # "The dark source is ended. The water runs clean again."
+    # Tell him the dark source is ended and the water runs clean again.
       *goto lsf_bark_turnin
   *if ((lsf_bark_reward) and (not(lsf_fruit_season = bm_season)))
-    # "Has the tree borne again?"
+    # Ask if the tree has borne fruit again.
       *goto lsf_bark_fruit
   *if ((lsf_dubhar_dead) and (not(lsf_bark_dryad_asked)))
-    # "What can you tell me about the dryad in the grove?"
+    # Ask what he can tell you about the dryad in the grove.
       *goto lsf_bark_dryad
   *if (has_camp_kit)
     # ⛺ Make camp beneath Bark's boughs.
@@ -2319,6 +2319,8 @@ A lower branch bends toward you, and from among the leaves five small fruits dro
 
 *label lsf_bark_dryad
 *set lsf_bark_dryad_asked true
+"What can you tell me about the dryad in the grove?" you ask.
+
 "The dryad is rooted deeper than I am," Bark rumbles. "She feels the wood as I do, and she does not lie." The yellow eyes close slowly. "Be gentle with her. Her tree was nearly lost."
 *goto lsf_bark_menu
 
@@ -2329,6 +2331,8 @@ A lower branch bends toward you, and from among the leaves five small fruits dro
 *set dg_time_id "lsf_bark_fruit"
 *gosub_scene dungeon dg_time
 *temp bf_season ((calendar_year * 4) + (((calendar_month_num - 1) - ((calendar_month_num - 1) modulo 3)) / 3))
+"Has the tree borne again?" you ask.
+
 A lower branch bends toward you, and five more of the pale fruits drop into your hand. "The seasons have turned," Bark rumbles. "Eat them as before."
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
   *gosub_scene equipment grant_gear "heartwood_fruit" 5
