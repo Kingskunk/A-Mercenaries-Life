@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Draft preview</title>
 <link rel="stylesheet" href="/game/theme.css">
+<script src="/game/scenery-data.js"></script>
 <!--
   DRAFT PREVIEW (2026-12-06, the designer's request). Served by tools/dungeon_plotter.js at /draft (run-planning-tools.bat starts it).
   It plays a .md draft as pages and choices in the game's colours, before any of it is a scene. It reads only: it never writes a file.
@@ -22,7 +23,8 @@
     === Fight him.               a page break; the text after === is the button (blank means "Next").
     === Wait for dusk… -> ram    a page break that jumps to a section (or opens a fight: -> Win: ok | Lose: bad, and optional === if flag: ...). Never use === for a skill check.
     set flag / unset flag        set a flag true or false.   set ab_sev = fled   stores a word.
-    let weapon_prose = longsword a sample value for ${weapon_prose}; anything without one shows as ‹name›.
+    bg scenery_id [day|night]    show a backdrop from /game/scenery (warns if missing art). "bg none" clears; "? flag: bg ..." works too.
+    let weapon_prose = longsword a sample value for ${weapon_prose}; anything without one shows as ‹name›.  "let bg = ..." sets a default backdrop.
     // a comment                 skipped.
 
   Conditions: flag, !flag, not flag, name = word, name != word, joined with and / or and parentheses.
@@ -45,10 +47,25 @@
   ::-webkit-scrollbar-corner { background: var(--ch-bg-deep); }
   html, body { margin: 0; height: 100%; }
   body { display: flex; background: #0b0a09; color: var(--ch-text); font-family: var(--ch-font-ui); }
-  #stage { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; overflow-y: auto; padding: 28px 24px; }
-  #page { width: 100%; max-width: 760px; align-self: flex-start; background: var(--pg-bg); color: var(--pg-text);
-    border: 1px solid var(--pg-line); border-radius: 4px; box-shadow: inset 0 0 40px rgba(0,0,0,.5), 0 6px 24px rgba(0,0,0,.5);
+  #stage { position: relative; flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; overflow-y: auto; padding: 28px 24px;
+    background-color: #0b0a09; background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed; }
+  #stage.has-bg::before { content: ""; position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(10,9,8,.42) 0%, rgba(10,9,8,.76) 100%); pointer-events: none; z-index: 0; }
+  #pageWrap { position: relative; z-index: 1; width: 100%; max-width: 760px; align-self: flex-start; }
+  #placeBanner { display: flex; align-items: center; gap: 10px; padding: 9px 18px;
+    background: var(--ch-crimson, #5c1a1b); color: var(--ch-text, #ece3d2);
+    border: 1px solid var(--pg-line); border-bottom: 2px solid var(--ch-brass, #c49a4e); border-radius: 4px 4px 0 0;
+    box-shadow: 0 4px 18px rgba(0,0,0,.45); font-family: var(--ch-font-head); }
+  #placeTitle { font-size: 15px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #placeTitle.none { opacity: .55; font-style: italic; text-transform: none; letter-spacing: .02em; font-weight: 400; font-family: var(--ch-font-ui); font-size: 13px; }
+  #bgPill { margin-left: auto; flex: none; font: 11px/1.3 var(--ch-font-ui); padding: 2px 8px; border-radius: 3px;
+    background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.16); color: var(--ch-text); white-space: nowrap; }
+  #bgPill.empty { opacity: .55; }
+  #bgPill.missing { background: rgba(168,42,32,.92); border-color: #f3b562; color: #fff6e6; font-weight: 600; }
+  #page { width: 100%; box-sizing: border-box; background: var(--pg-bg); color: var(--pg-text);
+    border: 1px solid var(--pg-line); border-top: none; border-radius: 0 0 4px 4px; box-shadow: inset 0 0 40px rgba(0,0,0,.5), 0 6px 24px rgba(0,0,0,.5);
     padding: 18px 26px 22px; font-family: Palatino, Cambria, Georgia, "Times New Roman", serif; font-size: 1.18em; line-height: 1.6; }
+  #page p.place-heading { display: none; }
+  body.editing #page p.place-heading, body.noting #page p.place-heading { display: block; opacity: .75; font-size: .85em; border-bottom: 1px dashed var(--pg-line); padding-bottom: 4px; }
   #page p { margin: 0 0 1em; }
   #page .ph { color: var(--pg-accent); font-style: italic; }
   .choice { margin: 1.2rem 0 0.6rem; }
@@ -150,7 +167,7 @@
 </style>
 </head>
 <body data-theme="a">
-<div id="stage"><div id="page"></div></div>
+<div id="stage"><div id="pageWrap"><div id="placeBanner"><span id="placeTitle" class="none">No place header</span><span id="bgPill" class="empty">no bg</span></div><div id="page"></div></div></div>
 <div id="grip" title="Drag to change the panel's width"><button id="sideToggle" aria-controls="side"></button></div>
 <div id="side">
   <h3>Draft</h3>
@@ -160,6 +177,8 @@
     <button id="restart" title="Start again from the first section with every flag cleared">Restart</button>
     <button id="reload" title="Read the file again and redraw this page">Reload file</button>
     <button id="theme" title="Switch between the dark page and the parchment page">Page colour</button>
+    <button id="bgTime" title="Switch backdrop preview between Day and Night">Day</button>
+    <button id="bgToggle" class="on" title="Show or hide the scenery backdrop">Backdrop</button>
     <button id="editMode" title="Click any paragraph or choice button to edit the draft live and save">Edit prose</button>
     <button id="noteMode" title="Click any paragraph or choice button to highlight it and add a review note">Notes</button>
   </div>
@@ -207,6 +226,78 @@ var editModeOn = false;
 var noteModeOn = false;
 var activeEditor = false;
 var lastPageWords = 0;
+var bgTimePref = (function () { try { return localStorage.getItem("draft_bg_time") === "night" ? "night" : "day"; } catch (e) { return "day"; } })();
+var bgHidden = (function () { try { return localStorage.getItem("draft_bg_off") === "1"; } catch (e) { return false; } })();
+
+function extractPlaceHeading(raw) {
+  var t = String(raw || "").trim();
+  var m = t.match(/^(?:\[b\]|\*\*)\s*\u25C8\s*(.+?)\s*(?:\[\/b\]|\*\*)$/);
+  return m ? m[1].trim() : "";
+}
+function parseDefaultBg(d) {
+  var raw = d && d.lets && d.lets.bg ? String(d.lets.bg).trim() : "";
+  if (!raw) return { id: "", time: "" };
+  var m = raw.match(/^([\w-]+)(?:\s+(day|night))?$/i);
+  if (!m) return { id: "", time: "" };
+  var id = m[1].toLowerCase();
+  return { id: (id === "none" || id === "clear") ? "" : id, time: m[2] ? m[2].toLowerCase() : "" };
+}
+function refreshSceneryData() {
+  return fetch("/game/scenery-data.js?t=" + Date.now()).then(function (r) { return r.ok ? r.text() : ""; }).then(function (txt) {
+    if (!txt) return;
+    var am = txt.match(/window\.SCENERY_ART\s*=\s*(\{[\s\S]*?\});/);
+    var vm = txt.match(/window\.SCENERY_V\s*=\s*(\{[\s\S]*?\});/);
+    if (am) window.SCENERY_ART = JSON.parse(am[1]);
+    if (vm) window.SCENERY_V = JSON.parse(vm[1]);
+  }).catch(function () {});
+}
+function applyStageBackdrop(bg, head) {
+  var stage = document.getElementById("stage");
+  var titleEl = document.getElementById("placeTitle");
+  var pillEl = document.getElementById("bgPill");
+  if (titleEl) {
+    if (head) {
+      titleEl.textContent = "\u25C8 " + head;
+      titleEl.className = "";
+    } else {
+      titleEl.textContent = "No place header";
+      titleEl.className = "none";
+    }
+  }
+  var id = bg && bg.id ? bg.id : "";
+  var art = window.SCENERY_ART || {};
+  var vers = window.SCENERY_V || {};
+  if (!id) {
+    if (stage) { stage.style.backgroundImage = ""; stage.classList.remove("has-bg"); }
+    if (pillEl) { pillEl.textContent = "no bg"; pillEl.className = "empty"; pillEl.title = "No bg directive active on this page"; }
+    return;
+  }
+  var kind = art[id];
+  if (!kind) {
+    if (stage) { stage.style.backgroundImage = ""; stage.classList.remove("has-bg"); }
+    if (pillEl) { pillEl.textContent = "\u26A0 MISSING ART: " + id; pillEl.className = "missing"; pillEl.title = "Not found in web/mygame/scenery-data.js — generate art and run gen_ui_art.js"; }
+    return;
+  }
+  var wantTime = (bg && bg.time) ? bg.time : bgTimePref;
+  var file = kind === "pair" ? (id + "_" + (wantTime === "night" ? "night" : "day") + ".webp") : (id + ".webp");
+  var v = vers[id] ? ("?v=" + vers[id]) : "";
+  var url = "/game/scenery/" + file + v;
+  var labelMode = kind === "pair" ? (wantTime === "night" ? "Night" : "Day") : "Single";
+  if (pillEl) {
+    pillEl.textContent = id + " \u00B7 " + labelMode + (bgHidden ? " (hidden)" : "");
+    pillEl.className = "";
+    pillEl.title = url;
+  }
+  if (stage) {
+    if (bgHidden) {
+      stage.style.backgroundImage = "";
+      stage.classList.remove("has-bg");
+    } else {
+      stage.style.backgroundImage = 'url("' + url + '")';
+      stage.classList.add("has-bg");
+    }
+  }
+}
 
 function api(u, body) {
   var opts = body !== undefined ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined;
@@ -350,6 +441,10 @@ function parse(text) {
       return cur.lines.push({ t: "set", name: m[2], val: m[3] !== undefined ? m[3].trim() : !m[1], ln: ln });
     }
     if ((m = l.match(/^unset\s+([\w]+)$/))) { d.names[m[1]] = true; noteSet(m[1], ln); return cur.lines.push({ t: "set", name: m[1], val: false, ln: ln }); }
+    if ((m = l.match(/^bg\s+([\w-]+)(?:\s+(day|night))?$/i))) {
+      var bid = m[1].toLowerCase();
+      return cur.lines.push({ t: "bg", id: (bid === "none" || bid === "clear") ? "" : bid, time: m[2] ? m[2].toLowerCase() : "", ln: ln });
+    }
     if ((m = l.match(/^->\s*(.+)$/))) return cur.lines.push({ t: "goto", to: key(m[1]), ln: ln });
     if ((m = l.match(/^(===\s*)(.*)$/))) {
       var blead = m[1], bbody = m[2], bcond = null, bmm, bpre = blead;
@@ -367,7 +462,13 @@ function parse(text) {
       return cur.lines.push({ t: "break", label: blabel, cond: bcond, outs: bouts, prefix: bpre, suffix: bsuffix, ln: ln });
     }
     if ((m = l.match(/^(\?\s*([^:]+):\s*)(.*)$/))) {
-      noteCond(m[2], ln); noteInlineFlags(m[3], ln);
+      noteCond(m[2], ln);
+      var cbg = m[3].match(/^bg\s+([\w-]+)(?:\s+(day|night))?$/i);
+      if (cbg) {
+        var cbid = cbg[1].toLowerCase();
+        return cur.lines.push({ t: "bg", cond: m[2], id: (cbid === "none" || cbid === "clear") ? "" : cbid, time: cbg[2] ? cbg[2].toLowerCase() : "", ln: ln });
+      }
+      noteInlineFlags(m[3], ln);
       return cur.lines.push({ t: "text", cond: m[2], text: m[3], prefix: m[1], ln: ln });
     }
     if ((m = l.match(/^([-*]\s+)(.+)$/))) {
@@ -536,9 +637,30 @@ function maxCompatibleOccs(win) {
 function check(d) {
   var reached = {}, first = d.order[0];
   var wordMap = {}; // lower -> { total, lowerCount, occs: [{ ln, sec }] }
+  var sceneryArt = window.SCENERY_ART || null;
+  var defBg = parseDefaultBg(d);
+  if (defBg.id && sceneryArt && !sceneryArt[defBg.id]) {
+    d.warns.push({ ln: 1, sec: first || "", msg: "missing scenery art (<code>let bg</code>): <b>" + esc(defBg.id) + "</b>" });
+  }
   if (first) reached[first] = true;
   d.order.forEach(function (k) {
+    var secHasBg = false, secHeadLn = 0, secHeadTxt = "";
     d.secs[k].lines.forEach(function (x) {
+      if (x.t === "bg") {
+        secHasBg = true;
+        if (x.id && sceneryArt) {
+          if (!sceneryArt[x.id]) {
+            d.warns.push({ ln: x.ln, sec: k, msg: "missing scenery art: <b>" + esc(x.id) + "</b>" });
+          } else if (x.time === "night" && sceneryArt[x.id] !== "pair") {
+            d.warns.push({ ln: x.ln, sec: k, msg: "scenery <b>" + esc(x.id) + "</b> is single-variant (no night art)" });
+          }
+        }
+        return;
+      }
+      if (x.t === "text" && !secHeadLn) {
+        var ph = extractPlaceHeading(x.text);
+        if (ph) { secHeadLn = x.ln; secHeadTxt = ph; }
+      }
       var targets = x.t === "goto" ? [x.to] : (x.t === "choice" || x.t === "break") ? (x.outs || []).map(function (o) { return o.to; }) : [];
       targets.forEach(function (t) {
         if (!d.secs[t]) d.warns.push({ ln: x.ln, sec: k, msg: "<b>" + esc(t) + "</b> is not a section" }); else reached[t] = true;
@@ -588,6 +710,9 @@ function check(d) {
         }
       }
     });
+    if (secHeadLn && !secHasBg && !/^start/.test(k)) {
+      d.warns.push({ ln: secHeadLn, sec: k, msg: "place heading <b>" + esc(secHeadTxt) + "</b> has no <code>bg</code> directive" });
+    }
   });
 
   // Tight word repetition clusters: 4+ uses within 8 lines in the same section (excluding mutually exclusive ? / if branches)
@@ -1208,6 +1333,8 @@ function inline(s, vars) {
 // Run from a section and line until the page ends. Returns what to draw; vars are changed in place.
 function run(page) {
   var vars = page.vars, sec = page.sec, at = page.at, paras = [], buf = [], steps = 0, out = { choices: [] };
+  var curBg = page.bg ? clone(page.bg) : parseDefaultBg(D);
+  var curHead = page.head || "";
   function flush() {
     if (!buf.length) return;
     paras.push({
@@ -1216,6 +1343,7 @@ function run(page) {
       lns: buf.map(function (b) { return b.ln; }),
       prefix: buf[0].prefix,
       secName: buf[0].secName,
+      isHeading: buf.length === 1 && !!buf[0].isHeading,
       mixedCond: buf.some(function (b) { return b.prefix !== buf[0].prefix; })
     });
     buf = [];
@@ -1227,11 +1355,22 @@ function run(page) {
     var x = S.lines[at++];
     if (++steps > 2000) { flush(); out.loop = true; break; }
     if (x.t === "blank") flush();
+    else if (x.t === "bg") {
+      if (test(x.cond, vars)) curBg = { id: x.id, time: x.time };
+    }
     else if (x.t === "text") {
       if (test(x.cond, vars)) {
-        // Keep conditional (? cond:) lines as their own editable unit if mixed with plain lines
-        if (buf.length && (buf[buf.length - 1].prefix !== x.prefix || buf[buf.length - 1].secName !== S.name)) flush();
-        buf.push({ html: inline(x.text, vars), raw: x.text, ln: x.ln, prefix: x.prefix || "", secName: S.name });
+        var ph = extractPlaceHeading(x.text);
+        if (ph) {
+          flush();
+          curHead = ph;
+          buf.push({ html: inline(x.text, vars), raw: x.text, ln: x.ln, prefix: x.prefix || "", secName: S.name, isHeading: true });
+          flush();
+        } else {
+          // Keep conditional (? cond:) lines as their own editable unit if mixed with plain lines
+          if (buf.length && (buf[buf.length - 1].prefix !== x.prefix || buf[buf.length - 1].secName !== S.name)) flush();
+          buf.push({ html: inline(x.text, vars), raw: x.text, ln: x.ln, prefix: x.prefix || "", secName: S.name });
+        }
       }
     }
     else if (x.t === "set") vars[x.name] = x.val;
@@ -1254,12 +1393,17 @@ function run(page) {
     }
   }
   out.paras = paras;
+  out.bg = curBg;
+  out.head = curHead;
   return out;
 }
 
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function startVars() { var v = {}; Object.keys(D.names).forEach(function (n) { v[n] = D.words[n] ? "" : false; }); return v; }
-function go(sec, at, vars, used, via) { hist.push({ sec: sec, at: at || 0, vars: clone(vars), used: clone(used || {}), via: via || "" }); draw(); }
+function go(sec, at, vars, used, via, bg, head) {
+  hist.push({ sec: sec, at: at || 0, vars: clone(vars), used: clone(used || {}), via: via || "", bg: bg ? clone(bg) : null, head: head || "" });
+  draw();
+}
 
 function saveLineEdit(opts) {
   var nextLines = rawLines.slice();
@@ -1433,16 +1577,17 @@ function draw(keepScroll) {
   var page = hist[hist.length - 1], P = document.getElementById("page");
   picked = -1;
   activeEditor = false;
-  if (!page) { shownVars = null; lastPageWords = 0; P.innerHTML = '<p class="endnote">This draft has no ```play block.</p>'; side(); return; }
+  if (!page) { shownVars = null; lastPageWords = 0; applyStageBackdrop(null, ""); P.innerHTML = '<p class="endnote">This draft has no ```play block.</p>'; side(); return; }
   saveProgress();
-  var live = { sec: page.sec, at: page.at, vars: clone(page.vars), used: page.used };
+  var live = { sec: page.sec, at: page.at, vars: clone(page.vars), used: page.used, bg: page.bg || null, head: page.head || "" };
   var r = run(live); shownVars = live.vars;
+  applyStageBackdrop(r.bg, r.head);
   lastPageWords = r.paras.reduce(function (n, p) { return n + countWords(p.raw); }, 0) +
     r.choices.reduce(function (n, ch) { return n + countWords(ch.c.label); }, 0) +
     (r.brk ? countWords(r.brk.label) : 0);
   var h = r.paras.map(function (p, i) {
     var note = findNoteFor("prose", p.secName, p.raw, p.lns[0]);
-    var cls = "editable" + (note ? " has-note" : "");
+    var cls = "editable" + (p.isHeading ? " place-heading" : "") + (note ? " has-note" : "");
     var attr = note ? ' data-note-id="' + esc(note.id) + '"' : "";
     var badge = note
       ? '<div class="note-badge" data-pi="' + i + '" title="' + esc(note.comment) + '"><span class="nb-tag">Note:</span><span class="nb-txt">' + esc(note.comment.replace(/\s+/g, " ")) + "</span></div>"
@@ -1512,12 +1657,12 @@ function draw(keepScroll) {
     if (bouts.length >= 2) {
       var O = document.getElementById("outcome");
       O.innerHTML = '<div class="dev">Which way did it go?<br>' + bouts.map(function (o, i) { return '<button data-o="' + i + '">' + esc(o.name) + "</button>"; }).join("") + "</div>";
-      O.querySelectorAll("button").forEach(function (b) { b.onclick = function () { var o = bouts[+b.dataset.o]; go(o.to, 0, live.vars, page.used, r.brk.label + " (" + o.name + ")"); }; });
+      O.querySelectorAll("button").forEach(function (b) { b.onclick = function () { var o = bouts[+b.dataset.o]; go(o.to, 0, live.vars, page.used, r.brk.label + " (" + o.name + ")", r.bg, r.head); }; });
       brk.disabled = true;
     } else if (bouts.length === 1) {
-      go(bouts[0].to, 0, live.vars, page.used, r.brk.label);
+      go(bouts[0].to, 0, live.vars, page.used, r.brk.label, r.bg, r.head);
     } else {
-      go(r.brk.sec, r.brk.at, live.vars, page.used, r.brk.label);
+      go(r.brk.sec, r.brk.at, live.vars, page.used, r.brk.label, r.bg, r.head);
     }
   };
   P.querySelectorAll(".choice label").forEach(function (L) {
@@ -1532,10 +1677,10 @@ function draw(keepScroll) {
     if (picked < 0) return;
     var ch = r.choices[picked], used = clone(page.used);
     if (ch.c.once) used[ch.id] = true;
-    if (ch.c.outs.length < 2) return ch.c.outs.length ? go(ch.c.outs[0].to, 0, live.vars, used, ch.c.label) : null;
+    if (ch.c.outs.length < 2) return ch.c.outs.length ? go(ch.c.outs[0].to, 0, live.vars, used, ch.c.label, r.bg, r.head) : null;
     var O = document.getElementById("outcome");
     O.innerHTML = '<div class="dev">Which way did it go?<br>' + ch.c.outs.map(function (o, i) { return '<button data-o="' + i + '">' + esc(o.name) + "</button>"; }).join("") + "</div>";
-    O.querySelectorAll("button").forEach(function (b) { b.onclick = function () { var o = ch.c.outs[+b.dataset.o]; go(o.to, 0, live.vars, used, ch.c.label + " (" + o.name + ")"); }; });
+    O.querySelectorAll("button").forEach(function (b) { b.onclick = function () { var o = ch.c.outs[+b.dataset.o]; go(o.to, 0, live.vars, used, ch.c.label + " (" + o.name + ")", r.bg, r.head); }; });
     nb.disabled = true;
   };
   side();
@@ -1682,8 +1827,28 @@ function load(file, keep, startSec) {
 document.getElementById("file").onchange = function () { setStatus(""); load(this.value); };
 document.getElementById("back").onclick = function () { if (hist.length > 1) { hist.pop(); draw(); } };
 document.getElementById("restart").onclick = function () { if (D && D.order.length) { hist = []; setStatus("Restarted from the beginning."); go(D.order[0], 0, startVars(), {}); } };
-document.getElementById("reload").onclick = function () { if (curFile) { setStatus(""); load(curFile, true); } };
+document.getElementById("reload").onclick = function () { if (curFile) { setStatus(""); refreshSceneryData().then(function () { load(curFile, true); }); } };
 document.getElementById("theme").onclick = function () { document.body.dataset.theme = document.body.dataset.theme === "a" ? "b" : "a"; };
+(function () {
+  var tBtn = document.getElementById("bgTime"), bBtn = document.getElementById("bgToggle");
+  function syncBgBtns() {
+    if (tBtn) { tBtn.textContent = bgTimePref === "night" ? "Night" : "Day"; tBtn.classList.toggle("on", bgTimePref === "night"); }
+    if (bBtn) { bBtn.classList.toggle("on", !bgHidden); }
+  }
+  if (tBtn) tBtn.onclick = function () {
+    bgTimePref = bgTimePref === "night" ? "day" : "night";
+    try { localStorage.setItem("draft_bg_time", bgTimePref); } catch (e) {}
+    syncBgBtns();
+    draw(true);
+  };
+  if (bBtn) bBtn.onclick = function () {
+    bgHidden = !bgHidden;
+    try { localStorage.setItem("draft_bg_off", bgHidden ? "1" : "0"); } catch (e) {}
+    syncBgBtns();
+    draw(true);
+  };
+  syncBgBtns();
+})();
 document.getElementById("editMode").onclick = function () {
   editModeOn = !editModeOn;
   if (editModeOn && noteModeOn) {
