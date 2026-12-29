@@ -2,7 +2,7 @@
 *comment PROWSE'S GENERAL STORE (Harwick): Joan Prowse's shop on the market square (HARWICK_SETTLEMENT_PLAN.md 3.4).
 *comment Joan Prowse: half-orc woman in her forties. She supplies the castle on credit House Reyner has not paid.
 *comment Stock (trade key hkstore, tools/gear_catalog.json): the usual travel kit plus wool cloaks, wool caps and linen bandages for the levy boys. She buys back what she sells.
-*comment Same hours as the market (harwick.txt hk_market_hours): Morning through Dusk, shut at night, on the rest day and in dangerous weather.
+*comment Hours in harwick.txt hk_shop_hours: Morning through Dusk, shut at night, on the rest day and in dangerous weather.
 *comment Backdrop: generic_trade_shop (scenery.js SCENE_PLACES); sound: shop.
 *comment ====================================================================================
 
@@ -13,8 +13,8 @@
 *goto hk_store_front
 
 *label hk_store_front
-*gosub_scene harwick/harwick/harwick hk_market_hours
-*if (not(hk_ok_market))
+*gosub_scene harwick/harwick/harwick hk_shop_hours
+*if (not(hk_ok_shops))
   *set shop_open ""
   *goto hk_store_closed
 *gosub hk_store_open_panel

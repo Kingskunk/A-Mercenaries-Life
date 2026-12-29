@@ -1,0 +1,51 @@
+{
+  "scene": "hartwell/hartwell/hartwell",
+  "label": "hartwell",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Hallowday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "_why": "On the rest day Hartwell's three Tradesmen's Row shops and the oil storehouse are shut, while the market still trades.",
+  "stats": {
+    "name": "Lucius",
+    "current_district": "hartwell",
+    "wx_zone": "vale",
+    "campaign_day": 7,
+    "ht_seen": true,
+    "ht_od_stage": "lead"
+  },
+  "steps": [
+    { "pick": "The oil storehouse[/b] (shut for the rest day)" },
+    { "pick": "Tradesmen's Row" },
+    { "pick": "The Measure & Pack[/b] (shut for the rest day)" },
+    { "pick": "The Anvil & Bit[/b] (shut for the rest day)" },
+    { "pick": "The Awl & Fleece[/b] (shut for the rest day)" },
+    { "pick": "Walk back to Hartwell's main street" },
+    { "pick": "Hartwell Market[/b]: canvas-awning bays" }
+  ],
+  "watch": [
+    "day_of_week",
+    "clock_time",
+    "ht_ok_market",
+    "ht_ok_shops"
+  ],
+  "expect": {
+    "vars": {
+      "day_of_week": "Hallowday",
+      "met_osbert": false,
+      "ht_store_seen": false,
+      "ht_smith_seen": false,
+      "ht_clothier_seen": false,
+      "ht_ok_market": true
+    },
+    "text": [
+      "The blue loading doors stand shut for the rest day",
+      "The shop doors remain fastened",
+      "HARTWELL MARKET"
+    ],
+    "status": "menu"
+  }
+}

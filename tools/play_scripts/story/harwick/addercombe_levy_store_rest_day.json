@@ -1,0 +1,57 @@
+{
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Hallowday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "_why": "On the rest day Addercombe's Old Levy Store is shut, on the market's menu and at its own door, while the market still trades and the street says so.",
+  "scene": "harwick/addercombe/addercombe",
+  "label": "addercombe",
+  "stats": {
+    "name": "Corin",
+    "current_district": "addercombe",
+    "wx_zone": "vale",
+    "campaign_day": 7,
+    "adc_seen": true,
+    "adc_arrival_seen": true
+  },
+  "steps": [
+    {
+      "pick": "Addercombe Market[/b]: the yard stalls"
+    },
+    {
+      "pick": "The Old Levy Store[/b] (shut for the rest day)"
+    },
+    {
+      "absent": "step through the wide storehouse doors"
+    }
+  ],
+  "watch": [
+    "day_of_week",
+    "shop_open",
+    "adc_ok_market",
+    "adc_ok_shops",
+    "met_rafe"
+  ],
+  "expect": {
+    "vars": {
+      "day_of_week": "Hallowday",
+      "met_rafe": false,
+      "adc_levy_seen": false,
+      "adc_ok_market": true,
+      "shop_open": "adc_market"
+    },
+    "text": [
+      "The storehouse doors stay shut for the rest day",
+      "out on the market trestles",
+      "The Old Levy Store is shut for the rest day",
+      "ADDERCOMBE MARKET"
+    ],
+    "noText": [
+      "trestles stand bare"
+    ],
+    "status": "menu"
+  }
+}

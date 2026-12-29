@@ -1,0 +1,44 @@
+{
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Hallowday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "_why": "On the rest day Esthorpe's street shows sellers at the market trestles, and the market is open.",
+  "scene": "harwick/esthorpe/esthorpe",
+  "label": "esthorpe",
+  "stats": {
+    "name": "Corin",
+    "current_district": "esthorpe",
+    "wx_zone": "vale",
+    "campaign_day": 7,
+    "eth_seen": true,
+    "eth_arrival_seen": true
+  },
+  "steps": [
+    {
+      "pick": "Esthorpe Market[/b]: canvas-awning stalls"
+    }
+  ],
+  "watch": [
+    "day_of_week",
+    "shop_open",
+    "eth_ok_market"
+  ],
+  "expect": {
+    "vars": {
+      "day_of_week": "Hallowday",
+      "eth_ok_market": true
+    },
+    "text": [
+      "set out on the market trestles",
+      "ESTHORPE MARKET"
+    ],
+    "noText": [
+      "trestles stand bare"
+    ],
+    "status": "menu"
+  }
+}
