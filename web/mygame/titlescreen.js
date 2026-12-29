@@ -15,6 +15,7 @@
   var NEW_GAME = "[Begin Campaign from Prologue]";
   var DEV_HUB = "[Developer: Quick Scene Jump";
   var HINTS_KEY = "title_stat_hints";
+  var DEV_CHEATS_KEY = "title_dev_cheats";
 
   var layer = null, menu = null, settings = null, shown = false, queued = false;
 
@@ -56,6 +57,19 @@
   function setHints(on) {
     try { localStorage.setItem(HINTS_KEY, on ? "on" : "off"); } catch (e) {}
     applyHints();
+    paintSettings();
+  }
+
+  function devCheatsOn() {
+    try { return localStorage.getItem(DEV_CHEATS_KEY) === "on"; } catch (e) {}
+    return false;
+  }
+  function applyDevCheats(forceOn) {
+    if (window.stats) window.stats.dev_mode_unlocked = forceOn ? true : devCheatsOn();
+  }
+  function setDevCheats(on) {
+    try { localStorage.setItem(DEV_CHEATS_KEY, on ? "on" : "off"); } catch (e) {}
+    applyDevCheats(false);
     paintSettings();
   }
 
@@ -101,9 +115,9 @@
 
     menu = document.createElement("nav");
     menu.className = "ts-menu";
-    menu.appendChild(button("New Game", function () { var o = startOptions(); if (o) pick(o.newGame); }));
+    menu.appendChild(button("New Game", function () { applyDevCheats(false); var o = startOptions(); if (o) pick(o.newGame); }));
     menu.appendChild(button("Load Game", function () { if (window.ampSaveLoad) window.ampSaveLoad.open(); }));
-    menu.appendChild(button("Developer Hub", function () { var o = startOptions(); if (o) pick(o.devHub); }, "ts-dev"));
+    menu.appendChild(button("Developer Hub", function () { applyDevCheats(true); var o = startOptions(); if (o) pick(o.devHub); }, "ts-dev"));
     menu.appendChild(button("Settings", function () { showSettings(true); }));
     menu.appendChild(button("Shortcuts", function () { openDialog("keyboardShortcuts"); }));
     panel.appendChild(menu);
@@ -131,6 +145,13 @@
     state.textContent = on ? "On" : "Off";
     hints.appendChild(state);
     settings.appendChild(hints);
+    var dcOn = devCheatsOn();
+    var dcBtn = button("Dev Cheats (New Game)", function () { setDevCheats(!devCheatsOn()); });
+    var dcState = document.createElement("span");
+    dcState.className = "ts-state" + (dcOn ? " on" : "");
+    dcState.textContent = dcOn ? "On" : "Off";
+    dcBtn.appendChild(dcState);
+    settings.appendChild(dcBtn);
     settings.appendChild(button("Read aloud", function () {
       var gear = document.getElementById("ttsGear");
       if (gear) gear.click();

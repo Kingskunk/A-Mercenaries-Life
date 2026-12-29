@@ -109,6 +109,11 @@
 *comment The player as defender: ONE damage packet through the shared core, so a piercing bite and its poison rider are resolved separately in the same hit. Rage (the three physical types) and Brine Antivenom (poison)
 *comment are resistances granted in code, not in the lists, so they ride in on combat_extra_resist and cancel against a vulnerability to the same type like any other.
 *params aidp_amount aidp_type
+*if (dev_cheat_godmode)
+  *set combat_packet_damage 0
+  *set combat_packet_suffix " (God Mode)"
+  *set combat_extra_resist false
+  *return
 *set combat_extra_resist false
 *if ((character_class = "barbarian") and (is_raging))
   *if (((aidp_type = "bludgeoning") or (aidp_type = "piercing")) or (aidp_type = "slashing"))
@@ -1597,6 +1602,8 @@ ${combat_player_dmg_roll_banner}
     *comment top. combat_enemy_dmg_dealt itself is left untouched below: Hellish Rebuke's own gate further down
     *comment this label reads it as "did the attack deal damage" regardless of which pool actually absorbed it.
     *temp cea_post_ward combat_enemy_dmg_dealt
+    *if (dev_cheat_godmode)
+      *set cea_post_ward 0
     *if (arcane_ward_hp > 0)
       *if (arcane_ward_hp >= cea_post_ward)
         *set arcane_ward_hp - cea_post_ward
@@ -3463,6 +3470,13 @@ ${combat_player_dmg_roll_banner}
       *set res_dis_note " (disadvantage, Overloaded)"
     *if (not(res_cond_dis = ""))
       *set res_dis_note " (disadvantage, ${res_cond_dis})"
+  *if (res_prefix = "combat_player_")
+    *if (dev_cheat_roll = "succeed")
+      *set res_roll 20
+      *set res_dis_note "${res_dis_note} [DEV: PASS]"
+    *elseif (dev_cheat_roll = "fail")
+      *set res_roll 1
+      *set res_dis_note "${res_dis_note} [DEV: FAIL]"
   *temp res_total (res_roll + res_mod)
   *temp res_bane_str ""
   *temp res_bane_expires {(res_prefix & "bane_expires_round")}
@@ -3471,6 +3485,11 @@ ${combat_player_dmg_roll_banner}
     *rand res_bane_die 1 4
     *set res_total - res_bane_die
     *set res_bane_str " -${res_bane_die} (Bane)"
+  *if (res_prefix = "combat_player_")
+    *if ((dev_cheat_roll = "succeed") and (res_total < res_dc))
+      *set res_total res_dc
+    *elseif ((dev_cheat_roll = "fail") and (res_total >= res_dc))
+      *set res_total (res_dc - 1)
   *set check_success (res_total < res_dc)
   *temp res_mod_str ""
   *if (res_mod >= 0)
@@ -3492,7 +3511,7 @@ ${combat_player_dmg_roll_banner}
     *set res_banner "[b][🎲 ${res_name} Saving Throw: ${res_stat_label} (DC ${res_dc}) | Heroic Surge — FAILED][/b]"
   *comment Mage Slayer (the feat, PHB'24; automatic, the designer 2026-12-09): the player's first failed Intelligence, Wisdom or Charisma save after a rest
   *comment succeeds instead (mage_slayer_ready, set again by every short and long rest). Inside the roll's lock, so a refresh keeps the same answer.
-  *if (((res_prefix = "combat_player_") and (check_success)) and ((feat_mage_slayer) and (mage_slayer_ready)))
+  *if ((((res_prefix = "combat_player_") and (check_success)) and (not(dev_cheat_roll = "fail"))) and ((feat_mage_slayer) and (mage_slayer_ready)))
     *if (((res_stat = "intelligence") or (res_stat = "wisdom")) or (res_stat = "charisma"))
       *set check_success false
       *set mage_slayer_ready false

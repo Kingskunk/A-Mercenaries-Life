@@ -1,0 +1,52 @@
+{
+  "_why": "Verify Dev Cheats: Always Fail forces Stealth DC 12 to fail even with rand=high (and Halfling Lucky does not reroll it).",
+  "scene": "port_valen/stolen_raven",
+  "label": "sr_ram",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Rowan",
+    "race": "halfling",
+    "vane_independent_operative": true,
+    "dev_mode_unlocked": true,
+    "dev_cheat_godmode": false,
+    "dev_cheat_roll": "fail",
+    "current_district": "whitefold",
+    "wx_zone": "reach",
+    "wx_profile": "open_country",
+    "wf_ram_seen": true,
+    "met_ros_hay": true,
+    "sr_stage": 1,
+    "has_lamp_oil": true,
+    "clock_hour": 18,
+    "clock_minute": 0,
+    "time_period": "Dusk"
+  },
+  "steps": [
+    {
+      "pick": "Stay down in the grass and take them by surprise",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "sr_p_edge",
+    "is_nat_1",
+    "check_success"
+  ],
+  "expect": {
+    "vars": {
+      "sr_p_edge": false,
+      "is_nat_1": true,
+      "check_success": false
+    },
+    "text": [
+      "[DEV: FAIL]",
+      "CRITICAL FAILURE",
+      "A sheep bolts away from you"
+    ]
+  }
+}

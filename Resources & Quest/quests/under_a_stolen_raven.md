@@ -158,7 +158,7 @@ When the fight ends, Ned yields. He tells the player about the high goat track a
 ## 10. What is new
 
 * **People:** Ros Hay, Dunstan Penrose and Ned Tarrant; fifteen unnamed deserters.
-* **Pictures:** the palisade, Day and Night. The pasture fight uses Whitefold's picture, and the gully uses the Splitjaw Ravines' picture.
+* **Pictures:** Whitefold's outer pasture (`whitefold_outer_pasture`, Day and Night), the Splitjaw Ravines (`the_splitjaw_ravines`), and the palisade (`splitjaw_deserters_palisade`, Day and Night).
 * **Lorebook:** Ros, Penrose and the deserters; an update to the Carrion's entry.
 * **Prologue lines:** the three palisade lines in section 2.
 * **Size:** about 30 to 38 pages.

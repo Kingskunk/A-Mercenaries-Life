@@ -1,0 +1,125 @@
+/* Compact floating Developer Cheats bar (visible only when dev_mode_unlocked is true) */
+#devCheatBar {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: rgba(18, 20, 26, 0.86);
+  border: 1px solid rgba(212, 175, 105, 0.35);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  user-select: none;
+}
+
+#devCheatBar[hidden] {
+  display: none;
+}
+
+#devCheatBar.collapsed .dc-btns {
+  display: none;
+}
+
+#devCheatBar .dc-tag {
+  background: rgba(212, 175, 105, 0.16);
+  color: #e4c686;
+  border: 1px solid rgba(212, 175, 105, 0.35);
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+#devCheatBar .dc-tag:hover {
+  background: rgba(212, 175, 105, 0.28);
+}
+
+#devCheatBar .dc-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#devCheatBar .dc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #c8ccd4;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+#devCheatBar .dc-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  color: #f2f4f8;
+}
+
+#devCheatBar .dc-btn kbd {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: inherit;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+#devCheatBar .dc-btn.on-god {
+  background: rgba(212, 160, 48, 0.28);
+  border-color: rgba(235, 190, 86, 0.8);
+  color: #ffe29a;
+}
+
+#devCheatBar .dc-btn.on-pass {
+  background: rgba(46, 160, 96, 0.28);
+  border-color: rgba(88, 214, 141, 0.8);
+  color: #b7f5cf;
+}
+
+#devCheatBar .dc-btn.on-fail {
+  background: rgba(196, 58, 58, 0.3);
+  border-color: rgba(238, 108, 108, 0.8);
+  color: #ffc2c2;
+}
+
+#devCheatToast {
+  position: fixed;
+  left: 50%;
+  bottom: 52px;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 950;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: rgba(18, 20, 26, 0.92);
+  border: 1px solid rgba(212, 175, 105, 0.55);
+  color: #f3dfb1;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+#devCheatToast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
