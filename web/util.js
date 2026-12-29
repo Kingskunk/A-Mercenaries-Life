@@ -551,6 +551,7 @@ var SAFE_RECOVERY_SLOTS = SAFE_AUTOSAVE_SLOTS.concat(SAFE_MILESTONE_SLOTS);
 var SAFE_AUTOSAVE_META_KEY = "amp_autosave_meta_v1";
 var safeAutosaveWriteBusy = false;
 var pendingSafeAutosave = null;
+var skipNextSafeAutosave = false;
 var safeAutosaveRecoveryCursor = 0;
 
 function readAutosaveMetaMap() {
@@ -591,6 +592,18 @@ function shiftRollingAutosaveMeta() {
   writeAutosaveMetaMap(map);
 }
 
+function popRollingAutosaveMeta() {
+  var map = readAutosaveMetaMap();
+  for (var i = 0; i < SAFE_AUTOSAVE_SLOTS.length - 1; i++) {
+    var curKey = SAFE_AUTOSAVE_SLOTS[i];
+    var nextKey = SAFE_AUTOSAVE_SLOTS[i + 1];
+    if (map[nextKey]) map[curKey] = map[nextKey];
+    else delete map[curKey];
+  }
+  delete map[SAFE_AUTOSAVE_SLOTS[SAFE_AUTOSAVE_SLOTS.length - 1]];
+  writeAutosaveMetaMap(map);
+}
+
 function readStateSlot(slot, callback) {
   if (_global.pseudoSave && Object.prototype.hasOwnProperty.call(_global.pseudoSave, slot)) {
     return safeTimeout(function () { callback(_global.pseudoSave[slot] || null); }, 0);
@@ -604,6 +617,10 @@ function readStateSlot(slot, callback) {
 
 function recordSafeAutosave(value) {
   if (!value) return;
+  if (skipNextSafeAutosave) {
+    skipNextSafeAutosave = false;
+    return;
+  }
   pendingSafeAutosave = value;
   if (safeAutosaveWriteBusy) return;
   safeAutosaveWriteBusy = true;
@@ -645,6 +662,59 @@ function recordSafeAutosave(value) {
   }
 
   drain();
+}
+
+// Pops the current page (autosafe1) off the rolling history so Dev Mode can step
+// cleanly backwards through autosafe2..autosafe8 without ping-ponging between two pages.
+function rewindSafeAutosave(callback) {
+  var attempts = 0;
+  function tryStart() {
+    if (safeAutosaveWriteBusy) {
+      if (++attempts > 20) return callback({ ok: false, reason: "busy", remaining: 0 });
+      return safeTimeout(tryStart, 25);
+    }
+    safeAutosaveWriteBusy = true;
+    var previous = [];
+
+    function readNext(index) {
+      if (index < SAFE_AUTOSAVE_SLOTS.length) {
+        return readStateSlot(SAFE_AUTOSAVE_SLOTS[index], function (valueAtSlot) {
+          previous[index] = valueAtSlot;
+          readNext(index + 1);
+        });
+      }
+      if (!previous[1]) {
+        safeAutosaveWriteBusy = false;
+        return callback({ ok: false, reason: "empty", remaining: 0 });
+      }
+      var remaining = 0;
+      for (var r = 2; r < SAFE_AUTOSAVE_SLOTS.length; r++) {
+        if (previous[r]) remaining++;
+      }
+      // Shift forward: autosafe1 <- autosafe2, ..., autosafe7 <- autosafe8, autosafe8 <- "".
+      function writeAt(i) {
+        if (i >= SAFE_AUTOSAVE_SLOTS.length) {
+          popRollingAutosaveMeta();
+          safeAutosaveWriteBusy = false;
+          skipNextSafeAutosave = true;
+          return callback({ ok: true, raw: previous[1], remaining: remaining });
+        }
+        var nextVal = (i + 1 < SAFE_AUTOSAVE_SLOTS.length) ? (previous[i + 1] || "") : "";
+        writeCookie(nextVal, SAFE_AUTOSAVE_SLOTS[i], function () {
+          writeAt(i + 1);
+        });
+      }
+      writeAt(0);
+    }
+
+    readNext(0);
+  }
+
+  tryStart();
+}
+
+function clearRewindSafeAutosaveSkip() {
+  skipNextSafeAutosave = false;
 }
 
 // Called after an invalid continuation. Each repeated failure advances to

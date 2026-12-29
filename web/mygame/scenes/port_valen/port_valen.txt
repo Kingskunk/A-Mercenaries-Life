@@ -483,6 +483,15 @@ The Watch captain offers Vane a wax-closed parchment writ bearing the Council ma
       [i]Two young recruits in padded arming doublets circle each other in the sawdust with wooden practice hilts, testing stances under the watchful eye of a scarred veteran.[/i]
 
 *label pv_compound_menu
+*temp pv_lyra_visit_state "idle"
+*if ((vane_debrief_done) and ((lyra_repaid) and (nine_court_stage = "unstarted")))
+  *set pv_lyra_visit_state "hook"
+*elseif (lyra_refused)
+  *set pv_lyra_visit_state "refused"
+*elseif ((lyra_paid) and (not(lyra_repaid)))
+  *set pv_lyra_visit_state "waiting_repay"
+*elseif ((lyra_repaid) and (not(vane_debrief_done)))
+  *set pv_lyra_visit_state "waiting_debrief"
 *choice
   *if (vane_independent_operative)
     # Travel to another part of the city.
@@ -555,7 +564,7 @@ The Watch captain offers Vane a wax-closed parchment writ bearing the Council ma
   *if ((lyra_paid) and ((lyra_epi_seen) and ((not(lyra_repaid)) and ((campaign_day - lyra_epi_day) >= lyra_repay_days))))
     # Lyra on the end cot, with her kit already rolled.
       *goto_scene port_valen/lyra_quests/lyra_quest lyra_repay
-  *if ((nine_court_stage = "unstarted") and ((not(nine_court_lyra_moved_in)) and ((not(lyra_quest_stage = "active")) and ((not((lyra_quest_stage = "resolved") and (not(lyra_epi_seen)))) and (not((lyra_paid) and ((lyra_epi_seen) and ((not(lyra_repaid)) and ((campaign_day - lyra_epi_day) >= lyra_repay_days)))))))))
+  *if ((((pv_lyra_visit_state = "hook") or (not(lyra_barracks_seen_state = pv_lyra_visit_state))) and (nine_court_stage = "unstarted")) and ((not(nine_court_lyra_moved_in)) and ((not(lyra_quest_stage = "active")) and ((not((lyra_quest_stage = "resolved") and (not(lyra_epi_seen)))) and (not((lyra_paid) and ((lyra_epi_seen) and ((not(lyra_repaid)) and ((campaign_day - lyra_epi_day) >= lyra_repay_days)))))))))
     # Visit Lyra.
       *goto_scene port_valen/lyra_quests/lyra_nine_court nine_court_barracks_visit
   *if (vane_independent_operative)
