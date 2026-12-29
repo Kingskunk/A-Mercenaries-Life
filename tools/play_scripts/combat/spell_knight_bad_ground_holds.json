@@ -1,0 +1,45 @@
+{
+  "_why": "SPELL KNIGHT: with burning ground at your feet it will not take the last step, so it casts from one step away.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "spell_knight",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_range": 1,
+    "combat_terrain1_type": "fire",
+    "combat_terrain1_position": 3
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_range",
+    "combat_enemy1_hp",
+    "hp_current",
+    "combat_player_booming",
+    "combat_enemy1_cast_uses_1"
+  ],
+  "expect": {
+    "trace": [
+      "bad ground under you → hold and cast ray_of_frost"
+    ],
+    "vars": {
+      "combat_enemy1_range": 1
+    }
+  }
+}

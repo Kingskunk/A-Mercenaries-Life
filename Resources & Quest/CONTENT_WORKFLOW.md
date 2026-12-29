@@ -534,7 +534,7 @@ Read `Resources & Quest/COMBAT_ENGINE_PLAN.md` first. It holds the fight system'
 - Whether the fight is lethal, whether the player can flee, and what a loss costs.
 - Whether it is outdoors. An outdoor fight sets `combat_open_sky true` (a template: `"open_sky": true`; a scene calling `fight_library`: the line before the call), so the weather reaches it. Left out, it is under cover.
 - What the fight is a consequence of. A quest reaches a fight through a failed roll or a choice, never straight from "accept".
-- Spells belong to the fight, never to the enemy type.
+- Spells belong to the fight, never to the enemy type. The Spell Knight is the one exception (2026-12-29): its cantrip and its Shield are the type, so it carries them in the catalog's `cantrip` and `spells` fields. A fight still swaps or clears them (`combat_enemyN_cast_spell_1_override "none"`).
 
 ### 7.2 A new enemy type
 

@@ -1,0 +1,49 @@
+{
+  "_why": "BOOMING BLADE from an enemy: after a hit the thunder clings to the player, and stepping away sets it off once.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "spell_knight",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_range": 0,
+    "combat_opens_engaged": true,
+    "combat_player_broke_away": 2,
+    "armor_class": 5
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Fall back"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_range",
+    "combat_enemy1_hp",
+    "hp_current",
+    "combat_player_booming",
+    "combat_enemy1_cast_uses_1"
+  ],
+  "expect": {
+    "trace": [
+      "→ booming_blade"
+    ],
+    "vars": {
+      "combat_player_booming": 0
+    }
+  }
+}

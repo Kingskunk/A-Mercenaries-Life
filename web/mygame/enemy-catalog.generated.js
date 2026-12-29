@@ -445,6 +445,24 @@
       "abilities": [
         "leucrotta_kick"
       ]
+    },
+    {
+      "id": "spell_knight",
+      "name": "Spell Knight",
+      "hp": 30,
+      "ac": 15,
+      "creature_type": "humanoid",
+      "size": "medium",
+      "morale": "steady",
+      "profile": "spellsword",
+      "weapon_type": "melee",
+      "dmg_dice": 10,
+      "dmg_type": "slashing",
+      "immune": "",
+      "resist": "",
+      "vulnerable": "",
+      "immune_prone": false,
+      "abilities": []
     }
   ],
   "abilities": {

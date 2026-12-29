@@ -1,0 +1,50 @@
+{
+  "_why": "BOOMING BLADE from an enemy: breaking off and running is a step too, and at 1 hit point the thunder kills in a deadly fight.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": false,
+    "combat_ai_trace": true,
+    "combat_lib_1": "spell_knight",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 1,
+    "hp_max": 80,
+    "combat_enemy_range": 0,
+    "combat_opens_engaged": true,
+    "combat_player_can_die": true
+  },
+  "steps": [
+    {
+      "pick": "Break off",
+      "rand": "low",
+      "set": {
+        "combat_player_booming": 1,
+        "armor_class": 40
+      }
+    }
+  ],
+  "watch": [
+    "combat_enemy1_range",
+    "combat_enemy1_hp",
+    "hp_current",
+    "combat_player_booming",
+    "combat_enemy1_cast_uses_1"
+  ],
+  "expect": {
+    "text": [
+      "Booming Blade:"
+    ],
+    "vars": {
+      "combat_outcome": "player_died"
+    }
+  }
+}

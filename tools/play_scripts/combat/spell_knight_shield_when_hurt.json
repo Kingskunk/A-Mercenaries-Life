@@ -1,0 +1,45 @@
+{
+  "_why": "SPELL KNIGHT: with a blow coming that could drop it, it always raises its one Shield.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "spell_knight",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_range": 0,
+    "combat_opens_engaged": true,
+    "combat_enemy_hp_override": 4
+  },
+  "steps": [
+    {
+      "pick": "Attack with your longsword"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_range",
+    "combat_enemy1_hp",
+    "hp_current",
+    "combat_player_booming",
+    "combat_enemy1_cast_uses_1"
+  ],
+  "expect": {
+    "trace": [
+      "→ raise it"
+    ],
+    "vars": {
+      "combat_enemy1_cast_uses_1": 0
+    }
+  }
+}

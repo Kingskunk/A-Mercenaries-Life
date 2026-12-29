@@ -1782,6 +1782,232 @@
 *set {fpes_lock} true
 *return
 
+*comment ============================================================================
+*comment THE SPELLSWORD (the Spell Knight, 2026-12-29, the user: "it's unique behavior blending cantrips and melee weapons, to it's best use"). Nothing here is listed per fight: the choice
+*comment comes from the state of the fight each turn, so a new spellsword type needs only its catalog entry.
+*comment   Out of reach (spellsword_plan_range): it casts its cantrip (the slot's cantrip field) while a melee player crosses to it, steps in behind the cantrip against one who
+*comment   keeps away, and will not walk onto bad ground or up to a foe who cannot come to it. Any other time it closes and swings.
+*comment   Beside its foe (spellsword_pick_close): it scores three answers by hit chance times average damage and takes the best four times in five.
+*comment     the sword, in both hands;
+*comment     Shocking Grasp: advantage against full metal armor, double on a Wet foe, and nothing a rage shrugs off;
+*comment     Booming Blade: a lighter swing that punishes a foe who is likely to walk away.
+*comment   Its Shield is weighed in combat_spells.txt enemy_shield_weigh.
+*comment ============================================================================
+
+*comment Whether the player fights from a distance: a ranged weapon in hand, a wizard or warlock who can cast, or anyone who has broken away twice this fight.
+*label spellsword_reads_player
+*set combat_spellsword_likes_range false
+*if ((weapon_type = "ranged") or (combat_player_broke_away >= 2))
+  *set combat_spellsword_likes_range true
+*if (((character_class = "wizard") or (character_class = "warlock")) and (not(spells_blocked)))
+  *set combat_spellsword_likes_range true
+*return
+
+*comment The plan of slot ssp_slot, out of the player's reach. Sets combat_spellsword_plan: "hold" (cast from here), "advance" (one step in, then cast) or "" (close as any melee fighter does).
+*comment Read-only but for the decision trace. No dice.
+*label spellsword_plan_range
+*params ssp_slot
+*set combat_spellsword_plan ""
+*temp ssp_p (("combat_enemy" & ssp_slot) & "_")
+*temp ssp_id {(ssp_p & "cantrip")}
+*if (ssp_id = "")
+  *return
+*gosub_scene combat_dice condition_has ssp_p "blinded"
+*if (condition_result)
+  *return
+*gosub_scene combat_spells spell_facts_load ssp_id
+*if (not(((spell_fact_slot_level = 0) and (spell_fact_npc_lines)) and ((spell_fact_resolution = "attack") or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0)))))
+  *return
+*gosub_scene combat_movement combat_reach_tier spell_fact_reach
+*temp ssp_tier combat_reach_tier_result
+*temp ssp_d {(ssp_p & "range")}
+*gosub spellsword_reads_player
+*comment The ground one step in: a hazard, a full gap or an enemy's web keeps it where it is.
+*temp ssp_side {(ssp_p & "side")}
+*if (not(ssp_side = (0 - 1)))
+  *set ssp_side 1
+*temp ssp_next ({(ssp_p & "position")} - ssp_side)
+*gosub combat_score_terrain_destination "enemy" ssp_slot ssp_next
+*comment Slow ground alone is no reason to stop short: it costs a Dash, not the step.
+*temp ssp_bad (combat_ai_terrain_score < (0 - 2))
+*gosub combat_ai_terrain_destination_is_legal "enemy" ssp_slot ssp_next
+*if (not(combat_ai_terrain_destination_legal))
+  *set ssp_bad true
+*temp ssp_stuck ((({(ssp_p & "pinned")} > 0) or ({(ssp_p & "restrained")} > 0)) or ({(ssp_p & "frightened")} > 0))
+*comment A foe who cannot walk, and has no way to hurt it from there.
+*temp ssp_held (((combat_player_restrained > 0) or (combat_player_grappled > 0)) or (combat_player_pinned > 0))
+*temp ssp_why ""
+*if (ssp_stuck)
+  *set ssp_why "it cannot come closer"
+  *set combat_spellsword_plan "hold"
+*elseif (ssp_d = 1)
+  *if (ssp_bad)
+    *set ssp_why "bad ground under you"
+    *set combat_spellsword_plan "hold"
+  *elseif (agathys_active)
+    *set ssp_why "your frost would bite its hand"
+    *set combat_spellsword_plan "hold"
+  *elseif ((ssp_held) and (not(combat_spellsword_likes_range)))
+    *set ssp_why "you cannot come to it"
+    *set combat_spellsword_plan "hold"
+  *else
+    *set ssp_why "one step away"
+*elseif (combat_spellsword_likes_range)
+  *if (ssp_bad)
+    *set ssp_why "you keep your distance, but the ground ahead is bad"
+    *set combat_spellsword_plan "hold"
+  *else
+    *set ssp_why "you keep your distance"
+    *set combat_spellsword_plan "advance"
+*else
+  *set ssp_why "you have to come to it"
+  *set combat_spellsword_plan "hold"
+*comment Out of the cantrip's reach: a step may bring it in; failing that it closes the ordinary way, Dash and all.
+*if ((combat_spellsword_plan = "hold") and (ssp_d > ssp_tier))
+  *set combat_spellsword_plan ""
+  *if (((ssp_d - 1) <= ssp_tier) and ((not(ssp_bad)) and (not(ssp_stuck))))
+    *set combat_spellsword_plan "advance"
+*if ((combat_spellsword_plan = "advance") and ((ssp_d - 1) > ssp_tier))
+  *set combat_spellsword_plan ""
+*if (combat_ai_trace)
+  *temp ssp_to "close and swing"
+  *if (combat_spellsword_plan = "hold")
+    *set ssp_to "hold and cast ${ssp_id}"
+  *if (combat_spellsword_plan = "advance")
+    *set ssp_to "step in and cast ${ssp_id}"
+  *gosub ai_trace {(ssp_p & "name")} "spellsword: range ${ssp_d}, ${ssp_why} → ${ssp_to}"
+*return
+
+*comment The action of slot sspk_slot at the player, now that any step is taken: its cantrip from out of reach, else spellsword_pick_close. Kept per slot per page.
+*label spellsword_pick
+*params sspk_slot
+*temp sspk_p (("combat_enemy" & sspk_slot) & "_")
+*if ({(sspk_p & "range")} > 0)
+  *set combat_spellsword_pick {(sspk_p & "cantrip")}
+  *return
+*if ({(sspk_p & "ss_page")} = page_id)
+  *set combat_spellsword_pick {(sspk_p & "ss_pick")}
+  *return
+*gosub spellsword_pick_close sspk_slot
+*set {(sspk_p & "ss_page")} page_id
+*set {(sspk_p & "ss_pick")} combat_spellsword_pick
+*return
+
+*comment A hit chance in 400ths for attack bonus sshc_atk against sshc_ac, with sshc_edge 1 (advantage), -1 (disadvantage) or 0. Into combat_ai_hit400.
+*label spellsword_hit_chance
+*params sshc_atk sshc_ac sshc_edge
+*temp sshc_n ((21 + sshc_atk) - sshc_ac)
+*if (sshc_n < 1)
+  *set sshc_n 1
+*if (sshc_n > 19)
+  *set sshc_n 19
+*set combat_ai_hit400 (sshc_n * 20)
+*if (sshc_edge > 0)
+  *set combat_ai_hit400 (400 - ((20 - sshc_n) * (20 - sshc_n)))
+*if (sshc_edge < 0)
+  *set combat_ai_hit400 (sshc_n * sshc_n)
+*return
+
+*comment Sword, Shocking Grasp or Booming Blade, for slot sspc_slot Engaged with the player. Each scores (chance to hit) x (twice its average damage, never more than would drop the player).
+*comment The best is taken 80 times in 100; otherwise the runner-up, if it scores at least 70% as well. Sets combat_spellsword_pick.
+*label spellsword_pick_close
+*params sspc_slot
+*set combat_spellsword_pick "sword"
+*temp sspc_p (("combat_enemy" & sspc_slot) & "_")
+*gosub spellsword_reads_player
+*temp sspc_ac armor_class
+*if (dodge_active)
+  *set sspc_ac + 5
+*if (shield_active)
+  *set sspc_ac + 5
+*comment What it can see for itself of who has the edge.
+*temp sspc_adv (((combat_player_prone) or (combat_player_restrained > 0)) or ((combat_player_blinded > 0) or (combat_player_paralyzed > 0)))
+*if ((((combat_player_off_guard > 0) or (combat_player_off_balance > 0)) or ((combat_player_outlined > 0) or (combat_player_asleep > 0))) or ((combat_reckless_active) or (player_stunned)))
+  *set sspc_adv true
+*temp sspc_dis (((({(sspc_p & "blinded")} > 0) or ({(sspc_p & "poisoned")} > 0)) or ({(sspc_p & "restrained")} > 0)) or ((({(sspc_p & "frightened")} > 0) or ({(sspc_p & "sapped")})) or ({(sspc_p & "disadvantage")})))
+*temp sspc_edge 0
+*if ((sspc_adv) and (not(sspc_dis)))
+  *set sspc_edge 1
+*if ((sspc_dis) and (not(sspc_adv)))
+  *set sspc_edge (0 - 1)
+*comment Full metal armor draws the lightning (combat_dice.txt resolve_enemy_attack has the same list).
+*temp sspc_metal (((armor_type = "plate_harness") or (armor_type = "ring_mail")) or ((armor_type = "chain_mail") or (armor_type = "splint_mail")))
+*temp sspc_ledge sspc_edge
+*if (sspc_metal)
+  *set sspc_ledge 1
+  *if (sspc_dis)
+    *set sspc_ledge 0
+*temp sspc_cap (2 * hp_current)
+*temp sspc_sides {(sspc_p & "dmg_dice_sides")}
+*temp sspc_bonus {(sspc_p & "dmg_bonus")}
+*temp sspc_sword2 ((sspc_sides + 1) + (2 * sspc_bonus))
+*temp sspc_boom2 sspc_sword2
+*if (sspc_sides >= 10)
+  *set sspc_boom2 (sspc_sword2 - 2)
+*temp sspc_shock2 9
+*if (combat_player_wet > 0)
+  *set sspc_shock2 18
+*if (is_raging)
+  *comment A rage halves steel, not lightning, unless it is the Bear's.
+  *set sspc_sword2 (sspc_sword2 / 2)
+  *set sspc_boom2 (sspc_boom2 / 2)
+  *if (rage_animal = "bear")
+    *set sspc_shock2 (sspc_shock2 / 2)
+*comment How likely the player is to walk off, in tenths: one who fights from range, one who has broken away before, one who is badly hurt. Nobody walks while held.
+*temp sspc_walk 1
+*if (combat_player_broke_away > 0)
+  *set sspc_walk 5
+*if (combat_spellsword_likes_range)
+  *set sspc_walk 7
+*if ((hp_current * 3) <= hp_max)
+  *set sspc_walk + 2
+*if (((combat_player_restrained > 0) or (combat_player_grappled > 0)) or ((combat_player_pinned > 0) or (combat_player_paralyzed > 0)))
+  *set sspc_walk 0
+*if (sspc_sword2 > sspc_cap)
+  *set sspc_sword2 sspc_cap
+*if (sspc_shock2 > sspc_cap)
+  *set sspc_shock2 sspc_cap
+*if (sspc_boom2 > sspc_cap)
+  *set sspc_boom2 sspc_cap
+*comment The thunder is 1d8, 9 when doubled, and lands only if they walk; it counts for nothing against a foe the swing alone would drop.
+*temp sspc_thunder 9
+*if ((sspc_boom2 + 9) > sspc_cap)
+  *set sspc_thunder (sspc_cap - sspc_boom2)
+*gosub spellsword_hit_chance {(sspc_p & "atk_bonus")} sspc_ac sspc_edge
+*temp sspc_hit combat_ai_hit400
+*gosub spellsword_hit_chance {(sspc_p & "cast_atk_bonus")} sspc_ac sspc_ledge
+*temp sspc_s1 ((sspc_hit * sspc_sword2) * 10)
+*temp sspc_s2 ((combat_ai_hit400 * sspc_shock2) * 10)
+*temp sspc_s3 (sspc_hit * ((sspc_boom2 * 10) + (sspc_thunder * sspc_walk)))
+*temp sspc_best "sword"
+*temp sspc_bs sspc_s1
+*temp sspc_next "shocking_grasp"
+*temp sspc_ns sspc_s2
+*if (sspc_s2 > sspc_s1)
+  *set sspc_best "shocking_grasp"
+  *set sspc_bs sspc_s2
+  *set sspc_next "sword"
+  *set sspc_ns sspc_s1
+*if (sspc_s3 > sspc_bs)
+  *set sspc_next sspc_best
+  *set sspc_ns sspc_bs
+  *set sspc_best "booming_blade"
+  *set sspc_bs sspc_s3
+*elseif (sspc_s3 > sspc_ns)
+  *set sspc_next "booming_blade"
+  *set sspc_ns sspc_s3
+*temp sspc_roll 1
+*rand sspc_roll 1 100
+*set combat_spellsword_pick sspc_best
+*if ((sspc_roll > 80) and ((sspc_ns * 10) >= (sspc_bs * 7)))
+  *set combat_spellsword_pick sspc_next
+*if (combat_ai_trace)
+  *temp sspc_t1 round(sspc_s1 / 800)
+  *temp sspc_t2 round(sspc_s2 / 800)
+  *temp sspc_t3 round(sspc_s3 / 800)
+  *gosub ai_trace {(sspc_p & "name")} "spellsword: sword ${sspc_t1}, shocking_grasp ${sspc_t2}, booming_blade ${sspc_t3} (tenths of a hit point; walk ${sspc_walk}0%); rolled ${sspc_roll} → ${combat_spellsword_pick}"
+*return
+
 *comment OWN SIDE IN THE PATCH (3.9a 5): whether any living enemy, the caster included, stands at aosa_pos. A patch spell (Web, Grease) lands on the whole spot and
 *comment catches its own side as it does anyone (RAW), so an enemy caster will not lay one there. Sets combat_ai_own_side_here.
 *comment The player's side's twin: any living ally at apsa_pos (the player is checked by the caller). Sets combat_ai_own_side_here.
@@ -2312,6 +2538,15 @@
         *goto fpais_done
   *set fpais_k + 1
   *goto fpais_loop
+*comment A spellsword two steps or more from its mark casts its cantrip at them and lets them come; nearer, it closes and swings (2026-12-29).
+*if (({(fpais_p & "behavior_profile")} = "spellsword") and (not({(fpais_p & "cantrip")} = "")))
+  *temp fpais_d ({(fpais_p & "position")} - {(("combat_ally" & fpais_ally) & "_position")})
+  *if (fpais_d < 0)
+    *set fpais_d (0 - fpais_d)
+  *if (fpais_d >= 2)
+    *gosub spell_worth_casting_at_ally fpais_p {(fpais_p & "cantrip")} fpais_ally
+    *if (combat_spell_worth_it)
+      *set fpais_picked_spell {(fpais_p & "cantrip")}
 *label fpais_done
 *set combat_enemy_cast_spell fpais_picked_spell
 *set combat_enemy_cast_place fpais_picked_place

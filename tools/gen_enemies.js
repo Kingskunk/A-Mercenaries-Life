@@ -99,6 +99,20 @@ types.forEach(function (t) {
       if (s.save_half !== undefined && typeof s.save_half !== "boolean") bad(t, "sidearm.save_half must be true | false");
     }
   }
+  // A spellsword's ranged cantrip, and the leveled spells a type carries itself (2026-12-29).
+  if (t.cantrip !== undefined) {
+    var cb = (SPELL_BOOK.cantrips || {})[t.cantrip];
+    if (t.profile !== "spellsword") bad(t, "cantrip only applies to the spellsword profile (a fight gives other casters theirs)");
+    if (!cb || !cb.combat || !cb.combat.npc_lines) bad(t, "cantrip '" + t.cantrip + "' is not a tools/spell_book.json cantrip with npc_lines");
+  } else if (t.profile === "spellsword") bad(t, "a spellsword needs a cantrip");
+  if (t.spells !== undefined) {
+    if (!Array.isArray(t.spells) || t.spells.length > 3) bad(t, "spells must be a list of up to 3");
+    else t.spells.forEach(function (sp) {
+      if (!(SPELL_BOOK.learnable || {})[sp.id]) bad(t, "spell '" + sp.id + "' is not a leveled spell in tools/spell_book.json");
+      if (!isInt(sp.uses) || sp.uses < 1) bad(t, "spell '" + sp.id + "' needs uses (1 or more)");
+      if (!isInt(sp.chance) || sp.chance < 1 || sp.chance > 100) bad(t, "spell '" + sp.id + "' needs a chance from 1 to 100");
+    });
+  }
   if (t.stun !== undefined && (!t.stun || !t.stun.name || !t.stun.icon)) bad(t, "stun needs a name and an icon");
   if (t.vulnerable !== undefined) String(t.vulnerable).split(/\s+/).forEach(function (v) { dmgType(t, "vulnerable", v); });
   if (t.immune !== undefined) String(t.immune).split(/\s+/).forEach(function (v) { dmgType(t, "immune", v); });
@@ -167,6 +181,16 @@ function genTypeLabel(t) {
       if (s.save_half !== undefined) L.push(set("sidearm_save_half", s.save_half));
     }
   }
+  // Spells live on the numbered slot, slot 1 included, as the fight's own overrides write them. Set only into an empty place, so a replay of the opening page never hands a use back.
+  function slotField(k) { return "{((\"combat_enemy\" & combat_apply_slot) & " + q("_" + k) + ")}"; }
+  if (t.cantrip) L.push("*set " + slotField("cantrip") + " " + q(t.cantrip));
+  (t.spells || []).forEach(function (sp, i) {
+    var n = i + 1;
+    L.push("*if (" + slotField("cast_spell_" + n) + " = \"\")");
+    L.push("  *set " + slotField("cast_spell_" + n) + " " + q(sp.id));
+    L.push("  *set " + slotField("cast_uses_" + n) + " " + sp.uses);
+    L.push("  *set " + slotField("cast_chance_" + n) + " " + sp.chance);
+  });
   if (t.vulnerable) L.push(set("vulnerable_types", q(t.vulnerable)));
   if (t.immune) L.push(set("immune_types", q(t.immune)));
   if (t.resist) L.push(set("resist_types", q(t.resist)));

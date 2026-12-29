@@ -1,0 +1,43 @@
+{
+  "_why": "SPELL KNIGHT: a player with a bow would win a shooting match, so it takes a step in each turn and casts from there.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Scout Company Ranger",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "spell_knight",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_range": 3
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_range",
+    "combat_enemy1_hp",
+    "hp_current",
+    "combat_player_booming",
+    "combat_enemy1_cast_uses_1"
+  ],
+  "expect": {
+    "trace": [
+      "you keep your distance → step in and cast ray_of_frost"
+    ],
+    "vars": {
+      "combat_enemy1_range": 2
+    }
+  }
+}

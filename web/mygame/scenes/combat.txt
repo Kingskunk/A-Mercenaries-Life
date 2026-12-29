@@ -750,11 +750,19 @@
 *label compute_cast_dc
 *comment Derives <prefix>cast_dc = 8 + prof + stat modifier (unless cast_dc_override > 0) and <prefix>cast_atk_bonus = prof + stat modifier when any spell is assigned. If cast_stat is empty, picks the highest of Intelligence, Wisdom, and Charisma.
 *params cdc_prefix cdc_stat cdc_dc_ov
+*comment A fight writes "none" over a type's own spell (tools/enemy_catalog.json "spells") to take it away.
+*if ({(cdc_prefix & "cast_spell_1")} = "none")
+  *set {(cdc_prefix & "cast_spell_1")} ""
+*if ({(cdc_prefix & "cast_spell_2")} = "none")
+  *set {(cdc_prefix & "cast_spell_2")} ""
+*if ({(cdc_prefix & "cast_spell_3")} = "none")
+  *set {(cdc_prefix & "cast_spell_3")} ""
 *if (cdc_dc_ov > 0)
   *set {(cdc_prefix & "cast_dc")} cdc_dc_ov
 *elseif ({(cdc_prefix & "cast_dc")} > 0)
   *return
-*if ((({(cdc_prefix & "cast_spell_1")} = "") and ({(cdc_prefix & "cast_spell_2")} = "")) and ({(cdc_prefix & "cast_spell_3")} = ""))
+*comment A spellsword casts cantrips with no spell assigned, so its spell attack bonus is worked out either way.
+*if (((({(cdc_prefix & "cast_spell_1")} = "") and ({(cdc_prefix & "cast_spell_2")} = "")) and ({(cdc_prefix & "cast_spell_3")} = "")) and (not({(cdc_prefix & "behavior_profile")} = "spellsword")))
   *if (cdc_dc_ov <= 0)
     *set {(cdc_prefix & "cast_dc")} 0
   *set {(cdc_prefix & "cast_atk_bonus")} 0
@@ -800,6 +808,10 @@
 *comment can carry three leveled spells and still have an at-will attack to fall back on. A cantrip in a cast slot still works as before.
 *params aesb_slot
 *temp aesb_p (("combat_enemy" & aesb_slot) & "_")
+*comment A spellsword's weapon stays its own attack. Its cantrip is cast beside the sword (combat_ai.txt spellsword_plan_range), never in place of it.
+*if ({(aesb_p & "behavior_profile")} = "spellsword")
+  *set {(aesb_p & "spell_base_id")} ""
+  *return
 *temp aesb_id ""
 *temp aesb_own {(aesb_p & "cantrip")}
 *if (not(aesb_own = ""))
@@ -1197,6 +1209,19 @@
 *comment AN ENEMY'S ATTACK-ROLL SPELL (COMBAT_ENGINE_PLAN 3.6): a leveled spell from its cast_spell_* places (Ray of Sickness, Scorching Ray), at the player. The use is spent,
 *comment the spell's numbers replace the body's (load_enemy_spell_profile), and each projectile is its own attack roll on its own page, as the extra attacks are (the dice
 *comment and the text lock per slot per page). It stops once the player is down to 1 HP, as they do. The body's own fields come back at the end (fight_sync_target_in).
+*comment BOOMING BLADE FROM AN ENEMY (2026-12-29): one swing of its own weapon at the player, with its own attack bonus. The other hand shapes the spell, so a weapon that hits for a d10 in two
+*comment hands hits for a d8 here. A hit sheathes the player (combat_dice.txt resolve_enemy_attack sets combat_player_booming): 1d8 thunder on their next willing step.
+*label fight_enemy_booming_blade
+*set combat_enemy_cast_spell "booming_blade"
+*set combat_enemy_cast_place 0
+*if (combat_enemy_dmg_dice_sides >= 10)
+  *set combat_enemy_dmg_dice_sides - 2
+*set combat_enemy_move2_chance 0
+*gosub_scene combat_dice resolve_enemy_attack
+*gosub_scene combat_prose fight_narrate_enemy_turn
+*gosub fight_sync_target_in
+*return
+
 *label fight_enemy_cast_attack
 *params feca_p
 *gosub_scene combat_spells spend_npc_spell_use feca_p combat_enemy_cast_place
@@ -1867,6 +1892,7 @@
   *gosub_scene combat_abilities ability_clear_slot fc_p
   *set {(fc_p & "cast_spell_1_override")} ""
   *set {(fc_p & "cantrip_override")} ""
+  *set {(fc_p & "ss_told")} false
   *set {(fc_p & "cast_spell_2_override")} ""
   *set {(fc_p & "cast_spell_3_override")} ""
   *set {(fc_p & "cast_uses_1_override")} 0
@@ -2134,6 +2160,9 @@
 *set combat_player_stood_round 0
 *set combat_player_fell_round 0
 *set combat_player_step_pending false
+*set combat_player_booming 0
+*set combat_player_walk_pending false
+*set combat_player_broke_away 0
 *set combat_player_no_heal_slot 0
 *set combat_player_moves_held 0
 *set combat_player_paralyzed 0
@@ -5437,6 +5466,9 @@
     [b][⚡ ${fhb_name} is sheathed in booming energy: thunder damage if they move][/b]
   *set fhb_i + 1
   *goto fight_hub_boom_loop
+*if (combat_player_booming > 0)
+  *line_break
+  [b][⚡ Thunder clings to you: 1d8 damage if you step away on your own][/b]
 *comment Casting spoiled by untrained armor or a shield (equipment.txt recalculate_proficiency): the spell options are hidden, so this says why. Scrolls still work.
 *if (spells_blocked)
   *if (((character_class = "wizard") or (character_class = "bard")) or ((character_class = "warlock") or (character_class = "ranger")))
@@ -9798,6 +9830,10 @@
       *gosub_scene combat_movement combat_walk "fallback"
       *label break_off_resolve_oa
       *gosub resolve_opportunity_attack
+      *comment An enemy's Booming Blade answers this step too.
+      *gosub_scene combat_spells player_booming_break_off
+      *if ((combat_player_can_die) and (hp_current <= 0))
+        *goto fight_player_died
       *goto fight_fled
 
   # End your turn.
@@ -14944,6 +14980,19 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *gosub fight_enemy_cast_attack cepa_p
     *set combat_turn_advanced_this_page true
     *return
+*comment THE SPELLSWORD (2026-12-29): sword or cantrip, picked from the state of the fight (combat_ai.txt spellsword_pick). A cantrip takes no cast place and spends nothing.
+*if (((not(combat_player_hidden)) and (not(combat_enemy_weapon_type = "ranged"))) and ({(cepa_p & "behavior_profile")} = "spellsword"))
+  *gosub_scene combat_ai spellsword_pick cepa_slot
+  *if (combat_spellsword_pick = "booming_blade")
+    *gosub fight_enemy_booming_blade
+    *set combat_turn_advanced_this_page true
+    *return
+  *if (not(combat_spellsword_pick = "sword"))
+    *set combat_enemy_cast_spell combat_spellsword_pick
+    *set combat_enemy_cast_place 0
+    *gosub fight_enemy_cast_attack cepa_p
+    *set combat_turn_advanced_this_page true
+    *return
 *gosub_scene combat_ai fight_pick_enemy_move
 *gosub_scene combat_dice resolve_enemy_attack
 *gosub_scene combat_prose fight_narrate_enemy_turn
@@ -15317,6 +15366,9 @@ ${fes_banner}
   *goto fight_round_hub
 *if (cnt_kind = "enemy")
   *temp cnt_hp {(("combat_enemy" & cnt_slot) & "_hp")}
+  *comment An enemy's Booming Blade on the player lasts until the start of that enemy's next turn, fallen or not.
+  *if (combat_player_booming = cnt_slot)
+    *set combat_player_booming 0
   *if (cnt_hp > 0)
     *comment Turn divider (2026-09-28): a light rule before every acting combatant's own turn, so a busier
     *comment fight (several enemies/allies in one round) reads as a sequence of distinct turns instead of one
@@ -15444,6 +15496,17 @@ ${fes_banner}
       *if (not(combat_enemy_cast_spell = ""))
         *set cnt_cast_from_range true
         *set cnt_web_balk false
+    *comment THE SPELLSWORD (2026-12-29): out of reach, it may cast its cantrip from where it stands ("hold") or step in behind it ("advance"); "" closes as any melee fighter does.
+    *temp cnt_ss_plan ""
+    *if (combat_enemy_range <= 0)
+      *set {(("combat_enemy" & cnt_slot) & "_ss_told")} false
+    *if ((((not(combat_enemy_weapon_type = "ranged")) and (combat_enemy_range > 0)) and ((combat_intercepting_ally = 0) and (cnt_throw_place = 0))) and (((not(combat_player_hidden)) and (combat_enemy_goal_ally = 0)) and ((not(cnt_cast_from_range)) and (not((combat_player_surprise) and (cnt_first_pass))))))
+      *if ({(("combat_enemy" & cnt_slot) & "_behavior_profile")} = "spellsword")
+        *gosub_scene combat_ai spellsword_plan_range cnt_slot
+        *set cnt_ss_plan combat_spellsword_plan
+        *if (not(cnt_ss_plan = ""))
+          *set cnt_cast_from_range true
+          *set cnt_web_balk false
     *comment The same when the enemy is closing on an ally (combat_enemy_goal_ally, 3.6 step 5): a spell worth casting at that ally from here is cast instead (the goal-ally branch below).
     *temp cnt_cast_at_goal false
     *if (((not(combat_enemy_weapon_type = "ranged")) and (combat_enemy_goal_ally > 0)) and ((combat_intercepting_ally = 0) and (cnt_throw_place = 0)))
@@ -15525,6 +15588,8 @@ ${fes_banner}
         *set cnt_wants_move true
     *if ((((cnt_web_balk) or (cnt_throw_place > 0)) or (cnt_cast_from_range)) or (cnt_cast_at_goal))
       *set cnt_wants_move false
+    *if (cnt_ss_plan = "advance")
+      *set cnt_wants_move true
     *comment ENSNARING STRIKE: a held enemy takes the thorns and either struggles (if it meant to move) or fights from where it stands. The hold runs out after the spell's last round.
     *comment STUN (2026-11-01): a stunned enemy loses its turn before anything else is rolled for it (combat_stun_gate prints it and counts it down once per page).
     *temp cnt_stun_stop false
@@ -15677,7 +15742,7 @@ ${fes_banner}
       *comment Pinning stops movement only. Keep a legal attack against a foe in reach.
       *if (combat_intercepting_ally > 0)
         *gosub fight_enemy_ally_attack cnt_slot
-      *elseif ((combat_enemy_range <= 0) or (combat_enemy_weapon_type = "ranged"))
+      *elseif (((combat_enemy_range <= 0) or (combat_enemy_weapon_type = "ranged")) or (not(cnt_ss_plan = "")))
         *goto cnt_attack_in_place
       *else
         [b][📌 ${combat_enemy_name} is Pinned — holds position][/b]
@@ -15940,7 +16005,7 @@ ${fes_banner}
         *gosub fight_booming_trigger
         *if (combat_boom_killed)
           *goto cnt_boom_tail
-    *elseif (((cnt_frightened > 0) and (not(combat_enemy_weapon_type = "ranged"))) and (combat_enemy_range > 0))
+    *elseif ((((cnt_frightened > 0) and (not(combat_enemy_weapon_type = "ranged"))) and (combat_enemy_range > 0)) and (cnt_ss_plan = ""))
       *gosub_scene combat_ai ai_trace combat_enemy_name "turn: frightened, it will not come closer"
       *comment Frightened (Cause Fear): it cannot willingly move closer to the source of its fear, so it spends the turn holding back. (Once it is within reach it can still attack, with disadvantage.)
       *gosub_scene combat_prose flavor_cause_fear_holds
@@ -15960,7 +16025,31 @@ ${fes_banner}
       *comment ACTION ABILITIES (3.4a): thrown from where it stands, instead of closing this turn.
       *gosub_scene combat_abilities ability_use_action cnt_slot cnt_throw_place
     *elseif (cnt_cast_from_range)
-      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: casts from where it stands"
+      *if (cnt_ss_plan = "advance")
+        *gosub_scene combat_ai ai_trace combat_enemy_name "turn: steps in and casts"
+        *set {(("combat_enemy" & cnt_slot) & "_ss_told")} false
+        *gosub combat_enemy_leave_reach cnt_slot
+        *if (combat_leave_killed)
+          *goto cnt_boom_tail
+        *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "toward"
+        *gosub_scene combat_movement combat_range_name combat_enemy_range
+        *gosub_scene combat_prose flavor_spellsword_advance
+        *line_break
+        [b][🏃 ${combat_enemy_name} Advances: ${combat_range_display_name}][/b]
+        *line_break
+        *set combat_turn_advanced_this_page true
+        *gosub fight_booming_trigger
+        *if (combat_boom_killed)
+          *goto cnt_boom_tail
+      *elseif (cnt_ss_plan = "hold")
+        *gosub_scene combat_ai ai_trace combat_enemy_name "turn: holds its ground and casts"
+        *comment The tell is said once each time it settles in to wait, not before every cast.
+        *if (not({(("combat_enemy" & cnt_slot) & "_ss_told")}))
+          *set {(("combat_enemy" & cnt_slot) & "_ss_told")} true
+          *gosub_scene combat_prose flavor_spellsword_hold
+          *line_break
+      *else
+        *gosub_scene combat_ai ai_trace combat_enemy_name "turn: casts from where it stands"
       *comment Cast from where it stands (above), instead of closing this turn.
       *gosub combat_enemy_player_action cnt_slot
       *set combat_enemy_cast_spell ""
@@ -17423,6 +17512,18 @@ ${fes_banner}
 *set combat_terrain1_capacity 2
 *set combat_terrain2_type "difficult_terrain"
 *set combat_terrain2_position 5
+*goto fight_library
+
+*label fight_dev_spell_knight_test
+*comment Dev-hub only (2026-12-29): the Spell Knight (tools/enemy_catalog.json spell_knight) alone on open ground, starting out of reach so both halves of it show: the cantrip
+*comment while you cross, then the sword, the thunder and the lightning beside you.
+*set combat_is_nonlethal false
+*set combat_range_mode "expanded6"
+*set combat_terrain_layout "fixed"
+*set combat_no_morale true
+*set combat_lib_1 "spell_knight"
+*set combat_boss_slot 1
+*set combat_enemy_range 3
 *goto fight_library
 
 *label fight_dev_draugr_test

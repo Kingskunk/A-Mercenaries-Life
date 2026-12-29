@@ -288,6 +288,9 @@
     *elseif (combat_cantrip_rider = "shocking_grasp")
       *line_break
       [b][⚡ Jolted — no reactions until your turn][/b]
+    *elseif (combat_cantrip_rider = "booming_blade")
+      *line_break
+      [b][⚡ Thunder clings to you: 1d8 damage if you step away on your own before their next turn][/b]
     *elseif (combat_cantrip_rider = "thunderwave")
       *line_break
       *gosub_scene combat_movement combat_range_name combat_enemy_range
@@ -2834,6 +2837,10 @@
   *gosub flavor_type_young_mimic
 *if (fft_type = "leucrotta")
   *gosub flavor_type_leucrotta
+*if (fft_type = "spell_knight")
+  *gosub flavor_type_spell_knight
+*if (fft_type = "booming_blade")
+  *gosub flavor_npc_booming_blade
 *return
 
 *label flavor_ally_dagger
@@ -3111,6 +3118,43 @@
 *if (fft_m2 = 3)
   *set fft_m2hit "A feint, a cut, and a second cut behind it drive you off your line, and the last stroke scores your ribs as you stumble."
   *set fft_m2miss "A feint, a cut, and a second cut behind it, but you take a half step back and let both sweep past your chest."
+*return
+
+*label flavor_type_spell_knight
+*comment The Spell Knight (2026-12-29): the sword in both hands, patient and economical, never a wild swing. The spells it mixes in have their own pools (booming_blade, shocking_grasp, ray_of_frost).
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} takes the sword in both hands and cuts down across your shoulder, one clean stroke with nothing wasted in it."
+  *set fft_miss "$!{combat_enemy_epithet} takes the sword in both hands and cuts down at your shoulder, but you turn with it, and the edge drops past your arm."
+*if (fft_v = 2)
+  *set fft_hit "You watch the sword, so you miss the half step in front of it. $!{combat_enemy_epithet} is suddenly close, and the edge opens your side."
+  *set fft_miss "$!{combat_enemy_epithet} takes a quiet half step in and cuts, but you see the feet move, and you're gone before the sword gets there."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} waits for you to commit, leans out of the way, and lays a deep cut along your forearm as it goes by."
+  *set fft_miss "$!{combat_enemy_epithet} waits for you to commit, but you hold back, and the cut meant for your forearm finds only air."
+*if (fft_v = 4)
+  *set fft_hit "A short thrust comes straight up the middle, and the point sinks in under your ribs before you can turn it."
+  *set fft_miss "A short thrust comes straight up the middle. You knock it wide, and ${combat_enemy_epithet} is already set again behind the sword."
+*if (fft_v = 5)
+  *set fft_hit "$!{combat_enemy_epithet} leans on your weapon, steel grinding, then lets go all at once and cuts you across the hip as you stumble."
+  *set fft_miss "$!{combat_enemy_epithet} leans on your weapon and lets go all at once, but you keep your feet, and the cut behind it falls short."
+*if (fft_v = 6)
+  *set fft_hit "The first swing is only there to move you. The second one, right behind it, catches you high across the back."
+  *set fft_miss "The first swing is only there to move you. You don't bite, and the second one hisses by in front of your chest."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} turns the sword over at the last moment, and a cut you thought was going high bites into your thigh."
+  *set fft_miss "$!{combat_enemy_epithet} turns the sword over at the last moment, high to low, and you snatch your leg back just ahead of the edge."
+*if (fft_v = 8)
+  *set fft_hit "Both hands, one breath, one step: ${combat_enemy_epithet} drives the sword through your parry and into your upper arm."
+  *set fft_miss "Both hands, one breath, one step: ${combat_enemy_epithet} hammers at your parry. It holds, and the shock of it runs up to your elbow."
+*if (fft_m2 = 1)
+  *set fft_m2hit "$!{combat_enemy_epithet} shows you a big cut and pulls it, and the real one flicks out and stings your wrist while you're still leaning the wrong way."
+  *set fft_m2miss "$!{combat_enemy_epithet} shows you a big cut and pulls it, but you never lean, and the quick one behind it falls short."
+*if (fft_m2 = 2)
+  *set fft_m2hit "A light tap on your weapon, a lighter one on your ribs. It barely cuts, but now you're facing the wrong way."
+  *set fft_m2miss "A light tap on your weapon and a quick flick at your ribs, but you hold your ground and brush the point aside."
+*if (fft_m2 = 3)
+  *set fft_m2hit "$!{combat_enemy_epithet} lets you think there's an opening. You go for it, and the edge nicks your shoulder as you fall past."
+  *set fft_m2miss "$!{combat_enemy_epithet} lets you think there's an opening. You know better, and the little cut waiting behind it finds nobody there."
 *return
 
 *label flavor_type_spearman
@@ -4552,6 +4596,58 @@
 *if (fft_v = 8)
   *set fft_hit "$!{combat_enemy_epithet}'s fingertips brush your neck, and a hot white snap of lightning makes you flinch hard from head to foot."
   *set fft_miss "$!{combat_enemy_epithet}'s fingertips stretch toward your neck, but you jerk your head back, and the snap of lightning misses."
+*return
+
+*label flavor_npc_booming_blade
+*comment An enemy's Booming Blade (keyed by spell id, 2026-12-29): its own weapon in one hand, thunder drawn along it. A hit leaves the thunder on the player (combat_player_booming). Any weapon, any fighter.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} hums one low note, and the swing that follows rings like a struck bell as it lands. The sound doesn't stop. It's on you now."
+  *set fft_miss "$!{combat_enemy_epithet} hums one low note and swings, and the air rings where you were standing a moment ago."
+*if (fft_v = 2)
+  *set fft_hit "$!{combat_enemy_epithet} runs two fingers down the weapon and it starts to shiver. The blow catches your side, and the shiver climbs off the steel and onto you."
+  *set fft_miss "$!{combat_enemy_epithet} runs two fingers down the weapon and it starts to shiver, but the blow goes wide, and the shiver dies in the air."
+*if (fft_v = 3)
+  *set fft_hit "The hit is hard enough. What it leaves behind is worse, a deep buzzing in your bones, like standing beside a mill wheel."
+  *set fft_miss "You feel it go past, a deep buzzing that sets your teeth on edge, and then the swing is over and you're still whole."
+*if (fft_v = 4)
+  *set fft_hit "$!{combat_enemy_epithet} strikes one-handed, the other hand held open, and pale rings of sound spread from the wound and settle around you."
+  *set fft_miss "$!{combat_enemy_epithet} strikes one-handed, the other hand held open, but you slip aside, and the pale rings of sound spread out over nothing."
+*if (fft_v = 5)
+  *set fft_hit "Thunder mutters along the weapon as ${combat_enemy_epithet} steps in. It bites your shoulder, and the muttering wraps itself around your legs."
+  *set fft_miss "Thunder mutters along the weapon as ${combat_enemy_epithet} steps in, but you beat it aside, and the muttering fades."
+*if (fft_v = 6)
+  *set fft_hit "The weapon comes in low and lands with a crack like splitting wood. You're still up. Something is still humming, and it's waiting for you to move."
+  *set fft_miss "The weapon comes in low, and you jump back from a crack like splitting wood that never touches you."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} says one word under the swing, and the blow and the word hit you together. Every hair on your arms stands up and stays up."
+  *set fft_miss "$!{combat_enemy_epithet} says one word under the swing, but the swing misses, and the word rolls away like far-off thunder."
+*if (fft_v = 8)
+  *set fft_hit "A quick cut opens your arm, and a tight, heavy pressure closes in around you, the way the air feels before a storm breaks."
+  *set fft_miss "A quick cut reaches for your arm and falls short, and the pressure building in the air lets go with a soft thump."
+*return
+
+*label flavor_spellsword_hold
+*comment A spellsword staying where it is to cast while the player crosses to it (combat.txt, the cnt_ss_plan branch; 2026-12-29). The tell: come to it, or get out of its sight.
+*temp fsh_ss_v 1
+*rand fsh_ss_v 1 3
+*if (fsh_ss_v = 1)
+  $!{combat_enemy_epithet} doesn't come to meet you. The sword stays low, and the free hand comes up.
+*if (fsh_ss_v = 2)
+  $!{combat_enemy_epithet} settles where they stand, in no hurry, and lets you do the walking.
+*if (fsh_ss_v = 3)
+  $!{combat_enemy_epithet} measures the ground between you, stays put, and lifts an open hand.
+*return
+
+*label flavor_spellsword_advance
+*comment The same fighter stepping in behind its cantrip at a player who keeps away (2026-12-29). The tell: distance will not last.
+*temp fsa_ss_v 1
+*rand fsa_ss_v 1 3
+*if (fsa_ss_v = 1)
+  $!{combat_enemy_epithet} walks straight at you, sword in one hand, the other already lifting.
+*if (fsa_ss_v = 2)
+  You want the distance, and ${combat_enemy_epithet} knows it. They take a piece of it away and raise a hand.
+*if (fsa_ss_v = 3)
+  $!{combat_enemy_epithet} comes on at a steady walk behind an open hand.
 *return
 
 *label flavor_npc_ally_shocking_grasp

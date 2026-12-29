@@ -10,7 +10,7 @@
     "  hp, ac        hit points (also max) and armour class. A fight can override both per slot.",
     "  creature_type humanoid | beast | plant | undead | giant (rules-facing: items, abilities, encounter logic).",
     "  size          small | medium | large (Shove and the like).",
-    "  profile       behaviour profile, resolved by combat_types.txt resolve_behavior_profile: feral | bruiser | skirmisher | sharpshooter | caster | guardian.",
+    "  profile       behaviour profile, resolved by combat_types.txt resolve_behavior_profile: feral | bruiser | skirmisher | sharpshooter | caster | guardian | spellsword.",
     "                The profile sets chase chance, retreat and the wounded flee point; a type never sets those itself.",
     "  proficiency   proficiency bonus, added to its attack rolls and to the DC to Intimidate it: +2 is levels 1-4 (every type so far), +3 levels 5-8, ...",
     "  resolve       extra DC to Intimidate it, beyond its WIS and proficiency: 0 for most, +2 for a guard, +5 for a captain or a zealot.",
@@ -29,6 +29,11 @@
     "  vulnerable    optional damage types it takes double from, space-separated.",
     "  immune        optional damage types it takes 0 damage from, space-separated (e.g. \"poison\" on undead).",
     "  resist        optional damage types it takes half from, space-separated.",
+    "  cantrip       optional, spellsword only: the attack cantrip it throws from out of reach (a tools/spell_book.json cantrip with npc_lines). A fight's",
+    "                combat_enemy_cantrip_override (combat_enemy2_ ...) replaces it. Its sword, Shocking Grasp and Booming Blade come with the profile.",
+    "  spells        optional, up to 3 leveled spells the type itself carries: [{\"id\", \"uses\", \"chance\"}], in cast places 1 to 3. Most casters leave this out",
+    "                and get theirs from the fight; the Spell Knight has its Shield here because the ward is part of what it is. A fight's",
+    "                combat_enemy_cast_spell_1_override replaces the one in that place, or \"none\" takes it away.",
     "  stun          optional {name, icon}: every hit stuns, so the player or ally it hits loses their next turn, has no reactions until then, and is",
     "                attacked with advantage (combat_dice.txt resolve_enemy_attack and _on_ally, combat.txt combat_stun_gate and combat_can_react).",
     "  notes         design notes, copied into the generated label as comments."
@@ -1199,6 +1204,66 @@
       "notes": [
         "The leucrotta of Double Watch (combat.txt fight_low_post): a stag's body as big as a cart horse, a badger's head, and a ridge of bone along each jaw.",
         "One attack a turn on purpose: in trial fights at level 3 and 70 HP (2026-12-25) a second one beat every class but the fighter and the barbarian in their starting gear. One fight's numbers, not a rule for the species."
+      ]
+    },
+    {
+      "id": "spell_knight",
+      "name": "Spell Knight",
+      "epithet": "the spell knight",
+      "hp": 30,
+      "ac": 15,
+      "creature_type": "humanoid",
+      "size": "medium",
+      "profile": "spellsword",
+      "morale": "steady",
+      "proficiency": 2,
+      "resolve": 2,
+      "attack": {
+        "weapon_type": "melee",
+        "dice": 10,
+        "dmg_type": "slashing"
+      },
+      "cantrip": "ray_of_frost",
+      "spells": [
+        {
+          "id": "shield",
+          "uses": 1,
+          "chance": 100
+        }
+      ],
+      "abilities": {
+        "strength": [
+          14,
+          14
+        ],
+        "dexterity": [
+          12,
+          12
+        ],
+        "constitution": [
+          14,
+          14
+        ],
+        "intelligence": [
+          16,
+          16
+        ],
+        "wisdom": [
+          12,
+          12
+        ],
+        "charisma": [
+          12,
+          12
+        ]
+      },
+      "notes": [
+        "A trained sword with three cantrips and one Shield. A boss for one level 2 to 4 character; the hit points are fixed, never scaled.",
+        "At range it casts Ray of Frost: it waits for a player who has to come to it, and walks in on one who shoots or casts. Beside the player",
+        "it weighs the sword (1d10+2), Shocking Grasp (1d8, advantage against full metal armor) and Booming Blade (1d8+2, and 1d8 more if the",
+        "player walks off). combat_ai.txt spellsword_* holds the choices. A fight can swap or clear the cantrip and Shield in the cast places.",
+        "Balance (2026-12-29, real engine, 8 presets alone, 26 fights each): a player who spends everything wins about 46% at level 2, 90% at 3",
+        "and 97% at 4. For a bout that ends at half the player's hit points, use 20 HP and AC 14: about 51%, 84% and 92% (28 fights each)."
       ]
     }
   ]

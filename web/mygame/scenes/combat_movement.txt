@@ -792,7 +792,22 @@
 *label combat_walk
 *params cw_direction
 *temp cw_start combat_lane_player_position
+*comment BREAKING AWAY (2026-12-29): whether this step leaves a living foe that was Engaged, for the spellsword's read of the player (combat_ai.txt spellsword_reads_player).
+*temp cw_beside false
+*temp cw_i 1
+*label combat_walk_beside_loop
+*if (cw_i <= combat_enemy_count)
+  *if (({(("combat_enemy" & cw_i) & "_hp")} > 0) and ({(("combat_enemy" & cw_i) & "_range")} <= 0))
+    *set cw_beside true
+  *set cw_i + 1
+  *goto combat_walk_beside_loop
 *gosub combat_shift_all_ranges cw_direction
+*if (not(cw_start = combat_lane_player_position))
+  *comment An enemy's Booming Blade answers this step at the next menu (combat_spells.txt player_step_in_check).
+  *set combat_player_walk_pending true
+  *if (cw_beside)
+    *comment replay-ok: always inside combat_engaged, guarded by web/scene.js pageReplayGuard.
+    *set combat_player_broke_away + 1
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.walk(stats, temps.cw_start);
 *return
 

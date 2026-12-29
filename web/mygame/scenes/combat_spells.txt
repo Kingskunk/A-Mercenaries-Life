@@ -1867,6 +1867,11 @@ ${combat_player_web_check_banner}
 *set combat_player_step_pending false
 *set combat_player_step_page page_id
 *set combat_player_step_banner ""
+*comment AN ENEMY'S BOOMING BLADE (2026-12-29): the player's own step sets it off. Being shoved or thrown does not, nor does Misty Step. fight_round_hub checks the death.
+*if (combat_player_walk_pending)
+  *set combat_player_walk_pending false
+  *gosub player_booming_cut
+  *set combat_player_step_banner combat_player_boom_line
 *temp psic_pos combat_lane_player_position
 *set combat_web_incl_player true
 *gosub foe_web_at psic_pos
@@ -1929,6 +1934,59 @@ ${combat_player_web_check_banner}
     *set combat_player_step_banner ((combat_player_step_banner & "[n/]") & combat_daggers_line)
 *if (not(combat_player_step_banner = ""))
   ${combat_player_step_banner}
+  *line_break
+*return
+
+*comment The thunder an enemy's Booming Blade left on the player (combat_player_booming, its slot), let loose by a step of their own: 1d8 thunder through the player's usual defenses.
+*comment The mark is cleared as it is spent. Leaves its words in combat_player_boom_line ("" for none); prints nothing.
+*label player_booming_cut
+*set combat_player_boom_line ""
+*if ((combat_player_booming <= 0) or (hp_current <= 0))
+  *return
+*temp pbc_from ("enemy" & combat_player_booming)
+*set combat_player_booming 0
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "booming_blade", temps.pbc_from, "player0", {burst:true});
+*gosub roll_spell_dice 1 8
+*temp pbc_roll spell_roll_total
+*set combat_packet_is_weapon false
+*gosub_scene combat_dice adjust_incoming_damage_packet pbc_roll "thunder"
+*temp pbc_dealt combat_packet_damage
+*temp pbc_suf combat_packet_suffix
+*set hp_current - pbc_dealt
+*if (hp_current < 0)
+  *set hp_current 0
+*if ((not(combat_player_can_die)) and (hp_current < 1))
+  *set hp_current 1
+*gosub_scene combat player_fortitude_check pbc_dealt "thunder" false
+*temp pbc_tail player_fort_tail
+*if (pbc_dealt > 0)
+  *set combat_conc_save_triggered false
+  *set combat_conc_save_banner ""
+  *set combat_conc_ended_banner ""
+  *temp pbc_quiet combat_save_quiet
+  *set combat_save_quiet true
+  *gosub_scene combat_dice concentration_damage_check "combat_player_" pbc_dealt 7
+  *set combat_save_quiet pbc_quiet
+  *if (combat_conc_save_triggered)
+    *set pbc_tail ((pbc_tail & "[n/]") & combat_conc_save_banner)
+  *if (not(combat_conc_ended_banner = ""))
+    *set pbc_tail ((pbc_tail & "[n/]") & combat_conc_ended_banner)
+*temp pbc_v 1
+*rand pbc_v 1 3
+*temp pbc_words "The hum riding on you bursts the moment you move, and the crack of it slams through your chest."
+*if (pbc_v = 2)
+  *set pbc_words "You take one step, and the thunder you've been carrying goes off all at once."
+*if (pbc_v = 3)
+  *set pbc_words "Your foot comes down, and a clap of thunder breaks against your back hard enough to click your teeth together."
+*set combat_player_boom_line "${pbc_words}[n/][b][⚡ Booming Blade: ${pbc_dealt} Thunder damage${pbc_suf} | HP: ${hp_current} / ${hp_max}][/b]${pbc_tail}"
+*return
+
+*comment The same for a player who breaks off and runs, printed at once: there is no next menu to print it.
+*label player_booming_break_off
+*set combat_player_walk_pending false
+*gosub player_booming_cut
+*if (not(combat_player_boom_line = ""))
+  ${combat_player_boom_line}
   *line_break
 *return
 
@@ -3808,6 +3866,9 @@ ${ath_banner}
 *gosub_scene combat_dice combat_can_react "enemy" esc_slot
 *if (not(combat_can_react_ok))
   *return
+*gosub enemy_shield_weigh esc_slot
+*if (not(combat_enemy_shield_worth))
+  *return
 *set {(esc_p & ("cast_uses_" & esc_place))} ({(esc_p & ("cast_uses_" & esc_place))} - 1)
 *set {(esc_p & "oa_used")} true
 *set {(esc_p & "shield_on")} true
@@ -3821,6 +3882,46 @@ ${esc_new}
 *line_break
 *set check_dc_label "${check_dc_label}: AC ${check_dc} +5 Shield"
 *set check_dc + 5
+*return
+
+*comment IS THIS THE BLOW TO SPEND IT ON? (2026-12-29, the Spell Knight: risk against reward, never a sure thing.) Only a spellsword weighs it; every other caster raises its Shield at the
+*comment first blow it would turn, as before. A blow that could drop it is always worth the Shield. Otherwise 50%, or 80% at 60% of its health or less, +25 with more attacks still to come
+*comment from the player this turn, +15 with an ally of the player on its tile too. Rolled once per page (sw_page, sw_ok), so a replay decides the same. Sets combat_enemy_shield_worth.
+*label enemy_shield_weigh
+*params esw_slot
+*set combat_enemy_shield_worth true
+*temp esw_p (("combat_enemy" & esw_slot) & "_")
+*if (not({(esw_p & "behavior_profile")} = "spellsword"))
+  *return
+*if ({(esw_p & "sw_page")} = page_id)
+  *set combat_enemy_shield_worth {(esw_p & "sw_ok")}
+  *return
+*gosub_scene combat_ai npc_target_threat "player" 0
+*temp esw_hp {(esw_p & "hp")}
+*temp esw_chance 50
+*temp esw_why "50"
+*if ((esw_hp * 100) <= ({(esw_p & "max_hp")} * 60))
+  *set esw_chance 80
+  *set esw_why "80, wounded"
+*if (combat_player_attacks_left > 1)
+  *set esw_chance + 25
+  *set esw_why "${esw_why}, more blows coming +25"
+*gosub_scene combat_ai ai_player_side_at {(esw_p & "position")}
+*if (combat_ai_own_side_here)
+  *set esw_chance + 15
+  *set esw_why "${esw_why}, two on it +15"
+*if ((esw_hp * 2) <= (combat_ai_threat2 + 4))
+  *set esw_chance 100
+  *set esw_why "this blow could drop it"
+*temp esw_roll 1
+*rand esw_roll 1 100
+*set combat_enemy_shield_worth (esw_roll <= esw_chance)
+*set {(esw_p & "sw_page")} page_id
+*set {(esw_p & "sw_ok")} combat_enemy_shield_worth
+*temp esw_to "save it"
+*if (combat_enemy_shield_worth)
+  *set esw_to "raise it"
+*gosub_scene combat_ai ai_trace {(esw_p & "name")} "shield: rolled ${esw_roll} against ${esw_chance}% (${esw_why}) → ${esw_to}"
 *return
 
 *comment An ally's attack at enemy esr_slot (3.9a 5): its Shield already up, or raised now when the roll (esr_total) would hit its AC (esr_ac) by less than 5 and it has a
@@ -3841,6 +3942,9 @@ ${esc_new}
   *return
 *gosub_scene combat_dice combat_can_react "enemy" esr_slot
 *if (not(combat_can_react_ok))
+  *return
+*gosub enemy_shield_weigh esr_slot
+*if (not(combat_enemy_shield_worth))
   *return
 *set {(esc_p & ("cast_uses_" & esc_place))} ({(esc_p & ("cast_uses_" & esc_place))} - 1)
 *set {(esc_p & "oa_used")} true

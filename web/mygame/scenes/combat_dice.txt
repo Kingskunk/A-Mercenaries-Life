@@ -1458,6 +1458,22 @@ ${combat_player_dmg_roll_banner}
       *comment Vicious Mockery (3.6 step 5): a failed save (the only way it lands, no damage on a save) puts disadvantage on the player's next attack roll, the flag a condition-on-hit sets.
       *set disadvantage true
       *set combat_cantrip_rider cea_base_id
+  *comment THE SPELLSWORD'S CANTRIPS (2026-12-29): cast beside its sword and not in place of it, so they come as a cast; their riders are the same.
+  *if (((combat_enemy_hit_success) and (not(combat_enemy_cast_spell = ""))) and ({(("combat_enemy" & combat_active_target) & "_behavior_profile")} = "spellsword"))
+    *if (combat_enemy_cast_spell = "ray_of_frost")
+      *gosub condition_apply "combat_player_" "slowed" 1 0 "ray_of_frost"
+      *set combat_cantrip_rider combat_enemy_cast_spell
+    *elseif (combat_enemy_cast_spell = "shocking_grasp")
+      *set player_oa_used true
+      *set combat_cantrip_rider combat_enemy_cast_spell
+    *elseif (combat_enemy_cast_spell = "chill_touch")
+      *set combat_player_no_heal_slot combat_active_target
+      *set combat_player_no_heal_round combat_round
+      *set combat_cantrip_rider combat_enemy_cast_spell
+    *elseif (combat_enemy_cast_spell = "booming_blade")
+      *comment Booming Blade: the next step the player chooses to take sets it off (combat_spells.txt player_booming_cut).
+      *set combat_player_booming combat_active_target
+      *set combat_cantrip_rider combat_enemy_cast_spell
   *comment A leveled save spell's rider on a failed save (3.6 step 5), from the spell id: Thunderwave throws the player one step back from the caster (forced
   *comment movement, so no opportunity attack; only the caster's distance changes, as the player's Thunderwave moves only the foe it pushes, and every
   *comment player is Large or smaller); Arms of Hadar spends the player's reaction until the round turns over, as Shocking Grasp does.
@@ -2198,7 +2214,8 @@ ${combat_player_dmg_roll_banner}
   *return
 *if ((equipped_weapon_id = "none") or (weapon_type = "ranged"))
   *return
-*if (not(combat_enemy_cast_spell = ""))
+*comment Booming Blade is a melee weapon attack, so a miss with it draws the counter too.
+*if ((not(combat_enemy_cast_spell = "")) and (not(combat_enemy_cast_spell = "booming_blade")))
   *return
 *temp prc_melee false
 *if (combat_enemy_used_sidearm)
