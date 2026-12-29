@@ -2,7 +2,7 @@
 *comment THWAITE'S FORGE (Harwick): Ivo Thwaite's forge off the market square (HARWICK_SETTLEMENT_PLAN.md 3.5).
 *comment Ivo Thwaite: broad human smith in his fifties. He loses his strikers to the muster every season and no longer takes the levy's slips as payment.
 *comment Stock (trade key hksmith, tools/gear_catalog.json): plain levy work, polearms and plain iron. He buys back what he sells.
-*comment Same hours as the market (harwick.txt hk_market_hours): Morning through Dusk; the forge is cold at night, on the rest day and in dangerous weather.
+*comment Hours in harwick.txt hk_shop_hours: Morning through Dusk; the forge is cold at night, on the rest day and in dangerous weather.
 *comment Backdrop: generic_workshop_smithy (scenery.js SCENE_PLACES); sound: blacksmith.
 *comment ====================================================================================
 
@@ -13,8 +13,8 @@
 *goto hk_smith_front
 
 *label hk_smith_front
-*gosub_scene harwick/harwick/harwick hk_market_hours
-*if (not(hk_ok_market))
+*gosub_scene harwick/harwick/harwick hk_shop_hours
+*if (not(hk_ok_shops))
   *set shop_open ""
   *goto hk_smith_closed
 *gosub hk_smith_open_panel

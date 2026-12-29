@@ -1,0 +1,51 @@
+{
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "day": "Hallowday",
+  "time": "Midday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "_why": "On the rest day Harwick's store and forge are shut, on the town menu and at the door, while the market still trades.",
+  "scene": "harwick/harwick/harwick",
+  "label": "harwick",
+  "stats": {
+    "name": "Lucius",
+    "current_district": "harwick",
+    "wx_zone": "vale",
+    "campaign_day": 7,
+    "hk_seen": true
+  },
+  "steps": [
+    {
+      "pick": "Prowse's General Store[/b] (shut for the rest day)"
+    },
+    {
+      "pick": "Thwaite's Forge[/b] (shut for the rest day)"
+    },
+    {
+      "pick": "Harwick Market[/b]: the cloth hall"
+    }
+  ],
+  "watch": [
+    "day_of_week",
+    "shop_open",
+    "hk_ok_market",
+    "hk_ok_shops"
+  ],
+  "expect": {
+    "vars": {
+      "day_of_week": "Hallowday",
+      "met_joan": false,
+      "met_ivo": false,
+      "hk_ok_market": true,
+      "shop_open": "hk_market"
+    },
+    "text": [
+      "Prowse's General Store is shut for the rest day",
+      "Thwaite's Forge is cold for the rest day",
+      "HARWICK MARKET"
+    ],
+    "status": "menu"
+  }
+}

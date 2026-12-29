@@ -4,7 +4,7 @@
 *comment   grey_ram.txt (The Grey Ram: Elspeth Ashby's inn and bath house, always open, the storm shelter),
 *comment   harwick_hall.txt (Harwick Hall: clerks' counter and Contract Board; open Morning to Afternoon, hours in hk_hall_hours),
 *comment   harwick_market.txt (Harwick Market: trade hub hk_market and the cloth hall; open Morning to Dusk, hours in hk_market_hours),
-*comment   general_store.txt (Prowse's General Store, Joan Prowse, trade key hkstore) and forge.txt (Thwaite's Forge, Ivo Thwaite, trade key hksmith); both keep the market's hours.
+*comment   general_store.txt (Prowse's General Store, Joan Prowse, trade key hkstore) and forge.txt (Thwaite's Forge, Ivo Thwaite, trade key hksmith); both keep the market's hours but shut on the rest day (hk_shop_hours).
 *comment   harwick_castle.txt (Harwick Castle: the gate only, Sergeant Ralf Cotter, the Vale's wanted board and a bounty hand-in, bty_origin "hk").
 *comment   harwick_arena.txt (the old arena: Royce Bellamy, the champions' board, everyday bouts; the tournament and betting are not built yet).
 *comment Planned stops (to be wired into hk_menu as each file is built, plan section 6):
@@ -31,6 +31,7 @@
 *gosub_scene calendar update_hub_condition
 *gosub hk_hall_hours
 *gosub hk_market_hours
+*gosub hk_shop_hours
 *gosub hk_arena_hours
 *gosub hk_lot_hours
 *return
@@ -58,7 +59,7 @@
   *set hk_hall_closed_reason "closed for the evening"
 *return
 
-*comment Harwick Market hours: Morning through Dusk, shut at night, on the rest day and while dangerous weather has emptied the street.
+*comment Harwick Market hours: Morning through Dusk on any day of the week, shut at night and while dangerous weather has emptied the street.
 *label hk_market_hours
 *set hk_ok_market false
 *set hk_market_closed_reason "cleared for the night"
@@ -68,6 +69,16 @@
 *if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
   *set hk_ok_market true
   *set hk_market_closed_reason ""
+*return
+
+*comment Prowse's General Store and Thwaite's Forge: the market's hours, but shut on the rest day, when the market itself still trades.
+*label hk_shop_hours
+*gosub hk_market_hours
+*set hk_ok_shops hk_ok_market
+*set hk_shops_closed_reason hk_market_closed_reason
+*if (day_of_week = "Hallowday")
+  *set hk_ok_shops false
+  *set hk_shops_closed_reason "shut for the rest day"
 *return
 
 *comment The old arena (harwick_arena.txt) is open Morning to Afternoon, any day, and shut for the night and in weather that empties the streets.
@@ -163,15 +174,15 @@
   *if (not(hk_ok_market))
     # [b]Harwick Market[/b] (${hk_market_closed_reason}).
       *goto_scene harwick/harwick/harwick_market hk_market_closed
-  *if (hk_ok_market)
+  *if (hk_ok_shops)
     # [b]Prowse's General Store[/b]: @{(met_joan) Joan Prowse's|a} shop on the market square. [~5 min]
       *goto_scene harwick/harwick/general_store hk_store
     # [b]Thwaite's Forge[/b]: @{(met_ivo) Ivo Thwaite's|the town} forge off the market square. [~5 min]
       *goto_scene harwick/harwick/forge hk_smith
-  *if (not(hk_ok_market))
-    # [b]Prowse's General Store[/b] (${hk_market_closed_reason}).
+  *if (not(hk_ok_shops))
+    # [b]Prowse's General Store[/b] (${hk_shops_closed_reason}).
       *goto_scene harwick/harwick/general_store hk_store_closed
-    # [b]Thwaite's Forge[/b] (${hk_market_closed_reason}).
+    # [b]Thwaite's Forge[/b] (${hk_shops_closed_reason}).
       *goto_scene harwick/harwick/forge hk_smith_closed
   # [b]Harwick Castle[/b]: up the crag to the castle gate. [~10 min]
     *goto_scene harwick/harwick/harwick_castle hk_castle
