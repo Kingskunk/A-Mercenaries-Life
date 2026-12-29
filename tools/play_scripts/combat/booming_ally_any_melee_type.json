@@ -1,0 +1,61 @@
+{
+  "_why": "BOOMING BLADE for any melee fighter (2026-12-29): a guard on the player's side is given it for one fight, in a cast place like any spell, and rolls its chance to use it.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "zombie",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "guard",
+    "combat_enemy_range": 1,
+    "combat_ally1_start_band": 1,
+    "combat_ally_cast_spell_1_override": "booming_blade",
+    "combat_ally_cast_uses_1_override": 99,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_spell_2_override": "",
+    "combat_ally_cast_uses_2_override": 0,
+    "combat_ally_cast_chance_2_override": 0,
+    "combat_ally_cast_spell_3_override": "",
+    "combat_ally_cast_uses_3_override": 0,
+    "combat_ally_cast_chance_3_override": 0
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_hp",
+    "combat_ally1_position",
+    "combat_ally1_cast_uses_1",
+    "combat_enemy1_hp",
+    "combat_enemy1_range",
+    "combat_enemy1_booming"
+  ],
+  "expect": {
+    "trace": [
+      "Guard: booming_blade: rolled 51 against 100% → booming_blade"
+    ],
+    "text": [
+      "Guard (Booming Blade) Attack Roll",
+      "sheathed in thunder"
+    ],
+    "vars": {
+      "combat_ally1_cast_uses_1": 98,
+      "combat_enemy1_booming": true
+    }
+  }
+}

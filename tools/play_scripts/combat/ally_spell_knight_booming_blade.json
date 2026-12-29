@@ -1,0 +1,53 @@
+{
+  "_why": "ALLY SPELL KNIGHT beside a foe: a high roll takes the close second choice, Booming Blade. The status line names the foe that carries the thunder.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "zombie",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "spell_knight",
+    "combat_enemy_range": 1,
+    "combat_ally1_start_band": 1
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_hp",
+    "combat_ally1_position",
+    "combat_ally1_cast_uses_1",
+    "combat_enemy1_hp",
+    "combat_enemy1_range",
+    "combat_enemy1_booming",
+    "combat_enemy1_booming_src"
+  ],
+  "expect": {
+    "trace": [
+      "Spell Knight: spellsword at Zombie:",
+      "→ booming_blade"
+    ],
+    "text": [
+      "Spell Knight (Booming Blade) Attack Roll",
+      "Zombie is sheathed in booming energy"
+    ],
+    "vars": {
+      "combat_enemy1_booming": true
+    }
+  }
+}

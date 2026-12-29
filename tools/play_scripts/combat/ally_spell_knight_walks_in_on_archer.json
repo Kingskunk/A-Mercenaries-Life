@@ -1,0 +1,56 @@
+{
+  "_why": "ALLY SPELL KNIGHT: a foe that shoots would win a match at range, so it takes a step in each turn and casts from there. Its one Shield goes up when it is worth it.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "skeleton_archer",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "spell_knight",
+    "combat_enemy_range": 4,
+    "combat_ally1_start_band": 0
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_hp",
+    "combat_ally1_position",
+    "combat_ally1_cast_uses_1",
+    "combat_enemy1_hp",
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "trace": [
+      "the foe keeps its distance → step in and cast ray_of_frost",
+      "→ raise it"
+    ],
+    "text": [
+      "🛡️ Shield) — MISS"
+    ],
+    "vars": {
+      "combat_ally1_cast_uses_1": 0
+    }
+  }
+}

@@ -465,6 +465,340 @@
       "abilities": []
     }
   ],
+  "allies": [
+    {
+      "id": "archer",
+      "name": "Archer",
+      "hp": 10,
+      "ac": 13,
+      "weapon_type": "ranged",
+      "dmg_dice": 6,
+      "dmg_type": "piercing",
+      "profile": "",
+      "abilities": [],
+      "own": true
+    },
+    {
+      "id": "slinger",
+      "name": "Slinger",
+      "hp": 9,
+      "ac": 12,
+      "weapon_type": "ranged",
+      "dmg_dice": 6,
+      "dmg_type": "bludgeoning",
+      "profile": "",
+      "abilities": [],
+      "own": true
+    },
+    {
+      "id": "guard",
+      "name": "Guard",
+      "hp": 13,
+      "ac": 15,
+      "weapon_type": "melee",
+      "dmg_dice": 8,
+      "dmg_type": "slashing",
+      "profile": "",
+      "abilities": [],
+      "own": true
+    },
+    {
+      "id": "hedge_mage",
+      "name": "Hedge-Mage",
+      "hp": 11,
+      "ac": 12,
+      "weapon_type": "ranged",
+      "dmg_dice": 4,
+      "dmg_type": "bludgeoning",
+      "profile": "",
+      "abilities": [],
+      "own": true
+    },
+    {
+      "id": "blight_twig",
+      "name": "Blight Twig",
+      "hp": 7,
+      "ac": 14,
+      "weapon_type": "melee",
+      "dmg_dice": 4,
+      "dmg_type": "slashing",
+      "profile": "",
+      "abilities": [],
+      "own": true
+    },
+    {
+      "id": "lyra",
+      "name": "Lyra",
+      "hp": 17,
+      "ac": 14,
+      "weapon_type": "ranged",
+      "dmg_dice": 6,
+      "dmg_type": "piercing",
+      "profile": "",
+      "abilities": [],
+      "own": true
+    },
+    {
+      "id": "swordsman",
+      "name": "Swordsman",
+      "hp": 10,
+      "ac": 12,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "slashing",
+      "profile": "bruiser",
+      "abilities": [
+        "feint"
+      ],
+      "own": false
+    },
+    {
+      "id": "axeman",
+      "name": "Axeman",
+      "hp": 10,
+      "ac": 11,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "slashing",
+      "profile": "bruiser",
+      "abilities": [
+        "bleeding_cut"
+      ],
+      "own": false
+    },
+    {
+      "id": "knifeman",
+      "name": "Knifeman",
+      "hp": 10,
+      "ac": 11,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "piercing",
+      "profile": "skirmisher",
+      "abilities": [
+        "poisoned_blade"
+      ],
+      "own": false
+    },
+    {
+      "id": "maceman",
+      "name": "Maceman",
+      "hp": 10,
+      "ac": 11,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "bludgeoning",
+      "profile": "bruiser",
+      "abilities": [
+        "dazing_blow"
+      ],
+      "own": false
+    },
+    {
+      "id": "spearman",
+      "name": "Spearman",
+      "hp": 10,
+      "ac": 11,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "piercing",
+      "profile": "skirmisher",
+      "abilities": [
+        "pinning_thrust"
+      ],
+      "own": false
+    },
+    {
+      "id": "hookman",
+      "name": "Hookman",
+      "hp": 10,
+      "ac": 11,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "piercing",
+      "profile": "skirmisher",
+      "abilities": [
+        "hook_and_pull"
+      ],
+      "own": false
+    },
+    {
+      "id": "lacedon",
+      "name": "Lacedon",
+      "hp": 12,
+      "ac": 12,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "slashing",
+      "profile": "feral",
+      "abilities": [],
+      "own": false
+    },
+    {
+      "id": "zombie",
+      "name": "Zombie",
+      "hp": 22,
+      "ac": 8,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "bludgeoning",
+      "profile": "feral",
+      "abilities": [],
+      "own": false
+    },
+    {
+      "id": "beast",
+      "name": "Beast",
+      "hp": 9,
+      "ac": 11,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "piercing",
+      "profile": "feral",
+      "abilities": [],
+      "own": false
+    },
+    {
+      "id": "mire_rat",
+      "name": "Mire-Rat",
+      "hp": 4,
+      "ac": 9,
+      "weapon_type": "melee",
+      "dmg_dice": 4,
+      "dmg_type": "piercing",
+      "profile": "feral",
+      "abilities": [],
+      "own": false
+    },
+    {
+      "id": "warlock",
+      "name": "Pact-Bound",
+      "hp": 22,
+      "ac": 12,
+      "weapon_type": "melee",
+      "dmg_dice": 4,
+      "dmg_type": "piercing",
+      "profile": "caster",
+      "abilities": [],
+      "own": false
+    },
+    {
+      "id": "twig_blight",
+      "name": "Twig Blight",
+      "hp": 7,
+      "ac": 14,
+      "weapon_type": "melee",
+      "dmg_dice": 4,
+      "dmg_type": "slashing",
+      "profile": "feral",
+      "abilities": [],
+      "own": false
+    },
+    {
+      "id": "wight",
+      "name": "Wight",
+      "hp": 26,
+      "ac": 13,
+      "weapon_type": "melee",
+      "dmg_dice": 8,
+      "dmg_type": "piercing",
+      "profile": "bruiser",
+      "abilities": [],
+      "own": false
+    },
+    {
+      "id": "draugr",
+      "name": "Draugr",
+      "hp": 40,
+      "ac": 15,
+      "weapon_type": "melee",
+      "dmg_dice": 8,
+      "dmg_type": "slashing",
+      "profile": "bruiser",
+      "abilities": [
+        "grave_frost"
+      ],
+      "own": false
+    },
+    {
+      "id": "young_frost_giant",
+      "name": "Young Frost Giant",
+      "hp": 59,
+      "ac": 11,
+      "weapon_type": "melee",
+      "dmg_dice": 8,
+      "dmg_type": "bludgeoning",
+      "profile": "bruiser",
+      "abilities": [
+        "frost_club"
+      ],
+      "own": false
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "hp": 13,
+      "ac": 14,
+      "weapon_type": "melee",
+      "dmg_dice": 6,
+      "dmg_type": "piercing",
+      "profile": "feral",
+      "abilities": [],
+      "own": false
+    },
+    {
+      "id": "skeleton_archer",
+      "name": "Skeleton Archer",
+      "hp": 13,
+      "ac": 14,
+      "weapon_type": "ranged",
+      "dmg_dice": 6,
+      "dmg_type": "piercing",
+      "profile": "feral",
+      "abilities": [],
+      "own": false
+    },
+    {
+      "id": "young_mimic",
+      "name": "Young Mimic",
+      "hp": 39,
+      "ac": 12,
+      "weapon_type": "melee",
+      "dmg_dice": 8,
+      "dmg_type": "piercing",
+      "profile": "feral",
+      "abilities": [
+        "mimic_acid_bite"
+      ],
+      "own": false
+    },
+    {
+      "id": "leucrotta",
+      "name": "Leucrotta",
+      "hp": 67,
+      "ac": 14,
+      "weapon_type": "melee",
+      "dmg_dice": 8,
+      "dmg_type": "piercing",
+      "profile": "bruiser",
+      "abilities": [
+        "leucrotta_kick"
+      ],
+      "own": false
+    },
+    {
+      "id": "spell_knight",
+      "name": "Spell Knight",
+      "hp": 30,
+      "ac": 15,
+      "weapon_type": "melee",
+      "dmg_dice": 10,
+      "dmg_type": "slashing",
+      "profile": "spellsword",
+      "abilities": [],
+      "own": false
+    }
+  ],
   "abilities": {
     "bleeding_cut": {
       "id": "bleeding_cut",
@@ -611,204 +945,306 @@
       "desc": "Webs never hold it: no save in any Web (the player's spell, an enemy's, or a room's own strands) and no slowing in one, and it never waits at a web's edge. (The Ashstone Barrow giant spider, MM'25 p359. Knowing where anyone in the web stands is left out for now.)"
     }
   },
+  "ally_abilities": [
+    "bleeding_cut",
+    "blinding_stone",
+    "dazing_blow",
+    "feint",
+    "frost_club",
+    "giant_spider_venom",
+    "grave_frost",
+    "hobbling_shot",
+    "hook_and_pull",
+    "leucrotta_kick",
+    "mimic_acid_bite",
+    "multiattack",
+    "offhand_knife",
+    "pinning_thrust",
+    "poisoned_blade",
+    "stunning_blow",
+    "venom",
+    "venom_laced_claws"
+  ],
   "spells": [
     {
       "id": "acid_splash",
       "name": "Acid Splash",
       "level": 0,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
+    },
+    {
+      "id": "blade_ward",
+      "name": "Blade Ward",
+      "level": 0,
+      "resolution": "effect",
+      "use": "ward"
+    },
+    {
+      "id": "booming_blade",
+      "name": "Booming Blade",
+      "level": 0,
+      "resolution": "effect",
+      "use": "strike"
     },
     {
       "id": "chill_touch",
       "name": "Chill Touch",
       "level": 0,
-      "resolution": "attack"
+      "resolution": "attack",
+      "use": ""
     },
     {
       "id": "eldritch_blast",
       "name": "Eldritch Blast",
       "level": 0,
-      "resolution": "attack"
+      "resolution": "attack",
+      "use": ""
     },
     {
       "id": "fire_bolt",
       "name": "Fire Bolt",
       "level": 0,
-      "resolution": "attack"
+      "resolution": "attack",
+      "use": ""
     },
     {
       "id": "poison_spray",
       "name": "Poison Spray",
       "level": 0,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "ray_of_frost",
       "name": "Ray of Frost",
       "level": 0,
-      "resolution": "attack"
+      "resolution": "attack",
+      "use": ""
     },
     {
       "id": "shocking_grasp",
       "name": "Shocking Grasp",
       "level": 0,
-      "resolution": "attack"
+      "resolution": "attack",
+      "use": ""
     },
     {
       "id": "toll_the_dead",
       "name": "Toll the Dead",
       "level": 0,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "vicious_mockery",
       "name": "Vicious Mockery",
       "level": 0,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
+    },
+    {
+      "id": "absorb_elements",
+      "name": "Absorb Elements",
+      "level": 1,
+      "resolution": "effect",
+      "use": "ward"
+    },
+    {
+      "id": "armor_of_agathys",
+      "name": "Armor of Agathys",
+      "level": 1,
+      "resolution": "effect",
+      "use": "ward"
     },
     {
       "id": "arms_of_hadar",
       "name": "Arms of Hadar",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "bane",
       "name": "Bane",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "burning_hands",
       "name": "Burning Hands",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "cause_fear",
       "name": "Cause Fear",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "chromatic_orb",
       "name": "Chromatic Orb",
       "level": 1,
-      "resolution": "attack"
+      "resolution": "attack",
+      "use": ""
     },
     {
       "id": "cure_wounds",
       "name": "Cure Wounds",
       "level": 1,
-      "resolution": "heal"
+      "resolution": "heal",
+      "use": ""
     },
     {
       "id": "dissonant_whispers",
       "name": "Dissonant Whispers",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "faerie_fire",
       "name": "Faerie Fire",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
+    },
+    {
+      "id": "false_life",
+      "name": "False Life",
+      "level": 1,
+      "resolution": "effect",
+      "use": "ward"
     },
     {
       "id": "grease",
       "name": "Grease",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "healing_word",
       "name": "Healing Word",
       "level": 1,
-      "resolution": "heal"
+      "resolution": "heal",
+      "use": ""
     },
     {
       "id": "hideous_laughter",
       "name": "Hideous Laughter",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "ice_knife",
       "name": "Ice Knife",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
+    },
+    {
+      "id": "mage_armor",
+      "name": "Mage Armor",
+      "level": 1,
+      "resolution": "effect",
+      "use": "ward"
     },
     {
       "id": "magic_missile",
       "name": "Magic Missile",
       "level": 1,
-      "resolution": "auto"
+      "resolution": "auto",
+      "use": ""
     },
     {
       "id": "ray_of_sickness",
       "name": "Ray of Sickness",
       "level": 1,
-      "resolution": "attack"
+      "resolution": "attack",
+      "use": ""
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "level": 1,
+      "resolution": "effect",
+      "use": "ward"
     },
     {
       "id": "sleep",
       "name": "Sleep",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "thunderwave",
       "name": "Thunderwave",
       "level": 1,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "witch_bolt",
       "name": "Witch Bolt",
       "level": 1,
-      "resolution": "attack"
+      "resolution": "attack",
+      "use": ""
     },
     {
       "id": "blindness",
       "name": "Blindness",
       "level": 2,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "cloud_of_daggers",
       "name": "Cloud of Daggers",
       "level": 2,
-      "resolution": "effect"
+      "resolution": "effect",
+      "use": ""
     },
     {
       "id": "hold_person",
       "name": "Hold Person",
       "level": 2,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "ray_of_enfeeblement",
       "name": "Ray of Enfeeblement",
       "level": 2,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "scorching_ray",
       "name": "Scorching Ray",
       "level": 2,
-      "resolution": "attack"
+      "resolution": "attack",
+      "use": ""
     },
     {
       "id": "shatter",
       "name": "Shatter",
       "level": 2,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     },
     {
       "id": "web",
       "name": "Web",
       "level": 2,
-      "resolution": "save"
+      "resolution": "save",
+      "use": ""
     }
   ]
 };

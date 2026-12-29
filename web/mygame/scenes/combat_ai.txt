@@ -1252,7 +1252,7 @@
 *if (not((cso_conc_id = "none") or (cso_conc_id = "")))
   *set cso_conc 10
 *comment warded (2026-12-10, both sides): a candidate behind Blur or Mirror Image is harder to hit, and one in Armor of Agathys bites back at a melee attacker, so a
-*comment thinking actor is a little less keen on it. The player: Blur, mirror_images, agathys_active. An enemy: Blur, or its Agathys while its temp HP lasts. An ally: Blur.
+*comment thinking actor is a little less keen on it. The player: Blur, mirror_images, agathys_active. An enemy or an ally: Blur, or its Agathys while its temp HP lasts.
 *temp cso_warded 0
 *temp cso_ward_why ""
 *if (cso_conc_id = "blur")
@@ -1265,7 +1265,7 @@
   *if ((agathys_active) and (not(cst_weapon = "ranged")))
     *set cso_warded 10
     *set cso_ward_why "agathys"
-*if (cso_kind = "enemy")
+*if (not(cso_kind = "player"))
   *if ((({(cso_p & "agathys")} > 0) and ({(cso_p & "temp_hp")} > 0)) and (not(cst_weapon = "ranged")))
     *set cso_warded 10
     *set cso_ward_why "agathys"
@@ -1435,7 +1435,12 @@
 *comment cornered and only considers the enemies there (resolve_ally_attack then draws the knife, because the ally's own range, re-derived below, is 0).
 *temp saat_weapon {(("combat_ally" & saat_slot) & "_weapon_type")}
 *temp saat_name {(("combat_ally" & saat_slot) & "_name")}
-*if ((saat_stance = "hold") and (not(saat_weapon = "ranged")))
+*comment A spellsword told to hold back still has its cantrip to cast from where it stands (ally_spellsword_plan); with a foe on its own tile it covers up like any melee ally.
+*temp saat_casts false
+*if (({(("combat_ally" & saat_slot) & "_behavior_profile")} = "spellsword") and (not({(("combat_ally" & saat_slot) & "_cantrip")} = "")))
+  *gosub combat_ai_ally_cornered saat_slot
+  *set saat_casts (not(combat_ally_cornered))
+*if (((saat_stance = "hold") and (not(saat_weapon = "ranged"))) and (not(saat_casts)))
   *set combat_active_target 0
   *gosub ai_trace saat_name "stance: hold back → covers up, no target"
   *return
@@ -1756,7 +1761,10 @@
   *if (((not(fpes_id = "")) and (not(fpes_id = {(fpes_p & "spell_base_id")}))) and ((fpes_uses > 0) and (fpes_chance > 0)))
     *gosub spell_worth_casting fpes_p fpes_id
     *if ((combat_ai_trace) and (not(combat_spell_worth_it)))
-      *set fpes_tr "${fpes_tr}${fpes_id} ${combat_spell_ff_note}not worth casting, "
+      *comment A ward or Booming Blade is never aimed here, so it is no news that it wasn't cast.
+      *gosub_scene combat_spells spell_facts_load fpes_id
+      *if (spell_fact_npc_lines)
+        *set fpes_tr "${fpes_tr}${fpes_id} ${combat_spell_ff_note}not worth casting, "
     *if (combat_spell_worth_it)
       *set fpes_chance (fpes_chance - combat_spell_ff_penalty)
       *temp fpes_roll 0
@@ -1791,7 +1799,9 @@
 *comment     the sword, in both hands;
 *comment     Shocking Grasp: advantage against full metal armor, double on a Wet foe, and nothing a rage shrugs off;
 *comment     Booming Blade: a lighter swing that punishes a foe who is likely to walk away.
-*comment   Its Shield is weighed in combat_spells.txt enemy_shield_weigh.
+*comment   Its Shield is weighed in combat_spells.txt npc_shield_weigh.
+*comment The two above read the player. Against an ally, and for an ally spellsword against an enemy (2026-12-29), the same choices are ally_spellsword_plan and spellsword_pick_npc, below them.
+*comment Booming Blade is not the spellsword's alone: any melee fighter on either side can hold it in a cast place (npc_booming_pick).
 *comment ============================================================================
 
 *comment Whether the player fights from a distance: a ranged weapon in hand, a wizard or warlock who can cast, or anyone who has broken away twice this fight.
@@ -2013,6 +2023,328 @@
   *gosub ai_trace {(sspc_p & "name")} "spellsword: sword ${sspc_t1}, shocking_grasp ${sspc_t2}, booming_blade ${sspc_t3} (tenths of a hit point; walk ${sspc_walk}0%); rolled ${sspc_roll} → ${combat_spellsword_pick}"
 *return
 
+*comment THE SAME PICK BETWEEN AN ALLY AND AN ENEMY (2026-12-29): sspn_kind ("enemy" or "ally") and sspn_slot are the spellsword, sspn_t its mark on the other side, on its own tile. It judges what it can see:
+*comment armor and a raised Shield, who has the edge, a soaked foe, metal armor, a defense already found out, and how likely the mark is to walk away. Sets combat_spellsword_pick, kept per page.
+*label spellsword_pick_npc
+*params sspn_kind sspn_slot sspn_t
+*set combat_spellsword_pick "sword"
+*temp sspn_p (("combat_enemy" & sspn_slot) & "_")
+*temp sspn_d (("combat_ally" & sspn_t) & "_")
+*comment Fixed prefixes for the fields only one side has: quicktest walks every branch whatever the values.
+*temp sspn_ep sspn_p
+*temp sspn_ap sspn_d
+*if (sspn_kind = "ally")
+  *set sspn_p (("combat_ally" & sspn_slot) & "_")
+  *set sspn_d (("combat_enemy" & sspn_t) & "_")
+  *set sspn_ep sspn_d
+  *set sspn_ap sspn_p
+*if ({(sspn_p & "ss_page")} = page_id)
+  *set combat_spellsword_pick {(sspn_p & "ss_pick")}
+  *return
+*temp sspn_ac {(sspn_d & "ac")}
+*if ({(sspn_d & "shield_on")})
+  *set sspn_ac + 5
+*temp sspn_adv ((({(sspn_d & "prone")}) or ({(sspn_d & "restrained")} > 0)) or (({(sspn_d & "blinded")} > 0) or ({(sspn_d & "paralyzed")} > 0)))
+*if ((({(sspn_d & "off_guard")} > 0) or ({(sspn_d & "off_balance")} > 0)) or ((({(sspn_d & "outlined")} > 0) or ({(sspn_d & "asleep")} > 0)) or ({(sspn_d & "stunned")} > 0)))
+  *set sspn_adv true
+*temp sspn_dis (((({(sspn_p & "blinded")} > 0) or ({(sspn_p & "poisoned")} > 0)) or ({(sspn_p & "restrained")} > 0)) or ({(sspn_p & "frightened")} > 0))
+*temp sspn_known true
+*if (sspn_kind = "ally")
+  *set sspn_known {(sspn_ep & "defense_known")}
+  *if ({(sspn_ap & "atk_disadv")})
+    *set sspn_dis true
+*else
+  *if (({(sspn_ep & "sapped")}) or ({(sspn_ep & "disadvantage")}))
+    *set sspn_dis true
+  *if ({(sspn_ap & "dodging")})
+    *set sspn_dis true
+*temp sspn_edge 0
+*if ((sspn_adv) and (not(sspn_dis)))
+  *set sspn_edge 1
+*if ((sspn_dis) and (not(sspn_adv)))
+  *set sspn_edge (0 - 1)
+*temp sspn_ledge sspn_edge
+*if (sspn_kind = "ally")
+  *comment An ally's spell attack reads no edge but the metal (combat_dice.txt racd_rays).
+  *set sspn_ledge 0
+*if ({(sspn_d & "metal_armor")})
+  *set sspn_ledge 1
+*temp sspn_cap (2 * {(sspn_d & "hp")})
+*temp sspn_sides {(sspn_p & "dmg_dice_sides")}
+*temp sspn_bonus {(sspn_p & "dmg_bonus")}
+*temp sspn_sword2 ((sspn_sides + 1) + (2 * sspn_bonus))
+*temp sspn_boom2 sspn_sword2
+*if (sspn_sides >= 10)
+  *set sspn_boom2 (sspn_sword2 - 2)
+*temp sspn_shock2 9
+*temp sspn_thunder 9
+*if ({(sspn_d & "wet")} > 0)
+  *set sspn_shock2 18
+*if (sspn_known)
+  *comment What it has seen shrugged off: none of an immune kind, half of a resisted one, twice a weakness.
+  *gosub_scene combat_dice defense_flags sspn_d {(sspn_p & "dmg_type")}
+  *if ((combat_def_immune) or (combat_def_nonmagic = "immune"))
+    *set sspn_sword2 0
+    *set sspn_boom2 0
+  *elseif ((combat_def_resist) or (combat_def_nonmagic = "resist"))
+    *set sspn_sword2 (sspn_sword2 / 2)
+    *set sspn_boom2 (sspn_boom2 / 2)
+  *elseif (combat_def_vulnerable)
+    *set sspn_sword2 (sspn_sword2 * 2)
+    *set sspn_boom2 (sspn_boom2 * 2)
+  *gosub_scene combat_dice defense_flags sspn_d "lightning"
+  *if (combat_def_immune)
+    *set sspn_shock2 0
+  *elseif (combat_def_resist)
+    *set sspn_shock2 (sspn_shock2 / 2)
+  *elseif (combat_def_vulnerable)
+    *set sspn_shock2 (sspn_shock2 * 2)
+  *gosub_scene combat_dice defense_flags sspn_d "thunder"
+  *if (combat_def_immune)
+    *set sspn_thunder 0
+*comment How likely the mark is to walk off, in tenths: a shooter with someone on it, one badly hurt, one whose nerve has gone. Nobody walks while held.
+*temp sspn_walk 1
+*if (({(sspn_d & "weapon_type")} = "ranged") and ({(sspn_d & "can_retreat")}))
+  *set sspn_walk 7
+*if (({(sspn_d & "hp")} * 3) <= {(sspn_d & "max_hp")})
+  *set sspn_walk + 1
+*if ({(sspn_d & "broken")})
+  *set sspn_walk 9
+*if ((({(sspn_d & "restrained")} > 0) or ({(sspn_d & "grappled")} > 0)) or ((({(sspn_d & "pinned")} > 0) or ({(sspn_d & "paralyzed")} > 0)) or ({(sspn_d & "asleep")} > 0)))
+  *set sspn_walk 0
+*if (sspn_sword2 > sspn_cap)
+  *set sspn_sword2 sspn_cap
+*if (sspn_shock2 > sspn_cap)
+  *set sspn_shock2 sspn_cap
+*if (sspn_boom2 > sspn_cap)
+  *set sspn_boom2 sspn_cap
+*if ((sspn_boom2 + sspn_thunder) > sspn_cap)
+  *set sspn_thunder (sspn_cap - sspn_boom2)
+*gosub spellsword_hit_chance {(sspn_p & "atk_bonus")} sspn_ac sspn_edge
+*temp sspn_hit combat_ai_hit400
+*gosub spellsword_hit_chance {(sspn_p & "cast_atk_bonus")} sspn_ac sspn_ledge
+*temp sspn_s1 ((sspn_hit * sspn_sword2) * 10)
+*temp sspn_s2 ((combat_ai_hit400 * sspn_shock2) * 10)
+*temp sspn_s3 (sspn_hit * ((sspn_boom2 * 10) + (sspn_thunder * sspn_walk)))
+*temp sspn_best "sword"
+*temp sspn_bs sspn_s1
+*temp sspn_next "shocking_grasp"
+*temp sspn_ns sspn_s2
+*if (sspn_s2 > sspn_s1)
+  *set sspn_best "shocking_grasp"
+  *set sspn_bs sspn_s2
+  *set sspn_next "sword"
+  *set sspn_ns sspn_s1
+*if (sspn_s3 > sspn_bs)
+  *set sspn_next sspn_best
+  *set sspn_ns sspn_bs
+  *set sspn_best "booming_blade"
+  *set sspn_bs sspn_s3
+*elseif (sspn_s3 > sspn_ns)
+  *set sspn_next "booming_blade"
+  *set sspn_ns sspn_s3
+*temp sspn_roll 1
+*rand sspn_roll 1 100
+*set combat_spellsword_pick sspn_best
+*if ((sspn_roll > 80) and ((sspn_ns * 10) >= (sspn_bs * 7)))
+  *set combat_spellsword_pick sspn_next
+*set {(sspn_p & "ss_page")} page_id
+*set {(sspn_p & "ss_pick")} combat_spellsword_pick
+*if (combat_ai_trace)
+  *temp sspn_t1 round(sspn_s1 / 800)
+  *temp sspn_t2 round(sspn_s2 / 800)
+  *temp sspn_t3 round(sspn_s3 / 800)
+  *temp sspn_who {(sspn_d & "name")}
+  *gosub ai_trace {(sspn_p & "name")} "spellsword at ${sspn_who}: sword ${sspn_t1}, shocking_grasp ${sspn_t2}, booming_blade ${sspn_t3} (tenths of a hit point; walk ${sspn_walk}0%); rolled ${sspn_roll} → ${combat_spellsword_pick}"
+*return
+
+*comment THE ALLY'S PLAN OUT OF REACH (2026-12-29), spellsword_plan_range's twin for ally asp_slot and the enemy asp_e it has chosen. Sets combat_spellsword_plan: "hold" (cast the cantrip from here), "advance" (one
+*comment step in, then cast) or "" (close as any melee ally does). It waits only for a foe that has to come to it; one already busy with the player or another ally it walks up to, casting on the way. The
+*comment player's word comes first: told to hold back it never steps, and guarding the player it never waits where it stands. No dice.
+*label ally_spellsword_plan
+*params asp_slot asp_e
+*set combat_spellsword_plan ""
+*temp asp_p (("combat_ally" & asp_slot) & "_")
+*temp asp_ep (("combat_enemy" & asp_e) & "_")
+*temp asp_id {(asp_p & "cantrip")}
+*if ((asp_id = "") or ({(asp_ep & "hp")} <= 0))
+  *return
+*gosub spell_worth_casting_at_enemy asp_p asp_id asp_e
+*temp asp_reach combat_spell_worth_it
+*comment The facts of the cantrip, still loaded: only a cantrip that hurts is worth standing off for.
+*if (not((spell_fact_slot_level = 0) and ((spell_fact_resolution = "attack") or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0)))))
+  *return
+*gosub_scene combat_dice condition_has asp_p "blinded"
+*if (condition_result)
+  *return
+*gosub_scene combat_movement combat_reach_tier spell_fact_reach
+*temp asp_tier combat_reach_tier_result
+*temp asp_pos {(asp_p & "position")}
+*temp asp_epos {(asp_ep & "position")}
+*temp asp_d (asp_epos - asp_pos)
+*temp asp_next (asp_pos + 1)
+*if (asp_d < 0)
+  *set asp_d (0 - asp_d)
+  *set asp_next (asp_pos - 1)
+*if (asp_d <= 0)
+  *return
+*temp asp_stance {(asp_p & "stance")}
+*comment The ground one step in, as spellsword_plan_range reads it.
+*gosub combat_score_terrain_destination "ally" asp_slot asp_next
+*temp asp_bad (combat_ai_terrain_score < (0 - 2))
+*gosub combat_ai_terrain_destination_is_legal "ally" asp_slot asp_next
+*if (not(combat_ai_terrain_destination_legal))
+  *set asp_bad true
+*temp asp_stuck ((({(asp_p & "pinned")} > 0) or ({(asp_p & "restrained")} > 0)) or (asp_stance = "hold"))
+*if (({(asp_p & "frightened")} > 0) and ({(asp_p & "frightened_src")} = (asp_ep & "cause_fear")))
+  *set asp_stuck true
+*temp asp_held ((({(asp_ep & "restrained")} > 0) or ({(asp_ep & "grappled")} > 0)) or ({(asp_ep & "pinned")} > 0))
+*comment Busy: the player or another ally stands on the foe's tile, so it is not coming this way.
+*gosub ai_attackers_beside "enemy" asp_epos "ally" asp_slot
+*temp asp_busy combat_ai_own_side_here
+*temp asp_shy ({(asp_ep & "weapon_type")} = "ranged")
+*temp asp_why ""
+*if (asp_stuck)
+  *set asp_why "it does not come closer"
+  *set combat_spellsword_plan "hold"
+*elseif (asp_d = 1)
+  *if (asp_bad)
+    *set asp_why "bad ground under the foe"
+    *set combat_spellsword_plan "hold"
+  *elseif (({(asp_ep & "agathys")} > 0) and ({(asp_ep & "temp_hp")} > 0))
+    *set asp_why "the foe's frost would bite"
+    *set combat_spellsword_plan "hold"
+  *elseif (((asp_held) and (not(asp_shy))) and (not(asp_busy)))
+    *set asp_why "the foe cannot come to it"
+    *set combat_spellsword_plan "hold"
+  *else
+    *set asp_why "one step away"
+*elseif (asp_bad)
+  *set asp_why "the ground ahead is bad"
+  *set combat_spellsword_plan "hold"
+*elseif (asp_shy)
+  *set asp_why "the foe keeps its distance"
+  *set combat_spellsword_plan "advance"
+*elseif (asp_busy)
+  *set asp_why "the foe is busy with someone"
+  *set combat_spellsword_plan "advance"
+*elseif (asp_stance = "guard")
+  *set asp_why "it guards you"
+  *set combat_spellsword_plan "advance"
+*else
+  *set asp_why "the foe has to come to it"
+  *set combat_spellsword_plan "hold"
+*comment Out of the cantrip's reach: a step may bring it in; failing that it closes the ordinary way, unless it may not.
+*if ((combat_spellsword_plan = "hold") and (not(asp_reach)))
+  *set combat_spellsword_plan ""
+  *if (((asp_d - 1) <= asp_tier) and ((not(asp_bad)) and (not(asp_stuck))))
+    *set combat_spellsword_plan "advance"
+*if ((combat_spellsword_plan = "advance") and ((asp_d - 1) > asp_tier))
+  *set combat_spellsword_plan ""
+*if (combat_ai_trace)
+  *temp asp_to "close and swing"
+  *if (combat_spellsword_plan = "hold")
+    *set asp_to "hold and cast ${asp_id}"
+  *if (combat_spellsword_plan = "advance")
+    *set asp_to "step in and cast ${asp_id}"
+  *gosub ai_trace {(asp_p & "name")} "spellsword: range ${asp_d}, ${asp_why} → ${asp_to}"
+*return
+
+*comment BOOMING BLADE FOR ANY MELEE FIGHTER (2026-12-29, the user: what one side can do, the other can). Held in a cast place like any spell, in the catalog, a fight's overrides or the custom fight builder
+*comment (99 uses is at will), it takes the place of the plain swing when its roll comes up. Asked once the fighter is beside its mark, just before it would swing. nbp_kind and nbp_slot swing; nbp_tkind ("player",
+*comment "ally", "enemy") and nbp_tslot are the mark. Not on a mark that cannot walk or already carries thunder. +15 on one who fights from a distance, -25 for a weapon that loses a hand to it. Sets
+*comment combat_npc_booming_ok and combat_npc_booming_place. Kept per page.
+*label npc_booming_pick
+*params nbp_kind nbp_slot nbp_tkind nbp_tslot
+*set combat_npc_booming_ok false
+*set combat_npc_booming_place 0
+*temp nbp_p (("combat_enemy" & nbp_slot) & "_")
+*temp nbp_based false
+*if (nbp_kind = "ally")
+  *set nbp_p (("combat_ally" & nbp_slot) & "_")
+*else
+  *comment A body that fights with a cantrip has no weapon to run the thunder along.
+  *set nbp_based (not({(("combat_enemy" & nbp_slot) & "_spell_base_id")} = ""))
+*if ((nbp_based) or ({(nbp_p & "weapon_type")} = "ranged"))
+  *return
+*temp nbp_k 1
+*label npc_booming_place_loop
+*if ((nbp_k <= 3) and (combat_npc_booming_place = 0))
+  *if (({(nbp_p & ("cast_spell_" & nbp_k))} = "booming_blade") and (({(nbp_p & ("cast_uses_" & nbp_k))} > 0) and ({(nbp_p & ("cast_chance_" & nbp_k))} > 0)))
+    *set combat_npc_booming_place nbp_k
+  *set nbp_k + 1
+  *goto npc_booming_place_loop
+*if ({(nbp_p & "bb_page")} = page_id)
+  *set combat_npc_booming_ok {(nbp_p & "bb_pick")}
+  *return
+*if (combat_npc_booming_place = 0)
+  *return
+*temp nbp_t "combat_player_"
+*temp nbp_marked (combat_player_booming > 0)
+*temp nbp_shy false
+*if (nbp_tkind = "player")
+  *gosub spellsword_reads_player
+  *set nbp_shy combat_spellsword_likes_range
+*elseif (nbp_tkind = "ally")
+  *set nbp_t (("combat_ally" & nbp_tslot) & "_")
+  *set nbp_marked ({(("combat_ally" & nbp_tslot) & "_booming")} > 0)
+  *set nbp_shy ({(("combat_ally" & nbp_tslot) & "_weapon_type")} = "ranged")
+*else
+  *set nbp_t (("combat_enemy" & nbp_tslot) & "_")
+  *set nbp_marked {(("combat_enemy" & nbp_tslot) & "_booming")}
+  *set nbp_shy ({(("combat_enemy" & nbp_tslot) & "_weapon_type")} = "ranged")
+*temp nbp_held ((({(nbp_t & "restrained")} > 0) or ({(nbp_t & "grappled")} > 0)) or ((({(nbp_t & "pinned")} > 0) or ({(nbp_t & "paralyzed")} > 0)) or ({(nbp_t & "asleep")} > 0)))
+*temp nbp_chance {(nbp_p & ("cast_chance_" & combat_npc_booming_place))}
+*temp nbp_why ""
+*if (nbp_shy)
+  *set nbp_chance + 15
+  *set nbp_why ", the mark fights from a distance +15"
+*if ({(nbp_p & "dmg_dice_sides")} >= 10)
+  *set nbp_chance - 25
+  *set nbp_why "${nbp_why}, a two-handed weapon -25"
+*temp nbp_roll 1
+*rand nbp_roll 1 100
+*set combat_npc_booming_ok (nbp_roll <= nbp_chance)
+*if ((nbp_held) or (nbp_marked))
+  *set combat_npc_booming_ok false
+  *set nbp_why ", but the mark is held or already carries thunder"
+*set {(nbp_p & "bb_page")} page_id
+*set {(nbp_p & "bb_pick")} combat_npc_booming_ok
+*temp nbp_to "a plain swing"
+*if (combat_npc_booming_ok)
+  *set nbp_to "booming_blade"
+*gosub ai_trace {(nbp_p & "name")} "booming_blade: rolled ${nbp_roll} against ${nbp_chance}%${nbp_why} → ${nbp_to}"
+*return
+
+*comment Whether anyone else on the attacker's side stands at aab_pos, beside a defender of side aab_def ("enemy" or "ally"): the attacker itself (aab_by "player", "ally" or "enemy", and its slot) is not
+*comment counted. Sets combat_ai_own_side_here.
+*label ai_attackers_beside
+*params aab_def aab_pos aab_by aab_by_slot
+*set combat_ai_own_side_here false
+*temp aab_i 1
+*if (aab_def = "enemy")
+  *if ((not(aab_by = "player")) and ((hp_current > 0) and (combat_lane_player_position = aab_pos)))
+    *set combat_ai_own_side_here true
+    *return
+  *label ai_attackers_beside_allies
+  *if (aab_i <= combat_ally_slot_cap)
+    *temp aab_ap (("combat_ally" & aab_i) & "_")
+    *if ((not((aab_by = "ally") and (aab_i = aab_by_slot))) and (({(aab_ap & "hp")} > 0) and ({(aab_ap & "position")} = aab_pos)))
+      *set combat_ai_own_side_here true
+      *return
+    *set aab_i + 1
+    *goto ai_attackers_beside_allies
+  *return
+*label ai_attackers_beside_enemies
+*if (aab_i <= combat_enemy_slot_cap)
+  *temp aab_ep (("combat_enemy" & aab_i) & "_")
+  *if ((not(aab_i = aab_by_slot)) and (({(aab_ep & "hp")} > 0) and ({(aab_ep & "position")} = aab_pos)))
+    *set combat_ai_own_side_here true
+    *return
+  *set aab_i + 1
+  *goto ai_attackers_beside_enemies
+*return
+
 *comment OWN SIDE IN THE PATCH (3.9a 5): whether any living enemy, the caster included, stands at aosa_pos. A patch spell (Web, Grease) lands on the whole spot and
 *comment catches its own side as it does anyone (RAW), so an enemy caster will not lay one there. Sets combat_ai_own_side_here.
 *comment The player's side's twin: any living ally at apsa_pos (the player is checked by the caller). Sets combat_ai_own_side_here.
@@ -2145,6 +2477,9 @@
 *set combat_spell_ff_penalty 0
 *set combat_spell_ff_note ""
 *if ({(swc_caster_prefix & "hp")} <= 0)
+  *return
+*comment Booming Blade is a swing of the weapon, not a spell thrown: npc_booming_pick chooses it once the fighter is beside its mark.
+*if (swc_spell_id = "booming_blade")
   *return
 *gosub_scene combat_spells spell_facts_load swc_spell_id
 *comment Witch Bolt (Phase 2, 2026-12-19): not cast again while its arc holds; the zap is free.
@@ -2316,8 +2651,10 @@
   *temp fpacs_chance {(fpacs_p & ("cast_chance_" & fpacs_k))}
   *if ((not(fpacs_id = "")) and ((fpacs_uses > 0) and (fpacs_chance > 0)))
     *gosub spell_worth_casting_at_enemy fpacs_p fpacs_id fpacs_e
-    *if (not(combat_spell_worth_it))
-      *set fpacs_note "${fpacs_note}${fpacs_id}: not worth it (out of reach, or the foe already has it); "
+    *if ((combat_ai_trace) and (not(combat_spell_worth_it)))
+      *gosub_scene combat_spells spell_facts_load fpacs_id
+      *if (spell_fact_npc_lines)
+        *set fpacs_note "${fpacs_note}${fpacs_id}: not worth it (out of reach, or the foe already has it); "
     *if (combat_spell_worth_it)
       *temp fpacs_roll 0
       *rand fpacs_roll 1 100
@@ -2349,7 +2686,8 @@
 *if (({(swce_caster_prefix & "hp")} <= 0) or ({(swce_ep & "hp")} <= 0))
   *return
 *gosub_scene combat_spells spell_facts_load swce_spell_id
-*if ((not(spell_fact_npc_lines)) or (swce_spell_id = "bane"))
+*comment Booming Blade is chosen beside the foe (npc_booming_pick).
+*if ((not(spell_fact_npc_lines)) or (swce_spell_id = "booming_blade"))
   *return
 *if ((swce_spell_id = "witch_bolt") and ({(swce_caster_prefix & "concentrating")} = "witch_bolt"))
   *return
@@ -2407,6 +2745,12 @@
   *if (swce_spell_id = "grease")
     *set combat_spell_worth_it true
     *return
+*comment Bane (2026-12-29, allies too): at a foe not already Baned, while the caster holds no other spell it would have to let go.
+*if (swce_spell_id = "bane")
+  *temp swce_be {(swce_ep & "bane_expires_round")}
+  *if ((not((swce_be > 0) and (swce_be >= combat_round))) and ({(swce_caster_prefix & "concentrating")} = "none"))
+    *set combat_spell_worth_it true
+  *return
 *comment Sleep (Phase 2, 2026-12-19): never at undead or constructs, nor at a foe already Asleep.
 *if (swce_spell_id = "sleep")
   *if ((({(swce_ep & "creature_type")} = "undead") or ({(swce_ep & "creature_type")} = "construct")) or ({(swce_ep & "asleep")} > 0))
@@ -2447,6 +2791,8 @@
     *return
 *comment Hold Person only at an ally of its type (humanoid, apply_ally_type) (3.9a 5).
 *if ((not(spell_fact_npc_lines)) or ((not(spell_fact_only_type = "")) and (not({(swca_ap & "creature_type")} = spell_fact_only_type))))
+  *return
+*if (swca_spell_id = "booming_blade")
   *return
 *temp swca_d ({(swca_caster_prefix & "position")} - {(swca_ap & "position")})
 *if (swca_d < 0)

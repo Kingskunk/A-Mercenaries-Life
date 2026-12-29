@@ -1568,6 +1568,18 @@
   *set fsh "$!{combat_caster_epithet} mutters a curse under their breath, and a dull weight tugs at your limbs and your nerve."
 *return
 
+*label flavor_ally_bane
+*comment An ally's Bane (sets fsh, 2026-12-29), read whether anyone saves or not: the caster through ${combat_caster_epithet}, the foes only as "them", since it can reach three.
+*temp fabn_v 1
+*rand fabn_v 1 3
+*if (fabn_v = 1)
+  *set fsh "$!{combat_caster_epithet} spits a string of harsh syllables, and you can almost see the bad luck settle on the other side."
+*elseif (fabn_v = 2)
+  *set fsh "$!{combat_caster_epithet} draws a crooked sign in the air, and something about the way the enemy stands goes a half-beat wrong."
+*else
+  *set fsh "$!{combat_caster_epithet} mutters a curse under their breath and points across the fight with two fingers."
+*return
+
 *label flavor_npc_cause_fear
 *comment Non-player Cause Fear cast (sets fsh), read whether the player saves or not. Second-person, the caster through ${combat_caster_epithet}; no gear, weather, light or weapon.
 *temp fncf_v 1
@@ -3970,7 +3982,9 @@
   *set fnaa_base_id fnaa_spell
   *gosub flavor_npc_ally_cantrip
   *return
-*if (fnaa_spell = "burning_hands")
+*if (fnaa_spell = "booming_blade")
+  *gosub flavor_npc_ally_booming_blade
+*elseif (fnaa_spell = "burning_hands")
   *gosub flavor_npc_ally_burning_hands
 *elseif (fnaa_spell = "shatter")
   *gosub flavor_npc_ally_shatter
@@ -3992,6 +4006,32 @@
   *gosub flavor_npc_ally_ice_knife
 *elseif (fnaa_spell = "witch_bolt")
   *gosub flavor_npc_ally_witch_bolt
+*return
+
+*label flavor_npc_ally_booming_blade
+*comment Booming Blade between an enemy and an ally, either way round (2026-12-29): any melee weapon, or none, so the lines never name one. Five hit lines, five miss lines.
+*if (fnaa_hit)
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} hums one low note and swings, and the blow rings like a struck bell as it lands on ${combat_defender_epithet}. The ringing stays."
+  *if (fnaa_v = 2)
+    *set fnaa_line "The strike catches ${combat_defender_epithet} in the side. Pale rings of sound spread from it, and they don't fade."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} says one word under the swing, and the word and the blow hit ${combat_defender_epithet} together."
+  *if (fnaa_v = 4)
+    *set fnaa_line "Thunder mutters as ${combat_attacker_epithet} strikes, and when the blow lands the muttering wraps itself around ${combat_defender_epithet}'s legs."
+  *if (fnaa_v = 5)
+    *set fnaa_line "It lands with a crack like splitting wood, and something goes on humming around ${combat_defender_epithet}, waiting for a step."
+*else
+  *if (fnaa_v = 1)
+    *set fnaa_line "$!{combat_attacker_epithet} hums one low note and swings, and the air rings where ${combat_defender_epithet} was standing."
+  *if (fnaa_v = 2)
+    *set fnaa_line "$!{combat_defender_epithet} sways back, and the pale rings of sound spread out over nothing."
+  *if (fnaa_v = 3)
+    *set fnaa_line "$!{combat_attacker_epithet} says one word under the swing, but the swing misses, and the word rolls away like far-off thunder."
+  *if (fnaa_v = 4)
+    *set fnaa_line "Thunder mutters as ${combat_attacker_epithet} strikes, but ${combat_defender_epithet} beats the blow aside, and the muttering dies."
+  *if (fnaa_v = 5)
+    *set fnaa_line "There's a crack like splitting wood, and ${combat_defender_epithet} is already a step clear of it."
 *return
 
 *label flavor_npc_ally_magic_missile
@@ -4616,7 +4656,7 @@
   *set fft_hit "Thunder mutters along the weapon as ${combat_enemy_epithet} steps in. It bites your shoulder, and the muttering wraps itself around your legs."
   *set fft_miss "Thunder mutters along the weapon as ${combat_enemy_epithet} steps in, but you beat it aside, and the muttering fades."
 *if (fft_v = 6)
-  *set fft_hit "The weapon comes in low and lands with a crack like splitting wood. You're still up. Something is still humming, and it's waiting for you to move."
+  *set fft_hit "The weapon comes in low and lands with a crack like splitting wood. Something goes on humming after it, close around you, waiting for you to move."
   *set fft_miss "The weapon comes in low, and you jump back from a crack like splitting wood that never touches you."
 *if (fft_v = 7)
   *set fft_hit "$!{combat_enemy_epithet} says one word under the swing, and the blow and the word hit you together. Every hair on your arms stands up and stays up."

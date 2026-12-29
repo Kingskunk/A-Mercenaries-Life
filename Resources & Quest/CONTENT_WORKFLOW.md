@@ -538,6 +538,8 @@ Read `Resources & Quest/COMBAT_ENGINE_PLAN.md` first. It holds the fight system'
 
 ### 7.2 A new enemy type
 
+**Whatever is made for enemies is made for allies too (2026-12-29, the user).** A new type can fight for the player as soon as it is in the catalog, and the Custom Fight Builder lists it on both sides. A new spell, ability, reaction or way of fighting has to be written for both sides in the same piece of work, with a play script for each. Gameplay Mechanics, “Enemy & Ally Slots”, says how.
+
 1. One entry in `tools/enemy_catalog.json`. Its `readme` lists every field.
 2. Its prose in `web/mygame/scenes/combat_prose.txt`: a `*label flavor_type_<id>` and its line in `flavor_from_type`. The generator refuses a type without them.
 3. The prose rules are strict because every player and every fight shares these lines. Read “Combat & Ability Prose” in Narrative Guidelines §7 and the label requirements in Gameplay Mechanics §6.
@@ -546,6 +548,7 @@ Read `Resources & Quest/COMBAT_ENGINE_PLAN.md` first. It holds the fight system'
 node tools/gen_enemies.js
 node tools/test_enemy_catalog.js
 node tools/check_enemy_creature_types.js
+node tools/test_fight_builder.js
 ```
 
 ### 7.3 A fight

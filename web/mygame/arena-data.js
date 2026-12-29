@@ -546,7 +546,7 @@
   }
 
   // The player's waiting match as a fight: foes in combat_lib_1.. (slot 1's overrides are combat_enemy_*, the others combat_enemyN_*),
-  // teammates in combat_ally_lib_1.. as archers or guards (the ally types the library has). Unused slots are cleared.
+  // teammates in combat_ally_lib_1.. as archers or guards, or as the allyType their kind names. Unused slots are cleared.
   // ── PIECE E: CASTERS AND STARTING PLACES (2026-12-18) ──
   // Nothing here names a spell or an arena. The spells come from SPELL_FACTS (spell-data.js, generated from tools/spell_book.json): every spell
   // with enemy lines (combat.npc_lines) is in the pool, so a spell given enemy lines later joins it with no change here. A fighter's kind of body

@@ -1981,6 +1981,82 @@ ${combat_player_web_check_banner}
 *set combat_player_boom_line "${pbc_words}[n/][b][⚡ Booming Blade: ${pbc_dealt} Thunder damage${pbc_suf} | HP: ${hp_current} / ${hp_max}][/b]${pbc_tail}"
 *return
 
+*comment THE THUNDER BETWEEN AN ALLY AND AN ENEMY (2026-12-29): npc_v takes npc_from's Booming Blade thunder, 1d8 through its own defenses, as it takes a step of its own. The caller has spent the
+*comment mark. Leaves the words in combat_boom_last_text and the damage line in combat_boom_last_banner, and combat_boom_killed when it drops; prints nothing.
+*label npc_booming_cut
+*params nbc_v nbc_from
+*set combat_boom_killed false
+*gosub npc_prefix_slot nbc_v
+*temp nbc_kind combat_pfx_kind
+*temp nbc_slot combat_pfx_slot
+*gosub npc_prefix_slot nbc_from
+*temp nbc_by_kind combat_pfx_kind
+*temp nbc_by_slot combat_pfx_slot
+*temp nbc_eslot 0
+*if (nbc_kind = "enemy")
+  *set nbc_eslot nbc_slot
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "booming_blade", temps.nbc_from, temps.nbc_v, {burst:true});
+*gosub roll_spell_dice 1 8
+*temp nbc_roll spell_roll_total
+*set combat_packet_is_weapon false
+*gosub_scene combat_dice adjust_damage_packet nbc_v nbc_roll "thunder" nbc_eslot
+*temp nbc_dealt combat_packet_damage
+*temp nbc_suf combat_packet_suffix
+*temp nbc_new ({(nbc_v & "hp")} - nbc_dealt)
+*if (nbc_new < 0)
+  *set nbc_new 0
+*set {(nbc_v & "hp")} nbc_new
+*temp nbc_tail ""
+*if (nbc_eslot > 0)
+  *gosub_scene combat enemy_fortitude_check nbc_eslot nbc_dealt "thunder" false
+  *set nbc_tail combat_fort_tail
+  *set nbc_new {(nbc_v & "hp")}
+  *if (nbc_eslot = combat_active_target)
+    *set combat_enemy_hp nbc_new
+  *if (nbc_dealt > 0)
+    *gosub_scene combat_dice record_last_hit "enemy" nbc_eslot nbc_by_kind nbc_by_slot
+*temp nbc_name {(nbc_v & "name")}
+*temp nbc_epi {(nbc_v & "epithet")}
+*if (nbc_new <= 0)
+  *set combat_boom_killed true
+  *gosub_scene combat_dice concentration_end nbc_v
+  *if (nbc_eslot > 0)
+    *set nbc_tail "${nbc_tail} [b][@{combat_is_nonlethal 🏳️|💀} ${nbc_name} @{combat_is_nonlethal Beaten|Defeated}][/b]"
+  *else
+    *set nbc_tail " [b][💀 ${nbc_name} is down][/b]"
+*elseif (nbc_dealt > 0)
+  *gosub_scene combat_dice concentration_damage_check nbc_v nbc_dealt 8
+*set combat_boom_last_text "$!{nbc_epi} moves, and the thunder along them breaks loose in a hammering crack."
+*if (nbc_new <= 0)
+  *set combat_boom_last_text "$!{nbc_epi} moves, and the thunder along them breaks loose in a hammering crack that finishes the work."
+*set combat_boom_last_banner "[b][⚡ Booming Blade: ${nbc_dealt} Thunder damage${nbc_suf} | ${nbc_name} HP: ${nbc_new}][/b]${nbc_tail}"
+*return
+
+*comment An ally that has taken a step of its own this turn, with an enemy's thunder on it (combat_allyN_booming): called by ally_step_in_check, after the move and before any attack. A push or a
+*comment pull never comes here. Kept per page, so a refresh prints the same. A fall counts as combat_ally_step_fell: the turn ends there.
+*label ally_booming_cut
+*params abc_slot
+*temp abc_p (("combat_ally" & abc_slot) & "_")
+*if ({(abc_p & "boom_page")} = page_id)
+  *temp abc_old {(abc_p & "boom_banner")}
+  ${abc_old}
+  *line_break
+  *return
+*if (({(abc_p & "booming")} <= 0) or ({(abc_p & "hp")} <= 0))
+  *return
+*temp abc_from (("combat_enemy" & {(abc_p & "booming")}) & "_")
+*set {(abc_p & "booming")} 0
+*gosub npc_booming_cut abc_p abc_from
+*set {(abc_p & "boom_page")} page_id
+*set {(abc_p & "boom_banner")} ((combat_boom_last_text & "[n/]") & combat_boom_last_banner)
+*temp abc_new {(abc_p & "boom_banner")}
+${abc_new}
+*line_break
+*if (combat_boom_killed)
+  *set combat_ally_step_fell true
+*set combat_boom_killed false
+*return
+
 *comment The same for a player who breaks off and runs, printed at once: there is no next menu to print it.
 *label player_booming_break_off
 *set combat_player_walk_pending false
@@ -2051,6 +2127,10 @@ ${combat_player_web_check_banner}
 *if (asic_pos = combat_ally_turn_from_pos)
   *return
 *set combat_ally_step_checked true
+*comment An enemy's Booming Blade (2026-12-29): the thunder goes off as the ally moves, before anything the new ground does.
+*gosub ally_booming_cut asic_slot
+*if ({(asic_p & "hp")} <= 0)
+  *return
 *gosub foe_web_turn_check asic_p asic_slot asic_pos
 *gosub grease_at asic_pos
 *if ((combat_grease_here) and (not({(asic_p & "prone")})))
@@ -3455,26 +3535,40 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
 *comment ENEMY BUFFS ALREADY UP (3.9a 4a, 2026-11-19): an enemy given Mage Armor, False Life or Armor of Agathys has cast it before the fight, as a prepared caster would
 *comment have an hour-long buff running, and spends that use. Mage Armor: AC becomes 13 + its Dexterity modifier when that is higher. False Life: 2d4 + 4 temp HP.
 *comment Armor of Agathys: 5 temp HP, and 5 cold to a creature that hits it with a melee attack while any of them is left (combat_enemyN_agathys, read by resolve_player_weapon_hit
-*comment and resolve_ally_attack in combat_dice.txt). Called from fight_setup before initiative.
+*comment and resolve_ally_attack in combat_dice.txt). Called from fight_setup before initiative. An ally's are up as well (2026-12-29): an enemy whose melee hit lands on a warded ally is
+*comment bitten in turn (combat_dice.txt enemy_agathys_from_ally).
 *label enemy_precast_buffs
 *comment Once per page: a refresh of the fight's first page replays fight_setup, and the uses this spends would then be gone, wiping the buffs.
 *if (combat_precast_page = page_id)
   *return
 *set combat_precast_page page_id
 *temp epb_i 1
+*temp epb_k 1
+*temp epb_p ""
 *label enemy_precast_buffs_loop
 *if (epb_i <= combat_enemy_slot_cap)
-  *temp epb_p (("combat_enemy" & epb_i) & "_")
+  *set epb_p (("combat_enemy" & epb_i) & "_")
   *set {(epb_p & "temp_hp")} 0
   *set {(epb_p & "agathys")} 0
   *if ({(epb_p & "hp")} > 0)
-    *temp epb_k 1
+    *set epb_k 1
     *gosub enemy_precast_buffs_places
   *set epb_i + 1
   *goto enemy_precast_buffs_loop
+*comment The allies' own (2026-12-29). Temp HP an ally already has is kept when it is the higher.
+*set epb_i 1
+*label ally_precast_buffs_loop
+*if (epb_i <= combat_ally_slot_cap)
+  *set epb_p (("combat_ally" & epb_i) & "_")
+  *set {(epb_p & "agathys")} 0
+  *if ({(epb_p & "hp")} > 0)
+    *set epb_k 1
+    *gosub enemy_precast_buffs_places
+  *set epb_i + 1
+  *goto ally_precast_buffs_loop
 *return
 
-*comment enemy_precast_buffs's three places for one slot (shares its temps).
+*comment enemy_precast_buffs's three places for one slot, enemy or ally (shares its temps).
 *label enemy_precast_buffs_places
 *if (epb_k <= 3)
   *temp epb_id {(epb_p & ("cast_spell_" & epb_k))}
@@ -3486,7 +3580,7 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
       *temp epb_ac (13 + sm_mod)
       *if (epb_ac > {(epb_p & "ac")})
         *set {(epb_p & "ac")} epb_ac
-        *if (epb_i = 1)
+        *if (epb_p = "combat_enemy1_")
           *set combat_enemy_ac epb_ac
       *set {(epb_p & ("cast_uses_" & epb_k))} (epb_uses - 1)
     *elseif (epb_id = "false_life")
@@ -3866,7 +3960,7 @@ ${ath_banner}
 *gosub_scene combat_dice combat_can_react "enemy" esc_slot
 *if (not(combat_can_react_ok))
   *return
-*gosub enemy_shield_weigh esc_slot
+*gosub npc_shield_weigh "enemy" esc_slot "player" 0
 *if (not(combat_enemy_shield_worth))
   *return
 *set {(esc_p & ("cast_uses_" & esc_place))} ({(esc_p & ("cast_uses_" & esc_place))} - 1)
@@ -3886,27 +3980,30 @@ ${esc_new}
 
 *comment IS THIS THE BLOW TO SPEND IT ON? (2026-12-29, the Spell Knight: risk against reward, never a sure thing.) Only a spellsword weighs it; every other caster raises its Shield at the
 *comment first blow it would turn, as before. A blow that could drop it is always worth the Shield. Otherwise 50%, or 80% at 60% of its health or less, +25 with more attacks still to come
-*comment from the player this turn, +15 with an ally of the player on its tile too. Rolled once per page (sw_page, sw_ok), so a replay decides the same. Sets combat_enemy_shield_worth.
-*label enemy_shield_weigh
-*params esw_slot
+*comment from the player this turn, +15 with someone else on the attacker's side on its tile too. Rolled once per page (sw_page, sw_ok), so a replay decides the same.
+*comment esw_kind and esw_slot hold the Shield ("enemy" or "ally"); esw_by and esw_by_slot strike the blow ("player" 0, "ally", "enemy"). Sets combat_enemy_shield_worth.
+*label npc_shield_weigh
+*params esw_kind esw_slot esw_by esw_by_slot
 *set combat_enemy_shield_worth true
 *temp esw_p (("combat_enemy" & esw_slot) & "_")
+*if (esw_kind = "ally")
+  *set esw_p (("combat_ally" & esw_slot) & "_")
 *if (not({(esw_p & "behavior_profile")} = "spellsword"))
   *return
 *if ({(esw_p & "sw_page")} = page_id)
   *set combat_enemy_shield_worth {(esw_p & "sw_ok")}
   *return
-*gosub_scene combat_ai npc_target_threat "player" 0
+*gosub_scene combat_ai npc_target_threat esw_by esw_by_slot
 *temp esw_hp {(esw_p & "hp")}
 *temp esw_chance 50
 *temp esw_why "50"
 *if ((esw_hp * 100) <= ({(esw_p & "max_hp")} * 60))
   *set esw_chance 80
   *set esw_why "80, wounded"
-*if (combat_player_attacks_left > 1)
+*if ((esw_by = "player") and (combat_player_attacks_left > 1))
   *set esw_chance + 25
   *set esw_why "${esw_why}, more blows coming +25"
-*gosub_scene combat_ai ai_player_side_at {(esw_p & "position")}
+*gosub_scene combat_ai ai_attackers_beside esw_kind {(esw_p & "position")} esw_by esw_by_slot
 *if (combat_ai_own_side_here)
   *set esw_chance + 15
   *set esw_why "${esw_why}, two on it +15"
@@ -3924,12 +4021,17 @@ ${esc_new}
 *gosub_scene combat_ai ai_trace {(esw_p & "name")} "shield: rolled ${esw_roll} against ${esw_chance}% (${esw_why}) → ${esw_to}"
 *return
 
-*comment An ally's attack at enemy esr_slot (3.9a 5): its Shield already up, or raised now when the roll (esr_total) would hit its AC (esr_ac) by less than 5 and it has a
-*comment use and its reaction. Sets combat_enemy_shield_fired; the caller adds the +5. The ally's attack is inside its own replay lock, so this needs none.
-*label enemy_shield_react
-*params esr_slot esr_total esr_ac
+*comment An attack between an ally and an enemy, either way round (3.9a 5; allies' Shields 2026-12-29): the defender's Shield already up, or raised now when the roll (esr_total) would hit its AC
+*comment (esr_ac) by less than 5 and it has a use and its reaction. esr_kind and esr_slot are the defender, esr_by_slot the attacker on the other side. Sets combat_enemy_shield_fired; the caller
+*comment adds the +5. The attack is inside its own replay lock, so this needs none.
+*label npc_shield_react
+*params esr_kind esr_slot esr_total esr_ac esr_by_slot
 *set combat_enemy_shield_fired false
 *temp esc_p (("combat_enemy" & esr_slot) & "_")
+*temp esr_by "ally"
+*if (esr_kind = "ally")
+  *set esc_p (("combat_ally" & esr_slot) & "_")
+  *set esr_by "enemy"
 *if ({(esc_p & "shield_on")})
   *set combat_enemy_shield_fired true
   *return
@@ -3940,16 +4042,18 @@ ${esc_new}
 *gosub esc_find_place
 *if (esc_place = 0)
   *return
-*gosub_scene combat_dice combat_can_react "enemy" esr_slot
+*gosub_scene combat_dice combat_can_react esr_kind esr_slot
 *if (not(combat_can_react_ok))
   *return
-*gosub enemy_shield_weigh esr_slot
+*gosub npc_shield_weigh esr_kind esr_slot esr_by esr_by_slot
 *if (not(combat_enemy_shield_worth))
   *return
 *set {(esc_p & ("cast_uses_" & esc_place))} ({(esc_p & ("cast_uses_" & esc_place))} - 1)
 *set {(esc_p & "oa_used")} true
 *set {(esc_p & "shield_on")} true
 *set combat_enemy_shield_fired true
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "magic_barrier", 250);
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "shield", temps.esc_p, temps.esc_p, {delay:250});
 *return
 
 *comment The first place holding spell esc_want ("shield" here, set by the caller) with a use left (shares the caller's temps).
@@ -3961,22 +4065,40 @@ ${esc_new}
   *goto esc_find_place
 *return
 
-*comment ENEMY BLADE WARD (3.9a 4d, 2026-11-19): at the start of its turn an enemy Engaged with the player and below half its HP, holding Blade Ward with a use left,
-*comment wards itself (attack rolls against it lose 1d4 until its next turn, dice_engine), which takes its action (combat_enemy_heal_took_action). Kept per page.
+*comment BLADE WARD, ENEMY OR ALLY (3.9a 4d, 2026-11-19; allies 2026-12-29): at the start of its turn a fighter with a foe beside it and below half its HP, holding Blade Ward with a use left,
+*comment wards itself (attack rolls against it lose 1d4 until its next turn, dice_engine and combat_dice.txt), which takes its action. Kept per page. An enemy counts the player as the foe beside it;
+*comment an ally, any living enemy on its tile. Sets combat_npc_warded.
 *label enemy_try_blade_ward
-*params etbw_slot
-*set combat_enemy_heal_took_action false
+*params etbw_e
+*gosub npc_try_blade_ward "enemy" etbw_e
+*set combat_enemy_heal_took_action combat_npc_warded
+*return
+
+*label npc_try_blade_ward
+*params etbw_kind etbw_slot
+*set combat_npc_warded false
 *temp etbw_p (("combat_enemy" & etbw_slot) & "_")
+*temp etbw_beside (combat_enemy_range <= 0)
+*temp etbw_hp combat_enemy_hp
+*temp etbw_it "it"
+*temp etbw_its "its"
+*if (etbw_kind = "ally")
+  *set etbw_p (("combat_ally" & etbw_slot) & "_")
+  *set etbw_hp {(etbw_p & "hp")}
+  *set etbw_it "them"
+  *set etbw_its "their"
+  *gosub_scene combat_ai ai_own_side_at {(etbw_p & "position")}
+  *set etbw_beside combat_ai_own_side_here
 *if ({(etbw_p & "bw_page")} = page_id)
   *temp etbw_old {(etbw_p & "bw_banner")}
   *if (not(etbw_old = ""))
     ${etbw_old}
     *line_break
-    *set combat_enemy_heal_took_action true
+    *set combat_npc_warded true
   *return
 *set {(etbw_p & "bw_page")} page_id
 *set {(etbw_p & "bw_banner")} ""
-*if ((combat_enemy_range > 0) or ((combat_enemy_hp * 2) >= {(etbw_p & "max_hp")}))
+*if ((not(etbw_beside)) or ((etbw_hp * 2) >= {(etbw_p & "max_hp")}))
   *return
 *temp etbw_place 0
 *temp etbw_k 1
@@ -3990,6 +4112,7 @@ ${esc_new}
   *return
 *set {(etbw_p & ("cast_uses_" & etbw_place))} ({(etbw_p & ("cast_uses_" & etbw_place))} - 1)
 *set {(etbw_p & "blade_ward")} true
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "blade_ward", temps.etbw_p, temps.etbw_p);
 *temp etbw_name {(etbw_p & "name")}
 *set combat_caster_epithet {(etbw_p & "epithet")}
 *temp etbw_v 1
@@ -3997,11 +4120,11 @@ ${esc_new}
 *temp etbw_line "$!{combat_caster_epithet} traces a quick sign across their own chest, and a faint shimmer settles over them like a second skin."
 *if (etbw_v = 2)
   *set etbw_line "$!{combat_caster_epithet} snaps a warding word, and the air around them hardens into a faint, glassy haze."
-*set {(etbw_p & "bw_banner")} "${etbw_line}[n/][b][🗡️ ${etbw_name}: Blade Ward — attacks against it lose 1d4 until its turn][/b]"
+*set {(etbw_p & "bw_banner")} "${etbw_line}[n/][b][🗡️ ${etbw_name}: Blade Ward — attacks against ${etbw_it} lose 1d4 until ${etbw_its} turn][/b]"
 *temp etbw_new {(etbw_p & "bw_banner")}
 ${etbw_new}
 *line_break
-*set combat_enemy_heal_took_action true
+*set combat_npc_warded true
 *return
 
 *label resolve_npc_cast_bane
@@ -4059,6 +4182,65 @@ ${combat_save_banner_7}
 *set combat_save_quiet false
 *if (rnb_any)
   *gosub_scene combat_dice concentration_begin rnb_caster "bane"
+  *gosub_scene combat_dice concentration_pending_add combat_conc_ended_banner
+*return
+
+*comment AN ALLY'S BANE (2026-12-29): resolve_npc_cast_bane's twin. The foe it chose first, then other living foes in the spell's reach by slot, up to the spell's targets, each a Charisma save
+*comment against its cast_dc; a failure is Baned for 10 rounds, and the ally concentrates on it. A foe already Baned is passed over.
+*label resolve_ally_cast_bane
+*params rab_caster rab_place rab_first
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.npcSpell(stats, temps.rab_caster, "bane");
+*gosub spend_npc_spell_use rab_caster rab_place
+*set combat_caster_name {(rab_caster & "name")}
+*set combat_caster_epithet {(rab_caster & "epithet")}
+*gosub spell_facts_load "bane"
+*temp rab_max spell_fact_targets
+*gosub_scene combat_movement combat_reach_tier spell_fact_reach
+*temp rab_tier combat_reach_tier_result
+*temp rab_dc {(rab_caster & "cast_dc")}
+*if (rab_dc <= 0)
+  *set rab_dc 10
+*gosub_scene combat_prose flavor_ally_bane
+
+${fsh}
+*line_break
+*temp rab_any false
+*temp rab_n 0
+*temp rab_e rab_first
+*temp rab_next 1
+*set combat_save_quiet true
+*label resolve_ally_cast_bane_loop
+*if ((rab_n < rab_max) and (rab_e <= combat_enemy_slot_cap))
+  *temp rab_ep (("combat_enemy" & rab_e) & "_")
+  *temp rab_d ({(rab_ep & "position")} - {(rab_caster & "position")})
+  *if (rab_d < 0)
+    *set rab_d (0 - rab_d)
+  *temp rab_be {(rab_ep & "bane_expires_round")}
+  *if ((({(rab_ep & "hp")} > 0) and (rab_d <= rab_tier)) and (not((rab_be > 0) and (rab_be >= combat_round))))
+    *set rab_n + 1
+    *set {("combat_save_locked_" & rab_e)} false
+    *gosub_scene combat_dice resolve_save rab_ep "charisma" "Charisma" rab_dc rab_e
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "bane", temps.rab_caster, temps.rab_ep, {hit:stats.check_success, save:true});
+    *temp rab_banner {("combat_save_banner_" & rab_e)}
+    ${rab_banner}
+    *line_break
+    *if (check_success)
+      *set {(rab_ep & "bane_expires_round")} (combat_round + 9)
+      *if (rab_e = combat_active_target)
+        *set combat_enemy_bane_expires_round (combat_round + 9)
+      *set rab_any true
+      *temp rab_name {(rab_ep & "name")}
+      [b][🔻 ${rab_name} is Baned][/b]
+      *line_break
+  *set rab_e rab_next
+  *set rab_next + 1
+  *if (rab_e = rab_first)
+    *set rab_e rab_next
+    *set rab_next + 1
+  *goto resolve_ally_cast_bane_loop
+*set combat_save_quiet false
+*if (rab_any)
+  *gosub_scene combat_dice concentration_begin rab_caster "bane"
   *gosub_scene combat_dice concentration_pending_add combat_conc_ended_banner
 *return
 

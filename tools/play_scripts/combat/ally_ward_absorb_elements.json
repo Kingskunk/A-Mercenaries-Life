@@ -1,0 +1,66 @@
+{
+  "_why": "ALLY ABSORB ELEMENTS: Burning Hands at a guard who has it does half, once.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "warlock",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "guard",
+    "combat_enemy_range": 3,
+    "combat_ally1_start_band": 0,
+    "combat_ally1_hp_override": 40,
+    "combat_enemy_cast_spell_1_override": "burning_hands",
+    "combat_enemy_cast_uses_1_override": 9,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_ally_cast_spell_1_override": "absorb_elements",
+    "combat_ally_cast_uses_1_override": 1,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_spell_2_override": "",
+    "combat_ally_cast_uses_2_override": 0,
+    "combat_ally_cast_chance_2_override": 0,
+    "combat_ally_cast_spell_3_override": "",
+    "combat_ally_cast_uses_3_override": 0,
+    "combat_ally_cast_chance_3_override": 0
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_hp",
+    "combat_ally1_position",
+    "combat_ally1_cast_uses_1",
+    "combat_enemy1_hp",
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "text": [
+      "12 -> 6 | 🌀 Absorb Elements: Resisted"
+    ],
+    "vars": {
+      "combat_ally1_cast_uses_1": 0,
+      "combat_ally1_hp": 22
+    }
+  }
+}

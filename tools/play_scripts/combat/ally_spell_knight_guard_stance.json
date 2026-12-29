@@ -1,0 +1,51 @@
+{
+  "_why": "ALLY SPELL KNIGHT told to guard: like any guard it stays at the player's side and leaves far foes alone, cantrip or not.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "zombie",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "spell_knight",
+    "combat_enemy_range": 3,
+    "combat_ally1_start_band": 0,
+    "ally_stance_memory": "{\"Spell Knight\":\"guard\"}"
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_hp",
+    "combat_ally1_position",
+    "combat_ally1_cast_uses_1",
+    "combat_enemy1_hp",
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "text": [
+      "Spell Knight Stands Guard"
+    ],
+    "vars": {
+      "combat_ally1_position": 3,
+      "combat_enemy1_hp": 60
+    }
+  }
+}

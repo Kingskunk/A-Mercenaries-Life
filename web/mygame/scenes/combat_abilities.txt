@@ -497,6 +497,10 @@
 *comment unless the catalog says otherwise. A fight's overrides come after, so ability_3_override (or "none") replaces or clears it, and slots 1 and 2 stay free for the fight.
 *label ability_type_default
 *params atd_id
+*comment An ally taking this type (combat_types.txt apply_ally_type) gets it through ally_load_abilities, which checks that an ally can use it.
+*if (combat_apply_side = "ally")
+  *set combat_ally_type_ability_3 atd_id
+  *return
 *temp atd_p (("combat_enemy" & combat_apply_slot) & "_")
 *gosub ability_facts_load atd_id
 *set {(atd_p & "ability_3")} atd_id
@@ -506,6 +510,10 @@
 *comment A type's second ability (enemy_catalog.json second_ability, 2026-12-15), in slot 2: the draugr holds Grave Frost here and Undead Fortitude in slot 3.
 *label ability_type_second
 *params ats_id
+*comment An ally taking this type (combat_types.txt apply_ally_type) gets it through ally_load_abilities, which checks that an ally can use it.
+*if (combat_apply_side = "ally")
+  *set combat_ally_type_ability_2 ats_id
+  *return
 *temp ats_p (("combat_enemy" & combat_apply_slot) & "_")
 *gosub ability_facts_load ats_id
 *set {(ats_p & "ability_2")} ats_id
@@ -515,6 +523,10 @@
 *comment A type's third ability (enemy_catalog.json third_ability, 2026-12-16), in slot 1: e.g. the Young Mimic's Grappler trait alongside Pseudopod (slot 3) and Acid Bite (slot 2).
 *label ability_type_third
 *params att_id
+*comment An ally taking this type (combat_types.txt apply_ally_type) gets it through ally_load_abilities, which checks that an ally can use it.
+*if (combat_apply_side = "ally")
+  *set combat_ally_type_ability_1 att_id
+  *return
 *temp att_p (("combat_enemy" & combat_apply_slot) & "_")
 *gosub ability_facts_load att_id
 *set {(att_p & "ability_1")} att_id
@@ -637,6 +649,18 @@
   *if (ala_type = "slinger")
     *set {(ala_p & "ability_3")} "blinding_stone"
   *set {(ala_p & "ability_uses_3")} (0 - 1)
+*comment A catalog type's own abilities (2026-12-29), in the places the enemy holds them.
+*set ala_k 1
+*label ala_type_abilities
+*if (ala_k <= 3)
+  *temp ala_own {("combat_ally_type_ability_" & ala_k)}
+  *if (not(ala_own = ""))
+    *gosub ability_facts_load ala_own
+    *set {(ala_p & ("ability_" & ala_k))} ala_own
+    *set {(ala_p & ("ability_uses_" & ala_k))} ability_fact_uses
+    *set {("combat_ally_type_ability_" & ala_k)} ""
+  *set ala_k + 1
+  *goto ala_type_abilities
 *gosub ability_apply_overrides ala_p
 *set ala_k 1
 *label ala_validate

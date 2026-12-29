@@ -108,7 +108,11 @@ types.forEach(function (t) {
   if (t.spells !== undefined) {
     if (!Array.isArray(t.spells) || t.spells.length > 3) bad(t, "spells must be a list of up to 3");
     else t.spells.forEach(function (sp) {
-      if (!(SPELL_BOOK.learnable || {})[sp.id]) bad(t, "spell '" + sp.id + "' is not a leveled spell in tools/spell_book.json");
+      // Booming Blade is the one cantrip a cast place takes in the catalog: a swing of the type's own melee weapon, at will with uses 99 (combat_ai.txt npc_booming_pick).
+      if (sp.id === "booming_blade") {
+        if (a.weapon_type !== "melee") bad(t, "booming_blade needs a melee weapon");
+        if (t.profile === "spellsword") bad(t, "a spellsword already chooses Booming Blade for itself");
+      } else if (!(SPELL_BOOK.learnable || {})[sp.id]) bad(t, "spell '" + sp.id + "' is not a leveled spell in tools/spell_book.json");
       if (!isInt(sp.uses) || sp.uses < 1) bad(t, "spell '" + sp.id + "' needs uses (1 or more)");
       if (!isInt(sp.chance) || sp.chance < 1 || sp.chance > 100) bad(t, "spell '" + sp.id + "' needs a chance from 1 to 100");
     });
@@ -129,14 +133,24 @@ if (problems.length) { console.error("gen_enemies: tools/enemy_catalog.json has 
 function q(s) { return JSON.stringify(String(s)); }
 function set(field, value) { return "*set {(apt_p & " + q(field) + ")} " + value; }
 
+// Lines for an enemy's slot alone: fields no ally has.
+function enemyOnly(L, lines) {
+  L.push("*if (not(combat_apply_side = \"ally\"))");
+  lines.forEach(function (l) { L.push("  " + l); });
+}
 function genTypeLabel(t) {
   var L = [];
   L.push("*label apply_type_" + t.id);
   (t.notes || []).forEach(function (n) { L.push("*comment " + n); });
   L.push("*comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.");
+  L.push("*comment apt_n is always the numbered slot. For an ally taking this type (apply_ally_type) both are that ally's slot.");
   L.push("*temp apt_p \"combat_enemy_\"");
+  L.push("*temp apt_n ((\"combat_enemy\" & combat_apply_slot) & \"_\")");
   L.push("*if (combat_apply_slot > 1)");
-  L.push("  *set apt_p ((\"combat_enemy\" & combat_apply_slot) & \"_\")");
+  L.push("  *set apt_p apt_n");
+  L.push("*if (combat_apply_side = \"ally\")");
+  L.push("  *set apt_n ((\"combat_ally\" & combat_apply_ally_slot) & \"_\")");
+  L.push("  *set apt_p apt_n");
   L.push(set("name", q(t.name)));
   L.push(set("hp", t.hp));
   L.push(set("max_hp", t.hp));
@@ -155,8 +169,9 @@ function genTypeLabel(t) {
   // Proficiency before the derived bonuses (apply_derived_combat_bonuses adds it to the attack roll). Slot 1's is also written to its numbered
   // combat_enemy1_ slot, where Intimidate reads it, like resolve.
   L.push(set("prof", t.proficiency));
-  L.push("*set {((\"combat_enemy\" & combat_apply_slot) & \"_prof\")} " + t.proficiency);
-  L.push("*set {((\"combat_enemy\" & combat_apply_slot) & \"_resolve\")} " + t.resolve);
+  L.push("*set {(apt_n & \"prof\")} " + t.proficiency);
+  // Resolve and the stunning blow have no ally counterpart, so an ally leaves them out (enemyOnly).
+  enemyOnly(L, ["*set {((\"combat_enemy\" & combat_apply_slot) & \"_resolve\")} " + t.resolve]);
   ABILITIES.forEach(function (k) {
     L.push("*gosub apply_ability_score_range apt_p " + q(k) + " " + t.abilities[k][0] + " " + t.abilities[k][1]);
   });
@@ -170,19 +185,19 @@ function genTypeLabel(t) {
     L.push(set("sidearm_dmg_dice_sides", s.dice));
     L.push(set("sidearm_dmg_bonus", s.dmg_bonus === "weapon" ? "{(apt_p & \"dmg_bonus\")}" : s.dmg_bonus));
     L.push(set("sidearm_dmg_type", q(s.dmg_type)));
-    if (s.dmg_dice !== undefined) L.push(set("sidearm_dmg_dice", s.dmg_dice));
+    if (s.dmg_dice !== undefined) enemyOnly(L, [set("sidearm_dmg_dice", s.dmg_dice)]);
     if (s.save_stat !== undefined) {
       // Save DC derivation: when save_dc names an ability ("intelligence"), derive 8 + proficiency + mod(max_score).
       var saveDc = typeof s.save_dc === "string"
         ? 8 + t.proficiency + Math.floor((t.abilities[s.save_dc][1] - 10) / 2)
         : s.save_dc;
-      L.push(set("sidearm_save_stat", q(s.save_stat)));
-      L.push(set("sidearm_save_dc", saveDc));
-      if (s.save_half !== undefined) L.push(set("sidearm_save_half", s.save_half));
+      var saveLines = [set("sidearm_save_stat", q(s.save_stat)), set("sidearm_save_dc", saveDc)];
+      if (s.save_half !== undefined) saveLines.push(set("sidearm_save_half", s.save_half));
+      enemyOnly(L, saveLines);
     }
   }
   // Spells live on the numbered slot, slot 1 included, as the fight's own overrides write them. Set only into an empty place, so a replay of the opening page never hands a use back.
-  function slotField(k) { return "{((\"combat_enemy\" & combat_apply_slot) & " + q("_" + k) + ")}"; }
+  function slotField(k) { return "{(apt_n & " + q(k) + ")}"; }
   if (t.cantrip) L.push("*set " + slotField("cantrip") + " " + q(t.cantrip));
   (t.spells || []).forEach(function (sp, i) {
     var n = i + 1;
@@ -196,9 +211,7 @@ function genTypeLabel(t) {
   if (t.resist) L.push(set("resist_types", q(t.resist)));
   if (t.immune_prone) L.push(set("immune_prone", "true"));
   if (t.stun) {
-    L.push(set("inflicts_stun", "true"));
-    L.push(set("stun_name", q(t.stun.name)));
-    L.push(set("stun_icon", q(t.stun.icon)));
+    enemyOnly(L, [set("inflicts_stun", "true"), set("stun_name", q(t.stun.name)), set("stun_icon", q(t.stun.icon))]);
   }
   L.push("*return");
   return L;
@@ -230,6 +243,29 @@ function genCreatureMap() {
   return L;
 }
 
+// ---------------------------------------------------------------- the ally side (2026-12-29)
+// Every catalog type can be an ally with nothing more to write. The hand-written ally types keep their ids: whatever apply_ally_type names outside a generated block is one, read here
+// from the scene, so an ally type written later takes over from the catalog's by itself.
+function outsideBlocks(src) { return src.replace(/^[ \t]*\*comment GEN:BEGIN [\s\S]*?^[ \t]*\*comment GEN:END .*$/gm, ""); }
+var handWritten = [];
+(outsideBlocks(typesSource).match(/\*if \(combat_apply_ally_type = "[a-z0-9_]+"\)\r?\n\s+\*gosub apply_allytype_[a-z0-9_]+/g) || []).forEach(function (m) {
+  handWritten.push({ id: m.match(/"([a-z0-9_]+)"/)[1], label: m.match(/apply_allytype_[a-z0-9_]+/)[0] });
+});
+if (!handWritten.length) { console.error("gen_enemies: no hand-written ally types found in combat_types.txt apply_ally_type"); process.exit(1); }
+var isHandWritten = {};
+handWritten.forEach(function (h) { isHandWritten[h.id] = 1; });
+var allyTypes = types.filter(function (t) { return !isHandWritten[t.id]; });
+function genAllyDispatch() {
+  var L = [];
+  allyTypes.forEach(function (t) { L.push("*if (combat_apply_ally_type = " + q(t.id) + ")", "  *gosub apply_type_" + t.id); });
+  return L;
+}
+function genAllyMap(param, variable, field) {
+  var L = [];
+  allyTypes.forEach(function (t) { L.push("*if (" + param + " = " + q(t.id) + ")", "  *set " + variable + " " + q(t[field])); });
+  return L;
+}
+
 // ---------------------------------------------------------------- marker block replacement (see gen_gear.js)
 var text = typesSource;
 function markerIndex(rows, kind, name) {
@@ -257,6 +293,10 @@ setRegion("enemy_morale_map", genMap("aem_type", "aem_morale", "morale", "normal
 setRegion("enemy_creature_type_map", genCreatureMap());
 setRegion("enemy_type_dispatch", genDispatch());
 setRegion("enemy_type_labels", genTypeLabels());
+setRegion("ally_type_dispatch", genAllyDispatch());
+setRegion("ally_profile_map", genAllyMap("aab_type", "aab_profile", "profile"));
+setRegion("ally_creature_type_map", genAllyMap("combat_apply_ally_type", "aat_ctype", "creature_type"));
+setRegion("ally_morale_map", genAllyMap("combat_apply_ally_type", "aat_morale", "morale"));
 
 // ---------------------------------------------------------------- web/mygame/enemy-catalog.generated.js
 function buildCatalogJs() {
@@ -294,13 +334,36 @@ function buildCatalogJs() {
     var map = SPELL_BOOK[sec] || {};
     Object.keys(map).sort().forEach(function (id) {
       var sp = map[id];
-      if (sp && sp.combat && sp.combat.npc_lines) {
-        spells.push({ id: id, name: sp.name, level: sp.combat.slot_level, resolution: sp.combat.resolution });
+      if (sp && sp.combat && (sp.combat.npc_lines || sp.combat.npc_use)) {
+        // use: "" a spell it casts at someone; "ward" one it holds for itself; "strike" its own weapon's swing (combat.npc_use).
+        spells.push({ id: id, name: sp.name, level: sp.combat.slot_level, resolution: sp.combat.resolution, use: sp.combat.npc_use || "" });
       }
     });
   });
   spells.sort(function (a, b) { return a.level - b.level || a.name.localeCompare(b.name); });
-  var payload = { enemies: enemies, abilities: abilities, spells: spells };
+  // Who can fight on the player's side: the hand-written ally types, their numbers read from their own labels, and every catalog type that has none.
+  // abilities are the ones an ally can use: extra attacks, riders and special moves, never a grapple (combat_abilities.txt ally_load_abilities).
+  function allyCan(id) {
+    var a = ABILITY_BOOK[id];
+    return a.kind === "extra_attack" || a.kind === "on_hit_rider" || (a.kind === "attack_variant" && a.condition_name !== "Grappled");
+  }
+  var allies = handWritten.map(function (h) {
+    var body = typesSource.slice(typesSource.indexOf("*label " + h.label + "\n"));
+    body = body.slice(0, body.indexOf("\n*return"));
+    function field(k) {
+      var m = body.match(new RegExp("\\*set \\{\\([a-z]+_p & \"" + k + "\"\\)\\} \"?([^\"\\n]*)\"?"));
+      return m ? m[1] : "";
+    }
+    return { id: h.id, name: field("name"), hp: Number(field("hp")) || 0, ac: Number(field("ac")) || 0, weapon_type: field("weapon_type") || "melee", dmg_dice: Number(field("dmg_dice_sides")) || 0, dmg_type: field("dmg_type"), profile: "", abilities: [], own: true };
+  }).concat(allyTypes.map(function (t) {
+    return {
+      id: t.id, name: t.name, hp: t.hp, ac: t.ac, weapon_type: t.attack.weapon_type, dmg_dice: t.attack.dice, dmg_type: t.attack.dmg_type, profile: t.profile,
+      abilities: [t.default_ability, t.second_ability, t.third_ability].filter(function (id) { return id && allyCan(id); }), own: false
+    };
+  }));
+  allies.forEach(function (a) { if (!a.name || !a.hp || !a.ac) throw new Error("gen_enemies: could not read the ally type '" + a.id + "' from combat_types.txt"); });
+  var allyAbilities = Object.keys(abilities).filter(allyCan);
+  var payload = { enemies: enemies, allies: allies, abilities: abilities, ally_abilities: allyAbilities, spells: spells };
   return (
     "/* AUTO-GENERATED by tools/gen_enemies.js from tools/enemy_catalog.json and tools/ability_book.json. Do not edit by hand. */\n" +
     "(function (root) {\n" +

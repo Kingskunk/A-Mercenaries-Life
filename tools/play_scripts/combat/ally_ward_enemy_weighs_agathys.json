@@ -1,0 +1,52 @@
+{
+  "_why": "TARGET CHOICE: with a warded guard and a plain one beside it, a swordsman counts the bite against the warded one.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "swordsman",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "guard",
+    "combat_enemy_range": 1,
+    "combat_ally1_start_band": 1,
+    "combat_ally_lib_2": "guard",
+    "combat_ally2_start_band": 1,
+    "combat_ally2_name_override": "Second Guard",
+    "combat_ally_cast_spell_1_override": "armor_of_agathys",
+    "combat_ally_cast_uses_1_override": 1,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_spell_2_override": "",
+    "combat_ally_cast_uses_2_override": 0,
+    "combat_ally_cast_chance_2_override": 0,
+    "combat_ally_cast_spell_3_override": "",
+    "combat_ally_cast_uses_3_override": 0,
+    "combat_ally_cast_chance_3_override": 0
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_hp",
+    "combat_ally2_hp"
+  ],
+  "expect": {
+    "trace": [
+      "Guard 10 (close 20, agathys -10); Second Guard 20 (close 20) → Second Guard"
+    ]
+  }
+}

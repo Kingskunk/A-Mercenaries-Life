@@ -1,0 +1,50 @@
+{
+  "_why": "ALLY SPELL KNIGHT told to hold back: it never closes, and casts at whatever its cantrip can reach.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "zombie",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "spell_knight",
+    "combat_enemy_range": 3,
+    "combat_ally1_start_band": 0,
+    "ally_stance_memory": "{\"Spell Knight\":\"hold\"}"
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_hp",
+    "combat_ally1_position",
+    "combat_ally1_cast_uses_1",
+    "combat_enemy1_hp",
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "trace": [
+      "it does not come closer → hold and cast ray_of_frost"
+    ],
+    "vars": {
+      "combat_ally1_position": 3
+    }
+  }
+}

@@ -1879,7 +1879,7 @@ button#statSidebar .turnRow,
     { id: "judgement", icon: "\uD83E\uDDE0", label: "Own judgement", short: "Judgement", tip: "Picks its own target and stays on any foe that is on it" },
     { id: "focus", icon: "\uD83C\uDFAF", label: "Focus my target", short: "Focus", tip: "Goes for the enemy you have picked, even off a foe that is on it" },
     { id: "guard", icon: "\uD83D\uDEE1\uFE0F", label: "Guard me", short: "Guard", tip: "Stays beside you and fights only foes on you or on it" },
-    { id: "hold", icon: "\u270B", label: "Hold back", short: "Hold", tip: "Keeps out of the melee and covers up; an archer keeps shooting" }
+    { id: "hold", icon: "\u270B", label: "Hold back", short: "Hold", tip: "Keeps out of the melee and covers up; an archer keeps shooting, and a Spell Knight keeps casting" }
   ];
   function allyStanceOf(s, slot) {
     var v = String(s["combat_ally" + slot + "_stance"] || "judgement");
@@ -2748,6 +2748,11 @@ button#statSidebar .turnRow,
     }
     if (Number(s[p + "stunned"]) > 0 || isTruthy(s[p + "stunned"])) add("Stunned", "\u2726", "gold", "Stunned: loses its next turn, no reactions, easy to hit");
     if (isTruthy(s[p + "broken"])) add("Broken", "\u2691", "fear", kind === "enemy" ? "Broken: its nerve is gone; it will run or yield" : "Wavering: covering up instead of fighting until it rallies");
+    // Spells on a fighter, the same for both sides (2026-12-29).
+    if (isTruthy(s[p + "shield_on"])) add("Shield", "\u25c8", "cold", "Shield: +5 AC until its next turn");
+    if (isTruthy(s[p + "blade_ward"])) add("Blade Ward", "\u25c7", "cold", "Blade Ward: -1d4 on attack rolls against it");
+    if (Number(s[p + "agathys"]) > 0 && Number(s[p + "temp_hp"]) > 0) add("Agathys", "\u2744", "cold", "Armor of Agathys: whoever hits it in melee takes " + Number(s[p + "agathys"]) + " cold, while its temporary hit points last");
+    if (Number(s[p + "booming"]) > 0 || isTruthy(s[p + "booming"])) add("Thunder", "\u26a1", "cold", "Booming Blade: 1d8 thunder damage or more if it steps away on its own. Being shoved does not set it off");
     if (kind === "ally" && isTruthy(s[p + "dodging"])) add("Covering up", "\u21af", "good", "Covering up: attacks on it have disadvantage");
     var cc = concentrationOf(s, p);
     if (cc) add("Concentrating", "❂", "gold", "Concentrating on " + cc);

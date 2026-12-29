@@ -1,0 +1,49 @@
+{
+  "_why": "ALLY MAGE ARMOR AND FALSE LIFE: cast before the fight, so the archer opens at AC 15 or better with temporary hit points, and both uses are spent.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "low",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "zombie",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "archer",
+    "combat_enemy_range": 3,
+    "combat_ally_cast_spell_1_override": "mage_armor",
+    "combat_ally_cast_uses_1_override": 1,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_spell_2_override": "false_life",
+    "combat_ally_cast_uses_2_override": 1,
+    "combat_ally_cast_chance_2_override": 100,
+    "combat_ally_cast_spell_3_override": "",
+    "combat_ally_cast_uses_3_override": 0,
+    "combat_ally_cast_chance_3_override": 0
+  },
+  "steps": [],
+  "watch": [
+    "combat_ally1_ac",
+    "combat_ally1_temp_hp",
+    "combat_ally1_dexterity",
+    "combat_ally1_cast_uses_1"
+  ],
+  "expect": {
+    "vars": {
+      "combat_ally1_ac": 15,
+      "combat_ally1_temp_hp": 6,
+      "combat_ally1_cast_uses_1": 0,
+      "combat_ally1_cast_uses_2": 0
+    }
+  }
+}

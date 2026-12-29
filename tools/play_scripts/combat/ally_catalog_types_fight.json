@@ -1,0 +1,69 @@
+{
+  "_why": "ANY ENEMY TYPE AS AN ALLY (2026-12-29): a draugr, a skeleton archer, a knifeman and a leucrotta on the player's side, each with its own numbers, abilities, nerve and defenses, and nothing written for them by hand.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "zombie",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 200,
+    "combat_ally_lib_1": "draugr",
+    "combat_enemy_range": 2,
+    "combat_ally_lib_2": "skeleton_archer",
+    "combat_ally_lib_3": "knifeman",
+    "combat_ally_lib_4": "leucrotta",
+    "combat_ally1_range": 1,
+    "combat_ally2_range": 1,
+    "combat_ally3_range": 1,
+    "combat_ally4_range": 1
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_name",
+    "combat_ally2_name",
+    "combat_ally3_name",
+    "combat_ally4_name",
+    "combat_ally1_ability_1",
+    "combat_ally1_ability_2",
+    "combat_ally1_ability_3",
+    "combat_ally4_ability_1",
+    "combat_ally1_max_hp",
+    "combat_ally2_weapon_type"
+  ],
+  "expect": {
+    "text": [
+      "Grave Frost: +8 cold"
+    ],
+    "vars": {
+      "combat_ally1_max_hp": 40,
+      "combat_ally1_ability_3": "",
+      "combat_ally1_creature_type": "undead",
+      "combat_ally2_weapon_type": "ranged",
+      "combat_ally3_ability_3": "poisoned_blade",
+      "combat_ally4_max_hp": 67,
+      "combat_apply_side": "enemy"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "_why": "BOOMING BLADE from an ally: the thunder can finish an enemy mid-step, and the fight goes on with the others.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "swordsman",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_range": 4,
+    "combat_enemy_hp_override": 3,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_start_band": 0,
+    "combat_lib_2": "zombie",
+    "combat_enemy2_range": 4
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_enemy1_booming": true,
+        "combat_enemy1_booming_src": "combat_ally1_"
+      }
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_hp",
+    "combat_enemy1_booming",
+    "combat_enemy1_booming_src",
+    "combat_enemy2_hp"
+  ],
+  "expect": {
+    "text": [
+      "[💀 Swordsman Defeated]"
+    ],
+    "vars": {
+      "combat_enemy1_hp": 0
+    }
+  }
+}

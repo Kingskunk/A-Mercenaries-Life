@@ -183,10 +183,27 @@
 *comment An enemy's Absorb Elements (3.9a 4c): the first acid, cold, fire, lightning or thunder that reaches it, with a use and its reaction left, is resisted, and so is
 *comment that type until its next turn (combat_enemyN_absorb_type, cleared at its turn start).
 *temp adp_absorbed false
-*if ((adp_slot > 0) and (adp_amount > 0))
+*comment An ally's works the same (2026-12-29). Each ally slot is named outright, as for its temp HP below.
+*temp adp_ae_kind "enemy"
+*temp adp_ae_slot adp_slot
+*if (adp_prefix = "combat_ally1_")
+  *set adp_ae_slot 1
+  *set adp_ae_kind "ally"
+*if (adp_prefix = "combat_ally2_")
+  *set adp_ae_slot 2
+  *set adp_ae_kind "ally"
+*if (adp_prefix = "combat_ally3_")
+  *set adp_ae_slot 3
+  *set adp_ae_kind "ally"
+*if (adp_prefix = "combat_ally4_")
+  *set adp_ae_slot 4
+  *set adp_ae_kind "ally"
+*if ((adp_ae_slot > 0) and (adp_amount > 0))
   *temp adp_elem (((adp_type = "acid") or (adp_type = "cold")) or (((adp_type = "fire") or (adp_type = "lightning")) or (adp_type = "thunder")))
   *if (adp_elem)
-    *temp adp_ep (("combat_enemy" & adp_slot) & "_")
+    *temp adp_ep (("combat_enemy" & adp_ae_slot) & "_")
+    *if (adp_ae_kind = "ally")
+      *set adp_ep (("combat_ally" & adp_ae_slot) & "_")
     *if ({(adp_ep & "absorb_type")} = adp_type)
       *set adp_resisted true
     *else
@@ -198,7 +215,7 @@
       *elseif (({(adp_ep & "cast_spell_3")} = "absorb_elements") and ({(adp_ep & "cast_uses_3")} > 0))
         *set adp_ae 3
       *if (adp_ae > 0)
-        *gosub combat_can_react "enemy" adp_slot
+        *gosub combat_can_react adp_ae_kind adp_ae_slot
         *if (combat_can_react_ok)
           *set {(adp_ep & ("cast_uses_" & adp_ae))} ({(adp_ep & ("cast_uses_" & adp_ae))} - 1)
           *set {(adp_ep & "oa_used")} true
@@ -921,6 +938,7 @@ ${combat_player_dmg_roll_banner}
   *if ((booming_armed) and (not(weapon_type = "ranged")))
     *set booming_armed false
     *set {(("combat_enemy" & combat_active_target) & "_booming")} true
+    *set {(("combat_enemy" & combat_active_target) & "_booming_src")} ""
     *comment The on-hit rider by character level comes from the spell data (cantrip_scale in tools/spell_book.json, worked out by spell_facts_load): none at levels 1 to 4, then 1d8 thunder from level 5, 2d8 from 11, 3d8 from 17. Rolled inside the hit lock; the thunder goes through the same
     *comment resistance check as any other rider.
     *gosub_scene combat_spells spell_facts_load "booming_blade"
@@ -1470,10 +1488,10 @@ ${combat_player_dmg_roll_banner}
       *set combat_player_no_heal_slot combat_active_target
       *set combat_player_no_heal_round combat_round
       *set combat_cantrip_rider combat_enemy_cast_spell
-    *elseif (combat_enemy_cast_spell = "booming_blade")
-      *comment Booming Blade: the next step the player chooses to take sets it off (combat_spells.txt player_booming_cut).
-      *set combat_player_booming combat_active_target
-      *set combat_cantrip_rider combat_enemy_cast_spell
+  *comment Booming Blade, whoever swings it (2026-12-29): the next step the player chooses to take sets it off (combat_spells.txt player_booming_cut).
+  *if ((combat_enemy_hit_success) and (combat_enemy_cast_spell = "booming_blade"))
+    *set combat_player_booming combat_active_target
+    *set combat_cantrip_rider combat_enemy_cast_spell
   *comment A leveled save spell's rider on a failed save (3.6 step 5), from the spell id: Thunderwave throws the player one step back from the caster (forced
   *comment movement, so no opportunity attack; only the caster's distance changes, as the player's Thunderwave moves only the foe it pushes, and every
   *comment player is Large or smaller); Arms of Hadar spends the player's reaction until the round turns over, as Shocking Grasp does.
@@ -1754,8 +1772,7 @@ ${combat_player_dmg_roll_banner}
 *comment whichever side it ends up hitting, so a Vicious Mockery'd or Baned enemy rolls the same way here as it
 *comment would against the player (a real gap in the first draft of this label, caught by the designer asking
 *comment "if I Mockery an enemy and it gets intercepted, does disadvantage still apply?" -- it didn't, until this
-*comment fix). Still deliberately plain otherwise: no Shield/Agathys/conditions/stun -- none of that exists for an
-*comment ally target, so there's nothing to extend yet.
+*comment fix). An ally's own Shield, Blade Ward, Absorb Elements and Armor of Agathys count here as an enemy's do (2026-12-29).
 *comment Inputs: reao_a_slot (1-4, which combat_allyN_* is being attacked)
 *comment Outputs: combat_enemy_atk_on_ally_hit, combat_enemy_dmg_on_ally_dealt; combat_allyN_hp is reduced directly
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1785,10 +1802,14 @@ ${combat_player_dmg_roll_banner}
     *set reao_save_failed check_success
     *set combat_enemy_atk_on_ally_hit combat_enemy_hit_success
   *elseif (combat_enemy_atk_auto)
-    *comment Magic Missile (3.6 step 5): every dart strikes, as at the player; an ally has no Shield to raise.
+    *comment Magic Missile (3.6 step 5): every dart strikes, as at the player and at an enemy with a Shield.
     *set combat_enemy_atk_on_ally_hit true
     *set {(reao_atk_bannername)} "[b][✨ ${combat_enemy_name}'s Magic Missile — every dart strikes][/b]"
   *else
+    *comment SHOCKING GRASP (RAW): advantage against an ally in full metal armor, as against anyone in it.
+    *temp reao_def_metal ((combat_enemy_cast_spell = "shocking_grasp") and ({(reao_ap & "metal_armor")}))
+    *if (reao_def_metal)
+      *set combat_enemy_advantage true
     *if (combat_reckless_active)
       *set combat_enemy_advantage true
     *comment A stunned ally is easy to hit (2026-11-03, RAW), the same as a stunned player.
@@ -1908,7 +1929,9 @@ ${combat_player_dmg_roll_banner}
       *rand reao_roll_2 1 20
       *if (reao_roll_2 > reao_roll)
         *set reao_roll reao_roll_2
-      *if (reao_def_blinded)
+      *if (reao_def_metal)
+        *set reao_adv_label " (Advantage: Metal Armor)"
+      *elseif (reao_def_blinded)
         *set reao_adv_label " (Advantage — Blinded)"
       *elseif (reao_def_paralyzed)
         *set reao_adv_label " (Advantage — Paralyzed)"
@@ -1972,6 +1995,18 @@ ${combat_player_dmg_roll_banner}
       *rand reao_bane_die 1 4
       *set reao_total - reao_bane_die
       *set reao_bane_str " -${reao_bane_die} (Bane)"
+    *comment The ally's Blade Ward (a fresh 1d4 off) and Shield (+5 AC, raised now if the roll would hit by less than 5), as an enemy's count against an ally's attack (2026-12-29).
+    *if ({(reao_ap & "blade_ward")})
+      *temp reao_bw 0
+      *rand reao_bw 1 4
+      *set reao_total - reao_bw
+      *set reao_bane_str "${reao_bane_str} -${reao_bw} (Blade Ward)"
+    *temp reao_shield 0
+    *if (not(reao_roll = 20))
+      *gosub_scene combat_spells npc_shield_react "ally" reao_a_slot reao_total reao_target_ac combat_active_target
+      *if (combat_enemy_shield_fired)
+        *set reao_shield 5
+        *set reao_target_ac + 5
     *comment A natural 20 always hits, and is a critical hit. A natural 1 always misses.
     *set combat_enemy_atk_on_ally_hit (((reao_total >= reao_target_ac) or (reao_roll = 20)) and (not(reao_roll = 1)))
     *comment COMBAT INSPIRATION, DEFENSE (the College of Valor bard, level 3, PHB'24; 2026-11-22): an ally holding the player's Bardic Inspiration die, hit by this
@@ -1999,7 +2034,7 @@ ${combat_player_dmg_roll_banner}
     *elseif (reao_roll = 1)
       *set reao_verdict "MISS (Natural 1)"
     *temp reao_ac_str ""
-    *if (((combat_cover_ranged_defense_bonus > 0) or (reao_dazed_dex > 0)) or (reao_insp_ac > 0))
+    *if (((combat_cover_ranged_defense_bonus > 0) or (reao_dazed_dex > 0)) or ((reao_insp_ac > 0) or (reao_shield > 0)))
       *set reao_ac_str " (${reao_base_target_ac}"
       *if (combat_cover_ranged_defense_bonus > 0)
         *set reao_ac_str "${reao_ac_str} +2 Cover"
@@ -2007,6 +2042,8 @@ ${combat_player_dmg_roll_banner}
         *set reao_ac_str "${reao_ac_str} -${reao_dazed_dex} Dazed"
       *if (reao_insp_ac > 0)
         *set reao_ac_str "${reao_ac_str} +${reao_insp_ac} Inspiration"
+      *if (reao_shield > 0)
+        *set reao_ac_str "${reao_ac_str} +5 🛡️ Shield"
       *set reao_ac_str "${reao_ac_str})"
     *set {(reao_atk_bannername)} "[b][🎲 ${combat_enemy_name} Attack Roll: ${reao_roll} ${reao_bonus_str}${combat_high_ground_attack_label}${reao_adv_label}${reao_bane_str} = ${reao_total} vs AC ${reao_target_ac}${reao_ac_str} — ${reao_verdict}][/b]"
   *set {(reao_bannername)} ""
@@ -2020,6 +2057,10 @@ ${combat_player_dmg_roll_banner}
     *set combat_enemy_dmg_dice_sides reao_sides_was
     *temp reao_dmg_pre combat_enemy_dmg_dealt
     *temp reao_dmg_total combat_enemy_dmg_dealt
+    *comment THE ALLY'S ARMOR OF AGATHYS (2026-12-29): a melee hit, a weapon's or a touch spell's, while its temp HP lasts (read before the blow soaks them) brings the cold back on the attacker.
+    *temp reao_agathys 0
+    *if (((not(reao_is_save)) and (not(combat_enemy_weapon_type = "ranged"))) and ({(reao_ap & "temp_hp")} > 0))
+      *set reao_agathys {(reao_ap & "agathys")}
     *comment An ally's own defenses (combat_allyN_resist_types, _vulnerable_types, _immune_types): the blight twig takes double fire; an ally can be resistant or immune to any number of types, through the same core the player and the enemies use.
     *gosub adjust_damage_packet reao_ap reao_dmg_total combat_enemy_dmg_type 0
     *temp reao_tag combat_packet_suffix
@@ -2107,9 +2148,22 @@ ${combat_player_dmg_roll_banner}
           *set {(reao_ap & "oa_used")} true
           *gosub enemy_push_ally reao_a_slot combat_active_target
           *set reao_rider "👂 driven back, reaction spent"
+    *comment The spellsword's cantrips and Booming Blade at an ally (2026-12-29): the same riders the player takes (resolve_enemy_attack).
+    *if ({(reao_ap & "hp")} > 0)
+      *if (combat_enemy_cast_spell = "booming_blade")
+        *set {(reao_ap & "booming")} combat_active_target
+        *set reao_rider "⚡ Booming Blade: sheathed in thunder"
+      *elseif (combat_enemy_cast_spell = "shocking_grasp")
+        *set {(reao_ap & "oa_used")} true
+        *set reao_rider "no reaction until its turn"
+      *elseif (combat_enemy_cast_spell = "ray_of_frost")
+        *gosub condition_apply reao_ap "slowed" 1 0 "ray_of_frost"
+        *set reao_rider "❄️ Slowed"
     *if (not(reao_rider = ""))
       *temp reao_rb {(reao_bannername)}
       *set {(reao_bannername)} (reao_rb & " [b][${reao_rider}][/b]")
+    *if (reao_agathys > 0)
+      *gosub enemy_agathys_from_ally reao_ap reao_agathys reao_bannername
   *set {(reao_lockname)} true
   *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "enemy", stats.combat_active_target, "ally" + temps.reao_a_slot, stats.combat_enemy_atk_on_ally_hit, stats.combat_enemy_cast_spell, stats.combat_enemy_crit, {total:temps.reao_total, dc:temps.reao_target_ac, nat1:temps.reao_roll === 1, save:temps.reao_is_save, inspiration:temps.reao_insp_ac});
 *temp reao_atk_banner_text {(reao_atk_bannername)}
@@ -2512,6 +2566,9 @@ ${combat_player_dmg_roll_banner}
         *if (not(ability_fact_full_atk))
           *set raa_atk_bonus (raa_atk_bonus - {(raa_ap & "dmg_bonus")})
         *gosub_scene combat_abilities ally_spend_ability raa_ap ally_ability_place
+  *comment Booming Blade (2026-12-29): one swing of its own weapon, the other hand shaping the spell, so a two-handed die loses a size, as an enemy's does (combat.txt fight_enemy_booming_blade).
+  *if (raa_mode = "booming")
+    *set raa_move "Booming Blade"
   *if (not(raa_move = ""))
     *set raa_name "${raa_name} (${raa_move})"
   *temp raa_roll 0
@@ -2604,7 +2661,7 @@ ${combat_player_dmg_roll_banner}
     *set raa_total - raa_bw
     *set raa_ins_str "${raa_ins_str} -${raa_bw} (Blade Ward)"
   *if (not(raa_roll = 20))
-    *gosub_scene combat_spells enemy_shield_react raa_e_slot raa_total raa_target_ac
+    *gosub_scene combat_spells npc_shield_react "enemy" raa_e_slot raa_total raa_target_ac raa_a_slot
     *if (combat_enemy_shield_fired)
       *set raa_target_ac + 5
       *set raa_ins_str "${raa_ins_str} (🛡️ Shield +5 AC)"
@@ -2639,6 +2696,8 @@ ${combat_player_dmg_roll_banner}
     *if (raa_knifed)
       *set raa_sides {(raa_ap & "sidearm_dmg_dice_sides")}
       *set raa_dmg_bonus {(raa_ap & "sidearm_dmg_bonus")}
+    *if ((raa_mode = "booming") and (raa_sides >= 10))
+      *set raa_sides - 2
     *if (raa_override_sides > 0)
       *set raa_sides raa_override_sides
       *if (not(raa_offhand))
@@ -2754,6 +2813,11 @@ ${combat_player_dmg_roll_banner}
       *gosub ally_kill_tag raa_ep raa_dmg_bannername
     *else
       *temp raa_victim {(raa_ep & "name")}
+      *if (raa_mode = "booming")
+        *set {(raa_ep & "booming")} true
+        *set {(raa_ep & "booming_src")} raa_ap
+        *temp raa_boom_b {raa_dmg_bannername}
+        *set {raa_dmg_bannername} "${raa_boom_b} [b][⚡ Booming Blade: sheathed in thunder][/b]"
       *if (not(raa_condition = ""))
         *gosub move_cond_apply_source raa_ep raa_condition raa_ap
         *temp raa_status {raa_dmg_bannername}
@@ -2820,6 +2884,32 @@ ${combat_player_dmg_roll_banner}
   *gosub concentration_damage_check aab_ap aab_dmg 8
 *temp aab_db {aab_bn}
 *set {aab_bn} "${aab_db}[n/][b][❄️ ${aab_ename}'s Armor of Agathys bites back: ${aab_dmg} cold damage to ${aab_name}${aab_suffix}][/b]"
+*return
+
+*comment AN ALLY'S ARMOR OF AGATHYS BITES AN ENEMY (2026-12-29): the same cold the other way round, on the enemy in combat_active_target whose melee hit landed on the warded ally eafa_ap. Inside the
+*comment hit's own lock; the line joins that hit's damage banner (eafa_bn names it). The attacker's hit points are kept in its slot and in the live copy its turn is using.
+*label enemy_agathys_from_ally
+*params eafa_ap eafa_amt eafa_bn
+*temp eafa_ep (("combat_enemy" & combat_active_target) & "_")
+*gosub adjust_damage_packet eafa_ep eafa_amt "cold" combat_active_target
+*temp eafa_dmg combat_packet_damage
+*temp eafa_suffix combat_packet_suffix
+*temp eafa_ename {(eafa_ep & "name")}
+*temp eafa_name {(eafa_ap & "name")}
+*temp eafa_hp ({(eafa_ep & "hp")} - eafa_dmg)
+*if (eafa_hp < 0)
+  *set eafa_hp 0
+*set {(eafa_ep & "hp")} eafa_hp
+*gosub_scene combat enemy_fortitude_check combat_active_target eafa_dmg "cold" false
+*set combat_enemy_hp {(eafa_ep & "hp")}
+*temp eafa_tail combat_fort_tail
+*if (combat_enemy_hp <= 0)
+  *gosub concentration_end eafa_ep
+  *set eafa_tail "${eafa_tail} [b][@{combat_is_nonlethal 🏳️|💀} ${eafa_ename} @{combat_is_nonlethal Beaten|Defeated}][/b]"
+*else
+  *gosub concentration_damage_check eafa_ep eafa_dmg 8
+*temp eafa_db {eafa_bn}
+*set {eafa_bn} "${eafa_db}[n/][b][❄️ ${eafa_name}'s Armor of Agathys bites back: ${eafa_dmg} cold damage to ${eafa_ename}${eafa_suffix}][/b]${eafa_tail}"
 *return
 
 *label resolve_ally_cast_damage
@@ -3231,8 +3321,28 @@ ${combat_player_dmg_roll_banner}
 *if (racd_i <= racd_n)
   *temp racd_roll 0
   *rand racd_roll 1 20
+  *temp racd_edge ""
+  *comment SHOCKING GRASP (RAW): advantage on a foe in full metal armor (its metal_armor flag), as the player's has.
+  *if ((combat_ally_cast_spell = "shocking_grasp") and ({(racd_ep & "metal_armor")}))
+    *temp racd_roll_2 0
+    *rand racd_roll_2 1 20
+    *if (racd_roll_2 > racd_roll)
+      *set racd_roll racd_roll_2
+    *set racd_edge " (Advantage: Metal Armor)"
   *temp racd_total (racd_roll + racd_atkb)
-  *temp racd_hit (((racd_total >= racd_ac) or (racd_roll = 20)) and (not(racd_roll = 1)))
+  *comment The foe's Blade Ward and Shield count against a spell attack too (2026-12-29), as against a blow (ally_strike).
+  *if ({(racd_ep & "blade_ward")})
+    *temp racd_bw 0
+    *rand racd_bw 1 4
+    *set racd_total - racd_bw
+    *set racd_edge "${racd_edge} -${racd_bw} (Blade Ward)"
+  *temp racd_ac_now racd_ac
+  *if (not(racd_roll = 20))
+    *gosub_scene combat_spells npc_shield_react "enemy" racd_e racd_total racd_ac racd_a
+    *if (combat_enemy_shield_fired)
+      *set racd_ac_now + 5
+      *set racd_edge "${racd_edge} (🛡️ Shield +5 AC)"
+  *temp racd_hit (((racd_total >= racd_ac_now) or (racd_roll = 20)) and (not(racd_roll = 1)))
   *script if (typeof window !== "undefined" && window.CombatVFX && (!temps.racd_hit || temps.racd_roll === 20)) window.CombatVFX.result(stats, "enemy" + temps.racd_e, temps.racd_hit ? "critical" : "miss");
   *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.projectile(stats, "ally" + temps.racd_a, stats.combat_ally_cast_spell, "enemy" + temps.racd_e, temps.racd_hit);
   *temp racd_verdict "MISS"
@@ -3249,7 +3359,7 @@ ${combat_player_dmg_roll_banner}
       *set racd_dice_str spell_roll_dice_str
     *else
       *set racd_dice_str ((racd_dice_str & " + ") & spell_roll_dice_str)
-  *temp racd_line "[b][🎲 ${racd_name} Spell Attack: ${racd_roll} ${racd_bonus_str} = ${racd_total} vs AC ${racd_ac} — ${racd_verdict}][/b]"
+  *temp racd_line "[b][🎲 ${racd_name} Spell Attack: ${racd_roll} ${racd_bonus_str}${racd_edge} = ${racd_total} vs AC ${racd_ac_now} — ${racd_verdict}][/b]"
   *if (racd_lines = "")
     *set racd_lines racd_line
   *else
@@ -4421,7 +4531,8 @@ ${combat_player_dmg_roll_banner}
   *gosub condition_end_by_source "restrained" (ce_prefix & "ensnaring_strike")
   *return
 *if (ce_id = "bane")
-  *if (ce_prefix = "combat_player_")
+  *gosub_scene combat_spells npc_prefix_slot ce_prefix
+  *if (not(combat_pfx_kind = "enemy"))
     *temp ce_bi 1
     *label ce_bane_enemy_loop
     *if (ce_bi <= combat_enemy_slot_cap)
@@ -4857,6 +4968,19 @@ ${combat_conc_pending}
       *set cra_e 1
       *gosub cra_scan
     *if (not(cra_held))
+      *gosub concentration_end cra_p
+  *comment An ally's Bane (2026-12-29) holds while a living foe is still under it.
+  *if (cra_spell = "bane")
+    *temp cra_baned false
+    *temp cra_b 1
+    *label cra_bane_loop
+    *if (cra_b <= combat_enemy_slot_cap)
+      *temp cra_be {(("combat_enemy" & cra_b) & "_bane_expires_round")}
+      *if (({(("combat_enemy" & cra_b) & "_hp")} > 0) and ((cra_be > 0) and (cra_be >= combat_round)))
+        *set cra_baned true
+      *set cra_b + 1
+      *goto cra_bane_loop
+    *if (not(cra_baned))
       *gosub concentration_end cra_p
   *comment An ally's Cloud of Daggers (Phase 2, 2026-12-19) holds while its own blades stand.
   *if (cra_spell = "cloud_of_daggers")

@@ -234,6 +234,24 @@
     *set {(("combat_ally" & fss_i) & "_paralyzed")} 0
     *set {(("combat_ally" & fss_i) & "_paralyzed_dc")} 0
     *set {(("combat_ally" & fss_i) & "_paralyzed_src")} ""
+    *comment Its wards, its cantrip and any thunder on it (2026-12-29).
+    *set {(("combat_ally" & fss_i) & "_shield_on")} false
+    *set {(("combat_ally" & fss_i) & "_absorb_type")} ""
+    *set {(("combat_ally" & fss_i) & "_blade_ward")} false
+    *set {(("combat_ally" & fss_i) & "_bw_page")} ""
+    *set {(("combat_ally" & fss_i) & "_bw_banner")} ""
+    *set {(("combat_ally" & fss_i) & "_agathys")} 0
+    *set {(("combat_ally" & fss_i) & "_metal_armor")} false
+    *set {(("combat_ally" & fss_i) & "_booming")} 0
+    *set {(("combat_ally" & fss_i) & "_boom_page")} ""
+    *set {(("combat_ally" & fss_i) & "_boom_banner")} ""
+    *set {(("combat_ally" & fss_i) & "_cantrip")} ""
+    *set {(("combat_ally" & fss_i) & "_ss_page")} ""
+    *set {(("combat_ally" & fss_i) & "_ss_pick")} ""
+    *set {(("combat_ally" & fss_i) & "_sw_page")} ""
+    *set {(("combat_ally" & fss_i) & "_sw_ok")} false
+    *set {(("combat_ally" & fss_i) & "_bb_page")} ""
+    *set {(("combat_ally" & fss_i) & "_bb_pick")} false
     *set {(("combat_ally" & fss_i) & "_cast_spell_1")} ""
     *set {(("combat_ally" & fss_i) & "_cast_spell_2")} ""
     *set {(("combat_ally" & fss_i) & "_cast_spell_3")} ""
@@ -1123,7 +1141,7 @@
 *return
 
 *comment BOOMING BLADE TRIGGER (2026-10-11): called by the enemy turn at each place an enemy moves of its OWN accord (a close, a dash, a fall back, a disengage, a terrain step, a chase step), right after the move
-*comment and before any attack. If the enemy in combat_active_target is sheathed (combat_enemyN_booming), the flag is spent, it takes 1d8 thunder through the usual resistance and vulnerability check, and
+*comment and before any attack. If the enemy in combat_active_target is sheathed (combat_enemyN_booming; combat_enemyN_booming_src names the ally who did it, "" the player), the flag is spent, it takes 1d8 thunder through the usual resistance and vulnerability check, and
 *comment the new HP is written back to its slot. combat_boom_killed tells the caller it died, and the caller jumps to cnt_boom_tail so the dead enemy never reaches its attack. A forced move (Shove) never
 *comment calls this. The flag is cleared as it is spent, so a refresh that replays the page cannot take the damage twice.
 *comment replay-ok: the sheathed flag is cleared as it is spent, so a replay cannot take the damage twice (see the header).
@@ -1135,6 +1153,21 @@
 *if (combat_active_target > 0)
   *temp fbt_name (("combat_enemy" & combat_active_target) & "_booming")
   *temp fbt_on {(fbt_name)}
+  *temp fbt_src {(("combat_enemy" & combat_active_target) & "_booming_src")}
+  *set {(("combat_enemy" & combat_active_target) & "_booming_src")} ""
+  *comment An ally's thunder (2026-12-29): 1d8 through the same routine an ally's own takes (combat_spells.txt npc_booming_cut). The player's is below, with the player's own dice.
+  *if ((fbt_on) and (not(fbt_src = "")))
+    *set {(fbt_name)} false
+    *temp fbt_v (("combat_enemy" & combat_active_target) & "_")
+    *set {(fbt_v & "hp")} combat_enemy_hp
+    *gosub_scene combat_spells npc_booming_cut fbt_v fbt_src
+    *gosub fight_sync_target_out
+    *if (not(combat_save_quiet))
+      ${combat_boom_last_text}
+      *line_break
+      ${combat_boom_last_banner}
+      *line_break
+    *return
   *if (fbt_on)
     *set {(fbt_name)} false
     *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "booming_blade", "player0", "enemy" + stats.combat_active_target, {burst:true});
@@ -1365,7 +1398,7 @@
 *temp feaea_i 1
 *label fight_enemy_ally_extra_attack_loop
 *temp feaea_ally_hp {(("combat_ally" & feaea_ally) & "_hp")}
-*if ((feaea_i <= feaea_n) and (feaea_ally_hp > 0))
+*if (((feaea_i <= feaea_n) and (feaea_ally_hp > 0)) and (combat_enemy_hp > 0))
   *if (combat_enemy_weapon_type = "ranged")
     *page_break Another shot follows…
   *elseif (feaea_i = 1)
@@ -1799,6 +1832,9 @@
   *comment slot never inherits an earlier fight's still-ticking duration.
   *set {(fc_p & "bane_expires_round")} 0
   *set {(fc_p & "booming")} false
+  *set {(fc_p & "booming_src")} ""
+  *set {(fc_p & "bb_page")} ""
+  *set {(fc_p & "bb_pick")} false
   *comment Disadvantage/advantage (2026-09-28): consumed on that slot's own next attack (resolve_enemy_attack/
   *comment resolve_enemy_attack_on_ally), but reset here too as a backstop -- an enemy that dies (or the fight
   *comment ends) before it ever gets to act with the debuff/buff applied would otherwise leave it sitting true for
@@ -2037,6 +2073,25 @@
   *set {(("combat_ally" & fc_a_i) & "_paralyzed_dc")} 0
   *set {(("combat_ally" & fc_a_i) & "_paralyzed_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_concentrating")} "none"
+  *comment Its wards, its cantrip and any thunder on it (2026-12-29), and a cantrip a fight asked for and never used.
+  *set {(("combat_ally" & fc_a_i) & "_shield_on")} false
+  *set {(("combat_ally" & fc_a_i) & "_absorb_type")} ""
+  *set {(("combat_ally" & fc_a_i) & "_blade_ward")} false
+  *set {(("combat_ally" & fc_a_i) & "_bw_page")} ""
+  *set {(("combat_ally" & fc_a_i) & "_bw_banner")} ""
+  *set {(("combat_ally" & fc_a_i) & "_agathys")} 0
+  *set {(("combat_ally" & fc_a_i) & "_metal_armor")} false
+  *set {(("combat_ally" & fc_a_i) & "_booming")} 0
+  *set {(("combat_ally" & fc_a_i) & "_boom_page")} ""
+  *set {(("combat_ally" & fc_a_i) & "_boom_banner")} ""
+  *set {(("combat_ally" & fc_a_i) & "_cantrip")} ""
+  *set {(("combat_ally" & fc_a_i) & "_ss_page")} ""
+  *set {(("combat_ally" & fc_a_i) & "_ss_pick")} ""
+  *set {(("combat_ally" & fc_a_i) & "_sw_page")} ""
+  *set {(("combat_ally" & fc_a_i) & "_sw_ok")} false
+  *set {(("combat_ally" & fc_a_i) & "_bb_page")} ""
+  *set {(("combat_ally" & fc_a_i) & "_bb_pick")} false
+  *set {(("combat_ally" & fc_a_i) & "_cantrip_override")} ""
   *set {(("combat_ally" & fc_a_i) & "_cast_spell_1")} ""
   *set {(("combat_ally" & fc_a_i) & "_cast_spell_2")} ""
   *set {(("combat_ally" & fc_a_i) & "_cast_spell_3")} ""
@@ -4242,6 +4297,8 @@
         *set combat_apply_ally_type {(cra_awp & "type")}
         *gosub_scene combat_types apply_ally_type
         *gosub fight_seat_summoned_ally combat_picked_ally_slot combat_picked_ally_reused
+        *comment Its spell DC and spell attack (2026-12-29): the opening roster has its own (combat_types.txt apply_ally_roster).
+        *gosub compute_cast_dc cra_ap "" 0
         *set {(cra_awp & "done")} true
         *set combat_reinforcement_arrived true
         *set combat_turn_advanced_this_page true
@@ -4417,6 +4474,9 @@
 *set {(fres_p & "tstep_page")} 0
 *set {(fres_p & "tstep_roll")} 0
 *set {(fres_p & "booming")} false
+*set {(fres_p & "booming_src")} ""
+*set {(fres_p & "bb_page")} ""
+*set {(fres_p & "bb_pick")} false
 *set {(fres_p & "bane_expires_round")} 0
 *set {(fres_p & "disadvantage")} false
 *set {(fres_p & "advantage")} false
@@ -10069,6 +10129,23 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *set {(fras_p & "paralyzed_dc")} 0
 *set {(fras_p & "paralyzed_src")} ""
 *set {(fras_p & "concentrating")} "none"
+*set {(fras_p & "shield_on")} false
+*set {(fras_p & "absorb_type")} ""
+*set {(fras_p & "blade_ward")} false
+*set {(fras_p & "bw_page")} ""
+*set {(fras_p & "bw_banner")} ""
+*set {(fras_p & "agathys")} 0
+*set {(fras_p & "metal_armor")} false
+*set {(fras_p & "booming")} 0
+*set {(fras_p & "boom_page")} ""
+*set {(fras_p & "boom_banner")} ""
+*set {(fras_p & "cantrip")} ""
+*set {(fras_p & "ss_page")} ""
+*set {(fras_p & "ss_pick")} ""
+*set {(fras_p & "sw_page")} ""
+*set {(fras_p & "sw_ok")} false
+*set {(fras_p & "bb_page")} ""
+*set {(fras_p & "bb_pick")} false
 *set {(fras_p & "cast_spell_1")} ""
 *set {(fras_p & "cast_spell_2")} ""
 *set {(fras_p & "cast_spell_3")} ""
@@ -10100,6 +10177,9 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
     *set {(fras_ep & "last_hit_kind")} ""
     *set {(fras_ep & "last_hit_slot")} 0
     *set {(fras_ep & "last_hit_round")} 0
+  *if ({(fras_ep & "booming_src")} = fras_p)
+    *set {(fras_ep & "booming_src")} ""
+    *set {(fras_ep & "booming")} false
   *if (({(fras_ep & "target_kind")} = "ally") and ({(fras_ep & "target_slot")} = fras_slot))
     *set {(fras_ep & "target_kind")} ""
     *set {(fras_ep & "target_slot")} 0
@@ -13572,9 +13652,18 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *temp cart_tpos {(("combat_enemy" & cart_target) & "_position")}
     *if (cart_tpos = cart_pos)
       *set cart_in_reach true
+*comment A pinned spellsword with nobody beside it casts its cantrip from where it stands (2026-12-29); a restrained one tears at what holds it.
+*if (((not(cart_in_reach)) and (cart_target > 0)) and (({(cart_p & "behavior_profile")} = "spellsword") and ({(cart_p & "restrained")} <= 0)))
+  *gosub_scene combat_ai ally_spellsword_plan cart_slot cart_target
+  *if (combat_spellsword_plan = "hold")
+    *set {(cart_p & "target")} cart_target
+    *set combat_ally_cast_spell {(cart_p & "cantrip")}
+    *set combat_ally_cast_place 0
+    *gosub fight_ally_cast cart_slot cart_target
+    *return
 *if (cart_in_reach)
   *set {(cart_p & "target")} cart_target
-  *gosub_scene combat_dice ally_weapon_action cart_slot cart_target
+  *gosub fight_ally_melee cart_slot cart_target
   *line_break
   *set combat_turn_advanced_this_page true
   *return
@@ -14995,6 +15084,14 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *gosub fight_enemy_cast_attack cepa_p
     *set combat_turn_advanced_this_page true
     *return
+*comment BOOMING BLADE FOR ANY MELEE FIGHTER (2026-12-29): held in a cast place, its roll decides between it and the plain swing (combat_ai.txt npc_booming_pick). Like a cast, it leaves no extra attack.
+*if (((not(combat_player_hidden)) and (combat_enemy_range <= 0)) and ((not(combat_enemy_weapon_type = "ranged")) and (not(combat_enemy_used_sidearm))))
+  *gosub_scene combat_ai npc_booming_pick "enemy" cepa_slot "player" 0
+  *if (combat_npc_booming_ok)
+    *gosub_scene combat_spells spend_npc_spell_use cepa_p combat_npc_booming_place
+    *gosub fight_enemy_booming_blade
+    *set combat_turn_advanced_this_page true
+    *return
 *gosub_scene combat_ai fight_pick_enemy_move
 *gosub_scene combat_dice resolve_enemy_attack
 *gosub_scene combat_prose fight_narrate_enemy_turn
@@ -15158,7 +15255,9 @@ ${fes_banner}
 *params fac_a fac_e
 *temp fac_ap (("combat_ally" & fac_a) & "_")
 *gosub_scene combat_spells spell_facts_load combat_ally_cast_spell
-*if (combat_ally_cast_spell = "grease")
+*if (combat_ally_cast_spell = "bane")
+  *gosub_scene combat_spells resolve_ally_cast_bane fac_ap combat_ally_cast_place fac_e
+*elseif (combat_ally_cast_spell = "grease")
   *comment Grease (3.9a): the patch at the foe's spot, everyone there saving (resolve_npc_cast_grease, the enemy's own, with the third-person lines).
   *gosub_scene combat_spells resolve_npc_cast_grease fac_ap combat_ally_cast_place (("combat_enemy" & fac_e) & "_")
 *elseif (combat_ally_cast_spell = "cloud_of_daggers")
@@ -15182,6 +15281,38 @@ ${fes_banner}
 *set combat_turn_advanced_this_page true
 *return
 
+*comment AN ALLY'S BLOW AT THE FOE ON ITS OWN TILE (2026-12-29): the spellsword's pick, sword, Shocking Grasp or Booming Blade (combat_ai.txt spellsword_pick_npc); an assigned Booming Blade when its
+*comment roll comes up (npc_booming_pick); otherwise, and for every ranged ally, its ordinary weapon action. Ends without a line break, as ally_weapon_action does.
+*label fight_ally_melee
+*params fam_a fam_e
+*temp fam_p (("combat_ally" & fam_a) & "_")
+*temp fam_do ""
+*if ((not({(fam_p & "weapon_type")} = "ranged")) and ({(fam_p & "range")} <= 0))
+  *if ({(fam_p & "behavior_profile")} = "spellsword")
+    *gosub_scene combat_ai spellsword_pick_npc "ally" fam_a fam_e
+    *if (not(combat_spellsword_pick = "sword"))
+      *set fam_do combat_spellsword_pick
+  *else
+    *gosub_scene combat_ai npc_booming_pick "ally" fam_a "enemy" fam_e
+    *if (combat_npc_booming_ok)
+      *gosub_scene combat_spells spend_npc_spell_use fam_p combat_npc_booming_place
+      *set fam_do "booming_blade"
+*if (fam_do = "")
+  *gosub_scene combat_dice ally_weapon_action fam_a fam_e
+  *return
+*set combat_ally_cast_spell fam_do
+*set combat_ally_cast_place 0
+*if (fam_do = "booming_blade")
+  *gosub_scene combat_dice ally_strike fam_a fam_e "booming"
+*else
+  *gosub_scene combat_dice resolve_ally_cast_damage fam_a fam_e
+*set combat_ally_break_deferred true
+*gosub_scene combat_prose fight_narrate_ally_attack "ally" fam_a "enemy" fam_e combat_ally_atk_hit
+*set combat_ally_break_deferred false
+*set combat_ally_atk_used_sidearm false
+*set combat_ally_cast_spell ""
+*return
+
 *label fight_enemy_ally_more_rays
 *params femr_slot femr_ally
 *temp femr_n spell_fact_projectiles
@@ -15196,6 +15327,61 @@ ${fes_banner}
   *gosub_scene combat_prose fight_narrate_ally_attack "enemy" femr_slot "ally" femr_ally combat_enemy_atk_on_ally_hit
   *set femr_i + 1
   *goto fight_enemy_ally_more_rays_loop
+*return
+
+*comment The start of ally fawe_slot's turn (2026-12-29): the thunder it left on an enemy fades, and what guards it until its own turn is over.
+*label fight_ally_wards_end
+*params fawe_slot
+*temp fawe_p (("combat_ally" & fawe_slot) & "_")
+*set {(fawe_p & "shield_on")} false
+*set {(fawe_p & "absorb_type")} ""
+*set {(fawe_p & "blade_ward")} false
+*temp fawe_e 1
+*label fight_ally_wards_end_loop
+*if (fawe_e <= combat_enemy_slot_cap)
+  *temp fawe_ep (("combat_enemy" & fawe_e) & "_")
+  *if ({(fawe_ep & "booming_src")} = fawe_p)
+    *set {(fawe_ep & "booming")} false
+    *set {(fawe_ep & "booming_src")} ""
+  *set fawe_e + 1
+  *goto fight_ally_wards_end_loop
+*return
+
+*comment AN ENEMY'S SPELL-STRIKE AT AN ALLY ON ITS OWN TILE (2026-12-29), in place of a plain swing: the spellsword's pick (combat_ai.txt spellsword_pick_npc) or an assigned Booming Blade
+*comment (npc_booming_pick). It is the whole action. Sets combat_enemy_melee_done; false means swing as usual.
+*label fight_enemy_melee_at_ally
+*params fema_slot fema_ally
+*set combat_enemy_melee_done false
+*temp fema_p (("combat_enemy" & fema_slot) & "_")
+*if ((combat_enemy_weapon_type = "ranged") or (combat_enemy_used_sidearm))
+  *return
+*temp fema_do ""
+*if ({(fema_p & "behavior_profile")} = "spellsword")
+  *gosub_scene combat_ai spellsword_pick_npc "enemy" fema_slot fema_ally
+  *if (not(combat_spellsword_pick = "sword"))
+    *set fema_do combat_spellsword_pick
+*else
+  *gosub_scene combat_ai npc_booming_pick "enemy" fema_slot "ally" fema_ally
+  *if (combat_npc_booming_ok)
+    *gosub_scene combat_spells spend_npc_spell_use fema_p combat_npc_booming_place
+    *set fema_do "booming_blade"
+*if (fema_do = "")
+  *return
+*set combat_enemy_melee_done true
+*set combat_enemy_cast_spell fema_do
+*set combat_enemy_cast_place 0
+*if (fema_do = "booming_blade")
+  *if (combat_enemy_dmg_dice_sides >= 10)
+    *set combat_enemy_dmg_dice_sides - 2
+  *set combat_enemy_move2_chance 0
+  *set combat_enemy_move2_used false
+*else
+  *gosub_scene combat_spells load_enemy_spell_profile fema_p fema_do
+*gosub_scene combat_dice resolve_enemy_attack_on_ally fema_ally
+*gosub_scene combat_prose fight_narrate_ally_attack "enemy" fema_slot "ally" fema_ally combat_enemy_atk_on_ally_hit
+*set combat_enemy_cast_spell ""
+*gosub fight_sync_target_in
+*set combat_turn_advanced_this_page true
 *return
 
 *label fight_enemy_ally_attack
@@ -15259,6 +15445,11 @@ ${fes_banner}
     *gosub_scene combat_spells load_enemy_spell_profile feaa_p combat_enemy_cast_spell
 *elseif ((combat_enemy_weapon_type = "ranged") and (combat_ranged_cornered))
   *gosub fight_enemy_quickdraw
+*comment Beside the ally, a spellsword weighs its sword against its cantrips, and any melee fighter that holds Booming Blade rolls for it (2026-12-29).
+*if ((combat_enemy_cast_spell = "") and (feaa_d = 0))
+  *gosub fight_enemy_melee_at_ally feaa_slot feaa_ally
+  *if (combat_enemy_melee_done)
+    *goto feaa_tail
 *comment A plain attack picks its special move here too (3.3), as at the player (combat_enemy_player_action), so a feint or a pinning thrust lands its condition on an ally.
 *if (combat_enemy_cast_spell = "")
   *gosub_scene combat_ai fight_pick_enemy_move
@@ -15275,8 +15466,8 @@ ${fes_banner}
     *gosub_scene combat_spells npc_witch_bolt_begin feaa_p (("combat_ally" & feaa_ally) & "_")
   *set combat_enemy_atk_auto false
   *gosub fight_sync_target_in
-*comment An extra_attack ability (3.4a) follows the first blow at the intercepting ally too, as it does at the player (fight_enemy_extra_attack). Not after a cast.
-*if (combat_enemy_cast_spell = "")
+*comment An extra_attack ability (3.4a) follows the first blow at the intercepting ally too, as it does at the player (fight_enemy_extra_attack). Not after a cast, nor from an attacker the ally's frost has dropped.
+*if ((combat_enemy_cast_spell = "") and (combat_enemy_hp > 0))
   *gosub_scene combat_abilities ability_extra_attacks feaa_slot
   *if (ability_extra_attack_n > 0)
     *gosub fight_enemy_ally_extra_attack feaa_slot
@@ -15371,6 +15562,15 @@ ${fes_banner}
   *comment An enemy's Booming Blade on the player lasts until the start of that enemy's next turn, fallen or not.
   *if (combat_player_booming = cnt_slot)
     *set combat_player_booming 0
+  *comment The same for its thunder on an ally (2026-12-29).
+  *if (combat_ally1_booming = cnt_slot)
+    *set combat_ally1_booming 0
+  *if (combat_ally2_booming = cnt_slot)
+    *set combat_ally2_booming 0
+  *if (combat_ally3_booming = cnt_slot)
+    *set combat_ally3_booming 0
+  *if (combat_ally4_booming = cnt_slot)
+    *set combat_ally4_booming 0
   *if (cnt_hp > 0)
     *comment Turn divider (2026-09-28): a light rule before every acting combatant's own turn, so a busier
     *comment fight (several enemies/allies in one round) reads as a sequence of distinct turns instead of one
@@ -15964,9 +16164,11 @@ ${fes_banner}
       *if (combat_boom_killed)
         *goto cnt_boom_tail
       *if ((cnt_e_pos = cnt_g_pos) and (not(cnt_g_dashed)))
-        *gosub_scene combat_ai fight_pick_enemy_move
-        *gosub_scene combat_dice resolve_enemy_attack_on_ally cnt_g
-        *gosub_scene combat_prose fight_narrate_ally_attack "enemy" cnt_slot "ally" cnt_g combat_enemy_atk_on_ally_hit
+        *gosub fight_enemy_melee_at_ally cnt_slot cnt_g
+        *if (not(combat_enemy_melee_done))
+          *gosub_scene combat_ai fight_pick_enemy_move
+          *gosub_scene combat_dice resolve_enemy_attack_on_ally cnt_g
+          *gosub_scene combat_prose fight_narrate_ally_attack "enemy" cnt_slot "ally" cnt_g combat_enemy_atk_on_ally_hit
     *elseif (combat_player_hidden)
       *gosub_scene combat_ai ai_trace combat_enemy_name "turn: you are hidden, it searches"
       *comment A hidden player (2026-10-01) is not a target: this enemy does not attack the player at all. It is placed AFTER
@@ -16315,6 +16517,8 @@ ${fes_banner}
   *comment melee-prefers-closest-tier, falling back to fight_pick_target's own plain kill-priority (2026-09-28)
   *comment whenever there's no preferred candidate -- see that label's own header for the full rule.
   *temp cnt_a_hp {(("combat_ally" & cnt_slot) & "_hp")}
+  *comment An ally's Booming Blade lasts until the start of that ally's next turn, fallen or not (2026-12-29); so do its own Shield, Absorb Elements and Blade Ward.
+  *gosub fight_ally_wards_end cnt_slot
   *if (cnt_a_hp > 0)
     *comment Turn divider -- see the matching comment in the enemy branch above.
     ────────────────────
@@ -16448,6 +16652,11 @@ ${fes_banner}
     *comment the turn; Healing Word, a bonus action, leaves it the rest of its turn.
     *gosub_scene combat_spells ally_try_heal cnt_slot
     *if (combat_ally_heal_took_action)
+      *set combat_turn_advanced_this_page true
+      *goto cnt_ally_tail
+    *comment BLADE WARD (2026-12-29): a badly hurt ally with a foe beside it wards itself, which takes its action, as an enemy does (npc_try_blade_ward).
+    *gosub_scene combat_spells npc_try_blade_ward "ally" cnt_slot
+    *if (combat_npc_warded)
       *set combat_turn_advanced_this_page true
       *goto cnt_ally_tail
     *comment WITCH BOLT (Phase 2, 2026-12-19): an ally holding the arc sends its 1d12 down it as a bonus action (none after a Healing Word), then fights on.
@@ -16678,7 +16887,13 @@ ${fes_banner}
             *if (combat_ai_terrain_step_reason = "leave_hadar")
               [b][🌑 ${combat_attacker_name} Steps Out of the Void][/b]
             *line_break
-        *if (not(cnt_a_weapon = "ranged"))
+        *comment THE SPELLSWORD, ally side (2026-12-29): out of reach it may cast its cantrip from where it stands ("hold") or step in behind it ("advance"); "" closes as any melee ally does.
+        *temp cnt_a_ss_plan ""
+        *if (((not(cnt_a_weapon = "ranged")) and (cnt_a_range > 0)) and ((not(cnt_a_cast)) and ({(("combat_ally" & cnt_slot) & "_behavior_profile")} = "spellsword")))
+          *gosub_scene combat_ai ally_spellsword_plan cnt_slot combat_active_target
+          *set cnt_a_ss_plan combat_spellsword_plan
+        *temp cnt_a_told {(("combat_ally" & cnt_slot) & "_stance")}
+        *if ((not(cnt_a_weapon = "ranged")) and (cnt_a_ss_plan = ""))
           *gosub_scene combat_ai combat_choose_terrain_step "ally" cnt_slot cnt_a_target_position true false
         *comment STEPPING IN (3.9a 5): a step into an enemy's Web or onto Grease is a save first; a fall to Prone costs the action.
         *gosub_scene combat_spells ally_step_in_check cnt_slot
@@ -16697,12 +16912,34 @@ ${fes_banner}
           *gosub fight_check_all_dead
           *if (combat_all_enemies_dead)
             *goto fight_victory
+        *elseif (((cnt_a_told = "hold") and (not(cnt_a_weapon = "ranged"))) and (cnt_a_ss_plan = ""))
+          *comment Told to hold back, with nobody its cantrip can reach: it covers up where it stands (combat_ally_stance_idle).
+          *gosub combat_ally_stance_idle cnt_slot
+        *elseif (not(cnt_a_ss_plan = ""))
+          *if (cnt_a_ss_plan = "advance")
+            *gosub combat_ally_leave_reach cnt_slot
+            *if ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
+              *goto cnt_ally_tail
+            *gosub_scene combat_movement combat_lane_step_ally_from_position cnt_slot combat_active_target "toward"
+            *set cnt_a_range {(("combat_ally" & cnt_slot) & "_range")}
+            *gosub_scene combat_movement combat_range_name cnt_a_range
+            [b][🏃 ${combat_attacker_name} Moves In — ${combat_range_display_name}][/b]
+            *line_break
+            *gosub_scene combat_spells ally_step_in_check cnt_slot
+          *set combat_turn_advanced_this_page true
+          *if (not(combat_ally_step_fell))
+            *set combat_ally_cast_spell {(("combat_ally" & cnt_slot) & "_cantrip")}
+            *set combat_ally_cast_place 0
+            *gosub fight_ally_cast cnt_slot combat_active_target
+            *gosub fight_check_all_dead
+            *if (combat_all_enemies_dead)
+              *goto fight_victory
         *elseif (((not(cnt_a_weapon = "ranged")) and (combat_ai_terrain_hold_position)) and (combat_ai_terrain_step_reason = "chokepoint"))
           [b][🛡️ ${combat_attacker_name} Holds the Chokepoint][/b]
           *line_break
           *set combat_turn_advanced_this_page true
         *elseif ((cnt_a_weapon = "ranged") or (cnt_a_range <= 0))
-          *gosub_scene combat_dice ally_weapon_action cnt_slot combat_active_target
+          *gosub fight_ally_melee cnt_slot combat_active_target
           *set combat_turn_advanced_this_page true
           *gosub fight_check_all_dead
           *if (combat_all_enemies_dead)
@@ -16746,7 +16983,7 @@ ${fes_banner}
               *set cnt_a_next_dash_position (cnt_a_after_first_step - 1)
             *gosub_scene combat_movement combat_difficult_terrain_crossing_query cnt_a_after_first_step cnt_a_next_dash_position
             *temp cnt_a_difficult_dash_path combat_difficult_terrain_blocks_dash
-            *if ((((cnt_a_range > 0) and (not(cnt_a_stood))) and ((not(cnt_a_difficult_after_first_step)) and (not(cnt_a_difficult_dash_path)))) and ({(("combat_ally" & cnt_slot) & "_hobbled")} <= 0))
+            *if ((((cnt_a_range > 0) and (not(cnt_a_stood))) and ((not(cnt_a_difficult_after_first_step)) and (not(cnt_a_difficult_dash_path)))) and (({(("combat_ally" & cnt_slot) & "_hobbled")} <= 0) and ({(("combat_ally" & cnt_slot) & "_slowed")} <= 0)))
               *gosub combat_ally_leave_reach cnt_slot
               *if ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
                 *goto cnt_ally_tail
@@ -16763,7 +17000,7 @@ ${fes_banner}
             *if ((cnt_a_range <= 0) and (not(cnt_a_dashed)))
               *gosub_scene combat_spells ally_step_in_check cnt_slot
             *if (((cnt_a_range <= 0) and (not(cnt_a_dashed))) and (not(combat_ally_step_fell)))
-              *gosub_scene combat_dice ally_weapon_action cnt_slot combat_active_target
+              *gosub fight_ally_melee cnt_slot combat_active_target
               *gosub fight_check_all_dead
               *if (combat_all_enemies_dead)
                 *goto fight_victory
