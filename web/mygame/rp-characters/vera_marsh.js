@@ -24,7 +24,7 @@
     return [
       "Marsh House, Vera Marsh's blue-shuttered limestone townhouse on Stonehouse Lane in Hartwell, just below Hartwell Keep. The heavy front oak door is bolted and the servant has been sent out on errands.",
       "GROUND-FLOOR PARLOR: dressed limestone walls, a warm coal hearth under a carved oak mantel with a brass candlestick, leather-backed oak armchairs on a woven rug, a round oak table holding a decanter of Vale red wine, stemmed glasses, and tied cattle ledgers, a carved sideboard, and tall shuttered windows over the quiet lane.",
-      "UPSTAIRS BEDROOM & BATHING CORNER (up the oak stair): wide oak bedstead dressed in crisp bleached linen and a folded dark wool coverlet, latched blue shutters over the walled garden, a chest of wool gowns and riding cloaks, and a private dressing corner beside the upstairs fireplace holding a proper copper-hooped oak soaking tub on slate flags, a glazed washstand and brass pitcher, a cake of scented Hartwell olive-oil and lavender soap, a wooden stool, and thick linen bath sheets warmed on a rail. " + tubState,
+      "UPSTAIRS BEDROOM & BATHING CORNER (up the oak stair): wide oak bedstead dressed in crisp bleached linen and a folded dark wool coverlet, latched blue shutters over the walled garden, a chest of wool gowns and riding cloaks, and a private dressing corner beside the upstairs fireplace holding a proper copper-hooped oak soaking tub on slate flags, a glazed washstand and brass pitcher, a ceramic dish holding both scented Hartwell olive-oil soap and a lavender bar, a natural sea sponge and two soft linen washcloths beside the basin, a wooden stool, and two thick bleached linen bath towels warmed on a brass rail by the fire. " + tubState,
       startNote + " " + davenNote
     ].join(" ");
   }
@@ -205,7 +205,7 @@
         var owner = davenHere
           ? "Daven Marsh's private rented loft room"
           : "The private loft room Vera Marsh rents for her market-day visits";
-        return owner + " at The Yoke & Horn in Oxworth, the end room off the loft landing at the top of the corner stair. Low beams and a bare stone gable wall; a timber bed with a thick wool blanket, a washstand with a clay jug, basin, soap, and linen cloth, a wooden chest and stool against the wall, a narrow wooden chair beside the bed, and a shuttered window over the inn yard. A tallow candle burns on the chest and the door has a wooden bolt. " + below;
+        return owner + " at The Yoke & Horn in Oxworth, the end room off the loft landing at the top of the corner stair. Low beams and a bare stone gable wall; a timber bed with a thick wool blanket, a washstand with a clay jug, basin, a lavender soap bar, two soft linen washcloths, and two folded dry linen towels, a wooden chest and stool against the wall, a narrow wooden chair beside the bed, and a shuttered window over the inn yard. A tallow candle burns on the chest and the door has a wooden bolt. " + below;
       },
       starters: [
         "Pull her back against the latched door and kiss her slow.",
@@ -304,7 +304,7 @@
           3: "A bottle of Hartwell red is open beside two full cups on the table, and the washstand is still damp from the yard dust.",
           4: "The window is propped open over the inn yard, and two cups of red wine stand on the table."
         };
-        return "The end room upstairs at The Yoke & Horn in Oxworth. Candlelit, thick stone gable against the wind; a timber bed with a thick wool blanket, a washstand with a clay jug, basin, soap, and linen cloth, a wooden chest and stool against the wall, and a small table. " + (tables[Number(s.vm_talk_menu)] || tables[1]) + " " + below;
+        return "The end room upstairs at The Yoke & Horn in Oxworth. Candlelit, thick stone gable against the wind; a timber bed with a thick wool blanket, a washstand with a clay jug, basin, a lavender soap bar, two soft linen washcloths, and two folded dry linen towels, a wooden chest and stool against the wall, and a small table. " + (tables[Number(s.vm_talk_menu)] || tables[1]) + " " + below;
       },
       scenePersona: function (s) {
         var canBed = root.RP_DATA.vera_marsh_talk.escalate.allowed(s);

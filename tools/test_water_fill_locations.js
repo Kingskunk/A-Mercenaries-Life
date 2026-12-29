@@ -130,6 +130,8 @@ const expectedScenes = [
   { file: 'web/mygame/scenes/stenmark/wetherfell/wetherfell.txt', label: 'Wetherfell sheepfold trough' },
   { file: 'web/mygame/scenes/stenmark/wetherfell/wetherfell_market.txt', label: 'Wetherfell Market (the sheepfold trough)' },
   { file: 'web/mygame/scenes/stenmark/wetherfell/spare_bed_inn.txt', label: 'The Spare Bed Inn big room and guest room' },
+  // Hawkrigg
+  { file: 'web/mygame/scenes/stenmark/hawkrigg/false_alarm_inn.txt', label: 'The False Alarm Inn big room and guest room' },
   // Oatcroft
   { file: 'web/mygame/scenes/dunmow/oatcroft/oatcroft.txt', label: 'Oatcroft green well' },
   { file: 'web/mygame/scenes/dunmow/oatcroft/lakefront.txt', label: 'Oatcroft lakefront shore' },

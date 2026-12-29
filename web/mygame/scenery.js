@@ -73,7 +73,6 @@
     the_furnace_road: "stenmark_road",
     the_muster_road: "stenmark_road",
     // Stand-ins until each settlement gets its own picture with its hub (2026-12-27)
-    hawkrigg: "stenmark_road",
     thursby: "stenmark_road",
     the_barred_road: "western_vale_road",   // the Vale side of Iron Gap
     the_whin_hills: "heather_moors",
@@ -174,6 +173,10 @@
     "stenmark/wetherfell/spare_bed_inn": "stenmark_village_inn",   // any village inn in Stenmark can use this picture
     "stenmark/wetherfell/overseers_hall": "stenmark_overseers_hall",   // every Overseer's Hall in Stenmark can use this picture
     "stenmark/wetherfell/anders_house": "stenmark_shepherds_cottage",
+    "stenmark/hawkrigg/hawkrigg": "hawkrigg",   // the lane, and the top of the Beacon Tower
+    "stenmark/hawkrigg/hawkrigg_market": "hawkrigg",   // the stone yard is at the front of the picture
+    "stenmark/hawkrigg/false_alarm_inn": "stenmark_village_inn",
+    "stenmark/hawkrigg/overseers_hall": "stenmark_overseers_hall",
     "stenmark/black_pike/muster_hall": "stenmark_muster_hall",   // every Muster Hall in Stenmark can use this picture
     "dunmow/rope_and_crock": "generic_trade_shop_open", // Stay at Hilda's counter when conversation hides the Trade button.
     "dunmow/loomgate_drapery": "generic_clothing_store",
@@ -693,6 +696,7 @@
     function (s) { return s.sceneName === "stenmark/black_pike/muster_hall" && s.scenery_subplace === "bp_mh_office" ? "stenmark_muster_hall_office" : undefined; }, // Steward Lindgren's office
     function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Bread Cart Inn
     function (s) { return s.sceneName === "stenmark/wetherfell/spare_bed_inn" && s.scenery_subplace === "wt_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Spare Bed Inn
+    function (s) { return s.sceneName === "stenmark/hawkrigg/false_alarm_inn" && s.scenery_subplace === "hg_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the False Alarm Inn
     function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_yard" ? "stenmark_stable_yard" : undefined; }, // the Bread Cart Inn's stable yard
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_room" ? "generic_village_inn_room" : undefined; }, // a bedroom at the Dry Step
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_yard" ? "village_stable_yard" : undefined; }, // the Dry Step's stable yard (the big room keeps its own picture)

@@ -810,6 +810,28 @@ ${ow_here_text}
       # The Overseer's Hall [15m]
         *set ow_direct_entry "wt_hall"
         *goto ow_direct_entry
+  *comment Hawkrigg (hg): Stenmark's quarry village. climate_shift stays at -2 inside, as in Black Pike.
+  *if (ow_entry_pos = "hg")
+    # Go into Hawkrigg.
+      *set ow_on false
+      *set climate_shift (0 - 2)
+      *goto_scene stenmark/hawkrigg/hawkrigg hg_arrive
+    *if (met_ragna)
+      # The False Alarm Inn [10m]
+        *set ow_direct_entry "hg_inn"
+        *goto ow_direct_entry
+    *if (hg_market_seen)
+      # Hawkrigg Market [10m]
+        *set ow_direct_entry "hg_market"
+        *goto ow_direct_entry
+    *if (hg_hall_seen)
+      # The Overseer's Hall [10m]
+        *set ow_direct_entry "hg_hall"
+        *goto ow_direct_entry
+    *if (hg_tower_seen)
+      # The Beacon Tower [20m]
+        *set ow_direct_entry "hg_tower"
+        *goto ow_direct_entry
   *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
   *if (ow_entry_pos = "rm")
     # Go into Reedmere.
@@ -1153,6 +1175,35 @@ ${ow_here_text}
   *set time_advance_call_id "ow_direct_wt_hall"
   *gosub_scene stenmark/wetherfell/wetherfell wt_walk_time
   *goto_scene stenmark/wetherfell/overseers_hall wt_oh
+*comment hg_enter sets the colder climate_shift again, as bp_enter does for Black Pike.
+*if (ow_direct_entry = "hg_inn")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/hawkrigg/hawkrigg hg_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_hg_inn"
+  *gosub_scene stenmark/hawkrigg/hawkrigg hg_walk_time
+  *goto_scene stenmark/hawkrigg/false_alarm_inn hg_in
+*if (ow_direct_entry = "hg_market")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/hawkrigg/hawkrigg hg_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_hg_market"
+  *gosub_scene stenmark/hawkrigg/hawkrigg hg_walk_time
+  *goto_scene stenmark/hawkrigg/hawkrigg_market hg_market
+*if (ow_direct_entry = "hg_hall")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/hawkrigg/hawkrigg hg_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_hg_hall"
+  *gosub_scene stenmark/hawkrigg/hawkrigg hg_walk_time
+  *goto_scene stenmark/hawkrigg/overseers_hall hg_oh
+*if (ow_direct_entry = "hg_tower")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/hawkrigg/hawkrigg hg_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_hg_tower"
+  *gosub_scene stenmark/hawkrigg/hawkrigg hg_walk_time
+  *goto_scene stenmark/hawkrigg/hawkrigg hg_tw
 *if (ow_direct_entry = "rm_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5

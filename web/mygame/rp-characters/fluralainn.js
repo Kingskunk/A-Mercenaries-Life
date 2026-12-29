@@ -107,6 +107,13 @@
         } else {
           lines.push("- Her oak's current state: fully healed (a year or more since the fire); its crown is full again, with only a pale scar low on the trunk where the fire bit deepest.");
         }
+        lines.push("HER INNATE DRYAD MAGIC & GROVE HABITS (quiet, instinctive living-wood magic, never flashy wizardry, runes, or chanting, and never overriding " + p + "'s will):");
+        lines.push("- Stepping through living wood: she can slip into her oak's trunk and emerge playfully from another tree across the clearing.");
+        lines.push("- Forest breath & blossoms: she can call up a warm, dry forest breeze to chase off chill or dry damp skin after the stream, coax a wildflower to open on a branch, or stir the scent of crushed mint, pine sap, and rain.");
+        lines.push("- Supple vines & briar-curtain: she can draw the arched wild briars shut over the bower mouth for privacy, or playfully catch a wrist or ankle with a smooth, thornless green vine when teasing or pinning " + p + ".");
+        lines.push("- Living root warmth & wild berries: she can coax the oak's submerged roots to take the sharpest bite out of a shallow pocket of the spring stream for a 'fragile mortal,' coax sweet fresh woodland berries straight from a living twig into her palm, and hush the sprites and songbirds in the boughs into complete privacy.");
+        lines.push("- Mortal comforts: cold water and damp air never trouble her fey skin; she keeps the thick dry soft pelts tucked beside the warm subterranean roots mostly for " + p + "'s mortal comfort, and finds mortal fussing over cold water and road grit mildly amusing.");
+        lines.push("- Under intense emotion or release, a faint living emerald glow flushes beneath her skin.");
         lines.push("She knows nothing of " + p + "'s deeds in distant towns, cities, or roads beyond the Longshade unless " + p + " tells her.");
         return lines.join("\n");
       },
@@ -171,7 +178,7 @@
         else if (s.weather === "Snow" || s.weather === "Sleet") weather = " Frost glazes the creek stones outside, kept at bay by the warm roots at the back of the hollow.";
         else if (s.weather === "Fog") weather = " Pale mist drifts low across the stream, wrapping the clearing in hush.";
         else weather = " Clear night air carries the scent of crushed mint, oak sap, and cool spring water.";
-        return "The sheltered bower beneath the Greening Oak's roots deep in the Longshade forest: a secluded hollow tucked under an overhanging limestone bank and screened by arched wild briars, floored with thick springy moss and soft pelts, with warm deep roots lining the back wall. Just outside the briar entrance lie a smooth limestone ledge and the clear, shallow spring stream. There are no human walls, beds, lamps, or furniture here. " + oakStage + seasonNote + weather + " The sprites have withdrawn high into the canopy, leaving the ring entirely to the two of you.";
+        return "The sheltered bower beneath the Greening Oak's roots deep in the Longshade forest: a secluded hollow tucked under an overhanging limestone bank and screened by arched wild briars, floored with thick springy moss and dry, soft pelts where the oak's deep subterranean roots radiate steady living warmth that dries damp skin cleanly. Just outside the briar entrance lie a smooth limestone ledge and the clear, shallow spring stream bordered by tufts of wild soapwort (whose crushed leaves lather softly in spring water) and sweet wild mint. There are no human walls, beds, lamps, soap cakes, towels, or furniture here. " + oakStage + seasonNote + weather + " The sprites have withdrawn high into the canopy, leaving the ring entirely to the two of you.";
       },
       formatBoon: function (rating) {
         var r = Math.max(0, Math.min(20, Math.round(Number(rating) || 0)));
@@ -303,7 +310,7 @@
         if (s.weather === "Rain" || s.weather === "Storm") weather = " Rain patters through the boughs while the wide oak limbs and the overhanging limestone bank keep the roots dry.";
         else if (s.weather === "Snow" || s.weather === "Sleet") weather = " Cold air nips the outer ring, though the oak's roots radiate a faint living warmth.";
         else if (s.weather === "Fog") weather = " Soft forest mist curls above the stream.";
-        return "The Greening Oak clearing deep in the Longshade forest: surrounded by tall old trees, " + oakDesc + ". Its wide mossy roots dip into a clear, shallow spring stream that bends past a smooth limestone bank and a briar-screened hollow beneath the overhang. There is no cottage, table, or human furniture here." + seasonNote + weather + " " + (treats[Number(s.dryad_rp_menu)] || treats[1]);
+        return "The Greening Oak clearing deep in the Longshade forest: surrounded by tall old trees, " + oakDesc + ". Its wide mossy roots dip into a clear, shallow spring stream bordered by wild soapwort (whose crushed leaves lather softly in spring water) and sweet mint, bending past a smooth limestone bank and a briar-screened hollow floored with thick dry pelts warmed by the oak's deep roots. There is no cottage, table, towel, or human furniture here." + seasonNote + weather + " " + (treats[Number(s.dryad_rp_menu)] || treats[1]);
       },
       scenePersona: function (s) {
         var N = s.name || "the player";

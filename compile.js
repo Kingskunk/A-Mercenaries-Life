@@ -478,6 +478,10 @@ function compile(){
   verifyFileName("stenmark/wetherfell/wetherfell_market.txt");
   verifyFileName("stenmark/wetherfell/overseers_hall.txt");
   verifyFileName("stenmark/wetherfell/anders_house.txt");
+  verifyFileName("stenmark/hawkrigg/hawkrigg.txt");
+  verifyFileName("stenmark/hawkrigg/false_alarm_inn.txt");
+  verifyFileName("stenmark/hawkrigg/hawkrigg_market.txt");
+  verifyFileName("stenmark/hawkrigg/overseers_hall.txt");
   verifyFileName("timbermouth/ashrun_holt/ashrun_holt.txt");
   verifyFileName("timbermouth/ashrun_holt/longhouse.txt");
   verifyFileName("timbermouth/ashrun_holt/hide_yard.txt");

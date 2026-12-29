@@ -1306,6 +1306,42 @@
         see: ["wetherfell", "gudrun"]
       },
       {
+        id: "ragna_aune", category: "people", title: "Ragna Aune",
+        sub: "Innkeeper of the False Alarm Inn",
+        role: "Innkeeper, the False Alarm Inn (Hawkrigg)",
+        tags: ["Hawkrigg", "Lodging"], aliases: ["Ragna", "Aune", "Torsten", "The False Alarm Inn", "False Alarm Inn"],
+        link: ["Ragna Aune"],
+        unlock: "met_ragna",
+        body: function (s) {
+          var out = ["Ragna runs the False Alarm Inn in [[hawkrigg|Hawkrigg]]. She's a short, wide human woman in her fifties with a round red face, and she pins up her grey hair with a wooden spoon. She's deaf in her left ear, so stay on her right. She asks a question and answers it herself."];
+          if (truthy(s.hg_in_asked_name)) out.push("The inn is named after her great-grandfather, a few greats back. The Empire paid him to watch the beacon, and he set it off by burning a mattress full of fleas next to it. Two hundred soldiers marched all night to get there. They wanted breakfast, and her family has been feeding people ever since.");
+          if (truthy(s.hg_in_asked_lips)) out.push("A fever took the hearing in her left ear when she was seven, and she learned to read lips. She can follow a conversation from across the room. That's how she found out that her mother was dying, when her family thought she couldn't hear them.");
+          if (truthy(s.hg_in_asked_bowls)) out.push("She's been engaged to Torsten, two doors down, for most of her life. They have supper together every night, and neither of them will give up their own house." + (s.hg_in_wed === "there" ? " You told her to move in with him." : s.hg_in_wed === "here" ? " You told her to move him in with her." : s.hg_in_wed === "same" ? " You told her not to change a thing." : ""));
+          if (truthy(s.hg_names_done)) out.push("She told [[kaspar_wendel|the Overseer]] that her name was Berta. After you told her it had gone on long enough, she gave him the right one, in front of everybody.");
+          else if (truthy(s.hg_in_asked_berta)) out.push("She told [[kaspar_wendel|the Overseer]] that her name is Berta. Most of the village has given him a wrong name. It's because of the note he wrote about Halvard Strand. Her sister's boy was one of the people taken for the forts that autumn. He came home, and a lot of them didn't.");
+          return out;
+        },
+        see: ["hawkrigg"]
+      },
+      {
+        id: "kaspar_wendel", category: "people", title: "Kaspar Wendel",
+        sub: "Overseer of Hawkrigg",
+        role: "Overseer of Hawkrigg",
+        tags: ["Hawkrigg", "Karr"], aliases: ["Kaspar", "Wendel", "Overseer Wendel", "Overseer of Hawkrigg", "Halvard Strand"],
+        link: ["Kaspar Wendel", "Overseer Wendel"],
+        unlock: "met_kaspar",
+        body: function (s) {
+          var out = ["Kaspar runs [[hawkrigg|Hawkrigg]] for the Baron. He's a thin human man in his thirties with a long serious face and a dark coat that's always been brushed. He's in the Overseer's Hall from morning to afternoon, and he has his supper at the inn. He's very polite, and he'll offer you a chair more than once."];
+          if (truthy(s.hg_oh_asked_quiet)) out.push("He used to check the village lists in Brandreth. He saw that Hawkrigg's number never changed, took it for a copying mistake, and wrote a note about it. The last Overseer, Halvard Strand, had been leaving names off the list so that fewer people had to serve at the forts. Halvard was painted red, the village had to make up six years at once, and Kaspar was given his job. He told everybody himself, on his first night. Nobody has heard from Halvard.");
+          if (truthy(s.hg_oh_asked_wall)) out.push("He's been afraid of heights since his brother left him up on a roof. He asked for a flat village, and they gave him one on the edge of a quarry. He gets to the inn by keeping one hand on the wall and counting the doors.");
+          if (truthy(s.hg_names_done)) out.push("The village gave him wrong names for a long time. Now [[ragna_aune|Ragna]] and Olle have told him their real ones, and people have started to sit down in his hall." + (truthy(s.hg_told_kaspar) ? " He'd known all of them since before he came. You haven't told anybody." : " He'd known all of them the whole time. They were on the back of his list."));
+          else if (truthy(s.hg_told_kaspar)) out.push("Most of the village has given him a wrong name, and he knows it. He's got all the right ones on the back of his list. He's waiting for them to tell him themselves, and he asked you not to say anything.");
+          else if (truthy(s.hg_oh_asked_list)) out.push("He's trying to learn the name of everybody in the village, and he practices his list every night. According to the list, the innkeeper is called Berta.");
+          return out;
+        },
+        see: ["hawkrigg"]
+      },
+      {
         id: "nessa_pell", category: "people", title: "Nessa Pell",
         sub: "Provisioner at Pell's Stores",
         role: "General-goods merchant, the Lower Wharf Market",
@@ -1436,6 +1472,24 @@
           if (truthy(s.wt_market_seen)) out.push("Wetherfell Market is held inside the round stone sheepfold beside the road, out of the wind. The village sells wool, and a little cheese, butter and fat. It's open from morning to dusk, every day, except in dangerous weather.");
           if (truthy(s.wt_hall_seen)) out.push("The Overseer's Hall is the one slate roof on the hill. The notice board is inside, and the door is never locked." + (truthy(s.met_dilly) ? " [[dilly_hayward|Dilly Hayward]] is the Overseer. She's there in the morning, and all day in dangerous weather. Nobody can buy a Contractor's Insignia here." : ""));
           if (truthy(s.met_anders)) out.push("[[anders_rask|Anders Rask]] lives in the last house before the mountain.");
+          return out;
+        },
+        see: ["stenmark", "black_pike"]
+      },
+      {
+        id: "hawkrigg", category: "places", title: "Hawkrigg",
+        link: ["Hawkrigg"],
+        sub: "A quarry village in Stenmark",
+        tags: ["Karr", "Highlands", "Trade"], aliases: ["Hawkrigg", "False Alarm Inn", "Hawkrigg Market", "The Overseer's Hall", "Beacon Tower", "stone yard", "quarry", "limestone"],
+        unlock: function (s) { return truthy(s.hg_seen); },
+        body: function (s) {
+          var out = [
+            "A village of about three hundred and fifty people in [[stenmark|Stenmark]], nearly all of them human, on a high ridge seven miles from [[black_pike|Black Pike]]. It's one long row of stone houses with their backs to the wind, and the quarry starts a few steps from the front doors. It cuts limestone for buildings and furnaces all over the barony."
+          ];
+          if (truthy(s.met_ragna)) out.push("The False Alarm Inn is the last house in the row, under the old tower. [[ragna_aune|Ragna Aune]] runs it. There's pea soup with ham, ale and a room upstairs, and it never closes.");
+          if (truthy(s.hg_market_seen)) out.push("Hawkrigg Market is held in the stone yard, on top of the blocks that are waiting for the wagons. The village sells limestone. It's open from morning to dusk, every day, except in dangerous weather.");
+          if (truthy(s.hg_hall_seen)) out.push("The Overseer's Hall is halfway along the row. The notice board is inside, and the door is never locked." + (truthy(s.met_kaspar) ? " [[kaspar_wendel|Kaspar Wendel]] is the Overseer. He's there from morning to afternoon. Nobody can buy a Contractor's Insignia here." : ""));
+          if (truthy(s.hg_tower_seen)) out.push("The Beacon Tower has lost its top, but the stairs still go most of the way up. On a clear day you can see Black Pike, the fort at Harrock and the edge of the [[vermilion_weald|Vermilion Weald]]. It isn't safe in a storm.");
           return out;
         },
         see: ["stenmark", "black_pike"]

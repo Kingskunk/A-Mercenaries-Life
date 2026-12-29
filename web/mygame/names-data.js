@@ -53,7 +53,8 @@
     "Nettie", "Pennycook",
     "Gudrun",
     "Beric", "Weyland",
-    "Sten", "Nygaard", "Dilly", "Hayward", "Anders", "Rask"];
+    "Sten", "Nygaard", "Dilly", "Hayward", "Anders", "Rask",
+    "Ragna", "Aune", "Kaspar", "Wendel", "Torsten", "Halvard", "Strand", "Olle"];
 
   var HUMAN = {
     male: [

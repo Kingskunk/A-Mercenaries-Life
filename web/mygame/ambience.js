@@ -415,6 +415,7 @@
     caldby: { day: "generic_village", night: "nature_outdoors_night", accents: ["sheep"], breeze: "hill_breeze_grass", quietNight: true },
     whitefold: { day: "generic_village", night: "generic_village_night", accents: ["sheep", "quarry", "cart"], breeze: "hill_breeze_stone", quietNight: true },
     dennholt: { day: "generic_village", night: "generic_village_town_night", accents: ["quarry", "cart"], quietNight: true },
+    hawkrigg: { day: "generic_village", night: "generic_village_night", accents: ["quarry", "cart"], breeze: "hill_breeze_stone", quietNight: true },
     esthorpe: { day: "farm_outdoor_day", night: "generic_village_night", accents: ["hens", "cart"] },
     // The lodge's shooting turf at the green's northern edge (2026-12-18, the designer's pick): open meadow and a light grass breeze
     // by day, the soft outdoor night after dark, and only faint hens carrying over from the green (faint: a quieter cue).
@@ -532,7 +533,7 @@
     if (name === "town_market" && (s.sceneName === "Langston/market" || s.sceneName === "hartwell/hartwell/hartwell_market" ||
         s.sceneName === "alderford/lower_wharf_market" || s.sceneName === "dunmow/loom_square_market")) return open ? market : quietStreet;
     if (name === "black_pike_market") return hour >= 7 && hour < 21 ? market : quietStreet;   // no rest day in Stenmark
-    if (s.sceneName === "stenmark/wetherfell/wetherfell_market") return hour >= 7 && hour < 21 ? market : quietStreet;
+    if (s.sceneName === "stenmark/wetherfell/wetherfell_market" || s.sceneName === "stenmark/hawkrigg/hawkrigg_market") return hour >= 7 && hour < 21 ? market : quietStreet;
     if (name === "harwick_market") return open ? market : quietStreet;
     if (name === "stonehouse_lane") return quietStreet;
     if (name === "generic_town_street" && s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
@@ -616,7 +617,8 @@
     "dunmow/oatcroft/oatcroft_hall": "oc_ok_hall",
     "dunmow/reedmere/flax_hall": "rm_ok_hall",
     "stenmark/black_pike/muster_hall": "bp_ok_hall",
-    "stenmark/wetherfell/overseers_hall": "wt_ok_overseer"
+    "stenmark/wetherfell/overseers_hall": "wt_ok_overseer",
+    "stenmark/hawkrigg/overseers_hall": "hg_ok_overseer"
   };
   var concourse = { accents: ["steps", "bench", "papers"] };
   var publicGallery = { accents: ["papers", "bench"] };
@@ -752,6 +754,7 @@
       // Scenery falls back to the yard when the cottage picture is unavailable.
       var name = names[i] === "pellam_farm" && s.scenery_subplace === "pellam_cottage" ? "pellam_cottage" : names[i];
       var kind = ALIAS[name] || name, spec = SOUND[kind];
+      if (name === "stenmark_village_inn" && s.sceneName === "stenmark/hawkrigg/false_alarm_inn") { kind = "tavern"; spec = SOUND.tavern; }   // people talk in this one
       if (!spec) continue;
       if (kind === "warcamp" && s.scenery_subplace === "prologue_cadre_pavilion") spec = SOUND.medical_pavilion;
       var terrain = wildernessView(s, names[i]);
@@ -763,7 +766,7 @@
       var d = spec.day || spec.all, n = spec.night || spec.all;
       if (has(d) || has(n)) {
         var result = { kind: kind, spec: spec };
-        if (homes[name] && has("home_room")) result.home = homes[name];
+        if (homes[name] && kind !== "tavern" && has("home_room")) result.home = homes[name];
         return result;
       }
     }

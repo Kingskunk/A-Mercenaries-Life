@@ -30,6 +30,7 @@ GOAL: <what this quest is for, e.g. design and continue the Sour Casks quest cha
 - **Social, Negotiation & Reputation:** working local politics by persuading, intimidating or deceiving people, usually on someone else's behalf.
 - **Exploration & Mapping:** charting ruins, caves or wild areas, usually for someone else, to retrieve something or survey a place.
 - **Heist, Skullduggery & Espionage:** breaking into a vault, spying, smuggling, swapping an object, theft, running goods across borders, usually for criminals.
+-**Damnsel in Distress** helping a woman who is typically in some form of distress, or danger, physical, economical or social. A great way to set up a night stand encounters or a new roleplay companion. 
 
 For each pitch:
 

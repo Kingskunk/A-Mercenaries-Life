@@ -178,7 +178,7 @@
         }
         return [
           "Upstairs private chamber at Widow Corve's parlor house in Dredge-End (Port Valen), tucked beneath the heavy stone seawall rafters.",
-          "The room is quiet and cedar-scented, lit by dim amber candlelight. A ceramic pitcher of fresh water and a linen cloth sit on a washstand beside a low timber bed piled with clean wool blankets and bolsters.",
+          "The room is quiet and cedar-scented, lit by dim amber candlelight. A ceramic pitcher of fresh water, a washbasin, a cake of mild cedar-and-lavender soap, two soft linen washcloths, and two folded dry linen towels sit on a washstand beside a low timber bed piled with clean wool blankets and bolsters.",
           weatherLine,
           "The iron bolt is shot home in the doorframe."
         ].join(" ");

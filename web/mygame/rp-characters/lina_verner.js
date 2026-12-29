@@ -227,8 +227,8 @@
         var m = Number(s.lv_supper_menu) || 0;
         var tubDrawn = (m === 4 || m === 8);
         var tubLine = tubDrawn
-          ? "A staved oak hip-tub sits already drawn and steaming beside the hearth, filled from the copper kettle and water bucket after a long day on the terraces, with a clay washbasin, a pale-green bar of olive-oil soap on a low stool, and a coarse linen towel hanging on a peg beside it."
-          : "A staved oak hip-tub sits empty beside the hearth with a full wooden water bucket ready beside it, a copper kettle warming on the hob, a clay washbasin with a pale-green bar of olive-oil soap on a low stool, and a coarse linen towel on a wall peg (quick to draw hot whenever either of them wants a bath).";
+          ? "A staved oak hip-tub sits already drawn and steaming beside the hearth, filled from the copper kettle and water bucket after a long day on the terraces, with a clay washbasin, a low stool holding a pale-green bar of Palmcote olive-oil soap, a spare plain cake of lye soap, and two soft woven linen washcloths, plus two clean coarse linen drying towels hanging on wall pegs beside the fire."
+          : "A staved oak hip-tub sits empty beside the hearth with a full wooden water bucket ready beside it, a copper kettle warming on the hob, a clay washbasin, a low stool holding a pale-green bar of Palmcote olive-oil soap, a spare plain cake of lye soap, and two soft woven linen washcloths, plus two clean coarse linen drying towels on wall pegs (quick to draw hot whenever either of them wants a bath).";
         return [
           "Lina Verner's home in Palmcote, a hillside olive village under Hartwell: a one-room cottage near the foot of the lane that her late father once used to store olives. It is only her home now, not a shop or a storehouse: one whitewashed stone room with thick walls and a beamed ceiling.",
           "A black iron pot hangs on a trivet over the hearth, with a copper kettle on the hob. Behind the hearth sits a rough plank wall-shelf and narrow kitchen counter holding corked earthenware olive-oil jugs, a lidded flour crock, stacked terracotta bowls, wooden spoons, a salt box, a battered iron skillet on a nail, and a stoneware brining crock and egg basket underneath. Bundles of thyme, oregano, and braided onions and garlic dry from the beams; wicker picking baskets hang on pegs.",
@@ -359,7 +359,7 @@
           5: "Supper is already eaten; two cups of herb tea are on the table.",
           6: "Supper is already eaten; a basket of olives sits half picked over on the table, with two cups of herb tea.",
           7: "Supper is already eaten; a picking basket with a split rim sits by the hearth, half rewoven with willow strips, and two cups of herb tea are on the table.",
-          8: "Supper is already eaten; two cups of herb tea sit on the table, and the oak hip-tub is already drawn and steaming beside the hearth with olive-oil soap and a folded linen towel ready on the stool."
+          8: "Supper is already eaten; two cups of herb tea sit on the table, and the oak hip-tub is already drawn and steaming beside the hearth with olive-oil soap, spare lye soap, two linen washcloths, and dry linen towels ready by the fire."
         };
         return root.RP_DATA.lina_verner.setting(s) + " " + (tables[Number(s.lv_supper_menu)] || tables[1]);
       },

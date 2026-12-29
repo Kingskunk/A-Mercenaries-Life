@@ -50,6 +50,14 @@ RPKnowledge.pool("stenmark", {
     {
       id: "anders_rask", title: "Anders Rask", aliases: ["Anders Rask"], see: "anders_rask",
       common: "Anders Rask is a shepherd who lives in the last house on the hill in Wetherfell. He's a tall, thin, quiet widower in his late sixties with about thirty sheep. His wife Inge was the village's winter-wife, and before she died she taught him to write, so that he could put down everything she knew. He writes to Gudrun, the healer in Black Pike, every month."
+    },
+    {
+      id: "ragna_aune", title: "Ragna Aune", aliases: ["The False Alarm Inn", "False Alarm Inn", "Ragna Aune"], see: "ragna_aune",
+      common: "Ragna Aune runs the False Alarm Inn in Hawkrigg, the last house in the row, under the old beacon tower. She's a short, wide, loud woman in her mid fifties with a red face and a wooden spoon through her grey hair. She's deaf in her left ear and reads lips, so there isn't much in the village she doesn't know. An ancestor of hers lit the beacon by mistake while he was burning a mattress with fleas in it. She's been engaged to Torsten, two doors down, for most of her life, and neither of them will move."
+    },
+    {
+      id: "kaspar_wendel", title: "Kaspar Wendel", aliases: ["Overseer Wendel", "Kaspar Wendel", "Overseer of Hawkrigg"], see: "kaspar_wendel",
+      common: "Kaspar Wendel is the Overseer of Hawkrigg, which means he runs the village for Baron Karr. He's a thin, neat, very formal man in his late thirties, sent from Brandreth, and he's afraid of heights. While he worked for the Steward he wrote the note that got the last Overseer, Halvard Strand, sent to the Red Wardens, and he told the village so himself. People are polite to him and won't sit with him. He eats at the False Alarm Inn every night and rents a room there."
     }
   ]
 });

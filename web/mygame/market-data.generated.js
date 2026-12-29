@@ -5360,10 +5360,10 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 82,
-    "stock0": 82,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1.055,
+    "mult": 1.05,
     "world": {
      "tile": "fv"
     },
@@ -5870,10 +5870,10 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 102,
-    "stock0": 102,
+    "target": 189,
+    "stock0": 189,
     "buyPct": 0.8,
-    "mult": 1.085,
+    "mult": 1.08,
     "world": {
      "tile": "tm"
     },
@@ -6380,8 +6380,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 76,
-    "stock0": 76,
+    "target": 130,
+    "stock0": 130,
     "buyPct": 0.8,
     "mult": 1.074,
     "world": {
@@ -6889,10 +6889,10 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 68,
-    "stock0": 68,
+    "target": 125,
+    "stock0": 125,
     "buyPct": 0.8,
-    "mult": 1.13,
+    "mult": 1.125,
     "world": {
      "tile": "fo"
     },
@@ -7398,8 +7398,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 98,
-    "stock0": 98,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
     "mult": 0.99,
     "world": {
@@ -7908,8 +7908,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 141,
-    "stock0": 141,
+    "target": 192,
+    "stock0": 192,
     "buyPct": 0.8,
     "mult": 0.975,
     "world": {
@@ -8417,8 +8417,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 120,
-    "stock0": 120,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
     "mult": 0.945,
     "world": {
@@ -9435,8 +9435,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 169,
-    "stock0": 169,
+    "target": 288,
+    "stock0": 288,
     "buyPct": 0.8,
     "mult": 1.035,
     "world": {
@@ -9943,8 +9943,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 103,
-    "stock0": 103,
+    "target": 176,
+    "stock0": 176,
     "buyPct": 0.8,
     "mult": 1.15,
     "world": {
@@ -10452,8 +10452,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 62,
-    "stock0": 62,
+    "target": 101,
+    "stock0": 101,
     "buyPct": 0.8,
     "mult": 1.07,
     "world": {
@@ -10962,8 +10962,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 58,
-    "stock0": 58,
+    "target": 100,
+    "stock0": 100,
     "buyPct": 0.8,
     "mult": 1.065,
     "world": {
@@ -11472,8 +11472,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 51,
-    "stock0": 51,
+    "target": 95,
+    "stock0": 95,
     "buyPct": 0.8,
     "mult": 1.13,
     "world": {
@@ -11982,8 +11982,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 53,
-    "stock0": 53,
+    "target": 92,
+    "stock0": 92,
     "buyPct": 0.8,
     "mult": 1.1,
     "world": {
@@ -12492,8 +12492,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 61,
-    "stock0": 61,
+    "target": 100,
+    "stock0": 100,
     "buyPct": 0.8,
     "mult": 1.035,
     "world": {
@@ -13002,8 +13002,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 61,
-    "stock0": 61,
+    "target": 96,
+    "stock0": 96,
     "buyPct": 0.8,
     "mult": 1.035,
     "world": {
@@ -13512,8 +13512,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 51,
-    "stock0": 51,
+    "target": 86,
+    "stock0": 86,
     "buyPct": 0.8,
     "mult": 1.1,
     "world": {
@@ -14081,8 +14081,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 48,
-    "stock0": 48,
+    "target": 83,
+    "stock0": 83,
     "buyPct": 0.8,
     "mult": 1.13,
     "world": {
@@ -14590,8 +14590,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 46,
-    "stock0": 46,
+    "target": 85,
+    "stock0": 85,
     "buyPct": 0.8,
     "mult": 1.165,
     "world": {
@@ -15100,8 +15100,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 69,
-    "stock0": 69,
+    "target": 106,
+    "stock0": 106,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -15609,8 +15609,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 92,
-    "stock0": 92,
+    "target": 161,
+    "stock0": 161,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -16119,10 +16119,10 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 97,
-    "stock0": 97,
+    "target": 192,
+    "stock0": 192,
     "buyPct": 0.8,
-    "mult": 1.09,
+    "mult": 0.935,
     "world": {
      "tile": "bp"
     },
@@ -16629,10 +16629,10 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 68,
-    "stock0": 68,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1.12,
+    "mult": 0.965,
     "world": {
      "tile": "wt"
     },
@@ -16836,6 +16836,516 @@ window.MARKET_DEFS = {
    "unstocked": 0.03
   },
   "tile": "wt",
+  "rumorDc": 10
+ },
+ "hg_market": {
+  "id": "hg_market",
+  "title": "Hawkrigg Market",
+  "tier": "village market",
+  "purseTarget": 500,
+  "regen": {
+   "stock": 0.2,
+   "purse": 0.1
+  },
+  "goods": {
+   "honey": {
+    "base": 4,
+    "target": 40,
+    "stock0": 40,
+    "buyPct": 0.8,
+    "mult": 1.15,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.2
+   },
+   "boar_meat": {
+    "base": 6,
+    "target": 54,
+    "stock0": 54,
+    "buyPct": 0.8,
+    "mult": 1.125,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "venison": {
+    "base": 7,
+    "target": 43,
+    "stock0": 43,
+    "buyPct": 0.8,
+    "mult": 1.125,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "beef": {
+    "base": 7,
+    "target": 26,
+    "stock0": 26,
+    "buyPct": 0.8,
+    "mult": 1.27,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "barley_loaf": {
+    "base": 2,
+    "target": 82,
+    "stock0": 82,
+    "buyPct": 0.8,
+    "mult": 1.135,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 1
+   },
+   "grain": {
+    "base": 2,
+    "target": 144,
+    "stock0": 144,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 1
+   },
+   "cheese": {
+    "base": 3,
+    "target": 79,
+    "stock0": 79,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.6
+   },
+   "butter": {
+    "base": 5,
+    "target": 74,
+    "stock0": 74,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.6
+   },
+   "animal_fat": {
+    "base": 3,
+    "target": 124,
+    "stock0": 124,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "orchard_apple": {
+    "base": 1,
+    "target": 91,
+    "stock0": 91,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "grapes": {
+    "base": 2,
+    "target": 27,
+    "stock0": 27,
+    "buyPct": 0.8,
+    "mult": 1.275,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "wine": {
+    "base": 30,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.8,
+    "mult": 1.275,
+    "hi": 1.688,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.3
+   },
+   "olives": {
+    "base": 2,
+    "target": 30,
+    "stock0": 30,
+    "buyPct": 0.8,
+    "mult": 1.235,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "oil": {
+    "base": 18,
+    "target": 16,
+    "stock0": 16,
+    "buyPct": 0.8,
+    "mult": 1.27,
+    "hi": 1.685,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.3
+   },
+   "flax": {
+    "base": 5,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.8,
+    "mult": 1.31,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "linen": {
+    "base": 18,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.8,
+    "mult": 1.335,
+    "hi": 1.718,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "root_vegetable_bundle": {
+    "base": 2,
+    "target": 48,
+    "stock0": 48,
+    "buyPct": 0.8,
+    "mult": 1.31,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.9
+   },
+   "farm_eggs": {
+    "base": 3,
+    "target": 144,
+    "stock0": 144,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.7
+   },
+   "onions": {
+    "base": 2,
+    "target": 66,
+    "stock0": 66,
+    "buyPct": 0.8,
+    "mult": 1.135,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.8
+   },
+   "potatoes": {
+    "base": 1,
+    "target": 56,
+    "stock0": 56,
+    "buyPct": 0.8,
+    "mult": 1.135,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.9
+   },
+   "tomatoes": {
+    "base": 3,
+    "target": 86,
+    "stock0": 86,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.3
+   },
+   "dressed_chicken": {
+    "base": 7,
+    "target": 75,
+    "stock0": 75,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.6
+   },
+   "fish": {
+    "base": 4,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 1.14,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.8
+   },
+   "cabbage": {
+    "base": 2,
+    "target": 39,
+    "stock0": 39,
+    "buyPct": 0.8,
+    "mult": 1.31,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.8
+   },
+   "pumpkin": {
+    "base": 3,
+    "target": 86,
+    "stock0": 86,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "iron_ore": {
+    "base": 3,
+    "target": 78,
+    "stock0": 78,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.1
+   },
+   "limestone": {
+    "base": 2,
+    "target": 144,
+    "stock0": 144,
+    "buyPct": 0.8,
+    "mult": 0.9,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "iron_bar": {
+    "base": 8,
+    "target": 45,
+    "stock0": 45,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "longshade_timber": {
+    "base": 6,
+    "target": 66,
+    "stock0": 66,
+    "buyPct": 0.8,
+    "mult": 1.104,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "charcoal": {
+    "base": 3,
+    "target": 118,
+    "stock0": 118,
+    "buyPct": 0.8,
+    "mult": 1.125,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.8
+   },
+   "salt": {
+    "base": 6,
+    "target": 42,
+    "stock0": 42,
+    "buyPct": 0.8,
+    "mult": 1.15,
+    "hi": 1.62,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.8
+   },
+   "beeswax": {
+    "base": 8,
+    "target": 54,
+    "stock0": 54,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "furs": {
+    "base": 14,
+    "target": 44,
+    "stock0": 44,
+    "buyPct": 0.8,
+    "mult": 1.125,
+    "hi": 1.595,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.3
+   },
+   "leather": {
+    "base": 12,
+    "target": 54,
+    "stock0": 54,
+    "buyPct": 0.8,
+    "mult": 1.035,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "wool": {
+    "base": 4,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 0.965,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "hemp": {
+    "base": 5,
+    "target": 53,
+    "stock0": 53,
+    "buyPct": 0.8,
+    "mult": 1.3,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 69,
+    "stock0": 69,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 57,
+    "stock0": 57,
+    "buyPct": 0.8,
+    "mult": 1.15,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 23,
+    "stock0": 23,
+    "buyPct": 0.8,
+    "mult": 1.335,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "ironware": {
+    "base": 12,
+    "target": 43,
+    "stock0": 43,
+    "buyPct": 0.8,
+    "mult": 1.035,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "wool_cloth": {
+    "base": 15,
+    "target": 46,
+    "stock0": 46,
+    "buyPct": 0.8,
+    "mult": 1.05,
+    "hi": 1.575,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.5
+   },
+   "raw_hide": {
+    "base": 8,
+    "target": 77,
+    "stock0": 77,
+    "buyPct": 0.8,
+    "mult": 1.125,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.2
+   },
+   "boar_tusk": {
+    "base": 10,
+    "target": 43,
+    "stock0": 43,
+    "buyPct": 0.8,
+    "mult": 1.125,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.1
+   },
+   "elk_antler": {
+    "base": 7,
+    "target": 43,
+    "stock0": 43,
+    "buyPct": 0.8,
+    "mult": 1.125,
+    "world": {
+     "tile": "hg"
+    },
+    "need": 0.1
+   }
+  },
+  "commodities": true,
+  "appetite": {
+   "_readme": "A commodity market spends at most this share of its purse (its target) on ONE good a day (2026-10-24, the user: a hill village would not throw all its gold at wool or timber it has lived without). stocked: a good the market holds; unstocked: a good with no maker in its reach.",
+   "stocked": 0.1,
+   "unstocked": 0.03
+  },
+  "tile": "hg",
   "rumorDc": 10
  },
  "hk_market": {
@@ -17139,8 +17649,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 74,
-    "stock0": 74,
+    "target": 124,
+    "stock0": 124,
     "buyPct": 0.8,
     "mult": 1.065,
     "world": {
@@ -20981,8 +21491,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 77,
-    "stock0": 77,
+    "target": 139,
+    "stock0": 139,
     "buyPct": 0.8,
     "mult": 1.16,
     "world": {
@@ -22108,8 +22618,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 61,
-    "stock0": 61,
+    "target": 103,
+    "stock0": 103,
     "buyPct": 0.8,
     "mult": 1.075,
     "world": {
@@ -22617,8 +23127,8 @@ window.MARKET_DEFS = {
    },
    "limestone": {
     "base": 2,
-    "target": 60,
-    "stock0": 60,
+    "target": 101,
+    "stock0": 101,
     "buyPct": 0.8,
     "mult": 1.135,
     "world": {

@@ -71,3 +71,12 @@ Fishing is built (2026-12-23): the rod is used from the inventory, an hour a go,
 - **Bait:** a cheap bought or dug bait that eases the check. Left out because there is no bait icon yet, and it would be one more purchase before every trip.
 - **A fishing log:** the fish caught, each kind, and the biggest, in the dossier or the lorebook. `fish_caught` already counts every fish landed; nothing reads it yet.
 - **Something happening while you fish:** a fight or a road event during the hour, on a dangerous tile. None happens now: the hour passes quietly.
+
+## Scented soaps & bathing goods
+
+Logged 2026-12-28. Right now **Lye Soap** (`lye_soap`) is the only soap item in the catalog, strictly for road/camp washing by open water or with a water jug (`equipment.txt`). Towns, bathhouses, and companion homes already reference nicer soaps in prose (Palmcote olive-oil soap, Hartwell lavender soap, cedar soap), so tiered soaps could become real items later:
+
+- **Regional scented soaps:** e.g. Palmcote olive-oil soap, Hartwell lavender soap, cedar/pine tallow soap sold at general stores, herbalists, or bathhouses (priced above plain lye soap).
+- **Mechanical hook:** Washing with scented soap (at camp, an inn washstand, a house tub, or in RP) could grant a lighter/shorter grooming buff (e.g. `+1 CHA` for 3–4 hours, non-stacking with `Freshly Bathed` and `Carnal Warmth` via `apply_grooming_buff`), while plain lye soap only restores `Clean` hygiene.
+- **Roleplay & gifting hook:** Carrying a nice bar of scented soap makes a natural, affordable gift for companions (`exchange.takes` for Lina, Lyra, Vera, etc.) and gives the RP engine something concrete to acknowledge when bathing together.
+- **Needs before building:** Item icons, `gear_catalog.json` entries + shop placement, and deciding whether inn/home washes can consume carried scented soap optionally instead of defaulting to free rough soap.

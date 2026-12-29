@@ -1799,6 +1799,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "hawkrigg": {
+  "name": "Hawkrigg",
+  "keys": [
+   "hg_menu:hg_oh",
+   "hg_oh_menu:hg_oh_board",
+   "hg_menu:hg_in",
+   "hg_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "hg_hall_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "hg_menu:hg_oh",
+     "hg_oh_menu:hg_oh_board"
+    ],
+    "stepMin": [
+     5,
+     5
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The False Alarm Inn",
+    "seen": "met_ragna",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the False Alarm Inn.",
+    "steps": [
+     "hg_menu:hg_in"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Hawkrigg",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Hawkrigg.",
+    "steps": [
+     "hg_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "harwick": {
   "name": "Harwick",
   "keys": [

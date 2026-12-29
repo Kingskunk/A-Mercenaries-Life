@@ -188,6 +188,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Wetherfell", steps: [S("wt_menu", "ow_here", "stenmark/wetherfell/wetherfell.txt")], done: "You take the road out of Wetherfell." }
     }
   },
+  // Hawkrigg: the notice board is inside the Overseer's Hall, which is never locked, the inn is the False Alarm Inn, and every road leaves from below the stone yard.
+  hawkrigg: {
+    name: "Hawkrigg", start: "hawkrigg", startScene: "stenmark/hawkrigg/hawkrigg", hubFile: "stenmark/hawkrigg/hawkrigg.txt", hubLabels: ["hawkrigg", "hg_menu", "hg_return", "hg_in_return", "hg_market_return", "hg_market_shut", "hg_oh_return", "hg_tw_return", "hg_tw_shut"],
+    files: ["stenmark/hawkrigg/false_alarm_inn.txt", "stenmark/hawkrigg/overseers_hall.txt", "stenmark/hawkrigg/hawkrigg_market.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "hg_hall_seen", steps: [S("hg_menu", "hg_oh", "stenmark/hawkrigg/hawkrigg.txt"), S("hg_oh_menu", "hg_oh_board", "stenmark/hawkrigg/overseers_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The False Alarm Inn", seen: "met_ragna", steps: [S("hg_menu", "hg_in", "stenmark/hawkrigg/hawkrigg.txt")], done: "You are at the False Alarm Inn." },
+      leave: { name: "Leave Hawkrigg", steps: [S("hg_menu", "ow_here", "stenmark/hawkrigg/hawkrigg.txt")], done: "You take the road out of Hawkrigg." }
+    }
+  },
   // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.
   harwick: {
     name: "Harwick", start: "harwick", startScene: "harwick/harwick/harwick", hubFile: "harwick/harwick/harwick.txt", hubLabels: ["harwick", "hk_menu", "hk_return"],

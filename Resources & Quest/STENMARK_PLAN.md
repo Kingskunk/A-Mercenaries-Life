@@ -6,7 +6,7 @@ Planning only. Nothing in this file is in the game unless the "Already in the ga
 
 **The map comes first.** Stenmark is a territory in `web/mygame/overworld-data.js` (id `karr`, with its own weather zone), and it is plotted in the Overworld tool. The lore is settled around it.
 
-**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). Black Pike and Wetherfell have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`). Hawkrigg and Thursby don't yet, so there is no way into them. The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
+**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). Black Pike, Wetherfell and Hawkrigg have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`, `HAWKRIGG_PLAN.md`). Thursby doesn't yet, so there is no way into it. The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
 
 ## The idea
 
@@ -500,6 +500,7 @@ Bold is a major maker. The five forts have no market but use food, ale, steel, l
 - No market could be bought from and sold back to at a profit.
 - Rerun on 2026-12-27 with Ashbrook empty and Thursby making a little charcoal. Charcoal gets dearer across Stenmark, and the routes barely move.
 - Rerun again on 2026-12-27 with Hawkrigg as a major limestone quarry. Limestone gets about 8% cheaper across Stenmark. No other good moved by 5% or more, and no route above changed. It's heavy and cheap, so it isn't worth hauling far.
+- **Built on 2026-12-28.** The live game was measured before and after Hawkrigg opened. A block of limestone costs 2.0c in Hawkrigg and 2.1c in Black Pike, down from 2.5c. Dennholt's went up from 2.0c to 2.3c. Food moved by a tenth of a copper in a few markets. The best route is still Barleycross and Timbermouth at 2.17c a mile, and limestone never adds more than 0.07c a mile to a route.
 - The numbers behind the trial are a first guess. The full `check_market_loops.js` has to pass when it is built.
 
 ## Streams and woods

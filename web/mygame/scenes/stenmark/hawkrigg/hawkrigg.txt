@@ -1,0 +1,370 @@
+*comment ====================================================================================
+*comment HAWKRIGG: a quarry village, one row of houses along the top of a bare ridge (overworld tile "hg"). Plan: Resources & Quest/HAWKRIGG_PLAN.md. Approved draft: Resources & Quest/drafts/hawkrigg.md.
+*comment Places: the False Alarm Inn (false_alarm_inn.txt), Hawkrigg Market (hawkrigg_market.txt), the Overseer's Hall (overseers_hall.txt) and the Beacon Tower (hg_tw below), which is a view and nothing else.
+*comment There is no healer, no stable, no general store and no Insignia counter here. Black Pike has all of them.
+*comment Climate: Stenmark is two steps colder than the coast, so hg_enter sets climate_shift to minus 2, written (0 - 2) because "*set x -2" takes 2 away each time.
+*comment Rest days: Stenmark has none in common. Never close anything here because it is Hallowday.
+*comment Nothing in the village counts the years since the last Overseer. People say "a while back".
+*comment Backdrop: hawkrigg (day and night). The stone yard is at the front of the picture, so the market uses it too, and so does the tower.
+*comment ====================================================================================
+
+*label hawkrigg
+*gosub hg_enter
+*gosub hg_header
+*gosub hg_layers
+*goto hg_menu
+
+*comment Shared setup, so a direct visit and a later return land in the same state. hg_first_hub is true only on the first visit.
+*label hg_enter
+*temp hg_first_hub false
+*if (not(hg_seen))
+  *set hg_first_hub true
+*set current_district "hawkrigg"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set hg_seen true
+*gosub_scene calendar update_hub_condition
+*gosub hg_market_hours
+*gosub hg_overseer_hours
+*gosub hg_now
+*return
+
+*comment What this hour allows on the lane: whether it is dark, whether it is a working part of the day, and which small scene shows.
+*label hg_now
+*temp hg_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set hg_dark true
+*temp hg_day (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+*comment The day is added to the hour, so that the same hour looks different tomorrow.
+*temp hg_vignette ((campaign_day + clock_hour) modulo 6) + 1
+*return
+
+*comment Hawkrigg Market: Morning to Dusk, every day. It shuts at night, and when dangerous weather has emptied the ridge.
+*label hg_market_hours
+*set hg_ok_market false
+*set hg_market_closed_reason "gone home for the night"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *return
+*if (street_life = "empty")
+  *set hg_market_closed_reason "cleared by the weather"
+  *return
+*set hg_ok_market true
+*set hg_market_closed_reason ""
+*return
+
+*comment The Overseer's Hall is never locked. Kaspar Wendel is in it from Morning to Afternoon in any weather. At Dusk and until eleven at night he is at the inn (hg_kaspar_at_inn), and after that he is asleep in his room upstairs there.
+*label hg_overseer_hours
+*set hg_ok_overseer false
+*set hg_kaspar_at_inn false
+*if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *set hg_ok_overseer true
+*if ((clock_hour >= 18) and (clock_hour < 23))
+  *set hg_kaspar_at_inn true
+*return
+
+*comment The overworld's Hawkrigg tile (hg) enters here. All four roads meet below the stone yard, so every trip comes in at the same spot. The walk in costs five minutes.
+*label hg_arrive
+*set current_district "hawkrigg"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set minutes_to_pass 5
+*set time_advance_call_id "hg_arrive_1"
+*gosub hg_walk_time
+*temp hg_first_arrival false
+*if (not(hg_arrival_seen))
+  *set hg_first_arrival true
+*set hg_arrival_seen true
+*gosub hg_enter
+*gosub hg_header
+*temp hg_dark ((time_period = "Night") or (time_period = "Pre-Dawn"))
+*if (street_life = "empty")
+  You come up the last of the road bent nearly double. At the top the wind hits you from the side, and you have to grab hold of a big square stone until you've got your feet under you again.
+*elseif (hg_dark)
+  You come up onto the ridge in the dark. The road runs out between two rows of big square stones, and you walk into the corner of one of them.
+*elseif (hg_first_arrival)
+  The last part of the road is so steep that somebody has cut steps into the edge of it. A man with a loaded wagon has stopped halfway up to rest his mules. "Go on ahead!" he calls. "We'll be here a while."
+*else
+  You come up the steep part of the road and out onto the top of the ridge.
+
+*gosub hg_layers
+*goto hg_menu
+
+*label hg_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label hg_header
+[b]◈ HAWKRIGG[/b]
+*line_break
+*return
+
+*label hg_layers
+*gosub hg_place
+*gosub hg_sky
+*gosub hg_street
+*return
+
+*comment Anything that sends the player back to the village without a place of its own returns here.
+*label hg_return
+*gosub hg_enter
+*gosub hg_header
+You're back on the lane, between the houses and the quarry.
+*goto hg_menu
+
+*comment The False Alarm Inn returns here.
+*label hg_in_return
+*gosub hg_enter
+*gosub hg_header
+You go back out to the lane.
+*goto hg_menu
+
+*comment Hawkrigg Market returns here. hg_market_shut is the shut market.
+*label hg_market_return
+*gosub hg_enter
+*gosub hg_header
+You leave the stone yard and walk back to the start of the row.
+*goto hg_menu
+
+*comment A market that has opened while the player waited on this page says so.
+*label hg_market_shut
+*gosub hg_enter
+*if (hg_ok_market)
+  *gosub hg_header
+  People are carrying their goods out to the stone yard and picking out the best blocks.
+  *goto hg_menu
+[b]◈ HAWKRIGG MARKET[/b]
+*line_break
+*if (street_life = "empty")
+  There's nobody in the yard, and the wind is whistling between the blocks. Nothing would stay on top of one for long today.
+*else
+  The sellers have gone home. There's nothing in the yard except the blocks of stone, in their rows, waiting for a wagon.
+
+*goto hg_menu
+
+*comment The Overseer's Hall returns here.
+*label hg_oh_return
+*gosub hg_enter
+*gosub hg_header
+You leave the hall and step back out onto the lane.
+*goto hg_menu
+
+*comment The Beacon Tower returns here. hg_tw_shut is the bottom step in dangerous weather.
+*label hg_tw_return
+*gosub hg_enter
+*gosub hg_header
+You come out at the bottom of the tower, beside the inn.
+*goto hg_menu
+
+*label hg_tw_shut
+*gosub hg_enter
+*if (not(street_life = "empty"))
+  *gosub hg_header
+  The wind has dropped, and the tower looks safe enough to climb.
+  *goto hg_menu
+[b]◈ THE BEACON TOWER[/b]
+*line_break
+You get as far as the bottom step. The wind is howling around the inside of the tower, and a piece of stone the size of your fist comes down and breaks beside your foot. You'll climb it another day.
+
+*goto hg_menu
+
+*label hg_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. There is no well or trough on the ridge; the inn has fresh water.
+*set wait_ok_page page_id
+*choice
+  # [b]The False Alarm Inn[/b]: the last house, under the tower. [~5 min]
+    *goto_scene stenmark/hawkrigg/false_alarm_inn hg_in
+  *if (hg_ok_market)
+    # [b]Hawkrigg Market[/b]: in the stone yard. [~5 min]
+      *goto_scene stenmark/hawkrigg/hawkrigg_market hg_market
+  *else
+    # [b]Hawkrigg Market[/b] (${hg_market_closed_reason}).
+      *goto_scene stenmark/hawkrigg/hawkrigg_market hg_market_closed
+  # [b]The Overseer's Hall[/b]: halfway along the row. [~5 min]
+    *goto_scene stenmark/hawkrigg/overseers_hall hg_oh
+  *if (street_life = "empty")
+    # [b]The Beacon Tower[/b] (too dangerous in this wind).
+      *goto hg_tw_shut
+  *else
+    # [b]The Beacon Tower[/b]: up the broken stairs. [~15 min]
+      *goto hg_tw
+  # Leave Hawkrigg.
+    *set ow_pos "hg"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:BEGIN place_steps hg_menu:hg_oh hg_menu:hg_in hg_menu:ow_here -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:hg_menu:hg_oh]
+    *goto_scene stenmark/hawkrigg/overseers_hall hg_oh
+  # ⇥ [pvgo:hg_menu:hg_in]
+    *goto_scene stenmark/hawkrigg/false_alarm_inn hg_in
+  # ⇥ [pvgo:hg_menu:ow_here]
+    *set ow_pos "hg"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:END place_steps hg_menu:hg_oh hg_menu:hg_in hg_menu:ow_here
+
+*comment ── THE BEACON TOWER ── A view and nothing else: no reward. Fifteen minutes up and down.
+*label hg_tw
+*set minutes_to_pass 15
+*set time_advance_call_id "hg_tw_1"
+*gosub hg_walk_time
+*gosub hg_enter
+*comment The weather can turn on the way up.
+*if (street_life = "empty")
+  *goto hg_tw_shut
+[b]◈ THE BEACON TOWER[/b]
+*line_break
+*if (not(hg_tower_seen))
+  There's a gap where the door used to be, and you go in and start to climb. The stairs run around the inside of the wall, and they've been worn down in the middle by a lot of feet. After three turns they just stop. The top of the tower has fallen away, and all that's left is a broken edge and a piece of floor big enough for two people.
+
+  *if (hg_in_asked_name)
+    The stone up here is burned black. That must have been some mattress.
+  *else
+    The stone up here is burned black.
+*else
+  You climb the worn stairs to the broken edge at the top, and the piece of floor that's left there.
+
+*gosub hg_tw_view
+*page_break Climb back down to the lane…
+*set hg_tower_seen true
+*goto hg_tw_return
+
+*comment What can be seen from the top: Black Pike to the south, Harrock to the northeast, the Vermilion Weald to the east.
+*label hg_tw_view
+*if ((weather = "Clear") or (weather = "Overcast"))
+  *if (hg_dark)
+    There's a row of torches to the northeast, which is the fort at Harrock, and a few lights to the south, at Black Pike. There isn't a single light to the east.
+  *elseif ((time_period = "Dusk") and (weather = "Clear"))
+    The light is going. Black Pike is only a few sparks to the south, and they're lighting the torches along the walls at Harrock. The Vermilion Weald has gone dark.
+  *elseif (time_period = "Dusk")
+    It's too dark to see much. There are a few lights at Black Pike to the south, and a row of torches at Harrock to the northeast.
+  *elseif (weather = "Clear")
+    You can see for miles. Black Pike is to the south, under its own smoke. The fort at Harrock is a dark square to the northeast. Far off to the east there's a long line of trees, and they're the color of rust. That's the Vermilion Weald.
+  *else
+    The clouds are low, but you can still see the smoke over Black Pike to the south, and the dark square of the fort at Harrock to the northeast. There's a brown line along the bottom of the sky in the east, where the Vermilion Weald starts.
+*elseif (hg_dark)
+  You can see the light from the windows of the inn below you, and nothing else at all.
+*elseif (weather = "Fog")
+  You can see the roof of the inn below you, and nothing else at all. You might as well be in a boat.
+*elseif (weather = "Rain")
+  The rain has covered up everything past the bottom of the hill. You can see the road for about a mile, and then it's gone.
+*elseif (weather = "Sleet")
+  You get one look at the hills before the sleet gets into your eyes.
+*else
+  The snow is coming down between you and everything else. You can just see the roofs along the row, all white.
+
+*if (not((weather_wet) or (weather_cold)))
+  The wind pulls at your clothes, and you keep one hand on the wall.
+*else
+  The steps are slippery, and you don't stay up here for long.
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed buildings and ground only. The long description prints once.
+*label hg_place
+*if (hg_first_hub)
+  Hawkrigg is one long row of houses along the top of a bare ridge. They're low and built of grey stone, and every front door faces the same way. If you walk around behind them, all you see is blank wall, with hardly a window from one end to the other.
+
+  The quarry starts a few steps from the front doors. The whole side of the hill has been cut away in steps, each one taller than you are, and a cart track runs back and forth all the way to the bottom.
+
+  Square blocks of cut stone stand in rows in the yard at the top of the track, and that's where Hawkrigg Market is held. The Overseer's Hall is halfway along the row. The last house is the False Alarm Inn, built against the foot of an old beacon tower that has lost its top.
+
+*else
+  The lane runs between the houses and the edge of the quarry, from the stone yard past the Overseer's Hall to the False Alarm Inn. The broken tower stands over the far end.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then what the last rain left behind.
+*label hg_sky
+*if (weather = "Blizzard")
+  The snow is going past sideways. You can see the house in front of you, and the one after that is only a dark patch.
+*elseif (weather = "Storm")
+  The wind is roaring over the roofs, and the rain comes down on your side of them in sheets.
+*elseif (weather = "Rain")
+  Rain is pouring off the edge of the lane and running down the quarry from one step to the next.
+*elseif (weather = "Sleet")
+  Sleet is blowing over the rooftops and coming down on the lane from above.
+*elseif (weather = "Snow")
+  Snow is falling, and every step of the quarry has a clean white edge.
+*elseif (weather = "Fog")
+  The quarry is full of fog, right up to the edge of the lane. It looks solid enough to walk on.
+*elseif ((weather = "Clear") and (hg_dark))
+  The stars are out over the quarry, and there's nothing up here to get in the way of them.
+*elseif (hg_dark)
+  There are no stars. Past the edge of the lane, everything is black.
+*elseif ((weather = "Clear") and (time_period = "Dusk"))
+  The sky is red behind the houses, and the bottom of the quarry is already dark.
+*elseif ((weather = "Clear") and (current_season = "Winter"))
+  The sun is out, and it isn't doing anything about the cold. The wind goes straight through your clothes whenever there's a gap between two houses.
+*elseif (weather = "Clear")
+  The sun is out, and the cut stone is so bright that you have to look away from it.
+*else
+  The sky is low and grey, and the stone is the same color, so it's hard to tell where the quarry ends.
+
+*if ((ground_state = "sodden") and (not((weather_wet) or (weather_cold))))
+  There's a brown pool at the bottom of the quarry, and the cart track is thick with mud.
+*elseif ((ground_state = "wet") and (not((weather_wet) or (weather_cold))))
+  The lane is wet, and there are puddles all along the edge of it.
+*return
+
+*comment ── LAYER 3: THE LANE ── Who is about. One line for the hour, the market day or the season, then a small scene that changes with the clock.
+*label hg_street
+*if (street_life = "empty")
+  There's nobody on the lane, and every shutter is closed.
+  *return
+*if (time_period = "Pre-Dawn")
+  A few people are walking down the cart track with lanterns, one behind the other.
+  *return
+*if (time_period = "Dusk")
+  The hammering has stopped, and people are coming up the cart track covered in white dust. Most of them are going to the inn.
+  *return
+*if (time_period = "Night")
+  *if (hg_vignette = 1)
+    Somebody is playing a pipe behind a closed door. They get to the same hard part every time, and stop, and start again.
+  *elseif (hg_vignette = 2)
+    A cat is walking along the very edge of the quarry. It doesn't look worried.
+  *elseif (hg_vignette = 3)
+    Three men come out of the inn together. They say good night to each other for a long time.
+  *elseif (hg_vignette = 4)
+    A stone comes loose somewhere below you, and you can hear it going down one step after another.
+  *elseif (hg_vignette = 5)
+    A woman is sitting out on her front step in a blanket, looking at the sky. She says good evening to you.
+  *else
+    A baby is crying in one of the houses, and somebody is walking up and down with it. You can see the light going past the window.
+  *return
+*if (street_life = "thin")
+  You can hear hammering down in the quarry, but not as much of it as there would be on a good day. The few people on the lane are hurrying.
+  *return
+*if (day_of_week = "Marketday")
+  The stone yard is packed, and there are mules tied up all the way to the Overseer's Hall.
+  *return
+*if ((current_season = "Spring") and (weather = "Clear"))
+  People have carried their chairs outside, and they're sitting in front of their houses with their faces turned up to the sun.
+*elseif (current_season = "Spring")
+  People have carried their chairs outside, and they're sitting in front of their houses.
+*elseif (current_season = "Summer")
+  Every door on the lane is propped open with a stone. They've got plenty of those.
+*elseif (current_season = "Autumn")
+  There's firewood stacked under every window, and people are still bringing more.
+*else
+  Most of the people on the lane are either very old or very young.
+
+*if (hg_vignette = 1)
+  Two quarrymen are arguing about whether a block is square. A third one lies down on top of it and starts to eat his lunch.
+*elseif (hg_vignette = 2)
+  A wagon loaded with stone is coming up the track, with four people pushing it. One of them is only pretending to.
+*elseif (hg_vignette = 3)
+  A woman is beating a rug over the edge of the quarry. Somebody down below is shouting at her, and she beats it harder.
+*elseif (hg_vignette = 4)
+  Some children are rolling a cheese rind down the quarry to see how far it goes. They all groan when it stops on the third step.
+*elseif (hg_vignette = 5)
+  An old man on his front step tells you what the weather will do tomorrow. The old woman next to him says that it won't.
+*elseif (hg_names_done)
+  Kaspar is walking along the lane, close to the houses, with one hand on the wall. He says good day to everybody by name, and one or two of them say it back.
+*elseif (met_kaspar)
+  Kaspar is walking along the lane, close to the houses, with one hand on the wall. He says good day to everybody. They nod, and wait for him to go by.
+*else
+  A thin man in a neat dark coat is walking along the lane. He goes close to the houses, with one hand on the wall, and people stop talking until he's gone by.
+*return

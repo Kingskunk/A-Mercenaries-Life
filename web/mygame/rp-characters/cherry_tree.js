@@ -41,7 +41,7 @@
           }
           return [
             "Upstairs private chamber at Cherry Tree House, a quiet unmarked timber parlor house tucked behind a high plank fence and an old cherry tree along Kilnshore's wall lane in Dunmow.",
-            "The room is low-raftered and dim in tallow candlelight, smelling faintly of dried herbs, beeswax, and clean wool. A ceramic pitcher, basin, and linen cloth sit on a washstand beside an oak bed piled with thick wool blankets and bolsters.",
+            "The room is low-raftered and dim in tallow candlelight, smelling faintly of dried herbs, beeswax, and clean wool. A ceramic pitcher of fresh water, a basin, a mild herb-scented soap cake, two soft linen washcloths, and two folded dry linen towels sit on a washstand beside an oak bed piled with thick wool blankets and bolsters.",
             weatherLine,
             "The wooden bolt is slid shut across the doorframe."
           ].join(" ");
