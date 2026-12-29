@@ -171,6 +171,11 @@ Scene.prototype.printLine = function printLine(line) {
     if (!line) return null;
     this.screenEmpty = false;
     line = this.replaceVariables(line.replace(/^\s*/, ""));
+    // A place banner ([b]◈ ...[/b]) opens a new location block; flush any prior paragraph first so
+    // hiding the banner in shell.js never glues two paragraphs together into one <p>.
+    if (this.accumulatedParagraph.length && /^\[b\]\u25C8/.test(line)) {
+        this.paragraph();
+    }
     this.accumulatedParagraph.push(line);
     // insert extra space unless the line ends with hyphen or dash
     if (!/([-\u2011-\u2014]|\[c\/\])$/.test(line)) this.accumulatedParagraph.push(' ');
@@ -1690,6 +1695,11 @@ Scene.prototype.goto_scene = function gotoScene(data, isGosubScene) {
       var stackFrame = this.stats.choice_subscene_stack.pop();
       this.warning("You should *return before *goto_scene after *gosub_scene from from " + stackFrame.name + " line " + stackFrame.lineNum);
       delete this.stats.choice_subscene_stack;
+    }
+    // Flush any pending paragraph before leaving this scene for another (*goto_scene, not *gosub_scene),
+    // so prose from the old scene never welds onto the opening paragraph of the new scene.
+    if (!isGosubScene && this.accumulatedParagraph.length) {
+      this.paragraph();
     }
     var result = this.parseGotoScene(data);
 
