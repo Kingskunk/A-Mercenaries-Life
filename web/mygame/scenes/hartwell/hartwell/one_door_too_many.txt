@@ -128,10 +128,10 @@ Osbert remembers you. He has the same terms for the work. Eight silver marks for
 Once you start, the men will have to stay at the cranks until you're clear.
 
 *choice
-  # "I'll take the job. Tell me what's happened down there." [~55-95 min, plus combat or rituals]
+  # Take the job and ask what happened down there. [~55-95 min, plus combat or rituals]
     *goto ht_od_commit
-  # "I'll leave you to it for now."
-    You leave the men to their work. The address stays in your journal.
+  # Tell him you'll leave them to it for now.
+    "I'll leave you to it for now," you say, leaving the men to their work. The address stays in your journal.
 
     *set scenery_subplace ""
     *goto_scene hartwell/hartwell/hartwell ht_return
@@ -160,9 +160,11 @@ A young human man ducks beneath the door frame. He's long in the arms, with a no
 Ellis calls over a freckled human boy stacking empty baskets. "Go round to the bakehouse. The man who used to work nights here lodges upstairs. Tell him what's happened to me. He'll come." Ellis pulls a wad of cloth out of his pocket. It's what's left of his sleeve.
 
 *choice
-  # "May I see what's left of that sleeve?" [10 min]
+  # Ask to see what's left of his sleeve. [10 min]
     *goto ht_od_ellis
-  # "Stay this side of the bars and show me where it happened."
+  # Tell him to stay this side of the bars and show you where it happened.
+    "Stay this side of the bars and show me where it happened," you tell him.
+
     *goto ht_od_gate
 
 *label ht_od_ellis
@@ -438,7 +440,7 @@ One of the papers looks like a bill of sale and bears the same running hare as t
   # Ask Wilf to tell you privately what he saw. [Persuasion DC 11]
     *set ht_od_attempts 1
     *goto ht_od_wilf_roll
-  # "What you bought is your business. I want the men at the cranks."
+  # Skip the inquiry and call the men to the cranks.
     *goto ht_od_skip
 
 *label ht_od_papers_roll
@@ -650,7 +652,7 @@ A pink tongue slips out from under a jar beside a broken rack.
 
 *choice
   *if (not(od_asked_catch))
-    # "How else can I drop the storeroom door?"
+    # Ask how else you can drop the storeroom door.
       *set od_asked_catch true
       "Show me how you'd get that door down if the cord broke while you were inside."
 
@@ -1194,7 +1196,7 @@ Osbert sets the focus down beside the silver. "You get paid for every jar you br
 *label ht_od_settle_options
 *choice
   *if (not(od_asked_wages))
-    # "Ellis, how much work will you miss?"
+    # Ask Ellis how much work he will miss.
       *set od_asked_wages true
       "How long before you can put weight on that arm, Ellis?"
 
@@ -1266,13 +1268,13 @@ He shuts the door behind you. He lays the eight marks on a narrow shelf, takes t
 "You're the one who took the contract. It's your word I'm paying for."
 
 *choice
-  # "Put those two away. Pay Ellis for the time he loses and offer Wilf his shift back."
+  # Refuse the extra two marks and demand he pay Ellis and rehire Wilf.
     *goto ht_od_demand
-  # "I'd like to hear you explain this at Hartwell Hall."
+  # Threaten to make him explain this at Hartwell Hall.
     *goto ht_od_hall
-  # "Ten marks, and all they hear from me is that the cellar's clear."
+  # Take the ten marks to tell them only that the cellar's clear.
     *goto ht_od_hush
-  # "I earned eight. Your business with the men is your own."
+  # Take the eight marks you earned and leave his men to him.
     *goto ht_od_neutral
 
 *label ht_od_neutral

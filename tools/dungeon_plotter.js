@@ -682,6 +682,8 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify(readNotes(url.searchParams.get("map") || "")));
   }
   if (req.method === "GET" && p.startsWith("/dungeon-art/")) { const f = under(ART_DIR, p.slice(13)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
+  // The backdrops are in /scenery beside web/, not inside web/mygame, so the draft page's /game/scenery/... links need a route of their own (it must come before /game/).
+  if (req.method === "GET" && p.startsWith("/game/scenery/")) { const f = under(path.join(ROOT, "scenery"), p.slice(14)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (req.method === "GET" && p.startsWith("/game/")) { const f = under(GAME, p.slice(6)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (req.method === "POST" && p === "/api/save") {
     let body = "";

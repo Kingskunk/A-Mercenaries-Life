@@ -6,7 +6,7 @@ Planning only. Nothing in this file is in the game unless the "Already in the ga
 
 **The map comes first.** Stenmark is a territory in `web/mygame/overworld-data.js` (id `karr`, with its own weather zone), and it is plotted in the Overworld tool. The lore is settled around it.
 
-**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). Black Pike, Wetherfell and Hawkrigg have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`, `HAWKRIGG_PLAN.md`). Thursby doesn't yet, so there is no way into it. The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
+**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). Black Pike, Wetherfell and Hawkrigg have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`, `HAWKRIGG_PLAN.md`). Thursby doesn't yet, so there is no way into it; its approved outline is in `THURSBY_PLAN.md`. The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
 
 ## The idea
 
@@ -97,7 +97,6 @@ The seven open tiles have their own map text, with night and storm lines (2026-1
 - Stainbeck stands on ground Gault claims.
 - The Baron's company store is at Argill.
 - The Forge-Elders are at Kolgarth.
-- Many soldiers' families live at Thursby.
 
 ## Villages
 
@@ -254,7 +253,7 @@ The seven open tiles have their own map text, with night and storm lines (2026-1
 
 **For the hub:** the oath stone, the wall, and the empty plots beyond it.
 
-**Depends on:** whether many soldiers' families live here, which is still only a suggestion in `STENMARK_PLAN.md`. It fits, but nothing above needs it.
+**Settled by the designer:** the idea that many soldiers' families live here was dropped. Nobody knows what came out of the Weald in 424, and the game says no more than that.
 
 ### Wetherfell
 

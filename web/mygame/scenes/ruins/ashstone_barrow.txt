@@ -161,15 +161,15 @@ It is not a camp for one night. A ring of stones holds the fire, a cookpot hangs
 *label ab_camp_menu
 *gosub_scene combat_spells refresh_slot_left
 *choice
-  # "Only came to see the old tomb. I'll be no trouble to you."@{show_stat_hints  [Persuasion DC 13]|}
+  # Tell them you only came to see the old tomb and mean no trouble.@{show_stat_hints  [Persuasion DC 13]|}
     *goto ab_persuade
   *if (ab_read)
-    # "Scales riders are on the forest road behind me. You've got a mile, maybe."@{show_stat_hints  [Deception DC 13]|}
+    # Warn them that Scales riders are on the forest road behind you.@{show_stat_hints  [Deception DC 13]|}
       *goto ab_deceive
   *if (known_minor_illusion)
     # Throw the noise of riders up from the road and warn them. [Minor Illusion]@{show_stat_hints  [Deception DC 13, Adv]|}
       *goto ab_illusion
-  # "This hill's mine today. Pack up and get off it."@{show_stat_hints  [Intimidation DC 14]|}
+  # Order them to pack up and get off the hill.@{show_stat_hints  [Intimidation DC 14]|}
     *goto ab_intimidate
   *if ((known_disguise_self) and (slot_left_any > 0))
     # Take a Scales rider's look and order them off the hill. [Disguise Self]@{show_stat_hints  [Intimidation DC 14, Adv]|}
@@ -956,12 +956,12 @@ You start across the hall, between the pillars and the open coffins. Orange fire
 
 *label ab_inner_talk_menu
 *choice
-  # "Just here for a look at the old stones. I'll keep out of your way."@{show_stat_hints  [Persuasion DC 15]|}
+  # Tell them you just want a look at the old stones and will stay out of their way.@{show_stat_hints  [Persuasion DC 15]|}
     *goto ab_inner_persuade
   *if (ab_overheard)
-    # "Rook sent me down. He wants to know how the work's going."@{show_stat_hints  [Deception DC 15]|}
+    # Claim Rook sent you down to check on the work.@{show_stat_hints  [Deception DC 15]|}
       *goto ab_inner_deceive
-  # "You two don't want this fight. Let me past."@{show_stat_hints  [Intimidation DC 16]|}
+  # Warn them off a fight and tell them to let you past.@{show_stat_hints  [Intimidation DC 16]|}
     *goto ab_inner_intimidate
   # Go for the man with the spear. [Lethal Combat]
     You rush him before he can set the spear. The woman shouts, and the axe comes up.
@@ -1566,9 +1566,9 @@ Up on the balcony, @{ab_rook_named Rook|the broad man with the longsword} is sti
 
 *label ab_rook_talk
 *choice
-  # @{((ab_overheard) or (ab_rook_overheard)) "Rook? They sent me in. You wanted more hands."|"They sent me in. Said you wanted more hands."}@{show_stat_hints  [Deception DC 18]|}
+  # Claim the others sent you in as extra hands.@{show_stat_hints  [Deception DC 18]|}
     *goto ab_rook_deceive
-  # "Looks like that puzzle has you beat. Let me have a go at it."@{show_stat_hints  [Persuasion DC 18]|}
+  # Offer to try solving the puzzle for him.@{show_stat_hints  [Persuasion DC 18]|}
     *goto ab_rook_persuade
   # Run for the stair and go at him while he's up there. [Lethal Combat]
     You make for the stair. He sees you coming, swears, and has the longsword out before you reach the top.
@@ -1617,7 +1617,7 @@ You look at the two bodies by the lever, at the darts standing out of them. "Lik
 *choice
   # Take hold of the lever and pull it.
     *goto ab_rook_pull
-  # "Pull it yourself."
+  # Tell him to pull it himself.
     "Pull it yourself," you tell him.
 
     "No?" He pushes off the balustrade. "Then you're no use to me." The longsword comes out, and he takes the stair two steps at a time.
@@ -1664,15 +1664,15 @@ Rook does not touch the statues this time. He looks down at you for a long while
 
 "Six times," he says. "Harl and Benet went down on the first. And I've never seen your face before you walked up those steps." He comes to the top of the stair. "Who took you on? Which of mine?"
 *choice
-  # "The ones out on the stair."
+  # Blame the crew out on the stair.
     "The ones out on the stair," you tell him.
 
     "They take nobody on. I told them not to." He draws the longsword.
-  *if ((ab_overheard) or (ab_rook_overheard)) # "The Factor sent me."
+  *if ((ab_overheard) or (ab_rook_overheard)) # Tell him the Factor sent you.
     "The Factor sent me," you tell him.
 
     Rook laughs, short and hard. "The Factor sends letters, not people." He draws the longsword.
-  # "Does it matter? I've bled enough for your statues."
+  # Tell him it doesn't matter after bleeding for his statues.
     "Does it matter?" You pull the last dart out of your arm and drop it at your feet. "I've bled enough for your statues."
 
     "It matters to me." He draws the longsword.
@@ -2104,17 +2104,17 @@ A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are 
   *if (show_stat_hints)
     *set ab_hv_hint ((" [Survival DC " & dg_hv_dc) & "]")
 *choice
-  *if ((ab_sev = "hanging") and (not(ab_sev_who))) # "Who are you, and what are you doing in a spider's larder?"
+  *if ((ab_sev = "hanging") and (not(ab_sev_who))) # Ask who he is and how he ended up in a spider's larder.
     *goto ab_sev_who_talk
-  *if ((ab_sev = "hanging") and (((ab_overheard) or (ab_office_papers)) and (not(ab_sev_factor)))) # "You're the Factor, aren't you? The man who hired Rook's crew."
+  *if ((ab_sev = "hanging") and (((ab_overheard) or (ab_office_papers)) and (not(ab_sev_factor)))) # Ask if he's the Factor who hired Rook's crew.
     *goto ab_sev_factor_talk
   *if ((ab_sev = "hanging") and ((ab_rook = "dead") and (not(ab_sev_rook)))) # Tell him what became of Rook.
     *goto ab_sev_rook_talk
-  *if ((ab_sev = "hanging") and ((ab_office_papers) and (not(ab_sev_grell)))) # Ask about the line in his accounts: "Grell, the spinner matter."
+  *if ((ab_sev = "hanging") and ((ab_office_papers) and (not(ab_sev_grell)))) # Ask about the Grell entry in his accounts.
     *goto ab_sev_grell_talk
   *if ((ab_sev = "hanging") and (((ab_overheard) or (ab_office_journal)) and (not(ab_sev_amulet)))) # Ask where @{ab_overheard the amulet|the piece} from Marlow's storeroom is.
     *goto ab_sev_amulet_talk
-  *if ((ab_sev = "hanging") and (not(ab_sev_offer))) # "You keep saying I'll be paid. Paid with what?"
+  *if ((ab_sev = "hanging") and (not(ab_sev_offer))) # Ask what he means to pay you with.
     *goto ab_sev_offer_talk
   *if (ab_sev = "hanging") # Cut him down.
     *goto ab_sev_cut

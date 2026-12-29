@@ -86,7 +86,7 @@ A `*page_break` makes the player click once to read on. That click has to buy so
 
 **Give two or three choices instead of a break when the scene stays where it is:**
 
-* **A reveal needs its own beat,** or **the page runs long** (about 250 to 300 words, or more than four paragraphs). End the page on the line that lands, or where the scene pauses, and let the player react: `"You knew he didn't understand it."`, `"What if I pull your stakes out?"`, `Look at Wenna.`
+* **A reveal needs its own beat,** or **the page runs long** (about 250 to 300 words, or more than four paragraphs). End the page on the line that lands, or where the scene pauses, and let the player react: `Call him out on knowing the boy didn't understand.`, `Threaten to pull his stakes out.`, `Look at Wenna.`
 * **Each choice has its own short result,** then they all lead on to the same page. They need no roll and no reward. Anything the player must know goes before the choices or after they rejoin, never in just one of them.
 * **A plain move gets one button.** Never offer three ways to say "go back to the village".
 
