@@ -3496,6 +3496,7 @@ var SAFE_RECOVERY_SLOTS = SAFE_AUTOSAVE_SLOTS.concat(SAFE_MILESTONE_SLOTS);
 var SAFE_AUTOSAVE_META_KEY = "amp_autosave_meta_v1";
 var safeAutosaveWriteBusy = false;
 var pendingSafeAutosave = null;
+var skipNextSafeAutosave = false;
 var safeAutosaveRecoveryCursor = 0;
 
 function readAutosaveMetaMap() {
@@ -3536,6 +3537,18 @@ function shiftRollingAutosaveMeta() {
   writeAutosaveMetaMap(map);
 }
 
+function popRollingAutosaveMeta() {
+  var map = readAutosaveMetaMap();
+  for (var i = 0; i < SAFE_AUTOSAVE_SLOTS.length - 1; i++) {
+    var curKey = SAFE_AUTOSAVE_SLOTS[i];
+    var nextKey = SAFE_AUTOSAVE_SLOTS[i + 1];
+    if (map[nextKey]) map[curKey] = map[nextKey];
+    else delete map[curKey];
+  }
+  delete map[SAFE_AUTOSAVE_SLOTS[SAFE_AUTOSAVE_SLOTS.length - 1]];
+  writeAutosaveMetaMap(map);
+}
+
 function readStateSlot(slot, callback) {
   if (_global.pseudoSave && Object.prototype.hasOwnProperty.call(_global.pseudoSave, slot)) {
     return safeTimeout(function () { callback(_global.pseudoSave[slot] || null); }, 0);
@@ -3549,6 +3562,10 @@ function readStateSlot(slot, callback) {
 
 function recordSafeAutosave(value) {
   if (!value) return;
+  if (skipNextSafeAutosave) {
+    skipNextSafeAutosave = false;
+    return;
+  }
   pendingSafeAutosave = value;
   if (safeAutosaveWriteBusy) return;
   safeAutosaveWriteBusy = true;
@@ -3590,6 +3607,59 @@ function recordSafeAutosave(value) {
   }
 
   drain();
+}
+
+// Pops the current page (autosafe1) off the rolling history so Dev Mode can step
+// cleanly backwards through autosafe2..autosafe8 without ping-ponging between two pages.
+function rewindSafeAutosave(callback) {
+  var attempts = 0;
+  function tryStart() {
+    if (safeAutosaveWriteBusy) {
+      if (++attempts > 20) return callback({ ok: false, reason: "busy", remaining: 0 });
+      return safeTimeout(tryStart, 25);
+    }
+    safeAutosaveWriteBusy = true;
+    var previous = [];
+
+    function readNext(index) {
+      if (index < SAFE_AUTOSAVE_SLOTS.length) {
+        return readStateSlot(SAFE_AUTOSAVE_SLOTS[index], function (valueAtSlot) {
+          previous[index] = valueAtSlot;
+          readNext(index + 1);
+        });
+      }
+      if (!previous[1]) {
+        safeAutosaveWriteBusy = false;
+        return callback({ ok: false, reason: "empty", remaining: 0 });
+      }
+      var remaining = 0;
+      for (var r = 2; r < SAFE_AUTOSAVE_SLOTS.length; r++) {
+        if (previous[r]) remaining++;
+      }
+      // Shift forward: autosafe1 <- autosafe2, ..., autosafe7 <- autosafe8, autosafe8 <- "".
+      function writeAt(i) {
+        if (i >= SAFE_AUTOSAVE_SLOTS.length) {
+          popRollingAutosaveMeta();
+          safeAutosaveWriteBusy = false;
+          skipNextSafeAutosave = true;
+          return callback({ ok: true, raw: previous[1], remaining: remaining });
+        }
+        var nextVal = (i + 1 < SAFE_AUTOSAVE_SLOTS.length) ? (previous[i + 1] || "") : "";
+        writeCookie(nextVal, SAFE_AUTOSAVE_SLOTS[i], function () {
+          writeAt(i + 1);
+        });
+      }
+      writeAt(0);
+    }
+
+    readNext(0);
+  }
+
+  tryStart();
+}
+
+function clearRewindSafeAutosaveSkip() {
+  skipNextSafeAutosave = false;
 }
 
 // Called after an invalid continuation. Each repeated failure advances to
@@ -129777,16 +129847,17 @@ RPKnowledge.pool("marlcross", {
  *
  * Hotkeys (captured via ev.code so top-row 1-9/0 still pick choices and Numpad works
  * regardless of NumLock):
- *   Numpad 1  God Mode (infinite HP in combat + freeze hunger, sleep & hygiene)
- *   Numpad 2  Always Pass (d20 checks, combat attacks & player saves roll natural 20)
- *   Numpad 3  Always Fail (d20 checks, combat attacks & player saves roll natural 1)
- *   Numpad 0  Collapse / expand the clickable floating DEV bar
+ *   Numpad 1        God Mode (infinite HP in combat + freeze hunger, sleep & hygiene)
+ *   Numpad 2        Always Pass (d20 checks, combat attacks & player saves roll natural 20)
+ *   Numpad 3        Always Fail (d20 checks, combat attacks & player saves roll natural 1)
+ *   Numpad 4 / -    Back 1 page (rewinds through rolling autosafe1..autosafe8 history)
+ *   Numpad 0        Collapse / expand the clickable floating DEV bar
  */
 (function () {
   "use strict";
 
   var COLLAPSE_KEY = "dev_cheats_collapsed";
-  var bar = null, toast = null, toastTimer = null, lastSig = "";
+  var bar = null, toast = null, toastTimer = null, lastSig = "", rewinding = false;
 
   function truthy(v) { return v === true || v === "true"; }
   function statsNow() { return (typeof window !== "undefined" && window.stats) ? window.stats : null; }
@@ -129862,6 +129933,65 @@ RPKnowledge.pool("marlcross", {
     return next;
   }
 
+  function rewindOnePage(s) {
+    s = s || statsNow();
+    if (!isUnlocked(s) || rewinding) return false;
+    if (typeof window.rewindSafeAutosave !== "function" || typeof window.restoreGame !== "function" || typeof window.clearScreen !== "function") {
+      showToast("DEV: Rewind unavailable in this build");
+      return false;
+    }
+    rewinding = true;
+    // Preserve active Dev Mode toggles so the tester can arm Pass/Fail/God and step back to retry.
+    var keepUnlocked = truthy(s.dev_mode_unlocked);
+    var keepGod = truthy(s.dev_cheat_godmode);
+    var keepRoll = String(s.dev_cheat_roll || "normal");
+
+    window.rewindSafeAutosave(function (res) {
+      if (!res || !res.ok || !res.raw) {
+        rewinding = false;
+        showToast(res && res.reason === "busy" ? "DEV: Autosave busy, try again" : "DEV: No earlier page in history");
+        return;
+      }
+      var state;
+      try {
+        state = JSON.parse(res.raw);
+      } catch (e) {
+        if (typeof window.clearRewindSafeAutosaveSkip === "function") window.clearRewindSafeAutosaveSkip();
+        rewinding = false;
+        showToast("DEV: Previous page snapshot corrupted");
+        return;
+      }
+      if (typeof window.migrateSaveState === "function") {
+        var migration = window.migrateSaveState(state);
+        if (!migration.ok) {
+          if (typeof window.clearRewindSafeAutosaveSkip === "function") window.clearRewindSafeAutosaveSkip();
+          rewinding = false;
+          showToast("DEV: Previous page snapshot incompatible");
+          return;
+        }
+        state = migration.state;
+      }
+      if (state && state.stats) {
+        state.stats.dev_mode_unlocked = keepUnlocked;
+        state.stats.dev_cheat_godmode = keepGod;
+        state.stats.dev_cheat_roll = keepRoll;
+      }
+      try {
+        if (window.RPEngine && typeof window.RPEngine.prepareForSaveLoad === "function") {
+          window.RPEngine.prepareForSaveLoad(null);
+        }
+      } catch (e) {}
+      var left = Number(res.remaining) || 0;
+      window.clearScreen(function () {
+        rewinding = false;
+        window.restoreGame(state, null, true);
+        syncBar();
+        showToast("DEV: Back 1 page (" + left + " left in history)");
+      });
+    });
+    return true;
+  }
+
   function buildBar() {
     if (bar || typeof document === "undefined" || !document.body) return;
     bar = document.createElement("div");
@@ -129873,6 +130003,7 @@ RPKnowledge.pool("marlcross", {
         '<button type="button" class="dc-btn" data-dc="god" title="God Mode: Infinite combat HP + No sleep/hunger/clean decay (Numpad 1)"><kbd>1</kbd> God</button>' +
         '<button type="button" class="dc-btn" data-dc="succeed" title="Always Pass player d20 checks, attacks & saves (Numpad 2)"><kbd>2</kbd> Pass</button>' +
         '<button type="button" class="dc-btn" data-dc="fail" title="Always Fail player d20 checks, attacks & saves (Numpad 3)"><kbd>3</kbd> Fail</button>' +
+        '<button type="button" class="dc-btn" data-dc="rewind" title="Step back 1 page through rolling autosave history (Numpad 4 or Numpad -)"><kbd>4</kbd> Back</button>' +
       '</div>';
     bar.addEventListener("click", function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest("[data-dc]") : null;
@@ -129883,6 +130014,7 @@ RPKnowledge.pool("marlcross", {
       else if (act === "god") toggleGodMode();
       else if (act === "succeed") toggleRoll("succeed");
       else if (act === "fail") toggleRoll("fail");
+      else if (act === "rewind") rewindOnePage();
       btn.blur();
     });
     document.body.appendChild(bar);
@@ -129932,11 +130064,12 @@ RPKnowledge.pool("marlcross", {
   }
 
   if (typeof window !== "undefined") {
-    // Capture phase on window: intercepts Numpad1/2/3/0 BEFORE web/ui.js sees ev.key === "1"/"2"/"3"/"0"
+    // Capture phase on window: intercepts Numpad1/2/3/4/-/0 BEFORE web/ui.js sees ev.key
     // as a choice-picking shortcut, leaving top-row Digit1-9/0 completely untouched.
     window.addEventListener("keydown", function (ev) {
       var code = ev.code;
-      if (code !== "Numpad1" && code !== "Numpad2" && code !== "Numpad3" && code !== "Numpad0") return;
+      if (code !== "Numpad1" && code !== "Numpad2" && code !== "Numpad3" &&
+          code !== "Numpad4" && code !== "NumpadSubtract" && code !== "Numpad0") return;
       if (ev.ctrlKey || ev.altKey || ev.metaKey || ev.repeat) return;
       if (typeof document !== "undefined") {
         if (document.body && document.body.classList.contains("titleScreenOn")) return;
@@ -129950,6 +130083,7 @@ RPKnowledge.pool("marlcross", {
       if (code === "Numpad1") toggleGodMode(s);
       else if (code === "Numpad2") toggleRoll("succeed", s);
       else if (code === "Numpad3") toggleRoll("fail", s);
+      else if (code === "Numpad4" || code === "NumpadSubtract") rewindOnePage(s);
       else if (code === "Numpad0") toggleCollapse();
     }, true);
 
@@ -129966,6 +130100,7 @@ RPKnowledge.pool("marlcross", {
       isUnlocked: function () { return isUnlocked(statsNow()); },
       toggleGodMode: toggleGodMode,
       toggleRoll: toggleRoll,
+      rewindOnePage: rewindOnePage,
       toggleCollapse: toggleCollapse,
       syncBar: syncBar
     };

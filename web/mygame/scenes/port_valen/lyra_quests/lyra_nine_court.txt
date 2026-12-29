@@ -13,12 +13,16 @@
 *set scenery_subplace ""
 
 *if (lyra_refused)
+  *set lyra_barracks_seen_state "refused"
   Lyra sits on her bunk wiping down her bow limbs with a scrap of oiled flannel. She gives you a brief, level nod when you stop nearby, polite enough for someone sharing a company roof, and goes right back to her work.
 *elseif ((lyra_paid) and (not(lyra_repaid)))
+  *set lyra_barracks_seen_state "waiting_repay"
   Lyra is seated by the aisle mending a frayed quiver strap. She glances up and taps her belt pouch lightly. "Still waiting on the paymaster to open Vane's chest," she murmurs. "I haven't forgotten the five marks."
 *elseif ((lyra_repaid) and (not(vane_debrief_done)))
+  *set lyra_barracks_seen_state "waiting_debrief"
   Lyra sits with her cloak folded beside her knee, looking tired from a long walk. "Still turning over stones down on the lower terraces," she tells you quietly. "Nothing solid enough to bring you yet. Keep your head down until Vane finishes sorting the company's accounts."
 *else
+  *set lyra_barracks_seen_state "idle"
   Lyra is checking the serving on her bowstring at the back of the barracks. She looks up as you pass down the aisle. "Quiet watch so far," she remarks with a faint shrug. "Better than mud and cold rain, at least."
 
 *page_break Back to the compound...

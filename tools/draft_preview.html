@@ -547,6 +547,8 @@ function check(d) {
         var isCheckBreak = /\bDC\s*\d+\b/i.test(x.label) || (x.outs || []).some(function (o) { return /^(pass|fail|success|failure)$/i.test(o.name); });
         if (isCheckBreak) {
           d.warns.push({ ln: x.ln, sec: k, msg: "page break has a skill check (<b>" + esc(x.label.slice(0, 48)) + "</b>) — a page break cannot be a choice; use <code>- </code> choices with another option" });
+        } else {
+          d.warns.push({ ln: x.ln, sec: k, msg: "page break: <b>" + esc(x.label.slice(0, 48)) + "</b>" });
         }
       }
       if (x.t === "choice" || x.t === "break") {
