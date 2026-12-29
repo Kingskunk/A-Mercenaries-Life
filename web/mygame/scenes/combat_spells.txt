@@ -2284,8 +2284,8 @@ ${combat_enemy_agathys_banner}
     *set hp_current - fwb_pdmg
     *if (hp_current < 0)
       *set hp_current 0
-    *if ((not(combat_player_can_die)) and (hp_current < 1))
-      *set hp_current 1
+    *if ((not(combat_player_can_die)) and (hp_current < combat_player_floor))
+      *set hp_current combat_player_floor
     *gosub_scene combat player_fortitude_check fwb_pdmg "fire" false
     *set combat_foe_web_burn_hit_player (fwb_pdmg > 0)
     *set combat_foe_web_burn_lines "${combat_foe_web_burn_lines} | You: ${fwb_pdmg} Fire damage${combat_packet_suffix}"
@@ -4224,8 +4224,8 @@ ${combat_save_banner_7}
   *set hp_current - nwz_dealt
   *if (hp_current < 0)
     *set hp_current 0
-  *if ((not(combat_player_can_die)) and (hp_current < 1))
-    *set hp_current 1
+  *if ((not(combat_player_can_die)) and (hp_current < combat_player_floor))
+    *set hp_current combat_player_floor
   *gosub_scene combat player_fortitude_check nwz_dealt "lightning" false
   *temp nwz_fort player_fort_tail
   *temp nwz_conc ""
@@ -4912,8 +4912,8 @@ $!{combat_enemy_epithet} cannot get clear of the spinning blades.
 *set hp_current - ndc_dealt
 *if (hp_current < 0)
   *set hp_current 0
-*if ((not(combat_player_can_die)) and (hp_current < 1))
-  *set hp_current 1
+*if ((not(combat_player_can_die)) and (hp_current < combat_player_floor))
+  *set hp_current combat_player_floor
 *gosub_scene combat player_fortitude_check ndc_dealt "slashing" false
 *set ndc_tail player_fort_tail
 *if (ndc_dealt > 0)

@@ -1,0 +1,50 @@
+{
+  "scene": "simfight",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "hp_current": 24,
+    "hp_max": 24,
+    "combat_player_floor": 12,
+    "combat_player_can_die": false,
+    "combat_is_nonlethal": true,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_open_sky": true,
+    "combat_terrain_layout": "fixed",
+    "combat_boss_slot": 1,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_name_override": "Duelist",
+    "combat_enemy_epithet_override": "the duelist",
+    "combat_enemy_hp_override": 6,
+    "combat_enemy_range": 0,
+    "combat_enemy_cast_spell_1_override": "shield",
+    "combat_enemy_cast_uses_1_override": 1
+  },
+  "watch": [
+    "hp_current",
+    "combat_outcome",
+    "combat_player_floor",
+    "combat_boss_slot",
+    "combat_is_nonlethal"
+  ],
+  "_why": "The same duel won: the duelist yields, the player stays above the floor, and every setting is cleared.",
+  "rand": "high",
+  "steps": [
+    {
+      "pick": "Attack with your",
+      "rand": "high"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "combat_outcome": "victory",
+      "combat_player_floor": 1,
+      "combat_boss_slot": 0
+    }
+  }
+}

@@ -2120,6 +2120,8 @@
 *comment combat_open_sky (2026-11-23): this fight is outdoors, under the open sky, so the weather reaches it (rain soaks everyone: Wet). A fight's own label sets it true before its setup, as combat_is_nonlethal is set; fight_cleanup clears it. Left false, a fight is under cover.
 *create combat_open_sky false
 *create combat_player_can_die false
+*comment combat_player_floor (2026-12-29): the hit points at which the player has lost a fight they cannot die in (combat_player_can_die false). No blow takes them below it, and reaching it ends the fight "rescued" with hp_current there. 1 is a beating that leaves nothing. A duel to first blood sets it higher before the call, e.g. half of hp_current rounded down, never below 1. A lethal fight leaves it alone. fight_cleanup puts it back to 1.
+*create combat_player_floor 1
 *create combat_enemy1_name "none"
 *create combat_enemy1_hp 0
 *create combat_enemy1_max_hp 0

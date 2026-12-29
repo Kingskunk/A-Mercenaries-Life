@@ -1,0 +1,72 @@
+{
+  "scene": "simfight",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "hp_current": 24,
+    "hp_max": 24,
+    "combat_player_floor": 12,
+    "combat_player_can_die": false,
+    "combat_is_nonlethal": true,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_open_sky": true,
+    "combat_terrain_layout": "fixed",
+    "combat_boss_slot": 1,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_name_override": "Duelist",
+    "combat_enemy_epithet_override": "the duelist",
+    "combat_enemy_hp_override": 18,
+    "combat_enemy_range": 1,
+    "combat_enemy_cast_spell_1_override": "shield",
+    "combat_enemy_cast_uses_1_override": 1
+  },
+  "watch": [
+    "hp_current",
+    "combat_outcome",
+    "combat_player_floor",
+    "combat_boss_slot",
+    "combat_is_nonlethal"
+  ],
+  "_why": "combat_player_floor and combat_boss_slot in a non-lethal duel (A Man of His Word's settings), lost: it ends at half of what the player walked in with, and every setting is cleared.",
+  "rand": "high",
+  "steps": [
+    {
+      "pick": "End your turn",
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "hp_current": 12,
+      "combat_outcome": "rescued",
+      "combat_player_floor": 1,
+      "combat_boss_slot": 0,
+      "combat_is_nonlethal": false
+    }
+  }
+}
