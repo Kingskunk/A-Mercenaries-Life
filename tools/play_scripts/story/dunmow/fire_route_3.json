@@ -1,0 +1,97 @@
+{
+  "scene": "dunmow/kilnshore",
+  "label": "kilnshore",
+  "preset": "Scout Company Rogue",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "rand": "high",
+  "stats": {
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "campaign_day": 3,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "dm_kilnshore_seen": true,
+    "dm_kf_first_day": 2,
+    "has_hemp_rope": false,
+    "known_mage_hand": false,
+    "known_control_flames": false,
+    "weather": "Clear"
+  },
+  "steps": [
+    {
+      "pick": "Take the other"
+    },
+    {
+      "absent": [
+        "Mage Hand",
+        "Control Flames"
+      ]
+    },
+    {
+      "pick": "Lift the cart",
+      "rand": "low"
+    },
+    {
+      "pick": "Ask Tansy what she needs to"
+    },
+    {
+      "pick": "\"Tansy, I'll need both your"
+    },
+    {
+      "pick": "Line up the braces",
+      "rand": "high"
+    },
+    {
+      "pick": "\"Keep your eyes on me, Tans"
+    },
+    {
+      "pick": "Find the open",
+      "rand": "high"
+    },
+    {
+      "pick": "\"I think I've earned a turn"
+    },
+    {
+      "pick": "Lead the families"
+    },
+    {
+      "pick": "\"You were the first person"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "dm_kf_state": "all_safe",
+      "dm_kf_won": true,
+      "dm_kf_paid": false,
+      "dm_kf_helper": false,
+      "dm_kf_braced": true,
+      "dm_kf_rope": false,
+      "has_hemp_rope": false,
+      "met_perkin_dallow": true,
+      "quests_finished": 1,
+      "clock_hour": 11,
+      "clock_minute": 0,
+      "heroic_inspiration": 1
+    },
+    "text": [
+      "Where's my stick",
+      "\"Tansy, what do you need to get your father over to the window?\"",
+      "\"Tansy, I'll need both your hands for a moment. Is he steady?\"",
+      "\"Keep your eyes on me, Tansy. I'll tell you when to reach.\"",
+      "\"I think I've earned a turn with it.\"",
+      "You lower your voice so only Clemency can hear. \"You were the first person she called for.\""
+    ],
+    "noText": [
+      "Silver Marks"
+    ]
+  },
+  "watch": [
+    "dm_kf_state",
+    "dm_kf_paid",
+    "quests_finished",
+    "heroic_inspiration",
+    "silver"
+  ]
+}

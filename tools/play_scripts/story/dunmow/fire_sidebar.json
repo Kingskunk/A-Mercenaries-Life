@@ -1,0 +1,41 @@
+{
+  "scene": "dunmow/loomgate",
+  "label": "dm_menu",
+  "preset": "Scout Company Rogue",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "rand": "high",
+  "stats": {
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "campaign_day": 3,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "dm_kilnshore_seen": true,
+    "dm_kf_first_day": 2,
+    "current_district": "loomgate"
+  },
+  "steps": [
+    {
+      "pick": "Walk to the district",
+      "set": {
+        "dm_travel_dest": "kilnshore"
+      }
+    }
+  ],
+  "expect": {
+    "vars": {
+      "dm_kf_state": "offered"
+    },
+    "text": [],
+    "noText": []
+  },
+  "watch": [
+    "dm_kf_state",
+    "dm_kf_paid",
+    "quests_finished",
+    "heroic_inspiration",
+    "silver"
+  ]
+}

@@ -22,6 +22,9 @@ You walk back out of the wall lane beneath the cherry tree onto Kilnshore's grav
 *set scenery_subplace ""
 *gosub_scene calendar update_hub_condition
 *gosub dm_ks_header
+*if (((dm_kf_state = "unseen") and (dm_kilnshore_seen)) and ((campaign_day > dm_kf_first_day) and ((clock_hour >= 9) and (clock_hour < 16))))
+  *set dm_kf_incident_day campaign_day
+  *goto_scene dunmow/fire_on_kilnshore kf_fire
 *comment Place
 *if (not(dm_kilnshore_seen))
   The last of the cobbles runs out at the foot of Weaver's Row. A gravel track follows the lake between the barge slips and a row of timber tenements built up against the city wall. Lines for drying clothes stretch from window to window all the way to the Kiln Gate.
@@ -29,6 +32,14 @@ You walk back out of the wall lane beneath the cherry tree onto Kilnshore's grav
   Round brick kilns rise above the drying sheds, their mouths black with soot. The fire holes at the base are just wide enough to take the blade of a charcoal shovel. Beyond the sheds, poles weighted with stones hold bundles of flax under water in long troughs. The sour smell cuts through the charcoal smoke.
 
   Mooring ropes have worn deep grooves in the posts of the fishing pier. Across the track, a brass kettle sits behind the bars of the pawnshop window. Two turns down the lane beside the shop, a cherry tree leans over a high plank fence.
+  Something drips down the back of your neck as you turn off Weaver's Row.
+
+  You look up just in time to see a wet sleeve disappear into an upstairs window. Two little wooden wheels squeak as a basket rattles back along the washing line to the window opposite.
+
+  "Sorry!" a voice calls down.
+
+  You step out from under the line before they send the rest of the wash across.
+  *set dm_kf_first_day campaign_day
   *set dm_kilnshore_seen true
 *else
   You're back on the gravel track between the kilns and the barge slips.
@@ -60,6 +71,8 @@ You walk back out of the wall lane beneath the cherry tree onto Kilnshore's grav
   *elseif (ground_state = "wet")
     The track is still soft where the water drained off the shed roofs.
 
+*if ((dm_kf_incident_day > 0) and (campaign_day < (dm_kf_incident_day + 7)))
+  *goto dm_ks_menu
 *comment Street
 *if (street_life = "empty")
   The slips lie deserted, mooring ropes creaking in their rings as the barges rise and fall.
@@ -92,6 +105,37 @@ You walk back out of the wall lane beneath the cherry tree onto Kilnshore's grav
     Bargemen coil tarred hemp along the mooring posts and scrub red clay off the landing planks before the rest day.
 
 *label dm_ks_menu
+*if (dm_kf_incident_day > 0)
+  *if ((dm_kf_state = "declined") and (campaign_day = dm_kf_incident_day))
+    A rope bars the alley between the houses. The watch waves you along the bank before you can get a good look at the upper windows. The track to the pawnshop is still open.
+  *elseif (campaign_day < (dm_kf_incident_day + 7))
+    A rope bars the gap between the houses. Beyond it you can see the charred ends of the floorboards sticking out over the alley. The track along the bank is clear.
+  *elseif (not(dm_kf_repairs_seen))
+    You hear a squeak overhead and step out from under the washing line.
+
+    The basket passes over the alley. One of the little wheels is new. So are the pale boards across the front of the upper room. From farther down the track you can still see daylight through the rafters at the back.
+
+    You wait until the basket's safely past before you walk on.
+
+    *set dm_kf_repairs_seen true
+  *if (((campaign_day > dm_kf_incident_day) and ((dm_kf_state = "all_safe") or (dm_kf_state = "one_short"))) and ((not(street_life = "empty")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))))
+    *if (not(dm_kf_thanks))
+      You walk out toward the pier. Across the track you can pick out the window you leaned out of during the fire.
+
+      "Over here!"
+
+      You recognize Clemency's grey curls above a stack of salvaged bricks.
+
+      *if (dm_kf_won)
+        "Perkin sent me to thank you. He'd have come himself, but he's taken quite a liking to that room of mine." She grins. "He's already asked me to take the bed apart and move it closer to the window."
+      *if (not(dm_kf_won))
+        "Tansy asked me to thank you for going up after them." She takes your hand in both of hers. "I wanted to thank you myself."
+
+      *set dm_kf_thanks true
+    *elseif ((campaign_day modulo 3) = 0)
+      Clemency waves to you from the pottery steps.
+
+*label dm_ks_options
 *temp dm_ks_closed ""
 *if (street_life = "empty")
   *set dm_ks_closed " (shut against the weather)"
@@ -101,6 +145,19 @@ You walk back out of the wall lane beneath the cherry tree onto Kilnshore's grav
   *set dm_ks_closed " (shut until morning)"
 *set wait_ok_page page_id
 *choice
+  *if (((dm_kf_state = "declined") and (campaign_day > dm_kf_incident_day)) and ((not(dm_kf_testimony)) and ((not(street_life = "empty")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))))
+    # Ask what happened to Tansy and her father.
+      *set dm_kf_testimony true
+      You catch a glimpse of the upstairs window through a gap in the washing. You stop beside the woman hanging out the sheets.
+
+      "Did Tansy and her father get out?"
+
+      "Tansy did." She takes a peg from between her teeth. "They found her father under the floor."
+
+      She nods toward the house across the alley. "Her neighbor took her in."
+
+      You duck under the sheets and step back onto the gravel.
+      *goto dm_ks_options
   *if (dm_ks_closed = "")
     # [b]Bent Penny Pawn[/b]: @{(met_niles) Niles Fisk's shop|the pawnshop} on the gravel track.
       *goto_scene dunmow/bent_penny_pawn dm_pawn

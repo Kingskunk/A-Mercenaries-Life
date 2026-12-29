@@ -48,6 +48,13 @@ function advance(seconds) {
       assert(!enter(scene,12,state).ambience_background_chatter);
     }
   }
+  const steward=(h,extra)=>enter("stenmark/black_pike/muster_hall",h,{scenery_subplace:"bp_mh_office",current_district:"black_pike",...extra});
+  const stewardDay=steward(14,{time_period:"Afternoon"});
+  assert(stewardDay.interior_street===0.32 && stewardDay.interior_village && stewardDay.ambience_background_chatter===0.06);
+  assert(!steward(14,{time_period:"Afternoon",weather_severity:3}).interior_street);
+  assert(!steward(14,{time_period:"Afternoon",street_life:"empty"}).ambience_background_chatter);
+  const stewardDusk=steward(20,{time_period:"Dusk"});
+  assert(stewardDusk.shop_room && !stewardDusk.interior_street && !stewardDusk.ambience_background_chatter);
   const work=enter("port_valen/port_valen",12,{scenery_subplace:"ysolde_workroom"});
   assert(work.home_hearth && work.interior_city && !work.city_indoor);
   const loft=enter("timbermouth/barleycross/lane",12,{scenery_subplace:"barleycross_hayloft"});

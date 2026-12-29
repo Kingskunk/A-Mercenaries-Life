@@ -40,6 +40,7 @@
     "Gilbert", "Hargrave",
     "Gorm", "Taggart",
     "Barnaby", "Telford",
+    "Clemency", "Wickes", "Tansy", "Perkin", "Dallow", "Warin", "Holbeck",
     "Niles", "Fisk",
     "Jasper", "Briggs",
     "Linnea", "Arden",

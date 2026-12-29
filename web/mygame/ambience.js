@@ -243,6 +243,7 @@
     loomgate: "city",
     castle_hill: "hartwell_keep", dunmow_castle_hill: "hartwell_keep", dunmow_castle_gate: "hartwell_keep",
     larkridge: "city", dunmow_larkridge: "city",
+    dunmow_kilnshore_fire: "panicked_crowd", dunmow_kilnshore_upper_room: "civic_indoor", dunmow_kilnshore_aftermath: "city",
     kilnshore: "city", dunmow_kilnshore: "city",
     redvein_south_tunnel: "mine_tunnel",
     redvein_stone_lookout: "open_road",
@@ -257,7 +258,7 @@
     reedmere_flax_hall: "village_hall",
     stenmark_village_inn: "lodgings", stenmark_shepherds_cottage: "lodgings", stenmark_byre: "lodgings", stenmark_storehouse: "lodgings",   // Stenmark village rooms (2026-12-28): a fire and crockery (homes below), and no tavern crowd, because nobody in Wetherfell talks
     stenmark_healers_house: "lodgings",   // Gudrun's kitchen in Black Pike (homes below adds the fire and crockery)
-    stenmark_muster_hall: "village_hall", stenmark_overseers_hall: "village_hall", stenmark_muster_hall_office: "lodgings",   // the office is a quiet room behind the hall
+    stenmark_muster_hall: "village_hall", stenmark_overseers_hall: "village_hall", stenmark_muster_hall_office: "lodgings",   // the office is a working room by day (workrooms below)
     generic_farm_hayloft: "lodgings",
     thorne_hall: "lodgings", thorne_hall_room: "lodgings", thorne_hall_yard: "village",   // Sir Gervase's manor above Addercombe
     carrowmark_keep_room: "lodgings", harwick_castle_hall: "village_hall", iron_gap_low_post: "fort",   // Double Watch
@@ -357,6 +358,9 @@
     millstow_lake_landing: [{ all: "small_waves_river", level: 0.30 }],
     oatcroft_lakefront: [{ all: "small_waves_river", level: 0.30 }],
     dunmow_larkridge: [{ all: "hill_breeze_stone", level: 0.16 }],
+    dunmow_kilnshore_fire: [{ all: "building_on_fire_ambience_layer", level: 0.85 }, { all: "small_waves_river", level: 0.30 }],
+    dunmow_kilnshore_upper_room: [{ all: "building_on_fire_ambience_layer", level: 0.35 }, { all: "ambience_panicked_crowd", level: 0.15 }],
+    dunmow_kilnshore_aftermath: [{ all: "small_waves_river", level: 0.30 }],
     dunmow_kilnshore: [{ all: "small_waves_river", level: 0.30 }],
     reedmere_landing: [{ all: "small_waves_river", level: 0.30 }],
     millstow_southern_cove: [{ all: "small_waves_river", level: 0.32 }],
@@ -454,6 +458,7 @@
     millstow_lake_landing: waterfront("generic_village", "nature_outdoors_night", ["ducks", "mooring"], true),
     oatcroft_lakefront: waterfront("generic_village", "nature_outdoors_night", ["ducks", "mooring"], true),
     reedmere_landing: waterfront("generic_village", "nature_outdoors_night", ["ducks", "mooring"], true),
+    dunmow_kilnshore_aftermath: waterfront("city_day", "city_night", ["nets", "mooring", "ducks"], true, "shore_pilings", 0.24),
     dunmow_kilnshore: waterfront("city_day", "city_night", ["nets", "mooring", "ducks"], true, "shore_pilings", 0.24),
     millstow_southern_cove: waterfront("grassland_openfields_meadows_daytime", "nature_outdoors_night", ["ducks"], false),
     harbor: quay, city_harbour: quay, port_valen_iron_wharves: quay, rudge_shipping_yard: quay,
@@ -601,6 +606,8 @@
   // Match the actual room, never all civic interiors (chapels share their base).
   var accounts = { accentPrefix: "office_", accents: ["quill", "ledger", "papers"], street: 0.51 };
   var desk = { accentPrefix: "office_", accents: ["ledger", "papers"], street: 0.36 };
+  // The Black Pike Steward's office: the street outside the hall, softer, and the people waiting on the benches next door.
+  var stewardDesk = { accentPrefix: "office_", accents: ["quill", "ledger", "papers"], street: 0.32, bed: "interior_village", voices: 0.06 };
   var watchDesk = { accentPrefix: "guard_", accents: ["keys", "mail"], street: 0.41 };
   // Only the hall entry scenes set these flags. A hearing or quest can use
   // the same backdrop without visiting the regular counter first.
@@ -702,6 +709,7 @@
     generic_counting_house_office: desk, vane_contract_office: desk, langston_meeting_hall_office: desk,
     alderford_gatehouse_guardroom: watchDesk, timbermouth_watch_post: watchDesk,
     langston_watch_room: watchDesk, generic_watch_captain_office: watchDesk,
+    stenmark_muster_hall_office: stewardDesk,
     town_warehouse_loft: storeroom, port_valen_cargo_warehouse_watch: storeroom
   };
   // Keep private rooms separate from rented inn rooms even when they share artwork.
@@ -1041,7 +1049,8 @@
             put("home_hearth", 0.065);
             streetSounds(0.22, "interior_city");
           } else if (staffed) {
-            streetSounds(room.street);
+            streetSounds(room.street, room.bed);
+            if (room.voices && s.street_life !== "empty" && !s.combat_engaged && !s.ambience_intimacy && !s.ambience_lute_active) put("ambience_background_chatter", room.voices);
             if (municipal && !s.combat_engaged && !s.ambience_intimacy && !s.ambience_lute_active) put("ambience_background_chatter", 0.095);
           }
         }

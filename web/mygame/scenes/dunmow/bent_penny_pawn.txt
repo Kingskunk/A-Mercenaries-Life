@@ -58,6 +58,23 @@
   Niles Fisk lays a tagged pair of shears flat on the board and flicks his eyes toward the front glass before greeting you.
 *else
   Niles Fisk closes his ledger with a soft thump and rests his ringed fingers next to the scale.
+*if (((campaign_day > dm_kf_incident_day) and ((dm_kf_state = "all_safe") or (dm_kf_state = "one_short"))) and ((met_niles) and (not(dm_kf_niles_told))))
+
+  You put a hand on the counter. The slight half-elf behind it gives you a second look.
+
+  "Were you the one who went up through Clemency's window?"
+
+  "I was. How did you know?"
+
+  "She stood right where you're standing and described you down to the last detail."
+
+  *if (dm_kf_won)
+    He reaches under the counter and brings out a walking stick. "Perkin asked if I could find him a stick with a wider handle. Easier on his hands. I'll take it round to him when I close."
+  *if (not(dm_kf_won))
+    He turns a small iron hook over between his fingers. "I used to buy these off Perkin. I'm sorry about the old fellow."
+
+  *set dm_kf_niles_told true
+
 *goto dm_pawn_menu
 
 *label dm_pawn_menu

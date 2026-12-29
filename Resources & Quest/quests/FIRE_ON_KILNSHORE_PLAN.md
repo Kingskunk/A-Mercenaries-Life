@@ -47,13 +47,13 @@ Checked Warin and Holbeck against the name list and current game text. Reserve b
 
 ## Where everyone stands
 
-From the lake inland, the player crosses the pier approach, the overturned cart on the gravel track, then the fronts of two houses against the wall. The shed is on the lake side of the track, offset from the pier approach. The pier shelter lies beyond the burning shed, accessible along the bank. Water comes from the open working end of the pier or filled yard tubs when the footing is poor.
+From the lake inland, the player crosses the pier approach, the cart tipped against the stone step on the gravel track, then the fronts of two houses against the wall. The shed is on the lake side of the track, offset from the pier approach. The pier shelter lies beyond the burning shed, accessible along the bank. Water comes from the open working end of the pier or filled yard tubs when the footing is poor.
 
 | Set | Fixed geography and props |
 | --- | --- |
 | Track | One tipped handcart laden with bedding, one loose wheel, a clear strip behind the pier posts, two buckets and a stack of spares. Other residents leave toward Weaver's Row. Only the Dallows are trapped. |
 | Clemency's house | Sound street stair, locked upper room, one side window facing the Dallows across a four-foot alley. Inside are a long stout workbench with a detachable plank top, a coil of hauling rope, a fixed iron ring beside the window and the receiving laundry wheel. The room is empty at the start. |
-| Dallows' house | Blocked street stair, one front window for the initial shout, one side window opposite Clemency's, a chair, a folded bedcover and the sending wheel. A shutter hook projects beside Perkin’s left heel on the inside of the broad sill. The floor fails from the stair side toward the alley. No rear exit through the city wall. |
+| Dallows' house | Blocked street stair, one front window for the initial shout, one side window opposite Clemency's, a chair, a folded bedcover and the sending wheel. A shutter hook projects from the jamb beside Perkin’s left heel at sill height. The floor fails from the stair side toward the alley. No rear exit through the city wall. |
 
 Perkin’s stick leans against his chair. The empty basket hangs outside Clemency’s window. The washing line can carry a light object or draw a heavier line across. It never bears a person's weight. The two sills are level, four feet apart. The six-foot bench top bridges their right halves with a foot of overlap at either end. Leave the left half free for Perkin to sit beside it. The fixed iron ring is on the sound side. The house rope serves as a handhold, with no one tied to it. The player stays on the sound side of the alley throughout. No route requires a jump back from the collapsing floor.
 
@@ -65,7 +65,7 @@ Use the existing `dice_engine roll_skill_check` for each listed skill. Each appr
 
 **Goal** — Get water to the house so Clemency can come upstairs with you.
 
-Clemency points out the line between the windows. You ask about the bench and learn it took two people to carry it upstairs. The overturned cart blocks the bucket line. Make one attempt.
+Clemency points out the line between the windows. You ask about the bench and learn it took two people to carry it upstairs. The tipped cart blocks the bucket line. Make one attempt.
 
 | Approach | Success and cart state |
 | --- | --- |
@@ -79,10 +79,10 @@ Store the method in `dm_kf_cart`. A successful route sets `dm_kf_helper`. Water 
 
 ### K2 · Holbeck arrives
 
-You lose sight of Tansy until she answers from the side window. Holbeck introduces himself, clears the alley and calls for a ladder. Tell him two are upstairs. Clemency calls Perkin by name and Tansy explains he needs support. Tell her to get him to the window.
+You lose sight of Tansy until she answers from the side window. Holbeck introduces himself, clears the alley and sends uphill for a ladder. Tell him two are upstairs. Clemency calls Perkin by name and Tansy explains he needs support. Explain the plank to her. Clemency shows the key to her locked upstairs room.
 
 - **Line moving.** Follow Clemency upstairs. She hands you the key at the top.
-- **Cart still blocking the line.** Take the key at the cart. When the line stalls, ask her to stay. Go up alone.
+- **Cart still blocking the line.** When the line stalls, ask her to stay and take the key at the cart. Go up alone.
 
 No second challenge or recruitment menu.
 
@@ -90,7 +90,7 @@ No second challenge or recruitment menu.
 
 **Goal** — Bridge the alley from Clemency's upper room.
 
-Unlock the room and open the shutters. Show the empty basket outside your window and the walking stick beside the chair opposite. Tansy points out the shutter hook beside her father’s bent leg. Perkin wants her to cross first. She settles him in the chair so she can catch the plank. Show the bedcover, the laundry wheels, the iron ring, the house rope and the overlap at both windows before the choice. Clemency helps shift the bench if upstairs. Leave names and trades for the shelter register.
+Unlock the room and open the shutters. Show the empty basket outside your window and the walking stick beside the chair opposite. Tansy points out the shutter hook beside her father’s bent leg. Perkin wants her to cross first. She settles him in the chair so she can catch the plank. Show the bedcover, the laundry wheels, the iron ring, the house rope and the overlap at both windows before the choice. Move the bench beside the window to keep the landing clear. Clemency helps if upstairs. Retrieve the basket after either guiding loop result. Leave names and trades for the shelter register.
 
 | Approach | Result on success |
 | --- | --- |
@@ -160,7 +160,7 @@ On an immediate return after refusal, the watch has cordoned off the damaged end
 
 ## Systems and content handoff
 
-All identifiers prefixed `dm_kf_` below are proposed. This plan does not change runtime files.
+The implementation uses the `dm_kf_` prefix. The scene lives in Dunmow and the campaign clock governs the report and repairs.
 
 | Area | Implementation intent |
 | --- | --- |
@@ -232,4 +232,4 @@ For each row, a final total equal to the DC saves Perkin. One point below loses 
 
 Exercise first visit, same-day reentry, later eligible arrival, hours just outside the window, both district travel methods, shop returns, Hallowday, severe weather, refusal and immediate return. Cover all four preparation combinations against both final results, each spell with and without casting access, rope ownership and recovery, all three closing actions, a full Inspiration pool and a dossier redraw at every paid, timed or rolled page. Verify elapsed time, food and exposure, repeated progression refresh, discovery order, both shops, the seventh-day art change and a player who skips the entire repair period. Provide dev-hub presets and scripted engine runs when built.
 
-**Status.** Synced with the playable draft and storyboard. No runtime implementation yet.
+**Status.** Implemented in Dunmow. Three custom day and night pairs cover the fire, the upstairs window and the aftermath. The emergency uses existing crowd, fire, room and waterfront recordings.

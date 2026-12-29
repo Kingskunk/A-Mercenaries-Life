@@ -213,25 +213,109 @@
 
   function escRe(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
-  // Builds the phrase table for the entries unlocked right now. Longest phrase first, so
-  // "Baron Karr" wins over "Karr" and "Port Valen Watch" wins over "Port Valen".
-  core.linkTable = function (s) {
-    var terms = [], map = {}, titles = {};
-    s = s || {};
-    core.data().entries.forEach(function (e) {
-      // A place of interest's phrases link to its parent, once the place itself is unlocked.
+  function slugPlace(v) {
+    return String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  }
+
+  // Normalized place slugs for where the player currently is. Used to disambiguate shared
+  // first names (e.g. Wenna Rusk in Port Valen vs Wenna Hart in Barleycross) and localLink terms.
+  function currentPlaces(s) {
+    var set = {}, hasLoc = false;
+    function add(v) { var k = slugPlace(v); if (k) { set[k] = true; hasLoc = true; } }
+    if (s.current_district) add(s.current_district);
+    if (s.ow_pos && typeof window !== "undefined" && window.Overworld && window.Overworld.nodes && window.Overworld.nodes[s.ow_pos]) {
+      add(window.Overworld.nodes[s.ow_pos].name);
+    }
+    if (!hasLoc && s.sceneName) {
+      String(s.sceneName).split(/[\\/]/).forEach(add);
+    }
+    return set;
+  }
+
+  function entryMatchesPlace(e, places) {
+    var list = e.linkPlaces || e.tags || [];
+    for (var i = 0; i < list.length; i++) {
+      var k = slugPlace(list[i]);
+      if (k && places[k]) return true;
+    }
+    return false;
+  }
+
+  var termCountCache = { n: -1, counts: {} };
+  function getTermCounts(entries) {
+    if (termCountCache.n === entries.length) return termCountCache.counts;
+    var owners = {};
+    entries.forEach(function (e) {
       var to = e.within || e.id;
-      if (!e.link || (e.within ? !core.ownUnlocked(e, s) : (!core.isIndexed(e) || !core.isUnlocked(e, s)))) return;
-      if (!titles[to]) titles[to] = fill(evalField((core.byId(to) || e).title, s), s).replace(/<[^>]*>/g, "");
-      e.link.forEach(function (t) {
-        if (t && !map.hasOwnProperty(t)) { map[t] = to; terms.push(t); }
+      if (!e.within && !core.isIndexed(e)) return;
+      (e.link || []).concat(e.localLink || []).forEach(function (t) {
+        if (!t) return;
+        if (!owners[t]) owners[t] = {};
+        owners[t][to] = true;
       });
     });
+    var counts = {};
+    Object.keys(owners).forEach(function (t) { counts[t] = Object.keys(owners[t]).length; });
+    termCountCache = { n: entries.length, counts: counts };
+    return counts;
+  }
+
+  // Builds the phrase table for the entries unlocked right now. Longest phrase first, so
+  // "Baron Karr" wins over "Karr" and "Port Valen Watch" wins over "Port Valen".
+  // Shared terms (claimed by 2+ lorebook entries) and localLink terms only link when the
+  // player's current place uniquely matches an unlocked entry, and the player's own name
+  // is never hijacked by an NPC link.
+  core.linkTable = function (s) {
+    var terms = [], map = {}, titles = {}, localClaims = {};
+    s = s || {};
+    var entries = core.data().entries;
+    var counts = getTermCounts(entries);
+    var places = currentPlaces(s);
+    var playerName = String(s.name || "").trim();
+
+    entries.forEach(function (e) {
+      // A place of interest's phrases link to its parent, once the place itself is unlocked.
+      var to = e.within || e.id;
+      var hasAny = (e.link && e.link.length) || (e.localLink && e.localLink.length);
+      if (!hasAny || (e.within ? !core.ownUnlocked(e, s) : (!core.isIndexed(e) || !core.isUnlocked(e, s)))) return;
+      if (!titles[to]) titles[to] = fill(evalField((core.byId(to) || e).title, s), s).replace(/<[^>]*>/g, "");
+      var here = entryMatchesPlace(e, places);
+
+      (e.link || []).forEach(function (t) {
+        if (!t || (playerName && t === playerName)) return;
+        if ((counts[t] || 0) > 1) {
+          if (here) {
+            if (!localClaims[t]) localClaims[t] = {};
+            localClaims[t][to] = true;
+          }
+        } else if (!map.hasOwnProperty(t)) {
+          map[t] = to;
+          terms.push(t);
+        }
+      });
+
+      (e.localLink || []).forEach(function (t) {
+        if (!t || !here || (playerName && t === playerName)) return;
+        if (!localClaims[t]) localClaims[t] = {};
+        localClaims[t][to] = true;
+      });
+    });
+
+    Object.keys(localClaims).forEach(function (t) {
+      if (map.hasOwnProperty(t)) return;
+      var ids = Object.keys(localClaims[t]);
+      if (ids.length === 1) {
+        map[t] = ids[0];
+        terms.push(t);
+      }
+    });
+
     terms.sort(function (a, b) { return b.length - a.length || (a < b ? -1 : 1); });
     var re = terms.length
-      ? new RegExp("(^|[^A-Za-z0-9_])(" + terms.map(escRe).join("|") + ")(?![A-Za-z0-9_])", "g")
+      ? new RegExp("(^|[^A-Za-z0-9_-])(" + terms.map(escRe).join("|") + ")(?![A-Za-z0-9_-])", "g")
       : null;
-    return { re: re, map: map, titles: titles, sig: terms.join("|") };
+    var sig = terms.map(function (t) { return t + "=" + map[t]; }).join("|");
+    return { re: re, map: map, titles: titles, sig: sig };
   };
 
   // Splits one piece of text into [{text}] and [{text, id}] parts. Each entry is linked at

@@ -1,0 +1,97 @@
+{
+  "scene": "dunmow/kilnshore",
+  "label": "kilnshore",
+  "preset": "Scout Company Rogue",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "rand": "high",
+  "stats": {
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "campaign_day": 3,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "dm_kilnshore_seen": true,
+    "dm_kf_first_day": 2,
+    "has_hemp_rope": false,
+    "known_mage_hand": false,
+    "known_control_flames": false,
+    "weather": "Storm"
+  },
+  "steps": [
+    {
+      "pick": "Take the other"
+    },
+    {
+      "absent": [
+        "Mage Hand",
+        "Control Flames"
+      ]
+    },
+    {
+      "pick": "Get everyone",
+      "rand": "high"
+    },
+    {
+      "pick": "Ask Tansy what she needs to"
+    },
+    {
+      "pick": "\"Perkin, can you pull yours"
+    },
+    {
+      "pick": "Send a guiding",
+      "rand": "low"
+    },
+    {
+      "pick": "Reach out so she can see ho"
+    },
+    {
+      "pick": "Get him to let go",
+      "rand": "high"
+    },
+    {
+      "pick": "\"Right here. How about we g"
+    },
+    {
+      "pick": "Roll the tub"
+    },
+    {
+      "pick": "\"You were the first person"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "dm_kf_state": "all_safe",
+      "dm_kf_won": true,
+      "dm_kf_paid": false,
+      "dm_kf_helper": true,
+      "dm_kf_braced": false,
+      "dm_kf_rope": false,
+      "has_hemp_rope": false,
+      "met_perkin_dallow": true,
+      "quests_finished": 1,
+      "clock_hour": 11,
+      "clock_minute": 0,
+      "heroic_inspiration": 1
+    },
+    "text": [
+      "Where's my stick",
+      "\"Tansy, what do you need to get your father over to the window?\"",
+      "You raise your voice over the shouting below. \"Perkin, can you pull yourself along if I get you a rope?\"",
+      "You stretch an arm over the alley.",
+      "\"Right here. How about we get you downstairs?\"",
+      "You lower your voice so only Clemency can hear. \"You were the first person she called for.\""
+    ],
+    "noText": [
+      "Silver Marks"
+    ]
+  },
+  "watch": [
+    "dm_kf_state",
+    "dm_kf_paid",
+    "quests_finished",
+    "heroic_inspiration",
+    "silver"
+  ]
+}
