@@ -33,6 +33,8 @@
   [i]Patron: Harwick Hall, under House Reyner's counterseal. Duty: ${rdp_summary}. Pay: ${rdp_fee_text}. Term: ${rdp_term} days from signing. Apply: this frame.[/i]
 *elseif (cr_origin = "dm")
   [i]Patron: Dunmow Hall, under the mayor's counterseal. Duty: ${rdp_summary}. Pay: ${rdp_fee_text}. Term: ${rdp_term} days from signing. Requires: House Gault registration, Listed rank or above. Apply: this frame.[/i]
+*elseif (not(cr_karr_hall = ""))
+  [i]Patron: ${cr_karr_hall}, under ${cr_karr_stamp}. Duty: ${rdp_summary}. Pay: ${rdp_fee_text}. Term: ${rdp_term} days from signing. Apply: this frame.[/i]
 *else
   [i]Duty: ${rdp_summary}. Pay: ${rdp_fee_text}. Term: ${rdp_term} days from signing. Apply: this frame.[/i]
 
@@ -150,6 +152,8 @@ You hold off before touching the frame. Your disc still carries an active postin
 
 *comment ── 1. SURVEY (trail / timber / washout / cairn) ──
 *label rd_survey
+*comment A job posted by a Stenmark hall: its roads are black slag with snow poles and low walls, and open moor on both sides (contracts-data.js, Stenmark's rules).
+*temp rd_karr (rds_gov = "karr")
 *temp rds_v (rds_seed modulo 3)
 [b]◈ ${rds_to_name}[/b]
 *line_break
@@ -170,11 +174,11 @@ You hold off before touching the frame. Your disc still carries an active postin
     Crushed bark and pine needles blanket the shaded road. Water seeps from the uphill bank, pooling where wheel-tracks dip toward a log culvert.
 *elseif (rds_subtype = "washout")
   *if (rds_v = 0)
-    Limestone banks crowd the uphill grade here, and stone culverts carry runoff under the packed crown. Loose scree litters the ditch along the inner curve.
+    @{rd_karr Dark rock crowds|Limestone banks crowd} the uphill grade here, and stone culverts carry runoff under the packed crown. Loose scree litters the ditch along the inner curve.
   *elseif (rds_v = 1)
-    The hill road climbs in a long switchback cut into pale rock. Every heavy rain channels fast down the outer lip, scouring grit off the stone kerbs.
+    The hill road climbs in a long switchback cut into @{rd_karr dark|pale} rock. Every heavy rain channels fast down the outer lip, scouring grit off the stone kerbs.
   *else
-    Chalky rubble has spilled from the upper slope onto the narrow grade. Below the retaining wall, a dry gulch drops away toward scrubby pasture.
+    @{rd_karr Loose grey|Chalky} rubble has spilled from the upper slope onto the narrow grade. Below the retaining wall, a dry gulch drops away toward scrubby pasture.
 *elseif (rds_subtype = "causeway")
   *if (rds_v = 0)
     A causeway of split logs and planks runs out across the reeds, each length pegged to the next. Tall marker poles stand along it at intervals, tarred black at the top.
@@ -189,6 +193,13 @@ You hold off before touching the frame. Your disc still carries an active postin
     The track crosses the open turf in a long straight line, marked by a row of old stones. A dew pond lies in a hollow beside it, lined with puddled chalk.
   *else
     Wheel ruts and hoof prints wear a wide band through the grass. Here and there a stone marker leans at the edge where the track forks.
+*elseif (rd_karr)
+  *if (rds_v = 0)
+    Black slag crunches under you. The wagons have worn two deep ruts in it, and a stone cairn leans a little where the road dips.
+  *elseif (rds_v = 1)
+    The road runs straight ahead between a low stone wall and a line of tall snow poles. Two hundred yards on, a plank bridge crosses a stream that runs brown with peat.
+  *else
+    Flat stones show through the slag where the road dips. A mile-marker stands beside one of the snow poles, its carved face worn nearly smooth.
 *else
   *if (rds_v = 0)
     Cart-ruts cut twin troughs down the open road, and a weathered stone cairn leans slightly where the route dips toward low meadow.
@@ -205,14 +216,16 @@ You draw the folded survey paper from your pack and look over the stretch ahead.
   *set rds_btn 2
 *elseif (rds_subtype = "droveway")
   *set rds_btn 3
+*elseif ((rd_karr) and (rds_subtype = "cairn"))
+  *set rds_btn 5
 *choice
-  # @{rds_btn Walk the paths at a slow eye-sweep, scanning limbs and crossings.|Walk the causeway slowly, checking boards and poles by eye.|Walk the drove road slowly, checking banks and stones by eye.|Walk both sides slowly, checking ditches and stonework by eye.}@{show_stat_hints  [Perception DC 12]|}
+  # @{rds_btn Walk the paths at a slow eye-sweep, scanning limbs and crossings.|Walk the causeway slowly, checking boards and poles by eye.|Walk the drove road slowly, checking banks and stones by eye.|Walk both sides slowly, checking ditches and stonework by eye.|Walk both sides slowly, checking the wall and the snow poles by eye.}@{show_stat_hints  [Perception DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
     *goto rd_survey_perc
   # Crouch to read the soil, runoff lines, and recent tracks underfoot.@{show_stat_hints  [Survival DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
     *goto rd_survey_surv
-  # @{rds_btn Test the stream banks, foot-logs, and boundary blazes by hand.|Test the planks, pegs and piers by hand.|Pace the worst ruts and test each stone and pond edge.|Pace the worst ruts and test each culvert and cairn footing.}@{show_stat_hints  [Investigation DC 12]|}
+  # @{rds_btn Test the stream banks, foot-logs, and boundary blazes by hand.|Test the planks, pegs and piers by hand.|Pace the worst ruts and test each stone and pond edge.|Pace the worst ruts and test each culvert and cairn footing.|Pace the worst ruts and test the drains and the poles by hand.}@{show_stat_hints  [Investigation DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
     *goto rd_survey_inv
 
@@ -257,7 +270,7 @@ You step off the stretch, checking the markers, banks, and wear from end to end.
   *if (rdh_v = 0)
     Runoff has hollowed a wide pocket under the downhill kerbstone beside the second culvert; one heavy axle will collapse the lip.
   *elseif (rdh_v = 1)
-    A shelf of loose shale sits poised right above the inner turn, held back by two cracked roots.
+    A shelf of loose shale sits poised right above the inner turn, held back by two cracked @{rd_karr stones|roots}.
   *else
     Two foundation stones have slipped out of the retaining wall below the curve, bowing the outer shoulder outward.
 *elseif (rds_subtype = "causeway")
@@ -276,7 +289,7 @@ You step off the stretch, checking the markers, banks, and wear from end to end.
     Rain has cut a deep gully across the track where it dips, hidden by long grass until a wheel drops into it.
 *else
   *if (rdh_v = 0)
-    A timber drain beneath the gravel dip has rotted out, leaving a soft sink that gives an inch under your weight.
+    A timber drain beneath the @{rd_karr dip in the slag|gravel dip} has rotted out, leaving a soft sink that gives an inch under your weight.
   *elseif (rdh_v = 1)
     One plank on the ditch bridge has split lengthwise and rocked loose from its peg, waiting to trap a horse's hoof.
   *else
@@ -294,7 +307,7 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
       *set rds_bonus_fee 2
       *set rd_work_locked true
       *set locked_rd_work_page_id page_id
-    You drag loose brush aside, drive a forked stake where nobody coming down the stretch can miss it, and wedge the worst loose piece tight enough to hold until a crew comes out. Dirt coats your palms by the time you finish, and you note both the fault and the temporary fix on the folded page.
+    You @{rd_karr kick the loose stones|drag loose brush} aside, drive a forked stake where nobody coming down the stretch can miss it, and wedge the worst loose piece tight enough to hold until a crew comes out. Dirt coats your palms by the time you finish, and you note both the fault and the temporary fix on the folded page.
 
     [b][🏷️ Survey complete (hazard marked & stabilized): return to ${rds_origin_name} to collect your pay.][/b]
     *page_break Return to the route…
@@ -331,6 +344,7 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
 
 *comment ── 2. ROADSIDE ASSIST (mule / axle) ──
 *label rd_cart
+*temp rd_karr (rds_gov = "karr")
 *temp rdc_look ""
 *temp rdc_pron "he"
 *temp rdc_poss "his"
@@ -339,10 +353,10 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
 *script if (window.Overworld && window.Overworld.proseName && stats.rds_to) { var pn = window.Overworld.proseName(stats.rds_to); if (pn) stats.rd_credit_line = pn; } else { stats.rd_credit_line = stats.rds_to_name; }
 *if (rd_credit_line != "")
   *set rd_place rd_credit_line
-*script var G = window.NameGen, sd = Number(stats.rds_seed) || 1; var race = G.pickRace(sd, "village"); var made = G.make(race, "any", "marches", sd); var seen = G.look(race, "any", sd, "clothes hands"); stats.rd_credit_line = seen.phrase + "|" + (made.gender === "f" ? "she" : "he") + "|" + (made.gender === "f" ? "her" : "his");
+*script var G = window.NameGen, sd = Number(stats.rds_seed) || 1; var who = window.Overworld.peopleOf(stats.rds_origin, "village"); var race = G.pickRace(sd, who.setting); var made = G.make(race, "any", who.region, sd); var seen = G.look(race, "any", sd, "clothes hands"); stats.rd_credit_line = seen.phrase + "|" + (made.gender === "f" ? "she" : "he") + "|" + (made.gender === "f" ? "her" : "his");
 *script var parts = String(stats.rd_credit_line || "").split("|"); stats.rd_credit_line = parts[0] || "a travel-stained driver";
 *set rdc_look rd_credit_line
-*script var G = window.NameGen, sd = Number(stats.rds_seed) || 1; var race = G.pickRace(sd, "village"); var made = G.make(race, "any", "marches", sd); stats.rd_credit_line = made.gender === "f" ? "she" : "he";
+*script var G = window.NameGen, sd = Number(stats.rds_seed) || 1; var who = window.Overworld.peopleOf(stats.rds_origin, "village"); var race = G.pickRace(sd, who.setting); var made = G.make(race, "any", who.region, sd); stats.rd_credit_line = made.gender === "f" ? "she" : "he";
 *set rdc_pron rd_credit_line
 *if (rdc_pron = "she")
   *set rdc_poss "her"
@@ -418,7 +432,10 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
   *gosub_scene dungeon dg_spell_source "mending" "Mending" 0 "cantrip"
   *set rd_mend_can dg_ss_can
   *set rd_mend_tag dg_ss_tag
-  Just past a dip along ${rd_place}, a two-wheeled produce cart lists sharply to the left, its near rim sunk to the hub in wet clay with a cracked wooden axle-peg jammed crooked. Beside the shafts stands ${rdc_look}, holding the bridle of a wide-eyed draft gelding while eyeing the sunken iron band. Seeing you approach, ${rdc_pron} nods toward the mired axle and stands aside to give you room to judge the angle.
+  *if (rd_karr)
+    A two-wheeled cart has slid off the edge of ${rd_place} and leans hard to the left. One wheel is sunk to the hub in wet black peat, and the wooden peg that holds it on has cracked and jammed. The back is piled with sacks, and a spare pole is tied along the side. Beside the shafts stands ${rdc_look}, holding the bridle of a nervous gelding. Seeing you coming, ${rdc_pron} points at the wheel and steps aside to give you room.
+  *else
+    Just past a dip along ${rd_place}, a two-wheeled produce cart lists sharply to the left, its near rim sunk to the hub in wet clay with a cracked wooden axle-peg jammed crooked. Beside the shafts stands ${rdc_look}, holding the bridle of a wide-eyed draft gelding while eyeing the sunken iron band. Seeing you approach, ${rdc_pron} nods toward the mired axle and stands aside to give you room to judge the angle.
   *choice
     *if (rd_mend_can)
       # Cast Mending to fuse the cracked wooden axle-peg clean. [${rd_mend_tag}]
@@ -426,12 +443,12 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
         *gosub_scene dungeon dg_spell_cast "mending"
         You kneel beside the hub, press the split halves of the oak peg flush, and trace the seam with a quiet minute's working. The grain knits whole under your fingers; once the restored peg seats squarely in the iron collar, you and the wagoner heave the rim easily onto solid stone.
         *goto rd_cart_pay
-    # Cut a stout pry-pole, brace it under the hub, and heave the cart clear.@{show_stat_hints  [Athletics DC 12]|}
+    # @{rd_karr Untie the spare pole|Cut a stout pry-pole}, brace it under the hub, and heave the cart clear.@{show_stat_hints  [Athletics DC 12]|}
       *gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
       *if (check_success)
-        You plant your feet on dry gravel, brace a thick branch over a flat stone, and lean your full weight into the pry. With a wet, sucking groan, the rim breaks free of the clay and drops cleanly onto solid ground while the wagoner slips a fresh peg home.
+        You plant your feet on @{rd_karr hard slag|dry gravel}, brace @{rd_karr the pole|a thick branch} over a flat stone, and lean your full weight into the pry. With a wet, sucking groan, the rim breaks free of the @{rd_karr peat|clay} and drops cleanly onto solid ground while the wagoner slips a fresh peg home.
       *else
-        Your first heave rocks the hub half a hand's breadth before the clay grabs it again. You call for the wagoner to haul off the top row of sacks; with the weight lightened and both shoulders on the pole, the cart finally climbs out onto level ground.
+        Your first heave rocks the hub half a hand's breadth before the @{rd_karr peat|clay} grabs it again. You call for the wagoner to haul off the top row of sacks; with the weight lightened and both shoulders on the pole, the cart finally climbs out onto level ground.
       *goto rd_cart_pay
     # Whittle a solid oak peg and lash the split axle fast to hold the pull.@{show_stat_hints  [Sleight of Hand DC 12]|}
       *gosub_scene dice_engine roll_skill_check 12 "sleight_of_hand" "" "" "" "" ""
@@ -486,6 +503,7 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
 
 *comment ── 3. PREDATOR / ROAD-HAZARD BOUNTY ──
 *label rd_bounty
+*temp rd_karr (rds_gov = "karr")
 *temp rdb_v (rds_seed modulo 3)
 *temp rd_place rds_to_name
 *script if (window.Overworld && window.Overworld.proseName && stats.rds_to) { var pn = window.Overworld.proseName(stats.rds_to); if (pn) stats.rd_credit_line = pn; } else { stats.rd_credit_line = stats.rds_to_name; }
@@ -510,11 +528,11 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
     Something heavy moves under the surface of a pool beside the path. A giant snake rises from the water, coils on the mud and turns its head toward you.
 *elseif (rds_subtype = "dogs")
   *if (rdb_v = 0)
-    Barking carries across the open grass. Two rangy feral dogs trot out of a gorse thicket, heads low, and spread apart as they come.
+    Barking carries across the open @{rd_karr moor|grass}. Two rangy feral dogs trot out of a gorse thicket, heads low, and spread apart as they come.
   *elseif (rdb_v = 1)
     A torn sheep lies in the grass near the track, and two feral dogs stand over it, muzzles red. They lift their heads together and begin to growl.
   *else
-    Two feral dogs lie in the shade of a thorn bush beside the track. One gets up and stretches, watching you, and the other follows.
+    Two feral dogs lie @{rd_karr out of the wind behind a big grey rock beside the road|in the shade of a thorn bush beside the track}. One gets up and stretches, watching you, and the other follows.
 *elseif (rds_subtype = "boar")
   *if (rdb_v = 0)
     Torn turf and splintered saplings mark the side of ${rd_place}. Twenty yards off the gravel, a heavy, mud-caked boar with yellowed tusks roots beneath a gorse bush, grunting low as its small eyes swing toward you.
@@ -522,6 +540,13 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
     The loud crack of snapping brush carries out to ${rd_place}. A thick-shouldered boar stands knee-deep in churned earth beside a fallen trunk, bristling as it lowers its tusked head toward the road.
   *else
     Deep cloven tracks scar the ditch along ${rd_place}. Just past the bank, a scarred old boar paws the soil and snorts a wet cloud into the air, blocking the bend.
+*elseif (rd_karr)
+  *if (rdb_v = 0)
+    Where ${rd_place} narrows between two outcrops of grey rock, a pair of armed road-cutters crouch behind the wall. They're watching the empty road, one with a short knife and the other with a loaded sling.
+  *elseif (rdb_v = 1)
+    Thin blue smoke rises from below the edge of ${rd_place}. Two road-cutters sit down there out of the wind, sharing a piece of stale bread, with their weapons close by.
+  *else
+    Two road-cutters lean against a tall grey rock above a bend in ${rd_place}, talking quietly while they watch the road both ways.
 *else
   *if (rdb_v = 0)
     Where ${rd_place} narrows behind a screen of scrub, two armed road-cutters crouch beside a felled log, watching the empty stretch with a short knife and a loaded sling ready at hand.
@@ -559,9 +584,9 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
     # Walk into plain sight, hold their gaze, and order them off this road.@{show_stat_hints  [Intimidation DC 13]|}
       *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
       *if (check_success)
-        You halt on the rise with your posture unhurried and your voice flat, letting them know the hall posted a bounty on this bend and you have no patience for a drawn-out fight. The nearer cutter glances at the other, measures your steadiness, and slowly backs toward the treeline, tossing down their knotted iron belt-token before both of them disappear into the scrub.
+        You halt on the rise with your posture unhurried and your voice flat, letting them know the hall posted a bounty on this bend and you have no patience for a drawn-out fight. The nearer cutter glances at the other, measures your steadiness, and slowly backs @{rd_karr away from the road|toward the treeline}, tossing down their knotted iron belt-token before both of them disappear @{rd_karr behind the rocks|into the scrub}.
         *goto rd_bounty_peace
-      You move onto the rise and order them off the stretch. The nearer cutter spits into the dirt and signals the slinger behind the log to spread out.
+      You move onto the rise and order them off the stretch. The nearer cutter spits into the dirt and signals the slinger@{rd_karr | behind the log} to spread out.
       *set rds_bounty_adv false
       *goto rd_bounty_fight
   *if ((rds_subtype = "cutters") and (rd_mi_can))
@@ -571,9 +596,9 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
       *set advantage true
       *gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
       *if (check_success)
-        From just beyond the blind bend, the sharp ring of shod hooves and clinking harness carries cleanly over the brush. Both cutters freeze, trade a panicked glance, and bolt into the trees, leaving their knotted iron belt-token behind on the log.
+        From just beyond the blind bend, the sharp ring of shod hooves and clinking harness carries cleanly over the @{rd_karr heather|brush}. Both cutters freeze, trade a panicked glance, and bolt @{rd_karr across the moor|into the trees}, leaving their knotted iron belt-token behind on the @{rd_karr ground|log}.
         *goto rd_bounty_peace
-      The phantom hoofbeats echo a fraction too thin for the wet gravel. The nearer cutter squints down the empty road, curses, and signals the slinger to rush you instead.
+      The phantom hoofbeats echo a fraction too thin@{rd_karr | for the wet gravel}. The nearer cutter squints down the empty road, curses, and signals the slinger to rush you instead.
       *set rds_bounty_adv false
       *goto rd_bounty_fight
   # Move out boldly and confront them head-on.

@@ -120,7 +120,7 @@ There are no stalls. Traders park at the foot of the storehouse steps, drop the 
 
 - **Sells:** the ordinary goods, plus a little of the town's own leather. **Wants most:** hides and food.
 - **No named seller.** The carts change from day to day.
-- **Waits for later:** Stenmark's four new goods (steel, ironware, silver, coal) need icons and the full trade setup in STENMARK_PLAN.md. **The market opened without them on 2026-12-27.** It has 1,300 people behind it, a purse of 30 gold, a little leather of its own, and buyers for hides, iron bars and limestone, all from the approved trial. Stenmark's own mines and farms aren't in the trade data yet, so its iron isn't any cheaper here.
+- **Waits for later:** three of Stenmark's new goods (steel, silver, coal) need icons and the full trade setup in STENMARK_PLAN.md. Ironware went in on 2026-12-28, and Black Pike makes a little. **The market opened without them on 2026-12-27.** It has 1,300 people behind it, a purse of 30 gold, a little leather of its own, and buyers for hides, iron bars and limestone, all from the approved trial. Stenmark's own mines and farms aren't in the trade data yet, so its iron isn't any cheaper here.
 
 ### Black Pike Muster Hall
 
@@ -386,7 +386,7 @@ Somebody shouts for Marit from the far end of the room, and she goes to see what
 
 ### The notice board
 
-It's inside, on the wall by the door. The villages still have theirs outside.
+It's inside, on the wall by the door. The job rules are the same for every Stenmark board: see "Job boards" in STENMARK_PLAN.md.
 
 - **Jobs:** the same kinds other towns offer, meaning letters, supplies, vermin, road work and an evening's performance at the Bread Cart Inn. Each one finished counts toward the player's rank with House Karr.
 - **Left off for now: serving legal papers.** The shared version of that job is about ordinary quarrels. In Stenmark a paper about debt can put a whole family to forced work, so it needs its own writing and a real choice.

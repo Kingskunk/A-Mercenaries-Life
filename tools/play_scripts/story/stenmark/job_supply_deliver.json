@@ -1,0 +1,64 @@
+{
+  "note": "Stenmark supply order: bring iron bars to Black Pike's storehouse.",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 9,
+    "clock_hour": 14,
+    "clock_minute": 0,
+    "time_period": "Afternoon",
+    "ow_pos": "bp",
+    "ow_on": true,
+    "has_hall_insignia": true,
+    "hall_gault_registered": false,
+    "hall_insignia_rank_gault": "listed",
+    "has_horse": true,
+    "has_iron_bar": true,
+    "spare_iron_bar": 2,
+    "stow_saddlebags_iron_bar": 8,
+    "sus_stage": "active",
+    "sus_origin": "bp",
+    "sus_origin_name": "Black Pike",
+    "sus_market": "bp_market",
+    "sus_item": "iron_bar",
+    "sus_item_name": "iron bars",
+    "sus_qty": 10,
+    "sus_fee": 133,
+    "sus_fee_text": "1 Gold Crown, 3 Silver Marks, 3 Copper Bits",
+    "sus_until": 14,
+    "sus_seed": 1234,
+    "sus_gov": "karr",
+    "hall_karr_registered": true,
+    "stenmark_open": true,
+    "current_season": "Autumn",
+    "calendar_month_num": 8
+  },
+  "steps": [
+    {
+      "pick": "Deliver supply order: 10 iron bars"
+    }
+  ],
+  "watch": [
+    "sus_stage",
+    "has_iron_bar",
+    "spare_iron_bar",
+    "stow_saddlebags_iron_bar"
+  ],
+  "expect": {
+    "vars": {
+      "sus_stage": "none",
+      "spare_iron_bar": 0
+    },
+    "coinDelta": 133,
+    "text": [
+      "storehouse"
+    ]
+  }
+}

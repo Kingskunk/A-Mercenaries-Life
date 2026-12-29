@@ -1,0 +1,56 @@
+{
+  "note": "Stenmark music job: take it off Black Pike's board at dusk and go to the inn.",
+  "scene": "port_valen/radiant/notice_board",
+  "label": "nb_read",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "cr_origin": "bp",
+    "cr_inline": false,
+    "campaign_day": 9,
+    "clock_hour": 18,
+    "clock_minute": 15,
+    "time_period": "Dusk",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": false,
+    "hall_insignia_rank_gault": "listed",
+    "hall_jobs_gault": 0,
+    "rj_perf_stage": "none",
+    "current_district": "black_pike",
+    "hall_karr_registered": true,
+    "climate_shift": -2,
+    "current_season": "Autumn",
+    "calendar_month_num": 8,
+    "has_lute": true
+  },
+  "steps": [
+    {
+      "pick": "Press your insignia to the posting and take the evening booking"
+    },
+    {
+      "pick": "Go to your evening booking"
+    }
+  ],
+  "watch": [
+    "rj_perf_stage",
+    "rj_perf_origin",
+    "rj_perf_where",
+    "rj_perf_gov"
+  ],
+  "expect": {
+    "vars": {
+      "rj_perf_stage": "active",
+      "rj_perf_origin": "bp",
+      "rj_perf_gov": "karr"
+    },
+    "text": [
+      "the innkeeper, under the Steward's stamp"
+    ]
+  }
+}

@@ -332,7 +332,9 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
     }
   }
   for (const id of sectionOrigins("port_valen/radiant/hall_courier.txt", "cr_back", "cr_origin")) {
-    const target = BOARD_PLACES[id];
+    // Stenmark's boards go by the territory, not by a list (scenery.js boardPlace), so a new town or village there needs no line.
+    const node = w.Overworld && w.Overworld.nodes ? w.Overworld.nodes[id] : null;
+    const target = node && node.territory === "karr" ? (node.kind === "village" ? "stenmark_overseers_hall" : "stenmark_muster_hall") : BOARD_PLACES[id];
     if (!target) {
       errors.push(`port_valen/radiant/hall_courier.txt wires cr_origin "${id}" in cr_back, but scenery.js BOARD_PLACES["${id}"] is missing`);
       continue;

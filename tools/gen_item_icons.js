@@ -327,6 +327,7 @@ const MAP = {
   ale: "../Generic/Ale_Cask_Generated_Source.png",              // the user's own art (2026-12-10): Barleycross and Millstow's brew, a squat iron-hooped cask with a red wax seal
   clay: "../Generic/Clay_Generated_Source.png",                // the user's own art (2026-10-24, wired 2026-12-10): Reedmere's dug clay, red-brown lumps
   pottery: "../Generic/Pottery_Generated_Source.png",           // the user's own art (2026-10-24, wired 2026-12-10): Dunmow's kilns, a lidded crock, jug and bowl
+  ironware: "../Generic/Ironware_Generated_Source.png",         // made for the game (2026-12-28): Alderford's smiths, a three-legged pot, strap hinges and nails
   olive_oil: "../Generic/olive_oil.png",                        // the user's own art (2026-11-14): the Hartwell oil press's flask, a painted Greek amphora
   olives: "../Generic/Olives_Generated_Source.png",             // the user's own art (2026-11-14): Palmcote's harvest, a basket of green and black olives
   flax: "../Generic/Flax_Generated_Source.png",                 // the user's own art (2026-11-14): Reedmere's harvest, a tied bundle with its blue flowers

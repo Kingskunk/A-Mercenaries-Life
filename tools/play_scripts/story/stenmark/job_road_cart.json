@@ -1,0 +1,61 @@
+{
+  "note": "Stenmark road job: lever a sunk cart out of the peat with its own spare pole, and get paid by its owner.",
+  "scene": "port_valen/radiant/hall_road",
+  "label": "rd_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 9,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "time_period": "Midday",
+    "ow_pos": "dr",
+    "rds_stage": "active",
+    "rds_origin": "bp",
+    "rds_origin_name": "Black Pike",
+    "rds_to": "dr",
+    "rds_to_name": "The Drovers' Way",
+    "rds_terrain": "road",
+    "rds_kind": "cart",
+    "rds_subtype": "axle",
+    "rds_title": "Stuck Cart: The Drovers' Way",
+    "rds_fee": 18,
+    "rds_fee_text": "1 Silver Mark, 8 Copper Bits",
+    "rds_until": 14,
+    "rds_gov": "karr",
+    "ow_on": false,
+    "current_district": "overworld",
+    "current_season": "Autumn",
+    "calendar_month_num": 8,
+    "climate_shift": -2,
+    "rds_seed": 12,
+    "has_hall_insignia": true,
+    "hall_karr_registered": true
+  },
+  "steps": [
+    {
+      "pick": "Untie the spare pole"
+    }
+  ],
+  "watch": [
+    "rds_stage",
+    "hall_jobs_karr",
+    "climate_shift"
+  ],
+  "expect": {
+    "vars": {
+      "rds_stage": "none",
+      "hall_jobs_karr": 1
+    },
+    "coinDelta": 18,
+    "text": [
+      "wet black peat",
+      "rim breaks free of the peat"
+    ]
+  }
+}

@@ -72,6 +72,8 @@
           *goto_scene port_valen/radiant/hall_courier cr_back
   *goto_scene port_valen/radiant/hall_courier cr_back
 *temp cr_where "Among the notices"
+*if (not(cr_karr_hall = ""))
+  *set cr_where "Pinned in with the jobs"
 *if ((cr_origin = "tm") or (cr_origin = "af"))
   *set cr_where "Among the postings on the board"
 *elseif (cr_origin = "fv")
@@ -108,8 +110,6 @@
   *set cr_where "Pinned along the bottom of the board"
 *elseif (cr_origin = "rv")
   *set cr_where "Beside the hauling lists on the rail"
-*elseif (cr_origin = "bp")
-  *set cr_where "Pinned in with the jobs"
 *elseif (cr_origin = "wt")
   *set cr_where "Underneath"
 *elseif (cr_origin = "hk")
@@ -124,12 +124,10 @@
 *if (cr_origin = "ht")
   *set cr_head "HARTWELL HALL: THE CONTRACT BOARD"
   *set cr_seal "the Hall's counterseal"
-*if (cr_origin = "bp")
-  *set cr_head "BLACK PIKE MUSTER HALL: NOTICE BOARD"
-  *set cr_seal "the Steward's stamp"
-*if (cr_origin = "wt")
-  *set cr_head "THE OVERSEER'S HALL: NOTICE BOARD"
-  *set cr_seal "the Overseer's stamp"
+*comment Stenmark's boards: any town or village (contracts-data.js karrBoard).
+*if (not(cr_karr_hall = ""))
+  *set cr_head ("$!!{cr_karr_hall}" & ": NOTICE BOARD")
+  *set cr_seal cr_karr_stamp
 *if (cr_origin = "hk")
   *set cr_head "HARWICK HALL: CONTRACT BOARD"
   *set cr_seal "the Hall's counterseal"

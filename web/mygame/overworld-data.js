@@ -1789,6 +1789,8 @@
     // a caravan on the road is in the zone of the leg it is walking (es_w_node, set before each leg by hall_escort.txt es_walk), not of the town it left
     if (stats.rj_escort_road && stats.es_w_node) return weatherZoneOfTile(String(stats.es_w_node));
     if (stats.ow_on) return weatherZoneOfTile(stats.ow_pos);
+    // a job page opened from the map (a road job, a search, a bounty) has left the map but the player is still standing on the tile
+    if (String(stats.current_district || "") === "overworld" && NODES[stats.ow_pos]) return weatherZoneOfTile(stats.ow_pos);
     var z = DISTRICT_ZONE[String(stats.current_district || "")];
     return WEATHER_ZONES[z] ? z : DEFAULT_WEATHER_ZONE;
   }

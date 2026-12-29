@@ -164,6 +164,7 @@ window.DISCARD_DATA = {
   "ale": {"kind":"ingredient"},
   "clay": {"kind":"ingredient"},
   "pottery": {"kind":"ingredient"},
+  "ironware": {"kind":"ingredient"},
   "wool_cloth": {"kind":"ingredient"},
   "scrap_steel": {"kind":"salvage"},
   "frog_slime": {"kind":"salvage"},

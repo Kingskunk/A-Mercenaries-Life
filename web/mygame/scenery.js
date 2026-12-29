@@ -391,11 +391,15 @@
     fm: "generic_village_gathering_hall", rn2: "generic_village_gathering_hall", pc: "generic_village_gathering_hall",
     ml: "generic_village_gathering_hall", es: "generic_village_gathering_hall", ad: "generic_village_gathering_hall", cb: "generic_village_gathering_hall",
     oc: "generic_village_gathering_hall", rm: "reedmere_flax_hall",
-    bp: "stenmark_muster_hall",   // Black Pike's board is on the wall by the door
-    wt: "stenmark_overseers_hall",   // Wetherfell's board is inside the hall, by the door
     bw: "brinewick_tide_house", mc: "generic_village_gathering_hall", rv: "generic_village_gathering_hall",
     wf: "whitefold_fleecefold", fv: "generic_village_gathering_hall", fo: "ashrun_holt_longhouse"
   };
+  // Stenmark's boards hang inside the hall, by the door: every town has a Muster Hall and every village an Overseer's Hall.
+  function boardPlace(id) {
+    var n = window.Overworld && window.Overworld.nodes ? window.Overworld.nodes[id] : null;
+    if (n && n.territory === "karr") return n.kind === "village" ? "stenmark_overseers_hall" : "stenmark_muster_hall";
+    return BOARD_PLACES[id];
+  }
   // Every bty_origin wired in forts/bounty_board.txt bb_back must be listed here (enforced by tools/check_scenery.js) so a new board can never silently inherit another fort's backdrop.
   var BOUNTY_BOARD_PLACES = {
     fg: "fellgate",
@@ -538,8 +542,7 @@
       if (s.rj_perf_origin === "af") return "generic_tavern_inn";
       if (s.rj_perf_origin === "nv") return "barolo_red_stave";
       if (s.rj_perf_origin === "bm") return "the_crooked_halter";
-      if (s.rj_perf_origin === "bp") return "stenmark_town_inn";
-      if (s.rj_perf_origin === "wt") return "stenmark_village_inn";
+      if (s.rj_perf_gov === "karr") return s.rj_perf_where === "village" ? "stenmark_village_inn" : "stenmark_town_inn";   // any inn in Stenmark
       if (s.rj_perf_where === "village") return "generic_village_inn";
       return "generic_town_inn";
     }, // Inn common room (Wagoner's Rest, regional town inns, wealthy village inns)
@@ -554,6 +557,8 @@
       if (s.sceneName !== "port_valen/radiant/hall_pests") return undefined;
       if (s.rj_pest_in_cellar) {
         var h = Number(s.rj_pest_house || 1);
+        if (s.rj_pest_gov === "karr" && s.rj_pest_where === "village" && h !== 3) return h === 1 ? "stenmark_byre" : "stenmark_storehouse";
+        if (s.rj_pest_gov === "karr" && s.rj_pest_where === "town" && h === 1) return "generic_domestic_cellar";
         if (s.rj_pest_where === "town" && h === 1) return "generic_warehouse_undercroft";
         if (s.rj_pest_where === "town" && h === 2) return "town_warehouse_loft";
         if (s.rj_pest_where === "village" && h === 1) return "generic_farm_hayloft";
@@ -563,8 +568,12 @@
       }
       var org = String(s.rj_pest_origin || "pv");
       if (org === "pv") return s.rj_pest_where === "quarter" ? "patrician_avenue" : "middle_ward";
-      var PEST_EXT = { ht: "hartwell", lg: "langston", tm: "timbermouth", af: "alderford", nv: "barolo", bm: "broadmead", fm: "fallowmere_pond_green", rn2: "oxworth_market", pc: "palmcote", ml: "millstow", es: "esthorpe", oc: "oatcroft", rm: "reedmere", bp: "black_pike", wt: "wetherfell", rv: "redvein", wf: "whitefold", fo: "ashrun_holt_clearing", bw: "brinewick" };
+      var PEST_EXT = { ht: "hartwell", lg: "langston", tm: "timbermouth", af: "alderford", nv: "barolo", bm: "broadmead", fm: "fallowmere_pond_green", rn2: "oxworth_market", pc: "palmcote", ml: "millstow", es: "esthorpe", oc: "oatcroft", rm: "reedmere", rv: "redvein", wf: "whitefold", fo: "ashrun_holt_clearing", bw: "brinewick" };
       if (PEST_EXT[org]) return PEST_EXT[org];
+      if (s.rj_pest_gov === "karr") {   // a Stenmark town or village: its own hub picture, or the road's until it has one
+        var pn = window.Overworld && window.Overworld.nodes[org], hub = pn ? slug(pn.name) : "";
+        return (window.SCENERY_ART || {})[hub] ? hub : "stenmark_road";
+      }
       return s.rj_pest_where === "town" ? "generic_town_street" : "village_green";
     },
     function (s) { return s.sceneName === "port_valen/radiant/hall_escort" && ((!s.rj_escort_road && s.rj_escort_stage !== "done") || (s.rj_escort_road && Number(s.es_next_leg) === 0)) ? ESCORT_YARD_PLACES[s.es_start] : undefined; }, // each town's signing/muster yard, and the column's first pull out
@@ -637,7 +646,7 @@
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_farm" && s.scenery_subplace === "pellam_cottage" ? ((window.SCENERY_ART || {}).pellam_cottage ? "pellam_cottage" : "pellam_farm") : undefined; }, // the player's own cottage on the corner of the Pellam plot (the yard until Pellam_Cottage_Day/_Night are in /Wallpaper)
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_farm_deal" && s.scenery_subplace === "pellam_farm_hall" ? "generic_village_gathering_hall" : undefined; }, // signing the half share at the Barleycross Gathering Hall
     function (s) { return s.sceneName === "port_valen/radiant/hall_writ" && s.scenery_subplace === "writ_taproom" ? "generic_tavern_inn" : undefined; }, // serving a writ inside a local taproom
-    function (s) { return (s.sceneName === "port_valen/radiant/notice_board" || ((s.sceneName === "port_valen/radiant/hall_courier" || s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_supply" || s.sceneName === "port_valen/radiant/hall_writ" || s.sceneName === "port_valen/radiant/hall_stray") && !s.ow_on && s.current_district !== "overworld")) ? BOARD_PLACES[s.cr_origin] : undefined; }, // settlement notice boards and their courier/road/supply/writ/stray signing pages stay inside the hall that holds the board (never on overworld resolution or delivery)
+    function (s) { return (s.sceneName === "port_valen/radiant/notice_board" || ((s.sceneName === "port_valen/radiant/hall_courier" || s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_supply" || s.sceneName === "port_valen/radiant/hall_writ" || s.sceneName === "port_valen/radiant/hall_stray") && !s.ow_on && s.current_district !== "overworld")) ? boardPlace(s.cr_origin) : undefined; }, // settlement notice boards and their courier/road/supply/writ/stray signing pages stay inside the hall that holds the board (never on overworld resolution or delivery)
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/burnt_smithy" && s.scenery_subplace === "ashrun_holt_longhouse" ? "ashrun_holt_longhouse" : undefined; }, // reading Durgan's notice in the Longhouse
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/burnt_smithy" && s.scenery_subplace === "ashrun_holt_work_yards" ? "ashrun_holt_work_yards" : undefined; }, // following tracks along the Ashrun bridge and bank
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/burnt_smithy" && s.scenery_subplace === "ashrun_holt_clearing" ? "ashrun_holt_clearing" : undefined; }, // Jory's cabin at the edge of the clearing

@@ -1311,6 +1311,12 @@
       description: "Straw-packed set of earthenware: lidded crock, jug and bowl."
     },
     {
+      id: "ironware", category: "provisions", owned: "has_ironware",
+      weight: 4, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_ironware) || 0); return "Ironware" + (n > 1 ? " ×" + n : ""); },
+      description: "Smith-made cooking pot packed with strap hinges and nails."
+    },
+    {
       id: "wool_cloth", category: "provisions", owned: "has_wool_cloth",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_wool_cloth) || 0); return "Wool Cloth" + (n > 1 ? " ×" + n : ""); },

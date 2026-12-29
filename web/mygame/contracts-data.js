@@ -9,6 +9,31 @@
   var NODES = O.nodes, route = O.route, coinText = O.coinText, hash100 = O.hash100;
 
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  // STENMARK'S RULES (2026-12-28). Every rule below goes by the territory ("karr"), never by a tile, so a Stenmark town or village that is unhidden or built later gets all of them with no edit here:
+  //   letters   none to or from the Western Vale (House Karr and House Gault are enemies), and most stay inside Stenmark; they are left at the Muster Hall, the Overseer's Hall or the gate
+  //   road work wild dogs and road-cutters on the roads, wolves in the woods and hills; never a boar or a snake
+  //   supply    no olives and no grapes
+  //   writs     none (a debt notice can put a whole family to forced work, so it needs its own writing first: BLACK_PIKE_PLAN.md section 12)
+  //   strays    a ram, a ewe, a pack-pony or a satchel, lost by somebody who would own one
+  //   vermin    always rats (hall_pests.txt); music only at a town's inn (hall_perform.txt)
+  // The job text goes by the government, "karr", in each hall_*.txt.
+  // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  function isKarr(id) { return !!(NODES[id] && NODES[id].territory === "karr"); }
+  var KARR_LOCAL_LETTERS = 6;   // how many times likelier a letter from a Stenmark board is to stay in Stenmark
+  var KARR_NO_SUPPLY = { olives: true, grapes: true };
+  // The people of a place, for names-data.js: the mix of races and the names. Outside Stenmark it is the setting asked for and the Marches' names.
+  var KARR_OWN_MIX = { bp: 1, wt: 1, hl: 1, hg: 1, ts: 1, kb: 1, sb: 1, kg: 1, ag: 1 };
+  function peopleOf(id, setting) {
+    if (!isKarr(id)) return { setting: setting, region: "marches" };
+    return { setting: KARR_OWN_MIX[id] ? "karr_" + id : (NODES[id].kind === "village" ? "karr_village" : "karr_town"), region: "stenmark" };
+  }
+  // Whose board it is, as a posting's patron line names it, and the mark on it: { hall, stamp }. Null outside Stenmark.
+  function karrBoard(id) {
+    if (!isKarr(id)) return null;
+    return NODES[id].kind === "village" ? { hall: "the Overseer's Hall", stamp: "the Overseer's stamp" } : { hall: NODES[id].name + " Muster Hall", stamp: "the Steward's stamp" };
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   // THE COURIER BOARD (radiant/hall_courier.txt). A courier carries a letter, a sealed contract or a small parcel to a named person at another place and walks it there on the free map: nothing here moves the
   // player. The board is a pure function of the origin tile and the day, so a refresh shows the same postings, and it names no tile: any tile of a kind in COURIER_DEST_WEIGHT can receive a parcel, so a
   // new village is one NODES entry (and, if you like, one COURIER_TILES line for where letters are left) and it is on the board. Nearer places come up more often, villages more than towns, towns more than forts.
@@ -47,8 +72,6 @@
     cb: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Caldby: its notice rack is in the Gathering Hall (harwick/caldby/caldby_gathering_hall.txt cb_gh_board)
     oc: { place: "the Village Head's Hall", setting: "village", region: "marches" },   // Oatcroft (2026-12-24): its notice board is in the Village Head's Hall (dunmow/oatcroft/oatcroft_hall.txt oc_hl_board)
     rm: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Reedmere (2026-12-25): its notice board is in the Gathering Hall, the village head's hall (dunmow/reedmere/flax_hall.txt rm_fh_board)
-    bp: { place: "Black Pike Muster Hall", setting: "town", region: "marches" },   // Black Pike (2026-12-27): its notice board is inside the Muster Hall, by the door (stenmark/black_pike/muster_hall.txt bp_mh_board)
-    wt: { place: "the Overseer's Hall", setting: "village", region: "marches" },   // Wetherfell (2026-12-28): its notice board is inside the Overseer's Hall, by the door (stenmark/wetherfell/overseers_hall.txt wt_oh_board); the village count [0, 1]
     hk: { place: "Harwick Hall", setting: "town", region: "marches" },   // Harwick (2026-12-18): its Contract Board is in Harwick Hall (harwick/harwick/harwick_hall.txt hk_hall_board); town count [1, 3]
     ht: { place: "Hartwell Hall", setting: "town", region: "marches" },   // Hartwell: its Contract Board is in Hartwell Hall (hartwell/hartwell/hartwell_hall.txt ht_hall_board); town count [1, 3]
     dm: { place: "Dunmow Hall", setting: "town", region: "marches" }   // Dunmow: its Contract Board is in Dunmow Hall (dunmow/dunmow_hall.txt dm_hall_board); city capital count
@@ -63,6 +86,10 @@
   };
   function courierTile(id) {
     var n = NODES[id], t = COURIER_TILES[id] || {}, d = COURIER_DEFAULTS[n.kind] || COURIER_DEFAULTS.village;
+    if (isKarr(id)) {
+      var who = peopleOf(id);
+      return { place: t.place || (n.kind === "fort" ? d.place : karrBoard(id).hall), setting: who.setting, region: who.region, count: t.count || d.count };
+    }
     return { place: t.place || d.place, setting: t.setting || d.setting, region: t.region || d.region, count: t.count || d.count };
   }
   function courierSeed(origin, day) {
@@ -83,6 +110,9 @@
     Object.keys(NODES).forEach(function (id) {
       var w = COURIER_DEST_WEIGHT[NODES[id].kind];
       if (!w || id === origin || NODES[id].empty) return;
+      var terr = NODES[id].territory, from = NODES[origin] && NODES[origin].territory;
+      if ((from === "karr" && terr === "gault") || (from === "gault" && terr === "karr")) return;
+      if (from === "karr" && terr === "karr") w *= KARR_LOCAL_LETTERS;
       var r = route(origin, id);
       if (!r.ok) return;
       cands.push({ id: id, miles: r.miles, weight: w * Math.max(1, 70 - r.miles) });
@@ -164,6 +194,7 @@
         : (subtype === "washout" ? ("inspect the grade and culverts along " + destProse + " for washouts, then report back to " + orgNode.name)
         : (subtype === "causeway" ? ("walk the causeway across " + destProse + " and report sunken planks or fallen marker poles back to " + orgNode.name)
         : (subtype === "droveway" ? ("walk the drove road across " + destProse + " and check its boundary stones and dew ponds, then report back to " + orgNode.name)
+        : isKarr(origin) ? ("check the surface, the walls and the snow poles along " + destProse + " and report back to " + orgNode.name)
         : ("check the surface, ditches, and mile-cairns along " + destProse + " and report back to " + orgNode.name)))));
       fee = 6 + Math.min(8, Math.floor(pick.miles / 3));
     } else if (kind === "cart") {
@@ -175,12 +206,13 @@
       fee = 6 + Math.min(8, Math.floor(pick.miles / 3));
     } else {
       subtype = (terrain === "forest" || terrain === "woodroad") ? "wolves" : (terrain === "hills" ? "boar" : (terrain === "marsh" ? "snake" : (terrain === "plains" ? ((hash100(seed, 71) % 100) < 50 ? "dogs" : "boar") : ((hash100(seed, 71) % 100) < 50 ? "boar" : "cutters"))));
+      if (isKarr(origin)) subtype = (terrain === "road" || terrain === "plains") ? ((terrain === "plains" || (hash100(seed, 71) % 100) < 50) ? "dogs" : "cutters") : "wolves";
       title = subtype === "wolves" ? ("Wolf Bounty: " + dest.name) : (subtype === "boar" ? ("Boar Bounty: " + dest.name) : (subtype === "snake" ? ("Snake Bounty: " + dest.name) : (subtype === "dogs" ? ("Dog Bounty: " + dest.name) : ("Road-Cutters: " + dest.name))));
-      action = subtype === "wolves" ? ("Track the wolves along " + dest.name) : (subtype === "boar" ? ("Track the boar along " + dest.name) : (subtype === "snake" ? ("Hunt the snake in " + dest.name) : (subtype === "dogs" ? ("Track the feral dogs across " + dest.name) : ("Confront the road-cutters on " + dest.name))));
+      action = subtype === "wolves" ? ("Track the wolves along " + dest.name) : (subtype === "boar" ? ("Track the boar along " + dest.name) : (subtype === "snake" ? ("Hunt the snake in " + dest.name) : (subtype === "dogs" ? ("Track the feral dogs " + (isKarr(origin) ? "along " : "across ") + dest.name) : ("Confront the road-cutters on " + dest.name))));
       summary = subtype === "wolves" ? ("clear a pair of wolves stalking travelers along " + destProse + " and bring proof back to " + orgNode.name)
         : (subtype === "boar" ? ("clear a tusked boar charging carts along " + destProse + " and bring proof back to " + orgNode.name)
         : (subtype === "snake" ? ("kill a giant snake taking dogs and goats along the causeway in " + destProse + " and bring proof back to " + orgNode.name)
-        : (subtype === "dogs" ? ("clear a pair of feral dogs worrying stock and travelers across " + destProse + " and bring proof back to " + orgNode.name)
+        : (subtype === "dogs" ? ("clear a pair of feral dogs worrying stock and travelers " + (isKarr(origin) ? "along " : "across ") + destProse + " and bring proof back to " + orgNode.name)
         : ("drive off a pair of road-cutters working " + destProse + " and bring proof back to " + orgNode.name))));
       fee = 16 + Math.min(12, Math.floor(pick.miles / 2));
     }
@@ -205,7 +237,7 @@
     dressed_chicken: "dressed poultry", cabbage: "heads of cabbage", onions: "sacks of onions",
     potatoes: "sacks of potatoes", farm_eggs: "baskets of eggs", orchard_apple: "baskets of apples",
     barley_loaf: "barley loaves", root_vegetable_bundle: "bundles of root vegetables",
-    ale: "casks of ale", clay: "sacks of clay", pottery: "sets of pottery"
+    ale: "casks of ale", clay: "sacks of clay", pottery: "sets of pottery", ironware: "sets of ironware"
   };
   function supplyLabel(id) { return SUPPLY_LABELS[id] || String(id || "").replace(/_/g, " "); }
   function supplyHave(stats, id) {
@@ -271,6 +303,7 @@
     Object.keys(def.goods).forEach(function (id) {
       var g = def.goods[id];
       if (!g || (Number(g.need) || 0) < 0.3) return;
+      if (isKarr(origin) && KARR_NO_SUPPLY[id]) return;
       var stock = st && st.stock && st.stock[id] !== undefined ? Number(st.stock[id]) : Number(g.stock0 || g.target || 0);
       var target = Math.max(1, Number(g.target) || 1);
       var mult = Number(g.mult) || 1;
@@ -328,8 +361,6 @@
   // person in a neighboring settlement within the same territory, with the countersigned return slip brought back.
   // 5 writ kinds x 4 venues x 6 hidden complications x 12 trades.
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  // Boards that post no writs. In Stenmark a debt notice can put a whole family to forced work, so it needs its own writing first (BLACK_PIKE_PLAN.md section 12).
-  var NO_WRITS = { bp: true, wt: true };
   var WRIT_KINDS = [
     { id: "debt", title: "Debt Demand", phrase: "a sealed debt demand" },
     { id: "witness", title: "Witness Summons", phrase: "a sealed witness summons" },
@@ -349,7 +380,7 @@
   ];
   function writPosting(origin, day, stats) {
     var orgNode = NODES[origin];
-    if (NO_WRITS[origin] || !orgNode || (orgNode.kind !== "town" && orgNode.kind !== "city")) return null;
+    if (isKarr(origin) || !orgNode || (orgNode.kind !== "town" && orgNode.kind !== "city")) return null;
     var s = stats || root.stats || {};
     var orgHash = 0;
     for (var i = 0; i < origin.length; i++) orgHash = ((orgHash * 31) + origin.charCodeAt(i)) >>> 0;
@@ -413,6 +444,13 @@
   var STRAY_OWNERS = [
     "farmer", "shepherd", "drover", "miller's hand", "carter", "peddler", "dairywoman", "woodcutter"
   ];
+  // Stenmark's strays: each with the people who would own one.
+  var KARR_STRAYS = [
+    { id: "ram", title: "Strayed Ram", phrase: "a black-horned ram", beast: true, action: "Track the strayed ram", owners: ["shepherd", "drover"] },
+    { id: "ewe", title: "Strayed Ewe", phrase: "a grey-faced ewe", beast: true, action: "Track the strayed ewe", owners: ["shepherd", "dairywoman"] },
+    { id: "pony", title: "Bolted Pack-Pony", phrase: "a shaggy pack-pony", beast: true, action: "Track the bolted pack-pony", owners: ["shepherd", "carter", "peddler"] },
+    { id: "satchel", title: "Lost Trade Satchel", phrase: "a leather trade satchel", beast: false, action: "Search for the lost trade satchel", owners: ["drover", "carter", "peddler"] }
+  ];
   function strayPosting(origin, day, stats) {
     var orgNode = NODES[origin];
     if (!orgNode || orgNode.kind !== "village") return null;
@@ -439,11 +477,12 @@
     var at = (hash100(seed, 31) / 10000) * sum, idx = 0;
     while (idx < cands.length - 1 && at >= cands[idx].weight) { at -= cands[idx].weight; idx++; }
     var target = cands[idx];
-    var kind = STRAY_KINDS[hash100(seed, 47) % STRAY_KINDS.length];
+    var kinds = isKarr(origin) ? KARR_STRAYS : STRAY_KINDS;
+    var kind = kinds[hash100(seed, 47) % kinds.length], owners = kind.owners || STRAY_OWNERS;
     var comp = STRAY_COMPS[hash100(seed, 61) % STRAY_COMPS.length];
     // A marsh has no hawthorn hollow to snag in (2026-12-04): there the stray is mired instead.
     if (comp === "hollow" && target.node.kind === "marsh") comp = "mire";
-    var ownerRole = STRAY_OWNERS[hash100(seed, 73) % STRAY_OWNERS.length];
+    var ownerRole = owners[hash100(seed, 73) % owners.length];
     var fee = Math.min(15, Math.max(10, 8 + target.hops * 3));
     return {
       origin: origin, originName: orgNode.name, to: target.id, toName: target.node.name, toProse: proseName(target.id),
@@ -454,6 +493,6 @@
     };
   }
 
-  var exportsOf = { courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, proseName: proseName, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, writPosting: writPosting, strayPosting: strayPosting };
+  var exportsOf = { courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, proseName: proseName, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, writPosting: writPosting, strayPosting: strayPosting, isKarr: isKarr, peopleOf: peopleOf, karrBoard: karrBoard };
   for (var k in exportsOf) O[k] = exportsOf[k];
 })(typeof window !== "undefined" ? window : global);

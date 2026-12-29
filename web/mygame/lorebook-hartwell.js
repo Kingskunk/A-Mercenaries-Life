@@ -526,7 +526,7 @@
       unlock: "met_sabine_kess",
       body: function (s) {
         var out = [
-          "A sharp-eyed human woman in her early thirties with dark hair pinned up by a carved bone pin, wearing an oiled canvas coat over dark wool and a silver-hilted dagger at her hip. Running untaxed Dunmow silver-ore and fine dyed wool across Azure Lake in black-tarred skiffs, she lifted six seasoned oak planks from [[orik|Orik]]'s rack after a twelve-foot Lake Jaw trapped her crew in Millstow's southern cove."
+          "A sharp-eyed human woman in her early thirties with dark hair pinned up by a carved bone pin, wearing an oiled canvas coat over dark wool and a silver-hilted dagger at her hip. Running untaxed Dunmow linen and fine dyed wool across Azure Lake in black-tarred skiffs, she lifted six seasoned oak planks from [[orik|Orik]]'s rack after a twelve-foot Lake Jaw trapped her crew in Millstow's southern cove."
         ];
         if (truthy(s.ml_tt_sabine_bedded)) {
           out.push("While waiting out the beast's hunting wake in the boathouse loft over Dunmow plum brandy, you shared her blankets behind the crate stacks.");

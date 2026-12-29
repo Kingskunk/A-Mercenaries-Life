@@ -15,7 +15,7 @@
 
 | Name | Race / Look | Role & Personality |
 | --- | --- | --- |
-| **Sabine Kess** *(reserve `"Sabine"`, `"Kess"` in `names-data.js`)* | Human woman, early 30s; dark hair pinned up with a bone pin, sharp grey-green eyes, oiled canvas coat over dark wool, silver-hilted dagger at her hip, faint smell of pine tar and plum brandy. | Quartermaster for a small Dunmow smuggling crew running untaxed silver-ore and dyed wool across Azure Lake in black-tarred skiffs. Cynical, practical, unsentimental, and cornered. |
+| **Sabine Kess** *(reserve `"Sabine"`, `"Kess"` in `names-data.js`)* | Human woman, early 30s; dark hair pinned up with a bone pin, sharp grey-green eyes, oiled canvas coat over dark wool, silver-hilted dagger at her hip, faint smell of pine tar and plum brandy. | Quartermaster for a small Dunmow smuggling crew running untaxed linen and dyed wool across Azure Lake in black-tarred skiffs. Cynical, practical, unsentimental, and cornered. |
 | **Smuggler Boatman** *(unnamed)* | Broad-shouldered lake hand with a hooked iron boat-pole (`hookman`). | Sabine's lookout and rower on the lower pier. |
 | **Smuggler Crossbowman** *(unnamed)* | Lean, weather-chapped deckhand with a short crossbow (`archer`). | Watches the reed channel from the loft doorway. |
 | **The Lake Jaw** *(monster)* | Twelve-foot armored aquatic ambush predator (`beast`): moss-dark ridged shell-back, wide serrated jaws, heavy muscled tail built to crack wooden strakes and drag sheep off the bank. | Claimed the southern cove's reed channel two weeks ago; attacks any hull that moves over its hunting water. |
@@ -42,7 +42,7 @@
      - **Sabotage / Bait the Cove early** (`Survival` or `Nature DC 13`, or `Athletics DC 12` with meat/blood): Lure the Lake Jaw straight into smashing the smugglers' moored skiff and fighting their crew (`ml_tt_baited_cove`) -> skips straight to a bloody three-way aftermath against the wounded beast!
 4. **Beat 2 — The Boathouse Loft (Sabine Kess's Pitch + Optional Intimacy Beat):**
    - Inside the dry loft: tarred crates with Dunmow stamps, Orik's six oak planks, and his half-empty pine-pitch keg.
-   - Sabine admits to stealing the oak — *"Better than sinking forty marks of untaxed Dunmow silver-ore and fine wool in ten feet of mud"* — and lays out the real problem: the **Lake Jaw** killed one of her rowers three nights back and has pinned her crew inside the cove.
+   - Sabine admits to stealing the oak — *"Better than sinking forty marks of untaxed Dunmow linen and fine wool in ten feet of mud"* — and lays out the real problem: the **Lake Jaw** killed one of her rowers three nights back and has pinned her crew inside the cove.
    - **Her Offer:** Kill the Lake Jaw so they can launch before dawn and keep Merrit in the dark. Pays **10 silver marks** (negotiable to **12 silver** with `Persuasion` or `Intimidation DC 13`).
    - **Optional Loft Hour (Brandied Calm Before the Hunt — Coin, Sex & Danger):**
      - While waiting for the beast's hunting wake to swing back near the pilings (`~1 hour`), Sabine pours Dunmow plum brandy beside the shuttered brazier.

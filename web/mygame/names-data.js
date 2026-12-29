@@ -204,6 +204,24 @@
     regions: { any: ["virtue"] }
   };
 
+  // Stenmark's humans have names of their own, first and last (2026-12-28). Every other race uses its one list there too.
+  HUMAN.surnames.stenmark = ["Ahlberg", "Aslund", "Berglund", "Bergstrom", "Bjerke", "Blom", "Dahl", "Dahlgren", "Ekberg", "Eklund", "Engstrom", "Falk",
+    "Fjeld", "Forsberg", "Granlund", "Hagen", "Haugen", "Hedlund", "Hellstrom", "Hjort", "Holm", "Kvist", "Lindahl", "Lindholm", "Ljung", "Lofgren",
+    "Lunde", "Moen", "Nordahl", "Nordby", "Norling", "Nyberg", "Ostby", "Rosvold", "Rudberg", "Sandvik", "Sjoberg", "Skog", "Skoglund", "Solberg",
+    "Stenberg", "Strand", "Sundby", "Tangen", "Thorsen", "Tveit", "Vik", "Wahlgren", "Westby"];
+  HUMAN.regions.stenmark = ["stenmark"];
+  HUMAN.firsts = {
+    stenmark: {
+      male: ["Aksel", "Alrik", "Arne", "Asger", "Birger", "Bjarke", "Bjorn", "Dag", "Einar", "Eirik", "Eskil", "Frode", "Geir", "Gunnar", "Hakon",
+        "Halvard", "Harald", "Henrik", "Ivar", "Jens", "Jorgen", "Kettil", "Knut", "Lars", "Leif", "Magnus", "Mats", "Nils", "Oddvar", "Olav", "Orm",
+        "Ragnar", "Roald", "Rolf", "Rune", "Sigurd", "Sindre", "Stellan", "Stig", "Sven", "Torben", "Torsten", "Trygve", "Ulf", "Vidar", "Viggo"],
+      female: ["Agneta", "Alva", "Annika", "Asta", "Astrid", "Birgit", "Bodil", "Brita", "Dagmar", "Ebba", "Elin", "Elsa", "Embla", "Freja", "Frida",
+        "Gerda", "Gro", "Gunhild", "Gunvor", "Hedda", "Hedvig", "Helga", "Inga", "Ingrid", "Jorunn", "Kaja", "Karin", "Kerstin", "Kirsten", "Liv",
+        "Magnhild", "Malin", "Ragna", "Ragnhild", "Randi", "Ronja", "Runa", "Signe", "Sigrid", "Siri", "Solveig", "Sunniva", "Svea", "Thora", "Tuva",
+        "Ulla", "Vigdis", "Ylva"]
+    }
+  };
+
   var RACES = { human: HUMAN, dwarf: DWARF, elf: ELF, halfling: HALFLING, half_orc: HALF_ORC, half_elf: HALF_ELF, tiefling: TIEFLING };
 
   function reservedSet() {
@@ -238,6 +256,10 @@
         b.surnames[region] = clean(all);
       });
     }
+    b.firsts = {};
+    Object.keys(data.firsts || {}).forEach(function (region) {
+      b.firsts[region] = { male: clean(data.firsts[region].male), female: clean(data.firsts[region].female) };
+    });
     built[race] = b;
     return b;
   }
@@ -270,7 +292,8 @@
     if (!noSurname && !sur) throw new Error("NameGen: unknown region \"" + region + "\" for " + race + ". Known: " + Object.keys(b.surnames).join(", "));
     seed = Math.floor(Number(seed)) || 0;
     var g = resolveGender(gender, seed);
-    var firsts = (g === "m") ? b.male : b.female;
+    var own = b.firsts[region] || b;   // a region may have first names of its own (Stenmark's humans)
+    var firsts = (g === "m") ? own.male : own.female;
     var first = firsts[mix(seed, 1) % firsts.length];
     var last = noSurname ? "" : sur[mix(seed, 2) % sur.length];
     return { first: first, last: last, full: last ? first + " " + last : first, gender: g };
@@ -284,7 +307,19 @@
     // The country around Timbermouth (2026-10-07): a farming village leans halfling, a forest village leans dwarf and half-elf, a road town is mostly human with dwarf craftsmen.
     village: { human: 60, halfling: 20, dwarf: 8, half_elf: 5, half_orc: 3, elf: 2, tiefling: 2 },
     forest_village: { human: 58, dwarf: 14, half_elf: 10, elf: 6, halfling: 6, half_orc: 4, tiefling: 2 },
-    town: { human: 68, dwarf: 12, halfling: 7, half_elf: 5, half_orc: 4, elf: 2, tiefling: 2 }
+    town: { human: 68, dwarf: 12, halfling: 7, half_elf: 5, half_orc: 4, elf: 2, tiefling: 2 },
+    // Stenmark (STENMARK_PLAN.md, the People line of each place). A place with no line of its own uses karr_town or karr_village: contracts-data.js peopleOf.
+    karr_town: { human: 62, dwarf: 16, half_orc: 14, halfling: 5, tiefling: 3 },
+    karr_village: { human: 74, halfling: 10, dwarf: 8, half_orc: 6, tiefling: 2 },
+    karr_bp: { human: 62, halfling: 28, dwarf: 5, half_orc: 3, tiefling: 2 },
+    karr_wt: { human: 58, halfling: 42 },
+    karr_hl: { human: 50, halfling: 50 },
+    karr_hg: { human: 97, dwarf: 3 },
+    karr_ts: { human: 62, half_orc: 38 },
+    karr_kb: { human: 85, half_orc: 15 },
+    karr_sb: { human: 80, dwarf: 20 },
+    karr_kg: { dwarf: 75, human: 25 },
+    karr_ag: { human: 34, half_orc: 18, dwarf: 18, halfling: 16, tiefling: 14 }
   };
 
   // The race of one person, from a place and a seed. The same place and seed always give the same race.

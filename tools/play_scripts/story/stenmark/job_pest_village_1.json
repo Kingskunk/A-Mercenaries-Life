@@ -1,0 +1,63 @@
+{
+  "note": "Stenmark vermin job, village house 1: rats, cleared and paid at the door.",
+  "scene": "port_valen/radiant/hall_pests",
+  "label": "rj_pest_arrive",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 9,
+    "clock_hour": 10,
+    "clock_minute": 10,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": false,
+    "hall_insignia_rank_gault": "listed",
+    "hall_jobs_gault": 0,
+    "rj_pest_stage": "active",
+    "rj_pest_block": 0,
+    "rj_pest_origin": "wt",
+    "rj_pest_origin_name": "Wetherfell",
+    "rj_pest_where": "village",
+    "rj_pest_house": 1,
+    "rj_pest_creature": "rat",
+    "rj_pest_fee": 15,
+    "rj_pest_fee_text": "1 Silver Mark, 5 Copper Bits",
+    "rj_pest_gov": "karr",
+    "rj_pest_until": 12,
+    "current_season": "Autumn",
+    "calendar_month_num": 8,
+    "climate_shift": -2,
+    "hall_karr_registered": true,
+    "hall_jobs_karr": 0,
+    "current_district": "wetherfell"
+  },
+  "steps": [
+    {
+      "pick": "Block the holes",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "rj_pest_stage",
+    "hall_jobs_karr",
+    "climate_shift",
+    "cr_origin"
+  ],
+  "expect": {
+    "coinDelta": 15,
+    "vars": {
+      "rj_pest_stage": "done",
+      "hall_jobs_karr": 1,
+      "cr_origin": "wt"
+    },
+    "text": [
+      "low stone byre with a thatched roof"
+    ]
+  }
+}

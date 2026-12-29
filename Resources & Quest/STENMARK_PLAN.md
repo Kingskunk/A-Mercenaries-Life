@@ -384,6 +384,24 @@ The hub, its shops and its people are drafted in [BLACK_PIKE_PLAN.md](BLACK_PIKE
 
 **Still to build, with the halls:** the counters in Brandreth and Black Pike, the clerk who reads out the next rank, the Steward's or Captain's signature, the Baron's grant, and what each rank gets you.
 
+## Job boards
+
+**Built 2026-12-28 for all of Stenmark.** The rules go by the territory (`karr`), so a town or village that is opened or built later gets them with no extra work. They are in one block at the top of `web/mygame/contracts-data.js` ("STENMARK'S RULES").
+
+| Job | In Stenmark |
+| --- | --- |
+| Letters | None to or from the Western Vale. About three in four stay in Stenmark, and the rest go to the Reach. They are left at the Muster Hall, the Overseer's Hall or a fort's gate |
+| Road work | Feral dogs and road-cutters on the roads, wolves in the woods and hills. No boar and no snakes. The road text is slag, walls, snow poles, heather and peat |
+| Supply orders (towns) | No olives and no grapes. Delivered to the town's storehouse |
+| Lost animals (villages) | A ram, a ewe, a pack-pony or a satchel. The predator is always a wolf |
+| Vermin | Always rats. Towns: an alehouse cellar, a storehouse, a townhouse, a cooper's workshop. Villages: a stone byre, a fleece shed, a cottage cellar, a yard storehouse |
+| Music | Only at a town's inn. No galas, private suppers or weddings, and nothing in villages |
+| Serving legal papers | None, until Stenmark's own version is written |
+
+Every posting names its patron and the Steward's or the Overseer's stamp. People have Stenmark names, and the mix of peoples follows each place's People line (`RACE_WEIGHTS` in `names-data.js`, settings starting `karr_`).
+
+**A new town or village still needs two things of its own:** the way back from the board (`cr_back` in `hall_courier.txt`), and for a town its inn's name (`INNS` in `hall_perform.txt`, or the posting says "the town inn").
+
 ## Drossgate, Coldhearth and Ashbrook
 
 **Drossgate and Coldhearth were approved by the designer on 2026-12-27. Not in the game yet.** Short profiles, because one is a fort and nobody lives in the other two.
@@ -426,7 +444,7 @@ The hub, its shops and its people are drafted in [BLACK_PIKE_PLAN.md](BLACK_PIKE
 
 ## Trade
 
-**Settled by the designer on 2026-12-27. Only Black Pike's market is in the game** (its people, its leather, and what its trades use). The other places, the four new goods and the barred gate are not. Stenmark has a strong focus on metals, with little local food. The trades, the four new goods and the extra cost at the barred gate are settled. Prices, weights and headcounts are the trial's numbers, and can be tuned when it is built.
+**Settled by the designer on 2026-12-27. Only Black Pike's market is in the game** (its people, its leather and ironware, and what its trades use), with ironware added on 2026-12-28. The other places, the other three new goods and the barred gate are not. Stenmark has a strong focus on metals, with little local food. The trades, the four new goods and the extra cost at the barred gate are settled. Prices, weights and headcounts are the trial's numbers, and can be tuned when it is built.
 
 **The chain:** Stainbeck digs iron ore. Brandreth smelts it into bars. Kettleby turns bars into ironware, and Kolgarth turns bars and Argill's coal into steel. Building stone comes from Hawkrigg's quarry, and the furnaces and forts use most of it. Food, oil, wine, cloth, salt and pottery come in from outside.
 
@@ -451,9 +469,17 @@ Bold is a major maker. The five forts have no market but use food, ale, steel, l
 | Good | Price | Weight | Made from |
 |---|---|---|---|
 | Steel | 20c | 2.5 lb | Iron bars, coal |
-| Ironware | 12c | 4 lb | Iron bars |
+| Ironware (**in the game**) | 12c | 4 lb | Iron bars |
 | Silver | 25c | 0.5 lb | |
 | Coal | 3c | 5 lb | |
+
+**Ironware, built 2026-12-28.** Alderford makes most of it, and Black Pike and Port Valen make a little. Kettleby joins as a main maker when it is built. The trade trial was rerun on the live markets with and without it:
+
+- It costs about 9c in Alderford, Black Pike and Port Valen, 10c to 14c in most other markets, and up to 17c in the far lake villages (Caldby, Oatcroft, Reedmere).
+- No other good's price moved by 1%, and the twelve best trade routes stayed the same.
+- It adds up to 0.18c a mile, on the long runs to the lake villages. The best of those makes 1.33c a mile, against 2.17c for the best route in the game.
+
+**When to add the other three:** coal and silver with Argill, steel with Kolgarth (after Brandreth and Argill). Silver stays Argill's own: the Vale has no ore, so the Millstow smugglers now carry Dunmow linen instead of silver ore.
 
 **The barred gate.** Without an extra cost, Stenmark's iron floods the Vale. The trial counted the Carrowmark gate as 40 extra miles for freight. That isn't a toll, because the Scales go through untaxed. It's what the Scales charge for being the only carrier. It keeps iron bars dear in Dunmow. `tools/freight_routes.js` has no setting for this yet, so it would need a small addition.
 

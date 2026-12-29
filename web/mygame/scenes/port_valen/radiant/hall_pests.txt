@@ -63,6 +63,24 @@
     The step is stained blue and red where dye-water has run, and the whole lane smells of wet wool. ${lk} stands on it with both forearms dyed to the elbow. "${pw}," ${says}. "Not so much as a mouse in this house until last week. Now I hear it every night."
   *else
     It is a tall, narrow house on a corner, its cellar door nailed shut with fresh planks. ${lk} waits on the step with a lantern held low. "${pw}," ${says}. "I nailed that cellar shut myself. It didn't help."
+*elseif ((rj_pest_gov = "karr") and (rj_pest_where = "town"))
+  *if (rj_pest_house = 1)
+    It is a small alehouse of dark stone, squeezed in between two taller houses, with a hatch in the floor behind the counter. ${lk} stands next to the hatch with a broom. "${pw}," ${says}. "There's something in my cellar. It's been at the grain, and the boy who carries my barrels won't go down there anymore."
+  *elseif (rj_pest_house = 2)
+    It is a storehouse of dark stone just off the market street, with a rope and pulley over the upper doors. ${lk} waits in the doorway with a list in one hand. "${pw}," ${says}. "We hear it after dark, up in the loft. I've got a wagon coming in two days, and I can't put anything up there until it's gone."
+  *elseif (rj_pest_house = 3)
+    It is a tall, narrow house of dark stone. The grate over the cellar window has been tied shut with twine, and something has chewed the twine through. ${lk} lets you in at the side door with a lantern. "${pw}," ${says}. "All our food's down there, and the peat for the fire. Nobody's opened that cellar in three days."
+  *else
+    The workshop smells of pine shavings and hot pitch, and half-made barrels are stacked beside the cellar stairs. ${lk} brushes the sawdust off one sleeve. "${pw}," ${says}. "I can make you a barrel in a day. I can't do anything about what's living under my floor."
+*elseif ((rj_pest_gov = "karr") and (rj_pest_where = "village"))
+  *if (rj_pest_house = 1)
+    It is a low stone byre with a thatched roof, built with its back to the wind. ${lk} is waiting at the door with a pitchfork. "${pw}," ${says}. "The sheep won't settle in there. They stand in one corner all night, as far from the hay as they can get."
+  *elseif (rj_pest_house = 2)
+    It is a stone shed behind the house, where the family stacks its fleeces until somebody comes to buy them. ${lk} holds one up to show you a hole you could put your arm through. "${pw}," ${says}. "That's the third one this week. We pay our dues with these, so please, get rid of whatever it is."
+  *elseif (rj_pest_house = 3)
+    The house sits behind a low stone wall, and two flat stones have been laid on the cellar hatch to hold it shut. ${lk} is sitting on the step with a lantern. "${pw}," ${says}. "Everything we've got for the winter is down there. When I lift the hatch, I can hear them running."
+  *else
+    It is a squat stone storehouse at the back of the yard, full of old harness, sacks and stacked peat. ${lk} meets you at the gate with a bundle of rags. "${pw}," ${says}. "Something dug its way in under the peat last week, and it won't leave."
 *elseif (rj_pest_where = "town")
   *if (rj_pest_house = 1)
     The granary is built of timber over a deep stone vault, its loading chute chalked with sack counts and grain dust bright on the sill. ${lk} lingers near the trapdoor hatch with a wooden scoop in one hand. "${pw}," ${says}. "Something has been chewing through the lower sacks since market day, and my boys won't go down the steps."
@@ -105,7 +123,7 @@
 
 *comment ── the signs ──
 *if (rj_pest_creature = "rat")
-  The signs are plain once you stop to look. There are crumbs of plaster on the floor under a skirting board, a trail of droppings along the wall as long as your forearm, and a hole at the foot of the wall as wide as a man's fist. From somewhere behind it comes a steady dry gnawing, and when the householder bangs the wall with a spoon it stops, and starts again.
+  The signs are plain once you stop to look. There are @{(rj_pest_gov = "karr") crumbs of mortar on the floor along the bottom of the wall|crumbs of plaster on the floor under a skirting board}, a trail of droppings along the wall as long as your forearm, and a hole at the foot of the wall as wide as a man's fist. From somewhere behind it comes a steady dry gnawing, and when the householder bangs @{(rj_pest_gov = "karr") on the wall|the wall with a spoon} it stops, and starts again.
 *else
   The signs are quieter. There is a long, papery skin lying across the doorway of the back room, dry as old parchment and longer than you are tall. The household cat will not go in, and the warm corner by the stove, where the house's one flue passes, is the only place nobody has seen it.
 
@@ -142,7 +160,7 @@
 *gosub rj_time
 *if (check_success)
   *if (rj_pest_creature = "rat")
-    You go in on your toes with the householder's lantern shuttered to a crack, and stop beside the hole where the plaster is crumbling. The gnawing carries on, a hand's breadth from your foot. By the time the first grey back lifts out of the dark, you are already set.
+    You go in on your toes with the householder's lantern shuttered to a crack, and stop beside the hole where the @{(rj_pest_gov = "karr") mortar|plaster} is crumbling. The gnawing carries on, a hand's breadth from your foot. By the time the first grey back lifts out of the dark, you are already set.
   *else
     You go in along the wall setting each foot down softly, and stand a long moment in the dark by the stove. The snake is coiled in the warm corner with its head on its own coils, and it has not marked you.
   *set advantage true
@@ -187,7 +205,7 @@
 
 *label rj_pest_clean
 *if (rj_pest_creature = "rat")
-  You work through the house with a hammer, a sack of old stockings, and a bowl of bacon rind. By the time the light goes you have the holes blocked, the bait laid at the cellar door, and the rest of the colony nosing its way out into the lane in a long grey line. You stand on the step and watch the last of them go.
+  You work through the @{(rj_pest_gov = "karr") place|house} with a hammer, a sack of old stockings, and a bowl of bacon rind. By the time the light goes you have the holes blocked, the bait laid at the @{(rj_pest_gov = "karr") door|cellar door}, and the rest of the colony nosing its way out into the lane in a long grey line. You stand on the step and watch the last of them go.
 *else
   *if (rj_pest_origin = "pv")
     You lay the bowl at the mouth of the corner and sit very still beside it, and an hour later the snake comes out to it. After that it is a matter of a sack and a long stick and the patience not to hurry. You carry it, heavy and cold and writhing, down to the water-steps and let it go.
@@ -226,6 +244,15 @@
   *set scenery_combat_place "generic_curing_shed"
 *elseif ((rj_pest_where = "village") and (rj_pest_house = 4))
   *set scenery_combat_place "generic_warehouse_undercroft"
+*comment Stenmark: an alehouse has an ordinary cellar, and a village's byre and storehouses have pictures of their own.
+*if (rj_pest_gov = "karr")
+  *if (rj_pest_where = "village")
+    *if (rj_pest_house = 1)
+      *set scenery_combat_place "stenmark_byre"
+    *elseif (not(rj_pest_house = 3))
+      *set scenery_combat_place "stenmark_storehouse"
+  *elseif (rj_pest_house = 1)
+    *set scenery_combat_place "generic_domestic_cellar"
 *comment MORALE OFF (2026-11-03): this scene's victory text says every enemy was beaten, so none may flee or yield here. Turn it on (delete this) once the text reads combat_enemies_fled / combat_enemies_surrendered.
 *set combat_no_morale true
 *gosub_scene combat fight_library
@@ -245,7 +272,7 @@
 
 *label rj_pest_won
 *if (rj_pest_creature = "rat")
-  The last rat goes still against the skirting board. The house is quiet in a way it has not been for days, and then there is a long, careful breath from the stair behind you as the householder dares to come down.
+  The last rat goes still against the @{(rj_pest_gov = "karr") wall. The place|skirting board. The house} is quiet in a way it has not been for days, and then there is a long, careful breath from @{(rj_pest_gov = "karr") behind you as the householder dares to come in|the stair behind you as the householder dares to come down}.
 *else
   The snake goes slack along the boards and lies still. For a moment the whole house seems to hold itself, and then the householder comes to the door with a hand over their mouth.
 *goto rj_pest_pay
@@ -375,6 +402,8 @@ You tell ${name_first} you will be back. The look that follows you down the stai
 *set name_setting "middle_ward"
 *if (rj_pest_where = "quarter")
   *set name_setting "quarter"
+*if (not(rj_pest_origin = "pv"))
+  *script var who = window.Overworld.peopleOf(stats.rj_pest_origin, "middle_ward"); stats.name_region = who.region; stats.name_setting = who.setting;
 *gosub_scene names name_pick_race
 *set name_gender "any"
 *gosub_scene names name_make
@@ -470,7 +499,7 @@ You tell ${name_first} you will be back. The look that follows you down the stai
 *if ((rj_pest_stage = "active") and (campaign_day > rj_pest_until))
   *script window.Insignia.incident(stats, stats.rj_pest_gov, "job_expired");
   *set rj_pest_stage "none"
-*script var org = String(stats.cr_origin || ""), O = window.Overworld, N = O && O.nodes ? O.nodes[org] : null; if (!org || org === "pv" || !N) { stats.psp_on = false; stats.psp_taken = false; } else { var day = Number(stats.campaign_day || 0), blk = Math.floor(day / 5), h = 0; for (var i = 0; i < org.length; i++) h = (h * 31 + org.charCodeAt(i)) % 997; var seed = blk + 2000 + h; var isTown = (N.kind === "town" || N.kind === "city"); var where = isTown ? "town" : "village"; var house = 1 + window.NameGen.roll(seed, 12, 4); var creature = window.NameGen.roll(seed, 13, 3) === 0 ? "snake" : "rat"; var race = window.NameGen.pickRace(seed, "middle_ward"); var made = window.NameGen.make(race, "any", "marches", seed); var labels = isTown ? ["a granary cellar", "a merchant's storehouse", "a merchant's townhouse", "a workshop cellar"] : ["a timber barn", "a curing shed", "a cottage cellar", "a yard storehouse"]; var no = 210 + ((blk * 19 + h) % 680); var key = org + ":" + blk + ":" + no; stats.psp_on = true; stats.psp_key = key; stats.psp_taken = String(stats.ps_taken_log || "|").indexOf("|" + key + "|") >= 0; stats.psp_origin = org; stats.psp_origin_name = N.name; stats.psp_where = where; stats.psp_house = house; stats.psp_creature = creature; stats.psp_place = made.full + ", " + labels[house - 1]; stats.psp_fee = isTown ? 20 : 15; stats.psp_fee_text = isTown ? "2 Silver Marks" : "1 Silver Mark, 5 Copper Bits"; stats.psp_no = no; }
+*script var org = String(stats.cr_origin || ""), O = window.Overworld, N = O && O.nodes ? O.nodes[org] : null; if (!org || org === "pv" || !N) { stats.psp_on = false; stats.psp_taken = false; } else { var day = Number(stats.campaign_day || 0), blk = Math.floor(day / 5), h = 0; for (var i = 0; i < org.length; i++) h = (h * 31 + org.charCodeAt(i)) % 997; var seed = blk + 2000 + h; var isTown = (N.kind === "town" || N.kind === "city"); var where = isTown ? "town" : "village"; var house = 1 + window.NameGen.roll(seed, 12, 4); var karr = O.isKarr(org); var creature = (!karr && window.NameGen.roll(seed, 13, 3) === 0) ? "snake" : "rat"; var who = O.peopleOf(org, "middle_ward"); var race = window.NameGen.pickRace(seed, who.setting); var made = window.NameGen.make(race, "any", who.region, seed); var labels = karr ? (isTown ? ["an alehouse cellar", "a merchant's storehouse", "a merchant's townhouse", "a cooper's workshop"] : ["a stone byre", "a fleece shed", "a cottage cellar", "a yard storehouse"]) : isTown ? ["a granary cellar", "a merchant's storehouse", "a merchant's townhouse", "a workshop cellar"] : ["a timber barn", "a curing shed", "a cottage cellar", "a yard storehouse"]; var no = 210 + ((blk * 19 + h) % 680); var key = org + ":" + blk + ":" + no; stats.psp_on = true; stats.psp_key = key; stats.psp_taken = String(stats.ps_taken_log || "|").indexOf("|" + key + "|") >= 0; stats.psp_origin = org; stats.psp_origin_name = N.name; stats.psp_where = where; stats.psp_house = house; stats.psp_creature = creature; stats.psp_place = made.full + ", " + labels[house - 1]; stats.psp_fee = isTown ? 20 : 15; stats.psp_fee_text = isTown ? "2 Silver Marks" : "1 Silver Mark, 5 Copper Bits"; stats.psp_no = no; }
 *set psp_open ((psp_on) and ((not(psp_taken)) and (not(rj_pest_stage = "active"))))
 *set psp_full ((psp_on) and ((not(psp_taken)) and (rj_pest_stage = "active")))
 *return
@@ -482,6 +511,8 @@ You tell ${name_first} you will be back. The look that follows you down the stai
   [i]Patron: a local household, under the village head's countersign. Work: vermin in the premises. Pay: ${psp_fee_text}, paid at the door. Term: three days. Apply: ${psp_place} (${psp_origin_name}).[/i]
 *elseif (cr_gov = "gault")
   [i]Patron: a local household, under the Hall's counterseal. Work: vermin in the premises. Pay: ${psp_fee_text}, paid at the door. Term: three days. Apply: ${psp_place} (${psp_origin_name}).[/i]
+*elseif (not(cr_karr_hall = ""))
+  [i]Patron: a local household, under ${cr_karr_stamp}. Work: vermin in the premises. Pay: ${psp_fee_text}, paid at the door. Term: three days. Apply: ${psp_place} (${psp_origin_name}).[/i]
 *else
   [i]Patron: a local household. Work: vermin in the premises. Pay: ${psp_fee_text}, paid at the door. Term: three days. Apply: ${psp_place} (${psp_origin_name}).[/i]
 

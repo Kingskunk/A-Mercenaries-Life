@@ -255,7 +255,7 @@
     generic_village_pasture: "village",
     generic_village_gathering_hall: "village_hall",
     reedmere_flax_hall: "village_hall",
-    stenmark_village_inn: "lodgings", stenmark_shepherds_cottage: "lodgings",   // Stenmark village rooms (2026-12-28): a fire and crockery (homes below), and no tavern crowd, because nobody in Wetherfell talks
+    stenmark_village_inn: "lodgings", stenmark_shepherds_cottage: "lodgings", stenmark_byre: "lodgings", stenmark_storehouse: "lodgings",   // Stenmark village rooms (2026-12-28): a fire and crockery (homes below), and no tavern crowd, because nobody in Wetherfell talks
     stenmark_healers_house: "lodgings",   // Gudrun's kitchen in Black Pike (homes below adds the fire and crockery)
     stenmark_muster_hall: "village_hall", stenmark_overseers_hall: "village_hall", stenmark_muster_hall_office: "lodgings",   // the office is a quiet room behind the hall
     generic_farm_hayloft: "lodgings",
@@ -933,7 +933,7 @@
         put("interior_village", 0.21 * d);
         put("nature_outdoors_night", 0.075 * (1 - d));
       }
-      else if (!forced && names[0] === "generic_farm_hayloft") {
+      else if (!forced && (names[0] === "generic_farm_hayloft" || names[0] === "stenmark_byre" || names[0] === "stenmark_storehouse")) {
         put("home_room", 0.54);
         put("farm_outdoor_day", 0.15 * d);
         put("nature_outdoors_night", 0.10 * (1 - d));

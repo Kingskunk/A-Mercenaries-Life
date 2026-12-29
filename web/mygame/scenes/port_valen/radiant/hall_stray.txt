@@ -29,6 +29,8 @@
 *line_break
 *if (cr_gov = "gault")
   [i]Patron: a local ${stp_owner}, under the village head's countersign. Work: recover ${stp_phrase} last seen toward ${stp_place} and bring it home to ${stp_origin_name}. Pay: ${stp_fee_text} on return. Term: ${stp_term} days from signing. Apply: this frame.[/i]
+*elseif (not(cr_karr_hall = ""))
+  [i]Patron: a local ${stp_owner}, under ${cr_karr_stamp}. Work: recover ${stp_phrase} last seen toward ${stp_place} and bring it home to ${stp_origin_name}. Pay: ${stp_fee_text} on return. Term: ${stp_term} days from signing. Apply: this frame.[/i]
 *else
   [i]Patron: a local ${stp_owner}. Work: recover ${stp_phrase} last seen toward ${stp_place} and bring it home to ${stp_origin_name}. Pay: ${stp_fee_text} on return. Term: ${stp_term} days from signing. Apply: this frame.[/i]
 
@@ -95,13 +97,13 @@ You hold off before touching the frame. Your disc already carries an open villag
 *elseif (weather = "Blizzard")
   Driven snow stings your cheeks and buries the low margin under pale drift.
 *elseif (weather = "Rain")
-  Steady rain beads on the brambles and turns the turf slick underfoot.
+  Steady rain beads on the @{(sts_gov = "karr") heather|brambles} and turns the turf slick underfoot.
 *elseif (weather = "Snow")
   Thin snow coats the grass tufts and hushes every footstep along the way.
 *elseif (weather = "Fog")
   Cold mist sits waist-high in the hollows, shrinking the visible stretch to twenty paces.
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
-  Only pale starlight outlines the hedges, and small night creatures rustle in the brush.
+  Only pale starlight outlines the @{(sts_gov = "karr") rocks, and small night creatures rustle in the heather|hedges, and small night creatures rustle in the brush}.
 *elseif (time_period = "Dusk")
   Fading light stretches long shadows off the scrub as evening chill settles in.
 *elseif ((ground_state = "sodden") or (ground_state = "wet"))
@@ -115,6 +117,9 @@ You hold off before touching the frame. Your disc already carries an open villag
 *comment ====================================================================================
 
 *label st_do
+*comment A search posted by a Stenmark village: open moor, peat, gorse and stone walls, and mostly sheep, which wear no halter (contracts-data.js, Stenmark's rules).
+*temp st_karr (sts_gov = "karr")
+*temp st_sheep ((sts_kind = "ram") or (sts_kind = "ewe"))
 *temp st_v (sts_seed modulo 3)
 *temp st_track_edge false
 *temp st_place sts_to_name
@@ -154,7 +159,11 @@ You hold off before touching the frame. Your disc already carries an open villag
   *set st_mh_can dg_ss_can
   *set st_mh_tag dg_ss_tag
 
-*if (sts_beast)
+*if ((st_karr) and (sts_beast))
+  A little way below ${st_place}, you spot ${sts_phrase} sunk to the belly in wet black peat. Every time it kicks, it goes in deeper. The village mark is painted on its @{st_sheep fleece|pack-saddle}.
+*elseif (st_karr)
+  Where a stream runs under ${st_place}, you spot a corner of ${sts_phrase} sticking out of the black peat. Brown water is running around the brass clasp, and it'll soak whatever is inside before long.
+*elseif (sts_beast)
   Off the lower margin of ${st_place}, you spot ${sts_phrase} sunk past the fetlocks in a reed-choked creek bed. Each panicked lunge only drags the animal deeper into the sucking clay, though its hide bears the village brand clearly.
 *else
   Along a washed-out culvert beside ${st_place}, you spot a corner of ${sts_phrase} half-buried in thick grey silt. Water eddies around the brass clasp, threatening to soak whatever trade ledgers and samples sit inside.
@@ -184,7 +193,7 @@ You hold off before touching the frame. Your disc already carries an open villag
         *set sts_bonus 2
         *set sts_outcome "clean"
         *goto st_found_done
-      The spectral grip slips once on the slick leather, splashing murky creek water over the flap before you lift it onto dry grass. Still intact, though the owner will have some drying to do.
+      The spectral grip slips once on the slick leather, splashing murky @{st_karr brown|creek} water over the flap before you lift it onto dry grass. Still intact, though the owner will have some drying to do.
       *set sts_bonus 0
       *set sts_outcome "plain"
       *goto st_found_done
@@ -194,24 +203,24 @@ You hold off before touching the frame. Your disc already carries an open villag
       *set sts_bonus 2
       *set sts_outcome "clean"
       *if (sts_beast)
-        You wrap a firm hold around the halter, lean back on dry grass, and haul in smooth rhythm with the creature's own lunge. The clay breaks with a loud suck, and the animal scrambles onto firm ground unhurt.
+        You @{st_sheep get both hands deep in its fleece|wrap a firm hold around the halter}, lean back on dry grass, and haul in smooth rhythm with the creature's own lunge. The @{st_karr peat|clay} breaks with a loud suck, and the animal scrambles onto firm ground unhurt.
       *else
-        You plant yourself on the culvert slab, work both fingers beneath the heavy buckle, and lift the satchel clear of the mud in one smooth pull before the water can seep past the wax stitching.
+        You plant yourself on @{st_karr a flat rock|the culvert slab}, work both fingers beneath the heavy buckle, and lift the satchel clear of the mud in one smooth pull before the water can seep past the wax stitching.
       *goto st_found_done
     *set sts_bonus 0
     *set sts_outcome "plain"
-    The slick clay fights every inch. You haul it out after a messy struggle, spattered to the knees and leaving the recovered prize scuffed from the pull.
+    The slick @{st_karr peat|clay} fights every inch. You haul it out after a messy struggle, spattered to the knees and leaving the recovered prize scuffed from the pull.
     *goto st_found_done
-  # Pack flat rocks and brush beneath the bank to build firm footing first.@{show_stat_hints  [Survival DC 12]|}
+  # Pack flat rocks and @{st_karr heather|brush} beneath the bank to build firm footing first.@{show_stat_hints  [Survival DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
     *if (check_success)
       *set sts_bonus 2
       *set sts_outcome "clean"
-      You lay a quick corduroy mat of alder boughs and flat slate over the mire, giving solid purchase all the way to the bank. With nothing left to sink into, the recovery comes out clean and unharmed.
+      You lay @{st_karr flat stones and armfuls of heather|a quick corduroy mat of alder boughs and flat slate} over the mire, giving solid purchase all the way to the bank. With nothing left to sink into, the recovery comes out clean and unharmed.
       *goto st_found_done
     *set sts_bonus 0
     *set sts_outcome "plain"
-    The branches shift under weight and sink halfway before catching. It takes an extra quarter-hour of hauling in the wet mud before you bring the prize up onto the grass.
+    The @{st_karr stones|branches} shift under weight and sink halfway before catching. It takes an extra quarter-hour of hauling in the wet mud before you bring the prize up onto the grass.
     *goto st_found_done
   *if (sts_beast)
     # Calm the panicked animal first so it steps out safely.@{show_stat_hints  [Animal Handling DC 11]|}
@@ -223,7 +232,7 @@ You hold off before touching the frame. Your disc already carries an open villag
         *goto st_found_done
       *set sts_bonus 0
       *set sts_outcome "plain"
-      The creature shies at your reach and lunges awkwardly onto the bank, scraping a shoulder on the roots before you catch the lead.
+      The creature shies at your reach and lunges awkwardly onto the bank, scraping a shoulder on the @{st_karr rocks|roots} before you catch @{st_sheep hold of it|the lead}.
       *goto st_found_done
   *if (not(sts_beast))
     # Probe the silt gently to release the catch safely.@{show_stat_hints  [Investigation DC 11]|}
@@ -245,13 +254,13 @@ You hold off before touching the frame. Your disc already carries an open villag
 *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
 *set st_mi_can dg_ss_can
 *set st_mi_tag dg_ss_tag
-*temp st_pred_wolf ((sts_terrain = "forest") or (sts_terrain = "woodroad"))
-*comment A marsh's predator is a young giant snake (2026-12-04); everywhere else that is not woodland keeps the boar.
-*temp st_pred_snake (sts_terrain = "marsh")
+*temp st_pred_wolf ((sts_terrain = "forest") or ((sts_terrain = "woodroad") or (st_karr)))
+*comment A marsh's predator is a young giant snake (2026-12-04); everywhere else that is not woodland keeps the boar. In Stenmark it is always a wolf.
+*temp st_pred_snake ((sts_terrain = "marsh") and (not(st_karr)))
 *if (st_pred_snake)
   Among the reeds off the path, a young giant snake lies coiled on a tussock close to ${sts_phrase}, its head lifting at every sound.
 *elseif (st_pred_wolf)
-  Fifty yards off ${st_place}, a lean grey wolf circles low against a mossy bank, hackles raised as it hems in ${sts_phrase}. The wolf has not committed to a lunge yet, though its yellow eyes flick sharply toward you.
+  Fifty yards off ${st_place}, a lean grey wolf circles low against a @{st_karr line of grey rocks|mossy bank}, hackles raised as it hems in ${sts_phrase}. The wolf has not committed to a lunge yet, though its yellow eyes flick sharply toward you.
 *else
   Just past a thorn bank along ${st_place}, a scarred, mud-caked boar paws the dirt beside ${sts_phrase}, tusks lowered and grunting fiercely whenever anything stirs near the verge.
 
@@ -265,11 +274,11 @@ You hold off before touching the frame. Your disc already carries an open villag
       *if (check_success)
         *set sts_bonus 3
         *set sts_outcome "clean"
-        The sudden baying of hunting hounds and a sharp brass horn echo right behind the ridge. The predator wheels, decides the prize is not worth a pack of dogs, and bolts hard into the scrub, leaving ${sts_phrase} completely untouched.
+        The sudden baying of hunting hounds and a sharp brass horn echo right behind the ridge. The predator wheels, decides the prize is not worth a pack of dogs, and bolts hard into the @{st_karr heather|scrub}, leaving ${sts_phrase} completely untouched.
         *goto st_found_done
       The phantom baying rings a beat too hollow; the predator flattens its ears and charges straight toward you instead.
       *goto st_pred_fight
-  # Make yourself broad, slam timber against stone, and drive it off with noise.@{show_stat_hints  [Intimidation DC 12]|}
+  # Make yourself broad, @{st_karr bang two rocks together|slam timber against stone}, and drive it off with noise.@{show_stat_hints  [Intimidation DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
     *if (check_success)
       *set sts_bonus 3
@@ -283,7 +292,7 @@ You hold off before touching the frame. Your disc already carries an open villag
     *if (check_success)
       *set sts_bonus 3
       *set sts_outcome "clean"
-      You give the prowler an open escape lane downwind and toss a handful of gravel wide into the brush to break its fixation. Distracted and wary, it trots off along the ridge, letting you claim ${sts_phrase} untouched.
+      You give the prowler an open escape lane downwind and toss a handful of gravel wide into the @{st_karr heather|brush} to break its fixation. Distracted and wary, it trots off along the ridge, letting you claim ${sts_phrase} untouched.
       *goto st_found_done
     You misread its temper; the tossing gravel only provokes a snort and a rush straight at you.
     *goto st_pred_fight
@@ -293,7 +302,7 @@ You hold off before touching the frame. Your disc already carries an open villag
 *label st_pred_fight
 *set combat_is_nonlethal false
 *set combat_lib_1 "beast"
-*temp st_pred_snake (sts_terrain = "marsh")
+*temp st_pred_snake ((sts_terrain = "marsh") and (not(st_karr)))
 *if (st_pred_snake)
   *set combat_enemy_name_override "Young Giant Snake"
   *set combat_enemy_epithet_override "the snake"
@@ -344,10 +353,10 @@ You break free of the brush and put safe ground between yourself and the predato
 *temp st_f_pron "he"
 *temp st_f_poss "his"
 *temp st_f_obj "him"
-*script var G = window.NameGen, sd = Number(stats.sts_seed) || 1; var race = G.pickRace(sd, "village"); var made = G.make(race, "any", "marches", sd); var seen = G.look(race, "any", sd, "clothes hands"); stats.st_credit_line = (seen.phrase || "a travel-worn peddler") + "|" + (made.gender === "f" ? "she" : "he");
+*script var G = window.NameGen, sd = Number(stats.sts_seed) || 1; var who = window.Overworld.peopleOf(stats.sts_origin, "village"); var race = G.pickRace(sd, who.setting); var made = G.make(race, "any", who.region, sd); var seen = G.look(race, "any", sd, "clothes hands"); stats.st_credit_line = (seen.phrase || "a travel-worn peddler") + "|" + (made.gender === "f" ? "she" : "he");
 *script var p = String(stats.st_credit_line || "").split("|"); stats.st_credit_line = p[0] || "a travel-worn peddler";
 *set st_f_look st_credit_line
-*script var G = window.NameGen, sd = Number(stats.sts_seed) || 1; var race = G.pickRace(sd, "village"); var made = G.make(race, "any", "marches", sd); stats.st_credit_line = made.gender === "f" ? "she" : "he";
+*script var G = window.NameGen, sd = Number(stats.sts_seed) || 1; var who = window.Overworld.peopleOf(stats.sts_origin, "village"); var race = G.pickRace(sd, who.setting); var made = G.make(race, "any", who.region, sd); stats.st_credit_line = made.gender === "f" ? "she" : "he";
 *set st_f_pron st_credit_line
 *if (st_f_pron = "she")
   *set st_f_poss "her"
@@ -377,7 +386,7 @@ Beside a milestone along ${st_place}, you spot ${st_f_look} resting with ${sts_p
         *goto st_found_done
       [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${st_save} (Saved)][/b]
       *line_break
-      The traveler blinks suspiciously at your honeyed tone and pulls ${sts_phrase} closer. Seeing you are not leaving empty-handed, ${st_f_pron} finally tosses the lead aside with a sour curse, leaving you with the prize and a ruffled temper.
+      The traveler blinks suspiciously at your honeyed tone and pulls ${sts_phrase} closer. Seeing you are not leaving empty-handed, ${st_f_pron} finally @{st_sheep lets go|tosses the lead aside} with a sour curse, leaving you with the prize and a ruffled temper.
       *set sts_bonus 0
       *set sts_outcome "plain"
       *goto st_found_done
@@ -397,22 +406,22 @@ Beside a milestone along ${st_place}, you spot ${st_f_look} resting with ${sts_p
     *if (check_success)
       *set sts_bonus 2
       *set sts_outcome "clean"
-      You tap your Contractor's Insignia once and hold ${st_f_poss} eye steadily. Deciding five coppers is not worth a magistrate's writ, the stranger steps back immediately and yields ${sts_phrase} intact.
+      You tap your Contractor's Insignia once and hold ${st_f_poss} eye steadily. Deciding five coppers is not worth @{st_karr explaining to the Overseer|a magistrate's writ}, the stranger steps back immediately and yields ${sts_phrase} intact.
       *goto st_found_done
     *set sts_bonus 0
     *set sts_outcome "plain"
-    The finder bristles at the threat and backs away only after kicking gravel over the strap and muttering darkly down the track.
+    The finder bristles at the threat and backs away only after kicking gravel over @{st_sheep your legs|the strap} and muttering darkly down the track.
     *goto st_found_done
   # Read ${st_f_poss} hurry and call out that ${st_f_pron} cannot haul it far anyway.@{show_stat_hints  [Insight DC 11]|}
     *gosub_scene dice_engine roll_skill_check 11 "insight" "" "" "" "" ""
     *if (check_success)
       *set sts_bonus 2
       *set sts_outcome "clean"
-      You notice ${st_f_poss} pack is already strapped tight for a long march: ${st_f_pron} has no real way to drag ${sts_phrase} past the next gate and is just fishing for easy coin. Caught out cleanly, ${st_f_pron} laughs once and hands it right over.
+      You notice ${st_f_poss} pack is already strapped tight for a long march: ${st_f_pron} has no real way to drag ${sts_phrase} past the next @{st_karr mile-marker|gate} and is just fishing for easy coin. Caught out cleanly, ${st_f_pron} laughs once and hands it right over.
       *goto st_found_done
     *set sts_bonus 0
     *set sts_outcome "plain"
-    Your read falls flat, and it takes a stiff, drawn-out standoff before the stranger finally drops the lead and walks on.
+    Your read falls flat, and it takes a stiff, drawn-out standoff before the stranger finally @{st_sheep lets go|drops the lead} and walks on.
     *goto st_found_done
   *if (st_coin_total >= 5)
     # Count out five Copper Bits to settle it fast and keep moving.
@@ -440,7 +449,10 @@ Beside a milestone along ${st_place}, you spot ${st_f_look} resting with ${sts_p
 *set st_hmh_can dg_ss_can
 *set st_hmh_tag dg_ss_tag
 
-A dozen paces off ${st_place}, you spot ${sts_phrase} wedged deep inside a dense hawthorn hollow, snagged fast on twisted briars where a narrow game-run dips into the ditch.
+*if (st_karr)
+  A dozen paces off ${st_place}, you spot ${sts_phrase} stuck in the middle of a big patch of gorse, with the thorns caught fast in its @{st_sheep fleece|straps}.
+*else
+  A dozen paces off ${st_place}, you spot ${sts_phrase} wedged deep inside a dense hawthorn hollow, snagged fast on twisted briars where a narrow game-run dips into the ditch.
 
 *choice
   *if ((sts_beast) and (st_hswa_can))
@@ -452,12 +464,12 @@ A dozen paces off ${st_place}, you spot ${sts_phrase} wedged deep inside a dense
         *set time_advance_call_id "st_hol_swa_1"
         *set hours_to_pass 0
         *gosub st_clock
-      You murmur steadily until the beast stops pulling against the briars, then talk it step by step through the wider gap on the uphill side. It emerges without a single torn ear or snagged strap.
+      You murmur steadily until the beast stops pulling against the @{st_karr gorse|briars}, then talk it step by step through the wider gap on the uphill side. It emerges without a single torn ear or snagged strap.
       *set sts_bonus 2
       *set sts_outcome "clean"
       *goto st_found_done
   *if (st_hmh_can)
-    # Mage Hand: unhook the strap from outside the briars. [${st_hmh_tag}]@{show_stat_hints  [Sleight of Hand DC 12]|}
+    # Mage Hand: @{st_sheep free the fleece|unhook the strap} from outside the @{st_karr gorse|briars}. [${st_hmh_tag}]@{show_stat_hints  [Sleight of Hand DC 12]|}
       *gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
       *gosub_scene dungeon dg_spell_cast "mage_hand"
       *set advantage true
@@ -465,29 +477,29 @@ A dozen paces off ${st_place}, you spot ${sts_phrase} wedged deep inside a dense
       *if (check_success)
         *set sts_bonus 2
         *set sts_outcome "clean"
-        Keeping your own sleeves clear of the thorns, you steer the spectral fingers deep into the tangle and lift the caught leather clean off the spur. You bring ${sts_phrase} out completely unmarred.
+        Keeping your own sleeves clear of the thorns, you steer the spectral fingers deep into the tangle and lift the caught @{st_sheep wool|leather} clean off the @{st_karr thorns|spur}. You bring ${sts_phrase} out completely unmarred.
         *goto st_found_done
       *set sts_bonus 0
       *set sts_outcome "plain"
       The spectral hand frees the main snag only after a quick jerk that scrapes ${sts_phrase} across a lower branch, though it still comes out serviceable.
       *goto st_found_done
-  # Work your fingers carefully through the briars to unhook the snag cleanly.@{show_stat_hints  [Sleight of Hand DC 12]|}
+  # Work your fingers carefully through the @{st_karr gorse|briars} to unhook the snag cleanly.@{show_stat_hints  [Sleight of Hand DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "sleight_of_hand" "" "" "" "" ""
     *if (check_success)
       *set sts_bonus 2
       *set sts_outcome "clean"
-      Moving slowly so nothing pulls tighter, you bend two springy canes aside and lift the caught strap loose, sparing leather and hide alike.
+      Moving slowly so nothing pulls tighter, you bend two springy @{st_karr branches|canes} aside and @{st_sheep work the fleece loose a tuft at a time, without a scratch on the animal|lift the caught strap loose, sparing leather and hide alike}.
       *goto st_found_done
     *set sts_bonus 0
     *set sts_outcome "plain"
-    A springy cane whips loose mid-reach, scratching your wrist and scuffing ${sts_phrase} before you work it out onto the grass.
+    A springy @{st_karr branch|cane} whips loose mid-reach, scratching your wrist and scuffing ${sts_phrase} before you work it out onto the grass.
     *goto st_found_done
   # Trace the natural game-gap around the uphill side of the thicket.@{show_stat_hints  [Nature DC 11]|}
     *gosub_scene dice_engine roll_skill_check 11 "nature" "" "" "" "" ""
     *if (check_success)
       *set sts_bonus 2
       *set sts_outcome "clean"
-      Spotting where deer push under the older hawthorn roots, you slip in from the uphill side where the thorns thin out and ease ${sts_phrase} onto clear turf.
+      Spotting where @{st_karr sheep push in under the older branches|deer push under the older hawthorn roots}, you slip in from the uphill side where the thorns thin out and ease ${sts_phrase} onto clear turf.
       *goto st_found_done
     *set sts_bonus 0
     *set sts_outcome "plain"
@@ -496,7 +508,7 @@ A dozen paces off ${st_place}, you spot ${sts_phrase} wedged deep inside a dense
   # Haul it out through the brush rather than fussing with the thorns.
     *set sts_bonus 0
     *set sts_outcome "plain"
-    You seize a firm hold and pull right through the outer canes. The briars leave a few scrapes along the way, though ${sts_phrase} comes loose quickly and ready for the walk home.
+    You seize a firm hold and pull right through the outer @{st_karr branches. The thorns|canes. The briars} leave a few scrapes along the way, though ${sts_phrase} comes loose quickly and ready for the walk home.
     *goto st_found_done
 
 *comment ── COMPLICATION 5: COLD / WASHED-OUT TRAIL (2-BEAT SEARCH) ──
@@ -508,23 +520,23 @@ You pace the stretch of ${st_place} named on the posting, yet the open verge sta
     *gosub_scene dice_engine roll_skill_check 11 "survival" "" "" "" "" ""
     *if (check_success)
       *set st_track_edge true
-      Forty paces past the bend, you pick up a clear line of disturbed clover leading into a sheltered dip behind an old field wall, cutting straight to the hiding spot.
+      Forty paces past the bend, you pick up a clear line of @{st_karr trampled heather|disturbed clover} leading into a sheltered dip behind an old @{st_karr stone|field} wall, cutting straight to the hiding spot.
     *else
-      The soft turf is trampled by passing carts, costing an extra quarter-hour of wide loops before you finally spot movement near a ruined field wall.
+      The soft turf is trampled by passing carts, costing an extra quarter-hour of wide loops before you finally spot movement near a ruined @{st_karr stone|field} wall.
     *goto st_cold_beat2
-  # Search the fence rails and bushes for snagged hair, wool, or leather scraps.@{show_stat_hints  [Investigation DC 11]|}
+  # Search the @{st_karr walls and the gorse|fence rails and bushes} for snagged hair, wool, or leather scraps.@{show_stat_hints  [Investigation DC 11]|}
     *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "" "" "" ""
     *if (check_success)
       *set st_track_edge true
-      A tuft snagged on a broken gate-splinter points straight down a sunken cart-lane toward an abandoned sheep-fold, letting you approach quietly from upwind.
+      A tuft snagged on a broken @{st_karr snow pole points straight down a sheep track|gate-splinter points straight down a sunken cart-lane} toward an abandoned sheep-fold, letting you approach quietly from upwind.
     *else
-      You check three wrong hedgerows before finally spotting a broken gap in the stone wall leading into an overgrown fold.
+      You check three @{st_karr patches of gorse|wrong hedgerows} before finally spotting a broken gap in the stone wall leading into an overgrown fold.
     *goto st_cold_beat2
   # Climb a low rise and scan the hollows for birds or stirrings in the scrub.@{show_stat_hints  [Perception DC 11]|}
     *gosub_scene dice_engine roll_skill_check 11 "perception" "" "" "" "" ""
     *if (check_success)
       *set st_track_edge true
-      A pair of magpies hopping excitedly on an old stone fold gives the spot away at once, letting you walk straight up without spooking the hollow.
+      A pair of @{st_karr crows|magpies} hopping excitedly on an old stone fold gives the spot away at once, letting you walk straight up without spooking the hollow.
     *else
       Low scrub hides the folds from the rise, so you have to comb the ditches on foot until you finally come upon an overgrown stone enclosure.
     *goto st_cold_beat2
@@ -558,12 +570,12 @@ Inside the sheltered stone fold off the main stretch, you finally spot ${sts_phr
         *set time_advance_call_id "st_cold_swa_1"
         *set hours_to_pass 0
         *gosub st_clock
-      A few quiet words bring the beast trotting straight out of the stone corner, eager for dry hay and a familiar barn. You clip the lead on with zero fuss.
+      A few quiet words bring the beast trotting straight out of the stone corner, eager for dry hay and a familiar barn. You @{st_sheep loop a rope around its neck|clip the lead on} with zero fuss.
       *set sts_bonus 2
       *set sts_outcome "clean"
       *goto st_found_done
   *if ((sts_beast) and (st_track_edge))
-    # Approach slowly from the open side and slip a halter on calmly.@{show_stat_hints  [Animal Handling DC 10]|}
+    # Approach slowly from the open side and slip a @{st_sheep rope|halter} on calmly.@{show_stat_hints  [Animal Handling DC 10]|}
       *gosub_scene dice_engine roll_skill_check 10 "animal_handling" "" "" "" "" ""
       *if (check_success)
         *set sts_bonus 2
@@ -572,10 +584,10 @@ Inside the sheltered stone fold off the main stretch, you finally spot ${sts_phr
         *goto st_found_done
       *set sts_bonus 0
       *set sts_outcome "plain"
-      The beast dodges once around the tumbled wall before letting you catch the strap, scuffing a flank on the loose stone.
+      The beast dodges once around the tumbled wall before letting you catch @{st_sheep hold of it|the strap}, scuffing a flank on the loose stone.
       *goto st_found_done
   *if ((sts_beast) and (not(st_track_edge)))
-    # Catch the halter before the startled beast bolts past the broken wall.@{show_stat_hints  [Animal Handling DC 13]|}
+    # Catch @{st_sheep hold of its fleece|the halter} before the startled beast bolts past the broken wall.@{show_stat_hints  [Animal Handling DC 13]|}
       *gosub_scene dice_engine roll_skill_check 13 "animal_handling" "" "" "" "" ""
       *if (check_success)
         *set sts_bonus 2
@@ -584,7 +596,7 @@ Inside the sheltered stone fold off the main stretch, you finally spot ${sts_phr
         *goto st_found_done
       *set sts_bonus 0
       *set sts_outcome "plain"
-      It takes a dusty chase across the fold before you corner the beast and get a firm hand on the halter.
+      It takes a @{st_karr long|dusty} chase across the fold before you corner the beast and get a firm hand on @{st_sheep its fleece|the halter}.
       *goto st_found_done
   *if ((not(sts_beast)) and (st_track_edge))
     # Lift the satchel clear of the loose masonry carefully.@{show_stat_hints  [Sleight of Hand DC 10]|}
@@ -637,6 +649,7 @@ Inside the sheltered stone fold off the main stretch, you finally spot ${sts_phr
 *temp stt_owner sts_owner
 *temp stt_outcome sts_outcome
 *temp stt_gov sts_gov
+*temp stt_karr (sts_gov = "karr")
 *set minutes_to_pass 10
 *set time_advance_call_id "st_turnin_1"
 *set hours_to_pass 0
@@ -645,15 +658,15 @@ Inside the sheltered stone fold off the main stretch, you finally spot ${sts_phr
 *line_break
 *if (stt_outcome = "clean")
   *if (stt_v = 0)
-    You bring ${stt_phrase} straight back to the village green, where the anxious ${stt_owner} hurries out to meet you. Seeing not a scratch or tear on it, the ${stt_owner} presses your full reward plus a grateful extra few coppers into your palm.
+    You bring ${stt_phrase} straight back to @{stt_karr the village|the village green}, where the anxious ${stt_owner} hurries out to meet you. Seeing not a scratch or tear on it, the ${stt_owner} presses your full reward plus a grateful extra few coppers into your palm.
   *elseif (stt_v = 1)
     At the edge of ${stt_origin_name}, the ${stt_owner} checks ${stt_phrase} over with visible relief. Impressed that you brought it home in spotless condition, the ${stt_owner} counts out the posted pay and adds a small thank-you bonus from a belt pouch.
   *else
-    The ${stt_owner} meets you by the yard gate, inspects ${stt_phrase} once, and lets out a long breath. Glad to have it back whole and unharmed, the ${stt_owner} settles the posting fee with a few extra Copper Bits on top.
+    The ${stt_owner} meets you @{stt_karr at the wall|by the yard gate}, inspects ${stt_phrase} once, and lets out a long breath. Glad to have it back whole and unharmed, the ${stt_owner} settles the posting fee with a few extra Copper Bits on top.
 *else
   You deliver ${stt_phrase} to the waiting ${stt_owner} at the edge of ${stt_origin_name}. After a quick look over the mud and scuffs, the ${stt_owner} nods with relief to have it back at all and counts out the agreed village fee.
 *if (st_found_count >= 2)
-  A couple of neighbors by the fence recognize you from earlier recoveries and nod warmly as you pass.
+  A couple of neighbors by the @{stt_karr wall|fence} recognize you from earlier recoveries and nod warmly as you pass.
 
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount stt_total

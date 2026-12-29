@@ -215,8 +215,8 @@ ${ow_here_text}
   *comment Road & wild-tile radiant jobs (radiant/hall_road.txt): active jobs open on the target road/hill/woodroad tile; finished surveys and bounties turn in at the posting settlement's map card.
   *if ((rds_stage = "active") and ((rds_to = ow_pos) and (campaign_day <= rds_until)))
     # Road contract: ${rds_action}.
+      *comment climate_shift stays as the tile set it: the job happens on this tile.
       *set ow_on false
-      *set climate_shift 0
       *goto_scene port_valen/radiant/hall_road rd_do
   *if ((rds_stage = "ready") and ((rds_origin = ow_pos) and (campaign_day <= rds_until)))
     # Turn in road contract (${rds_title}).
@@ -244,7 +244,6 @@ ${ow_here_text}
   *if ((sts_stage = "active") and ((sts_to = ow_pos) and (campaign_day <= sts_until)))
     # Lost & strayed: ${sts_action}.
       *set ow_on false
-      *set climate_shift 0
       *goto_scene port_valen/radiant/hall_stray st_do
   *if ((sts_stage = "ready") and ((sts_origin = ow_pos) and (campaign_day <= sts_until)))
     # Turn in recovered ${sts_title}.
@@ -255,7 +254,9 @@ ${ow_here_text}
   *if (((rj_perf_stage = "active") and ((rj_perf_origin = ow_pos) and (campaign_day <= rj_perf_until))) and ((not(rj_perf_origin = "pv")) and (time_period = "Dusk")))
     # Play evening booking: ${rj_perf_place}.
       *set ow_on false
-      *set climate_shift 0
+      *comment Stenmark's towns keep their cold indoors and out, as their hubs do.
+      *if (not(rj_perf_gov = "karr"))
+        *set climate_shift 0
       *set rj_perf_walked_in false
       *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
   *comment Bounties (forts/bounty_hunt.txt): the ask and hunt buttons the map card shows, set by the script above.

@@ -1,0 +1,1272 @@
+{
+  "title": "Fire on Kilnshore · Dunmow",
+  "frames": [
+    {
+      "id": "frame_entry",
+      "title": "01 · A knock above the street",
+      "color": "#d8a93b",
+      "x": 30,
+      "y": 30,
+      "w": 1580,
+      "h": 375
+    },
+    {
+      "id": "frame_street",
+      "title": "02 · A way through",
+      "color": "#6fb3d2",
+      "x": 30,
+      "y": 490,
+      "w": 1580,
+      "h": 1301
+    },
+    {
+      "id": "frame_room",
+      "title": "03 · Four feet of open air",
+      "color": "#b48ce0",
+      "x": 30,
+      "y": 1876,
+      "w": 1580,
+      "h": 1264
+    },
+    {
+      "id": "frame_shore",
+      "title": "04 · Back to the shore",
+      "color": "#d8a93b",
+      "x": 30,
+      "y": 3225,
+      "w": 1580,
+      "h": 1620
+    },
+    {
+      "id": "frame_people",
+      "title": "Dramatis Personae",
+      "color": "#e08fb8",
+      "x": 1690,
+      "y": 30,
+      "w": 1190,
+      "h": 506
+    },
+    {
+      "id": "frame_stage",
+      "title": "Staging · Exits, props and head counts",
+      "color": "#c8c0b0",
+      "x": 1690,
+      "y": 621,
+      "w": 1190,
+      "h": 560
+    },
+    {
+      "id": "frame_knowledge",
+      "title": "Lorebook · Discovery and witnesses",
+      "color": "#6fb3d2",
+      "x": 1690,
+      "y": 1266,
+      "w": 1190,
+      "h": 738
+    },
+    {
+      "id": "frame_art",
+      "title": "Scenery · Day/Night pairs and ambience",
+      "color": "#b48ce0",
+      "x": 1690,
+      "y": 2089,
+      "w": 1190,
+      "h": 528
+    },
+    {
+      "id": "frame_log",
+      "title": "Quest data · Player-facing goals",
+      "color": "#7bbf5e",
+      "x": 1690,
+      "y": 2702,
+      "w": 1190,
+      "h": 355
+    },
+    {
+      "id": "frame_systems",
+      "title": "Implementation · State, time and checks",
+      "color": "#c8c0b0",
+      "x": 1690,
+      "y": 3142,
+      "w": 1190,
+      "h": 829
+    }
+  ],
+  "cards": [
+    {
+      "id": "arrival",
+      "x": 85,
+      "w": 400,
+      "title": "Kilnshore · A later visit",
+      "text": "First arrival shows the laundry wheels with the district introduction. Record the day and let the player explore.\nOn a fresh walk into Kilnshore on a later campaign day, from 09:00 through 15:59, check before ordinary street activity. Any level, season, weather or weekday. Both travel menus qualify. Waiting, shop returns and redraws do not.\nStore the incident day and show K0 once.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_kilnshore_seen",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_first_day"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_state",
+          "value": "unseen"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_incident_day"
+        }
+      ],
+      "y": 114
+    },
+    {
+      "id": "shirt",
+      "x": 620,
+      "w": 400,
+      "title": "K0 · A shirt on fire",
+      "text": "A man jumps into a flax trough. A man with a shovel pulls him up and shouts that a coal fell from the blade into dry flax. Flames run along the eaves. A stick knocks against shutters overhead.\nA grey-haired woman with a split eyebrow calls for help clearing a cart. A woman at the window cries out that the stairs are burning and her father is upstairs with her.\n**Stay to help** or **leave for Weaver’s Row**. Leaving ends the opportunity.",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_shirt"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_state",
+          "value": "offered"
+        }
+      ],
+      "y": 115
+    },
+    {
+      "id": "leave",
+      "x": 1155,
+      "w": 400,
+      "title": "Walk away · No second offer",
+      "text": "Five minutes to Loomgate. The older woman sends for the watch. No names, objective, pay, thanks or credit.\n**Off page** the watch saves the daughter, recovers her father’s body and contains the fire. The neighbor shelters her and returns the stick. The injured man gets care. Both cart owners, carriers and the man with the shovel clear up or escort him home.\nShow the cordon today. Only a later resident’s account reveals who survived.\nOn later returns show the same repairs without personal recognition.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_leave"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_state",
+          "value": "declined"
+        }
+      ],
+      "y": 95
+    },
+    {
+      "id": "cart",
+      "x": 620,
+      "w": 400,
+      "title": "K1 · Get water through",
+      "text": "The older woman introduces herself as Clemency Wickes. She makes pottery and lives next door. One cart owner runs for the watch. The other takes the burned man to the pier shelter. The man with the shovel points out spare buckets and a full tub.\n- Athletics 11 · Lift the cart.\n- Investigation 11 · Trace a way behind the posts.\n- Persuasion 11 · Have both carriers empty and turn it.\n- Mage Hand · Lift the tailboard catch. No roll.",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_cart"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_state",
+          "value": "active"
+        },
+        {
+          "type": "flag",
+          "name": "met_clemency_wickes",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_step",
+          "value": "1"
+        }
+      ],
+      "y": 555
+    },
+    {
+      "id": "slow",
+      "x": 85,
+      "w": 400,
+      "title": "Buckets over the load",
+      "text": "**Incoming** A failed lift leaves the axle wedged. The attempted shortcut runs out of footing. A failed appeal leaves both carriers pulling in different directions.\nThey pass buckets over the cart one by one. The eave catches. Smoke reaches the side window later.",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_slow"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_water",
+          "value": "false"
+        }
+      ],
+      "y": 896
+    },
+    {
+      "id": "fast",
+      "x": 1155,
+      "w": 400,
+      "title": "Water at the eaves",
+      "text": "**Incoming** Lift frees the wheel. The detour leaves the cart in place. The carriers tip bedding onto the bank if persuaded. Mage Hand releases the catch and the man with the shovel turns the empty cart.\nThe first buckets reach the eave before the wood catches.",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_fast"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_water",
+          "value": "true"
+        }
+      ],
+      "y": 896
+    },
+    {
+      "id": "chain",
+      "x": 620,
+      "w": 400,
+      "title": "K2 · Who can come upstairs?",
+      "text": "**Incoming** Fast water protects the eave. Slow water leaves smoke. The cart remains in place on a detour or miss. Everyone is still outside.\nThe messenger returns with three watchmen. The ground floor is clear. A separate shutter catches. Clemency calls up to Tansy and asks if Perkin can stand. Tansy says he needs her shoulder and rattles his stick. Clemency offers her key and explains the bench top.\n- Persuasion 12 · Put the messenger on empties.\n- Athletics 12 · Move the reserve tub.\n- Perception 12 · Separate the two lines.\n- Control Flames · Quench the shutter. No roll.",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_chain"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_tansy_named",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_perkin_named",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_step",
+          "value": "2"
+        }
+      ],
+      "y": 1162
+    },
+    {
+      "id": "alone",
+      "x": 85,
+      "w": 400,
+      "title": "Both carriers stay",
+      "text": "**Incoming** The messenger misses the handoff, the tub proves too heavy or the two lines still cross. One carrier douses the shutter while the other supplies the watch.\nTake the key. Go up alone. Clemency stays on the track.",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_alone"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_helper",
+          "value": "false"
+        }
+      ],
+      "y": 1589
+    },
+    {
+      "id": "help",
+      "x": 1155,
+      "w": 400,
+      "title": "One pair of hands free",
+      "text": "**Incoming** The messenger takes over, the moved tub shortens the chain or the new route saves a carrier. In each case the shutter is doused by hand. Magic frees the carrier directly.\nTake the key. One carrier follows you upstairs. Clemency stays below.",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_help"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_helper",
+          "value": "true"
+        }
+      ],
+      "y": 1580
+    },
+    {
+      "id": "basket",
+      "x": 620,
+      "w": 400,
+      "title": "K3 · The laundry basket",
+      "text": "**Incoming** Alone, open the shutters yourself. With help, the carrier steadies the near end. Smoke depends on K1.\nBring the basket in. The knocking stops. Tansy gives both full names and says she takes in washing. Perkin wants her across first. She seats him in the chair to free her hands.\n- Athletics · Push the top into her hands.\n- Sleight of Hand · Send a guiding loop.\n- Investigation · Fit the braces to both sills.\nDC 12, or 10 if you choose your own Hemp Rope to lower the near end. Recover it either way.",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_basket"
+        },
+        {
+          "type": "flag",
+          "name": "met_tansy_dallow",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_perkin_dallow",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_step",
+          "value": "3"
+        }
+      ],
+      "y": 1941
+    },
+    {
+      "id": "rock",
+      "x": 85,
+      "w": 400,
+      "title": "The far end rocks",
+      "text": "**Incoming** The push lands crooked, the loop slips or the second brace misses the sill. Tansy pins the plank with her knee and has only one hand free. It will shift as she crosses. No retry.",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_rock"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_braced",
+          "value": "false"
+        }
+      ],
+      "y": 2324
+    },
+    {
+      "id": "seat",
+      "x": 1155,
+      "w": 400,
+      "title": "Both ends seat firmly",
+      "text": "**Incoming** Tansy catches the level top, guides it with the loop or settles the braces flush against the sills. She has both hands free to support her father.",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_seat"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_braced",
+          "value": "true"
+        }
+      ],
+      "y": 2324
+    },
+    {
+      "id": "cross",
+      "x": 620,
+      "w": 400,
+      "title": "K4 · Tansy crosses first",
+      "text": "**Incoming** The plank holds steady or shifts when Tansy releases her knee. The carrier helps only if present. Smoke hangs at the window only after slow water.\nSend the house rope across on the laundry line. Tansy wraps a bedcover around her father. He tells you he worked the boats and ties the line to the wrap. She gets him onto the sill. The floor sinks. With his weight on the line, she crawls across and joins you. Show her safe before the roll.",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_cross"
+        }
+      ],
+      "y": 2550
+    },
+    {
+      "id": "pull",
+      "x": 620,
+      "w": 400,
+      "title": "One pull · DC 11–14",
+      "text": "Start at 14. Subtract one each for early water, a carrier and a seated plank. Recompute on display. No second bonus for the carrier.\n- Athletics · Pull with Tansy.\n- Investigation · Redirect the line through the low ring.\n- Persuasion · Count Perkin in so he pushes as you pull.\nOne roll decides the outcome. The alley is already clear.",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_pull"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_water"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_helper"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_braced"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_step",
+          "value": "4"
+        }
+      ],
+      "y": 2870
+    },
+    {
+      "id": "fall",
+      "x": 85,
+      "w": 400,
+      "title": "K5 · The sill gives way",
+      "text": "**Incoming** The pull falls short, the changed angle catches the wrap or Perkin misses the count. The frame cuts the line against the masonry. He falls with the floor. The plank drops into the empty alley.\nBring Tansy and the stick down, with the carrier if present. Report the fall. Do not confirm death yet.",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_fall"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_step",
+          "value": "5"
+        }
+      ],
+      "y": 3290
+    },
+    {
+      "id": "catch",
+      "x": 1155,
+      "w": 400,
+      "title": "K5 · Within reach",
+      "text": "**Incoming** The pull clears the sill, the redirected line carries the wrap clear or Perkin pushes on the count. Tansy catches his coat. The plank drops into the empty alley.\nSupport Perkin down the stairs with Tansy. Bring the stick. The carrier follows if present.",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_catch"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_step",
+          "value": "5"
+        }
+      ],
+      "y": 3299
+    },
+    {
+      "id": "loss",
+      "x": 85,
+      "w": 400,
+      "title": "One Short",
+      "text": "Allow 45 minutes for containment and recovery. Tansy waits with the stick across her knees. The watch recovers Perkin. Clemency accompanies Tansy to identify him, then takes her home. The watch takes charge of the body with her consent. The treated man goes home with his escort. The messenger and carriers clear the cart. The man with the shovel finishes his report. Neighbors shelter other households. The alley guard stays.\n**4 Silver Marks** for saving Tansy and the row. No Inspiration or progression credit.",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_loss"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_state",
+          "value": "one_short"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_paid",
+          "value": "true"
+        }
+      ],
+      "y": 4198
+    },
+    {
+      "id": "safe",
+      "x": 1155,
+      "w": 400,
+      "title": "Everyone Accounted For",
+      "text": "Allow 30 minutes for containment and shelter. Tansy hands Perkin his stick. He tries to give it back. “You’ll be walking with me,” she says. They take the street to Clemency’s spare room. The treated man goes home with his escort. The messenger and carriers clear the cart. The man with the shovel finishes his report. Neighbors shelter other households. The alley guard stays.\n**8 Silver Marks**, one Heroic Inspiration award and one success toward progression.",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_safe"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_state",
+          "value": "all_safe"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_paid",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_won",
+          "value": "true"
+        }
+      ],
+      "y": 4198
+    },
+    {
+      "id": "return",
+      "x": 620,
+      "w": 400,
+      "title": "Aftermath · Kilnshore remembers",
+      "text": "**Incoming** Full rescue brings thanks for both lives. After the loss, acknowledge Tansy and the row without implying Perkin survived.\nBefore parting Clemency promises to describe you to the nearby businesses. Her first later daytime thanks requires people outside. Later greetings are occasional. No discount.\nCheck the damage on district entry, both shop exits, direct menu returns and wait refreshes. Restore ordinary frontage on day seven.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_kf_incident_day"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_thanks",
+          "value": "true"
+        }
+      ],
+      "y": 4557
+    },
+    {
+      "id": "clemency",
+      "x": 1745,
+      "w": 490,
+      "title": "Clemency Wickes",
+      "text": "Human, early sixties. Dark brown skin, close grey curls, amber eyes and a split left eyebrow.\nA potter in the next house. She needs water at the eaves and cannot spare anyone until the line works. Her key opens the upper room. She offers shelter after the watch clears her home.",
+      "status": "planned",
+      "color": "#e08fb8",
+      "full": true,
+      "links": [],
+      "y": 95
+    },
+    {
+      "id": "tansy",
+      "x": 2335,
+      "w": 490,
+      "title": "Tansy Dallow",
+      "text": "Human, late twenties. Warm brown skin, two long black plaits, dark hazel eyes and a gap between her front teeth.\nShe does laundry for a living. She uses the basket to sound the alarm. She won’t let go of her father until someone else can take his weight.",
+      "status": "planned",
+      "color": "#e08fb8",
+      "full": true,
+      "links": [],
+      "y": 104
+    },
+    {
+      "id": "perkin",
+      "x": 1745,
+      "w": 490,
+      "title": "Perkin Dallow",
+      "text": "Human, early seventies. Medium brown skin, close white hair, hazel eyes and a shorter left leg that turns inward at the knee.\nA retired boatman. He needs support at the sill but can tie the line and push with both hands. He wants his daughter across first.",
+      "status": "planned",
+      "color": "#e08fb8",
+      "full": true,
+      "links": [],
+      "y": 352
+    },
+    {
+      "id": "locals",
+      "x": 2335,
+      "w": 490,
+      "title": "Faces in the street",
+      "text": "Keep the man with the shovel, the burned man, two cart owners, two carriers and three watchmen unnamed. No introduction required to help.\nNiles Fisk and Maude Harker keep their own shop introductions. Neither needs to be on the street. Reserve Clemency, Wickes, Tansy, Perkin and Dallow when built.",
+      "status": "planned",
+      "color": "#e08fb8",
+      "full": true,
+      "links": [],
+      "y": 343
+    },
+    {
+      "id": "track",
+      "x": 1745,
+      "w": 490,
+      "title": "Stage · The gravel track",
+      "text": "K0 has eight on the ground including you, plus two upstairs. K1 has five on the ground here after three leave. K2 adds the messenger and three watchmen, making nine. The officer stays at the stair, one watchman at the pier approach and one at the alley.\nPier approach, cart, two houses, city wall. Shed off to one side. Two buckets, spares, bedding, loose wheel, tub, trough, shovel. Exit toward Weaver’s Row or the sound stair. No weapons drawn.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [],
+      "y": 686
+    },
+    {
+      "id": "near",
+      "x": 2335,
+      "w": 490,
+      "title": "Stage · Clemency’s upper room",
+      "text": "Starts empty. One player plus zero or one carrier. Street stair, locked door and one shuttered side window. Low ring, bench with detachable plank top, coil of hauling rope, receiving wheel, basket and stick.\nTansy joins before the final roll. Perkin joins only on success. Two or three leave down the stair, plus the carrier. Nobody jumps across. No weapons in hand.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [],
+      "y": 704
+    },
+    {
+      "id": "far",
+      "x": 1745,
+      "w": 490,
+      "title": "Stage · The Dallows’ room",
+      "text": "Two people. Tansy shouts from the front window, then moves to the side window beside Perkin. Chair and bedcover by the raised sill. Stair burning, rear wall solid. The facing window is four feet away. Two wheels carry the basket, never a person.\nOne person remains after Tansy crosses. The room empties on success or collapses with Perkin inside. No weapons.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [],
+      "y": 970
+    },
+    {
+      "id": "pier",
+      "x": 2335,
+      "w": 490,
+      "title": "Stage · Pier shelter and departures",
+      "text": "Bank path beyond the shed. The injured man and his escort wait here. The nine from the street divide between shelter, cleanup and guard duty, joined by one or two survivors. Account for 12 or 13 living participants including you, apart from passing residents.\nThe officer pays here. Tansy retains the stick or gives it to Perkin. Exit by the track. No armed confrontation.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [],
+      "y": 970
+    },
+    {
+      "id": "knowledge",
+      "x": 1745,
+      "w": 490,
+      "title": "Who knows what",
+      "text": "- K0 · The man with the shovel saw the coal fall. The player hears him. Use his report at K6.\n- K0 · A woman calls down about her father and the stair. The pair motivate K1. No names yet.\n- K1 · Clemency names herself and her house. Use at K2 and later.\n- K2 · The watch clears downstairs. The alley is empty for K4.\n- K2 · Clemency calls both first names and describes her bench. Use at K3.\n- K2 · Tansy explains the stick and her father’s need for support. Use at K3–K6.\n- K3 · Tansy gives both surnames. Tansy describes her laundry work. The room reveals the rig and cover for K4.\n- K4 · Perkin explains his boat work and ties the line. Tansy witnesses the crossing. Only a present carrier can corroborate it.\n- K5 · The officer sees the descent and hears the account. Payment follows at K6.\n- K6 · Recovery confirms death. Refusal needs later testimony. Shops hear from Clemency after acceptance only.",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "links": [],
+      "y": 1331
+    },
+    {
+      "id": "entries",
+      "x": 2335,
+      "w": 490,
+      "title": "Three entries · Progressive disclosure",
+      "text": "K1 opens Clemency’s entry. Let her mention her pottery work when pointing out the tub.\nK2 first names alone do not unlock full profiles. K3 opens the Dallows’ entries when Tansy introduces them. Let her explain that she takes in washing. Add Perkin’s trade only at K4.\nStore permanent appearance separately from the rescue. Record survival or confirmed death after K6. Never add soot, smoke or wet clothes to persistent descriptions. Declining reveals no names.",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "met_clemency_wickes",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_tansy_named",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_perkin_named",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_tansy_dallow",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_perkin_dallow",
+          "value": "true"
+        }
+      ],
+      "y": 1379
+    },
+    {
+      "id": "shops",
+      "x": 2335,
+      "w": 490,
+      "title": "Later visits · Local recognition",
+      "text": "After the incident day, following each normal introduction, Niles at Bent Penny Pawn and Maude at Cherry Tree House may recognize the player by Clemency’s description once each. Neither learns the player’s name from it. Use a separate line for each outcome and suppress both for refusal.\nNo new faction or permanent shop service.",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "met_niles",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_maude",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_niles_told",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_maude_told",
+          "value": "true"
+        }
+      ],
+      "y": 1773
+    },
+    {
+      "id": "fire_art",
+      "x": 1745,
+      "w": 490,
+      "title": "Street fire · K0–K2 and K5",
+      "text": "New pair · `dunmow_kilnshore_fire`\nMatch the pier, troughs, drying sheds and timber houses of `dunmow_kilnshore`. Frame out the moving cart. Show fire beneath cover even in wet weather. Replace casual chatter with running feet, shouted calls and fire. Retain the waterfront and `small_waves_river`.",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "links": [],
+      "y": 2154
+    },
+    {
+      "id": "upper_art",
+      "x": 2335,
+      "w": 490,
+      "title": "Facing windows · K3–K4",
+      "text": "New pair · `dunmow_kilnshore_upper_room`\nLook from the sound room across a narrow alley. Show the opposite sill, laundry wheels and low ring. Keep the entry behind the viewer. Exclude people, movable props and fixed weather. Muffle the street. Stop the wooden knocking when the basket comes in.",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "links": [],
+      "y": 2154
+    },
+    {
+      "id": "after_art",
+      "x": 1745,
+      "w": 490,
+      "title": "Damaged frontage · K6 onward",
+      "text": "New pair · `dunmow_kilnshore_aftermath`\nBlackened shed, collapsed bay, cordon and open shop approaches. No bodies or flames. Return to waterfront sound.\nAfter refusal use the ordinary view with cordon text on day zero, then damage on days one through six. Accepted endings show damage from handover through day six.",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "links": [],
+      "y": 2402
+    },
+    {
+      "id": "normal",
+      "x": 2335,
+      "w": 490,
+      "title": "Restoration · Day seven",
+      "text": "Existing pair · `dunmow_kilnshore`\nNew boards and a replacement wheel appear once, even after a long absence. Only the frontage has been repaired. Register the quest and hub overrides in `scenery.js`. Set `scenery_subplace` per location and clear it before shops or travel. Preserve shop hours and weather closures.",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_kf_repairs_seen",
+          "value": "true"
+        }
+      ],
+      "y": 2404
+    },
+    {
+      "id": "log",
+      "x": 1745,
+      "w": 490,
+      "title": "Fire on Kilnshore · Dunmow",
+      "text": "Id `fire_on_kilnshore` in `quest-data.js`. Place **Kilnshore, Dunmow**.\nOpen only on commitment. A fire has reached the houses beside the lake. Two people are trapped upstairs.\n- K1 · Get water through to the houses.\n- K2 · Organize the bucket line and find a way upstairs.\n- K3 · Bridge the gap between the windows.\n- K4 · Get both people out.\n- K5 · Help the watch save the next roof.\nClose at K6. Refusal never appears in the log.",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_kf_state",
+          "value": "active"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_step"
+        }
+      ],
+      "y": 2767
+    },
+    {
+      "id": "clues",
+      "x": 2335,
+      "w": 490,
+      "title": "Clues and closure",
+      "text": "Show only what was learned.\n- After the call · The stairs are burning.\n- After Clemency offers her key · Her upper window faces the other house.\n- After the shutters open · A bench top spans the gap.\n- After Tansy crosses · Help Perkin over the sill.\nFull rescue ends with both safe. Confirm the loss only after recovery. Record the same id in `QUESTS.md` at build time.",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "links": [],
+      "y": 2796
+    },
+    {
+      "id": "time",
+      "x": 1745,
+      "w": 490,
+      "title": "One continuous emergency",
+      "text": "No waiting, travel or rest from K0 until control returns. No reading timer. On descent use 30 minutes including 15 outside. Add 30 outside on rescue or 45 on recovery. Total 60 or 75 minutes.\nUse `dm_advance`, `calc_exposure` and distinct `time_advance_call_id` values. Refresh `update_hub_condition` after each charge. Preserve hunger, fatigue and neglect. No free healing.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [],
+      "y": 3207
+    },
+    {
+      "id": "weather",
+      "x": 2335,
+      "w": 490,
+      "title": "Weather and access",
+      "text": "In fog use sound. In storms draw residents from shelter. On Hallowday the cart belongs to residents and the kiln still needs tending. Use filled tubs if the pier footing is poor. Only stored dry flax ignites. No option requires sunshine.\nNo combat, enemy slots, combat terrain, death fight, harvest or market change.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [],
+      "y": 3225
+    },
+    {
+      "id": "skills",
+      "x": 1745,
+      "w": 490,
+      "title": "Checks and casting",
+      "text": "Use `roll_skill_check` with normal Guidance and Heroic Inspiration. Resolve cantrips through `dg_spell_source` and `dg_spell_cast`. Cache `dg_ss_can` and `dg_ss_tag` separately and recheck restrictions. Both `mage_hand` and `control_flames` take zero minutes. No class-only gate.\nHemp Rope is optional. Its flag here describes the tool route only. Use the house coil for the final pull. No new inventory items.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "has_hemp_rope",
+          "value": "true"
+        }
+      ],
+      "y": 3483
+    },
+    {
+      "id": "payment",
+      "x": 2335,
+      "w": 490,
+      "title": "Pay and progression",
+      "text": "Use `currency_add` once for 80 or 40 copper. Full rescue alone sets `dm_kf_won` and calls `heroic_award` with `fire_on_kilnshore`. Respect the cap. Call `count_finished_fire_on_kilnshore` from `refresh_quests_finished` to count the permanent win once per rebuild.\nKeep the offer, rolls, elapsed time, payments and one-time greetings stable on redraw.",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "count_finished_fire_on_kilnshore"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_paid",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_won",
+          "value": "true"
+        }
+      ],
+      "y": 3473
+    },
+    {
+      "id": "testing",
+      "x": 1745,
+      "w": 490,
+      "title": "Route checks",
+      "text": "Exercise all eight preparation combinations. Zero, one, two and three benefits give DC 14, 13, 12 and 11. Test equality and one below for each. Keep the final result through all three containment jobs.\nCheck refusal and immediate return, both shop exits, skipped repair week, spell restrictions, rope recovery, full Inspiration and repeated progression refresh.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [],
+      "y": 3778
+    },
+    {
+      "id": "build",
+      "x": 2335,
+      "w": 490,
+      "title": "Build boundary",
+      "text": "Planned quest scene only. Add the scene to `compile.js`, state to startup parts, presets to the dev hub and engine runs for every resolution when implementing. Use the district menu for accepted endings. Walking away returns to Loomgate. No draft or migration logic.",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "links": [],
+      "y": 3789
+    },
+    {
+      "id": "contain_loss",
+      "x": 85,
+      "w": 400,
+      "title": "K5 · Save the next roof",
+      "text": "Two descend after the fall, plus the optional carrier. Give Clemency her key, Tansy the stick and the watch your account. Charge 30 minutes on descent.\n- Pass buckets to the watch.\n- Move the reserve tub clear. Use its current K2 position.\n- Lead the displaced residents to the pier shelter.\nShow the chosen work. The watch covers the other tasks. No further roll.",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_contain_loss"
+        }
+      ],
+      "y": 3574
+    },
+    {
+      "id": "contain_safe",
+      "x": 1155,
+      "w": 400,
+      "title": "K5 · Save the next roof",
+      "text": "Three descend with Perkin, plus the optional carrier. Give Clemency her key, Tansy the stick and the watch your account. Charge 30 minutes on descent.\n- Pass buckets to the watch.\n- Move the reserve tub clear. Use its current K2 position.\n- Lead the displaced residents to the pier shelter.\nShow the chosen work. The watch covers the other tasks. No further roll.",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_contain_safe"
+        }
+      ],
+      "y": 3574
+    },
+    {
+      "id": "shelter_loss",
+      "x": 85,
+      "w": 400,
+      "title": "K6 · At the pier shelter",
+      "text": "**Incoming** Leave the last bucket with the watch, step away from the cleared lane or arrive with the residents. Everyone meets at the shelter. The fire is out.\nThe man with the shovel reports the coal. The watch checks the neighboring house. The officer saw the descent and records payment with Clemency and the alley guard as witnesses. Explain the Hall emergency purse. Wait for the watch to confirm the loss.",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_shelter_loss"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_step",
+          "value": "6"
+        }
+      ],
+      "y": 3896
+    },
+    {
+      "id": "shelter_safe",
+      "x": 1155,
+      "w": 400,
+      "title": "K6 · At the pier shelter",
+      "text": "**Incoming** Leave the last bucket with the watch, step away from the cleared lane or arrive with the residents. Everyone meets at the shelter. The fire is out.\nThe man with the shovel reports the coal. The watch checks the neighboring house. The officer saw the descent and records payment with Clemency and the alley guard as witnesses. Explain the Hall emergency purse. Confirm everyone is out.",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/fire_on_kilnshore.txt",
+          "label": "kf_shelter_safe"
+        },
+        {
+          "type": "flag",
+          "name": "dm_kf_step",
+          "value": "6"
+        }
+      ],
+      "y": 3896
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_arrival_shirt",
+      "from": "arrival",
+      "to": "shirt",
+      "label": "Later day",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_shirt_leave",
+      "from": "shirt",
+      "to": "leave",
+      "label": "Leave",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_shirt_cart",
+      "from": "shirt",
+      "to": "cart",
+      "label": "Stay",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_cart_slow",
+      "from": "cart",
+      "to": "slow",
+      "label": "Miss",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_cart_fast",
+      "from": "cart",
+      "to": "fast",
+      "label": "Clear route",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_slow_chain",
+      "from": "slow",
+      "to": "chain",
+      "label": "Smoke",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fast_chain",
+      "from": "fast",
+      "to": "chain",
+      "label": "Clear air",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_chain_alone",
+      "from": "chain",
+      "to": "alone",
+      "label": "Miss",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_chain_help",
+      "from": "chain",
+      "to": "help",
+      "label": "Help freed",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_alone_basket",
+      "from": "alone",
+      "to": "basket",
+      "label": "Alone",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_help_basket",
+      "from": "help",
+      "to": "basket",
+      "label": "Together",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_basket_rock",
+      "from": "basket",
+      "to": "rock",
+      "label": "Miss",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_basket_seat",
+      "from": "basket",
+      "to": "seat",
+      "label": "Seated",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_rock_cross",
+      "from": "rock",
+      "to": "cross",
+      "label": "Shifts",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_seat_cross",
+      "from": "seat",
+      "to": "cross",
+      "label": "Steady",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_cross_pull",
+      "from": "cross",
+      "to": "pull",
+      "label": "Take the strain",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_pull_fall",
+      "from": "pull",
+      "to": "fall",
+      "label": "Below DC",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_pull_catch",
+      "from": "pull",
+      "to": "catch",
+      "label": "Meets DC",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_loss_return",
+      "from": "loss",
+      "to": "return",
+      "label": "Tansy",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_safe_return",
+      "from": "safe",
+      "to": "return",
+      "label": "Both",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fall_contain_loss",
+      "from": "fall",
+      "to": "contain_loss",
+      "label": "Downstairs",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_contain_loss_shelter_loss",
+      "from": "contain_loss",
+      "to": "shelter_loss",
+      "label": "Fire out",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_shelter_loss_loss",
+      "from": "shelter_loss",
+      "to": "loss",
+      "label": "Recovery",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_catch_contain_safe",
+      "from": "catch",
+      "to": "contain_safe",
+      "label": "Downstairs",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_contain_safe_shelter_safe",
+      "from": "contain_safe",
+      "to": "shelter_safe",
+      "label": "Fire out",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_shelter_safe_safe",
+      "from": "shelter_safe",
+      "to": "safe",
+      "label": "Reunited",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    }
+  ]
+}
