@@ -144,11 +144,11 @@ Past the arch the cart road opens into a broad yard of beaten earth, rutted and 
 *elseif (es_state = "offer")
   A caravan is being made up. The wagons stand in the shed with their goods already roped, and the caravan master walks their length, checking ropes and wheels.
 
+*label es_yard_menu
 *choice
   # Look over the wagons and the teams.
     The wagons are the long, high-sided kind, with iron-tired wheels as tall as a man's chest and a brake lever on the near side. Their beds are piled with sacked and bundled goods roped under tarps, and the tarps have been oiled until they shine. Oxen are yoked in pairs, broad, slow and patient, with the brand of the yard on their flanks. A pair of lean horses stands at the gate end, with a saddle thrown over the rail beside them.
-    *page_break Turn back to the yard…
-    *goto es_yard
+    *goto es_yard_menu
   *if (es_state = "offer")
     # Speak to the wagon master.
       *goto es_offer
@@ -204,8 +204,7 @@ Past the arch the cart road opens into a broad yard of beaten earth, rutted and 
 You stop beside a yard hand with a bucket. "Any work going out today?"
 
 The hand sets the bucket down and wipes his hands on his apron. "Nothing making up today," he says. "The carrier goes when it has goods. The Hiring Hall's wall carries the posting when one is open, and the wagon master pays no one who turns up unasked."
-*page_break Turn back to the yard…
-*goto es_yard
+*goto es_yard_menu
 
 *comment ── The offer. The master's name is said once, in their own line; later the same day it is described. ──
 *label es_offer
@@ -231,6 +230,7 @@ The hand sets the bucket down and wipes his hands on his apron. "Nothing making 
   The wagon master waits at the back of the carts for your answer. The offer has not changed: ${es_ctx_fee_text} if the caravan reaches ${es_ctx_dest_name} whole, less for every load lost on the way, food from the pot, and a place beneath a wagon. The column rolls two hours after ${es_ctx_opens}, the morning after you sign.
 *set es_offer_day campaign_day
 
+*label es_offer_menu
 *choice
   # Take the work.
     *goto es_accept
@@ -238,8 +238,7 @@ The hand sets the bucket down and wipes his hands on his apron. "Nothing making 
     "What is the road like?" you ask.
 
     ${name_first} ${es_ctx_road_talk}
-    *page_break Turn back to the caravan master…
-    *goto es_offer
+    *goto es_offer_menu
   # Say you will think it over.
     "I will think on it," you say.
 

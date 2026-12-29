@@ -6,6 +6,7 @@
 
 **What the game does differently from the draft:**
 
+- **No page breaks except the market's receipts.** Sitting down, getting up, Kaspar leaving for his supper and coming down from the tower all stay on the same page.
 - **Kaspar goes up to bed at eleven.** The draft had him at the table and behind the bedroom wall at the same hour. After eleven he isn't in the room, the card in his hall says he'll be there in the morning, and a first visit has a quieter version.
 - **An evening lasts until four in the morning.** Talk to Ragna after midnight, and she still waits for the next evening to give Kaspar her name.
 - **Just after he thanks "Berta",** Kaspar has finished his soup, so the player can't sit down to it with him for an hour.

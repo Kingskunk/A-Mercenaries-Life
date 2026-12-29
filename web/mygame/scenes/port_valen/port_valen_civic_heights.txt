@@ -142,11 +142,11 @@
   *else
     The building is dark and the doors are barred, and lanterns burn on brackets along the steps.
 
+  *label pv_ch_hall_door_menu
   *choice
     # Read the notice beside the doors.
       A painted board reads: [i]"The Council Hall of Port Valen. The Hiring Hall: Postings, Claims, and Seals. Open at Seventh Bell until the evening horn. Closed on Hallowday."[/i]
-      *page_break Step back from the doors…
-      *goto pv_ch_hall_door
+      *goto pv_ch_hall_door_menu
     # Return to the plaza.
       *goto port_valen_civic_heights
 *else
@@ -750,8 +750,7 @@ He lifts a blank disc out of the dish, asks your name, and writes it into the ai
     "Past Sealed there is only Named, and the Council grants that itself."
   *else
     "Named. Every Factor's Hall in the Reach answers to that mark."
-*page_break Step back from the window…
-*goto pv_ch_seals_back
+*goto pv_ch_seals_menu
 
 *label pv_ch_walk_time
 *comment Same routine as mw_walk_time in the Middle Ward. Callers set minutes_to_pass and a unique
@@ -801,11 +800,11 @@ He lifts a blank disc out of the dish, asks your name, and writes it into the ai
   *else
     The building is dark behind its padlocked grilles, but the gilded serpent along the lintel still catches the light of the plaza lanterns. A pair of Scales house guards holds the front, one beneath the lintel and one on the window round with a hooded lantern.
 
+  *label pv_ch_head_door_menu
   *choice
     # Read the notice beside the door.
       A brass plate beside the door reads: [i]"The Gilded Scales. Deposits and Letters, Writs and Registers, Dispatches. Open at Seventh Bell until the evening horn. Closed on Hallowday."[/i]
-      *page_break Step back from the door…
-      *goto pv_ch_head_door
+      *goto pv_ch_head_door_menu
     # Return to the plaza.
       *goto port_valen_civic_heights
 *else
@@ -1713,8 +1712,6 @@ Vey lays one ink-stained finger across the closed oath-book. Up close, the dark 
 *label pv_ch_cath_vey_heal
 *if (((gold * 100) + (silver * 10)) + copper) < 40
   Vey names the customary offering, then sees your answer in your face before you give it. He does not press. "Keep what you have for food. Find a hedge-doctor if you can; waiting politely for a wound to improve is rarely a cure."
-  *page_break Return to the hall…
-  Vey rests a hand on the oath-book. "Was there anything else?"
   *goto pv_ch_cath_vey_menu
 
 *set minutes_to_pass 15

@@ -129,7 +129,7 @@ This file records current mechanics, variables, subroutines, and architectural c
 
 * **Page and button checks** (both run in `tools/lint_all.js`)
   * `node tools/lint_choice_length.js <file>`. `WRAPS` lines must be fixed; `long` lines are advisory.
-  * `node tools/lint_page_break.js <file>`. It warns about a break that ends a page of under 40 words when the next page is not a new place, a fight or a roll, and about a `Continue…` or `Back…` button. The warnings are advisory, and it can't see a long page that breaks without moving: check those by eye. A break that should stay carries `*comment page-break: ok <why>` on the line above it.
+  * `node tools/lint_page_break.js <file>`. It warns about a break that ends a page of under 40 words when the next page is not a new place, a fight or a roll, and about a `Continue…` or `Back…` button. It also warns `folds back` when the next page is only a line or two and a hub menu, and `stays put` when the next page has the same title as the place the player is already in. It leaves alone fights, rolls, jumps in time and pages that move coin or items. The warnings are advisory: read both pages first. When both pages advance the clock, join the two calls into one. A break that should stay carries `*comment page-break: ok <why>` on the line above it.
   * See Quest Design §3 for pacing, Narrative Guidelines §9 for wording and Gameplay Mechanics §9 for measurement.
 
 * **Structural & Fuzz Harnesses:**

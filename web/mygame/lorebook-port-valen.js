@@ -1668,7 +1668,7 @@
         }
         return out;
       },
-      see: ["church_true_sun", "sun_father", "saint_althea", "alley_shrine", "sanctuary_charter", "civic_heights", "deacon_vey", "sister_anwen"]
+      see: ["church_true_sun", "sun_father", "saint_althea", "alley_shrine", "civic_heights", "deacon_vey", "sister_anwen"]
     },
     {
       id: "port_watch_hq", category: "places", title: "The Port Watch Headquarters",
@@ -2029,11 +2029,11 @@
           out.push("The Carrion's Cadre handler, [[ysolde|Ysolde]], carries the house's name. She says the house set its insurance prices from river charts she drew, and that she left over who was allowed to read them.");
         }
         if (truthy(s.met_morzan)) {
-          out.push("[[house_morzan|House Morzan]] of Alderford is a recognized cadet branch. Its merchant lord holds Alderford's factor's chair by appointment of the full Council of Factors, not by Ostrand inheritance.");
+          out.push("[[morzan|House Morzan]] of Alderford is a recognized cadet branch. Its merchant lord holds Alderford's factor's chair by appointment of the full Council of Factors, not by Ostrand inheritance.");
         }
         return out;
       },
-      see: ["upper_wharves", "pq_house_halloran", "pq_house_vantry", "ysolde", "house_morzan", "morzan"]
+      see: ["upper_wharves", "pq_house_halloran", "pq_house_vantry", "ysolde", "morzan"]
     },
     {
       id: "gilt_needle", category: "places", title: "The Gilt Needle",
@@ -2142,7 +2142,7 @@
         ];
         return out;
       },
-      see: ["hiring_hall", "council", "port_watch_hq", "middle_ward"]
+      see: ["hiring_hall", "port_valen", "port_watch_hq", "middle_ward"]
     },
     {
       id: "magistrates_court", category: "places", title: "The Magistrates' Court",
@@ -2155,7 +2155,7 @@
         "A tall limestone courtroom behind the west arch of the Council Hall, with a raised bench of dark oak under the city's three-masted seal, a clerk's table, a railed witness stand, and a low railed dock beside a barred door at the top of a narrow stair that goes down into the dark. Rows of public benches face the bar.",
         "It sits from Seventh Bell until noon, and in the afternoon the iron gate across the west arch is drawn shut. Cases are heard in the order they were filed, at the Hiring Hall or at the Watch's duty desk, and anyone may sit on the public benches and listen."
       ],
-      see: ["council", "hiring_hall", "port_watch_hq"]
+      see: ["port_valen", "hiring_hall", "port_watch_hq"]
     },
     {
       id: "trade_licence", category: "lore", title: "The Trade Licence",
@@ -2172,7 +2172,7 @@
         }
         return out;
       },
-      see: ["council", "weigh_house", "entry_writs", "hiring_hall"]
+      see: ["port_valen", "weigh_house", "entry_writs", "hiring_hall"]
     },
     {
       id: "hiring_hall", category: "places", title: "The Hiring Hall",
@@ -2252,36 +2252,6 @@
 
     /* ---------------------------------------------- INSTITUTIONS, LAW AND CUSTOM */
 
-    {
-      id: "council", category: "factions", title: "The Council of Port Valen",
-      sub: "The city's ruling council",
-      tags: ["Civic Heights", "Gilded Scales", "Law"], aliases: ["council of factors", "free city", "Free City", "council hall", "plutocracy", "tax hall"],
-      link: ["Council of Factors", "Council Hall", "Free City of Port Valen"],
-      body: function (s) {
-        var out = [
-          "Port Valen calls itself a free city, and its ruling council sits in the Council Hall on Civic Heights."
-        ];
-        if (truthy(s.civic_heights_seen)) {
-          out.push("The hall stands under a bronze balance-scale and the carved words <i>The Free City of Port Valen</i>. Each door on the plaza bears the city's three-masted seal.");
-          out.push("Two lines run at the tax windows in the east wing. The long one winds out the door and down the steps. The other is a side window with no line at all, where clerks in river-serpent colors hand in leather cases and take out stamped receipts.");
-        }
-        if (truthy(s.ch_hall_seen)) {
-          out.push("The Council Hall is the one grand civic building on the plaza. Inside its bronze-banded doors a limestone concourse runs the width of the building, with the Hiring Hall through the arch at the east end, an iron-gated arch at the west end, and a stair to an upper floor behind a red cord. It is open from Seventh Bell until the evening horn, and shut on Hallowday.");
-        }
-        if (truthy(s.ch_court_seen)) {
-          out.push("The west arch opens on the magistrates' court, which sits from Seventh Bell until noon; in the afternoon the iron gate across the arch is drawn shut.");
-        }
-        if (truthy(s.ch_gal_board_seen)) {
-          out.push("The Council sits every tenth day, from Noon until the evening horn, and on the next day if the tenth falls on Hallowday. A board at the foot of the stair gives the next sitting, and petitions for a sitting must be filed at the Hiring Hall ten days before it.");
-          out.push("Twelve houses sit on the Council of Factors, each by its Factor and a deputy, in two ranks: the three Charter Houses of the Avenue of Estates, among whom the Chair passes each year and whose assent is required for any charter, treaty, war, or choice of First Factor; and nine Council Houses from the estates behind them, House Avir, House Morzan and House Thorley among them, who vote on tariffs, licences, and city business. Below the Council sit lesser and appointed houses that trade within the league or hold upriver chairs without a permanent seat in the chamber. The First Factor answers to the Council.");
-        }
-        if (truthy(s.ch_gal_seen)) {
-          out.push("A public gallery of dark oak runs around three sides of the round-ended chamber, over a horseshoe of high-backed chairs painted with the crests of the great houses, a long table on a dais, and a great carved balance-scale. A plain chair with no crest stands at the foot of the dais, where a person in a black coat with river-serpent cuffs sits apart from the rest. The public may sit and watch but not speak. Each petitioner at the rail gets a sand-glass, and a person in a heavy chain in the central chair answers with a word, often \"Heard.\"");
-        }
-        return out;
-      },
-      see: ["gilded_scales", "civic_heights", "port_watch_hq", "alderford", "trade_licence"]
-    },
     {
       id: "auction_block", category: "history", title: "The Auction Block",
       sub: "How the Slip sells its catch",

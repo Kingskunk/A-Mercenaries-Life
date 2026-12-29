@@ -76,7 +76,7 @@ Design guidelines for authoring quests, side contracts, investigations, hubs, an
 
 ### Page breaks and reactions
 
-A `*page_break` makes the player click once to read on. That click has to buy something. The following rules reflect the December 22, 2026 revision.
+A `*page_break` makes the player click once to read on. That click has to buy something. The following rules reflect the December 29, 2026 revision.
 
 **Break when:**
 
@@ -95,6 +95,7 @@ A `*page_break` makes the player click once to read on. That click has to buy so
 * **An exit, dismissal or shut place.** Let the message lead directly into the hub or menu on the same page.
 * **An NPC's answer.** The talk menu follows it on the same page.
 * **A short result.** A sentence or two of outcome sits above the next choices.
+* **A small scene that folds back into a hub or a menu.** A view, a talk or a visit ends with the line that brings the player back, and the hub's choices follow on the same page, even if they've walked back from somewhere (climbing down from Hawkrigg's Beacon Tower). Sitting down, getting up and somebody else leaving the room are never a move. Keep the break when the page moves coin or items, or when an hour or more goes by.
 * **Two breaks with nothing between them.** Merge the pages, or give the player a real choice at the second.
 
 ---

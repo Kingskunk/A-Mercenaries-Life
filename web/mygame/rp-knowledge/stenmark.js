@@ -11,8 +11,8 @@ RPKnowledge.pool("stenmark", {
       learned: "The Baron rules the valleys from Karr's Keep, north of Brandreth. His tax collectors take grain by force, and his riders burned Ashbrook in one such collection. His seal offers rewards for runaway conscripts and deserters. Baron of Stenmark by an imperial patent nobody has renewed since the legions left; he keeps the title with soldiers and riders. A hard, military man in his late fifties. His steel tax has emptied some of the highland shops. He has been at war with Warlord Skell since the legions left, and says Skell would be in Brandreth by spring if he let anyone off their dues for one winter."
     },
     {
-      id: "karrs_forces", title: "Karr's riders", aliases: ["Karr's guards", "the Baron's riders", "the tax riders", "Black Pike Gate"], see: "iron_bailiffs",
-      common: "The Baron rules through soldiers: guards on the toll at Black Pike Gate on the south road and at Drossgate, the fort that holds Iron Gap against House Gault, riders on the border who hunt runaways, and armed tax collectors who take tenant harvests. Along Iron Gap his riders and Gault's patrols skirmish and raid all year, and it hardly ever turns into open war. Only Gilded Scales wagons may use Iron Gap, and they pay no toll there."
+      id: "karrs_forces", title: "House Karr", aliases: ["Karr's riders", "Karr's guards", "the Baron's riders", "the tax riders", "Black Pike Gate", "Drossgate"], see: "iron_bailiffs",
+      common: "House Karr rules Stenmark through soldiers: guards manning Black Pike Gate on the south road and Drossgate, the fort that holds Iron Gap against House Gault, riders on the border who hunt runaways, and armed tax collectors who take tenant harvests. Along Iron Gap, Karr's riders and Gault's patrols skirmish and raid all year, and it hardly ever turns into open war. Only Gilded Scales wagons are allowed through Iron Gap."
     },
     {
       id: "red_wardens", title: "The Red Wardens", aliases: ["Red Warden", "painted red", "don the red", "take up the red", "Wolfscar", "Harrock", "Fenward"], see: "stenmark",

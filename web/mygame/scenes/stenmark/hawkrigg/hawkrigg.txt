@@ -155,13 +155,7 @@ You leave the stone yard and walk back to the start of the row.
 You leave the hall and step back out onto the lane.
 *goto hg_menu
 
-*comment The Beacon Tower returns here. hg_tw_shut is the bottom step in dangerous weather.
-*label hg_tw_return
-*gosub hg_enter
-*gosub hg_header
-You come out at the bottom of the tower, beside the inn.
-*goto hg_menu
-
+*comment hg_tw_shut is the bottom step of the Beacon Tower in dangerous weather.
 *label hg_tw_shut
 *gosub hg_enter
 *if (not(street_life = "empty"))
@@ -229,9 +223,10 @@ You get as far as the bottom step. The wind is howling around the inside of the 
   You climb the worn stairs to the broken edge at the top, and the piece of floor that's left there.
 
 *gosub hg_tw_view
-*page_break Climb back down to the lane…
+
+You come out at the bottom of the tower, beside the inn.
 *set hg_tower_seen true
-*goto hg_tw_return
+*goto hg_menu
 
 *comment What can be seen from the top: Black Pike to the south, Harrock to the northeast, the Vermilion Weald to the east.
 *label hg_tw_view

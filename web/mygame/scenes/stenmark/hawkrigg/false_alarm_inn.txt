@@ -19,9 +19,9 @@
 
 [b]◈ THE FALSE ALARM INN[/b]
 *line_break
-*if ((hi_kaspar) and ((hg_told_ragna) and ((not(hg_names_done)) and (hi_day > hg_told_ragna_day))))
+*comment hg_names_page and hg_berta_page: the page each one happened on, so that a refresh prints it again.
+*if ((hi_kaspar) and ((hg_told_ragna) and (((not(hg_names_done)) or (hg_names_page = page_id)) and (hi_day > hg_told_ragna_day))))
   *goto hg_in_names
-*comment hg_berta_page: the page it was heard on, so that a refresh prints it again.
 *if (((hi_kaspar) and (met_ragna)) and (((not(hg_heard_berta)) or (hg_berta_page = page_id)) and ((not(hg_told_ragna)) and (not(hg_names_done)))))
   *goto hg_in_berta
 *gosub hi_place
@@ -180,7 +180,9 @@
 *comment ── THE FIRST VISIT ── hi_first_kaspar: the Overseer is at supper, so the player hears him call her Berta at the end of it.
 *label hg_in_first
 *temp hi_first_kaspar hi_kaspar
-*if (hi_kaspar)
+*if ((hi_kaspar) and (met_kaspar))
+  The near end of the table is packed with people, and they're all talking. Kaspar is at the far end, eating on his own, with six empty places between him and everybody else.
+*elseif (hi_kaspar)
   The near end of the table is packed with people, and they're all talking. At the far end, a thin man in a neat dark coat is eating on his own. There are six empty places between him and everybody else.
 *elseif (hi_daytime)
   The table is full of people, and they're all talking. Somebody sees you in the doorway and moves up, and then the whole bench moves up, until there's a space.
@@ -203,26 +205,23 @@ She laughs. "I'm Ragna Aune. I run the place. Now, I know everybody in Hawkrigg,
 
 "Well, ${name}, we've got pea soup with ham, ale, and a bed upstairs if you need one. Just shout if you want anything. And I mean shout."
 
-*if (hi_first_kaspar)
-  *page_break Squeeze in at the near end of the table…
-*else
-  *page_break Take the place they've made for you…
 *set met_ragna true
-*set minutes_to_pass 10
-*set time_advance_call_id "hg_in_first"
-*gosub_scene stenmark/hawkrigg/hawkrigg hg_walk_time
-[b]◈ THE FALSE ALARM INN[/b]
-*line_break
 *if (not(hi_first_kaspar))
   You sit down. The people on either side of you want to know where you've come from and what the road was like, and one of them passes you the bread before you've ordered anything.
 
   *goto hg_in_menu
+*comment The same three as hg_in_berta: a refresh prints that page, and he has finished his soup.
 *set hg_heard_berta true
+*set hg_berta_page page_id
+*set hg_berta_at (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
 You squeeze in. The people on either side of you want to know where you've come from and what the road was like. Nobody mentions the man at the far end.
 
 He finishes his soup, and Ragna goes down there to take his bowl. "Thank you, Berta," he says. "It was very good."
 
-You look around for somebody called Berta. There isn't anybody else there. Ragna comes back with the bowl, and one of the men next to you is suddenly very interested in his bread.
+*if (hg_oh_asked_list)
+  So that's how it works. Ragna comes back with the bowl, and one of the men next to you is suddenly very interested in his bread.
+*else
+  You look around for somebody called Berta. There isn't anybody else there. Ragna comes back with the bowl, and one of the men next to you is suddenly very interested in his bread.
 
 *goto hg_in_menu
 
@@ -276,11 +275,9 @@ Kaspar writes that down too. "Good evening, Olle."
 
 Olle looks up from his bread. "Evening, Kaspar." Ragna starts to laugh. By the time she gets back to your end of the table, she's wiping her eyes on her apron.
 
-*page_break Find yourself a place at the table…
 *set hg_names_done true
+*set hg_names_page page_id
 *set hg_heard_berta true
-[b]◈ THE FALSE ALARM INN[/b]
-*line_break
 You take a seat halfway down the table. A little later, a quarryman sits beside you with his back half turned to Kaspar.
 
 *goto hg_in_menu
@@ -537,9 +534,7 @@ Two men down the table have their heads together. "Go on, then. What are those t
 *if (hi_talks)
   *goto hg_in_talk_menu
 Somebody down the table bangs an empty mug on the wood. Ragna's up and on her way before he can do it twice.
-*page_break Get up from the table…
-[b]◈ THE FALSE ALARM INN[/b]
-*line_break
+
 You climb out over the bench, and the people on either side of you close up the space.
 
 *goto hg_in_menu

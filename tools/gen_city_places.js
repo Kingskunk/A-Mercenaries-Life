@@ -118,10 +118,18 @@ function stripBlocks(L) {
 }
 
 // Parses the *choice blocks of one label region and returns, for each option, its guards (the *if / *elseif / *else branches around it) and its block.
-function optionsOf(L, pageLabel, file) {
+function optionsOf(L, pageLabel, file, runOn) {
   const li = L.findIndex(l => l.trim() === "*label " + pageLabel);
   if (li < 0) throw new Error(file + ": no label " + pageLabel);
-  let end = L.length; for (let q = li + 1; q < L.length; q++) if (/^\*label /.test(L[q])) { end = q; break; }
+  // The page ends at the next *label. With runOn, a page that runs on into a label of its own before its menu ("*label pv_compound_menu", where a scene comes back without the title) ends at the
+  // one after. Only the city registry here asks for it: gen_city_settlements.js reads every label of a file, and would find each such menu twice.
+  let end = L.length, menu = false;
+  for (let q = li + 1; q < L.length; q++) {
+    if (/^\s*\*choice\b/.test(L[q])) menu = true;
+    if (!/^\*label /.test(L[q])) continue;
+    let b = q - 1; while (b > li && (L[b].trim() === "" || /^\s*\*comment/.test(L[b]))) b--;
+    if (!runOn || menu || /^\*(goto|goto_scene|return|finish|page_break)\b/.test(L[b])) { end = q; break; }
+  }
   const found = [];
   for (let k = li; k < end; k++) {
     if (!/^\s*\*choice\b/.test(L[k])) continue;
@@ -186,7 +194,7 @@ function applyFile(file, steps, dry) {
   const ins = {}; const counts = {};
   steps.forEach(st => {
     const page = st[0], target = st[1], k = key(page, target);
-    const blocks = optionsOf(L, page, file);
+    const blocks = optionsOf(L, page, file, true);
     let n = 0;
     blocks.forEach(b => {
       const hits = b.opts.filter(o => o.target === target && !/^# ⇥/.test(o.header));

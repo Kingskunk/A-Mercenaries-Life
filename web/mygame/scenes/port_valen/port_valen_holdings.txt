@@ -93,6 +93,7 @@
   *comment Midday / Afternoon
   Thin stripes of daylight lie across the floor, and the muffled bartering of carters and shoppers on the lane carries through the timber in a steady, companionable hum.
 
+*label mw_holding_menu
 *choice
   # Train in your home. [~${training_hours} Hours]
     *gosub_scene character_progression inn_room_training "lantern_lane"
@@ -297,6 +298,15 @@ You return to the woodworking shops off Conduit Square, where a cabinetmaker is 
 *page_break Head back downstairs…
 *goto mw_holding_interior
 
+*comment Still in the room (after a wash): the page's own settings and the menu, without the title and the whole room again.
+*label mw_holding_back
+*set wait_ok_page page_id
+*set stow_page_lantern_lane page_id
+*gosub_scene crafting cook_site_set "no_7_lantern_lane"
+*if (mw_holding_tub_upgrade)
+  *set fresh_water_page page_id
+*goto mw_holding_menu
+
 *label mw_holding_wash
 *set minutes_to_pass 10
 *set time_advance_call_id "mw_holding_wash"
@@ -307,8 +317,7 @@ You return to the woodworking shops off Conduit Square, where a cabinetmaker is 
 You fill the tub and scrub away road mud, sweat, and street grime with the harsh soap beside it.
 *line_break
 [b][🧼 Washed Up: Hygiene Restored to Clean][/b]
-*page_break Step away from the tub…
-*goto mw_holding_interior
+*goto mw_holding_back
 
 *label mw_holding_sleep
 *set hours_to_pass 8

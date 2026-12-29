@@ -88,7 +88,7 @@ RPKnowledge.pool("western_vale", {
     {
       id: "vale_roads", title: "The Vale roads", aliases: ["Coombe Gap", "Iron Gap", "the wagon road"],
       common: "The Vale's wagons go east to the river through Coombe Gap. East past Carrowmark, Iron Gap climbs into Stenmark, and only Gilded Scales wagons are allowed through it.",
-      learned: "Coombe Gap, Gault's road, takes the Vale's wagons east toward the river. East past Carrowmark, Iron Gap climbs into Stenmark; Carrowmark, a Gault fortress, watches the mouth of the pass, and there is no direct trade with Karr. The Gilded Scales have a treaty with him for sole use of the pass, and their wagons go through untaxed."
+      learned: "Coombe Gap, Gault's road, takes the Vale's wagons east toward the river. East past Carrowmark, Iron Gap climbs into Stenmark; Carrowmark, a Gault fortress, watches the mouth of the pass, and there is no direct trade with Karr. The Gilded Scales have a treaty with him for sole use of the pass, and only their wagons are allowed through."
     }
   ],
   rumors: {

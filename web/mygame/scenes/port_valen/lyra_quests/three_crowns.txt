@@ -88,6 +88,10 @@
 *label tc_to_gangways
 *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
 
+*comment Down in the shop on the same page as the end of the talk upstairs.
+*label tc_shop_back
+*goto_scene port_valen/port_valen_dredge_end cut_pawn_back
+
 *label tc_to_shop
 *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
 
@@ -180,9 +184,9 @@ Angel nods. "Listen to him, Lyra. You've waited this long."
 
     "She won't," says Angel. "I'll sit on her if I have to."
 
-    *page_break Back down to the shop…
+    Angel goes back down to the shop with you.
     *set tc_hook_seen true
-    *goto tc_to_shop
+    *goto tc_shop_back
 
 *label tc_hook_back
 [b]◈ LYRA'S ROOM: THE OPEN HAND[/b]
@@ -209,8 +213,8 @@ Lyra turns round from the window when you come in, and starts lacing up her boot
 
 "No." She almost smiles. "Try not to lose too much money."
 
-*page_break Back down to the shop…
-*goto tc_to_shop
+Angel goes back down to the shop with you.
+*goto tc_shop_back
 
 *label tc_leads_talk
 *set scenery_subplace "generic_town_inn_room"
@@ -230,13 +234,13 @@ Lyra turns round from the window when you come in, and starts lacing up her boot
   Her aunt's page is inside her jerkin. She touches it now and then while she talks.
 
 *if (not(tc_knows_next))
-  *page_break Back down to the shop…
-  *goto tc_to_shop
+  You go back down to the shop.
+  *goto tc_shop_back
 *if (street_life = "empty")
   Nobody is going to cross the boards in weather like this, she says, and that includes Grell. It will have to be another night.
 
-  *page_break Back down to the shop…
-  *goto tc_to_shop
+  Angel goes back down to the shop with you.
+  *goto tc_shop_back
 *choice
   # "Let's talk about how we catch him."
     *goto tc_bait
@@ -278,8 +282,8 @@ Angel smiles slowly. "I can have that all over the Lantern before the cards are 
 
     "And come and see me before you start," says Angel. "I have to know which night to open my mouth."
 
-    *page_break Back down to the shop…
-    *goto tc_to_shop
+    Angel goes back down to the shop with you.
+    *goto tc_shop_back
 
 *comment ====================================================================================
 *comment LEAD 1: COBB AND THE RENT BOOK (the Upper Gangways at Dusk)

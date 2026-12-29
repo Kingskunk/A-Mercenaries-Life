@@ -307,7 +307,7 @@ RPKnowledge.pool("grey_marches", {
     {
       id: "drossgate", title: "Drossgate", aliases: [], commonIn: ["stenmark"],
       common: "The Baron's fort at the Stenmark end of Iron Gap, built on a black bank of furnace waste. It's there to stop House Gault's raids, and only Gilded Scales wagons are let through. A length of the wall slid down in the thaw of 421 and took eight soldiers with it.",
-      learned: "Karr's western fort, built in 399, the year after his house won its independence and needed a wall against House Gault. Furnace waste was tipped across the valley to make a bank, and the stone wall was added on top later. The bank still shifts, and a slide in the spring of 421 killed eight soldiers. A captain holds it with about 120 of the Baron's own soldiers, not Red Wardens. The Gilded Scales have a treaty with the Baron for sole use of the pass. Their wagons go through untaxed and nobody else's are allowed, so the fort takes no toll at all."
+      learned: "Karr's western fort, built in 399, the year after his house won its independence and needed a wall against House Gault. Furnace waste was tipped across the valley to make a bank, and the stone wall was added on top later. The bank still shifts, and a slide in the spring of 421 killed eight soldiers. A captain holds it with about 120 of the Baron's own soldiers, not Red Wardens. The Gilded Scales have a treaty with the Baron for sole use of the pass, and only their wagons are allowed through."
     },
     {
       id: "coldhearth", title: "Coldhearth", aliases: [], commonIn: ["stenmark"],

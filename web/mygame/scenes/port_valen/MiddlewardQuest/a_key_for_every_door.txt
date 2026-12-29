@@ -34,8 +34,10 @@ Vael gives you a clipped nod. The woman stares at the oak.
 
     Kess gives one short nod. "Then watch your own latch."
     *set a_key_quest_stage "offered"
-    *page_break Leave the argument for now…
-    *goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+    You leave them to it and go back out to the close.
+
+    *goto_scene port_valen/port_valen_middle_ward mw_close_back
 
 *label a_key_briefing
 
@@ -79,15 +81,18 @@ Vael scowls. "I'd rather be proved wrong than whispered about. Find out how they
   # "I'll look into it."
     "I'll look into it," you say. "Give me the room numbers and let me see Hesta's bolt."
     *set a_key_quest_stage "active"
-    *page_break Start with the rooms and the records…
-    *goto a_key_investigation_hub
+
+    *gosub a_key_hub_set
+    *goto a_key_hub_desk
   # "Give me a little time to think it over."
     "Give me a little time to think it over," you say.
 
     Kess closes her register with a flat slap. "Don't take all week."
     *set a_key_quest_stage "offered"
-    *page_break Leave the matter open…
-    *goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+    You go back out to the close.
+
+    *goto_scene port_valen/port_valen_middle_ward mw_close_back
 
 *label a_key_return
 *if (a_key_quest_stage = "active")
@@ -96,7 +101,7 @@ Vael scowls. "I'd rather be proved wrong than whispered about. Find out how they
   *goto a_key_offer
 *goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
 
-*label a_key_investigation_hub
+*label a_key_hub_set
 *comment Weather-agnostic courtyard/chase investigation (no sky layer, several advance_time calls below): clamp any Storm/Blizzard/Sleet rolled for today before each visit, so the open-air scenes (and the street chase finale) are never undercut by a storm the prose never mentions.
 *gosub_scene calendar ensure_navigable_weather
 *comment Time passes AFTER each investigation roll, not before: a sidebar Guidance lasts one minute, so a 15-30 minute advance ahead of the
@@ -112,10 +117,16 @@ Vael scowls. "I'd rather be proved wrong than whispered about. Find out how they
 *if (a_key_runner_done)
   *set a_key_evidence + 1
 *set scenery_subplace "middle_ward_close"
+*return
+
+*label a_key_investigation_hub
+*gosub a_key_hub_set
 [b]◈ THE LOCKSMITHS' CLOSE[/b]
 *line_break
+*label a_key_hub_desk
 Kess has cleared one corner of her desk for you. Hesta sits on the bottom step, watching the street entry. Across the cobbles, Vael works with his shop open, though his eyes keep lifting toward the lodgings every minute or two.
 
+*label a_key_hub_menu
 *choice
   *if (not(a_key_lock_done))
     # Examine Hesta's lock and key. [~15 min]@{show_stat_hints  [Invest / Sleight DC 12; Lockpicks grant Adv]|}
@@ -169,8 +180,8 @@ Kess has cleared one corner of her desk for you. Hesta sits on the bottom step, 
       *set minutes_to_pass 30
       *set time_advance_call_id "a_key_mark_1"
       *gosub_scene calendar advance_time
-      *page_break Let the bait sit…
-      *goto a_key_investigation_hub
+      *gosub a_key_hub_set
+      *goto a_key_hub_menu
   *if (a_key_records_done) and (not(a_key_runner_done))
     # Ask how the fake errand passed without question. [~10 min]
       *set a_key_runner_done true
@@ -183,8 +194,8 @@ Kess has cleared one corner of her desk for you. Hesta sits on the bottom step, 
       Vael holds the forged slip up to the light and swears under his breath. "He didn't need to know a thing about locks. Just a decent forgery and half an hour away from the building." He jerks his chin toward the tunnel arch. "Any errand boy can slip in here, take the copies out to whoever's cutting them, and bring the originals back before anyone misses them."
 
       Kess turns her register toward you. "And the brass cord on his wrist made him look official. I've seen that double knot on three counting-house doors down at the wharf. Get that boy in front of me and I'll name the house he runs for."
-      *page_break Keep watch on the close…
-      *goto a_key_investigation_hub
+      *gosub a_key_hub_set
+      *goto a_key_hub_menu
   *if (a_key_evidence >= 2)
     # Lay out what the evidence proves to Kess and Vael.
       *goto a_key_decoy
@@ -405,8 +416,10 @@ The Watch takes the thief in irons, yet Vael's volume comes back lighter than it
 *set a_key_lodgings_compromised true
 *gosub_scene calendar update_hub_condition
 [b][Outcome: The Thief Is Held | Part of the Pattern Book Is Gone][/b]
-*page_break Leave while the locks are changed…
-*goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+You leave them to it and go back out to the close.
+
+*goto_scene port_valen/port_valen_middle_ward mw_close_back
 
 *label a_key_lawful
 
@@ -482,8 +495,9 @@ Vael writes down the list of locks he's changing and slides the paper across to 
 *set a_key_vael_favor true
 *gosub_scene calendar update_hub_condition
 [b][Outcome: Pattern Book Recovered | Buyer Lead Secured][/b]
-*page_break Leave Locksmiths' Close…
-*goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+You go back out to the close.
+*goto_scene port_valen/port_valen_middle_ward mw_close_back
 
 *label a_key_compromised
 
@@ -503,5 +517,6 @@ Hesta gathers her work slips off the table with shaking fingers, eyes on the flo
 *set a_key_lodgings_compromised true
 *gosub_scene calendar update_hub_condition
 [b][Outcome: The Pattern Book Is Gone | Locksmiths' Close Compromised][/b]
-*page_break Leave while the locks are changed…
-*goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+You leave them to it and go back out to the close.
+*goto_scene port_valen/port_valen_middle_ward mw_close_back

@@ -45,7 +45,7 @@ The names are settled. What each place trades is settled too (see Trade).
 | `bd` | Brandreth | Town | Smelts iron ore into bars, at the central crossroads |
 | `bp` | Black Pike | Town | The southern gate town, where food comes in, 7 miles north of Stonewatch. Black Pike Gate is its gate |
 | `kk` | Karr's Keep | Fort | The Baron's seat, 12 miles north of Brandreth by road |
-| `dt` | Drossgate | Fort | Karr's western fort, at the Stenmark end of Iron Gap. It only defends against House Gault, and takes no toll (named by the designer, 2026-12-27) |
+| `dt` | Drossgate | Fort | Karr's western fort, at the Stenmark end of Iron Gap. It only defends against House Gault (named by the designer, 2026-12-27) |
 | `sb` | Stainbeck | Village | Iron mine |
 | `ag` | Argill | Village | Silver and coal mines |
 | `kg` | Kolgarth | Village | Steel furnaces |
@@ -410,7 +410,7 @@ Every posting names its patron and the Steward's or the Overseer's stamp. People
 
 - **Origin and age.** Built in 399, the year after House Karr won its independence and needed a wall against House Gault. There wasn't time to cut stone, so carts brought furnace waste from all over Stenmark and tipped it across the valley. Dross is that waste. The stone wall was built on top of the bank later.
 - **Hardships.** The bank still shifts. In the spring thaw of 421 a length of wall slid down it and took eight soldiers with it. The repair is a different color.
-- **Purpose.** Defense against House Gault's skirmishes and raids, and nothing else (designer, 2026-12-27). It takes no toll. See "The Iron Gap treaty" below.
+- **Purpose.** Defense against House Gault's skirmishes and raids, and nothing else (designer, 2026-12-27). See "The Iron Gap treaty" below.
 - **Size, condition and surroundings.** A gate, a long wall and three towers on a black bank, with bare rock on both sides. Nothing grows on the bank. The wind comes straight up the pass.
 - **People.** About 120 soldiers and a few smiths, cooks and grooms. No families live there.
 - **Disposition.** Bored and suspicious. Only the Scales' convoys come through, so anyone else gets questioned for a long time.
@@ -419,7 +419,7 @@ Every posting names its patron and the Steward's or the Overseer's stamp. People
 
 **For the hub:** the black bank, the patched wall, and the wind.
 
-**The Iron Gap treaty (designer, 2026-12-27).** The Gilded Scales have a trade treaty with Karr for sole use of Iron Gap. Only their wagons are allowed through, from either side, and they pay no tax. The toll on the south road at Black Pike Gate is separate and still stands.
+**The Iron Gap treaty (designer, 2026-12-27).** The Gilded Scales have a trade treaty with Karr for sole use of Iron Gap. Only their wagons are allowed through, from either side.
 
 ### Coldhearth
 
@@ -481,7 +481,7 @@ Bold is a major maker. The five forts have no market but use food, ale, steel, l
 
 **When to add the other three:** coal and silver with Argill, steel with Kolgarth (after Brandreth and Argill). Silver stays Argill's own: the Vale has no ore, so the Millstow smugglers now carry Dunmow linen instead of silver ore.
 
-**The barred gate.** Without an extra cost, Stenmark's iron floods the Vale. The trial counted the Carrowmark gate as 40 extra miles for freight. That isn't a toll, because the Scales go through untaxed. It's what the Scales charge for being the only carrier. It keeps iron bars dear in Dunmow. `tools/freight_routes.js` has no setting for this yet, so it would need a small addition.
+**The barred gate.** Without an extra cost, Stenmark's iron floods the Vale. The trial counted the Carrowmark gate as 40 extra miles for freight — what the Scales charge for being the only carrier through Iron Gap. It keeps iron bars dear in Dunmow. `tools/freight_routes.js` has no setting for this yet, so it would need a small addition.
 
 **The full setup** (who makes, needs and buys what, by season, and each market's purse) is saved in `stenmark_trade_trial.json`.
 
@@ -690,7 +690,7 @@ The story is in `alderford/redvein/old_debt.txt`, `rp-characters/ilyra_fen.js`, 
 | Where | Problem | What was done |
 |---|---|---|
 | `prologue/battle_black_sinks.txt`, Kestrel | Puts Stenmark just north of the Limestone Cut, which is Scales land | She no longer mentions Stenmark, which is nowhere near the Black Sinks. The talk is about where an ambush would hit the column |
-| `port_valen/port_valen.txt`, tavern rumor | Hemp for the coast is stuck at Iron Gap, which leads the wrong way | It's iron now, stuck at Black Pike Gate over a bigger toll |
+| `port_valen/port_valen.txt`, tavern rumor | Hemp for the coast is stuck at Iron Gap, which leads the wrong way | It's iron now, stuck at Black Pike Gate while guards search carts for runaways |
 
 ### Gaps
 

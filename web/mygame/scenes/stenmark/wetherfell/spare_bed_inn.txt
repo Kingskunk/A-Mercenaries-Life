@@ -9,6 +9,9 @@
 
 *label wt_in
 *set minutes_to_pass 5
+*comment The first visit comes with a bowl of broth, on the same page (wt_in_first).
+*if (not(met_sten))
+  *set minutes_to_pass 20
 *set time_advance_call_id "wt_in_walk_1"
 *gosub_scene stenmark/wetherfell/wetherfell wt_walk_time
 
@@ -163,18 +166,13 @@ So you stay in the chair, and you eat it. After a while the spoons start moving 
 *if (wi_late)
   "Bed," says Sten. Ebba tells you good night, and she goes, but she leaves the door open so that she can listen.
 
-*gosub wi_eat_bowl
-*page_break Put down the empty bowl…
 *set met_sten true
-*set minutes_to_pass 15
-*set time_advance_call_id "wt_in_first"
-*gosub_scene stenmark/wetherfell/wetherfell wt_walk_time
-[b]◈ THE SPARE BED INN[/b]
-*line_break
 *if (wi_late)
   Sten takes your bowl away and sits down by the fire. There's a sock in his lap, with a needle stuck through it.
 *else
   Ebba takes your bowl away, and she tells you that you're allowed to talk to them. Most people don't, she says.
+
+*gosub wi_eat_bowl
 
 *goto wt_in_menu
 
@@ -337,9 +335,7 @@ The ale is pale and light, and it tastes a little of heather. The person next to
   *goto wt_in_menu
 *if ((wt_in_asked_doors) and (wt_in_asked_fort))
   Somebody at the other end of the table holds up an empty mug, and Ebba runs to get it.
-  *page_break Get up from the table…
-  [b]◈ THE SPARE BED INN[/b]
-  *line_break
+
   You get up, and you push the chair back in under the table, where Ebba's mother would want it.
 
   *goto wt_in_menu

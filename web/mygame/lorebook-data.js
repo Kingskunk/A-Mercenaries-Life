@@ -326,7 +326,7 @@
           }
           return out;
         },
-        see: ["maren", "alderford", "rennick", "morzan", "gilded_scales", "sanctuary_charter", "meridian_empire", "grey_river"]
+        see: ["maren", "alderford", "rennick", "morzan", "gilded_scales", "meridian_empire", "grey_river"]
       },
       {
         id: "maren", category: "people", title: "Maren",
@@ -414,7 +414,7 @@
           }
           return out;
         },
-        see: ["iron_bull", "alderford", "torvald", "rorik", "rennick", "gilded_scales", "grey_river", "silt_lurkers"]
+        see: ["alderford", "torvald", "rorik", "rennick", "gilded_scales", "grey_river", "silt_lurkers"]
       },
       {
         id: "rennick", category: "people", title: "Rennick",
@@ -485,14 +485,14 @@
         id: "morzan", category: "people", title: "Factor Morzan",
         sub: "Merchant lord and Factor of Alderford",
         role: "Merchant Lord of House Morzan; Gilded Scales factor, Alderford Factor's Hall",
-        link: ["Morzan", "Factor Morzan", "Merchant Lord Morzan"],
-        tags: ["Alderford", "Gilded Scales"], aliases: ["Factor Morzan", "Merchant Lord Morzan", "Morzan", "Factor's Hall", "factor", "merchant lord"],
+        link: ["Morzan", "Factor Morzan", "Merchant Lord Morzan", "House Morzan"],
+        tags: ["Alderford", "Gilded Scales", "Trade"], aliases: ["Factor Morzan", "Merchant Lord Morzan", "Morzan", "House Morzan", "Morzan house", "Ostrand cadet house", "cadet house", "Factor's Hall", "factor", "merchant lord"],
         unlock: "met_morzan",
         body: function (s) {
           var out = [
             "The Gilded Scales' factor and merchant lord in Alderford: a broad-girthed, heavyset human in his mid-fifties of House Ostrand's cadet line. He has dark chestnut hair oiled flat over a receding crown, hooded dark amber eyes, and a pointed spade-beard shot with silver threads that frames a heavy double chin. He wears an expensive beaver-fur mantle draped over a dark plum doublet, with a gold signet ring on his pinky and the Scales' balance-pendant around his neck.",
-            "He heads [[house_morzan|House Morzan]], whose interests lie in cargo bonds, river freight and the contracts that carry both toward Port Valen.",
-            "The collective Council of Factors appointed him to Alderford's factor's chair. His house gives him rank and powerful connections, but the office is a Council charge rather than a private Ostrand grant, and another Council appointment can replace him.",
+            "He heads House Morzan, a recognized cadet branch of [[pq_house_ostrand|House Ostrand]] seated at Alderford and one of the nine Lesser Council Houses governing alongside the three Charter Houses of Port Valen. The house's position grew from cargo bonds, letters of credit, insured freight and the contract traffic that meets the Grey at Alderford before moving downriver.",
+            "The collective Council of Factors appointed him to Alderford's factor's chair. The Ostrand connection and his house give him rank and powerful backing, but the office is a Council charge rather than a private grant, and another Council appointment can replace him.",
             "He controls the Scales' administration in Alderford and its customs district: contracts, official weights, tolls, bonded stores and payments that pass through the town. Whitefold and Redvein keep their own local councils, but their outward contracts and disputed trade agreements reach his Hall.",
             "His office is at the back of Alderford's Factor's Hall on the customs slip. Chief Clerk Orlov runs the public counter."
           ];
@@ -507,18 +507,7 @@
           }
           return out;
         },
-        see: ["house_morzan", "pq_house_ostrand", "gilded_scales", "rennick", "talia", "bran", "orlov", "alderford", "letters_of_credit"]
-      },
-      {
-        id: "house_morzan", category: "factions", title: "House Morzan",
-        sub: "An Ostrand cadet house seated at Alderford",
-        link: ["House Morzan"],
-        tags: ["Alderford", "Gilded Scales", "Trade"], aliases: ["Morzan house", "Ostrand cadet house", "cadet house"],
-        body: [
-          "A merchant-lord house seated at Alderford, a recognized cadet branch of [[pq_house_ostrand|House Ostrand]], and one of the nine Lesser Council Houses governing alongside the three Charter Houses of Port Valen. Its position grew from cargo bonds, letters of credit, insured freight and the contract traffic that meets the Grey at Alderford before moving downriver.",
-          "Its head, [[morzan|Factor Morzan]], holds Alderford's factor's chair by appointment of the collective Council of Factors. The Ostrand connection supports the house, but does not own the office: the Factor administers the Gilded Scales' full customs district and answers to the Council that appointed him."
-        ],
-        see: ["morzan", "pq_house_ostrand", "gilded_scales", "alderford", "valen_reach", "letters_of_credit"]
+        see: ["pq_house_ostrand", "gilded_scales", "valen_reach", "rennick", "talia", "bran", "orlov", "alderford", "letters_of_credit"]
       },
       {
         id: "orlov", category: "people", title: "Chief Clerk Orlov",
@@ -533,7 +522,7 @@
             "Everything on the wharf that is weighed, sealed, taxed, or owed passes through his quill: the district parish register, the bounty board by the door, the vault floor with its rows of lead weights. The Factor signs behind the side door, but Orlov writes the wharf's business."
           ];
           if (truthy(s.asked_ch_commutation)) {
-            out.push("Asked about the chapel's taxes, he reads from the parish register: 'Saint Althea's parish labor commutation. Quarterly assessment for twenty registered refugee spinners. Four Silver Marks assessed against their wool sales, paid in full to the guild treasury.' As long as the deacon's wool silver reaches the Factor's Hall, the Scales' enforcers leave the chapel cloister alone." + (truthy(s.found_customs_vellum) ? " The Sinks toll register says the commutation was never owed. See the [[sanctuary_charter|chapel's sanctuary]]." : ""));
+            out.push("Asked about the chapel's taxes, he reads from the parish register: 'Saint Althea's parish labor commutation. Quarterly assessment for twenty registered refugee spinners. Four Silver Marks assessed against their wool sales, paid in full to the guild treasury.' As long as the deacon's wool silver reaches the Factor's Hall, the Scales' enforcers leave the chapel cloister alone." + (truthy(s.found_customs_vellum) ? " The Sinks toll register says the commutation was never owed." : ""));
           }
           if (truthy(s.turned_in_customs_vellum)) {
             out.push("He gave the Grey Waterway Toll Register a closer look than anything else that crosses his desk. A junior clerk brought a jeweler's loupe and a black touchstone, the three-headed hawk was held to the lamplight, and the wax seal's edge was tested against the stone before Orlov rapped twice on the side door: 'Factor! The Black Sinks contract, the customs vellum's come in!' The Scales had wanted that register out of the flooded ruin for three seasons. 'Efficient work,' the Factor said, and the silver was counted onto the counter without further comment.");
@@ -546,7 +535,7 @@
           }
           return out;
         },
-        see: ["morzan", "gilded_scales", "saint_althea", "sanctuary_charter", "corbel", "debtor_crews", "alderford"]
+        see: ["morzan", "gilded_scales", "saint_althea", "corbel", "debtor_crews", "alderford"]
       },
       {
         id: "corbel", category: "people", title: "Deacon Corbel",
@@ -564,14 +553,14 @@
             out.push("He teaches his flock to pray to Saint Althea, while the bishops in Port Valen's grand cathedral sing of her father, the Sun-Father. See [[saint_althea|Saint Althea]]. In a marches town where no one can buy a master surgeon, he says her grace is all that stands between a gangrenous wound and a shallow grave.");
           }
           if (truthy(s.discussed_chapel_sanctuary)) {
-            out.push("Displaced folk who shelter here register for parish labor: spinning wool, mending sacks, keeping up the weir road. The Scales hold the river trade, the sawmills, and the toll posts, and to them refugees from the border estates look like cheap labor for the brine sumps and barge slips. Corbel pays the commutation to keep collectors like Rennick from dragging indebted families into the debt-dredges. An uneasy compromise, he calls it, but it keeps the peace. See the [[sanctuary_charter|chapel's sanctuary]].");
+            out.push("Displaced folk who shelter here register for parish labor: spinning wool, mending sacks, keeping up the weir road. The Scales hold the river trade, the sawmills, and the toll posts, and to them refugees from the border estates look like cheap labor for the brine sumps and barge slips. Corbel pays the commutation to keep collectors like Rennick from dragging indebted families into the debt-dredges. An uneasy compromise, he calls it, but it keeps the peace.");
           }
           if (truthy(s.corbel_charter_argument)) {
             out.push("A clause from a flooded ruin then came up the ridge steps: consecrated ground owes no tolls, so the commutation was never owed. Corbel tested it slowly, with his eyes closed, and made the only practical choice an old deacon with sixty mouths to feed can make. The chapel keeps paying. The clause is copied fair into the parish charter roll and kept where the Factor's Hall cannot hear of it, a wall against the day the Scales reach for more than the commutation.");
           }
           return out;
         },
-        see: ["saint_althea", "sanctuary_charter", "orlov", "alderford"]
+        see: ["saint_althea", "orlov", "alderford"]
       },
       {
         id: "bran", category: "people", title: "Granary Master Bran",
@@ -873,9 +862,9 @@
         body: [
           "A merchant league of river traders and guild-masters based in Port Valen, with its head house on Civic Heights beside the Council Hall and its merchant houses' estates in the Patrician Quarter. They hold the timber trade, the grain barges, and the river toll-gates throughout the [[valen_reach|Valen Reach]]. Through the Council, they fund Valen's war charter; their clerks book the Carrion's stores, pay, and road costs, but cannot give the company field orders.",
           "A <b>Factor</b> is a merchant lord, typically a very wealthy merchant within the Gilded Scales or the head of an established merchant family in the league. The league is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of three Charter Houses (Halloran, Vantry and Ostrand) and nine Lesser Council Houses, among them Avir, Morzan and Thorley, with lesser and appointed houses holding local or upriver chairs below them without a permanent Council seat. A cadet branch of a great house can win a Council seat of its own, as House Morzan has. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it.",
-          "Between the [[western_vale|Western Vale]] and [[stenmark|Stenmark]], the Scales act as the sole trade channel neither rival will open directly. [[house_gault|House Gault]] needs Stenmark's iron and Baron Karr needs the Vale's grain, yet thirty years of border disputes mean neither lord buys straight from the other. Moving what each side cannot sell or grow itself makes the league too useful for either house to ruin, and gives the Factors every reason to profit from the tension rather than see it settled. A trade treaty with the Baron gives the league sole use of Iron Gap, the pass between the two. Only Scales wagons are allowed through, from either side, and they pay no tax."
+          "Between the [[western_vale|Western Vale]] and [[stenmark|Stenmark]], the Scales act as the sole trade channel neither rival will open directly. [[house_gault|House Gault]] needs Stenmark's iron and Baron Karr needs the Vale's grain, yet thirty years of border disputes mean neither lord buys straight from the other. Moving what each side cannot sell or grow itself makes the league too useful for either house to ruin, and gives the Factors every reason to profit from the tension rather than see it settled. A trade treaty with the Baron gives the league sole use of Iron Gap, the pass between the two, and only Scales wagons are allowed through from either side."
         ],
-        see: ["valen_reach", "port_valen", "letters_of_credit", "alderford", "council", "upper_wharves", "debtor_crews", "house_gault", "stenmark"]
+        see: ["valen_reach", "port_valen", "letters_of_credit", "alderford", "upper_wharves", "debtor_crews", "house_gault", "stenmark"]
       },
       {
         id: "black_oath", category: "factions", title: "The Black Oath",
@@ -917,18 +906,19 @@
         see: ["port_valen", "dredge_end", "gilded_scales", "hask", "edra", "korrigan_vale", "yara", "cade"]
       },
       {
-        id: "iron_bailiffs", category: "factions", title: "Baron Karr's Forces",
-        link: ["Baron Karr's forces", "Karr's soldiers", "Karr's guards", "Karr's riders", "Karr's tax collectors"],
-        sub: "The soldiers and enforcers of Stenmark",
-        tags: ["Karr", "Highlands"], aliases: ["soldiers", "guards", "riders", "tax collectors", "Karr's forces"],
+        id: "iron_bailiffs", category: "factions", title: "House Karr",
+        link: ["House Karr", "Baron Karr's forces", "Karr's soldiers", "Karr's guards", "Karr's riders", "Karr's tax collectors"],
+        sub: "Barons of Stenmark",
+        tags: ["Karr", "Highlands"], aliases: ["House Karr", "Karr", "soldiers", "guards", "riders", "tax collectors", "Karr's forces", "Drossgate", "Red Wardens"],
         body: function (s) {
           var out = [
-            "Baron Aldous Karr rules through soldiers, guards, mounted riders, and tax collectors. His guards hold the mountain passes, his riders patrol the border and pursue runaways, and armed tax collectors seize tenant harvests. Together they enforce Karr's edicts with fire and the noose."
+            "The noble house, headed by [[baron_karr|Baron Aldous Karr]], that rules [[stenmark|Stenmark]] from [[karrs_keep|Karr's Keep]] below the Ironcrags. Native Marches lords forced under [[house_gault|House Gault]] during the Empire, House Karr won its independence during the [[grey_rising|Grey Rising]] and has disputed the mineral border around Iron Gap with Gault ever since.",
+            "House Karr governs through soldiers, guards, mounted riders, and armed tax collectors who seize tenant harvests, enforce steel dues, and pursue runaway conscripts with fire and the noose. On Stenmark's eastern border, the house fields the Red Wardens from three forts against [[skell|Warlord Skell]].",
+            "Two gates guard the approaches into Stenmark, and Karr's soldiers man both: Black Pike Gate on the south road, and Drossgate at the Stenmark end of Iron Gap, built to stop [[house_gault|House Gault]]'s raids. Only [[gilded_scales|Gilded Scales]] wagons are let through Iron Gap. Karr's riders and Gault's patrols fight along the Gap all year, though it hardly ever turns into open war."
           ];
-          out.push("Two gates close Stenmark, and Karr's guards man both. Black Pike Gate, on the south road, takes a toll from everyone who passes. Drossgate, at the Stenmark end of Iron Gap, takes none. It was built to stop [[house_gault|House Gault]]'s raids, and only [[gilded_scales|Gilded Scales]] wagons are let through. Karr's riders and Gault's patrols fight along the Gap all year, but it hardly ever turns into open war.");
           return out;
         },
-        see: ["baron_karr", "stenmark", "house_gault", "ashbrook", "torvald"]
+        see: ["baron_karr", "stenmark", "karrs_keep", "house_gault", "gilded_scales", "ashbrook", "torvald", "grey_rising"]
       },
       {
         id: "house_gault", category: "factions", title: "House Gault",
@@ -948,18 +938,6 @@
           return out;
         },
         see: ["western_vale", "carrowmark", "dennholt", "stenmark", "baron_karr", "gilded_scales", "grey_marches", "meridian_empire", "grey_rising"]
-      },
-      {
-        id: "iron_bull", category: "factions", title: "The Iron Bull Free Company",
-        link: ["Iron Bull"],
-        sub: "A heavy-infantry company",
-        tags: ["Mercenaries"], aliases: ["Iron Bull", "Maura", "pike squares"],
-        body: function (s) {
-          return [
-            "A heavy-infantry mercenary company known across the western provinces for its pike squares, wedge charges, and strict adherence to its contracts. It held the southern river crossings in the chaos after the Broken Crown War. The campaigns that followed cut its ranks down, and the survivors" + (truthy(s.met_maura) ? ", veterans like Maura," : "") + " scattered into frontier settlements across the Marches."
-          ];
-        },
-        see: ["meridian_empire", "broken_crown_war", "maura"]
       },
 
       /* ------------------------------------------------------------------ PLACES */
@@ -1070,9 +1048,9 @@
       },
       {
         id: "port_valen", category: "places", title: "Port Valen",
-        link: ["Port Valen", "Port Valen Watch", "Port Watch"],
+        link: ["Port Valen", "Port Valen Watch", "Port Watch", "Council of Factors", "Council Hall", "Free City of Port Valen"],
         sub: "A free port where the Grey River meets the sea",
-        tags: ["Port Valen", "Valen Reach"], aliases: ["Port Valen", "Dredge-End", "Patrician Quarter", "free city", "Free City", "Council", "capital", "Port Valen Watch", "Port Watch", "city guard", "watchmen"],
+        tags: ["Port Valen", "Valen Reach", "Civic Heights", "Gilded Scales", "Law"], aliases: ["Port Valen", "Dredge-End", "Patrician Quarter", "free city", "Free City", "Council", "council of factors", "council hall", "plutocracy", "tax hall", "capital", "Port Valen Watch", "Port Watch", "city guard", "watchmen"],
         unlock: function (s) {
           return truthy(s.codex_port_valen) || truthy(s.port_valen_hub_seen) || truthy(s.port_valen_harbor_seen) ||
             truthy(s.dredge_end_seen) || truthy(s.mw_seen) || truthy(s.civic_heights_seen) || truthy(s.upper_wharves_seen) ||
@@ -1096,9 +1074,27 @@
           if (truthy(s.pv_tavern_rumor_2)) {
             out.push("Carrion details now reinforce the Watch's patrol rosters from the Iron Wharves to the lower landing-stairs while the rest of the company remains at its compound. The Watch captain's terms are clear: no private collections, no unsanctioned arrests, and no settling old debts under city colors. The porters recite them like a litany neither of them quite believes will hold.");
           }
+          out.push("<b>The Council of Port Valen.</b> Port Valen's ruling council sits in the Council Hall on Civic Heights.");
+          if (truthy(s.civic_heights_seen)) {
+            out.push("The hall stands under a bronze balance-scale and the carved words <i>The Free City of Port Valen</i>. Each door on the plaza bears the city's three-masted seal.");
+            out.push("Two lines run at the tax windows in the east wing. The long one winds out the door and down the steps. The other is a side window with no line at all, where clerks in river-serpent colors hand in leather cases and take out stamped receipts.");
+          }
+          if (truthy(s.ch_hall_seen)) {
+            out.push("The Council Hall is the one grand civic building on the plaza. Inside its bronze-banded doors a limestone concourse runs the width of the building, with the Hiring Hall through the arch at the east end, an iron-gated arch at the west end, and a stair to an upper floor behind a red cord. It is open from Seventh Bell until the evening horn, and shut on Hallowday.");
+          }
+          if (truthy(s.ch_court_seen)) {
+            out.push("The west arch opens on the magistrates' court, which sits from Seventh Bell until noon; in the afternoon the iron gate across the arch is drawn shut.");
+          }
+          if (truthy(s.ch_gal_board_seen)) {
+            out.push("The Council sits every tenth day, from Noon until the evening horn, and on the next day if the tenth falls on Hallowday. A board at the foot of the stair gives the next sitting, and petitions for a sitting must be filed at the Hiring Hall ten days before it.");
+            out.push("Twelve houses sit on the Council of Factors, each by its Factor and a deputy, in two ranks: the three Charter Houses of the Avenue of Estates, among whom the Chair passes each year and whose assent is required for any charter, treaty, war, or choice of First Factor; and nine Council Houses from the estates behind them, House Avir, House Morzan and House Thorley among them, who vote on tariffs, licences, and city business. Below the Council sit lesser and appointed houses that trade within the league or hold upriver chairs without a permanent seat in the chamber. The First Factor answers to the Council.");
+          }
+          if (truthy(s.ch_gal_seen)) {
+            out.push("A public gallery of dark oak runs around three sides of the round-ended chamber, over a horseshoe of high-backed chairs painted with the crests of the great houses, a long table on a dais, and a great carved balance-scale. A plain chair with no crest stands at the foot of the dais, where a person in a black coat with river-serpent cuffs sits apart from the rest. The public may sit and watch but not speak. Each petitioner at the rail gets a sand-glass, and a person in a heavy chain in the central chair answers with a word, often \"Heard.\"");
+          }
           return out;
         },
-        see: ["valen_reach", "gilded_scales", "port_watch_hq", "black_oath", "alderford", "iron_carrion", "harbor_quayside", "dredge_end", "middle_ward", "upper_wharves", "civic_heights", "council", "grey_marches", "ormere"]
+        see: ["valen_reach", "gilded_scales", "port_watch_hq", "black_oath", "alderford", "iron_carrion", "harbor_quayside", "dredge_end", "middle_ward", "upper_wharves", "civic_heights", "trade_licence", "grey_marches", "ormere"]
       },
       {
         id: "alderford", category: "places", title: "Alderford",
@@ -1125,7 +1121,7 @@
           }
           return out;
         },
-        see: ["valen_reach", "port_valen", "grey_river", "sanctuary_charter", "gilded_scales", "imperial_booms", "meridian_empire", "saint_althea", "iron_carrion", "grey_marches", "nessa_pell", "wagon_yard", "whitefold", "redvein"]
+        see: ["valen_reach", "port_valen", "grey_river", "gilded_scales", "imperial_booms", "meridian_empire", "saint_althea", "iron_carrion", "grey_marches", "nessa_pell", "wagon_yard", "whitefold", "redvein"]
       },
       {
         id: "whitefold", category: "places", title: "Whitefold",
@@ -1502,7 +1498,7 @@
         body: function (s) {
           var out = [
             "Baron Karr's barony, a stretch of high, open country between the [[broken_crags|Ironcrags]] in the north and the Coldspine in the south. Its market town is Brandreth, and [[karrs_keep|Karr's Keep]] stands twelve miles north of it by road. Karr's guards hold the roads south through Black Pike Gate and west through Iron Gap.",
-            "Rich in iron, steel, and coal, Stenmark is short on farmland and people. House Karr were native lords of the Marches before the Empire placed them under [[house_gault|House Gault]], and won their independence during the [[grey_rising|Grey Rising]]. Because no imperial court survived to settle the boundary, Gault still disputes the mineral ground along Iron Gap, and [[gilded_scales|Gilded Scales]] merchants move the grain-for-iron trade that neither house will conduct openly with its rival. Their treaty with the Baron gives them sole use of the Gap. No other wagons are allowed through from either side, and theirs pay no tax.",
+            "Rich in iron, steel, and coal, Stenmark is short on farmland and people. House Karr were native lords of the Marches before the Empire placed them under [[house_gault|House Gault]], and won their independence during the [[grey_rising|Grey Rising]]. Because no imperial court survived to settle the boundary, Gault still disputes the mineral ground along Iron Gap, and [[gilded_scales|Gilded Scales]] merchants move the grain-for-iron trade that neither house will conduct openly with its rival. Their treaty with the Baron gives them sole use of the Gap, and no other wagons are allowed through from either side.",
             "The Red Wardens guard the barony's eastern border from three forts, Wolfscar, Harrock and Fenward, and they see fighting all year. They're named for the red-brown bark of the [[vermilion_weald|Vermilion Weald]], the forest the forts face. The regulars are volunteers, well trained and paid in silver. The penal companies are made up of people in debt, thieves and murderers, along with some of the Baron's political enemies. They're sent in first, and most of them die there. In Stenmark, someone who volunteers has \"donned the red\", and someone sentenced to it has been \"painted red\".",
             "People in Stenmark worship [[stenmark_gods|three older gods]], not the [[sun_father|Sun-Father]], who has no temples there. They don't share a rest day either, so each shopkeeper picks their own day to close."
           ];
@@ -1625,7 +1621,7 @@
           "<b>[[brannor|Brannor]].</b> The northern valleys kept their own rulers and customs, while an imperial governor commanded the forts on the main passes. The valleys supplied recruits and provisions and helped maintain the pass roads. In return, the Crown paid the garrisons, kept the crossings guarded, and provided an authority the valleys could appeal to when one tried to close a road the others needed.",
           "<b>[[serevan|Serevan]].</b> The Crown ruled through river lords who owed grain, taxes, and troops. Imperial grants confirmed their lands and gave some of them charge of the main irrigation gates. The Crown recognized longstanding agreements over when each community could draw water and helped maintain canals that served several towns. Local water judges heard disputes, but their rulings depended on the lords who held the gates."
         ],
-        see: ["first_dynasty", "noble_blood", "meridian", "broken_crown_war", "imperial_booms", "sanctuary_charter", "baron_karr", "house_gault", "skell", "carrion_founding", "imperial_reckoning"]
+        see: ["first_dynasty", "noble_blood", "meridian", "broken_crown_war", "imperial_booms", "baron_karr", "house_gault", "skell", "carrion_founding", "imperial_reckoning"]
       },
       {
         id: "first_dynasty", category: "history", title: "The First Dynasty",
@@ -1677,7 +1673,7 @@
           "<b>Later in 398 IR.</b> The [[harbor_refusal|Harbor Refusal]], the [[war_of_the_passes|War of the Passes]], and the [[canal_revolt|Canal Revolt]] overlapped. Rival claimants and their backers hunted down members of the imperial dynasty. Fighting reached the lowlands of [[meridian|Meridian]], and the imperial court went silent.",
           "<b>399 IR onward.</b> The former territories answered to their own rulers. Ormere continued its shared patrols, Brannor's valleys divided responsibility for the passes, and Serevan formed its league. House Karr gained independence from Gault, and the two houses were left with a disputed border."
         ],
-        see: ["grey_rising", "harbor_refusal", "war_of_the_passes", "canal_revolt", "meridian", "meridian_empire", "carrion_founding", "iron_bull"]
+        see: ["grey_rising", "harbor_refusal", "war_of_the_passes", "canal_revolt", "meridian", "meridian_empire", "carrion_founding"]
       },
       {
         id: "grey_rising", category: "history", title: "The Grey Rising",
@@ -1774,26 +1770,7 @@
           }
           return out;
         },
-        see: ["gilded_scales", "council", "house_gault"]
-      },
-      {
-        id: "sanctuary_charter", category: "history", title: "The Chapel's Sanctuary",
-        link: ["Parish Commutation"],
-        sub: "Church ground the collectors cannot enter",
-        tags: ["Law", "Faith"], aliases: ["sanctuary", "commutation", "parish", "charter", "chapel", "ecclesiastical"],
-        body: function (s) {
-          var out = [
-            "An old rule from the Meridian provincial charter. Church ground is sanctuary: toll-collectors, merchant factors, and debt-enforcers may not cross the chapel lintel to seize the people sheltering behind it."
-          ];
-          if (truthy(s.codex_sanctuary_charter)) {
-            out.push("In practice, frontier parishes keep the peace with a payment called <i>Parish Commutation</i>. Sheltered refugees spin wool, weave cloth, and mend sacks on the church looms, and the deacon pays a quarterly fee from the wool sales to the town Factor's Hall. The deacon calls it an uneasy compromise: it satisfies the Factor's clerks and keeps the Scales' bailiffs from dragging families into the debt-dredges.");
-          }
-          if (truthy(s.found_customs_vellum)) {
-            out.push("The Sinks toll register holds a second clause of the same charter: consecrated ground owes no tolls at all. The commutation is not in the charter and never was. It is a levy the Scales added themselves.");
-          }
-          return out;
-        },
-        see: ["saint_althea", "meridian_empire", "alderford", "corbel", "orlov"]
+        see: ["gilded_scales", "port_valen", "house_gault"]
       },
 
       /* ------------------------------------------------------ FAITH & FOLKLORE */
@@ -1822,7 +1799,7 @@
         body: [
           "Across the cold mud of the frontier marches, common folk, weavers, and watermen pray to <b>Saint Althea of the Shroud</b>, the daughter of the Sun-Father and a saint of the Church of the True Sun. She is the patroness of needle, loom, herb, and bandage, the saint of those who mend what violence tears apart. Rivermen leave river pebbles polished smooth by the current at her altar before they cast off on the downriver run, and trust her for safe passage."
         ],
-        see: ["church_true_sun", "sun_father", "veyra_dawn_warden", "sanctuary_charter", "corbel", "alley_shrine"]
+        see: ["church_true_sun", "sun_father", "veyra_dawn_warden", "corbel", "alley_shrine"]
       },
       {
         id: "sun_father", category: "lore", title: "The Sun-Father",
@@ -1860,15 +1837,6 @@
           "The Order of Radiant Light maintains old wards in her name. At Langston, its temple stands over land once ruled by the dead. Its rites are meant to keep the graves still while one of Veyra's sworn caretakers remains at the temple."
         ],
         see: ["church_true_sun", "sun_father", "saint_althea"]
-      },
-      {
-        id: "the_drowned", category: "lore", title: "The Drowned — {{warlock_patron_title}}",
-        sub: "Your patron",
-        tags: ["Occult"], aliases: ["patron", "warlock", "pact", "the Drowned"],
-        unlock: "codex_the_drowned",
-        body: [
-          "{{warlock_patron_desc}} You carry a cold, unspoken weight behind your ribs that wasn't there before the Dawn Trial, a debt to something that has not yet named its price."
-        ]
       },
       {
         id: "silt_lurkers", category: "lore", title: "Silt Lurkers of the Culvert",

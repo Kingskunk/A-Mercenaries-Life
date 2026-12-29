@@ -15,7 +15,7 @@
         learned: "The Gilded Scales' office on the square and the only stone building in town, under the river-serpent banner. Two clerks in black coats keep its long counter: deposits and Letters of Credit, the seals, and brass Insignia for anyone who has none. A Letter of Credit there is the same as one at the head house in Port Valen. The Factor of Timbermouth, Judith Thorley, keeps the office at the back."
       },
       {
-        id: "house_thorley", title: "House Thorley", aliases: ["the Thorleys", "Thorley", "Judith Thorley", "the Factor of Timbermouth", "the grey ox"], see: "house_thorley",
+        id: "house_thorley", title: "House Thorley", aliases: ["the Thorleys", "Thorley", "Judith Thorley", "the Factor of Timbermouth", "the grey ox"], see: "judith_thorley",
         common: "The carrying house seated at Timbermouth, under a grey ox. The Thorleys haul other people's goods by road, sell nothing of their own, and pay for any load lost on the way. Judith Thorley, a broad woman in her late forties with a nose once broken and set crooked, heads it and is the Factor of Timbermouth.",
         learned: "The carrying house seated at Timbermouth, under a grey ox, and the newest of the nine Council Houses that sit with the three Charter Houses over the Valen Reach. The Thorleys haul other people's goods by road, sell nothing of their own, and pay for any load lost on the way; Judith Thorley says they run more wagons than any other house on the Council. She heads the house and is the Factor of Timbermouth, as her father was."
       },

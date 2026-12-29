@@ -313,6 +313,17 @@ The Watch captain offers Vane a wax-closed parchment writ bearing the Council ma
 *comment each placeholder without changing the city hub's navigation.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+*comment Back in the yard from a scene that already printed the compound's title (stolen_raven.txt): the menu alone.
+*label pv_compound_back
+*looplimit 100000
+*set scenery_subplace ""
+*set current_district "compound"
+*gosub_scene calendar update_hub_condition
+*temp pv_is_night false
+*if ((time_period = "Night") or ((time_period = "Late Night") or (time_period = "Pre-Dawn")))
+  *set pv_is_night true
+*goto pv_compound_menu
+
 *label port_valen_hub
 *looplimit 100000
 *set scenery_subplace ""
@@ -471,6 +482,7 @@ The Watch captain offers Vane a wax-closed parchment writ bearing the Council ma
     *else
       [i]Two young recruits in padded arming doublets circle each other in the sawdust with wooden practice hilts, testing stances under the watchful eye of a scarred veteran.[/i]
 
+*label pv_compound_menu
 *choice
   *if (vane_independent_operative)
     # Travel to another part of the city.
@@ -1509,7 +1521,7 @@ You find a bench against the wall with your back to it, a watchful habit, and le
 *elseif (not(pv_tavern_rumor_vale))
   *set pv_tavern_rumor_vale true
   *set codex_baron_karr true
-  Two men with rope-scarred palms share the next bench, and one of them jabs a spoon at the other's chest. "Iron's up two coppers a bar again. The Stenmark wagons are stuck at Black Pike Gate. Baron Karr's guards want a bigger toll and the carters won't pay it, so nobody moves." His friend snorts into his mug. "Then chain and nails go up, and it comes out of our wages."
+  Two men with rope-scarred palms share the next bench, and one of them jabs a spoon at the other's chest. "Iron's up two coppers a bar again. The Stenmark wagons are stuck at Black Pike Gate. Baron Karr's guards are turning out every cart for runaway conscripts and holding the gate shut until their officers clear the roll, so nobody moves." His friend snorts into his mug. "Then chain and nails go up, and it comes out of our wages."
   *choice
     # The talk moves on.
       *goto pv_poi_tavern_menu
@@ -1601,11 +1613,11 @@ A chalkboard on a post by the doors is lettered in a square hand: [i]"Tomorrow: 
     The cart doors are shut and barred, and a lantern burns on a bracket over the lintel. A two-person Port Watch post holds the paving outside, one officer under the light and the other making a slow circuit past the barred carts and the customs arch.
   *gosub pv_wh_slate
 
+  *label pv_wh_door_menu
   *choice
     # Read the notice beside the doors.
       A painted board reads: [i]"The Weigh House. Weighing, Measures, and Storage. Open daily at Seventh Bell until the evening horn."[/i]
-      *page_break Step back from the doors…
-      *goto pv_wh_door
+      *goto pv_wh_door_menu
     # Return to the quay.
       *goto port_valen_harbor_pois
 *else
@@ -6080,8 +6092,7 @@ You look for longer. "Since we sat down."
 
 "It is. I'm told I'm terrible company. I stare too much. I'd get used to staring at people at odd hours, if you'll be working with me."
 
-*page_break Back to the shutter…
-*goto pv_tower_back
+*goto pv_tower_menu
 
 *label pv_tower_sinks
 [b]◈ THE WATCHTOWER[/b]
@@ -6119,8 +6130,7 @@ Kestrel takes a strip of dried eel out of her belt, bites off half, and holds th
 *else
   "That's what I've got," she says, and brushes the crumbs off her knee. "I'd stop there if I were you. I've no more eel."
 
-*page_break Back to the shutter…
-*goto pv_tower_back
+*goto pv_tower_menu
 
 *label pv_tower_origin
 [b]◈ THE WATCHTOWER[/b]
@@ -6150,8 +6160,7 @@ She picks at the crate with a thumbnail, and the charcoal comes away in little b
 
 "Stays where I left it." She turns back to the road. "Don't take it personally."
 
-*page_break Back to the shutter…
-*goto pv_tower_back
+*goto pv_tower_menu
 
 *label pv_tower_silt
 [b]◈ THE WATCHTOWER[/b]
@@ -6171,8 +6180,7 @@ Kestrel turns from the shutter for the first time since you climbed up, and look
 
 "Five silver if you bring names."
 
-*page_break Back to the shutter…
-*goto pv_tower_back
+*goto pv_tower_menu
 
 *label pv_tower_silt_turnin
 [b]◈ THE WATCHTOWER[/b]

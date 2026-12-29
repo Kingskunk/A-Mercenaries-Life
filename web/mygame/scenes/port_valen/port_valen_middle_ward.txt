@@ -193,6 +193,7 @@
 *comment from the first visit, so the name is never a spoiler here; that also collapses three different names for the
 *comment same place (the public bakehouse / the neighborhood oven / Mother Marda's) into one scannable label. Keep
 *comment every line at or under the old longest (76 rendered chars) so nothing that fitted starts wrapping.
+*label mw_square_menu
 *temp wwr_eligible false
 *if (((dry_lion_quest_stage = "resolved") and (wwr_quest_stage = "unstarted")) and ((time_period = "Morning") or (time_period = "Midday")))
   *if (((dry_lion_resolution = "city_sealed") or (dry_lion_resolution = "hidden_repaired")) and (campaign_day >= (dry_lion_resolved_day + 1)))
@@ -399,6 +400,19 @@
 *comment The close is the hub for Terrace Lodgings, Vael & Son's workshop, and the pump passage to the Wash-House.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+*comment Out in the close from a quest scene (a_key_for_every_door.txt) that ends on the same page: the menu alone.
+*label mw_close_back
+*set scenery_subplace "middle_ward_conduit_square"
+*goto mw_close_menu
+
+*comment In the square from a quest scene (dry_lion.txt, the_dry_vault.txt) that ends on the same page: the menu alone.
+*label mw_square_back
+*set current_district "middle_ward"
+*set scenery_subplace "middle_ward_conduit_square"
+*gosub_scene calendar update_hub_condition
+
+*goto mw_square_menu
+
 *label mw_locksmiths_close
 *set scenery_subplace "middle_ward_conduit_square"
 *comment Only the first offer interrupts the close. After "not now" the quest waits behind its own menu option (below),
@@ -487,6 +501,7 @@ An arched stone tunnel from Conduit Square opens onto a quiet, clean courtyard p
 *comment Vael & Son trades by day: shut at Dusk, Night, Pre-Dawn, on Hallowday and in a gale (street_life "empty",
 *comment the same test the close's own storm-shutter view uses). Shut, the workshop keeps its place on the menu as a
 *comment window view reworded for why (vael_shut_label), the way the other closed counters do.
+*label mw_close_menu
 *temp vael_open true
 *temp vael_shut_label "The workshop is dark for the night. Read the slate sign behind the grille."
 *if (((time_period = "Night") or (time_period = "Pre-Dawn")) or (time_period = "Dusk")) or ((street_life = "empty") or (day_of_week = "Hallowday"))
@@ -914,6 +929,13 @@ You look along the trays. Small kit is laid out in a row: a leather roll of pick
 *comment THE STARTER ROOM (THIRD FLOOR GARRET)
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+*comment Still in the room (after a wash or a look out of the window): the page's own settings and the menu, without the title and the whole room again.
+*label mw_room_back
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+*goto mw_room_menu
+
 *label mw_room_hub
 *set scenery_subplace "middle_ward_inn_room"
 *comment A leased private chamber is open-world free time for the sidebar's Wait and Rest controls.
@@ -941,6 +963,7 @@ You turn the key twice in the lock and step into your room. Directly beneath the
   *comment Daytime (Morning, Midday, Afternoon)
   From the ground-floor workshop below, the faint, crisp chime of Master Vael's bench hammer and the rhythmic rasp of a brass file drift up through the floorboards.
 
+*label mw_room_menu
 *temp room_days_left (mw_rent_expiry_day - campaign_day)
 [i]Lease: ${room_days_left} days remaining until sunset.[/i]
 
@@ -1021,8 +1044,7 @@ You stretch out atop the straw mattress and let the strain of travel leave your 
 You pour cold spring water into the tin basin and scrub away road mud, sweat, and street grime with the harsh soap beside it.
 *line_break
 [b][🧼 Washed Up: Hygiene Restored to Clean][/b]
-*page_break Step away from the washstand…
-*goto mw_room_hub
+*goto mw_room_back
 
 *label mw_room_reflect
 *set minutes_to_pass 15
@@ -1052,8 +1074,7 @@ You pull the stool up to the casement window and lean your forearms on the sill,
   The terrace streets are deserted and dark, save for the occasional lantern sweep of a two-man Watch patrol. Past the gorge, the black silhouette of the mountain ridge stands sharp against a canopy of cold stars.
 
 Behind a bolted door, the silence belongs entirely to you.
-*page_break Step back from the window…
-*goto mw_room_hub
+*goto mw_room_back
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment THE WAGONER'S REST (INN ON THE TRUNK ROAD)
@@ -1274,6 +1295,8 @@ Behind the inn, a cobbled yard runs between a long stable range and an open cart
   *else
     A carter checks the tilt on his wagon, and a groom works a curry-comb down the flank of a patient grey cob.
 
+*label mw_inn_yard_menu
+*set fresh_water_page page_id
 *choice
   *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
     # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
@@ -1281,21 +1304,17 @@ Behind the inn, a cobbled yard runs between a long stable range and an open cart
       *goto mw_inn_yard
   # Look over the stalls.
     Nine stalls run along the stable range, each with a name chalked on the post. A brindled cob shifts its weight in the nearest, and a mule at the far end works steadily at a hay net.
-    *page_break Step back into the yard…
-    *goto mw_inn_yard
+    *goto mw_inn_yard_menu
   # Look over the wagons in the cart shed.
     A dozen wagons stand under the shed with their tilts folded and their tongues propped on blocks. One carries barrels branded with a gilded river-serpent, another sacks stenciled with a valley grain mark, and a third is loaded so high with hides that its axle groans.
-    *page_break Step back into the yard…
-    *goto mw_inn_yard
+    *goto mw_inn_yard_menu
   *if (((not(has_horse)) and ((horse_at = "") or (mount_roster_n < 2))) and (not(inn_yard_night)))
     # Ask about a horse.
       *set horse_place "mw"
-      *page_break Walk over to the stalls…
       *goto_scene horse_dealer hd_buy
   *if ((has_horse) and (not(inn_yard_night)))
     # Offer ${horse_name} for sale.
       *set horse_place "mw"
-      *page_break Walk over to the stalls…
       *goto_scene horse_dealer hd_sell
   *if (inn_yard_night)
     # (Nobody here will deal in horses until morning.)
@@ -1651,11 +1670,11 @@ The landward wall comes down the slope here in a line of grey blocks thirty feet
   *else
     A toll collector works by lanternlight at the center desk, while two guards guide a mule train through the narrowed right-hand bay.
 
+*label mw_river_gate_menu
 *choice
   # Look up at the gatehouse and the wall.
     The wall is thirty feet of grey blocks with a walkway along the top. Two wardens pace between the towers above, while below them another pair work the lanes beside the Council desk. The great oak leaves of the gate hang on iron pins in the arch, banded in iron and studded with nails the size of thumbs.
-    *page_break Lower your gaze…
-    *goto mw_river_gate
+    *goto mw_river_gate_menu
   # [b]The wagon yard[/b]: go out under the arch to the carters' yards. [~10 min]
     *goto_scene port_valen/radiant/hall_escort es_arrive
   # [b]The river road[/b]: leave the city by the River Gate.
@@ -1711,11 +1730,11 @@ Here the wall is newer and higher, faced in pale limestone, and the trunk road p
   *else
     A toll collector checks papers by lanternlight while a guard keeps the foot lane moving beneath the shadow of the arch.
 
+*label mw_charter_gate_menu
 *choice
   # Look up at the gatehouse and the wall.
     The limestone of the wall is clean and sharp-edged, with a gallery of arrow slits above the arch and a walkway along the top where guards pace in pairs. Below, two more guards and the toll collectors work the lanes beneath the arch. The iron grate is a lattice of iron shod with points, hung in the gallery on chains as thick as a man's wrist.
-    *page_break Lower your gaze…
-    *goto mw_charter_gate
+    *goto mw_charter_gate_menu
   # [b]The High Grey Road[/b]: leave the city by the Charter Gate.
     *set ow_pos "pv"
     *goto_scene overworld/overworld ow_here

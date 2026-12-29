@@ -153,6 +153,11 @@ You step back out onto the main street, across from the ravine wall.
 You come out of the hall and walk back down to the bottom of the street.
 *goto bp_menu
 
+*comment Closing time: the guards' own line has already put the player outside (muster_hall.txt bp_mh_closing), so there's no title here.
+*label bp_mh_out
+*gosub bp_enter
+*goto bp_menu
+
 *comment A door that has opened while the player waited on this page says so.
 *label bp_mh_shut
 *gosub bp_enter
@@ -421,6 +426,11 @@ You go back out onto the top landing.
 *gosub bp_enter
 *gosub bp_steps_header
 You go back out onto the bottom landing, next to the bridge.
+*goto bp_steps_menu
+
+*comment Closing time in either house: its own line has already put the player outside the door, so there's no title here.
+*label bp_steps_out
+*gosub bp_enter
 *goto bp_steps_menu
 
 *comment A door that has opened while the player waited on this page says so.

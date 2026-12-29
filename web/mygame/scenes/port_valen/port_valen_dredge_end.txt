@@ -2202,6 +2202,13 @@ A small shop opens off Lamp Stair, its floorboards covered by clean woven mats a
 
 *label cut_pawn_hub
 Angel waits behind the counter, one finger resting beside the handbell. Her smile is warm; the ledger beside it is not.
+*goto cut_pawn_menu
+
+*comment Back at the counter from the loft or the cellar, on the same page as the end of the talk there (lyra_nine_court.txt, three_crowns.txt, simeon_penn.txt).
+*label cut_pawn_back
+*set scenery_subplace "dredge_lamp_stair"
+
+*label cut_pawn_menu
 *comment SELLING: Angel buys anything at 35% of retail and asks no questions (prices in equipment.txt
 *comment gear_sale_value). Nothing she cannot take is listed, and starting gear is never in the table.
 *gosub cut_pawn_open_panel
@@ -3561,6 +3568,7 @@ An iron pot-hook hangs from the center of the arch. The close air smells of damp
   *else
     The kettle stands cold under the arch. The friar sits where he sat, the rag on his head gone brown. The woman and her three children have not left the plinth, and the net still covers the shape at their feet. The older woman meets your eye across the alley.
   *comment lint-ok two-options: plain yes or no
+  *label cut_shrine_shroud_menu
   *choice
     # Kneel by the friar and ask what happened.
       *goto shroud_ask
@@ -3800,8 +3808,7 @@ Somewhere along it, a scarred young man is spending the parish's money.
 
 You go back down the cut. The friar looks up, reads it in your face, and lowers his eyes to the rag again.
 
-*page_break Back under the arch…
-*goto cut_shrine_page
+*goto cut_shrine_shroud_menu
 
 *label shroud_b2_found
 The side passage behind the drinking house is one body wide and smells of old smoke. A slanted door stands propped open with a brick, and steps go down into the dark.

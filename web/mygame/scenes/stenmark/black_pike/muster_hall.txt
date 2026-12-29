@@ -76,8 +76,8 @@
 *comment Reached from the menu when time has passed the last hour. The page already has its title.
 *label bp_mh_closing
 The guards tell everybody that the hall is closing. You go out with the others, and the door is locked behind you.
-*page_break Go back to the street…
-*goto_scene stenmark/black_pike/black_pike bp_mh_shut
+
+*goto_scene stenmark/black_pike/black_pike bp_mh_out
 
 *comment ── LAYER 1: PLACE ── Fixed features only. The long description prints once.
 *label mh_place
@@ -453,10 +453,7 @@ He writes your name down, and then he turns the page around so you can check the
 *label bp_mh_after_topic
 *if (((bp_mh_asked_names) and (bp_mh_asked_hand)) and ((bp_mh_asked_tree) and ((not(mh_tested)) or (bp_mh_asked_sign))))
   Somebody else is waiting to see him, so you get up and give them the chair.
-  *page_break Go back out to the hall.
-  *set scenery_subplace ""
-  [b]◈ BLACK PIKE MUSTER HALL[/b]
-  *line_break
+
   You shut the office door behind you and go back out through the flap in the counter.
 
   *goto bp_mh_menu
