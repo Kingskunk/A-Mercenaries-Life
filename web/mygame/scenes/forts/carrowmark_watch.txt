@@ -144,12 +144,12 @@ Supper is chicken and barley. Bennet gets halfway through his, and stops.
 
 *choice
   *if (adc_uc_ending = "quiet_roster")
-    # "Don't go looking for him up there. Promise me."
+    # Make him promise not to go looking for Toby up there.
       *goto adc_dw_toby_promise
   *if (adc_uc_ending = "exposed_all")
-    # "It doesn't add up to me either. I want to know what really happened."
+    # Agree it doesn't add up and say you want the truth.
       *goto adc_dw_toby_fit
-  # "He sounds like a good man to stand next to."
+  # Say Toby sounds like a good man to stand next to.
     *goto adc_dw_toby_good
 
 *label adc_dw_toby_promise
@@ -330,11 +330,11 @@ Then he reads out who's on tonight. He goes through every one of the men along t
 You're watching Pryce, and Pryce is looking at the ground.
 
 *choice
-  # "Has anybody ever seen one of these riders?"
+  # Ask if anybody has ever actually seen one of these riders.
     *goto adc_dw_list_seen
-  # "What do they say, when they call out?"
+  # Ask what they say when they call out.
     *goto adc_dw_list_say
-  # "Fifteen of Harwick's men, and four of the castle's. Doesn't sound like an even split."
+  # Point out fifteen Harwick men to four castle men isn't an even split.
     *goto adc_dw_list_sum
 
 *label adc_dw_list_seen
@@ -438,7 +438,7 @@ She isn't shouting. She sounds tired, and she can't be more than forty paces awa
 Bennet is at the wall before she's finished, with both hands on top of it. "That's not a rider," he whispers. "She's hurt." Then he makes himself turn around. "Elinor said to ask you first," he says.
 
 *choice
-  # "Listen to her first. Really listen."@{show_stat_hints  [Insight / Perception DC 13]|}
+  # Tell Bennet to really listen to the voice first.@{show_stat_hints  [Insight / Perception DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "insight" "" "perception" "" "" ""
     *if (check_success)
       *goto adc_dw_listen_pass
@@ -600,9 +600,9 @@ It goes on calling for a while, a bit further up the pass each time, and then it
 "I'd have gone out there," Bennet says. "If you hadn't been here, I'd have walked right out there." He lets go of the wall at last. "Do we tell Sergeant Pryce?"
 
 *choice
-  # "I think he knows already. He couldn't look at us."
+  # Say you think Pryce already knows.
     *goto adc_dw_tell_knows
-  # "Not yet. I want to know who else has heard that thing."
+  # Tell him to wait until you know who else has heard it.
     *goto adc_dw_tell_wait
 
 *label adc_dw_tell_knows
@@ -642,9 +642,9 @@ She is, too. "Is somebody there?" she calls. "Please, I've hurt my leg." It goes
 "We left her out there," Bennet says.
 
 *choice
-  # "I know. I didn't like it any more than you did."
+  # Tell him you didn't like it any more than he did.
     *goto adc_dw_bolt_sorry
-  # "If you'd gone, I'd have had two people to drag back."
+  # Point out that if he'd gone, you'd have had two people to drag back.
     *goto adc_dw_bolt_two
 
 *label adc_dw_bolt_sorry
@@ -738,9 +738,9 @@ Pryce is waiting inside the gate. He counts you under his breath as you come in.
 He says it as if he's waiting for you to argue. That's only one night counted so far. If you're going to swear to the pattern in front of the Viscount, you'll need to see it happen again.
 
 *choice
-  # "Same three it is." [Stay, and use the day]
+  # Agree to stay on the same post. [Stay, and use the day]
     *goto adc_dw_days
-  # "I've seen enough. Cross my name off." [Go home. Bennet stays]
+  # Tell Pryce you've seen enough and to cross your name off. [Go home. Bennet stays]
     *goto adc_dw_walk_off
 
 *label adc_dw_walk_off
@@ -831,7 +831,7 @@ You can read a little of it from here. Every man on the watch has made his own m
     *if (check_success)
       *goto adc_dw_count_hand
     *goto adc_dw_count_fail_hand
-  # "The sergeant wants me to make sure my name's in there."@{show_stat_hints  [Deception DC 13]|}
+  # Claim the sergeant sent you to check your name in the book.@{show_stat_hints  [Deception DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_count_lie
@@ -941,22 +941,22 @@ He's in a storeroom behind the barracks, sitting at a table made from two barrel
 "I had a few hours," you say. "I want to talk about last night."
 
 *choice
-  # "You counted us in this morning. You were afraid you'd only get to two."@{show_stat_hints  [Persuasion DC 13]|}
+  # Point out he counted you in this morning, afraid only two came back.@{show_stat_hints  [Persuasion DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_alone_talk
     *goto adc_dw_alone_fail
-  # "Who's the letter for?"@{show_stat_hints  [Insight DC 13]|}
+  # Ask who the letter is for.@{show_stat_hints  [Insight DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "insight" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_alone_letter
     *goto adc_dw_alone_fail_letter
-  # "It's not Lord Ashdown's name on that list. It's yours."@{show_stat_hints  [Intimidation DC 13]|}
+  # Remind him it's his own name on that list, not Lord Ashdown's.@{show_stat_hints  [Intimidation DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_alone_press
     *goto adc_dw_alone_fail_press
-  # "Never mind. It can wait."
+  # Drop it and say it can wait.
     *goto adc_dw_alone_leave
 
 *label adc_dw_alone_talk
@@ -1193,11 +1193,11 @@ He smiles at that. "Was it a hard night?"
 It's a friendly question. He's watching you very closely while he waits for the answer.
 
 *choice
-  # "I was offered money, and I like money."
+  # Tell him plainly you were offered coin, and you like coin.
     *goto adc_dw_ash_coin
-  # "Bennet Cole's mother is worried about him. So here I am."
+  # Tell him Bennet Cole's mother is worried about her son.
     *goto adc_dw_ash_bennet
-  # "They were a man short. I had the time."
+  # Say they were a man short and you had the time.
     *goto adc_dw_ash_guarded
 
 *label adc_dw_ash_coin
@@ -1354,10 +1354,10 @@ You were drinking his wine a few hours ago. That's Lord Ashdown. But the castle 
 
 *choice
   *if (adc_uc_ending = "quiet_roster")
-    # "Toby's dead, Bennet. They hanged him. I've known since before we left."
+    # Tell Bennet the truth: Toby was hanged, and you knew before you left.
       *goto adc_dw_hold_truth
   *if (adc_uc_ending = "exposed_all")
-    # "They hanged him, Bennet. That part was true."@{show_stat_hints  [Persuasion DC 14${dw_edge}]|}
+    # Remind Bennet that Toby was hanged.@{show_stat_hints  [Persuasion DC 14${dw_edge}]|}
       *gosub adc_dw_edge_night2
       *gosub_scene dice_engine roll_skill_check 14 "persuasion" "" "" "" "" ""
       *if (check_success)
@@ -1369,7 +1369,7 @@ You were drinking his wine a few hours ago. That's Lord Ashdown. But the castle 
     *if (check_success)
       *goto adc_dw_hold_grab
     *goto adc_dw_hold_grab_fail
-  # "Toby! Who patched that coat of yours?"@{show_stat_hints  [Insight DC 14${dw_edge}]|}
+  # Call out a question only the real Toby could answer.@{show_stat_hints  [Insight DC 14${dw_edge}]|}
     *gosub adc_dw_edge_night2
     *gosub_scene dice_engine roll_skill_check 14 "insight" "" "" "" "" ""
     *if (check_success)
@@ -1565,19 +1565,19 @@ It goes on begging for the gate until the coals have burned low. Then it stops, 
   *gosub_scene dice_engine heroic_award_footer "adc_dw_truth"
 *choice
   *if (adc_uc_ending = "exposed_all")
-    # "I'll tell the Viscount every word of it."
+    # Promise to tell the Viscount every word of it.
       *goto adc_dw_sit_viscount
   *if (adc_uc_ending = "exposed_all")
-    # "Stay close to me tomorrow. I mean it."
+    # Tell him to stay close to you tomorrow.
       *goto adc_dw_sit_close
   *if ((adc_uc_ending = "quiet_roster") and (adc_dw_told_now))
-    # "Ask me whatever you like. I'll tell you the truth."
+    # Tell him to ask whatever he likes and you'll answer truthfully.
       *goto adc_dw_sit_ask
   *if ((adc_uc_ending = "quiet_roster") and (adc_dw_told_now))
-    # "Be as angry at me as you want. Just stay behind the stones."
+    # Tell him to be as angry as he wants, so long as he stays behind the wall.
       *goto adc_dw_sit_angry
   *if ((adc_uc_ending = "quiet_roster") and (not(adc_dw_told_now)))
-    # "There's something I have to tell you about Toby."
+    # Tell him there's something you have to tell him about Toby.
       *goto adc_dw_sit_tell
   *if ((adc_uc_ending = "quiet_roster") and (not(adc_dw_told_now)))
     # Let him think that the thing in the fog killed Toby.
@@ -1699,12 +1699,12 @@ Four of the castle's men come down off the wall, yawning. They aren't the four f
 
 *choice
   *if (adc_dw_pryce_help)
-    # "You told me to ask you again. I'm asking."
+    # Hold Pryce to his word and ask him again.
       *goto adc_dw_pryce_up
   *if (not(adc_dw_pryce_help))
-    # "One more night, then." [Stay, and use the day]
+    # Agree to stay one more night. [Stay, and use the day]
       *goto adc_dw_days2
-  # "That's two nights too many. Cross my name off." [Go home. Bennet stays]
+  # Tell Pryce two nights is enough and to cross your name off. [Go home. Bennet stays]
     *goto adc_dw_walk_off2
 
 *label adc_dw_walk_off2
@@ -1781,10 +1781,14 @@ He thinks about it for longer than you'd like. "Make it to morning," he says, "a
 
 *choice
   *if (not(adc_dw_pryce_day))
-    # "I'll do my best." [Use the day]
+    # Tell him you'll do your best. [Use the day]
+      "I'll do my best," you say.
+
       *goto adc_dw_days2
   *if (adc_dw_pryce_day)
-    # "I'll do my best."
+    # Tell him you'll do your best.
+      "I'll do my best," you say.
+
       *goto adc_dw_summons
 
 *label adc_dw_days2
@@ -1857,22 +1861,22 @@ You sleep for four hours in an empty bunk, and wake up when the noon bell rings.
 He goes on greasing the same link.
 
 *choice
-  # "He was calling for you. He said 'Sergeant, please.'"@{show_stat_hints  [Persuasion DC 13]|}
+  # Tell Pryce the voice was begging for him by rank.@{show_stat_hints  [Persuasion DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_alone2_talk
     *goto adc_dw_alone2_fail_talk
-  # "You had your hand on that crank, didn't you?"@{show_stat_hints  [Insight DC 13]|}
+  # Ask if his own hand was on the gate crank that night.@{show_stat_hints  [Insight DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "insight" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_alone2_crank
     *goto adc_dw_alone2_fail_crank
-  # "Somebody's going to tell the Viscount. It could be you."@{show_stat_hints  [Intimidation DC 13]|}
+  # Warn him someone is telling the Viscount, and it could be him.@{show_stat_hints  [Intimidation DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_alone2_press
     *goto adc_dw_alone2_fail_press
-  # "Another time, then."
+  # Leave it for another time.
     *goto adc_dw_alone2_leave
 
 *label adc_dw_alone2_talk
@@ -2026,10 +2030,10 @@ He's gone very still. "Which one?"
 
 *choice
   *if (adc_dw_mimic)
-    # "How many fingers am I holding up?"@{show_stat_hints  [No roll: it can't answer a question]|}
+    # Hold up your fingers and ask how many you're showing.@{show_stat_hints  [No roll: it can't answer a question]|}
       *goto adc_dw_two_ask
   *if (not(adc_dw_mimic))
-    # "How many fingers am I holding up?"@{show_stat_hints  [Insight DC 14, with advantage]|}
+    # Hold up your fingers and ask how many you're showing.@{show_stat_hints  [Insight DC 14, with advantage]|}
       *gosub adc_dw_edge_night3
       *set advantage true
       *gosub_scene dice_engine roll_skill_check 14 "insight" "" "" "" "" ""
@@ -2358,9 +2362,9 @@ Hew has pulled the wool out of his ears. He's holding it in his hand as if he is
 "They took our seed grain for the tax. So we couldn't plant, and then we owed them for the harvest too. They were going to work us all to pay it off, even her." She's standing in front of Liv while she says it. She's shaking with cold. "What do you want for letting us in?"
 
 *choice
-  # "Nothing. You were cold, and I had a fire."
+  # Tell her she owes you nothing; she was cold and you had a fire.
     *goto adc_dw_tove_nothing
-  # "I'll think of something. Get warm first."
+  # Tell her to get warm first and you'll think of something.
     *goto adc_dw_tove_something
 
 *label adc_dw_tove_nothing
@@ -2416,15 +2420,15 @@ It's the same room, with the same good fire. You've had a few hours' sleep, and 
 *label adc_dw_offer_ask
 *choice
   *if (not(dw_q_many))
-    # "Is Toby Barker one of your nine?"
+    # Ask if Toby Barker is one of his nine.
       *goto adc_dw_ask_many
   *if (not(dw_q_countess))
-    # "Why didn't you tell the Countess?"
+    # Ask why he didn't tell the Countess.
       *goto adc_dw_ask_countess
   *if (not(dw_q_harwick))
-    # "Why Harwick's men, and not yours?"
+    # Ask why he put Harwick's men out there instead of his own.
       *goto adc_dw_ask_harwick
-  # "What happens to the family by the smithy?"
+  # Ask what happens to the family by the smithy.
     *goto adc_dw_trade_offer
 
 *label adc_dw_ask_many
@@ -2503,14 +2507,14 @@ He's had an answer ready for everything until now. This one takes him a moment. 
 Lord Ashdown waits. He's in no hurry.
 
 *choice
-  # "The watches were even, and nobody came over the pass." [Swear to it. The family stays. 5 gold]
+  # Agree to swear the watches were even. [Swear to it. The family stays. 5 gold]
     *goto adc_dw_trade
-  # "No. And they're coming with me."@{show_stat_hints  [Persuasion / Intimidation / Deception DC ${dw_dc}]|}
+  # Refuse and say the family comes with you.@{show_stat_hints  [Persuasion / Intimidation / Deception DC ${dw_dc}]|}
     *goto adc_dw_refuse
   *if ((adc_dw_pryce_help) and (not(adc_dw_wagon_failed)))
-    # "Give me an hour to think about it." [Get the family out first]
+    # Ask for an hour to think it over. [Get the family out first]
       *goto adc_dw_wagons
-  # "No. I'm going to Harwick, and I'm going alone." [The family is sent back to Karr]
+  # Refuse and say you're riding to Harwick alone. [The family is sent back to Karr]
     *goto adc_dw_leave
 
 *comment The DC (adc_dw_dc_set): 18, 2 less for each of the page, the letter, the men on the wall and Pryce, 2 more after the wagon, and never under 12.
@@ -2540,17 +2544,17 @@ Lord Ashdown waits. He's in no hurry.
   "And you've just tried to steal them from me," he says. "That doesn't help you."
 
 *choice
-  # "Send them back, and you've got three more on your list. Let it stop."@{show_stat_hints  [Persuasion DC ${dw_dc}]|}
+  # Urge him to let it stop before he adds three more names.@{show_stat_hints  [Persuasion DC ${dw_dc}]|}
     *gosub_scene dice_engine roll_skill_check dw_dc "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_refuse_talk
     *goto adc_dw_refuse_talk_fail
-  # "The Countess hasn't heard about any of this yet."@{show_stat_hints  [Intimidation DC ${dw_dc}]|}
+  # Remind him the Countess hasn't heard about any of this yet.@{show_stat_hints  [Intimidation DC ${dw_dc}]|}
     *gosub_scene dice_engine roll_skill_check dw_dc "intimidation" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_refuse_press
     *goto adc_dw_refuse_press_fail
-  # "I sent a letter down with the wagon. Their names are in it."@{show_stat_hints  [Deception DC ${dw_dc}]|}
+  # Bluff that you sent their names down in a letter with the wagon.@{show_stat_hints  [Deception DC ${dw_dc}]|}
     *gosub_scene dice_engine roll_skill_check dw_dc "deception" "" "" "" "" ""
     *if (check_success)
       *goto adc_dw_refuse_lie
@@ -2813,9 +2817,9 @@ Lady Hollis writes it all down. "There's an empty cottage behind the well," she 
 Tove walks back to the wagon with you. "You still haven't asked for anything," she says. "Not even for getting us out of there."
 
 *choice
-  # "Look after yourselves. That'll do."
+  # Tell them just to look after themselves.
     *goto adc_dw_dennholt_care
-  # "A bed, if I'm ever passing through. And something hot to eat."
+  # Ask for a bed and a hot meal if you ever pass through.
     *goto adc_dw_dennholt_bed
 
 *label adc_dw_dennholt_care

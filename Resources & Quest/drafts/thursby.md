@@ -15,6 +15,7 @@ Play this from the Story Boards server: `/draft#file=drafts/thursby.md`. The pla
 | `market_day` | On: it's market day, and the market is crowded |
 | `v` | `1` to `6`: which of the small street scenes is showing. At `6`, in the daytime and in good weather, there's a wedding at the Oath Stone |
 | `has_insignia` | On: he has a Contractor's Insignia |
+| `has_horse` | On: he came on a horse, and it's in the stable |
 | `siblings` | Empty, `talk` or `notes`: what he did about the brother and sister |
 | `gate_asked` | On: they've already questioned him at the gate after dark |
 | `told_today` | On: he did it today, so nothing has changed yet |
@@ -28,18 +29,20 @@ Play this from the Story Boards server: `/draft#file=drafts/thursby.md`. The pla
 - **The dog called Sergeant.** Go to the inn in the morning and watch who eats the breakfast. After that, ask the innkeeper about it, and ask the Overseer about it.
 - **Fixing it, the first way.** Once you've heard both sides, tell the Overseer in her hall that he wants to be let off. Then go to the inn on another morning, in any weather except a storm or a blizzard.
 - **Fixing it, the second way.** Once you've heard both sides, tell the innkeeper that he never swore not to write. Then go to the inn on another morning.
+- **The dice game.** At the inn, at night and before dawn.
 - **The turn on the wall.** At night or before dawn, not in a storm. The company changes with `v`, and before dawn it's the Overseer. There's a free plate at the inn afterward.
 
 ## What the draft leaves out
 
 - **Clock and money.** Time only moves when you sleep or change it yourself, and everything can be bought. The room doesn't run out after 24 hours.
-- **Panels.** Trading, the job list and training are one line each.
+- **Panels.** Trading, the job list, training and looking after a horse are one line each.
+- **The dice table's money.** In the game, the other players only have so much to lose in one day.
 - **Weather on the pictures.** The draft shows the plain day or night picture. The game adds rain, snow and fog on top of it.
 
 ```play
 let name = Rowan
 let known_names = Pike
-let stand_ins = market_day
+let stand_ins = market_day, has_horse
 
 # start
 [b]THURSBY · PLAY DRAFT[/b]
@@ -255,12 +258,14 @@ set in_town
 [b]◈ THURSBY[/b]
 
 ? (weather = storm or weather = blizzard): The gate is shut against the weather. You bang on it with your fist, and a small door opens in the middle of it, just long enough for you to get through.
-? !ts_arrival_seen and (weather != storm and weather != blizzard): The gate is standing open. A woman is sitting on top of the wall with a spear across her knees, and she looks you up and down. "You don't look like much trouble," she calls.
+? !ts_arrival_seen and (weather != storm and weather != blizzard) and time = dusk: Two people are waiting to push the gate shut behind you. A woman is sitting on top of the wall with a spear across her knees, and she looks you up and down. "You don't look like much trouble," she calls.
+? !ts_arrival_seen and (weather != storm and weather != blizzard) and time != dusk: The gate is standing open. A woman is sitting on top of the wall with a spear across her knees, and she looks you up and down. "You don't look like much trouble," she calls.
 
 ? !ts_arrival_seen and (weather != storm and weather != blizzard): "I'm having a quiet day," you say.
 
 ? !ts_arrival_seen and (weather != storm and weather != blizzard): "Then go on in."
-? ts_arrival_seen and (weather != storm and weather != blizzard): You come in through the gate. Somebody up on the wall gives you a nod.
+? ts_arrival_seen and (weather != storm and weather != blizzard) and time = dusk: Two people are pushing the gate shut, and they wait for you to get through it first.
+? ts_arrival_seen and (weather != storm and weather != blizzard) and time != dusk: You come in through the gate. Somebody up on the wall gives you a nod.
 
 set ts_arrival_seen
 -> street_layers
@@ -280,7 +285,7 @@ set ts_arrival_seen
 
 ? !gate_asked: "${name}. Do you do this to everybody?"
 
-? !gate_asked: "Only the ones who turn up in the dark." She puts her eye back to the slot. "The inn's right there. Go and get warm."
+? !gate_asked: "Only the ones who turn up in the dark." She puts her eye back to the slot. "The inn's right there. Go get warm."
 ? gate_asked: The small door in the gate opens before you've knocked. Somebody pulls you through it, has a long look at the road behind you, and bolts it again.
 
 set gate_asked
@@ -309,7 +314,7 @@ set gate_asked
 ? weather = snow: It's snowing, and every log in every wall has a thin white line along the top of it.
 ? weather = fog: The fog has come in over the wall, and the top of the Oath Stone is lost in it.
 ? (time = pre-dawn or time = night) and weather = clear: The stars are out, and the torches on top of the wall are burning straight up.
-? (time = pre-dawn or time = night) and weather = overcast: There are no stars. The torches on top of the wall are the only light there is.
+? (time = pre-dawn or time = night) and weather = overcast: There are no stars, only the torches along the top of the wall.
 ? time = dusk and weather = clear: It's already dark down in the alleys, but the last of the sun is still on the top of the Oath Stone.
 ? (time = morning or time = midday or time = afternoon) and weather = clear and season = winter: The sun is out, but it's too low to get over the wall, and the alleys are bitterly cold.
 ? (time = morning or time = midday or time = afternoon) and weather = clear and season != winter: The sun is out. Hardly any of it gets down into the alleys, but the old paving is bright with it.
@@ -318,14 +323,14 @@ set gate_asked
 ? ((weather = clear or weather = overcast) or weather = fog) and ground = sodden: The alleys are deep in mud. Planks have been laid across the worst of it, and they sink when you stand on them.
 ? ((weather = clear or weather = overcast) or weather = fog) and ground = wet: The alleys are muddy, and they're too narrow to walk around it.
 
-? (weather = storm or weather = blizzard): Nobody's out in the alleys. There are still people up on the wall, with their hoods down over their faces and their backs to the wind.
+? (weather = storm or weather = blizzard): Nobody's out in the alleys. There are still people up on the wall, with their hoods pulled low and their backs to the wind.
 ? (weather != storm and weather != blizzard) and time = pre-dawn: A few windows are lit already. Up on the wall, somebody is stamping their feet to stay awake.
 ? (weather != storm and weather != blizzard) and time = dusk: The gate has just been shut for the night. People are climbing up to the wall, and the ones coming down look glad that it's over.
 ? (weather != storm and weather != blizzard) and time = night and v = 1: Somebody up on the wall is telling a joke. It goes on for a very long time, and nobody laughs at the end.
 ? (weather != storm and weather != blizzard) and time = night and v = 2: A boy hurries past you with a basket that smells of fried onions, and climbs up to the wall with it.
 ? (weather != storm and weather != blizzard) and time = night and v = 3: Something is snoring behind one of the houses. You look over the fence, and it's a pig.
 ? (weather != storm and weather != blizzard) and time = night and v = 4: Two people are arguing behind a shutter, and the whole alley can hear it. It's about who left the lid off the flour.
-? (weather != storm and weather != blizzard) and time = night and v = 5: A shutter opens beside your head. "You walk too loudly," says an old man, and he closes it again.
+? (weather != storm and weather != blizzard) and time = night and v = 5: A shutter opens beside your head. An old man tells you that you walk too loudly, and he closes it again.
 ? (weather != storm and weather != blizzard) and time = night and v = 6: Two people are sitting on the edge of the old paving with one blanket around both of them. They don't notice you.
 ? (time = morning or time = midday or time = afternoon) and (weather = fog or weather = rain or weather = sleet or weather = snow): There aren't many people out, and the ones who are out are hurrying from one door to the next.
 ? market_day and (time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast): It's so crowded at the near end of the paving that people have had to leave their carts outside the gate.
@@ -334,7 +339,7 @@ set gate_asked
 ? !market_day and (time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast) and season = autumn: Firewood has been stacked so high against the houses that some of the windows have disappeared behind it.
 ? !market_day and (time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast) and season = winter: There aren't many people around. A lot of the ones you see are carrying a neighbor's firewood as well as their own.
 ? !market_day and (time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast) and v = 1: Two women are carrying a log down the alley on their shoulders, and everybody coming the other way has to walk backward.
-? !market_day and (time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast) and v = 2: "Your door's crooked," a half-orc boy tells a woman. She goes inside, comes back with a hammer, and hands it to him.
+? !market_day and (time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast) and v = 2: A half-orc boy is telling a woman that her door's crooked. She goes inside, comes back with a hammer, and hands it to him.
 ? !market_day and (time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast) and v = 3: A pig has got into the alley, and there isn't enough room to turn it around. Four people are walking it all the way to the far end.
 ? !market_day and (time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast) and v = 4: A girl comes down off the wall, yawning, in a helmet that's much too big for her. She can't be a lot older than fourteen.
 ? !market_day and (time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast) and v = 5: An old man is planing a plank across his own doorstep. His family are climbing in and out over the top of him.
@@ -433,7 +438,7 @@ You climb back down into the alley.
 -> street_menu
 
 # leave
-? (time = pre-dawn or time = night): Somebody opens the small door in the gate for you, and tells you it's a stupid time to leave.
+? ((time = pre-dawn or time = night) or time = dusk): Somebody opens the small door in the gate for you, and tells you it's a stupid time to leave.
 
 (In the game, this goes to the map.)
 
@@ -455,22 +460,22 @@ The door opens into a low stone room with one long table, and sheepskins on the 
 ? weather = fog: There's nothing to see in the window except fog.
 ? (weather = clear or weather = overcast) and ground != dry: Somebody has put a plank down inside the door for muddy boots.
 
-? (time = pre-dawn or time = night): Three people are eating at the table with their hats still on. They all look up at you.
+? (time = pre-dawn or time = night): Three people are eating at the table with their hats still on, and four more are playing dice at the far end. They all look up at you.
 ? (time != pre-dawn and time != night): There are people eating all the way along the table, and they all turn around to have a look at you.
 
 "You look terrible," says the man at the fire. He's tall and stooped, in his fifties, with a long jaw and big ears, and there's an old burn across the back of one hand. He points at the bench with a fork. "Sit there. That's the warm end."
 
-"I've had a long day. What's your excuse?"
+"I've been on the road. What's your excuse?"
 
-He thinks about it. "Onions," he says. "I'm Hjalmar Toft, and it's my inn. There's fried pork, there's ale, and there's a bed upstairs with a dip in it."
+He thinks about it. "Onions," he says. "I'm Hjalmar Toft, and it's my inn. There's fried pork, there's ale, and there's a bed upstairs that sags in the middle."
 
 ? !met_borghild: "You'd make a terrible merchant," you say. "I'm ${name}."
 ? met_borghild: "You'd make a terrible merchant," you say. "I'm ${name}. Toft? Like the Overseer?"
 
-? !met_borghild: "Well, ${name}, now you know about the dip."
-? met_borghild: "That's my sister," says Hjalmar. "Well, ${name}, now you know about the dip."
+? !met_borghild: "Better you hear it now than find out at midnight," says Hjalmar.
+? met_borghild: "She's my sister," says Hjalmar.
 set met_hjalmar
-You sit down at the warm end. The woman next to you says that you'll need a thicker coat if you're planning to stay in Thursby. She's probably right.
+You sit down at the warm end. The woman next to you says you should finish whatever he puts in front of you. He takes it personally.
 -> inn_menu
 
 # inn_first_am
@@ -487,20 +492,20 @@ The door opens into a low stone room with one long table, and sheepskins on the 
 ? weather = fog: There's nothing to see in the window except fog.
 ? (weather = clear or weather = overcast) and ground != dry: Somebody has put a plank down inside the door for muddy boots.
 
-? (time = pre-dawn or time = night): Three people are eating at the table with their hats still on. They all look up at you.
+? (time = pre-dawn or time = night): Three people are eating at the table with their hats still on, and four more are playing dice at the far end. They all look up at you.
 ? (time != pre-dawn and time != night): There are people eating all the way along the table, and they all turn around to have a look at you.
 
 "You look terrible," says the man at the fire. He's tall and stooped, in his fifties, with a long jaw and big ears, and there's an old burn across the back of one hand. He points at the bench with a fork. "Sit there. That's the warm end."
 
-"I've had a long day. What's your excuse?"
+"I've been on the road. What's your excuse?"
 
-He thinks about it. "Onions," he says. "I'm Hjalmar Toft, and it's my inn. There's fried pork, there's ale, and there's a bed upstairs with a dip in it."
+He thinks about it. "Onions," he says. "I'm Hjalmar Toft, and it's my inn. There's fried pork, there's ale, and there's a bed upstairs that sags in the middle."
 
 ? !met_borghild: "You'd make a terrible merchant," you say. "I'm ${name}."
 ? met_borghild: "You'd make a terrible merchant," you say. "I'm ${name}. Toft? Like the Overseer?"
 
-? !met_borghild: "Well, ${name}, now you know about the dip."
-? met_borghild: "That's my sister," says Hjalmar. "Well, ${name}, now you know about the dip."
+? !met_borghild: "Better you hear it now than find out at midnight," says Hjalmar.
+? met_borghild: "She's my sister," says Hjalmar.
 set met_hjalmar
 You sit down at the warm end.
 -> breakfast
@@ -529,7 +534,7 @@ Hjalmar bends down and scratches the dog behind the ears. "You look tired, Serge
 ? !(met_borghild or asked_dog): "It was a long night," says the woman.
 ? (met_borghild or asked_dog): "It was a long night," says Borghild.
 
-You look at the dog, and then you look at her. Nobody else at the table seems to think that there's anything odd about it.
+You look at the dog, and then you look at her. Nobody else at the table seems to think there's anything odd about it.
 
 set heard_dog
 -> inn_menu
@@ -556,10 +561,12 @@ The low stone room smells of fried onions, and there's a pan on the fire.
 ? (weather != storm and weather != blizzard) and time = morning and (siblings = notes and !told_today): There's a note beside Borghild's plate, and it goes on over the page. She reads the best bits out loud, and tells Hjalmar what she thinks of them.
 ? (weather != storm and weather != blizzard) and time = morning and oath_done: Hjalmar and Borghild are eating breakfast side by side, and arguing about how much salt goes in it. It's a while before either of them notices you.
 ? (weather != storm and weather != blizzard) and time = midday: The benches are full, and everybody at the table is telling somebody else how to do their job.
-? (weather != storm and weather != blizzard) and time = afternoon and !(siblings = notes and !told_today): It's quiet. Hjalmar is slicing onions, and the dog has moved as far away from them as it can get.
+? (weather != storm and weather != blizzard) and time = afternoon and !(siblings = notes and !told_today): It's quiet. Hjalmar is slicing onions, and the dog has moved as far away from them as he can get.
 ? (weather != storm and weather != blizzard) and time = afternoon and (siblings = notes and !told_today): It's quiet. Hjalmar is sitting at the table with a pencil, writing, and he has a pile of paper beside him. Now and then he asks the room how to spell something.
 ? (weather != storm and weather != blizzard) and time = dusk: People are having a quick supper before they go up on the wall. Hjalmar walks along behind them, looking at their hats and gloves, and he sends some of them home for better ones.
 ? (weather != storm and weather != blizzard) and time = night: Most people have gone home, or gone up on the wall. Hjalmar is sitting beside the fire with the dog's head on his foot.
+
+? (time = pre-dawn or time = night): Four people are playing dice at the far end of the table until it's their turn on the wall.
 
 -> inn_menu
 
@@ -567,9 +574,11 @@ The low stone room smells of fried onions, and there's a pan on the fire.
 - if plate: [On the House] Have the plate they've saved for you. [~15 min] -> have_plate
 - [2 Copper Bits] Buy a plate of fried pork and onions. [~20 min] [+2 Temp HP, +1 CON for 4h] -> pork
 - [2 Copper Bits] Buy a mug of ale. [~10 min] [+1 CHA for 4h] -> ale
+- if (time = pre-dawn or time = night): [4 Copper Bits] Play a round of dice. [~15 min] [DC 10] -> pass: dice_won | fail: dice_lost
 - if !(asked_inn and asked_cook and (asked_dog or !heard_dog) and !(asked_dog and asked_brother and !siblings)): Talk with Hjalmar Toft. -> hjalmar
 - if has_room: Go up to your room. -> room
 - if !has_room: [4 Copper Bits] Take a room for 24 hours. -> rent
+- Go through to the stable. -> stable
 - Go back out into the alley. -> street_from_inn
 
 # have_plate
@@ -593,8 +602,60 @@ The ale is brown, and it tastes a little of smoke. By the time you've got to the
 [b][Ale Drunk: +1 CHA for 4 Hours][/b]
 -> inn_menu
 
+# dice_won
+? !dice_seen: They make room for you on the bench. "It's four coppers," says a man with flour on his sleeves, and he hands you the cup. "And don't blow on the dice. Nobody wants your spit."
+
+? !dice_seen: You roll a pair of sixes, and he stares at them. "Did you blow on them?"
+
+? !dice_seen: "I didn't need to," you say.
+? dice_seen: It takes a few throws, and then the dice start going your way. The man with flour on his sleeves pushes the coins across the table to you.
+
+[b][🎲 Dice Wager Won: +8 Copper Bits][/b]
+set dice_seen
+-> inn_menu
+
+# dice_lost
+? !dice_seen: They make room for you on the bench. "It's four coppers," says a man with flour on his sleeves, and he hands you the cup. "And don't blow on the dice. Nobody wants your spit."
+
+? !dice_seen: You roll a pair of ones. Everybody at that end of the table looks at them. "Well, you can blow on them next time," he says.
+? dice_seen: Nothing you throw is any good. Somebody else takes the coins, and they all tell you what you did wrong.
+
+[b][🎲 Dice Wager Lost: 4 Copper Bits][/b]
+set dice_seen
+-> inn_menu
+
+# stable
+bg stenmark_byre
+[b]◈ THE LATECOMER INN: STABLE[/b]
+
+? !stable_seen: The stable is through a low door at the back of the inn. It's a long stone room with wooden stalls down the left side and a stone trough in front of them. A lantern hangs from a beam, and a ladder goes up to the hay.
+? stable_seen: The lantern is lit, and there's fresh straw in the stalls.
+
+? (weather = storm or weather = blizzard): The wind is roaring over the roof, but it's dry in here. Somebody has put two pigs in the end stall until it's over.
+? (weather != storm and weather != blizzard) and (time = pre-dawn or time = night): A horse is asleep on its feet in the end stall, and there's a cat asleep on its back.
+? (weather != storm and weather != blizzard) and time = morning: A carter is trying to lead his horse out. It won't leave until it's finished its hay, so he's waiting.
+? (weather != storm and weather != blizzard) and (time = midday or time = afternoon): A girl is up the ladder, throwing hay down with a fork. She shouts a warning just after some of it lands on you.
+? (weather != storm and weather != blizzard) and time = dusk: The stalls are filling up for the night, and a carter is arguing with his horse about which one it gets.
+
+set stable_seen
+-> stable_menu
+
+# stable_menu
+- if has_horse: Go over to the stalls to check on your horse. -> stable_horse
+- if !met_hjalmar and time != morning: Go back inside. -> inn_first
+- if !met_hjalmar and time = morning: Go back inside. -> inn_first_am
+- if (met_hjalmar and time = morning and !heard_dog): Go back inside. -> inn_breakfast
+- if (time = morning and siblings = talk and !told_today and !oath_done and (weather != storm and weather != blizzard)): Go back inside. -> inn_release
+- if (time = morning and (siblings = notes and !told_today) and !notes_seen): Go back inside. -> inn_notes
+- if met_hjalmar and !(met_hjalmar and time = morning and !heard_dog) and !(time = morning and siblings = talk and !told_today and !oath_done and (weather != storm and weather != blizzard)) and !(time = morning and (siblings = notes and !told_today) and !notes_seen): Go back inside. -> inn
+- Go back out into the alley. -> street_from_inn
+
+# stable_horse
+(In the game, this opens the stalls, where you can brush, feed and shoe your horse, or pay what you owe.)
+-> stable_menu
+
 # hjalmar
-You go over to the fire. "What?" says Hjalmar, and he takes the pan off the heat so that he can listen to you properly.
+You go over to the fire. Hjalmar takes the pan off the heat, so he can hear you properly.
 
 -> hjalmar_ask
 
@@ -608,19 +669,19 @@ You go over to the fire. "What?" says Hjalmar, and he takes the pan off the heat
 # hj_inn
 "Who was the latecomer?" you ask.
 
-"Anybody who turns up after dark. We shut the gate at dusk, but we don't leave people outside it. We let them in, and somebody sits up with them until we know who they are." He points at the table with his fork. "They used to do it in here. My grandmother got tired of sitting up with nothing to eat, so she brought a pan."
+"Anybody who turns up after dark. We shut the gate at dusk, but we don't leave people outside it. We let them in, and somebody sits up with them until we know who they are." He points at the table with his fork. "They used to do that in this room, with nothing to eat. My grandmother got tired of it, so she brought a pan."
 
-"Most places do it the other way around. Questions first, and then the gate."
+"Most places do it the other way around. They ask the questions first, and then they open the gate."
 
 "Then he's still out there while you're asking."
 
 "That's a good point," you say. "Who's the strangest one you've ever let in?"
 
-"A tax collector. He'd fallen in the bog. He was black from head to foot and he'd lost both his boots, and he wouldn't tell us who he was."
+"A tax collector. He'd fallen in the bog. He was covered in mud from head to foot, he'd lost both his boots, and he wouldn't tell us who he was."
 
 "Why not?"
 
-"He wanted his supper first. He ate two plates of it. Then he thanked me, and he told us what we owed."
+"He wanted his supper first. He ate two plates of it. Then he thanked me, and told us he'd come for the taxes."
 
 "I hope you charged him for the supper."
 
@@ -638,7 +699,7 @@ set asked_inn
 
 "His silver was going missing. Spoons, and then a dish. He was going to throw one of the maids out for it, but I'd seen his son put the dish under his coat. So I told him."
 
-"I hope you got him on his own first."
+"Please tell me you waited until he was alone."
 
 "No, it was at dinner. I was bringing in the goose, and he asked if anybody knew where his dish was." Hjalmar shrugs. "I did."
 
@@ -652,7 +713,7 @@ set asked_inn
 
 "Then it was worth it," you say.
 
-"It was." He turns the pork over. "It was a good kitchen, though. I still think about that kitchen."
+"It was." He turns the pork over. "I miss that kitchen, though."
 
 set asked_cook
 -> hjalmar_next
@@ -661,39 +722,39 @@ set asked_cook
 ? !met_borghild: "Does Sergeant ever answer you?" you ask. "Because somebody else is eating his breakfast."
 ? met_borghild: "Does Sergeant ever answer you?" you ask. "Because your sister's eating his breakfast."
 
-? time = morning: Hjalmar looks down the table. She's at the far end, listening to somebody complain. He puts the pan down.
+? time = morning: Hjalmar looks down the table. His sister's at the far end, listening to somebody complain. He puts the pan down.
 ? time != morning: Hjalmar puts the pan down.
 
-? !met_borghild: "That's Borghild. She's my sister, and she's the Overseer." He sees your face. "Same mother. She was married twice."
+? !met_borghild: "That's my sister, Borghild. She's the Overseer." He sees the look on your face. "We had the same mother. She was married twice."
 ? met_borghild: "It's hers," says Hjalmar. "He gets what she leaves."
 
-"And you don't talk to her?"
+"Then why not just talk to her?"
 
-"I can't. I swore I wouldn't. She wanted to join the Red Wardens, and I thought it'd get her killed. So I took her out to the stone, and I put my hand on it. I swore that if she went, I'd never say another word to her."
+"I can't. I swore I wouldn't. She wanted to join the Red Wardens, and I thought she'd get killed. So I took her out to the Oath Stone and put my hand on it. I swore I'd never say another word to her if she went."
 
-"And she went."
+"And she went anyway."
 
-"The next morning." He wipes his hands on his apron, and goes on wiping them. "Then she came home on leave, and I'd made her some soup. I couldn't tell her that. So I told the dog."
+"The next morning." He wipes his hands on his apron, and goes on wiping them. "Then she came home on leave, and I'd made her some soup. I couldn't tell her it was ready. So I told the dog."
 
 "That dog?"
 
-"The one before. His name was Private. She'd been promoted by the time I got this one."
+"No, this is my third. The first one was called Recruit. She kept getting promoted, so I kept changing the name."
 
-"How long was it before you were sorry?"
+"You sound sorry you ever swore it."
 
-"About a week."
+"I was sorry in about a week."
 
-"You were young, and you were angry," you say. "People take back worse than that."
+"You were young, and you were angry," you say. "People take back worse than that all the time."
 
-"Not here. Not when it's sworn on the stone. The only person who can let you off is the one you swore it to. That's her. She'd have to put her hand on it and say so."
+"Not here. Not if you swore it on the stone. Only the person you swore it to can let you off, and that's her. She'd have to put her hand on the stone and say so."
 
-"Does she know that you want her to?"
+"Does she know you want her to?"
 
-"I can't say a word to her, can I?" He looks at the people along the table. "I've never told this lot, either. They're proud of me. They bring their children in to look at me. If I said I was sorry, they'd all go and tell her that she has to let me off. I don't want her doing it because she has to."
+"I can't say a word to her, can I?" He looks at the people along the table. "And I've never told any of them. They're proud of me for sticking to it. They bring their children in to look at me. If I said I was sorry, they'd all go tell her she has to let me off. I don't want her doing it because she has to."
 
 "So why tell me?"
 
-"You asked," says Hjalmar. "They all think they know."
+"You asked," says Hjalmar. "Nobody else ever has."
 
 set asked_dog
 -> hjalmar_next
@@ -711,11 +772,11 @@ Hjalmar opens his mouth to tell you why you're wrong. Nothing comes out.
 
 "Nearly."
 
-"I haven't written anything except a bill in years. What would I put?"
+"I haven't written anything except a bill in years. What would I say?"
 
-"Start with what you told me. Or start with breakfast."
+"Tell her you're sorry. You've had it ready long enough."
 
-"She's been getting it wrong about that roof of hers," he says. "I could tell her about the roof." He picks up the pan, puts it down again, and goes to look for a pencil. When he comes back, he's got it behind his ear.
+"I could do that," he says. "Then I could tell her about her roof. She keeps saying it doesn't leak." He picks up the pan, puts it down again, and goes to look for a pencil. When he comes back, he's got it behind his ear.
 
 set siblings = notes
 set told_today
@@ -756,9 +817,9 @@ Everybody at the table stops eating. Hjalmar is still holding the pan. Somebody 
 
 The whole inn has followed them out, and more people are coming out of their houses to see what's going on. They stop at the edge of the paving, and you stop with them. Borghild and Hjalmar walk the rest of the way on their own.
 
-Borghild puts her left hand on the stone, and Hjalmar puts his beside it.
+Borghild puts her left hand in the hollow, and Hjalmar lays his flat on the rock beside it.
 
-"You swore that you'd never say another word to me if I went," she says. It isn't the voice she uses in her hall. This one carries all the way to the gate. "I went, and you've kept your word. I'm letting you off it."
+"You swore you'd never say another word to me if I went," she says. It isn't the voice she uses in her hall. This one carries all the way to the gate. "I went, and you kept your word. I'm letting you off it."
 
 She takes her hand away. Hjalmar opens his mouth, and shuts it again. He's had half his life to think of something, and everybody in Thursby is waiting to hear what it is.
 
@@ -766,7 +827,7 @@ She takes her hand away. Hjalmar opens his mouth, and shuts it again. He's had h
 
 Borghild laughs so hard that she has to lean on the stone. When she stops, they're both crying.
 
-"Come and sit down," says Hjalmar. "You can have the warm end."
+"Come sit down," says Hjalmar. "You can have the warm end."
 
 He gives her his arm, and they walk back past you. She doesn't say anything, but she puts her hand on your shoulder and leaves it there for a moment.
 
@@ -782,7 +843,7 @@ set oath_done
 
 Sergeant is standing on the bench with his front feet on the table, and Borghild's plate is empty.
 
-Hjalmar looks at him. "Well," he says, "I did tell him it was getting cold."
+"I did tell him it was getting cold," says Hjalmar. He sits his sister down at the warm end and fills her another plate. Then he fills one for you, and it's the biggest one on the table. "You talk too much," he tells you.
 -> inn_menu
 
 # inn_notes
@@ -796,7 +857,9 @@ Borghild has her breakfast in front of her, and a page with writing on both side
 
 Hjalmar writes something on a scrap of paper. It goes down the table from hand to hand, and everybody reads it on the way.
 
-"Well, of course it does when it rains," says Borghild.
+"Well, of course it leaks when it rains," says Borghild.
+
+There's another page beside her plate, folded up small. Somebody asks her what that one says. "It says he's sorry," she tells them, and she puts it in her pocket.
 
 He's already writing the next one. He looks up, and he sees you. He points the pencil at you, and then at the empty place at the warm end.
 
@@ -804,7 +867,7 @@ set notes_seen
 -> inn_menu
 
 # rent
-You pay Hjalmar four copper bits. "Up the stairs, on the left," he says. "Don't try to stay out of the dip. You'll only roll back into it."
+You pay Hjalmar four copper bits. "Up the stairs, on the left," he says. "The bed sags, so don't bother trying to sleep on the edge. You'll only end up in the middle."
 
 set has_room
 -> room
@@ -814,8 +877,8 @@ set has_room
 ? (time != pre-dawn and time != night): bg stenmark_town_inn_room day
 [b]◈ YOUR ROOM: THE LATECOMER INN[/b]
 
-? !ts_room_seen: Your room is up under the roof. There's a big wooden bed with a fur on it, a chest, a stool, and a washstand with a jug and a clean towel. You press down on the middle of the bed, and there's the dip, just as he said.
-? ts_room_seen: Somebody has shaken out the fur and filled the jug on the washstand. They haven't done anything about the dip.
+? !ts_room_seen: Your room is up under the roof. There's a big wooden bed with a fur on it, a chest, a stool, and a washstand with a jug and a clean towel. You sit down on the bed, and the middle of it sinks almost to the floor.
+? ts_room_seen: Somebody has shaken out the fur and filled the jug on the washstand. The bed still sags.
 
 ? (weather = storm or weather = blizzard): The whole wall is creaking outside in the wind, and so is the bed.
 ? weather = rain: Rain is drumming on the slates, right over your head.
@@ -849,7 +912,7 @@ set ts_room_seen
 -> room_menu
 
 # sleep_night
-You blow out the candle, get in under the fur, and roll straight into the dip. You try to climb out of it once. Then you find out how comfortable it is.
+You blow out the candle, get in under the fur, and roll straight into the middle. You try to climb out once. Then you find out how comfortable it is.
 
 set time = morning
 unset market_day
@@ -860,20 +923,19 @@ When you wake up, there's a pan spitting downstairs, and you can smell it from h
 -> room_menu
 
 # sleep_pre-dawn
-? (weather != storm and weather != blizzard): You close the shutters, get in under the fur, and roll into the dip. Somebody is sawing wood outside, and you fall asleep to the sound of it.
-? (weather = storm or weather = blizzard): You close the shutters, get in under the fur, and roll into the dip. The wind is howling outside, and you fall asleep to the sound of it.
+You close the shutters, get in under the fur, and roll into the middle. People are starting to get up downstairs, and you're asleep before they've finished.
 
 set time = midday
 unset market_day
 unset told_today
 unset watch_today
-When you wake up, two people under your window are arguing about a ladder.
+When you wake up, two people downstairs are arguing about a ladder.
 
 -> room_menu
 
 # sleep_morning
-? (weather != storm and weather != blizzard): You close the shutters, get in under the fur, and roll into the dip. Somebody is sawing wood outside, and you fall asleep to the sound of it.
-? (weather = storm or weather = blizzard): You close the shutters, get in under the fur, and roll into the dip. The wind is howling outside, and you fall asleep to the sound of it.
+? (weather != storm and weather != blizzard): You close the shutters, get in under the fur, and roll into the middle. Somebody is sawing wood outside, and you fall asleep to the sound of it.
+? (weather = storm or weather = blizzard): You close the shutters, get in under the fur, and roll into the middle. The wind is howling outside, and you fall asleep to the sound of it.
 
 set time = afternoon
 unset market_day
@@ -884,37 +946,37 @@ When you wake up, the room is warm, and somebody downstairs is chopping somethin
 -> room_menu
 
 # sleep_midday
-? (weather != storm and weather != blizzard): You close the shutters, get in under the fur, and roll into the dip. Somebody is sawing wood outside, and you fall asleep to the sound of it.
-? (weather = storm or weather = blizzard): You close the shutters, get in under the fur, and roll into the dip. The wind is howling outside, and you fall asleep to the sound of it.
+? (weather != storm and weather != blizzard): You close the shutters, get in under the fur, and roll into the middle. Somebody is sawing wood outside, and you fall asleep to the sound of it.
+? (weather = storm or weather = blizzard): You close the shutters, get in under the fur, and roll into the middle. The wind is howling outside, and you fall asleep to the sound of it.
 
 set time = dusk
 unset market_day
 unset told_today
 unset watch_today
-When you wake up, you can hear the gate being pushed shut.
+When you wake up, people are pulling their boots on downstairs, ready to go up on the wall.
 
 -> room_menu
 
 # sleep_afternoon
-? (weather != storm and weather != blizzard): You close the shutters, get in under the fur, and roll into the dip. Somebody is sawing wood outside, and you fall asleep to the sound of it.
-? (weather = storm or weather = blizzard): You close the shutters, get in under the fur, and roll into the dip. The wind is howling outside, and you fall asleep to the sound of it.
+? (weather != storm and weather != blizzard): You close the shutters, get in under the fur, and roll into the middle. Somebody is sawing wood outside, and you fall asleep to the sound of it.
+? (weather = storm or weather = blizzard): You close the shutters, get in under the fur, and roll into the middle. The wind is howling outside, and you fall asleep to the sound of it.
 
 set time = night
 unset market_day
 unset told_today
 unset watch_today
-When you wake up it's dark, and there's torchlight on the ceiling.
+When you wake up it's dark, and there's torchlight around the edges of the shutters.
 
 -> room_menu
 
 # sleep_dusk
-You blow out the candle, get in under the fur, and roll straight into the dip. You try to climb out of it once. Then you find out how comfortable it is.
+You blow out the candle, get in under the fur, and roll straight into the middle. You try to climb out once. Then you find out how comfortable it is.
 
 set time = pre-dawn
 unset market_day
 unset told_today
 unset watch_today
-When you wake up it's still dark, and somebody out on the wall is yawning.
+When you wake up it's still dark, and somebody's yawning on the stairs.
 
 -> room_menu
 
@@ -955,7 +1017,7 @@ The water in the jug is hot, and it smells very slightly of onions. You take you
 
 ? !ts_market_seen: "I don't like to say too much with that thing listening." She cuts a slice off a smoked piece and holds it out to you on the knife. "This one's good, though. I'd put my hand on the stone for this one."
 ? ts_market_seen and time = dusk: The sellers are packing up, and swapping what they haven't sold with each other.
-? ts_market_seen and market_day and time != dusk: There's hardly any floor left to walk on. Buyers from Black Pike are going along the stacks of planks, knocking on them and listening.
+? ts_market_seen and market_day and time != dusk: There's hardly any floor left to walk on. Buyers are going along the stacks of planks, knocking on them and listening.
 ? ts_market_seen and !market_day and time != dusk and (v = 1 or v = 4): A man is telling a customer that she doesn't want this plank. She wants that one, and it's cheaper.
 ? ts_market_seen and !market_day and time != dusk and (v = 2 or v = 5): Somebody has asked what's wrong with a fur, and the man who's selling it is telling them. It's a long list.
 ? ts_market_seen and !market_day and time != dusk and (v = 3 or v = 6): Two girls are playing a game on the paving, and you're not allowed to step on the cracks. Some of the customers have joined in.
@@ -991,7 +1053,7 @@ You haven't picked anything out. Somebody asks you if you're buying or just look
 === Return to the market… -> market
 
 # mk_short
-You count your money, and there isn't enough of it. "No, there isn't," says the seller, who's been counting it with you.
+You count your money, and there isn't enough of it. The seller, who's been counting it with you, had already noticed.
 === Return to the market… -> market
 
 # market_shut
@@ -1018,9 +1080,9 @@ You count your money, and there isn't enough of it. "No, there isn't," says the 
 ? weather = sleet: Sleet is sticking to one side of the rock, and the other side is bare.
 ? weather = snow: There's snow on the top of the stone, but none in the hollow.
 ? weather = fog: The top half of the stone has disappeared in the fog.
-? (time = pre-dawn or time = night) and (weather = clear or weather = overcast): The torches on the wall are a long way off, and the stone is only a tall black shape.
+? (time = pre-dawn or time = night) and (weather = clear or weather = overcast): The light from the torches doesn't reach down here, and the stone is only a tall black shape.
 ? time = dusk and (weather = clear or weather = overcast): The light's going, and the stone looks taller than it did.
-? (time = morning or time = midday or time = afternoon) and weather = clear: The stone throws a long shadow across the paving, and people walk around it.
+? (time = morning or time = midday or time = afternoon) and weather = clear: The stone's shadow lies across the paving.
 ? (time = morning or time = midday or time = afternoon) and weather = overcast: The stone is the same grey as the sky.
 
 ? ((time = morning or time = midday or time = afternoon) and (weather = clear or weather = overcast) and !market_day and v = 6): The wedding has just finished. The families are all trying to kiss somebody, and the bride's grandmother kisses you by mistake.
@@ -1076,7 +1138,7 @@ bg stenmark_overseers_hall
 ? !met_borghild and !heard_dog: A half-orc woman is sitting behind the table, with her left leg stretched out on a second chair. She's in her late fifties or so, broad and upright, with cropped grey hair and a chip out of one tusk.
 ? !met_borghild and heard_dog: The woman who ate the dog's breakfast is sitting behind the table, with her left leg stretched out on a second chair. Up close, you can see that there's a chip out of one of her tusks.
 
-? !met_borghild: "Come in," she says. "Take your time." She talks so quietly that you have to go right up to the table to hear the rest of it. "I'm not going anywhere until dark."
+? !met_borghild: "Come in," she says. "Take your time." She talks so quietly that you have to go right up to the table to hear the rest of it. "I'm not going anywhere."
 
 ? !met_borghild and !heard_dog: "You look comfortable," you say.
 
@@ -1160,7 +1222,7 @@ You step away from the board. There's still nobody here.
 -> hall_menu_empty
 
 # borghild
-Borghild takes her leg off the second chair and pushes it out from the table for you. "Go ahead," she says.
+Borghild takes her leg off the second chair and pushes it out from the table for you to sit on.
 
 -> borghild_ask
 
@@ -1183,7 +1245,7 @@ Borghild takes her leg off the second chair and pushes it out from the table for
 
 "I saw the empty ground outside the wall, on the east side," you say. "Is that why?"
 
-"Yes." She puts the pencil down. "There were twenty houses there. Something came out of the Weald one night, in the winter. It was snowing so hard that nobody could see their own hands. If you ask four people what it was, you'll hear four different things. By the time it got light, it was gone. So were the houses, and most of the people in them."
+"Yes." She puts the pencil down. "There were twenty more houses there. One night, in the winter, something came out of the Weald and broke through the old wall. It was dark, and there was smoke everywhere. If you ask four people what they saw, you'll hear four different things. By the time it got light, it was gone. So were the houses, and most of the people in them. We built the new wall closer in."
 
 "I'm sorry," you say. "Were you here?"
 
@@ -1194,11 +1256,11 @@ Borghild takes her leg off the second chair and pushes it out from the table for
 
 ? met_hjalmar and !heard_dog: "It was two days before I found out that he was all right."
 ? !met_hjalmar: "My brother. It was two days before I found out that he was all right."
-? heard_dog: "It was two days before I heard. A cart came through, and the driver had a message from the innkeeper at Thursby. He had to give it to somebody called Sergeant." She smiles a little. "There were four sergeants at Fenward, and I was the only one who knew what it meant. It said, 'Tell the dog we're all right.'"
+? heard_dog: "It was two days before I heard. Then a cart came through, and the driver asked for me. He had a message from the innkeeper at Thursby, and he thought he'd got it wrong." She smiles a little. "It was, 'Tell the dog we're all right.'"
 
 You don't say anything for a moment, and neither does she.
 
-"The old Overseer died that night, so the Baron gave me his job," says Borghild. "I've never had to tell anyone why they should go up there."
+"The old Overseer died that night, so the Baron gave me his job," says Borghild. "I've never had to explain to anyone why we need a watch."
 
 set asked_turns
 -> borghild_next
@@ -1210,7 +1272,7 @@ set asked_turns
 
 "I've paid extra for quiet."
 
-"I shared a room with thirty people from the day I signed up. Somebody was always snoring. Now I've got two rooms of my own, and nobody in them except me. I lie there listening, and there's nothing to listen to." She taps one of her squares. "I like it better up on the wall. There's always somebody to sit with."
+"I lived in a fort from the day I signed up. There was always somebody snoring. Now I've got a whole house, and nobody in it except me. I lie there listening, and I can't hear anybody." She taps one of her squares. "I like it better up on the wall. There's always somebody to sit with."
 
 "What have you done with the place?"
 
@@ -1233,10 +1295,10 @@ set asked_house
 
 # bo_brother
 ? !asked_dog: "Why does your brother only talk to you through the dog?" you ask.
-? asked_dog: "Hjalmar told me about the oath," you say. "I'd like to hear your side of it."
+? asked_dog: "Hjalmar told me about the oath," you say. "I'd like to hear your side."
 
-? !asked_dog: "He swore at the Oath Stone that he'd never say another word to me if I joined the Red Wardens. I joined." Borghild moves her leg to a better place. "I thought he'd be over it by the time I came home on leave. I came in through the door, and he looked right at me. Then he told the dog that there was soup."
-? asked_dog: "I thought he'd be over it by the time I came home on leave. I came in through the door, and he looked right at me. Then he told the dog that there was soup." Borghild moves her leg to a better place.
+? !asked_dog: "He swore at the Oath Stone that he'd never say another word to me if I joined the Red Wardens. I joined." Borghild moves her leg to a better place. "I thought he'd be over it by the time I came home on leave. I came in through the door, and he looked right at me. Then he told the dog there was soup."
+? asked_dog: "I thought he'd be over it by the time I came home on leave. I came in through the door, and he looked right at me. Then he told the dog there was soup." Borghild moves her leg to a better place.
 
 "What did you do?"
 
@@ -1254,7 +1316,7 @@ set asked_house
 
 "Maybe he doesn't know how."
 
-"Maybe. Or maybe I let him off, and he still doesn't have anything to say to me." Borghild picks up her ruler. "I'd rather have the dog."
+"Maybe. Or maybe I let him off, and he still doesn't have anything to say to me." Borghild picks up her ruler. "At least he talks to the dog."
 
 set asked_brother
 -> borghild_next
@@ -1270,11 +1332,11 @@ Borghild has stopped moving. "He said that?"
 
 "About a week."
 
-"I've been telling that man's back about my life since I was twenty years old." She puts one hand over her eyes. It takes you a moment to see that she's laughing. "A week! He could've sent the dog."
+"I've been talking to the back of that man's head since I was twenty." She puts one hand over her eyes. It takes you a moment to see that she's laughing. "A week! He could've sent the dog."
 
 "What are you going to do?"
 
-"I'm going to work out what to say. It has to be done right." She takes her hand away, and she wipes her eyes with the back of it. "Come and have breakfast at the inn one morning. You should be there for it."
+"I'm going to work out what to say. It has to be done right." She takes her hand away, and she wipes her eyes with the back of it. "Come have breakfast at the inn one morning. You should be there for it."
 
 set siblings = talk
 set told_today
@@ -1300,44 +1362,44 @@ You get up, and Borghild puts her leg back on the chair.
 bg thursby_wall
 [b]◈ THE WALL[/b]
 
-? !ts_wall_seen: You climb the ladder beside the inn and ask the people at the top if they could use another pair of eyes. A half-orc man in a wool hat looks at you, and then he gives you a spear and a bell. "If you see something, ring that," he says. "Don't go down and look at it."
+? !ts_wall_seen: You climb the ladder beside the inn and ask the people at the top if they could use another pair of eyes. A half-orc man in a wool hat looks at you, and then he gives you a spear and a bell. "If you see something, ring that," he says. "Don't go down there to look."
 
 ? !ts_wall_seen: There's a roofed walkway along the inside of the wall, just wide enough for two. You follow it around to the east side. The empty plots are right below you. There are still doorsteps out there, in rows, and a gate with no fence on either side of it. Past that is the Weald.
 ? ts_wall_seen: You climb the ladder and take a spear and a bell, and somebody sends you around to the east side again, above the empty plots.
 
 ? weather = clear: The sky is clear, and you can see the tops of the trees against the stars. Far off to the east there's one small light, which is the fort at Fenward.
 ? weather = overcast: There are no stars, and the trees are one long black line. Far off to the east there's one small light, which is the fort at Fenward.
-? weather = fog: The fog has come right up to the bottom of the wall, so you listen instead.
+? weather = fog: The fog has hidden the trees, so you listen for them instead.
 ? weather = rain: It rains the whole time, and the roof over the walkway drips down the back of your neck.
 ? weather = sleet: The sleet blows in under the roof from the east, and the east is where you have to look.
 ? weather = snow: The snow blows in under the roof and settles on your shoulders. You shake it off, and it settles again.
 
 ? time = night and (v = 1 or v = 4): You share your piece of wall with a tall girl who's only just old enough to be up here. She talks for the whole hour, so that she won't fall asleep. You find out a lot about her aunt.
-? time = night and (v = 2 or v = 5): You share your piece of wall with an old man. He points at the doorsteps, one after another, and tells you who lived there and what they were like. He doesn't leave anybody out.
+? time = night and (v = 2 or v = 5): You share your piece of wall with an old man. He tells you who used to live in the twenty houses, one after another, and what they were like. He doesn't leave anybody out.
 ? time = night and (v = 3 or v = 6): You share your piece of wall with the man in the wool hat. He doesn't say one word for the whole hour, but he cuts his apple in half and gives you the bigger piece.
 ? time = pre-dawn and met_borghild: Borghild is up here, walking back and forth to loosen her knee. After a while she comes and leans on the wall next to you. She's easy to be quiet with.
 ? time = pre-dawn and !met_borghild and !heard_dog: A half-orc woman with cropped grey hair is up here, walking back and forth to loosen her knee. After a while she comes and leans on the wall next to you. She doesn't say much, and she doesn't seem to need you to.
 ? time = pre-dawn and !met_borghild and heard_dog: The woman who eats the dog's breakfast is up here, walking back and forth to loosen her knee. After a while she comes and leans on the wall next to you. She doesn't say much, and she doesn't seem to need you to.
 
-Nothing comes out of the trees. When your hour's up, somebody climbs up to take your place, and tells you that there's a plate for you at the inn.
+Nothing comes out of the Weald. When your hour's up, somebody climbs up to take your place, and tells you that there's a plate for you at the inn.
 
 set ts_wall_seen
 set watch_today
 set plate
 
-- if !met_hjalmar and time != morning: Go and get your plate at the Latecomer Inn. [~5 min] -> inn_first
-- if !met_hjalmar and time = morning: Go and get your plate at the Latecomer Inn. [~5 min] -> inn_first_am
-- if (met_hjalmar and time = morning and !heard_dog): Go and get your plate at the Latecomer Inn. [~5 min] -> inn_breakfast
-- if (time = morning and siblings = talk and !told_today and !oath_done and (weather != storm and weather != blizzard)): Go and get your plate at the Latecomer Inn. [~5 min] -> inn_release
-- if (time = morning and (siblings = notes and !told_today) and !notes_seen): Go and get your plate at the Latecomer Inn. [~5 min] -> inn_notes
-- if met_hjalmar and !(met_hjalmar and time = morning and !heard_dog) and !(time = morning and siblings = talk and !told_today and !oath_done and (weather != storm and weather != blizzard)) and !(time = morning and (siblings = notes and !told_today) and !notes_seen): Go and get your plate at the Latecomer Inn. [~5 min] -> inn
+- if !met_hjalmar and time != morning: Go get your plate at the Latecomer Inn. [~5 min] -> inn_first
+- if !met_hjalmar and time = morning: Go get your plate at the Latecomer Inn. [~5 min] -> inn_first_am
+- if (met_hjalmar and time = morning and !heard_dog): Go get your plate at the Latecomer Inn. [~5 min] -> inn_breakfast
+- if (time = morning and siblings = talk and !told_today and !oath_done and (weather != storm and weather != blizzard)): Go get your plate at the Latecomer Inn. [~5 min] -> inn_release
+- if (time = morning and (siblings = notes and !told_today) and !notes_seen): Go get your plate at the Latecomer Inn. [~5 min] -> inn_notes
+- if met_hjalmar and !(met_hjalmar and time = morning and !heard_dog) and !(time = morning and siblings = talk and !told_today and !oath_done and (weather != storm and weather != blizzard)) and !(time = morning and (siblings = notes and !told_today) and !notes_seen): Go get your plate at the Latecomer Inn. [~5 min] -> inn
 - Climb back down to the alley. -> street_from_wall
 
 # wall_shut
 bg thursby_wall
 [b]◈ THE WALL[/b]
 
-You get as far as the bottom of the ladder. "No!" somebody shouts down to you. "You'll blow off, and then we'll have to go out and get you!"
+You get as far as the bottom of the ladder. Somebody shouts down that you'll be blown off the wall, and then they'll have to go out and get you.
 
 -> street_menu
 ```
