@@ -291,7 +291,7 @@
     "timbermouth/barleycross/pellam_farm_deal": "pellam_farm",
     "timbermouth/barleycross/pellam_boundary_stone": "pellam_farm",
     "timbermouth/barleycross/show_of_hands": "generic_village_gathering_hall",
-    "timbermouth/barleycross/any_questions": "village_green",
+    "timbermouth/barleycross/any_questions": "generic_village_gathering_hall",
     "timbermouth/barleycross/pellam_hedge": "pellam_farm",
     "timbermouth/barleycross/pellam_taxman": "pellam_farm",
     "timbermouth/barleycross/pellam_clearing": "pellam_farm",

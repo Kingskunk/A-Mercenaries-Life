@@ -469,7 +469,7 @@
       role: "Sergeant, Carrowmark garrison",
       tags: ["Carrowmark", "House Gault", "Harwick"],
       aliases: ["Pryce", "Sergeant Pryce", "Halden", "Sgt. H. Pryce"],
-      link: ["Halden Pryce", "Sergeant Halden Pryce", "Sergeant Pryce", "Halden"],
+      link: ["Halden Pryce", "Sergeant Halden Pryce", "Sergeant Pryce", "Halden", "Pryce"],
       unlock: "adc_uc_knows_pryce_name",
       body: function (s) {
         var out = [

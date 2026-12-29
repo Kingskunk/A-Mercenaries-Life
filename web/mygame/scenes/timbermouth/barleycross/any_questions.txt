@@ -92,7 +92,7 @@
 
 *comment From green.txt after every ending but turned: Emmet, round the side of the Hall.
 *label aq_bench
-*set scenery_subplace "village_green"
+*set scenery_subplace "generic_village_gathering_hall"
 *if (bc_sh_ending = "exposed")
   Two women walk past Emmet. They stop talking until they're round the corner.
 
@@ -142,7 +142,7 @@ He holds out one of the papers. "Will you read this to me? All of it, out loud. 
 
 *comment From green.txt after the turned ending: Wenna and Emmet together on the bench.
 *label aq_read_two
-*set scenery_subplace "village_green"
+*set scenery_subplace "generic_village_gathering_hall"
 *gosub aq_start_days
 "You'll want to hear this," says Wenna. "Emmet, read it to him."
 
@@ -167,7 +167,7 @@ She hands you a second sheet. "Strickland's man brought them both this morning."
 *goto aq_letter
 
 *label aq_read_one
-*set scenery_subplace "village_green"
+*set scenery_subplace "generic_village_gathering_hall"
 *gosub aq_start_days
 You read it to him, and you don't miss anything out.
 
@@ -235,7 +235,7 @@ It's a letter.
 
 *comment From green.txt: the player said no, and has come back before the hearing.
 *label aq_accept_late
-*set scenery_subplace "village_green"
+*set scenery_subplace "generic_village_gathering_hall"
 "I've been thinking about it," you tell Emmet. "I'll go."
 
 "You will?" He looks as if he's worried that you'll think about it again.
@@ -274,8 +274,6 @@ It's a letter.
 
 *if (bc_sh_ending = "turned")
   "You signed one," says Wenna in his defense. "I'll be there on the day, and I'll tell her so."
-
-[b]Quest started: Any Questions[/b]
 
 *if (bc_sh_ending = "turned")
   *goto aq_leave_village
@@ -815,7 +813,7 @@ He wishes you a good night, and it sounds as if he means it.
 *comment From barleycross.txt: by day, the day after the evening deal or later.
 *label aq_letter_back
 *set bc_aq_epilogue false
-*set scenery_subplace "village_green"
+*set scenery_subplace "generic_village_gathering_hall"
 *set minutes_to_pass 5
 *set time_advance_call_id "aq_letter_back"
 *gosub aq_time
@@ -833,8 +831,6 @@ Emmet comes running across the grass with a letter. "It's from the Factor," he s
 "What was it?" you ask him. "Your question?"
 
 "It doesn't matter now," says Emmet, and he goes home to tell his wife.
-
-[b]Quest complete: Any Questions[/b]
 
 *goto aq_leave_village
 
@@ -917,8 +913,6 @@ Emmet comes out of the doors in a clean white shirt, so fast that he nearly miss
 "What was it?" you ask him. "Your question?"
 
 "It doesn't matter now," says Emmet, and he goes off to tell his wife.
-
-[b]Quest complete: Any Questions[/b]
 
 *goto aq_leave_square
 
@@ -1503,8 +1497,6 @@ Last of all, Judith puts three gold crowns down in front of you. "Nobody promise
 [b]💰 +3 Gold Crowns[/b]
 *gosub_scene dice_engine heroic_award_footer "any_questions"
 
-[b]Quest complete: Any Questions[/b]
-
 *page_break Walk out into the square…
 *goto aq_leave_square
 
@@ -1592,8 +1584,6 @@ There's a borrowed cart outside Emmet's house. It has a bed on it, and a table w
 
 He gets up next to his wife. The cart goes off up the road, and one of the table legs waves at you until it's round the corner.
 
-[b]Quest ended: Any Questions[/b]
-
 *page_break Walk back to the common…
 *goto aq_leave_village
 
@@ -1620,9 +1610,6 @@ There's a board on the gate of Emmet Rowe's house with STRICKLAND burned into it
 "Did he ask Strickland anything?" you say.
 
 "Who? Emmet?" She shakes her head. "I don't think that anybody did."
-
-*if (bc_aq_accepted)
-  [b]Quest ended: Any Questions[/b]
 
 *goto aq_leave_village
 
