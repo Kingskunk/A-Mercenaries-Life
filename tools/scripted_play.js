@@ -68,6 +68,9 @@
  *               "text": ["words", ...]     each must appear somewhere in what the run printed (markup stripped)
  *               "noText": ["words", ...]   none may appear
  *               "status": "menu"           how the run ended: menu, exit, finished or error
+ *             A "text", "noText" or "vars" value, and a step's "pick", may hold ${variable} (2026-12-29): the variable's own value goes in its place, read like watch
+ *             (at the end of the run for expect, at that menu for a pick). Use it for a generated name, so a change to the name lists cannot break the script:
+ *             "led by ${eth_tourney_rival_name}". A variable that is missing or empty fails the check.
  *             A failed check prints "!! EXPECT: ..." and the run exits 1; when all pass it prints "Expect: N check(s) passed".
  *   allowDeadSpace  true: do NOT fail this scenario for a *line_break that prints an empty line. A run fails for one by default (2026-11-16); this
  *             flag is a debt marker for a script that crosses a page with one not yet fixed, so grep for it. requireNoDeadSpace is now the default and is ignored.
@@ -273,6 +276,15 @@ function flush() {
   }
 }
 
+// ${variable} in a script's own text becomes that variable's value (a global, or a *temp of the scene): see "expect" at the top. A missing or empty one is left
+// as written, so a pick finds no option and a check can report it.
+function fillVars(text, temps) {
+  return String(text).replace(/\$\{(\w+)\}/g, function (whole, k) {
+    var v = Object.prototype.hasOwnProperty.call(stats, k) ? stats[k] : (temps && Object.prototype.hasOwnProperty.call(temps, k)) ? temps[k] : "";
+    return (v === undefined || v === null || v === "") ? whole : String(v);
+  });
+}
+
 Scene.prototype.choice = function (data, isFakeChoice) {
   var groups = ["choice"];
   if (data) groups = data.split(/ /);
@@ -305,7 +317,8 @@ Scene.prototype.choice = function (data, isFakeChoice) {
     if (step.feat !== undefined) { takeFeat(step.feat, step.with || {}, step.result || "taken"); D.stepIdx++; idx = -1; continue; }
     if (step.sharpen !== undefined) { sharpenSkill(step.sharpen, step.result || "sharpened"); D.stepIdx++; idx = -1; continue; }
     if (step.master !== undefined) { masterKind(step.master, step.place || 0, step.result || "mastered"); D.stepIdx++; idx = -1; continue; }
-    idx = typeof step.pick === "number" ? step.pick - 1 : names.findIndex(function (n) { return n.indexOf(step.pick) !== -1; });
+    var wantPick = typeof step.pick === "string" ? fillVars(step.pick, this.temps) : step.pick;
+    idx = typeof wantPick === "number" ? wantPick - 1 : names.findIndex(function (n) { return n.indexOf(wantPick) !== -1; });
     if (idx >= names.length) idx = -1;
     if (idx >= 0) break;
     if (step.whileAvail || step.optional) { D.stepIdx++; continue; }
@@ -638,17 +651,22 @@ function play(scn) {
   var expectFails = [], expectCount = 0;
   if (scn.expect) {
     var ex = scn.expect, expPrinted = D.events.filter(function (e) { return e.type === "prose"; }).map(function (e) { return stripMarkup(e.shown || e.text); }).join(" ");
+    var fill = function (t) {
+      var filled = typeof t === "string" ? fillVars(t, sceneTemps) : t;
+      if (typeof t === "string" && /\$\{\w+\}/.test(filled)) expectFails.push("no value for a variable in \"" + t + "\"");
+      return filled;
+    };
     Object.keys(ex.vars || {}).forEach(function (k) {
       expectCount++;
       var have;
       if (Object.prototype.hasOwnProperty.call(stats, k)) have = stats[k];
       else if (sceneTemps && Object.prototype.hasOwnProperty.call(sceneTemps, k)) have = sceneTemps[k];
-      var want = ex.vars[k];
+      var want = fill(ex.vars[k]);
       var ok = (want === null) ? (have === undefined || have === null) : (have !== undefined && String(have) === String(want));
       if (!ok) expectFails.push(k + " is " + JSON.stringify(have) + ", expected " + JSON.stringify(want));
     });
-    [].concat(ex.text || []).forEach(function (t) { expectCount++; if (expPrinted.indexOf(t) === -1) expectFails.push("text not printed: \"" + t + "\""); });
-    [].concat(ex.noText || []).forEach(function (t) { expectCount++; if (expPrinted.indexOf(t) !== -1) expectFails.push("text printed but should not be: \"" + t + "\""); });
+    [].concat(ex.text || []).map(fill).forEach(function (t) { expectCount++; if (expPrinted.indexOf(t) === -1) expectFails.push("text not printed: \"" + t + "\""); });
+    [].concat(ex.noText || []).map(fill).forEach(function (t) { expectCount++; if (expPrinted.indexOf(t) !== -1) expectFails.push("text printed but should not be: \"" + t + "\""); });
     if (ex.status) { expectCount++; if (ex.status !== status) expectFails.push("run ended as " + status + ", expected " + ex.status); }
     // "trace": text the AI decision trace must hold (combat_ai_trace on; each string is looked for anywhere in the log), "noTrace": text it must not.
     var traceLog = String(stats.combat_ai_trace_log || "");
