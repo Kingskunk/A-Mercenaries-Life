@@ -27,6 +27,7 @@
 *set ht_seen true
 *gosub_scene calendar update_hub_condition
 *gosub ht_hours
+*gosub ht_shop_hours
 *gosub ht_hall_hours
 *gosub ht_lot_hours
 *return
@@ -53,7 +54,7 @@
   *set ht_hall_closed_reason "closed for the evening"
 *return
 
-*comment Hartwell Market hours: Morning through Dusk, shut at night, on the rest day and while dangerous weather has emptied the street.
+*comment Hartwell Market hours: Morning through Dusk on any day of the week, shut at night and while dangerous weather has emptied the street.
 *label ht_hours
 *set ht_ok_market false
 *set ht_market_closed_reason "cleared and sheeted for the night"
@@ -63,6 +64,16 @@
 *if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
   *set ht_ok_market true
   *set ht_market_closed_reason ""
+*return
+
+*comment Tradesmen's Row and the oil storehouse: the market's hours, but shut on the rest day, when the market itself still trades.
+*label ht_shop_hours
+*gosub ht_hours
+*set ht_ok_shops ht_ok_market
+*set ht_shops_closed_reason ht_market_closed_reason
+*if (day_of_week = "Hallowday")
+  *set ht_ok_shops false
+  *set ht_shops_closed_reason "shut for the rest day"
 *return
 
 *comment The overworld's Hartwell tile (ht) enters here. The walk beneath the gate costs five minutes once per arrival.
@@ -144,11 +155,11 @@
     # [b]Hartwell Hall[/b] (${ht_hall_closed_reason}).
       *goto_scene hartwell/hartwell/hartwell_hall ht_hall_closed
   *if ((ht_od_stage = "lead") or (ht_od_stage = "terms"))
-    *if (ht_ok_market)
+    *if (ht_ok_shops)
       # [b]@{(met_osbert) Osbert's Oil Storehouse|The oil storehouse}[/b]: blue loading doors off the climbing street. [~5 min]
         *goto_scene hartwell/hartwell/one_door_too_many ht_od_visit
     *else
-      # [b]@{(met_osbert) Osbert's Oil Storehouse|The oil storehouse}[/b] (${ht_market_closed_reason}).
+      # [b]@{(met_osbert) Osbert's Oil Storehouse|The oil storehouse}[/b] (${ht_shops_closed_reason}).
         *goto_scene hartwell/hartwell/one_door_too_many ht_od_closed
   # [b]The Golden Press[/b]: hot meals, a private room upstairs, and a word with the innkeeper. [~5 min]
     *goto_scene hartwell/hartwell/golden_press ht_gp
@@ -355,7 +366,7 @@
 
         Up past the first olive press, the oil storehouse's blue doors are bolted for the night and the iron hook for the night lamp stands bare.
     *return
-  *if (not(ht_ok_market))
+  *if (not(ht_ok_shops))
     *return
   *if ((ht_od_fate = "contained") and (not(ht_od_dealer_seen)))
     *set ht_od_dealer_seen true

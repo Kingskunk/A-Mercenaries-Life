@@ -5,6 +5,7 @@
   "day": "Ironday",
   "refresh": true,
   "requireNoDeadSpace": true,
+  "_why": "A close loss in Spring 428 makes a nemesis. Three missed match seasons later the nemesis has stopped coming, so the board names the season's own archer instead.",
   "scene": "harwick/esthorpe/archery_lodge",
   "label": "eth_lg",
   "rand": "high",
@@ -19,21 +20,31 @@
     "met_orla": true,
     "silver": 2,
     "copper": 0,
-    "calendar_month_num": 8,
-    "calendar_year": 429,
-    "eth_tourney_paid_season": 1712,
-    "eth_tourney_entered_season": 1712,
-    "eth_tourney_last_season": 1712,
-    "eth_tourney_champ_name": "Priska Lawson",
-    "eth_tourney_champ_season": "Spring, 428 IR",
-    "eth_nem_season": 1712,
-    "eth_nem_met": 1,
-    "eth_nem_lost": 1,
-    "eth_nem_streak": 0
+    "calendar_month_num": 2,
+    "calendar_year": 428
   },
   "steps": [
     {
-      "pick": "Read the cedar Champions' Board"
+      "pick": "Enter the"
+    },
+    {
+      "pick": "Step squarely to the chalk line",
+      "rand": "high"
+    },
+    {
+      "pick": "Hold your breath",
+      "rand": "high"
+    },
+    {
+      "pick": "loose for the willow wand",
+      "rand": "low"
+    },
+    {
+      "pick": "Read the cedar Champions' Board",
+      "set": {
+        "calendar_month_num": 8,
+        "calendar_year": 429
+      }
     }
   ],
   "watch": [
@@ -43,17 +54,23 @@
     "eth_nem_lost",
     "eth_tourney_champ_name",
     "eth_tourney_paid_season",
-    "eth_tourney_wins"
+    "eth_tourney_wins",
+    "eth_rv_nem",
+    "eth_rv_drifted",
+    "eth_sw_full"
   ],
   "expect": {
     "vars": {
-      "eth_nem_season": 1712
+      "eth_nem_season": 1712,
+      "eth_rv_nem": false,
+      "eth_rv_drifted": true
     },
     "text": [
-      "last season's winner: Celia Chernin (Summer, 429 IR)"
+      "last season's winner: ${eth_sw_full} (Summer, 429 IR)"
     ],
     "noText": [
-      "THE CHAMPIONS' BOARD"
+      "THE CHAMPIONS' BOARD",
+      "last season's winner: ${eth_tourney_champ_name}"
     ]
   }
 }

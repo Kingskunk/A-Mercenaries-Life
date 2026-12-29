@@ -5,7 +5,7 @@
 *comment   - The Anvil & Bit (htsmith): blacksmith & armorer working imported Scales iron, run by Gavin Holt (generic_workshop_smithy).
 *comment   - The Awl & Fleece (htclothier): cold-weather clothier & bootmaker, run by Ilsa Darrow (generic_trade_shop).
 *comment Future Hartwell shops can slot directly into ht_trades_menu.
-*comment Hours follow hartwell.txt ht_hours (Morning through Dusk, shut Night/Hallowday/severe weather).
+*comment Hours are in hartwell.txt ht_shop_hours (Morning through Dusk, shut Night/Hallowday/severe weather).
 *comment ====================================================================================
 
 *label ht_trades
@@ -18,7 +18,7 @@
 *set shop_open ""
 *set current_district "hartwell"
 *set scenery_subplace ""
-*gosub_scene hartwell/hartwell/hartwell ht_hours
+*gosub_scene hartwell/hartwell/hartwell ht_shop_hours
 *temp tr_first false
 *if (not(ht_trades_seen))
   *set tr_first true
@@ -32,23 +32,23 @@
 *label ht_trades_menu
 *set wait_ok_page page_id
 *choice
-  *if (ht_ok_market)
+  *if (ht_ok_shops)
     # [b]The Measure & Pack[/b]: @{(met_tamsin) Tamsin Webb's|the outfitter's} general store.
       *goto ht_store_front
   *else
-    # [b]The Measure & Pack[/b] (${ht_market_closed_reason}).
+    # [b]The Measure & Pack[/b] (${ht_shops_closed_reason}).
       *goto ht_store_closed
-  *if (ht_ok_market)
+  *if (ht_ok_shops)
     # [b]The Anvil & Bit[/b]: @{(met_gavin) Gavin Holt's|the town smith's} forge and armory.
       *goto ht_smith_front
   *else
-    # [b]The Anvil & Bit[/b] (${ht_market_closed_reason}).
+    # [b]The Anvil & Bit[/b] (${ht_shops_closed_reason}).
       *goto ht_smith_closed
-  *if (ht_ok_market)
+  *if (ht_ok_shops)
     # [b]The Awl & Fleece[/b]: @{(met_ilsa) Ilsa Darrow's|the clothier's} coats, wool, and boots.
       *goto ht_clothier_front
   *else
-    # [b]The Awl & Fleece[/b] (${ht_market_closed_reason}).
+    # [b]The Awl & Fleece[/b] (${ht_shops_closed_reason}).
       *goto ht_clothier_closed
   # Walk back to Hartwell's main street.
     *goto_scene hartwell/hartwell/hartwell ht_return
@@ -117,8 +117,8 @@
 *comment ====================================================================================
 
 *label ht_store_front
-*gosub_scene hartwell/hartwell/hartwell ht_hours
-*if (not(ht_ok_market))
+*gosub_scene hartwell/hartwell/hartwell ht_shop_hours
+*if (not(ht_ok_shops))
   *set shop_open ""
   *goto ht_store_closed
 *set scenery_subplace "ht_measure_pack"
@@ -367,8 +367,8 @@ The painted wooden shutters are barred cleanly over The Measure & Pack's front w
 *comment ====================================================================================
 
 *label ht_smith_front
-*gosub_scene hartwell/hartwell/hartwell ht_hours
-*if (not(ht_ok_market))
+*gosub_scene hartwell/hartwell/hartwell ht_shop_hours
+*if (not(ht_ok_shops))
   *set shop_open ""
   *goto ht_smith_closed
 *set scenery_subplace "ht_anvil_bit"
@@ -671,8 +671,8 @@ Heavy oak shutters bar the arched doorway of The Anvil & Bit, and the coal heart
 *comment ====================================================================================
 
 *label ht_clothier_front
-*gosub_scene hartwell/hartwell/hartwell ht_hours
-*if (not(ht_ok_market))
+*gosub_scene hartwell/hartwell/hartwell ht_shop_hours
+*if (not(ht_ok_shops))
   *set shop_open ""
   *goto ht_clothier_closed
 *set scenery_subplace "ht_awl_fleece"

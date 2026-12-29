@@ -1,23 +1,27 @@
 *comment ====================================================================================
 *comment THE OLD LEVY STORE (Addercombe): stone-and-timber storehouse opening straight onto the cobbled muster yard (reached from addercombe_market.txt).
-*comment Open whenever Addercombe Market is open (hours helper: addercombe.txt adc_market_hours).
+*comment The market's hours, but shut on the rest day (hours helper: addercombe.txt adc_shop_hours).
 *comment NPC: Rafe Sutton (human man, late 50s, thick-shouldered, cropped grey hair, stubbled jaw, weathered hands scarred from awls and iron rings, heavy waxed leather apron over a faded wool coat with old badge stitch-marks, stiff left knee propped on a low stool). Gruff, soldier-plain, practical. Introduces himself on first contact (met_rafe).
 *comment Shop: Rafe's surplus counter, trade "adc_levy" (tools/gear_catalog.json adc_levy_buy / adc_levy_sell, market_defs.json, trade.js PILOT): mended levy armor, caps, and plain arms.
 *comment Backdrop: generic_trade_shop (scenery.js SCENE_PLACES); ambience: "shop" (ambience.js ALIAS).
 *comment ====================================================================================
 
 *label adc_lv
-*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*gosub_scene harwick/addercombe/addercombe adc_shop_hours
 *if (not(adc_ok_market))
   *set shop_open ""
   *goto_scene harwick/addercombe/addercombe_market adc_market_closed
+*if (not(adc_ok_shops))
+  *goto adc_lv_closed
 *goto adc_lv_front
 
 *label adc_lv_front
 *set shop_open ""
-*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*gosub_scene harwick/addercombe/addercombe adc_shop_hours
 *if (not(adc_ok_market))
   *goto_scene harwick/addercombe/addercombe_market adc_market_closed
+*if (not(adc_ok_shops))
+  *goto adc_lv_closed
 *comment The Uncut Coat (uncut_coat.txt): once the arrival roll has set adc_uc_ready, Rafe's gambeson takes the place of this page.
 *if (((adc_uc_ready) and (adc_uc_stage = 0)) and ((not(adc_uc_offered)) and (not(adc_uc_finished))))
   *goto_scene harwick/addercombe/uncut_coat adc_uc_start
@@ -62,6 +66,15 @@
   # ⇥ [pvgo:home:addercombe]
     *goto_scene harwick/addercombe/addercombe_market adc_market_ground
   *comment GEN:END place_steps home:addercombe
+
+*comment The rest day: the store is shut while the market goes on around it. At night and in dangerous weather the market's own closed page covers both.
+*label adc_lv_closed
+*set shop_open ""
+[b]◈ THE OLD LEVY STORE[/b]
+*line_break
+The Old Levy Store is shut for the rest day. The wide doors are barred from inside, and growers have stacked their empty crates against them.
+
+*goto_scene harwick/addercombe/addercombe_market adc_market_ground
 
 *comment ── LAYERS ── Indoor stone-and-timber storehouse off the muster yard.
 *label adc_lv_layers
@@ -120,10 +133,12 @@
 
 *comment ── THE SURPLUS COUNTER ── Rafe's trade panel (trade "adc_levy"): sells mended levy armor, caps, and plain arms, and buys back used kit at pawn rates.
 *label adc_levy_counter
-*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*gosub_scene harwick/addercombe/addercombe adc_shop_hours
 *if (not(adc_ok_market))
   *set shop_open ""
   *goto_scene harwick/addercombe/addercombe_market adc_market_closed
+*if (not(adc_ok_shops))
+  *goto adc_lv_closed
 [b]◈ THE OLD LEVY STORE: SURPLUS COUNTER[/b]
 *line_break
 Rafe shifts his weight onto the plank counter, resting his scarred forearms beside his leather-stitching awl. Along the racks behind him hang mended studded gambesons, oiled hide and studded leather, a patched mail shirt, iron skullcaps, and plain levy arms wiped clean of rust.

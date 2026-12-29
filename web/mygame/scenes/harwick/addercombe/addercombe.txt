@@ -25,6 +25,7 @@
 *gosub_scene calendar update_hub_condition
 *gosub adc_hall_hours
 *gosub adc_market_hours
+*gosub adc_shop_hours
 *return
 
 *comment The Reeve's Hall hours: Morning through Afternoon, shut at dusk, at night, and on the rest day. Stays open indoors in severe weather.
@@ -41,7 +42,7 @@
   *set adc_hall_closed_reason "closed for the evening"
 *return
 
-*comment Addercombe Market hours: Morning through Dusk, shut at night, on the rest day, and while dangerous weather has emptied the yard.
+*comment Addercombe Market hours: Morning through Dusk on any day of the week, shut at night and while dangerous weather has emptied the yard.
 *label adc_market_hours
 *set adc_ok_market false
 *set adc_market_closed_reason "cleared and sheeted for the night"
@@ -51,6 +52,16 @@
 *if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
   *set adc_ok_market true
   *set adc_market_closed_reason ""
+*return
+
+*comment The Old Levy Store: the market's hours, but shut on the rest day, when the market itself still trades.
+*label adc_shop_hours
+*gosub adc_market_hours
+*set adc_ok_shops adc_ok_market
+*set adc_shops_closed_reason adc_market_closed_reason
+*if (day_of_week = "Hallowday")
+  *set adc_ok_shops false
+  *set adc_shops_closed_reason "shut for the rest day"
 *return
 
 *comment The overworld's Addercombe tile (ad) enters here. The last stretch of road costs five minutes once per arrival.
@@ -262,7 +273,7 @@ The man at the gate of Thorne Hall looks past you at your prisoner. "You can com
   Villagers carry wooden baskets in from the orchard slope, bolt the storehouse doors across the yard, and latch their shutters as lamps brighten indoors.
   *return
 *if (day_of_week = "Hallowday")
-  The market trestles stand bare against the yard wall and the storehouse doors stay shut. Villagers in clean wool sit along the low stone walls near the well, talking quietly while children chase each other around the empty cobbles.
+  The storehouse doors stay shut for the rest day, but a few growers have fruit and honey out on the market trestles. Villagers in clean wool sit along the low stone walls near the well, talking quietly while children chase each other around the yard.
   *return
 *if (day_of_week = "Marketday")
   Extra carts wait along the lower bend while growers stack crates of apples and clay jars of honey beside the yard gate, trading news with drivers from Harwick.
