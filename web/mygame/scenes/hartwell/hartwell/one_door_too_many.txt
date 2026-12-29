@@ -52,14 +52,14 @@ The directions take you up the street from the stone water conduit, past the fir
 *comment ── APPROACH & HOURS CHECK (from notice or Hartwell main street) ──
 *label ht_od_visit
 *set scenery_subplace ""
-*gosub_scene hartwell/hartwell/hartwell ht_hours
-*if (not(ht_ok_market))
+*gosub_scene hartwell/hartwell/hartwell ht_shop_hours
+*if (not(ht_ok_shops))
   *goto ht_od_closed
 *set minutes_to_pass 5
 *set time_advance_call_id "ht_od_walk_1"
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
-*gosub_scene hartwell/hartwell/hartwell ht_hours
-*if (not(ht_ok_market))
+*gosub_scene hartwell/hartwell/hartwell ht_shop_hours
+*if (not(ht_ok_shops))
   *goto ht_od_closed
 *if (met_osbert)
   *goto ht_od_return_offer
@@ -76,7 +76,7 @@ The directions take you up the street from the stone water conduit, past the fir
 *elseif (street_life = "empty")
   The loading bay is shuttered tight against the weather sweeping down the climbing street, and the cobbles outside stand empty.
 *else
-  The blue loading doors are closed for now (${ht_market_closed_reason}).
+  The blue loading doors are closed for now (${ht_shops_closed_reason}).
 
 *goto_scene hartwell/hartwell/hartwell ht_return
 
