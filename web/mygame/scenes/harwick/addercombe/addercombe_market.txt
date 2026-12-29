@@ -1,7 +1,7 @@
 *comment ====================================================================================
 *comment ADDERCOMBE MARKET (Addercombe): an open-air market inside the walled muster yard, beside the old levy store.
 *comment Open trade hub "adc_market" (tile "ad", trade.js PILOT, market_defs.json, startup_parts/48_market.txt).
-*comment Closed on the rest day (Hallowday), at night, and while dangerous weather has emptied the yard.
+*comment Open on any day of the week. Closed at night and while dangerous weather has emptied the yard.
 *comment Doorway option to The Old Levy Store (harwick/addercombe/levy_store.txt; retired quartermaster Rafe Sutton).
 *comment Backdrop: addercombe (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
 *comment ====================================================================================
@@ -17,7 +17,7 @@
 *goto adc_market_ground
 
 *label adc_market_ground
-*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*gosub_scene harwick/addercombe/addercombe adc_shop_hours
 *if (not(adc_ok_market))
   *set shop_open ""
   *goto adc_market_closed
@@ -39,9 +39,14 @@
 *choice
   # ⚖ Settle up with the sellers.
     *goto adc_market_settle
-  # [b]The Old Levy Store[/b]: step through the wide storehouse doors at the far side of the yard.
-    *set shop_open ""
-    *goto_scene harwick/addercombe/levy_store adc_lv
+  *if (adc_ok_shops)
+    # [b]The Old Levy Store[/b]: step through the wide storehouse doors at the far side of the yard.
+      *set shop_open ""
+      *goto_scene harwick/addercombe/levy_store adc_lv
+  *if (not(adc_ok_shops))
+    # [b]The Old Levy Store[/b] (${adc_shops_closed_reason}).
+      *set shop_open ""
+      *goto_scene harwick/addercombe/levy_store adc_lv_closed
   # Walk back out onto Addercombe's street.
     *set shop_open ""
     *goto_scene harwick/addercombe/addercombe adc_return
@@ -140,9 +145,9 @@
 *comment ── LAYER 1: PLACE ── Fixed geography only.
 *label adc_mk_place
 *if (mk_first)
-  The market fills the cobbled muster yard behind the low stone wall, right beside the roofed well and the heavy iron cart rings. Timber trestles under stretched canvas awnings line the open space in front of the wide stone storehouse. Heaped baskets of russet apples, stoppered clay jars of honey, tied grain sacks, and ordinary road provisions crowd the boards, with stacked crates and barrels tucked against the open storehouse doors. The air smells of bruised fruit, beeswax, dry straw, and old leather oil.
+  The market fills the cobbled muster yard behind the low stone wall, right beside the roofed well and the heavy iron cart rings. Timber trestles under stretched canvas awnings line the open space in front of the wide stone storehouse. Heaped baskets of russet apples, stoppered clay jars of honey, tied grain sacks, and ordinary road provisions crowd the boards, with stacked crates and barrels tucked under the storehouse eaves. The air smells of bruised fruit, beeswax, dry straw, and old leather oil.
 *else
-  The market occupies the walled muster yard beside the roofed well, its canvas awnings and timber trestles of orchard apples, honey jars, and road goods set out in front of the open stone storehouse.
+  The market occupies the walled muster yard beside the roofed well, its canvas awnings and timber trestles of orchard apples, honey jars, and road goods set out in front of the stone storehouse.
 *return
 
 *comment ── LAYER 2: SKY ── Weather and light only, then ground state.

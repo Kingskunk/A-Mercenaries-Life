@@ -990,15 +990,15 @@ You break into the pines and run north as shouts chase you through the branches.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment BEAT 3: THE WALK BACK AND THE TURN-IN WITH RAFE
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-*comment Twenty minutes on the road, then Rafe at The Old Levy Store while the market keeps its hours, or at The Old Stirrup
+*comment Twenty minutes on the road, then Rafe at The Old Levy Store while it is open (adc_shop_hours), or at The Old Stirrup
 *comment when it is shut (dusk past, night, the rest day, or weather that has cleared the yard).
 
 *label adc_uc_walk_home
 *set minutes_to_pass 20
 *set time_advance_call_id "adc_uc_walk_home"
 *gosub adc_uc_outdoor_time
-*gosub_scene harwick/addercombe/addercombe adc_market_hours
-*set adc_uc_turnin_inn (not(adc_ok_market))
+*gosub_scene harwick/addercombe/addercombe adc_shop_hours
+*set adc_uc_turnin_inn (not(adc_ok_shops))
 *if (adc_uc_turnin_inn)
   *set scenery_subplace "generic_village_inn"
 *else
