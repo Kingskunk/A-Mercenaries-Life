@@ -708,7 +708,7 @@
   // The tile page's facts while prisoners are about (overworld.txt ow_here): who walks on the rope, whether this place's gates are shut to them, who is tied at the camp.
   function bountyTowState(stats, tile) {
     var tow = bountyHeld(stats, "tow"), camp = bountyHeld(stats, "camp"), n = NODES[tile] || {};
-    var settled = ["city", "town", "village", "fort"].indexOf(n.kind) >= 0, hold = bountyHoldTiles().indexOf(tile) >= 0, board = hold || bountyBoardTiles().indexOf(tile) >= 0;
+    var settled = !n.empty && ["city", "town", "village", "fort"].indexOf(n.kind) >= 0, hold = bountyHoldTiles().indexOf(tile) >= 0, board = hold || bountyBoardTiles().indexOf(tile) >= 0;
     var who = namesOf(tow), many = tow.length > 1;
     return {
       towing: tow.length > 0,

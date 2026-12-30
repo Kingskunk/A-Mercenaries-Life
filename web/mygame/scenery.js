@@ -67,15 +67,18 @@
     orecart_cross: "stenmark_road",
     the_charcoal_road: "stenmark_road",
     silver_fork: "stenmark_road",
-    the_keep_road: "stenmark_road",
-    the_harvest_road: "stenmark_road",
+    keep_road: "stenmark_road",
+    old_harvest_road: "stenmark_road",
     the_underspine: "stenmark_road",
     drovers_way: "stenmark_road",
     the_pike_road: "stenmark_road",
-    the_furnace_road: "stenmark_road",
+    furnace_road: "stenmark_road",
     the_muster_road: "stenmark_road",
     the_barred_road: "western_vale_road",   // the Vale side of Iron Gap
     the_whin_hills: "heather_moors",
+    keldrow: "stenmark_road",       // these three borrow the road picture until they have their own (2026-12-30)
+    ashbrook: "stenmark_road",
+    coldhearth: "stenmark_road",
     marlcross: "village_green",
     barleycross: "village_green",
     oxworth: "village_green",
@@ -606,7 +609,7 @@
       var n = tile(s); if (!n) return undefined;
       if (n.also === "hills" && (n.kind === "road" || n.kind === "woodroad")) return "camp_hill_road";
       if (n.kind === "forest" || n.kind === "woodroad") return "camp_forest";
-      if (n.kind === "hills" || n.kind === "ruin") return "camp_moor";
+      if (n.kind === "hills" || n.kind === "ruin" || n.empty) return "camp_moor";
       if (n.kind === "plains") return "camp_plains";
       if (n.kind === "marsh") return "camp_marsh";
       if (n.kind === "road") return n.territory === "gault" ? "camp_vale_road" : n.territory === "scales" ? "camp_reach_road" : n.territory === "karr" ? "camp_moor" : undefined;

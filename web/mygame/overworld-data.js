@@ -31,9 +31,9 @@
  * requires (optional) is the name of a saved flag (stats.<name>): until it is true the tile is HIDDEN, not just locked. The map does not draw it or its roads, and route() will neither start, end nor pass through it, so the travel button,
  * the forecast and the scene's own trip check all refuse it (Overworld.isOpen(id) says which). Used for the Deep Longshade, which stays off the map until Bark's quest is done.
  * hiddenUntil (optional, 2026-12-26) is the name of a saved flag, on a tile or on a whole territory in TERRITORIES: until it is true the map draws neither the tile nor its roads, and nothing can be routed to it or through it.
- * A tile's own hiddenUntil wins over its territory's, so hiddenUntil: false shows one tile of a hidden territory (Black Pike and its three villages, 2026-12-27).
+ * A tile's own hiddenUntil wins over its territory's, so hiddenUntil: false shows one tile of a hidden territory (Black Pike and its three villages, 2026-12-27; Keldrow, Ashbrook and the ground round them, 2026-12-30).
  * A requires tile is drawn dim with its way shut; a hiddenUntil tile is not there at all. Used for Stenmark while it is being plotted, so a tile added to it is hidden from the start. Overworld.isShown(id) says which.
- * empty (optional, true): a village or town where nobody lives any more. It keeps its kind, but no job is sent there: no letter or parcel, no writ, and no bounty sighting (contracts-data.js, bounty-data.js). Used for Ashbrook.
+ * empty (optional, true): a village or town where nobody lives any more. It keeps its kind, but no job is sent there: no letter or parcel, no writ, and no bounty sighting (contracts-data.js, bounty-data.js). It has no stable and no gate either, and the player can make camp there. Used for Ashbrook.
  * ford (optional, true): a crossing of running water the road makes here, where a road event (the ford) can happen; the event reads how high the water is from the weather's memory.
  * danger (optional, 0 to 3, default 0) is how rough the LAND is for a caravan before anyone patrols it: 0 safe, 1 uneasy, 2 rough, 3 dangerous. The EFFECTIVE danger is that number plus the patrol of the territory that holds the tile
  * (TERRITORIES below; the Scales' patrol is -1), kept between 0 and 3, and Overworld.dangerOf(id) gives it. The escort (radiant/hall_escort.txt) reads the effective danger for how likely a halt on the tile is to meet an event, which
@@ -998,43 +998,55 @@
       hereStorm: "The trees groan and knock together overhead. Broken branches have come down across the road."
     },
     kd: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Keldrow", kind: "village", x: -2.55, y: -6.8,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-30)
       climate: -2,
       danger: 2,
-      info: "A village.",
-      here: "A village lies here."
+      walk: "A cluster of stone houses comes into view below the mountains, with steam drifting up from the middle of them.",
+      info: "A village under the Coldspine, built around a spring that never freezes. Most of its houses stand empty. It makes a little honey, but it has no market.",
+      here: "Most of the stone houses in Keldrow are empty. Their doors and shutters are gone, and through some of them you can see the moor on the other side. Smoke rises from the few that are still lived in. Steam drifts up from a spring in the middle of the village, and there's a row of beehives behind a wall, out of the wind.",
+      hereNight: "A handful of windows are lit, all of them close to the spring. The rest of the village is dark, with black gaps where the doors used to be.",
+      hereStorm: "The wind blows straight through the empty houses and out the other side. Every house that still has shutters has closed them, and the steam is torn off the spring as fast as it rises."
     },
     as: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Ashbrook", kind: "village", x: -3.99, y: -8.12,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-30)
       climate: -2,
       danger: 2,
       empty: true,   // burned in the summer of 428 and left in ruins (STENMARK_PLAN.md)
-      info: "A village.",
-      here: "A village lies here."
+      walk: "Rows of chimneys come into view ahead. Most of the houses that went with them are gone.",
+      info: "A farming village that burned to the ground. Nobody lives there, and nobody has rebuilt it.",
+      here: "Ashbrook has burned down. Rows of stone chimneys stand over what's left of about eighty houses, and the walls that haven't fallen are black with soot. A big manor house has lost its roof. Only one building wasn't touched, a plain stone hall right in the middle of it all, and its door is locked.",
+      hereNight: "The chimneys stand in rows against the sky. There isn't a light or a sound anywhere in the village.",
+      hereStorm: "The wind moans in the chimneys, and now and then a loose stone falls out of a wall. The only whole roof left is on the hall, and the hall is locked."
     },
     un: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Underspine", kind: "road", x: -3.4, y: -7.36,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-30)
       climate: -2,
       danger: 2,
-      walk: "The way runs on over open ground.",
-      info: "A stretch of open road.",
-      here: "A stretch of open road lies here."
+      walk: "The mountains come right down to one side of the road. On the other side, the ground drops away to open moor.",
+      camp: "A boulder as big as a house has come to rest beside the road, with a dry hollow under one side of it. It looks as if it has been there for a very long time.",
+      info: "A lonely road along the foot of the Coldspine, with the mountains on one side and open moor on the other.",
+      here: "The road runs so close to the foot of the Coldspine that the mountains block out half the sky. Slabs of rock have come down the slopes over the years, and they lie in the grass on both sides. A few of the tall poles that mark the road have been knocked flat.",
+      hereNight: "The mountains are a solid black wall along one side of the road. Now and then, loose stones rattle down somewhere above you.",
+      hereStorm: "You can't see the mountains, even though they're right beside you. Whenever the wind drops, you can hear rocks sliding somewhere above the road."
     },
     hv: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Old Harvest Road", kind: "road", x: -2.58, y: -7.82,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-30)
       climate: -2,
       danger: 1,
-      walk: "The way runs on over open ground.",
-      info: "A stretch of open road.",
-      here: "A stretch of open road lies here."
+      walk: "The road runs between low field walls. Nobody has planted anything behind them for a long time.",
+      camp: "There's a barn without a roof a short way off the road. Two of its walls still meet in a corner, and the ground there is dry.",
+      info: "An old road through fields that nobody farms any more. It was built for grain wagons.",
+      here: "The road is wide enough for two wagons to pass, but the grass has grown in over one side of it. Low walls mark out small fields, and most of them have gone back to heather and moor grass. Grey mountains stand along the skyline.",
+      hereNight: "The old field walls are thin dark lines, running off on both sides until you lose sight of them. An owl calls now and then, somewhere out in the grass.",
+      hereStorm: "The wind comes over the low walls and presses the grass flat. You can see the nearest field on each side of the road, and nothing past it."
     },
     hr: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
@@ -1055,24 +1067,30 @@
       here: "A fort lies here."
     },
     cc: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Charcoal Road", kind: "road", x: -3.11, y: -8.67,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-30)
       climate: -2,
       danger: 1,
-      walk: "The way runs on over open ground.",
-      info: "A stretch of open road.",
-      here: "A stretch of open road lies here."
+      walk: "The road crosses open moor. Bits of charcoal have been ground in between its stones by passing wagons.",
+      camp: "A round patch of bare black ground lies just below the road, with a bank of earth around it to keep the wind off. Somebody used to burn charcoal here.",
+      info: "A wagon road over the open moor, used for carrying charcoal to the furnaces.",
+      here: "The road is black slag, with bits of charcoal ground in between the stones where they fell off the wagons. Brown moor slopes away on both sides. Here and there you can see a round black patch where somebody once burned charcoal, and hardly anything has grown back.",
+      hereNight: "It's hard to tell the black road from the dark moor. You keep the tall poles on one side of you and go slowly.",
+      hereStorm: "There's no shelter anywhere along this stretch. The wind shoves at you from the side, and you can barely make out the edges of the road."
     },
     or: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Orecart Cross", kind: "road", x: -3.96, y: -9.13,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-30)
       climate: -2,
       danger: 1,
-      walk: "The way runs on over open ground.",
-      info: "A stretch of open road.",
-      here: "A stretch of open road lies here."
+      walk: "The road comes to a wide crossroads on the open moor, cut into deep ruts by heavy wagons.",
+      camp: "There's a square of flat ground behind the marker stone, with a low wall on three sides. It looks like a place for resting horses.",
+      info: "A crossroads on the open moor, used by wagons carrying iron ore.",
+      here: "Several roads meet here, at a tall stone with arrows cut into it. The names beside the arrows have worn away. The ground all around is red from the ore that has spilled out of wagons, and the ruts are deep enough to trip over.",
+      hereNight: "The marker stone stands up black in the middle of the crossroads. In the dark, every road away from it looks the same.",
+      hereStorm: "You stand behind the marker stone to get your breath back. From here you can't see more than a few yards down any of the roads."
     },
     dt: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
@@ -1124,14 +1142,17 @@
       here: "A stretch of open road lies here."
     },
     cd: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Coldhearth", kind: "ruin", x: -4.88, y: -8.97,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-30)
       climate: -2,
       danger: 2,
-      walk: "The way runs on over open ground.",
-      info: "A ruin.",
-      here: "A ruin lies here."
+      walk: "A rough track leads to a group of stone houses, most of them without roofs. Nothing moves between them.",
+      camp: "One of the houses still has half its roof. The fireplace is bare and swept clean, and there's enough dry floor beside it to sleep on.",
+      info: "An old mining village at the end of a rough track. The ore ran out, and everyone left a long time ago.",
+      here: "Forty or so stone houses stand around the mouth of a flooded mine. Most of the roofs have fallen in, and grass is growing in the doorways. You look into a few of the houses, and every fireplace has been swept clean. There isn't a trace of ash in any of them.",
+      hereNight: "The empty houses stand dark around the mine. Water drips somewhere inside it, and it's so quiet that you can hear every drop.",
+      hereStorm: "The wind howls in the old chimneys, and loose slates slide off what's left of the roofs. Even with walls all around you, there isn't much shelter."
     },
     bd: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
@@ -1161,14 +1182,17 @@
       here: "A village lies here."
     },
     wn: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Whin Hills", kind: "hills", x: -1.82, y: -7.37,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2026-12-30)
       climate: -2,
       danger: 2,
-      walk: "The way runs on over open ground.",
-      info: "A stretch of hills.",
-      here: "A stretch of hills lies here."
+      walk: "The track climbs into low, rough hills covered in heather and gorse. The thorns grow so close that they catch at your clothes.",
+      camp: "There's a hollow in the rocks with thick gorse on three sides. Nothing could get to you through that without making a lot of noise.",
+      info: "Rough, empty hills covered in heather and thorny gorse. A track runs through them, but it isn't used much.",
+      here: "Heather and thorny gorse cover the hills, with grey rock showing through in between. Narrow animal paths wind off into it and stop at nothing. There are holes in the ground, some of them as wide as a cart, so you watch where you're going.",
+      hereNight: "You can't tell the heather from the holes in the ground, so you stay on the track. Small animals rustle in the gorse on both sides.",
+      hereStorm: "The wind roars over the tops of the hills and shakes the gorse. It's hard to follow the track, and even harder to see the holes beside it."
     },
     fr: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
@@ -1401,6 +1425,9 @@
     ["ws", "mr", 6],
     ["mr", "hr", 5],
     ["mr", "fr", 6],
+    ["cp", "es", 6, "track"],
+    ["nv", "gg", 6, "rough"],
+    ["wn", "pr", 7, "track"],
   ];
 
   // Is a tile on the map yet? A tile with a requires (the name of a saved flag) is hidden, and cannot be routed to or through, until that flag is true. Read from the live stats, so it opens the moment the flag is set.
@@ -1563,8 +1590,7 @@
   function nearestStable(from) {
     var best = "", miles = Infinity;
     Object.keys(NODES).forEach(function (id) {
-      var k = NODES[id].kind;
-      if (k !== "village" && k !== "town" && k !== "city") return;
+      if (!hasStable(id)) return;
       var r = route(from, id);
       if (r.ok && r.miles < miles) { miles = r.miles; best = id; }
     });
@@ -1611,10 +1637,10 @@
   function horseHoldLeft(s) { if (atHome(s)) return Infinity; return boarded(s) ? hNum(s.horse_paid_to) + BOARD_HOLD_DAYS - hNum(s.campaign_day) : hNum(s.horse_stable_day) + HORSE_HOLD_DAYS - hNum(s.campaign_day); }
   // The days of board still paid for (0 once the board has run out).
   function boardLeft(s) { return boarded(s) ? Math.max(0, hNum(s.horse_paid_to) - hNum(s.campaign_day)) : 0; }
-  // The copper a day a stable on this tile asks for the mount's kind (mount-data.js board), or 0 where there is no stable (not a village, town or city).
+  // The copper a day a stable on this tile asks for the mount's kind (mount-data.js board), or 0 where there is no stable (not a village, town or city, or an empty one).
   function boardRate(s, tile) {
     var n = NODES[String(tile)], k = n && n.kind, b = mountKind(MKof(s)).board;
-    if (k !== "village" && k !== "town" && k !== "city") return 0;
+    if (!hasStable(tile)) return 0;
     return k === "village" ? b.village : b.town;
   }
   function horseSold(s) {
@@ -1637,7 +1663,7 @@
   // C5b: board paid ahead for a boarded mount from the stable on this tile. Every boarded mount of the player's is listed (the slot first, then the roster, in
   // MountRoster.views order); one boarded at another stable costs POST_FEE more, for the post rider who carries the coin there. pick is 1-based in that order.
   var POST_FEE = 10;
-  function hasStable(tile) { var n = NODES[String(tile)], k = n && n.kind; return k === "village" || k === "town" || k === "city"; }
+  function hasStable(tile) { var n = NODES[String(tile)], k = n && n.kind; return !!n && !n.empty && (k === "village" || k === "town" || k === "city"); }
   function postTargets(s, tile) {
     var R = root.MountRoster, out = [], slot = R ? R.slotFull(s) : true;
     if (!hasStable(tile)) return out;

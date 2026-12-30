@@ -6,7 +6,7 @@ Planning only. Nothing in this file is in the game unless the "Already in the ga
 
 **The map comes first.** Stenmark is a territory in `web/mygame/overworld-data.js` (id `karr`, with its own weather zone), and it is plotted in the Overworld tool. The lore is settled around it.
 
-**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). All four settlements have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`, `HAWKRIGG_PLAN.md`, `THURSBY_PLAN.md`). The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
+**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). So are Keldrow, Ashbrook, the Underspine, the Old Harvest Road, the Charcoal Road, Orecart Cross, the Whin Hills and Coldhearth (designer, 2026-12-30). The first four settlements have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`, `HAWKRIGG_PLAN.md`, `THURSBY_PLAN.md`). Keldrow is only a map tile so far. The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
 
 ## The idea
 
@@ -69,20 +69,22 @@ The names are settled. What each place trades is settled too (see Trade).
 | `or` | Orecart Cross | Where the roads from Drossgate, Stainbeck and Ashbrook meet |
 | `cc` | The Charcoal Road | From Ashbrook toward the middle |
 | `sf` | Silver Fork | Between Stainbeck, Argill and Haverdale |
-| `kr` | The Keep Road | Between Brandreth and Karr's Keep |
-| `hv` | The Harvest Road | Between Haverdale and Keldrow |
+| `kr` | Keep Road | Between Brandreth and Karr's Keep |
+| `hv` | Old Harvest Road | Between Haverdale and Keldrow |
 | `un` | The Underspine | Between Keldrow and Ashbrook, along the Coldspine |
 | `dr` | Drovers' Way | Between Wetherfell and Keldrow |
 | `pr` | The Pike Road | South of Brandreth, toward Hawkrigg |
-| `fr` | The Furnace Road | Below Kolgarth |
+| `fr` | Furnace Road | Below Kolgarth |
 | `mr` | The Muster Road | Between Wolfscar and Harrock |
 | `se` | The Spear Road | Between Hawkrigg, Harrock, Thursby and Fenward. A wooded road, beside Thursby's wood (2026-12-27) |
 | `cd` | Coldhearth | The ruin at the end of the rough track off Orecart Cross |
-| `wn` | The Whin Hills | At the end of the track off the Harvest Road |
+| `wn` | The Whin Hills | On the track between the Old Harvest Road and the Pike Road |
 
-The seven open tiles have their own map text, with night and storm lines (2026-12-27, awaiting the designer's read). Every other tile still has the tool's stand-in text.
+The open tiles have their own map text, with night and storm lines (seven on 2026-12-27, eight more on 2026-12-30, awaiting the designer's read). Every other tile still has the tool's stand-in text.
 
-**Pictures (2026-12-27).** The open roads share `Stenmark_Road`, Iron Gap has its own `Iron_Gap`, and the Spear Road uses the forest road. Camps on the open roads use the moor camp. The Whin Hills use the Heather Moors picture and the Barred Road uses the Vale road's. Black Pike has its own `Black_Pike`, for its map tile and for its hub when that is built: the street just inside the gate, with the storehouse steps on the left and the ravine on the right. It shows a small stone bridge over the ravine in the distance, which the designer chose to leave in, so the hub text has to allow for it. Wetherfell, Hawkrigg and Thursby borrow the Stenmark road picture for now. Coldhearth, the other towns and villages, and the forts have no map picture yet.
+Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, and the player can camp there. Letters for Keldrow are left at the winter-wife's house, because the hall is locked.
+
+**Pictures (2026-12-27).** The open roads share `Stenmark_Road`, Iron Gap has its own `Iron_Gap`, and the Spear Road uses the forest road. Camps on the open roads use the moor camp. The Whin Hills use the Heather Moors picture and the Barred Road uses the Vale road's. Black Pike has its own `Black_Pike`, for its map tile and for its hub when that is built: the street just inside the gate, with the storehouse steps on the left and the ravine on the right. It shows a small stone bridge over the ravine in the distance, which the designer chose to leave in, so the hub text has to allow for it. Wetherfell, Hawkrigg and Thursby borrow the Stenmark road picture for now. Keldrow, Ashbrook and Coldhearth borrow it too (2026-12-30). The other towns and villages, and the forts, have no map picture yet.
 
 **Settled by the designer on 2026-12-26:**
 
