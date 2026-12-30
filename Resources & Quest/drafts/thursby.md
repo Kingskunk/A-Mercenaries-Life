@@ -282,7 +282,7 @@ set ts_arrival_seen
 
 ? !gate_asked: "Only the road."
 
-? !gate_asked: "Good." She lets go of you. "Who are you?"
+? !gate_asked: She lets go of your arm. "What's your name?"
 
 ? !gate_asked: "${name}. Do you do this to everybody?"
 
@@ -468,12 +468,12 @@ The door opens into a low stone room with one long table, and sheepskins on the 
 
 "I've been on the road. What's your excuse?"
 
-He thinks about it. "Onions," he says. "I'm Hjalmar Toft, and it's my inn. There's fried pork, there's ale, and there's a bed upstairs that sags in the middle."
+"Been chopping onions." He turns back to the pan. "Hjalmar Toft. I run the place. I've got fried pork, ale and a room upstairs if you need it. Bed sags in the middle."
 
-? !met_borghild: "You'd make a terrible merchant," you say. "I'm ${name}."
-? met_borghild: "You'd make a terrible merchant," you say. "I'm ${name}. Toft? Like the Overseer?"
+? !met_borghild: "Thanks for the warning. I'm ${name}."
+? met_borghild: "I'm ${name}. Are you related to Borghild Toft?"
 
-? !met_borghild: "Better you hear it now than find out at midnight," says Hjalmar.
+? !met_borghild: "Better to find out now than at midnight," says Hjalmar.
 ? met_borghild: "She's my sister," says Hjalmar.
 set met_hjalmar
 You sit down at the warm end. The woman next to you says you should finish whatever he puts in front of you. He takes it personally.
@@ -500,12 +500,12 @@ The door opens into a low stone room with one long table, and sheepskins on the 
 
 "I've been on the road. What's your excuse?"
 
-He thinks about it. "Onions," he says. "I'm Hjalmar Toft, and it's my inn. There's fried pork, there's ale, and there's a bed upstairs that sags in the middle."
+"Been chopping onions." He turns back to the pan. "Hjalmar Toft. I run the place. I've got fried pork, ale and a room upstairs if you need it. Bed sags in the middle."
 
-? !met_borghild: "You'd make a terrible merchant," you say. "I'm ${name}."
-? met_borghild: "You'd make a terrible merchant," you say. "I'm ${name}. Toft? Like the Overseer?"
+? !met_borghild: "Thanks for the warning. I'm ${name}."
+? met_borghild: "I'm ${name}. Are you related to Borghild Toft?"
 
-? !met_borghild: "Better you hear it now than find out at midnight," says Hjalmar.
+? !met_borghild: "Better to find out now than at midnight," says Hjalmar.
 ? met_borghild: "She's my sister," says Hjalmar.
 set met_hjalmar
 You sit down at the warm end.
@@ -521,9 +521,9 @@ The low stone room smells of fried onions, and there are people eating all the w
 
 # breakfast
 
-Hjalmar fills another plate, and he puts it down in front of an empty place. "Lieutenant, your breakfast's getting cold," he says.
+Hjalmar sets a plate at an empty seat and calls over his shoulder to the dog. "Lieutenant, your breakfast's getting cold."
 
-The old grey dog beside the fire opens one eye, and shuts it again.
+The old grey dog opens one eye, then shuts it again.
 
 ? !(met_borghild or asked_dog): The door opens, and a half-orc woman comes in. She's in her late fifties or so, broad and upright, with cropped grey hair and a stiff left knee. She sits down in front of the plate and picks up a fork.
 ? (met_borghild or asked_dog): The door opens, and Borghild comes in. She sits down in front of the plate and picks up a fork.
@@ -535,7 +535,7 @@ Hjalmar bends down and scratches the dog behind the ears. "You look tired, Lieut
 ? !(met_borghild or asked_dog): "It was a long night," says the woman.
 ? (met_borghild or asked_dog): "It was a long night," says Borghild.
 
-You look at the dog, and then you look at her. Nobody else at the table seems to think there's anything odd about it.
+You glance from the dog to the woman eating his breakfast. Everyone else goes right on eating.
 
 set heard_dog
 -> inn_menu
@@ -590,7 +590,7 @@ unset plate
 -> inn_menu
 
 # pork
-? !had_pork: Hjalmar tips it straight out of the pan onto your plate. The pork is crisp around the edges, and the onions have gone brown and sweet. He waits until you've got your mouth full. "Well?" You can't say anything, so you nod. "It needed more salt," he says, and he goes back to the fire.
+? !had_pork: Hjalmar slides the pork and onions straight from the pan onto your plate. The pork is crisp around the edges, the onions brown and sweet. "How is it?" he asks as you take your first bite. You nod, your mouth full. "Could've used more salt." He goes back to the fire.
 ? had_pork: The pork is crisp and the onions are sweet, and you wipe up what's left on the plate with a piece of bread.
 
 [b][Meal Eaten: +2 Temporary HP | Fried Pork and Onions (+1 CON for 4 Hours)][/b]
@@ -662,135 +662,149 @@ You go over to the fire. Hjalmar takes the pan off the heat, so he can hear you 
 -> hjalmar_ask
 
 # hjalmar_ask
-- if !asked_inn: Ask who the latecomer was. -> hj_inn
-- if !asked_cook: Tell him how good it smells, and ask who taught him to cook. -> hj_cook
-- if heard_dog and !asked_dog: Ask if Lieutenant ever answers him. -> hj_dog
-- if (asked_dog and asked_brother and !siblings): Ask if his oath stops him from writing to her. -> hj_write
+- if !asked_inn: Ask how the inn got its name. -> hj_inn
+- if !asked_cook: Compliment his cooking and ask who taught him. -> hj_cook
+- if heard_dog and !asked_dog: Ask why he talks to the dog at breakfast. -> hj_dog
+- if (asked_dog and asked_brother and !siblings): Suggest writing to Borghild. -> hj_write
 - Let him get back to his pan. -> hjalmar_bye
 
 # hj_inn
-"Who was the latecomer?" you ask.
+"The Latecomer," you say. "Who was late enough to get an inn named after them?"
 
-"Anybody who turns up after dark. We shut the gate at dusk, but we don't leave people outside it. We let them in, and somebody sits up with them until we know who they are." He points at the table with his fork. "They used to do that in this room, with nothing to eat. My grandmother got tired of it, so she brought a pan."
+"Anyone who gets here after dark. We shut the gate at dusk, but if somebody comes along, we let them in. Someone sits up with them until we find out who they are." He points to the table with his fork. "Used to be they'd sit here half the night on an empty stomach. Then my grandmother started cooking for them."
 
-"Most places do it the other way around. They ask the questions first, and then they open the gate."
+"Most places would want to know my name before they opened the gate."
 
-"Then he's still out there while you're asking."
+"And how long do you want to stand out there in the dark?"
 
-"That's a good point," you say. "Who's the strangest one you've ever let in?"
+"Fair enough. Who's the strangest person you've let in?"
 
-"A tax collector. He'd fallen in the bog. He was covered in mud from head to foot, he'd lost both his boots, and he wouldn't tell us who he was."
+"A tax collector. He'd fallen in the bog and lost both boots. We got him inside, got the worst of the mud off him, and he still wouldn't give us his name."
 
-"Why not?"
+"How'd you get it out of him?"
 
-"He wanted his supper first. He ate two plates of it. Then he thanked me, and told us he'd come for the taxes."
+"Fed him. Two plates of supper. Then he thanked me and said he'd come to collect the taxes."
 
-"I hope you charged him for the supper."
+"I hope you charged him for both plates."
 
-"Twice," says Hjalmar.
+"Every last copper."
 
 set asked_inn
 -> hjalmar_next
 
 # hj_cook
-"That smells better than anything I've eaten on the road," you say. "Who taught you to cook?"
+"Those onions smell wonderful," you say. "Who taught you to cook like that?"
 
-"A lord did. Well, his cook did. I worked in a big house near Brandreth when I was young."
+"The cook at a lord's house near Brandreth. I worked there when I was young."
 
-"That sounds like a good job. Why did you leave it?"
+"Quite a change, going from a lord's kitchen to a village inn."
 
-"His silver was going missing. Spoons, and then a dish. He was going to throw one of the maids out for it, but I'd seen his son put the dish under his coat. So I told him."
+"I'd still be there if I'd kept my mouth shut. First a few silver spoons went missing, then a dish. The lord was about to throw one of the maids out over it. Trouble was, I'd seen his son slip the dish under his coat."
 
-"Please tell me you waited until he was alone."
+"Please tell me you waited until you had the lord alone."
 
-"No, it was at dinner. I was bringing in the goose, and he asked if anybody knew where his dish was." Hjalmar shrugs. "I did."
+"He asked if anyone knew where his dish was. I was bringing in the goose." Hjalmar shrugs. "I told him what I'd seen."
 
-"In front of all his guests? What did he do?"
+"In front of all his guests? That must've gone over well."
 
 "He called me a liar. I was out on the road before they'd finished the goose."
 
-"And the maid?"
+"Did the maid at least get to stay?"
 
-"She stayed. He couldn't throw her out after that. Twenty people had heard me."
+"She did. Twenty people heard me tell him who took it."
 
-"Then it was worth it," you say.
+"That could've been her out on the road."
 
-"It was." He turns the pork over. "I miss that kitchen, though."
+"That's why I'd do it again." He turns the pork over. "I miss that kitchen, though."
 
 set asked_cook
 -> hjalmar_next
 
 # hj_dog
-? !met_borghild: "Does Lieutenant ever answer you?" you ask. "Because somebody else is eating his breakfast."
-? met_borghild: "Does Lieutenant ever answer you?" you ask. "Because your sister's eating his breakfast."
+? !met_borghild: "You call the dog to breakfast," you say, "but it's the woman with the grey hair who answers. What's that about?"
+? met_borghild and !asked_brother: "You call Lieutenant to breakfast and your sister answers," you say. "How long have you two been doing that?"
 
-? time = morning: Hjalmar looks down the table. His sister's at the far end, listening to somebody complain. He puts the pan down.
+? asked_brother: "Borghild told me about the oath," you say. "What made you swear you'd never speak to her again?"
+
+? time = morning: Hjalmar sets the pan aside and lowers his voice.
 ? time != morning: Hjalmar puts the pan down.
 
-? !met_borghild: "That's my sister, Borghild. She's the Overseer." He sees the look on your face. "We had the same mother. She was married twice."
-? met_borghild: "It's hers," says Hjalmar. "He gets what she leaves."
+? !met_borghild: "That's my sister, Borghild. She's the Overseer. We had the same mother. She was married twice."
+? met_borghild and !asked_brother: "Since the first time she came home on leave."
 
-"Then why not just talk to her?"
+? !asked_brother: "Why talk to the dog when she's sitting right there?"
 
-"I can't. I swore I wouldn't. She wanted to join the Red Wardens, and I thought she'd get killed. So I took her out to the Oath Stone and put my hand on it. I swore I'd never say another word to her if she went."
+? !asked_brother: "She wanted to join the Red Wardens. I was scared she'd get killed, so I took her to the Oath Stone. Put my hand on it and told her if she went, I'd never say another word to her."
+
+? asked_brother: "I thought she'd get killed in the Red Wardens. I figured if I swore it on the stone, she'd stay."
 
 "And she went anyway."
 
-"The next morning." He wipes his hands on his apron, and goes on wiping them. "Then she came home on leave, and I'd made her some soup. I couldn't tell her it was ready. So I told the dog."
+? !asked_brother: "The very next morning." He wipes his hands on his apron. "First time she came home on leave, I made her soup. Couldn't tell her it was ready, could I? So I told the dog."
 
-"That dog?"
+? asked_brother: "The very next morning." He wipes his hands on his apron. "I started talking to the dog the day she came home on leave."
 
-"No, this is my third. The first one was called Recruit. She kept getting promoted, so I kept changing the name."
+"How many dogs have you had since then?"
 
-"You sound sorry you ever swore it."
+"Lieutenant's the third. I called the first one Recruit. Every time Borghild got a promotion, so did the dog."
 
-"I was sorry in about a week."
+"That's a long time to go without speaking to your sister."
 
-"You were young, and you were angry," you say. "People take back worse than that all the time."
+"I regretted it after about a week."
 
-"Not here. Not if you swore it on the stone. Only the person you swore it to can let you off, and that's her. She'd have to put her hand on the stone and say so."
+? !asked_brother: "You were scared for her. Couldn't you just take it back?"
 
-"Does she know you want her to?"
+? asked_brother: "Borghild said she could release you from the oath."
 
-"I can't say a word to her, can I?" He looks at the people along the table. "And I've never told any of them. They're proud of me for sticking to it. They bring their children in to look at me. If I said I was sorry, they'd all go tell her she has to let me off. I don't want her doing it because she has to."
+? !asked_brother: "I swore it on the stone. Only the person I made the promise to can release me. Borghild would have to put her hand on the stone and say I'm free of it."
 
-"So why tell me?"
+? asked_brother: "Only her. She'd have to put her hand on the stone and say I'm free of it."
 
-"You asked," says Hjalmar. "Nobody else ever has."
+"Do you want her to?"
+
+"Of course I do." He looks down the table. "I can't ask her myself, and I won't ask anyone here to do it for me. They're proud of me for keeping my word. They bring their children in to see me."
+
+"You think they'd try to talk you out of it?"
+
+"They'd go straight to Borghild and tell her she had to do it. I want her to have a choice."
+
+"You're trusting me with quite a bit, then."
+
+"You're the first person who's ever asked me what I want."
 
 set asked_dog
 -> hjalmar_next
 
 # hj_write
-"You swore not to say another word to her," you say. "Did you swear not to write one?"
+"You swore you'd never say another word to her," you say. "What about writing her a letter?"
 
-Hjalmar opens his mouth to tell you why you're wrong. Nothing comes out.
+Hjalmar opens his mouth, then looks down at the dog.
 
-"No," he says.
+"I never said anything about writing."
 
-"Can she read?"
+"There you go. She can read, can't she?"
 
-"She reads what the Baron sends her." He looks at the dog, and then at the pan. "That's nearly cheating."
+"She reads the Baron's letters." He rubs the back of his neck. "Feels a bit like cheating."
 
-"Nearly."
+"Then let her decide. She can always hand it back."
 
-"I haven't written anything except a bill in years. What would I say?"
+"I haven't written anything but bills in years. Where would I start?"
 
-"Tell her you're sorry. You've had it ready long enough."
+"Start with 'I'm sorry.' You've known that much since the first week."
 
-"I could do that," he says. "Then I could tell her about her roof. She keeps saying it doesn't leak." He picks up the pan, puts it down again, and goes to look for a pencil. When he comes back, he's got it behind his ear.
+"I could do that." He sets the pan aside. "And while I'm at it, I can tell her she needs to get that roof fixed. She swears it doesn't leak." He goes looking for a pencil.
 
 set siblings = notes
 set told_today
 -> hjalmar_next
 
 # hjalmar_next
-? (asked_inn and asked_cook and (asked_dog or !heard_dog) and !(asked_dog and asked_brother and !siblings)): "Move," says Hjalmar. The onions are starting to burn.
+? (asked_inn and asked_cook and (asked_dog or !heard_dog) and !(asked_dog and asked_brother and !siblings)): "Give me a bit of room." Hjalmar reaches past you to rescue the onions.
 
-- if !asked_inn: Ask who the latecomer was. -> hj_inn
-- if !asked_cook: Tell him how good it smells, and ask who taught him to cook. -> hj_cook
-- if heard_dog and !asked_dog: Ask if Lieutenant ever answers him. -> hj_dog
-- if (asked_dog and asked_brother and !siblings): Ask if his oath stops him from writing to her. -> hj_write
+- if !asked_inn: Ask how the inn got its name. -> hj_inn
+- if !asked_cook: Compliment his cooking and ask who taught him. -> hj_cook
+- if heard_dog and !asked_dog: Ask why he talks to the dog at breakfast. -> hj_dog
+- if (asked_dog and asked_brother and !siblings): Suggest writing to Borghild. -> hj_write
 - if !(asked_inn and asked_cook and (asked_dog or !heard_dog) and !(asked_dog and asked_brother and !siblings)): Let him get back to his pan. -> hjalmar_bye
 
 -> inn_menu
@@ -806,7 +820,7 @@ You let him get back to it. He puts the pan on the fire again, and it starts to 
 
 Hjalmar puts a plate down in front of an empty place. "Lieutenant, your breakfast's getting cold," he says.
 
-Borghild comes in, but she doesn't sit down. "It can wait," she says. "Put a coat on, Hjalmar. We're going out to the stone."
+Borghild stops beside the table. "Breakfast can wait. Come with me, Hjalmar. We're going to the stone."
 
 Everybody at the table stops eating. Hjalmar is still holding the pan. Somebody takes it off him, and somebody else hands him his coat.
 
@@ -821,9 +835,9 @@ The whole inn has followed them out, and more people are coming out of their hou
 
 Borghild puts her left hand in the hollow, and Hjalmar lays his flat on the rock beside it.
 
-"You swore you'd never say another word to me if I went," she says. It isn't the voice she uses in her hall. This one carries all the way to the gate. "I went, and you kept your word. I'm letting you off it."
+"Hjalmar, you swore you'd never say another word to me if I joined the Red Wardens." Her voice carries all the way to the gate. "I joined, and you kept your word. I release you from your oath."
 
-She takes her hand away. Hjalmar opens his mouth, and shuts it again. He's had half his life to think of something, and everybody in Thursby is waiting to hear what it is.
+She takes her hand away. Hjalmar opens his mouth, then closes it again. Everyone at the edge of the paving leans in to hear him.
 
 "You look terrible," he tells her.
 
@@ -831,7 +845,7 @@ Borghild laughs so hard that she has to lean on the stone. When she stops, they'
 
 "Come sit down," says Hjalmar. "You can have the warm end."
 
-He gives her his arm, and they walk back past you. She doesn't say anything, but she puts her hand on your shoulder and leaves it there for a moment.
+He offers her his arm. As they pass you, Borghild rests her hand on your shoulder for a moment.
 
 set oath_done
 
@@ -845,7 +859,7 @@ set oath_done
 
 Lieutenant is standing on the bench with his front feet on the table, and Borghild's plate is empty.
 
-"I did tell him it was getting cold," says Hjalmar. He sits his sister down at the warm end and fills her another plate. Then he fills one for you, and it's the biggest one on the table. "You talk too much," he tells you.
+"I told him it was getting cold." Hjalmar seats his sister at the warm end and fills another plate for her. "You talk too much," he tells you, piling twice as much pork onto yours.
 -> inn_menu
 
 # inn_notes
@@ -855,13 +869,13 @@ Lieutenant is standing on the bench with his front feet on the table, and Borghi
 
 Borghild has her breakfast in front of her, and a page with writing on both sides of it. The dog is asleep beside the fire. Nobody has told him about breakfast.
 
-"It says here that my roof leaks," she tells the table. "It doesn't."
+"My brother thinks my roof leaks," she tells the table. "It doesn't."
 
-Hjalmar writes something on a scrap of paper. It goes down the table from hand to hand, and everybody reads it on the way.
+Hjalmar scribbles on a scrap of paper and passes it down the table. You get a look at it on the way. *What about when it rains?*
 
 "Well, of course it leaks when it rains," says Borghild.
 
-There's another page beside her plate, folded up small. Somebody asks her about that one. "It says he's sorry," she tells them, and she puts it in her pocket.
+A second note lies beside her plate, folded up small. When someone asks what's in it, Borghild slips it into her pocket. "He says he's sorry."
 
 He's already writing the next one. He looks up, and he sees you. He points the pencil at you, and then at the empty place at the warm end.
 
@@ -869,7 +883,7 @@ set notes_seen
 -> inn_menu
 
 # rent
-You pay Hjalmar four copper bits. "Up the stairs, on the left," he says. "The bed sags, so don't bother trying to sleep on the edge. You'll only end up in the middle."
+You pay Hjalmar four copper bits. "Upstairs, first door on the left," he says. "Might as well start in the middle of the bed. You'll roll there anyway."
 
 set has_room
 -> room
@@ -1013,11 +1027,11 @@ The water in the jug is hot, and it smells very slightly of onions. You take you
 
 ? !ts_market_seen: You stop in front of the pork. "How fresh is it?" you ask.
 
-? !ts_market_seen: The half-orc woman behind it starts to answer, and then she looks over her shoulder at the Oath Stone. "Yesterday," she says. "Yesterday morning. Early."
+? !ts_market_seen: The half-orc woman behind the stall glances over her shoulder at the Oath Stone. "We butchered the pig yesterday. Early yesterday morning."
 
-? !ts_market_seen: "That was more than I asked for."
+? !ts_market_seen: "I would've settled for 'yesterday.'"
 
-? !ts_market_seen: "I don't like to say too much with that thing listening." She cuts a slice off a smoked piece and holds it out to you on the knife. "This one's good, though. I'd put my hand on the stone for this one."
+? !ts_market_seen: "With that stone right behind me? I'd rather be precise." She cuts a slice of smoked pork and offers it to you on the tip of her knife. "Try this one. I'd put my hand on the stone and swear by it."
 ? ts_market_seen and time = dusk: The sellers are packing up, and swapping what they haven't sold with each other.
 ? ts_market_seen and market_day and time != dusk: There's hardly any floor left to walk on. Buyers are going along the stacks of planks, knocking on them and listening.
 ? ts_market_seen and !market_day and time != dusk and (v = 1 or v = 4): A man is telling a customer that she doesn't want this plank. She wants that one, and it's cheaper.
@@ -1112,28 +1126,28 @@ bg stenmark_overseers_hall
 ? !met_borghild and !heard_dog: A half-orc woman is sitting behind the table, with her left leg stretched out on a second chair. She's in her late fifties or so, broad and upright, with cropped grey hair and a chip out of one tusk.
 ? !met_borghild and heard_dog: The woman who ate the dog's breakfast is sitting behind the table, with her left leg stretched out on a second chair. Up close, you can see that there's a chip out of one of her tusks.
 
-? !met_borghild: "Come in," she says. "Take your time." She talks so quietly that you have to go right up to the table to hear the rest of it. "I'm not going anywhere."
+? !met_borghild: "Come on in." Her voice is so quiet you have to step closer to hear her. "Take your time. I'm not going anywhere."
 
 ? !met_borghild and !heard_dog: "You look comfortable," you say.
 
-? !met_borghild and !heard_dog: "It took me years to get the angle right." She shifts her leg an inch to the left. "I'm Borghild Toft. I'm the Overseer."
+? !met_borghild and !heard_dog: "I am now." She shifts her leg an inch to the left. "I'm Borghild Toft, the Overseer."
 
-? !met_borghild and heard_dog: "I saw you at the inn," you say. "You ate the dog's breakfast."
+? !met_borghild and heard_dog: "I saw you at the inn," you say. "Does Lieutenant ever get any of that breakfast?"
 
-? !met_borghild and heard_dog: "Every morning. He's never complained." She holds out her hand to you. "I'm Borghild Toft. I'm the Overseer."
+? !met_borghild and heard_dog: "He gets what I leave him." She holds out her hand. "I'm Borghild Toft, the Overseer."
 
-? !met_borghild and !met_hjalmar: "${name}."
+? !met_borghild and !met_hjalmar: "I'm ${name}," you say.
 
-? !met_borghild and met_hjalmar and !asked_dog: "${name}. Toft? Like the innkeeper?"
+? !met_borghild and met_hjalmar and !asked_dog: "I'm ${name}. Any relation to Hjalmar Toft?"
 
-? !met_borghild and met_hjalmar and !asked_dog: "He's my brother." She waits while you look at her tusks. "We had the same mother."
+? !met_borghild and met_hjalmar and !asked_dog: "He's my brother." She follows your gaze to her tusks. "Same mother, different fathers."
 
 ? !met_borghild and asked_dog: "${name}," you say. "Your brother told me about you."
 
-? !met_borghild and asked_dog: "Did he? He hasn't told me about you."
+? !met_borghild and asked_dog: "Did he? I'll have to ask him what he told you."
 
 ? !met_borghild and has_insignia: She asks if you're here for work, and you show her your Insignia. "That's all I need to see," she says. "The jobs are on the board."
-? !met_borghild and !has_insignia: "The jobs are on the board, but you'll need a Contractor's Insignia for them," she says. "I can't sell you one here. They have them at the Muster Hall in Black Pike."
+? !met_borghild and !has_insignia: "If you're looking for work, the jobs are on the board. You'll need a Contractor's Insignia to take one. I can't sell you one here, but you can buy one at the Muster Hall in Black Pike."
 
 set ts_hall_seen
 set met_borghild
@@ -1201,116 +1215,132 @@ Borghild takes her leg off the second chair and pushes it out from the table for
 -> borghild_ask
 
 # borghild_ask
-- if !asked_turns: Ask if the whole village is on that sheet. -> bo_turns
+- if !asked_turns: Ask who takes a turn on the wall. -> bo_turns
 - if !asked_house: Ask if she ever gets any sleep. -> bo_house
-- if heard_dog and !asked_brother and !asked_dog: Ask why her brother only talks to her through the dog. -> bo_brother
-- if heard_dog and !asked_brother and asked_dog: Ask for her side of the oath. -> bo_brother
-- if (asked_dog and asked_brother and !siblings): Tell her that Hjalmar wants to be let off his oath. -> bo_tell
+- if heard_dog and !asked_brother and !asked_dog: Ask why Hjalmar talks to the dog instead of her. -> bo_brother
+- if heard_dog and !asked_brother and asked_dog: Ask how she felt about Hjalmar's oath. -> bo_brother
+- if (asked_dog and asked_brother and !siblings): Tell her Hjalmar wants her to release him from his oath. -> bo_tell
 - Leave her to it. -> borghild_bye
 
 # bo_turns
-"Is that every name in the village?" you ask.
+You look over the sheet. "That's a lot of names. Does everyone in Thursby take a turn on the wall?"
 
-"Everyone over fourteen. We all take a turn on the wall." She runs her pencil down one side of the sheet. "I try not to put husbands and wives on together. They argue, and then nobody's watching."
+"Everyone over fourteen." She runs her pencil down the list. "I try to give husbands and wives different nights. If they start arguing, nobody's watching the trees."
 
-"What happens if somebody misses one?"
+"Must be hard to get that many people to show up on time."
 
-"Nobody does. A man slept through his once. He went to every house in the village the next day and said he was sorry. I never told him to."
+"One man slept through his turn. The next day he went from house to house apologizing to everyone in the village. He did that on his own."
 
-"I saw the empty ground outside, on the east side," you say. "Is that why?"
+? ts_wall_seen: "I saw those doorsteps outside the east wall," you say. "Is that why people take the watch so seriously?"
 
-"Yes." She puts the pencil down. "There were twenty more houses there. One night, in the winter, something came out of the Weald and broke through the old wall. It was dark, and there was smoke everywhere. If you ask four people what they saw, you'll hear four different things. By the time it got light, it was gone. So were the houses, and most of the people in them. We built the new wall closer in."
+? !ts_wall_seen: "He must've felt he'd let the whole village down."
 
-"I'm sorry," you say. "Were you here?"
+? ts_wall_seen: "It is. There used to be twenty houses out there."
 
-"I was on the wall at Fenward. That's seven miles from here. I could see the fire." She's talking even more quietly than before. "I asked to go, and the captain said no. He was right. If it was coming our way next, he needed everybody he had. So I stood there and watched it until morning."
+? !ts_wall_seen: "I think so. We lost twenty houses on the east side of the village one winter."
 
-? met_hjalmar: "With your own brother down here."
-? !met_hjalmar: "Did you have family down here?"
+Borghild lays her pencil down. "Something came out of the Weald one night and broke through the old wall. Between the dark and the smoke, nobody could get a good look at it. Ask four people what they saw and you'll get four different answers."
 
-? met_hjalmar and !heard_dog: "It was two days before I found out that he was all right."
-? !met_hjalmar: "My brother. It was two days before I found out that he was all right."
-? heard_dog: "It was two days before I heard. Then a cart came through, and the driver asked for me. He had a message from the innkeeper at Thursby, and he thought he'd got it wrong." She smiles a little. "It was, 'Tell the dog we're all right.'"
+"By morning it was gone. Most of the people in those houses were dead. When we rebuilt the wall, we moved it closer in."
 
-You don't say anything for a moment, and neither does she.
+"I'm sorry," you say. "Were you here that night?"
 
-"The old Overseer died that night, so the Baron gave me his job," says Borghild. "I've never had to explain to anyone why we need a watch."
+"I was on watch at Fenward. Seven miles away, and I could see the fire from the wall." Her voice drops. "I asked the captain to let me go home. He said no."
+
+"He was right. If that thing came our way next, he'd need every one of us. So I stood there till morning, watching Thursby burn."
+
+? met_hjalmar: "And all that time your brother was here."
+? !met_hjalmar: "Did you have family here?"
+
+? met_hjalmar and !heard_dog: "He was. It took two days to find out he'd survived."
+? !met_hjalmar: "My brother was here. It took two days to find out he'd survived."
+? heard_dog: "Two days later, a cart driver came looking for me at Fenward. He had a message from Hjalmar. Poor man thought he'd heard it wrong." A small smile crosses her face. "He said, 'Tell the dog we're all right.'"
+
+You pull your chair a little closer to hear her.
+
+"The Overseer died that night. The Baron gave me his job." Borghild picks up her pencil again. "I've never had to explain to anyone here why we stand watch."
 
 set asked_turns
 -> borghild_next
 
 # bo_house
-"You're on that list more than anybody," you say. "Don't you sleep?"
+"Your name's on here more than anyone else's," you say. "When do you sleep?"
 
-"Not in my house. It's too quiet."
+"I slept better at the fort. My house is too quiet."
 
-"I've paid extra for quiet."
+"I've paid extra for a quiet room."
 
-"I lived in a fort from the day I signed up. There was always somebody snoring. Now I've got a whole house, and nobody in it except me. I lie there listening, and I can't hear anybody." She taps one of her squares. "I like it better up on the wall. There's always somebody to sit with."
+"I slept in a room with thirty other people for most of my life. Someone was always snoring." She taps a square with her name in it. "Now I lie awake waiting to hear somebody turn over. I'd rather be up on the wall. At least I've got company there."
 
-"What have you done with the place?"
+"Must take some getting used to, having a whole house to yourself. Have you bought anything for it yet?"
 
-"I bought a jug." She thinks about it. "It's blue. I saw it in the market and I liked it. It's the first thing I've ever had that the army didn't give me."
+"I bought a jug. A blue one. I saw it at the market and liked it." She pauses. "First thing I've ever owned that the army didn't give me."
 
-"It's a start. What's in it?"
+"What do you put in it?"
 
-"Nothing. I don't know what people put in them."
+"It's still empty. I haven't quite decided what to do with it."
 
-"Flowers," you say. "Or ale, if somebody's coming over."
+"Flowers would look good in a blue jug," you say. "Or fill it with ale when you have company."
 
-"Nobody comes over."
+"I don't get much company."
 
-"Have you asked anybody?"
+"Anyone on that list you'd like to invite over?"
 
-Borghild looks at you, and then at the list, and all the names on it. "No," she says. "I just give them a time and tell them where to stand."
+Borghild studies the names. "Quite a few, actually. I don't think I've ever asked any of them to come over. I usually just tell them where to stand and when."
 
 set asked_house
 -> borghild_next
 
 # bo_brother
-? !asked_dog: "Why does your brother only talk to you through the dog?" you ask.
-? asked_dog: "Hjalmar told me about the oath," you say. "I'd like to hear your side."
+? !asked_dog: "At breakfast, Hjalmar talks to the dog and you answer him," you say. "Why won't he speak to you?"
+? asked_dog: "Hjalmar told me about the oath," you say. "Did you think he'd stick to it when you came home?"
 
-? !asked_dog: "He swore at the Oath Stone that he'd never say another word to me if I joined the Red Wardens. I joined." Borghild moves her leg to a better place. "I thought he'd be over it by the time I came home on leave. I came in through the door, and he looked right at me. Then he told the dog there was soup."
-? asked_dog: "I thought he'd be over it by the time I came home on leave. I came in through the door, and he looked right at me. Then he told the dog there was soup." Borghild moves her leg to a better place.
+? !asked_dog: "When I told him I was joining the Red Wardens, he took me to the Oath Stone. He swore he'd never say another word to me if I went. I went the next morning."
+? asked_dog: "I thought he'd be over it by then." She leans back. "First time I came home on leave, he looked me straight in the eye. Then he turned to the dog and told him the soup was ready."
 
-"What did you do?"
+? !asked_dog: "You thought he'd change his mind?"
 
-"I was hungry. I ate the soup."
+? !asked_dog: "By the time I came home on leave, yes. I walked in, he looked me straight in the eye, and then he told the dog the soup was ready."
+
+"So you sat down and ate it?"
+
+"I was hungry," she says.
 
 "I think I'd have thrown it at him."
 
-"I nearly did. But I'd come a long way, and he'd put dumplings in it. He knows I like them." She turns the pencil over. "So I sat there and told him everything I'd been doing. He stood with his back to me and stirred the pot. He's done that every time, all these years. He's never missed a word of it."
+"I nearly did. But I'd come a long way and he'd put dumplings in it. He knows I like them." She turns her pencil over. "I told him everything I'd been doing. He stood there with his back to me, stirring the pot."
 
-? asked_dog: "He says you're the only person who can let him off it."
-? !asked_dog: "Can't you just tell him to stop?"
+"He still turns his back when I talk to him. But he hears every word."
 
-? asked_dog: "I am. If he wanted me to, he'd have found a way to ask."
-? !asked_dog: "I could let him off it. I'm the only one who can, because it was sworn to me. If he wanted me to, he'd have found a way to ask."
+? asked_dog: "He says you're the only one who can release him from the oath."
+? !asked_dog: "Is there any way he can take back what he swore?"
 
-"Maybe he doesn't know how."
+? asked_dog: "That's right. I thought if he wanted me to, he'd find a way to ask."
+? !asked_dog: "I can release him. I'm the one he made the promise to." She looks down at her hands. "I thought if he wanted me to, he'd find a way to ask."
 
-"Maybe. Or maybe I let him off, and he still doesn't have anything to say to me." Borghild picks up her ruler. "At least he talks to the dog."
+"Maybe he just doesn't know how to ask."
+
+"I could take him to the stone tomorrow." She smooths a crease in the paper. "But what if I release him and he still won't talk to me? At least now I get to hear what he tells the dog."
 
 set asked_brother
 -> borghild_next
 
 # bo_tell
-"He wants you to let him off it," you say. "He told me so."
+"Hjalmar wants you to release him from the oath," you say. "He told me himself."
 
-Borghild has stopped moving. "He said that?"
+Borghild looks up. "He told you that?"
 
-"He was sorry after a week. He can't ask you himself, and he won't tell anybody else here. He thinks they'd make you do it."
+"He regretted it after about a week. He can't ask you himself, and he thinks if he tells anyone here, they'll pressure you into it."
 
-"They would," she says. "A week?"
+"They would." She puts her pencil down. "Did you say a week?"
 
-"About a week."
+"That's what he told me."
 
-"I've been talking to the back of that man's head since I was twenty." She puts one hand over her eyes. It takes you a moment to see that she's laughing. "A week! He could've sent the dog."
+"I've been talking to the back of that man's head since I was twenty." She covers her eyes with one hand. It takes you a moment to realize she's laughing. "A week! He could've sent the dog."
 
-"What are you going to do?"
+"Do you want me to tell him anything?"
 
-"I'm going to work out what to say. It has to be done right." She takes her hand away, and she wipes her eyes with the back of it. "Come have breakfast at the inn one morning. You should be there for it."
+"Let me do it. I want to get the words right." She wipes her eyes. "Come have breakfast at the inn one morning. I'd like you to be there."
 
 set siblings = talk
 set told_today
@@ -1319,11 +1349,11 @@ set told_today
 # borghild_next
 ? (asked_turns and asked_house and (asked_brother or !heard_dog) and !(asked_dog and asked_brother and !siblings)): Borghild looks at the window, and then at the sheet of paper, and she picks up her pencil. You give her back the second chair, and she puts her leg up on it.
 
-- if !asked_turns: Ask if the whole village is on that sheet. -> bo_turns
+- if !asked_turns: Ask who takes a turn on the wall. -> bo_turns
 - if !asked_house: Ask if she ever gets any sleep. -> bo_house
-- if heard_dog and !asked_brother and !asked_dog: Ask why her brother only talks to her through the dog. -> bo_brother
-- if heard_dog and !asked_brother and asked_dog: Ask for her side of the oath. -> bo_brother
-- if (asked_dog and asked_brother and !siblings): Tell her that Hjalmar wants to be let off his oath. -> bo_tell
+- if heard_dog and !asked_brother and !asked_dog: Ask why Hjalmar talks to the dog instead of her. -> bo_brother
+- if heard_dog and !asked_brother and asked_dog: Ask how she felt about Hjalmar's oath. -> bo_brother
+- if (asked_dog and asked_brother and !siblings): Tell her Hjalmar wants her to release him from his oath. -> bo_tell
 - if !(asked_turns and asked_house and (asked_brother or !heard_dog) and !(asked_dog and asked_brother and !siblings)): Leave her to it. -> borghild_bye
 
 -> hall_menu_in
@@ -1336,7 +1366,7 @@ You get up, and Borghild puts her leg back on the chair.
 bg thursby_wall
 [b]◈ THE WALL[/b]
 
-? !ts_wall_seen: You climb the ladder beside the inn and ask the people at the top if they could use another pair of eyes. A half-orc man in a wool hat looks at you, and then he gives you a spear and a bell. "If you see something, ring that," he says. "Don't go down there to look."
+? !ts_wall_seen: You climb the ladder beside the inn. "Got room for one more on watch?" A half-orc man in a wool hat hands you a spear and a bell. "If you see anything, ring the bell. Stay up here. Don't go down to investigate."
 
 ? !ts_wall_seen: There's a roofed walkway along the inside of the wall, just wide enough for two. You follow it around to the east side. The empty plots are right below you. There are still doorsteps out there, in rows, and a gate with no fence on either side of it. Past that is the Weald.
 ? ts_wall_seen: You climb the ladder and take a spear and a bell, and somebody sends you around to the east side again, above the empty plots.
