@@ -1,0 +1,543 @@
+*comment ====================================================================================
+*comment THURSBY: a timber village of about 400 people, human and half-orc, packed inside a log wall close to the Vermilion Weald (overworld tile "ts"). Plan: Resources & Quest/THURSBY_PLAN.md. Approved draft, with the designer's own dialogue: Resources & Quest/drafts/thursby.md.
+*comment Places: the Latecomer Inn (latecomer_inn.txt), Thursby Market (thursby_market.txt), the Overseer's Hall (overseers_hall.txt), and two that are only here: the Oath Stone (ts_st) and the turn on the wall (ts_wl). Neither of those two pays anything, except that the wall earns a free plate at the inn.
+*comment There is no healer, no general store and no Insignia counter here. Black Pike has all of them.
+*comment THE GATE is shut from dusk, and anybody who comes after dark is let in first and questioned afterward. It has a small door for people, too small for a horse, so with a horse (ts_beast) they open the gate itself.
+*comment Climate: Stenmark is two steps colder than the coast, so ts_enter sets climate_shift to minus 2, written (0 - 2) because "*set x -2" takes 2 away each time.
+*comment Rest days: Stenmark has none in common. Never close anything here because it is Hallowday.
+*comment Nobody in the village counts the years since the attack. The map tile already describes the carved stone under the wall and the empty plots, so the hub does not explain them again.
+*comment Backdrops: thursby (day and night) for the alleys, the market and the stone, and thursby_wall for the watch (subplace ts_wall).
+*comment ====================================================================================
+
+*label thursby
+*gosub ts_enter
+*gosub ts_header
+*gosub ts_layers
+*goto ts_menu
+
+*comment Shared setup, so a direct visit and a later return land in the same state. ts_first_hub is true only on the first visit.
+*label ts_enter
+*temp ts_first_hub false
+*if (not(ts_seen))
+  *set ts_first_hub true
+*set current_district "thursby"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set ts_seen true
+*gosub_scene calendar update_hub_condition
+*gosub ts_market_hours
+*gosub ts_overseer_hours
+*gosub ts_now
+*return
+
+*comment What this hour allows in the village. ts_fair: neither wet nor foggy, so people are out. ts_night_of: the day this night belongs to, so that one turn on the wall counts for the whole night.
+*label ts_now
+*temp ts_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set ts_dark true
+*temp ts_day (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+*temp ts_storm (street_life = "empty")
+*temp ts_fair ((not(ts_storm)) and ((weather = "Clear") or (weather = "Overcast")))
+*temp ts_night_of campaign_day
+*if (clock_hour < 12)
+  *set ts_night_of (campaign_day - 1)
+*comment The day is added to the hour, so that the same hour looks different tomorrow.
+*temp ts_vignette ((campaign_day + clock_hour) modulo 6) + 1
+*return
+
+*comment Thursby Market: Morning to Dusk, every day. It shuts at night, and when dangerous weather has emptied the village.
+*label ts_market_hours
+*set ts_ok_market false
+*set ts_market_closed_reason "gone home for the night"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *return
+*if (street_life = "empty")
+  *set ts_market_closed_reason "cleared by the weather"
+  *return
+*set ts_ok_market true
+*set ts_market_closed_reason ""
+*return
+
+*comment The Overseer's Hall is never locked. Borghild Toft is in it from Midday to Dusk in any weather. She is asleep at Night, up on the wall in the Pre-Dawn, and at breakfast in the inn in the Morning.
+*label ts_overseer_hours
+*set ts_ok_overseer false
+*if (((time_period = "Midday") or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set ts_ok_overseer true
+*return
+
+*comment The overworld's Thursby tile (ts) enters here. There is one gate. The walk in costs five minutes.
+*label ts_arrive
+*set current_district "thursby"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set minutes_to_pass 5
+*set time_advance_call_id "ts_arrive_1"
+*gosub ts_walk_time
+*temp ts_first_arrival (not(ts_arrival_seen))
+*temp ts_first_gate (not(ts_gate_asked))
+*gosub ts_enter
+*temp ts_beast ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+*temp ts_dark ((time_period = "Night") or (time_period = "Pre-Dawn"))
+*temp ts_storm (street_life = "empty")
+*gosub ts_header
+*if (ts_dark)
+  *set ts_gate_asked true
+  *gosub ts_gate_dark
+*else
+  *gosub ts_gate_day
+
+*gosub ts_layers
+*goto ts_menu
+
+*label ts_gate_day
+*if (ts_storm)
+  *if (ts_beast)
+    The gate is shut against the weather. You bang on it with your fist, and three people drag one side of it open, just long enough for you to get your animal through.
+  *else
+    The gate is shut against the weather. You bang on it with your fist, and a small door opens in the middle of it, just long enough for you to get through.
+  *return
+*set ts_arrival_seen true
+*if (not(ts_first_arrival))
+  *if (time_period = "Dusk")
+    Two people are pushing the gate shut, and they wait for you to get through it first.
+  *else
+    You come in through the gate. Somebody up on the wall gives you a nod.
+  *return
+*if (time_period = "Dusk")
+  Two people are waiting to push the gate shut behind you. A woman is sitting on top of the wall with a spear across her knees, and she looks you up and down. "You don't look like much trouble," she calls.
+*else
+  The gate is standing open. A woman is sitting on top of the wall with a spear across her knees, and she looks you up and down. "You don't look like much trouble," she calls.
+
+"I'm having a quiet day," you say.
+
+"Then go on in."
+*return
+
+*label ts_gate_dark
+*if (not(ts_first_gate))
+  *if (ts_beast)
+    One side of the gate swings open before you've knocked. Somebody leads your animal through it, has a long look at the road behind you, and bars it again.
+  *else
+    The small door in the gate opens before you've knocked. Somebody pulls you through it, has a long look at the road behind you, and bolts it again.
+  *return
+*if (ts_beast)
+  The gate is shut. You haven't even knocked when one side of it swings open. Somebody grabs your arm with one hand and the bridle with the other, and pulls you both through. The gate is barred again before you've got your balance back.
+*else
+  The gate is shut. You haven't even knocked when a small door opens in the middle of it, and somebody grabs your arm and pulls you through. The door is bolted again before you've got your balance back.
+
+"Is anything behind you?" The woman who's holding your arm is looking out through a slot in the wood.
+
+"Only the road."
+
+She lets go of your arm. "What's your name?"
+
+"${name}. Do you do this to everybody?"
+
+"Only the ones who turn up in the dark." She puts her eye back to the slot. "The inn's right there. Go get warm."
+*return
+
+*comment The way out. The gate is shut from dusk, and in dangerous weather; by day nobody says anything. This prints above the map page.
+*label ts_gate_out
+*if (not((ts_dark) or (time_period = "Dusk")))
+  *return
+*if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+  Somebody opens the gate for you, just wide enough for the two of you, and tells you it's a stupid time to leave.
+*else
+  Somebody opens the small door in the gate for you, and tells you it's a stupid time to leave.
+
+*return
+
+*label ts_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label ts_header
+[b]◈ THURSBY[/b]
+*line_break
+*return
+
+*label ts_layers
+*gosub ts_place
+
+*gosub ts_sky
+
+*gosub ts_street
+*return
+
+*comment Anything that sends the player back to the village without a place of its own returns here.
+*label ts_return
+*gosub ts_enter
+*gosub ts_header
+You're back in the alley, between the gate and the old paving.
+*goto ts_menu
+
+*comment The Latecomer Inn returns here.
+*label ts_in_return
+*gosub ts_enter
+*gosub ts_header
+You go back out into the alley.
+*goto ts_menu
+
+*comment Thursby Market returns here. ts_market_shut is the shut market.
+*label ts_market_return
+*gosub ts_enter
+*gosub ts_header
+You leave the market and walk back across the paving.
+*goto ts_menu
+
+*comment A market that has opened while the player waited on this page says so.
+*label ts_market_shut
+*gosub ts_enter
+*if (ts_ok_market)
+  *gosub ts_header
+  People are carrying their goods out to the old paving and looking for something to sit on.
+  *goto ts_menu
+[b]◈ THURSBY MARKET[/b]
+*line_break
+*if (ts_storm)
+  Nobody is selling anything in this. The planks have been roped down, and everything else has been carried indoors.
+*else
+  The sellers have gone home. They've left the planks where they are. Everybody in Thursby knows whose they are.
+
+*goto ts_menu
+
+*comment The Overseer's Hall returns here.
+*label ts_oh_return
+*gosub ts_enter
+*gosub ts_header
+You leave the hall and step back out onto the paving.
+*goto ts_menu
+
+*label ts_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. There is no well or trough to drink from in the alleys; the inn has fresh water.
+*set wait_ok_page page_id
+*choice
+  # [b]The Latecomer Inn[/b]: against the wall, beside the gate. [~5 min]
+    *goto_scene stenmark/thursby/latecomer_inn ts_in
+  *if (ts_ok_market)
+    # [b]Thursby Market[/b]: at the near end of the old paving. [~5 min]
+      *goto_scene stenmark/thursby/thursby_market ts_market
+  *else
+    # [b]Thursby Market[/b] (${ts_market_closed_reason}).
+      *goto_scene stenmark/thursby/thursby_market ts_market_closed
+  *if (ts_storm)
+    # [b]The Oath Stone[/b] (not in this weather).
+      *goto ts_st_shut
+  *else
+    # [b]The Oath Stone[/b]: at the far end of the old paving. [~5 min]
+      *goto ts_st
+  # [b]The Overseer's Hall[/b]: facing the old paving. [~5 min]
+    *goto_scene stenmark/thursby/overseers_hall ts_oh
+  *if ((ts_dark) and (ts_storm))
+    # [b]The Wall[/b] (they won't let you up in this wind).
+      *goto ts_wl_shut
+  *elseif ((ts_dark) and (not(ts_watch_night = ts_night_of)))
+    # [b]The Wall[/b]: take a turn on the night watch. [~60 min]
+      *goto ts_wl
+  # Leave Thursby.
+    *gosub ts_gate_out
+    *set ow_pos "ts"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:BEGIN place_steps ts_menu:ts_oh ts_menu:ts_in ts_menu:ow_here -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:ts_menu:ts_oh]
+    *goto_scene stenmark/thursby/overseers_hall ts_oh
+  # ⇥ [pvgo:ts_menu:ts_in]
+    *goto_scene stenmark/thursby/latecomer_inn ts_in
+  # ⇥ [pvgo:ts_menu:ow_here]
+    *gosub ts_gate_out
+    *set ow_pos "ts"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:END place_steps ts_menu:ts_oh ts_menu:ts_in ts_menu:ow_here
+
+*comment ── THE OATH STONE ── A look and a hand in the hollow, and nothing else: no reward. People swear here to Haldr One-Hand, who lost his right hand, so the hollow fits a left one.
+*label ts_st
+*set minutes_to_pass 5
+*set time_advance_call_id "ts_st_1"
+*gosub ts_walk_time
+*gosub ts_enter
+*comment The weather can turn on the way across.
+*if (ts_storm)
+  *goto ts_st_shut
+[b]◈ THE OATH STONE[/b]
+*line_break
+*if (not(ts_stone_seen))
+  *set ts_stone_seen true
+  The Oath Stone stands on its own at the far end of the paving, more than twice as tall as you are. It leans a little to one side, and there isn't a mark on it. Nobody has ever carved it, or even squared off the corners. The paving stops short of it all the way around, so you have to step down onto bare ground to reach it.
+
+  At about the height of your chest there's a hollow in the rock, as big as a hand and as smooth as glass.
+*else
+  You step down off the paving, onto the bare ground around the Oath Stone. It leans over you a little.
+
+*gosub ts_st_sky
+
+*if ((not(ts_day)) or (not(ts_fair)))
+  You've got this end of the paving to yourself.
+*elseif ((ts_vignette = 6) and (not(day_of_week = "Marketday")))
+  The wedding has just finished. The families are all trying to kiss somebody, and the bride's grandmother kisses you by mistake.
+*elseif ((ts_vignette modulo 2) = 1)
+  Two men are standing here, settling something about a fence. They've each got a hand on the stone, and they're not looking at each other.
+*else
+  There's nobody else at this end of the paving.
+
+*label ts_st_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. No fresh water out here.
+*set wait_ok_page page_id
+*choice
+  # Put your hand on the stone.
+    *goto ts_st_hand
+  # Go back across the paving.
+    *goto ts_st_return
+  *comment GEN:BEGIN place_steps home:thursby -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:thursby]
+    *goto ts_st_return
+  *comment GEN:END place_steps home:thursby
+
+*label ts_st_return
+*gosub ts_enter
+*gosub ts_header
+You leave the stone and walk back across the paving.
+*goto ts_menu
+
+*comment ts_touched_page: the page of the first time, so that a refresh prints it again.
+*label ts_st_hand
+*gosub ts_enter
+*if (ts_storm)
+  *goto ts_st_shut
+*if ((ts_touched_stone) and (not(ts_touched_page = page_id)))
+  You put your left hand in the hollow, and it fits, the same as it did before.
+  *goto ts_st_menu
+*set ts_touched_stone true
+*set ts_touched_page page_id
+You put your right hand in the hollow, and it doesn't fit. The place for the thumb is on the wrong side. So you try the left one, and it slides in as if it had been made for you.
+
+*if (ts_in_asked_dog)
+  So this is where Hjalmar stood. You haven't sworn to anything, but you're careful not to say a word until you've taken your hand away.
+*else
+  You haven't sworn to anything. All the same, you're careful not to say a word until you've taken your hand away.
+
+*goto ts_st_menu
+
+*comment The stone in dangerous weather.
+*label ts_st_shut
+*gosub ts_enter
+*if (not(ts_storm))
+  *gosub ts_header
+  The wind has dropped, and you could walk across the paving now without being blown over.
+  *goto ts_menu
+[b]◈ THE OATH STONE[/b]
+*line_break
+You get about halfway across the paving. There's nothing out here to stop the wind, and it turns you around and sends you back.
+
+*goto ts_menu
+
+*label ts_st_sky
+*if (weather = "Rain")
+  Rain is running down the rock and dripping out of the hollow.
+*elseif (weather = "Sleet")
+  Sleet is sticking to one side of the rock, and the other side is bare.
+*elseif (weather = "Snow")
+  There's snow on the top of the stone, but none in the hollow.
+*elseif (weather = "Fog")
+  The top half of the stone has disappeared in the fog.
+*elseif (ts_dark)
+  The light from the torches doesn't reach down here, and the stone is only a tall black shape.
+*elseif (time_period = "Dusk")
+  The light's going, and the stone looks taller than it did.
+*elseif (weather = "Clear")
+  The stone's shadow lies across the paving.
+*else
+  The stone is the same grey as the sky.
+*return
+
+*comment ── THE WALL ── One hour on the night watch, once a night, and not in dangerous weather. It pays a plate at the inn (ts_plate_until, good for twelve hours). Borghild Toft is only up here in the Pre-Dawn.
+*comment The page describes the hour as it began, and the clock moves at the end of it.
+*label ts_wl
+*gosub ts_enter
+*if (ts_storm)
+  *goto ts_wl_shut
+*set scenery_subplace "ts_wall"
+[b]◈ THE WALL[/b]
+*line_break
+*if (not(ts_wall_seen))
+  You climb the ladder beside the inn. "Got room for one more on watch?" A half-orc man in a wool hat hands you a spear and a bell. "If you see anything, ring the bell. Stay up here. Don't go down to investigate."
+
+  There's a roofed walkway along the inside of the wall, just wide enough for two. You follow it around to the east side. The empty plots are right below you. There are still doorsteps out there, in rows, and a gate with no fence on either side of it. Past that is the Weald.
+*else
+  You climb the ladder and take a spear and a bell, and somebody sends you around to the east side again, above the empty plots.
+
+*gosub ts_wl_sky
+
+*gosub ts_wl_company
+
+Nothing comes out of the Weald. When your hour's up, somebody climbs up to take your place, and tells you that there's a plate for you at the inn.
+
+*set ts_wall_seen true
+*set ts_watch_night ts_night_of
+*set hours_to_pass 0
+*set minutes_to_pass 60
+*set time_advance_call_id "ts_wl_1"
+*gosub ts_walk_time
+*set ts_plate_until ((((campaign_day * 1440) + (clock_hour * 60)) + clock_minute) + 720)
+*choice
+  # Go get your plate at the Latecomer Inn. [~5 min]
+    *goto_scene stenmark/thursby/latecomer_inn ts_in
+  # Climb back down to the alley.
+    *gosub ts_enter
+    *gosub ts_header
+    You climb back down into the alley.
+    *goto ts_menu
+
+*comment The wall in dangerous weather. If it has cleared, or the night is over, the player is back in the alley.
+*label ts_wl_shut
+*gosub ts_enter
+*if (not(ts_dark))
+  *goto ts_return
+*if (not(ts_storm))
+  *gosub ts_header
+  The wind has dropped, and people are going up and down the ladder again.
+  *goto ts_menu
+*set scenery_subplace "ts_wall"
+[b]◈ THE WALL[/b]
+*line_break
+You get as far as the bottom of the ladder. Somebody shouts down that you'll be blown off the wall, and then they'll have to go out and get you.
+
+*goto ts_menu
+
+*label ts_wl_sky
+*if (weather = "Clear")
+  The sky is clear, and you can see the tops of the trees against the stars. Far off to the east there's one small light, which is the fort at Fenward.
+*elseif (weather = "Overcast")
+  There are no stars, and the trees are one long black line. Far off to the east there's one small light, which is the fort at Fenward.
+*elseif (weather = "Fog")
+  The fog has hidden the trees, so you listen for them instead.
+*elseif (weather = "Rain")
+  It rains the whole time, and the roof over the walkway drips down the back of your neck.
+*elseif (weather = "Sleet")
+  The sleet blows in under the roof from the east, and the east is where you have to look.
+*else
+  The snow blows in under the roof and settles on your shoulders. You shake it off, and it settles again.
+*return
+
+*label ts_wl_company
+*if (time_period = "Pre-Dawn")
+  *if (met_borghild)
+    Borghild is up here, walking back and forth to loosen her knee. After a while she comes and leans on the wall next to you. She's easy to be quiet with.
+  *elseif (ts_in_heard_dog)
+    The woman who eats the dog's breakfast is up here, walking back and forth to loosen her knee. After a while she comes and leans on the wall next to you. She doesn't say much, and she doesn't seem to need you to.
+  *else
+    A half-orc woman with cropped grey hair is up here, walking back and forth to loosen her knee. After a while she comes and leans on the wall next to you. She doesn't say much, and she doesn't seem to need you to.
+  *return
+*if ((ts_vignette modulo 3) = 1)
+  You share your piece of wall with a tall girl who's only just old enough to be up here. She talks for the whole hour, so that she won't fall asleep. You find out a lot about her aunt.
+*elseif ((ts_vignette modulo 3) = 2)
+  You share your piece of wall with an old man. He tells you who used to live in the twenty houses, one after another, and what they were like. He doesn't leave anybody out.
+*else
+  You share your piece of wall with the man in the wool hat. He doesn't say one word for the whole hour, but he cuts his apple in half and gives you the bigger piece.
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed buildings and ground only. The long description prints once.
+*label ts_place
+*if (ts_first_hub)
+  The gate is the only way through Thursby's wall. Inside, the log houses are packed so close together that you could lean out of one window and knock on the next. The alleys between them are just wide enough for two people to pass.
+
+  All of them lead to the middle of the village, where there's a wide floor of smooth old paving with no building on it. Thursby Market is held at the near end. At the far end is the Oath Stone, rough and grey and more than twice your height, standing in a hole that somebody cut in the paving to fit around it.
+
+  The Latecomer Inn is built against the wall, right beside the gate. The Overseer's Hall faces the paving. They're the only two stone buildings in the village.
+
+*else
+  The alley runs from the gate, past the Latecomer Inn, to the old paving in the middle of the village. The Oath Stone stands at the far end of it, across from the Overseer's Hall.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then what the last rain left behind.
+*label ts_sky
+*if (weather = "Blizzard")
+  Snow is pouring over the top of the wall and filling up the alleys. You have to feel your way along the side of a house.
+*elseif (weather = "Storm")
+  The wind is howling over the top of the wall. You hardly feel it down here, but the rain is coming off the roofs on both sides at once, and all of it lands on you.
+*elseif (weather = "Rain")
+  It's raining, and the alleys are so narrow that you get dripped on from both sides.
+*elseif (weather = "Sleet")
+  Sleet is rattling on the roofs and sliding off them in lumps.
+*elseif (weather = "Snow")
+  It's snowing, and every log in every wall has a thin white line along the top of it.
+*elseif (weather = "Fog")
+  The fog has come in over the wall, and the top of the Oath Stone is lost in it.
+*elseif ((weather = "Clear") and (ts_dark))
+  The stars are out, and the torches on top of the wall are burning straight up.
+*elseif (ts_dark)
+  There are no stars, only the torches along the top of the wall.
+*elseif ((weather = "Clear") and (time_period = "Dusk"))
+  It's already dark down in the alleys, but the last of the sun is still on the top of the Oath Stone.
+*elseif ((weather = "Clear") and (current_season = "Winter"))
+  The sun is out, but it's too low to get over the wall, and the alleys are bitterly cold.
+*elseif (weather = "Clear")
+  The sun is out. Hardly any of it gets down into the alleys, but the old paving is bright with it.
+*else
+  The sky is low and grey, and it makes the wall look higher than it is.
+
+*if ((ground_state = "sodden") and (not((weather_wet) or (weather_cold))))
+  The alleys are deep in mud. Planks have been laid across the worst of it, and they sink when you stand on them.
+*elseif ((ground_state = "wet") and (not((weather_wet) or (weather_cold))))
+  The alleys are muddy, and they're too narrow to walk around it.
+*return
+
+*comment ── LAYER 3: THE ALLEYS ── Who is about. One line for the hour, the market day or the season, then a small scene that changes with the clock.
+*label ts_street
+*if (ts_storm)
+  Nobody's out in the alleys. There are still people up on the wall, with their hoods pulled low and their backs to the wind.
+  *return
+*if (time_period = "Pre-Dawn")
+  A few windows are lit already. Up on the wall, somebody is stamping their feet to stay awake.
+  *return
+*if (time_period = "Dusk")
+  The gate has just been shut for the night. People are climbing up to the wall, and the ones coming down look glad that it's over.
+  *return
+*if (time_period = "Night")
+  *if (ts_vignette = 1)
+    Somebody up on the wall is telling a joke. It goes on for a very long time, and nobody laughs at the end.
+  *elseif (ts_vignette = 2)
+    A boy hurries past you with a basket that smells of fried onions, and climbs up to the wall with it.
+  *elseif (ts_vignette = 3)
+    Something is snoring behind one of the houses. You look over the fence, and it's a pig.
+  *elseif (ts_vignette = 4)
+    Two people are arguing behind a shutter, and the whole alley can hear it. It's about who left the lid off the flour.
+  *elseif (ts_vignette = 5)
+    A shutter opens beside your head. An old man tells you that you walk too loudly, and he closes it again.
+  *else
+    Two people are sitting on the edge of the old paving with one blanket around both of them. They don't notice you.
+  *return
+*if (not(ts_fair))
+  There aren't many people out, and the ones who are out are hurrying from one door to the next.
+  *return
+*if (day_of_week = "Marketday")
+  It's so crowded at the near end of the paving that people have had to leave their carts outside the gate.
+  *return
+*if (current_season = "Spring")
+  Everybody seems to be up a ladder, mending whatever the winter broke.
+*elseif (current_season = "Summer")
+  Every door is open, and you could join in four different conversations between the gate and the paving.
+*elseif (current_season = "Autumn")
+  Firewood has been stacked so high against the houses that some of the windows have disappeared behind it.
+*else
+  There aren't many people around. A lot of the ones you see are carrying a neighbor's firewood as well as their own.
+
+*if (ts_vignette = 1)
+  Two women are carrying a log down the alley on their shoulders, and everybody coming the other way has to walk backward.
+*elseif (ts_vignette = 2)
+  A half-orc boy is telling a woman that her door's crooked. She goes inside, comes back with a hammer, and hands it to him.
+*elseif (ts_vignette = 3)
+  A pig has got into the alley, and there isn't enough room to turn it around. Four people are walking it all the way to the far end.
+*elseif (ts_vignette = 4)
+  A girl comes down off the wall, yawning, in a helmet that's much too big for her. She can't be a lot older than fourteen.
+*elseif (ts_vignette = 5)
+  An old man is planing a plank across his own doorstep. His family are climbing in and out over the top of him.
+*else
+  A young couple are standing at the Oath Stone with their left hands on it and both of their families behind them. Somebody's grandmother is already crying.
+*return

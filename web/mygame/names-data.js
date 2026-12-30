@@ -55,7 +55,8 @@
     "Gudrun",
     "Beric", "Weyland",
     "Sten", "Nygaard", "Dilly", "Hayward", "Anders", "Rask",
-    "Ragna", "Aune", "Kaspar", "Wendel", "Torsten", "Halvard", "Strand", "Olle"];
+    "Ragna", "Aune", "Kaspar", "Wendel", "Torsten", "Halvard", "Strand", "Olle",
+    "Hjalmar", "Borghild", "Toft"];
 
   var HUMAN = {
     male: [

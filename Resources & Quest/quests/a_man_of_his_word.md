@@ -5,7 +5,7 @@ Step 2 of [quest_design_prompt.md](../prompts/quest_design_prompt.md), built fro
 ## At a glance
 
 - **Where:** the Plum & Boar on Larkridge, start to finish. The dining room, a private room upstairs, and the cobbled yard behind the kitchen.
-- **When:** one evening, about two and a half hours. It starts when you sit down to supper there, any night after your first visit.
+- **When:** one evening on a return visit. Either ending takes 90 minutes from the moment you overhear Lionel, or 1 hour 45 minutes to 2 hours including your drink or meal.
 - **Flow:** contained. Once you say yes you stay with it to the end, because it's one evening in one building.
 - **Level:** 3 and up. *A suggestion of mine; it was 2 and up. The duel's odds are why, in "How the duel works in the game".*
 - **Fight:** one duel, one against one, and it's a boss fight. Nobody can die in it. You can talk your way past it, or refuse it.
@@ -96,7 +96,8 @@ So that's what's on the ceiling.
 - **Finish your supper and leave them to it.** It isn't your evening. You eat, you pay, and you walk out past ten people who don't look up. *This closes the quest.*
 
 > **Build notes**
-> - Fires once, after any paid plate or glass at the Plum & Boar, from `clock_hour` 18 to 21. Needs `met_linnea` (so her first visit stays hers), level 3 (see the level suggestion at the top), and at least half your hit points. Otherwise it waits. No notice board, no random roll.
+> - Fires once on a return visit. Check `clock_hour` after a paid plate or glass advances the clock. Hours 18 through 21 qualify. Require `met_linnea`, exclude `pb_first`, and check for level 3 and at least half your hit points. Otherwise it waits. No notice board, no random roll.
+> - Step 1 takes place during the purchase. Listening or leaning round the screen adds no extra time.
 > - The hook goes in one place, in front of `dm_pb_menu`, so any dish added to the menu later sets it off too.
 > - "As good as it always looks on other people's plates" is for a plate. A glass of wine or brandy needs its own line.
 > - Linnea's screened corner is where she already seats dusty travelers. With `hygiene_stage` not Clean, add half a line: she'd have put you behind it.
@@ -150,7 +151,7 @@ Nobody agrees to ten that quickly unless there's something he hasn't told you.
 
 The stairs come up behind the sideboard. Linnea's at the bottom of them with a lamp.
 
-> "You're an hour late, Lionel," she says. She holds the lamp out to him, and he takes it, because people take what Linnea hands them.
+> "You're over an hour late, Lionel," she says. She holds the lamp out to him, and he takes it, because people take what Linnea hands them.
 
 Upstairs there's a fire, a round table, two good chairs, and nobody sitting in them. A tall man stands with his back to the hearth. The top of his left ear is missing. Over by the window, a woman with a long black braid is looking out at the dark. She doesn't turn round.
 
@@ -495,8 +496,8 @@ I went with 14. It's a little fairer at level 3 and about the same at level 4. A
 - **Spells:** *Message*. Guidance, Thaumaturgy and Heroic Inspiration work on the rolls as usual.
 - **Combat:** one non-lethal boss duel with no allies.
 - **Weather:** the yard is outdoors, and in rain or snow everybody moves under the stable roof. Everything else is inside.
-- **Clock:** starts between 6 and 10 in the evening, ends about two and a half hours later. The Plum & Boar is open until 4 in the morning, so it never shuts on you.
-- **Food:** you've already eaten. It uses the meal you bought.
+- **Clock:** the hook fires from 18:00 through 21:59. Steps 2 through 5 take 15 minutes each. Either ending takes 30 minutes, including the duel if it happens. A full run ends between 19:30 and 23:29, well before the Plum & Boar closes at 04:00.
+- **Food and drink:** the purchase already takes 15 minutes for wine or brandy, 25 for pike, or 30 for boar or venison. Count it once. From ordering to either ending, that's 105, 115 or 120 minutes respectively.
 - **Reused places and people:** the Plum & Boar, its yard and alley gate (both already mentioned in the live scene), Linnea Arden.
 
 # What's new

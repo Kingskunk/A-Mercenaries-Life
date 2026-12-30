@@ -2,7 +2,17 @@
 
 ## Status
 
-**Outline approved by the designer, all four questions in section 9 included. The playable draft is [drafts/thursby.md](drafts/thursby.md), waiting for review. Nothing here is in the game.**
+**Built and in the game, 2026-12-29.** The scenes are in `web/mygame/scenes/stenmark/thursby/`, the variables are in `startup_parts/98_thursby.txt`, and the play scripts are `thursby_*` and `latecomer_*` in `tools/play_scripts/story/stenmark/`. The approved draft, with the designer's own changes, is [drafts/thursby.md](drafts/thursby.md); the scene files are now the ones to change.
+
+**What the game adds to the draft:**
+
+- **Horses at the gate.** The small door is too small for a horse, so after dark they open one side of the gate instead. The arrival and leaving lines have a version for it.
+- **The dice have their own page,** as at other inns. The inn's menu says "Take a seat at the dice game", and the bets are made at the table. The game stops at sunrise, or when the others have nothing left to bet.
+- **Waiting.** The shut market, the stone in a storm and the wall by day each have a short line for when waiting opens them, or ends the night.
+- **Borghild's hours running out in the middle of a talk.** She puts a candlestick on each corner of the sheet and goes home to try to sleep before her turn on the wall.
+- **The saved plate** after a turn on the wall keeps for twelve hours. A turn on the wall is offered once a night, and a night lasts until dawn.
+- **The two endings to the oath** happen on a morning after the day the player talks to them. She won't take him out to the stone in a dangerous storm.
+- **Three of Borghild's longer answers** were split over two paragraphs in the draft. They're joined, so nobody thinks the player is talking. The words are the same.
 
 Its history, people and troubles are already approved in [STENMARK_PLAN.md](STENMARK_PLAN.md) ("Thursby", and "Muster Halls and Overseer's Halls"). This file covers what the player can visit. New inventions are listed in section 8.
 
@@ -128,7 +138,7 @@ The temple floor is the only flat paving for miles, so the sellers put their goo
 - **Wants most:** oil, cloth and grain.
 - **No named seller.** It's a small market with a small purse, about 5 gold, the same as the other two villages.
 
-**Trading:** it all happens inside the trade panel, so the draft has no pages for it. `thursby_market.txt` still needs the hidden settle page that every market has, as a backup if the panel doesn't load. Its lines:
+**Trading:** it all happens inside the trade panel, so the draft has no pages for it. `thursby_market.txt` has the hidden settle page that every market has, as a backup if the panel doesn't load. Its lines:
 
 - Bought: You go around the sellers and pay for what you picked out. They count your money in front of you, and tell you if you've got it wrong.
 - Sold: You put your goods down on the paving, and people come over and tell you what they think of them. Then they buy them.
@@ -202,14 +212,14 @@ A small thing the player can find out alone.
 
 | Place | Picture | New or not |
 |---|---|---|
-| The village and the map tile | `thursby`, day and night | **Made** (`Wallpaper/Thursby_Day.png`, `_Night.png`). The temple floor with the Oath Stone at the far end, log houses packed around it, and the timber wall behind them. Its walkway has a narrow roof. The map tile borrows the Stenmark road until the village is built |
+| The village and the map tile | `thursby`, day and night | **Made** (`Wallpaper/Thursby_Day.png`, `_Night.png`). The temple floor with the Oath Stone at the far end, log houses packed around it, and the timber wall behind them. Its walkway has a narrow roof. The map tile uses it too |
 | Thursby Market | `thursby` | The paving goes at the front of the picture, as the stone yard does for Hawkrigg |
 | The Oath Stone | `thursby` | The same picture |
 | The Latecomer Inn | `stenmark_village_inn`, day and night | In the game. It shows bare stone walls, which is why the inn is built from temple stone |
 | The inn's room | `stenmark_town_inn_room` | In the game |
 | The inn's stable | `stenmark_village_stable`, day and night | **Made** (`Wallpaper/Stenmark_Village_Stable_Day.png`, `_Night.png`, 2026-12-29). An inside view that any village in Stenmark can use. Boarding a horse from the map already shows it in every Stenmark village |
 | The Overseer's Hall | `stenmark_overseers_hall` | In the game |
-| On top of the wall | `thursby_wall`, one night picture | **Made** (`Wallpaper/Thursby_Wall.png`). The roofed walkway and its torches, the doorsteps and the lone gate below, and the Weald. It's an outdoor night picture, so list it in `OUTDOOR_SINGLES` in `scenery.js` when the village is built |
+| On top of the wall | `thursby_wall`, one night picture | **Made** (`Wallpaper/Thursby_Wall.png`). The roofed walkway and its torches, the doorsteps and the lone gate below, and the Weald. It's an outdoor night picture, so it's listed in `OUTDOOR_SINGLES` in `scenery.js` |
 
 **Sound:** the village sound in the alleys and at the stone, the open market sound on the paving, a tavern at the inn, and a quiet hall for the Overseer.
 

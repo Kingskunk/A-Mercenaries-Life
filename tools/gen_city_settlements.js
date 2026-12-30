@@ -170,7 +170,7 @@ const SETTLEMENTS = {
   },
   // Black Pike: the notice board hangs outside the Muster Hall, the inn is the Bread Cart Inn, and both roads out of town leave from the main street.
   black_pike: {
-    name: "Black Pike", start: "black_pike", startScene: "stenmark/black_pike/black_pike", hubFile: "stenmark/black_pike/black_pike.txt", hubLabels: ["black_pike", "bp_menu", "bp_return", "bp_in_return", "bp_market_return", "bp_market_shut", "bp_mh_return", "bp_mh_shut", "bp_steps_up"],
+    name: "Black Pike", start: "black_pike", startScene: "stenmark/black_pike/black_pike", hubFile: "stenmark/black_pike/black_pike.txt", hubLabels: ["black_pike", "bp_menu", "bp_return", "bp_in_return", "bp_market_return", "bp_market_shut", "bp_mh_return", "bp_mh_shut", "bp_steps_up"], menus: { bp_in_hall: "bp_in_menu" },
     files: ["stenmark/black_pike/bread_cart.txt", "stenmark/black_pike/muster_hall.txt", "stenmark/black_pike/black_pike_market.txt", "stenmark/black_pike/general_store.txt", "stenmark/black_pike/healers_house.txt"],
     services: {
       board: { name: "Notice Board", seen: "bp_hall_seen", steps: [S("bp_menu", "bp_mh", "stenmark/black_pike/black_pike.txt"), S("bp_mh_menu", "bp_mh_board", "stenmark/black_pike/muster_hall.txt")], done: "You are at the Notice Board." },
@@ -180,7 +180,7 @@ const SETTLEMENTS = {
   },
   // Wetherfell: the notice board is inside the Overseer's Hall, which is never locked, the inn is the Spare Bed Inn, and both roads leave from the bottom of the hill.
   wetherfell: {
-    name: "Wetherfell", start: "wetherfell", startScene: "stenmark/wetherfell/wetherfell", hubFile: "stenmark/wetherfell/wetherfell.txt", hubLabels: ["wetherfell", "wt_menu", "wt_return", "wt_in_return", "wt_market_return", "wt_market_shut", "wt_oh_return", "wt_an_return", "wt_an_shut"],
+    name: "Wetherfell", start: "wetherfell", startScene: "stenmark/wetherfell/wetherfell", hubFile: "stenmark/wetherfell/wetherfell.txt", hubLabels: ["wetherfell", "wt_menu", "wt_return", "wt_in_return", "wt_market_return", "wt_market_shut", "wt_oh_return", "wt_an_return", "wt_an_shut"], menus: { wt_in_hall: "wt_in_menu" },
     files: ["stenmark/wetherfell/spare_bed_inn.txt", "stenmark/wetherfell/overseers_hall.txt", "stenmark/wetherfell/wetherfell_market.txt", "stenmark/wetherfell/anders_house.txt"],
     services: {
       board: { name: "Notice Board", seen: "wt_hall_seen", steps: [S("wt_menu", "wt_oh", "stenmark/wetherfell/wetherfell.txt"), S("wt_oh_menu", "wt_oh_board", "stenmark/wetherfell/overseers_hall.txt")], done: "You are at the Notice Board." },
@@ -190,12 +190,22 @@ const SETTLEMENTS = {
   },
   // Hawkrigg: the notice board is inside the Overseer's Hall, which is never locked, the inn is the False Alarm Inn, and every road leaves from below the stone yard.
   hawkrigg: {
-    name: "Hawkrigg", start: "hawkrigg", startScene: "stenmark/hawkrigg/hawkrigg", hubFile: "stenmark/hawkrigg/hawkrigg.txt", hubLabels: ["hawkrigg", "hg_menu", "hg_return", "hg_in_return", "hg_market_return", "hg_market_shut", "hg_oh_return", "hg_tw_return", "hg_tw_shut"],
+    name: "Hawkrigg", start: "hawkrigg", startScene: "stenmark/hawkrigg/hawkrigg", hubFile: "stenmark/hawkrigg/hawkrigg.txt", hubLabels: ["hawkrigg", "hg_menu", "hg_return", "hg_in_return", "hg_market_return", "hg_market_shut", "hg_oh_return", "hg_tw_return", "hg_tw_shut"], menus: { hg_in_hall: "hg_in_menu" },
     files: ["stenmark/hawkrigg/false_alarm_inn.txt", "stenmark/hawkrigg/overseers_hall.txt", "stenmark/hawkrigg/hawkrigg_market.txt"],
     services: {
       board: { name: "Notice Board", seen: "hg_hall_seen", steps: [S("hg_menu", "hg_oh", "stenmark/hawkrigg/hawkrigg.txt"), S("hg_oh_menu", "hg_oh_board", "stenmark/hawkrigg/overseers_hall.txt")], done: "You are at the Notice Board." },
       inn: { name: "The False Alarm Inn", seen: "met_ragna", steps: [S("hg_menu", "hg_in", "stenmark/hawkrigg/hawkrigg.txt")], done: "You are at the False Alarm Inn." },
       leave: { name: "Leave Hawkrigg", steps: [S("hg_menu", "ow_here", "stenmark/hawkrigg/hawkrigg.txt")], done: "You take the road out of Hawkrigg." }
+    }
+  },
+  // Thursby: the notice board is inside the Overseer's Hall, which is never locked, the inn is the Latecomer Inn, and there is one gate.
+  thursby: {
+    name: "Thursby", start: "thursby", startScene: "stenmark/thursby/thursby", hubFile: "stenmark/thursby/thursby.txt", hubLabels: ["thursby", "ts_menu", "ts_return", "ts_in_return", "ts_market_return", "ts_market_shut", "ts_oh_return", "ts_st_return", "ts_st_shut", "ts_wl_shut"], menus: { ts_in_hall: "ts_in_menu" },
+    files: ["stenmark/thursby/latecomer_inn.txt", "stenmark/thursby/overseers_hall.txt", "stenmark/thursby/thursby_market.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "ts_hall_seen", steps: [S("ts_menu", "ts_oh", "stenmark/thursby/thursby.txt"), S("ts_oh_menu", "ts_oh_board", "stenmark/thursby/overseers_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The Latecomer Inn", seen: "met_hjalmar", steps: [S("ts_menu", "ts_in", "stenmark/thursby/thursby.txt")], done: "You are at the Latecomer Inn." },
+      leave: { name: "Leave Thursby", steps: [S("ts_menu", "ow_here", "stenmark/thursby/thursby.txt")], done: "You take the road out of Thursby." }
     }
   },
   // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.

@@ -483,6 +483,10 @@ function compile(){
   verifyFileName("stenmark/hawkrigg/false_alarm_inn.txt");
   verifyFileName("stenmark/hawkrigg/hawkrigg_market.txt");
   verifyFileName("stenmark/hawkrigg/overseers_hall.txt");
+  verifyFileName("stenmark/thursby/thursby.txt");
+  verifyFileName("stenmark/thursby/latecomer_inn.txt");
+  verifyFileName("stenmark/thursby/thursby_market.txt");
+  verifyFileName("stenmark/thursby/overseers_hall.txt");
   verifyFileName("timbermouth/ashrun_holt/ashrun_holt.txt");
   verifyFileName("timbermouth/ashrun_holt/longhouse.txt");
   verifyFileName("timbermouth/ashrun_holt/hide_yard.txt");

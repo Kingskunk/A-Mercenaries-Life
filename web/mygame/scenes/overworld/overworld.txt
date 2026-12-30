@@ -832,6 +832,28 @@ ${ow_here_text}
       # The Beacon Tower [20m]
         *set ow_direct_entry "hg_tower"
         *goto ow_direct_entry
+  *comment Thursby (ts): Stenmark's timber village. climate_shift stays at -2 inside, as in Black Pike.
+  *if (ow_entry_pos = "ts")
+    # Go into Thursby.
+      *set ow_on false
+      *set climate_shift (0 - 2)
+      *goto_scene stenmark/thursby/thursby ts_arrive
+    *if (met_hjalmar)
+      # The Latecomer Inn [10m]
+        *set ow_direct_entry "ts_inn"
+        *goto ow_direct_entry
+    *if (ts_market_seen)
+      # Thursby Market [10m]
+        *set ow_direct_entry "ts_market"
+        *goto ow_direct_entry
+    *if (ts_hall_seen)
+      # The Overseer's Hall [10m]
+        *set ow_direct_entry "ts_hall"
+        *goto ow_direct_entry
+    *if (ts_stone_seen)
+      # The Oath Stone [10m]
+        *set ow_direct_entry "ts_stone"
+        *goto ow_direct_entry
   *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
   *if (ow_entry_pos = "rm")
     # Go into Reedmere.
@@ -1204,6 +1226,35 @@ ${ow_here_text}
   *set time_advance_call_id "ow_direct_hg_tower"
   *gosub_scene stenmark/hawkrigg/hawkrigg hg_walk_time
   *goto_scene stenmark/hawkrigg/hawkrigg hg_tw
+*comment ts_enter sets the colder climate_shift again, as bp_enter does for Black Pike.
+*if (ow_direct_entry = "ts_inn")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/thursby/thursby ts_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ts_inn"
+  *gosub_scene stenmark/thursby/thursby ts_walk_time
+  *goto_scene stenmark/thursby/latecomer_inn ts_in
+*if (ow_direct_entry = "ts_market")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/thursby/thursby ts_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ts_market"
+  *gosub_scene stenmark/thursby/thursby ts_walk_time
+  *goto_scene stenmark/thursby/thursby_market ts_market
+*if (ow_direct_entry = "ts_hall")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/thursby/thursby ts_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ts_hall"
+  *gosub_scene stenmark/thursby/thursby ts_walk_time
+  *goto_scene stenmark/thursby/overseers_hall ts_oh
+*if (ow_direct_entry = "ts_stone")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/thursby/thursby ts_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ts_stone"
+  *gosub_scene stenmark/thursby/thursby ts_walk_time
+  *goto_scene stenmark/thursby/thursby ts_st
 *if (ow_direct_entry = "rm_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5

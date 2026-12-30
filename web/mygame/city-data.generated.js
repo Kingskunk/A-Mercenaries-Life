@@ -1857,6 +1857,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "thursby": {
+  "name": "Thursby",
+  "keys": [
+   "ts_menu:ts_oh",
+   "ts_oh_menu:ts_oh_board",
+   "ts_menu:ts_in",
+   "ts_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "ts_hall_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "ts_menu:ts_oh",
+     "ts_oh_menu:ts_oh_board"
+    ],
+    "stepMin": [
+     5,
+     5
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Latecomer Inn",
+    "seen": "met_hjalmar",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Latecomer Inn.",
+    "steps": [
+     "ts_menu:ts_in"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Thursby",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Thursby.",
+    "steps": [
+     "ts_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "harwick": {
   "name": "Harwick",
   "keys": [

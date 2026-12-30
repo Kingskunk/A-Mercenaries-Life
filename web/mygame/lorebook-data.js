@@ -1338,6 +1338,41 @@
         see: ["hawkrigg"]
       },
       {
+        id: "hjalmar_toft", category: "people", title: "Hjalmar Toft",
+        sub: "Innkeeper of the Latecomer Inn",
+        role: "Innkeeper, the Latecomer Inn (Thursby)",
+        tags: ["Thursby", "Lodging"], aliases: ["Hjalmar", "Toft", "Lieutenant", "The Latecomer Inn", "Latecomer Inn"],
+        link: ["Hjalmar Toft", "Hjalmar"],
+        unlock: "met_hjalmar",
+        body: function (s) {
+          var out = ["Hjalmar runs the Latecomer Inn in [[thursby|Thursby]]. He's a tall, stooped human man in his fifties with a long jaw and big ears, and he tells people what he thinks of them. He's got an old grey dog called Lieutenant."];
+          if (truthy(s.ts_in_asked_inn)) out.push("The inn is named after anybody who turns up after dark. The village lets them in first, and somebody sits up with them until they know who they are. His grandmother was the one who started to feed them.");
+          if (truthy(s.ts_in_asked_cook)) out.push("He learned to cook in a lord's house near Brandreth. A maid was about to be thrown out for stealing the silver, and he told the lord, at dinner and in front of twenty guests, that it was his own son. The maid stayed. Hjalmar didn't.");
+          if (truthy(s.ts_oath_done)) out.push("He once swore on the Oath Stone that he'd never say another word to his sister, [[borghild_toft|Borghild]], and he talked to the dog instead. She's let him off it. The first thing he said to her was that she looked terrible.");
+          else if (truthy(s.ts_in_asked_dog)) out.push("He swore on the Oath Stone that he'd never say another word to his sister, [[borghild_toft|Borghild]], if she joined the Red Wardens. She joined the next morning. He was sorry in about a week, but she's the only one who can let him off it, and he won't have her pushed into it. So he talks to the dog, and she answers." + (s.ts_siblings === "notes" ? " You pointed out that he never swore not to write to her." : s.ts_siblings === "talk" ? " You've told her that he wants to be let off." : ""));
+          else if (truthy(s.ts_in_heard_dog)) out.push("In the morning he calls the dog to breakfast, and " + (truthy(s.met_borghild) ? "[[borghild_toft|Borghild]]" : "a half-orc woman with grey hair") + " sits down and eats it.");
+          return out;
+        },
+        see: ["thursby"]
+      },
+      {
+        id: "borghild_toft", category: "people", title: "Borghild Toft",
+        sub: "Overseer of Thursby",
+        role: "Overseer of Thursby",
+        tags: ["Thursby", "Karr"], aliases: ["Borghild", "Toft", "Overseer Toft", "Overseer of Thursby"],
+        link: ["Borghild Toft", "Overseer Toft", "Borghild"],
+        unlock: "met_borghild",
+        body: function (s) {
+          var out = ["Borghild runs [[thursby|Thursby]] for the Baron. She's a broad half-orc woman in her late fifties with cropped grey hair, a stiff left knee and a chip out of one tusk, and she talks so quietly that you have to go right up to her. She's in the Overseer's Hall from midday to dusk." + (truthy(s.met_hjalmar) ? " [[hjalmar_toft|Hjalmar]] is her brother. They had the same mother." : "")];
+          if (truthy(s.ts_oh_asked_turns)) out.push("She was a Red Warden at Fenward the night something came out of the [[vermilion_weald|Vermilion Weald]] and took twenty houses. She could see the fire from the fort, and she wasn't allowed to go. The last Overseer died that night, and the Baron gave her the job.");
+          if (truthy(s.ts_oh_asked_house)) out.push("She slept in a room with thirty other people for most of her life, and she can't get used to a quiet house. She's bought one thing for it, a blue jug, and she hasn't decided what to put in it.");
+          if (truthy(s.ts_oath_done)) out.push("Her brother swore he'd never speak to her if she joined the Red Wardens. She took him out to the Oath Stone and let him off it, with the whole village watching.");
+          else if (truthy(s.ts_oh_asked_brother)) out.push("Her brother swore he'd never speak to her if she joined the Red Wardens. She could let him off it, but she's afraid that he still wouldn't talk to her, and that he'd stop talking to the dog as well." + (s.ts_siblings === "talk" ? " You've told her that he's been sorry since the first week. She asked you to come and have breakfast at the inn." : s.ts_siblings === "notes" ? " He writes to her now, and she reads the best bits out loud." : ""));
+          return out;
+        },
+        see: ["thursby"]
+      },
+      {
         id: "nessa_pell", category: "people", title: "Nessa Pell",
         sub: "Provisioner at Pell's Stores",
         role: "General-goods merchant, the Lower Wharf Market",
@@ -1486,6 +1521,25 @@
           if (truthy(s.hg_market_seen)) out.push("Hawkrigg Market is held in the stone yard, on top of the blocks that are waiting for the wagons. The village sells limestone. It's open from morning to dusk, every day, except in dangerous weather.");
           if (truthy(s.hg_hall_seen)) out.push("The Overseer's Hall is halfway along the row. The notice board is inside, and the door is never locked." + (truthy(s.met_kaspar) ? " [[kaspar_wendel|Kaspar Wendel]] is the Overseer. He's there from morning to afternoon. Nobody can buy a Contractor's Insignia here." : ""));
           if (truthy(s.hg_tower_seen)) out.push("The Beacon Tower has lost its top, but the stairs still go most of the way up. On a clear day you can see Black Pike, the fort at Harrock and the edge of the [[vermilion_weald|Vermilion Weald]]. It isn't safe in a storm.");
+          return out;
+        },
+        see: ["stenmark", "black_pike"]
+      },
+      {
+        id: "thursby", category: "places", title: "Thursby",
+        link: ["Thursby"],
+        sub: "A timber village in Stenmark",
+        tags: ["Karr", "Highlands", "Trade"], aliases: ["Thursby", "Latecomer Inn", "Thursby Market", "The Overseer's Hall", "Oath Stone", "the Wall", "timber"],
+        unlock: function (s) { return truthy(s.ts_seen); },
+        body: function (s) {
+          var out = [
+            "A village of about four hundred people in [[stenmark|Stenmark]], human and half-orc, six miles from [[black_pike|Black Pike]] and close to the [[vermilion_weald|Vermilion Weald]]. The log houses are packed together inside a timber wall with one gate. The gate is shut at dusk, but they'll let you in whatever time it is."
+          ];
+          if (truthy(s.met_hjalmar)) out.push("The Latecomer Inn is built against the wall, beside the gate. [[hjalmar_toft|Hjalmar Toft]] runs it. There's fried pork and onions, ale, a stable and a room upstairs, and it never closes. After dark there's a dice game.");
+          if (truthy(s.ts_market_seen)) out.push("Thursby Market is held on the old paving in the middle of the village. It sells timber, with a little pork, raw hide, furs and charcoal. It's open from morning to dusk, every day, except in dangerous weather.");
+          if (truthy(s.ts_hall_seen)) out.push("The Overseer's Hall faces the paving. The notice board is inside, and the door is never locked." + (truthy(s.met_borghild) ? " [[borghild_toft|Borghild Toft]] is the Overseer. She's there from midday to dusk. Nobody can buy a Contractor's Insignia here." : ""));
+          if (truthy(s.ts_stone_seen)) out.push("The Oath Stone stands at the far end of the paving. People swear on it, for weddings, debts and land, and they put a left hand in the hollow to do it." + (truthy(s.ts_in_asked_dog) || truthy(s.ts_oh_asked_brother) ? " The only person who can let you off an oath is the one you swore it to." : ""));
+          if (truthy(s.ts_wall_seen)) out.push("Everybody over fourteen takes a turn on the wall at night, and they'll let you take one too. It's an hour, and there's a plate for you at the inn afterward.");
           return out;
         },
         see: ["stenmark", "black_pike"]
