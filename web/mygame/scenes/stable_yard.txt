@@ -17,6 +17,8 @@
 *temp sy_back "Step back along the stalls…"
 *if (sy_home)
   *set sy_back "Back to the byre…"
+*comment The stable at a village inn in Stenmark is one long room, not a yard.
+*temp sy_room ((current_district = "hawkrigg") or (current_district = "wetherfell"))
 *temp sy_mend_can false
 *temp sy_mend_tag ""
 *if (horse_loose_shoe)
@@ -41,7 +43,7 @@
   *else
     ${horse_name}, your ${horse_coat} ${horse_sex}, stands in the old ox stall in the byre on clean straw, with the hens muttering on their perch overhead.
 *elseif (has_horse)
-  ${horse_name}, your ${horse_coat} ${horse_sex}, stands in a dry timber stall out of the street traffic.
+  ${horse_name}, your ${horse_coat} ${horse_sex}, stands in a dry timber stall out of the @{(sy_room) wind|street traffic}.
   *if (horse_bond >= 6)
     ${horse_sub_cap} steps straight to the half-door as you approach and nudges your shoulder with a warm, steady huff.
   *elseif (horse_bond >= 3)
@@ -229,7 +231,7 @@
     # Go back out to the yard.
       *return
   *else
-    # Step back out into the stable yard.
+    # Step back @{(sy_room) from the stalls|out into the stable yard}.
       *return
 
 *label sy_clock

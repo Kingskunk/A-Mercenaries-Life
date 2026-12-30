@@ -28,7 +28,9 @@ One hub and three places. Everything else is scenery.
 
 **Scenery only, with no button:** the houses, the walls, the ropes, the flocks and the mountains.
 
-**Not here:** a general store, a healer to visit, a stable or an Insignia counter. Black Pike is six miles away and has all of them.
+**Added 2026-12-29 (designer):** dice with the shepherds at the Spare Bed Inn, at dusk and at night, and a stable behind it (`stenmark_village_stable`). The goat Sten bought by mistake lives there.
+
+**Not here:** a general store, a healer to visit or an Insignia counter. Black Pike is six miles away and has all of them.
 
 **What makes it different from the Vale's sheep villages:** Caldby and Whitefold are each built around an open square or common. Wetherfell has no middle at all. You follow a rope up a hillside from one house to the next.
 

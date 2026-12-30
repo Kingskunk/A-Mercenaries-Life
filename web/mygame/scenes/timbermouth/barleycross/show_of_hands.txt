@@ -123,9 +123,9 @@ Wenna sees the notice in your hand, and her eyebrows go up. "Have you changed yo
 "No. He says it's a friend, and he goes red. And that man in the good coat is down at the pasture again." She taps the notice with her pipe. "I can still have the vote tonight, if you'll do it."
 
 *choice
-  # "Send word round. I'll find out who's paying."
+  # Take the job and tell her to send word round.
     *goto sh_accept
-  # "Not today."
+  # Turn her down for today.
     *goto sh_not_today
 
 *label sh_not_today
@@ -168,11 +168,11 @@ Wenna sees the notice in your hand, and her eyebrows go up. "Have you changed yo
   "Some of them will. But you own half a farm here, so nobody can tell you it's none of your business."
 
 *choice
-  # "What's Emmet like?"
+  # Ask what Emmet is like.
     *goto sh_job_like
-  # "Maybe he really has found the money."
+  # Suggest he may have honestly found the money.
     *goto sh_job_maybe
-  # "Have you noticed anything else?"
+  # Ask if she has noticed anything else.
     *goto sh_job_seen
 
 *label sh_job_like
@@ -225,9 +225,9 @@ She points the pipe past the last houses. "There's a man in a good coat down at 
 "I've put this vote off twice, and people are getting sick of me," she says. "If you'll do it, I'll send word round that it's tonight. I ring that bell at dusk, they all come in, and every house gets one vote."
 
 *choice
-  # "Send word round. I'll find out who's paying."
+  # Take the job and tell her to send word round.
     *goto sh_accept
-  # "This one isn't for me."
+  # Turn the job down.
     *goto sh_no
 
 *label sh_no
@@ -709,11 +709,11 @@ He's a human in his fifties, with a short grey beard and dark hair going silver 
 "Then I have a farm. It's in the paper. He can stay on in the house, if he pays me rent."
 
 *choice
-  # "People need that pasture to feed their cows."
+  # Point out the village needs that pasture for its cows.
     *goto sh_say_cows
-  # "You knew he didn't understand it."
+  # Say he knew Emmet did not understand the paper.
     *goto sh_say_knew
-  # "What if I pull your stakes out?"
+  # Ask what he'll do if you pull his stakes out.
     *goto sh_say_stakes
 
 *label sh_say_cows
@@ -750,7 +750,7 @@ It's twice what Wenna is paying you.
 *choice
   # Take the gold crown, and tell Wenna there was nothing to find.
     *goto sh_take
-  # "I'm going to tell her all of it."
+  # Refuse the gold and say you'll tell Wenna everything.
     *goto sh_refuse
 
 *label sh_refuse
@@ -804,7 +804,7 @@ He goes back to his stakes. You can hear him counting his steps as you walk away
   "Because I thought it might not be," she says.
 
 *choice
-  # "Forget Emmet for a moment. Do you want this job?"@{show_stat_hints  [Persuasion DC 12]|}
+  # Ask her straight if she wants the job herself.@{show_stat_hints  [Persuasion DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto sh_wants_ask
@@ -860,7 +860,7 @@ If you tell him on his own, he gets a chance to put it right himself. He might a
 *choice
   # Go and tell Emmet, before anybody else hears it.
     *goto sh_private
-  # "Ring the bell. They should all hear it."
+  # Tell her to ring the bell so everyone hears it.
     *goto sh_public
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -899,7 +899,7 @@ He's got it inside the shirt. He takes it out, and he holds it as if it might bi
 "I've read it," says Emmet. His ears have gone bright red. "There's a lot of long words in it."
 
 *choice
-  # "It's all right. You can still be the one who tells them."@{show_stat_hints  [Persuasion DC 13${sh_edge_hint}]|}
+  # Reassure him that he can still be the one to tell them.@{show_stat_hints  [Persuasion DC 13${sh_edge_hint}]|}
     *if (sh_edge_on)
       *set advantage true
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
@@ -913,7 +913,7 @@ He's got it inside the shirt. He takes it out, and he holds it as if it might bi
     *if (check_success)
       *goto sh_private_read
     *goto sh_private_fail
-  # "You tell them tonight, or I will."@{show_stat_hints  [Intimidation DC 13${sh_edge_hint}]|}
+  # Warn him to tell them tonight, or you will.@{show_stat_hints  [Intimidation DC 13${sh_edge_hint}]|}
     *if (sh_edge_on)
       *set advantage true
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
@@ -1011,7 +1011,7 @@ He means it. You can see why they like him. You stand up.
   "Let him talk," says Wenna, before anybody can object. She's standing up as well.
 
 *choice
-  # "Who gave Emmet the money? Did any of you ask him?"@{show_stat_hints  [Persuasion DC 13${sh_edge_hint}]|}
+  # Ask the hall where Emmet got the money.@{show_stat_hints  [Persuasion DC 13${sh_edge_hint}]|}
     *if (sh_edge_on)
       *set advantage true
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
@@ -1025,7 +1025,7 @@ He means it. You can see why they like him. You stand up.
     *if (check_success)
       *goto sh_public_read
     *goto sh_public_fail
-  # "Show them the paper, Emmet."@{show_stat_hints  [Intimidation DC 13${sh_edge_hint}]|}
+  # Challenge Emmet to show everyone the paper.@{show_stat_hints  [Intimidation DC 13${sh_edge_hint}]|}
     *if (sh_edge_on)
       *set advantage true
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
@@ -1495,9 +1495,9 @@ There's a new fence round the hay field across the brook, and a board on the gat
 He looks so grateful that you have to look at the fence.
 
 *choice
-  # "Who told you what was in the paper?"
+  # Ask who told him what was in the paper.
     *goto sh_later_ask
-  # "You've done a good job on it."
+  # Compliment him on the fence.
     *goto sh_later_praise
 
 *label sh_later_ask

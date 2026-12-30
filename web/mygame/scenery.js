@@ -34,7 +34,7 @@
   var INDOOR_PAIRS = wordSet(
     "dunmow_kilnshore_upper_room " +
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
-    "stenmark_healers_house stenmark_town_inn stenmark_town_inn_room stenmark_village_inn broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
+    "stenmark_healers_house stenmark_town_inn stenmark_town_inn_room stenmark_village_inn stenmark_village_stable broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
     "generic_bookshop generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed generic_goldsmith_shop " +
     "generic_parlour generic_pawnshop generic_quiet_lodgings generic_supper_house generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
     "generic_village_gathering_hall generic_village_inn generic_village_inn_room generic_warehouse_undercroft generic_workshop_smithy " +
@@ -44,7 +44,7 @@
     "timbermouth_watch_post tomlin_herbalist_workroom town_warehouse_loft vane_contract_office varren_armory_shed village_shrine whitefold_fleecefold " +
     "ysolde_workroom ");
   var OUTDOOR_SINGLES = wordSet(
-    "black_sinks_captured_gatehouse_bivouac generic_watch_post_night langston_town_square_accusation prologue_camp_night smuggler_barque_deck ");
+    "black_sinks_captured_gatehouse_bivouac generic_watch_post_night langston_town_square_accusation prologue_camp_night smuggler_barque_deck thursby_wall ");
   function wordSet(text) { var set = {}; text.trim().split(/\s+/).forEach(function (k) { set[k] = true; }); return set; }
   function indoorPicture(key) { return have()[key] === "single" ? !OUTDOOR_SINGLES[key] : !!INDOOR_PAIRS[key]; }
 
@@ -385,7 +385,7 @@
     if ((window.SCENERY_ART || {})[bespoke]) return bespoke;
     if (STABLE_PLACES[s.ow_pos]) return STABLE_PLACES[s.ow_pos];
     if (n.kind === "city" || n.kind === "town") return "generic_town_stable";
-    if (n.kind === "village") return "village_stable_yard";
+    if (n.kind === "village") return n.territory === "karr" ? "stenmark_village_stable" : "village_stable_yard";   // every village in Stenmark shares one stable
     return undefined;
   }
   function escortTile(s) { var O = window.Overworld; return s.sceneName === "port_valen/radiant/hall_escort" && (s.rj_escort_road || s.rj_escort_stage === "done") && O && O.nodes ? O.nodes[s.es_leg_to] : null; }
@@ -667,6 +667,7 @@
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bm" ? "remount_yard" : undefined; }, // Broadmead's Countess's Remount Yard
     function (s) { return s.sceneName === "stable_yard" && s.current_district === "oatcroft" ? "oatcroft_stable" : undefined; }, // the stalls at the Blue Heron, which has its own picture (the map tile finds it by name)
     function (s) { return s.sceneName === "stable_yard" && s.current_district === "black_pike" ? "stenmark_stable_yard" : undefined; }, // the stalls at the Bread Cart Inn
+    function (s) { return s.sceneName === "stable_yard" && (s.current_district === "hawkrigg" || s.current_district === "wetherfell") ? "stenmark_village_stable" : undefined; }, // the stalls at a village inn in Stenmark
     function (s) { return s.sceneName === "stable_yard" ? (Number(s.horse_rate) === 1 ? "village_stable_yard" : "generic_town_stable") : undefined; }, // shared interactive stable stall view matches village vs town stable backdrop
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_stable" ? overworldStable(s) : undefined; }, // overworld stabling matches the settlement's stable automatically
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_home_stable" ? (s.ow_pos === "fv" ? "pellam_farm" : "7_lantern_lane") : undefined; }, // stalling or collecting a mount at the player's own home
@@ -704,6 +705,7 @@
     function (s) { return s.sceneName === "stenmark/black_pike/muster_hall" && s.scenery_subplace === "bp_mh_office" ? "stenmark_muster_hall_office" : undefined; }, // Steward Lindgren's office
     function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Bread Cart Inn
     function (s) { return s.sceneName === "stenmark/wetherfell/spare_bed_inn" && s.scenery_subplace === "wt_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Spare Bed Inn
+    function (s) { return (s.sceneName === "stenmark/hawkrigg/false_alarm_inn" && s.scenery_subplace === "hg_in_stable") || (s.sceneName === "stenmark/wetherfell/spare_bed_inn" && s.scenery_subplace === "wt_in_stable") ? "stenmark_village_stable" : undefined; }, // the stables at the village inns in Stenmark
     function (s) { return s.sceneName === "stenmark/hawkrigg/false_alarm_inn" && s.scenery_subplace === "hg_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the False Alarm Inn
     function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_yard" ? "stenmark_stable_yard" : undefined; }, // the Bread Cart Inn's stable yard
     function (s) { return s.sceneName === "dunmow/reedmere/dry_step" && s.scenery_subplace === "rm_ds_room" ? "generic_village_inn_room" : undefined; }, // a bedroom at the Dry Step

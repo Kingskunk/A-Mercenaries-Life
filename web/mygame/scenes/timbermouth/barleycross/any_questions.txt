@@ -117,7 +117,7 @@ He holds out one of the papers. "Will you read this to me? All of it, out loud. 
 *choice
   # Take it and read it to him.
     *goto aq_read_one
-  # "Not today, Emmet."
+  # Tell Emmet not today.
     "Not today, Emmet," you say. It's a sheet of paper. You've seen one before.
 
     *set scenery_subplace ""
@@ -216,11 +216,11 @@ It's a letter.
   "If I go, they'll put something in front of me, and I won't know what it says," he tells you. "You would."
 
 *choice
-  # "I'll go. Strickland's had things his own way for long enough."
+  # Agree to go; Strickland has had his own way long enough.
     *goto aq_accept_strickland
-  # "I'll go. It never hurts to have friends in Barleycross."
+  # Agree to go; it never hurts to have friends in Barleycross.
     *goto aq_accept_friends
-  # "Sorry, Emmet. You need somebody else."
+  # Turn him down and tell him he needs somebody else.
     *goto aq_say_no
 
 *label aq_say_no
@@ -278,15 +278,15 @@ It's a letter.
 *if (bc_sh_ending = "turned")
   *goto aq_leave_village
 *choice
-  # "What does Wenna say about it?"
+  # Ask what Wenna says about it.
     "What does Wenna say about it?" you ask.
 
     *goto aq_ask_wenna
-  # "Wenna must have had a few words for Strickland."
+  # Remark that Wenna must have had a few words for Strickland.
     "Wenna must have had a few words for Strickland," you say. "I'm sorry that I missed them."
 
     *goto aq_ask_wenna
-  # "I'm surprised that Wenna isn't out here with you."
+  # Say you're surprised Wenna isn't out here with him.
     "I'm surprised that Wenna isn't out here with you," you say. "She doesn't usually miss a chance to be angry with Strickland."
 
     *goto aq_ask_wenna
@@ -300,7 +300,7 @@ Emmet looks round to see who's near. "I haven't told her."
 "I know. But it's happened again." He rubs the back of his neck. "She'd be nice about it. I don't think I could stand that."
 
 *choice
-  # "You've only got one village head. You may as well use her."@{show_stat_hints  [Persuasion DC 12]|}
+  # Urge him to bring Wenna in; she's the only village head he has.@{show_stat_hints  [Persuasion DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto aq_wenna_talk
@@ -383,7 +383,7 @@ You pick up the second one. It has the Hall's stamp in the corner, and the same 
 "Not," you say.
 
 *choice
-  # "Could somebody have put the wrong stamp on it?"
+  # Ask if somebody could have put the wrong stamp on it.
     "Could somebody have put the wrong stamp on it?" you ask.
 
     "We've only got one stamp," she says.
@@ -507,9 +507,9 @@ She takes her hand off the box again. "People do say that," she says. "When they
 
 *choice
   *if (bc_aq_proof)
-    # "There are two loans in that box, and only one in the daybook."
+    # Point out there are two loans in the box and only one in the daybook.
       *goto aq_n_book
-  # "He's going to lose his house in a few days."@{show_stat_hints  [Persuasion DC 13]|}
+  # Remind her he's going to lose his house in a few days.@{show_stat_hints  [Persuasion DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto aq_n_house
@@ -592,17 +592,17 @@ It takes her some time to answer.
   She shuts her eyes. "Yes," she says.
 
 *choice
-  # "And if somebody asks him who made this one?"
+  # Ask what happens if somebody asks him who made this one.
     "And if somebody asks him who made this one?" you say.
 
     *goto aq_n_choice
-  # "How many favours has it been?"
+  # Ask how many favours it has been.
     "How many favours has it been?" you ask.
 
     "I stopped counting. I didn't like the number." She looks at the box. "This is the first one that's gone to a hearing."
 
     *goto aq_n_choice
-  # "You copied that name very well."
+  # Remark how well she copied Emmet's name.
     "You copied that name very well," you say. "Emmet can't tell them apart, and it's his."
 
     "That isn't something I want to be good at," says Nance.
@@ -615,11 +615,11 @@ It takes her some time to answer.
 You're going to have to get it out of him at the hearing. If it works, her name comes out with it.
 
 *choice
-  # "Be out of town before the hearing. I won't ask where you're going."
+  # Tell her to be out of town before the hearing; you won't ask where.
     *goto aq_n_gone
-  # "Stay. If this comes out, somebody has to put those papers right."
+  # Tell her to stay; somebody has to put those papers right.
     *goto aq_n_stay
-  # "I haven't decided yet."
+  # Tell her you haven't decided yet.
     *goto aq_n_quiet
 
 *label aq_n_gone
@@ -745,7 +745,7 @@ He takes a folded paper out of his pocket and puts it down next to the candle. Y
 *choice
   # Take the five gold crowns, and let him burn it.
     *goto aq_traded
-  # "I think I'd rather ask."
+  # Turn him down and say you'd rather ask your questions.
     *goto aq_refused
 
 *label aq_offer_talk
@@ -872,7 +872,7 @@ He takes a folded paper out of his pocket. You know what it is. "I'd like to bur
 *choice
   # Take the five gold crowns, and let him burn it.
     *goto aq_steps_traded
-  # "I think I'd rather ask."
+  # Turn him down and say you'd rather ask your questions.
     *goto aq_steps_refused
 
 *label aq_steps_refused
@@ -992,16 +992,16 @@ Emmet is standing on her left, in a clean white shirt. His wife is next to him, 
 *temp aq_brought ((bc_aq_proof) or (bc_aq_account))
 *choice
   *if (aq_brought)
-    # "I've brought something, too."
+    # Speak up and say you've brought something, too.
       *goto aq_evidence
   *if (not(aq_brought))
-    # "Can I say something?"
+    # Ask if you can say something.
       "Can I say something?" you ask.
 
       "That's what you're here for," says Judith.
 
       *goto aq_evidence_none
-  # "Nobody's asked me yet."
+  # Point out nobody has asked you yet.
     "Nobody's asked me yet," you say.
 
     "I was getting to you," says Judith. "Go on."
@@ -1090,21 +1090,21 @@ Judith waits, in case there's any more of it. There isn't.
 It is on it. That's true, and so is everything else he's said.
 
 *choice
-  # "It's Emmet's name. Let Emmet ask him about it."@{show_stat_hints  [Persuasion DC ${aq_dc}${aq_edge_hint}]|}
+  # Step aside and let Emmet question Strickland himself.@{show_stat_hints  [Persuasion DC ${aq_dc}${aq_edge_hint}]|}
     *if (aq_edge)
       *set advantage true
     *gosub_scene dice_engine roll_skill_check aq_dc "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto aq_h_let
     *goto aq_h_let_fail
-  # "Listen to what he hasn't said."@{show_stat_hints  [Insight DC ${aq_dc}${aq_edge_hint}]|}
+  # Tell Judith to listen to what Strickland hasn't said.@{show_stat_hints  [Insight DC ${aq_dc}${aq_edge_hint}]|}
     *if (aq_edge)
       *set advantage true
     *gosub_scene dice_engine roll_skill_check aq_dc "insight" "" "" "" "" ""
     *if (check_success)
       *goto aq_h_listen
     *goto aq_h_listen_fail
-  # "You're choosing your words very carefully, Strickland."@{show_stat_hints  [Intimidation DC ${aq_dc}${aq_edge_hint}]|}
+  # Call Strickland out on choosing his words carefully.@{show_stat_hints  [Intimidation DC ${aq_dc}${aq_edge_hint}]|}
     *if (aq_edge)
       *set advantage true
     *gosub_scene dice_engine roll_skill_check aq_dc "intimidation" "" "" "" "" ""
@@ -1182,7 +1182,7 @@ Emmet stares at him. "I thought I was going insane," he says. "I've been awake f
     "She did," says Emmet.
 
     *goto aq_who_made
-  # "Does anybody else have any questions?"
+  # Ask the room if anybody else has questions for him.
     "Does anybody else have any questions?" you say. "He's in a very good mood for it."
 
     "I've got one," says Judith, and she isn't smiling.
@@ -1283,7 +1283,7 @@ She gives the paper to Judith, who tears it across, and then across again.
   *if (not(bc_aq_nineteen))
     # Go back to the table.
       *goto aq_answered
-  # "Are you all right?"
+  # Ask Wenna if she is all right.
     "Are you all right?" you ask Wenna.
 
     "No," she says. "But I'm better than I was this morning."
@@ -1312,9 +1312,9 @@ Judith takes you by the elbow and walks you down to the far end of the counter, 
   There are nineteen. Philippa Nance told you that much before she showed you the door. She didn't tell you why.
 
 *choice
-  # "None that I know of."
+  # Claim there are none that you know of.
     *goto aq_hide
-  # "Nineteen. But go easy on the families."@{show_stat_hints  [Persuasion DC ${aq_fam_dc}${aq_fam_hint}]|}
+  # Tell her nineteen, and ask her to spare the families.@{show_stat_hints  [Persuasion DC ${aq_fam_dc}${aq_fam_hint}]|}
     *if (bc_aq_wenna)
       *set advantage true
     *gosub_scene dice_engine roll_skill_check aq_fam_dc "persuasion" "" "" "" "" ""
@@ -1337,7 +1337,7 @@ Judith looks at you. She must get lied to a lot in this job.
 *choice
   # Go back to the table.
     *goto aq_answered
-  # "You'd be the second to know."
+  # Joke that she'd be the second to know.
     "You'd be the second to know," you say. "I'd have to find it first."
 
     Judith doesn't laugh.
@@ -1376,21 +1376,21 @@ Judith rubs the bend in her nose. "I'll have them in one at a time. They can sig
 *choice
   # Go back to the table.
     *goto aq_answered
-  # "That's kind of you."
+  # Remark dryly that it's kind of her.
     "That's kind of you," you say.
 
     "Don't tell anybody," says Judith. "They'll all want it."
 
     *goto aq_answered
   *if (bc_aq_nance = "gone")
-    # "Some people are so thoughtless."
+    # Remark dryly that some people are so thoughtless.
       "Some people are so thoughtless," you say.
 
       Judith looks at you until you find something interesting on the ceiling.
 
       *goto aq_answered
   *if (not(bc_aq_nance = "gone"))
-    # "She'll be glad to get back to her desk."
+    # Remark that Nance will be glad to get back to her desk.
       "She'll be glad to get back to her desk," you say.
 
       "I know," says Judith. "I'm trying not to think about that."
@@ -1414,7 +1414,7 @@ Judith rubs the bend in her nose. "I'll have them in one at a time. They can sig
 *choice
   # Go back to the table.
     *goto aq_answered
-  # "Those families haven't done anything wrong."
+  # Protest that those families haven't done anything wrong.
     "Those families haven't done anything wrong," you say.
 
     "I know they haven't," says Judith. "I still have to do it."

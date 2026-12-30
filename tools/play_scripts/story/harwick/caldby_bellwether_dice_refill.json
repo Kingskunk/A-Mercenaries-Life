@@ -1,0 +1,70 @@
+{
+  "note": "The table is emptied before midnight, and the dice game is back after midnight because calendar.txt refills it each day.",
+  "scene": "harwick/caldby/bellwether",
+  "label": "cb_bw",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Ironday",
+  "time": "Night",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "current_district": "caldby",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "gold": 0,
+    "silver": 2,
+    "copper": 5,
+    "hp_current": 12,
+    "hp_max": 12,
+    "clock_hour": 23,
+    "clock_minute": 25,
+    "time_period": "Night",
+    "bellwether_dice_bankroll": 4,
+    "cb_seen": true,
+    "cb_bw_seen": true
+  },
+  "steps": [
+    {
+      "pick": "Take a stool at the dice table"
+    },
+    {
+      "pick": "Settle in for a round",
+      "rand": "high"
+    },
+    {
+      "pick": "Go back to the"
+    },
+    {
+      "pick": "Buy a bowl of mutton"
+    },
+    {
+      "pick": "Take a stool at the dice table"
+    },
+    {
+      "pick": "Settle in for a round",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "campaign_day",
+    "clock_time",
+    "bellwether_dice_bankroll",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "vars": {
+      "campaign_day": 11,
+      "bellwether_dice_bankroll": 26
+    },
+    "text": [
+      "Dice Wager Won"
+    ]
+  }
+}

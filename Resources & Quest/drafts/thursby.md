@@ -26,7 +26,7 @@ Play this from the Story Boards server: `/draft#file=drafts/thursby.md`. The pla
 ## Things that only show up sometimes
 
 - **The Overseer moves.** She's at the inn in the morning, and in her hall from midday to dusk. She's asleep at night, and up on the wall before dawn.
-- **The dog called Sergeant.** Go to the inn in the morning and watch who eats the breakfast. After that, ask the innkeeper about it, and ask the Overseer about it.
+- **The dog called Lieutenant.** Go to the inn in the morning and watch who eats the breakfast. After that, ask the innkeeper about it, and ask the Overseer about it.
 - **Fixing it, the first way.** Once you've heard both sides, tell the Overseer in her hall that he wants to be let off. Then go to the inn on another morning, in any weather except a storm or a blizzard.
 - **Fixing it, the second way.** Once you've heard both sides, tell the innkeeper that he never swore not to write. Then go to the inn on another morning.
 - **The dice game.** At the inn, at night and before dawn.
@@ -520,7 +520,7 @@ The low stone room smells of fried onions, and there are people eating all the w
 
 # breakfast
 
-Hjalmar fills another plate, and he puts it down in front of an empty place. "Sergeant, your breakfast's getting cold," he says.
+Hjalmar fills another plate, and he puts it down in front of an empty place. "Lieutenant, your breakfast's getting cold," he says.
 
 The old grey dog beside the fire opens one eye, and shuts it again.
 
@@ -529,7 +529,7 @@ The old grey dog beside the fire opens one eye, and shuts it again.
 
 "Thank you, Hjalmar," she says.
 
-Hjalmar bends down and scratches the dog behind the ears. "You look tired, Sergeant."
+Hjalmar bends down and scratches the dog behind the ears. "You look tired, Lieutenant."
 
 ? !(met_borghild or asked_dog): "It was a long night," says the woman.
 ? (met_borghild or asked_dog): "It was a long night," says Borghild.
@@ -574,7 +574,7 @@ The low stone room smells of fried onions, and there's a pan on the fire.
 - if plate: [On the House] Have the plate they've saved for you. [~15 min] -> have_plate
 - [2 Copper Bits] Buy a plate of fried pork and onions. [~20 min] [+2 Temp HP, +1 CON for 4h] -> pork
 - [2 Copper Bits] Buy a mug of ale. [~10 min] [+1 CHA for 4h] -> ale
-- if (time = pre-dawn or time = night): [4 Copper Bits] Play a round of dice. [~15 min] [DC 10] -> pass: dice_won | fail: dice_lost
+- if (time = pre-dawn or time = night): [4 Copper Bits] Play a round of dice. [DC 10] [~15 min] -> pass: dice_won | fail: dice_lost
 - if !(asked_inn and asked_cook and (asked_dog or !heard_dog) and !(asked_dog and asked_brother and !siblings)): Talk with Hjalmar Toft. -> hjalmar
 - if has_room: Go up to your room. -> room
 - if !has_room: [4 Copper Bits] Take a room for 24 hours. -> rent
@@ -625,11 +625,12 @@ set dice_seen
 -> inn_menu
 
 # stable
-bg stenmark_byre
+? (time = pre-dawn or time = night): bg stenmark_village_stable night
+? (time != pre-dawn and time != night): bg stenmark_village_stable day
 [b]◈ THE LATECOMER INN: STABLE[/b]
 
-? !stable_seen: The stable is through a low door at the back of the inn. It's a long stone room with wooden stalls down the left side and a stone trough in front of them. A lantern hangs from a beam, and a ladder goes up to the hay.
-? stable_seen: The lantern is lit, and there's fresh straw in the stalls.
+? !stable_seen: The stable is through a low door at the back of the inn. It's a long stone room with wooden stalls down the left side and a water trough down the right. At the far end there's a ladder up to the hay, and a big double door.
+? stable_seen: There's fresh straw in the stalls, and the trough is full.
 
 ? (weather = storm or weather = blizzard): The wind is roaring over the roof, but it's dry in here. Somebody has put two pigs in the end stall until it's over.
 ? (weather != storm and weather != blizzard) and (time = pre-dawn or time = night): A horse is asleep on its feet in the end stall, and there's a cat asleep on its back.
@@ -662,7 +663,7 @@ You go over to the fire. Hjalmar takes the pan off the heat, so he can hear you 
 # hjalmar_ask
 - if !asked_inn: Ask who the latecomer was. -> hj_inn
 - if !asked_cook: Tell him how good it smells, and ask who taught him to cook. -> hj_cook
-- if heard_dog and !asked_dog: Ask if Sergeant ever answers him. -> hj_dog
+- if heard_dog and !asked_dog: Ask if Lieutenant ever answers him. -> hj_dog
 - if (asked_dog and asked_brother and !siblings): Ask if his oath stops him from writing to her. -> hj_write
 - Let him get back to his pan. -> hjalmar_bye
 
@@ -719,8 +720,8 @@ set asked_cook
 -> hjalmar_next
 
 # hj_dog
-? !met_borghild: "Does Sergeant ever answer you?" you ask. "Because somebody else is eating his breakfast."
-? met_borghild: "Does Sergeant ever answer you?" you ask. "Because your sister's eating his breakfast."
+? !met_borghild: "Does Lieutenant ever answer you?" you ask. "Because somebody else is eating his breakfast."
+? met_borghild: "Does Lieutenant ever answer you?" you ask. "Because your sister's eating his breakfast."
 
 ? time = morning: Hjalmar looks down the table. His sister's at the far end, listening to somebody complain. He puts the pan down.
 ? time != morning: Hjalmar puts the pan down.
@@ -787,7 +788,7 @@ set told_today
 
 - if !asked_inn: Ask who the latecomer was. -> hj_inn
 - if !asked_cook: Tell him how good it smells, and ask who taught him to cook. -> hj_cook
-- if heard_dog and !asked_dog: Ask if Sergeant ever answers him. -> hj_dog
+- if heard_dog and !asked_dog: Ask if Lieutenant ever answers him. -> hj_dog
 - if (asked_dog and asked_brother and !siblings): Ask if his oath stops him from writing to her. -> hj_write
 - if !(asked_inn and asked_cook and (asked_dog or !heard_dog) and !(asked_dog and asked_brother and !siblings)): Let him get back to his pan. -> hjalmar_bye
 
@@ -802,7 +803,7 @@ You let him get back to it. He puts the pan on the fire again, and it starts to 
 ? (time != pre-dawn and time != night): bg stenmark_village_inn day
 [b]◈ THE LATECOMER INN[/b]
 
-Hjalmar puts a plate down in front of an empty place. "Sergeant, your breakfast's getting cold," he says.
+Hjalmar puts a plate down in front of an empty place. "Lieutenant, your breakfast's getting cold," he says.
 
 Borghild comes in, but she doesn't sit down. "It can wait," she says. "Get your coat, Hjalmar. We're going out to the stone."
 
@@ -841,7 +842,7 @@ set oath_done
 ? (time != pre-dawn and time != night): bg stenmark_village_inn day
 [b]◈ THE LATECOMER INN[/b]
 
-Sergeant is standing on the bench with his front feet on the table, and Borghild's plate is empty.
+Lieutenant is standing on the bench with his front feet on the table, and Borghild's plate is empty.
 
 "I did tell him it was getting cold," says Hjalmar. He sits his sister down at the warm end and fills her another plate. Then he fills one for you, and it's the biggest one on the table. "You talk too much," he tells you.
 -> inn_menu

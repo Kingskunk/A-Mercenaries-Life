@@ -43,7 +43,7 @@ Loran lowers his voice, glances down the lane toward Edda Roan's doorway, and sl
 "Do me a turn, traveler. Drop this on Clara Marlow over at her brother's store and tell her Callum Mercer asked you to hand it over. It reads just like his sort of boast: tired of smelling lamp oil on her sleeves, prefers livelier company by the Split Pine hearth. I'll pay you fifteen copper bits for your trouble and give you a proper pointer on draw and stance."
 
 *choice
-  # Take the forged letter. "I'll see Clara gets it."
+  # Take the forged letter and agree to deliver it to Clara.
     *set tm_ll_stage 1
     *set tm_ll_first "loran"
     *set tm_ll_has_loran_fake true
@@ -53,7 +53,7 @@ Loran lowers his voice, glances down the lane toward Edda Roan's doorway, and sl
 
     *goto_scene timbermouth/workshops tm_works_lane_menu
   *if (not(tm_ll_loran_persuade_tried))
-    # "Tear that up. Send her an honest note instead."@{show_stat_hints  [Persuasion DC 13]|}
+    # Tell him to tear it up and send her an honest note instead.@{show_stat_hints  [Persuasion DC 13]|}
       *set tm_ll_loran_persuade_tried true
       *set minutes_to_pass 10
       *set time_advance_call_id "tm_ll_loran_pers"
@@ -71,7 +71,7 @@ Loran lowers his voice, glances down the lane toward Edda Roan's doorway, and sl
       *else
         Loran's mouth sets in a thin line, and he slides the forged slip back toward your elbow. "Callum doesn't play fair, and I'm not standing by like a fool while he talks circles around her. Take it or leave it."
         *goto tm_ll_loran_pitch_after_fail
-  # "Sort your own love life out, Loran."
+  # Tell Loran to sort his own love life out.
     "Find someone else to run your errands," you say, stepping back from the bench.
 
     Loran snatches the paper back under his bracer and turns to his stave. "Suit yourself."
@@ -80,7 +80,7 @@ Loran lowers his voice, glances down the lane toward Edda Roan's doorway, and sl
 
 *label tm_ll_loran_pitch_after_fail
 *choice
-  # Take the forged letter after all. "Fine. I'll deliver it."
+  # Take the forged letter after all and agree to deliver it.
     *set tm_ll_stage 1
     *set tm_ll_first "loran"
     *set tm_ll_has_loran_fake true
@@ -108,7 +108,7 @@ You unfold Callum's clumsy slip of paper across the tillering bench. Loran's eye
 
     *goto_scene timbermouth/workshops tm_works_lane_menu
   *if (not(tm_ll_extorted_loran))
-    # "Pay 15 copper bits or I show Clara you tried to forge one too."@{show_stat_hints  [Intimidation DC 12]|}
+    # Demand 15 copper bits or you'll show Clara he tried to forge one too.@{show_stat_hints  [Intimidation DC 12]|}
       *set minutes_to_pass 10
       *set time_advance_call_id "tm_ll_loran_ext1"
       *gosub_scene timbermouth/timbermouth tm_walk_time
@@ -132,7 +132,7 @@ You unfold Callum's clumsy slip of paper across the tillering bench. Loran's eye
         *set tm_ll_extorted_loran true
         Loran slams his spokeshave onto the bench and raises his voice toward the head of the lane. "Try threatening me in my own stall and I'll shout for Edda Roan right now. Get out."
       *goto_scene timbermouth/workshops tm_works_lane_menu
-  # "I don't want another fake. Leave it."
+  # Turn down another fake and leave it.
     "Keep your ink on your own bench," you say, pocketing Callum's note again.
 
     Loran crumples his unfinished scrap into the brazier with a scowl.
@@ -150,7 +150,7 @@ Loran glances up from his bow stave. "Have you been over to Marlow's yet?"
 
       *goto_scene timbermouth/workshops tm_works_lane_menu
   *if (not(tm_ll_extorted_loran))
-    # "Pay me 15 copper bits to burn this fake, or I show Clara who really wrote it."@{show_stat_hints  [Intimidation DC 12]|}
+    # Demand 15 copper bits to burn the fake, or you'll expose him to Clara.@{show_stat_hints  [Intimidation DC 12]|}
       *set minutes_to_pass 10
       *set time_advance_call_id "tm_ll_loran_ext2"
       *gosub_scene timbermouth/timbermouth tm_walk_time
@@ -181,7 +181,7 @@ Loran glances up from his bow stave. "Have you been over to Marlow's yet?"
         *set tm_ll_extorted_loran true
         Loran glares at you and jerks his chin toward the lane. "No one in this town takes your word over mine. Get out of my stall before I call Edda."
       *goto_scene timbermouth/workshops tm_works_lane_menu
-  # "Not yet. Leave him to his staves."
+  # Tell him not yet and leave him to his staves.
     "I'll get over there soon," you say, stepping back out into the lane.
 
     *goto_scene timbermouth/workshops tm_works_lane_menu
@@ -262,7 +262,7 @@ Callum glances toward Ressa behind the counter, then slips a folded note out fro
 "Do me a favor, will you? Drop this with Clara Marlow at her brother's shop and tell her Loran asked you to bring it. It's written in his high-and-mighty style, mocking Timbermouth folk as loud mud-boots and calling Clara dull as sawdust. Fifteen copper bits and a round on my tab when you tell me she tossed it in the stove."
 
 *choice
-  # Take the forged letter. "I'll see Clara gets it."
+  # Take the forged letter and agree to deliver it to Clara.
     *set tm_ll_stage 1
     *set tm_ll_first "callum"
     *set tm_ll_has_callum_fake true
@@ -272,7 +272,7 @@ Callum glances toward Ressa behind the counter, then slips a folded note out fro
 
     *goto_scene timbermouth/split_pine_inn tm_inn_hall
   *if (not(tm_ll_callum_persuade_tried))
-    # "Burn that rubbish. Write her something honest instead."@{show_stat_hints  [Persuasion DC 13]|}
+    # Tell him to burn that rubbish and write her something honest.@{show_stat_hints  [Persuasion DC 13]|}
       *set tm_ll_callum_persuade_tried true
       *set minutes_to_pass 10
       *set time_advance_call_id "tm_ll_callum_pers"
@@ -290,7 +290,7 @@ Callum glances toward Ressa behind the counter, then slips a folded note out fro
       *else
         Callum laughs lightly and nudges the forged note back toward you. "Honest words don't beat an elf who already thinks he's better than the rest of us. Take the note, or leave it."
         *goto tm_ll_callum_pitch_after_fail
-  # "Sort your own courtship out, Callum."
+  # Tell Callum to sort his own courtship out.
     "I'm not carrying forged letters around town," you say, stepping back from the bench.
 
     Callum shrugs with an easy smirk and goes back to tuning his lute. "Your loss."
@@ -299,7 +299,7 @@ Callum glances toward Ressa behind the counter, then slips a folded note out fro
 
 *label tm_ll_callum_pitch_after_fail
 *choice
-  # Take the forged letter after all. "Fine. I'll hand it over."
+  # Take the forged letter after all and agree to hand it over.
     *set tm_ll_stage 1
     *set tm_ll_first "callum"
     *set tm_ll_has_callum_fake true
@@ -327,7 +327,7 @@ You lay Loran's forged letter on the ash table beside Callum's lute. Callum read
 
     *goto_scene timbermouth/split_pine_inn tm_inn_hall
   *if (not(tm_ll_extorted_callum))
-    # "Pay 15 copper bits or I show Clara you tried to forge one too."@{show_stat_hints  [Intimidation DC 12]|}
+    # Demand 15 copper bits or you'll show Clara he tried to forge one too.@{show_stat_hints  [Intimidation DC 12]|}
       *set minutes_to_pass 10
       *set time_advance_call_id "tm_ll_callum_ext1"
       *gosub_scene timbermouth/timbermouth tm_walk_time
@@ -351,7 +351,7 @@ You lay Loran's forged letter on the ash table beside Callum's lute. Callum read
         *set tm_ll_extorted_callum true
         Callum laughs right in your face, loud enough for two teamsters to turn their heads. "Go ahead and try it! Half this room knows I'm no scholar with a pen. Beat it."
       *goto_scene timbermouth/split_pine_inn tm_inn_hall
-  # "I don't want another fake. Leave it."
+  # Turn down another fake and leave it.
     "Keep your counter-trick," you say, pocketing Loran's note again.
 
     Callum crumples his scrap and tosses it into the hearth. "Suit yourself."
@@ -369,7 +369,7 @@ Callum looks up from his lute strings. "You hand that letter over yet?"
 
       *goto_scene timbermouth/split_pine_inn tm_inn_hall
   *if (not(tm_ll_extorted_callum))
-    # "Pay me 15 copper bits to burn this fake, or I show Clara who really wrote it."@{show_stat_hints  [Intimidation DC 12]|}
+    # Demand 15 copper bits to burn this fake, or you'll expose him to Clara.@{show_stat_hints  [Intimidation DC 12]|}
       *set minutes_to_pass 10
       *set time_advance_call_id "tm_ll_callum_ext2"
       *gosub_scene timbermouth/timbermouth tm_walk_time
@@ -400,7 +400,7 @@ Callum looks up from his lute strings. "You hand that letter over yet?"
         *set tm_ll_extorted_callum true
         Callum grins coolly and strums a sharp chord. "Try shaking me down in front of Ressa's regulars and see who believes a stranger over a local."
       *goto_scene timbermouth/split_pine_inn tm_inn_hall
-  # "Not yet. Leave him to his music."
+  # Tell him not yet and leave him to his music.
     "I'll handle it," you say, stepping back toward the hall.
 
     *goto_scene timbermouth/split_pine_inn tm_inn_hall
@@ -581,14 +581,14 @@ Callum slams fifteen copper bits onto the table, waves Ressa over for a pine ale
 
 *label tm_ll_clara_single_flirt
 *choice
-  # "Forget both of them. Meet me after your brother bars the shutters."@{show_stat_hints  [Persuasion DC 13]|}
+  # Ask her to forget both of them and meet you after dusk.@{show_stat_hints  [Persuasion DC 13]|}
     "Actually," you add, leaning a shoulder against the shelf, "why waste your evening on either of them? Let me come by once your brother bars the shutters."
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto tm_ll_won_clara
     Clara laughs warmly and shakes her head. "Bold enough, ${name}, but give a girl one quiet evening before someone else starts courting her. Tell him what I said."
     *goto_scene timbermouth/general_store tm_store_front
-  # "I'll pass the word along."
+  # Tell her you'll pass the word along.
     "I'll let him know," you say, stepping back toward the counter.
 
     *goto_scene timbermouth/general_store tm_store_front
@@ -619,7 +619,7 @@ Clara reaches under the shelf, counts ten copper bits into your hand, and ties a
 
 *label tm_ll_clara_flirt_menu
 *choice
-  # "Forget both of them. Meet me after your brother bars the shutters."@{show_stat_hints  [Persuasion DC 11, Adv]|}
+  # Ask her to forget both of them and meet you after dusk.@{show_stat_hints  [Persuasion DC 11, Adv]|}
     "Forget both of them," you say, lowering your voice with an easy smile. "Let me meet you once your brother bars the shutters after dusk."
     *set advantage true
     *gosub_scene dice_engine roll_skill_check 11 "persuasion" "" "" "" "" ""
@@ -633,7 +633,7 @@ Clara reaches under the shelf, counts ten copper bits into your hand, and ties a
     *gosub_scene character_progression refresh_level_up_progress
     *gosub tm_ll_amulet_hint
     *goto_scene timbermouth/general_store tm_store_front
-  # "Figured you'd rather know what both of them were up to. I'll leave you to your shelves."
+  # Tell her she deserved to know and leave her to her shelves.
     "Figured you deserved to know," you say, tucking the rations away. "I'll leave you to your shelves."
     *set tm_ll_ending "exposed_both"
     *set tm_ll_stage 5

@@ -111,7 +111,7 @@ Same shape as Dunmow's Loomgate and Weaver's Row. A shut place stays on the menu
 
 In 398 the gate's starving garrison handed it over to House Karr for a cartload of bread. The town thinks that's the best bargain anyone ever made, and named its inn after it.
 
-- **Offers:** a hot meal, ale, a private room, a wash, and a stable.
+- **Offers:** a hot meal, ale, a private room, a wash, and a stable. Dice with the carters, at dusk and at night (added 2026-12-29).
 - **Feel:** a low, dark, crowded taproom. A stranger from the south gets asked for news before he gets asked what he's drinking.
 
 ### Black Pike Market

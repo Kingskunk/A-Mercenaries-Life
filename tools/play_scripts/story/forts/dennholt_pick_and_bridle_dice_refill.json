@@ -1,0 +1,70 @@
+{
+  "note": "The table is emptied before midnight, and the dice game is back after midnight because calendar.txt refills it each day.",
+  "scene": "forts/dennholt/pick_and_bridle",
+  "label": "dnh_pb",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Ironday",
+  "time": "Night",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "current_district": "dennholt",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "gold": 0,
+    "silver": 2,
+    "copper": 5,
+    "hp_current": 12,
+    "hp_max": 12,
+    "clock_hour": 23,
+    "clock_minute": 25,
+    "time_period": "Night",
+    "pick_dice_bankroll": 4,
+    "dnh_seen": true,
+    "dnh_pb_seen": true
+  },
+  "steps": [
+    {
+      "pick": "Take a stool at the dice table"
+    },
+    {
+      "pick": "Settle in for a round",
+      "rand": "high"
+    },
+    {
+      "pick": "Go back to the"
+    },
+    {
+      "pick": "Buy mutton-and-turnip"
+    },
+    {
+      "pick": "Take a stool at the dice table"
+    },
+    {
+      "pick": "Settle in for a round",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "campaign_day",
+    "clock_time",
+    "pick_dice_bankroll",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "vars": {
+      "campaign_day": 11,
+      "pick_dice_bankroll": 26
+    },
+    "text": [
+      "Dice Wager Won"
+    ]
+  }
+}
