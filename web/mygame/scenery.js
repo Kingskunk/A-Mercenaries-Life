@@ -76,9 +76,7 @@
     the_muster_road: "stenmark_road",
     the_barred_road: "western_vale_road",   // the Vale side of Iron Gap
     the_whin_hills: "heather_moors",
-    keldrow: "stenmark_road",       // these three borrow the road picture until they have their own (2026-12-30)
-    ashbrook: "stenmark_road",
-    coldhearth: "stenmark_road",
+    keldrow: "stenmark_road",       // borrows the road picture until its hub is built (2026-12-30)
     marlcross: "village_green",
     barleycross: "village_green",
     oxworth: "village_green",

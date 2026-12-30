@@ -171,7 +171,7 @@ fs.readdirSync(ART_DIR).filter((f) => f.endsWith(".svg") && f.charAt(0) !== "_")
 // ---------------------------------------------------------------- the sheet
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const f2 = (v) => Math.round(v * 100) / 100;
-const KCOL = { city: "#8c4a12", town: "#a9662a", village: "#8d7a3f", fort: "#7d3b32", road: "#7a6850", hills: "#6f5a3c", woodroad: "#5f6b35", forest: "#456b45", marsh: "#5a6e66", plains: "#a89c5c", ruin: "#9a8c74", cave: "#4a423b", site: "#4a423b" };
+const KCOL = { city: "#8c4a12", town: "#a9662a", village: "#8d7a3f", fort: "#7d3b32", road: "#7a6850", hills: "#6b4c7a", woodroad: "#5f6b35", forest: "#456b45", marsh: "#5a6e66", plains: "#a89c5c", ruin: "#9a8c74", cave: "#4a423b", site: "#4a423b" };
 function sheetSvg() {
   const vb = [box[0] * UNIT, box[1] * UNIT, bw * UNIT, bh * UNIT];
   const u = UNIT / PX;   // SVG units per screen pixel, so strokes and text stay the same size at any zoom
