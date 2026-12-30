@@ -74,6 +74,7 @@
     rm: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Reedmere (2026-12-25): its notice board is in the Gathering Hall, the village head's hall (dunmow/reedmere/flax_hall.txt rm_fh_board)
     hk: { place: "Harwick Hall", setting: "town", region: "marches" },   // Harwick (2026-12-18): its Contract Board is in Harwick Hall (harwick/harwick/harwick_hall.txt hk_hall_board); town count [1, 3]
     ht: { place: "Hartwell Hall", setting: "town", region: "marches" },   // Hartwell: its Contract Board is in Hartwell Hall (hartwell/hartwell/hartwell_hall.txt ht_hall_board); town count [1, 3]
+    kd: { place: "the winter-wife's house" },   // Keldrow (2026-12-30): its Overseer's Hall has been locked since 426 (STENMARK_PLAN.md)
     dm: { place: "Dunmow Hall", setting: "town", region: "marches" }   // Dunmow: its Contract Board is in Dunmow Hall (dunmow/dunmow_hall.txt dm_hall_board); city capital count
   };
   // count is how many postings a board shows on a given day, rolled between the two numbers from the day and the origin (so a refresh and a return visit show the same board): a city is busiest and a village is
@@ -145,7 +146,7 @@
     return base;
   }
   var ROAD_DUNGEON_FORESTS = { lf: 1, ua: 1, dl: 1 };
-  var PROSE_THE_TILES = { ww: true, wv: true, lc: true, rn7: true };
+  var PROSE_THE_TILES = { ww: true, wv: true, lc: true, rn7: true, hv: true, kr: true, fr: true };
   function proseName(id) {
     var n = NODES[id];
     if (!n || !n.name) return "";

@@ -43,6 +43,20 @@ ok(charcoalRoad.legs.every((leg) => leg.mode === "road"), "Ashrun charcoal canno
 ok(Freight.route("tm", "fo", timber).legs.every((leg) => leg.mode === "road"), "the Ashrun log drive cannot run upstream");
 ok(whitefoldToValen.travelDays > downGrey.travelDays, "mixed freight keeps actual travel time separate from effective cost distance");
 
+const clay = items.clay;
+const linen = items.linen;
+const grain = items.grain;
+const reedmereClayToDunmow = Freight.route("rm", "dm", clay);
+const millstowGrainToDunmow = Freight.route("ml", "dm", grain);
+const dunmowLinenToOatcroft = Freight.route("dm", "oc", linen);
+const oatcroftGrainToDunmow = Freight.route("oc", "dm", grain);
+
+ok(clay && clay.commodity.freight === "bulk", "clay uses the bulk freight profile");
+ok(reedmereClayToDunmow.legs.length === 1 && reedmereClayToDunmow.legs[0].mode === "lake_barge" && reedmereClayToDunmow.costDistance < Freight.roadRoute("rm", "dm", clay).costDistance, "Reedmere clay reaches Dunmow by Azure Lake barge");
+ok(millstowGrainToDunmow.legs.length === 1 && millstowGrainToDunmow.legs[0].mode === "lake_barge" && millstowGrainToDunmow.costDistance < Freight.roadRoute("ml", "dm", grain).costDistance, "Millstow grain reaches Dunmow by Azure Lake barge");
+ok(dunmowLinenToOatcroft.legs.length === 1 && dunmowLinenToOatcroft.legs[0].mode === "lake_skiff" && dunmowLinenToOatcroft.costDistance < Freight.roadRoute("dm", "oc", linen).costDistance, "Dunmow linen crosses Azure Lake to Oatcroft by lake skiff");
+ok(oatcroftGrainToDunmow.legs.every((leg) => leg.mode !== "lake_skiff") && oatcroftGrainToDunmow.legs.some((leg) => leg.mode === "lake_barge") && oatcroftGrainToDunmow.costDistance < Freight.roadRoute("oc", "dm", grain).costDistance, "bulk grain from Oatcroft cannot use skiffs at Oatcroft's shore and hauls to Millstow before barging to Dunmow");
+
 if (failures) {
   console.log("\n" + failures + " of " + checks + " freight checks failed.");
   process.exit(1);

@@ -139,6 +139,8 @@
     overworld_forest_road: "open_road",   // fallback when woodland recordings are unavailable
     western_vale_road: "open_road",
     stenmark_road: "open_road",
+    ashbrook: "open_road", coldhearth: "open_road",   // ruins on the open moor: wind and no people (2026-12-30)
+    keldrow: "village",
     road: "open_road", overworld_hilly_road: "open_road",   // the kind of an overworld tile (Scenery.placeNames ends a tile's names with it)
     marsh: "marshland", plains: "open_road", hills: "open_road",   // the wild kinds of an overworld tile (2026-12-03); a named tile below wins over its kind
     the_rattlestone_foothills: "highland", the_scar_hills: "highland", the_gullet_gorge: "highland",
@@ -433,6 +435,7 @@
     dennholt: { day: "generic_village", night: "generic_village_town_night", accents: ["quarry", "cart"], quietNight: true },
     hawkrigg: { day: "generic_village", night: "generic_village_night", accents: ["quarry", "cart"], breeze: "hill_breeze_stone", quietNight: true },
     thursby: { day: "generic_village", night: "generic_village_night", accents: ["hens", "cart"], quietNight: true },
+    keldrow: { day: "generic_village", night: "nature_outdoors_night", accents: ["hens"], breeze: "hill_breeze_stone", quietNight: true },
     esthorpe: { day: "farm_outdoor_day", night: "generic_village_night", accents: ["hens", "cart"] },
     // The lodge's shooting turf at the green's northern edge (2026-12-18, the designer's pick): open meadow and a light grass breeze
     // by day, the soft outdoor night after dark, and only faint hens carrying over from the green (faint: a quieter cue).
@@ -596,7 +599,7 @@
     if (name === "forest") return deepWood;
     if (name === "plains") return plain;
     if (name === "road" || name === "western_vale_road" || name === "stenmark_road") return openTrack;
-    if (name === "overworld_hilly_road" || name === "hills") return upland;
+    if (name === "overworld_hilly_road" || name === "hills" || name === "ashbrook" || name === "coldhearth") return upland;
     return null;
   }
   // Only staffed counters. The same shop backdrop also covers offices, yards and quest rooms.
@@ -769,8 +772,8 @@
     the_downs_road: "road", the_west_downs_road: "road", fold_crossing: "road",
     verdant_way: "road", mossy_road: "road", maple_turn: "road",
     // Stenmark (2026-12-27)
-    iron_gap: "road", orecart_cross: "road", the_charcoal_road: "road", silver_fork: "road", the_keep_road: "road", the_harvest_road: "road",
-    the_underspine: "road", drovers_way: "road", the_pike_road: "road", the_furnace_road: "road", the_muster_road: "road", the_barred_road: "road", the_whin_hills: "hills"
+    iron_gap: "road", orecart_cross: "road", the_charcoal_road: "road", silver_fork: "road", keep_road: "road", old_harvest_road: "road",
+    the_underspine: "road", drovers_way: "road", the_pike_road: "road", furnace_road: "road", the_muster_road: "road", the_barred_road: "road", the_whin_hills: "hills"
   };
   function place(s, names) {
     names = names || placeNames(s);
@@ -1147,7 +1150,7 @@
       }
     }
     var travelling = !s.combat_engaged && !s.dg_in_run && forced !== "none" && !(p && p.spec.indoor) &&
-      !!(n && OVERWORLD_OPEN[n.kind] && !camping), riding = travelling && !!s.has_horse;
+      !!(n && (OVERWORLD_OPEN[n.kind] || n.empty) && !camping), riding = travelling && !!s.has_horse;
     if (riding) put("horseback_travel", 0.9);
     else if (travelling) put("footsteps_or_wagon_or_horse_pc_layered", 0.35);
     // Use the resolved location, including camp and helper pages, rather than the underlying map tile.
