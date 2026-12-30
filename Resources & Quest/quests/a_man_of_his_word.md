@@ -135,7 +135,7 @@ Nobody agrees to ten that quickly unless there's something he hasn't told you.
 - **Watch the friend's face.** [Insight DC 11]
   - *You catch it.* "His family," you say to the friend. "Anybody in particular?" His neck goes red. "His sister," he says, and Lionel shuts his eyes. You'll walk in knowing whose story this is.
   - *You don't.* "Are you interested or not?" Lionel says. That's the end of the questions.
-- **"How good is he?"** The friend answers that one. "Six years on the wall at Carrowmark," he says. "I've watched him practice up in the castle yard. If you stay back, he throws frost at you. If you get in close, it's mostly the sword. But listen to it. Sometimes it hums, and if that one hits you, stay where you are until the humming stops. I saw a man take one step too soon, and it went off like thunder."
+- **"How good is he?"** The friend answers that one. "Six years on the wall at Carrowmark," he says. "I've watched him practice up in the castle yard. Hang back and he'll come at you, throwing frost the whole way. Up close it's mostly the sword. But listen to it. Sometimes it hums, and if that one hits you, stay where you are until the humming stops. I saw a man take one step too soon, and it went off like thunder."
   - He isn't finished. "And he's got a ward. I saw a man's blade stop dead in the air in front of him. Another one turned up in full plate, and Everard didn't bother with the sword. He just put his hand on the man's chest, and there was this flash, like lightning." He looks at Lionel. "He was fine. He sat down for a while."
 - **"I'll stand in for you."** You're in, for the evening.
 - **"Find somebody else."** Lionel nods as if he'd expected it. *This closes the quest.*
@@ -370,7 +370,7 @@ Everard's already standing where he wants to stand. He gives you a small, seriou
 
 He draws with his right hand and leaves the left one empty. Frost creeps along the blade from the hilt. So this is what six years on the wall looks like.
 
-**The duel.** You use what you came with. Everard makes you choose. Stand off from him, and his left hand comes up and the cold hits you from across the yard. Go in after him, and you're inside the reach of a very good sword. Some of his swings hum, and when one of those lands, the hum stays on you. Stand still and it fades. Take a step, any step, and it goes off like thunder. If you're in full metal armor, he'll reach for it with his open hand, and there's lightning in it. He doesn't rush and he doesn't get angry. The first time you're sure you've got him, there may be a flash in the air, and your blow stops short.
+**The duel.** You use what you came with. Everard doesn't wait for you. He crosses the yard with his left hand up, throwing cold at you as he comes, and covers the last few steps at a run. Then you're inside the reach of a very good sword. Some of his swings hum, and when one of those lands, the hum stays on you. Stand still and it fades. Take a step, any step, and it goes off like thunder. If you're in full metal armor, he'll reach for it with his open hand, and there's lightning in it. He doesn't get angry. The first time you're sure you've got him, there may be a flash in the air, and your blow stops short.
 
 It lasts until one of you takes that one bad wound. You can't run, and neither of you can die.
 
@@ -465,10 +465,10 @@ Until now, a fight like that only ended for the player at 1 hit point. That's to
 | Hit points | 30, the type's own, at every level. It stands for how much he can take before Linnea calls it |
 | AC | 14 (`combat_enemy_ac_override 14`), or 13 if you watched him practice. The type's own is 15 |
 | Attack and damage | The type's own. Sword +4 for 1d10+2, spells +5 for 1d8 |
-| Spells and moves | The type's own. *Ray of Frost* as he comes at you, and he charges once two steps reach you. Up close, the sword, *Booming Blade* (a hit leaves 1d8 thunder on you that goes off if you choose to step away before his next turn) or *Shocking Grasp*, which has advantage against full metal armor. One *Shield*. He goes without the type's *Expeditious Retreat* (`combat_enemy_cast_spell_2_override "none"`), which would let him charge and swing in the same turn |
+| Spells and moves | The type's own. *Ray of Frost* as he comes at you, and four times in five he charges once two steps reach you, which leaves him no swing that turn. Up close, the sword, *Booming Blade* (a hit leaves 1d8 thunder on you that goes off if you choose to step away before his next turn) or *Shocking Grasp*, which has advantage against full metal armor. One *Shield*. He goes without the type's *Expeditious Retreat* (`combat_enemy_cast_spell_2_override "none"`), which would let him charge and swing in the same turn |
 | Boss | `combat_boss_slot 1` |
 | Where you lose | `combat_player_floor`, half of `hp_current` rounded down |
-| Start | You at 3, him at 5 (`combat_enemy_range 2`). Since December 30 a Spell Knight charges from there, so you see the frost in about one duel in four. I suggest him at 6 (`combat_enemy_range 3`), where you see it in three out of four |
+| Start | You at 3, him at 6 (`combat_enemy_range 3`). You see his frost in about three duels in four from there. Any closer and he usually charges at once |
 | Terrain | `combat_terrain_layout "fixed"`, no terrain in any slot |
 | Other settings | `combat_no_morale true`, `combat_open_sky false`, no allies |
 
@@ -476,16 +476,18 @@ Until now, a fight like that only ended for the player at 1 hit point. That's to
 
 **The odds.** Simulated wins with nobody helping, everything spent, and the duel lost at half your hit points. AC 14, 224 fights at each level, run again on December 30 after Spell Knights learned to charge.
 
-| Level | Him at 5 | Him at 6 | Him at 6, with *Expeditious Retreat* |
-| --- | --- | --- | --- |
-| 2 | 39% | 42% | 31% |
-| 3 | 75% | 80% | 76% |
-| 4 | 87% | 92% | 87% |
+| Level | You win |
+| --- | --- |
+| 2 | 42% |
+| 3 | 80% |
+| 4 | 92% |
+
+With *Expeditious Retreat* those would be 31%, 76% and 87%, so he goes without it.
 
 I went with AC 14 over the type's own 15, because it's a little fairer at level 3. A level 2 character still loses about six times in ten, which is why I suggest level 3 and up. If you'd rather keep it at 2, only the level at the top and in Step 1's build notes changes.
 
 **Four things to watch.**
-- The warlock has the hardest time, winning somewhere between four and six in ten at levels 3 and 4. The barbarian wins most duels at level 3 and hardly ever loses at 4.
+- The warlock has the hardest time, winning about six in ten at level 3 and a little over half at level 4. The barbarian wins about seven in ten at level 3 and hardly ever loses at 4.
 - His hit points are fixed, so he gets easier after level 4. That's what you asked for, and he's still worth ten silver.
 - Magic Missile never misses, and an enemy's Shield doesn't stop it in our engine, so a caster can shorten this fight a lot.
 - Any of Linnea's three plates gives temporary hit points, which is a nice reward for eating first.
