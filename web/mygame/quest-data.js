@@ -1253,6 +1253,35 @@
       active: function (s) { return s.dm_kf_state === "active" || (!truthy(s.dm_kf_paid) && (s.dm_kf_state === "all_safe" || s.dm_kf_state === "one_short")); }
     },
     {
+      // A Man of His Word (dunmow/a_man_of_his_word.txt): one contained evening at the Plum & Boar. Listed from Lionel's offer to either ending.
+      id: "man_of_his_word", title: "A Man of His Word",
+      giver: "Lionel",
+      place: "Dunmow · the Plum & Boar, Larkridge",
+      goal: function (s) {
+        if (s.dm_mw_state === "offered") return "Two men at the Plum & Boar need someone to stand in for a duel. Find out what Lionel is offering.";
+        switch (Number(s.dm_mw_step)) {
+          case 2: return "Follow Lionel upstairs and meet the man he challenged.";
+          case 3: return "Hear what Everard Marchmont wants.";
+          case 4: return "Find out what Juliana wants to happen tonight.";
+          case 5: return "Talk to Lionel before Everard is ready in the yard.";
+        }
+        return truthy(s.dm_mw_withdrew) ? "See how Lionel does against Everard in the yard." : "Fight Everard in the yard until Linnea calls a halt.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (s.dm_mw_state === "active") c.push("Lionel pays ten silver marks if you win the duel, six if you settle it without a fight, and nothing if you lose.");
+        if (Number(s.dm_mw_step) >= 4) c.push("Lionel stood up in the dining room and lied about Everard's sister." + (Number(s.dm_mw_step) >= 6 ? "" : " If he takes it back in front of the same people, Everard will go home."));
+        else if (truthy(s.dm_mw_fore)) c.push("The quarrel is about something Lionel said about the other man's sister.");
+        else if (truthy(s.dm_mw_knows_family)) c.push("The quarrel is about something Lionel said about the other man's family.");
+        if (truthy(s.dm_mw_knows_magic)) c.push("Everard throws frost as he comes at you and has a ward that stops a blade. If a humming blow lands, stay still until the humming stops.");
+        if (truthy(s.dm_mw_terms)) c.push("Juliana wants two sentences from Lionel: that he lied about her, and that he made the whole thing up.");
+        if (truthy(s.dm_mw_fabian)) c.push("Fabian will stand up with Lionel and tell Juliana he's sorry.");
+        if (truthy(s.dm_mw_read)) c.push("Everard's sword drops and leaves his ribs open every time he casts.");
+        return c;
+      },
+      active: function (s) { return s.dm_mw_state === "offered" || s.dm_mw_state === "active"; }
+    },
+    {
       // The Empty Chair (dunmow/oatcroft/the_empty_chair.txt): Wilmot at the Blue Heron in Oatcroft. Listed while he waits for an answer, and through the one evening.
       id: "empty_chair", title: "The Empty Chair",
       giver: "Wilmot, steward to Lady Constance Amory",

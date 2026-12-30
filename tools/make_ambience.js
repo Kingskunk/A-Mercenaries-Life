@@ -13,7 +13,7 @@
  *       node tools/make_ambience.js --only Forest_Day --seconds 120 --kbps 48
  *       node tools/make_ambience.js --force              redo every recording (the default skips a loop that is already cut and newer than its recording)
  *       node tools/make_ambience.js --manifest-only      only rewrite web/mygame/ambience-data.js from the files in /ambience
- * The loop plays with an AudioBufferSourceNode (gapless), not an <audio loop>, which would leave a gap.
+ * The page overlaps the end of a loop with its beginning (blend() in web/mygame/ambience.js), because a plain <audio loop> leaves a short hole when it restarts.
  */
 const { spawn } = require("child_process");
 const fs = require("fs");

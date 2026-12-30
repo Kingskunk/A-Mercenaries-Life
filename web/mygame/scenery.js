@@ -32,6 +32,7 @@
   // WEATHER STAYS OUTSIDE (2026-12-24): a picture of a room gets no haze, greying or dimming from the weather. It goes by what the PICTURE shows, not by the place (the Grey Gander's is its front, from the road).
   // A single is a room unless it is in OUTDOOR_SINGLES, and a pair is outdoors unless it is in INDOOR_PAIRS. So a new room with day and night pictures needs its key here; check_ambience.js says so if it is missing.
   var INDOOR_PAIRS = wordSet(
+    "barolo_durnell_kitchen barolo_quarry_arch " +
     "dunmow_kilnshore_upper_room " +
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
     "stenmark_healers_house stenmark_town_inn stenmark_town_inn_room stenmark_village_inn stenmark_village_stable broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
@@ -198,6 +199,7 @@
     "dunmow/hargrave_goldsmiths": "generic_goldsmith_shop",
     "dunmow/plum_and_boar": "generic_supper_house",
     "dunmow/fire_on_kilnshore": "dunmow_kilnshore_fire",
+    "dunmow/a_man_of_his_word": "generic_supper_house",
     "dunmow/kilnshore": "dunmow_kilnshore",
     "dunmow/bent_penny_pawn": "generic_pawnshop",
     "dunmow/cherry_tree_house": "dredge_corve_parlor",
@@ -319,7 +321,7 @@
   // from ChoiceScript's own return stack instead.
   var CONTEXT_CHILD_SCENES = {
     calendar: 1, economy: 1, character_buffs: 1, character_progression: 1, character_stats: 1,
-    combat_ai: 1, combat_abilities: 1, combat_dice: 1, combat_movement: 1, combat_prose: 1, combat_spells: 1,
+    combat: 1, combat_ai: 1, combat_abilities: 1, combat_dice: 1, combat_movement: 1, combat_prose: 1, combat_spells: 1,
     combat_types: 1, dice_engine: 1, equipment: 1, crafting: 1, names: 1, weapon_mastery: 1,
     "work/smithing": 1,
     // dungeon.txt is a shared step/time/dark-check library every dungeon file *gosub_scenes into (dg_run_begin
@@ -431,7 +433,8 @@
     dredge_boat_sheds: "dredge_boat_sheds",
     dredge_flooded_lower_steps: "dredge_flooded_lower_steps",
     dredge_lamp_stair: "dredge_lamp_stair",
-    dredge_upper_gangways: "dredge_upper_gangways"
+    dredge_upper_gangways: "dredge_upper_gangways",
+    generic_domestic_cellar: "generic_domestic_cellar"
   };
   // The Ashstone Barrow's rooms with a picture of their own (2026-12-06). A room not listed falls through to the barrow's stair and doorway pair (SCENE_PLACES).
   var ASHSTONE_ROOMS = {
@@ -700,6 +703,7 @@
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard
     function (s) { return s.sceneName === "dunmow/oatcroft/the_empty_chair" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Empty Chair: the Lakefront, and the Amory villa's room over the kitchen, dining room, study and front hall
+    function (s) { return s.sceneName === "dunmow/a_man_of_his_word" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // A Man of His Word: the private room upstairs and the yard behind the Plum & Boar
     function (s) { return s.sceneName === "dunmow/three_chestnuts" && s.scenery_subplace === "dm_tc_room" ? "generic_town_inn_room" : undefined; }, // Three Chestnuts upstairs guest room
     function (s) { return s.sceneName === "dunmow/three_chestnuts" && s.scenery_subplace === "dm_tc_yard" ? "generic_town_stable" : undefined; }, // Three Chestnuts cobbled stable yard
     function (s) { return s.sceneName === "dunmow/oatcroft/blue_heron" && s.scenery_subplace === "oc_bh_room" ? "generic_town_inn_room" : undefined; }, // a bedroom at the Blue Heron
@@ -869,21 +873,26 @@
     // from the current or recently visited scene while it remains true.
     if (s.scenery_suppressed) return [];
     if (s.dev_wx_pic && s.sceneName === "dev_hub") return [String(s.dev_wx_pic)];   // the weather viewer names its own picture
-    // Dev Hub choices also call reusable mechanics libraries such as character_stats.txt with *gosub_scene.
-    // The child scene temporarily becomes sceneName, and would otherwise fall through to the initial
-    // "compound" district before it returns. The call stack is the durable indication that it is still a
-    // non-fiction developer flow.
+    // Dev Hub screens and Dev Hub combat fixtures are outside the fiction (scenery_suppressed is already true
+    // for scenery-free fixtures above; checking the call stack catches everything else called from dev_hub
+    // without letting a stale dctest_label ever blank a real story fight later). Dev Hub fixtures that explicitly
+    // request a backdrop (e.g. fight_low_post, fight_dev_custom_builder) clear scenery_suppressed and set
+    // scenery_combat_place so they can preview that backdrop.
     var subscenes = s.choice_subscene_stack || [];
-    for (var si = 0; si < subscenes.length; si++) {
-      if (/^dev_hub(?:\/|$)/.test(String(subscenes[si].name || ""))) return [];
-    }
-    // Developer screens are outside the fiction. Test state deliberately leaves useful world flags behind, so this
-    // has to run before EVERY location rule, not merely before the final district fallback below. Combat tests
-    // enter combat.txt with *gosub_scene, so they need the same exemption without muting real story combat.
     var sn = String(s.sceneName || "");
-    if (/^dev_hub(?:\/|$)/.test(sn) || (sn === "combat" && /^fight_/.test(String(s.dctest_label || "")))) return [];
-    // Mechanics helpers have no world location of their own.  Keep their caller's backdrop during the
-    // transaction/calculation, including nested helpers such as economy -> calendar -> character_buffs.
+    var inDevHub = /^dev_hub(?:\/|$)/.test(sn);
+    for (var si = 0; !inDevHub && si < subscenes.length; si++) {
+      if (/^dev_hub(?:\/|$)/.test(String(subscenes[si].name || ""))) inDevHub = true;
+    }
+    if (inDevHub) {
+      if ((sn === "combat" || /^combat_/.test(sn)) && s.scenery_combat_place) {
+        var devPlace = slug(s.scenery_combat_place);
+        return devPlace ? [devPlace] : [];
+      }
+      return [];
+    }
+    // Mechanics helpers (including combat and combat_*) have no world location of their own. Keep their caller's
+    // exact backdrop during the fight/calculation so starting a fight never changes or drops the scenery.
     s = storyContext(s, subscenes);
     var out = [], alone = SCENE_PLACES[s.sceneName] ? 1 : (s.dg_in_run && s.dg_table && s.dg_table !== "none" ? 3 : 0);
     for (var i = 0; i < RULES.length; i++) {

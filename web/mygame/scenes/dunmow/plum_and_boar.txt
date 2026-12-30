@@ -20,6 +20,12 @@
   *goto dm_pb_closed
 *gosub dm_pb_header
 *temp pb_first (not(met_linnea))
+*comment A Man of His Word waits for a later visit than the one Linnea introduces herself on, and changes a line here three days after it ends.
+*if (pb_first)
+  *set dm_pb_met_page page_id
+*set dm_pb_first_visit (dm_pb_met_page = page_id)
+*gosub_scene dunmow/a_man_of_his_word mw_after_check
+*temp pb_empty_seat ((dm_mw_after_live) and (dm_mw_ending = "first_blood"))
 *if (pb_first)
   Polished oak planks and muted woven rugs cover the dining room beneath timber ceiling beams, wood paneling, and cream plaster walls. Five separate square tables sit draped in crisp bleached linen, each laid with glazed ceramic plates, folded napkins, plain wine goblets, and a beeswax taper in a brass holder, ringed by upright cushioned chairs.
 
@@ -58,6 +64,10 @@
 
     Her eyes drop once to the road dust on you, entirely unruffled. "If you are straight off the trail, the alcove beside the folding screen is private, snug, and keeps your seat off the lighter rugs."
   *set met_linnea true
+*elseif (pb_empty_seat)
+  The table behind the screen is empty. Linnea catches you looking at it.
+
+  "Lionel hasn't been back," she says. "And I'm certainly not saving him a seat."
 *elseif (time_period = "Night")
   Linnea Arden decants a fresh bottle at the rear sideboard while candle flames sway softly over three occupied cloths.
 *elseif (time_period = "Dusk")
@@ -68,8 +78,11 @@
   Linnea Arden finishes pouring red wine for two merchants speaking softly by the front casement before turning smoothly your way.
 *else
   Linnea Arden adjusts a stoneware jar of dried herbs on the mantel and offers you a composed nod.
-*if ((not(pb_first)) and (not(hygiene_stage = "Clean")))
+*if (((not(pb_first)) and (not(pb_empty_seat))) and (not(hygiene_stage = "Clean")))
   Seeing the dust on your clothes, she gestures smoothly toward the discreet seat beside the folding screen.
+*if ((dm_mw_after_live) and (dm_mw_ending = "apology"))
+
+  Juliana's at the window table with two friends. When she sees you, she lifts her glass to you, then goes back to what she was saying.
 *goto dm_pb_menu
 
 *label dm_pb_menu
@@ -95,6 +108,9 @@
     *set time_advance_call_id "dm_pb_pike_${page_id}"
     *gosub_scene dunmow/loomgate dm_advance
     *gosub_scene dunmow/loomgate dm_prepare_hours
+    *gosub_scene dunmow/a_man_of_his_word mw_check
+    *if (dm_mw_live)
+      *goto_scene dunmow/a_man_of_his_word mw_hook
     *if (dm_ok_supper)
       *gosub dm_pb_header
     A serving girl brings a glazed dish holding pale lake pike browned in sweet butter, scattered with crushed juniper berries and thyme, alongside warm crusty bread. The light, clean meal clears the fog from your head and leaves your wits sharp.
@@ -123,6 +139,9 @@
     *set time_advance_call_id "dm_pb_boar_${page_id}"
     *gosub_scene dunmow/loomgate dm_advance
     *gosub_scene dunmow/loomgate dm_prepare_hours
+    *gosub_scene dunmow/a_man_of_his_word mw_check
+    *if (dm_mw_live)
+      *goto_scene dunmow/a_man_of_his_word mw_hook
     *if (dm_ok_supper)
       *gosub dm_pb_header
     Thick slices of roasted Oatcroft boar arrive glistening under a glossy purple reduction of tart plums, black pepper, and pan drippings. Rich, crisp along the skin, and deeply filling, the plate puts real weight behind your stride.
@@ -151,6 +170,9 @@
     *set time_advance_call_id "dm_pb_venison_${page_id}"
     *gosub_scene dunmow/loomgate dm_advance
     *gosub_scene dunmow/loomgate dm_prepare_hours
+    *gosub_scene dunmow/a_man_of_his_word mw_check
+    *if (dm_mw_live)
+      *goto_scene dunmow/a_man_of_his_word mw_hook
     *if (dm_ok_supper)
       *gosub dm_pb_header
     Tender venison arrives carved rare beside honeyed turnips and parsnips glazed in spiced wine reduction. Eating slowly by the fire warmth leaves you steady, fortified, and ready for a hard day on the road.
@@ -179,6 +201,9 @@
     *set time_advance_call_id "dm_pb_wine_${page_id}"
     *gosub_scene dunmow/loomgate dm_advance
     *gosub_scene dunmow/loomgate dm_prepare_hours
+    *gosub_scene dunmow/a_man_of_his_word mw_check
+    *if (dm_mw_live)
+      *goto_scene dunmow/a_man_of_his_word mw_hook
     *if (dm_ok_supper)
       *gosub dm_pb_header
     Linnea pours a cool measure of deep garnet red from a cellar bottle into a plain glass goblet. Dry, smoky, and smooth on the tongue, it loosens your shoulders and leaves your speech easy.
@@ -207,6 +232,9 @@
     *set time_advance_call_id "dm_pb_brandy_${page_id}"
     *gosub_scene dunmow/loomgate dm_advance
     *gosub_scene dunmow/loomgate dm_prepare_hours
+    *gosub_scene dunmow/a_man_of_his_word mw_check
+    *if (dm_mw_live)
+      *goto_scene dunmow/a_man_of_his_word mw_hook
     *if (dm_ok_supper)
       *gosub dm_pb_header
     Linnea draws a generous finger of clear amber spirit from the crystal decanter. The first sip hits with crisp orchard fruit before burning down clean and bright through your chest, sharpening both your nerve and your smile.

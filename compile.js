@@ -467,6 +467,7 @@ function compile(){
   verifyFileName("timbermouth/barleycross/show_of_hands.txt");
   verifyFileName("timbermouth/barleycross/any_questions.txt");
   verifyFileName("dunmow/fire_on_kilnshore.txt");
+  verifyFileName("dunmow/a_man_of_his_word.txt");
   verifyFileName("dunmow/oatcroft/the_empty_chair.txt");
   verifyFileName("stenmark/black_pike/black_pike.txt");
   verifyFileName("stenmark/black_pike/bread_cart.txt");

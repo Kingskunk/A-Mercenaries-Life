@@ -556,6 +556,8 @@ node tools/test_fight_builder.js
 1. One template in `tools/encounter_catalog.json`. Its `_doc` lists every field: who is in it, where each starts, reinforcements, a leader, non-lethal, and up to three spells per enemy.
 2. The story calls it in one line: `*gosub_scene combat fight_<id>`.
 3. The place, the weather and the light are in the scene's own prose, never in the fight's.
+4. Copy the board's tags into the game. Every person's gender goes in `web/mygame/combat-audio.js`, under their lower-case display name: `voices` for a unique name, `sceneVoices` for a role such as "Bridge Guard". An untagged person gets a voice picked from their name, which may not match the prose, and `lint_fighter_voices` (in `lint_all.js`) warns about them. A boss sets `combat_leader_slot` or `combat_boss_slot` beside `combat_lib_1`. `COMBAT_AUDIO.md`, "Human voices and other effects", has the details.
+5. Build the board's `Fight sound` lines. A creature without a profile gets one in `profiles` and `byType` in `web/mygame/combat-audio.js`, or it falls back to a generic growl. New clips go through `Combat Sounds/` and `python tools/make_combat_audio.py`, with a line each in `CREATURE_AUDIO.txt`. Add no sounds of the place and no voices from outside the fight: the scenery's background already plays under it. `COMBAT_AUDIO.md`, "Creature profiles", has the steps. Then run `node tools/test_combat_audio.js`.
 
 ```
 node tools/gen_encounters.js

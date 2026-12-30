@@ -8,7 +8,10 @@
     "giles stroud": "m", "bailiff kelm": "m", "bronner trent": "m", "joss grell": "m",
     "martin crake": "m", "driver": "m", "sefton rook": "m", "sabine kess": "f", "alyndra": "f", "ilyra": "f",
     "kark": "m", "cade": "m", "lyle hurst": "m", "nolan hurst": "m", "daven marsh": "m",
-    "soren": "m", "taskmaster berek": "m", "thistle": "m", "titch": "m"
+    "soren": "m", "taskmaster berek": "m", "thistle": "m", "titch": "m",
+    "everard marchmont": "m", "sergeant pryce": "m", "derrick kestner": "m", "dunstan penrose": "m",
+    "bennet cole": "m",
+    "bryn caldwell": "f", "ros hay": "f"
   };
   // Role names are reused. Only bind them where the story identifies the
   // speaker. Look up the caller again after a load or a change of roster.
@@ -24,6 +27,7 @@
       "hold knifeman":"m", "hold axeman":"m", "barque captain":"m", "scarred hookman":"m",
       "stern archer":"m", "stern axeman":"m"
     },
+    false_mark: { "half-orc maceman":"m", "bridge slinger":"m", "bridge guard":"m", "young driver":"m", "road tough":"m", "loft lookout":"m" },
     hall_writ: { "rough friend":"m" },
     horn_and_hide: { "hired drover":"m", "second drover":"m" },
     lyra_nine_court: { "grey-coated mage":"m", "cloaked enforcer":"m", "lean cleaner":"m" },
@@ -33,9 +37,19 @@
     room_fours_baggage: { "crake's bruiser":"m", "crake's bowman":"m" },
     short_weight: { "estate hand":"m", "second estate hand":"m" },
     singing_tunnel: { "yard thug":"m", "ore bruiser":"m" },
+    six_miles_east: { "half-elf archer":"m", "warehouse hand":"m" },
     sour_casks: { "hired guard":"m" },
+    stolen_raven: {
+      "thickset deserter":"m", "broad axeman":"m", "lanky deserter":"m",
+      "rim bowman":"m", "rim slinger":"m", "lip spearman":"m",
+      "gate billman":"m", "gate swordsman":"m", "camp archer":"m",
+      "veteran spearman":"m", "veteran maceman":"m", "veteran swordsman":"m", "veteran bowman":"m",
+      "deserter swordsman":"m", "deserter spearman":"m", "deserter axeman":"m",
+      "carrion shieldman":"m", "carrion spearman":"m", "carrion archer":"f"
+    },
     tar_and_teeth: { "smuggler boatman":"m", "smuggler crossbowman":"m" },
     the_dry_vault: { "heavy yard guard":"m", "lean yard guard":"m", "close thief":"m" },
+    uncut_coat: { "carrowmark sergeant":"m", "carrowmark spearman":"m", "carrowmark bowman":"m" },
     valen_reach_alyndra: { "outlaw axeman":"m", "crossbow sniper":"m", "crossbow skirmisher":"m" },
     when_the_water_runs: { "hired guard":"m", "second guard":"m" }
   };
@@ -60,7 +74,9 @@
     }
     return bountyVoice.name === name ? bountyVoice.gender : "";
   }
-  function humanVoice({scene, label}, name) {
+  function humanVoice({scene, label}, name, s) {
+    // The robber in front is a man or a woman by the trip's own roll (te_person).
+    if (scene === "travel_events" && name === "robber" && s.te_sub) return s.te_sub === "she" ? "f" : "m";
     if (scene === "black_oath_enforcer" && label === "job2_fight" && name === "canal skimmer") return "m";
     if (scene === "port_valen_dredge_end" && label === "shroud_fight" && /^(knifeman|slinger)$/.test(name)) return "m";
     return (sceneVoices[scene] && sceneVoices[scene][name]) || voices[name] ||
@@ -75,20 +91,21 @@
   const lower = v => String(v || "").toLowerCase();
   const human = a => a.kind === "human";
   // These profiles are independent of the rules' creature types. A profile may
-  // omit a layer or voice. Never substitute generic skittering for missing motion.
+  // omit a layer or voice. Nothing loops the sound of moving once it is in reach, so one whose
+  // presence is its legs or its digging (stalks) goes quiet there.
   const profiles = {
-    canine: { presence:"canine", movement:"canine_movement", attack:"canine", contact:550, voice:"canine" },
-    fox: { movement:"canine_movement", attack:"fox", contact:200, voice:"canine", light:true },
-    boar: { presence:"boar", movement:"boar_movement", attack:"boar", contact:250, voice:"boar" },
-    rat: { presence:"vermin", movement:"rat_movement", attack:"rat", contact:350, voice:"vermin", light:true },
-    snake: { presence:"serpentine", movement:"snake_movement", attack:"snake", contact:200, voice:"serpentine", light:true },
-    spider: { presence:"spider", attack:"spider", contact:200, voice:"spider", collapse:true },
-    centipede: { presence:"centipede", attack:"centipede", contact:250, voice:"insectoid", light:true },
+    canine: { presence:"canine", attack:"canine", contact:550, voice:"canine" },
+    fox: { attack:"fox", contact:200, voice:"canine", light:true },
+    boar: { presence:"boar", attack:"boar", contact:250, voice:"boar" },
+    rat: { presence:"vermin", attack:"rat", contact:350, voice:"vermin", light:true },
+    snake: { presence:"serpentine", attack:"snake", contact:200, voice:"serpentine", light:true },
+    spider: { presence:"spider", stalks:true, attack:"spider", contact:200, voice:"spider", collapse:true },
+    centipede: { presence:"centipede", stalks:true, attack:"centipede", contact:250, voice:"insectoid", light:true },
     insect: { presence:"insect", attack:"bite", voice:"insectoid", light:true },
     stirge: { presence:"flying", attack:"stirge", contact:350, voice:"flying", light:true },
-    zombie: { presence:"undead", movement:"shamble", attack:"zombie", contact:250, voice:"undead" },
+    zombie: { presence:"undead", attack:"zombie", contact:250, voice:"undead" },
     ghoul: { presence:"ghoul", attack:"ghoul", contact:300, voice:"ghoul" },
-    skeleton: { presence:"skeletal", movement:"bone_steps", attack:"rusted_blade", contact:200, voice:"skeleton", collapse:true },
+    skeleton: { presence:"skeletal", attack:"rusted_blade", contact:200, voice:"skeleton", collapse:true },
     draugr: { presence:"draugr", attack:"draugr", contact:250, pain:"undead", death:"draugr", armored:true },
     wight: { presence:"undead", attack:"rusted_blade", contact:200, voice:"undead" },
     undead: { presence:"undead", attack:"whoosh", voice:"undead" },
@@ -97,10 +114,13 @@
     elk: { presence:"elk", attack:"elk", contact:250, voice:"elk" },
     werewolf: { presence:"werewolf", attack:"werewolf", contact:250, pain:"werewolf", death:"canine" },
     mimic: { presence:"mimic", attack:"mimic", contact:200, pain:"monster", death:"mimic", collapse:true },
-    burrower: { presence:"burrower", attack:"burrower", contact:200, voice:"monster" },
+    burrower: { presence:"burrower", stalks:true, attack:"burrower", contact:200, voice:"monster" },
     lake_jaw: { presence:"lake_jaw", attack:"lake_jaw", contact:150, pain:"monster", death:"lake_jaw", collapse:true },
-    frost_giant: { presence:"frost_giant", movement:"heavy_movement", attack:"frost_giant", contact:250, voice:"monster" },
-    colossus: { presence:"monstrous", movement:"heavy_movement", attack:"whoosh", voice:"monster" },
+    frost_giant: { presence:"frost_giant", attack:"frost_giant", contact:250, voice:"monster" },
+    colossus: { presence:"monstrous", attack:"whoosh", voice:"monster" },
+    // Special is the sound of its second move. Lines is a call it makes now and then.
+    leucrotta: { presence:"leucrotta", attack:"leucrotta", special:"leucrotta_kick",
+      contact:250, voice:"leucrotta", lines:"leucrotta" },
     monster: { presence:"monstrous", voice:"monster" },
     beast: { presence:"beast_snarls_growls", voice:"beast" },
     quiet: { attack:"whoosh" }
@@ -110,7 +130,7 @@
   const byType = {
     skeleton_archer:"skeleton", mire_rat:"rat", twig_blight:"plant", young_mimic:"mimic",
     young_frost_giant:"frost_giant", lacedon:"ghoul", zombie:"zombie", draugr:"draugr",
-    wight:"wight", skeleton:"skeleton"
+    wight:"wight", skeleton:"skeleton", leucrotta:"leucrotta"
   };
   const byName = [
     [/\b(werewolf|solaine)\b/, "werewolf"],
@@ -133,6 +153,37 @@
     if (category === "undead" || category === "plant") return category;
     return /^(giant|monster|monstrosity)$/.test(category) ? "monster" : "human";
   }
+  // What a human fighter swings: the sound of the swing, and what meets a parry.
+  // "wood" is any weapon with a wooden shaft, "heavy" an iron head, "steel" a blade.
+  const arms = {
+    blade:{swing:"sword_attack", meets:"steel"}, light:{swing:"attack_whoosh", meets:"steel"},
+    great:{swing:"attack_heavy", meets:"steel"}, heavy:{swing:"attack_heavy", meets:"heavy"},
+    haft:{swing:"attack_haft", meets:"wood"}, polearm:{swing:"attack_heavy", meets:"wood"},
+    fist:{swing:"attack_whoosh"}, bow:{swing:"attack_whoosh"}
+  };
+  const armsByType = { guard:"heavy", hedge_mage:"haft", warlock:"blade", hookman:"haft", spell_knight:"blade" };
+  const armsByName = [
+    [/bow|sling|\bdart/, "bow"], [/unarmed|fists/, "fist"], [/greatsword/, "great"],
+    [/greatclub|halberd|glaive/, "polearm"], [/hand ?axe|light hammer|hatchet/, "light"],
+    [/axe|maul|hammer|mace|morningstar|flail|war pick/, "heavy"],
+    [/staff|spear|\bpike|javelin|\bclub|cudgel|hookman/, "haft"],
+    [/sword|blade|rapier|scimitar|knife|dagger|stiletto|sickle|moonshard|claw/, "blade"]
+  ];
+  function arm(name, type, damage) {
+    if (Object.prototype.hasOwnProperty.call(armsByType, type)) return arms[armsByType[type]];
+    // The library type comes first, since a person's name may only look like a weapon.
+    for (const text of [type, name]) {
+      for (const [pattern, key] of armsByName) if (pattern.test(text)) return arms[key];
+    }
+    // An unnamed blunt weapon may be bare hands, so it never rings or knocks.
+    return damage === "bludgeoning" ? arms.fist : arms.blade;
+  }
+  // The clash of two human weapons: the loop behind a duel, or a single parry.
+  function clash(a, b) {
+    if (!a.meets || !b.meets) return "";
+    if (a.meets === "wood" || b.meets === "wood") return a.meets === b.meets ? "wood" : "haft";
+    return a.meets === "heavy" || b.meets === "heavy" ? "heavy" : "sword";
+  }
   function actor(s, side, i, source = origin(s)) {
     const pc = side === "player", p = "combat_" + side + i + "_";
     const get = k => s[p + k];
@@ -141,16 +192,22 @@
     const outlaw = source.scene === "bounty_hunt" && side === "enemy" && i === 1 &&
       !yes(s.bh_beast) && name && name === lower(s.bh_who);
     const kind = pc || outlaw ? "human" : species(name, lower(get("type_id") || get("flavor_type")), lower(get("creature_type")));
-    const gender = pc ? lower(s.gender) : outlaw ? outlawVoice(s, name) : kind === "human" ? humanVoice(source, name) : "";
+    const gender = pc ? lower(s.gender) : outlaw ? outlawVoice(s, name) : kind === "human" ? humanVoice(source, name, s) : "";
     const profile = profiles[kind];
     const armored = pc ? /chain|plate|scale|breastplate|splint|ring_mail/.test(s.equipped_armor_id) : yes(get("metal_armor"));
-    return { key: side + i, side, i, name, id, kind, profile, armored, gender,
+    const type = lower(get("type_id") || get("flavor_type"));
+    const ranged = (pc ? s.weapon_type : get("weapon_type")) === "ranged";
+    const damage = pc ? s.weapon_damage_type : get("dmg_type");
+    // The main hand decides for the player. An archer in reach has drawn a sidearm.
+    const held = pc ? arm(lower(s.weapon || s.equipped_weapon_id), "", damage) :
+      ranged ? arm("", "", get("sidearm_dmg_type")) : arm(name, type, damage);
+    return { key: side + i, side, i, name, id, kind, profile, armored, gender, arm: held,
       hp: Number(pc ? s.hp_current : get("hp")), max: Number(pc ? s.hp_max : get("max_hp")),
-      out: !pc && get("out"), close: Number(get("range")) <= 0, cantrip: !pc && get("spell_base_id"),
+      out: !pc && get("out"), close: Number(get("range")) <= 0,
+      cantrip: !pc && get("spell_base_id"),
       dodging: yes(pc ? s.dodge_active : get("dodging")),
       shield: yes(pc ? s.shield_active : get("shield_on")),
-      ranged: (pc ? s.weapon_type : get("weapon_type")) === "ranged",
-      damage: pc ? s.weapon_damage_type : get("dmg_type") };
+      ranged, damage };
   }
   function roster(s) {
     const source = origin(s);
@@ -164,6 +221,23 @@
     }
     return list;
   }
+  function voice(a, event) {
+    if (!human(a)) return a.profile[event] || a.profile.voice;
+    if (/^(woman|female|f)$/.test(a.gender)) return "human_female";
+    if (/^(man|male|m)$/.test(a.gender)) return "human_male";
+    // Stable fallback for anonymous opponents, including after reload.
+    let hash = a.i;
+    for (const ch of a.name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    return hash % 3 === 0 ? "human_female" : "human_male";
+  }
+  // The effort heard behind an unarmored fight is the foe's, so it takes the foe's voice.
+  // With men and women in reach both are heard, the foe being fought a little louder.
+  function grunts(want, close, foe, level) {
+    const bed = a => voice(a, "pain") === "human_female" ? "combat_humanoid_female" : "combat_humanoid";
+    const lead = bed(foe), other = close.filter(human).map(bed).find(key => key !== lead);
+    want[lead] = other ? level * .8 : level;
+    if (other) want[other] = level * .55;
+  }
   function mix(list, siege, selected) {
     const live = list.filter(a => a.hp > 0 && !a.out);
     const enemies = live.filter(a => a.side === "enemy");
@@ -171,34 +245,39 @@
     if (!enemies.length || list[0].hp <= 0 || siege) return want;
     const close = enemies.filter(a => a.close);
     const archers = live.filter(a => a.ranged && !a.cantrip && !/mage|caster|wizard|sling|javelin|dart/.test(a.id));
-    const unarmed = /unarmed|fists/.test(list[0].id) && enemies.every(a => human(a) && a.damage === "bludgeoning" && !a.armored);
-    // Keep presence and movement paired to one living foe. Prefer a selected
+    const unarmed = /unarmed|fists/.test(list[0].id);
+    const brawl = unarmed && enemies.every(a => human(a) && a.damage === "bludgeoning" && !a.armored);
+    // Pair the presence to one living foe. Prefer a selected
     // target in reach, then another engaged creature, then a distant one.
     const creatures = enemies.filter(a => a.profile);
     const focus = creatures.find(a => a.i === Number(selected));
     const creature = focus && focus.close ? focus : creatures.find(a => a.close) || focus || creatures[0];
-    const humanMelee = close.some(human);
+    // The person being fought: the selected foe in reach, or the first one there.
+    const foe = close.find(a => human(a) && a.i === Number(selected)) || close.find(human);
+    const humanMelee = !!foe;
     if (creature) {
       const p = creature.profile;
-      if (p.presence) want["combat_" + p.presence] = creature.close ? (humanMelee ? .28 : .38) : .16;
-      if (creature.close && p.movement) {
-        want["combat_" + p.movement] = humanMelee || p.light ? .23 : .34;
-      }
+      if (p.presence && !(p.stalks && creature.close)) want["combat_" + p.presence] = creature.close ? (humanMelee ? .28 : .38) : .16;
     }
     if (creature && creature.close) {
-      if (humanMelee) want[live.some(a => human(a) && a.armored) ? "combat_metal" : "combat_humanoid"] = .34;
+      if (humanMelee && live.some(a => human(a) && a.armored)) want.combat_metal = .34;
+      else if (humanMelee) grunts(want, close, foe, .34);
     } else if (humanMelee) {
-      if (unarmed) want.combat_unarmed = .46;
+      if (brawl) want.combat_unarmed = .46;
       else {
         const fighters = live.filter(human);
-        const texture = fighters.some(a => a.armored) ? "combat_metal" : "combat_humanoid";
+        const texture = level => {
+          if (fighters.some(a => a.armored)) want.combat_metal = level;
+          else grunts(want, close, foe, level);
+        };
         if (fighters.length >= 3) {
-          // Footsteps and cloth only support the more recognizable fight sounds.
-          want[texture] = .4;
-          want[fighters.length >= 6 ? "combat_group" : "combat_skirmish"] = .16;
+          texture(.4);
         } else {
-          want.combat_duel = .36;
-          want[texture] = .20;
+          // The clash follows both weapons. A bow or a bare hand has none.
+          const kind = clash(list[0].arm, foe.arm);
+          if (kind) want[kind === "sword" ? "combat_duel" : "combat_duel_" + kind] = .36;
+          else if (unarmed) want.combat_unarmed = .36;
+          texture(kind || unarmed ? .20 : .34);
         }
       }
     }
@@ -234,64 +313,38 @@
       if (a.profile.attack) return "attack_" + a.profile.attack;
       return a.damage === "slashing" ? "attack_claws" : a.damage === "piercing" ? "attack_bite" : "attack_whoosh";
     }
-    return /sword|blade|rapier|scimitar|knife|dagger|axeman/.test(a.id) ? "sword_attack" : "attack_whoosh";
+    return a.arm.swing;
   }
   const last = {}, loops = new Map(), playing = new Set();
-  // Quiet guard movements, never a strike, hit or release while reading.
-  function equipment(s) {
-    const id = lower(s.weapon || s.equipped_weapon_id);
-    if (/crossbow/.test(id)) return "ready_crossbow";
-    if (/bow/.test(id)) return "ready_bow";
-    if (/greatsword|axe|maul|hammer|mace|morningstar|flail|pick|greatclub/.test(id)) return "ready_heavy";
-    if (/spear|staff|pike|javelin|club|glaive|halberd/.test(id)) return "ready_haft";
-    if (/sword|stiletto|blade|knife|dagger|rapier|scimitar|moonshard|sickle/.test(id)) return "ready_blade";
-    return "ready_cloth";
-  }
   function swap(s) {
-    const gear = equipment(s);
-    const steel = gear === "ready_blade" || /greatsword/.test(lower(s.weapon));
+    const id = lower(s.weapon || s.equipped_weapon_id);
+    const steel = /sword|stiletto|blade|knife|dagger|rapier|scimitar|moonshard|sickle/.test(id) &&
+      !/bow|axe|maul|hammer|mace|morningstar|flail|pick|club|spear|staff|pike|javelin|glaive|halberd/.test(id);
     effect(s, steel ? "swap_steel" : "swap_gear", 0, .45);
   }
-  let gearAt = 0, breathAt = 0, quietUntil = 0, presence = null;
-  function playerPresence(s, list, siege) {
+  let quietUntil = 0;
+  // The leucrotta's stolen call is a monster sound. It fills a quiet moment, never over a blow, and
+  // stops when it falls. Nobody outside a fight is ever heard speaking.
+  let lineAt = 0, line = null;
+  function stolenLine(list, siege) {
     const now = Date.now();
-    const engaged = gain && !siege && list && list[0].hp > 0 &&
-      !yes(s.combat_player_hidden) && !yes(s.player_stunned) &&
-      !(s.combat_player_paralyzed > 0 || s.combat_player_asleep > 0) &&
-      list.some(a => a.side === "enemy" && a.hp > 0 && !a.out && a.close);
-    if (presence && !playing.has(presence)) presence = null;
-    if (!engaged || queue.length || playing.size > (presence ? 1 : 0)) {
-      if (presence) {
-        presence.pause();
-        playing.delete(presence);
-        presence = null;
+    if (line && !playing.has(line)) line = null;
+    const speaker = gain && !siege && list && list[0].hp > 0 &&
+      list.find(a => a.side === "enemy" && a.hp > 0 && !a.out && a.profile && a.profile.lines);
+    if (!speaker) {
+      if (line) {
+        line.pause();
+        playing.delete(line);
+        line = null;
       }
-      if (!engaged) gearAt = breathAt = 0;
+      if (!list) lineAt = 0;
       return;
     }
-    if (!gearAt) {
-      gearAt = now + 3000 + random() * 2000;
-      breathAt = now + 7000 + random() * 4000;
-    }
-    if (presence || now < quietUntil || now < Math.min(gearAt, breathAt)) return;
-    let key, level;
-    if (gearAt <= breathAt) {
-      key = equipment(s);
-      const roll = random();
-      if (roll < .18 && yes(s.shield_equipped)) key = "ready_shield";
-      else if (roll >= .18 && roll < .36 && (list[0].armored || s.armor_tier === "heavy")) key = "ready_armor";
-      gearAt = now + 6500 + random() * 6000;
-      level = key === "ready_blade" || key === "ready_shield" ? .15 : .20;
-    } else {
-      const rage = yes(s.is_raging), wounded = list[0].hp <= list[0].max * .35;
-      key = rage ? "player_fury" : wounded ? "player_wounded" :
-        random() < .22 ? "player_effort" : "player_breath";
-      breathAt = now + (rage || wounded ? 12000 : 18000) + random() * 9000;
-      level = rage || wounded ? .24 : .18;
-    }
-    quietUntil = now + 3400;
-    // Background detail shares the effect cap, but never ducks the mix.
-    presence = startEffect(key, level * (.9 + .2 * random()), -1);
+    if (!lineAt) lineAt = now + 7000 + random() * 5000;
+    if (line || now < lineAt || now < quietUntil || queue.length || playing.size) return;
+    lineAt = now + 60000 + random() * 40000;
+    quietUntil = now + 4500;
+    line = startEffect("voice_" + speaker.profile.lines, speaker.close ? .46 : .36, -1);
   }
   let base = "", gain = 0, previous = null, page, replay = false, queue = [], recent = [];
   function clip(key) {
@@ -310,7 +363,11 @@
     queue.push({key, at: Date.now() + delay, level: level * (.9 + .2 * random()), priority, victim, page});
   }
   let duckUntil = 0, duckLevel = 1;
-  const rotateAt = now => now + 24000 + random() * 16000;
+  // A restarting <audio loop> leaves a short hole, plain to hear in a hiss. So a loop never restarts:
+  // just before a copy ends, the next take (or the same one) starts and fades in over two seconds.
+  // The old copy keeps its plain loop until then, so a slow load brings the hole back, never silence.
+  const BLEND = 2.6;
+  const ending = el => isFinite(el.duration) && el.duration > BLEND * 2 && el.duration - el.currentTime <= BLEND;
   function startLoop(key) {
     const el = clip(key);
     if (!el) return;
@@ -326,11 +383,10 @@
     return !el.failed && !el.paused && el.readyState >= 3;
   }
   function updateLoops(want, now) {
-    let rotating = Array.from(loops.values()).some(layer => layer.next);
     for (const key in want) {
       if (loops.has(key) || !gain) continue;
       const el = startLoop(key);
-      if (el) loops.set(key, { el, level: 0, rotateAt: rotateAt(now) });
+      if (el) loops.set(key, { el, level: 0 });
     }
     for (const [key, layer] of loops) {
       const target = want[key] || 0;
@@ -342,34 +398,25 @@
         loops.delete(key);
         continue;
       }
-      let volume = layer.level * gain * duckLevel;
-      if (key === "combat_skirmish" || key === "combat_group") {
-        // Wait for the companion audio to start, including on slow loads.
-        const backing = loops.get(want.combat_metal ? "combat_metal" : "combat_humanoid");
-        volume = Math.min(volume, backing && audible(backing.el) ? backing.level * gain * duckLevel * .4 : 0);
-      }
-      // Only one extra stream at a time. Keep the old take until the new
-      // one can actually play, then crossfade over two seconds.
-      if (!rotating && target && volume && clips[key].length > 1 && now >= layer.rotateAt) {
+      const volume = layer.level * gain * duckLevel;
+      if (!layer.next && target && volume && ending(layer.el)) {
         layer.next = startLoop(key);
         layer.deadline = now + 8000;
         layer.fade = 0;
-        rotating = true;
       }
       if (layer.next) {
         if (layer.next.failed || now >= layer.deadline) {
           layer.next.pause();
           layer.next = null;
           last[key] = layer.el.take;
-          layer.rotateAt = rotateAt(now);
         } else if (audible(layer.next)) {
+          layer.el.loop = false;
           layer.fade = Math.min(1, layer.fade + .05);
           layer.next.volume = volume * Math.sqrt(layer.fade);
           if (layer.fade >= 1) {
             layer.el.pause();
             layer.el = layer.next;
             layer.next = null;
-            layer.rotateAt = rotateAt(now);
           }
         }
       }
@@ -551,7 +598,10 @@
     if (near && pc && yes(s.shield_equipped) && gap <= Math.max(1, Number(s.shield_ac) || 0)) return "impact_shield";
     if (ranged) return !thrown && !/sling|dart|javelin/.test(a.id) ? "bow_missed" : undefined;
     if (near && gap <= 2 && human(a) && human(target) && !target.ranged &&
-        !/unarmed|fists/.test(target.id) && a.damage !== "bludgeoning") return "sword_parry";
+        !/unarmed|fists/.test(target.id)) {
+      const kind = clash(a.arm, target.arm);
+      return kind ? kind + "_parry" : undefined;
+    }
   }
   function attack(s, side, slot, victim, hit, spell, crit, roll = {}) {
     const a = actor(s, side, slot), pc = side === "player";
@@ -560,6 +610,10 @@
     // A cantrip can replace the basic attack. Resolve it before dispatching
     // volleys so an enemy's at-will Eldritch Blast also gets its beam.
     if (!spell && !sidearm) spell = a.cantrip;
+    // The active enemy's second move can use another part of its body and another kind of damage.
+    const special = side === "enemy" && !sidearm && !roll.reaction && !spell &&
+      Number(slot) === Number(s.combat_active_target) && yes(s.combat_enemy_move2_used);
+    if (special) a.damage = lower(s.combat_enemy_dmg_type) || a.damage;
     const fx = window.CombatVFX;
     if (fx && victim && (!replay || page !== s.page_id)) {
       if (yes(hit) && yes(crit)) fx.result(s, victim, "critical");
@@ -593,8 +647,8 @@
     // The mixer limits simultaneous voices. Silent and overflow strikes still have a visual.
     const missSound = !spell && !yes(hit) && miss(s, a, target, ranged, thrown, roll);
     if (!spell && victim && fx && yes(s.combat_engaged) && !replay) {
-      fx.strike(s, {key, actor:a, victim, hit:yes(hit), sidearm, thrown, ranged,
-        outcome:yes(hit) ? null : fx.missReason(s, target, roll), parry:missSound === "sword_parry",
+      fx.strike(s, {key, actor:a, victim, hit:yes(hit), special, sidearm, thrown, ranged,
+        outcome:yes(hit) ? null : fx.missReason(s, target, roll), parry:/_parry$/.test(missSound || ""),
         delay:at === undefined ? 600 : at, travel});
     }
     if (at === undefined) return;
@@ -608,7 +662,7 @@
       else if (yes(hit)) cue("spell_impact", at + 300, .48, 0, victim);
       return;
     }
-    const motion = swing(a, ranged, thrown);
+    const motion = special && a.profile && a.profile.special ? "attack_" + a.profile.special : swing(a, ranged, thrown);
     const bite = motion === "attack_canine";
     const contact = at + travel;
     if (a.profile && yes(hit)) contactTimes.set(victim, Date.now() + contact);
@@ -620,20 +674,11 @@
     } else if (roll.ward) impact = "magic_barrier";
     else if (pc && !ranged && /unarmed|fists/.test(a.id)) impact = "impact_punch";
     else if (yes(crit)) impact = "impact_heavy";
-    else if (target && target.armored) impact = "impact_armor";
+    else if (target && target.armored) impact = a.damage === "bludgeoning" && !ranged ? "impact_armor_blunt" : "impact_armor";
     else if (a.damage === "bludgeoning") impact = "impact_blunt";
     else impact = /attack_(bow|crossbow)/.test(motion) ? "bow_impact_hit" : "impact_flesh";
     if (impact === "magic_barrier") effect(s, impact, contact);
     else if (impact) cue(impact, contact, impact === "attack_whoosh" ? .32 : .74, 0, yes(hit) ? victim : "");
-  }
-  function voice(a, event) {
-    if (!human(a)) return a.profile[event] || a.profile.voice;
-    if (/^(woman|female|f)$/.test(a.gender)) return "human_female";
-    if (/^(man|male|m)$/.test(a.gender)) return "human_male";
-    // Stable fallback for anonymous opponents, including after reload.
-    let hash = a.i;
-    for (const ch of a.name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-    return hash % 3 === 0 ? "human_female" : "human_male";
   }
   function settle(s, list, ending) {
     if (page !== s.page_id) newPage(s, false);
@@ -696,7 +741,7 @@
     if (active) settle(s, list, false);
     else previous = null;
     playback(active ? mix(list, siege, s.combat_player_chosen_target) : {});
-    playerPresence(s, list, siege);
+    stolenLine(list, siege);
   }
   window.CombatAudio = {
     tick, attack, shove, item, effect, webBreak, swap, walk, projectile, enemyVolley, scroll,

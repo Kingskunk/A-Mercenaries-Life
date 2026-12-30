@@ -202,6 +202,28 @@ You scrape a bold cross into the bark at head height, so you will know this junc
 *line_break
 *goto lsf_here
 
+*label lsf_chalk_scrubbed
+You rub the chalk cross off the bark with your cuff until only pale dust remains in the grain.
+*gosub_scene dungeon dg_chalk_check
+*line_break
+*goto lsf_here
+
+*label lsf_patrol
+*gosub_scene dungeon dg_patrol
+*if (dg_light_out_now)
+  The light gutters and goes out.
+  *line_break
+  *gosub_scene dungeon dg_light_prompt
+*if (dg_fell_dark)
+  The light under the trees fails, and the dark comes down.
+  *line_break
+  *gosub_scene dungeon dg_light_prompt
+*if (not(dg_encounter = "none"))
+  *goto lsf_encounter
+You beat a quiet circle through the nearby brush and listen under the trees, but nothing moves.
+*line_break
+*goto lsf_here
+
 *label lsf_here
 *gosub_scene dungeon dg_chalk_check
 *comment Scenery: every move clears a prior landmark so ordinary rooms and trails keep the shared forest pair. The four bespoke room labels below set their own backdrop, including when a test or a returning library scene enters the label directly.
@@ -454,6 +476,13 @@ You scrape a bold cross into the bark at head height, so you will know this junc
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -489,6 +518,13 @@ You scrape a bold cross into the bark at head height, so you will know this junc
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -516,6 +552,13 @@ You scrape a bold cross into the bark at head height, so you will know this junc
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -543,6 +586,13 @@ You scrape a bold cross into the bark at head height, so you will know this junc
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -570,6 +620,13 @@ You scrape a bold cross into the bark at head height, so you will know this junc
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -607,6 +664,13 @@ You scrape a bold cross into the bark at head height, so you will know this junc
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -671,6 +735,13 @@ You scrape a bold cross into the bark at head height, so you will know this junc
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -780,6 +851,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -807,6 +885,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -834,6 +919,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -861,6 +953,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -899,6 +998,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -926,6 +1032,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -963,6 +1076,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -990,6 +1110,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -1021,6 +1148,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -1048,6 +1182,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -1075,6 +1216,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -1105,6 +1253,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -1132,6 +1287,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -1159,6 +1321,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -1186,6 +1355,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -1213,6 +1389,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 
@@ -1240,6 +1423,13 @@ You find the first handholds in the rock and test each before you trust it.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto lsf_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the bark. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto lsf_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the nearby brush for movement. [~10 min]
+      *goto lsf_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto lsf_wait
 

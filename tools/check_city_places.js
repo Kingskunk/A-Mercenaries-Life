@@ -41,7 +41,8 @@ Object.keys(reg.PLACES).forEach(cityId => reg.PLACES[cityId].forEach(pl => {
   const stats = { name: "Corin", intake_completed: true, vane_independent_operative: true, civic_heights_open: true, upper_wharves_open: true, dredge_end_open: true, middle_ward_open: true,
     patrician_reg_until: 99, pv_re_last_day: 1, campaign_day: 1, met_ysolde: true, hp_current: 3, hp_max: 12, port_valen_hub_seen: true, level_up_sessions_needed: 5,
     ow_pos: cityId === "dunmow" ? "dm" : "pv", wx_zone: cityId === "dunmow" ? "vale" : "coast",
-    dm_loomgate_seen: true, dm_row_seen: true, dm_castle_hill_seen: true, dm_larkridge_seen: true, dm_kilnshore_seen: true };
+    dm_loomgate_seen: true, dm_row_seen: true, dm_castle_hill_seen: true, dm_larkridge_seen: true, dm_kilnshore_seen: true,
+    dm_kf_first_day: 1 };   // Kilnshore first seen today: Fire on Kilnshore waits for a later day, and would stand in for the district's menu
   stats[pl.seen] = true;
   Object.assign(stats, NEEDS[pl.id] || {});
   const base = { scene: SCENE[pl.file], label: ARRIVE[pl.district], preset: "Vanguard Line Fighter", weather: "Clear", time: NIGHT[pl.id] ? "Night" : (AFTERNOON[pl.id] ? "Afternoon" : "Morning"), day: "Ironday", refresh: false, followScenes: true, stats: stats, watch: ["clock_time"] };

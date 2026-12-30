@@ -1,0 +1,1083 @@
+*comment ====================================================================================
+*comment A MAN OF HIS WORD (Dunmow, Larkridge, level 3 and up): a young man at the Plum & Boar needs somebody to fight his duel.
+*comment Draft (approved, the prose is copied from it): Resources & Quest/drafts/a_man_of_his_word.md; outline quests/a_man_of_his_word.md; board boards/a_man_of_his_word.json. State: startup_parts/98_a_man_of_his_word.txt.
+*comment
+*comment Live hooks:
+*comment   - plum_and_boar.txt: mw_check after every paid plate or glass (18:00 through 21:59, never on the visit where Linnea introduces herself), and mw_after_check on the way in, three days later
+*comment   - character_progression.txt: count_finished_man_of_his_word
+*comment One contained evening. Four beats of 15 minutes (the offer, Everard's account, Juliana's answer, the quarter of an hour), then 30 for either ending.
+*comment Backdrops (scenery_subplace): the dining room by default, generic_parlour upstairs, generic_town_stable for the yard.
+*comment ====================================================================================
+
+*comment Sets dm_mw_live: this page's order starts the quest. The page that showed the hook stays live, so it's the same page when it's redrawn.
+*label mw_check
+*set dm_mw_live false
+*if ((dm_mw_state = "heard") and (dm_mw_hook_page = page_id))
+  *set dm_mw_live true
+  *return
+*if ((not(dm_mw_state = "unseen")) or ((not(met_linnea)) or (dm_pb_first_visit)))
+  *return
+*if ((not(tavern_purchase_locked)) or (not(locked_tavern_purchase_page_id = page_id)))
+  *return
+*if (((clock_hour >= 18) and (clock_hour < 22)) and ((character_level >= 3) and ((hp_current * 2) >= hp_max)))
+  *set dm_mw_live true
+*return
+
+*comment Sets dm_mw_after_live: the first visit at least three days after either ending, once.
+*label mw_after_check
+*set dm_mw_after_live false
+*if (dm_mw_after_seen)
+  *if (dm_mw_after_page = page_id)
+    *set dm_mw_after_live true
+  *return
+*if ((dm_mw_state = "done") and (campaign_day >= (dm_mw_end_day + 3)))
+  *set dm_mw_after_live true
+  *set dm_mw_after_seen true
+  *set dm_mw_after_page page_id
+*return
+
+*label mw_time
+*params mwt_minutes mwt_id
+*set hours_to_pass 0
+*set minutes_to_pass mwt_minutes
+*set time_advance_call_id mwt_id
+*gosub_scene dunmow/loomgate dm_advance
+*return
+
+*label mw_title
+[b]◈ THE PLUM & BOAR[/b]
+*line_break
+*return
+
+*comment Lionel's money, in copper, once.
+*label mw_pay
+*params mwp_copper
+*if (not(dm_mw_paid))
+  *set dm_mw_paid true
+  *set currency_add_amount mwp_copper
+  *gosub_scene economy currency_add
+*return
+
+*label mw_finish
+*params mwf_ending
+*if (not(dm_mw_state = "done"))
+  *set dm_mw_state "done"
+  *set dm_mw_ending mwf_ending
+  *set dm_mw_end_day campaign_day
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE TABLE BESIDE THE SCREEN. plum_and_boar.txt has already taken the coin and moved the clock.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label mw_hook
+*set dm_mw_state "heard"
+*set dm_mw_hook_page page_id
+*set scenery_subplace ""
+*set dm_mw_drink (tavern_item_type = "drink")
+*set dm_mw_order "none"
+*if (tavern_item_buff_name = "Buttered Lake Pike")
+  *set dm_mw_order "pike"
+*if (tavern_item_buff_name = "Roast Oatcroft Boar")
+  *set dm_mw_order "boar"
+*if (tavern_item_buff_name = "Spiced Venison Saddle")
+  *set dm_mw_order "venison"
+*if (tavern_item_buff_name = "Barolo Reserve Red")
+  *set dm_mw_order "wine"
+*if (tavern_item_buff_name = "Dunmow Plum Brandy")
+  *set dm_mw_order "brandy"
+*gosub mw_title
+*if (hygiene_stage = "Clean")
+  Linnea Arden checks behind the folding screen. Two men have taken the corner, so she seats you at the table beside it.
+*else
+  Linnea Arden takes one look at the dirt you've tracked in and heads for the corner behind the folding screen. Two men are already sitting there. You get the table beside it.
+
+"You've given me the best table," you tell her. "I knew you liked me."
+
+"It's the only one left." She almost smiles. Then she glances up at the ceiling.
+
+*if (dm_mw_order = "pike")
+  A girl brings your pike, still sizzling in the butter. You can hear it over the whole room.
+
+  [b][🐟 Buttered Lake Pike: Fed | +3 Temp HP | +1 WIS (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*elseif (dm_mw_order = "boar")
+  A girl brings your roast boar. As you cut through the crackling, a man two tables away turns to look.
+
+  [b][🍖 Roast Oatcroft Boar: Fed | +4 Temp HP | +1 STR (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*elseif (dm_mw_order = "venison")
+  A girl brings your venison. Your knife squeaks against the plate and a woman at the next table jumps.
+
+  [b][🥩 Venison Saddle: Fed | +4 Temp HP | +1 CON (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*elseif (dm_mw_order = "wine")
+  A girl pours your wine. You can hear the cork go back in the bottle all the way over at the sideboard.
+
+  [b][🍷 Barolo Reserve Red: +1 CHA (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*elseif (dm_mw_order = "brandy")
+  A girl brings your plum brandy. The little glass clicks against the table and a woman beside you turns to look.
+
+  [b][🥃 Dunmow Plum Brandy: +2 Temp HP | +1 CHA (6h) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+
+Ten people at four tables, and nobody's talking. Every so often somebody looks at the screen, then up at the ceiling.
+
+Behind you, a man tries to whisper.
+
+"You told half the room you'd run him through."
+
+"Yes, well. I was hoping somebody would stop me."
+
+"Then get out of Dunmow. Go stay with my aunt for a month. It'll blow over."
+
+"My father would never forgive me."
+
+"He's been up there an hour, Lionel."
+
+*choice
+  # Lean round the screen.
+    *goto mw_offer
+  # Keep listening.
+    *goto mw_listen
+  # Finish what you ordered and leave them to it. [Closes quest]
+    *goto mw_leave
+
+*label mw_listen
+*set dm_mw_knows_offer true
+*if (dm_mw_drink)
+  You lift your glass and take a slow sip.
+*else
+  You cut yourself another bite.
+
+"There must be somebody who'd do it for money," Lionel says.
+
+"Would you please lower your voice?"
+
+*choice
+  # Lean round and ask about the money.
+    *goto mw_offer
+  # Finish what you ordered and leave them to it. [Closes quest]
+    *goto mw_leave
+
+*label mw_leave
+*set dm_mw_state "declined"
+*if (dm_mw_knows_offer)
+  Whatever Lionel's willing to pay for, he can ask somebody else.
+*else
+  You leave the two men to sort it out themselves.
+
+*if (dm_mw_drink)
+  You drain your glass. Nobody looks up as you leave.
+*else
+  You finish your supper. Nobody looks up as you leave.
+
+*goto_scene dunmow/larkridge dm_lr_pb_return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment TEN SILVER MARKS
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label mw_offer
+*set dm_mw_state "offered"
+*set dm_mw_step 1
+*if (dm_mw_knows_offer)
+  You lean round the screen. "How much money are we talking about?"
+*else
+  You lean round the screen. "The whole room can hear you. I thought you'd want to know before you got to the good part."
+
+Two young men are squeezed in behind a small table. One is a freckled half-elf with his copper hair tied back and his cloak already on. He nudges his friend. "Go on, Lionel."
+
+The man with the dark curls looks up at you. He's in his early twenties, with light brown skin, hazel eyes and a soft, round face. Two empty glasses stand in front of him. He's got both hands round a full one.
+
+*set met_lionel true
+*if (dm_mw_knows_offer)
+  "Well, that depends. Can you fight?"
+*else
+  "Sorry. We didn't mean to..." Lionel gives you a closer look. "Can you fight?"
+
+"Depends who's upstairs," you say. "And what it pays."
+
+"I had an argument with a man here. I'd been drinking, and I... I challenged him to a duel. He accepted. He's upstairs waiting to agree on the terms."
+
+Lionel nods at the other tables. "He sent me a message saying he'd invited everyone who was here that night. They've all come."
+
+"And you want me to fight him?"
+
+"It's allowed here on Larkridge. My grandfather's brother sent someone in his place when he was old. I could give you six silver marks."
+
+"To get cut up on your behalf? I was thinking t..."
+
+"Ten. If you win. If you lose, I have to go home and explain that to my father. I won't pay you for it."
+
+"And if I settle it without a fight?"
+
+"Six, then. You'd still have come upstairs with me."
+
+Ten silver is more than a soldier earns in a month. Lionel agreed before you could finish asking. What's he leaving out?
+
+*goto mw_questions
+
+*label mw_questions
+*choice
+  *if ((not(dm_mw_knows_family)) and (not(dm_mw_fore)))
+    # Ask what started the argument.
+      *goto mw_argument
+  *if (not(dm_mw_fore))
+    # Watch his friend's face as Lionel talks.@{show_stat_hints  [Insight DC 11]|}
+      *gosub_scene dice_engine roll_skill_check 11 "insight" "" "" "" "" ""
+      *if (check_success)
+        *goto mw_sister
+      *goto mw_impatient
+  *if (not(dm_mw_knows_magic))
+    # Ask how good the other man is.
+      *goto mw_training
+  # Agree to stand in for Lionel.
+    *goto mw_accept
+  # Tell him to find somebody else. [Closes quest]
+    *goto mw_refuse
+
+*label mw_argument
+"I'd like to know what I'm fighting over before I go up there."
+
+"His family," Lionel says. "I said something about his family."
+
+His friend puts his glass down and looks at him. Lionel studies the wine in his own glass.
+
+*set dm_mw_knows_family true
+*goto mw_questions
+
+*label mw_sister
+*set dm_mw_fore true
+*if (dm_mw_knows_family)
+  You turn to the half-elf. "His family. Anybody in particular?"
+*else
+  "Who did you offend?" you ask Lionel, watching his friend.
+
+  "I said something about the man's family." Lionel's friend starts to shake his head.
+
+  "You seem to remember it differently," you tell the half-elf.
+
+The half-elf's neck goes red. "It was his sister."
+
+Lionel shuts his eyes.
+
+*goto mw_questions
+
+*label mw_impatient
+You watch the half-elf while Lionel goes over the price again. He catches you looking and turns away.
+
+"Please," Lionel says. "Are you interested or not?"
+
+*choice
+  # Agree to stand in for Lionel.
+    *goto mw_accept
+  # Tell him to find somebody else. [Closes quest]
+    *goto mw_refuse
+
+*label mw_training
+"Ten silver's a lot for one fight. How good is he?"
+
+"Everard spent six years on the wall at Carrowmark," the half-elf says. "I've watched him practice in the castle yard. Hang back and he'll come at you, throwing frost the whole way. Up close it's mostly the sword. Listen for a hum, though."
+
+"What do I do if I hear it?"
+
+"If he hits you with that one, stay still till the humming stops. I saw a man take one step too soon. Sounded like thunder."
+
+Lionel starts to speak. His friend leans past him.
+
+"There's a ward, too. I saw a blade stop dead in the air in front of him. Another time a man came in full plate. Everard just laid a hand on his chest. There was a flash like lightning."
+
+"What happened to the man in plate?"
+
+"He was fine. He had to sit down for a while."
+
+*set dm_mw_knows_magic true
+*goto mw_questions
+
+*label mw_refuse
+*set dm_mw_state "declined"
+"Find somebody else, Lionel. I'm out."
+
+He nods and draws his chair in so you can get past.
+
+*goto_scene dunmow/larkridge dm_lr_pb_return
+
+*label mw_accept
+*set dm_mw_state "active"
+*set dm_mw_step 2
+*gosub mw_time 15 "mw_offer"
+"I'll stand in for you. Ten if I win, six if I settle it."
+
+"Yes. Thank you." Lionel gets up so fast his friend has to catch the table. "Fabian, stay here. Please."
+
+*set met_fabian true
+You follow Lionel to the stairs behind the sideboard. Linnea's waiting at the bottom with a lamp.
+
+"You're over an hour late, Lionel." She holds out the lamp. He takes it.
+
+The third stair creaks under his foot. So does the fifth.
+*page_break Follow Lionel upstairs…
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE PRIVATE ROOM
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label mw_upstairs
+*set scenery_subplace "generic_parlour"
+[b]◈ THE PRIVATE ROOM[/b]
+*line_break
+Lionel sets the lamp on a round table beside a sword. Both chairs are empty. A tall man stands with his back to the fire. He has dark brown skin, close-cropped black hair and a piece missing from the top of his left ear. A woman with a thick black braid stands at the window overlooking the yard.
+
+"This man's standing in for me," Lionel says.
+
+The tall man looks you over. "You're paying him."
+
+"It's allowed."
+
+"I know it's allowed." He turns to you. "Everard Marchmont. What did he tell you this was about?"
+
+*set met_everard true
+*if (dm_mw_fore)
+  "Your sister," you say. "That's as far as we got."
+
+  "Then he left out what he said about her." Everard looks across at the window.
+*elseif (dm_mw_knows_family)
+  "Something he said about your family. He got a bit vague after that."
+
+  "It was my sister he insulted." Everard looks across at the window.
+*else
+  "He said you had an argument. I got a much better account of what he'd pay me."
+
+  "It was my sister he insulted." Everard looks across at the window.
+
+"He asked her to go riding with him three times. She turned him down three times. She was kind about it every time."
+
+Lionel's looking down at the rug.
+
+"The last time was here. He stood up in that room downstairs and told everybody we'd been trying to marry her off for years. Said we'd offered her to every man there and nobody would have her."
+
+The woman at the window stands very still.
+
+"Not a word of it was true. They laughed. I asked him to take it back. He challenged me instead."
+
+*set dm_mw_step 3
+*choice
+  # Confront Lionel about what he left out.
+    *gosub mw_time 15 "mw_everard"
+    "You left that part out, Lionel."
+
+    "I was going to tell you." He's still looking at the rug.
+
+    *goto mw_stakes
+  # Ask what his sister has to say.
+    *gosub mw_time 15 "mw_everard"
+    "What does your sister have to say about all this?" you ask.
+
+    "She thinks..."
+
+    "She can hear you," says the woman at the window.
+
+    *goto mw_stakes
+  # Ask if Everard would still take an apology.
+    *gosub mw_time 15 "mw_everard"
+    "You wanted him to take it back. Would you still accept an apology?"
+
+    "I've asked him twice," Everard says. "I'd still take one."
+
+    *goto mw_stakes
+
+*label mw_stakes
+Everard turns to Lionel. "Stand up downstairs and tell those people you lied. Do that and I'll go home."
+
+"And if he won't?" you ask.
+
+"Then we fight in the yard. If you win, I'll drop it. If I win..." He waits until Lionel looks at him. "You never say my sister's name again. Here or anywhere."
+
+"I agree. I'll... I'll wait downstairs." Lionel pulls the door shut behind him.
+
+The woman turns from the window. She's in her mid-twenties, with her brother's dark skin and straight, heavy brows. She draws her braid over one shoulder.
+
+"I'm Juliana. Since nobody's going to introduce me."
+
+*set met_juliana true
+*set dm_mw_step 4
+"He didn't tell me what he'd done," you say. "I'm sorry. What do you want to happen tonight?"
+
+"She wants him to..." Everard begins.
+
+Juliana closes her mouth. You'd like to hear how she'd finish that sentence herself.
+
+*if (dm_mw_fore)
+  [i][You knew to ask about his sister. Advantage on this check.][/i]
+
+*goto mw_juliana
+
+*label mw_juliana
+*gosub_scene dungeon dg_spell_source "message" "Message" 0 "cantrip"
+*temp mw_msg ((dg_ss_can) and (not(spells_blocked)))
+*temp mw_msg_tag dg_ss_tag
+*choice
+  # Ask Everard for a minute alone with Juliana.@{show_stat_hints  [Persuasion DC 12]|}
+    *set advantage dm_mw_fore
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *gosub mw_time 15 "mw_juliana"
+    *if (check_success)
+      "You've told me what he said about her. I'd like to hear the rest from her. Could you give us a minute?"
+
+      Everard looks at his sister. She nods. "I'll be outside," he tells her, and closes the door behind him.
+
+      *goto mw_terms
+    "You've told me what he said about her. Could you give us a minute alone?"
+
+    "I don't know you. You've just agreed to fight me. I'm staying."
+
+    *goto mw_short_answer
+  # Ask Juliana for her exact words that night.@{show_stat_hints  [Insight DC 12]|}
+    *set advantage dm_mw_fore
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+    *gosub mw_time 15 "mw_juliana"
+    *if (check_success)
+      You wait for him to draw breath. "Juliana, what did you say to Lionel that night? Your exact words."
+
+      "I said, 'Thank you for asking, but I haven't changed my mind.'"
+
+      Everard frowns. "I thought you said..."
+
+      "That's what I said. Would you let me talk to him on my own, please?"
+
+      "Of course." He steps out and shuts the door.
+
+      *goto mw_terms
+    "Juliana, what did you say to Lionel that night? Your exact words."
+
+    "Why?" Everard asks. "Does it matter how politely she turned him down?"
+
+    "I can answer that, Everard." Juliana turns to you.
+
+    *goto mw_short_answer
+  # Tell Everard that Linnea needs him in the yard.@{show_stat_hints  [Deception DC 12]|}
+    *set advantage dm_mw_fore
+    *gosub_scene dice_engine roll_skill_check 12 "deception" "" "" "" "" ""
+    *gosub mw_time 15 "mw_juliana"
+    "Before I forget, Linnea wants to see you about the yard. I think she meant now."
+
+    *if (check_success)
+      Everard takes his sword off the table. "I'll go see what she needs."
+
+      You hear his feet on the stairs.
+
+      *goto mw_terms
+    "I spoke to her just before you came up." Everard folds his arms. "What did she want?"
+
+    Juliana steps between you.
+
+    *goto mw_short_answer
+  # Leave and slip back up when Everard goes outside.@{show_stat_hints  [Stealth DC 12]|}
+    *set advantage dm_mw_fore
+    *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
+    *gosub mw_time 15 "mw_juliana"
+    "I'll give you two a minute." You go downstairs and wait beside the kitchen door.
+
+    *if (check_success)
+      Everard comes down with his sword. As soon as his back's turned, you slip past him and climb the stairs, stepping over the third and fifth.
+
+      Juliana opens the door when you knock. "Did you forget something?"
+
+      "I came back to hear what you want."
+
+      She steps aside to let you in.
+
+      *goto mw_terms
+    Everard comes down with his sword. You slip past him and step over the third stair. The fifth creaks.
+
+    "Did you need something else?"
+
+    "I wanted to hear from your sister."
+
+    He walks you back up and opens the door for you. "He has another question."
+
+    *goto mw_short_answer
+  *if (mw_msg)
+    # [${mw_msg_tag}] Ask Juliana privately if she wants him to leave.
+      *gosub_scene dungeon dg_spell_source "message" "Message" 0 "cantrip"
+      *if ((spells_blocked) or (not(dg_ss_can)))
+        The spell won't come. You'll have to find another way to hear from her.
+
+        *goto mw_juliana
+      *gosub_scene dungeon dg_spell_cast "message"
+      *gosub mw_time 15 "mw_juliana"
+      You whisper a few words of the spell, then send the question straight to Juliana. [i]Do you want him out of here?[/i]
+
+      She looks you in the eye. "Everard, go look at the yard."
+
+      He picks up his sword and leaves. Juliana pulls the door shut.
+
+      *goto mw_terms
+
+*label mw_terms
+*set dm_mw_terms true
+Juliana sits down and offers you the other chair.
+
+"It's two sentences. 'I lied about Juliana Marchmont. I made the whole thing up.' He says that to the same people who heard him the first time. That's all I need. He doesn't have to kneel. I don't want flowers."
+
+"And if I win that fight for him?"
+
+"Then everybody downstairs thinks he was right."
+
+She pulls the end of her braid tight. "If Everard wins, they'll talk about the fight. Who's going to stand up afterward and tell them it wasn't true?"
+
+You could earn ten silver tonight and leave her worse off than she was when you walked in.
+
+You open the door. "Everard?"
+
+He comes back to the room. "How long have I got to talk to Lionel?" you ask.
+
+*goto mw_deadline
+
+*label mw_short_answer
+"I want him to say it was a lie," Juliana says. "Everard's already told you that. I'm not going to go through it again so you can decide whether to believe me."
+
+"Fair enough." You turn to her brother. "How long will you give me to talk to him?"
+
+*goto mw_deadline
+
+*label mw_deadline
+*set dm_mw_step 5
+"A quarter of an hour," Everard says. "Then I'll see you in the yard."
+*comment page-break: ok the player walks from the private room to the dining room
+*page_break Go downstairs to find Lionel…
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment A QUARTER OF AN HOUR. One thing first, then Lionel, on the same 15 minutes.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label mw_downstairs
+*set scenery_subplace ""
+*gosub mw_title
+The talk dies away as you come down the stairs. A woman asks her neighbor to pass the salt, and the conversations slowly start up again.
+
+Fabian's sitting on the bottom step. Linnea's at the sideboard, counting glasses. Through the back window you see someone hang a lantern on the hitching rail. Everard comes down behind you with his sword and heads out through the kitchen.
+
+Lionel's back behind the screen. You've got time for one thing before you talk to him.
+
+*choice
+  # Sit down beside Fabian.
+    *gosub mw_time 15 "mw_quarter"
+    *set dm_mw_fabian true
+    You sit down beside Fabian. He moves over to give you room.
+
+    "I laughed," he says before you've settled. "Did they tell you that? I laughed at what he said about her."
+
+    "Did she hear you?"
+
+    "She looked right at me."
+
+    "If I can get him to stand up and take it back, stand up with him. Tell her you're sorry."
+
+    You've nearly given up waiting for an answer when he nods. "All right. I'll do it."
+
+    *goto mw_ring
+  # Watch Everard practice in the yard.@{show_stat_hints  [Perception DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
+    *gosub mw_time 15 "mw_quarter"
+    *if (check_success)
+      *set dm_mw_read true
+      You take a place at the back window. By the horse trough, Everard runs through four cuts with his sword. After the fourth, he flicks his free hand at the hitching post. Frost creeps down the wood.
+
+      You watch him do it again. Every time he casts, his sword drops just far enough to leave his ribs exposed.
+
+      [i][Everard's AC drops from 14 to 13 if you fight.][/i]
+
+      *goto mw_ring
+    You watch from the back window as Everard practices by the trough. Four quick cuts and a flick of his free hand leave frost down one side of the hitching post.
+
+    You try to follow the point of his sword the second time through. You lose it on the third cut. He's fast.
+
+    *goto mw_ring
+  # Ask Linnea what she heard that night.
+    *gosub mw_time 15 "mw_quarter"
+    You join Linnea at the sideboard. "I know you don't repeat what people say at your tables. I've already heard the story. I just want to know if it's true."
+
+    "Which part?"
+
+    "Did Lionel stand up in here and say nobody would have Juliana?"
+
+    "He did. I heard every word."
+
+    "And you're letting them fight over it?"
+
+    "They were going to use the lake steps. In the dark, with nobody there to stop them." Linnea looks past you toward the kitchen. "I told Everard he could have my yard."
+
+    *goto mw_ring
+  # Go straight to Lionel.
+    *gosub mw_time 15 "mw_quarter"
+    You pass Fabian without stopping and head straight for Lionel's table.
+
+    *goto mw_ring
+
+*label mw_ring
+You pull out the chair opposite Lionel and sit down. He's lined up his three glasses in a row. A heavy signet ring hangs loose on his finger.
+
+"Is it time?" he asks.
+
+"Nearly. You could still go out there and tell them it wasn't true."
+
+"I can't. My father says a Wraxall doesn't go back on his word."
+
+*set dm_mw_knows_wraxall true
+"It wasn't your word. You made it up."
+
+Lionel twists the ring round his finger.
+
+*if (dm_mw_terms)
+  Juliana gave you the very words he could use.
+
+*if (dm_mw_fabian)
+  Fabian's willing to stand up with him if you can get him out of this chair.
+
+If you fight and win, you'll earn four silver more than you would for settling it here. If you walk away, Lionel will have to face Everard himself.
+
+*temp mw_dc 15
+*if (dm_mw_terms)
+  *set mw_dc (mw_dc - 2)
+*if (dm_mw_fabian)
+  *set mw_dc (mw_dc - 2)
+*choice
+  # Show him how little he has to say.@{show_stat_hints  [Persuasion DC ${mw_dc}]|}
+    *gosub_scene dice_engine roll_skill_check mw_dc "persuasion" "" "" "" "" ""
+    *if (dm_mw_terms)
+      "It's two sentences, Lionel. That's all Juliana wants. Tell them you lied and you made it up. You'll be back in your seat before it gets cold."
+    *else
+      "You stand up, you tell them you made it up, you sit down. It's over before your chair gets cold."
+
+    *if (check_success)
+      *goto mw_convinced
+    "I'll still have to look them in the eye tomorrow."
+
+    *goto mw_rejected
+  # Remind him who has to fight if you leave.@{show_stat_hints  [Intimidation DC ${mw_dc}]|}
+    *gosub_scene dice_engine roll_skill_check mw_dc "intimidation" "" "" "" "" ""
+    "Nobody's making me go out there. If I leave, it's you and Everard with ten people watching. Think about that for a second."
+
+    *if (check_success)
+      Lionel looks down at his hands.
+
+      *goto mw_convinced
+    "You gave me your word too."
+
+    *goto mw_rejected
+  # Get him to face what really scares him.@{show_stat_hints  [Insight DC ${mw_dc}]|}
+    *gosub_scene dice_engine roll_skill_check mw_dc "insight" "" "" "" "" ""
+    *if (check_success)
+      "It isn't Everard you're afraid of, is it? It's going home."
+
+      Lionel looks up.
+
+      "Your father's going to hear about tonight either way. You get to pick which story he hears."
+
+      *goto mw_convinced
+    "It isn't Everard you're afraid of, is it? It's going home. Your father hears about tonight either way. You get to pick which story he hears."
+
+    "You don't know my father."
+
+    *goto mw_rejected
+  # Tell Lionel to have your ten silver ready and agree to fight.
+    *goto mw_fight
+  # Refuse to fight for him and let him face Everard.
+    *goto mw_withdraw
+
+*label mw_rejected
+*set dm_mw_tried true
+*if (dm_mw_fabian)
+  "Fabian said he'd stand up with you," you tell him.
+
+Lionel straightens the middle glass. "I'm paying you. Go do what I'm paying you for."
+
+*choice
+  # Stand in for Lionel anyway.
+    *goto mw_fight
+  # Refuse to fight for him and let him face Everard.
+    *goto mw_withdraw
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ENDING: AN APOLOGY
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label mw_convinced
+*if (dm_mw_fabian)
+  "And you won't be up there alone," you add. "Fabian told me he'd stand up with you."
+
+Lionel takes the ring off, looks at it and slips it back on.
+
+"Will you come out there with me?"
+
+"I'll be right beside you."
+
+*if (dm_mw_fabian)
+  You wave Fabian over from the stairs. He takes one look at Lionel and nods.
+
+You step out from behind the screen with Lionel. Every fork in the room goes down. Juliana's in the kitchen doorway with Everard behind her.
+
+Lionel looks at her, then at you, then at a spot on the wall a foot above everybody's head.
+
+"I said something. In here. About..."
+
+"They can't hear you," Juliana says.
+
+His face goes dark red. This time his voice carries to the back wall.
+
+"I said something about Juliana Marchmont, and it was a lie. She turned me down. I was drunk, and I made it up. All of it."
+
+Nobody laughs.
+
+*if (dm_mw_fabian)
+  Fabian steps out from beside the screen. "I laughed at what he said. I'm sorry, Juliana. I shouldn't have."
+
+"Thank you." Juliana looks from one table to the next. "You all heard him. Tell people that part, too."
+
+Everard comes past her and holds out his hand. It takes Lionel a moment to shake it.
+
+"We're finished," Everard tells him.
+*comment page-break: ok the reward and the last half hour are on the next page
+*page_break Walk Lionel to the front door…
+
+*label mw_six
+*set dm_mw_success true
+*gosub mw_time 30 "mw_apology"
+*gosub mw_finish "apology"
+*gosub mw_pay 60
+Lionel counts six silver marks into your hand. His fingers are still shaking.
+
+"My father's going to hear about this by breakfast."
+
+"Then go home and tell him first."
+
+He goes. Fabian hurries after him with both their hats.
+
+When you turn round, Juliana's sitting at your table in the middle of all ten guests. She's asking Linnea if there's any pike left. Everard waits by the kitchen door.
+
+[b][💰 Received: 6 Silver Marks][/b]
+*gosub_scene dice_engine heroic_award_footer "man_of_his_word"
+
+*choice
+  # Stop at your table to say good night to Juliana.
+    You stop beside her chair. "Good night, Juliana."
+
+    "You were supposed to fight for him." She looks up at you. "I'm glad you didn't."
+
+    You wish her a good supper.
+
+    *goto_scene dunmow/larkridge dm_lr_pb_return
+  # Give Everard a nod on your way out.
+    You catch Everard's eye and give him a nod. He returns it.
+
+    *goto_scene dunmow/larkridge dm_lr_pb_return
+  # Leave them to their supper.
+    You leave quietly. Behind you, Linnea calls an order for pike through to the kitchen.
+
+    *goto_scene dunmow/larkridge dm_lr_pb_return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ENDING: FIRST BLOOD
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label mw_fight
+*if (dm_mw_tried)
+  "I tried to save you four silver. Have all ten ready." You push your chair back.
+*else
+  "Get my ten silver ready, Lionel. I'll fight him." You push your chair back.
+
+"You'll have it if you win." Lionel calls Fabian over and hands him a purse. "Count it for me, would you?"
+*page_break Go through the kitchen to the yard…
+*goto mw_yard
+
+*label mw_withdraw
+*set dm_mw_withdrew true
+*if (dm_mw_tried)
+  "You had your chance. I'm not fighting him for you."
+*else
+  "I didn't know what you'd done when I agreed to this. I'm not fighting him for you."
+
+Lionel stares at you. "Then I'll have to..."
+
+"You'll have to do it yourself."
+
+He reaches behind the screen and pulls out a sword in a leather scabbard. Fabian comes over to help him buckle it on.
+*page_break Follow them out to the yard…
+
+*label mw_yard
+*set scenery_subplace "generic_town_stable"
+*set dm_mw_step 6
+*comment Worked out here, before a blow has landed, so a redrawn fight page can't halve it twice.
+*set dm_mw_floor ((hp_current - (hp_current modulo 2)) / 2)
+*if (dm_mw_floor < 1)
+  *set dm_mw_floor 1
+*set dm_mw_sheltered ((((weather = "Rain") or (weather = "Snow")) or ((weather = "Sleet") or (weather = "Storm"))) or (weather = "Blizzard"))
+[b]◈ THE YARD BEHIND THE PLUM & BOAR[/b]
+*line_break
+*if (dm_mw_withdrew)
+  You could leave. Instead you take a place by the wall beside Fabian. Lionel stands opposite Everard with his sword drawn, holding it as if somebody's asked him to look after it.
+*elseif (dm_mw_tried)
+  You gave Lionel a chance to settle this indoors. Now he's standing by the wall beside Fabian, and you're facing Everard.
+*else
+  You take your place across from Everard. By the wall, Fabian's still counting out Lionel's silver.
+
+The ten guests file out through the kitchen and line up along the wall. One man has brought his wine. Juliana comes out last. Everard looks at her.
+
+"It's about me," she tells him. "I'm going to watch."
+
+*if (weather = "Rain")
+  Rain pours off the long stable roof. Linnea waves everyone underneath it, well back from the dripping eaves.
+*elseif (weather = "Snow")
+  Snow has covered most of the cobbles. Linnea moves everyone under the long stable roof where the ground's still clear.
+*elseif (weather = "Sleet")
+  Sleet rattles on the stable roof. Linnea calls everyone under it and points out the dry ground between the posts.
+*elseif (weather = "Blizzard")
+  Snow blows through the gap under the alley gate. Linnea moves everyone well under the stable roof, out of the wind.
+*elseif (weather = "Storm")
+  The wind sends the lanterns swinging. Linnea has them hung under the stable roof and brings everybody in out of the storm.
+*elseif (weather = "Fog")
+  Fog hangs over the alley gate. Between the lanterns at the trough and the hitching rail you can see every crack in the cobbles.
+*else
+  There's a lantern on the hitching rail and another by the horse trough. The yard smells of straw and roasting meat.
+*if ((not(dm_mw_sheltered)) and ((ground_state = "wet") or (ground_state = "sodden")))
+  The cobbles are still wet from the rain.
+
+*if (dm_mw_sheltered)
+  "You two sure you still want to do this?" Linnea asks.
+
+  *if (dm_mw_withdrew)
+    Everard nods. Lionel swallows. "Yes."
+  *else
+    You and Everard both nod.
+
+*if (dm_mw_withdrew)
+  Linnea steps between Lionel and Everard.
+*else
+  Linnea steps between you and Everard.
+
+"It's my yard, so it's my rule. When I say stop, you stop. A scratch isn't enough. I'll call it when one of you is hurt badly enough that the next hit could kill him. Swords, bows, spells, it's all the same to me. Nothing goes near my guests."
+
+*if (dm_mw_withdrew)
+  *page_break Watch Lionel face Everard…
+  *goto mw_walked
+Everard gives you a small, serious nod. "You can still go home."
+
+"So can you."
+
+He draws with his right hand and leaves his left free. Frost creeps up the blade from the hilt.
+
+*if (dm_mw_knows_magic)
+  Fabian warned you about that hand. Up close, you'll have to listen for the hum of the sword.
+
+*if (dm_mw_read)
+  You know where he'll leave himself open the next time he casts.
+*page_break Duel Everard until Linnea calls a halt…
+*goto mw_duel
+
+*comment The duel (outline, "How the duel works in the game"): nobody dies, nobody runs, and it's lost at half the hit points you came in with. The weather never reaches it: rain would double his frost.
+*label mw_duel
+*set scenery_combat_place "generic_town_stable"
+*set combat_player_can_die false
+*set combat_is_nonlethal true
+*set combat_no_flee true
+*set combat_no_morale true
+*set combat_open_sky false
+*set combat_terrain_layout "fixed"
+*set combat_player_floor dm_mw_floor
+*set combat_boss_slot 1
+*set combat_lib_1 "spell_knight"
+*set combat_enemy_name_override "Everard Marchmont"
+*set combat_enemy_epithet_override "Everard"
+*set combat_enemy_ac_override 14
+*if (dm_mw_read)
+  *set combat_enemy_ac_override 13
+*set combat_enemy_cast_spell_2_override "none"
+*set combat_enemy_range 3
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*if (combat_outcome = "victory")
+  *goto mw_won
+*goto mw_lost
+
+*label mw_won
+*set dm_mw_duel "won"
+*set dm_mw_success true
+*gosub mw_time 30 "mw_first_blood"
+*gosub mw_finish "first_blood"
+*gosub mw_pay 100
+"Stop!"
+
+You break off at Linnea's call.
+
+*if (dm_mw_sheltered)
+  A minute later Everard's sitting under the stable roof with his back against a post. The cloth pressed to his wound is already red.
+*else
+  A minute later Everard's sitting on the edge of the trough. The cloth pressed to his wound is already red.
+
+"That's it, then," he tells Lionel. "I said I'd drop it. I'm dropping it."
+
+Lionel's grinning. He presses ten silver marks into your hand before you've got your breath back.
+
+[b][💰 Received: 10 Silver Marks][/b]
+
+*goto mw_testimony
+
+*label mw_lost
+*set dm_mw_duel "lost"
+*gosub mw_time 30 "mw_first_blood"
+*gosub mw_finish "first_blood"
+"Stop!"
+
+Linnea's palm is flat against your chest, holding you up. Everard's already stepped back and lowered his sword. You can feel blood running down inside your clothes.
+
+"You're good," he tells you. "You picked the wrong man to stand up for."
+
+You look round for Lionel. There's a gap by the wall where he was.
+
+"He's gone," Fabian says. "He promised Everard he'd never say her name again. Then he told me to tell you..." His neck goes red.
+
+"Let me guess. I lost, so he's not paying."
+
+"I'm sorry. That's what he said."
+
+*goto mw_testimony
+
+*label mw_walked
+*set dm_mw_duel "walked"
+*gosub mw_time 30 "mw_first_blood"
+*gosub mw_finish "first_blood"
+You lean forward to see past the man with the wine.
+
+Everard knocks Lionel's sword aside, cuts him once across the arm and steps back before Linnea can say a word. Lionel sits down on the cobbles and stares at his sleeve.
+
+"You don't say her name again," Everard tells him.
+
+Lionel looks up. "No. I won't."
+
+*goto mw_testimony
+
+*label mw_testimony
+Somebody starts doing up his cloak. "Decent fight," he says.
+
+"Is that it?"
+
+Juliana steps into the lantern light. "I've stood here and watched all of this. And not one person has said it wasn't true."
+
+*if (dm_mw_duel = "won")
+  Lionel's grin fades.
+*elseif (dm_mw_duel = "lost")
+  Fabian looks down at his feet.
+*else
+  Lionel's still on the ground, clutching his arm.
+
+She turns to the ten guests. "It wasn't true. He asked me to go riding, I said no, and he made up the rest. That's all anybody had to say. I could've said it myself the same night. I was waiting for one of you."
+
+"Juliana," Everard begins.
+
+"I asked you to get him to say it. I never asked you to fight."
+
+*if (dm_mw_duel = "won")
+  *goto mw_worth
+*if (dm_mw_duel = "lost")
+  She comes over to you. "He didn't even pay you, did he?"
+
+  "He left it to Fabian to tell me."
+
+  "Here. I brought this for my brother." She hands you a clean cloth. You press it to the wound.
+*else
+  When she reaches you, she stops. "You found out what it was about, and you stopped. He could've done that."
+
+*goto mw_aftermath
+
+*label mw_worth
+She looks at the money in your hand. "Was it worth what he paid you?"
+
+*choice
+  # Tell her it wasn't worth it.
+    "No," you say. "It wasn't."
+
+    *goto mw_goodnight
+  # Stand by what you earned.
+    "Ten silver's ten silver," you say. "I took the job for the money."
+
+    *goto mw_goodnight
+  # Apologize for fighting on Lionel's behalf.
+    "I'm sorry, Juliana. I knew what he'd done by the time I went out there."
+
+    *goto mw_goodnight
+
+*label mw_goodnight
+She listens until you've finished. "Good night, then."
+
+*goto mw_aftermath
+
+*label mw_aftermath
+Juliana lets herself out through the alley gate.
+
+*if (dm_mw_duel = "won")
+  Everard gets to his feet, still pressing the cloth to his wound, and follows her. She doesn't slow down for him.
+
+  Lionel heads back inside with Linnea. Fabian heads down the alley alone.
+*elseif (dm_mw_duel = "lost")
+  Everard goes after her. She doesn't slow down for him.
+  *comment page-break: ok the player walks from the yard to the dining room, and joined up the yard scene shows the dining room's picture
+  *page_break Go back inside with Linnea…
+  *goto mw_back_inside
+*else
+  Everard goes after her. She doesn't slow down for him.
+
+  Linnea gets Lionel to his feet and takes him inside to see to his arm. Fabian heads down the alley alone.
+  *comment page-break: ok the player walks from the yard to the street, and joined up the yard scene shows the street's picture
+  *page_break Walk round to the front of the house…
+  *set scenery_subplace ""
+  *gosub_scene dunmow/larkridge dm_lr_header
+  You come out of the alley onto the upper street of Larkridge.
+
+  *goto_scene dunmow/larkridge dm_lr_menu
+
+You take the alley round to the front of the house.
+
+*set scenery_subplace ""
+*gosub_scene dunmow/larkridge dm_lr_header
+*goto_scene dunmow/larkridge dm_lr_menu
+
+*label mw_back_inside
+*set scenery_subplace ""
+*gosub mw_title
+Linnea helps you back inside. Through the kitchen window you see Fabian leaving on his own.
+
+*goto_scene dunmow/plum_and_boar dm_pb_menu
+
+*comment replay-ok: refresh_quests_finished resets the total before summing permanent success flags.
+*label count_finished_man_of_his_word
+*if (dm_mw_success)
+  *set quests_finished (quests_finished + 1)
+*return
+
+*comment The dev hub's entry and the play scripts: everything back to its start.
+*label dev_reset_man_of_his_word
+*set dm_mw_state "unseen"
+*set dm_mw_step 0
+*set dm_mw_hook_page 0
+*set dm_mw_after_page 0
+*set dm_pb_met_page 0
+*set dm_pb_first_visit false
+*set dm_mw_order "none"
+*set dm_mw_drink false
+*set dm_mw_knows_offer false
+*set dm_mw_knows_family false
+*set dm_mw_knows_magic false
+*set dm_mw_fore false
+*set dm_mw_terms false
+*set dm_mw_fabian false
+*set dm_mw_read false
+*set dm_mw_tried false
+*set dm_mw_withdrew false
+*set dm_mw_sheltered false
+*set dm_mw_floor 1
+*set dm_mw_ending "none"
+*set dm_mw_duel "none"
+*set dm_mw_success false
+*set dm_mw_paid false
+*set dm_mw_end_day 0
+*set dm_mw_after_seen false
+*set dm_mw_knows_wraxall false
+*set met_lionel false
+*set met_fabian false
+*set met_everard false
+*set met_juliana false
+*script stats.heroic_awarded = String(stats.heroic_awarded || "").split(/\s+/).filter(function (id) { return id && id !== "man_of_his_word"; }).join(" ");
+*return

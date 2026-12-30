@@ -47,6 +47,7 @@ const LINTERS = [
   'lint_replay_guard',
   'lint_startup_parts',
   'lint_stealable',
+  'lint_fighter_voices',
 ];
 
 let target = null;

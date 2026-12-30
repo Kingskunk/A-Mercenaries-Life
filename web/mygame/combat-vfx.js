@@ -41,7 +41,7 @@
 
   const creatures = {
     canine:"fangs", fox:"fangs", rat:"fangs", snake:"fangs", spider:"fangs",
-    centipede:"fangs", insect:"fangs", mimic:"fangs", burrower:"fangs", lake_jaw:"fangs",
+    centipede:"fangs", insect:"fangs", mimic:"fangs", burrower:"fangs", lake_jaw:"fangs", leucrotta:"fangs",
     werewolf:"claws", ghoul:"claws", zombie:"claws", plant:"claws",
     boar:"tusks", elk:"tusks", stirge:"stab", frog:"thrust", frost_giant:"smash", colossus:"smash"
   };
@@ -55,6 +55,7 @@
       const damage = s["combat_" + a.side + a.i + "_sidearm_dmg_type"];
       return damage === "bludgeoning" ? "smash" : damage === "slashing" ? "slash" : "stab";
     }
+    if (e.special && a.profile && a.damage === "bludgeoning") return "smash";
     if (creatures[a.kind]) return creatures[a.kind];
     if (a.kind === "beast" || a.kind === "monster") return a.damage === "piercing" ? "fangs" : "claws";
     if (/unarmed|fist|bare.hand/.test(id)) return "punch";

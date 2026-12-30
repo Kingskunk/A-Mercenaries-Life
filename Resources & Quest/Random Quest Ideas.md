@@ -6,7 +6,7 @@ This file collects Step 1 pitches from [the quest design prompt](prompts/quest_d
 
 | Pitch | Starting location | Suggested level | Main challenge |
 | --- | --- | --- | --- |
-| [A Man of His Word](#a-man-of-his-word) | The Plum & Boar, Larkridge | 2+ | Secure an apology or fight a formal duel |
+| [A Man of His Word](#a-man-of-his-word) | The Plum & Boar, Larkridge | Built, 3+ | Secure an apology or fight a formal duel |
 | [The Emperor's New Clothes](#the-emperors-new-clothes) | The Three Chestnuts, Loomgate | 3+ | Solve an assault while concealing a burglary |
 
 ### A Man of His Word

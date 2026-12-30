@@ -1,0 +1,50 @@
+{
+  "scene": "port_valen/port_valen_silt_conduits",
+  "label": "pvsc_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "rand": "low",
+  "note": "Marks silt_j1 with chalk, scrubs the chalk off, re-marks it, then patrols the adjoining passages to draw a table encounter while consuming the junction's once-per-refill dg_done slot.",
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "race_darkvision": false,
+    "dg_in_run": true,
+    "dg_pos": "silt_j1",
+    "dg_from": "silt_x1",
+    "dg_table": "silt_conduits",
+    "dg_start": "silt_x1",
+    "dg_light_kind": "torch",
+    "dg_light_left": 6,
+    "dg_chalk_left": 3,
+    "dg_mark_silt_j1": false,
+    "dg_done_silt_j1": false
+  },
+  "steps": [
+    { "pick": "Mark this junction with chalk." },
+    { "pick": "Scrub the chalk mark off the wall." },
+    { "pick": "Mark this junction with chalk." },
+    { "pick": "Patrol the adjoining passages for movement." }
+  ],
+  "watch": [
+    "dg_mark_silt_j1",
+    "dg_chalk_marked",
+    "dg_chalk_left",
+    "dg_done_silt_j1",
+    "dg_encounter",
+    "dg_light_left"
+  ],
+  "expect": {
+    "vars": {
+      "dg_mark_silt_j1": true,
+      "dg_chalk_left": 1,
+      "dg_done_silt_j1": true,
+      "dg_encounter": "mire_rats",
+      "dg_light_left": 5
+    }
+  }
+}

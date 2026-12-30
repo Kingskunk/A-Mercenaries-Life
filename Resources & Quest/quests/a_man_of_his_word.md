@@ -1,6 +1,6 @@
 # A Man of His Word: outline
 
-Step 2 of [quest_design_prompt.md](../prompts/quest_design_prompt.md), built from your pitch in [Random Quest Ideas.md](../Random%20Quest%20Ideas.md#a-man-of-his-word). The quest isn't in the game yet. The one engine change it needs is. The story steps are written the way you'd run them at the table. Code names and numbers are in the **Build notes** under each step, so you can skip them on a first read.
+Step 2 of [quest_design_prompt.md](../prompts/quest_design_prompt.md), built from your pitch in [Random Quest Ideas.md](../Random%20Quest%20Ideas.md#a-man-of-his-word). The quest is in the game: `web/mygame/scenes/dunmow/a_man_of_his_word.txt`, with its variables in `startup_parts/98_a_man_of_his_word.txt`. The story steps are written the way you'd run them at the table. Code names and numbers are in the **Build notes** under each step, so you can skip them on a first read.
 
 ## At a glance
 

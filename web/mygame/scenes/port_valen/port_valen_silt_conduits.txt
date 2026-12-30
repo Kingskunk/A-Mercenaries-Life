@@ -194,6 +194,24 @@ You scrape a bold cross into the brick at head height, so you will know this jun
 *line_break
 *goto pvsc_here
 
+*label pvsc_chalk_scrubbed
+You rub the chalk cross away with your sleeve until only a pale smudge remains on the damp brick.
+*gosub_scene dungeon dg_chalk_check
+*line_break
+*goto pvsc_here
+
+*label pvsc_patrol
+*gosub_scene dungeon dg_patrol
+*if (dg_light_out_now)
+  The light gutters and goes out.
+  *line_break
+  *gosub_scene dungeon dg_light_prompt
+*if (not(dg_encounter = "none"))
+  *goto pvsc_encounter
+You work a short loop through the adjoining drains and listen at every grate, but nothing stirs.
+*line_break
+*goto pvsc_here
+
 *label pvsc_here
 *gosub_scene dungeon dg_chalk_check
 *comment Stable dungeon recovery point: the last move/encounter is complete and dg_pos can safely dispatch the room again.
@@ -291,6 +309,13 @@ You scrape a bold cross into the brick at head height, so you will know this jun
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto pvsc_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the wall. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto pvsc_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the adjoining passages for movement. [~10 min]
+      *goto pvsc_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto pvsc_wait
 
@@ -478,6 +503,13 @@ The water is over the lowest steps and still rising at the edges. Whatever is do
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto pvsc_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the wall. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto pvsc_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the adjoining passages for movement. [~10 min]
+      *goto pvsc_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto pvsc_wait
 
@@ -511,6 +543,13 @@ The water is over the lowest steps and still rising at the edges. Whatever is do
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto pvsc_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the wall. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto pvsc_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the adjoining passages for movement. [~10 min]
+      *goto pvsc_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto pvsc_wait
 
@@ -715,6 +754,13 @@ You trace the sign over the basin. A pale hand takes shape above the black water
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto pvsc_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the wall. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto pvsc_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the adjoining passages for movement. [~10 min]
+      *goto pvsc_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto pvsc_wait
 
@@ -777,6 +823,13 @@ You trace the sign over the basin. A pale hand takes shape above the black water
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto pvsc_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the wall. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto pvsc_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the adjoining passages for movement. [~10 min]
+      *goto pvsc_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto pvsc_wait
 
@@ -901,6 +954,13 @@ Nothing more can be shifted without bringing the rest of the roof down.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto pvsc_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the wall. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto pvsc_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the adjoining passages for movement. [~10 min]
+      *goto pvsc_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto pvsc_wait
 
@@ -963,6 +1023,13 @@ Nothing more can be shifted without bringing the rest of the roof down.
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto pvsc_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the wall. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto pvsc_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the adjoining passages for movement. [~10 min]
+      *goto pvsc_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto pvsc_wait
 
@@ -1049,6 +1116,13 @@ The chisel work is old but clean: a three-masted hull set above three wavy bars,
     # Mark this junction with chalk. [~5 min]
       *gosub_scene dungeon dg_chalk_mark
       *goto pvsc_chalked
+  *if (dg_chalk_marked)
+    # Scrub the chalk mark off the wall. [~5 min]
+      *gosub_scene dungeon dg_chalk_scrub
+      *goto pvsc_chalk_scrubbed
+  *if (dg_patrol_ok)
+    # Patrol the adjoining passages for movement. [~10 min]
+      *goto pvsc_patrol
   # ⏳ Wait a while. [dungeon_wait]
     *goto pvsc_wait
 

@@ -34,6 +34,7 @@
 *set dg_lit_here false
 *set dg_wait_total 0
 *set dg_waits 0
+*set dg_patrols 0
 *temp dgb_last {(("dg_reset_day_" & dg_table))}
 *if (dgb_last = 0)
   *set {(("dg_reset_day_" & dg_table))} campaign_day
@@ -918,11 +919,22 @@
 
 *label dg_chalk_check
 *set dg_chalk_ok false
+*set dg_chalk_marked false
+*set dg_patrol_ok false
 *gosub_scene equipment gear_count "chalk_sticks"
 *set dg_chalk_avail (dg_chalk_left + (6 * gear_qty))
 *temp dgc_marked {(("dg_mark_" & dg_pos))}
+*set dg_chalk_marked dgc_marked
 *if ((dg_chalk_avail > 0) and (not(dgc_marked)))
   *set dg_chalk_ok true
+*temp dgc_done {(("dg_done_" & dg_pos))}
+*if (not(dgc_done))
+  *gosub dg_tide_check
+  *set dg_pass 1
+  *set dg_total 0
+  *gosub dg_run_table
+  *if (dg_total > 0)
+    *set dg_patrol_ok true
 *return
 
 *label dg_chalk_mark
@@ -945,6 +957,75 @@
     *goto_scene death death_screen
   *set dg_chalk_locked true
   *set locked_dg_chalk_page_id page_id
+*return
+
+*label dg_chalk_scrub
+*if (not(dg_chalk_locked)) or (not(locked_dg_chalk_page_id = page_id))
+  *set {(("dg_mark_" & dg_pos))} false
+  *set hours_to_pass 0
+  *set minutes_to_pass 5
+  *set time_advance_call_id "dg_chalk_scrub"
+  *gosub_scene calendar advance_time
+  *gosub_scene calendar recalc_hp_from_neglect
+  *if (hp_current <= 0)
+    *set death_cause "starvation"
+    *if (neglect_damage_fatigue > neglect_damage_hunger)
+      *set death_cause "exhaustion"
+    *goto_scene death death_screen
+  *set dg_chalk_locked true
+  *set locked_dg_chalk_page_id page_id
+*return
+
+*comment PATROL (2026-12-30): deliberate encounter hunt at a junction whose once-per-refill slot (dg_done_<pos>) has not yet been spent (e.g. a chalked junction).
+*comment Spends 10 minutes + 1 step of light, marks dg_done_<pos> so it cannot be farmed endlessly, and rolls directly against the dungeon's remaining encounter table.
+*label dg_patrol
+*if (not(dg_patrol_locked)) or (not(locked_dg_patrol_page_id = page_id))
+  *gosub dg_dark_check
+  *set dg_was_dark dg_dark
+  *set dg_enc_now false
+  *set dg_enc_return false
+  *set dg_enc_live false
+  *set dg_light_out_now false
+  *set dg_torch_fed_now false
+  *set hours_to_pass 0
+  *set minutes_to_pass 10
+  *set time_advance_call_id "dg_patrol"
+  *gosub_scene calendar advance_time
+  *gosub_scene calendar recalc_hp_from_neglect
+  *if (hp_current <= 0)
+    *set death_cause "starvation"
+    *if (neglect_damage_fatigue > neglect_damage_hunger)
+      *set death_cause "exhaustion"
+    *goto_scene death death_screen
+  *if ((not(sees_in_dark)) and (not(known_light)))
+    *if (dg_light_left > 0)
+      *set dg_light_left - 1
+      *if (dg_light_left = 0)
+        *if (((known_control_flames) and (dg_light_kind = "torch")) and (not(dg_torch_fed)))
+          *set dg_torch_fed true
+          *set dg_torch_fed_now true
+          *set dg_light_left 3
+        *else
+          *set dg_light_out_now true
+          *set dg_light_kind "none"
+  *gosub dg_dark_check
+  *if ((dg_dark) and (not(dg_was_dark)))
+    *if (not(dg_light_out_now))
+      *set dg_fell_dark true
+  *set {(("dg_done_" & dg_pos))} true
+  *if ((dg_from = "") or (dg_from = "none"))
+    *set dg_from dg_pos
+  *set dg_patrols + 1
+  *set dg_call_id ("patrol_" & dg_patrols)
+  *gosub dg_pick
+  *if (not(dg_encounter = "none"))
+    *set dg_enc_now true
+    *set dg_enc_live true
+    *set dg_prev_enc true
+  *else
+    *set dg_prev_enc false
+  *set dg_patrol_locked true
+  *set locked_dg_patrol_page_id page_id
 *return
 
 *label dg_forget_map

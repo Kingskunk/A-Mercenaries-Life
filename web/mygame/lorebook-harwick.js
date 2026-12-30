@@ -1030,6 +1030,69 @@
       see: ["dunmow"]
     },
 
+    // A Man of His Word (dunmow/a_man_of_his_word.txt): the four people in the quarrel at the Plum & Boar.
+    {
+      id: "lionel_wraxall", category: "people",
+      title: function (s) { return truthy(s.dm_mw_knows_wraxall) ? "Lionel Wraxall" : "Lionel"; },
+      sub: "A young man of Larkridge", role: "Young nobleman, Larkridge (Dunmow)",
+      tags: ["Dunmow", "Larkridge"], aliases: ["Lionel"], link: ["Lionel Wraxall", "Lionel"],
+      unlock: "met_lionel",
+      body: function (s) {
+        var out = ["A human man in his early twenties with light brown skin, dark curls, hazel eyes and a soft, round face. He'd been drinking when he challenged a man to a duel at the [[linnea_arden|Plum & Boar]] in [[dunmow|Dunmow]], and offered you money to fight it for him."];
+        if (truthy(s.dm_mw_knows_wraxall)) out.push("He wears a heavy signet ring that's too big for his finger. His father says a Wraxall doesn't go back on his word.");
+        if (truthy(s.met_juliana)) out.push("[[juliana_marchmont|Juliana Marchmont]] turned him down three times. He told a full dining room that her family had been trying to marry her off for years and nobody would have her. He made it up.");
+        if (s.dm_mw_ending === "apology") out.push("He stood up in front of the same people and said it was a lie. Then he went home to tell his father.");
+        if (s.dm_mw_duel === "won") out.push("You won his duel for him and he paid you ten silver marks. He never took back what he said.");
+        if (s.dm_mw_duel === "lost") out.push("You lost his duel, and he left without paying you. He never took back what he said.");
+        if (s.dm_mw_duel === "walked") out.push("You refused to fight for him. Everard cut him across the arm, and he promised never to say Juliana's name again.");
+        return out;
+      },
+      see: ["dunmow", "fabian_larkridge"]
+    },
+    {
+      id: "fabian_larkridge", category: "people", title: "Fabian",
+      sub: "Lionel's friend", role: "Lionel's friend, Larkridge (Dunmow)",
+      tags: ["Dunmow", "Larkridge"], aliases: ["Fabian"], link: ["Fabian"],
+      unlock: "met_fabian",
+      body: function (s) {
+        var out = ["A freckled half-elf who looks about the same age as his friend, with copper hair tied back. He's [[lionel_wraxall|Lionel]]'s friend, and he tried to talk him into leaving [[dunmow|Dunmow]] until the duel blew over."];
+        if (truthy(s.dm_mw_fabian)) out.push("He laughed at what Lionel said about [[juliana_marchmont|Juliana]], and she saw him do it. He agreed to stand up and tell her he was sorry.");
+        if (truthy(s.dm_mw_fabian) && s.dm_mw_ending === "apology") out.push("He did, in front of the whole room.");
+        return out;
+      },
+      see: ["dunmow", "lionel_wraxall"]
+    },
+    {
+      id: "everard_marchmont", category: "people", title: "Everard Marchmont",
+      sub: "Swordsman of Larkridge", role: "Nobleman and swordsman, Larkridge (Dunmow)",
+      tags: ["Dunmow", "Larkridge"], aliases: ["Everard"], link: ["Everard Marchmont", "Everard"],
+      unlock: "met_everard",
+      body: function (s) {
+        var out = ["A tall human man with dark brown skin, close-cropped black hair and straight, heavy brows. The top of his left ear is missing. [[lionel_wraxall|Lionel]] insulted his sister at the [[linnea_arden|Plum & Boar]] in [[dunmow|Dunmow]], and he asked for it to be taken back."];
+        if (truthy(s.dm_mw_knows_magic)) out.push("He spent six years on the wall at Carrowmark. He fights with a sword in one hand and frost in the other.");
+        if (s.dm_mw_ending === "apology") out.push("When Lionel admitted the lie, he shook his hand and said they were finished.");
+        if (s.dm_mw_duel === "won") out.push("You beat him in the yard behind the Plum & Boar. He kept his word and dropped the matter.");
+        if (s.dm_mw_duel === "lost") out.push("He beat you in the yard behind the Plum & Boar, and told you that you'd picked the wrong man to stand up for.");
+        if (s.dm_mw_duel === "walked") out.push("He fought Lionel in the yard behind the Plum & Boar and ended it with one cut.");
+        return out;
+      },
+      see: ["dunmow", "juliana_marchmont"]
+    },
+    {
+      id: "juliana_marchmont", category: "people", title: "Juliana Marchmont",
+      sub: "Everard's sister", role: "Noblewoman, Larkridge (Dunmow)",
+      tags: ["Dunmow", "Larkridge"], aliases: ["Juliana"], link: ["Juliana Marchmont", "Juliana"],
+      unlock: "met_juliana",
+      body: function (s) {
+        var out = ["[[everard_marchmont|Everard]]'s sister, a human woman in her mid-twenties with the same dark brown skin and straight, heavy brows, and a thick black braid. [[lionel_wraxall|Lionel]] asked her to go riding with him three times. She said no each time, and he lied about her to a full room at the [[linnea_arden|Plum & Boar]] in [[dunmow|Dunmow]]."];
+        if (truthy(s.dm_mw_terms)) out.push("She told you she only wanted two sentences from him, said to the same people who heard the lie.");
+        if (s.dm_mw_ending === "apology") out.push("She got them. She stayed for supper in the middle of the same ten guests.");
+        if (s.dm_mw_ending === "first_blood") out.push("After the fight in the yard she told the ten guests the truth herself. She had been waiting for one of them to say it.");
+        return out;
+      },
+      see: ["dunmow", "everard_marchmont"]
+    },
+
     {
       id: "gideon_platt", category: "people", title: "Gideon Platt",
       sub: "Innkeeper of The Three Chestnuts",

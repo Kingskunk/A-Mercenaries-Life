@@ -9,10 +9,10 @@
 | | Design |
 | --- | --- |
 | Recommended level | 3–4, the expected range on reaching the Western Vale. No hard level, class, registration, equipment or health gate. |
-| Entry | A return to Barolo at least three campaign days after a successful False Mark. The player chooses to stop at the arch. |
+| Entry | On the Vineyard Roads outside Durnell Yard, at least three campaign days after a successful False Mark. Stop to speak to Margot at the turnoff. |
 | Play | A contained rescue once accepted. A search, two frightened mules and one difficult lift. No forced combat. |
 | Length | About 13–16 pages on a playthrough with the meal, 10–13 without. About 30 distinct pages including variants. |
-| Time | 2 hours 15 minutes for a clean rescue, up to 3 hours before the optional half-hour meal. The usual five minutes to enter Barolo are separate. |
+| Time | 2 hours 15 minutes for a clean rescue, up to 3 hours before the optional half-hour meal. The ten-minute walk from Barolo to the Vineyard Roads is separate. No walk into the yard is charged. |
 | Pay | Margot offers 5 Silver Marks to bring the driver home alive. She pays in full on either rescue outcome. |
 | Outcome | One reunion at Durnell Yard. Ewart either plans to drive again or agrees to teach the younger drivers in the yard. Both continue to the wedding. |
 | Personal change | Margot invites you to eat with her for the first time. This is a scripted visit to the family kitchen. Her private rooms and roleplay stay closed. |
@@ -47,7 +47,7 @@ The [progression rules](../../web/mygame/scenes/character_progression.txt) requi
 
 **Margot Durnell.** Human, mid-twenties, compact, sun-browned skin, hazel eyes and dark brown hair held up with a wooden comb. The yard hands know her by her russet vest and rolled sleeves. You already know her. She can back two mules through a narrow gate and tell by the feel of a rope when a load has shifted. Give her that work. What she can't do is hold the wagon steady and reach the man beneath it at the same time.
 
-She wants the driver home. She has sent the yard hands down the road she told him to use. What she doesn't volunteer in the street is that she had an argument with him before he left. Save it for the walk. She's afraid he took the quarry road to prove he could still manage it.
+She wants the driver home. She has sent the yard hands down the road she told him to use. What she doesn't volunteer at the turnoff is that she had an argument with him before he left. Save it for the walk. She's afraid he took the quarry road to prove he could still manage it.
 
 **Ewart Renshaw.** Human, early sixties, long arms, deep brown skin, close grey curls, brown eyes and a notch in the rim of his left ear. His thumb and forefinger are worn smooth where the reins sit. He taught Margot to drive. His pride took a knock when she asked him to start training a replacement. He's quite willing to teach. He's afraid the first driver he trains will get his seat and his wages.
 
@@ -55,7 +55,7 @@ Ewart is the older man on the last wagon today. The young driver held at the bri
 
 **Brindle.** An elderly male farm dog with a dark brown striped coat, a white muzzle, amber eyes and one ear that folds forward. He knows a familiar voice, where his master fell and which way he came out. He can't describe the inside of a wagon or explain a quarrel.
 
-**The yard party.** Two unnamed adult human hands appear on the street, collect a light cart and later take over the return journey. One has copper skin, cropped black hair and brown eyes. The other is pale, with sandy hair and grey eyes. Distinguish the one who handles the cart from the one who takes the mules. A village healer receives Ewart off the page. Cellan needn't appear. Nobody has to have met him.
+**The yard party.** Two unnamed adult human hands meet Margot outside the yard, collect a light cart and later take over the return journey. One has copper skin, cropped black hair and brown eyes. The other is pale, with sandy hair and grey eyes. Distinguish the one who handles the cart from the one who takes the mules. A village healer receives Ewart off the page. Cellan needn't appear. Nobody has to have met him.
 
 ## What happened before you arrived
 
@@ -65,19 +65,19 @@ The old road passes under a short arch of uncut chalk. A shallow drain runs alon
 
 Keep the explanation in the author's notes until Ewart can speak. There is no ambush. Drop the proposed underground monster. The sound in the dark gives an attentive player a chance to make contact with Ewart before they can see him.
 
-## 1. The dog at the arch
+## 1. The dog on the Vineyard Roads
 
-**Entry rule.** Stamp `ba_fm_done_day` on the two successful routes immediately after `ba_fm_to_morning`, once on the actual return morning. The existing offer day can be earlier. The new field needs a startup default and a reset with Part II. At `ba_arrive`, after its walk and ordinary return description, require all of the following.
+**Entry rule.** Stamp `ba_fm_done_day` on the two successful routes immediately after `ba_fm_to_morning`, once on the actual return morning. The existing offer day can be earlier. The new field needs a startup default and a reset with Part II. On a fresh walk from Barolo via `ba_vr`, check eligibility after the ten-minute walk. Show the cue after `ba_vr_layers` in `ba_vr_hub` only on that arrival.
 
-- A repeat visit, `ba_fm_finished`, `ba_fm_ending` equal to `ruined_public` or `cleared_force`, and `campaign_day >= ba_fm_done_day + 3`.
+- A return to the Vineyard Roads, `ba_fm_finished`, `ba_fm_ending` equal to `ruined_public` or `cleared_force`, and `campaign_day >= ba_fm_done_day + 3`.
 - 08:00 through 13:59 after the walk, a working day, and `street_life` other than `empty`. No invented weather or season. No yard-access check.
-- Part III is unstarted. Restrict the cue to actual arrivals from the map. A return from the inn or a completed quest doesn't interrupt the village menu.
+- Part III is unstarted and has never been declined. Entering Barolo, refreshing the menu or returning directly to `ba_vr_hub` from the yard or another quest cannot start it. Keep the ordinary Durnell Yard walk and business hours separate.
 
-Keep the Barolo heading. After the village description add the following.
+Keep **◈ THE VINEYARD ROADS** and `barolo_vineyard_roads`. Margot is at the turnoff outside the estate. The yard itself is farther along the cart road.
 
-> Margot Durnell stands just inside the arch. A young man with sandy hair holds out a folded coat to her. She takes it without turning round. She's watching the bend in the road.
+> Where the cart road turns off towards Durnell Yard, Margot Durnell stands watching the bend between the vines. A pale young human with sandy hair holds out a folded coat to her. She takes it without looking away from the road.
 
-Add **Stop and ask Margot who she's waiting for** among the normal village choices. Before you stop, the dog hasn't appeared. Leaving the street costs you nothing. The cue can recur on a fresh eligible arrival. Recheck the time after waiting. No clock starts ticking because you saw someone looking down a road.
+Add **Stop and ask Margot who she's waiting for** alongside the normal Vineyard Roads choices. Passing her leaves the emergency unstarted. Check eligibility again on the next walk from Barolo. If the player waits, recheck the time before allowing the approach.
 
 ### When you stop
 
@@ -89,7 +89,7 @@ Add **Stop and ask Margot who she's waiting for** among the normal village choic
 >
 > "Brindle? Where's Ewart?"
 >
-> He drops down and runs back through the arch. At the first fork he turns up a narrow track between two banks of chalk. He stops there, looking back at her.
+> He drops down and runs back along the lane between the vines. Just before the bend he turns onto a narrow track between two banks of chalk. He stops there, looking back at her.
 >
 > "He rides up beside Ewart," Margot tells you. "I've seen that dog sit on the seat through a whole unloading just to make sure nobody takes his place."
 >
@@ -97,7 +97,7 @@ Add **Stop and ask Margot who she's waiting for** among the normal village choic
 >
 > "Through the old quarry. He'd have trouble getting his two mules through there even on a good day. I told them all to come back the long way. One of the growers said the ground was giving way up there."
 
-The second hand comes out of the yard lane with a coil of rope and a shuttered lantern. Margot takes both. She tells the two hands to put the pony to the light cart and bring blankets, a saw, spare timber and a harness along the long road. It meets the far end of the quarry track. If they meet Ewart on the way they're to bring him straight home and send one of them back to tell her. The men leave together.
+The second hand comes down the cart road from Durnell Yard with a coil of rope and a shuttered lantern. Margot takes both. She tells the two hands to put the pony to the light cart and bring blankets, a saw, spare timber and a harness along the long road. It meets the far end of the quarry track. If they meet Ewart on the way they're to bring him straight home and send one of them back to tell her. The men head back up the cart road to fetch the pony and cart.
 
 **If Hobart hired you**, Margot already welcomed you back after the fight or heard about Cellan reopening the gate after you exposed Pym. If she caught the cellar lie, she asks, "I need to know I can trust you out there. Can I?" You can give her your word when accepting. If the thieves escaped, she knows you reported the loss honestly. Neither calls for another reconciliation. On Cellan's route she saw you bring back the proof. If she believed the oak explanation, she still has no reason to mention Giles.
 
@@ -108,7 +108,7 @@ The second hand comes out of the yard lane with a coil of rope and a shuttered l
 - **Go with Margot for five silver marks.** "I'll come. Give me the lantern. You'll want both hands for those mules." If she asked about trust, begin with "You have my word." She passes it across. "Mind the grey. She kicks if you come up behind her." Start the sidebar here.
 - **Decline and let Margot take one of the hands.** "I can't go with you. Call one of those two back before they get out of earshot." She calls the sandy-haired man back. The other takes the cart round alone. Brindle leads them up the track. End the offer here. No active job, credit, personal invitation or repeat emergency. See the refusal note below.
 
-**Why a contained trip.** Taking the lantern means agreeing to go now. Remove the travel, wait and rest choices until the party returns. Equipment and the usual character pages still work. Always allow a player who simply wants to shop to pass the street cue before asking.
+**Why a contained trip.** Taking the lantern means agreeing to go now. Remove the travel, wait and rest choices until the party returns. Equipment and the usual character pages still work. Always allow a player who simply wants to shop to pass Margot on the Vineyard Roads before asking.
 
 ## 2. Which way did he go?
 
@@ -258,7 +258,7 @@ The gate hand goes back to his post. Yard access was settled in Part II. Pay and
 >
 > "I asked him while they were seeing to his foot. He wants to know which lad I'm giving him."
 
-**A choice about the day, with no effect on pay.**
+**Yard conversation, with no effect on pay.** Allow the player to ask as many of the three topics as they like (returning to the yard talk menu with each asked topic removed, plus an option to move on early; once all three are asked, flow straight into the invitation).
 
 - **Give her credit for handling the team.** "I'm glad you were there. I'd still be trying to get the harness off that grey." If you tried Animal Handling, use "I'm glad you warned me about that grey. Has she always been like that?" Margot tells you Ewart had her lead that mule to water every day for a month before he'd let her put a harness on her.
 - **Ask what she meant to tell Ewart this morning.** "Before he left, what did you mean to say to him?" She answers, "That I'd like him to have a day off once in a while. I thought he'd be pleased." On the teaching route add, "I'm glad he asked me about the pay. I'd never have guessed that was the part he was afraid of."
@@ -283,7 +283,7 @@ The gate hand goes back to his post. Yard access was settled in Part II. Pay and
 >
 > You wash the chalk off your hands at the basin. Margot dishes up a thick stew of beans and onions and sets half a loaf between you.
 
-Set `ba_lw_meal` only for this path. Offer three ways into the conversation. The player gets to choose how personal the visit becomes.
+Set `ba_lw_meal` only for this path. Show the meal receipt (`[b][Meal Eaten: Hunger restored (Fed)][/b]`) once she dishes up the stew and bread. Offer the kitchen topics as a table conversation: asking about the little gloves or asking how she spends a day off each return to the table so the player can ask the other topic before wrapping up, while thanking her for the invitation (or finishing up once both topics have been asked) closes the meal. The player gets to choose how personal the visit becomes.
 
 **Ask about the little gloves.**
 
@@ -323,7 +323,7 @@ You finish eating together. She takes a covered bowl down for Ewart and sees you
 
 ### If you turned down the job
 
-The emergency is real once the dog appears. Don't leave Margot standing at the gate or offer the same emergency again. Set `ba_lw_declined`, send the party out as described in the opening and return to free play. While they're away suppress Margot's usual yard appearance and questions. At the first Barolo visit or hub refresh at least three hours later, a passing yard hand tells you what happened, once. They brought Ewart back on the light cart and had to saw through the axle. He'll teach at the yard. Until then give no news. Record the same teaching outcome with no player participation, reward, credit or automatic gate change. Use the scheduled return day for later pacing, even if you hear the news much later. Nobody thanks you for the rescue.
+The emergency is real once the dog appears. Don't leave Margot standing at the turnoff or offer the same emergency again. Set `ba_lw_declined`, send the party out as described in the opening and return to free play. While they're away suppress Margot's usual yard appearance and questions. At the first Barolo visit or hub refresh at least three hours later, a passing yard hand tells you what happened, once. They brought Ewart back on the light cart and had to saw through the axle. He'll teach at the yard. Until then give no news. Record the same teaching outcome with no player participation, reward, credit or automatic gate change. Use the scheduled return day for later pacing, even if you hear the news much later. Nobody thanks you for the rescue.
 
 **Proposed continuation.** Keep the wedding available in public at the Red Stave even here. Start it as a favour for the couple. Don't assume a date, previous meal or private access. Margot still needs a reason to renew personal trust before she offers any of those things. This makes declining a dangerous job meaningful without making one refusal end the whole line.
 
@@ -343,7 +343,7 @@ The emergency is real once the dog appears. Don't leave Margot standing at the g
 
 | Place or person | Requirement |
 | --- | --- |
-| Barolo street, Durnell Yard, Vineyard Roads | Reuse `barolo`, `barolo_durnell_yard` and `barolo_vineyard_roads`. The yard image already has a house above the wine barn. |
+| Vineyard Roads, Durnell Yard, Barolo | Use `barolo_vineyard_roads` for the opening and both exits. Use `barolo_durnell_yard` for the return and payment. Reserve `barolo` for later news after refusal. |
 | Quarry fork | New `barolo_quarry_track` Day/Night pair. Split chalk track, low cut, trough and vineyards. No visible wagon from the fork. |
 | Under the chalk arch | New `barolo_quarry_arch` Day/Night pair. Short covered road, drain by the left wall, pillar and open far end. Keep the moving team, wagon and rescue party out of the permanent art. |
 | Durnell House | New `barolo_durnell_kitchen` Day/Night pair. Ground floor, table, hearth, low hooks, small gloves and washbasin. Side stair described on approach. Private rooms belong to the later companion work. |
@@ -360,7 +360,7 @@ Five Silver Marks equals 50 copper. Use the existing currency lock plus a once-o
 
 | First use | What establishes it |
 | --- | --- |
-| Street | You met Margot and exchanged names at the cellar job. She saw the first two wagons come back, heard both drivers' reports and knows her own instructions. The grower warned her. She recognizes Brindle by sight. She sees him take the quarry track. She hasn't seen an accident. |
+| Vineyard Roads | You met Margot and exchanged names at the cellar job. She saw the first two wagons come back, heard both drivers' reports and knows her own instructions. The grower warned her. She recognizes Brindle by sight. She sees him take the quarry track. She hasn't seen an accident. |
 | Offer | Margot runs the yard, knows the team, chooses the fee and gives orders to both hands in front of you. She knows the wagons got through in II. If Hobart paid, let her say he told her who cleared the road before she credits you. No conditional assumption that Cellan knows your face. |
 | Fork | Margot names the driver, the dog and the quarry before any objective uses them. She witnessed the morning argument. Only the dog route locates Ewart by a wheel before the arch. A reply to the knocks establishes someone alive, not their identity. |
 | Arch | Margot calls Ewart by name and recognizes his voice. He locates his foot. You see the team, incline, blocks, rope, pillar and accessible wheel. Show the end of the oak bar before a miss can break it. |
@@ -371,7 +371,7 @@ Five Silver Marks equals 50 copper. Use the existing currency lock plus a once-o
 
 | Action | Minutes |
 | --- | --- |
-| Arrival walk, already charged | 5 outside the quest |
+| Barolo to the Vineyard Roads, already charged | 10 outside the quest |
 | Walk and search | 30 clean, 40 with ritual, 45 on a miss |
 | Clear the team | 30 or 45 |
 | Free Ewart | 30 or 45 |
@@ -401,6 +401,6 @@ The ritual is an automatic success and can't also take the failed search detour.
 
 **Before implementation.** Part II has no completion-day stamp yet. Part III must never silently treat an unfinished Part II as a win.
 
-**Review tests.** Exercise all five cellar outcomes against both successful barn outcomes, then sold out, defeat and lateness. Try arriving just before and after the window, waiting through it, passing the cue, declining, taking the job with no gear, active animal speech, a ritual, a scroll, a pact slot, a spent slot, all checks missed, both boot states and both meal choices. Reopen the character page during casting, payment and eating. Verify no double charge, no repeated gate scene, and no access to Margot's private rooms.
+**Review tests.** Exercise all five cellar outcomes against both successful barn outcomes, then sold out, defeat and lateness. Check the time on the Vineyard Roads after the walk (07:59, 08:00, 13:59, 14:00). Test direct hub returns, closed yard hours, waiting through the window, passing the cue, declining, taking the job with no gear, active animal speech, a ritual, a scroll, a pact slot, a spent slot, all checks missed, both boot states and both meal choices. Reopen the character page during casting, payment and eating. Verify no double charge, no repeated gate scene, and no access to Margot's private rooms.
 
 **Healing checks.** Try either flask alone, both together, neither, and declining with both available. Test a spare and a last dose. Refresh after giving it. Only the selected stack should fall by one, with player HP and spell slots unchanged. Check all three extraction methods and confirm the prybar cannot stack advantage.

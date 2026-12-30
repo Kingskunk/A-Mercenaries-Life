@@ -79,10 +79,30 @@ window.COMBAT_CLIPS = {
     "attack_ghoul_3.ogg?v=f89e3613e3",
     "attack_ghoul_4.ogg?v=38362c846c"
   ],
+  "attack_haft": [
+    "attack_haft_1.ogg?v=e93632f039",
+    "attack_haft_2.ogg?v=bb6c0f443a",
+    "attack_haft_3.ogg?v=ca29c62e0f"
+  ],
+  "attack_heavy": [
+    "attack_heavy_1.ogg?v=d87cd06aa0",
+    "attack_heavy_2.ogg?v=b63028a1d9",
+    "attack_heavy_3.ogg?v=31173c4eaa"
+  ],
   "attack_lake_jaw": [
     "attack_lake_jaw_1.ogg?v=d65422e29b",
     "attack_lake_jaw_2.ogg?v=386b896fa3",
     "attack_lake_jaw_3.ogg?v=d43667d34f"
+  ],
+  "attack_leucrotta": [
+    "attack_leucrotta_1.ogg?v=eff6c798e4",
+    "attack_leucrotta_2.ogg?v=6b56691a63",
+    "attack_leucrotta_3.ogg?v=c52fef212d"
+  ],
+  "attack_leucrotta_kick": [
+    "attack_leucrotta_kick_1.ogg?v=e98a775b73",
+    "attack_leucrotta_kick_2.ogg?v=fadf944762",
+    "attack_leucrotta_kick_3.ogg?v=014293eb7f"
   ],
   "attack_mimic": [
     "attack_mimic_1.ogg?v=a47b438980",
@@ -138,9 +158,9 @@ window.COMBAT_CLIPS = {
     "attack_werewolf_2.ogg?v=5ad866b478"
   ],
   "attack_whoosh": [
-    "attack_whoosh_1.ogg?v=fd2cee6e0c",
-    "attack_whoosh_2.ogg?v=3b693362df",
-    "attack_whoosh_3.ogg?v=43c57a52d0"
+    "attack_whoosh_1.ogg?v=564341d2a8",
+    "attack_whoosh_2.ogg?v=f87f5b346a",
+    "attack_whoosh_3.ogg?v=508ded59f4"
   ],
   "attack_zombie": [
     "attack_zombie_1.ogg?v=c4645632dd",
@@ -210,24 +230,12 @@ window.COMBAT_CLIPS = {
     "combat_boar_1.ogg?v=412aa3d532",
     "combat_boar_2.ogg?v=5773cae5e3"
   ],
-  "combat_boar_movement": [
-    "combat_boar_movement_1.ogg?v=3b38826595",
-    "combat_boar_movement_2.ogg?v=4f917f441c"
-  ],
-  "combat_bone_steps": [
-    "combat_bone_steps_1.ogg?v=43c6227347",
-    "combat_bone_steps_2.ogg?v=085f26b302"
-  ],
   "combat_burrower": [
     "combat_burrower_1.ogg?v=a84bc37ecc"
   ],
   "combat_canine": [
     "combat_canine_1.ogg?v=51126567f9",
     "combat_canine_2.ogg?v=5a7ac4e31c"
-  ],
-  "combat_canine_movement": [
-    "combat_canine_movement_1.ogg?v=abb593a0d8",
-    "combat_canine_movement_2.ogg?v=12a6e3bda2"
   ],
   "combat_centipede": [
     "combat_centipede_1.ogg?v=fb722d2f5b",
@@ -240,6 +248,18 @@ window.COMBAT_CLIPS = {
   "combat_draugr": [
     "combat_draugr_1.ogg?v=a09815a646",
     "combat_draugr_2.ogg?v=14fc50faa2"
+  ],
+  "combat_duel_haft": [
+    "combat_duel_haft_1.ogg?v=e32e70f5ec",
+    "combat_duel_haft_2.ogg?v=f757507829"
+  ],
+  "combat_duel_heavy": [
+    "combat_duel_heavy_1.ogg?v=86555158b2",
+    "combat_duel_heavy_2.ogg?v=2ca6c93191"
+  ],
+  "combat_duel_wood": [
+    "combat_duel_wood_1.ogg?v=4b378fb783",
+    "combat_duel_wood_2.ogg?v=6438ef2a8d"
   ],
   "combat_elk": [
     "combat_elk_1.ogg?v=2ba4b65153"
@@ -257,18 +277,13 @@ window.COMBAT_CLIPS = {
     "combat_ghoul_1.ogg?v=207c49d08d",
     "combat_ghoul_2.ogg?v=e0936bfb4a"
   ],
-  "combat_group": [
-    "combat_group_1.ogg?v=fd52b67b2b",
-    "combat_group_2.ogg?v=23998e5784"
-  ],
-  "combat_heavy_movement": [
-    "combat_heavy_movement_1.ogg?v=427f95fbc3",
-    "combat_heavy_movement_2.ogg?v=b9720fda71",
-    "combat_heavy_movement_3.ogg?v=7590c27922"
-  ],
   "combat_humanoid": [
-    "combat_humanoid_1.ogg?v=4e09ed953d",
-    "combat_humanoid_2.ogg?v=e252ce29a1"
+    "combat_humanoid_1.ogg?v=131bc48b06",
+    "combat_humanoid_2.ogg?v=56eee1c6d6"
+  ],
+  "combat_humanoid_female": [
+    "combat_humanoid_female_1.ogg?v=51bccb0642",
+    "combat_humanoid_female_2.ogg?v=a9482fc5a6"
   ],
   "combat_insect": [
     "combat_insect_1.ogg?v=a28c6683bc",
@@ -278,6 +293,10 @@ window.COMBAT_CLIPS = {
   ],
   "combat_lake_jaw": [
     "combat_lake_jaw_1.ogg?v=3b1aa1f84a"
+  ],
+  "combat_leucrotta": [
+    "combat_leucrotta_1.ogg?v=85510e45d2",
+    "combat_leucrotta_2.ogg?v=3e0c7ab097"
   ],
   "combat_metal": [
     "combat_metal_1.ogg?v=f97f68432b",
@@ -292,28 +311,12 @@ window.COMBAT_CLIPS = {
   "combat_plant": [
     "combat_plant_1.ogg?v=ea1b473a14"
   ],
-  "combat_rat_movement": [
-    "combat_rat_movement_1.ogg?v=33c145505e",
-    "combat_rat_movement_2.ogg?v=3f674bb4e5"
-  ],
   "combat_serpentine": [
-    "combat_serpentine_1.ogg?v=5766ceaef3",
-    "combat_serpentine_2.ogg?v=cd9434be64"
-  ],
-  "combat_shamble": [
-    "combat_shamble_1.ogg?v=d4e506f671",
-    "combat_shamble_2.ogg?v=31a3642098"
+    "combat_serpentine_1.ogg?v=7a750effaf",
+    "combat_serpentine_2.ogg?v=e270306285"
   ],
   "combat_skeletal": [
     "combat_skeletal_1.ogg?v=ec7121830d"
-  ],
-  "combat_skirmish": [
-    "combat_skirmish_1.ogg?v=4a64fa122f",
-    "combat_skirmish_2.ogg?v=b379b37f01"
-  ],
-  "combat_snake_movement": [
-    "combat_snake_movement_1.ogg?v=f5065677fd",
-    "combat_snake_movement_2.ogg?v=131b8b763c"
   ],
   "combat_spider": [
     "combat_spider_1.ogg?v=53ccee4064",
@@ -420,6 +423,12 @@ window.COMBAT_CLIPS = {
     "death_lake_jaw_1.ogg?v=4f7f465d32",
     "death_lake_jaw_2.ogg?v=16a8fc9212"
   ],
+  "death_leucrotta": [
+    "death_leucrotta_1.ogg?v=2ad13b666b",
+    "death_leucrotta_2.ogg?v=fca81708fc",
+    "death_leucrotta_3.ogg?v=4c97cb5c7d",
+    "death_leucrotta_4.ogg?v=fa4817d14d"
+  ],
   "death_mimic": [
     "death_mimic_1.ogg?v=403f61e14a",
     "death_mimic_2.ogg?v=806e7b0ac9"
@@ -475,14 +484,31 @@ window.COMBAT_CLIPS = {
     "glass_shatter_3.ogg?v=8c8daeb436",
     "glass_shatter_4.ogg?v=c1986f2905"
   ],
+  "haft_parry": [
+    "haft_parry_1.ogg?v=18fca4e887",
+    "haft_parry_2.ogg?v=6552c97e8b",
+    "haft_parry_3.ogg?v=9cac28e393",
+    "haft_parry_4.ogg?v=4288bd62bd"
+  ],
+  "heavy_parry": [
+    "heavy_parry_1.ogg?v=be07c82b78",
+    "heavy_parry_2.ogg?v=8ef8334428",
+    "heavy_parry_3.ogg?v=9cb7f0c17d"
+  ],
   "ice_spell": [
     "ice_spell_1.ogg?v=bc5ca62969",
     "ice_spell_2.ogg?v=64661e2a3d"
   ],
   "impact_armor": [
     "impact_armor_1.ogg?v=f0631aaac2",
-    "impact_armor_2.ogg?v=ee63955eb4",
+    "impact_armor_2.ogg?v=3594e6a127",
     "impact_armor_3.ogg?v=3ffa863ed4"
+  ],
+  "impact_armor_blunt": [
+    "impact_armor_blunt_1.ogg?v=2062e3ff33",
+    "impact_armor_blunt_2.ogg?v=9efeb63922",
+    "impact_armor_blunt_3.ogg?v=18b6d16499",
+    "impact_armor_blunt_4.ogg?v=19801bd368"
   ],
   "impact_blunt": [
     "impact_blunt_1.ogg?v=a5ee641e37",
@@ -490,24 +516,24 @@ window.COMBAT_CLIPS = {
     "impact_blunt_3.ogg?v=121df197e8"
   ],
   "impact_flesh": [
-    "impact_flesh_1.ogg?v=549df7fbe6",
-    "impact_flesh_2.ogg?v=1bfd786cdf",
-    "impact_flesh_3.ogg?v=a29eee7be3"
+    "impact_flesh_1.ogg?v=f8b5479602",
+    "impact_flesh_2.ogg?v=0f8f30a1bf",
+    "impact_flesh_3.ogg?v=7d3a71392d"
   ],
   "impact_heavy": [
-    "impact_heavy_1.ogg?v=0d859f0769",
-    "impact_heavy_2.ogg?v=744e4bce42"
+    "impact_heavy_1.ogg?v=b6b5701632",
+    "impact_heavy_2.ogg?v=4ba8ead28a"
   ],
   "impact_punch": [
     "impact_punch_1.ogg?v=32dc113027",
-    "impact_punch_2.ogg?v=7167c9aa6d",
+    "impact_punch_2.ogg?v=697bb54e99",
     "impact_punch_3.ogg?v=75f6525cb0",
     "impact_punch_4.ogg?v=3b37011029"
   ],
   "impact_shield": [
-    "impact_shield_1.ogg?v=15e4305f16",
-    "impact_shield_2.ogg?v=286c60d0a7",
-    "impact_shield_3.ogg?v=e9224e33c1"
+    "impact_shield_1.ogg?v=ade7b47baa",
+    "impact_shield_2.ogg?v=fb274f514e",
+    "impact_shield_3.ogg?v=7cb8d1d24b"
   ],
   "knockout_human_female": [
     "knockout_human_female_1.ogg?v=2b6982eebd",
@@ -624,6 +650,12 @@ window.COMBAT_CLIPS = {
     "pain_insectoid_2.ogg?v=499bc75417",
     "pain_insectoid_3.ogg?v=f5487fef9e",
     "pain_insectoid_4.ogg?v=b7e71cb9ec"
+  ],
+  "pain_leucrotta": [
+    "pain_leucrotta_1.ogg?v=07866835ea",
+    "pain_leucrotta_2.ogg?v=ba80fe6815",
+    "pain_leucrotta_3.ogg?v=c0cec370de",
+    "pain_leucrotta_4.ogg?v=90af5e618f"
   ],
   "pain_monster": [
     "pain_monster_1.ogg?v=60e0215c9f",
@@ -753,52 +785,11 @@ window.COMBAT_CLIPS = {
     "read_scroll_3.ogg?v=46a9bd60f1",
     "read_scroll_4.ogg?v=41df5d27ca"
   ],
-  "ready_armor": [
-    "ready_armor_1.ogg?v=5c81c1b213",
-    "ready_armor_2.ogg?v=94beefe6d2",
-    "ready_armor_3.ogg?v=b15cc51ef1",
-    "ready_armor_4.ogg?v=38d5adb5dc"
-  ],
-  "ready_blade": [
-    "ready_blade_1.ogg?v=18fdd6d68c",
-    "ready_blade_2.ogg?v=3b2592a38a",
-    "ready_blade_3.ogg?v=dfa46c4311",
-    "ready_blade_4.ogg?v=de1d29f5c1"
-  ],
-  "ready_bow": [
-    "ready_bow_1.ogg?v=cdecb353a4",
-    "ready_bow_2.ogg?v=bde1dddfc5",
-    "ready_bow_4.ogg?v=b89bca8827"
-  ],
   "ready_cloth": [
     "ready_cloth_1.ogg?v=b102fc999b",
     "ready_cloth_2.ogg?v=9553e20def",
     "ready_cloth_3.ogg?v=a64cc3af82",
     "ready_cloth_4.ogg?v=8abd87124d"
-  ],
-  "ready_crossbow": [
-    "ready_crossbow_1.ogg?v=48a558c084",
-    "ready_crossbow_2.ogg?v=27f72da114",
-    "ready_crossbow_3.ogg?v=4bdc108ccb",
-    "ready_crossbow_4.ogg?v=2e88994c2c"
-  ],
-  "ready_haft": [
-    "ready_haft_1.ogg?v=b0c77acd34",
-    "ready_haft_2.ogg?v=759a20d445",
-    "ready_haft_3.ogg?v=b0f6f797aa",
-    "ready_haft_4.ogg?v=331c3b05cc"
-  ],
-  "ready_heavy": [
-    "ready_heavy_1.ogg?v=204b7d349c",
-    "ready_heavy_2.ogg?v=481e30df44",
-    "ready_heavy_3.ogg?v=cd77253a21",
-    "ready_heavy_4.ogg?v=7f4a03f9f1"
-  ],
-  "ready_shield": [
-    "ready_shield_1.ogg?v=282d6e17cd",
-    "ready_shield_2.ogg?v=eabc89b4ce",
-    "ready_shield_3.ogg?v=449192fc6a",
-    "ready_shield_4.ogg?v=5eb706878f"
   ],
   "spell_impact": [
     "spell_impact_1.ogg?v=e01cb6572f",
@@ -847,14 +838,17 @@ window.COMBAT_CLIPS = {
     "swap_steel_4.ogg?v=5a9c56b40b"
   ],
   "sword_attack": [
-    "sword_attack_1.ogg?v=39e1cf865a",
-    "sword_attack_2.ogg?v=6c56c74c2c",
-    "sword_attack_3.ogg?v=120831b2ce"
+    "sword_attack_1.ogg?v=8767597f6f",
+    "sword_attack_2.ogg?v=75f08ddbc0",
+    "sword_attack_3.ogg?v=6a6db6f473"
   ],
   "sword_parry": [
     "sword_parry_1.ogg?v=6a1e5f0a04",
     "sword_parry_2.ogg?v=fb9d91f68a",
     "sword_parry_3.ogg?v=bed2672095"
+  ],
+  "voice_leucrotta": [
+    "voice_leucrotta_1.ogg?v=8772164944"
   ],
   "water_splash": [
     "water_splash_1.ogg?v=f78de748cc",
@@ -876,5 +870,10 @@ window.COMBAT_CLIPS = {
   ],
   "wind_spell_impact": [
     "wind_spell_impact.ogg?v=41798b97a6"
+  ],
+  "wood_parry": [
+    "wood_parry_1.ogg?v=08969f125c",
+    "wood_parry_2.ogg?v=f7cda6b2a7",
+    "wood_parry_3.ogg?v=5a663f2af3"
   ]
 };

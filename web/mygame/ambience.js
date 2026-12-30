@@ -16,8 +16,9 @@
  * A loop's name is its file name in lower case with underscores (Forest_Day.mp3 -> forest_day). Then add the place to SOUND (and a name to ALIAS if the place has several names).
  *
  * Plain <audio> elements, not Web Audio: they stream (a 150 s stereo loop decoded to memory is 57 MB), and they play from file:// where fetch is blocked. Fades are stepped here. Browsers
- * stay silent until the player has clicked or pressed a key once; the first gesture starts everything. The loop point is a seamless crossfade made by the tool, so the one small gap the
- * browser leaves when it restarts the file falls inside dense noise. Volume and mute are kept in localStorage "ambience".
+ * stay silent until the player has clicked or pressed a key once; the first gesture starts everything. The browser leaves a short hole when an <audio loop> restarts, however seamless the file
+ * is (measured 2026-12-30: about 5 ms of silence, plain to hear in wind), so a bed never restarts: blend() starts a second copy of the file before the first one ends and fades between them.
+ * Volume and mute are kept in localStorage "ambience".
  * CONTROLS (2026-10-15, the user's choice: no button on the rail): the game's Menu > Change settings has "Turn the sound up", "Turn the sound down" and "Mute the sound" (web/ui.js textOptionsMenu calls
  * Ambience.louder / quieter / toggleMute), and the S key toggles mute from anywhere (listed in the keyboard shortcuts). While the read-aloud voice is playing the ambience ducks to about a third of its
  * level and comes back when the voice stops.
@@ -100,6 +101,7 @@
     sewer: { all: "sewer", indoor: true },
     silt_conduits: { all: "sewer", indoor: true },
     open_road: { day: "grassland_openfields_meadows_daytime", night: "nature_outdoors_night" },
+    barolo_quarry_arch: { day: "grassland_openfields_meadows_daytime", night: "nature_outdoors_night", level: 0.24, indoor: true, openSided: true },
     highland: { day: "mountain_road_day", night: "nature_outdoors_night" },   // scree, cliffs and gorges under the mountains (2026-12-03)
     // Unoccupied temples and tombs share isolated stone sounds, without a sustained pitch.
     temple_hall: { all: "stone_hush", level: 0.32, indoor: true },
@@ -192,6 +194,8 @@
     marlcross_cottage: "village",         // Old Bess's southern cottage porch and garden gate
     barolo_market: "village",             // the paved market yard is open air
     barolo_durnell_yard: "village",       // the open-air wine and freight yard
+    barolo_durnell_kitchen: "village_room",
+    barolo_quarry_track: "open_road",
     barolo_wine_cellar: "undercroft",     // the underground chalk vault
     barolo_wine_barn: "warehouse",        // the old stone wine barn on the Langston road: a closed indoor room
     barolo_vineyard_roads: "open_road",   // lanes between the vines: grassland by day, night nature after dark
@@ -582,7 +586,7 @@
         name === "grey_river_gorge_arch" || name === "grey_gorge_outlaw_camp") return ravine;
     if (name === "heather_moors") return moor;
     if (name === "marsh") return marsh;
-    if (name === "barolo_vineyard_roads") return vineyard;
+    if (name === "barolo_vineyard_roads" || name === "barolo_quarry_track") return vineyard;
     if (name === "ashrun_mouth") return riverbank;
     if (name === "greybank_rise") return riverRise;
     if (name === "woodroad" || name === "overworld_forest_road") return woodTrack;
@@ -732,6 +736,7 @@
   };
   var table = { accentPrefix: "home_", accents: ["chair", "crockery"] };
   var homes = {
+    barolo_durnell_kitchen: { level: 0.44, fire: 0.32, activity: table },
     greybank_cottage_inside: { level: 0.52 },
     pellam_cottage: { level: 0.45, fire: 0.26, fields: 0.09 },
     palmcote_verner_cottage: { level: 0.44, fire: 0.32, fields: 0.12, activity: table },
@@ -1293,15 +1298,45 @@
     if (accent) accent.el.volume = volume * accent.gain;
   }
 
+  function loopElement(name) {
+    var el = new Audio(); el.loop = true; el.preload = "auto"; el.volume = 0; el.src = base + name + ".ogg" + ((window.AMBIENCE_V || {})[name] ? "?v=" + window.AMBIENCE_V[name] : "");
+    return el;
+  }
+
+  // Overlap the end of a bed with its own beginning. Songs, the roleplay takes and the travel rhythms restart plainly: two copies of a beat would play out of step.
+  // The old copy keeps its plain loop until the new one is really playing, so a slow load or an unknown length only brings the small hole back, never silence.
+  var BLEND = 2, READY = 10;   // seconds of overlap; how long before the end the second copy is loaded
+  var RHYTHM = { horseback_travel: true, footsteps_or_wagon_or_horse_pc_layered: true };
+  function blend(name, L) {
+    if (LUTE_SONG[name] || RHYTHM[name] || name.indexOf("rp_") === 0) return;
+    if (L.old) {
+      L.mix = Math.min(1, L.el.currentTime / BLEND);
+      if (L.el.currentTime > 0) L.old.loop = false;
+      if (L.mix < 1) return;
+      L.old.pause(); L.old.currentTime = 0; L.old.loop = true;
+      L.spare = L.old; L.old = null;
+      return;
+    }
+    var left = L.el.duration - L.el.currentTime;
+    if (L.el.paused || !isFinite(left) || L.el.duration < BLEND * 4 || left > READY) return;
+    if (!L.spare) L.spare = loopElement(name);
+    if (left > BLEND + 0.3 || L.spare.readyState < 3) return;
+    L.old = L.el; L.el = L.spare; L.spare = null; L.mix = 0;
+  }
+  function rest(L) {   // a layer that has faded out: the newer copy carries on from here next time
+    L.el.pause();
+    if (L.old) { L.old.pause(); L.old.currentTime = 0; L.old.loop = true; L.spare = L.old; L.old = null; L.mix = 1; }
+  }
+
   function layer(name) {
     var L = layers[name];
     if (!L) {
-      var el = new Audio(); el.loop = true; el.preload = "auto"; el.volume = 0; el.src = base + name + ".ogg" + ((window.AMBIENCE_V || {})[name] ? "?v=" + window.AMBIENCE_V[name] : "");
+      var el = loopElement(name);
       // Start somewhere in the loop, not always at its beginning, so the same storm or forest is never the same twice. Only when the length is a real number: a server with no partial downloads
       // (the simple test servers, possibly serve.js) makes the browser report an UNKNOWN length (Infinity), and a seek to a random point of that froze the page (found in testing). Once only,
       // in case a seek reloads the file and fires the event again.
       el.addEventListener("loadedmetadata", function () { if (!LUTE_SONG[name] && isFinite(el.duration) && el.duration > (name.indexOf("rp_") === 0 ? 12 : 20) && el.seekable && el.seekable.length) el.currentTime = Math.random() * (el.duration - 10); }, { once: true });
-      L = layers[name] = { el: el, level: 0, target: 0 };
+      L = layers[name] = { el: el, old: null, spare: null, mix: 1, level: 0, target: 0 };
     }
     return L;
   }
@@ -1309,7 +1344,11 @@
   // The read-aloud voice (shell.js reads the same button): while it plays, everything here ducks to DUCK of its level, quickly down and slowly back up, so the voice stays easy to follow.
   var DUCK = 0.33, duck = 1;
   function ttsPlaying() { var pp = document.getElementById("ttsPlayPause"); return !!pp && pp.textContent.indexOf("\u275A") >= 0; }
-  function apply(L) { L.el.volume = Math.max(0, Math.min(1, L.level * duck * cfg.vol * cfg.vol)); }   // a squared curve sounds even to the ear
+  function apply(L) {
+    var v = Math.max(0, Math.min(1, L.level * duck * cfg.vol * cfg.vol));   // a squared curve sounds even to the ear
+    L.el.volume = L.old ? v * Math.sin(L.mix * Math.PI / 2) : v;            // equal power, so the overlap is no louder or quieter
+    if (L.old) L.old.volume = v * Math.cos(L.mix * Math.PI / 2);
+  }
 
   // every 100 ms each layer steps toward its target, starting when it has something to say and pausing once it has faded out
   function tick() {
@@ -1334,9 +1373,10 @@
         }
       }
       L.level += Math.max(-step, Math.min(step, L.target - L.level));
+      blend(n, L);
       apply(L);
       if (L.target > 0 && L.el.paused && unlocked) { var p = L.el.play(); if (p && p.catch) p.catch(function () { }); }
-      if (L.target === 0 && L.level <= 0.001 && !L.el.paused) L.el.pause();
+      if (L.target === 0 && L.level <= 0.001 && !L.el.paused) rest(L);
     }
   }
 

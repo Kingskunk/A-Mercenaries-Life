@@ -355,6 +355,96 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
     }
   }
 
+  // 6. Starting a fight must NEVER change or blank the backdrop.
+  // Every fight enters combat.txt via *gosub_scene (never *goto_scene), combat inherits its caller via
+  // CONTEXT_CHILD_SCENES, and a stale Dev Hub dctest_label must never blank a real story fight.
+  if (!CONTEXT_CHILD.combat) {
+    errors.push(`scenery.js CONTEXT_CHILD_SCENES must include "combat" so fights inherit their caller's backdrop`);
+  }
+  let checkedCombatScenes = 0;
+  for (const sn of scenes) {
+    if (sn === "dev_hub" || /^dev_hub\//.test(sn) || sn === "combat" || /^combat_/.test(sn)) continue;
+    const raw = fs.readFileSync(path.join(scenesDir, sn + ".txt"), "utf8");
+    const codeLines = raw.split(/\r?\n/).filter((l) => !/^\s*\*comment\b/.test(l));
+    for (let i = 0; i < codeLines.length; i++) {
+      if (/^\s*\*goto_scene\s+combat\b/.test(codeLines[i])) {
+        errors.push(`${sn}.txt uses *goto_scene combat instead of *gosub_scene combat (breaks combat scenery inheritance)`);
+      }
+    }
+    if (!codeLines.some((l) => /^\s*\*gosub_scene\s+combat\b/.test(l))) continue;
+    checkedCombatScenes++;
+
+    const subplaces = new Set([""]);
+    const combatPlaces = new Set([""]);
+    for (const l of codeLines) {
+      let m;
+      if ((m = /^\s*\*set\s+scenery_subplace\s+"([^"]*)"/.exec(l))) subplaces.add(m[1]);
+      if ((m = /^\s*\*set\s+scenery_combat_place\s+"([^"]*)"/.exec(l))) combatPlaces.add(m[1]);
+    }
+    const baseState = { sceneName: sn, current_district: "overworld", scenery_subplace: "", scenery_combat_place: "" };
+    if (sn.startsWith("longshade/")) {
+      baseState.dg_in_run = true; baseState.dg_table = "longshade_forest"; baseState.dg_pos = "lsf_r6";
+    } else if (sn === "port_valen/port_valen_silt_conduits") {
+      baseState.dg_in_run = true; baseState.dg_table = "silt_conduits";
+    } else if (sn === "ruins/ashstone_barrow") {
+      baseState.dg_in_run = true; baseState.dg_table = "ashstone_barrow"; baseState.dg_pos = "asb_r1";
+    } else if (sn === "ruins/deep_ashstone_barrow") {
+      baseState.dg_in_run = true; baseState.dg_table = "deep_ashstone_barrow"; baseState.dg_pos = "dab_r2";
+    } else if (sn === "overworld/travel_events") {
+      baseState.ow_on = true; baseState.ow_pos = "lf";
+    } else if (sn === "forts/bounty_hunt" || sn === "port_valen/radiant/hall_road" || sn === "port_valen/radiant/hall_stray" || sn === "port_valen/radiant/hall_writ") {
+      baseState.ow_on = false; baseState.ow_pos = "lf"; baseState.current_district = "overworld";
+    } else if (sn === "port_valen/radiant/hall_escort") {
+      baseState.rj_escort_road = true; baseState.es_leg_to = "lf"; baseState.es_start = "pv";
+    } else if (sn === "port_valen/radiant/hall_pests") {
+      baseState.rj_pest_in_cellar = true; baseState.rj_pest_where = "town"; baseState.rj_pest_house = 1;
+    } else if (sn === "port_valen/port_valen") {
+      baseState.current_district = "harbor";
+    } else if (sn === "port_valen/port_valen_dredge_end" || sn.startsWith("port_valen/black_oath/") || sn.startsWith("port_valen/lyra_quests/")) {
+      baseState.current_district = "dredge_end";
+    } else if (sn.startsWith("port_valen/MiddlewardQuest/") || sn.startsWith("port_valen/varren_quests/")) {
+      baseState.current_district = "middle_ward";
+    } else if (sn === "alderford/whitefold/the_weight_of_the_road") {
+      baseState.current_district = "whitefold";
+    } else if (sn.startsWith("Langston/")) {
+      baseState.current_district = "langston";
+    }
+
+    for (const sub of subplaces) {
+      const pre = { ...baseState, scenery_subplace: sub };
+      const before = pick(w.Scenery.placeNames(pre));
+      if (!before) {
+        if (sub === "" && subplaces.size > 1 && sn.startsWith("prologue/")) continue;
+        errors.push(`${sn}.txt (subplace "${sub}") has no backdrop before starting combat`);
+        continue;
+      }
+      for (const cp of combatPlaces) {
+        const inFight = { ...pre, sceneName: "combat", scenery_combat_place: cp, choice_subscene_stack: [{ name: sn }] };
+        const during = pick(w.Scenery.placeNames(inFight));
+        if (during !== before) {
+          errors.push(`${sn}.txt (subplace "${sub}", combat_place "${cp}") changes scenery on combat start: "${before}" -> "${during || "none"}"`);
+        }
+        const inNested = { ...inFight, sceneName: "combat_spells", choice_subscene_stack: [{ name: sn }, { name: "combat" }] };
+        const nested = pick(w.Scenery.placeNames(inNested));
+        if (nested !== before) {
+          errors.push(`${sn}.txt (subplace "${sub}") changes scenery inside combat_spells: "${before}" -> "${nested || "none"}"`);
+        }
+        const withStaleDev = { ...inFight, dctest_label: "fight_boar_pack" };
+        const stale = pick(w.Scenery.placeNames(withStaleDev));
+        if (stale !== before) {
+          errors.push(`${sn}.txt (subplace "${sub}") loses/changes scenery when dctest_label is stale: "${before}" -> "${stale || "none"}"`);
+        }
+      }
+    }
+  }
+  // Dev Hub combat fixtures: scenery-free fixtures stay blank; explicit-backdrop fixtures show their backdrop.
+  if (pick(w.Scenery.placeNames({ sceneName: "combat", scenery_suppressed: true, dctest_label: "fight_boar_pack", choice_subscene_stack: [{ name: "dev_hub" }] })) !== undefined) {
+    errors.push(`Dev Hub scenery-suppressed combat test must stay scenery-free`);
+  }
+  if (pick(w.Scenery.placeNames({ sceneName: "combat", scenery_suppressed: false, scenery_combat_place: "iron_gap_low_post", dctest_label: "fight_low_post", choice_subscene_stack: [{ name: "dev_hub" }] })) !== "iron_gap_low_post") {
+    errors.push(`Dev Hub combat fixture with explicit scenery_combat_place must show its backdrop`);
+  }
+
   if (errors.length) {
     throw new Error(
       "Scenery coverage failed (" + errors.length + " issue" + (errors.length === 1 ? "" : "s") + "):\n  " +
@@ -362,7 +452,7 @@ function checkScenery(gameDir = path.resolve(__dirname, "../web/mygame"),
       "\nFix web/mygame/scenery.js, scenery-data.js, or the scene's scenery_* flag before compiling."
     );
   }
-  return `Scenery OK for ${checkedScenes} playable scenes, ${tileCount} overworld tiles${hiddenCount ? ` (${hiddenCount} more still hidden from the player, not checked)` : ""}, and ${Object.keys(ART).length} backdrops (${checkedFiles} webp files checked)`;
+  return `Scenery OK for ${checkedScenes} playable scenes (${checkedCombatScenes} combat callers invariant), ${tileCount} overworld tiles${hiddenCount ? ` (${hiddenCount} more still hidden from the player, not checked)` : ""}, and ${Object.keys(ART).length} backdrops (${checkedFiles} webp files checked)`;
 }
 
 module.exports = checkScenery;

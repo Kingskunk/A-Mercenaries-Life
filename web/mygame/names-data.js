@@ -44,6 +44,7 @@
     "Niles", "Fisk",
     "Jasper", "Briggs",
     "Linnea", "Arden",
+    "Lionel", "Wraxall", "Fabian", "Everard", "Marchmont", "Juliana",
     "Gideon", "Platt",
     "Maude", "Harker",
     "Granary", "Dallin", "Breck",

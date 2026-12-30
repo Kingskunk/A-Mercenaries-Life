@@ -1179,6 +1179,8 @@ Jump into a quest:
     *goto dev_start_any_questions
   # 🍽 The Empty Chair (Oatcroft) -- the Blue Heron, Midday in autumn, Honora already met
     *goto dev_start_empty_chair
+  # 🤺 A Man of His Word (Dunmow) -- the Plum & Boar at 18:30, level 3, Linnea already met: order anything
+    *goto dev_start_man_of_his_word
   # 🐦 Under a Stolen Raven (Port Valen / Whitefold) -- Level 3, Vane summons by day
     *gosub dev_clock_day4_morning
     *set character_level 3
@@ -1350,6 +1352,30 @@ Jump into a quest:
 *set bc_sh_day (campaign_day - 8)
 *gosub_scene calendar update_hub_condition
 *goto_scene timbermouth/barleycross/green bc_hall
+
+*comment The starting state for A Man of His Word: a clear evening on Larkridge, level 3 at full health, with Linnea Arden already met. The first paid plate or glass starts it.
+*label dev_start_man_of_his_word
+*gosub dev_town_morning
+*gosub_scene dunmow/a_man_of_his_word dev_reset_man_of_his_word
+*if (character_level < 3)
+  *set character_level 3
+*gosub_scene character_stats update_dnd_stats
+*set hp_current hp_max
+*set current_district "larkridge"
+*set ow_pos "dm"
+*set wx_zone "vale"
+*set wx_profile "open_country"
+*set dm_loomgate_seen true
+*set dm_larkridge_seen true
+*set met_linnea true
+*if (silver < 2)
+  *set silver 2
+*set clock_hour 18
+*set clock_minute 30
+*set clock_time "18:30"
+*set time_period "Dusk"
+*gosub_scene calendar update_hub_condition
+*goto_scene dunmow/plum_and_boar dm_plum_boar
 
 *comment The starting state for The Empty Chair: a clear Midday in autumn at the Blue Heron, with Honora Lisle already met.
 *label dev_start_empty_chair
@@ -2712,6 +2738,10 @@ Early story encounters archived here for retesting.
 *comment A Fight Builder fight with a backdrop picked shows it; every other fixture stays neutral.
 *if ((dctest_label = "fight_dev_custom_builder") and (not(scenery_combat_place = "")))
   *set scenery_suppressed false
+*comment The low post keeps its own place too, so its usual background can be heard in the test.
+*if (dctest_label = "fight_low_post")
+  *set scenery_combat_place "iron_gap_low_post"
+  *set scenery_suppressed false
 *comment Healed BEFORE the fight (so every test starts clean, no matter what the last one did) and again AFTER
 *comment it (2026-09-27, on request) -- so the Result line itself reads full HP too, not just the next fight's
 *comment start. dctest_hp_after keeps the raw, un-healed HP the fight actually ended at, for the tester's own
@@ -2814,6 +2844,7 @@ Early story encounters archived here for retesting.
   *set dctest_hp_after hp_current
 *set scenery_suppressed false
 *set scenery_combat_place ""
+*set dctest_label ""
 *set hp_current hp_max
 *gosub_scene character_progression restore_class_resources
 *comment Every ending already closes its last line: fight_victory and fight_cured with their own break, a flight and a rescue with the break under the last banner of the
