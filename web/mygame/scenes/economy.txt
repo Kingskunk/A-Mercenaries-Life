@@ -345,6 +345,17 @@
 *return
 
 *label apply_unique_buff_slot
+*comment One page gives the same effect once (2026-12-30): closing the dossier runs the page again, and giving the effect a second time put back the minutes
+*comment that had passed since. The dossier's own uses (choicescript_stats.txt codex_use_now) clear this note first and put it back.
+*temp ub_key ((((("|" & unique_buff_input_name) & ":") & unique_buff_input_bonus) & ":") & unique_buff_input_minutes)
+*if (not(unique_buff_page_id = page_id))
+  *set unique_buff_page_id page_id
+  *set unique_buff_page_given "|"
+*temp ub_given false
+*script temps.ub_given = String(stats.unique_buff_page_given).indexOf(temps.ub_key + "|") >= 0;
+*if (ub_given)
+  *return
+*set unique_buff_page_given ((unique_buff_page_given & ub_key) & "|")
 *if (unique_buff1_active) and (unique_buff1_name = unique_buff_input_name)
   *set unique_buff1_desc unique_buff_input_desc
   *set unique_buff1_stat unique_buff_input_stat

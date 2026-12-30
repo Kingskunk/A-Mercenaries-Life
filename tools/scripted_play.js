@@ -417,6 +417,13 @@ Scene.prototype.page_break = function (buttonName) {
   timeout = function () { self.finished = false; self.resetPage(); };
 };
 
+// The page a script opens on is a first pass too, though no resetPage began it: note its first-visit flags (web/scene.js pageFirstBegin) like any other page's.
+var realPageGuard = Scene.prototype.pageReplayGuard;
+Scene.prototype.pageReplayGuard = function () {
+  if (D.openingPage) { D.openingPage = false; if (!this._pageFirstPass) pageFirstBegin(this.stats); }
+  return realPageGuard.apply(this, arguments);
+};
+
 // Focused runs stop at scene exits; full routes keep following the game's normal handoff.
 var origGoto = Scene.prototype.goto_scene;
 Scene.prototype.goto_scene = function (data, isGosubScene) {
@@ -466,7 +473,7 @@ function refreshCheck(sc, where) {
   rs._pageResumed = true;
   var prevQ = sceneQueue, prevR = sceneRunning;
   sceneQueue = []; sceneRunning = false;
-  try { runScene(rs); } catch (e) { D.refreshDiffs.push(where + " @ " + startScene + ":" + line + ": EXCEPTION " + e.message); }
+  try { runScene(rs); if (typeof pageReplayTrim === "function") pageReplayTrim(replayStats, rs); } catch (e) { D.refreshDiffs.push(where + " @ " + startScene + ":" + line + ": EXCEPTION " + e.message); }
   finally { sceneQueue = prevQ; sceneRunning = prevR; }
   var replayText = pageText(printed);
   D.mode = savedMode; timeout = savedTimeout; stats = savedStats; SEEDED.a = savedSeed; Math.random = savedRandom;
@@ -655,6 +662,7 @@ function play(scn) {
   // at another label of the SAME scene (dev_hub, say) would inherit it, and the refresh check would replay the preset instead of the page. A
   // player always arrives by a choice or page break, which sets these anew; clearing them lets the engine record this page's real start.
   delete stats.choice_page_start_scene; delete stats.choice_page_start_line; delete stats.choice_page_start_indent;
+  D.openingPage = true;
   var sc = new Scene(scn.scene || "port_valen/port_valen", stats, nav, { debugMode: false });
   if (scn.label) sc.targetLabel = { label: scn.label, origin: "startup", originLine: 0 };
   runLoop(sc);

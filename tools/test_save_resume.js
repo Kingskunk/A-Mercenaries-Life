@@ -624,6 +624,78 @@ console.log('rolling safe autosaves');
   });
 }
 
+console.log('first-visit flags on a replayed page (scene.js pageReplayGuard, page_replay_first)');
+{
+  const Scene = sandbox.Scene;
+  // A page as the engine sees it: resetPage marks the first pass, execute() keeps the page's start line on stats, refreshSavedProgress trims and saves.
+  const begin = (stats, name, line, first) => {
+    const sc = new Scene(name, stats, {}, { debugMode: false });
+    sc.temps = {}; sc.lineNum = line;
+    if (first) { stats.page_id++; stats.choice_page_start_scene = name; stats.choice_page_start_line = line; sc._pageFirstPass = true; }
+    sc.pageReplayGuard();
+    return sc;
+  };
+  const saved = (stats) => JSON.parse(JSON.stringify(stats, (k, v) => (k === 'scene' ? undefined : v)));
+  const resume = (stats) => {
+    const back = saved(stats), sc = new Scene(back.choice_page_start_scene, back, {}, { debugMode: false });
+    sc.temps = {}; sc.lineNum = back.choice_page_start_line; sc._pageResumed = true;
+    sc.pageReplayGuard();
+    return back;
+  };
+  const fresh = () => ({ page_id: 4, keel_seen: false, met_maret: 'false', old_seen: true, has_ring: false });
+
+  check('a replay turns off the first-visit flags its own page turned on, and no others', () => {
+    const S = fresh(), sc = begin(S, 'town', 10, true);
+    S.keel_seen = true; S.met_maret = 'true'; S.has_ring = true;
+    sandbox.pageReplayTrim(S, sc);
+    const back = resume(S);
+    assert.strictEqual(back.keel_seen, false);
+    assert.strictEqual(back.met_maret, false);
+    assert.strictEqual(back.old_seen, true);
+    assert.strictEqual(back.has_ring, true);
+  });
+
+  check('opening the dossier a second time on the same page still reads as a first visit', () => {
+    const S = fresh(), sc = begin(S, 'town', 10, true);
+    S.keel_seen = true;
+    sandbox.pageReplayTrim(S, sc);
+    const once = resume(S);
+    once.keel_seen = true;                  // the replayed page sets it again
+    sandbox.pageReplayTrim(once, sc);
+    assert.strictEqual(resume(once).keel_seen, false);
+  });
+
+  check('a flag the page set behind its own lock is on again when the replay pauses', () => {
+    const S = fresh(), sc = begin(S, 'town', 10, true);
+    S.keel_seen = true;
+    sandbox.pageReplayTrim(S, sc);
+    const back = resume(S);                 // the replayed page skips its locked block, so nothing sets the flag
+    sandbox.pageReplayTrim(back, sc);
+    assert.strictEqual(back.keel_seen, true);
+  });
+
+  check('the next page leaves the flag on', () => {
+    const S = fresh();
+    sandbox.pageReplayTrim(S, begin(S, 'town', 10, true));
+    S.keel_seen = true;
+    sandbox.pageReplayTrim(S, begin(S, 'town', 20, true));
+    assert.strictEqual(resume(S).keel_seen, true);
+  });
+
+  check('a page that crosses into another scene file resets only what it set after the crossing', () => {
+    const S = fresh();
+    begin(S, 'inn', 10, true);
+    S.met_maret = true;
+    S.choice_page_start_scene = 'shore'; S.choice_page_start_line = 35;   // what execute() does after a *goto_scene
+    const sc = begin(S, 'shore', 35, false);
+    S.keel_seen = true;
+    sandbox.pageReplayTrim(S, sc);
+    const back = resume(S);
+    assert.strictEqual(back.keel_seen, false);
+    assert.strictEqual(back.met_maret, true);
+  });
+}
+
 console.log('');
 if (failures) {
   console.log(failures + ' check(s) failed.');
