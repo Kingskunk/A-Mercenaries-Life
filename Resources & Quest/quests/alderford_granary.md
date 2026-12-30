@@ -6,4 +6,4 @@
 * **Resolution Paths:**
   1. Tactical extermination / rat combat (`combat.txt` — `fight_granary_rats`).
   2. Trapping and barrier construction (`INT DC 11` / `DEX DC 11`).
-* **Rewards:** +12 Silver Marks, clean meal rations.
+* **Rewards:** +1 Silver Mark, 5 Copper Bits. Carrying Bran's spoiled rye to the chapel afterwards pays 5 Copper Bits more if you haggle.

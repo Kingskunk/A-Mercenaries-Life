@@ -4,6 +4,6 @@
 * **Scene File:** `alderford.txt` (`alderford_counting_house`)
 * **Briefing:** Deliver the recovered Black Sinks Toll Register to the Gilded Scales counting house.
 * **Resolution Paths:**
-  1. Turn in the vellum for full guild contract price (+40 Silver Marks).
+  1. Turn in the vellum for the guild contract price at the Factor's Hall (+4 Silver Marks). Ysolde takes it instead at the Cadre pavilion for +2, or +3 haggled.
   2. Leverage the tax skims to secure merchant concessions for the Carrion Company supply train.
 * **Variables:** `turned_in_customs_vellum = true`.
