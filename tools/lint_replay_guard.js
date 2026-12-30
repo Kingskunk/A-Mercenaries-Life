@@ -12,10 +12,20 @@
  *   2. `*gosub_scene economy currency_add` (and any other call listed in MUTATORS below)
  *   ...unless one of these is true:
  *   - an enclosing `*if` / `*elseif` condition mentions `locked` or `page_id` (the page-lock pattern)
- *   - an enclosing `*if` is a one-time test `not(flag)` and its body sets that flag true
+ *   - an enclosing `*if` is a one-time test `not(flag)` and its body sets that flag true (but not a first-visit flag, one with seen, met or
+ *     visited as a word of its name: web/scene.js turns those off again for a replay, so the page prints its first-visit text again)
  *   - the variable is a `*temp` of the same file (a temp is rebuilt on every replay)
  *   - the variable is given a fresh value earlier under the same `*label` (an accumulator that restarts)
  *   - a `*comment` block directly above the line, above an enclosing `*if`, or above the `*label` it sits under, says `replay-ok` (say why)
+ *
+ *   3. (2026-12-30) a one-time flag that turns the page into another page: `*if (not(seen))` whose body sets `seen true` and then leaves by
+ *      `*page_break`, or by a `*goto` the code after the block does not also reach. Closing the dossier replays the page with the flag already
+ *      set, so the scene the block led to is lost (Vane's summons, a saddlebag, Talia's loft). Set the flag on the page after the break, or
+ *      let the first visit's own page through as well: `*if ((not(seen)) or (seen_page = page_id))`. Fights are left out (the engine restores
+ *      a fight's page), and so are first-visit flags (above) and a `*goto_scene` (the page's start moves into the other file, so a replay begins after the block).
+ *
+ * What it does not check: `*gosub_scene calendar advance_time` guards itself, for any number of calls on a page with different call ids
+ * (calendar.txt, 2026-12-30; before that only the last call was remembered, and nothing here could see it).
  *
  * It cannot see whether a page can really pause between the mutation and the next page, so it over-reports
  * a little rather than miss one. Report-only: always exits 0, like lint_all.js.
@@ -41,6 +51,9 @@ const target = path.resolve(args[0] || path.join(__dirname, '..', 'web', 'mygame
 function indentOf(line) {
   return line.length - line.trimStart().length;
 }
+
+// First-visit flags (web/scene.js PAGE_FIRST_FLAG, the same pattern): a replay turns them off again, so they guard text and never a mutation.
+const FIRST_FLAG = /(^|_)(seen|met|visited)(_|$)/;
 
 const OPS = '+-*/%';
 
@@ -70,6 +83,8 @@ function scanFile(file) {
     const raw = lines[i];
     const t = raw.trim();
     if (!t.startsWith('*')) continue;
+    const lost = /^combat/.test(path.basename(file)) ? null : lostPage(lines, i);
+    if (lost && !replayOk(lines, i)) findings.push({ line: i + 1, what: lost + ' is set on the page it changes', text: t });
     let what = null;
     const varName = relativeSet(t);
     if (varName) {
@@ -85,6 +100,35 @@ function scanFile(file) {
     findings.push({ line: i + 1, what, text: t });
   }
   return findings;
+}
+
+// Rule 3: the *if at i tests not(flag), sets the flag, then takes the player somewhere the rest of the page does not go.
+function lostPage(lines, i) {
+  const m = /^\*(?:else)?if (.*)$/.exec(lines[i].trim());
+  if (!m || /page_id|locked| #/.test(m[1])) return null;   // " #": an option with its condition on the same line, a new page anyway
+  const ind = indentOf(lines[i]);
+  let flag = '';
+  let k = i + 1;
+  for (; k < lines.length; k++) {
+    if (lines[k].trim() === '') continue;
+    if (indentOf(lines[k]) <= ind) break;
+    const t = lines[k].trim();
+    if (t.startsWith('#') || t.startsWith('*choice')) return null;
+    const s = /^\*set (\w+) true$/.exec(t);
+    if (s && !FIRST_FLAG.test(s[1]) && new RegExp('not\\(' + s[1] + '\\)').test(m[1])) flag = s[1];
+    if (!flag && t.startsWith('*page_break')) return null;
+    if (!flag) continue;
+    if (t.startsWith('*page_break')) return flag;
+    if (t.startsWith('*goto ')) {
+      for (let n = k + 1; n < lines.length; n++) {
+        const u = lines[n].trim();
+        if (u === t || u === '*label ' + t.slice(6)) return null;   // the rest of the page ends up there too
+        if (u.startsWith('*label ')) break;
+      }
+      return flag;
+    }
+  }
+  return null;
 }
 
 // A comment block directly above the line, or above any enclosing line, that says replay-ok.
@@ -183,7 +227,7 @@ function conditionFlipped(lines, j, cond) {
     const t = lines[k].trim();
     if (!t.startsWith('*set ')) continue;
     const name = t.split(' ')[1];
-    if (names.has(name) && !relativeSet(t)) return true;
+    if (names.has(name) && !relativeSet(t) && !FIRST_FLAG.test(name)) return true;
   }
   return false;
 }

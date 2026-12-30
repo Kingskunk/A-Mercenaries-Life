@@ -3526,6 +3526,8 @@
 *create death_place_kind ""
 *create death_enemy_epithet "whatever put you down"
 *create intake_completed false
+*comment quick_start: picked on the start menu. After creation the player goes to prologue/quick_start.txt instead of the camp.
+*create quick_start false
 *create met_varren false
 *comment One-time Varren armory conversations.
 *create varren_advice_told false
@@ -9396,6 +9398,9 @@
 *create page_replay_page 0
 *create page_replay_seed 0
 *create page_replay_snap ""
+*comment The first-visit flags this page turned on (2026-12-30, web/scene.js PAGE_FIRST_FLAG): a replay of the page turns them off first, so it reads as a first
+*comment visit again. Every page outside a fight; written and read only by the engine.
+*create page_replay_first ""
 
 *comment PROFICIENCY AND RESOLVE (2026-11-03, tools/enemy_catalog.json). _prof: the slot's proficiency bonus (0 = use combat_lib_prof_bonus), added to
 *comment its attack rolls and to the DC to Intimidate it; _resolve: extra DC to Intimidate it; _resolve_override: a fight's per-enemy change (999 = none).
@@ -10218,6 +10223,9 @@
 *create unique_buff_input_stat ""
 *create unique_buff_input_bonus 0
 *create unique_buff_input_minutes 0
+*comment The effects apply_unique_buff has given on this page, so a replay of the page does not give them again.
+*create unique_buff_page_id 0
+*create unique_buff_page_given "|"
 *comment Set by apply_grooming_buff: false when a longer bathing boon was already running and the new one was skipped.
 *create grooming_boon_applied true
 *comment Set by clear_grooming_buff: true when a grooming boon was stripped by foul sludge or mud.
@@ -10226,6 +10234,9 @@
 *create locked_time_advance_page_id 0
 *create locked_time_advance_id ""
 *create time_advance_call_id ""
+*comment Every call id that has passed time on this page ("|a|b|"), so a replay skips all of them and not only the last. Belongs to locked_time_advance_page_id.
+*create time_advance_page_calls ""
+*create time_call_locked false
 *create visit_log_var ""
 *create visit_log_kind ""
 *create visit_log_locked false

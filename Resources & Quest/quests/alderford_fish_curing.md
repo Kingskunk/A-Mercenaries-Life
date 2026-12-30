@@ -11,4 +11,4 @@
   3. **Martial Feat of Strength:** Snap a 3-inch oak curing beam barehanded (`STR DC 10` / Fighter / Barbarian).
   4. **Sleight of Hand Disarm:** Slice Rennick's purse-strings and kick his lead guard's knee (`DEX DC 10` / Rogue).
   5. **Physical Combat:** Full squad brawl against Rennick's cudgel-men (`combat.txt`).
-* **Rewards:** +10–18 Silver Marks, Alderford worker regard, unlocks Gilded Scales leverage.
+* **Rewards:** No silver from the workers. +1 Heroic Inspiration and Alderford worker regard for standing up to Rennick, then Talia's Cloak and Talia's Deck Boots for saving her casks. Winning the brawl also lets you take 1 Silver Mark, 2 Copper Bits from the guards' purses.

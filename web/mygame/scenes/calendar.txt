@@ -9,8 +9,13 @@
 *comment where no gosub args are ever pushed, and *params errors out with
 *comment nothing to read; a *create default of "" here just reads as
 *comment "unlocked," which is harmless.
+*comment
+*comment A page may pass time more than once (2026-12-30). The lock used to remember only the last call, so closing the dossier on such a page ran the earlier
+*comment ones again: twelve hours on the first Alderford page. time_advance_page_calls remembers every id used on the page. Two calls on one page still need
+*comment two different ids. A dossier action that saves and restores the lock restores this with it.
 *label advance_time
-*if (not(time_advance_locked)) or (not((locked_time_advance_page_id = page_id) and (locked_time_advance_id = time_advance_call_id)))
+*script var s = stats; s.time_call_locked = String(s.time_advance_locked) === "true" && Number(s.locked_time_advance_page_id) === Number(s.page_id) && (s.locked_time_advance_id === s.time_advance_call_id || String(s.time_advance_page_calls).indexOf("|" + s.time_advance_call_id + "|") >= 0);
+*if (not(time_call_locked))
   *comment The world's seed (web/mygame/world.js) is picked once, the first time a game lets time pass; inside the replay guard so a refreshed page does not roll it twice.
   *if (world_seed = 0)
     *rand world_seed 1 99999
@@ -411,6 +416,7 @@
     *else
       *set hygiene_stage "Clean"
 
+  *script var s = stats, same = String(s.time_advance_locked) === "true" && Number(s.locked_time_advance_page_id) === Number(s.page_id); s.time_advance_page_calls = (same && s.time_advance_page_calls ? s.time_advance_page_calls : "|") + s.time_advance_call_id + "|";
   *set time_advance_locked true
   *set locked_time_advance_page_id page_id
   *set locked_time_advance_id time_advance_call_id
@@ -425,6 +431,7 @@
 *comment later page, for days_to_pass specifically, since most call sites
 *comment never set it at all) would otherwise silently inherit that stale
 *comment leftover and advance the clock an extra, uncalled-for stretch.
+*set time_call_locked false
 *set minutes_to_pass 0
 *set hours_to_pass 0
 *set days_to_pass 0

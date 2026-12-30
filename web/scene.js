@@ -1249,11 +1249,43 @@ function pageReplaySeed(seed) {
 // A stance picked on an ally's card (index.html ALLY_STANCES) is a click too, and survives a refresh like the target pick.
 var PAGE_REPLAY_CLICK_KEYS = ["combat_player_chosen_target", "combat_ally1_stance", "combat_ally2_stance", "combat_ally3_stance", "combat_ally4_stance", "ally_stance_memory"];
 function pageReplayKey(k) { return k !== "scene" && k !== "sceneName" && !/^page_replay_/.test(k) && !/^choice_/.test(k); }
+// FIRST VISITS (2026-12-30). A place or a person is introduced under *if (not(x_seen)) or *if (not(met_x)), and the page sets the flag as it does so.
+// Run again outside a fight, the page used to print its later-visit text instead. So every page also notes which first-visit flags it turned on
+// (page_replay_first, worked out as it pauses). Its own replay turns them off first, and on again as it pauses. Only true/false variables with "seen",
+// "met" or "visited" as a word of their name count: a new place is covered by its flag's name, and no list is kept. Such a flag must not be the only
+// guard on coin, an item or a "+ N": those need a lock of their own (tools/lint_replay_guard.js checks).
+var PAGE_FIRST_FLAG = /(^|_)(seen|met|visited)(_|$)/;
+var pageFirstNote = null;   // the page being run for the first time, and the first-visit flags that were off when it began; only kept until it pauses
+function pageFirstOff(v) { return v === false || v === "false"; }
+function pageFirstBegin(S) {
+  var off = [];
+  for (var k in S) if (PAGE_FIRST_FLAG.test(k) && S.hasOwnProperty(k) && pageFirstOff(S[k])) off.push(k);
+  S.page_replay_first = "";
+  pageFirstNote = { page: S.page_id, at: S.choice_page_start_scene + ":" + S.choice_page_start_line, off: off };
+}
+function pageFirstTrim(S) {
+  // A replay that pauses again: a flag the page set behind a lock of its own was not set this time, so every flag the note holds goes back on.
+  if (S.page_replay_first) {
+    var was = JSON.parse(S.page_replay_first);
+    if (was.page === S.page_id) was.on.forEach(function (k) { if (pageFirstOff(S[k])) S[k] = true; });
+  }
+  var note = pageFirstNote;
+  if (!note || note.page !== S.page_id || note.at !== S.choice_page_start_scene + ":" + S.choice_page_start_line) return;
+  pageFirstNote = null;
+  var on = note.off.filter(function (k) { return S[k] === true || S[k] === "true"; });
+  if (on.length) S.page_replay_first = JSON.stringify({ page: note.page, at: note.at, on: on });
+}
+function pageFirstRestore(S, at) {
+  if (!S.page_replay_first) return;
+  var note = JSON.parse(S.page_replay_first);
+  if (note.page === S.page_id && note.at === at) note.on.forEach(function (k) { S[k] = false; });
+}
 Scene.prototype.pageReplayGuard = function pageReplayGuard() {
   var S = this.stats;
   if (!S) return;
   if (this._pageFirstPass) {
     delete this._pageFirstPass;
+    pageFirstBegin(S);
     delete S.page_replay_clicks;
     pageReplaySeed(null);
     if (S.combat_engaged === true || S.combat_engaged === "true") {
@@ -1273,6 +1305,9 @@ Scene.prototype.pageReplayGuard = function pageReplayGuard() {
     }
     return;
   }
+  // The page crossed into another scene file by *goto_scene, and execute() moved its start there: a replay runs from there, so only flags turned on
+  // from there on are the page's own.
+  if (pageFirstNote && pageFirstNote.page === S.page_id && pageFirstNote.at !== S.choice_page_start_scene + ":" + S.choice_page_start_line) pageFirstBegin(S);
   // Only a scene resumed from the save (util.js restoreGame marks it) is a replay: the engine also rebuilds a scene
   // mid-page, at any line, whenever a *gosub_scene returns, and that must never be mistaken for one.
   if (this._pageResumed && S.page_replay_snap && S.page_replay_page === S.page_id && this.name === S.choice_page_start_scene &&
@@ -1301,11 +1336,15 @@ Scene.prototype.pageReplayGuard = function pageReplayGuard() {
       (note.tnew || []).forEach(function (n) { delete this.temps[n]; }, this);
     }
     pageReplaySeed(S.page_replay_seed);
+  } else if (this._pageResumed && this.name === S.choice_page_start_scene && this.lineNum === S.choice_page_start_line) {
+    delete this._pageResumed;
+    pageFirstRestore(S, this.name + ":" + this.lineNum);
   }
 };
 // Trims the note to what the page changed (called as the page pauses, before the save is written). The temps are only
 // comparable when the page pauses in the scene it started in; otherwise they are kept whole.
 function pageReplayTrim(S, scene) {
+  if (S) pageFirstTrim(S);
   if (!S || !S.page_replay_snap || S.page_replay_page !== S.page_id) return;
   var note = JSON.parse(S.page_replay_snap);
   if (note.end) return;

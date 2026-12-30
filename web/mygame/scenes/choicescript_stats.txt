@@ -223,10 +223,16 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *temp cun_time_locked time_advance_locked
 *temp cun_time_page locked_time_advance_page_id
 *temp cun_time_id locked_time_advance_id
+*temp cun_time_calls time_advance_page_calls
 *temp cun_time_call time_advance_call_id
 *set roll_locked false
 *set time_advance_locked false
+*temp cun_buff_page unique_buff_page_id
+*temp cun_buff_given unique_buff_page_given
+*set unique_buff_page_id 0
 *gosub_scene equipment use_consumable use_item_id
+*set unique_buff_page_id cun_buff_page
+*set unique_buff_page_given cun_buff_given
 *set roll_locked cun_roll_locked
 *set locked_page_id cun_roll_page
 *set locked_guidance_roll cun_roll_guidance
@@ -234,6 +240,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set time_advance_locked cun_time_locked
 *set locked_time_advance_page_id cun_time_page
 *set locked_time_advance_id cun_time_id
+*set time_advance_page_calls cun_time_calls
 *set time_advance_call_id cun_time_call
 *set use_locked cun_use_l
 *set locked_use_page_id cun_use_p
@@ -287,6 +294,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *temp ccn_time_locked time_advance_locked
 *temp ccn_time_page locked_time_advance_page_id
 *temp ccn_time_id locked_time_advance_id
+*temp ccn_time_calls time_advance_page_calls
 *temp ccn_time_call time_advance_call_id
 *set roll_locked false
 *set time_advance_locked false
@@ -301,6 +309,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set time_advance_locked ccn_time_locked
 *set locked_time_advance_page_id ccn_time_page
 *set locked_time_advance_id ccn_time_id
+*set time_advance_page_calls ccn_time_calls
 *set time_advance_call_id ccn_time_call
 *gosub_scene calendar recalc_hp_from_neglect
 *set spell_cast_toast craft_text
@@ -317,6 +326,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *temp ctn_time_locked time_advance_locked
 *temp ctn_time_page locked_time_advance_page_id
 *temp ctn_time_id locked_time_advance_id
+*temp ctn_time_calls time_advance_page_calls
 *temp ctn_time_call time_advance_call_id
 *temp ctn_sell (shop_open & "_sell")
 *set time_advance_locked false
@@ -363,6 +373,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set time_advance_locked ctn_time_locked
 *set locked_time_advance_page_id ctn_time_page
 *set locked_time_advance_id ctn_time_id
+*set time_advance_page_calls ctn_time_calls
 *set time_advance_call_id ctn_time_call
 *script if (stats.scene) stats.scene.screenEmpty = true;
 *finish
@@ -781,6 +792,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *temp cwn_saved_locked time_advance_locked
 *temp cwn_saved_page locked_time_advance_page_id
 *temp cwn_saved_id locked_time_advance_id
+*temp cwn_saved_calls time_advance_page_calls
 *temp cwn_saved_call time_advance_call_id
 *comment Out on the road the hours cost weather and gear exposure like any outdoor time; in a town or a building they do not.
 *if (ow_on)
@@ -794,6 +806,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set time_advance_locked cwn_saved_locked
 *set locked_time_advance_page_id cwn_saved_page
 *set locked_time_advance_id cwn_saved_id
+*set time_advance_page_calls cwn_saved_calls
 *set time_advance_call_id cwn_saved_call
 *gosub_scene calendar recalc_hp_from_neglect
 *set spell_cast_toast "Waited ${wait_report_text}. It is ${clock_time}, ${time_period}."
@@ -817,6 +830,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *temp crn_saved_locked time_advance_locked
 *temp crn_saved_page locked_time_advance_page_id
 *temp crn_saved_id locked_time_advance_id
+*temp crn_saved_calls time_advance_page_calls
 *temp crn_saved_call time_advance_call_id
 *set hours_to_pass 1
 *set minutes_to_pass 0
@@ -825,6 +839,7 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set time_advance_locked crn_saved_locked
 *set locked_time_advance_page_id crn_saved_page
 *set locked_time_advance_id crn_saved_id
+*set time_advance_page_calls crn_saved_calls
 *set time_advance_call_id crn_saved_call
 *gosub_scene calendar recalc_hp_from_neglect
 *gosub_scene character_progression do_short_rest

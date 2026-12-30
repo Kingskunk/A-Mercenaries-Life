@@ -1,0 +1,63 @@
+{
+  "_why": "The first night in the compound (2026-12-30): the barge lands at 13:00, and the bedroll carries the player to 07:00 the next morning, so Vane's morning summons plays in the morning. Nothing counts toward hunger or fatigue yet. Every page is replayed: opening the dossier in the barracks must not lose the summons.",
+  "preset": "Vanguard Line Fighter",
+  "scene": "port_valen/port_valen",
+  "followScenes": true,
+  "refresh": true,
+  "refreshText": true,
+  "label": "port_valen_hub",
+  "stats": {
+    "campaign_day": 4,
+    "calendar_day": 17,
+    "calendar_date": "17th of Scorpio, 428 IR",
+    "day_of_week": "Hearthday",
+    "clock_hour": 13,
+    "clock_minute": 35,
+    "clock_time": "13:35",
+    "time_period": "Midday",
+    "port_valen_hub_seen": true,
+    "port_valen_first_patrol_complete": false,
+    "vane_independent_operative": false
+  },
+  "steps": [
+    {
+      "pick": "Turn in to your bedroll"
+    },
+    {
+      "pick": "Accept his orders"
+    }
+  ],
+  "watch": [
+    "clock_time",
+    "time_period",
+    "campaign_day",
+    "calendar_date",
+    "day_of_week",
+    "minutes_since_meal",
+    "minutes_since_rest",
+    "hunger_stage",
+    "fatigue_stage",
+    "hp_current",
+    "hp_max"
+  ],
+  "expect": {
+    "vars": {
+      "clock_time": "07:00",
+      "time_period": "Morning",
+      "campaign_day": 5,
+      "calendar_date": "18th of Scorpio, 428 IR",
+      "day_of_week": "Forgeday",
+      "hunger_stage": "Fed",
+      "fatigue_stage": "Rested",
+      "vane_independent_operative": true
+    },
+    "text": [
+      "the rest of the day goes to the supper line",
+      "The morning bells wake you",
+      "THE CONTRACT OFFICE"
+    ],
+    "noText": [
+      "You wake in the dark"
+    ]
+  }
+}
