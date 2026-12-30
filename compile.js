@@ -45,7 +45,8 @@ if (typeof process != "undefined") {
   // and compiling is all it takes. Each tool's --check says whether anything is stale (and is quick); the rebuild needs Chrome (headless) and takes about a minute per few files. A failure only warns.
   // gen_overworld_art.js is in the same list: the overworld's drawn features (overworld-art/*.svg) are art like the backdrops are, and nobody should have to remember a
   // step after drawing one. Its --check is instant and it needs no Chrome, so it costs nothing on a compile where the map has not changed.
-  [['gen_ui_art.js', ['--scenery']], ['make_ambience.js', []], ['gen_overworld_art.js', []]].forEach(function(job) {
+  // gen_quick_start.js plays the prologue and rewrites the Quick Start's state (prologue/quick_start.txt) when the prologue or its route has changed since. It needs no Chrome either.
+  [['gen_ui_art.js', ['--scenery']], ['make_ambience.js', []], ['gen_overworld_art.js', []], ['gen_quick_start.js', []]].forEach(function(job) {
     var cp = require('child_process'), script = path.join(__dirname, 'tools', job[0]);
     if (cp.spawnSync(process.execPath, [script].concat(job[1], ['--check']), {stdio: 'ignore'}).status !== 0) {
       console.log('Rebuilding with tools/' + job[0] + ' (a source is newer than its converted copy)...');
@@ -290,6 +291,8 @@ function compile(){
   // mode_select. NOT in *scene_list, needs its own line here or a compiled build fails with "scene doesn't
   // exist" the moment either GAME SETTINGS option is picked -- which is every single playthrough.
   verifyFileName("dev_hub.txt");
+  // The start menu's Quick Start: character creation, then straight to Port Valen. Reached only by *goto_scene from prologue/company_intake.txt.
+  verifyFileName("prologue/quick_start.txt");
   // "dungeon" is the dungeon engine's random-encounter picker (see dungeon.txt's own header comment), reached only via
   // *gosub_scene dungeon <label> (dev_hub.txt's dungeon test now, a dungeon's rooms later). Same shape as the other
   // *gosub_scene libraries: NOT in *scene_list, needs its own line here or a compiled build fails with "scene doesn't
