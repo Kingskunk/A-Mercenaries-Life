@@ -35,7 +35,8 @@
  * Script fields (JSON file, "-" for stdin, or key=value on the command line, which override the file):
  *   scene     scene file without .txt (default port_valen)
  *   label     label to start at (required to start mid-scene; omit to start at the top)
- *   preset    text found in a dev-menu option, e.g. "Cadre Battle-Abjurer" (default "Vanguard Line Fighter")
+ *   preset    text found in a dev-menu option, e.g. "Cadre Battle-Abjurer" (default "Vanguard Line Fighter"). "none" (2026-12-30) picks no preset: the
+ *             run starts as a new player's does, with every variable at its *create value. Start it at dev_hub : mode_select to go through real creation.
  *   weather   Clear, Overcast, Rain, Fog, Snow, Sleet, Storm or Blizzard (pins the whole day in the zone: sets weather_day and an all-day window too)
  *   time      Pre-Dawn, Morning, Midday, Afternoon, Dusk or Night (sets the hour and the clock text)
  *   day       Ironday, Tideday, Marketday, Hearthday, Forgeday, Greyday or Hallowday (sets campaign_day)
@@ -61,6 +62,8 @@
  *   picks     the same steps as one string: "text@high;other text*"  (@word sets rand, a trailing * = whileAvail)
  *   gosub     true: start the label as if a *gosub_scene had called it, so a subroutine label that ends in *return finishes cleanly (see "simend" below)
  *   followScenes  true: follow *goto_scene transitions so one route can cross multiple files
+ *   chapters  true (with followScenes): a scene that ends in *finish goes on to the next one in startup's *scene_list, as the game's Next Chapter button
+ *             does, so one script can play the whole prologue (2026-12-30). Without it a *finish ends the run.
  *   watch     variable names (globals, or *temps on the active scene) whose final values are reported
  *   expect    checks that make the run fail by themselves (2026-11-23), so a script proves its rule instead of only not crashing:
  *               "vars": {"name": value}   a variable's final value (read like watch; compared as text, so 5 matches "5", and null matches a missing variable)
@@ -218,7 +221,23 @@ Scene.prototype.save = function () {};
 Scene.prototype.subscribe = function () {};
 Scene.prototype.stat_chart = function () {};
 Scene.prototype.ending = function () { this.paragraph(); this.finished = true; };
-Scene.prototype.finish = Scene.prototype.autofinish = function () { this.paragraph(); this.finished = true; };
+Scene.prototype.finish = Scene.prototype.autofinish = function () {
+  this.paragraph(); this.finished = true;
+  if (!D.chapters || D.mode !== "drive" || this.secondaryMode) return;
+  var next = nextChapter(this.name);
+  if (!next) return;
+  if (this.screenEmpty) { this.goto_scene(next); return; }   // as the engine does: no button on a page that printed nothing
+  if (D.refreshAll) refreshCheck(this, "finish");
+  flush();
+  D.events.push({ type: "page_break", button: "Next Chapter" });
+  timeout = function () { new Scene(next, stats, nav, { debugMode: false }).resetPage(); };
+};
+// The scene after this one in startup's *scene_list, or "" (see "chapters" at the top).
+function nextChapter(name) {
+  var m = /^\*scene_list\s*\n((?:[ \t]+\S+[ \t]*\n)+)/m.exec(slurpFile(ROOT + "/web/" + GAME + "/scenes/startup.txt").replace(/\r/g, ""));
+  var list = m ? m[1].trim().split(/\s+/) : [], at = list.indexOf(name);
+  return at < 0 ? "" : (list[at + 1] || "");
+}
 
 var D = { mode: "boot", steps: [], stepIdx: 0, rand: 0, events: [], log: [], exits: [], errors: [], stopped: null,
   refreshAll: false, sabotage: [], replaySet: {}, refreshDiffs: [], refreshChecks: 0, refreshSkipped: 0, deadSpace: [] };
@@ -535,7 +554,7 @@ function runLoop(sc) {
 
 function resetRun() {
   D.steps = []; D.stepIdx = 0; D.rand = 0; D.events = []; D.log = []; D.exits = []; D.errors = []; D.stopped = null;
-  D.followScenes = false;
+  D.followScenes = false; D.chapters = false;
   D.refreshAll = false; D.sabotage = []; D.replaySet = {}; D.refreshDiffs = []; D.refreshChecks = 0; D.refreshSkipped = 0; D.deadSpace = []; D.skipOpening = false;
 }
 
@@ -549,6 +568,7 @@ function newGame(preset) {
   timeout = null;
   boot.execute();
   printed.length = 0;
+  if (preset === "none") return null;
   D.mode = "drive"; D.steps = preset ? [{ pick: preset }] : [];
   var dev = new Scene("dev_hub", stats, nav, { debugMode: false });
   dev.targetLabel = { label: "dev_jump_menu", origin: "dev_hub", originLine: 0 };
@@ -622,7 +642,7 @@ function play(scn) {
   resetRun();
   TOUCHED = {};   // only what the script itself runs: the boot, the preset and the setup scenes above are not its doing
   D.mode = "drive"; D.steps = scn.steps || []; D.rand = parseRand(scn.rand0 !== undefined ? scn.rand0 : (scn.rand !== undefined ? scn.rand : "mid"));
-  D.followScenes = !!scn.followScenes;
+  D.followScenes = !!scn.followScenes; D.chapters = !!scn.chapters;
   D.refreshAll = !!scn.refresh; D.refreshText = !!scn.refreshText; D.sabotage = scn.sabotage || []; D.replaySet = scn.replaySet || {};
   D.skipOpening = scn.scene === "combat" && scn.label === "fight_library";
   if (scn.seed !== undefined) { SEEDED.a = Number(scn.seed) >>> 0; Math.random = seededRandom; globalThis.__combatFixedRandom = false; }
