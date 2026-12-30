@@ -33,12 +33,12 @@
   "Hask said he had someone with good boots and a shut mouth," she says, her voice flat and low. "Sit if you want. Don't touch the paper."
 
   *choice
-    # "I'm ${name}. Hask sent me for the night run. Let's see the route."
+    # Give your name and ask to see the route Hask sent you for.
       "I'm ${name}," you say, taking a seat across the table. "Hask sent me. He said you had a route that needed handling. If the coin's good, I can move through Dredge-End without drawing the Watch."
 
       She gives a single, sharp nod, resting her hands flat against the timber.
       *goto night_list_offer
-    # "I'm ${name}. If I'm carrying your coin, I ought to know who's writing the list."
+    # Give your name and ask who's writing the list if you're carrying her coin.
       "I'm ${name}," you say. "If I'm carrying your coin through the dark, I ought to know who's writing the list."
 
       "You know the door, and you know the coin," she says without blinking. "That's all an outside hand needs before dawn. Ask Hask if you want a family history." She taps the paper strip with one square-cut fingernail. "Either take the work, or walk back down the steps."
@@ -57,7 +57,7 @@
     *choice
       # Hear what needs an outside hand.
         *goto_scene port_valen/black_oath/black_oath_short_purse short_purse_entry
-      # "I'm only here for a regular night run."
+      # Say you're only here for a regular night run.
         *goto night_list_offer
       # Leave the room.
         She gives a small nod and pulls her papers closer.
@@ -87,7 +87,7 @@
       *set black_oath_night_list_paid false
       *set black_oath_night_list_stop "boat_sheds"
       *goto night_list_route
-    # "I'm on it. Have the eighteen coppers ready on the table."
+    # Take the slip and tell her to have the eighteen coppers ready.
       "I'm on it," you say, pocketing the slip. "Have the coin ready."
       "It will be," she says flatly. "Move."
       *set night_list_repeat true
@@ -118,20 +118,20 @@ Her finger moves down the paper. "Take the first purse down to the flooded steps
     *set black_oath_night_list_paid false
     *set black_oath_night_list_stop "boat_sheds"
     *goto night_list_route
-  # "What am I carrying in that oilcloth packet?"
+  # Ask what is inside the oilcloth packet.
     "What's in the oilcloth?" you ask.
 
     "Something that costs more than your life if you drop it in the canal, and less than a copper if the Port Watch catches you holding it," she says, her dark-grey eyes cold and level. "That's why I pay eighteen coppers for someone who doesn't untie the cord. If you want a cargo manifest, go haul grain for the carters. If you want Oath coin, keep your mouth shut and your feet moving."
 
     *choice
-      # "Fair enough. Give me the list."
+      # Accept the terms and take the list.
         *set night_list_repeat false
         *set black_oath_night_list_stage "active"
         *set black_oath_night_list_resolution "none"
         *set black_oath_night_list_paid false
         *set black_oath_night_list_stop "boat_sheds"
         *goto night_list_route
-      # "I'll make the run. Just have eighteen coppers ready on this table."
+      # Take the marked list and tell her to have eighteen coppers ready.
         "I'll make the run," you say, taking the marked paper. "Just have eighteen coppers ready when I get back."
         "They will be," she says flatly. "Move."
         *set night_list_repeat false
@@ -140,7 +140,7 @@ Her finger moves down the paper. "Take the first purse down to the flooded steps
         *set black_oath_night_list_paid false
         *set black_oath_night_list_stop "boat_sheds"
         *goto night_list_route
-      # "Not on those terms. I'm stepping out."
+      # Refuse those terms and step out.
         "Not on those terms," you say.
         "Then don't waste the candle," she says, her pen already moving. "Walk."
         *goto_scene port_valen/port_valen_dredge_end cut_market_page
@@ -207,7 +207,7 @@ A hooded figure waits knee-deep in the shadow under the dock.
     *set black_oath_night_list_clue_shrine true
     *page_break Climb the stairs toward Lamp Stair...
     *goto night_list_lamp_stop
-  # "From the table above Duckboard. Let's see the goods."
+  # Name the table above Duckboard and hold out the purse.
     "From the table," you say quietly, holding the heavy purse out.
 
     The figure produces the packet from inside their oilskin coat, exchanging it in a single fluid motion. They give a slow nod, melting back into the black water beneath the jetty.
@@ -231,7 +231,7 @@ You climb away from the water, taking the steep, slippery steps up toward Lamp S
 You slip into the narrow service passage behind the cookshop, where grease-coated runoff trickles between the cobblestones. Near the scullery door, a stout figure in a stained apron stands in the steam.
 
 *choice
-  # "Packet from the water. Give me the purse."
+  # Announce the delivery from the water and take the purse.
     "Delivery from the water," you murmur.
 
     The scullion doesn't look at your face. He snatches the oilcloth packet, shoves it into a flour sack, and presses a bulging leather purse into your palm.
@@ -372,7 +372,7 @@ Two figures step out from the mouth of a narrow passage ahead, cutting off the l
 "Late for an errand," the taller one says, his voice a gravelly rasp. "You're carrying heavy. Hand over the leather, and you get to walk home on both shins."
 
 *choice
-  # "Step aside, or you'll find out what happens when you touch @{(black_oath_edra_named) Edra's|syndicate} coin."@{show_stat_hints  [CHA DC 11]|}
+  # Warn them off @{(black_oath_edra_named) Edra's|syndicate} coin.@{show_stat_hints  [CHA DC 11]|}
     "This coin belongs to the table above Duckboard," you say, your voice dropping to a hard, level rasp. "You take one step closer, and @{(black_oath_edra_named) Edra|the table} will have your ears nailed to the fish wharf before dawn."
 
     The taller man blinks. He glances at his partner, then back at you, weighing your stillness against the dark lane.
@@ -486,7 +486,7 @@ She cuts the twine with a small horn-handled blade, shakes the coppers out, and 
 *choice
   # Pocket the eighteen coppers and head back downstairs.
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
-  # "The docks were quiet tonight. I'll see you tomorrow."
+  # Leave it there and head back out to the market.
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
   # Ask if there is other work right now.
     "Any other business that needs handling?" you ask.
@@ -522,7 +522,9 @@ She dips her sleeve in vinegar, wiping a column from the slate with a single har
 [b][The Night List Failed][/b]
 
 *choice
-  # "The skimmers got lucky. I won't lose the next one."
+  # Promise you won't lose the next run and leave.
+    "The skimmers got lucky," you say. "I won't lose the next one."
+
     She gives a short nod, already pulling her accounts closer. "We will see tomorrow night."
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
   # Take the loss in silence and head downstairs.

@@ -42,6 +42,7 @@ Play this from the Story Boards server: `/draft#file=drafts/thursby.md`. The pla
 ```play
 let name = Rowan
 let known_names = Pike
+let repeats_ok = week
 let stand_ins = market_day, has_horse
 
 # start
@@ -224,7 +225,7 @@ set ground = wet
 -> pick_go
 
 # pick_go
-Ready.
+[b]Ready[/b]
 
 === if in_town: Return to the village… -> street
 - if !in_town and (time != pre-dawn and time != night): Enter Thursby with a Contractor's Insignia. -> way_insignia
@@ -805,7 +806,7 @@ You let him get back to it. He puts the pan on the fire again, and it starts to 
 
 Hjalmar puts a plate down in front of an empty place. "Lieutenant, your breakfast's getting cold," he says.
 
-Borghild comes in, but she doesn't sit down. "It can wait," she says. "Get your coat, Hjalmar. We're going out to the stone."
+Borghild comes in, but she doesn't sit down. "It can wait," she says. "Put a coat on, Hjalmar. We're going out to the stone."
 
 Everybody at the table stops eating. Hjalmar is still holding the pan. Somebody takes it off him, and somebody else hands him his coat.
 
@@ -860,7 +861,7 @@ Hjalmar writes something on a scrap of paper. It goes down the table from hand t
 
 "Well, of course it leaks when it rains," says Borghild.
 
-There's another page beside her plate, folded up small. Somebody asks her what that one says. "It says he's sorry," she tells them, and she puts it in her pocket.
+There's another page beside her plate, folded up small. Somebody asks her about that one. "It says he's sorry," she tells them, and she puts it in her pocket.
 
 He's already writing the next one. He looks up, and he sees you. He points the pencil at you, and then at the empty place at the warm end.
 
@@ -1025,37 +1026,9 @@ The water in the jug is hot, and it smells very slightly of onions. You take you
 
 set ts_market_seen
 
-- ⚖ Settle up with the sellers. -> market_settle
+(In the game, the Trade button opens the trade panel here, and buying and selling happen inside it.)
+
 - Go back across the paving. -> street_from_market
-
-# market_settle
-(In the game, the trade panel is open beside this page. Pick what happened.)
-
-- You bought something. -> mk_bought
-- You sold something. -> mk_sold
-- You did both. -> mk_both
-- You didn't trade anything. -> mk_none
-- You couldn't afford it. -> mk_short
-
-# mk_bought
-You go around the sellers and pay for what you picked out. They count your money in front of you, and tell you if you've got it wrong.
-=== Return to the market… -> market
-
-# mk_sold
-You put your goods down on the paving, and people come over and tell you what they think of them. Then they buy them.
-=== Return to the market… -> market
-
-# mk_both
-You go around the sellers, handing over what you brought and paying for what you picked out.
-=== Return to the market… -> market
-
-# mk_none
-You haven't picked anything out. Somebody asks you if you're buying or just looking, and they seem happy enough with the answer.
-=== Return to the market… -> market
-
-# mk_short
-You count your money, and there isn't enough of it. The seller, who's been counting it with you, had already noticed.
-=== Return to the market… -> market
 
 # market_shut
 ? (time = pre-dawn or time = night): bg thursby night
@@ -1244,7 +1217,7 @@ Borghild takes her leg off the second chair and pushes it out from the table for
 
 "Nobody does. A man slept through his once. He went to every house in the village the next day and said he was sorry. I never told him to."
 
-"I saw the empty ground outside the wall, on the east side," you say. "Is that why?"
+"I saw the empty ground outside, on the east side," you say. "Is that why?"
 
 "Yes." She puts the pencil down. "There were twenty more houses there. One night, in the winter, something came out of the Weald and broke through the old wall. It was dark, and there was smoke everywhere. If you ask four people what they saw, you'll hear four different things. By the time it got light, it was gone. So were the houses, and most of the people in them. We built the new wall closer in."
 

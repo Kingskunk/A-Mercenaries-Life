@@ -334,11 +334,11 @@ Her gaze shifts past the threshing yard to the fenced ox pen and the high fields
 "Worse than drunk carters out there tonight," she admits in a lower voice. "Drovers coming off the rise have been talking about lean, black-coated ridge wolves creeping down to the cattle rails once the village lamps go out. Would you walk me as far as Gran's gate? It's straight south past the ox pen, or we can loop wide along the storehouse fence and the windmill slope where the ground stays open."
 
 *choice
-  # "Take the short southern track past the threshing yard and ox pasture." [~15 min]
+  # Take the short southern track past the threshing yard and ox pasture. [~15 min]
     *goto mc_eb_route_short
-  # "Loop wide along the storehouse fence and the windmill slope for open ground." [~30 min]
+  # Loop wide along the storehouse fence and windmill slope for open ground. [~30 min]
     *goto mc_eb_route_ridge
-  # "You're clear of the carters now. Head home or return to the inn."
+  # Tell her she's clear of the carters now and leave her to head home.
     *goto mc_eb_end_refused
 
 *label mc_eb_end_refused
@@ -864,7 +864,7 @@ Hanna laughs softly under her breath, tucking a loose copper-brown curl behind h
 "Listen," she says, dropping her voice so it stays between the two of you. "The miller ties the sails off at sundown and goes home to the west lane. Nobody climbs up to the mill at night. Come meet me on the hill at dusk or later when you've got an evening free. Bring something to drink if you can. Red wine, if you can talk Tamsin out of a cellar bottle."
 
 *choice
-  # "I'll find something to drink and meet you up at the mill."
+  # Agree to find a drink and meet her up at the mill.
     *set mc_eb_stage 3
     *set mc_eb_invite_day campaign_day
     *set minutes_to_pass 10
@@ -872,6 +872,8 @@ Hanna laughs softly under her breath, tucking a loose copper-brown curl behind h
     *gosub_scene calendar calc_exposure
     *set time_advance_call_id "mc_eb_gate_accept"
     *gosub mc_eb_advance_time
+    "I'll find something to drink and meet you up at the mill," you say.
+
     Hanna's hazel eyes brighten. She reaches over the wicket to squeeze your wrist once, warm and quick.
 
     "Leave the lower latch off the hook when you climb up," she whispers. "And watch your footing on the crossing road."
@@ -879,7 +881,7 @@ Hanna laughs softly under her breath, tucking a loose copper-brown curl behind h
     You wait until the cottage door clicks shut and Old Bess's heavy oak bar drops home inside, then walk the empty lane to Marlcross's stone cross.
     *page_break Return to Marlcross…
     *goto mc_eb_exit_crossing
-  # "Glad you're home safe, Hanna. Let's leave it at a mug at the Rest."
+  # Turn down the late invite and settle for a mug at the Rest.
     *set mc_eb_stage 5
     *set mc_eb_finished true
     *set mc_eb_ending "escort_only"
@@ -888,6 +890,8 @@ Hanna laughs softly under her breath, tucking a loose copper-brown curl behind h
     *gosub_scene calendar calc_exposure
     *set time_advance_call_id "mc_eb_gate_decline"
     *gosub mc_eb_advance_time
+    "Glad you're home safe, Hanna," you say. "Let's leave it at a mug at the Rest."
+
     Hanna takes the refusal with easy grace, tipping her chin in a warm, genuine smile. "Can't fault a straight answer. Anytime you pass through Marlcross while I'm working the floor, first mug of rye ale's on me, whether Tamsin's looking or not."
 
     You wait until she steps inside and Old Bess's oak bar thuds into its brackets, then follow the lane up to the crossing.

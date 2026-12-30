@@ -99,13 +99,13 @@ She has gone red right down to the collar, and she's still looking you in the ey
 "You helped me put a bolt on that hatch," says Lyra. "I'd like to use it for something."
 
 *choice
-  # "I'd like that. All of it."
+  # Tell her you'd like that, all of it.
     *goto le_yes
-  # "So that's what the plates are for."
+  # Tease her about the borrowed plates.
     *goto le_tease
-  # "Not tonight, Lyra. Ask me again?"
+  # Turn her down for tonight, but tell her to ask again.
     *goto le_not_tonight
-  # "I'd rather we stayed friends."
+  # Tell her you'd rather stay friends.
     *goto le_friends
 
 *label le_yes
@@ -214,7 +214,7 @@ The children are across the landing at Ede's for the night.
 *temp le_close ((le_stage = "lovers") or (le_stage = "kissed"))
 *choice
   *if (le_stage = "asked")
-    # "I'm hungry," you tell her.
+    # Tell her you're hungry.
       *goto le_second
   *if (le_stage = "friends")
     # Tell Lyra you've changed your mind about that supper.
@@ -283,6 +283,8 @@ The children are across the landing at Ede's for the night.
     *goto le_leave
 
 *label le_second
+"I'm hungry," you tell her.
+
 It takes Lyra a moment. Then she grins, and gets hold of your sleeve. "And after supper?"
 
 "I was hoping you'd still want to use that bolt."
@@ -312,9 +314,11 @@ Lyra stops what she's doing. "Have you?"
 
 *label le_supper
 *choice
-  # "Fish stew. You said you'd been working on it." [~1 hour]
+  # Ask for the fish stew she's been working on. [~1 hour]
     *set le_dish "stew"
     *gosub le_supper_time
+    "Fish stew," you say. "You said you'd been working on it."
+
     "I have been working on it," says Lyra. "I know what kind of fish it is now."
 
     She swings the pot off the flames on its iron arm every time it starts to spit, and then she swings it back. She does it more often than she needs to. You cut the bread. She tastes the stew, frowns, puts in a pinch of something, tastes it again, and looks round at you in amazement.
@@ -330,9 +334,11 @@ Lyra stops what she's doing. "Have you?"
     She has to look down at her bowl for a bit after that.
 
     *goto le_settle
-  # "Eggs and fried bread. Nobody can burn eggs." [~1 hour]
+  # Ask for eggs and fried bread, joking nobody can burn them. [~1 hour]
     *set le_dish "eggs"
     *gosub le_supper_time
+    "Eggs and fried bread," you say. "Nobody can burn eggs."
+
     "You'd think so, wouldn't you?" says Lyra.
 
     She fries the bread in dripping, and cracks the eggs in next to it with one hand, very fast. That part she's good at. Then she turns round to tell you about Pip and the fishmonger's cat, and you both smell it at the same time.
@@ -348,9 +354,11 @@ Lyra stops what she's doing. "Have you?"
     "You were sitting there looking at me. It's the same thing." She bites into her bread with a loud crunch. "It's good if you think of it as toast."
 
     *goto le_settle
-  # "What's the third one?" [~1 hour]
+  # Ask what the third dish is. [~1 hour]
     *set le_dish "pie"
     *gosub le_supper_time
+    "What's the third one?" you ask.
+
     "The third one is a pie," says Lyra. "It's pork and onion. It's got leaves on the top, made out of pastry."
 
     "You made a pie with leaves on it?"
@@ -384,7 +392,7 @@ You wash, and she dries. Then Lyra reaches up behind the flour jar and brings do
 *label le_talk
 *choice
   *if (not(le_t_company))
-    # "Do you ever miss the company?"
+    # Ask if she ever misses the company.
       *set le_t_company true
       "Do you ever miss it?" you ask her. "The marching, and the mud, and being shouted at?"
 
@@ -400,7 +408,7 @@ You wash, and she dries. Then Lyra reaches up behind the flour jar and brings do
 
       *goto le_talk
   *if (not(le_t_planning))
-    # "How long have you been planning this?"
+    # Ask how long she's been planning this evening.
       *set le_t_planning true
       *set le_planning true
       "How long have you been planning this?" you ask her.
@@ -417,7 +425,7 @@ You wash, and she dries. Then Lyra reaches up behind the flour jar and brings do
 
       *goto le_talk
   *if (not(le_t_terms))
-    # "What do you want this to be, you and me?"
+    # Ask what she wants between the two of you.
       *set le_t_terms true
       *set le_terms true
       "What do you want this to be?" you ask. "You and me. I'd sooner know than guess."
@@ -460,7 +468,7 @@ She's careful about it for a second or two. Then you kiss her back, and she stop
 *choice
   # Take her hand and follow her up the ladder. [~1 hour]
     *goto le_up
-  # "Can we leave it there for tonight?"
+  # Ask to leave it there for tonight and take your time.
     *goto le_slow
 
 *label le_slow

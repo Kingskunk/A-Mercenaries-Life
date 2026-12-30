@@ -304,7 +304,7 @@ The Contract Board hangs beside the front doors beneath House Gault's blue banne
   *goto dm_hall_front
 *choice
   *if (not(dm_hl_asked_guild))
-    # "No house crest on that collar, just plain metal. How'd a commoner end up Mayor here?"
+    # Ask how a commoner ended up Mayor of Dunmow.
       *set dm_hl_asked_guild true
       *set hours_to_pass 0
       *set minutes_to_pass 5
@@ -325,7 +325,7 @@ The Contract Board hangs beside the front doors beneath House Gault's blue banne
       "Old Count Renald put me in the city treasury once he realized I didn't care whose cousin owned the warehouse," Balfour replies. "When Countess Avelina confirmed me as Mayor twelve years ago, she asked one thing: make sure four thousand five hundred townsfolk stay fed, dry, and taxed without starting a riot."
       *goto dm_hall_mayor_menu
   *if (not(dm_hl_asked_city))
-    # "Those stacks look high enough to bury a clerk. What's eating up your week?"
+    # Ask what is giving him the worst trouble this week.
       *set dm_hl_asked_city true
       *set hours_to_pass 0
       *set minutes_to_pass 5
@@ -340,7 +340,7 @@ The Contract Board hangs beside the front doors beneath House Gault's blue banne
       He taps three separate stacks on his desk. "First, trading polite letters with Factor Laurence Vernet across the square so Stenmark iron tariffs don't choke our smiths. Second, listening to envoys from Harwick asking for late levy coin while Hartwell pushes for wider market rights. Third, pricing every promise before I sign it. Nobody writes songs about a dry cellar, until it floods."
       *goto dm_hall_mayor_menu
   *if (not(dm_hl_asked_castle))
-    # "Where does your word stop and Dunmow Castle take over?"
+    # Ask where his authority ends and the Countess's begins.
       *set dm_hl_asked_castle true
       *set hours_to_pass 0
       *set minutes_to_pass 5
@@ -357,7 +357,7 @@ The Contract Board hangs beside the front doors beneath House Gault's blue banne
       "Folks complain an appeal takes a year. They're right. The Countess has an entire Vale to hold together, and Fenner throws out sloppy papers down here so bad claims don't waste the Castle's time."
       *goto dm_hall_mayor_menu
   *if (dm_can_vouch)
-    # "I'm Proven with House Gault. Would you sign my Insignia toward Vouched?"
+    # Ask him to vouch for your Proven standing with House Gault.
       *set hall_gault_vouched true
       *set hall_gault_vouched_by "balfour"
       *script if (window.Insignia) window.Insignia.refresh(stats);

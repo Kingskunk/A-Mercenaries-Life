@@ -135,7 +135,7 @@ Lyra looks at you. "So he had a key to my aunt's door. He just let himself in."
 *label tc_hook_menu
 *choice
   *if (not(tc_h_lyra))
-    # "How are you holding up, Lyra?"
+    # Ask Lyra how she is holding up.
       *set tc_h_lyra true
       "You look like you haven't slept," you tell her. "How are you doing? Really."
 
@@ -147,7 +147,7 @@ Lyra looks at you. "So he had a key to my aunt's door. He just let himself in."
 
       *goto tc_hook_menu
   *if (not(tc_h_morning))
-    # "Tell me about the morning she died."
+    # Ask about the morning Anneth died.
       *set tc_h_morning true
       "I've only ever had bits of it from you," you say. "Tell me about that morning, if you can stand to. Something in there might help us."
 
@@ -158,7 +158,7 @@ Lyra looks at you. "So he had a key to my aunt's door. He just let himself in."
       "He was. And those two were asleep in the next room."
 
       *goto tc_hook_menu
-  # "So what do you want to do?"
+  # Ask what she wants to do next.
     *goto tc_hook_plan
 
 *label tc_hook_plan
@@ -175,9 +175,9 @@ Angel nods. "Listen to him, Lyra. You've waited this long."
 "Fine." Lyra lets out a long breath. "We find out how he does it first. Are you coming with me? I don't want to do this by myself."
 
 *choice
-  # "I'm coming with you. Where do we start?"
+  # Offer to come with her and ask where to start.
     *goto tc_accept
-  # "I will, but I need to see to something first."
+  # Agree to help, but ask her to wait while you finish something first.
     "You won't be by yourself," you tell her. "But there's something I have to finish first. Can you wait for me?"
 
     "I can wait a bit." She drops back onto the pallet. "I won't go near him without you."
@@ -194,9 +194,11 @@ Angel nods. "Listen to him, Lyra. You've waited this long."
 Lyra turns round from the window when you come in, and starts lacing up her boots.
 
 *choice
-  # "I'm ready. Where do we start?"
+  # Tell her you're ready and ask where to start.
     *goto tc_accept
-  # "I still need a bit longer."
+  # Tell her you still need a bit longer.
+    "I still need a bit longer," you tell her.
+
     She nods, and starts unlacing the boots again. Angel is waiting at the foot of the stair when you come down.
 
     *goto tc_to_shop
@@ -242,7 +244,7 @@ Angel goes back down to the shop with you.
   Angel goes back down to the shop with you.
   *goto tc_shop_back
 *choice
-  # "Let's talk about how we catch him."
+  # Talk over how to catch him.
     *goto tc_bait
   # Leave it for now.
     *goto tc_to_shop
@@ -264,7 +266,7 @@ Angel smiles slowly. "I can have that all over the Lantern before the cards are 
 *label tc_bait_menu
 *choice
   *if (not(tc_b_asked))
-    # "What do you want to do when we've got him?"
+    # Ask what she wants to do once you have him.
       *set tc_b_asked true
       "Say it works," you say. "We've got him, and it's just the three of us in there. What do you want to happen then?"
 
@@ -275,9 +277,11 @@ Angel smiles slowly. "I can have that all over the Lantern before the cards are 
       "I still want him dead. But I keep thinking about Nell asking me what I did." She shakes her head. "I don't know, ${name}. Ask me again when I'm looking at him."
 
       *goto tc_bait_menu
-  # "Let's do it tonight." [Goes straight to nightfall]
+  # Agree to set the trap tonight. [Goes straight to nightfall]
     *goto tc_bait_ede
-  # "Let me get ready first. We'll pick another night."
+  # Ask for time to prepare and pick another night.
+    "Let me get ready first," you say. "We'll pick another night."
+
     "All right. I'll sleep on Ede's floor until you're back," says Lyra. "Don't be too long. She snores."
 
     "And come and see me before you start," says Angel. "I have to know which night to open my mouth."
@@ -311,7 +315,7 @@ He sees her, and his shoulders drop. "You're all settled up, Lyra. I wrote it in
 *temp tc_cp_tag dg_ss_tag
 
 *choice
-  # "Two children nearly lost their home over that."@{show_stat_hints  [Persuasion DC 13]|}
+  # Appeal to his conscience about the two children.@{show_stat_hints  [Persuasion DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
     *if (check_success)
       "I heard you that day, on this landing," you say. "You asked the collector to go easy on those two, and he turned you down. You didn't have to do that. I think you're a decent man, Cobb, and I think somebody's used you. Let her look."
@@ -324,7 +328,7 @@ He sees her, and his shoulders drop. "You're all settled up, Lyra. I wrote it in
     "It bothers me every night," he snaps. "Do you think I like this? I did everything I could for those two."
 
     *goto tc_cobb_fail
-  # "She paid five silver. She gets to see why."@{show_stat_hints  [Intimidation DC 13]|}
+  # Press him hard; she paid five silver and deserves to see why.@{show_stat_hints  [Intimidation DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
     *if (check_success)
       "She handed over five silver marks," you say, and you stay exactly where you are, between him and the stair. "That's most of a month's pay. You can show her what it was for, or the two of us can walk you back to the office and you can explain to them why you won't."
@@ -337,7 +341,7 @@ He sees her, and his shoulders drop. "You're all settled up, Lyra. I wrote it in
     Cobb steps back, and his voice goes up. "Are you threatening me? There's people all along here. I've only got to shout." Two doors down, somebody opens a shutter to see what the noise is.
 
     *goto tc_cobb_fail
-  # "It's been bothering you too, hasn't it?"@{show_stat_hints  [Insight DC 12]|}
+  # Point out that the entry has been bothering him too.@{show_stat_hints  [Insight DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
     *if (check_success)
       He answered too fast, and his thumb is rubbing at the corner of the book.
@@ -465,7 +469,7 @@ Lyra waits until she can hear their feet on the stair. "Ede. I need to ask you a
 
 *choice
   *if (tc_knows_next)
-    # "Ede, he's coming for you next."
+    # Warn Ede that Grell is coming for her next.
       *if (tc_proof_book)
         "There's a debt against your name in Cobb's book," you tell her. "Four silver. The man who wrote it in did the same to Anneth, six days before he killed her."
 
@@ -477,7 +481,7 @@ Lyra waits until she can hear their feet on the stair. "Ede. I need to ask you a
       "Neither did Anneth," says Lyra. "Please, Ede. What did you see?"
 
       *goto tc_ede_pass
-  # "You're frightened. Let us deal with him."@{show_stat_hints  [Persuasion DC 12]|}
+  # Reassure her and offer to deal with him yourselves.@{show_stat_hints  [Persuasion DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
     *if (check_success)
       "I'd be scared too," you say. "You're up here on your own at night, with two children to think about. I can't make you tell us. But if you do, Lyra and I will go after him, and you won't have to do anything else."
@@ -1064,7 +1068,7 @@ The handle turns. The door opens as far as your shoulder, and closes again. Grel
 "Get off me!" says Lyra, and kicks him in the chest.
 
 *choice
-  # "Drop it, Grell. You're not getting out."@{show_stat_hints  [Intimidation DC 13]|}
+  # Order Grell to drop the pillow and give up.@{show_stat_hints  [Intimidation DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
     *if (check_success)
       He jerks round. He looks at you, standing in front of the only door. He looks at the window, and Lyra is already there with a dagger in her hand.
@@ -1325,7 +1329,7 @@ She slaps him so hard that the bed shakes. "You don't talk about her hair," she 
 *label tc_talk_menu
 *choice
   *if (not(tc_t_paid))
-    # "Who paid you to kill Anneth?"
+    # Ask who paid him to kill Anneth.
       *set tc_t_paid true
       "We've seen your name in Severin Morvath's accounts," you say. "Three crowns. I want to hear you say what they were for."
 
@@ -1341,7 +1345,7 @@ She slaps him so hard that the bed shakes. "You don't talk about her hair," she 
 
       *goto tc_talk_menu
   *if (not(tc_t_debt))
-    # "Why did you say she owed money?"
+    # Ask why he forged the debt against her name.
       *set tc_t_debt true
       "She never owed that money," you say. "You sat down and made it up, days before you touched her. What for? You'd already been paid."
 
@@ -1353,7 +1357,7 @@ She slaps him so hard that the bed shakes. "You don't talk about her hair," she 
 
       *goto tc_talk_menu
   *if (not(tc_t_ede))
-    # "And Ede? What did she ever do to you?"
+    # Ask what Ede ever did to him.
       *set tc_t_ede true
       "She's an old woman who mends nets," you say. "She made you tea."
 
@@ -1410,7 +1414,7 @@ She slaps him so hard that the bed shakes. "You don't talk about her hair," she 
       [b][💰 Found: 1 Gold Crown, 2 Silver Marks and a Lockpick Set][/b]
 
       *goto tc_talk_menu
-  # "I've heard enough. Lyra?"
+  # Tell Lyra you've heard enough.
     *goto tc_choice
 
 *label tc_choice
@@ -1436,7 +1440,7 @@ Lyra takes you over to the window and lowers her voice.
   *set tc_h_watch " [Persuasion DC ${tc_dc}]"
 
 *choice
-  # "Take him to the Watch."${tc_h_watch}
+  # Urge her to turn him over to the Watch.${tc_h_watch}
     *if (not(tc_sure))
       *gosub_scene dice_engine roll_skill_check tc_dc "persuasion" "" "" "" "" ""
       *if (not(check_success))
@@ -1453,7 +1457,7 @@ Lyra takes you over to the window and lowers her voice.
 
     *page_break Walk him up to the Port Watch…
     *goto tc_end_watch
-  # "I won't stop you."
+  # Tell her you won't stop her.
     "I won't stop you," you tell her. "I heard what he said. If she'd been my family, I'd want to do it too."
 
     Lyra nods slowly. "You can wait outside, if you want. I won't think any less of you."
@@ -1461,7 +1465,7 @@ Lyra takes you over to the window and lowers her voice.
     "I'll stay."
 
     *goto tc_end_killed
-  # "It's up to you. I'm with you either way."
+  # Leave the choice to her and stand by whatever she decides.
     "I can't decide that for you," you say. "She was your aunt. Whatever you do, I'm with you, and I'll sit next to you when you tell Nell."
 
     *if (tc_proof_book)
@@ -1690,19 +1694,19 @@ Nell is sitting by the loom with a wooden workbox on her knees. It has stood the
 "She was good at it." Nell lays the sleeve in the box, and then she looks straight up at you. "Did he say sorry? The man?"
 
 *choice
-  # "No. He didn't."
+  # Tell Nell honestly that he didn't.
     "No," you tell her. "He didn't. I wish I could tell you he did."
 
     Nell thinks about that. "Good," she says. "Then I don't have to forgive him." She closes the lid, and moves over to make room for you on the bench.
 
     *goto tc_home_window
-  # "He did, at the end."
+  # Lie gently and tell Nell he did at the end.
     "He did," you tell her. "At the end."
 
     Nell looks at you for a long time. "You're being nice," she decides, and she pats your hand. "It's all right. Lyra does that too."
 
     *goto tc_home_window
-  # "I think you should ask Lyra that."
+  # Tell Nell she should ask Lyra.
     "You should ask Lyra that one," you tell her. "She was there, and she'll tell you the truth."
 
     Nell twists round. "Lyra? Did he say sorry?"
@@ -1817,7 +1821,7 @@ She unwraps it on her knee. It's a ring, broad and plain, made of some dark meta
 *label tc_home_ring_menu
 *choice
   *if (not(tc_r_oath))
-    # "Won't the Oath want it back?"
+    # Ask whether the Black Oath will want the ring back.
       *set tc_r_oath true
       "You live right on their doorstep," you say. "Won't they want this back?"
 
@@ -1829,8 +1833,10 @@ She unwraps it on her knee. It's a ring, broad and plain, made of some dark meta
 
       *goto tc_home_ring_menu
   *if (not(tc_r_sell))
-    # "You could sell this and never work again."
+    # Point out she could sell it and never work again.
       *set tc_r_sell true
+      "You could sell this and never work again," you tell her.
+
       "I nearly did, when Cobb wanted that five silver," she says. "I'd have got a tenth of what it's worth, and all his old friends asking me where I found it. I was sitting in the barracks trying to work out who to take it to. And then you walked in with the money."
 
       "So I owe Cobb for this."
@@ -1839,8 +1845,10 @@ She unwraps it on her knee. It's a ring, broad and plain, made of some dark meta
 
       *goto tc_home_ring_menu
   *if (not(tc_r_wear))
-    # "Are you sure you don't want to wear it yourself?"
+    # Ask if she's sure she doesn't want to wear it herself.
       *set tc_r_wear true
+      "Are you sure you don't want to wear it yourself?" you ask.
+
       "What for? I'm going to be weighing spoons for Angel," says Lyra. "You're the one who goes down holes with things living in them."
 
       "You've got a point."

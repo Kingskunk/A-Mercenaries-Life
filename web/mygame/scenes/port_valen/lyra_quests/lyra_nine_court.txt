@@ -45,7 +45,7 @@ She meets your eyes squarely. "I can't do this alone. Not without getting myself
 
 *label nine_court_hook_choice
 *choice
-  # "I'm in. Tell me where we're starting."
+  # Agree to help and ask where you're starting.
     *set nine_court_stage "active"
     "You've got my help," you tell her. "Where do we start?"
 
@@ -60,14 +60,14 @@ She meets your eyes squarely. "I can't do this alone. Not without getting myself
     *goto_scene port_valen/port_valen port_valen_hub
 
   *if (not(nine_court_asked_details))
-    # "What kind of troubling stuff did you find?"
+    # Ask what she turned up.
       *set nine_court_asked_details true
       "What did you turn up?" you ask, keeping your voice low.
 
       Lyra glances toward the barracks door before answering. "Her workbox was cleared out before the sun came up the morning she died. What little I did trace leads straight to things my aunt shouldn't have had. I'll show you when we're out of earshot of the bunks."
       *goto nine_court_hook_choice
 
-  # "I'm tied up right now. Give me some time."
+  # Ask for some time before starting.
     "I can't drop everything this instant," you say. "Give me some time to clear my plate first."
 
     Lyra nods once, keeping her face level. "Fair enough. You've already done more than most here would. Find me when you're free."
@@ -128,7 +128,7 @@ Angel picks up the spool, rolling a length of the stiff thread between her thumb
 *label nine_court_backroom_choice
 *choice
   *if (not(nine_court_backroom_asked_item))
-    # "What was Lyra's aunt doing with something from the upper city?"
+    # Ask what Lyra's aunt was doing with Avenue-grade thread.
       *set nine_court_backroom_asked_item true
       "Why would a spinner in Dredge-End have treated thread from the Avenue under her floorboards?" you ask.
 
@@ -138,7 +138,7 @@ Angel picks up the spool, rolling a length of the stiff thread between her thumb
       *goto nine_court_backroom_choice
 
   *if (not(nine_court_backroom_asked_angel))
-    # "How do you two know each other?"
+    # Ask how Lyra and Angel know each other.
       *set nine_court_backroom_asked_angel true
       You glance between Lyra and the pawnbroker. "You two seem well acquainted."
 
@@ -147,7 +147,7 @@ Angel picks up the spool, rolling a length of the stiff thread between her thumb
       "And she's the only person in Dredge-End who won't sell me out for a copper," Lyra adds flatly.
       *goto nine_court_backroom_choice
 
-  *selectable_if ((nine_court_backroom_asked_item) and (nine_court_backroom_asked_angel)) # "So where does that leave us? Who do we trace next?"
+  *selectable_if ((nine_court_backroom_asked_item) and (nine_court_backroom_asked_angel)) # Ask who to trace next.
     "Old blood like that in the Patrician Quarter don't walk into Dredge-End themselves," you say. "They must have used someone in between."
 
     Angel nods once. "Someone, or ten different people. You'll need more information first, and you have to figure out what you're dealing with here before you go kicking doors. Luckily, I know just the person to talk to."
@@ -219,14 +219,16 @@ Simeon straightens slowly, pushing his spectacles up his nose. "The flax is reve
       *goto nine_court_appraiser_visit_choice
 
   *if (not(simeon_asked_risk))
-    # "If it's that dangerous, why stick your neck out for Angel's errand?"
+    # Ask why he'd stick his neck out for Angel if it's that dangerous.
       *set simeon_asked_risk true
+      "If it's that dangerous, why stick your neck out for Angel's errand?" you ask.
+
       Simeon sets his tweezers down with a dry, wry half-smile. "Twenty years ago, the high houses blackballed me out of the customs tower for refusing to cook a shipping manifest. Angel kept my stove lit when nobody else in this city would look my way." He taps the tin box on his desk. "Besides, if old families are importing banned First Dynasty gum under my nose, I'd like to know which bastard is signing the paper."
       *goto nine_court_appraiser_visit_choice
 
   *comment The barrow cleared before Lyra ever asked (draft: Resources & Quest/drafts/simeon_barrow_came_first.md): bone from its skeletons, and the gum in the Weeping Cavern.
   *if ((not(nc_thread_told)) and ((dg_seen_asb_r8) and ((bone_shard > 0) or ((ab_r6_guards = "dead") or (ab_r7_guards = "dead")))))
-    # "I know where you could get both of those."
+    # Tell him you know where both the bone and gum come from.
       *set nc_thread_told true
       "I know where you could get both of those," you tell him. "The bone and the gum. There's a place called the Ashstone Barrow, out in the forest."
 
@@ -259,7 +261,7 @@ Simeon straightens slowly, pushing his spectacles up his nose. "The flax is reve
 
       *goto nine_court_appraiser_visit_choice
 
-  # "Tell us when you have a name."
+  # Tell him to send word as soon as he has a name.
     "Do what you need to," you tell him. "Just let us know the moment you have a name."
 
 He slips the clipped sample into a tin box and locks it inside a desk drawer. "Leave the spool with me. Keep out of sight, and wait at Angel's until I send a runner. When my contact pulls the manifest, I'll have word slipped under her door."
@@ -308,18 +310,22 @@ You climb the steep wooden steps behind Angel's wool curtain into a small loft r
   *label nine_court_upstairs_wait_choice
   *choice
     *if (not(upstairs_asked_room))
-      # "How are you holding up out of the barracks?"
+      # Ask how she's holding up out of the barracks.
         *set upstairs_asked_room true
+        "How are you holding up out of the barracks?" you ask.
+
         "Quiet," Lyra admits, glancing toward the wall pegs where her pack hangs. "No forty recruits snoring beside my ear, and no Varren barking before dawn. Still feels strange, though, sitting still above a shop while whoever killed my aunt walks free."
         *goto nine_court_upstairs_wait_choice
 
     *if (not(upstairs_asked_word))
-      # "Any word from Simeon yet?"
+      # Ask if there's any word from Simeon yet.
         *set upstairs_asked_word true
+        "Any word from Simeon yet?" you ask.
+
         She shakes her head. "Not yet. No runner has come up Lamp Stair, and I haven't risked showing my face near Lantern Lane in daylight. Give him another day or two."
         *goto nine_court_upstairs_wait_choice
 
-    # "Keep your head down. I'll check back soon."
+    # Tell her to stay off the street and say you'll check back soon.
       "Stay off the street," you tell her. "I'll come back once he's had time to dig."
 
       Lyra nods once and picks up her whetstone again as you head back down the stairs.
@@ -543,11 +549,11 @@ From behind his overturned oak workbench, Simeon Penn hauls himself up, clutchin
 Simeon's jaw tightens as he looks around the wrecked cabinets, the tarnished silver scattered across the planks, and the table he has worked at for twenty years. "Leave?" he mutters, his voice shaking between shock and stubborn pride. "I built this room out of nothing after they threw me off the quay. Where am I supposed to go at my age?"
 
 *choice
-  # "Your shop's still standing, Simeon, and you're alive to come back to it. Grab what matters."
+  # Reassure him he can come back later and tell him to grab what matters.
     You step over a fallen stool and catch his good shoulder. "If we bolt now, the Watch only finds an empty room and a broken window. You can come back when we've dealt with them. Take what you can't lose."
-  # "They brought a mage to burn your desk with you under it. Stay here and you're dead."
+  # Warn him bluntly that staying means ending up dead or in Watch irons.
     "Look at the floor," you tell him flatly. "They didn't come to rob you. Stay another five minutes and either the Watch hauls you away or their second crew finishes the job."
-  # "Worry about the shop later. Right now, we move."
+  # Cut him short and tell him to move before the Watch arrives.
     "Every second we stand here talking brings the Watch closer," you tell him, catching his good arm. "Move now, or none of us walk out of this alley."
 
 Simeon looks down at the scorched edge of his table, then nods once. "Give me two minutes," he says, reaching behind the bench for a battered leather satchel. "Just let me gather what I can't replace."
@@ -650,17 +656,19 @@ Lyra glances up at you. "I know Alderford well enough from the march, same as yo
 *label nine_court_cellar_choice
 *choice
   *if (not(cellar_asked_leak))
-    # "How did they find out you were digging so fast?"
+    # Ask how they found out he was digging so fast.
       *set cellar_asked_leak true
+      "How did they find out you were digging so fast?" you ask.
+
       Simeon rubs his sore forearm with a grimace. "Either my contact at the customs tower panicked when he saw Morvath's name on the slip and sold me out, or Morvath pays someone at the quay to flag anyone pulling their river manifests. Either way, that contact isn't safe to lean on again."
       *goto nine_court_cellar_choice
 
   *comment Severin already dead, with his ring in the pack. Angel names it here, and the full report waits for the next day (nc_rescue_day, read by alderford/rennick.txt rn_hub_flags).
   *if (has_morvath_signet)
-    # "Before I go anywhere, have a look at this."
+    # Show them Severin Morvath's signet ring.
       *goto nine_court_cellar_ring
 
-  # "Simeon, stay under Angel's roof. I'll head upriver to Alderford and pull Rennick's thread."
+  # Tell Simeon to stay hidden here while you head upriver to Alderford.
     *gosub nine_court_cellar_done
     "You can't go back to Lantern Lane," you tell Simeon. "Stay out of sight here until we know how deep this goes."
 
@@ -766,18 +774,22 @@ Angel gives a small nod as you slip past the wool curtain and down the steep woo
 *label nine_court_open_hand_check_choice
 *choice
   *if (not(oh_asked_simeon))
-    # "How are you holding up down here, Simeon?"
+    # Ask Simeon how he is holding up down here.
       *set oh_asked_simeon true
+      "How are you holding up down here, Simeon?" you ask.
+
       Simeon flexes his fingers cautiously inside the sling. "Sore, not broken. Angel's kept me fed and out of sight, and nobody on Lantern Lane knows I'm breathing. Just get what you need from Alderford before my luck runs thin."
       *goto nine_court_open_hand_check_choice
 
   *if (not(oh_asked_lyra))
-    # "Anything new on House Morvath from the city side?"
+    # Ask Lyra if she's found anything new on House Morvath.
       *set oh_asked_lyra true
+      "Anything new on House Morvath from the city side?" you ask.
+
       Lyra taps the stack of tallies with one knuckle. "Only scraps so far. Their town scribes don't talk to strangers, and Angel's runners are still probing who owns which warehouse slip. Whatever moves their cargo downriver starts with Rennick in Alderford."
       *goto nine_court_open_hand_check_choice
 
-  # "Keep out of sight. I'll head back up."
+  # Tell them to stay put and head back upstairs.
     "Stay put," you tell them. "I'll see what Rennick's been stamping on that wharf."
 
     Lyra gives a quiet nod and turns her attention to the tallies as you climb the stairs into the shop.

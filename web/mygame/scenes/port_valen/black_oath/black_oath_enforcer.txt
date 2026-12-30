@@ -53,9 +53,9 @@ Korrigan eyes you, the scarred line of his jaw tightening. "She did mention that
 
     He catches your eye before you turn for the ladder. "Still owe you that walk down to the First Chair, ${name}. Say the word if you're ready to be Sworn."
     *choice
-      # "I'm ready to be Sworn. Lead the way."
+      # Tell him you're ready to be Sworn and follow him.
         *goto_scene port_valen/black_oath/black_oath_third_vote tv_korrigan_offer
-      # "Not yet. I'll head back out onto the gangways."
+      # Hold off for now and head back out onto the gangways.
         *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
   *else
 
@@ -71,21 +71,21 @@ Korrigan eyes you, the scarred line of his jaw tightening. "She did mention that
 *temp eo_can_swear ((black_oath_enforcer_count >= 3) and ((third_vote_stage = "unstarted") or (third_vote_stage = "ready")))
 *choice
   *if (eo_can_swear)
-    # "I'm ready to be Sworn. Walk me down to the First Chair."
+    # Tell him you're ready to be Sworn and walk down to the First Chair.
       *goto_scene port_valen/black_oath/black_oath_third_vote tv_korrigan_offer
-  # "Give me an overdue purse that needs collecting."
+  # Ask for an overdue purse that needs collecting.
     *set black_oath_enforcer_job 1
     *set black_oath_enforcer_reward 28
     *goto job_intro
-  # "Point me toward any rogue skimmers crowding our berths."
+  # Ask about rogue skimmers crowding the Oath's berths.
     *set black_oath_enforcer_job 2
     *set black_oath_enforcer_reward 26
     *goto job_intro
-  # "I can ride muscle on a contraband barge through the cuts."
+  # Offer to ride muscle on a contraband barge through the cuts.
     *set black_oath_enforcer_job 3
     *set black_oath_enforcer_reward 30
     *goto job_intro
-  # "Not today. I'm heading back out."
+  # Pass for today and head back out onto the gangways.
     *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -475,9 +475,9 @@ Korrigan counts out ${black_oath_enforcer_reward} copper bits from his iron box,
   "You've settled three enforcer contracts now without whining or dropping your guard," he says, a rare nod of respect showing on his weathered face. "Whenever you're ready to be Sworn, say the word. I'll walk you down to the First Chair myself."
 
   *choice
-    # "Let's talk about swearing the Oath now."
+    # Tell him you're ready to talk about swearing the Oath now.
       *goto_scene port_valen/black_oath/black_oath_third_vote tv_korrigan_offer
-    # "I'll come back once I've squared my gear."
+    # Tell him you'll come back once you've squared your gear.
       "Fair enough," Korrigan says, reaching for his whetstone. "Climb back up whenever you're ready."
 
       *goto_scene port_valen/port_valen_dredge_end cut_gangways_page

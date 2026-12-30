@@ -128,6 +128,14 @@ The temple floor is the only flat paving for miles, so the sellers put their goo
 - **Wants most:** oil, cloth and grain.
 - **No named seller.** It's a small market with a small purse, about 5 gold, the same as the other two villages.
 
+**Trading:** it all happens inside the trade panel, so the draft has no pages for it. `thursby_market.txt` still needs the hidden settle page that every market has, as a backup if the panel doesn't load. Its lines:
+
+- Bought: You go around the sellers and pay for what you picked out. They count your money in front of you, and tell you if you've got it wrong.
+- Sold: You put your goods down on the paving, and people come over and tell you what they think of them. Then they buy them.
+- Both: You go around the sellers, handing over what you brought and paying for what you picked out.
+- Nothing picked: You haven't picked anything out. Somebody asks you if you're buying or just looking, and they seem happy enough with the answer.
+- Can't afford it: You count your money, and there isn't enough of it. The seller, who's been counting it with you, had already noticed.
+
 ### The Oath Stone
 
 People still swear here: marriages, debts, land, and new soldiers on their way to Fenward. Haldr lost his right hand, so you put your left one on the stone. There's a smooth hollow at about chest height, worn there by hands.

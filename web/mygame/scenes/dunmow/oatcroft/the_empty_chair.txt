@@ -164,9 +164,9 @@ Wilmot is back at the foot of the stairs with his hat in his hands. Honora Lisle
 
 *label ec_hook_menu
 *choice
-  # "What's for dinner?"
+  # Ask what's for dinner.
     *goto ec_hook_dinner
-  # "I could be somebody else for an evening. What does it pay?"
+  # Offer to play someone else for the evening and ask what it pays.
     *goto ec_hook_pay
   # Leave them to it.
     You leave them to it. After a while Wilmot puts his hat on and goes out, walking fast.
@@ -213,7 +213,7 @@ Wilmot gives you a small bow. "It'd only be the one evening, sir."
 *label ec_ask
 *choice
   *if (not(oc_ec_asked_thirteen))
-    # "What's wrong with thirteen?"
+    # Ask what's wrong with thirteen at the table.
       *set oc_ec_asked_thirteen true
       "What's wrong with thirteen?" you ask. "There'd be more for everybody."
 
@@ -227,7 +227,7 @@ Wilmot gives you a small bow. "It'd only be the one evening, sir."
 
       *goto ec_ask
   *if (not(oc_ec_asked_name))
-    # "Why can't I go as myself?"
+    # Ask why you can't go as yourself.
       *set oc_ec_asked_name true
       "Why can't I go as myself?" you ask. "I'm much better at that."
 
@@ -235,7 +235,7 @@ Wilmot gives you a small bow. "It'd only be the one evening, sir."
 
       *goto ec_ask
   *if (not(oc_ec_asked_pay))
-    # "What does it pay?"
+    # Ask what it pays.
       *set oc_ec_asked_pay true
       "What does it pay?" you ask. "Apart from the dinner."
 
@@ -246,11 +246,11 @@ Wilmot gives you a small bow. "It'd only be the one evening, sir."
       "I've already been to six houses," says Wilmot.
 
       *goto ec_ask
-  # "I'll do it."
+  # Agree to take the seat.
     *goto ec_accept
-  # "Let me think about it."
+  # Tell him you'll think about it.
     *goto ec_think
-  # "Sorry. You'll have to find somebody else."
+  # Turn him down and tell him to find someone else.
     *goto ec_no
 
 *comment Wilmot waits in the big room until Dusk. The two answers are on the inn's own menu (blue_heron.txt).
@@ -362,7 +362,7 @@ Wilmot takes a folded note out of his waistcoat. "This came late in the morning.
 "No, sir. It worried me." He puts it back in his waistcoat. "They'll be sitting down soon. Is there anything you'd like to know first?"
 
 *choice
-  # "What does a man who buys timber talk about?"
+  # Ask what a timber buyer talks about.
     *set oc_ec_prep "timber"
     "What does a man who buys timber talk about?" you ask.
 
@@ -373,7 +373,7 @@ Wilmot takes a folded note out of his waistcoat. "This came late in the morning.
     "Very disappointed, sir."
 
     *goto ec_prep_done
-  # "Tell me about Lady Constance."
+  # Ask about Lady Constance.
     *set oc_ec_prep "lady"
     "Tell me about Lady Constance," you say. "What does she like?"
 
@@ -384,7 +384,7 @@ Wilmot takes a folded note out of his waistcoat. "This came late in the morning.
     "I've been here for twenty-six years," says Wilmot. He goes on folding the towel, though there isn't much left of it to fold. "I'm glad there'll be somebody at the table tonight who doesn't know any of them."
 
     *goto ec_prep_done
-  # "Show me round on the way down. I like to know where the doors are."
+  # Ask him to show you round on the way down.
     *set oc_ec_prep "rooms"
     "Show me round on the way down," you say. "I like to know where the doors are."
 
@@ -429,13 +429,13 @@ She holds out her hand, into the empty air next to you. You take it.
 "Have you? Peregrine's friends don't usually say so." She holds on to your hand and tilts her head, listening. "You sound like trouble, Master Drury."
 
 *choice
-  # "Only before dinner. I'm very good afterward."
+  # Joke that you're only trouble before dinner.
     "Only before dinner," you say. "I'm very good afterward."
 
     "We'll see," says Lady Constance, and she lets go of your hand. She looks pleased.
 
     *goto ec_table_magic
-  # "You have a beautiful house."
+  # Compliment her house.
     "You have a beautiful house," you say.
 
     "I was born in it. My brother and I used to slide down the stairs on a tray." She lets go of your hand. "He broke his arm. I didn't."
@@ -464,13 +464,13 @@ Behind you, Wilmot drops the ladle in the soup.
 You've never met this man in your life. He's coming round the table to shake your hand.
 
 *choice
-  # "Peregrine! You haven't changed a bit."
+  # Greet him warmly as an old friend.
     "Peregrine!" you say. "You haven't changed a bit."
 
     "Nor have you!" he says. He laughs before he's finished saying it.
 
     *goto ec_friend_done
-  # "It's been too long. Remind me, where was it?"
+  # Play along and ask him to remind you where you met.
     "It's been too long," you say. "Remind me, where was it?"
 
     "Oh, you know. That dinner." He laughs a little too soon. "In Dunmow."
@@ -529,7 +529,7 @@ Three gold crowns is a month's wages for a laborer.
     You put the purse away. She eats her bread, and for the next few minutes she seems to forget that you're there.
 
     *goto ec_oak
-  # Pass it back to her. "Pay me when it's done."
+  # Pass the purse back and tell her to pay you when it's done.
     *set oc_ec_purse "left"
     "Pay me when it's done," you say, and you pass it back under the table.
 
@@ -841,7 +841,9 @@ When you get back, some of the guests have sat down again. Wilmot is sitting in 
 Across the table, Lady Harcourt has seen the whole thing.
 
 *choice
-  # "I'll take it from here."
+  # Tell Wilmot quietly that you'll take it from here.
+    "I'll take it from here," you murmur, sliding into the chair.
+
     *goto ec_slip
   # Give Lady Harcourt your best smile.
     *goto ec_slip
@@ -875,12 +877,12 @@ Jessamy is watching the room in the reflection on the window. She moves her glas
 *temp ec_can_charm dg_ss_can
 *temp ec_tag_charm dg_ss_tag
 *choice
-  # "You can speak freely. Peregrine's told me everything."@{show_stat_hints  [Deception DC 13]|}
+  # Bluff that Peregrine has already told you everything.@{show_stat_hints  [Deception DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
     *if (check_success)
       *goto ec_jess_bluff
     *goto ec_jess_fail
-  # "I think three gold crowns is too low."@{show_stat_hints  [Persuasion DC 13]|}
+  # Push her for more than three gold crowns.@{show_stat_hints  [Persuasion DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto ec_jess_price
@@ -1048,19 +1050,25 @@ Lady Constance turns her face toward you. "Master Drury?" she says, quite gently
 
 *choice
   *if (oc_ec_knows_paper)
-    # "The man they hired to help take your house."@{show_stat_hints  [Persuasion DC 16]|}
+    # Tell her they hired you to help take her house.@{show_stat_hints  [Persuasion DC 16]|}
       *gosub_scene dice_engine roll_skill_check 16 "persuasion" "" "" "" "" ""
       *if (check_success)
         *goto ec_caught_true
       *goto ec_caught_false
   *if (oc_ec_knows_paper)
-    # "Nobody, my lady. I'll see myself out."
+    # Say you're nobody and offer to see yourself out.
+      "Nobody, my lady," you say. "I'll see myself out."
+
       *goto ec_thrown
   *if (not(oc_ec_knows_paper))
-    # "Somebody who wanted a good dinner. I'm sorry."
+    # Admit you only came for a good dinner and apologize.
+      "Somebody who wanted a good dinner," you say. "I'm sorry."
+
       *goto ec_thrown
   *if (not(oc_ec_knows_paper))
-    # "The wrong man, I'm afraid. Goodnight, my lady."
+    # Admit you're the wrong man and bid her goodnight.
+      "The wrong man, I'm afraid," you say. "Goodnight, my lady."
+
       *goto ec_thrown
 
 *label ec_caught_true
@@ -1146,10 +1154,10 @@ Then the paper comes to you. Peregrine leans over your shoulder, and he still ha
         *goto ec_grab
       *goto ec_grab_part
   *if ((not(oc_ec_peregrine_warned)) and ((oc_ec_knows_paper) or ((oc_ec_told_debt) and (oc_ec_told_roof))))
-    # "Could I have a word outside, Peregrine?"
+    # Ask Peregrine for a word outside.
       *goto ec_aside
   *if (not(oc_ec_jessamy_warned))
-    # Sign it "Felix Drury".
+    # Sign it as Felix Drury.
       *goto ec_sign_false
   *if (not(oc_ec_jessamy_warned))
     # Tell Jessamy quietly that you aren't Felix Drury.
@@ -1207,7 +1215,7 @@ Lady Constance has turned toward your voice. "I've known my nephew all his life,
   *set ec_dc 18
 *choice
   *if (oc_ec_purse = "taken")
-    # Put the purse on the table. "Because they paid me not to tell you."
+    # Put the purse on the table and tell her they paid you to stay quiet.
       *set oc_ec_purse "shown"
       You put the purse down in the middle of the table. It chinks, and everybody can hear what's in it.
 
@@ -1218,14 +1226,14 @@ Lady Constance has turned toward your voice. "I've known my nephew all his life,
       *gosub_scene dice_engine heroic_award "empty_chair"
       *goto ec_read_menu
   *if ((oc_ec_told_debt) and (not(oc_ec_spoke)))
-    # Look at Lady Harcourt. "Tell her who Mistress Lorimer is."
+    # Look to Lady Harcourt and urge her to say who Mistress Lorimer is.
       *set oc_ec_spoke true
       "Tell her who Mistress Lorimer is," you say.
 
       Lady Harcourt looks as if she'd sooner be anywhere else. "She lends money, Constance," she says at last. "He owes her a great deal of it. He tried to borrow it from me first. I should have told you. I didn't like to."
 
       *goto ec_read_menu
-  # "Ask him to read it to you again. In front of everybody."@{show_stat_hints  [Persuasion DC ${ec_dc}]|}
+  # Urge her to make Peregrine read it aloud in front of everybody.@{show_stat_hints  [Persuasion DC ${ec_dc}]|}
     *gosub_scene dice_engine roll_skill_check ec_dc "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto ec_win_ask
@@ -1235,7 +1243,7 @@ Lady Constance has turned toward your voice. "I've known my nephew all his life,
     *if (check_success)
       *goto ec_win_read
     *goto ec_unbelieved
-  # "Go on, Peregrine. Tell her that I'm lying."@{show_stat_hints  [Intimidation DC ${ec_dc}]|}
+  # Dare Peregrine to tell her you're lying.@{show_stat_hints  [Intimidation DC ${ec_dc}]|}
     *gosub_scene dice_engine roll_skill_check ec_dc "intimidation" "" "" "" "" ""
     *if (check_success)
       *goto ec_win_dare
@@ -1382,7 +1390,7 @@ It's dark in the passage after all those candles. He pulls the door shut behind 
 Peregrine laughs, but it doesn't last. "You're being paid to write your name," he says. "That's all you have to do. Please."
 
 *choice
-  # "You're fond of her. Anybody can see it. So go in and tell her."@{show_stat_hints  [Persuasion DC 14]|}
+  # Appeal to his fondness for her and urge him to tell her himself.@{show_stat_hints  [Persuasion DC 14]|}
     *gosub_scene dice_engine roll_skill_check 14 "persuasion" "" "" "" "" ""
     *if (check_success)
       *goto ec_aside_fond
@@ -1392,7 +1400,7 @@ Peregrine laughs, but it doesn't last. "You're being paid to write your name," h
     *if (check_success)
       *goto ec_aside_afraid
     *goto ec_aside_fail
-  # "She's going to hear it tonight. It can be from you or from me."@{show_stat_hints  [Intimidation DC 14]|}
+  # Warn him she'll hear it tonight, either from him or from you.@{show_stat_hints  [Intimidation DC 14]|}
     *gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
     *if (check_success)
       *goto ec_aside_push
@@ -1462,13 +1470,13 @@ The candles come slowly back up. Lady Constance holds the paper out to him. He s
 On your left, Jessamy folds her napkin. "That was an expensive conversation, Master Drury."
 
 *choice
-  # "I'm sorry about your money."
+  # Offer a dry apology about her money.
     "I'm sorry about your money," you say.
 
     "No, you aren't," says Jessamy. She doesn't seem to hold it against you.
 
     *goto ec_owned_late
-  # "You'll get your money. He's going to work for it now."
+  # Tell her she'll get her money once he starts working for it.
     "You'll get your money," you say. "He's going to work for it now."
 
     "I've seen him work," says Jessamy. She doesn't sound hopeful.
@@ -1535,7 +1543,7 @@ Wilmot helps you out of the green coat and gives you back your own things, one a
 "And you signed it," says Wilmot. He counts five silver marks into your palm. He isn't angry. He only sounds tired.
 
 *choice
-  # "I signed it Felix Drury. What's my name, Wilmot?"
+  # Point out to Wilmot that you signed a false name.
     *goto ec_wilmot_note
   # Take your money, and go without telling him.
     *goto ec_silent
@@ -1554,7 +1562,7 @@ Wilmot puts his hand over the pocket. "He asked me to burn it."
 "Somebody will have to send it to Dunmow." He looks at the dining room door. "If she finds out that I went against Master Peregrine, she'll think I've turned on the family. I've been here for twenty-six years, sir."
 
 *choice
-  # "You've been looking after her all that time. This is the same thing."@{show_stat_hints  [Persuasion DC 12]|}
+  # Remind him he's been looking after her all this time.@{show_stat_hints  [Persuasion DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
     "You've been looking after her all that time," you say. "This is the same thing."
 
@@ -1569,7 +1577,7 @@ Wilmot puts his hand over the pocket. "He asked me to burn it."
     "Then give it to me. I'll write to them."
 
     *goto ec_note_write
-  # "Then give it to me. I'll write to them."
+  # Offer to take the note and write to the court yourself.
     "Then give it to me," you say. "I'll write to them."
 
     He holds the note out before you've finished saying it.
@@ -1651,7 +1659,7 @@ At the head of the table, Lady Constance has her head on one side, listening to 
 *choice
   # Take the five gold crowns, and sign your own name.
     *goto ec_sold
-  # "No. I don't think I will."
+  # Refuse her offer.
     *set oc_ec_jessamy_warned true
     *set oc_ec_knows_paper true
     "No," you say. "I don't think I will."

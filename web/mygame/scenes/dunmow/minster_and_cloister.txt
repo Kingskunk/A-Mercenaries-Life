@@ -201,7 +201,7 @@ Esther sets her cloth stack square on the oak desk and gives you her full attent
 *label dm_esther_talk_menu
 *choice
   *if (not(dm_mn_asked_war))
-    # "Sleeves pinned up, copper bowl on the desk. You don't look like most city canons."
+    # Remark that she doesn't run the Minster like most city canons.
       *set dm_mn_asked_war true
       "Gold cord at the waist, sleeves pinned back like a field surgeon," you say, eyeing the stack of linen beside her elbow. "You don't run this place like most city canons."
 
@@ -212,7 +212,7 @@ Esther sets her cloth stack square on the oak desk and gives you her full attent
       "When the old Canon died fourteen years ago, Countess Avelina wanted someone who knew what winter actually costs four thousand people, not another scholar writing tracts on gold leaf," Esther replies. "I took the veil on one condition: my sleeves stay rolled and the healing bowl stays at five coppers, waived when a purse is bare."
       *goto dm_esther_talk_menu
   *if (not(dm_mn_asked_kilnshore))
-    # "Larkridge parlors love a gilded candlestick. How do you actually get help down to Kilnshore?"
+    # Ask how much of Larkridge's charity actually reaches Kilnshore.
       *set dm_mn_asked_kilnshore true
       "Rich donors love putting their family name on a candle stand," you say. "How much of that generosity actually makes it down the hill to Kilnshore?"
 
@@ -223,7 +223,7 @@ Esther sets her cloth stack square on the oak desk and gives you her full attent
       "Every copper of it," she says without apology. "I take the coin they offer for show, buy plain bolts from Loomgate, and send spare bandages and winter broth kettles downhill with Sabra Oakes twice a week. Sabra asks no pious questions, and the kiln stokers don't have to beg in front of Castle Hill to get their lungs tended."
       *goto dm_esther_talk_menu
   *if (not(dm_mn_asked_cloister))
-    # "Open doors here, brass bell and bolted oak next door. You and the Cloister don't agree on much?"
+    # Ask about her relationship with the Order next door.
       *set dm_mn_asked_cloister true
       You jerk your chin toward the north wing. "Open doors in here, a locked oak gate and a pull bell ten paces away. Sounds like you and the Order next door don't share the same handbook."
 
@@ -437,7 +437,7 @@ Theron folds his hands inside his white wool sleeves and listens without shiftin
 *label dm_theron_talk_menu
 *choice
   *if (not(dm_cl_asked_order))
-    # "Heavy bolts, barred windows, and a porter at the grille. What are you guarding in here?"
+    # Ask what the Cloister is guarding behind its locked doors.
       *set dm_cl_asked_order true
       You glance once at the bolted inner threshold, then back to him. "Barred glass, a brass bell, and a porter screening names. Most temples want folk walking in. What are you guarding back there?"
 
@@ -448,7 +448,7 @@ Theron folds his hands inside his white wool sleeves and listens without shiftin
       His amber eyes flick toward the tall ledger shelves. "Twenty years ago I could send two brothers to every outlying yard before frost. Today I ration novices as scarce grain and lock this outer entrance so my scribes can finish their lists without answering every gossip on Castle Hill."
       *goto dm_theron_talk_menu
   *if (not(dm_cl_asked_minster))
-    # "@{(dm_mn_asked_cloister) Canon Esther next door thinks your walls are too high. I'm guessing you have an answer for that.|The Minster next door leaves its doors wide open. Why the cold shoulder from your Order?}"
+    # @{(dm_mn_asked_cloister) Bring up Canon Esther's complaint that his walls are too high.|Ask why the Order shuts its doors while the Minster stays open.}
       *set dm_cl_asked_minster true
       *if (dm_mn_asked_cloister)
         "Canon Esther runs her minster wide open ten paces south of your door," you say. "Didn't sound overly fond of locked walls. I'm guessing you have an answer for her."
@@ -462,7 +462,7 @@ Theron folds his hands inside his white wool sleeves and listens without shiftin
       "Where we disagree is simpler," Theron says. "Parish priests live in daylight, among weddings, oaths, and winter charity. They grow comfortable assuming the dead remain where earth was laid over them. My Order exists because earth wears thin, wards fail in silence, and nobody notices until the ground opens. If our latched gate offends her, I can live with her displeasure."
       *goto dm_theron_talk_menu
   *if ((not(wol_chapter_6_complete)) and (not(dm_cl_asked_parishes)))
-    # "Half the autumn columns on your notice board are blank. Short on riders?"
+    # Ask why half the autumn inspection dates on the board are blank.
       *set dm_cl_asked_parishes true
       You nod toward the black wall board by the porter's desk. "Half your autumn inspection dates are blank chalk. Running out of riders, or hoping the graves stay polite until spring?"
 
@@ -473,7 +473,7 @@ Theron folds his hands inside his white wool sleeves and listens without shiftin
       He rests two pale fingers on the closed register. "It is not how the Order was meant to work. Solitude erodes judgment long before a ward breaks. I have petitioned the southern houses for more novices twice this year, and I am still waiting on an answer."
       *goto dm_theron_talk_menu
   *if ((wol_chapter_6_complete) and (not(dm_cl_asked_langston)))
-    # "You read my name in Mayor Anathram's report. So what did the Order actually do after Langston?"
+    # Press him on what the Order actually did for Langston afterward.
       *set dm_cl_asked_langston true
       You meet his amber gaze squarely. "Mayor Anathram wrote my name down twice because I was the one standing in that mess when it broke open. So tell me plainly what the Order did for Langston after the dust settled."
 

@@ -57,22 +57,30 @@ The woman with the buckets steps closer, her jaw set hard. "Writing notes on you
 Tomas rolls his damp plan tight against his ribs. "The rules are simple. If we can't find the break above ground, I shut the main valve down the road and file a report for an engineering crew. They can be here inside two days to shore the street and dig. Or," he looks squarely at you, "someone with eyes and working hands finds where the water is leaking before I turn the key."
 
 *choice
-  # "I will find the fault before you close the line."
+  # Offer to find the fault before he closes the line.
     *set dry_lion_quest_stage "active"
+    "I will find the fault before you close the line," you tell him.
+
     Tomas nods once, his voice level and clipped. "Find me broken pipes, wet soil, or loose joints. The city won't send a work crew on a guess."
     *goto dry_lion_investigation_hub
-  # "What happens if you simply shut it?"
+  # Ask what happens if he simply shuts the line.
+    "What happens if you simply shut it?" you ask.
+
     Tomas gestures with his rolled plan toward the wash-house roofs. "The public line stays open up toward Civic Heights. The baths, the communal ovens, and every secondary branch down here run dry until a repair team can dig up the street. That is the rule."
     *choice
-      # "Then I will find the fault first."
+      # Offer to find the fault before he shuts it.
         *set dry_lion_quest_stage "active"
         *goto dry_lion_investigation_hub
-      # "Who enforces that shutoff rule?"
+      # Ask who enforces the shutoff rule.
+        "Who enforces that shutoff rule?" you ask.
+
         Tomas taps his brass badge with a grease-smudged finger. "The Water Commissioners write it, the City Council backs it, and I carry the shutoff key. Neither Marda nor Merrin likes it, but nobody wants forty wagons sinking into a trench."
         *goto dry_lion_offer
-      # "Do what you need to do."
+      # Leave him to do what he needs to do.
         *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
-  # "This is not my work."
+  # Tell them this is not your work and walk away.
+    "This is not my work," you say.
+
     "It is everyone's water," the woman with the buckets mutters, hoisting her empty tubs with an angry heave.
 
     *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
@@ -218,7 +226,9 @@ The split lead sleeve is vibrating violently beneath two feet of rushing muddy w
           *else
             Tomas shakes his head fiercely, pulling his shutoff key from his belt. "A speech will not hold forty pounds of water pressure! Choose a repair or let me drop the cap!"
             *goto dry_lion_decision
-        # "Tomas, look at the stones! If you don't authorize a repair, the street falls in!"@{show_stat_hints  [Insight DC 13]|}
+        # Warn Tomas the shifting stones mean the street is about to collapse.@{show_stat_hints  [Insight DC 13]|}
+          "Tomas, look at the stones!" you shout. "If you don't authorize a repair, the street falls in!"
+
           *gosub_scene dice_engine roll_skill_check 13 "insight" "" "" "" "" ""
           *if (check_success)
             Tomas looks down at the quivering stones, the color draining from his face. "Merciful gods... you're right. The foundation is liquefying. Forget the paperwork—brace the junction! I'll stamp the emergency register now!"

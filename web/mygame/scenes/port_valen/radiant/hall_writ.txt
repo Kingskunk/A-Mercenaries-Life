@@ -511,7 +511,7 @@ You round the timber stack and face ${wrs_who} (${wr_look}), caught halfway betw
     *set wrs_outcome "witnessed"
     ${wrs_who} keeps a blank face and gives nothing away. You refuse the coppers, lay the stamped sheet on the bench in plain view, and note a witnessed delivery on your docket.
     *goto wr_served_done
-  # Pocket the ${wrs_bribe_text}, note "unable to locate," and walk away.
+  # Pocket the ${wrs_bribe_text}, mark it unable to locate, and walk away.
     *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
       *set currency_add_amount wrs_bribe
       *gosub_scene economy currency_add
