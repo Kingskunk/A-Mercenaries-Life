@@ -323,26 +323,27 @@ His pen hovers above the page as he squints at you through the candlelight, sizi
     *goto choose_build
   # [b]${ip_a4} winters[/b]: a veteran with some savings and a skill the years taught you.
     *set age ip_a4
-    *gosub intake_set_age 18
+    *gosub intake_set_age 60
     "${age_desc}," you say. He looks up at that, then marks it down. "Old hands are welcome. Old hands know where to stand."
     *goto intake_age_skill
   # [b]${ip_a5} winters[/b]: a grey campaigner, richer and wiser, with the aches of age not far off.
     *set age ip_a5
-    *gosub intake_set_age 24
+    *gosub intake_set_age 120
     "${age_desc}," you say. His pen stops. "You'll not be the youngest in the line, then." He writes it down all the same.
     *goto intake_age_skill
 
-*comment intake_set_age: age_desc from age, the purse (12 silver is the default; an older start sets 18 or 24, a young one puts back 12), and no extra skill
-*comment until intake_age_skill picks one. Fixed-value sets, safe to replay. isa_silver 0 means the default purse.
+*comment intake_set_age: age_desc from age, what an older start has saved, and no extra skill until intake_age_skill picks one. The savings (in copper, 0 for the
+*comment three young ages) are added to the purse, which already holds the 12 silver every start has (startup_parts) and what the origin page paid.
 *label intake_set_age
-*params isa_silver
+*params isa_savings
 *gosub_scene aging set_age_desc
 *comment The character's own end age, rolled once (aging.txt roll_lifespan; a replay rolls nothing).
 *gosub_scene aging roll_lifespan
-*if (isa_silver = 0)
-  *set silver 12
-*else
-  *set silver isa_silver
+*if ((isa_savings > 0) and ((not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))))
+  *set currency_add_amount isa_savings
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
 *set age_extra_skill ""
 *return
 
