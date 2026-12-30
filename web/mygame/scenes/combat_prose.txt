@@ -4667,7 +4667,7 @@
 *return
 
 *label flavor_spellsword_hold
-*comment A spellsword staying where it is to cast while the player crosses to it (combat.txt, the cnt_ss_plan branch; 2026-12-29). The tell: come to it, or get out of its sight.
+*comment A spellsword that has a reason not to come closer, casting from where it stands (combat.txt, the cnt_ss_plan branch; 2026-12-29). The tell: come to it, or get out of its sight.
 *temp fsh_ss_v 1
 *rand fsh_ss_v 1 3
 *if (fsh_ss_v = 1)
@@ -4679,15 +4679,44 @@
 *return
 
 *label flavor_spellsword_advance
-*comment The same fighter stepping in behind its cantrip at a player who keeps away (2026-12-29). The tell: distance will not last.
+*comment The same fighter stepping in behind its cantrip, too far off to reach the player yet (2026-12-29). The tell: distance will not last.
 *temp fsa_ss_v 1
 *rand fsa_ss_v 1 3
 *if (fsa_ss_v = 1)
   $!{combat_enemy_epithet} walks straight at you, sword in one hand, the other already lifting.
 *if (fsa_ss_v = 2)
-  You want the distance, and ${combat_enemy_epithet} knows it. They take a piece of it away and raise a hand.
+  $!{combat_enemy_epithet} takes a piece of the ground away from you and raises a hand.
 *if (fsa_ss_v = 3)
   $!{combat_enemy_epithet} comes on at a steady walk behind an open hand.
+*return
+
+*label flavor_spellsword_charge
+*comment A spellsword two steps away taking both at once, with no swing left on arrival (2026-12-30). The tell: it has given up the spell to be beside you.
+*temp fsc_ss_v 1
+*rand fsc_ss_v 1 3
+*if (fsc_ss_v = 1)
+  $!{combat_enemy_epithet} drops the open hand and comes at you flat out, sword first.
+*if (fsc_ss_v = 2)
+  $!{combat_enemy_epithet} is done throwing spells from over there. They run at you, and the space between you is gone.
+*if (fsc_ss_v = 3)
+  You get as far as setting your feet before ${combat_enemy_epithet} is on top of you, breathing hard from the run.
+*return
+
+*label flavor_npc_stride
+*comment An enemy's or an ally's Expeditious Retreat (2026-12-30), closing or getting away: fns_cast true as it is cast, false for the Dash on a later turn. By combat_caster_epithet.
+*params fns_cast
+*temp fns_v 1
+*rand fns_v 1 2
+*if (fns_cast)
+  *if (fns_v = 1)
+    $!{combat_caster_epithet} snaps out a short word, and every step suddenly carries them twice as far.
+  *if (fns_v = 2)
+    $!{combat_caster_epithet} mutters under their breath and takes off, quicker than anyone has a right to be.
+*else
+  *if (fns_v = 1)
+    The spell still has hold of ${combat_caster_epithet}'s legs, and they cover the ground in long, light strides.
+  *if (fns_v = 2)
+    $!{combat_caster_epithet} is off again, two steps for everybody else's one.
 *return
 
 *label flavor_npc_ally_shocking_grasp

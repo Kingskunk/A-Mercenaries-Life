@@ -793,7 +793,9 @@
           extra = (spDef && spDef.level === 0 ? note("At will") :
               '<label>Uses: <input type="number" min="1" max="9" data-spell-field="uses"' + at + ' data-sp="' + sk + '" value="' + esc(sp.uses) + '" style="width:3.6em;"></label>') +
             // A ward goes up by its own rules, never on a chance.
-            (spDef && spDef.use === "ward" ? "" : '<label>Chance %: <input type="number" min="1" max="100" data-spell-field="chance"' + at + ' data-sp="' + sk + '" value="' + esc(sp.chance) + '" style="width:4.2em;"></label>');
+            (spDef && spDef.use === "ward" ? "" : '<label>Chance %: <input type="number" min="1" max="100" data-spell-field="chance"' + at + ' data-sp="' + sk + '" value="' + esc(sp.chance) + '" style="width:4.2em;"></label>') +
+            // Expeditious Retreat ("move") waits for a turn when the extra step gets it somewhere.
+            (spDef && spDef.use === "move" ? note("A bonus Dash, when the extra step matters") : "");
         }
       }
       return (

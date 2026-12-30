@@ -248,6 +248,11 @@
     *set {(("combat_ally" & fss_i) & "_cantrip")} ""
     *set {(("combat_ally" & fss_i) & "_ss_page")} ""
     *set {(("combat_ally" & fss_i) & "_ss_pick")} ""
+    *set {(("combat_ally" & fss_i) & "_ss_plan")} ""
+    *set {(("combat_ally" & fss_i) & "_rush_page")} ""
+    *set {(("combat_ally" & fss_i) & "_rush_roll")} 0
+    *set {(("combat_ally" & fss_i) & "_stride_page")} ""
+    *set {(("combat_ally" & fss_i) & "_stride_pick")} ""
     *set {(("combat_ally" & fss_i) & "_sw_page")} ""
     *set {(("combat_ally" & fss_i) & "_sw_ok")} false
     *set {(("combat_ally" & fss_i) & "_bb_page")} ""
@@ -2087,6 +2092,11 @@
   *set {(("combat_ally" & fc_a_i) & "_cantrip")} ""
   *set {(("combat_ally" & fc_a_i) & "_ss_page")} ""
   *set {(("combat_ally" & fc_a_i) & "_ss_pick")} ""
+  *set {(("combat_ally" & fc_a_i) & "_ss_plan")} ""
+  *set {(("combat_ally" & fc_a_i) & "_rush_page")} ""
+  *set {(("combat_ally" & fc_a_i) & "_rush_roll")} 0
+  *set {(("combat_ally" & fc_a_i) & "_stride_page")} ""
+  *set {(("combat_ally" & fc_a_i) & "_stride_pick")} ""
   *set {(("combat_ally" & fc_a_i) & "_sw_page")} ""
   *set {(("combat_ally" & fc_a_i) & "_sw_ok")} false
   *set {(("combat_ally" & fc_a_i) & "_bb_page")} ""
@@ -3617,6 +3627,54 @@
   *set combat_leave_killed true
 *return
 
+*comment Whether a cornered shooter or caster weighing its retreat (combat_cornered_decide and the ally's twin, just after combat_ai_pick_retreat_tile chose the tile) has the spell up or
+*comment ready and a second step to take with it. Sets combat_npc_stride_ready. No dice.
+*label fight_stride_ready
+*params fsr_kind fsr_slot
+*set combat_npc_stride_ready false
+*temp fsr_p (("combat_enemy" & fsr_slot) & "_")
+*if (fsr_kind = "ally")
+  *set fsr_p (("combat_ally" & fsr_slot) & "_")
+*if (not({(fsr_p & "concentrating")} = "expeditious_retreat"))
+  *gosub_scene combat_spells npc_stride_place fsr_p
+  *if ((combat_npc_stride_place = 0) or (not({(fsr_p & "concentrating")} = "none")))
+    *return
+*temp fsr_at combat_ai_retreat_dest
+*temp fsr_from {(fsr_p & "position")}
+*gosub_scene combat_ai ai_stride_tile fsr_kind fsr_slot fsr_from fsr_at
+*set combat_npc_stride_ready combat_ai_retreat_ok
+*return
+
+*comment EXPEDITIOUS RETREAT IN A RETREAT (2026-12-30): a shooter or a caster that has just stepped back from fsa_from takes a second step with the spell's bonus Dash, so the foe it
+*comment left cannot reach it and swing in one turn. fsa_kind "enemy" or "ally"; fsa_barred: it may not Dash (it stood up, or is Slowed or Hobbled). Whether the step helps is
+*comment combat_ai.txt ai_stride_tile; whether the spell is there to pay for it, combat_spells.txt npc_stride_pick.
+*label fight_stride_away
+*params fsa_kind fsa_slot fsa_from fsa_barred
+*temp fsa_p (("combat_enemy" & fsa_slot) & "_")
+*if (fsa_kind = "ally")
+  *set fsa_p (("combat_ally" & fsa_slot) & "_")
+*if ((fsa_barred) or ({(fsa_p & "hp")} <= 0))
+  *return
+*temp fsa_at {(fsa_p & "position")}
+*gosub_scene combat_ai ai_stride_tile fsa_kind fsa_slot fsa_from fsa_at
+*if (not(combat_ai_retreat_ok))
+  *return
+*temp fsa_to combat_ai_retreat_dest
+*gosub_scene combat_spells npc_stride_pick fsa_p true
+*if (combat_npc_stride = "")
+  *return
+*gosub_scene combat_spells npc_stride_take fsa_p
+*if (fsa_kind = "enemy")
+  *gosub_scene combat_movement combat_lane_move_enemy_to_position fsa_slot fsa_to
+*else
+  *gosub_scene combat_movement combat_lane_move_ally_to_position fsa_slot 0 fsa_to
+*temp fsa_range {(fsa_p & "range")}
+*gosub_scene combat_movement combat_range_name fsa_range
+*temp fsa_name {(fsa_p & "name")}
+[b][🏃 ${fsa_name} Gets Clear to ${combat_range_display_name}][/b]
+*line_break
+*return
+
 *label combat_cornered_decide
 *comment A CORNERED CASTER WEIGHS THE OPPORTUNITY ATTACK (2026-10-23, the user). Called for the enemy now dispatching (its scratch fields are synced) when it is ranged, cornered, able to retreat and has room, and its profile counts the risk (combat_behavior_oa_weight above 0). Sets combat_cornered_choice:
 *comment   "disengage"     the one attack that would answer a retreat could kill it (its most damage meets or beats this enemy's hit points): break away with no shot and no attack taken, as the wounded do;
@@ -3691,17 +3749,25 @@
 *temp ccd_k 1
 *if (combat_active_target > 0)
   *gosub ccd_spell_loop
+*comment With Expeditious Retreat to call on, the second step puts the foe a Dash away, so the retreat also spares the swing it would take next (2026-12-30).
+*temp ccd_saved 0
+*gosub fight_stride_ready "enemy" combat_active_target
+*if (combat_npc_stride_ready)
+  *set ccd_saved ccd_taken
 *if ((ccd_oa_sides > 0) and (ccd_oa_max >= combat_enemy_hp))
   *set combat_cornered_choice "disengage"
-*elseif ((ccd_dealt - ccd_taken) < ccd_stay)
+*elseif (((ccd_dealt - ccd_taken) + ccd_saved) < ccd_stay)
   *set combat_cornered_choice "stay"
 *if (combat_ai_trace)
   *comment In expected damage (the scores are percent times twice the average, times 100: / 20000), to one decimal.
   *temp ccd_t_shot (round(ccd_dealt / 2000) / 10)
   *temp ccd_t_taken (round(ccd_taken / 2000) / 10)
-  *temp ccd_t_net (round((ccd_dealt - ccd_taken) / 2000) / 10)
+  *temp ccd_t_net (round(((ccd_dealt - ccd_taken) + ccd_saved) / 2000) / 10)
+  *temp ccd_t_far ""
+  *if (ccd_saved > 0)
+    *set ccd_t_far " and a second step spares it the next"
   *temp ccd_t_stay (round(ccd_stay / 2000) / 10)
-  *gosub_scene combat_ai ai_trace combat_enemy_name "cornered: retreat and shoot ${ccd_t_net} (its shot ${ccd_t_shot}, less the attack it draws ${ccd_t_taken} as the profile weighs it), stay ${ccd_t_stay}; that attack can deal up to ${ccd_oa_max} of its ${combat_enemy_hp} HP → ${combat_cornered_choice}"
+  *gosub_scene combat_ai ai_trace combat_enemy_name "cornered: retreat and shoot ${ccd_t_net} (its shot ${ccd_t_shot}, less the attack it draws ${ccd_t_taken} as the profile weighs it${ccd_t_far}), stay ${ccd_t_stay}; that attack can deal up to ${ccd_oa_max} of its ${combat_enemy_hp} HP → ${combat_cornered_choice}"
 *return
 
 *comment combat_cornered_decide's loop over the slot's three spell places (ccd_ep, ccd_k), keeping the best score in ccd_stay.
@@ -3848,16 +3914,24 @@
 *temp cacd_stay ((cacd_p_shot * cacd_p_shot) * cacd_avg_shot)
 *if (cacd_has_sidearm)
   *set cacd_stay ((cacd_p_side * cacd_avg_side) * 100)
+*comment With Expeditious Retreat to call on, the second step puts the foe a Dash away, so the retreat also spares the swing it would take next (2026-12-30).
+*temp cacd_saved 0
+*gosub fight_stride_ready "ally" cacd_slot
+*if (combat_npc_stride_ready)
+  *set cacd_saved cacd_taken
 *if ((cacd_oa_sides > 0) and (cacd_oa_max >= cacd_hp))
   *set combat_ally_cornered_choice "disengage"
-*elseif ((cacd_dealt - cacd_taken) < cacd_stay)
+*elseif (((cacd_dealt - cacd_taken) + cacd_saved) < cacd_stay)
   *set combat_ally_cornered_choice "stay"
 *if (combat_ai_trace)
   *temp cacd_t_shot (round(cacd_dealt / 2000) / 10)
   *temp cacd_t_taken (round(cacd_taken / 2000) / 10)
-  *temp cacd_t_net (round((cacd_dealt - cacd_taken) / 2000) / 10)
+  *temp cacd_t_net (round(((cacd_dealt - cacd_taken) + cacd_saved) / 2000) / 10)
+  *temp cacd_t_far ""
+  *if (cacd_saved > 0)
+    *set cacd_t_far " and a second step spares it the next"
   *temp cacd_t_stay (round(cacd_stay / 2000) / 10)
-  *gosub_scene combat_ai ai_trace cacd_name "cornered: retreat and shoot ${cacd_t_net} (its shot ${cacd_t_shot}, less the attack it draws ${cacd_t_taken} as the profile weighs it), stay ${cacd_t_stay}; that attack can deal up to ${cacd_oa_max} of its ${cacd_hp} HP → ${combat_ally_cornered_choice}"
+  *gosub_scene combat_ai ai_trace cacd_name "cornered: retreat and shoot ${cacd_t_net} (its shot ${cacd_t_shot}, less the attack it draws ${cacd_t_taken} as the profile weighs it${cacd_t_far}), stay ${cacd_t_stay}; that attack can deal up to ${cacd_oa_max} of its ${cacd_hp} HP → ${combat_ally_cornered_choice}"
 *return
 
 *comment COMMAND, THE TURN IT OBEYS (2026-11-20, 2024 rules). fight_sync_target_in has already loaded this slot. Prints one line and one banner.
@@ -4577,6 +4651,11 @@
 *set {(fres_p & "spell_base_applied")} false
 *set {(fres_p & "spell_base_id")} ""
 *set {(fres_p & "cantrip")} ""
+*set {(fres_p & "ss_plan")} ""
+*set {(fres_p & "rush_page")} ""
+*set {(fres_p & "rush_roll")} 0
+*set {(fres_p & "stride_page")} ""
+*set {(fres_p & "stride_pick")} ""
 *set {(fres_p & "cast_spell_1")} ""
 *set {(fres_p & "cast_spell_2")} ""
 *set {(fres_p & "cast_spell_3")} ""
@@ -10142,6 +10221,11 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *set {(fras_p & "cantrip")} ""
 *set {(fras_p & "ss_page")} ""
 *set {(fras_p & "ss_pick")} ""
+*set {(fras_p & "ss_plan")} ""
+*set {(fras_p & "rush_page")} ""
+*set {(fras_p & "rush_roll")} 0
+*set {(fras_p & "stride_page")} ""
+*set {(fras_p & "stride_pick")} ""
 *set {(fras_p & "sw_page")} ""
 *set {(fras_p & "sw_ok")} false
 *set {(fras_p & "bb_page")} ""
@@ -13654,7 +13738,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
       *set cart_in_reach true
 *comment A pinned spellsword with nobody beside it casts its cantrip from where it stands (2026-12-29); a restrained one tears at what holds it.
 *if (((not(cart_in_reach)) and (cart_target > 0)) and (({(cart_p & "behavior_profile")} = "spellsword") and ({(cart_p & "restrained")} <= 0)))
-  *gosub_scene combat_ai ally_spellsword_plan cart_slot cart_target
+  *gosub_scene combat_ai spellsword_plan_npc "ally" cart_slot cart_target true
   *if (combat_spellsword_plan = "hold")
     *set {(cart_p & "target")} cart_target
     *set combat_ally_cast_spell {(cart_p & "cantrip")}
@@ -15700,12 +15784,16 @@ ${fes_banner}
         *set cnt_web_balk false
     *comment THE SPELLSWORD (2026-12-29): out of reach, it may cast its cantrip from where it stands ("hold") or step in behind it ("advance"); "" closes as any melee fighter does.
     *temp cnt_ss_plan ""
+    *temp cnt_ss_steps 1
+    *temp cnt_goal_advance false
+    *set {(("combat_enemy" & cnt_slot) & "_ss_plan")} ""
     *if (combat_enemy_range <= 0)
       *set {(("combat_enemy" & cnt_slot) & "_ss_told")} false
     *if ((((not(combat_enemy_weapon_type = "ranged")) and (combat_enemy_range > 0)) and ((combat_intercepting_ally = 0) and (cnt_throw_place = 0))) and (((not(combat_player_hidden)) and (combat_enemy_goal_ally = 0)) and ((not(cnt_cast_from_range)) and (not((combat_player_surprise) and (cnt_first_pass))))))
       *if ({(("combat_enemy" & cnt_slot) & "_behavior_profile")} = "spellsword")
         *gosub_scene combat_ai spellsword_plan_range cnt_slot
         *set cnt_ss_plan combat_spellsword_plan
+        *set cnt_ss_steps combat_spellsword_steps
         *if (not(cnt_ss_plan = ""))
           *set cnt_cast_from_range true
           *set cnt_web_balk false
@@ -15724,7 +15812,14 @@ ${fes_banner}
           *set cnt_cast_at_goal true
           *set cnt_web_balk false
         *else
+          *comment THE SPELLSWORD against an ally (2026-12-30): the same plan it makes against you. The cast below reads it (fight_pick_ally_intercept_spell); a leveled spell still comes first.
+          *if ({(("combat_enemy" & cnt_slot) & "_behavior_profile")} = "spellsword")
+            *gosub_scene combat_ai spellsword_plan_npc "enemy" cnt_slot combat_enemy_goal_ally {(("combat_enemy" & cnt_slot) & "_prone")}
+            *set {(("combat_enemy" & cnt_slot) & "_ss_plan")} combat_spellsword_plan
+            *set cnt_ss_steps combat_spellsword_steps
           *gosub_scene combat_ai fight_pick_ally_intercept_spell combat_enemy_goal_ally
+          *if ((combat_spellsword_plan = "advance") and (({(("combat_enemy" & cnt_slot) & "_ss_plan")} = "advance") and (combat_enemy_cast_spell = {(("combat_enemy" & cnt_slot) & "_cantrip")})))
+            *set cnt_goal_advance true
           *if (not(combat_enemy_cast_spell = ""))
             *set cnt_cast_at_goal true
             *set cnt_web_balk false
@@ -15790,7 +15885,7 @@ ${fes_banner}
         *set cnt_wants_move true
     *if ((((cnt_web_balk) or (cnt_throw_place > 0)) or (cnt_cast_from_range)) or (cnt_cast_at_goal))
       *set cnt_wants_move false
-    *if (cnt_ss_plan = "advance")
+    *if ((cnt_ss_plan = "advance") or (cnt_goal_advance))
       *set cnt_wants_move true
     *comment ENSNARING STRIKE: a held enemy takes the thorns and either struggles (if it meant to move) or fights from where it stands. The hold runs out after the spell's last round.
     *comment STUN (2026-11-01): a stunned enemy loses its turn before anything else is rolled for it (combat_stun_gate prints it and counts it down once per page).
@@ -15988,6 +16083,7 @@ ${fes_banner}
           *line_break
           [b][🏃💨 ${combat_enemy_name} Disengages to ${combat_range_display_name}][/b]
         *line_break
+        *gosub fight_stride_away "enemy" cnt_slot cnt_web_from (cnt_slowed > 0)
         *set combat_turn_advanced_this_page true
         *gosub fight_booming_trigger
         *if (combat_boom_killed)
@@ -16039,6 +16135,7 @@ ${fes_banner}
             *line_break
             [b][🏃 ${combat_enemy_name} Falls Back to ${combat_range_display_name}][/b]
           *line_break
+          *gosub fight_stride_away "enemy" cnt_slot cnt_web_from (cnt_slowed > 0)
           *set combat_turn_advanced_this_page true
           *gosub fight_booming_trigger
           *if (combat_boom_killed)
@@ -16113,7 +16210,31 @@ ${fes_banner}
       *gosub fight_enemy_ally_attack cnt_slot
     *elseif ((combat_enemy_goal_ally > 0) and (cnt_cast_at_goal))
       *gosub_scene combat_ai ai_trace combat_enemy_name "turn: casts at the ally it was closing on"
-      *comment Casting at the ally it was closing on, from where it stands (3.6 step 5).
+      *comment Casting at the ally it was closing on, from where it stands (3.6 step 5), or a spellsword a step in behind its cantrip (2026-12-30).
+      *if (cnt_goal_advance)
+        *temp cnt_ga_pos {(("combat_enemy" & cnt_slot) & "_position")}
+        *temp cnt_ga_step 1
+        *if (cnt_ga_pos > {(("combat_ally" & combat_enemy_goal_ally) & "_position")})
+          *set cnt_ga_step (0 - 1)
+        *temp cnt_ga_left cnt_ss_steps
+        *label cnt_ga_loop
+        *if (cnt_ga_left > 0)
+          *gosub combat_enemy_leave_reach cnt_slot
+          *if (combat_leave_killed)
+            *goto cnt_boom_tail
+          *if (cnt_ga_left < cnt_ss_steps)
+            *gosub_scene combat_spells npc_stride_take (("combat_enemy" & cnt_slot) & "_")
+          *set cnt_ga_pos (cnt_ga_pos + cnt_ga_step)
+          *gosub_scene combat_movement combat_lane_move_enemy_to_position cnt_slot cnt_ga_pos
+          *set cnt_ga_left - 1
+          *goto cnt_ga_loop
+        *temp cnt_ga_name {(("combat_ally" & combat_enemy_goal_ally) & "_name")}
+        [b][🏃 ${combat_enemy_name} Advances on ${cnt_ga_name}][/b]
+        *line_break
+        *set combat_turn_advanced_this_page true
+        *gosub fight_booming_trigger
+        *if (combat_boom_killed)
+          *goto cnt_boom_tail
       *set combat_intercepting_ally combat_enemy_goal_ally
       *gosub fight_enemy_ally_attack cnt_slot
     *elseif (combat_enemy_goal_ally > 0)
@@ -16142,7 +16263,22 @@ ${fes_banner}
       *temp cnt_g_diff2 combat_difficult_terrain_blocks_dash
       *set combat_web_walker_step false
       *temp cnt_g_dashed false
-      *if (((cnt_e_pos != cnt_g_pos) and (cnt_slowed <= 0)) and ((not(cnt_g_diff1)) and (not(cnt_g_diff2))))
+      *temp cnt_g_free (((cnt_e_pos != cnt_g_pos) and (cnt_slowed <= 0)) and ((not(cnt_g_diff1)) and (not(cnt_g_diff2))))
+      *comment EXPEDITIOUS RETREAT (2026-12-30): the Dash as a bonus action, so a second step still leaves the swing. A slot goes on it only when that step arrives.
+      *if (cnt_g_free)
+        *temp cnt_gst_p (("combat_enemy" & cnt_slot) & "_")
+        *gosub_scene combat_spells npc_stride_pick cnt_gst_p (cnt_g_next = cnt_g_pos)
+        *if (not(combat_npc_stride = ""))
+          *gosub_scene combat_spells npc_stride_take cnt_gst_p
+          *gosub combat_enemy_leave_reach cnt_slot
+          *if (combat_leave_killed)
+            *goto cnt_boom_tail
+          *gosub_scene combat_movement combat_lane_move_enemy_to_position cnt_slot cnt_g_next
+          *set cnt_e_pos cnt_g_next
+          *set cnt_g_next (cnt_e_pos + cnt_g_step)
+          *gosub_scene combat_movement combat_difficult_terrain_crossing_query cnt_e_pos cnt_g_next
+          *set cnt_g_free ((cnt_e_pos != cnt_g_pos) and (not(combat_difficult_terrain_blocks_dash)))
+      *if (cnt_g_free)
         *gosub combat_enemy_leave_reach cnt_slot
         *if (combat_leave_killed)
           *goto cnt_boom_tail
@@ -16236,6 +16372,13 @@ ${fes_banner}
         *if (combat_leave_killed)
           *goto cnt_boom_tail
         *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "toward"
+        *comment Already under Expeditious Retreat, it takes a second step (2026-12-30).
+        *if (cnt_ss_steps > 1)
+          *gosub_scene combat_spells npc_stride_take (("combat_enemy" & cnt_slot) & "_")
+          *gosub combat_enemy_leave_reach cnt_slot
+          *if (combat_leave_killed)
+            *goto cnt_boom_tail
+          *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "toward"
         *gosub_scene combat_movement combat_range_name combat_enemy_range
         *gosub_scene combat_prose flavor_spellsword_advance
         *line_break
@@ -16280,6 +16423,20 @@ ${fes_banner}
       *if (combat_leave_killed)
         *goto cnt_boom_tail
       *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "toward"
+      *comment EXPEDITIOUS RETREAT (2026-12-30): one step short after the first, the spell's bonus Dash brings you within its reach with the shot still to take.
+      *if ((((combat_enemy_range - 1) = cnt_e_tier) and (cnt_slowed <= 0)) and (not(combat_ai_terrain_hold_position)))
+        *temp cnt_o_pos {(("combat_enemy" & cnt_slot) & "_position")}
+        *temp cnt_o_side {(("combat_enemy" & cnt_slot) & "_side")}
+        *gosub_scene combat_ai ai_rush_clear "enemy" cnt_slot (cnt_o_pos + cnt_o_side) (cnt_o_pos - cnt_o_side) false
+        *if (combat_ai_rush_clear)
+          *temp cnt_ost_p (("combat_enemy" & cnt_slot) & "_")
+          *gosub_scene combat_spells npc_stride_pick cnt_ost_p true
+          *if (not(combat_npc_stride = ""))
+            *gosub_scene combat_spells npc_stride_take cnt_ost_p
+            *gosub combat_enemy_leave_reach cnt_slot
+            *if (combat_leave_killed)
+              *goto cnt_boom_tail
+            *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "toward"
       *if (((combat_enemy_range > cnt_e_tier) and (cnt_slowed <= 0)) and (not(combat_ai_terrain_hold_position)))
         *gosub combat_enemy_leave_reach cnt_slot
         *if (combat_leave_killed)
@@ -16344,13 +16501,31 @@ ${fes_banner}
         *temp cnt_difficult_dash_path combat_difficult_terrain_blocks_dash
         *set combat_web_walker_step false
         *comment Slow and Difficult Terrain both prevent the extra Dash tier; each still permits the ordinary close.
-        *if (((combat_enemy_range > 0) and (cnt_slowed <= 0)) and ((not(cnt_difficult_after_first_step)) and (not(cnt_difficult_dash_path))))
+        *temp cnt_dash_free (((combat_enemy_range > 0) and (cnt_slowed <= 0)) and ((not(cnt_difficult_after_first_step)) and (not(cnt_difficult_dash_path))))
+        *comment EXPEDITIOUS RETREAT (2026-12-30): the Dash as a bonus action, so a second step still leaves the swing. A slot goes on it only when that step arrives; while the
+        *comment spell holds it runs every turn, and a third step is the Dash as an action.
+        *if (cnt_dash_free)
+          *temp cnt_st_p (("combat_enemy" & cnt_slot) & "_")
+          *gosub_scene combat_spells npc_stride_pick cnt_st_p (combat_enemy_range = 1)
+          *if (not(combat_npc_stride = ""))
+            *gosub_scene combat_spells npc_stride_take cnt_st_p
+            *gosub combat_enemy_leave_reach cnt_slot
+            *if (combat_leave_killed)
+              *goto cnt_boom_tail
+            *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "toward"
+            *temp cnt_st_pos {(("combat_enemy" & cnt_slot) & "_position")}
+            *gosub_scene combat_movement combat_difficult_terrain_crossing_query cnt_st_pos (cnt_st_pos - cnt_dash_side)
+            *set cnt_dash_free ((combat_enemy_range > 0) and (not(combat_difficult_terrain_blocks_dash)))
+        *if (cnt_dash_free)
           *gosub combat_enemy_leave_reach cnt_slot
           *if (combat_leave_killed)
             *goto cnt_boom_tail
           *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "toward"
           *set cnt_dashed true
         *gosub_scene combat_movement combat_range_name combat_enemy_range
+        *if ((cnt_dashed) and ((combat_enemy_range <= 0) and ({(("combat_enemy" & cnt_slot) & "_behavior_profile")} = "spellsword")))
+          *gosub_scene combat_prose flavor_spellsword_charge
+          *line_break
         [b][🏃 ${combat_enemy_name} Closes on You — ${combat_range_display_name}@{cnt_dashed  (Dashed the extra distance)|}][/b]
         *line_break
         *set combat_turn_advanced_this_page true
@@ -16786,6 +16961,7 @@ ${fes_banner}
           *line_break
           [b][🏃💨 ${combat_attacker_name} Disengages to ${combat_range_display_name}][/b]
         *line_break
+        *gosub fight_stride_away "ally" cnt_slot combat_ally_turn_from_pos cnt_a_stood
         *set combat_turn_advanced_this_page true
       *else
         *comment Retreat / slip-past mirror: one opportunity attack from an eligible melee enemy sharing this ally's tile
@@ -16822,6 +16998,7 @@ ${fes_banner}
             *line_break
             [b][🏃 ${combat_attacker_name} Falls Back to ${combat_range_display_name}][/b]
           *line_break
+          *gosub fight_stride_away "ally" cnt_slot combat_ally_turn_from_pos cnt_a_stood
           *set combat_turn_advanced_this_page true
           *comment STEPPING IN (3.9a 5): falling back into an enemy's Web or onto Grease is a save first; a fall to Prone costs the shot.
           *gosub_scene combat_spells ally_step_in_check cnt_slot
@@ -16889,9 +17066,11 @@ ${fes_banner}
             *line_break
         *comment THE SPELLSWORD, ally side (2026-12-29): out of reach it may cast its cantrip from where it stands ("hold") or step in behind it ("advance"); "" closes as any melee ally does.
         *temp cnt_a_ss_plan ""
+        *temp cnt_a_ss_steps 1
         *if (((not(cnt_a_weapon = "ranged")) and (cnt_a_range > 0)) and ((not(cnt_a_cast)) and ({(("combat_ally" & cnt_slot) & "_behavior_profile")} = "spellsword")))
-          *gosub_scene combat_ai ally_spellsword_plan cnt_slot combat_active_target
+          *gosub_scene combat_ai spellsword_plan_npc "ally" cnt_slot combat_active_target cnt_a_stood
           *set cnt_a_ss_plan combat_spellsword_plan
+          *set cnt_a_ss_steps combat_spellsword_steps
         *temp cnt_a_told {(("combat_ally" & cnt_slot) & "_stance")}
         *if ((not(cnt_a_weapon = "ranged")) and (cnt_a_ss_plan = ""))
           *gosub_scene combat_ai combat_choose_terrain_step "ally" cnt_slot cnt_a_target_position true false
@@ -16921,6 +17100,13 @@ ${fes_banner}
             *if ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
               *goto cnt_ally_tail
             *gosub_scene combat_movement combat_lane_step_ally_from_position cnt_slot combat_active_target "toward"
+            *comment Already under Expeditious Retreat, it takes a second step (2026-12-30).
+            *if (cnt_a_ss_steps > 1)
+              *gosub_scene combat_spells npc_stride_take (("combat_ally" & cnt_slot) & "_")
+              *gosub combat_ally_leave_reach cnt_slot
+              *if ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
+                *goto cnt_ally_tail
+              *gosub_scene combat_movement combat_lane_step_ally_from_position cnt_slot combat_active_target "toward"
             *set cnt_a_range {(("combat_ally" & cnt_slot) & "_range")}
             *gosub_scene combat_movement combat_range_name cnt_a_range
             [b][🏃 ${combat_attacker_name} Moves In — ${combat_range_display_name}][/b]
@@ -16983,7 +17169,22 @@ ${fes_banner}
               *set cnt_a_next_dash_position (cnt_a_after_first_step - 1)
             *gosub_scene combat_movement combat_difficult_terrain_crossing_query cnt_a_after_first_step cnt_a_next_dash_position
             *temp cnt_a_difficult_dash_path combat_difficult_terrain_blocks_dash
-            *if ((((cnt_a_range > 0) and (not(cnt_a_stood))) and ((not(cnt_a_difficult_after_first_step)) and (not(cnt_a_difficult_dash_path)))) and (({(("combat_ally" & cnt_slot) & "_hobbled")} <= 0) and ({(("combat_ally" & cnt_slot) & "_slowed")} <= 0)))
+            *temp cnt_a_dash_free ((((cnt_a_range > 0) and (not(cnt_a_stood))) and ((not(cnt_a_difficult_after_first_step)) and (not(cnt_a_difficult_dash_path)))) and (({(("combat_ally" & cnt_slot) & "_hobbled")} <= 0) and ({(("combat_ally" & cnt_slot) & "_slowed")} <= 0)))
+            *comment EXPEDITIOUS RETREAT (2026-12-30), as an enemy's: the Dash as a bonus action, with the swing still to come. A slot goes on it only when that step arrives.
+            *if (cnt_a_dash_free)
+              *temp cnt_ast_p (("combat_ally" & cnt_slot) & "_")
+              *gosub_scene combat_spells npc_stride_pick cnt_ast_p (cnt_a_range = 1)
+              *if (not(combat_npc_stride = ""))
+                *gosub_scene combat_spells npc_stride_take cnt_ast_p
+                *gosub combat_ally_leave_reach cnt_slot
+                *if ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
+                  *goto cnt_ally_tail
+                *gosub_scene combat_movement combat_lane_step_ally_from_position cnt_slot combat_active_target "toward"
+                *set cnt_a_range {(("combat_ally" & cnt_slot) & "_range")}
+                *temp cnt_ast_pos {(("combat_ally" & cnt_slot) & "_position")}
+                *gosub_scene combat_movement combat_difficult_terrain_crossing_query cnt_ast_pos (cnt_ast_pos + (cnt_a_next_dash_position - cnt_a_after_first_step))
+                *set cnt_a_dash_free ((cnt_a_range > 0) and (not(combat_difficult_terrain_blocks_dash)))
+            *if (cnt_a_dash_free)
               *gosub combat_ally_leave_reach cnt_slot
               *if ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
                 *goto cnt_ally_tail

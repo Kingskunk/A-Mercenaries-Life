@@ -1,0 +1,40 @@
+{
+  "_why": "SPELL KNIGHT: one time in five it does not charge from two steps away; it steps in and casts.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "spell_knight",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_cast_spell_2_override": "none",
+    "combat_enemy_range": 2
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "trace": [
+      "against 80% → step in and cast ray_of_frost"
+    ],
+    "vars": {
+      "combat_enemy1_range": 1
+    }
+  }
+}

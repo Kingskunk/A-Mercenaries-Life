@@ -335,7 +335,7 @@ function buildCatalogJs() {
     Object.keys(map).sort().forEach(function (id) {
       var sp = map[id];
       if (sp && sp.combat && (sp.combat.npc_lines || sp.combat.npc_use)) {
-        // use: "" a spell it casts at someone; "ward" one it holds for itself; "strike" its own weapon's swing (combat.npc_use).
+        // use: "" a spell it casts at someone; "ward" one it holds for itself; "strike" its own weapon's swing; "move" one that carries it further (combat.npc_use).
         spells.push({ id: id, name: sp.name, level: sp.combat.slot_level, resolution: sp.combat.resolution, use: sp.combat.npc_use || "" });
       }
     });

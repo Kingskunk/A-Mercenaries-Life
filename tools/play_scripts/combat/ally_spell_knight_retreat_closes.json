@@ -1,5 +1,5 @@
 {
-  "_why": "SPELL KNIGHT (2026-12-29): two steps from a player with a sword, it stays where it is and casts Ray of Frost each turn. The line that says it is waiting prints once.",
+  "_why": "ALLY SPELL KNIGHT: with its own Expeditious Retreat it takes both steps and swings.",
   "scene": "combat",
   "label": "fight_library",
   "gosub": true,
@@ -12,35 +12,32 @@
   "stats": {
     "combat_no_flee": true,
     "combat_ai_trace": true,
-    "combat_lib_1": "spell_knight",
+    "combat_lib_1": "zombie",
     "combat_no_morale": true,
     "combat_terrain_layout": "fixed",
     "combat_range_mode": "expanded6",
     "hp_current": 80,
     "hp_max": 80,
-    "combat_enemy_range": 2
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "spell_knight",
+    "combat_enemy_range": 2,
+    "combat_ally1_start_band": 0
   },
   "steps": [
-    {
-      "pick": "End your turn"
-    },
     {
       "pick": "End your turn"
     }
   ],
   "watch": [
-    "combat_enemy1_range",
-    "combat_enemy1_hp",
-    "hp_current",
-    "combat_player_booming",
-    "combat_enemy1_cast_uses_1"
+    "combat_ally1_cast_uses_2"
   ],
   "expect": {
-    "trace": [
-      "you have to come to it → hold and cast ray_of_frost"
+    "text": [
+      "Spell Knight: Expeditious Retreat | Concentration",
+      "Spell Knight Attack Roll"
     ],
     "vars": {
-      "combat_enemy1_range": 2
+      "combat_ally1_cast_uses_2": 0
     }
   }
 }

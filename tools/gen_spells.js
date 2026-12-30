@@ -191,8 +191,8 @@ var KNOWN_COMBAT_KEYS = {
   temp_hp_dice: true, projectiles: true, targets: true, target: true, condition: true, only_type: true, npc_lines: true, npc_use: true
 };
 // A spell an enemy or an ally can hold in a cast place without aiming it at anyone: "ward" (Shield, Blade Ward, Mage Armor...) or "strike" (Booming Blade, a swing of its own
-// weapon). The fight code finds these by id; this key is what puts them in the custom fight builder's lists (tools/gen_enemies.js), beside the spells with npc_lines.
-var VALID_NPC_USE = { ward: true, strike: true };
+// weapon) or "move" (Expeditious Retreat, a bonus Dash). The fight code finds these by id; this key is what puts them in the custom fight builder's lists (tools/gen_enemies.js), beside the spells with npc_lines.
+var VALID_NPC_USE = { ward: true, strike: true, move: true };
 // Who a cast lands on, for any caster (3.6 enemy casting reads it): one creature, the target and everyone at its spot, everyone engaged
 // with the caster, up to combat.targets creatures, the caster itself, or a creature on the caster's own side.
 var VALID_TARGET = { one: true, spot: true, engaged: true, several: true, self: true, ally: true };
@@ -228,7 +228,7 @@ function collectCombatSpell(id, sp, expectedLevel) {
   if (!VALID_COST[c.cost]) throw new Error("spell '" + id + "' has invalid combat.cost " + JSON.stringify(c.cost));
   if (!VALID_RES[c.resolution]) throw new Error("spell '" + id + "' has invalid combat.resolution " + JSON.stringify(c.resolution));
   checkIntMin(c.slot_level, 0, "spell '" + id + "' combat.slot_level");
-  if (c.npc_use !== undefined && !VALID_NPC_USE[c.npc_use]) throw new Error("spell '" + id + "' combat.npc_use must be ward | strike");
+  if (c.npc_use !== undefined && !VALID_NPC_USE[c.npc_use]) throw new Error("spell '" + id + "' combat.npc_use must be ward | strike | move");
   if (c.npc_use !== undefined && c.npc_lines) throw new Error("spell '" + id + "' has both npc_use and npc_lines: a spell is aimed at someone or it is not");
   if (c.target !== undefined && !VALID_TARGET[c.target]) throw new Error("spell '" + id + "' has invalid combat.target " + JSON.stringify(c.target));
   if (c.target === undefined && c.resolution !== "effect") throw new Error("spell '" + id + "' (resolution " + c.resolution + ") needs combat.target");

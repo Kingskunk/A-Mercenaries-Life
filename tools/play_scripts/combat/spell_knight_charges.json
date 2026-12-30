@@ -1,0 +1,46 @@
+{
+  "_why": "SPELL KNIGHT (2026-12-30): two steps away it takes both, a step and a Dash, and arrives with no swing left. Here it has no Expeditious Retreat to pay for the Dash.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "spell_knight",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_cast_spell_2_override": "none",
+    "combat_enemy_range": 2
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "trace": [
+      "two steps away, rolled 51 against 80% → charge"
+    ],
+    "text": [
+      "Spell Knight Closes on You — Engaged (Dashed the extra distance)"
+    ],
+    "noText": [
+      "Spell Knight Attack Roll"
+    ],
+    "vars": {
+      "combat_enemy1_range": 0
+    }
+  }
+}
