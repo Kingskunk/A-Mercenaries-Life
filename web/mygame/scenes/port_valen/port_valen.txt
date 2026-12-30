@@ -6387,7 +6387,7 @@ The gravel yard outside keeps its steady rhythm: the thud of a sentry's hobnails
 *comment One-time scene, reached only via the *if (not(port_valen_first_
 *comment patrol_complete)) branch above. Cites real prior-chapter state
 *comment (vane_impressed_boom_report, alder_river_chain_cleared, rennick_disposition,
-*comment carries_chapel_grain, maura_cellar_cleared) rather than inventing
+*comment delivered_chapel_grain, maura_cellar_cleared) rather than inventing
 *comment callbacks -- see narrative_guidelines.md Section 3. Ends by
 *comment opening the whole city (upper_wharves_open/dredge_end_open) and
 *comment starting the bi-weekly report clock.
@@ -6442,12 +6442,14 @@ He settles back in his chair, gunmetal-grey eyes measuring you from boots to col
 *elseif (rennick_disposition = "humiliated")
   *set vs_named true
   "Varren mentioned a toll-collector who thought he could skim Talia's tolls until your fists talked him out of it. Untidy. But nothing reached the Watch's ledgers, and I can live with untidy."
-*elseif (carries_chapel_grain)
-  *set vs_named true
-  "Granary Master Bran said you were the recruit who hauled his condemned grain up to Saint Althea's on your own time. No orders. Nothing in it for you." A short pause. "People remember that far longer than they remember a battle."
-*elseif (maura_cellar_cleared)
+*elseif ((maura_cellar_cleared) and (not(delivered_chapel_grain)))
   *set vs_named true
   "Kestrel's runners say you cleared out whatever monster Maura has in her cellar. I'm sure it's still rotting there. That's the sort of initiative I like."
+
+*comment On its own, not behind Rennick above: almost every player who delivers the grain has also dealt with him.
+*if (delivered_chapel_grain)
+  *set vs_named true
+  "Granary Master Bran said you were the recruit who hauled his condemned grain up to Saint Althea's on your own time. No orders. Nothing in it for you." A short pause. "People remember that far longer than they remember a battle."
 
 *if ((has_hearthstone_talisman) and (janna_pins_forged))
   *set vs_named true
