@@ -59,6 +59,8 @@
       accentPrefix: "stable_", accents: ["horse", "hooves", "tack"], nightAccents: ["tack", "hooves"] },
     village_stable_yard: { day: "generic_village", night: "generic_village_town_night", level: 0.31,
       accentPrefix: "stable_", accents: ["horse", "tack"], nightAccents: ["tack"] },
+    stenmark_village_stable: { day: "generic_village", night: "generic_village_town_night", level: 0.18, indoor: true,   // inside the stable, so the village is faint
+      accentPrefix: "stable_", accents: ["horse", "tack"], nightAccents: ["tack"] },
     cathedral: { all: "sacred_nave", indoor: true, accentPrefix: "sacred_", accents: ["steps", "pew"], quietNight: true },
     chapel: { all: "sacred_nave", indoor: true },
     village_room: { day: "generic_village", night: "generic_village_town_night", level: 0.18, indoor: true },
@@ -262,6 +264,7 @@
     generic_farm_hayloft: "lodgings",
     thorne_hall: "lodgings", thorne_hall_room: "lodgings", thorne_hall_yard: "village",   // Sir Gervase's manor above Addercombe
     carrowmark_keep_room: "lodgings", harwick_castle_hall: "village_hall", iron_gap_low_post: "fort",   // Double Watch
+    thursby_wall: "village",   // the night watch on Thursby's wall
     timbermouth: "village",   // a working town: talk, wagons and smithing (woodland_village is all nature)
     ashrun_holt: "woodland",
     ashrun_holt_clearing: "woodland",
@@ -372,6 +375,7 @@
     stonewatch: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     fellgate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     iron_gap_low_post: [{ all: "hill_breeze_stone", level: 0.22 }],
+    thursby_wall: [{ all: "hill_breeze_stone", level: 0.22 }],   // up on the village wall at night
     carrowmark_bailey: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     dennholt_gate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     carrowmark: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],

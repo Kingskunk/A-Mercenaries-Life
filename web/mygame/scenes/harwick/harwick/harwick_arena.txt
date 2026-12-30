@@ -180,7 +180,7 @@ The board by the arena's gate is a slab of dark oak with the names of the arena'
 *label hk_ar_bellamy_menu
 *choice
   *if (not(hk_ar_asked_what))
-    # "What goes on here? Who can enter?"
+    # Ask what goes on here and who can enter.
       *set hk_ar_asked_what true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_ar_what"
@@ -194,7 +194,7 @@ The board by the arena's gate is a slab of dark oak with the names of the arena'
       "You bring your own weapons and armor. Nobody brings friends into the ring, and when you're beaten, you yield. Nobody dies on my sand."
       *goto hk_ar_bellamy_menu
   *if (hk_ar_asked_what and (not(hk_ar_asked_magic)))
-    # "What about bows and magic? Doesn't anyone in the crowd get hurt?"
+    # Ask about bows and magic, and whether anyone in the crowd gets hurt.
       *set hk_ar_asked_magic true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_ar_magic"
@@ -206,7 +206,7 @@ The board by the arena's gate is a slab of dark oak with the names of the arena'
       "You shoot and cast along the ring, never up at the tiers. Whoever sends an arrow or a spell into the crowd is out, pays for what they've done, and isn't welcome back this season. And nobody throws fire that spreads anywhere near the tiers. I watch for it."
       *goto hk_ar_bellamy_menu
   *if (not(hk_ar_asked_built))
-    # "Who built this place? It's too big for a town this size."
+    # Ask who built an arena this large for Harwick.
       *set hk_ar_asked_built true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_ar_built"
@@ -218,7 +218,7 @@ The board by the arena's gate is a slab of dark oak with the names of the arena'
       "Then the money ran out, and the knights stopped coming. Now the sergeants up at the castle use the ring to try their recruits, and the town only fills the tiers for the tournament."
       *goto hk_ar_bellamy_menu
   *if (not(hk_ar_asked_who))
-    # "Who comes here to fight?"
+    # Ask who comes here to fight.
       *set hk_ar_asked_who true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_ar_who"
@@ -230,7 +230,7 @@ The board by the arena's gate is a slab of dark oak with the names of the arena'
       "Sometimes men from the Crown castles sit up in the tiers and watch. When they see someone good, they take him. Sergeant Cotter hates it."
       *goto hk_ar_bellamy_menu
   *if (not(hk_ar_asked_self))
-    # "How did you end up running the place?"
+    # Ask how he ended up running the arena.
       *set hk_ar_asked_self true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_ar_self"
@@ -267,7 +267,7 @@ The board by the arena's gate is a slab of dark oak with the names of the arena'
   # Hard: one of the best in the tiers. [2 silver if you win]
     *set hk_ar_tier 3
     *goto hk_ar_bout_set
-  # "Not today."
+  # Decide against fighting today.
     *goto hk_arena_front
 
 *comment The foe's name comes from NameGen, and who they are (setBout) from the arena's bouts list, both with a seed from the day and the tier,

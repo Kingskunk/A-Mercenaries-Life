@@ -115,7 +115,7 @@ The village lets anyone in after dark, and then somebody has to sit with them un
 
 - **Offers:** a hot meal, ale, a room, a wash, dice and a stable (dice and stable: designer, 2026-12-29). The food is fried pork and onions.
 - **Dice:** at the far end of the table, at night and before dawn, among people waiting for their turn on the wall. The usual inn game: 4 copper to play, 8 back, DC 10, through `resolve_wager`.
-- **The stable:** through a low door at the back. It opens the shared stalls (`stable_yard st_stall_menu`), at the village rate. After dark the small door in the gate is too small for a horse, so when the player has one, the gate text needs a version where they open the gate itself.
+- **The stable:** through a low door at the back. It opens the shared stalls (`stable_yard st_stall_menu`), at the village rate. After dark the small door in the gate is too small for a horse, so when the player has one, the gate text needs a version where they open the gate itself. Add `thursby` to the two lines that name Hawkrigg and Wetherfell for the shared stalls: `sy_room` in `stable_yard.txt` and the `stable_yard` rule in `scenery.js`.
 - **By day:** a low stone room with one long table. People come in, say what they think of the weather, the food and each other, and go out again.
 - **In the Morning, the Overseer has her breakfast here,** when she comes down off the wall. This is where the player can first notice that the innkeeper never speaks to her (section 6).
 - **At Night,** people come down off the wall to warm up, and there's always a pan on the fire for them.
@@ -127,6 +127,14 @@ The temple floor is the only flat paving for miles, so the sellers put their goo
 - **Sells:** timber, with a little pork, raw hide, furs and charcoal, and the ordinary goods.
 - **Wants most:** oil, cloth and grain.
 - **No named seller.** It's a small market with a small purse, about 5 gold, the same as the other two villages.
+
+**Trading:** it all happens inside the trade panel, so the draft has no pages for it. `thursby_market.txt` still needs the hidden settle page that every market has, as a backup if the panel doesn't load. Its lines:
+
+- Bought: You go around the sellers and pay for what you picked out. They count your money in front of you, and tell you if you've got it wrong.
+- Sold: You put your goods down on the paving, and people come over and tell you what they think of them. Then they buy them.
+- Both: You go around the sellers, handing over what you brought and paying for what you picked out.
+- Nothing picked: You haven't picked anything out. Somebody asks you if you're buying or just looking, and they seem happy enough with the answer.
+- Can't afford it: You count your money, and there isn't enough of it. The seller, who's been counting it with you, had already noticed.
 
 ### The Oath Stone
 
@@ -168,24 +176,24 @@ Two named people. Everyone else stays unnamed. They're sister and brother, and n
 *(half-orc woman, late 50s)*
 
 - **Looks:** broad and upright, with cropped iron-grey hair, one chipped tusk and a stiff left knee.
-- **Life:** She joined the Red Wardens when she was young, by choice, and ended up a sergeant at Fenward. The old Overseer died in the attack, and the Baron gave her the village she was born in.
+- **Life:** She joined the Red Wardens when she was young, by choice, and ended up a lieutenant at Fenward. The old Overseer died in the attack, and the Baron gave her the village she was born in.
 - **Voice:** Quiet and unhurried. She spent most of her life shouting orders, and she's had enough of it. *("Take your time. I'm not going anywhere until dusk.")*
 - **What the player can ask her**
   1. **The turns on the wall** (the place). She tells you about the attack, once. She was on the wall at Fenward that night, seven miles off. She could see the fire, and she wasn't allowed to leave her post. It was dark and full of smoke, and no two people here agree on what they saw. This is a serious conversation, and the player answers it seriously.
   2. **Living in a house** (personal). She'd slept in a room with thirty other people since she was a girl, and now she has a whole house to herself. She can't sleep in it, because it's too quiet. She bought a blue jug, the first thing she's ever owned that wasn't for the army, and she has no idea what to put in it.
   3. **Her brother** (personal). This is the small story below.
 
-### The dog called Sergeant
+### The dog called Lieutenant
 
 A small thing the player can find out alone.
 
-- **How you notice it.** In the Morning, Hjalmar puts a plate on the table and says, "Sergeant, your breakfast's getting cold." There's an old grey dog called Sergeant asleep by the fire, and it doesn't move. The Overseer sits down and eats the breakfast.
+- **How you notice it.** In the Morning, Hjalmar puts a plate on the table and says, "Lieutenant, your breakfast's getting cold." There's an old grey dog called Lieutenant asleep by the fire, and it doesn't move. The Overseer sits down and eats the breakfast.
 - **What's going on.** When Borghild told him she was joining the Red Wardens, Hjalmar took her to the Oath Stone. He swore that if she went, he'd never say another word to her. She went. He was young, and he was sorry by the end of the week, but an oath is an oath here. So he got a dog, gave it her rank for a name, and he's been talking to the dog ever since. This is his third one. The first was called Recruit, and the name has gone up each time she was promoted.
 - **Why nobody has fixed it.** He swore it to her, so only she can let him off. She thinks he's still angry, or he'd have asked her. He can't ask her. He isn't allowed to say a word to her.
 - **What you can do,** once you've heard both sides:
   1. **Tell Borghild he'd like to be let off.** The next day she takes him to the stone and lets him off. From then on they eat breakfast together and argue about how much salt goes in it.
   2. **Tell Hjalmar he only swore not to speak.** He starts writing to her. From then on there are notes beside her plate, long ones, and she reads them out and answers them.
-  3. **Stay out of it.** Nothing changes. Sergeant still gets told that breakfast is ready.
+  3. **Stay out of it.** Nothing changes. Lieutenant still gets told that breakfast is ready.
 - **What it changes:** how the two of them are together at the inn, and a line each when you come back. There's no coin and no reward.
 
 ---
@@ -199,7 +207,7 @@ A small thing the player can find out alone.
 | The Oath Stone | `thursby` | The same picture |
 | The Latecomer Inn | `stenmark_village_inn`, day and night | In the game. It shows bare stone walls, which is why the inn is built from temple stone |
 | The inn's room | `stenmark_town_inn_room` | In the game |
-| The inn's stable | `stenmark_byre` | In the game, one picture for all hours. So far only the pest job uses it |
+| The inn's stable | `stenmark_village_stable`, day and night | **Made** (`Wallpaper/Stenmark_Village_Stable_Day.png`, `_Night.png`, 2026-12-29). An inside view that any village in Stenmark can use. Boarding a horse from the map already shows it in every Stenmark village |
 | The Overseer's Hall | `stenmark_overseers_hall` | In the game |
 | On top of the wall | `thursby_wall`, one night picture | **Made** (`Wallpaper/Thursby_Wall.png`). The roofed walkway and its torches, the doorsteps and the lone gate below, and the Weald. It's an outdoor night picture, so list it in `OUTDOOR_SINGLES` in `scenery.js` when the village is built |
 
@@ -209,7 +217,7 @@ A small thing the player can find out alone.
 
 ## 8. What I made up
 
-- The names the Latecomer Inn, Hjalmar Toft and Borghild Toft, the dog called Sergeant, and everything about their lives
+- The names the Latecomer Inn, Hjalmar Toft and Borghild Toft, the dog called Lieutenant, and everything about their lives
 - The inn starting as the room where people who came after dark were questioned
 - The old temple floor still being there, and the market being held on it
 - The hollow in the stone, and swearing with the left hand. The approved lore only says the Red Wardens swear with the left
@@ -240,7 +248,7 @@ A small thing the player can find out alone.
 4. The Latecomer Inn
 5. The Overseer's Hall, which also gives the village its sidebar card
 6. Thursby Market and the Oath Stone
-7. The dog called Sergeant, and the turn on the wall
+7. The dog called Lieutenant, and the turn on the wall
 
 **Don't forget when building**
 

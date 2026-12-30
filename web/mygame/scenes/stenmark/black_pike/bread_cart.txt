@@ -20,11 +20,16 @@
 
 *gosub bi_sky
 
+*gosub bi_dice_on
 *if (met_marit)
   *gosub bi_return_greeting
+  *if (bi_dice)
+    Some carters are playing dice at the table nearest the bar.
 
   *goto bp_in_menu
 *gosub bi_first_room
+*if (bi_dice)
+  Some carters are playing dice at the table nearest the bar.
 
 An old man is sitting by the fire with his face turned toward the door. His eyes have clouded over, and he's listening to you walk.
 
@@ -46,6 +51,7 @@ You shake it. "${name}. I'll pay in copper, to be safe."
 
 *label bp_in_menu
 *set scenery_subplace ""
+*gosub bi_dice_on
 *gosub_scene crafting cook_site_set "bread_cart"
 *temp bi_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
 *temp bi_purse (((gold * 100) + (silver * 10)) + copper)
@@ -59,6 +65,9 @@ You shake it. "${name}. I'll pay in copper, to be safe."
   *if (bi_purse >= 2)
     # [2 Copper Bits] Buy a mug of black ale. [~10 min]@{show_stat_hints  [+1 CHA for 4h]|}
       *goto bp_in_ale
+  *if ((bi_dice) and (bi_purse >= 4))
+    # [4 Copper Bits] Play a round of dice with the carters. [DC 10] [~15 min]
+      *goto bp_in_dice
   *if (not((bp_in_asked_name) and ((bp_in_asked_road) and (bp_in_asked_fiddle))))
     # Talk with Marit Holmgren.
       You lean on the bar, and Marit comes over.
@@ -181,6 +190,39 @@ The ale is as black as the mountain outside, and it tastes a little of burnt toa
 [b][Ale Drunk: +1 CHA for 4 Hours | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
 
 *goto bp_in_menu
+
+*comment ── DICE ── Dusk and Night. Bankroll cart_dice_bankroll (startup_parts/53_tavern_gambling.txt), reset daily in calendar.txt. The game needs 4 copper in the bank, so a win always pays the full 8. Rounds are fifteen minutes apart, so the clock alternates the two results.
+*label bp_in_dice
+*set wager_bankroll_var "cart_dice_bankroll"
+*set wager_ante_copper 4
+*set wager_win_copper 8
+*set check_dc 10
+*gosub_scene economy resolve_wager
+*set minutes_to_pass 15
+*set time_advance_call_id "bp_in_dice"
+*gosub_scene stenmark/black_pike/black_pike bp_walk_time
+*temp bi_dice_alt ((clock_minute modulo 30) < 15)
+*if (check_success)
+  *if (bi_dice_alt)
+    You throw last, and you beat everybody by one. One of the carters counts the dots again with his finger, gets the same number, and pushes the coins over to you.
+  *else
+    The dice are good to you this time. The old man by the fire can't see them, but he can hear the carters groaning, and he starts to laugh.
+
+  [b][🎲 Dice Wager Won: +8 Copper Bits][/b]
+*else
+  *if (bi_dice_alt)
+    You throw a two and a one. The carters are very nice about it, and they take your money.
+  *else
+    You're winning until the last carter throws a pair of sixes. He looks more surprised than you do.
+
+  [b][🎲 Dice Wager Lost: 4 Copper Bits][/b]
+
+*goto bp_in_menu
+
+*comment bi_dice: the game is on, and there's enough money in it to pay a win.
+*label bi_dice_on
+*temp bi_dice (((time_period = "Dusk") or (time_period = "Night")) and (cart_dice_bankroll >= 4))
+*return
 
 *comment ── TALKING WITH MARIT ── Three one-time topics, five minutes each.
 *label bp_in_talk_menu

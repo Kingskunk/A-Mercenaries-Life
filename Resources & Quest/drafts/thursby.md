@@ -26,7 +26,7 @@ Play this from the Story Boards server: `/draft#file=drafts/thursby.md`. The pla
 ## Things that only show up sometimes
 
 - **The Overseer moves.** She's at the inn in the morning, and in her hall from midday to dusk. She's asleep at night, and up on the wall before dawn.
-- **The dog called Sergeant.** Go to the inn in the morning and watch who eats the breakfast. After that, ask the innkeeper about it, and ask the Overseer about it.
+- **The dog called Lieutenant.** Go to the inn in the morning and watch who eats the breakfast. After that, ask the innkeeper about it, and ask the Overseer about it.
 - **Fixing it, the first way.** Once you've heard both sides, tell the Overseer in her hall that he wants to be let off. Then go to the inn on another morning, in any weather except a storm or a blizzard.
 - **Fixing it, the second way.** Once you've heard both sides, tell the innkeeper that he never swore not to write. Then go to the inn on another morning.
 - **The dice game.** At the inn, at night and before dawn.
@@ -42,6 +42,7 @@ Play this from the Story Boards server: `/draft#file=drafts/thursby.md`. The pla
 ```play
 let name = Rowan
 let known_names = Pike
+let repeats_ok = week
 let stand_ins = market_day, has_horse
 
 # start
@@ -224,7 +225,7 @@ set ground = wet
 -> pick_go
 
 # pick_go
-Ready.
+[b]Ready[/b]
 
 === if in_town: Return to the village… -> street
 - if !in_town and (time != pre-dawn and time != night): Enter Thursby with a Contractor's Insignia. -> way_insignia
@@ -520,7 +521,7 @@ The low stone room smells of fried onions, and there are people eating all the w
 
 # breakfast
 
-Hjalmar fills another plate, and he puts it down in front of an empty place. "Sergeant, your breakfast's getting cold," he says.
+Hjalmar fills another plate, and he puts it down in front of an empty place. "Lieutenant, your breakfast's getting cold," he says.
 
 The old grey dog beside the fire opens one eye, and shuts it again.
 
@@ -529,7 +530,7 @@ The old grey dog beside the fire opens one eye, and shuts it again.
 
 "Thank you, Hjalmar," she says.
 
-Hjalmar bends down and scratches the dog behind the ears. "You look tired, Sergeant."
+Hjalmar bends down and scratches the dog behind the ears. "You look tired, Lieutenant."
 
 ? !(met_borghild or asked_dog): "It was a long night," says the woman.
 ? (met_borghild or asked_dog): "It was a long night," says Borghild.
@@ -574,7 +575,7 @@ The low stone room smells of fried onions, and there's a pan on the fire.
 - if plate: [On the House] Have the plate they've saved for you. [~15 min] -> have_plate
 - [2 Copper Bits] Buy a plate of fried pork and onions. [~20 min] [+2 Temp HP, +1 CON for 4h] -> pork
 - [2 Copper Bits] Buy a mug of ale. [~10 min] [+1 CHA for 4h] -> ale
-- if (time = pre-dawn or time = night): [4 Copper Bits] Play a round of dice. [~15 min] [DC 10] -> pass: dice_won | fail: dice_lost
+- if (time = pre-dawn or time = night): [4 Copper Bits] Play a round of dice. [DC 10] [~15 min] -> pass: dice_won | fail: dice_lost
 - if !(asked_inn and asked_cook and (asked_dog or !heard_dog) and !(asked_dog and asked_brother and !siblings)): Talk with Hjalmar Toft. -> hjalmar
 - if has_room: Go up to your room. -> room
 - if !has_room: [4 Copper Bits] Take a room for 24 hours. -> rent
@@ -625,11 +626,12 @@ set dice_seen
 -> inn_menu
 
 # stable
-bg stenmark_byre
+? (time = pre-dawn or time = night): bg stenmark_village_stable night
+? (time != pre-dawn and time != night): bg stenmark_village_stable day
 [b]◈ THE LATECOMER INN: STABLE[/b]
 
-? !stable_seen: The stable is through a low door at the back of the inn. It's a long stone room with wooden stalls down the left side and a stone trough in front of them. A lantern hangs from a beam, and a ladder goes up to the hay.
-? stable_seen: The lantern is lit, and there's fresh straw in the stalls.
+? !stable_seen: The stable is through a low door at the back of the inn. It's a long stone room with wooden stalls down the left side and a water trough down the right. At the far end there's a ladder up to the hay, and a big double door.
+? stable_seen: There's fresh straw in the stalls, and the trough is full.
 
 ? (weather = storm or weather = blizzard): The wind is roaring over the roof, but it's dry in here. Somebody has put two pigs in the end stall until it's over.
 ? (weather != storm and weather != blizzard) and (time = pre-dawn or time = night): A horse is asleep on its feet in the end stall, and there's a cat asleep on its back.
@@ -662,7 +664,7 @@ You go over to the fire. Hjalmar takes the pan off the heat, so he can hear you 
 # hjalmar_ask
 - if !asked_inn: Ask who the latecomer was. -> hj_inn
 - if !asked_cook: Tell him how good it smells, and ask who taught him to cook. -> hj_cook
-- if heard_dog and !asked_dog: Ask if Sergeant ever answers him. -> hj_dog
+- if heard_dog and !asked_dog: Ask if Lieutenant ever answers him. -> hj_dog
 - if (asked_dog and asked_brother and !siblings): Ask if his oath stops him from writing to her. -> hj_write
 - Let him get back to his pan. -> hjalmar_bye
 
@@ -719,8 +721,8 @@ set asked_cook
 -> hjalmar_next
 
 # hj_dog
-? !met_borghild: "Does Sergeant ever answer you?" you ask. "Because somebody else is eating his breakfast."
-? met_borghild: "Does Sergeant ever answer you?" you ask. "Because your sister's eating his breakfast."
+? !met_borghild: "Does Lieutenant ever answer you?" you ask. "Because somebody else is eating his breakfast."
+? met_borghild: "Does Lieutenant ever answer you?" you ask. "Because your sister's eating his breakfast."
 
 ? time = morning: Hjalmar looks down the table. His sister's at the far end, listening to somebody complain. He puts the pan down.
 ? time != morning: Hjalmar puts the pan down.
@@ -787,7 +789,7 @@ set told_today
 
 - if !asked_inn: Ask who the latecomer was. -> hj_inn
 - if !asked_cook: Tell him how good it smells, and ask who taught him to cook. -> hj_cook
-- if heard_dog and !asked_dog: Ask if Sergeant ever answers him. -> hj_dog
+- if heard_dog and !asked_dog: Ask if Lieutenant ever answers him. -> hj_dog
 - if (asked_dog and asked_brother and !siblings): Ask if his oath stops him from writing to her. -> hj_write
 - if !(asked_inn and asked_cook and (asked_dog or !heard_dog) and !(asked_dog and asked_brother and !siblings)): Let him get back to his pan. -> hjalmar_bye
 
@@ -802,9 +804,9 @@ You let him get back to it. He puts the pan on the fire again, and it starts to 
 ? (time != pre-dawn and time != night): bg stenmark_village_inn day
 [b]◈ THE LATECOMER INN[/b]
 
-Hjalmar puts a plate down in front of an empty place. "Sergeant, your breakfast's getting cold," he says.
+Hjalmar puts a plate down in front of an empty place. "Lieutenant, your breakfast's getting cold," he says.
 
-Borghild comes in, but she doesn't sit down. "It can wait," she says. "Get your coat, Hjalmar. We're going out to the stone."
+Borghild comes in, but she doesn't sit down. "It can wait," she says. "Put a coat on, Hjalmar. We're going out to the stone."
 
 Everybody at the table stops eating. Hjalmar is still holding the pan. Somebody takes it off him, and somebody else hands him his coat.
 
@@ -841,7 +843,7 @@ set oath_done
 ? (time != pre-dawn and time != night): bg stenmark_village_inn day
 [b]◈ THE LATECOMER INN[/b]
 
-Sergeant is standing on the bench with his front feet on the table, and Borghild's plate is empty.
+Lieutenant is standing on the bench with his front feet on the table, and Borghild's plate is empty.
 
 "I did tell him it was getting cold," says Hjalmar. He sits his sister down at the warm end and fills her another plate. Then he fills one for you, and it's the biggest one on the table. "You talk too much," he tells you.
 -> inn_menu
@@ -859,7 +861,7 @@ Hjalmar writes something on a scrap of paper. It goes down the table from hand t
 
 "Well, of course it leaks when it rains," says Borghild.
 
-There's another page beside her plate, folded up small. Somebody asks her what that one says. "It says he's sorry," she tells them, and she puts it in her pocket.
+There's another page beside her plate, folded up small. Somebody asks her about that one. "It says he's sorry," she tells them, and she puts it in her pocket.
 
 He's already writing the next one. He looks up, and he sees you. He points the pencil at you, and then at the empty place at the warm end.
 
@@ -1024,37 +1026,9 @@ The water in the jug is hot, and it smells very slightly of onions. You take you
 
 set ts_market_seen
 
-- ⚖ Settle up with the sellers. -> market_settle
+(In the game, the Trade button opens the trade panel here, and buying and selling happen inside it.)
+
 - Go back across the paving. -> street_from_market
-
-# market_settle
-(In the game, the trade panel is open beside this page. Pick what happened.)
-
-- You bought something. -> mk_bought
-- You sold something. -> mk_sold
-- You did both. -> mk_both
-- You didn't trade anything. -> mk_none
-- You couldn't afford it. -> mk_short
-
-# mk_bought
-You go around the sellers and pay for what you picked out. They count your money in front of you, and tell you if you've got it wrong.
-=== Return to the market… -> market
-
-# mk_sold
-You put your goods down on the paving, and people come over and tell you what they think of them. Then they buy them.
-=== Return to the market… -> market
-
-# mk_both
-You go around the sellers, handing over what you brought and paying for what you picked out.
-=== Return to the market… -> market
-
-# mk_none
-You haven't picked anything out. Somebody asks you if you're buying or just looking, and they seem happy enough with the answer.
-=== Return to the market… -> market
-
-# mk_short
-You count your money, and there isn't enough of it. The seller, who's been counting it with you, had already noticed.
-=== Return to the market… -> market
 
 # market_shut
 ? (time = pre-dawn or time = night): bg thursby night
@@ -1243,7 +1217,7 @@ Borghild takes her leg off the second chair and pushes it out from the table for
 
 "Nobody does. A man slept through his once. He went to every house in the village the next day and said he was sorry. I never told him to."
 
-"I saw the empty ground outside the wall, on the east side," you say. "Is that why?"
+"I saw the empty ground outside, on the east side," you say. "Is that why?"
 
 "Yes." She puts the pencil down. "There were twenty more houses there. One night, in the winter, something came out of the Weald and broke through the old wall. It was dark, and there was smoke everywhere. If you ask four people what they saw, you'll hear four different things. By the time it got light, it was gone. So were the houses, and most of the people in them. We built the new wall closer in."
 

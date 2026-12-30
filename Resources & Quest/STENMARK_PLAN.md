@@ -520,6 +520,7 @@ Bold is a major maker. The five forts have no market but use food, ale, steel, l
 | **Overseer** | One village | The Baron | Appointed by the Baron |
 | **Captain** | One fort and its soldiers | The Baron | Appointed, usually up through the ranks |
 | **Lord or Lady** (old patent families, only a few left) | Their own estate | The Baron | Birth |
+| **Lieutenant** | Second-in-command of a fort | Their captain | Chosen by the captain |
 | **Sergeant** | A captain's soldiers | Their captain | Chosen by the captain |
 | **Tax collector** | Nothing | The Baron, not the Overseer | Appointed by the Baron |
 | **Soldier** (the riders and guards) | Nothing | Their sergeant | Enlists, paid in silver |

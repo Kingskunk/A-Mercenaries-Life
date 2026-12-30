@@ -46,7 +46,7 @@ A tall young woman has picked the letter up, and by the look on her face it isn'
 He sees you in the doorway, and the rest of the sentence doesn't come. He goes back to looking at the table.
 
 *choice
-  # "Don't stop on my account, Rafe. Somebody who what?"
+  # Tell Rafe not to stop on your account and ask what he meant.
     "Don't stop on my account, Rafe," you say, walking over. "Somebody who what?"
 
     Rafe rubs the back of his neck. "I wasn't going to ask you," he says. "You did enough last time."
@@ -86,7 +86,7 @@ The Viscount has sent the letter on to Sir Gervase, with a line of his own at th
   You can't really argue with the part about the thief. But nobody changed those numbers.
 
 *choice
-  # "This thief sounds dangerous. I hope they never catch him."
+  # Joke that this thief sounds dangerous and you hope they never catch him.
     "This thief sounds dangerous," you say. "I hope they never catch him."
 
     *if (adc_uc_ending = "exposed_all")
@@ -99,7 +99,7 @@ The Viscount has sent the letter on to Sir Gervase, with a line of his own at th
     "He's a lord with a castle," she says, "and we've got @{(adc_uc_roster_pages) two loose sheets of paper|a book we shouldn't have}."
 
     *goto adc_dw_problem
-  # "So it's his book against yours."
+  # Point out it's Lord Ashdown's book against theirs.
     "So it's his book against yours," you say. "And he's a lord with a castle."
 
     "And we've got @{(adc_uc_roster_pages) two loose sheets of paper|a book we shouldn't have}," Marion says.
@@ -129,7 +129,7 @@ None of them asks you to go. They wait for you to decide on your own.
 *label adc_dw_ask
 *choice
   *if (not(adc_dw_asked_pay))
-    # "What does it pay?"
+    # Ask what the job pays.
       *set adc_dw_asked_pay true
       "I don't do everything for money," you say, "but I like to know when I'm not. What does it pay?"
 
@@ -137,7 +137,7 @@ None of them asks you to go. They wait for you to decide on your own.
 
       *goto adc_dw_ask
   *if (not(adc_dw_asked_who))
-    # "Who would I be standing next to up there?"
+    # Ask who you would be standing next to up there.
       *set adc_dw_asked_who true
       "Who would I be standing next to up there?" you ask.
 
@@ -155,7 +155,7 @@ None of them asks you to go. They wait for you to decide on your own.
 
       *goto adc_dw_ask
   *if (not(adc_dw_asked_levy))
-    # "Why can't it be anybody from the levy?"
+    # Ask why it can't be someone from the levy.
       *set adc_dw_asked_levy true
       "Why can't it be anybody from the levy?" you ask. "They're the ones who aren't getting any sleep. You'd think they'd be glad to swear to it."
 
@@ -172,7 +172,7 @@ None of them asks you to go. They wait for you to decide on your own.
 
       *goto adc_dw_ask
   *if (not(adc_dw_asked_place))
-    # "And Lord Ashdown would just let me in?"
+    # Ask whether Lord Ashdown would even let you in.
       *set adc_dw_asked_place true
       "And Lord Ashdown would just let me in?" you ask. "He doesn't sound too fond of visitors."
 
@@ -185,9 +185,9 @@ None of them asks you to go. They wait for you to decide on your own.
       "My father has to agree to it first," Elinor says. "He's going to hate it."
 
       *goto adc_dw_ask
-  # "I'll go."
+  # Agree to go.
     *goto adc_dw_yes
-  # "Not this time."
+  # Turn the offer down for now.
     *set adc_dw_declined true
     "Not this time," you say. "I can't be gone for a week."
 
@@ -267,14 +267,14 @@ Elinor is already at the door. "Come on. We've got to talk to my father, and I w
   He nods, but he doesn't let go of your sleeve. "I knew that boy," he says. "He was tired. They were all tired. I still can't see him leaving his post and running home. Something made him do it."
 
 *choice
-  # "If I find out what it was, you'll hear it first."
+  # Promise Rafe he'll hear what you find first.
     "If I find out what it was, you'll hear it first," you say.
 
     "Good," Rafe says. He lets go of your sleeve at last. "And watch yourself with Sir Gervase. He's a decent man, just don't try to flatter him."
 
     *page_break Walk up to Thorne Hall with Elinor…
     *goto adc_dw_hall
-  # "You might not like the answer."
+  # Warn him he might not like the answer.
     "You might not like the answer," you say.
 
     "I don't expect to," Rafe says. "I want it anyway." He lets go of your sleeve and starts back down toward the yard.
@@ -328,13 +328,13 @@ A tall man is standing by the fireplace, reading. He's human and somewhere in hi
 It doesn't sound much like a question.
 
 *choice
-  # "Good to meet you, Sir Gervase. I've heard a lot about you."
+  # Greet Sir Gervase warmly and say you've heard a lot about him.
     "Good to meet you, Sir Gervase," you say. "I've heard a lot about you."
 
     "Have you," he says. He puts his page down. "Whose man are you?"
 
     *goto adc_dw_argue
-  # "I think there was supposed to be a question in there somewhere."
+  # Point out dryly that there was supposed to be a question in there.
     "I think there was supposed to be a question in there somewhere," you say.
 
     "There usually is," Sir Gervase says. He puts his page down. "Whose man are you?"
@@ -355,7 +355,7 @@ It doesn't sound much like a question.
 Sir Gervase's face has gone a darker red. It's a moment before he turns to you. "I know what my daughter thinks," he says. "I'd like to hear it from you. Why should I give you that boy's place?"
 
 *choice
-  # "Because he won't be the last one, unless somebody proves it."@{show_stat_hints  [Persuasion DC 13]|}
+  # Argue Toby won't be the last unless someone proves it.@{show_stat_hints  [Persuasion DC 13]|}
     "Because he won't be the last one, unless somebody proves it," you say.
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
     *if (check_success)
@@ -403,7 +403,7 @@ Sir Gervase's face has gone a darker red. It's a moment before he turns to you. 
       You'd like to have an answer to that. It would be easier if he were wrong.
 
       *goto adc_dw_lost_hall
-  # "Give me three rounds with your best man, and then decide."@{show_stat_hints  [Athletics / Acrobatics DC 13]|}
+  # Ask for three rounds with his best man before he decides.@{show_stat_hints  [Athletics / Acrobatics DC 13]|}
     *goto adc_dw_yard
 
 *label adc_dw_yard
@@ -529,14 +529,14 @@ He picks up his page and starts to read again.
 "I've only ever stood watch on the gate here," he says, "and nothing ever shows up. How do you stay awake all night?"
 
 *choice
-  # "Keep moving, and never sit down."
+  # Tell him to keep moving and never sit down.
     *set adc_dw_tip "moving"
     "Keep moving, and never sit down," you say. "As soon as you're comfortable, you're asleep."
 
     "Never sit down," Bennet repeats, nodding. You get the feeling he won't sit down until he's home again.
 
     *goto adc_dw_yard_end
-  # "Chew a raw onion. It works every time."
+  # Joke that chewing a raw onion works every time.
     *set adc_dw_tip "onion"
     "Chew a raw onion," you say. "It works every time."
 
@@ -547,7 +547,7 @@ He picks up his page and starts to read again.
     "Oh." He thinks about it. "Would it work, though?"
 
     *goto adc_dw_yard_end
-  # "You'll be standing next to me. I'm great company."
+  # Tell him he'll be standing next to you, and you're great company.
     *set adc_dw_tip "company"
     "You'll be standing next to me," you say. "I'm great company."
 
@@ -613,16 +613,16 @@ She goes on looking at the door for a little while.
 
 *choice
   *if (not(adc_dw_ran))
-    # "No. I had hold of his hand."
+    # Tell her no, you held his hand at the end.
       *goto adc_dw_dead_with
   *if (not(adc_dw_ran))
-    # "No. He died saving a little girl, and he asked if she was all right."
+    # Tell her he died saving a little girl, asking if she was all right.
       *goto adc_dw_dead_girl
   *if (adc_dw_ran)
-    # "Yes. I ran, and he didn't."
+    # Tell her the truth: you ran, and he didn't.
       *goto adc_dw_dead_ran
   *if (adc_dw_ran)
-    # "It was dark. I lost him in the fog."
+    # Tell her it was dark and you lost him in the fog.
       *goto adc_dw_dead_lie
 
 *label adc_dw_dead_with
@@ -766,9 +766,9 @@ So you tell him. There were fifteen of Harwick's men and four of the castle's on
 He blows out his mustache. "If I take this to Dunmow, the Countess has to throw him out. And there's nobody else who can hold that castle. Karr would be down here among my sheep inside a year." He isn't shouting now. "So he stays. And every man he's got knows what he did."
 
 *choice
-  # "That's not enough."
+  # Tell the Viscount that isn't enough.
     *goto adc_dw_oath_more
-  # "The men get their sleep. That's what I came for."
+  # Say the men get their sleep, and that's what you came for.
     *goto adc_dw_oath_sleep
 
 *label adc_dw_oath_more
@@ -896,7 +896,7 @@ You've got the answer. You think about Edith Barker, in her cottage on the lower
     *goto adc_dw_toby_edith
   # Give Rafe the truth, and ask him to leave it there.
     *goto adc_dw_toby_rafe
-  # "I never found out."
+  # Tell Rafe you never found out.
     *goto adc_dw_toby_nobody
 
 *label adc_dw_toby_edith
@@ -1002,9 +1002,9 @@ It gets very quiet. The Viscount looks at Sir Gervase, and Sir Gervase looks at 
 "And there's nothing else you want to tell me?"
 
 *choice
-  # "Only that there was a beast in the pass, and it's dead."
+  # Say only that there was a beast in the pass, and it's dead.
     *goto adc_dw_swear_beast
-  # "No, my lord. Nothing."
+  # Tell him no, there's nothing else.
     *goto adc_dw_swear_nothing
 
 *label adc_dw_swear_beast

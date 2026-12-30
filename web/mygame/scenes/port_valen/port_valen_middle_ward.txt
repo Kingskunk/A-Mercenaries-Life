@@ -662,7 +662,9 @@ Inside the entry hall, the wide fir floorboards are scrubbed pale and smell of b
         *page_break Take the key and climb the risers…
         *goto mw_room_hub
     *else
-      # "I can't cover the rent right now."
+      # Tell her you can't cover the rent right now.
+        "I can't cover the rent right now," you say.
+
         Mistress Kess dips her quill into the inkpot without looking up. "Then you sleep in the mud or the barracks until you do. My roof doesn't leak, and my rooms don't open on credit."
 
         *goto mw_locksmiths_close
@@ -775,7 +777,7 @@ The workshop is one long room, warm from the charcoal hearth at the back. Oak be
 
       *goto mw_vael_shop
   *if (not(mw_vael_son_talk))
-    # Ask who the "& Son" on the sign is.
+    # Ask who the son on the sign is.
       *set mw_vael_son_talk true
       The nearest bench is clear but for a half-built rim-lock and a coil of blued spring steel. Vael looks at it a moment before he answers, then works the spring back and forth between his fingers, testing nothing.
       
@@ -1231,11 +1233,11 @@ He does not pick it up.
     "I'll take it to her," you say, picking the ring up from the slate.
     *line_break
     *goto mw_inn_hall
-  # "She ought to see it come back. I'll make sure she does."
+  # Take the ring and promise to see it returned to Ressa.
     You take the ring from the slate and close your hand around it. "Thank you, Oswin."
     *line_break
     *goto mw_inn_hall
-  # "I'll take this straight to Ressa."
+  # Take the ring to bring straight to Ressa.
     You pick up the ring. "She should have it from someone who knows what it means."
     *line_break
     *goto mw_inn_hall
@@ -1856,7 +1858,7 @@ Here the wall is newer and higher, faced in pale limestone, and the trunk road p
         *if (vane_independent_operative)
           # ↦ Walk to the district picked on the sidebar. [port_valen:read]
             *goto_scene port_valen/port_valen port_valen_walk_picked
-    # "Up before the bells, Mother Marda. What's the word in the ward?"
+    # Ask Mother Marda what the early word is in the ward.
       *if (day_of_week = "Marketday")
         Mother Marda glances toward the torchlit square with a floury chuckle. "Upland farmers have been rattling their carts through the lower gates since third watch, jockeying for stall space in the square before the morning gong sounds. Buy your rolls now, soldier. Once the seventh chime strikes, the carters will crowd the counter three deep."
       *elseif (day_of_week = "Forgeday")
@@ -1960,7 +1962,7 @@ Here the wall is newer and higher, faced in pale limestone, and the trunk road p
         *if (vane_independent_operative)
           # ↦ Walk to the district picked on the sidebar. [port_valen:read]
             *goto_scene port_valen/port_valen port_valen_walk_picked
-    # "Winding down, Mother Marda? What's the word around the terrace?"
+    # Ask Mother Marda what the evening word is around the terrace.
       *if (day_of_week = "Marketday")
         Mother Marda wipes her brow with a corner of her pinafore. "Marketday's done, thank the saints. The valley carters are packing their crates, haggling over stabling down by the lower yard, and the dogs are fighting over cabbage scraps under the trestles. Lucky for you I've still a few hot pasties left in the pan before I bank the hearth."
       *elseif (day_of_week = "Forgeday")
@@ -2075,7 +2077,7 @@ Here the wall is newer and higher, faced in pale limestone, and the trunk road p
         *if (vane_independent_operative)
           # ↦ Walk to the district picked on the sidebar. [port_valen:read]
             *goto_scene port_valen/port_valen port_valen_walk_picked
-    # "What's the word around the Second Terrace, Mother Marda?"
+    # Ask Mother Marda what the word is around the Second Terrace.
       *if (day_of_week = "Marketday")
         Mother Marda wipes white dust from her brow with her apron and chuckles. "Marketday's always a mad scramble, soldier. Upland farmers bring damp grain down from the valley, argue over every sack of winter wheat, and Council tax officers poke measuring rods into flour barrels to collect their fee. Good thing I keep the pasties coming all afternoon, or the carters would leave the counter bare."
       *elseif (day_of_week = "Forgeday")
@@ -2754,28 +2756,28 @@ Beside the door, below the painted mortar-and-pestle sign, hangs a second blackb
 *label mw_amb_menu
 *choice
   *if (not(amb_q_why))
-    # "Why those two plants?"
+    # Ask why he needs those two plants.
       "Does no one in the city supply them?" you ask.
 
       He sets the dropper down and pushes his spectacles up his nose. "Hardly. Supplies are always unreliable." The voice is dry and calm, the way it is when he talks about anything. "Shadefern can cool a migraine, and it also sharpens and quickens the mind. Acorn truffle I use in a restorative that took me twenty years to get right. It strengthens the blood and improves the constitution. I can't grow either in a garden, and the best sources are adventurers, mercenaries and brave gatherers who go into deep forests."
       *set amb_q_why true
       *goto mw_amb_menu
   *if (not(amb_q_where))
-    # "Where do they grow?"
+    # Ask where they grow.
       "Where would I find them?" you ask.
 
       "The nearest deep wood is the Longshade, among the oldest trees, so I've been told." He lifts a hand and lowers it, as if drawing a line on the counter. He gives you a look over the spectacles. "I won't draw you a map. I've never been there, and I don't trust what I haven't walked."
       *set amb_q_where true
       *goto mw_amb_menu
   *if (not(amb_q_who))
-    # "Who brought them to you before?"
+    # Ask who brought them to him before.
       "Who brought them before?" you ask.
 
       His hands go still on the counter. "A gatherer. A quiet fellow, who came up from the river country twice a season with a pack on his back, all frames and straps." He looks at the amber bottles. "He stopped coming, and I've not heard word of him since. I hope he's all right."
       *set amb_q_who true
       *goto mw_amb_menu
   *if ((amb_q_who) and ((peddler_stage = "resolved") and (not(amb_q_aldis))))
-    # "Was his name Aldis Pellam?"
+    # Ask if his name was Aldis Pellam.
       "Was his name Aldis Pellam?" you ask.
 
       Master Ambrose takes a moment before he answers. He takes his spectacles off, folds them, and sets them on the counter. "It was," he says. "How do you know that?"
@@ -2790,13 +2792,13 @@ Beside the door, below the painted mortar-and-pestle sign, hangs a second blackb
       *set amb_q_aldis true
       *goto mw_amb_menu
   *if (not(amb_q_price))
-    # "What will you pay?"
+    # Ask what he will pay.
       "What does it pay?" you ask.
 
       "Three silver marks, for the lot." He taps the counter once. "That's well above market price. I pay more for a delivery I can use the same day, and for a clean cut."
       *set amb_q_price true
       *goto mw_amb_menu
-  # "I'll bring them."
+  # Agree to bring him the plants.
     *set amb_order_stage "active"
     "Three of the fern, two of the truffle," you say.
 
@@ -2807,7 +2809,7 @@ Beside the door, below the painted mortar-and-pestle sign, hangs a second blackb
       *if (vane_independent_operative)
         # ↦ Walk to the district picked on the sidebar. [port_valen:read]
           *goto_scene port_valen/port_valen port_valen_walk_picked
-  # "That's not for me."
+  # Turn the order down.
     "Not for me," you say.
 
     "No." He takes up the dropper again. "It's a lot of danger for a few leaves."
@@ -2892,7 +2894,7 @@ On your way out you see him take a rag to the blackboard by the door, and the ch
 *line_break
 Master Ambrose looks up from the stills as you finish reading, and gives you the new order without ceremony: ${amb_need_fern} of the fern and ${amb_need_truffle} of the truffle, cut clean and wrapped apart, at ${amb_pay} silver @{(amb_pay = 1) mark|marks} for the lot, and only for this season's cutting.
 *choice
-  # "I'll bring them."
+  # Agree to bring him the fresh batch.
     *set amb_order_stage "active"
     "${amb_need_fern} of the fern, ${amb_need_truffle} of the truffle," you say, and he nods and goes back to his bottles.
     *choice
@@ -2901,7 +2903,7 @@ Master Ambrose looks up from the stills as you finish reading, and gives you the
       *if (vane_independent_operative)
         # ↦ Walk to the district picked on the sidebar. [port_valen:read]
           *goto_scene port_valen/port_valen port_valen_walk_picked
-  # "Not this season."
+  # Decline for this season.
     "Not this season," you say, and he lifts the dropper again.
     *choice
       # Step away from the counter.

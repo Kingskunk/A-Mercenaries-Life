@@ -240,11 +240,11 @@ She holds up the second. "Conrad Thorley has been a mercenary since he was eight
 
 *set met_judith_thorley true
 *choice
-  # "Lydia. Nobody's going to ask whose niece she is."
+  # Recommend Lydia Wray.
     *goto tm_jt_lydia
-  # "Conrad. People will complain whoever you hire."
+  # Recommend Conrad Thorley.
     *goto tm_jt_conrad
-  # "Toss a coin. They're both good, and the coin isn't related to anybody."
+  # Tell her to toss a coin between them.
     *goto tm_jt_coin
 
 *label tm_jt_lydia
@@ -315,19 +315,19 @@ Judith finishes the last of her bread and brushes the crumbs off the desk. "Than
   *goto tm_jt_leave
 *choice
   *if (not(tm_jt_asked_ox))
-    # "Is that a cow over your fireplace?"
+    # Tease her about the cow over her fireplace.
       *goto tm_jt_ox
   *if (not(tm_jt_asked_nose))
-    # "I've been very polite about your nose. Who broke it?"
+    # Ask who broke her nose.
       *goto tm_jt_nose
   *if ((tm_jt_ask) and (tm_jt_refused = ""))
-    # "I'm Bonded with the Scales. Will you vouch for me to be Sealed?"
+    # Ask her to vouch for you to be Sealed with the Scales.
       *goto tm_jt_seal
   *if ((tm_jt_ask) and (tm_jt_refused = "unknown"))
-    # "Have you heard of me yet?"
+    # Ask if she has heard of you yet.
       *goto tm_jt_seal
   *if ((tm_jt_ask) and (tm_jt_refused = "lied"))
-    # "Do you trust me any better now?"
+    # Ask if she trusts you any better now.
       *goto tm_jt_seal
   # Thank her and go back out to the hall.
     *goto tm_jt_leave
@@ -434,7 +434,7 @@ Judith picks it up, but she doesn't read it. "I thought I'd heard your name befo
 "He was Sefton Strickland. He came in here with a loan paper that Rowe had signed, and he took Rowe's farm." She isn't smiling. "So either you didn't find that out, or you lied to Wenna."
 
 *choice
-  # "I didn't find that out."
+  # Claim you didn't find out who lent Emmet the money.
     "I didn't find that out," you say.
 
     "You could have asked Rowe who'd lent it to him."
@@ -442,7 +442,7 @@ Judith picks it up, but she doesn't read it. "I thought I'd heard your name befo
     "I knew I'd forgotten something."
 
     *goto tm_jt_cold
-  # "Does Wenna know?"
+  # Ask if Wenna knows.
     "Does Wenna know?" you ask.
 
     "No. I can't prove that you lied, so I haven't told her." Judith's voice has gone cold. "But you've just asked me whether she knows."
@@ -450,7 +450,7 @@ Judith picks it up, but she doesn't read it. "I thought I'd heard your name befo
     You think about that. "I should have said that I didn't find out."
 
     *goto tm_jt_cold
-  # "I'll have my Insignia back, then."
+  # Ask for your Insignia back and drop the argument.
     "I'll have my Insignia back, then," you say.
 
     "You're not even going to argue?"

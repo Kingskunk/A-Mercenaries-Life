@@ -71,20 +71,22 @@ She taps the iron band on the empty lead box.
 "Go down to the boat sheds, talk to Old Vond, and find where that coin went. Vond keeps the shed key, and the catch wasn't broken. If you run into Orren, tell him the woman upstairs at Duckboard sent you for the box. Don't make promises on my slate, and don't start a war. Just bring the coppers back."
 
 *choice
-  # "Give me the box. I'll find who opened it."
+  # Take the box and agree to find who opened it.
     *set short_purse_stage "active"
     *set short_purse_day campaign_day
     "No need to waste breath," you say, taking the box from the slate. "I'll see what the lock has to say."
     *goto short_purse_accept_handoff
 
-  # "Give me the box. What is this worth to you?"
+  # Take the box and ask what the job is worth to her.
     *set short_purse_stage "active"
     *set short_purse_day campaign_day
     *set short_purse_asked_pay true
     "Twenty-four coppers, a dead bargeman, and a feud with the Scales," you say, resting your hand on the lead box. "What's this worth to you?"
     *goto short_purse_accept_handoff
 
-  # "This is neighborhood business. Find another hand."
+  # Turn her down; this is neighborhood business.
+    "This is neighborhood business," you say. "Find another hand."
+
     "The door is behind you," she says, pulling the box back. "If you change your mind, you know where to find me."
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
 
@@ -121,13 +123,13 @@ Old Vond sits hunched on an upturned tar barrel, an oiled whetstone in one hand 
 "You brought the box back from the shop," he croaks, his voice trembling like a worn sail. "She sent you, didn't she? Tell me she sent you! Orren's men are already drinking at the dock-gate tap, waiting to chain the slip. If that boat goes to the high wharves, Tessa and the little girl won't have bread for the winter."
 
 *choice
-  # "Steady yourself, old man. I'm here for the coin, not your skin."
+  # Steady Vond and tell him you're here for the coin, not his skin.
     *goto short_purse_vond_approach_calm
 
-  # "Save the shaking. Show me the shelf before Orren shows up."
+  # Cut him short and tell him to show you the shelf before Orren arrives.
     *goto short_purse_vond_approach_curt
 
-  # "If you didn't take the bits, stop flinching. Lead the way."
+  # Tell him to stop flinching if he's innocent and lead the way.
     *goto short_purse_vond_approach_direct
 
 *label short_purse_vond_approach_calm
@@ -262,13 +264,13 @@ Vond's knees seem to give out under him. He slumps back against the stack of oar
 "Don't tell her," he whispers, his voice cracking with sheer terror. "By the Shroud, you can't let the Black Oath know!"
 
 *choice
-  # "I'm here for the coin, not to hang a boy. Name him."
+  # Reassure him you're here for the coin, not to hang a boy, and press for the name.
     *goto short_purse_vond_confess_calm
 
-  # "If you don't talk to me, you'll answer to the Oath's blades."
+  # Warn him that if he doesn't talk, he'll answer to the Oath's blades.
     *goto short_purse_vond_confess_threat
 
-  # "You knew they'd kill him, yet you took the box upstairs. Explain."
+  # Press him to explain why he took the box upstairs knowing what they'd do.
     *goto short_purse_vond_confess_press
 
 *label short_purse_vond_confess_calm
@@ -490,11 +492,11 @@ He drops his head into his hands, weeping openly.
 *set short_purse_clue_orren true
 
 *choice
-  # "Orren ran a shakedown on Oath water. Stay hidden here."
+  # Tell Derry to stay hidden while you deal with Orren's shakedown.
     *goto short_purse_derry_reply_stern
-  # "You were a fool, Derry. But you are not going to the hulks tonight."
+  # Call him a fool, but promise he isn't going to the hulks tonight.
     *goto short_purse_derry_reply_reassure
-  # "Get up. Show me the way to Orren's toll-post."
+  # Order him up and make him show you to Orren's toll-post.
     *goto short_purse_derry_reply_direct
 
 *label short_purse_derry_reply_stern
@@ -854,7 +856,7 @@ She pulls five copper bits from her pouch and pushes them across the slate towar
 *choice
   # Take the five coppers in silence and head back downstairs.
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
-  # "Orren won't trouble the sheds again. I'll take the lesson."
+  # Accept the lesson and head back out to the market.
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
 
 *label short_purse_crew_pool
@@ -963,9 +965,9 @@ She pauses, her dark grey eyes measuring your posture and the way you hold yours
 *choice
   # Pocket the twenty coppers and head back down to Duckboard Market.
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
-  # "Thank you, Edra. I'll remember the name."
+  # Thank Edra and head back out to the market.
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
-  # "If you have more work that needs cool heads, let me know."
+  # Tell her to call on you if she needs cool heads again, then leave.
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
 
 *comment ----------------------------------------------------------------------------------------------------

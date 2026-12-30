@@ -1517,9 +1517,9 @@ This time, though, his thumb stays closed over the last coin.
 
 He waits, watching you, and doesn't say anything more.
 *choice
-  # "I'm ${name}. What kind of money?"
+  # Give your name and ask what kind of money he's talking about.
     *goto scrap_vetting_pitch
-  # "Name's ${name}. If there's better pay than dragging scrap, lay it out."
+  # Give your name and tell him to lay out the better-paying work.
     *goto scrap_vetting_pitch
   # Take your coin and go. Not today.
     *set scrap_vetting_offer_seen true
@@ -1537,24 +1537,26 @@ He leans back against his nail-keg, wiping grease from his thumb with a scrap of
 "I don't send just anybody. You've brought salvage here three times without whining about the weight or crying over rust. It's a circuit across the ward: three drops before the light turns. Twelve coppers if you're quick and clean."
 
 *choice
-  # "What am I carrying in those parcels?"
+  # Ask what you'd be carrying in those parcels.
+    "What am I carrying in those parcels?" you ask.
+
     "Nothing that bleeds, and nothing that ticks," he says. "Wrapped tight in canvas. You don't open the twine, and whoever takes it doesn't ask your mother's name. That's the whole trade."
     *choice
-      # "Twelve coppers for three stops. Hand over the satchel."
+      # Accept the twelve coppers and take the satchel.
         *set scrap_vetting_offer_seen true
         *if (scrap_vetting_quest_stage = "unstarted")
           *set scrap_vetting_quest_stage "active"
         *goto scrap_vetting_run
-      # "I'll pass for today."
+      # Pass on the run for today.
         *set scrap_vetting_offer_seen true
         "Suit yourself," he says.
         *goto cut_sheds_hub
-  # "Twelve coppers for three stops. Hand over the satchel."
+  # Accept the twelve coppers and take the satchel.
     *set scrap_vetting_offer_seen true
     *if (scrap_vetting_quest_stage = "unstarted")
       *set scrap_vetting_quest_stage "active"
     *goto scrap_vetting_run
-  # "I'll pass. I don't run blind parcels through Dredge-End."
+  # Refuse to run blind parcels through Dredge-End.
     *set scrap_vetting_offer_seen true
     "Suit yourself," he says, picking up his wire brush. "The mud is always waiting if you'd rather shovel silt."
     *goto cut_sheds_hub
@@ -1676,7 +1678,7 @@ Hask has taken the balance pans off their hook and laid them beneath the bench. 
 "Paid when there's work, and there's always work along the canal for someone who knows how to keep quiet."
 
 *choice
-  # "I'll take the associate standing. Tell her I'm ready."
+  # Accept associate standing and tell him you're ready.
     *if (not(hask_associate_joined))
       *set hask_associate_joined true
       *set black_oath_status "associate"
@@ -1694,7 +1696,7 @@ Hask has taken the balance pans off their hook and laid them beneath the bench. 
       *if (vane_independent_operative)
         # ↦ Walk to the district picked on the sidebar. [port_valen:read]
           *goto_scene port_valen/port_valen port_valen_walk_picked
-  # "I'll stick to carrying day parcels for now."
+  # Stick to carrying day parcels for now.
     "Then keep carrying blind," Hask says. He hangs the balance pans back on their hook. "The coin is the same. Ask again if you change your mind."
 
     *goto cut_sheds_hub
@@ -2232,7 +2234,7 @@ Angel waits behind the counter, one finger resting beside the handbell. Her smil
     # Ask after Lyra.
       *goto_scene port_valen/lyra_quests/three_crowns tc_wait
   *if (tc_show_angel)
-    # "How are you getting on without your lodger?"
+    # Ask Angel how she's getting on without her lodger.
       *goto_scene port_valen/lyra_quests/three_crowns tc_others_angel
   *if (nc_show_report)
     # Go down to the cellar and tell them how it went at the barrow.
@@ -2256,7 +2258,7 @@ Angel waits behind the counter, one finger resting beside the handbell. Her smil
     # Put the gold ring engraved R. H. on the counter. [4 Gold Crowns, 2 Silver Marks]
       *goto cut_pawn_hale_ring
   *if (not(cut_pawn_stock_seen))
-    # "What is all this?"
+    # Ask Angel about the shelves of pawned goods.
       *set cut_pawn_stock_seen true
       Angel gives the shelves a lazy sweep with one hand. "Things people needed turned into coin. Things other people needed found. I prefer the second sort."
 

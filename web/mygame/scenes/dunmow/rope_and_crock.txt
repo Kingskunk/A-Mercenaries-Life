@@ -86,7 +86,7 @@
 *label dm_store_topics
 *choice
   *if (not(dm_store_asked_shop))
-    # "You run this room like you built it yourself. How long have you owned the place?"
+    # Ask how long she has owned the shop.
       *set dm_store_asked_shop true
       *gosub dm_store_question
       "Everything packed to the rafters and not an inch wasted," you say, looking over her shelves. "You run this room like you built it yourself. How long have you owned it?"
@@ -98,7 +98,7 @@
       She turns the brass key between her fingers. "When he died, my aunt wanted to go home. I bought the place off her. Took me seven years to pay her the last of it. Longest two weeks I've ever worked."
       *goto dm_store_after_topic
   *if (not(dm_store_asked_family))
-    # "@{(dm_store_asked_shop) Any family left in Dunmow besides the uncle who stuck you with the lease?|Any family left in Dunmow, or are you running Weaver's Row on your own?}"
+    # @{(dm_store_asked_shop) Ask if she has any other family in Dunmow besides her uncle.|Ask if she has any family in Dunmow.}
       *set dm_store_asked_family true
       *gosub dm_store_question
       *if (dm_store_asked_shop)
@@ -118,7 +118,7 @@
       She grins. "He'd forgotten to count the ones who'd paid me in full."
       *goto dm_store_after_topic
   *if (not(dm_store_asked_pottery))
-    # "Wall to wall brown jugs and cooking pots. Where's all this pottery coming from?"
+    # Ask where she gets all her jugs and cooking pots.
       *set dm_store_asked_pottery true
       *gosub dm_store_question
       You tap the rim of a brown jar near your elbow. "Half the street carries these home. Where are you getting pottery this solid?"

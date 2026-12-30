@@ -60,11 +60,11 @@ He jerks his chin toward the ladder and the damp walkways outside. "You're still
 
 *label tv_korrigan_offer_menu
 *choice
-  # "I'm ready now. Lead the way." [~15 min]
+  # Tell him you're ready now and follow him. [~15 min]
     "I'm ready now," you say, squaring your shoulders. "Lead the way."
     *goto tv_walk_start
   *if (not(tv_asked_sworn))
-    # "What actually changes once I'm Sworn?"
+    # Ask what actually changes once you're Sworn.
       *set tv_asked_sworn true
       "An associate gets paid by the job," you say, resting a shoulder against the roof post. "So what does swearing the Oath change besides heavier work?"
 
@@ -73,7 +73,7 @@ He jerks his chin toward the ladder and the damp walkways outside. "You're still
       He picks up his steel mace and turns it once in his grip. "More than that, you stop taking small errands off a bench. You hear real business from the Table itself."
 
       *goto tv_korrigan_offer_menu
-  # "Give me a bit first. I want to check my gear."
+  # Ask for time to check your gear first.
     *set third_vote_stage "ready"
     "I'll take you up on it," you say, checking the straps on your kit. "Just give me time to square my gear first."
 
@@ -113,7 +113,7 @@ The wind off the canal smells of salt mud and peat smoke. As the steps drop towa
 *label tv_walk_menu
 *choice
   *if (not(tv_asked_yara))
-    # "So who sits at the head of the Table?"
+    # Ask who sits at the head of the Table.
       *set tv_asked_yara true
       "Edra handles the accounts, and you run the enforcers," you say, matching his stride down the damp steps. "So who sits at the head of the Table?"
 
@@ -121,7 +121,7 @@ The wind off the canal smells of salt mud and peat smoke. As the steps drop towa
 
       *goto tv_walk_menu
   *if (not(tv_asked_cade))
-    # "You mentioned Edra and yourself. Who holds the third Chair?"
+    # Ask who holds the third Chair.
       *set tv_asked_cade true
       "You mentioned Edra and yourself," you say, eyeing the granite seawall ahead. "You didn't say who holds the third Chair."
 
@@ -131,7 +131,7 @@ The wind off the canal smells of salt mud and peat smoke. As the steps drop towa
 
       *goto tv_walk_menu
   *if (not(tv_asked_oath))
-    # "How does the Table actually divide things up?"
+    # Ask how the Table divides its work.
       *set tv_asked_oath true
       "I've only ever dealt with Hask, Edra, and you," you say, ducking under a low laundry line. "How does the Table actually run things down here?"
 
@@ -140,7 +140,7 @@ The wind off the canal smells of salt mud and peat smoke. As the steps drop towa
       He glances back as you reach the lower flight of stairs. "When an associate comes up to be Sworn, the First Chair's vote doesn't count. You need two of the three Chairs to sign off, and the third doesn't have to agree. Long as they don't actively object, you're in."
 
       *goto tv_walk_menu
-  # "Let's get down to Lamp Stair."
+  # Head down to Lamp Stair.
     *goto tv_lamp_door
 
 *label tv_lamp_door
@@ -229,14 +229,14 @@ For three long seconds nobody moves. Cade looks from Korrigan's hard stare to Ya
 *label tv_table_vote_menu
 *choice
   *if (not(tv_asked_dead_hand))
-    # "Before I climb into your boat, how did your last man die?"
+    # Ask Cade how his last boatman died.
       *set tv_asked_dead_hand true
       "Before I climb into your boat," you say, holding Cade's eyes steady, "how did your last man die?"
 
       Cade holds your stare without flinching. "Slipped off a wet pier near the Silt-Gates in the dark and cracked his skull on a piling. Nothing fancy about it. Clumsy men die fast down here, and I need a fourth hand who can stay upright."
 
       *goto tv_table_vote_menu
-  # "You're taking your argument with Yara out on me. Fine, I'll ride."
+  # Call Cade out for taking his quarrel with Yara out on you, then agree.
     "You're angry about three gold crowns and taking it out on me," you say evenly, meeting Cade's stare. "Fine. If riding one pickup gets you to drop the objection, I'll take the job."
 
     Cade's mouth curls in a sharp, humorless smirk. "At least he talks straight. Better than half the runners Edra sends up from Duckboard."
@@ -244,7 +244,7 @@ For three long seconds nobody moves. Cade looks from Korrigan's hard stare to Ya
     Korrigan shakes his head, though a faint grin touches his scarred jaw. "Simple enough work, ${name}. Just a night pickup off a smuggling ship out of the marshes. Keep your eyes open and bring it back."
 
     *goto tv_table_terms
-  # "Name the night and the spot. I'll be there."
+  # Accept cleanly and ask him to name the night and spot.
     "Fair enough," you say cleanly. "You don't know my work, so watch it yourself. Tell me when we go."
 
     Yara inclines her head once, clearly satisfied you let the shouting stop there. Korrigan claps a heavy hand briefly on your shoulder. "Simple enough work, ${name}. Just a night pickup off a smuggling ship out of the marshes. Get it done and he's got no excuse left."
@@ -286,7 +286,9 @@ Cade looks you over once in the dim red light spilling from Lamp Stair above. "O
 *choice
   # Step into the smuggling boat and push off. [Point of No Return]
     *goto tv_rowing
-  # "Give me a minute. I want to check my kit first."
+  # Ask for a minute to check your kit first.
+    "Give me a minute," you say. "I want to check my kit first."
+
     "Five minutes," Cade grunts, folding his arms against the chill. "Don't miss the tide."
 
     *goto_scene port_valen/port_valen_dredge_end cut_lamp_page
@@ -1036,7 +1038,7 @@ Yara sits at the head of the oak table, sorting slips of paper beside an unlit l
   *goto blind_arch_menu
 *choice
   *if (not(yara_asked_cedric))
-    # "Korrigan mentioned Cedric. What kind of man was he?"
+    # Ask what kind of man Cedric was.
       *set yara_asked_cedric true
       "Everyone down here still talks about Cedric like he's standing behind the door," you say, resting your forearms on the scarred oak. "What kind of man was he?"
 
@@ -1046,7 +1048,7 @@ Yara sits at the head of the oak table, sorting slips of paper beside an unlit l
 
       *goto yara_talk_menu
   *if (not(yara_asked_purse))
-    # "You treat that burial-fund chest like it holds the brotherhood together."
+    # Ask why the burial-fund chest matters so much to her.
       *set yara_asked_purse true
       "Most crews in this city split their coin and forget their dead by morning," you say, glancing toward the iron-banded chest on the stone block. "You treat that burial fund like it's the most important thing in the room."
 
@@ -1054,7 +1056,7 @@ Yara sits at the head of the oak table, sorting slips of paper beside an unlit l
 
       *goto yara_talk_menu
   *if (not(yara_asked_table))
-    # "Cade ignored your order on the price and walked in grinning."
+    # Ask why she is letting Cade slide after ignoring her order.
       *set yara_asked_table true
       "Cade flat-out ignored your order on the price," you say, settling into the chair. "Brought home a free load, sure, but he made his point in front of the whole Table. You're letting that slide?"
 

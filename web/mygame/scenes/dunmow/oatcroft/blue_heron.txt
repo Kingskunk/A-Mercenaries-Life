@@ -84,10 +84,10 @@
 *set fresh_water_page page_id
 *choice
   *if (oc_ec_offer_live)
-    # Tell Wilmot: "All right, I've thought about it. I'll do it."
+    # Tell Wilmot you've thought it over and will take the seat.
       *goto_scene dunmow/oatcroft/the_empty_chair ec_accept
   *if (oc_ec_offer_live)
-    # Tell Wilmot: "Sorry. You'll have to find somebody else."
+    # Tell Wilmot you can't do it after all.
       *goto_scene dunmow/oatcroft/the_empty_chair ec_no
   *if (bh_purse >= 4)
     # [4 Copper Bits] ${bh_meal_order} [~30 min]@{show_stat_hints  [+3 Temp HP, +1 CON for 4h]|}
@@ -287,7 +287,7 @@ A woman of about fifty comes down the staircase to meet you. She is tall and str
   *goto oc_bh_menu
 *choice
   *if (not(oc_bh_asked_pictures))
-    # "Who took the pictures?"
+    # Ask about the empty squares on the walls.
       *set oc_bh_asked_pictures true
       "Somebody's been at your walls," you say, looking at the dark squares. "Did you at least get a good look at them?"
 
@@ -303,7 +303,7 @@ A woman of about fifty comes down the staircase to meet you. She is tall and str
 
       *goto oc_bh_talk_menu
   *if (not(oc_bh_asked_guests))
-    # "What does everybody come here for? It can't just be the water."
+    # Ask what draws everyone to Oatcroft.
       *set oc_bh_asked_guests true
       "What does everybody come here for?" you ask. "It can't just be the water. There's water everywhere. I've been rained on by it."
 
@@ -319,7 +319,7 @@ A woman of about fifty comes down the staircase to meet you. She is tall and str
 
       *goto oc_bh_talk_menu
   *if (not(oc_bh_asked_lady))
-    # "That boy called you 'my lady'."
+    # Ask why the boy called her 'my lady'.
       *set oc_bh_asked_lady true
       "That boy called you 'my lady'," you say. "Do I have to? I've only just learned to say Honora."
 
@@ -335,7 +335,7 @@ A woman of about fifty comes down the staircase to meet you. She is tall and str
 
       *goto oc_bh_talk_menu
   *if (not(oc_bh_asked_countess))
-    # "Does the Countess ever come in here?"
+    # Ask if the Countess ever visits the inn.
       *set oc_bh_asked_countess true
       "Does the Countess ever come in here?" you ask. "Or does she send somebody to be fed for her?"
 
@@ -351,7 +351,7 @@ A woman of about fifty comes down the staircase to meet you. She is tall and str
 
       *goto oc_bh_talk_menu
   *if (not(oc_bh_asked_winter))
-    # "What do you live on when they all go home?"
+    # Ask how she gets by once the summer guests leave.
       *set oc_bh_asked_winter true
       "What do you live on when they all go home?" you ask.
 

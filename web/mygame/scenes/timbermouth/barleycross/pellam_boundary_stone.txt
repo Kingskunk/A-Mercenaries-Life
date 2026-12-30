@@ -68,9 +68,9 @@ Merel has come up behind you. "It's lain four harvests. Here, that makes it whoe
 "So I'm told." Tredge tucks the cord into his coat. "Custom is a fine thing out here, Mistress Pellam. In Timbermouth we use paper."
 
 *choice
-  # "Then let Wenna Hart hear both. Paper or custom, the village can decide."
+  # Demand that Wenna Hart hear both sides and let the village decide.
     *goto bs_dispute
-  # "We won't fight Timbermouth over thistles. Would your master let it?"
+  # Give up the claim and ask if his master would let the strip.
     *goto bs_let_go
 
 *label bs_dispute
@@ -200,11 +200,11 @@ Tredge reads the paper out in a clear, dry voice, and lays it back down. "Abner 
   *set bs_case_adv ", with advantage"
 *choice
   *if (bs_flaw)
-    # "Look at the witness, Wenna. Your father signed that paper three months after he died."
+    # Point out to Wenna that her father died three months before witnessing it.
       *goto bs_hearing_flaw
   # Make the case for the custom.@{show_stat_hints  [Persuasion DC ${bs_case_dc}${bs_case_adv}]|}
     *goto bs_hearing_case
-  # "Aldis sowed that strip the spring before he died. It was never four harvests."@{show_stat_hints  [Deception DC 15]|}
+  # Lie and claim Aldis sowed that strip the spring before he died.@{show_stat_hints  [Deception DC 15]|}
     *goto bs_hearing_lie
 
 *label bs_hearing_flaw
@@ -322,7 +322,7 @@ Wenna knocks her pipe on the trestle. "Custom says one more thing, mind. Whoever
 *choice
   *selectable_if (bs_purse >= 600) # [6 Gold Crowns] Pay Wenna for the strip now.
     *goto bs_pay
-  # "When I have it."
+  # Tell her you'll pay when you have it.
     "When I have it," you say.
 
     "It'll keep," says Wenna. "Thistles do."

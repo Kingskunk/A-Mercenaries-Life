@@ -39,7 +39,9 @@ One hub and four places. Everything else is scenery.
 
 **Scenery only, with no button:** the quarry, the houses and the wagons.
 
-**Not here:** a general store, a healer to visit, a stable or an Insignia counter. Black Pike has all of them.
+**Added 2026-12-29 (designer):** dice with the quarrymen at the False Alarm Inn, at dusk and at night, and a stable behind it (`stenmark_village_stable`), where the quarry's cart horses live.
+
+**Not here:** a general store, a healer to visit or an Insignia counter. Black Pike has all of them.
 
 **What makes it different from the other villages:** Wetherfell is scattered over a hillside, and people there are too shy to talk. Hawkrigg is one straight row of houses with a drop in front of it. People here talk to you easily, until the Overseer walks in.
 

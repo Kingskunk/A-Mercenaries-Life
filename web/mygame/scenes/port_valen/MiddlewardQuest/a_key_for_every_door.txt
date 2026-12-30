@@ -21,15 +21,15 @@ Vael gives you a clipped nod. The woman stares at the oak.
 "Good day," Hesta says. Her voice stays steady, though her knuckles are white against the wood.
 
 *choice
-  # "Something's happened. What's going on?"
+  # Ask what happened.
     "Something's happened," you say, looking from Kess's open register to Vael's dark face. "What's going on?"
     *goto a_key_briefing
-  # "You two look ready to come to blows."
+  # Remark that they look ready to come to blows.
     "Master Vael, Mistress Kess," you say. "You two look ready to come to blows."
 
     Vael snorts, though Kess doesn't blink. "A fistfight would be simpler," Vael mutters. "Someone's making a fool of my work."
     *goto a_key_briefing
-  # "This looks like your quarrel, not mine."
+  # Step back and leave them to their quarrel.
     "This looks like your quarrel, not mine," you say, stepping back toward the stairs.
 
     Kess gives one short nod. "Then watch your own latch."
@@ -52,20 +52,20 @@ Vael shifts his weight, eyeing the iron key in Hesta's palm. "I fitted that bolt
 Both of them look at you, as if you're the only one in the hall who hasn't picked a side yet.
 
 *choice
-  # "Let me look at the latch before you two start blaming each other."
+  # Offer to examine the latch before they start blaming each other.
     "Let me look at the latch before you two start blaming each other," you say. "If someone forced it, it'll show."
     *goto a_key_offer
-  # "What did they leave behind?"
+  # Ask Hesta what the intruder left behind.
     "What did they leave behind?" you ask Hesta. "If they took a keepsake, what about coin?"
 
     Hesta answers at once. "My purse with the silver in it. My gravers. All untouched. Whoever came in wanted my work hours, not my money."
     *goto a_key_offer
-  # "Kess, who else has access to your spare keys?"
+  # Ask Kess who else has access to her spare keys.
     "Kess, who else can get at your spares?" you ask.
 
     Kess's mouth tightens. "Nobody. They hang in my office, and I don't lend them out."
     *goto a_key_offer
-  # "Vael, what would a forced lock actually look like?"
+  # Ask Vael what a forced deadbolt would look like.
     "Vael, if someone beat your deadbolt, what would it look like?" you ask.
 
     Vael holds Hesta's key up between finger and thumb. "A wedge chews the frame. A hurried pick scrapes the inside teeth. Either way, the metal shows it. If the bolt's unmarked, whoever walked in had a working copy."
@@ -78,13 +78,13 @@ Kess flips back a page in her register beside a small ring of tagged spares. "Tw
 Vael scowls. "I'd rather be proved wrong than whispered about. Find out how they got in before the whole ward hears my locks don't hold."
 
 *choice
-  # "I'll look into it."
+  # Agree to look into the break-ins.
     "I'll look into it," you say. "Give me the room numbers and let me see Hesta's bolt."
     *set a_key_quest_stage "active"
 
     *gosub a_key_hub_set
     *goto a_key_hub_desk
-  # "Give me a little time to think it over."
+  # Ask for a little time to think it over.
     "Give me a little time to think it over," you say.
 
     Kess closes her register with a flat slap. "Don't take all week."
@@ -236,7 +236,7 @@ The lad isn't watching Vael's hands. His eyes dart past Vael's shoulder, straigh
     *else
       You're still trying to place why he keeps glancing toward the courtyard when Vael's shouting brings half the tenants onto the stairs and clogs the hall.
       *goto a_key_tunnel_finale
-  # "Wait! He's a distraction!"
+  # Shout that the boy is a distraction.
     "Wait! He's just pulling you out of the shop!" you shout, throwing an arm out to check Vael's stride.
 
     The lad flinches, his gaze snapping straight to the open workshop behind him, and Kess catches the motion just as a dark shape moves behind Vael's workbench.
@@ -289,7 +289,7 @@ They freeze at the sound of your entry. Outside, Vael's voice rings across the c
       The iron beam is heavier than it looks, and the pin catches on the lip of its socket. The stranger throws their weight against the oak before it seats, knocks you into the frame, and sprints out into the yard with the patterns under their arm.
       *set a_key_pattern_book "stolen"
       *goto a_key_tunnel_finale
-  # "Put the patterns down and tell me who paid you."
+  # Order the intruder to put the patterns down and name their buyer.
     "Put the patterns down," you say, planting yourself in the entry. "And tell me who paid you."
     *goto a_key_turn_thief
   # Rush them before they can get past you.@{show_stat_hints  [Athletics / Acrobatics DC 13]|}
@@ -317,12 +317,12 @@ They freeze at the sound of your entry. Outside, Vael's voice rings across the c
 Vael has the copied key clenched in one fist. Kess holds the lad's wrist so he can't bolt.
 
 *choice
-  # "Kess, fetch the Watch. I'll block the tunnel."@{show_stat_hints  [Best with 3+ clues; you have ${a_key_evidence}]|}
+  # Tell Kess to fetch the Watch and block the tunnel.@{show_stat_hints  [Best with 3+ clues; you have ${a_key_evidence}]|}
     "Kess, fetch the Watch!" you call, stepping into the arch. "I'll hold the passage!"
 
     Kess runs for Conduit Square. The intruder checks their stride, eyeing the narrow stone behind you as shouting brings faces to the upper windows.
     *goto a_key_watch
-  # "Your buyer won't lift a finger for you. Drop it."
+  # Warn them their buyer won't save them and tell them to drop it.
     "Your buyer won't lift a finger for you once the Watch shows up," you say, holding your ground. "Drop the patterns."
     *goto a_key_turn_thief
   # Hang back and tail them out of the close.
@@ -342,20 +342,20 @@ Vael has the copied key clenched in one fist. Kess holds the lad's wrist so he c
 
   The intruder's face goes still at the passphrase. The leather cover dips an inch.
   *choice
-    # "Give me Vael's book, the waxes, and who's waiting at the drop."
+    # Demand Vael's book, the wax molds, and who is waiting at the drop.
       "Hand over the book and the wax impressions," you say. "And tell me who's meeting you there."
 
       The stranger glances from @{a_key_in_shop the threshold|the blocked passage} to the trembling kid and Vael's furious bulk@{a_key_in_shop  behind him|}. Slowly, they slide the bound sheaf and a folded rag of wax molds over the @{a_key_in_shop floorboards|cobbles}. "Never gave me a name," they mutter. "Someone in a grey coat. Shows up by the basin after dusk."
       *set a_key_pattern_book "recovered"
       *set a_key_buyer_lead true
       *goto a_key_strategic
-    # "Drop the drawings and your coin, then walk."
+    # Tell them to drop the drawings and their coin, then walk.
       "Drop Vael's drawings and whatever coin you're carrying," you say quietly. "Then walk."
 
       They toss a small purse and a bundle of impressions @{a_key_in_shop onto the bench|at your feet}, set the leather sheaf beside them, and slip @{a_key_in_shop past Vael into the yard|out into the square} without another word.
       *set a_key_pattern_book "recovered"
       *goto a_key_pragmatic
-    # "Put it down and wait for the Watch."
+    # Order them to put it down and wait for the Watch.
       "Put it down and keep your hands where I can see them," you say. "The Watch is coming."
 
       They look from you to @{a_key_in_shop Vael filling the entry|the blocked arch}, then lower Vael's volume onto the @{a_key_in_shop bench|stones}. With a bitter curse, they drop their wax molds beside it and raise both hands.
@@ -367,7 +367,7 @@ Vael has the copied key clenched in one fist. Kess holds the lad's wrist so he c
   *else
     The lad swallows hard, shoulder blades pressed to the limestone, eyes flicking from Kess's grip to the tunnel mouth. The stranger sees he isn't talking and tightens their grip on the leather cover.
   *choice
-    # "Kess, get the Watch. @{a_key_in_shop Vael, block the entry|I'll block the tunnel}."@{show_stat_hints  [Best with 3+ clues; you have ${a_key_evidence}]|}
+    # Call for Kess to get the Watch and block the exit.@{show_stat_hints  [Best with 3+ clues; you have ${a_key_evidence}]|}
       "Kess, get the Watch!" you call. "@{a_key_in_shop Vael, block the entry|I'll block the tunnel}!"
 
       *if (a_key_in_shop)

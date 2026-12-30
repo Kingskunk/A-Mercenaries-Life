@@ -31,7 +31,8 @@
   In prose and buttons: ${name}, @{flag shown if true|shown if false}, *italic* or [i]italic[/i], **bold** or [b]bold[/b].
 
   The side panel shows every flag and word the draft uses (change one and the page redraws from its start), the sections to jump to, and warnings:
-  buttons past 109 characters (100 is the aim), em dashes, jumps to sections that do not exist, and sections nothing reaches.
+  buttons past 109 characters (100 is the aim), em dashes, jumps to sections that do not exist, and sections nothing reaches. Page breaks have their own
+  list under the warnings: every one in the draft, to review, not as faults. "let repeats_ok = week" silences the repetition warning for a word.
   The strip on the panel's left edge (#grip) hides the panel or brings it back, and drags to change its width, by mouse or by finger. Both are remembered
   in this browser. On a touch screen the strip and the panel's buttons are bigger.
 -->
@@ -122,6 +123,8 @@
   .warn { margin: 3px 0; color: var(--ch-warn); cursor: pointer; }
   .warn:hover { text-decoration: underline; }
   .warn b { color: var(--ch-text); font-weight: normal; }
+  .brk { margin: 3px 0; cursor: pointer; }
+  .brk:hover { text-decoration: underline; }
   .muted { color: var(--ch-dim); }
   .wc { margin-top: 6px; font-size: 12px; color: var(--ch-dim); }
   .wc b { color: var(--ch-text); font-weight: 600; }
@@ -205,6 +208,8 @@
   <h3>Warnings <span id="warnCount" class="muted"></span></h3>
   <div class="row"><button id="copyWarns" title="Copy all warnings to clipboard">Copy warnings</button></div>
   <div id="warns"></div>
+  <h3>Page breaks <span id="breakCount" class="muted"></span></h3>
+  <div id="breaks"></div>
 </div>
 <script>
 "use strict";
@@ -405,7 +410,7 @@ function closestFlag(name, pool) {
 
 // ---------------------------------------------------------------- parsing
 function parse(text) {
-  var d = { secs: {}, order: [], lets: {}, names: {}, words: {}, setFlags: {}, readFlags: {}, warns: [], totalWords: 0 };
+  var d = { secs: {}, order: [], lets: {}, names: {}, words: {}, setFlags: {}, readFlags: {}, warns: [], breaks: [], notes: [], totalWords: 0 };
   var lines = text.split(/\r?\n/), inPlay = false, cur = null;
   function sec(name, ln) {
     var k = key(name);
@@ -574,7 +579,9 @@ function condTerms(c) {
 function test(c, vars) {
   if (!c) return true;
   var ast = parseCond(c);
-  if (!ast) return false;
+  return ast ? evalCond(ast, vars) : false;
+}
+function evalCond(ast, vars) {
   function evalNode(node) {
     if (!node) return false;
     if (node.t === "or") return evalNode(node.a) || evalNode(node.b);
@@ -612,6 +619,41 @@ function condsMutex(c1, c2) {
     }
   }
   return false;
+}
+// The most of these uses that can be on screen together. Every flag and word their conditions read is tried in every combination, so lines for
+// different weather, hours or flags are not added up. Past MAX_COMBOS it falls back to comparing the conditions two at a time.
+var MAX_COMBOS = 60000;
+function maxShownOccs(win, wordVals, memo) {
+  var sig = win.map(function (o) { return o.cond || ""; }).join("\n");
+  if (memo[sig] === undefined) memo[sig] = countShown(win, wordVals);
+  return memo[sig];
+}
+function countShown(win, wordVals) {
+  var asts = {}, vals = {}, combos = 1, best = 0;
+  win.forEach(function (o) {
+    if (!o.cond || asts[o.cond]) return;
+    asts[o.cond] = parseCond(o.cond);
+    condTerms(o.cond).forEach(function (t) {
+      var v = vals[t.name] = vals[t.name] || {};
+      if (t.word === undefined) { v["true"] = true; v[""] = true; return; }
+      v[t.word.toLowerCase()] = true;
+      if (wordVals[t.name]) Object.keys(wordVals[t.name]).forEach(function (w) { v[w] = true; }); else v[""] = true;
+    });
+  });
+  var names = Object.keys(vals), lists = names.map(function (n) { return Object.keys(vals[n]); });
+  lists.forEach(function (l) { combos *= l.length; });
+  if (combos > MAX_COMBOS) return maxCompatibleOccs(win);
+  var always = 0, uses = {}, vars = {};
+  win.forEach(function (o) { if (o.cond) uses[o.cond] = (uses[o.cond] || 0) + 1; else always++; });
+  var conds = Object.keys(uses);
+  for (var c = 0; c < combos; c++) {
+    var left = c, n = always;
+    for (var i = 0; i < names.length; i++) { vars[names[i]] = lists[i][left % lists[i].length]; left = Math.floor(left / lists[i].length); }
+    for (var j = 0; j < conds.length; j++) if (evalCond(asts[conds[j]], vars)) n += uses[conds[j]];
+    if (n > best) best = n;
+    if (best === win.length) break;
+  }
+  return best;
 }
 function maxCompatibleOccs(win) {
   var best = 0;
@@ -671,7 +713,8 @@ function check(d) {
         if (isCheckBreak) {
           d.warns.push({ ln: x.ln, sec: k, msg: "page break has a skill check (<b>" + esc(x.label.slice(0, 48)) + "</b>) — a page break cannot be a choice; use <code>- </code> choices with another option" });
         } else {
-          d.warns.push({ ln: x.ln, sec: k, msg: "page break: <b>" + esc(x.label.slice(0, 48)) + "</b>" });
+          d.breaks.push({ ln: x.ln, sec: k, label: x.label, to: x.outs && x.outs.length ? x.outs[0].to : "" });
+          if (/^(continue|back|next)\s*(…|\.\.\.)?$/i.test(x.label)) d.warns.push({ ln: x.ln, sec: k, msg: "page break button <b>" + esc(x.label) + "</b> should name what the player does next" });
         }
       }
       if (x.t === "choice" || x.t === "break") {
@@ -723,16 +766,26 @@ function check(d) {
     }
   });
 
-  // Tight word repetition clusters: 4+ uses within 8 lines in the same section (excluding mutually exclusive ? / if branches)
+  // Tight word repetition clusters: 4+ uses within 8 lines in the same section, counting only lines that can show together.
+  // A header line `let repeats_ok = week, wall` lists words that are repeated on purpose.
+  var wordVals = {}, repeatsOk = {}, shownMemo = {};
+  d.order.forEach(function (k) {
+    d.secs[k].lines.forEach(function (x) {
+      if (x.t === "set" && typeof x.val === "string") (wordVals[x.name] = wordVals[x.name] || {})[x.val.toLowerCase()] = true;
+      else if (x.t === "set" && !x.val && wordVals[x.name]) wordVals[x.name][""] = true;
+    });
+  });
+  String(d.lets.repeats_ok || "").split(/\s*,\s*/).forEach(function (w) { if (w) repeatsOk[w.trim().toLowerCase()] = true; });
   Object.keys(wordMap).forEach(function (w) {
     var e = wordMap[w];
+    if (repeatsOk[w]) return;
     if (e.total < 4 || e.lowerCount / e.total < 0.5) return;
     var occs = e.occs, i = 0;
     while (i < occs.length) {
       var j = i;
       while (j + 1 < occs.length && occs[j + 1].sec === occs[i].sec && occs[j + 1].ln - occs[i].ln <= 8) j++;
       var win = occs.slice(i, j + 1);
-      var count = win.length >= 4 ? maxCompatibleOccs(win) : win.length;
+      var count = win.length >= 4 ? maxShownOccs(win, wordVals, shownMemo) : win.length;
       if (count >= 4) {
         d.warns.push({
           ln: occs[i].ln,
@@ -772,6 +825,7 @@ function check(d) {
   });
 
   routeChecks(d);
+  d.breaks = d.breaks.filter(function (b) { return !(d.setup && d.setup[b.sec]); });
   d.reached = reached;
   d.order.forEach(function (k) { if (!reached[k]) d.warns.push({ ln: d.secs[k].ln, sec: k, msg: "nothing leads to <b>" + esc(d.secs[k].name) + "</b>" }); });
   d.warns.sort(function (a, b) { return a.ln - b.ln; });
@@ -888,6 +942,8 @@ function routeChecks(d) {
     });
   }
 
+  d.setup = isSetup;
+
   // flags whose every truthy set line sits in a start/setup section are test toggles, not story
   var storySet = {};
   d.order.forEach(function (k) {
@@ -966,7 +1022,23 @@ function routeChecks(d) {
   });
 
   // 2. walk the routes
-  var seen = {}, queue = [], count = 0, arrivals = {}; // arrivals[k][from] = [vars]
+  // The page opened least so far goes next, with the flags that reached it first, then last, then somewhere in between (the same picks on every
+  // load). The last ones carry the most story, so a draft with a lot of weather and hours still gets its late pages checked before the cap.
+  var seen = {}, queues = {}, waiting = [], count = 0, dice = 7, arrivals = {}, walked = {}; // arrivals[k][from] = [vars]
+  function nextState() {
+    var bi = -1;
+    for (var i = 0; i < waiting.length; i++) if (bi < 0 || (walked[waiting[i]] || 0) < (walked[waiting[bi]] || 0)) bi = i;
+    var k = waiting[bi], q = queues[k], one;
+    if (walked[k] % 3) {
+      dice = (dice * 69069 + 1) % 4294967296;
+      var at = walked[k] % 3 === 1 ? q.list.length - 1 : q.at + Math.floor(dice / 65536) % (q.list.length - q.at);
+      one = q.list[at]; q.list[at] = q.list[q.at]; q.list[q.at] = one;
+    }
+    one = q.list[q.at++];
+    if (q.at >= q.list.length) { waiting.splice(bi, 1); delete queues[k]; }
+    walked[k] = (walked[k] || 0) + 1;
+    return one;
+  }
   function push(k, st, from, path) {
     if (!d.secs[k] || (from && k === d.order[0])) return;
     var v = {}, h = {};
@@ -979,7 +1051,8 @@ function routeChecks(d) {
     var sk = k + "#" + JSON.stringify(Object.keys(v).sort().map(function (f) { return [f, v[f]]; })) + "#" + Object.keys(h).sort().join(",");
     if (seen[sk]) return;
     seen[sk] = true;
-    queue.push({ k: k, st: { vars: v, heard: h }, path: path.concat([d.secs[k].name]) });
+    if (!queues[k]) { queues[k] = { list: [], at: 0 }; waiting.push(k); }
+    queues[k].list.push({ k: k, st: { vars: v, heard: h }, path: path.concat([d.secs[k].name]) });
   }
   function copy(st) {
     var v = {}, h = {};
@@ -989,10 +1062,10 @@ function routeChecks(d) {
   }
   push(d.order[0], { vars: {}, heard: {} }, null, []);
   var singleChoiceWarned = {};
-  var capped = false, qi = 0;
-  while (qi < queue.length) {
+  var capped = false;
+  while (waiting.length) {
     if (++count > ROUTE_STATE_CAP) { capped = true; break; }
-    var cur = queue[qi++], k = cur.k, st = copy(cur.st), outs = [], isStart = !!isSetup[k];
+    var cur = nextState(), k = cur.k, st = copy(cur.st), outs = [], isStart = !!isSetup[k];
     var path = cur.path.length > 8 ? cur.path.slice(0, 2).concat(["…"], cur.path.slice(-5)) : cur.path;
     var secLines = d.secs[k].lines;
     for (var li = 0; li < secLines.length; li++) {
@@ -1026,7 +1099,9 @@ function routeChecks(d) {
         if (!isStart && visible.length === 1) {
           var only = visible[0];
           var isRestart = only.outs.length === 1 && only.outs[0].to === d.order[0];
-          if (!isRestart) {
+          // "(In the game, the trade panel opens here.)" stands in for more to do on the page than the draft shows.
+          var standsIn = secLines.some(function (y) { return y.t === "text" && /^\(In the game,/i.test(y.text); });
+          if (!isRestart && !standsIn) {
             var sck = k + "|" + only.ln;
             if (!singleChoiceWarned[sck]) {
               singleChoiceWarned[sck] = true;
@@ -1045,7 +1120,12 @@ function routeChecks(d) {
     }
     outs.forEach(function (to) { push(to, st, k, cur.path); });
   }
-  if (capped) d.warns.push({ ln: 1, sec: d.order[0], msg: "route check stopped after " + ROUTE_STATE_CAP + " states; some routes were not checked" });
+  if (capped) {
+    var missed = d.order.filter(function (k) { return !walked[k]; });
+    d.notes.push("The route check stopped after " + ROUTE_STATE_CAP + " combinations of flags. " + (missed.length
+      ? "It never opened these pages, so read them yourself: " + missed.map(function (k) { return d.secs[k].name; }).join(", ") + "."
+      : "It opened every page at least once."));
+  }
 
   // 3. shared pages
   Object.keys(arrivals).forEach(function (k) {
@@ -1787,10 +1867,18 @@ function side() {
     var secLabel = w.sec && D.secs[w.sec] ? "<code>[" + esc(D.secs[w.sec].name) + "]</code> " : "";
     return '<div class="warn" data-sec="' + esc(w.sec || "") + '" title="Jump to this section">' + secLabel + "line " + w.ln + ": " + w.msg + "</div>";
   }).join("") : '<div class="muted">None.</div>';
-  W.querySelectorAll(".warn").forEach(function (el) {
+  if (D) W.innerHTML += D.notes.map(function (n) { return '<div class="muted">' + esc(n) + "</div>"; }).join("");
+  // Every break in the draft, to review: a place to look, not a fault. Click one to open its page.
+  var B = document.getElementById("breaks"), brks = D ? D.breaks : [];
+  document.getElementById("breakCount").textContent = brks.length ? "(" + brks.length + ")" : "";
+  B.innerHTML = brks.length ? brks.map(function (b) {
+    var to = D.secs[b.to] ? " → " + esc(D.secs[b.to].name) : "";
+    return '<div class="brk" data-sec="' + esc(b.sec) + '" title="Jump to this page"><code>[' + esc(D.secs[b.sec].name) + "]</code> line " + b.ln + ": <b>" + esc(b.label) + "</b>" + to + "</div>";
+  }).join("") : '<div class="muted">None.</div>';
+  document.querySelectorAll("#warns .warn, #breaks .brk").forEach(function (el) {
     el.onclick = function () {
       var k = el.dataset.sec;
-      if (k && D && D.secs[k]) go(k, 0, page ? page.vars : startVars(), page ? page.used : {}, "warning jump");
+      if (k && D && D.secs[k]) go(k, 0, page ? page.vars : startVars(), page ? page.used : {}, el.className === "brk" ? "page break jump" : "warning jump");
     };
   });
   document.getElementById("back").disabled = hist.length < 2;

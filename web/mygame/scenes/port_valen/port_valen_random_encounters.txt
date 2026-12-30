@@ -163,7 +163,7 @@ A person in a deep green coat stands beside the road with a purse open in one gl
 When they notice you, they hold out the purse. "Take the rest down the road," they say. "Give it to people who need it. I have an appointment, and more money than patience."
 
 *choice
-  # "All right. I will see these reach people who need them." Take the purse. [~10 min]
+  # Take the purse and agree to pass its coins to people in need. [~10 min]
     *set minutes_to_pass 10
     *set time_advance_call_id "pv_re_generous_give_1"
     *gosub pv_re_advance_time
@@ -187,7 +187,9 @@ When they notice you, they hold out the purse. "Take the rest down the road," th
     By the time the purse is empty, the person in the green coat has gone on. No one has asked your name.
     *page_break Continue toward ${pv_re_dest}…
     *goto pv_re_return
-  # "No. Charity should have a hand and a name behind it." Decline the purse.
+  # Decline the purse; charity should have a hand and a name behind it.
+    "No," you say. "Charity should have a hand and a name behind it."
+
     The person closes the purse and gives you a small, unsurprised nod. "A fair answer," they say, turning to the next person on the road.
     *page_break Continue toward ${pv_re_dest}…
     *goto pv_re_return
@@ -201,7 +203,7 @@ When they notice you, they hold out the purse. "Take the rest down the road," th
 A handcart piled with rope coils jolts loose on the slope ahead. Its owner catches one handle, but the other wheel skips in the gutter and the cart begins to turn broadside across the road.
 
 *choice
-  # "Keep your feet! I have the other handle." Seize it and hold the cart straight. [~5 min]
+  # Seize the other handle and help hold the runaway cart straight. [~5 min]
     *set minutes_to_pass 5
     *set time_advance_call_id "pv_re_cart_help_1"
     *gosub pv_re_advance_time
@@ -214,7 +216,7 @@ A handcart piled with rope coils jolts loose on the slope ahead. Its owner catch
     [b][💰 Received: 2 Copper Bits][/b]
     *page_break Continue toward ${pv_re_dest}…
     *goto pv_re_return
-  # "Mind the shopfront!" Step clear and let the owner manage it.
+  # Call out a warning and step clear of the cart.
     The owner swears, braces his shoulder against the handle, and gets the cart straight with help from two other people in the road. No one has time to spare you a look.
     *page_break Continue toward ${pv_re_dest}…
     *goto pv_re_return
@@ -230,7 +232,7 @@ A broad-shouldered man sits on the low wall beside the canal steps with a bottle
 When he notices you, he does not reach for a weapon. That restraint looks deliberate.
 
 *choice
-  # "You are not studying the water. You are looking for a way out." [~10 min]@{show_stat_hints  [Persuasion DC 12]|}
+  # Press him gently; he is looking for a way out, not studying the water. [~10 min]@{show_stat_hints  [Persuasion DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
     *if (check_success)
       *set pv_re_alvaro_persuaded true
@@ -238,13 +240,15 @@ When he notices you, he does not reach for a weapon. That restraint looks delibe
     *set time_advance_call_id "pv_re_alvaro_talk_1"
     *gosub pv_re_advance_time
     *goto pv_re_alvaro_confession
-  # "Start with the truth. What did you do?" [~10 min]
+  # Ask him plainly to start with the truth and say what he did. [~10 min]
     *set minutes_to_pass 10
     *set time_advance_call_id "pv_re_alvaro_truth_1"
     *gosub pv_re_advance_time
+    "Start with the truth," you say. "What did you do?"
+
     The man gives you a hollow look, then turns the bottle once between his palms.
     *goto pv_re_alvaro_confession
-  # Study him, then say, "You are no dock hand." [~10 min]@{show_stat_hints  [Perception DC 12]|}
+  # Study him closely and call him out as no dock hand. [~10 min]@{show_stat_hints  [Perception DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
     *if (check_success)
       *set pv_re_alvaro_detected true
@@ -272,16 +276,18 @@ For a while, the canal makes the only sound.
 "I have killed people whose names I never learned," Alvaro says. "Then one morning I had the coin, the knife, the next name, and nothing in me wanted any of it. I thought that meant I was sick. Now I think it means I waited too long to be a person."
 
 *choice
-  # "A realization is not forgiveness. It is still the first honest thing you have said."
+  # Tell him a realization isn't forgiveness, but it's an honest start.
     *goto pv_re_alvaro_beginning
-  # "Then answer for it. Walk into a Watch house and tell them exactly that."
+  # Tell him to walk into a Watch house and answer for what he did.
     *goto pv_re_alvaro_watch
-  # "Put down the knife. Refuse the next name. Do that again tomorrow."
+  # Tell him to put down the knife, refuse the next name, and repeat tomorrow.
     *goto pv_re_alvaro_next_day
-  # "I will not carry this choice for you. Decide what kind of person you are when I am gone."
+  # Refuse to carry his choice for him; he must decide alone.
     *goto pv_re_alvaro_no_answer
 
 *label pv_re_alvaro_beginning
+"A realization is not forgiveness," you say. "It is still the first honest thing you have said."
+
 *if (pv_re_alvaro_persuaded)
   Alvaro lets out a short breath that might be a laugh. "A beginning," he says. "That is smaller than absolution. I can carry smaller."
 
@@ -293,18 +299,24 @@ For a while, the canal makes the only sound.
 *goto pv_re_alvaro_departure
 
 *label pv_re_alvaro_watch
+"Then answer for it," you say. "Walk into a Watch house and tell them exactly that."
+
 Alvaro's jaw tightens. "Perhaps I will," he says. "But I will not go there looking for a clean soul. I would go because the dead deserved someone to name the cost."
 
 He does not promise it. He does put the bottle down, unopened, and look toward the lamps at the end of the road.
 *goto pv_re_alvaro_departure
 
 *label pv_re_alvaro_next_day
+"Put down the knife," you say. "Refuse the next name. Do that again tomorrow."
+
 Alvaro is quiet for a long moment. "Small rules," he says. "No more names. No more doors opened for coin. Work that leaves people breathing."
 
 He nods once, as if setting terms with himself. "Tomorrow, then. And the day after, if I manage it."
 *goto pv_re_alvaro_departure
 
 *label pv_re_alvaro_no_answer
+"I will not carry this choice for you," you say. "Decide what kind of person you are when I am gone."
+
 "Fair," Alvaro says. His voice is steadier than before. "I have asked enough strangers to make my conscience useful."
 
 He turns the unopened bottle over in his hands, then sets it on the wall. "I know what I must not do. That may be enough for one night."
@@ -323,14 +335,14 @@ He does not ask for coin, absolution, or a promise. When you leave, he is still 
 A hard gust tears one corner of a market awning free ahead of you. The canvas snaps like a sail, wrenching at its pole while a baker tries to keep a tray of loaves out of the runoff.
 
 *choice
-  # "Get the bread inside. I have the line." Help lash the awning down. [~5 min]
+  # Grab the line and help the baker lash the awning down. [~5 min]
     *set minutes_to_pass 5
     *set time_advance_call_id "pv_re_storm_help_1"
     *gosub pv_re_advance_time
     Your fingers go numb around the wet rope, but the three of you get the canvas tied to the iron ring before the next gust can tear it away. The baker gives you a breathless nod and gets the shutters down.
     *page_break Continue toward ${pv_re_dest}…
     *goto pv_re_return
-  # "Get the pole against the wall!" Brace against the rain and keep moving.
+  # Shout for them to brace the pole and push on through the rain.
     The canvas cracks overhead again as you pass. By the time you look back, three people have caught the pole and are wrestling it toward the wall.
     *page_break Continue toward ${pv_re_dest}…
     *goto pv_re_return
@@ -351,7 +363,7 @@ The sphere is no larger than an apple and plainly ordinary. The crack runs like 
 
 *choice
   *if (((gold * 100) + (silver * 10)) + copper) >= 1
-    # "One copper for an honest fortune? You have a deal." [1 Copper Bit]
+    # Pay a copper for an honest fortune. [1 Copper Bit]
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount (0 - 1)
         *gosub_scene economy currency_add
@@ -380,19 +392,29 @@ The sphere is no larger than an apple and plainly ordinary. The crack runs like 
 
       She lowers the sphere and waits for your verdict with perfect seriousness.
       *choice
-        # "I will remember that. Especially the important part."
+        # Promise solemnly to remember the important part.
+          "I will remember that," you say. "Especially the important part."
+
           Ilvis nods with the grave approval of a seasoned seer. "Good. The important part is usually the strange part."
-        # "That sounds suspiciously like ordinary advice in a grand coat."
+        # Tease her that it sounds like ordinary advice in a grand coat.
+          "That sounds suspiciously like ordinary advice in a grand coat," you say.
+
           Ilvis hugs the sphere to her chest. "Grand coats are how advice knows it is important."
-        # "For one copper, I expected worse. I suppose that makes this a fair bargain."
+        # Tell her it was a fair bargain for one copper.
+          "For one copper, I expected worse," you say. "I suppose that makes this a fair bargain."
+
           Ilvis beams. "Then you got a bargain." She settles the sphere in her lap, pleased.
       *page_break Continue toward ${pv_re_dest}…
       *goto pv_re_return
-  # "Not today. I have no coin or sweet to spare."
+  # Decline and say you have no coin or sweet to spare today.
+    "Not today," you say. "I have no coin or sweet to spare."
+
     "Then I cannot see anything," Ilvis says, not unkindly. She holds the sphere to the light again. "It only works when it is paid attention."
     *page_break Continue toward ${pv_re_dest}…
     *goto pv_re_return
-  # "May your work bring you more than one copper today." Continue on.
+  # Wish her luck for the day and continue on.
+    "May your work bring you more than one copper today," you say.
+
     Ilvis waves the blue sphere at you. "You too," she says. "Especially if there are horses."
     *page_break Continue toward ${pv_re_dest}…
     *goto pv_re_return

@@ -295,7 +295,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
   *goto hk_hall_shutting
 *choice
   *if (not(hk_hb_asked_job))
-    # "What does a bailiff do in Harwick? From that desk, it looks like mostly paper."
+    # Ask what a bailiff actually does in Harwick.
       *set hk_hb_asked_job true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_hb_job"
@@ -309,7 +309,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
       "One thing I don't do is bounties. If someone has a price on their head, take them up to the castle gate. Sergeant Cotter pays for those, not me."
       *goto hk_hall_bailiff_menu
   *if (not(hk_hb_asked_trouble))
-    # "What kind of trouble does Harwick see?"
+    # Ask what kind of trouble Harwick sees.
       *set hk_hb_asked_trouble true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_hb_trouble"
@@ -321,7 +321,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
       "Out of season, it's quiet. A stolen fleece, a cheat at the market, two neighbors and a wall. I like it better that way."
       *goto hk_hall_bailiff_menu
   *if ((cb_gh_asked_self) and (not(hk_hb_asked_mules)))
-    # "Colm Wetherby says he sat on the gatehouse steps until you let six Caldby mules go."
+    # Mention Colm Wetherby sitting on the gatehouse steps over six Caldby mules.
       *set hk_hb_asked_mules true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_hb_mules"
@@ -388,7 +388,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
   *goto hk_hall_front
 *choice
   *if (not(hk_hs_asked_duties))
-    # "What does the steward's office handle? More than the town's roof, I'd guess."
+    # Ask what the steward's office handles.
       *set hk_hs_asked_duties true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_hs_duties"
@@ -400,7 +400,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
       He lays a hand on the stack beside him. "But most of it is the levy. The castle tells me how many men, carts and mules it wants this season, and I find them. Then I find the coin to feed them. When I can't, I write down who we owe."
       *goto hk_hall_steward_menu
   *if (not(hk_hs_asked_money))
-    # "Harwick seems poorer than a town this size should be. Why is money so short?"
+    # Ask why Harwick is so short on money for a town its size.
       *set hk_hs_asked_money true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_hs_money"
@@ -412,7 +412,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
       "So House Reyner owes half the shops on the market square. Joan Prowse at the general store has been waiting on eleven gold crowns since last spring, and she isn't the only one. I tell them all the same thing. The money's coming."
       *goto hk_hall_steward_menu
   *if (not(hk_hs_asked_villages))
-    # "How are the villages under Harwick doing?"
+    # Ask how the villages under Harwick are doing.
       *set hk_hs_asked_villages true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_hs_villages"
@@ -434,7 +434,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
       "Esthorpe gives the levy its bowmen, and does well enough out of it. Addercombe is Sir Gervase Thorne's manor. Its serious cases go to the Viscount's court, and he handles the rest himself."
       *goto hk_hall_steward_menu
   *if (not(hk_hs_asked_hartwell))
-    # "Hartwell isn't far away, and it seems a lot richer. What does Harwick think of it?"
+    # Ask what Harwick thinks of richer Hartwell nearby.
       *set hk_hs_asked_hartwell true
       *set minutes_to_pass 5
       *set time_advance_call_id "hk_hs_hartwell"
@@ -446,7 +446,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
       "They think we're proud and poor. They're half right. But when the Crown needs soldiers, it doesn't ask Hartwell for them."
       *goto hk_hall_steward_menu
   *if (hs_can_vouch)
-    # "I'm Proven with House Gault. Would you speak for me toward Vouched?"
+    # Ask him to speak for you toward Vouched standing with House Gault.
       *set hall_gault_vouched true
       *set hall_gault_vouched_by "garside"
       *script if (window.Insignia) window.Insignia.refresh(stats);
