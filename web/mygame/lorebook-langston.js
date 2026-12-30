@@ -119,9 +119,9 @@
           } else if (s.ba_sc_ending === "quiet_leverage") {
             out.push("By handling House Durnell's cellar theft quietly and naming the Langston wine-broker poaching Barolo's reserve, you gave Margot Durnell standing with the other estates on the hill and kept the yard gate open to you.");
           } else if (s.ba_sc_ending === "bribed") {
-            out.push("You accepted silver from the skimmers behind Durnell Yard and blamed the soured barrels on bad oak staves.");
+            out.push("You took silver to blame the soured wine on bad oak staves. Margot believed you and invited you back to the yard.");
           } else if (s.ba_sc_ending === "bribed_caught" || s.ba_sc_ending === "escaped") {
-            out.push("House Durnell's cart-lane gate stands closed to you after the failed cellar job.");
+            out.push("Margot barred you from Durnell Yard after the failed cellar job.");
           }
         }
         if (truthy(s.ba_fm_finished)) {
@@ -497,7 +497,7 @@
         } else if (s.ba_sc_ending === "quiet_leverage") {
           out.push("When you settled her cellar theft quietly and brought her the Langston wine-broker's name and routes instead of a public scandal, she opened Durnell Yard's gate to you and promised discreet work once Cellan returns from Langston.");
         } else if (s.ba_sc_ending === "bribed") {
-          out.push("She accepted your report blaming the spoiled reserve barrels on bad secondhand oak staves.");
+          out.push("She accepted your report blaming the spoiled reserve barrels on bad secondhand oak staves and invited you back for work.");
         } else if (s.ba_sc_ending === "bribed_caught") {
           out.push("She spotted the fresh wax and wine rings in her cellar after you lied about bad oak staves, refused your pay, and barred you from Durnell Yard.");
         } else if (s.ba_sc_ending === "escaped") {
@@ -508,7 +508,13 @@
         }
         if (truthy(s.ba_fm_finished)) {
           if (s.ba_fm_ending === "ruined_public" || s.ba_fm_ending === "cleared_force") {
-            out.push("After you stopped Lester Pym selling forged Durnell barrels on the Langston road, she sent the yard's wagons through to Langston and kept the gate open to you.");
+            if (s.ba_fm_patron === "hobart") {
+              out.push(s.ba_fm_ending === "ruined_public"
+                ? "After you exposed Lester Pym's forged barrels, Hobart told you Cellan had agreed to reopen Durnell Yard to you."
+                : "After you cleared the Langston road for Hobart, Margot welcomed you back to Durnell Yard.");
+            } else {
+              out.push("You stopped Lester Pym selling forged Durnell barrels on the Langston road. The wagons got through and you remain welcome at Durnell Yard.");
+            }
           } else {
             out.push("After Lester Pym's forged barrels were sold in Langston under her family's mark, she stopped answering the gate when you knock.");
           }
@@ -532,7 +538,9 @@
         if (truthy(s.ba_fm_knows_loan)) {
           out.push("He borrowed twenty silver to bid on the south strip beside House Veyre's wall, and told almost no one. A missed Langston delivery would have cost him two freight teams.");
         }
-        if (s.ba_fm_ending === "ruined_public") {
+        if (s.ba_fm_patron === "hobart" && (s.ba_fm_ending === "ruined_public" || s.ba_fm_ending === "cleared_force")) {
+          out.push("Hobart paid you for clearing the Langston road. Cellan's wagons made their delivery, and Durnell Yard is open to you again.");
+        } else if (s.ba_fm_ending === "ruined_public") {
           out.push("When you ruined [[lester_pym|Lester Pym]]'s forged barrels in front of the Dunmow buyer, Cellan laughed loud enough to shake the yard's rafters and counted you a friend of the house.");
         } else if (s.ba_fm_ending === "cleared_force") {
           out.push("He paid you in full for clearing the Langston road, though he grumbles that the fighting cost him the Dunmow buyer.");

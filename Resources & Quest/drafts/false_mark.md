@@ -17,7 +17,8 @@ Level 2 to 3 continuation of *The Sour Casks* in Barolo. Pick a starting state f
 - Market Tell (Path A: quiet_leverage, dry day) -> start_quiet
 - Market Tell (Path A: turned_in, Giles in yard) -> start_turned
 - Market Tell (Path A: bribed, rainy day) -> start_bribed_wet
-- Market Tell (Path B: yard barred from Part 1) -> start_barred
+- Market Tell (Path B: caught lying) -> start_barred
+- Market Tell (Path B: thieves escaped) -> start_escaped
 - Skip Market and enter Durnell Yard directly (Path A) -> start_yard_direct
 
 # start_quiet
@@ -35,6 +36,11 @@ set ba_sc_bribed
 set ba_sc_bribe_face
 set ba_sc_buyer_present
 set weather_wet
+-> ba_fm_market_tell
+
+# start_escaped
+set ba_sc_barred
+set ba_sc_escaped
 -> ba_fm_market_tell
 
 # start_barred
@@ -76,7 +82,12 @@ set met_cellan_durnell
 
 The double timber gate of Durnell Yard stands bolted shut. Through the side wicket, you spot a sweating draught horse shivering by the loading skids with both leather traces sliced clean through. A thick-shouldered human in his late fifties with iron-grey hair combed back and a short grey beard steps up to the wicket in a charcoal riding coat.
 
-"If you're selling staves, come back tomorrow," he snaps, before Margot Durnell touches his sleeve from behind and murmurs your name. His jaw tightens at once. "Right. You're the one who cost my daughter two reserve barrels and lied about it. Save your breath, ${name}. House Durnell has nothing for you."
+"If you're selling staves, come back tomorrow," he snaps.
+
+"Father, it's ${name}," Margot Durnell says from behind him.
+
+? not ba_sc_escaped: "So you're the one who lied to my daughter about those barrels. You can turn around and go."
+? ba_sc_escaped: "My daughter hired you to stop a thief and he got away. I'm taking my chances with someone else."
 
 The wooden hatch slams shut and the iron latch drops.
 
@@ -95,13 +106,15 @@ Across the cobbles stands Margot Durnell beside a thick-shouldered human in his 
 
 "There he is," Margot says, stepping forward with visible relief. "Father, this is ${name}, the one who sorted out our cellar trouble. ${name}, my father, Cellan Durnell."
 
-Cellan sizes you up from boots to shoulders, then offers a hard hand. "Heard you kept your head when Giles made a mess of my cellar. Good. Because the bastard who paid him is not finished with us."
+? ba_sc_bribed: Cellan offers you his hand. "Margot tells me you found out what spoiled our wine. I wish I'd never bought those barrels. Now I've got trouble on the road."
+? not ba_sc_bribed: Cellan sizes you up from boots to shoulders, then offers a hard hand. "Heard you kept your head when Giles made a mess of my cellar. Good. Because the bastard who paid him is not finished with us."
 
 ? ba_fm_saw_barrel: "I just saw a taproom keeper from Langston dumping a barrel with your mark down the drain by the scale," you say, shaking his hand. "He named a buyer called Lester Pym."
 ? not ba_fm_saw_barrel: "Your horse looks like it bolted halfway from Langston," you say, glancing at the sliced leather traces. "Who hit your cart?"
 
 ? ba_sc_quiet_leverage: "Lester Pym," Cellan growls. "Giles wrote it down for Margot himself, and every stall-holder caught a Langston taproom keeper bawling it this morning. He can't have my wine, so now he's trying to steal my mark."
-? not ba_sc_quiet_leverage: "Lester Pym," Cellan growls. "Every stall in the square caught a Langston taproom keeper bawling it this morning, and I'd wager he's the same buyer who paid Giles to skim my reserve. He can't have my wine, so now he's trying to steal my mark."
+? ba_sc_bribed: "I sent a man down to the market. He heard a fellow from Langston say Lester Pym sold him four barrels of sour wine with our mark on them. I've never sold Pym a drop."
+? not ba_sc_quiet_leverage and not ba_sc_bribed: "Lester Pym," Cellan growls. "Every stall in the square caught a Langston taproom keeper bawling it this morning, and I'd wager he's the same buyer who paid Giles to skim my reserve. He can't have my wine, so now he's trying to steal my mark."
 
 He jerks his chin at the bruised young man on the barrel. "Tell him what you told me, lad."
 
@@ -788,6 +801,7 @@ Pym stumbles back between the barrels. "Kestner! This one won't be bought!" Kest
 ? ba_fm_patron = durnell: [b]◈ DURNELL YARD[/b]
 ? ba_fm_patron = hobart: [b]◈ THE VILLAGE HEAD'S HALL[/b]
 set ba_fm_ending = ruined_public
+set ba_durnell_open
 set ba_fm_stage = 5
 set ba_fm_finished
 set ba_fm_success
@@ -798,7 +812,7 @@ set ba_fm_success
 ? ba_fm_patron = durnell: Cellan counts seven bright silver marks into your palm. "And take a bonus for keeping it clean. Either roll a full cask of our good reserve wine onto your shoulder, or take one extra silver mark if your pack is already heavy."
 ? ba_fm_patron = hobart: Morning light filters through the study window as you lay the cooled forged branding iron and Pym's buying book across Hobart Thring's desk. Hobart reads the open page through his spectacles, then looks up with rare warmth.
 ? ba_fm_patron = hobart: "The bridge is clear, Barolo's wine carts rolled through before sunrise, and once the Dunmow buyer hears what Pym tried, she'll want honest Barolo casks," Hobart says, counting five silver marks out of the village chest into your hand. "Even Cellan Durnell stopped by my door ten minutes ago and grumbled that he owed you an open gate after all."
-? ba_fm_patron = hobart: *(Sets `ba_durnell_open` in the live scene.)*
+? ba_fm_patron = hobart: [b][🔓 Durnell Yard is open to you again][/b]
 
 ? ba_fm_bridge_cleared: Word of the fight at the stone bridge has reached Barolo ahead of you.
 ? ba_fm_carter_ally: The young driver tells anyone who will listen that he stood at the barn's side door with an ash stake, and never had to use it.
@@ -836,6 +850,7 @@ Cellan chuckles and flicks one more bright silver mark into your palm. "Smart. O
 ? ba_fm_patron = durnell: [b]◈ DURNELL YARD[/b]
 ? ba_fm_patron = hobart: [b]◈ THE VILLAGE HEAD'S HALL[/b]
 set ba_fm_ending = cleared_force
+set ba_durnell_open
 set ba_fm_stage = 5
 set ba_fm_finished
 set ba_fm_success
@@ -845,6 +860,11 @@ set ba_fm_success
 ? ba_fm_patron = durnell: Beside him, Margot wraps the false brand in sacking, her brow creased. "Langston's watch will ask hard questions about bloodshed three miles outside town," she says quietly. "The Veyres and Hobart Thring won't warm to House Durnell faster over blood on the Langston road. Still, you kept your word, ${name}."
 ? ba_fm_patron = hobart: Morning breaks grey over the hall as you lay the forged branding iron and Pym's buying book on Hobart Thring's blotter. He listens carefully to the account of the barn fight, dipping his pen twice to write down Kestner's name.
 ? ba_fm_patron = hobart: "The bridge is open and our growers' carts got through," Hobart says, counting five silver marks out of the village chest. "The Dunmow buyer fled, and Langston's bailiffs will come asking questions before week's end, yet you did what the village paid you to do."
+
+? ba_fm_patron = hobart: Margot Durnell is waiting just outside the study. "I heard what you told Hobart about the barn. Thank you for getting our wagons through."
+
+? ba_fm_patron = hobart and not ba_sc_escaped: "I still wish you'd told me the truth about those barrels, ${name}. I'll tell the men at the gate to let you through. We'll see how things go."
+? ba_fm_patron = hobart and ba_sc_escaped: "I was hard on you when you lost those casks, ${name}. I'm sorry. You're welcome back at the yard."
 
 ? ba_fm_pym_fate = patrol: A Langston patrol rider passes through the arch at mid-morning with Lester Pym roped behind his saddle.
 ? ba_fm_pym_fate = broke: Nobody on the Langston road has seen Lester Pym since he ran from the barn.
@@ -856,6 +876,7 @@ set ba_fm_success
 
 ? ba_fm_patron = durnell: [b][💰 Received: 7 Silver Marks][/b]
 ? ba_fm_patron = hobart: [b][💰 Received: 5 Silver Marks][/b]
+? ba_fm_patron = hobart: [b][🔓 Durnell Yard is open to you again][/b]
 
 - Replay draft from start. -> start
 

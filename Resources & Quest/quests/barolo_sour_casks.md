@@ -695,6 +695,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
 *if (check_success)
   *comment Deliberate: Margot believes the lie and signs the job closed, so it counts as a finished job (level-up pool, Insignia).
   *set ba_sc_ending "bribed"
+  *set ba_durnell_open true
   *set ba_sc_stage 4
   *set ba_sc_finished true
   *if (not(ba_sc_reward_claimed))
@@ -715,7 +716,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
 
   "My father bought a cheap lot of used barrels last spring to save coin," she mutters. "Better bad oak than a knife in the back, I suppose. Here, two silver marks for your time and a quiet answer, and I'll sign your brass closed."
 
-  She presses the coins into your palm and taps your Contractor's Insignia shut with a plain nod, already turning to her reckoning slate. You leave Durnell Yard with a heavy purse, knowing well enough she won't welcome you back once the missing reserve turns up short next week.
+  She presses the coins into your palm and taps your Contractor's Insignia shut. "Come by the yard when you're looking for work. I'll tell the men at the gate to let you through."
 
   [b][💰 Received: 2 Silver Marks][/b]
   *if (has_hall_insignia)
@@ -723,6 +724,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
     [b][🏷️ Insignia · House Gault · ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
 *else
   *set ba_sc_ending "bribed_caught"
+  *set ba_durnell_open false
   *set ba_sc_stage 4
   *set ba_sc_finished true
   *set ba_sc_success false
@@ -735,12 +737,13 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
 
   She points one steady finger toward the cart-lane gate. "Not a copper from my hand, and your brass stays unmarked. Get out and don't set foot past my wall again."
 
-  You still hold the buyer's three silver marks, though House Durnell's gate slams shut behind you for good.
+  You still have the three silver marks you took. Margot tells the men at the gate to turn you away if you come back.
 
 *page_break Walk back to the Vineyard Roads…
 *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
 
 *label ba_sc_resolve_escaped
+*set ba_durnell_open false
 *set scenery_subplace "barolo_durnell_yard"
 *set ba_sc_stage 4
 *set ba_sc_finished true
@@ -1411,7 +1414,7 @@ One script per ending in `tools/play_scripts/story/langston/`, each with `"refre
 | --- | --- | --- |
 | `sour_casks_turned_in.json` | Taste (pass), Stealth (pass), march Giles back | +4 silver marks, `ba_sc_ending` "turned_in", `ba_durnell_open` true, Durnell Yard on the Vineyard Roads menu |
 | `sour_casks_quiet_leverage.json` | Plugs (pass), market bribe (3 copper), Odalie (pass), confront with advantage (pass), name the broker | +3 silver less the 3 copper, `ba_durnell_leverage` true, one Heroic Inspiration |
-| `sour_casks_bribed.json` | Taste, Mage Hand or Minor Illusion, take the 3 marks, lie (pass) | +3 then +2 silver marks, `ba_sc_success` true, no Durnell Yard button |
+| `sour_casks_bribed.json` | Taste, Mage Hand or Minor Illusion, take the 3 marks, lie (pass) | +3 then +2 silver marks, `ba_sc_success` true, Durnell Yard remains available from the Vineyard Roads |
 | `sour_casks_bribed_caught.json` | As above, lie (fail) | +3 silver marks only, `ba_sc_success` false |
 | `sour_casks_escaped.json` | Rush, lose the fight | No coin, HP at least 1, `ba_sc_ending` "escaped" |
 

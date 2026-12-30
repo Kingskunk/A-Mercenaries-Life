@@ -9,7 +9,7 @@
 *comment   market.txt: the dumped barrel (the market tell) while ba_fm_ready, no offer made yet, not at dusk; and an aftermath line.
 *comment   durnell_yard.txt: Cellan's opening (Path A, ba_sc_ending turned_in / quiet_leverage / bribed), the revisit,
 *comment     the too-late page from the shut gate, and Cellan's aftermath talk. The shut gate (Path B) is reached from the market tell.
-*comment     Barred endings clear ba_durnell_open; Hobart's public ending sets it.
+*comment     Both successes open Durnell Yard for either patron. Failure and betrayal close it.
 *comment   village_heads_hall.txt: Hobart's opening (Path B), the revisit, the too-late page from the shut hall, Hobart's aftermath talk.
 *comment   red_stave.txt: Odalie's aftermath remark (she is a prep lead inside this scene).
 *comment   lorebook-langston.js: cellan_durnell, lester_pym, derrick_kestner; quest-data.js barolo_false_mark.
@@ -94,7 +94,10 @@ Across the cobbles stands Margot Durnell beside a thick-shouldered human in his 
 
 "There he is," Margot says, stepping forward with visible relief. "Father, this is ${name}, the one who sorted out our cellar trouble. ${name}, my father, Cellan Durnell."
 
-Cellan sizes you up from boots to shoulders, then offers a hard hand. "Heard you kept your head when Giles made a mess of my cellar. Good. Because the bastard who paid him is not finished with us."
+*if (ba_sc_ending = "bribed")
+  Cellan offers you his hand. "Margot tells me you found out what spoiled our wine. I wish I'd never bought those barrels. Now I've got trouble on the road."
+*else
+  Cellan sizes you up from boots to shoulders, then offers a hard hand. "Heard you kept your head when Giles made a mess of my cellar. Good. Because the bastard who paid him is not finished with us."
 
 *if (ba_fm_saw_barrel)
   "I just saw a taproom keeper from Langston dumping a barrel with your mark down the drain by the scale," you say, shaking his hand. "He named a buyer called Lester Pym."
@@ -103,6 +106,8 @@ Cellan sizes you up from boots to shoulders, then offers a hard hand. "Heard you
 
 *if (ba_sc_ending = "quiet_leverage")
   "Lester Pym," Cellan growls. "Giles wrote it down for Margot himself, and every stall-holder caught a Langston taproom keeper bawling it this morning. He can't have my wine, so now he's trying to steal my mark."
+*elseif (ba_sc_ending = "bribed")
+  "I sent a man down to the market. He heard a fellow from Langston say Lester Pym sold him four barrels of sour wine with our mark on them. I've never sold Pym a drop."
 *else
   "Lester Pym," Cellan growls. "Every stall in the square caught a Langston taproom keeper bawling it this morning, and I'd wager he's the same buyer who paid Giles to skim my reserve. He can't have my wine, so now he's trying to steal my mark."
 
@@ -260,7 +265,14 @@ Cellan reaches inside his wool coat and pulls out a heavy leather purse, resting
 *line_break
 The double timber gate of Durnell Yard stands bolted shut. Through the side wicket, you spot a sweating draught horse shivering by the loading skids with both leather traces sliced clean through. A thick-shouldered human in his late fifties with iron-grey hair combed back and a short grey beard steps up to the wicket in a charcoal riding coat.
 
-"If you're selling staves, come back tomorrow," he snaps, before Margot Durnell touches his sleeve from behind and murmurs your name. His jaw tightens at once. "Right. You're the one who cost my daughter two reserve barrels and lied about it. Save your breath, ${name}. House Durnell has nothing for you."
+"If you're selling staves, come back tomorrow," he snaps.
+
+"Father, it's ${name}," Margot Durnell says from behind him.
+
+*if (ba_sc_ending = "bribed_caught")
+  "So you're the one who lied to my daughter about those barrels. You can turn around and go."
+*else
+  "My daughter hired you to stop a thief and he got away. I'm taking my chances with someone else."
 
 The wooden hatch slams shut and the iron latch drops.
 *choice
@@ -1312,6 +1324,7 @@ You cool the forged House Durnell branding iron in a water bucket, pocket Pym's 
 
 *label ba_fm_end_public
 *set ba_fm_ending "ruined_public"
+*set ba_durnell_open true
 *set ba_fm_stage 5
 *set ba_fm_finished true
 *gosub ba_fm_to_morning
@@ -1321,8 +1334,6 @@ You cool the forged House Durnell branding iron in a water bucket, pocket Pym's 
 *if (not(ba_fm_reward_claimed))
   *set ba_fm_reward_claimed true
   *set ba_fm_success true
-  *if (ba_fm_patron = "hobart")
-    *set ba_durnell_open true
   *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
     *set currency_add_amount fm_pay
     *gosub_scene economy currency_add
@@ -1393,6 +1404,7 @@ You cool the forged House Durnell branding iron in a water bucket, pocket Pym's 
 
 *label ba_fm_end_force
 *set ba_fm_ending "cleared_force"
+*set ba_durnell_open true
 *set ba_fm_stage 5
 *set ba_fm_finished true
 *gosub ba_fm_to_morning
@@ -1425,6 +1437,13 @@ You cool the forged House Durnell branding iron in a water bucket, pocket Pym's 
 
   "The bridge is open and our growers' carts got through," Hobart says, counting five silver marks out of the village chest. "The Dunmow buyer fled, and Langston's bailiffs will come asking questions before week's end, yet you did what the village paid you to do."
 
+  Margot Durnell is waiting just outside the study. "I heard what you told Hobart about the barn. Thank you for getting our wagons through."
+
+  *if (ba_sc_ending = "bribed_caught")
+    "I still wish you'd told me the truth about those barrels, ${name}. I'll tell the men at the gate to let you through. We'll see how things go."
+  *else
+    "I was hard on you when you lost those casks, ${name}. I'm sorry. You're welcome back at the yard."
+
 *if (ba_fm_pym_fate = "patrol")
   A Langston patrol rider passes through the arch at mid-morning with Lester Pym roped behind his saddle.
 *elseif (ba_fm_pym_fate = "broke")
@@ -1438,6 +1457,8 @@ You cool the forged House Durnell branding iron in a water bucket, pocket Pym's 
   *page_break Walk back to the Vineyard Roads…
   *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
 [b][💰 Received: 5 Silver Marks][/b]
+*line_break
+[b][🔓 Durnell Yard is open to you again][/b]
 *page_break Step back out to the village street…
 *goto_scene Langston/barolo/barolo ba_return
 

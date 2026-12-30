@@ -118,7 +118,11 @@ House Durnell's estate yard opens off the broad cart road behind a sturdy stone 
 *return
 
 *label ba_dy_street
-The gate hand recognizes you at once and waves you through without asking for your brass. Near the stone barn doorway, Margot Durnell checks chalk marks along a fresh stack of casks, giving you an easy, welcoming nod as you come across the yard.
+The gate hand waves you through. Near the stone barn doorway, Margot Durnell checks chalk marks on a fresh stack of casks.
+*if (ba_sc_ending = "bribed_caught")
+  She gives you a brief nod and goes back to her count.
+*else
+  She smiles and waves as you cross the yard.
 *if (ba_sc_ending = "turned_in")
   At the far end of the yard, Giles Stroud hauls empty staves off a wagon bed under a foreman's quiet eye, working down his debt without looking up.
 *if (time_period = "Dusk")
@@ -140,7 +144,11 @@ The gate hand recognizes you at once and waves you through without asking for yo
 *set minutes_to_pass 10
 *set time_advance_call_id "ba_dy_fm_after"
 *gosub_scene calendar advance_time
-Cellan Durnell is sorting freight slips on a barrel head by the barn door. He waves you over before you reach him.
+*if (not(met_cellan_durnell))
+  *set met_cellan_durnell true
+  A broad man in his late fifties sets a handful of freight slips down on a barrel. He has iron-grey hair and a short grey beard. "Cellan Durnell," he says, offering his hand. "Hobart told me who cleared the bridge. I've been meaning to thank you."
+*else
+  Cellan Durnell is sorting freight slips on a barrel head by the barn door. He waves you over before you reach him.
 
 *if (ba_fm_ending = "ruined_public")
   "The Dunmow buyer came up the hill herself," he says, grinning. "Tasted from three casks, haggled me down a mark a barrel, and signed for the spring shipment. That's House Durnell's first Dunmow contract, ${name}."
@@ -166,9 +174,9 @@ Cellan Durnell is sorting freight slips on a barrel head by the barn door. He wa
       *set minutes_to_pass 5
       *set time_advance_call_id "ba_dy_talk_cellan"
       *gosub_scene Langston/barolo/barolo ba_walk_time
-      "Word from Langston must be better now that your reserve is safe," you say. "How's your father getting on with House Gault's buyers?"
+      "How's your father getting on with the buyers in Langston?" you ask.
 
-      Margot smiles briefly, leaning one shoulder against the stone doorpost. "Well enough that he sent a rider back asking for ten more casks before the roads turn soft. Cellan grew up sleeping under wagon beds, ${name}. He still thinks getting 'landed gentry' inked beside our name in Hobart's book will make the old families stop looking down their noses at us. Me, I'd rather have full wagons and honest wages paid on the day."
+      "Well enough. His last order was for ten more casks." Margot leans against the stone doorpost. "Father grew up sleeping under wagons, ${name}. He still thinks getting 'landed gentry' written beside our name in Hobart's book will make the old families stop looking down their noses at us. Me, I'd rather have full wagons and honest wages paid on the day."
 
       *goto ba_dy_margot_talk_menu
   *if (not(ba_dy_asked_houses))
@@ -179,10 +187,12 @@ Cellan Durnell is sorting freight slips on a barrel head by the barn door. He wa
       *set minutes_to_pass 5
       *set time_advance_call_id "ba_dy_talk_houses"
       *gosub_scene Langston/barolo/barolo ba_walk_time
-      "You thought one of the other houses was behind those soured barrels at first," you remark. "How do things stand between the three estates now?"
+      "How do you get along with the Veyres and the Avenels?" you ask.
 
       *if (ba_durnell_leverage)
         Margot lets out a quiet, pleased laugh. "Better than they've stood in five years, thanks to you. When I sent word up to Lady Maelin Veyre and Mistress Tressa Avenel about that Langston broker poaching Barolo wine, even Maelin stopped her carriage in the street to thank me. First polite nod she's given a Durnell since I was twelve. Doesn't mean Lucan Veyre or Garran Avenel will turn into friends overnight, mind, but they stopped calling us mere carters."
+      *elseif (ba_sc_ending = "bribed")
+        "Lady Maelin cares about the name on her wine. Mistress Tressa looks after the little growers down the hill. Neither of them needs to hear how much Father spent on barrels we couldn't use."
       *else
         Margot shrugs, glancing up the hill toward the terraced walls. "Polite on the surface, same as always. Lady Maelin Veyre guards her old-vine name like a castle wall, and Mistress Tressa Avenel looks out for the small growers down on the lower lane while her nephew Garran tries to act twice his size. Still, I'm glad I didn't accuse any of them over Giles's dice debts. That would've split the hill in two."
 
@@ -195,7 +205,11 @@ Cellan Durnell is sorting freight slips on a barrel head by the barn door. He wa
       *gosub_scene Langston/barolo/barolo ba_walk_time
       "Your yard looks steady enough today," you say. "Think you'll need an outside hand again anytime soon?"
 
-      Margot taps her chalk slate thoughtfully. "Nothing I'd pin on Hobart's board this week. Once Cellan gets back from Langston, though, we're looking at opening a winter freight run past Broadmead and down toward Hartwell, and there's bound to be trouble on those roads that ordinary carters can't settle. Keep checking in when you pass through Barolo, ${name}. You're first on my list."
+      "We're looking at a winter freight run past Broadmead to Hartwell," Margot says. "I'll need someone to ride with the wagons."
+      *if (ba_sc_ending = "bribed_caught")
+        "Come by when you're next in Barolo. We can talk about it then."
+      *else
+        "Keep checking in when you pass through Barolo, ${name}. You're first on my list."
 
       *goto ba_dy_margot_talk_menu
   # Leave Margot to the yard work for now.

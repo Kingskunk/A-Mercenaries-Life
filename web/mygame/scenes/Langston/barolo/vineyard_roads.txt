@@ -29,6 +29,11 @@
   *set vr_watch_ready true
 *if ((ba_sc_stage = 2) and (not(vr_watch_ready)))
   Durnell's workers can still see clear across the road. You can follow another lead or use Wait here until dusk.
+*comment Apply earned access on returning to the lane, including previously closed visits. The latest job takes precedence.
+*if (ba_fm_finished)
+  *set ba_durnell_open ((ba_fm_ending = "ruined_public") or (ba_fm_ending = "cleared_force"))
+*elseif ((ba_sc_finished) and (ba_sc_ending = "bribed"))
+  *set ba_durnell_open true
 *if ((ba_sc_finished) and (ba_durnell_open))
   *gosub_scene Langston/barolo/durnell_yard ba_dy_hours
 
