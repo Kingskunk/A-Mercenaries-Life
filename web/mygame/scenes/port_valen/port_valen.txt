@@ -6281,6 +6281,9 @@ The sentry at the foot of the ladder shakes his head before you have crossed the
       *goto_scene port_valen/port_valen port_valen_walk_picked
 
 *label port_valen_rest
+*if (not(port_valen_first_patrol_complete))
+  With the gates barred, the rest of the day goes to the supper line and whatever chores a corporal can find for you. It's well after dark by the time he waves you off to bed.
+
 You unbuckle your harness, strip off your sweat-stiffened gambeson, and drop your pack beside your straw pallet.
 
 *if (squad = "vanguard")
@@ -6304,8 +6307,17 @@ The gravel yard outside keeps its steady rhythm: the thud of a sentry's hobnails
 *set river_crossing_weary false
 *comment resolve_sleep (called below) gives back everything a long rest gives back: class pools and temp HP (character_progression.txt restore_class_resources).
 
-*rand hours_to_pass 6 8
-*set minutes_to_pass 0
+*comment The first night carries through to 07:00, whatever the hour the barge landed (13:00) and however long the player spent in the yard: Vane's summons
+*comment (port_valen_vane_summons) is a morning scene. Hunger, fatigue and washing do not count yet (calendar.txt, they start with vane_independent_operative).
+*if (port_valen_first_patrol_complete)
+  *rand hours_to_pass 6 8
+  *set minutes_to_pass 0
+*else
+  *temp pr_minutes (1860 - ((clock_hour * 60) + clock_minute))
+  *if (pr_minutes > 1440)
+    *set pr_minutes - 1440
+  *set hours_to_pass ((pr_minutes - (pr_minutes modulo 60)) / 60)
+  *set minutes_to_pass (pr_minutes modulo 60)
 *set time_advance_call_id "port_valen_rest_1"
 *gosub_scene calendar advance_time
 *comment hp_current is fully derived from hp_max minus both neglect debts
@@ -6357,9 +6369,10 @@ The gravel yard outside keeps its steady rhythm: the thud of a sentry's hobnails
 *elseif (routine_stage = "Rutted")
   You've spent ${nights_same_location} nights in this exact stretch of straw. The compound is starting to feel less like a temporary billet and more like an anchor tethering you in place away from the city.
 
+*comment The flag is set on the page after the break: set here, closing the dossier on this page replayed it as a later night and lost the summons for good.
 *if (not(port_valen_first_patrol_complete))
-  *set port_valen_first_patrol_complete true
   *page_break A runner's boots ring on the barracks steps…
+  *set port_valen_first_patrol_complete true
   *goto port_valen_vane_summons
 *else
   *choice
