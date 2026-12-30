@@ -1,0 +1,44 @@
+{
+  "_why": "SPELL KNIGHT: one step away or beside you the extra move gets it nothing, so it keeps Expeditious Retreat.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "spell_knight",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_range": 1
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_cast_uses_2",
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "noText": [
+      "Expeditious"
+    ],
+    "vars": {
+      "combat_enemy1_range": 0,
+      "combat_enemy1_cast_uses_2": 1
+    }
+  }
+}

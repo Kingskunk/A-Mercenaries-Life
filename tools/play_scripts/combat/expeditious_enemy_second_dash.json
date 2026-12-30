@@ -1,0 +1,56 @@
+{
+  "_why": "EXPEDITIOUS RETREAT, enemies (2026-12-30): any type can hold it. While it concentrates, a later turn's bonus action is a Dash with no new use spent, so falling back two steps does not save you from the swing.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "swordsman",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_hp_override": 60,
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_spell_2_override": "expeditious_retreat",
+    "combat_enemy_cast_uses_2_override": 1,
+    "combat_enemy_cast_chance_2_override": 100
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Fall back"
+    },
+    {
+      "pick": "[Dash]"
+    },
+    {
+      "pick": "Fall back"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_cast_uses_2"
+  ],
+  "expect": {
+    "text": [
+      "Swordsman: Expeditious Retreat | Concentration",
+      "Swordsman: Expeditious Dash | one extra move"
+    ],
+    "vars": {
+      "combat_enemy1_cast_uses_2": 0
+    }
+  }
+}

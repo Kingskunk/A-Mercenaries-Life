@@ -1,0 +1,53 @@
+{
+  "_why": "SPELL KNIGHT: with your Armor of Agathys up a swing would cost it cold, so from two steps away it stays put and casts.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Cadre Dread Warlock",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "spell_knight",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_range": 2,
+    "character_level": 3,
+    "pact_slots_max": 2,
+    "pact_slots": 2,
+    "pact_slot_level": 2,
+    "warlock_spell_2": "armor_of_agathys",
+    "held_armor_of_agathys": true,
+    "prepared_armor_of_agathys": true,
+    "known_armor_of_agathys": true
+  },
+  "steps": [
+    {
+      "pick": "Armor of Agathys"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "trace": [
+      "your frost would bite its hand → hold and cast ray_of_frost"
+    ],
+    "noText": [
+      "Spell Knight: Expeditious"
+    ],
+    "vars": {
+      "combat_enemy1_range": 2
+    }
+  }
+}

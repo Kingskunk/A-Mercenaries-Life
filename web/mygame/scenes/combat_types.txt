@@ -1530,12 +1530,13 @@
 *return
 
 *label apply_type_spell_knight
-*comment A trained sword with three cantrips and one Shield. A boss for one level 2 to 4 character; the hit points are fixed, never scaled.
-*comment At range it casts Ray of Frost: it waits for a player who has to come to it, and walks in on one who shoots or casts. Beside the player
+*comment A trained sword with three cantrips, one Shield and one Expeditious Retreat. A boss for one level 2 to 4 character; the hit points are fixed, never scaled.
+*comment It wants to be beside its foe: farther than two steps off it comes on casting Ray of Frost, and from two it charges. Beside the player
 *comment it weighs the sword (1d10+2), Shocking Grasp (1d8, advantage against full metal armor) and Booming Blade (1d8+2, and 1d8 more if the
-*comment player walks off). combat_ai.txt spellsword_* holds the choices. A fight can swap or clear the cantrip and Shield in the cast places.
-*comment Balance (2026-12-29, real engine, 8 presets alone, 26 fights each): a player who spends everything wins about 46% at level 2, 90% at 3
-*comment and 97% at 4. With combat_player_floor at half the player's hit points, AC 14 and a start two steps apart: about 30%, 72% and 82% (28 fights each).
+*comment player walks off). combat_ai.txt spellsword_* holds the choices. A fight can swap or clear the cantrip and the two spells in the cast places.
+*comment Balance (2026-12-30, real engine, 8 presets alone, 28 fights each, a start three steps apart): a player who spends everything wins about 53% at
+*comment level 2, 91% at 3 and 95% at 4. With combat_player_floor at half the player's hit points, AC 14 and no Expeditious Retreat: about 39%, 75%
+*comment and 87% from two steps apart, 42%, 80% and 92% from three. Its cantrip shows in one fight in four from two steps, three in four from three.
 *comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.
 *comment apt_n is always the numbered slot. For an ally taking this type (apply_ally_type) both are that ally's slot.
 *temp apt_p "combat_enemy_"
@@ -1568,6 +1569,10 @@
   *set {(apt_n & "cast_spell_1")} "shield"
   *set {(apt_n & "cast_uses_1")} 1
   *set {(apt_n & "cast_chance_1")} 100
+*if ({(apt_n & "cast_spell_2")} = "")
+  *set {(apt_n & "cast_spell_2")} "expeditious_retreat"
+  *set {(apt_n & "cast_uses_2")} 1
+  *set {(apt_n & "cast_chance_2")} 80
 *return
 *comment GEN:END enemy_type_labels
 

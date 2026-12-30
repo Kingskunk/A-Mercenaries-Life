@@ -4340,6 +4340,88 @@ ${fsh}
 *gosub_scene combat_dice concentration_pending_add "[b][⚡ ${nwb_name}'s arc holds | Concentration][/b]"
 *return
 
+*comment EXPEDITIOUS RETREAT FOR ENEMIES AND ALLIES (2026-12-30, the user: "Add it for both sides"), the player's spell (combat.txt fight_cast_expeditious_retreat) held in a cast place
+*comment like any other: the cast is a bonus action, spends one use, takes the Dash at once and begins concentration; while that holds, each later turn's bonus action is a Dash. A hit
+*comment can end it, as it ends any concentration (concentration_damage_check). The callers ask only where the extra step matters, and only once nothing bars a Dash:
+*comment   a melee fighter closing from two steps away, who arrives with the action left to swing (both sides' closing steps in combat.txt, and a spellsword's plan);
+*comment   a shooter one step out of its own reach; and a shooter or caster stepping back from a hand-to-hand foe (combat.txt fight_stride_away).
+*comment npc_stride_pick: whether the creature with prefix nsp_p can pay for that step now. nsp_slot_ok: whether the step is worth a use; without it, only a spell already up counts.
+*comment Sets combat_npc_stride: "dash" (the spell is up), "cast" (it casts it) or "". One bonus action a turn: a Healing Word, a Witch Bolt zap or a Cloud of Daggers sent
+*comment on this page leaves none. It never drops another spell for this one. The chance is rolled once per page.
+*label npc_stride_pick
+*params nsp_p nsp_slot_ok
+*set combat_npc_stride ""
+*if ({(nsp_p & "hp")} <= 0)
+  *return
+*if (({(nsp_p & "heal_page")} = page_id) and (not({(nsp_p & "heal_banner")} = "")))
+  *return
+*if (({(nsp_p & "bolt_page")} = page_id) and (not({(nsp_p & "bolt_banner")} = "")))
+  *return
+*if (({(nsp_p & "dmove_page")} = page_id) and (not({(nsp_p & "dmove_banner")} = "")))
+  *return
+*temp nsp_conc {(nsp_p & "concentrating")}
+*if (nsp_conc = "expeditious_retreat")
+  *set combat_npc_stride "dash"
+  *return
+*if ((not(nsp_slot_ok)) or (not(nsp_conc = "none")))
+  *return
+*if ({(nsp_p & "stride_page")} = page_id)
+  *set combat_npc_stride {(nsp_p & "stride_pick")}
+  *return
+*set {(nsp_p & "stride_page")} page_id
+*set {(nsp_p & "stride_pick")} ""
+*gosub npc_stride_place nsp_p
+*if (combat_npc_stride_place = 0)
+  *return
+*temp nsp_chance {(nsp_p & ("cast_chance_" & combat_npc_stride_place))}
+*temp nsp_roll 0
+*rand nsp_roll 1 100
+*if (nsp_roll <= nsp_chance)
+  *set combat_npc_stride "cast"
+*set {(nsp_p & "stride_pick")} combat_npc_stride
+*if (combat_ai_trace)
+  *temp nsp_ans "keeps it"
+  *if (combat_npc_stride = "cast")
+    *set nsp_ans "casts it"
+  *gosub_scene combat_ai ai_trace {(nsp_p & "name")} "expeditious_retreat: rolled ${nsp_roll} against ${nsp_chance}% → ${nsp_ans}"
+*return
+
+*comment The first cast place of prefix nspl_p that holds the spell with a use left, into combat_npc_stride_place (0 for none).
+*label npc_stride_place
+*params nspl_p
+*set combat_npc_stride_place 0
+*temp nspl_k 1
+*label npc_stride_place_loop
+*if (nspl_k <= 3)
+  *if (({(nspl_p & ("cast_spell_" & nspl_k))} = "expeditious_retreat") and ({(nspl_p & ("cast_uses_" & nspl_k))} > 0))
+    *set combat_npc_stride_place nspl_k
+    *return
+  *set nspl_k + 1
+  *goto npc_stride_place_loop
+*return
+
+*comment The step npc_stride_pick answered for: spends the use and begins concentration if the spell is not up yet, and prints its lines. The caller moves the creature.
+*label npc_stride_take
+*params nst_p
+*temp nst_name {(nst_p & "name")}
+*set combat_caster_epithet {(nst_p & "epithet")}
+*if ({(nst_p & "concentrating")} = "expeditious_retreat")
+  *gosub_scene combat_prose flavor_npc_stride false
+  *line_break
+  [b][💨 ${nst_name}: Expeditious Dash | one extra move][/b]
+  *line_break
+  *return
+*gosub npc_stride_place nst_p
+*gosub spend_npc_spell_use nst_p combat_npc_stride_place
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "expeditious_retreat", temps.nst_p, temps.nst_p);
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.npcSpell(stats, temps.nst_p, "expeditious_retreat");
+*gosub_scene combat_dice concentration_begin nst_p "expeditious_retreat"
+*gosub_scene combat_prose flavor_npc_stride true
+*line_break
+[b][💨 ${nst_name}: Expeditious Retreat | Concentration | one extra move][/b]
+*line_break
+*return
+
 *comment The zap (npc_witch_bolt_begin's later turns). nwz_caster is the caster's prefix; nwz_a_slot the ally's slot when an ally casts (0 for an enemy), for the
 *comment record of who dropped a foe. Prints its own lines; sets combat_npc_bolt_dropped when the zap leaves its mark at 0 HP. Kept per caster per page.
 *label npc_witch_bolt_zap

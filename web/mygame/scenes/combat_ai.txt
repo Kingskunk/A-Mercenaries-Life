@@ -1435,7 +1435,7 @@
 *comment cornered and only considers the enemies there (resolve_ally_attack then draws the knife, because the ally's own range, re-derived below, is 0).
 *temp saat_weapon {(("combat_ally" & saat_slot) & "_weapon_type")}
 *temp saat_name {(("combat_ally" & saat_slot) & "_name")}
-*comment A spellsword told to hold back still has its cantrip to cast from where it stands (ally_spellsword_plan); with a foe on its own tile it covers up like any melee ally.
+*comment A spellsword told to hold back still has its cantrip to cast from where it stands (spellsword_plan_npc); with a foe on its own tile it covers up like any melee ally.
 *temp saat_casts false
 *if (({(("combat_ally" & saat_slot) & "_behavior_profile")} = "spellsword") and (not({(("combat_ally" & saat_slot) & "_cantrip")} = "")))
   *gosub combat_ai_ally_cornered saat_slot
@@ -1793,14 +1793,16 @@
 *comment ============================================================================
 *comment THE SPELLSWORD (the Spell Knight, 2026-12-29, the user: "it's unique behavior blending cantrips and melee weapons, to it's best use"). Nothing here is listed per fight: the choice
 *comment comes from the state of the fight each turn, so a new spellsword type needs only its catalog entry.
-*comment   Out of reach (spellsword_plan_range): it casts its cantrip (the slot's cantrip field) while a melee player crosses to it, steps in behind the cantrip against one who
-*comment   keeps away, and will not walk onto bad ground or up to a foe who cannot come to it. Any other time it closes and swings.
+*comment   Out of reach (spellsword_plan_range): it wants to be beside its foe (2026-12-30, the user: close when two steps reach, cast from a distance until then). One step away it
+*comment   steps in and swings. Two steps away it charges: four times in five with the Dash as its action, always when Expeditious Retreat pays for the Dash. Farther out it comes a
+*comment   step closer and casts its cantrip (the slot's cantrip field) on the way. It stands and casts only when the ground ahead is bad, when frost would bite it, when it cannot
+*comment   move, or when its foe is held fast and has no way to hurt it from there.
 *comment   Beside its foe (spellsword_pick_close): it scores three answers by hit chance times average damage and takes the best four times in five.
 *comment     the sword, in both hands;
 *comment     Shocking Grasp: advantage against full metal armor, double on a Wet foe, and nothing a rage shrugs off;
 *comment     Booming Blade: a lighter swing that punishes a foe who is likely to walk away.
 *comment   Its Shield is weighed in combat_spells.txt npc_shield_weigh.
-*comment The two above read the player. Against an ally, and for an ally spellsword against an enemy (2026-12-29), the same choices are ally_spellsword_plan and spellsword_pick_npc, below them.
+*comment The two above read the player. Against an ally, and for an ally spellsword against an enemy (2026-12-29), the same choices are spellsword_plan_npc and spellsword_pick_npc, below them.
 *comment Booming Blade is not the spellsword's alone: any melee fighter on either side can hold it in a cast place (npc_booming_pick).
 *comment ============================================================================
 
@@ -1813,11 +1815,89 @@
   *set combat_spellsword_likes_range true
 *return
 
-*comment The plan of slot ssp_slot, out of the player's reach. Sets combat_spellsword_plan: "hold" (cast from here), "advance" (one step in, then cast) or "" (close as any melee fighter does).
-*comment Read-only but for the decision trace. No dice.
+*comment CAN IT TAKE TWO STEPS (2026-12-30): actor arc_kind ("enemy" or "ally") in slot arc_slot, from lane position arc_from to arc_to, two steps along. arc_barred: something
+*comment else already costs it the Dash (it stood up this turn). Slowed, Hobbled and slow ground bar a Dash as they do the player's; a hazard or a full gap on either tile bars
+*comment the charge. Sets combat_ai_rush_clear. No dice.
+*label ai_rush_clear
+*params arc_kind arc_slot arc_from arc_to arc_barred
+*set combat_ai_rush_clear false
+*if (arc_barred)
+  *return
+*temp arc_p (("combat_enemy" & arc_slot) & "_")
+*if (arc_kind = "ally")
+  *set arc_p (("combat_ally" & arc_slot) & "_")
+*if (({(arc_p & "slowed")} > 0) or ({(arc_p & "hobbled")} > 0))
+  *return
+*temp arc_mid ((arc_from + arc_to) / 2)
+*gosub combat_ai_terrain_destination_is_legal arc_kind arc_slot arc_mid
+*if (not(combat_ai_terrain_destination_legal))
+  *return
+*gosub combat_ai_terrain_destination_is_legal arc_kind arc_slot arc_to
+*if (not(combat_ai_terrain_destination_legal))
+  *return
+*gosub combat_score_terrain_destination arc_kind arc_slot arc_mid
+*if (combat_ai_terrain_score < (0 - 2))
+  *return
+*gosub combat_score_terrain_destination arc_kind arc_slot arc_to
+*if (combat_ai_terrain_score < (0 - 2))
+  *return
+*if (arc_kind = "enemy")
+  *gosub_scene combat_abilities web_walker_flag arc_slot
+*gosub_scene combat_movement combat_difficult_terrain_crossing_query arc_from arc_mid
+*temp arc_slow combat_difficult_terrain_blocks_dash
+*gosub_scene combat_movement combat_difficult_terrain_crossing_query arc_mid arc_to
+*set combat_web_walker_step false
+*set combat_ai_rush_clear (not((arc_slow) or (combat_difficult_terrain_blocks_dash)))
+*return
+
+*comment Whether a spellsword with a clear run charges with the Dash as its action, which leaves no swing on arrival: four times in five, else it steps in and casts. Kept per slot
+*comment per page. Sets combat_ai_rush_ok and combat_ai_rush_roll.
+*label ai_rush_roll
+*params arr_p
+*if (not({(arr_p & "rush_page")} = page_id))
+  *temp arr_roll 0
+  *rand arr_roll 1 100
+  *set {(arr_p & "rush_page")} page_id
+  *set {(arr_p & "rush_roll")} arr_roll
+*set combat_ai_rush_roll {(arr_p & "rush_roll")}
+*set combat_ai_rush_ok (combat_ai_rush_roll <= 80)
+*return
+
+*comment The second step of a retreat (Expeditious Retreat, combat.txt fight_stride_away): the tile beyond ast_at, on from ast_from. Only with a hand-to-hand foe left on ast_from
+*comment to get clear of, and onto open ground with no foe on it that a Dash can cross; a shooter with a short reach stays where it can shoot. Answers in combat_ai_retreat_ok
+*comment and _dest.
+*label ai_stride_tile
+*params ast_kind ast_slot ast_from ast_at
+*set combat_ai_retreat_ok false
+*set combat_ai_retreat_dest ast_at
+*temp cprt_tile_foe false
+*temp cprt_tile_melee_foe false
+*gosub cprt_check_tile_foes ast_kind ast_from
+*if (not(cprt_tile_melee_foe))
+  *return
+*if (ast_kind = "enemy")
+  *gosub_scene combat_movement combat_reach_tier {(("combat_enemy" & ast_slot) & "_reach")}
+  *if (combat_reach_tier_result < 2)
+    *return
+*temp ast_to (ast_at + (ast_at - ast_from))
+*if (ast_to = ast_at)
+  *return
+*gosub ai_rush_clear ast_kind ast_slot ast_from ast_to false
+*if (not(combat_ai_rush_clear))
+  *return
+*gosub cprt_check_tile_foes ast_kind ast_to
+*if (cprt_tile_foe)
+  *return
+*set combat_ai_retreat_ok true
+*set combat_ai_retreat_dest ast_to
+*return
+
+*comment The plan of slot ssp_slot, out of the player's reach. Sets combat_spellsword_plan: "hold" (cast from here), "advance" (combat_spellsword_steps in, then cast) or "" (close as any
+*comment melee fighter does, Dash and all, which from two steps away is the charge). Two steps in only while it already holds Expeditious Retreat (combat_spells.txt npc_stride_pick).
 *label spellsword_plan_range
 *params ssp_slot
 *set combat_spellsword_plan ""
+*set combat_spellsword_steps 1
 *temp ssp_p (("combat_enemy" & ssp_slot) & "_")
 *temp ssp_id {(ssp_p & "cantrip")}
 *if (ssp_id = "")
@@ -1836,7 +1916,9 @@
 *temp ssp_side {(ssp_p & "side")}
 *if (not(ssp_side = (0 - 1)))
   *set ssp_side 1
-*temp ssp_next ({(ssp_p & "position")} - ssp_side)
+*temp ssp_pos {(ssp_p & "position")}
+*temp ssp_next (ssp_pos - ssp_side)
+*temp ssp_far (ssp_next - ssp_side)
 *gosub combat_score_terrain_destination "enemy" ssp_slot ssp_next
 *comment Slow ground alone is no reason to stop short: it costs a Dash, not the step.
 *temp ssp_bad (combat_ai_terrain_score < (0 - 2))
@@ -1847,40 +1929,54 @@
 *comment A foe who cannot walk, and has no way to hurt it from there.
 *temp ssp_held (((combat_player_restrained > 0) or (combat_player_grappled > 0)) or (combat_player_pinned > 0))
 *temp ssp_why ""
+*temp ssp_swing "close and swing"
 *if (ssp_stuck)
   *set ssp_why "it cannot come closer"
   *set combat_spellsword_plan "hold"
-*elseif (ssp_d = 1)
-  *if (ssp_bad)
-    *set ssp_why "bad ground under you"
-    *set combat_spellsword_plan "hold"
-  *elseif (agathys_active)
-    *set ssp_why "your frost would bite its hand"
-    *set combat_spellsword_plan "hold"
-  *elseif ((ssp_held) and (not(combat_spellsword_likes_range)))
-    *set ssp_why "you cannot come to it"
-    *set combat_spellsword_plan "hold"
-  *else
-    *set ssp_why "one step away"
-*elseif (combat_spellsword_likes_range)
-  *if (ssp_bad)
-    *set ssp_why "you keep your distance, but the ground ahead is bad"
-    *set combat_spellsword_plan "hold"
-  *else
-    *set ssp_why "you keep your distance"
-    *set combat_spellsword_plan "advance"
-*else
-  *set ssp_why "you have to come to it"
+*elseif (ssp_bad)
+  *set ssp_why "bad ground ahead"
   *set combat_spellsword_plan "hold"
+*elseif ((ssp_held) and (not(combat_spellsword_likes_range)))
+  *set ssp_why "you cannot come to it"
+  *set combat_spellsword_plan "hold"
+*elseif ((agathys_active) and (ssp_d <= 2))
+  *set ssp_why "your frost would bite its hand"
+  *set combat_spellsword_plan "hold"
+*elseif (ssp_d = 1)
+  *set ssp_why "one step away"
+*else
+  *gosub ai_rush_clear "enemy" ssp_slot ssp_pos ssp_far {(ssp_p & "prone")}
+  *temp ssp_clear combat_ai_rush_clear
+  *if (ssp_d > 2)
+    *set ssp_why "ground to make up"
+    *set ssp_swing "close in"
+    *set combat_spellsword_plan "advance"
+    *if (ssp_clear)
+      *gosub_scene combat_spells npc_stride_pick ssp_p false
+      *if (not(combat_npc_stride = ""))
+        *set combat_spellsword_steps 2
+  *elseif (not(ssp_clear))
+    *set ssp_why "two steps away, with no clear run at you"
+    *set combat_spellsword_plan "advance"
+  *else
+    *gosub_scene combat_spells npc_stride_pick ssp_p true
+    *if (not(combat_npc_stride = ""))
+      *set ssp_why "two steps away, and quick enough to take both"
+    *else
+      *gosub ai_rush_roll ssp_p
+      *set ssp_why "two steps away, rolled ${combat_ai_rush_roll} against 80%"
+      *set ssp_swing "charge"
+      *if (not(combat_ai_rush_ok))
+        *set combat_spellsword_plan "advance"
 *comment Out of the cantrip's reach: a step may bring it in; failing that it closes the ordinary way, Dash and all.
 *if ((combat_spellsword_plan = "hold") and (ssp_d > ssp_tier))
   *set combat_spellsword_plan ""
   *if (((ssp_d - 1) <= ssp_tier) and ((not(ssp_bad)) and (not(ssp_stuck))))
     *set combat_spellsword_plan "advance"
-*if ((combat_spellsword_plan = "advance") and ((ssp_d - 1) > ssp_tier))
+*if ((combat_spellsword_plan = "advance") and ((ssp_d - combat_spellsword_steps) > ssp_tier))
   *set combat_spellsword_plan ""
 *if (combat_ai_trace)
-  *temp ssp_to "close and swing"
+  *temp ssp_to ssp_swing
   *if (combat_spellsword_plan = "hold")
     *set ssp_to "hold and cast ${ssp_id}"
   *if (combat_spellsword_plan = "advance")
@@ -2158,18 +2254,31 @@
   *gosub ai_trace {(sspn_p & "name")} "spellsword at ${sspn_who}: sword ${sspn_t1}, shocking_grasp ${sspn_t2}, booming_blade ${sspn_t3} (tenths of a hit point; walk ${sspn_walk}0%); rolled ${sspn_roll} → ${combat_spellsword_pick}"
 *return
 
-*comment THE ALLY'S PLAN OUT OF REACH (2026-12-29), spellsword_plan_range's twin for ally asp_slot and the enemy asp_e it has chosen. Sets combat_spellsword_plan: "hold" (cast the cantrip from here), "advance" (one
-*comment step in, then cast) or "" (close as any melee ally does). It waits only for a foe that has to come to it; one already busy with the player or another ally it walks up to, casting on the way. The
-*comment player's word comes first: told to hold back it never steps, and guarding the player it never waits where it stands. No dice.
-*label ally_spellsword_plan
-*params asp_slot asp_e
+*comment THE PLAN AGAINST ANYONE BUT THE PLAYER (2026-12-29, one label for both sides since 2026-12-30), spellsword_plan_range's twin: fighter asp_kind ("ally" or "enemy") in slot
+*comment asp_slot, and the foe on the other side it has chosen, slot asp_e. asp_barred: it stood up this turn, so no Dash. Sets combat_spellsword_plan: "hold" (cast the cantrip from
+*comment here), "advance" (combat_spellsword_steps in, then cast) or "" (close as any melee fighter does; from two steps away, the charge). For an ally the player's word comes first:
+*comment told to hold back it never steps.
+*label spellsword_plan_npc
+*params asp_kind asp_slot asp_e asp_barred
 *set combat_spellsword_plan ""
+*set combat_spellsword_steps 1
 *temp asp_p (("combat_ally" & asp_slot) & "_")
 *temp asp_ep (("combat_enemy" & asp_e) & "_")
+*temp asp_def "enemy"
+*temp asp_stance ""
+*if (asp_kind = "enemy")
+  *set asp_p (("combat_enemy" & asp_slot) & "_")
+  *set asp_ep (("combat_ally" & asp_e) & "_")
+  *set asp_def "ally"
+*else
+  *set asp_stance {(asp_p & "stance")}
 *temp asp_id {(asp_p & "cantrip")}
 *if ((asp_id = "") or ({(asp_ep & "hp")} <= 0))
   *return
-*gosub spell_worth_casting_at_enemy asp_p asp_id asp_e
+*if (asp_kind = "enemy")
+  *gosub spell_worth_casting_at_ally asp_p asp_id asp_e
+*else
+  *gosub spell_worth_casting_at_enemy asp_p asp_id asp_e
 *temp asp_reach combat_spell_worth_it
 *comment The facts of the cantrip, still loaded: only a cantrip that hurts is worth standing off for.
 *if (not((spell_fact_slot_level = 0) and ((spell_fact_resolution = "attack") or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0)))))
@@ -2182,67 +2291,82 @@
 *temp asp_pos {(asp_p & "position")}
 *temp asp_epos {(asp_ep & "position")}
 *temp asp_d (asp_epos - asp_pos)
-*temp asp_next (asp_pos + 1)
+*temp asp_dir 1
 *if (asp_d < 0)
   *set asp_d (0 - asp_d)
-  *set asp_next (asp_pos - 1)
+  *set asp_dir (0 - 1)
 *if (asp_d <= 0)
   *return
-*temp asp_stance {(asp_p & "stance")}
+*temp asp_next (asp_pos + asp_dir)
+*temp asp_far (asp_next + asp_dir)
 *comment The ground one step in, as spellsword_plan_range reads it.
-*gosub combat_score_terrain_destination "ally" asp_slot asp_next
+*gosub combat_score_terrain_destination asp_kind asp_slot asp_next
 *temp asp_bad (combat_ai_terrain_score < (0 - 2))
-*gosub combat_ai_terrain_destination_is_legal "ally" asp_slot asp_next
+*gosub combat_ai_terrain_destination_is_legal asp_kind asp_slot asp_next
 *if (not(combat_ai_terrain_destination_legal))
   *set asp_bad true
 *temp asp_stuck ((({(asp_p & "pinned")} > 0) or ({(asp_p & "restrained")} > 0)) or (asp_stance = "hold"))
-*if (({(asp_p & "frightened")} > 0) and ({(asp_p & "frightened_src")} = (asp_ep & "cause_fear")))
-  *set asp_stuck true
+*if (asp_kind = "ally")
+  *if (({(asp_p & "frightened")} > 0) and ({(asp_p & "frightened_src")} = (asp_ep & "cause_fear")))
+    *set asp_stuck true
 *temp asp_held ((({(asp_ep & "restrained")} > 0) or ({(asp_ep & "grappled")} > 0)) or ({(asp_ep & "pinned")} > 0))
-*comment Busy: the player or another ally stands on the foe's tile, so it is not coming this way.
-*gosub ai_attackers_beside "enemy" asp_epos "ally" asp_slot
+*comment Busy: someone else of its own side stands on the foe's tile, so there is company to join.
+*gosub ai_attackers_beside asp_def asp_epos asp_kind asp_slot
 *temp asp_busy combat_ai_own_side_here
 *temp asp_shy ({(asp_ep & "weapon_type")} = "ranged")
 *temp asp_why ""
+*temp asp_swing "close and swing"
 *if (asp_stuck)
   *set asp_why "it does not come closer"
   *set combat_spellsword_plan "hold"
-*elseif (asp_d = 1)
-  *if (asp_bad)
-    *set asp_why "bad ground under the foe"
-    *set combat_spellsword_plan "hold"
-  *elseif (({(asp_ep & "agathys")} > 0) and ({(asp_ep & "temp_hp")} > 0))
-    *set asp_why "the foe's frost would bite"
-    *set combat_spellsword_plan "hold"
-  *elseif (((asp_held) and (not(asp_shy))) and (not(asp_busy)))
-    *set asp_why "the foe cannot come to it"
-    *set combat_spellsword_plan "hold"
-  *else
-    *set asp_why "one step away"
 *elseif (asp_bad)
-  *set asp_why "the ground ahead is bad"
+  *set asp_why "bad ground ahead"
   *set combat_spellsword_plan "hold"
-*elseif (asp_shy)
-  *set asp_why "the foe keeps its distance"
-  *set combat_spellsword_plan "advance"
-*elseif (asp_busy)
-  *set asp_why "the foe is busy with someone"
-  *set combat_spellsword_plan "advance"
-*elseif (asp_stance = "guard")
-  *set asp_why "it guards you"
-  *set combat_spellsword_plan "advance"
+*elseif (((asp_held) and (not(asp_shy))) and (not(asp_busy)))
+  *set asp_why "the foe cannot come to it"
+  *set combat_spellsword_plan "hold"
+*elseif ((({(asp_ep & "agathys")} > 0) and ({(asp_ep & "temp_hp")} > 0)) and (asp_d <= 2))
+  *set asp_why "the foe's frost would bite"
+  *set combat_spellsword_plan "hold"
+*elseif (asp_d = 1)
+  *set asp_why "one step away"
 *else
-  *set asp_why "the foe has to come to it"
-  *set combat_spellsword_plan "hold"
+  *gosub ai_rush_clear asp_kind asp_slot asp_pos asp_far asp_barred
+  *temp asp_clear combat_ai_rush_clear
+  *if (asp_d > 2)
+    *set asp_why "ground to make up"
+    *set asp_swing "close in"
+    *set combat_spellsword_plan "advance"
+    *if (asp_clear)
+      *gosub_scene combat_spells npc_stride_pick asp_p false
+      *if (not(combat_npc_stride = ""))
+        *set combat_spellsword_steps 2
+  *elseif (not(asp_clear))
+    *set asp_why "two steps away, with no clear run"
+    *set combat_spellsword_plan "advance"
+  *else
+    *gosub_scene combat_spells npc_stride_pick asp_p true
+    *if (not(combat_npc_stride = ""))
+      *set asp_why "two steps away, and quick enough to take both"
+    *else
+      *gosub ai_rush_roll asp_p
+      *set asp_why "two steps away, rolled ${combat_ai_rush_roll} against 80%"
+      *set asp_swing "charge"
+      *if (not(combat_ai_rush_ok))
+        *set combat_spellsword_plan "advance"
+*comment A cantrip that would do nothing to a foe within its reach is no reason to stand off or slow down.
+*if ((asp_d <= asp_tier) and (not(asp_reach)))
+  *if (not(asp_stuck))
+    *set combat_spellsword_plan ""
 *comment Out of the cantrip's reach: a step may bring it in; failing that it closes the ordinary way, unless it may not.
 *if ((combat_spellsword_plan = "hold") and (not(asp_reach)))
   *set combat_spellsword_plan ""
-  *if (((asp_d - 1) <= asp_tier) and ((not(asp_bad)) and (not(asp_stuck))))
+  *if (((asp_d > asp_tier) and ((asp_d - 1) <= asp_tier)) and ((not(asp_bad)) and (not(asp_stuck))))
     *set combat_spellsword_plan "advance"
-*if ((combat_spellsword_plan = "advance") and ((asp_d - 1) > asp_tier))
+*if ((combat_spellsword_plan = "advance") and ((asp_d - combat_spellsword_steps) > asp_tier))
   *set combat_spellsword_plan ""
 *if (combat_ai_trace)
-  *temp asp_to "close and swing"
+  *temp asp_to asp_swing
   *if (combat_spellsword_plan = "hold")
     *set asp_to "hold and cast ${asp_id}"
   *if (combat_spellsword_plan = "advance")
@@ -2889,15 +3013,9 @@
         *goto fpais_done
   *set fpais_k + 1
   *goto fpais_loop
-*comment A spellsword two steps or more from its mark casts its cantrip at them and lets them come; nearer, it closes and swings (2026-12-29).
-*if (({(fpais_p & "behavior_profile")} = "spellsword") and (not({(fpais_p & "cantrip")} = "")))
-  *temp fpais_d ({(fpais_p & "position")} - {(("combat_ally" & fpais_ally) & "_position")})
-  *if (fpais_d < 0)
-    *set fpais_d (0 - fpais_d)
-  *if (fpais_d >= 2)
-    *gosub spell_worth_casting_at_ally fpais_p {(fpais_p & "cantrip")} fpais_ally
-    *if (combat_spell_worth_it)
-      *set fpais_picked_spell {(fpais_p & "cantrip")}
+*comment A spellsword standing off from its mark, or stepping in behind its cantrip, casts the cantrip at them (its plan, spellsword_plan_npc, made as its turn began).
+*if (({(fpais_p & "behavior_profile")} = "spellsword") and (not({(fpais_p & "ss_plan")} = "")))
+  *set fpais_picked_spell {(fpais_p & "cantrip")}
 *label fpais_done
 *set combat_enemy_cast_spell fpais_picked_spell
 *set combat_enemy_cast_place fpais_picked_place

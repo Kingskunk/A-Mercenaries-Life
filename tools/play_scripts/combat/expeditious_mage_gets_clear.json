@@ -1,0 +1,51 @@
+{
+  "_why": "EXPEDITIOUS RETREAT, enemies: a mage you have cornered steps back twice and casts, and the trace says why it no longer pays to stay.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "stats": {
+    "combat_no_flee": true,
+    "combat_ai_trace": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_no_morale": true,
+    "combat_terrain_layout": "fixed",
+    "combat_range_mode": "expanded6",
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_enemy_range": 1,
+    "combat_enemy_hp_override": 60,
+    "combat_enemy_cast_spell_1_override": "poison_spray",
+    "combat_enemy_cast_spell_2_override": "expeditious_retreat",
+    "combat_enemy_cast_uses_2_override": 1,
+    "combat_enemy_cast_chance_2_override": 100
+  },
+  "steps": [
+    {
+      "pick": "Push forward"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "trace": [
+      "and a second step spares it the next"
+    ],
+    "text": [
+      "Hedge-Mage: Expeditious Retreat | Concentration",
+      "Hedge-Mage Gets Clear to Near"
+    ],
+    "vars": {
+      "combat_enemy1_range": 2
+    }
+  }
+}

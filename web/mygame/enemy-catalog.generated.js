@@ -1107,6 +1107,13 @@
       "use": ""
     },
     {
+      "id": "expeditious_retreat",
+      "name": "Expeditious Retreat",
+      "level": 1,
+      "resolution": "effect",
+      "use": "move"
+    },
+    {
       "id": "faerie_fire",
       "name": "Faerie Fire",
       "level": 1,
