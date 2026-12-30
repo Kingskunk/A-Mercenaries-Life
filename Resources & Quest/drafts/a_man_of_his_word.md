@@ -200,7 +200,7 @@ You watch the half-elf while Lionel goes over the price again. He catches you lo
 # training
 "Ten silver's a lot for one fight. How good is he?"
 
-"Everard spent six years on the wall at Carrowmark," the half-elf says. "I've watched him practice in the castle yard. Hang back and he'll throw frost at you. Up close it's mostly the sword. Listen for a hum, though."
+"Everard spent six years on the wall at Carrowmark," the half-elf says. "I've watched him practice in the castle yard. Hang back and he'll come at you, throwing frost the whole way. Up close it's mostly the sword. Listen for a hum, though."
 
 "What do I do if I hear it?"
 
@@ -753,8 +753,8 @@ He draws with his right hand and leaves his left free. Frost creeps up the blade
 ? dm_mw_knows_magic: Fabian warned you about that hand. Up close, you'll have to listen for the hum of the sword.
 ? dm_mw_read: You know where he'll leave himself open the next time he casts.
 
-? dm_mw_read: *(Everard Marchmont · Spell Knight · 30 HP · AC 13 after watching him practice. You start at 3, Everard at 5. No allies, terrain or escape. A loss leaves you at half your entry HP, rounded down.)*
-? !dm_mw_read: *(Everard Marchmont · Spell Knight · 30 HP · AC 14. You start at 3, Everard at 5. No allies, terrain or escape. A loss leaves you at half your entry HP, rounded down.)*
+? dm_mw_read: *(Everard Marchmont · Spell Knight · 30 HP · AC 13 after watching him practice. You start at 3, Everard at 6. No allies, terrain or escape. A loss leaves you at half your entry HP, rounded down.)*
+? !dm_mw_read: *(Everard Marchmont · Spell Knight · 30 HP · AC 14. You start at 3, Everard at 6. No allies, terrain or escape. A loss leaves you at half your entry HP, rounded down.)*
 
 === Duel Everard until Linnea calls a halt… -> Win: won | Lose: lost
 
