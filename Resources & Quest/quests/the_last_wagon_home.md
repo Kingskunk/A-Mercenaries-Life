@@ -190,7 +190,15 @@ You set the lantern clear of the work. Ewart explains how the wheel went through
 >
 > "You can tell me how close you came on the way home," Margot says. "What do you need me to do?"
 
-**Optional aid, once.** If a source exists, offer to ease the injury with Cure Wounds or Healing Word before moving him. Keep **Get straight to work** available. For touch, ask Ewart and kneel beside him. For the spoken spell let him hear you and answer. "That helps. I can hold still now." Spend the chosen resource once. Grant advantage on the extraction. Healing can't lift the axle. Without a source proceed directly to the three methods.
+**Optional aid, once.** Before moving Ewart, offer each remedy the player can use. If both flasks are in the pack, let the player choose which to give up. Show the cost and the benefit before committing. Always offer **Get straight to work**. Skip this menu if nothing is available.
+
+- **Give Ewart a Healing Potion.** You pull the cork from the vial of red liquid and pass it to him. "Drink this before we try to move you." He drains the vial and hands it back.
+- **Give Ewart Saint Althea's Water.** You break the wax on the clay flask. "I've got some of Saint Althea's water. Do you want it?" Ewart reaches for the flask. "I could use some of that." He drinks it down.
+- **Cast Cure Wounds.** "Let me see to your foot first." Ewart nods. You kneel beside him and lay a hand on his ankle as you cast the spell.
+- **Cast Healing Word.** You call out the healing word over the creak of the wagon. Ewart unclenches his jaw.
+- **Get straight to work.** "We'll take the weight off your foot first. Tell me if you feel the wheel move." Go straight to the extraction methods without spending anything.
+
+After any remedy, Ewart takes a long breath. "That helps. I can hold still now." Grant advantage on the next extraction check. The axle still has to come up. No second remedy, automatic success or extra time. If the Iron Prybar already gives advantage on Athletics, make clear that healing can still help Investigation or Medicine but won't add another die to Athletics.
 
 **One final check.** DC 13 with the intact oak bar (`ba_lw_steady`), DC 15 if it split. A spare plank can serve as a shorter lever. In every method Margot directs the lifting. Whoever has a free hand slips blocks beneath the axle as it rises. Describe the bar or plank she actually has. On success Ewart slides clear on the blanket. A miss goes straight to the longer extraction below.
 
@@ -325,6 +333,7 @@ The emergency is real once the dog appears. Don't leave Margot standing at the g
 - **Persistent results.** `ba_lw_ending` is `none`, `driving` or `teaching`. `ba_lw_finished` means the player completed the hire. Record `ba_lw_done_day` on resolution for later pacing. `ba_lw_meal` and `ba_lw_dance` (unknown, enjoys, lesson, listens) carry only personal memories. Keep path, animal method, aid, bar, laces and timing local to the contained scene. No general romance points.
 - **Sidebar.** At acceptance, "Follow Ewart's dog up the quarry track with Margot." At the arch after hearing him, "Help Margot free the mules and secure the wagon." At the wheel, "Free Ewart's foot from beneath the axle." Once clear, "Bring Ewart back to Durnell Yard." Remove at payment. No mention of the injury at the fork.
 - **Checks and tools.** Use `dice_engine roll_skill_check` once per chosen challenge, best of the listed skills. Honour stat hints. Use `check_gear_context = "leverage_repair"` for the lift and the stone joint only. The existing engine gives Athletics advantage with `iron_crowbar` and the Investigation repair bonus with `tool_kit`. For the pillar, check `has_hemp_rope` and give advantage. No stacking duplicate advantage or spending reusable tools. No compulsory purchases.
+- **Healing items.** Check `has_healing_potion` and `has_althea_phial` independently. Both normally heal 2d4+2 HP. Ewart has no HP pool, so use the same advantage as the spells. Recheck ownership and spend exactly one selected dose through `equipment spend_consumable` with `"healing_potion"` or `"althea_phial"`. Record the chosen aid in a scene variable before spending so refreshing the page cannot spend twice. Set advantage immediately before the extraction roll. Never run the player's self-heal or consume a spell alongside a flask.
 - **Spells.** Use `dungeon dg_spell_source` for `speak_with_animals` (ritual), `mage_hand` (cantrip), `cure_wounds` and `healing_word` (spell). Save each available option and its tag before querying the next. Recheck the chosen source and call `dg_spell_cast` once on its own page. Honour active effects, scrolls, slots and pact costs. Speak to the dog before advancing the search clock. Add 10 minutes only for `dg_ss_cost = "ritual"`. Never deduct a second slot or add time twice for a displayed spell tag.
 - **Calendar and food.** Use Barolo's `ba_walk_time` with distinct time call IDs. Keep the kitchen meal on a separate page from payment. It advances hunger, fatigue and weather and checks neglect. At the house use the same zero-price food setup as Lina's `lv_meal` and `economy buy_tavern_item`, with healing, temporary HP and buffs zeroed. One meal per accepted visit. Handwashing isn't a full bath. No free sleep or healing for the player.
 - **Progress.** One completion via `ba_lw_finished` on either paid result, included once in the level-up pool. Refresh progress at payment. The ordinary Inspiration rules for checks apply. No automatic Inspiration grant, Hall job, Insignia credit, ally slot, combat, terrain, market change, harvest or roleplay scene.
@@ -378,7 +387,7 @@ The ritual is an automatic success and can't also take the failed search detour.
 - **The lift.** Aid changes the roll and one response. Never use an uncast spell in shared prose. A cut boot travels separately if removed. A failed extraction has the two hands already present when the return starts. A clean one needs their arrival.
 - **Return.** Four able adults, one patient, one dog, two mules and the pony pulling the light cart. The broken wagon stays at the quarry. The gate hand brings the healer to the yard. Nobody who stayed in Barolo can describe a particular rescue method.
 - **Invitation.** Payment is settled before the meal. Leaving early skips every household memory. Both exits rejoin the Vineyard Roads without paying for another walk into the yard.
-- **Offers.** The job and meal each have an explicit refusal. The spell choice always has a no-spend route. Neither dance talk nor supper agrees to a date. A declined rescue never becomes a credited job.
+- **Offers.** The job and meal each have an explicit refusal. The aid choice always has a no-spend route. Neither dance talk nor supper agrees to a date. A declined rescue never becomes a credited job.
 
 ### Sequel flags and known conflicts
 
@@ -393,3 +402,5 @@ The ritual is an automatic success and can't also take the failed search detour.
 **Before implementation.** Part II has no completion-day stamp yet. Part III must never silently treat an unfinished Part II as a win.
 
 **Review tests.** Exercise all five cellar outcomes against both successful barn outcomes, then sold out, defeat and lateness. Try arriving just before and after the window, waiting through it, passing the cue, declining, taking the job with no gear, active animal speech, a ritual, a scroll, a pact slot, a spent slot, all checks missed, both boot states and both meal choices. Reopen the character page during casting, payment and eating. Verify no double charge, no repeated gate scene, and no access to Margot's private rooms.
+
+**Healing checks.** Try either flask alone, both together, neither, and declining with both available. Test a spare and a last dose. Refresh after giving it. Only the selected stack should fall by one, with player HP and spell slots unchanged. Check all three extraction methods and confirm the prybar cannot stack advantage.
