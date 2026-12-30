@@ -102,6 +102,7 @@
     silt_conduits: { all: "sewer", indoor: true },
     open_road: { day: "grassland_openfields_meadows_daytime", night: "nature_outdoors_night" },
     barolo_quarry_arch: { day: "grassland_openfields_meadows_daytime", night: "nature_outdoors_night", level: 0.24, indoor: true, openSided: true },
+    barolo_belward_terrace: { day: "grassland_openfields_meadows_daytime", night: "nature_outdoors_night", level: 0.32, indoor: true, openSided: true },
     highland: { day: "mountain_road_day", night: "nature_outdoors_night" },   // scree, cliffs and gorges under the mountains (2026-12-03)
     // Unoccupied temples and tombs share isolated stone sounds, without a sustained pitch.
     temple_hall: { all: "stone_hush", level: 0.32, indoor: true },
@@ -195,6 +196,8 @@
     barolo_market: "village",             // the paved market yard is open air
     barolo_durnell_yard: "village",       // the open-air wine and freight yard
     barolo_durnell_kitchen: "village_room",
+    barolo_belward_garden: "village",
+    barolo_belward_hall: "village_room",
     barolo_quarry_track: "open_road",
     barolo_wine_cellar: "undercroft",     // the underground chalk vault
     barolo_wine_barn: "warehouse",        // the old stone wine barn on the Langston road: a closed indoor room
@@ -737,6 +740,7 @@
   var table = { accentPrefix: "home_", accents: ["chair", "crockery"] };
   var homes = {
     barolo_durnell_kitchen: { level: 0.44, fire: 0.32, activity: table },
+    barolo_belward_hall: { level: 0.44, fire: 0.32, activity: table },
     greybank_cottage_inside: { level: 0.52 },
     pellam_cottage: { level: 0.45, fire: 0.26, fields: 0.09 },
     palmcote_verner_cottage: { level: 0.44, fire: 0.32, fields: 0.12, activity: table },

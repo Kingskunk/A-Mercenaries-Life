@@ -32,7 +32,7 @@
   // WEATHER STAYS OUTSIDE (2026-12-24): a picture of a room gets no haze, greying or dimming from the weather. It goes by what the PICTURE shows, not by the place (the Grey Gander's is its front, from the road).
   // A single is a room unless it is in OUTDOOR_SINGLES, and a pair is outdoors unless it is in INDOOR_PAIRS. So a new room with day and night pictures needs its key here; check_ambience.js says so if it is missing.
   var INDOOR_PAIRS = wordSet(
-    "barolo_durnell_kitchen barolo_quarry_arch " +
+    "barolo_durnell_kitchen barolo_quarry_arch barolo_belward_terrace barolo_belward_hall " +
     "dunmow_kilnshore_upper_room " +
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
     "stenmark_healers_house stenmark_town_inn stenmark_town_inn_room stenmark_village_inn stenmark_village_stable broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
@@ -123,6 +123,7 @@
     "Langston/barolo/vineyard_roads": "barolo_vineyard_roads",
     "Langston/barolo/sour_casks": "barolo_durnell_yard",
     "Langston/barolo/false_mark": "barolo",
+    "Langston/barolo/last_wagon_home": "barolo_vineyard_roads",
     "Langston/barolo/durnell_yard": "barolo_durnell_yard",
     "Langston/broadmead/broadmead": "broadmead",
     "Langston/broadmead/crooked_halter": "the_crooked_halter",
@@ -515,6 +516,7 @@
     function (s) { return s.sceneName === "Langston/wolves_of_langston_chapter_2" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 2 moves from Langston's streets to Tomlin's cottage and workroom
     function (s) { return (s.sceneName === "Langston/barolo/sour_casks" || s.sceneName === "Langston/barolo/durnell_yard") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sour Casks leads and the closed yard gate keep their own locations
     function (s) { return s.sceneName === "Langston/barolo/false_mark" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The False Mark: market, yard, hall, Red Stave, the Langston road, the old wine barn and its cellar
+    function (s) { return s.sceneName === "Langston/barolo/last_wagon_home" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Last Wagon Home: the turnoff, the quarry track, the chalk arch, Durnell Yard and the family kitchen
     function (s) { return s.sceneName === "Langston/fallowmere/bell_in_the_beans" && s.scenery_subplace ? (s.scenery_subplace === "village_inn_hall" ? "fallowmere_grey_gander" : s.scenery_subplace) : undefined; }, // The Bell in the Beans visits the hall, inn and western strip
     function (s) { return s.sceneName === "harwick/caldby/hold_the_fold" && s.scenery_subplace ? s.scenery_subplace : undefined; },
     function (s) { return s.sceneName === "timbermouth/sound_ash" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sound Ash: the Split Pine, the yard, the workshops lane, Roan's shop and the hill road

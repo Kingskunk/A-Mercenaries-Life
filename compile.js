@@ -345,6 +345,7 @@ function compile(){
   verifyFileName("Langston/barolo/vineyard_roads.txt");
   verifyFileName("Langston/barolo/sour_casks.txt");
   verifyFileName("Langston/barolo/false_mark.txt");
+  verifyFileName("Langston/barolo/last_wagon_home.txt");
   verifyFileName("Langston/barolo/durnell_yard.txt");
   verifyFileName("Langston/barolo/market.txt");
   verifyFileName("Langston/barolo/village_heads_hall.txt");

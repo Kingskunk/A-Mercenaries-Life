@@ -308,6 +308,8 @@
       kind = kind.charAt(0).toUpperCase() + kind.slice(1);
       return { text: kind + ": " + left + (left === 1 ? " step" : " steps"), cls: left <= 2 ? "dp-warn" : "" };
     }
+    var ds = num(s.darksight_minutes_left);
+    if (ds > 0) return { text: "Darksight: " + ds + "m", cls: ds <= 30 ? "dp-warn" : "dp-ok" };
     if (truthy(s.dg_lit_here)) return { text: "Lit here", cls: "dp-ok" };
     if (truthy(s.dg_daylit) && !truthy(s.dg_dark)) return { text: "Daylight", cls: "dp-ok" };
     return { text: "Dark", cls: "dp-danger" };

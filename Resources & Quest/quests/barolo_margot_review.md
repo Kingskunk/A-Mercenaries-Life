@@ -1,6 +1,6 @@
 # Margot Durnell and the Barolo quests
 
-Parts I and II are playable. See the [five follow-up pitches](../Random%20Quest%20Ideas.md#barolo) and [Part III outline](the_last_wagon_home.md). No further authored Margot quests are planned after VII.
+Parts I through III are playable. Next up is [A Wedding in Barolo](a_wedding_in_barolo.md). Margot can be both a business partner and a lover. Neither a date nor a business agreement implies a long-term romantic commitment. See the [five follow-up pitches](../Random%20Quest%20Ideas.md#barolo) and [Part III outline](the_last_wagon_home.md). No further authored Margot quests are planned after VII.
 
 ## What the story is about
 
@@ -33,7 +33,7 @@ The live game checks `ba_durnell_open` on the [Vineyard Roads](../../web/mygame/
 | `sold_out` | Pym pays you, Cellan sells two teams and the gate closes. | End the chain. No private invitation. |
 | `failed` | Defeat or a missed deadline costs the shipment and closes the gate. | End the chain. Don't accuse the player of taking Pym's money. |
 
-**Access and trust.** After either success, start III on the village street. The gate is already open. Margot remembers a lie she caught and an honest failure differently. On Hobart's route the player may first meet Cellan when asking about the delivery.
+**Access and trust.** After either success, III starts on the Vineyard Roads outside Durnell Yard. The gate is already open. Margot remembers a lie she caught and an honest failure differently. On Hobart's route the player may first meet Cellan when asking about the delivery.
 
 **Concealed bribe.** Margot believes the oak explanation. The player can return from the Vineyard Roads after passing up the [market incident](../../web/mygame/scenes/Langston/barolo/market.txt), or revisit Cellan before dusk after postponing his offer. Opening the gate gives him no knowledge of Giles's role. The private confession before courtship remains a proposal.
 
@@ -45,8 +45,8 @@ The young driver at the bridge can describe only what he witnessed. Check whethe
 | --- | --- | --- |
 | I. The Sour Casks | Margot's first shipment under her own supervision. | Establish why her judgement matters to her. Let the existing theft carry the scene. No flirtation needed. |
 | II. The False Mark | The threat to the wagons and Cellan's gamble. | Keep the loan private unless learned. If you missed it, Margot can tell you herself later. A public victory earns business. A violent one still saves the drivers' livelihoods. |
-| III. The Last Wagon Home | Margot takes you out to find the older driver who taught her. | II already opens on an injured driver and cut traces. Instead, the old man's dog runs up to Margot on the village street. She tells you he's ridden beside the driver for years. When she heads for the yard, he runs a few steps up the quarry track and waits for her. |
-| IV. A Wedding in Barolo | Margot wants your company at a friend's wedding. | Drop the second missing man and the compulsory pretend courtship. Let the wedding be funny and social. The couple want a small supper. Their families have invited half the hill and handed the bill to the groom. Help the couple get the wedding they actually want. |
+| III. The Last Wagon Home | Margot takes you out to find the older driver who taught her. | Brindle finds Margot at the turnoff for Durnell Yard. Ewart can return to driving or teach in the yard. After a refusal, wait for the news in Barolo before IV. |
+| IV. A Wedding in Barolo | Margot wants your company at a friend's wedding. | Drop the second missing man and the compulsory pretend courtship. Let the wedding be funny and social. Edlyn's family hosts sixty at their vineyard. Help the couple get their hour under the pear trees and keep Kitto's father beside him. Meet Aldwin, his grandfather, when he brings benches from his old coaching yard. |
 | V. The Winter Run | Margot leads her first freight run to Hartwell via Broadmead. | Make it a trial for a winter contract, available in any season. Use the real road and weather. The challenge is bringing three loaded wagons safely across open country when a team bolts. Cut the overturned coach and another injured stranger. |
 | VI. A Place at the Table | Maelin offers Cellan a way to secure land beside her wall in return for priority freight. | Maelin can help settle a land deal. She can't make him noble. The cost becomes personal when the growers whose loads would be refused are people you met at the wedding. |
 | VII. An Offer from Dunmow | Margot has a genuine chance to work for herself. | Settle who can sign contracts, pledge teams and pay the drivers. Finish in Barolo with a private conversation about what the two of you want. This is the last scripted Margot story. |
@@ -54,7 +54,7 @@ The young driver at the bridge can describe only what he witnessed. Check whethe
 ### Connections worth keeping
 
 - **The rescue.** Make the older driver a different person from the young captive. Margot handles the team and rigging while you reach him. If his injury ends his driving days, he can teach the younger drivers and still be at the wedding. Never offer Margot's bed as payment.
-- **The wedding.** Let Garran turn a dance into gossip about an engagement. Margot can correct him herself. Ask whether she wants a friend beside her, a real date or help playing along for a laugh. Give the player who turns down a dance something equally personal, like sharing the bride's hidden second cake in the kitchen. A mutual kiss can be scripted here. It doesn't open roleplay or commit anyone to sex.
+- **The wedding.** Let Garran turn a dance into gossip about an engagement. Margot can correct him herself. Ask whether she wants a friend beside her, a real date or help playing along for a laugh. Give the player who turns down a dance something equally personal, like sharing the cake Edlyn saved for Margot on the terrace. A mutual kiss can be scripted here. It doesn't open roleplay or commit anyone to sex.
 - **The road.** The established Langston–Hartwell carriers already stop overnight at Broadmead. Margot is testing a Durnell service from Barolo, not discovering a road. A quiet evening together gives either friends or sweethearts room to talk. Even if the run loses money, a Hartwell carrier can see how she saved the teams and paid her people. The carrier's recommendation can reach Dunmow.
 - **The family connection.** The [Western Vale plan](../WESTERN_VALE_NOBILITY_PLAN.md) makes Milo Falwick, the Viscountess's consort, Cellan's cousin. Let Cellan offer a letter of introduction for Hartwell. Margot might gladly take a dinner invitation and still want to earn the freight contract on her own terms. Introduce the kinship in dialogue before the player can ask about it.
 - **The dinner.** Let Cellan admit why the land matters to him. Margot can negotiate a limit on how many wagons Maelin gets at harvest. If Cellan signs away too much capacity, honour that cost in VII. Don't dismiss drivers in VI only to quietly bring them all back at the finale.
@@ -64,7 +64,7 @@ The young driver at the bridge can describe only what he witnessed. Check whethe
 
 Durnell Yard is the working courtyard of the family estate. The two-storey stone residence above the wine barn is Durnell House. Cellan and Margot live there. The household shares a kitchen and dining room. From the Vineyard Roads a separate path leads through a side courtyard to an outside stair. Margot's own door opens onto a sitting room with a hearth, a kettle, a wooden tub and screen, a settle long enough to sleep on and a separate bedroom beyond.
 
-In III she can invite you to wash your hands and eat in the family kitchen. In IV you might meet her at the house before the wedding. These are authored visits with a definite end. Her rooms become a repeatable destination only after VII and her invitation.
+In III she can invite you to wash your hands and eat in the family kitchen. IV starts at the gate to Edlyn's family vineyard on the Vineyard Roads. Both scenes have a definite end. Her rooms become a repeatable destination only after VII and her invitation.
 
 > "I nearly sent a boy after you this morning," Margot says.
 >
@@ -96,4 +96,4 @@ Give roleplay the final business arrangement, family relationships, who still wo
 
 Keep new visits independent of the three one-time yard questions. Retire the old delivery conversation once its news has been delivered elsewhere.
 
-For the later home design, compare [Lina's visits](../../web/mygame/scenes/hartwell/palmcote/lina_verner.txt), [her roleplay settings](../../web/mygame/rp-characters/lina_verner.js) and the [roleplay system](../ROLEPLAY_SYSTEM.md). Check friend, lover and professional farewells, direct visits with roleplay disabled, late arrivals, Hallowday, a conversation crossing midnight and a return after sleeping. The house interior and Margot's companion scenes still need to be built.
+For the later home design, compare [Lina's visits](../../web/mygame/scenes/hartwell/palmcote/lina_verner.txt), [her roleplay settings](../../web/mygame/rp-characters/lina_verner.js) and the [roleplay system](../ROLEPLAY_SYSTEM.md). Check friend, lover and professional farewells, direct visits with roleplay disabled, late arrivals, Hallowday, a conversation crossing midnight and a return after sleeping. The shared kitchen is live. Her private rooms and ongoing visits are future work.

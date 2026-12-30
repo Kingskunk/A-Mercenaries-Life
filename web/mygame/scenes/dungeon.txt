@@ -541,6 +541,8 @@
   [b][Your Light cantrip: no torch needed][/b]
 *elseif (dg_light_left > 0)
   [b][Light: ${dg_light_kind}, ${dg_light_left} @{(dg_light_left = 1) step|steps} left][/b]
+*elseif (darksight_minutes_left > 0)
+  [b][Darksight Tonic: you see in the dark (${darksight_minutes_left} min left)][/b]
 *elseif (dg_lit_here)
   [b][A fire lights this place: no light needed][/b]
 *elseif ((dg_daylit) and (not(dg_dark)))
@@ -876,7 +878,7 @@
     *if (neglect_damage_fatigue > neglect_damage_hunger)
       *set death_cause "exhaustion"
     *goto_scene death death_screen
-  *if (not(sees_in_dark))
+  *if ((not(sees_in_dark)) and (not(known_light)))
     *if (dg_light_left > 0)
       *set dg_light_left (dg_light_left - 6)
       *if (dg_light_left <= 0)
@@ -898,17 +900,10 @@
 *comment A marked node also counts as seen (the mark is proof the player was there), and a chalked hallway junction skips its encounter roll on arrival (dg_step).
 *comment ──────────────────────────────────────────────────────────────
 
+*comment Any sight or light source recognized by dg_dark_check (darkvision, Light cantrip, torch/lantern, Darksight Tonic, daylight in an open-air dungeon, or a lit room fire) lets the map learn the node.
 *label dg_lit_check
-*set dg_lit_now false
-*if (sees_in_dark)
-  *set dg_lit_now true
-*if (dg_light_left > 0)
-  *set dg_lit_now true
-*comment An open-air dungeon in daylight (dg_daylit) is lit too: the map learns its places by day.
-*if (dg_daylit)
-  *gosub dg_dark_check
-  *if (not(dg_dark))
-    *set dg_lit_now true
+*gosub dg_dark_check
+*set dg_lit_now (not(dg_dark))
 *return
 
 *label dg_note_seen

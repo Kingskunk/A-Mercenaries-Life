@@ -124,6 +124,10 @@ You climb to the top rung and press an ear against the dry planks. Through the w
   The light gutters and goes out.
   *line_break
   *gosub_scene dungeon dg_light_prompt
+*if (dg_fell_dark)
+  The dark closes in around you.
+  *line_break
+  *gosub_scene dungeon dg_light_prompt
 *if (dg_enc_now)
   *goto pvsc_encounter
 *goto pvsc_here
@@ -151,6 +155,10 @@ You climb to the top rung and press an ear against the dry planks. Through the w
 *gosub_scene dungeon dg_wait
 *if (dg_light_out_now)
   The light gutters and goes out.
+  *line_break
+  *gosub_scene dungeon dg_light_prompt
+*if (dg_fell_dark)
+  The dark closes in around you.
   *line_break
   *gosub_scene dungeon dg_light_prompt
 *if (dg_enc_now)
@@ -204,6 +212,10 @@ You rub the chalk cross away with your sleeve until only a pale smudge remains o
 *gosub_scene dungeon dg_patrol
 *if (dg_light_out_now)
   The light gutters and goes out.
+  *line_break
+  *gosub_scene dungeon dg_light_prompt
+*if (dg_fell_dark)
+  The dark closes in around you.
   *line_break
   *gosub_scene dungeon dg_light_prompt
 *if (not(dg_encounter = "none"))
