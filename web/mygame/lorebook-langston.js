@@ -135,6 +135,11 @@
             out.push("Lester Pym's crew held the Langston road until his forged House Durnell barrels were sold. Barolo's genuine wine reached town too late, and the village has petitioned Langston Hall over the loss.");
           }
         }
+        if (truthy(s.ba_lw_finished)) {
+          out.push("You and Margot Durnell brought her driver [[ewart_renshaw|Ewart Renshaw]] home from the old chalk quarry above the vineyard lanes, where the road under a short stone arch gave way beneath his wagon.");
+        } else if (truthy(s.ba_lw_news)) {
+          out.push("Ewart Renshaw, a driver for House Durnell, was trapped under his wagon in the old chalk quarry above the vineyard lanes. The yard hands sawed through the axle and brought him home.");
+        }
         return out;
       },
       see: ["western_vale", "house_gault", "broadmead", "fallowmere", "hobart_thring", "odalie_hollowell", "margot_durnell", "langston"]
@@ -519,9 +524,41 @@
             out.push("After Lester Pym's forged barrels were sold in Langston under her family's mark, she stopped answering the gate when you knock.");
           }
         }
+        if (truthy(s.ba_lw_finished)) {
+          out.push("She paid you five silver marks to go up to the old quarry with her when [[ewart_renshaw|Ewart Renshaw]] didn't come home. She got two frightened mules out from under the arch and worked beside you until he was free. Ewart taught her to drive.");
+        } else if (truthy(s.ba_lw_declined)) {
+          out.push("She asked you to go with her to look for her driver Ewart Renshaw. You turned her down, and she went up the quarry track with one of the yard hands.");
+        }
+        if (truthy(s.ba_lw_meal)) {
+          out.push("Afterward she asked you up to Durnell House and fed you in the family kitchen. Her own rooms are at the top of the outside stair.");
+          if (truthy(s.ba_lw_knows_gloves)) out.push("The child's driving gloves by the hearth are hers. Ewart cut them down from a pair of his when she was eight.");
+          if (s.ba_lw_dance && s.ba_lw_dance !== "unknown") out.push("On a day to herself she goes dancing at the Red Stave, if she can find anyone to go with.");
+        }
         return out;
       },
-      see: ["barolo", "hobart_thring", "giles_stroud"]
+      see: ["barolo", "hobart_thring", "giles_stroud", "ewart_renshaw"]
+    },
+    {
+      id: "ewart_renshaw", category: "people", title: "Ewart Renshaw",
+      sub: "Driver at Durnell Yard, Barolo",
+      role: "Wagon Driver, House Durnell (Barolo)",
+      tags: ["Barolo", "Trade"],
+      aliases: ["Ewart", "Renshaw", "Brindle"],
+      link: ["Ewart Renshaw", "Ewart"],
+      unlock: "met_ewart_renshaw",
+      body: function (s) {
+        var out = [
+          "A driver for House Durnell in [[barolo|Barolo]], an older human man with deep brown skin and close grey curls. He taught [[margot_durnell|Margot Durnell]] to drive when she was small enough to stand on his boots. An old striped dog called Brindle rides beside him on the wagon."
+        ];
+        out.push("He took the old quarry road to beat the younger drivers home. A wheel broke through the cover of a drain, and the axle came down on his foot. He knocked on the rim with his belt buckle until you and Margot reached him.");
+        if (s.ba_lw_ending === "driving") {
+          out.push("You got him clear by hand. Once he's fit he wants to take one of the younger drivers out with him, starting with the long way round.");
+        } else if (s.ba_lw_ending === "teaching") {
+          out.push("The yard hands had to saw through the axle to free him. He won't go back out on the road. Margot is paying him the same wages to teach the younger drivers in the yard.");
+        }
+        return out;
+      },
+      see: ["barolo", "margot_durnell"]
     },
     {
       id: "cellan_durnell", category: "people", title: "Cellan Durnell",

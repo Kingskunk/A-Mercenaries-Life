@@ -653,6 +653,26 @@
       }
     },
     {
+      id: "barolo_last_wagon_home",
+      title: "The Last Wagon Home",
+      place: "Barolo",
+      giver: "Margot Durnell, Durnell Yard",
+      goal: function (s) {
+        var st = Number(s.ba_lw_stage) || 0;
+        if (st === 1) return "Follow Ewart's dog up the quarry track with Margot.";
+        if (st === 2) return "Help Margot free the mules and secure the wagon.";
+        if (st === 3) return "Free Ewart's foot from beneath the axle.";
+        if (st === 4) return "Bring Ewart back to Durnell Yard.";
+        return "Find out what happened to the last wagon due back at Durnell Yard.";
+      },
+      clues: function (s) {
+        var c = ["Ewart Renshaw drove the last of Margot's three wagons out of the vineyard. The other two got back an hour before his dog came home alone."];
+        if (Number(s.ba_lw_stage) >= 2) c.push("His wagon is stuck under a chalk arch in the old quarry, with his foot under the axle.");
+        return c;
+      },
+      active: function (s) { var st = Number(s.ba_lw_stage) || 0; return st >= 1 && st < 5; }
+    },
+    {
       id: "broadmead_mare",
       title: "The Mare on the Down",
       place: "Broadmead",

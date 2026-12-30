@@ -1,12 +1,14 @@
 *comment ====================================================================================
 *comment THE VINEYARD ROADS (Barolo): the lanes, terraces and footpaths among the vines. Plan: Resources & Quest/WESTERN_VALE_VILLAGES_PLAN.md, Village Two, place 4.
 *comment The broad cart lane leads to Durnell Yard during and after The Sour Casks.
+*comment The Last Wagon Home (last_wagon_home.txt) starts here, on a walk up from Barolo and never on a return from the yard.
 *comment ====================================================================================
 
 *label ba_vr
 *set minutes_to_pass 10
 *set time_advance_call_id "ba_vr_walk_1"
 *gosub_scene Langston/barolo/barolo ba_walk_time
+*gosub_scene Langston/barolo/last_wagon_home lw_cue_check
 *goto ba_vr_hub
 
 *label ba_vr_hub
@@ -23,7 +25,11 @@
 [b]◈ THE VINEYARD ROADS[/b]
 *line_break
 *gosub ba_vr_layers
+*gosub_scene Langston/barolo/last_wagon_home lw_cue
 
+*comment The Last Wagon Home's exits come here with their own title and prose already on the page.
+*label ba_vr_menu
+*set scenery_subplace "barolo_vineyard_roads"
 *temp vr_watch_ready false
 *if ((time_period = "Dusk") or (time_period = "Night"))
   *set vr_watch_ready true
@@ -41,6 +47,9 @@
 *set fresh_water_page page_id
 *comment back-choice: ok while no quest or estate options are open, this page describes the roads themselves.
 *choice
+  *if (ba_lw_cue)
+    # Stop and ask Margot who she's waiting for.
+      *goto_scene Langston/barolo/last_wagon_home lw_stop
   *if (ba_sc_stage = 1)
     # Follow the cart road to Durnell Yard. [~10 min]
       *goto_scene Langston/barolo/sour_casks ba_sc_yard

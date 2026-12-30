@@ -1,6 +1,8 @@
 # The Last Wagon Home
 
-*Barolo, Part III of Margot Durnell's story · Detailed outline for review*
+*Barolo, Part III of Margot Durnell's story · Detailed outline*
+
+The quest is in the game: `web/mygame/scenes/Langston/barolo/last_wagon_home.txt`, with its variables in `startup_parts/98_last_wagon_home.txt`.
 
 [Quest ideas](../Random%20Quest%20Ideas.md#the-last-wagon-home) · [Continuity review](barolo_margot_review.md) · [The Sour Casks](barolo_sour_casks.md) · [The False Mark](../drafts/false_mark.md)
 
@@ -399,7 +401,7 @@ The ritual is an automatic success and can't also take the failed search detour.
 | `ba_sc_ending` | After `bribed_caught`, Margot may say she caught you lying. After `escaped`, refer only to the failed recovery. After `bribed`, she still believed the oak explanation. No confession or accusation is forced here. |
 | Existing introductions | Margot is guaranteed by I. No read of `met_cellan_durnell`, the loan, the young driver's fate, the buyer's identity or optional yard questions is necessary. No NPC here needs to know Pym's private offer. |
 
-**Before implementation.** Part II has no completion-day stamp yet. Part III must never silently treat an unfinished Part II as a win.
+**Part II's date.** `false_mark.txt` stamps `ba_fm_done_day` on the morning of either success. Part III must never silently treat an unfinished Part II as a win.
 
 **Review tests.** Exercise all five cellar outcomes against both successful barn outcomes, then sold out, defeat and lateness. Check the time on the Vineyard Roads after the walk (07:59, 08:00, 13:59, 14:00). Test direct hub returns, closed yard hours, waiting through the window, passing the cue, declining, taking the job with no gear, active animal speech, a ritual, a scroll, a pact slot, a spent slot, all checks missed, both boot states and both meal choices. Reopen the character page during casting, payment and eating. Verify no double charge, no repeated gate scene, and no access to Margot's private rooms.
 

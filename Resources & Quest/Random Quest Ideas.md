@@ -6,52 +6,7 @@ This file collects Step 1 pitches from [the quest design prompt](prompts/quest_d
 
 | Pitch | Starting location | Suggested level | Main challenge |
 | --- | --- | --- | --- |
-| [A Man of His Word](#a-man-of-his-word) | The Plum & Boar, Larkridge | Built, 3+ | Secure an apology or fight a formal duel |
 | [The Emperor's New Clothes](#the-emperors-new-clothes) | The Three Chestnuts, Loomgate | 3+ | Solve an assault while concealing a burglary |
-
-### A Man of His Word
-
-*Social, deception, optional combat · Small to medium · Level 2+*
-
-**Premise**
-
-A young nobleman challenged another man to a duel in front of his friends. He was considerably drunker when he issued the challenge than he is now. His opponent is an experienced swordsman. Too embarrassed to withdraw, the young man wants to hire someone to stand in his place.
-
-When you meet his opponent, you hear what started the argument. Your employer publicly humiliated a young woman who rejected his advances. Her brother demanded an apology. Your employer challenged him to a duel.
-
-**Draw in the player**
-
-The offer gives you a chance to test yourself against an accomplished swordsman for a substantial purse. Once you hear what happened, you have to decide whether you're still willing to fight for the man paying you.
-
-**Hook**
-
-While dining at the Plum & Boar on Larkridge, you overhear two young men arguing in a neighboring alcove.
-
-> "You told half the room you'd run him through."
->
-> "Yes, well, I had rather hoped someone would stop me."
-
-One suggests leaving Dunmow until the affair blows over. The other insists his father would never forgive him. You can approach their table and ask what happened.
-
-**Objectives**
-
-1. Speak with the young nobleman and negotiate your payment for taking his place.
-2. Accompany him to the house where the duel is being arranged.
-3. Meet his opponent and hear his account of the argument.
-4. Speak with the woman whose treatment started the dispute.
-5. Convince your employer to apologize publicly, or prepare to represent him in the duel.
-6. Settle the dispute before the assembled witnesses.
-
-**Endings**
-
-- **An Apology.** The young man apologizes in front of the people who witnessed the incident. The woman accepts, and her brother withdraws. Your employer leaves thoroughly embarrassed.
-- **First Blood.** Your employer refuses to apologize. You fight in his place until one of you draws blood. Both parties honor the result, win or lose. The young woman makes her opinion of the entire affair abundantly clear before leaving.
-
-**Rewards**
-
-- 6 Silver Marks and Heroic Inspiration for securing the apology.
-- 10 Silver Marks for winning the duel. Losing earns no payment.
-
 
 
 ### The Emperor's New Clothes
@@ -105,11 +60,11 @@ You can hear his offer, negotiate a higher price or refuse.
 
 ### Margot Durnell and the freight yard
 
-[The Sour Casks](quests/barolo_sour_casks.md) and [The False Mark](drafts/false_mark.md) are already playable. The next five pitches follow either successful resolution of the forged wine affair. See the [questline review](quests/barolo_margot_review.md) for the earlier choices that affect Margot's trust.
+[The Sour Casks](quests/barolo_sour_casks.md) and [The False Mark](drafts/false_mark.md) are already playable, and so is Part III below. The next five pitches follow either successful resolution of the forged wine affair. See the [questline review](quests/barolo_margot_review.md) for the earlier choices that affect Margot's trust.
 
 | Part | Pitch | Starts at | Suggested level | Main challenge |
 | --- | --- | --- | --- | --- |
-| III | [The Last Wagon Home](#the-last-wagon-home) | Barolo's village street | 3–4 | Get a trapped driver out of an old quarry with Margot |
+| III | [The Last Wagon Home](#the-last-wagon-home) | The Vineyard Roads, Barolo | Built, 3–4 | Get a trapped driver out of an old quarry with Margot |
 | IV | [A Wedding in Barolo](#a-wedding-in-barolo) | The Red Stave | 4+ | Give two friends the wedding they wanted |
 | V | [The Winter Run](#the-winter-run) | Durnell Yard | 4+ | Keep three wagons together on the road to Hartwell |
 | VI | [A Place at the Table](#a-place-at-the-table) | Barolo Market | 4+ | Secure land without costing the small growers their livelihoods |
@@ -161,7 +116,7 @@ Ewart comes home. If you free him cleanly, he intends to return to driving. A ha
 
 **Premise**
 
-A friend of Margot's is marrying a Durnell driver. They saved for supper for twenty at the Red Stave. Between them, their parents have invited sixty. Someone has told Odalie the groom will cover the difference.
+Edlyn, Margot's childhood friend, is marrying Kitto, a Durnell driver, at her family's vineyard. Her parents are hosting sixty. A last-minute change to the seating leaves Kitto's estranged father convinced his son wants him gone.
 
 **Draw in the player**
 
@@ -169,23 +124,23 @@ Margot wants you there. Whether you're friends, on a date or pretending to be sw
 
 **Hook**
 
-At the Red Stave, Odalie asks Margot where she expects her to put another forty chairs. You can offer a suggestion.
+Margot spots you on the Vineyard Roads outside the family estate.
 
-> "I was coming over to ask if you'd come to a wedding with me. How do you feel about bringing your own chair?"
+> "See that house with the blue shutters? My best friend's getting married there. I'd like you to come with me."
 
-If you declined the rescue, meet the couple at the Stave through Odalie instead. Start with the seating problem. Let Margot see how you treat her friends before she decides whether to invite you along.
+If you declined the rescue and heard the news, Kitto needs a hand getting a bench through the gate. Margot introduces you and he invites you up for a drink.
 
 **Objectives**
 
-1. Hear the couple out before agreeing to help.
-2. Meet Margot at Durnell House or the inn and decide whether to attend together.
-3. Find out who promised Odalie the money and get the families to own up.
-4. Arrange a small supper followed by dancing in the yard, or persuade the extra guests' hosts to pay for a larger feast.
-5. Join the festivities, deal with the gossip and choose how to spend the evening with Margot.
+1. Hear why Edlyn and Kitto wanted their closest friends and family around one table under the pear trees.
+2. Meet Kitto's grandfather Aldwin as he brings benches from his old coaching yard. Learn why Kitto's father plans to leave after the vows.
+3. Help Edlyn talk to her mother and give Kitto a chance to ask his father to stay.
+4. Decide whether to attend with Margot, watch the couple marry and join the feast.
+5. Deal with the gossip and choose how to spend the evening with Margot.
 
 **Endings**
 
-The couple marry without taking on a debt. The families either host everyone together or finally give the newlyweds a quiet hour with their closest friends. Margot speaks for herself about Garran. A dance, a private conversation or a mutual first kiss can change what she and the player expect of each other.
+Kitto's father sits beside him. Twenty eat together under the pear trees while the other forty enjoy the same feast on the terrace. Margot speaks for herself about Garran. A dance, a private conversation or a mutual first kiss can change what she and the player expect of each other.
 
 **Rewards**
 

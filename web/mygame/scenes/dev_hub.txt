@@ -1253,6 +1253,8 @@ Jump into a quest:
     *goto_scene alderford/redvein/red_lantern rv_lantern_main
   # 🍷 The False Mark (Barolo) -- Level 2, Morning, after Sour Casks (quiet ending), a barrel poured out
     *goto dev_start_false_mark
+  # 🐕 The Last Wagon Home (Barolo) -- 09:00, four days after The False Mark, Margot waiting at the turnoff
+    *goto dev_start_last_wagon_home
   # 🧱 Jump to Whitefold on a clear, wet morning with the Weight of the Road hook ready
     *comment The hook needs: a Morning, Clear weather over wet ground (rain_streak 1), campaign day 30 or later, an Insignia with ten jobs and all four places seen.
     *gosub dev_clock_day4_morning
@@ -1319,6 +1321,47 @@ Jump into a quest:
   *set ba_durnell_leverage true
 *set ba_fm_ready true
 *goto_scene Langston/barolo/false_mark ba_fm_market_tell
+
+*comment The starting state for The Last Wagon Home: a clear Morning, Level 3, four days after The False Mark ended well. Part 1 ended quiet_leverage unless ba_sc_ending is already set.
+*label dev_start_last_wagon_home
+*gosub dev_town_morning
+*gosub_scene Langston/barolo/false_mark dev_reset_barolo_false_mark
+*gosub_scene Langston/barolo/last_wagon_home dev_reset_last_wagon_home
+*if (character_level < 3)
+  *set character_level 3
+*gosub_scene character_stats update_dnd_stats
+*set hp_current hp_max
+*set campaign_day 12
+*set current_district "barolo"
+*set ow_pos "nv"
+*set wx_zone "vale"
+*set wx_profile "open_country"
+*set ba_seen true
+*set ba_arrival_seen true
+*set ba_vr_seen true
+*if (ba_sc_ending = "none")
+  *set ba_sc_ending "quiet_leverage"
+*set ba_sc_finished true
+*set ba_sc_success true
+*set ba_sc_stage 4
+*set ba_sc_done_day 4
+*set met_margot_durnell true
+*set met_cellan_durnell true
+*set ba_know_durnell true
+*set ba_know_margot true
+*set ba_durnell_open true
+*set ba_fm_ready true
+*set ba_fm_stage 5
+*set ba_fm_finished true
+*set ba_fm_success true
+*set ba_fm_reward_claimed true
+*set ba_fm_ending "ruined_public"
+*set ba_fm_done_day 8
+*set ba_fm_patron "durnell"
+*if ((ba_sc_ending = "bribed_caught") or (ba_sc_ending = "escaped"))
+  *set ba_fm_patron "hobart"
+*gosub_scene calendar update_hub_condition
+*goto_scene Langston/barolo/vineyard_roads ba_vr
 
 *comment The starting state for Show of Hands: a clear Morning in Barleycross, with Wenna Hart already met and no Pellam farm business open.
 *label dev_start_show_of_hands
