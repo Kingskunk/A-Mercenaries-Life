@@ -58,12 +58,6 @@ The fight lanes already have `difficult_terrain`, `chokepoint`, `high_ground`, `
 - **Unstable rubble.** Spend an action to bring it down and block a lane, which turns that lane into a chokepoint or a wall.
 - **Cramped ceiling.** Large or reach weapons take a penalty, and nothing can fly.
 
-## Bone Shard: the skeletons' drop, into the potion system
-
-The item, the barrow skeletons' drop and the Myrrhcap were built 2026-12-07, and their recipes on 2026-12-21 (my pick, open to change): A Primer of Wards teaches Cold Resistance (frog slime + bone shard), Barkskin (myrrhcap + bone shard) and Fire Resistance (frog slime + myrrhcap). They are in `ALCHEMY_CRAFTING_REFERENCE.md`. What is left:
-
-- **Whether the price changes once it has a use.** Ambrose and Tomlin still buy the Bone Shard at 10c and the Myrrhcap at 12c (my prices).
-
 ## Fishing: what is left
 
 Fishing is built (2026-12-23): the rod is used from the inventory, an hour a go, only at marked water (`EQUIPMENT_AND_ITEMS_REFERENCE.md`, "Fishing"). Left out of the first build on purpose:

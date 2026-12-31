@@ -1,6 +1,6 @@
 # Alchemy Crafting Reference
 
-Status: the alchemy system is built (2026-10-23): the ingredients below are harvestable, the Craft view brews the potions, and the brewed potions' effects work (see the build notes below). What is left is listed where it comes up, such as recipes for the Bone Shard and the Myrrhcap (`MECHANIC_IDEAS.md`).
+Status: the alchemy system is built (2026-10-23): the ingredients below are harvestable, the Craft view brews the potions, and the brewed potions' effects work (see the build notes below). What is left is listed where it comes up.
 
 ## Harvesting rules
 
