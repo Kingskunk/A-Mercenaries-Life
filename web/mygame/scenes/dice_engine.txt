@@ -238,13 +238,16 @@
       *set adv_label "${adv_label} (Surestep Cordial +3)"
   *set check_task_type "none"
 
-  *comment Milestone Keepsake Rings: +1 Athletics while Janna's Iron Ring is worn; +1 Perception while Talia's River-Cord Ring is worn.
+  *comment Milestone Keepsake Rings: +1 Athletics while Janna's Iron Ring is worn; +1 Perception while Talia's River-Cord Ring is worn; +1 Medicine while Althea's Stone Ring is worn.
   *if (((check_skill = "Athletics") or (check_skill = "athletics")) and ((equipped_ring1_id = "janna_forged_ring") or (equipped_ring2_id = "janna_forged_ring")))
     *set check_mod + 1
     *set adv_label "${adv_label} (Janna's Iron Ring +1)"
   *if (((check_skill = "Perception") or (check_skill = "perception")) and ((equipped_ring1_id = "talia_cord_ring") or (equipped_ring2_id = "talia_cord_ring")))
     *set check_mod + 1
     *set adv_label "${adv_label} (Talia's River-Cord Ring +1)"
+  *if (((check_skill = "Medicine") or (check_skill = "medicine")) and ((equipped_ring1_id = "althea_votive_ring") or (equipped_ring2_id = "althea_votive_ring")))
+    *set check_mod + 1
+    *set adv_label "${adv_label} (Althea's Stone Ring +1)"
 
   *comment Expertise doubles proficiency, it doesn't stack a second one on top: if check_add_prof_bonus already
   *comment added one prof_bonus above (roll_skill_check, or any future caller that sets it), only one more is
@@ -677,6 +680,9 @@
   *if (check_gear_context = "leverage_repair")
     *if ((rsc_candidate = "investigation") and (has_tool_kit))
       *set rsc_gear 1
+  *comment Althea's Stone Ring adds +1 to Medicine in roll_d20_check, so it counts when Medicine is weighed against another skill.
+  *if ((rsc_candidate = "medicine") and ((equipped_ring1_id = "althea_votive_ring") or (equipped_ring2_id = "althea_votive_ring")))
+    *set rsc_gear + 1
   *if ((not(rsc_have_best)) or ((rsc_mod + rsc_gear) > rsc_best_bonus))
     *set rsc_have_best true
     *set rsc_best_bonus (rsc_mod + rsc_gear)
