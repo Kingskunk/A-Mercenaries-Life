@@ -31,7 +31,7 @@
 
 *gosub af_market_weather
 *gosub af_market_shift
-*if (((talia_romanced) or (has_talia_provisions)) and ((not(street_life = "empty")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))))
+*if ((talia_romanced) and ((not(street_life = "empty")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))))
   Over at the water-side corner beneath the F.P. lintel, Talia works the ground-floor curing counter in a salt-stained apron, checking the chalk marks on a row of pitched barrels. Catching sight of you in the yard, she gives a quick, quiet nod across the cobbles.
 
 *goto af_market_hub
@@ -79,7 +79,7 @@ You step back into the market yard, where the crane chain and the river carry on
   *if ((not(af_market_talk_bran)) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
     # Speak with Granary Master Bran at the grain scale.
       *goto af_market_bran
-  *if (((talia_romanced) or (has_talia_provisions)) and ((af_market_open) and (not(talia_day_checkin_day = campaign_day))))
+  *if ((talia_romanced) and ((af_market_open) and (not(talia_day_checkin_day = campaign_day))))
     # Step over to the curing shed counter to see Talia. [~15 min]
       *goto af_market_talia
   *if (nc_show_booth)

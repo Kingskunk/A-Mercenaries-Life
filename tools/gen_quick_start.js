@@ -38,8 +38,8 @@ const STORY = /^(prologue\/(?!company_intake|class_select|quick_start)|port_vale
 const ENGINE_PART = /_(calendar_timeline|dice_skill_check_engine|replay_locks_engine_state|combat_engine_state|replay_locks_subroutine_parameters)\.txt$/;
 // The same, one by one: worked out by the game, or only about the page on screen.
 const ENGINE_VAR = /^(quests_finished|hp_current|temp_hp|scenery_subplace|current_district|sleep_\w+|(camp|bivouac|alder)_actions_left|camp_activity)$/;
-// Story state a shared routine writes for the pages: a Heroic Inspiration award, and where the player has been sleeping.
-const ROUTINE_VAR = /^(heroic_(inspiration|awarded)|last_sleep_\w+|nights_same_location)$/;
+// Story state a shared routine writes for the pages: a Heroic Inspiration award, where the player has been sleeping, and gear handed over through equipment.txt grant_gear (has_ and spare_).
+const ROUTINE_VAR = /^(heroic_(inspiration|awarded)|last_sleep_\w+|nights_same_location|(has|spare)_\w+)$/;
 
 function sourceHash() {
   const h = crypto.createHash("sha1");
@@ -162,7 +162,8 @@ function main() {
   return 0;
 }
 const CLOCK = /^(campaign_day|calendar_(day|date|month|year)|day_of_week|clock_\w+|time_period)$/;
-const NOT_COMPARED = /^(page_|locked_|quick_start$|world_seed$)|_locked$/;
+// gear_ is what equipment.txt gear_info last looked up, not anything the player holds.
+const NOT_COMPARED = /^(page_|locked_|gear_|quick_start$|world_seed$)|_locked$/;
 
 let code = 1;
 try { code = main(); } catch (e) { console.log("QUICK START: not rewritten, the game keeps the last one. " + e.message); }

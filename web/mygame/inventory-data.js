@@ -2610,12 +2610,6 @@
       name: "Waterproofing Grease Tins",
       description: "Refined mutton wax and hoof oil for boots and bowstring seams."
     },
-    {
-      id: "talia_provisions", category: "provisions", owned: "has_talia_provisions",
-      weight: 4,
-      name: "Hearth-Baked Travel Provisions",
-      description: "Warm crusty bread and salt-cured river trout wrapped in greasecloth."
-    },
 
     // ---- documents & leverage ----
     {
