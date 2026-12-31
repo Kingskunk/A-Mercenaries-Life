@@ -8973,7 +8973,6 @@ stats = {
  "shop_fit": "false",
  "shop_cost_desc": "",
  "shop_credit_desc": "",
- "has_talia_provisions": "false",
  "has_talia_oiled_cloak": "false",
  "discussed_talia_craft": "false",
  "discussed_talia_exemption": "false",

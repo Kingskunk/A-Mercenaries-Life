@@ -2307,7 +2307,7 @@
       id: "althea_votive_ring", category: "accessories", owned: "has_althea_votive_ring",
       weight: 0.1,
       name: "Althea's Stone Ring",
-      description: "Flat river stone, silver-wired, taken from Saint Althea's altar offerings.",
+      description: "Flat river stone, silver-wired, taken from Saint Althea's altar offerings. +1 Medicine while worn.",
       badge: function (s) { return (s.equipped_ring1_id === "althea_votive_ring" || s.equipped_ring2_id === "althea_votive_ring") ? "Worn" : "Stowed"; },
       equip: { slot: "ring", id: "althea_votive_ring" }
     },
@@ -2609,12 +2609,6 @@
       weight: 4,
       name: "Waterproofing Grease Tins",
       description: "Refined mutton wax and hoof oil for boots and bowstring seams."
-    },
-    {
-      id: "talia_provisions", category: "provisions", owned: "has_talia_provisions",
-      weight: 4,
-      name: "Hearth-Baked Travel Provisions",
-      description: "Warm crusty bread and salt-cured river trout wrapped in greasecloth."
     },
 
     // ---- documents & leverage ----
