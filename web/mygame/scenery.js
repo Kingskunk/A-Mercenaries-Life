@@ -635,7 +635,7 @@
     function (s) { return s.sceneName === "prologue/company_intake" && s.scenery_subplace === "prologue_carrion_compound" ? "carrion_compound" : undefined; }, // Iron Carrion intake and munitions camp
     function (s) { return s.sceneName === "prologue/company_intake" && s.scenery_subplace === "prologue_flashback_village" ? "village_green" : undefined; }, // the village survivor's memory
     function (s) { return s.sceneName === "prologue/camp_night" ? "prologue_camp_night" : undefined; }, // the always-night company bivouac has its own standalone art
-    function (s) { return s.sceneName === "prologue/dawn_trial" || s.sceneName === "prologue/class_select" ? "carrion_compound" : undefined; }, // the compound's dawn trials and class selection
+    function (s) { return s.sceneName === "prologue/dawn_trial" || s.sceneName === "prologue/class_select" || s.sceneName === "prologue/quick_start" ? "carrion_compound" : undefined; }, // the compound's dawn trials, class selection and the Quick Start's wake-up in Port Valen
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_alderford_riverfront" ? "alderford" : undefined; }, // prologue Alderford hub and morning muster
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_carrion_compound" ? "carrion_compound" : undefined; }, // company bivouac night in prologue Alderford
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_curing_sheds" ? "generic_curing_shed" : undefined; }, // Alderford fish-curing shed
