@@ -1,9 +1,11 @@
 /*
  * TITLE SCREEN (2026-12-10, the user's call) -- a full-window menu over the game's first page.
  *
- * The first page is dev_hub.txt mode_select, a plain *choice with two options. While that page is the newest page,
- * this layer covers the window and offers New Game, Load Game, Developer Hub, Settings and Shortcuts. New Game and
- * Developer Hub click the page's own radio and submit it, so the scene stays the only thing that moves the story.
+ * The first page is dev_hub.txt mode_select, a plain *choice. While that page is the newest page, this layer covers
+ * the window and offers New Game, Quick Start, Load Game, Developer Hub, Settings and Shortcuts. New Game, Quick Start
+ * and Developer Hub click the page's own radio and submit it, so the scene stays the only thing that moves the story.
+ * The player never sees the page underneath, so every option on it needs an entry in START_PAGE and a button in
+ * build().
  * Load Game, Shortcuts and the Read Aloud settings open the windows that already exist. The layer goes away by
  * itself once the newest page no longer carries those options (a new game started, or a save loaded).
  *
@@ -12,8 +14,12 @@
 (function () {
   "use strict";
 
-  var NEW_GAME = "[Begin Campaign from Prologue]";
-  var DEV_HUB = "[Developer: Quick Scene Jump";
+  // The start page's options, each found by a part of its label (dev_hub.txt mode_select).
+  var START_PAGE = {
+    newGame: "[Begin Campaign from Prologue]",
+    quickStart: "[Quick Start:",
+    devHub: "[Developer: Quick Scene Jump"
+  };
   var HINTS_KEY = "title_stat_hints";
   var DEV_CHEATS_KEY = "title_dev_cheats";
 
@@ -28,8 +34,7 @@
     var labels = forms[forms.length - 1].querySelectorAll(".choice label"), found = {};
     for (var i = 0; i < labels.length; i++) {
       var t = labelText(labels[i]);
-      if (t.indexOf(NEW_GAME) >= 0) found.newGame = labels[i];
-      else if (t.indexOf(DEV_HUB) >= 0) found.devHub = labels[i];
+      for (var key in START_PAGE) if (t.indexOf(START_PAGE[key]) >= 0) found[key] = labels[i];
     }
     return found.newGame ? found : null;
   }
@@ -116,6 +121,7 @@
     menu = document.createElement("nav");
     menu.className = "ts-menu";
     menu.appendChild(button("New Game", function () { applyDevCheats(false); var o = startOptions(); if (o) pick(o.newGame); }));
+    menu.appendChild(button("Quick Start", function () { applyDevCheats(false); var o = startOptions(); if (o) pick(o.quickStart); }));
     menu.appendChild(button("Load Game", function () { if (window.ampSaveLoad) window.ampSaveLoad.open(); }));
     menu.appendChild(button("Developer Hub", function () { applyDevCheats(true); var o = startOptions(); if (o) pick(o.devHub); }, "ts-dev"));
     menu.appendChild(button("Settings", function () { showSettings(true); }));
