@@ -243,6 +243,148 @@
     }
   }
 
+  /*
+   * RP GEAR VISUAL LOOKS:
+   * rp.js builds the player's worn/carried appearance automatically from window.INVENTORY.items's existing `description`
+   * (generated from tools/gear_catalog.json dossier.line for catalog items), so adding new gear requires zero extra fields
+   * as long as its description is purely visual.
+   *
+   * RP_GEAR_LOOKS holds ONLY:
+   *   1. Visual-only overrides for unique/magic items whose Inventory description mentions stats, spells, or secret backstories.
+   *   2. Concrete visual looks for starting-class / origin IDs that do not live in INVENTORY.items.
+   *
+   * tools/check_rp_gear_looks.js (run by compile.js) enforces at compile time that EVERY wearable ID in EQUIPMENT_CATALOG
+   * resolves to a clean, mechanics-free visual description here or in INVENTORY.items.
+   */
+  var RP_GEAR_LOOKS = {
+    // Visual-only overrides (strip stats, spells, and secret backstory from Inventory text)
+    grave_mantle: "long burial mantle of heavy dark wool fastened with a black-iron clasp, fine white frost lying along the folds",
+    toll_seal_ring: "tarnished silver signet band stamped with a three-headed imperial hawk",
+    althea_votive_ring: "smooth pale-grey flat river stone wrapped in fine silver wire",
+    janna_forged_ring: "hammered wrought-iron ring inlaid with copper and stamped with a diamond touchmark",
+    talia_cord_ring: "waxed hemp and dark leather braided around a pale river shell in brass wire",
+    night_eye_ring: "band of black horn polished smooth by wear",
+    slipknife_ring: "broad, plain ring of dark metal that feels faintly warm to the touch",
+    brant_iron_heel_boots: "heavy black bull-hide boots pitch-sealed against damp and fitted with caulked iron heel-plates",
+
+    // Starting-class & origin apparel/weapons not listed in INVENTORY.items (and `leather` armor, distinct from the leather trade good)
+    leather: "shaped cuirass of boiled chestnut leather buckled at the sides with layered shoulder caps",
+    buff_coat: "heavy buff-tan stitched leather coat layered with overlapped dull iron scales",
+    leather_cuirass: "fitted cuirass of boiled chestnut-brown leather buckled at the sides",
+    thief_leather: "close-fitting dark-brown leather jerkin laced quiet down the front",
+    scout_wraps: "layered oil-rubbed brown leather and muted moss-grey wool trail wraps",
+    cloth: "plain dark-grey wool scholar's robe belted over unbleached linen",
+    scholars_cassock: "long charcoal-black wool cassock with plain dark horn buttons",
+    reinforced_doublet: "stout dun canvas-and-wool doublet stitched thick across the shoulders",
+    tailored_vest: "fitted dark slate-wool travel coat over a plain off-white linen shirt",
+    traveling_cloak: "heavy road-worn slate-brown wool traveling robes belted at the waist",
+
+    starting_cloak: "plain road-worn charcoal-grey wool cloak fastened with an iron pin",
+    wool_mantle: "thick undyed oatmeal-wool mantle clasped at the shoulder with iron",
+    camo_cloak: "mottled grey-and-moss wool cloak cut for brush country",
+    weather_cloak: "heavy waxed brown-grey wool marcher's cloak weathered from the road",
+
+    arming_cap: "padded unbleached off-white linen arming cap",
+    camo_hood: "mottled grey-and-moss wool hood",
+    scholar_coif: "plain charcoal-dark linen cap",
+
+    starting_belt: "plain dark-brown leather belt with a dull iron buckle",
+    soldiers_belt: "broad scarred brown leather soldier's belt with a heavy iron buckle",
+    scabbard_belt: "narrow dark-brown leather sword-belt fitted with frog loops and brass buckles",
+    satchel_harness: "crossed worn-brown leather strap-belt carrying small road pouches",
+
+    starting_gloves: "plain worn brown leather gloves",
+    leather_wraps: "strips of oiled dark-brown leather bound snug around the palms and wrists",
+    archer_bracers: "stiffened chestnut-brown leather forearm bracers laced down the inner wrist",
+    scribe_gloves: "soft dark-grey thin-leather gloves cut close at the fingers",
+
+    starting_boots: "plain scuffed brown leather road boots",
+    marching_boots: "heavy dark-brown hobnailed leather marching boots",
+    scout_boots: "soft-soled dark-brown leather boots laced high around the calf",
+    riding_boots: "tall stiff-legged chestnut-brown leather riding boots with low heels",
+
+    ash_spear: "straight pale-ash spear with a leaf-bladed dark-iron head",
+    felling_axe: "heavy two-handed broadaxe with a wide dark-iron head on a scarred ash haft",
+    matched_dagger: "plain narrow-bladed bright-steel dagger in a worn brown leather sheath",
+    hand_crossbow: "compact one-handed dark-wood crossbow fitted with a grey steel lath"
+  };
+
+  // Resolves equipped_armor_id === "starting" / equipped_weapon_id === "starting" via starting_armor / starting_weapon.
+  // Values starting with "id:" delegate to that item's INVENTORY/RP_GEAR_LOOKS entry.
+  var RP_STARTING_GEAR_LOOKS = {
+    armor: {
+      "scale mail": "id:scale_mail",
+      "brigandine": "id:brigandine",
+      "leather armor": "id:leather_armor",
+      "simple clothes": "plain homespun linen shirt and coarse dark wool trousers",
+      "barbarian clothes": "rough sleeveless hide vest and coarse wool trousers worn open to the weather",
+      "linen shirt": "plain homespun linen shirt and dark wool trousers"
+    },
+    weapon: {
+      "longsword": "id:longsword",
+      "broadaxe": "id:felling_axe",
+      "quarterstaff": "six-foot seasoned ash quarterstaff bound with iron rings",
+      "shortbow": "compact recurved wooden shortbow with a waxed bowstring",
+      "dagger": "id:matched_dagger",
+      "falchion": "broad single-edged falchion with a slight clip at the point and a plain iron guard"
+    }
+  };
+
+  var _invByIdCache = null;
+  var WEARABLE_INV_CATS = { weapons: true, apparel: true, accessories: true };
+  function invItemById(id) {
+    if (!id) return null;
+    var inv = root.INVENTORY;
+    if (!inv || !Array.isArray(inv.items)) return null;
+    if (!_invByIdCache || _invByIdCache._len !== inv.items.length) {
+      var map = { _len: inv.items.length };
+      for (var i = 0; i < inv.items.length; i++) {
+        var it = inv.items[i];
+        if (it && it.id && (it.equip || WEARABLE_INV_CATS[it.category])) map[it.id] = it;
+      }
+      _invByIdCache = map;
+    }
+    return _invByIdCache[id] || null;
+  }
+
+  function cleanGearLookText(raw) {
+    var t = String(raw || "").trim().replace(/\.\s*$/, "");
+    if (!t) return "";
+    // Strip leading indefinite articles ("A broad belt..." -> "broad belt...") and lowercase ordinary sentence-start words
+    t = t.replace(/^(?:An|A)\s+/, "");
+    if (/^[A-Z][a-z]/.test(t) && !/^(?:Alderford|Ironcrag|Port Valen|Valen|Torvald|Talia|Janna|Rorik|Brant|Gilded|Meridian|Saint|Coldspine|Longshade|Dunmow|Hartwell|Stenmark|Ashrun)\b/.test(t)) {
+      t = t.charAt(0).toLowerCase() + t.slice(1);
+    }
+    return t;
+  }
+
+  function resolveGearLook(id, slot, stats) {
+    var key = String(id || "").trim();
+    if (!key || key === "none") return "";
+    if (key === "starting") {
+      var bucket = (slot === "armor") ? RP_STARTING_GEAR_LOOKS.armor : RP_STARTING_GEAR_LOOKS.weapon;
+      var rawName = (slot === "armor")
+        ? String((stats && (stats.starting_armor || stats.armor_prose)) || "").toLowerCase().trim()
+        : String((stats && (stats.starting_weapon || stats.weapon_prose)) || "").toLowerCase().trim();
+      var mapped = bucket && bucket[rawName];
+      if (!mapped) return "";
+      if (mapped.indexOf("id:") === 0) return resolveGearLook(mapped.slice(3), slot, stats);
+      return cleanGearLookText(mapped);
+    }
+    if (Object.prototype.hasOwnProperty.call(RP_GEAR_LOOKS, key)) {
+      return cleanGearLookText(RP_GEAR_LOOKS[key]);
+    }
+    var item = invItemById(key);
+    if (item && item.description) {
+      var desc = typeof item.description === "function" ? item.description(stats || {}) : item.description;
+      return cleanGearLookText(desc);
+    }
+    return "";
+  }
+
+  root.RP_GEAR_LOOKS = RP_GEAR_LOOKS;
+  root.RP_STARTING_GEAR_LOOKS = RP_STARTING_GEAR_LOOKS;
+
   root.RP_DATA_HELPERS = {
     POOLS: CORVE_GENERIC_POOLS,
     rollGenericProfile: rollGenericProfile,
@@ -251,10 +393,11 @@
     truthy: truthy,
     formatHowLongAgo: formatHowLongAgo,
     formatNonRpVisitLog: formatNonRpVisitLog,
+    resolveGearLook: resolveGearLook,
     add: add
   };
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { RP_DATA: root.RP_DATA, RP_CHARACTERS: root.RP_CHARACTERS, RP_DATA_HELPERS: root.RP_DATA_HELPERS };
+    module.exports = { RP_DATA: root.RP_DATA, RP_CHARACTERS: root.RP_CHARACTERS, RP_DATA_HELPERS: root.RP_DATA_HELPERS, RP_GEAR_LOOKS: RP_GEAR_LOOKS, RP_STARTING_GEAR_LOOKS: RP_STARTING_GEAR_LOOKS };
   }
 })();

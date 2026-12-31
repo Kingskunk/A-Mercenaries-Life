@@ -52,6 +52,8 @@
 *comment Sets ba_lw_margot_away for Durnell Yard: she's still at the turnoff where you passed her, or up at the quarry without you.
 *label lw_margot_away
 *set ba_lw_margot_away false
+*if ((ba_aw_cue_day = campaign_day) or (ba_aw_visit_day = campaign_day))
+  *set ba_lw_margot_away true
 *gosub lw_window
 *if ((ba_lw_open) and (ba_lw_cue_day = campaign_day))
   *set ba_lw_margot_away true
@@ -1073,6 +1075,7 @@ She takes the steps down to the barn. You step out through the side gate onto th
 
 *comment The dev hub's entry and the play scripts: everything back to its start.
 *label dev_reset_last_wagon_home
+*gosub_scene Langston/barolo/a_wedding_in_barolo dev_reset_wedding
 *set ba_lw_stage 0
 *set ba_lw_open false
 *set ba_lw_cue false

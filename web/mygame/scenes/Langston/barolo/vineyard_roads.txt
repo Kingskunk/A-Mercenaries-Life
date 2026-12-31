@@ -9,6 +9,7 @@
 *set time_advance_call_id "ba_vr_walk_1"
 *gosub_scene Langston/barolo/barolo ba_walk_time
 *gosub_scene Langston/barolo/last_wagon_home lw_cue_check
+*gosub_scene Langston/barolo/a_wedding_in_barolo aw_arrival
 *goto ba_vr_hub
 
 *label ba_vr_hub
@@ -26,6 +27,7 @@
 *line_break
 *gosub ba_vr_layers
 *gosub_scene Langston/barolo/last_wagon_home lw_cue
+*gosub_scene Langston/barolo/a_wedding_in_barolo aw_entry
 
 *comment The Last Wagon Home's exits come here with their own title and prose already on the page.
 *label ba_vr_menu
@@ -47,6 +49,17 @@
 *set fresh_water_page page_id
 *comment back-choice: ok while no quest or estate options are open, this page describes the roads themselves.
 *choice
+  *if (ba_aw_cue)
+    *if (ba_lw_finished)
+      # Stop to talk to Margot.
+        *goto_scene Langston/barolo/a_wedding_in_barolo aw_rescue
+    *else
+      # Take the free end of the bench.
+        *goto_scene Langston/barolo/a_wedding_in_barolo aw_help_bench
+      # Step aside and make room for the man coming down the drive.
+        *goto_scene Langston/barolo/a_wedding_in_barolo aw_aside
+    # Keep walking along the Vineyard Roads.
+      *goto_scene Langston/barolo/a_wedding_in_barolo aw_pass
   *if (ba_lw_cue)
     # Stop and ask Margot who she's waiting for.
       *goto_scene Langston/barolo/last_wagon_home lw_stop

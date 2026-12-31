@@ -54,11 +54,12 @@ if (typeof process != "undefined") {
       if (r.status !== 0) console.log('WARNING: tools/' + job[0] + ' failed; the game keeps the old copies.');
     }
   });
-  // Fail before writing HTML or packaging dist if a scene/tile lacks a backdrop, a backdrop is silent, or a choice button wraps (>109 chars).
+  // Fail before writing HTML or packaging dist if a scene/tile lacks a backdrop, a backdrop is silent, a choice button wraps (>109 chars), or wearable gear lacks a clean RP visual look.
   try {
     console.log(require('./tools/check_scenery.js')(path.resolve(rootDir, 'mygame')));
     console.log(require('./tools/check_ambience.js')(path.resolve(rootDir, 'mygame')));
     console.log(require('./tools/lint_choice_length.js')(path.resolve(rootDir, 'mygame', 'scenes')));
+    console.log(require('./tools/check_rp_gear_looks.js')(path.resolve(rootDir, 'mygame')));
   } catch (e) {
     console.error(e.message);
     process.exit(1);
@@ -346,6 +347,7 @@ function compile(){
   verifyFileName("Langston/barolo/sour_casks.txt");
   verifyFileName("Langston/barolo/false_mark.txt");
   verifyFileName("Langston/barolo/last_wagon_home.txt");
+  verifyFileName("Langston/barolo/a_wedding_in_barolo.txt");
   verifyFileName("Langston/barolo/durnell_yard.txt");
   verifyFileName("Langston/barolo/market.txt");
   verifyFileName("Langston/barolo/village_heads_hall.txt");

@@ -140,6 +140,8 @@
         } else if (truthy(s.ba_lw_news)) {
           out.push("Ewart Renshaw, a driver for House Durnell, was trapped under his wagon in the old chalk quarry above the vineyard lanes. The yard hands sawed through the axle and brought him home.");
         }
+        if (truthy(s.ba_aw_met_couple)) out.push("Belward House stands among the vines above the Vineyard Roads. The Belwards held [[edlyn_belward|Edlyn]] and [[kitto_merriden|Kitto]]'s wedding there.");
+        if (truthy(s.ba_aw_knows_yard)) out.push("On the Broadmead road, [[aldwin_merriden|Aldwin Merriden]] still lives at his old coaching yard. He's looking for someone to buy it and put it back to work.");
         return out;
       },
       see: ["western_vale", "house_gault", "broadmead", "fallowmere", "hobart_thring", "odalie_hollowell", "margot_durnell", "langston"]
@@ -534,6 +536,11 @@
           if (truthy(s.ba_lw_knows_gloves)) out.push("The child's driving gloves by the hearth are hers. Ewart cut them down from a pair of his when she was eight.");
           if (s.ba_lw_dance && s.ba_lw_dance !== "unknown") out.push("On a day to herself she goes dancing at the Red Stave, if she can find anyone to go with.");
         }
+        if (truthy(s.ba_aw_met_couple)) out.push("She grew up with [[edlyn_belward|Edlyn Belward]]. The girls learnt to dance together at Belward House.");
+        if (truthy(s.ba_aw_danced)) out.push("You danced together at Edlyn's wedding.");
+        if (truthy(s.ba_aw_knows_honey)) out.push("Edlyn has saved her the corner of every birthday cake since they were girls. That's where the honey collects.");
+        if (truthy(s.ba_aw_kiss)) out.push("You shared a kiss away from the dancers at Belward House.");
+        else if (s.ba_aw_moment === "warm") out.push("You and Margot spoke privately about going out together.");
         return out;
       },
       see: ["barolo", "hobart_thring", "giles_stroud", "ewart_renshaw"]
@@ -547,6 +554,10 @@
       link: ["Ewart Renshaw", "Ewart"],
       unlock: "met_ewart_renshaw",
       body: function (s) {
+        if (truthy(s.ba_lw_declined)) return [
+          "An older driver with deep brown skin and close grey curls. Margot introduced you at Belward House.",
+          "The yard hands freed him from under his wagon at the quarry. He's teaching the younger drivers at Durnell Yard."
+        ];
         var out = [
           "A driver for House Durnell in [[barolo|Barolo]], an older human man with deep brown skin and close grey curls. He taught [[margot_durnell|Margot Durnell]] to drive when she was small enough to stand on his boots. An old striped dog called Brindle rides beside him on the wagon."
         ];
@@ -556,9 +567,143 @@
         } else if (s.ba_lw_ending === "teaching") {
           out.push("The yard hands had to saw through the axle to free him. He won't go back out on the road. Margot is paying him the same wages to teach the younger drivers in the yard.");
         }
+        if (truthy(s.ba_aw_spoke_ewart)) out.push(s.ba_lw_ending === "driving" ? "At Belward House he told you he was taking a younger driver out on his next short run." : "At Belward House you heard him advising a young driver on getting a pair of mules through the yard gate.");
         return out;
       },
       see: ["barolo", "margot_durnell"]
+    },
+    {
+      id: "edlyn_belward", category: "people", title: "Edlyn Belward",
+      sub: "Belward House, Barolo",
+      role: "Belward House (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Edlyn"],
+      link: ["Edlyn Belward", "Edlyn"],
+      unlock: "met_edlyn_belward",
+      body: function (s) {
+        var out = ["A young woman with warm brown skin, dark eyes and black curls. She grew up with [[margot_durnell|Margot Durnell]]. They learnt to dance on the terrace at Belward House."];
+        if (truthy(s.ba_aw_attended)) out.push("You watched Edlyn and [[kitto_merriden|Kitto Merriden]] tie a blue ribbon around their hands as they exchanged their vows.");
+        return out;
+      },
+      see: ["barolo"]
+    },
+    {
+      id: "kitto_merriden", category: "people", title: "Kitto Merriden",
+      sub: "Driver for House Durnell, Barolo",
+      role: "Driver for House Durnell (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Kitto"],
+      link: ["Kitto Merriden", "Kitto"],
+      unlock: "met_kitto_merriden",
+      body: function (s) {
+        var out = ["A young man with thick dark hair and green eyes. He drives for [[margot_durnell|Margot Durnell]] in Barolo."];
+        if (truthy(s.ba_aw_met_couple)) out.push("He left his father's vineyard to drive wagons. He hoped his wedding to [[edlyn_belward|Edlyn Belward]] would be their first meal together since the quarrel.");
+        if (s.ba_aw_favour === "together") out.push("Godfrey apologised for what he said and agreed to sit beside his son.");
+        if (s.ba_aw_favour === "apart") out.push("His father agreed to stay for supper but asked to sit with the growers.");
+        return out;
+      },
+      see: ["barolo"]
+    },
+    {
+      id: "godfrey_merriden", category: "people", title: "Godfrey Merriden",
+      sub: "Vineyard owner, Barolo",
+      role: "Vineyard owner (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Godfrey"],
+      link: ["Godfrey Merriden", "Godfrey"],
+      unlock: "met_godfrey_merriden",
+      body: function (s) {
+        var out = ["A grower with dark hair going grey at the temples and a deep cleft in his chin. He wanted his son [[kitto_merriden|Kitto]] to take over the vines."];
+        if (s.ba_aw_favour === "together") out.push("He apologised to Kitto for telling him to take all his meals with the drivers.");
+        if (s.ba_aw_favour === "apart") out.push("He chose a place with his neighbours on the lower lane for the wedding supper.");
+        return out;
+      },
+      see: ["barolo"]
+    },
+    {
+      id: "aldwin_merriden", category: "people", title: "Aldwin Merriden",
+      sub: "Retired carrier, Barolo",
+      role: "Retired carrier (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Aldwin"],
+      link: ["Aldwin Merriden", "Aldwin"],
+      unlock: "met_aldwin_merriden",
+      body: function (s) {
+        var out = ["Kitto's grandfather, an older man with sparse white hair and a crooked nose. He still lives at his old coaching yard on the Broadmead road."];
+        if (truthy(s.ba_aw_knows_yard)) out.push("He wants to sell the yard to someone who'll get the wagons running again.");
+        if (truthy(s.ba_aw_asked_yard)) out.push("Aldwin says the house and stables are sound. The warehouse needs a new roof.");
+        return out;
+      },
+      see: ["barolo"]
+    },
+    {
+      id: "elfrida_belward", category: "people", title: "Elfrida Belward",
+      sub: "Belward House, Barolo",
+      role: "Belward House (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Elfrida"],
+      link: ["Elfrida Belward", "Elfrida"],
+      unlock: "met_elfrida_belward",
+      body: function (s) {
+        return ["Edlyn's mother, a woman with a long oval face and silver streaks in her dark hair. At her own wedding she spent so long thanking the guests that she missed her supper."];
+      },
+      see: ["barolo"]
+    },
+    {
+      id: "rufin_belward", category: "people", title: "Rufin Belward",
+      sub: "Belward House, Barolo",
+      role: "Belward House (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Rufin"],
+      link: ["Rufin Belward", "Rufin"],
+      unlock: "met_rufin_belward",
+      body: function (s) {
+        return ["Edlyn's father, a man with deep brown skin, dark eyes and black curls. You met him at Belward House in the vineyards above Barolo."];
+      },
+      see: ["barolo"]
+    },
+    {
+      id: "clarice_harlby", category: "people", title: "Clarice Harlby",
+      sub: "Vine grower, Barolo",
+      role: "Vine grower (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Clarice"],
+      link: ["Clarice Harlby", "Clarice"],
+      unlock: "met_clarice_harlby",
+      body: function (s) {
+        return ["A broad-shouldered woman with grey eyes, freckles and auburn hair. She grows grapes on the lower lane and helped teach Margot and Edlyn to dance."];
+      },
+      see: ["barolo"]
+    },
+    {
+      id: "lambert_lydell", category: "people", title: "Lambert Lydell",
+      sub: "Vine grower, Barolo",
+      role: "Vine grower (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Lambert"],
+      link: ["Lambert Lydell", "Lambert"],
+      unlock: "met_lambert_lydell",
+      body: function (s) {
+        var out = ["A fair-haired man with prominent ears. He grows grapes on the lower lane near Clarice Harlby. The two of them taught Edlyn and Margot to dance."];
+        if (s.ba_aw_supper === "growers") out.push("His mother taught him the opening figure from a stool beside the steps to Clarice's vineyard.");
+        return out;
+      },
+      see: ["barolo"]
+    },
+    {
+      id: "garran_avenel", category: "people", title: "Garran Avenel",
+      sub: "Heir to the Avenel vineyards, Barolo",
+      role: "Heir to the Avenel vineyards (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Garran"],
+      link: ["Garran Avenel", "Garran"],
+      unlock: "met_garran_avenel",
+      body: function (s) {
+        var out = ["Tressa Avenel's nephew, a young man with chestnut hair, blue eyes and a long chin. Margot pointed him out to you at Belward House."];
+        if (truthy(s.ba_aw_heard_garran)) out.push("Garran admitted that Cellan Durnell had asked him about marriage without mentioning Margot. She told Garran she didn't want to marry him.");
+        return out;
+      },
+      see: ["barolo"]
     },
     {
       id: "cellan_durnell", category: "people", title: "Cellan Durnell",

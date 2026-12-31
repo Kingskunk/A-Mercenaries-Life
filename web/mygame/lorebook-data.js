@@ -337,7 +337,7 @@
         unlock: "met_maren",
         body: [
           "A wiry, sinewy human woman in her late fifties with bowed shoulders from decades at the cutting vats, wearing a heavy apron of oiled split leather over a coarse grey wool smock. Her leathery skin is pickled by brine spray and river gales, with deep squint-lines around flinty pale slate-blue eyes, a sharp hooked nose, and a tight, grim mouth.",
-          "Coarse steel-grey hair is bundled under a salt-bleached linen kerchief, and rolled sleeves reveal forearms scarred by old knife nicks and salt burns. She cut fish beside Talia's father, Garrett, for twenty winters, and knows these vats better than anyone on the river. Gravel-voiced and fiercely protective of the lofts, she runs the cutting floor with a curved horn-handled gutting knife, knowing every water gate, drying rack, and salt ratio on the lower wharf while refusing to be short-weighed by Gilded Scales weigh-masters."
+          "Coarse steel-grey hair is bundled under a salt-bleached linen kerchief, and rolled sleeves reveal forearms scarred by old knife nicks and salt burns. She cut fish beside Talia's father, Franklin Parker, for twenty winters, and knows these vats better than anyone on the river. Gravel-voiced and fiercely protective of the lofts, she runs the cutting floor with a curved horn-handled gutting knife, knowing every water gate, drying rack, and salt ratio on the lower wharf while refusing to be short-weighed by Gilded Scales weigh-masters."
         ],
         see: ["talia", "alderford", "rennick", "gilded_scales"]
       },

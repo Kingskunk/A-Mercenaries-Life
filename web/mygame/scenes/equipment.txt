@@ -2718,7 +2718,7 @@
   *set gear_title "Grain"
   *set gear_stack true
   *set gear_hint "Raw cooking and milling ingredient"
-  *set gear_blurb "A small tied sack of whole grain, dry and clean from the threshing floor."
+  *set gear_blurb "A tied burlap sack of dry golden-tan whole grain, clean and dust-free from the threshing floor."
   *set gear_minutes 5
 *if (gi_item = "cheese")
   *set gear_name "cheese"
@@ -2735,7 +2735,7 @@
   *set gear_ate_one "a wedge of cheese"
   *set gear_ate_many "wedges of cheese"
   *set gear_hint "Holds off about 12 hours of hunger"
-  *set gear_blurb "A waxed wedge of sharp, hard cow's cheese that travels well in a cloth wrap."
+  *set gear_blurb "A firm wedge of pale yellow cow's cheese coated in rind wax and wrapped in coarse cloth for the road."
   *set gear_minutes 5
 *if (gi_item = "butter")
   *set gear_name "butter"
@@ -2857,7 +2857,7 @@
   *set gear_title "Root-Vegetable Bundle"
   *set gear_stack true
   *set gear_hint "Raw cooking ingredients"
-  *set gear_blurb "A string-tied bundle of scrubbed turnips and carrots, enough for a pot or a roadside meal."
+  *set gear_blurb "A string-tied bundle of scrubbed orange carrots and pale purple-topped turnips, enough for a pot or a roadside meal."
   *set gear_minutes 5
 *if (gi_item = "farm_eggs")
   *set gear_name "eggs"
@@ -2877,7 +2877,7 @@
   *set gear_title "Onions"
   *set gear_stack true
   *set gear_hint "Raw cooking ingredient"
-  *set gear_blurb "Four dry-skinned onions threaded together by their stems, sharp enough to carry a stew on their own."
+  *set gear_blurb "Four dry coppery-skinned onions braided together by their papery stems, sharp enough to carry a stew on their own."
   *set gear_minutes 5
 *if (gi_item = "potatoes")
   *set gear_name "potatoes"
@@ -2887,7 +2887,7 @@
   *set gear_title "Potatoes"
   *set gear_stack true
   *set gear_hint "Raw cooking ingredient"
-  *set gear_blurb "A cloth net of small waxy potatoes, scrubbed but still carrying a little field dirt."
+  *set gear_blurb "A coarse cloth net of small waxy brown-skinned potatoes, scrubbed but still carrying a little field dirt."
   *set gear_minutes 5
 *if (gi_item = "tomatoes")
   *set gear_name "tomatoes"
@@ -2907,7 +2907,7 @@
   *set gear_title "Chicken Meat"
   *set gear_stack true
   *set gear_hint "Raw cooking ingredient"
-  *set gear_blurb "A plucked, cleaned chicken wrapped in waxed paper and tied at the legs with twine."
+  *set gear_blurb "A plucked pale farm chicken wrapped in waxed paper and tied neatly at the legs with brown twine."
   *set gear_minutes 5
 *if (gi_item = "fish")
   *set gear_name "fish"
@@ -4441,7 +4441,7 @@
   *set gear_title "Iron Bar"
   *set gear_stack true
   *set gear_hint "Forged metal for smithing and future crafting"
-  *set gear_blurb "A single rectangular bar of plain wrought iron, serviceable stock from a smith's rack."
+  *set gear_blurb "A single rectangular bar of dark-grey wrought iron bearing faint hammer marks, serviceable stock from a smith's rack."
   *set gear_minutes 5
 *if (gi_item = "longshade_timber")
   *set gear_name "timber"
@@ -4451,7 +4451,7 @@
   *set gear_title "Timber"
   *set gear_stack true
   *set gear_hint "Seasoned wood for building and future crafting"
-  *set gear_blurb "A squared length of Longshade ash, felled at the holt and left to season, with both ends sealed in pitch against splitting."
+  *set gear_blurb "A squared length of pale seasoned Longshade ash, felled at the holt and sealed at both ends in dark pitch against splitting."
   *set gear_minutes 5
 *if (gi_item = "charcoal")
   *set gear_name "charcoal"
@@ -4511,7 +4511,7 @@
   *set gear_title "Wool"
   *set gear_stack true
   *set gear_hint "Washed fleece for spinning and felting"
-  *set gear_blurb "A loose bale of washed fleece in a cloth sack, greasy to the hand and smelling of the fold."
+  *set gear_blurb "A loose bale of off-white washed fleece stuffed in a cloth sack, lanolin-greasy to the hand and smelling of the fold."
   *set gear_minutes 5
 *if (gi_item = "hemp")
   *set gear_name "hemp"
@@ -4551,7 +4551,7 @@
   *set gear_title "Pottery"
   *set gear_stack true
   *set gear_hint "Fired earthenware: a lidded crock, a jug and a bowl"
-  *set gear_blurb "A set of plain fired earthenware, a lidded crock, a jug and a bowl, packed in straw for the road."
+  *set gear_blurb "A set of plain terracotta-red fired earthenware, a lidded crock, a jug, and a bowl, cushioned in dry straw for the road."
   *set gear_minutes 5
 *if (gi_item = "ironware")
   *set gear_name "ironware"
@@ -7632,42 +7632,47 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
       *if (rse_tn > 1)
         *set rse_took_label ((rse_ttitle & " ×") & rse_tn)
 *if ((not(rp_gave_id = "none")) and (rp_gave_qty > 0))
-  *gosub gear_info rp_gave_id
-  *if (not(gear_name = ""))
-    *temp rse_gn rp_gave_qty
-    *if ((not(gear_stack)) and (not(gear_kind = "salvage")))
-      *set rse_gn 1
-      *gosub gear_count rp_gave_id
-      *if (gear_qty > 0)
-        *set rse_gn 0
-      *gosub gear_info rp_gave_id
-    *temp rse_gval gear_retail
-    *if (rse_gval < 1)
-      *set rse_gval gear_piece_herbalist
-    *if (rse_gval < 1)
-      *set rse_gval gear_piece_smith
-    *if (rse_gval < 1)
-      *set rse_gval gear_piece_game
-    *if (rse_gval < 1)
-      *set rse_gval gear_fixed_pawn
-    *if (rse_gval < 1)
-      *set rse_gval 1
-    *temp rse_gcost (rse_gval * rse_gn)
-    *temp rse_can_grant (rse_gn > 0)
-    *if ((rp_gave_earned) and (not(rse_favor_var = "")))
-      *if (rse_favor < rse_gcost)
-        *set rse_can_grant false
-    *if (rse_can_grant)
-      *temp rse_gtitle gear_title
-      *if (rse_gtitle = "")
-        *set rse_gtitle gear_name
-      *gosub grant_gear rp_gave_id rse_gn
+  *if ((rp_gave_id = "talia_cord_ring") and (not(has_talia_cord_ring)))
+    *set has_talia_cord_ring true
+    *set talia_keepsake_given true
+    *set rse_gave_label "Talia's River-Cord Ring (+1 Perception while worn)"
+  *else
+    *gosub gear_info rp_gave_id
+    *if (not(gear_name = ""))
+      *temp rse_gn rp_gave_qty
+      *if ((not(gear_stack)) and (not(gear_kind = "salvage")))
+        *set rse_gn 1
+        *gosub gear_count rp_gave_id
+        *if (gear_qty > 0)
+          *set rse_gn 0
+        *gosub gear_info rp_gave_id
+      *temp rse_gval gear_retail
+      *if (rse_gval < 1)
+        *set rse_gval gear_piece_herbalist
+      *if (rse_gval < 1)
+        *set rse_gval gear_piece_smith
+      *if (rse_gval < 1)
+        *set rse_gval gear_piece_game
+      *if (rse_gval < 1)
+        *set rse_gval gear_fixed_pawn
+      *if (rse_gval < 1)
+        *set rse_gval 1
+      *temp rse_gcost (rse_gval * rse_gn)
+      *temp rse_can_grant (rse_gn > 0)
       *if ((rp_gave_earned) and (not(rse_favor_var = "")))
-        *set rse_favor (rse_favor - rse_gcost)
-      *script var dv = String(stats.rp_exch_day_var || ""); if (dv && Object.prototype.hasOwnProperty.call(stats, dv)) stats[dv] = Number(stats.campaign_day) || 1;
-      *set rse_gave_label rse_gtitle
-      *if (rse_gn > 1)
-        *set rse_gave_label ((rse_gtitle & " ×") & rse_gn)
+        *if (rse_favor < rse_gcost)
+          *set rse_can_grant false
+      *if (rse_can_grant)
+        *temp rse_gtitle gear_title
+        *if (rse_gtitle = "")
+          *set rse_gtitle gear_name
+        *gosub grant_gear rp_gave_id rse_gn
+        *if ((rp_gave_earned) and (not(rse_favor_var = "")))
+          *set rse_favor (rse_favor - rse_gcost)
+        *script var dv = String(stats.rp_exch_day_var || ""); if (dv && Object.prototype.hasOwnProperty.call(stats, dv)) stats[dv] = Number(stats.campaign_day) || 1;
+        *set rse_gave_label rse_gtitle
+        *if (rse_gn > 1)
+          *set rse_gave_label ((rse_gtitle & " ×") & rse_gn)
 *if (rse_favor < 0)
   *set rse_favor 0
 *if (rse_favor > rse_cap)

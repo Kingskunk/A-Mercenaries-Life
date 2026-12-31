@@ -673,6 +673,24 @@
       active: function (s) { var st = Number(s.ba_lw_stage) || 0; return st >= 1 && st < 5; }
     },
     {
+      id: "barolo_a_wedding_in_barolo",
+      title: "A Wedding in Barolo",
+      place: "Barolo",
+      giver: "Kitto Merriden, Belward House",
+      goal: function (s) {
+        if (Number(s.ba_aw_step) === 3) return "Help Kitto ask his father to stay for supper.";
+        if (Number(s.ba_aw_step) === 2) return "Help Kitto get a moment alone with his father.";
+        return "Help Edlyn and Kitto put the family table back in order.";
+      },
+      clues: function (s) {
+        var c = ["Kitto wanted his father beside him at his wedding supper. Godfrey saw his name at the far end of the table."];
+        if (Number(s.ba_aw_step) >= 2) c.push("Edlyn's mother moved the place cards to give the couple time to eat.");
+        if (Number(s.ba_aw_step) === 3) c.push("Godfrey asked Aldwin for a lift home after the vows.");
+        return c;
+      },
+      active: function (s) { return s.ba_aw_favour === "helping"; }
+    },
+    {
       id: "broadmead_mare",
       title: "The Mare on the Down",
       place: "Broadmead",

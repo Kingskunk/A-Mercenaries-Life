@@ -92,31 +92,32 @@
   const human = a => a.kind === "human";
   // These profiles are independent of the rules' creature types. A profile may
   // omit a layer or voice. Nothing loops the sound of moving once it is in reach, so one whose
-  // presence is its legs or its digging (stalks) goes quiet there.
+  // presence is its legs or its digging (stalks) goes quiet there. Body is what your weapon meets:
+  // flesh unless named, a hard shell, wood, or the weapon the creature itself carries (an arms key).
   const profiles = {
     canine: { presence:"canine", attack:"canine", contact:550, voice:"canine" },
     fox: { attack:"fox", contact:200, voice:"canine", light:true },
     boar: { presence:"boar", attack:"boar", contact:250, voice:"boar" },
     rat: { presence:"vermin", attack:"rat", contact:350, voice:"vermin", light:true },
     snake: { presence:"serpentine", attack:"snake", contact:200, voice:"serpentine", light:true },
-    spider: { presence:"spider", stalks:true, attack:"spider", contact:200, voice:"spider", collapse:true },
-    centipede: { presence:"centipede", stalks:true, attack:"centipede", contact:250, voice:"insectoid", light:true },
-    insect: { presence:"insect", attack:"bite", voice:"insectoid", light:true },
+    spider: { body:"shell", presence:"spider", stalks:true, attack:"spider", contact:200, voice:"spider", collapse:true },
+    centipede: { body:"shell", presence:"centipede", stalks:true, attack:"centipede", contact:250, voice:"insectoid", light:true },
+    insect: { body:"shell", presence:"insect", attack:"bite", voice:"insectoid", light:true },
     stirge: { presence:"flying", attack:"stirge", contact:350, voice:"flying", light:true },
     zombie: { presence:"undead", attack:"zombie", contact:250, voice:"undead" },
     ghoul: { presence:"ghoul", attack:"ghoul", contact:300, voice:"ghoul" },
-    skeleton: { presence:"skeletal", attack:"rusted_blade", contact:200, voice:"skeleton", collapse:true },
-    draugr: { presence:"draugr", attack:"draugr", contact:250, pain:"undead", death:"draugr", armored:true },
-    wight: { presence:"undead", attack:"rusted_blade", contact:200, voice:"undead" },
+    skeleton: { body:"blade", presence:"skeletal", attack:"rusted_blade", contact:200, voice:"skeleton", collapse:true },
+    draugr: { body:"blade", presence:"draugr", attack:"draugr", contact:250, pain:"undead", death:"draugr", armored:true },
+    wight: { body:"blade", presence:"undead", attack:"rusted_blade", contact:200, voice:"undead" },
     undead: { presence:"undead", attack:"whoosh", voice:"undead" },
-    plant: { presence:"plant", attack:"plant", contact:250, death:"plant", collapse:true },
+    plant: { body:"haft", presence:"plant", attack:"plant", contact:250, death:"plant", collapse:true },
     frog: { presence:"frog", attack:"frog", contact:350, voice:"frog", light:true },
     elk: { presence:"elk", attack:"elk", contact:250, voice:"elk" },
     werewolf: { presence:"werewolf", attack:"werewolf", contact:250, pain:"werewolf", death:"canine" },
-    mimic: { presence:"mimic", attack:"mimic", contact:200, pain:"monster", death:"mimic", collapse:true },
-    burrower: { presence:"burrower", stalks:true, attack:"burrower", contact:200, voice:"monster" },
-    lake_jaw: { presence:"lake_jaw", attack:"lake_jaw", contact:150, pain:"monster", death:"lake_jaw", collapse:true },
-    frost_giant: { presence:"frost_giant", attack:"frost_giant", contact:250, voice:"monster" },
+    mimic: { body:"haft", presence:"mimic", attack:"mimic", contact:200, pain:"monster", death:"mimic", collapse:true },
+    burrower: { body:"shell", presence:"burrower", stalks:true, attack:"burrower", contact:200, voice:"monster" },
+    lake_jaw: { body:"shell", presence:"lake_jaw", attack:"lake_jaw", contact:150, pain:"monster", death:"lake_jaw", collapse:true },
+    frost_giant: { body:"heavy", presence:"frost_giant", attack:"frost_giant", contact:250, voice:"monster" },
     colossus: { presence:"monstrous", attack:"whoosh", voice:"monster" },
     // Special is the sound of its second move. Lines is a call it makes now and then.
     leucrotta: { presence:"leucrotta", attack:"leucrotta", special:"leucrotta_kick",
@@ -183,6 +184,22 @@
     if (!a.meets || !b.meets) return "";
     if (a.meets === "wood" || b.meets === "wood") return a.meets === b.meets ? "wood" : "haft";
     return a.meets === "heavy" || b.meets === "heavy" ? "heavy" : "sword";
+  }
+  // Ringing steel sounds louder than a dull thud at the same level, so these loops play lower.
+  const bright = { combat_duel:.7, combat_melee_flesh:.7 };
+  // A sword, a knife or an axe cuts. A spear or anything blunt lands with a thud, and so do claws.
+  const cuts = a => a.damage !== "bludgeoning" && (!a.profile || a.profile.body === "blade") &&
+    (a.arm.meets === "steel" || a.damage === "slashing");
+  // The blows traded with a creature in reach. One that carries a weapon, or is made of wood, rings
+  // like a duel. Shell and flesh have their own loops, and a blunt weapon thuds where a blade cuts.
+  function blows(fighter, creature) {
+    const body = creature.profile.body || "flesh";
+    if (arms[body]) {
+      const kind = clash(fighter.arm, arms[body]);
+      return kind && "combat_duel" + (kind === "sword" ? "" : "_" + kind);
+    }
+    if (body === "shell") return "combat_melee_shell";
+    return fighter.damage === "bludgeoning" ? "combat_melee_flesh_blunt" : "combat_melee_flesh";
   }
   function actor(s, side, i, source = origin(s)) {
     const pc = side === "player", p = "combat_" + side + i + "_";
@@ -257,7 +274,12 @@
     const humanMelee = !!foe;
     if (creature) {
       const p = creature.profile;
-      if (p.presence && !(p.stalks && creature.close)) want["combat_" + p.presence] = creature.close ? (humanMelee ? .28 : .38) : .16;
+      // You trade the blows, or a companion does when you hold a bow. Bare hands keep their own loop.
+      const fighter = creature.close && (unarmed ? list[0] : live.find(a => human(a) && a.arm.meets &&
+        (a.side === "player" || (a.side === "ally" && a.close))));
+      const trade = fighter && (unarmed ? "combat_unarmed" : blows(fighter, creature));
+      if (trade) want[trade] = humanMelee ? .26 : .36;
+      if (p.presence && !(p.stalks && creature.close)) want["combat_" + p.presence] = !creature.close ? .16 : trade ? .20 : humanMelee ? .28 : .38;
     }
     if (creature && creature.close) {
       if (humanMelee && live.some(a => human(a) && a.armored)) want.combat_metal = .34;
@@ -287,7 +309,7 @@
     // Count both sides. A duel stays audible and even a full roster can't
     // exceed the original mix. Recompute on resume and as reserves enter.
     const intensity = Math.min(1, .68 + .09 * Math.log2(Math.max(1, live.length - 1)));
-    for (const key in want) want[key] *= intensity;
+    for (const key in want) want[key] *= intensity * (bright[key] || 1);
     return want;
   }
   const signatureSpells = {
@@ -676,9 +698,12 @@
     else if (yes(crit)) impact = "impact_heavy";
     else if (target && target.armored) impact = a.damage === "bludgeoning" && !ranged ? "impact_armor_blunt" : "impact_armor";
     else if (a.damage === "bludgeoning") impact = "impact_blunt";
-    else impact = /attack_(bow|crossbow)/.test(motion) ? "bow_impact_hit" : "impact_flesh";
+    else impact = /attack_(bow|crossbow)/.test(motion) ? "bow_impact_hit" :
+      !ranged && cuts(a) ? "impact_blade" : "impact_flesh";
     if (impact === "magic_barrier") effect(s, impact, contact);
-    else if (impact) cue(impact, contact, impact === "attack_whoosh" ? .32 : .74, 0, yes(hit) ? victim : "");
+    else if (impact) cue(impact, contact, impact === "attack_whoosh" ? .32 : impact === "impact_blade" ? .6 : .74, 0, yes(hit) ? victim : "");
+    // A critical cut is the heavy blow with the slice on top.
+    if (impact === "impact_heavy" && !ranged && cuts(a)) cue("impact_blade", contact, .5, 0, victim);
   }
   function settle(s, list, ending) {
     if (page !== s.page_id) newPage(s, false);

@@ -1361,7 +1361,6 @@
 *comment Relationships and standing.
 *create lyra_bond 0
 *create janna_bond 0
-*create talia_bond 0
 *create rennick_disposition "unmet"
 *comment Faction and settlement standing. alderford_rep, port_watch_rep, gilded_scales_rep, black_oath_rep and
 *comment black_oath_heat were all removed (2026-11-08/09, NPC/faction regard refactor): none of them ever
@@ -2560,24 +2559,29 @@
 *create janna_keepsake_given false
 *create janna_care_day 0
 *create janna_gift_week 0
-*comment Talia's Curing Loft (alderford/talia_loft.txt): Talia's prologue intimacy now marks the
-*comment relationship explicitly. Older saves can infer it from the provisions received afterward.
-*comment Her permanent route begins with a private return visit and one meaningful evening each week.
-*comment At 20 Bond, mutual interest is named outright and a once-weekly overnight route becomes available.
+*comment Talia's Curing Loft (alderford/talia_loft.txt & lower_wharf_market.txt): Talia's prologue intimacy marks
+*comment talia_romanced. Numeric bond is retired in favor of the AI roleplay system (rp-characters/talia.js) with
+*comment written twins for non-server play. Keepsake ring unlocks via RP exchange (or written fallback) at ta_visits >= 3.
 *create talia_romanced false
 *create af_talia_after_hours_seen false
-*create talia_first_private_tone ""
-*create talia_bond_seeded false
-*create talia_bond_week 0
-*create talia_intimacy_unlocked false
-*create talia_intimacy_tone ""
-*create talia_bond_award_locked false
-*create locked_talia_bond_page_id 0
-*create talia_last_evening ""
-*create talia_day_checkin_day 0
 *create talia_keepsake_given false
-*create talia_care_day 0
-*create talia_gift_week 0
+*create ta_visits 0
+*create ta_visit_day 0
+*create ta_trysts 0
+*create ta_tryst_day 0
+*create ta_rp_talk_day 0
+*create ta_day_rp_day 0
+*create ta_rp_gift_day 0
+*create ta_rp_favor 0
+*create ta_rp_tip_day 0
+*create ta_rp_used false
+*create ta_rp_eve 0
+*create ta_meal_day 0
+*create ta_bath_day 0
+*create ta_woke_day 0
+*create ta_rp_menu 0
+*create ta_rp_page 0
+*create ta_visit_log ""
 *comment The Drowned Oar (alderford/drowned_oar.txt): Maura's lower-wharf taphouse has its own 24-hour room key. af_oar_seen is only the permanent-town visit flag; the older prologue flags preserve whether the player already knows Maura and the cellar story.
 *create af_oar_seen false
 *create af_oar_rate_copper 4
@@ -17331,6 +17335,54 @@
 *create ts_oh_asked_turns false
 *create ts_oh_asked_house false
 *create ts_oh_asked_brother false
+*comment A Wedding in Barolo, Margot IV. A sighting lasts one day. Approaching fixes the wedding date.
+*comment step 1 tables, 2 cart, 3 Godfrey, 4 resolved, 5 vows, 6 supper, 7 first set, 8 cake, 9 farewell.
+*comment Only favour together or apart counts. Later choices retain the actual meal, conversation and private outcome.
+*create ba_aw_cue_page 0
+*create ba_aw_cue_day 0
+*create ba_aw_cue false
+*create ba_aw_arrival_page "none"
+*create ba_aw_title_page "none"
+*create ba_aw_visit_day 0
+*create ba_aw_step 0
+*create ba_aw_favour "unseen"
+*create ba_aw_venue "dry"
+*create ba_aw_evidence "none"
+*create ba_aw_approach "none"
+*create ba_aw_final "none"
+*create ba_aw_company "none"
+*create ba_aw_supper "none"
+*create ba_aw_moment "none"
+*create ba_aw_dc 12
+*create ba_aw_knew_garran false
+*create ba_aw_knew_ewart false
+*create ba_aw_heard_garran false
+*create ba_aw_spoke_ewart false
+*create met_kitto_merriden false
+*create ba_aw_left false
+*create met_edlyn_belward false
+*create ba_aw_met_couple false
+*create met_rufin_belward false
+*create met_elfrida_belward false
+*create met_clarice_harlby false
+*create met_lambert_lydell false
+*create ba_aw_met_growers false
+*create met_aldwin_merriden false
+*create ba_aw_met_aldwin false
+*create ba_aw_knows_yard false
+*create ba_aw_asked_yard false
+*create ba_aw_privacy false
+*create met_godfrey_merriden false
+*create ba_aw_attended false
+*create met_garran_avenel false
+*create ba_aw_joke false
+*create ba_aw_swap false
+*create ba_aw_meal false
+*create ba_aw_both false
+*comment Ewart can already have been met in Part III.
+*create ba_aw_danced false
+*create ba_aw_knows_honey false
+*create ba_aw_kiss false
 *comment Wetherfell, Stenmark's sheep village (stenmark/wetherfell/wetherfell.txt, Resources & Quest/WETHERFELL_PLAN.md). wt_seen also opens its Lorebook entry. wt_heard_singing: the player stopped to listen to the Overseer on the hill.
 *create wt_seen false
 *create wt_arrival_seen false

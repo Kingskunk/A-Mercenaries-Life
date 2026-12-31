@@ -1,601 +1,380 @@
 *comment ====================================================================================
-*comment TALIA'S CURING LOFT (Alderford): permanent relationship continuation for Talia. Her
-*comment prologue route begins with the cask rescue and shelter; this file gives that relationship
-*comment a lower-wharf home without replaying those one-time scenes.
+*comment TALIA'S CURING LOFT (Alderford): permanent relationship continuation for Talia Parker.
+*comment Converted from legacy numeric bond to the AI roleplay system (rp-characters/talia.js)
+*comment with written twins for non-server play. Nothing written follows a roleplay (ta_rp_used
+*comment and ta_rp_eve keep post-RP pages plain). Keepsake ring unlocks via RP exchange (or
+*comment written fallback) at ta_visits >= 3.
 *comment ====================================================================================
 
 *label af_talia_loft
+*set scenery_subplace ""
 *set ambience_intimacy false
 *set minutes_to_pass 5
 *set time_advance_call_id "af_talia_loft_walk_1"
 *gosub_scene alderford/alderford af_walk_time
 
-*if (not(talia_bond_seeded))
-  *set talia_bond 10
-  *set talia_bond_seeded true
-*if (not(af_talia_after_hours_seen))
+*if (not(talia_romanced))
+  *goto_scene alderford/alderford alderford
+*if ((not(af_talia_after_hours_seen)) and (not(ta_rp_used)))
   *goto af_talia_first_visit
 *goto af_talia_loft_hub
 
 *label af_talia_first_visit
-[b]◈ TALIA'S CURING LOFT[/b]
-*line_break
-
-The narrow stair above the curing sheds ends at a door warmed by the stove inside. Brine, woodsmoke and the clean sharpness of rendered wax cling to the boards. The lower wharves are quieter after dark, but the Grey still works against the pilings below.
-
-*choice
-  # Knock and tell Talia you came to see how she is holding up.
-    When Talia opens the door, you say, "I came to see how you're holding up, away from the trouble downstairs."
-
-    Her hand stays on the latch for a moment. "That is a better question than most people ask." She steps aside. "Come in, then. The kettle is hot."
-    *set talia_first_private_tone "care"
-    *goto af_talia_first_talk
-  # Knock and ask whether she has room for company.
-    You wait for her to open the door before saying, "Have you room for company tonight? If not, I can leave you to the quiet."
-
-    Talia searches your face, then opens the door wider. "There's room. I'm still learning to say that before I need to be asked twice."
-    *set talia_first_private_tone "space"
-    *goto af_talia_first_talk
-  # Leave a quiet word at the door and let her keep the evening.
-    When Talia opens the door, you give her a small nod. "I only wanted you to know I was thinking of you. Keep your evening."
-
-    Her expression softens. "Thank you. Come back when you want to talk, not only when you think I need saving."
-    *set talia_first_private_tone "space"
-    *set af_talia_after_hours_seen true
-    *if (not(talia_bond_award_locked)) or (not(locked_talia_bond_page_id = page_id))
-      *set talia_bond + 1
-      *set talia_bond_award_locked true
-      *set locked_talia_bond_page_id page_id
-
-    *goto_scene alderford/alderford af_return
-
-*label af_talia_first_talk
-The loft is compact and orderly: drying racks along one wall, the small stove under a blackened pipe, and a table laid with two plain cups. Talia puts the kettle between the coals and sits across from you.
-
-"My father used to say a loft survives by keeping three things sound: its roof, its accounts and the people who work under it," she says. "The roof's holding. The accounts are a fight. The people are why I haven't walked away."
-
-*choice
-  # Ask whether the accounts are what have been keeping her awake.
-    You let the cup warm your hands for a moment. "Is it the accounts that have been keeping you awake?"
-
-    Talia looks down, then nods. "Partly. But the numbers are only numbers. It's the thought of letting people down that keeps finding me when the room is quiet." Her eyes lift to yours. "I know what I want this place to be. I'm afraid of how much it'll cost to make it that."
-  # Tell her the loft already feels like something worth defending.
-    You look around the small room. "It already feels like something worth defending."
-
-    Talia glances toward the drying racks. "That's what makes losing it frightening." She looks back to you. "But it's also what makes staying mean something."
-  # Tell her she does not have to make a case for staying with you.
-    You lower your voice. "You don't have to make a case for staying with me."
-
-    A small smile finds her. "No. But I'm used to doing it anyway." She curls both hands around her cup. "It's easier to stop when someone understands the noise isn't all there is."
-
 *set af_talia_after_hours_seen true
-*set talia_last_evening "roof"
-*if (not(talia_bond_award_locked)) or (not(locked_talia_bond_page_id = page_id))
-  *set talia_bond + 3
-  *set talia_bond_award_locked true
-  *set locked_talia_bond_page_id page_id
-*set hours_to_pass 0
-*set minutes_to_pass 30
-*set time_advance_call_id "af_talia_loft_first_visit"
-*gosub_scene calendar advance_time
-*gosub_scene calendar recalc_hp_from_neglect
-*if (hp_current <= 0)
-  *set death_cause "starvation"
-  *if (neglect_damage_fatigue > neglect_damage_hunger)
-    *set death_cause "exhaustion"
-  *goto_scene death death_screen
+[b]◈ TALIA'S CURING LOFT[/b]
 
-Talia walks you down the stair when the cups have gone cold. At the bottom, she rests a hand briefly against your arm.
+The narrow stair above the curing sheds ends at a timber door warmed by the hearth inside. Brine, alder woodsmoke, and rendered wax cling to the boards. Below, the lower wharves have gone still for the night, though the Grey still works steadily against the pilings.
 
-"Come back when you can," she says. "Not because the loft needs another defender. Because I would like to see you."
+Talia lifts the latch with a dish towel tucked into her belt and pauses for half a heartbeat before a warm, unguarded smile breaks across her face. "Well," she says, stepping aside to pull you out of the chill. "I wondered when you would find my stairs again. Come in. The fire is lit and the kettle's on."
 
-*page_break Return to Alderford…
-*goto_scene alderford/alderford alderford
+Her quarters are compact and orderly: drying racks along one wall, her father's pitted iron branding hammer and curled free-wharf exemption pinned over the mantel, a cedar wash-tub by the flue, and a plain table laid with two earthenware tumblers.
+
+*goto af_talia_loft_menu
 
 *label af_talia_loft_hub
-*temp ta_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
-*temp ta_weekly_open (not(talia_bond_week = ta_week))
-
 [b]◈ TALIA'S CURING LOFT[/b]
-*line_break
 
-The stove gives the small loft a steady warmth. Below, the lower wharves have gone dark one shed at a time, and the river moves under the pilings beyond the curing racks.
+The cast-iron firebox throws steady warmth across the small room. Outside, the lower wharves have gone quiet one shed at a time while the Grey moves under the pilings beyond the curing racks.
 
 *if (weather_severity >= 3)
-  Wind worries at the shutters, carrying spray and the river's cold breath up from the wharves.
+  Wind worries at the shutters, carrying spray and cold mist up from the quay.
 *elseif (weather = "Rain")
-  Rain taps against the loft roof and makes a silver curtain beyond the small window.
+  Rain taps against the roof shingles and draws a silver curtain past the window.
 *elseif (weather = "Fog")
   Fog has swallowed the far wharf lamps, leaving only their blurred glow below.
 *elseif ((weather = "Snow") or (weather = "Sleet"))
-  Meltwater ticks from the roof edge into the dark lane below.
+  Meltwater ticks from the eaves into the lane underneath.
 *if ((ground_state = "sodden") and (not(weather_wet)))
-  The stair boards below are still slick from the earlier rain, and a little water shines in the wharf lane.
+  The stair boards remain slick from earlier rain, and rainwater shines on the wharf cobbles.
 *elseif ((ground_state = "wet") and (not(weather_wet)))
-  The lower steps remain dark with damp, though the loft itself is dry and warm.
+  The lower steps stay wet with damp, though the upstairs floorboards feel snug and dry.
 
 *temp ta_vignette (((campaign_day * 24) + clock_hour) modulo 4)
 *if (ta_vignette = 0)
-  Below the floorboards, a moored skiff nudges softly against the river pilings as the evening current pulls at its hemp line.
+  Underneath the planks, a moored skiff nudges softly against the timber pilings as the evening current tugs at its hemp line.
 *elseif (ta_vignette = 1)
-  Strings of split river-trout and bundled marsh herbs hang from the rafters near the flue, giving off a dry, savory scent of alder smoke and salt.
+  Strings of split trout and bundled marsh herbs hang from the rafters by the flue, carrying a dry, savory scent of alder smoke and salt.
 *elseif (ta_vignette = 2)
-  A stoneware pot of rendered tallow and beeswax cools beside the stove hearth, its surface hardening into a pale amber skin.
+  A stoneware pot of rendered tallow and beeswax cools by the iron grate, its surface setting into a pale amber skin.
 *else
-  Through the leaded panes of the small window, a single horn lantern at the end of the lower wharf sways in a slow arc above the dark water.
+  Through the leaded panes of the window, a single horn lantern at the end of the quay sways in a slow arc over the black water.
 
-*temp ta_hub_greet (((campaign_day * 3) + clock_hour) modulo 3)
-*if (not(ta_weekly_open))
-  *if (ta_hub_greet = 0)
-    Talia glances up from a stack of cargo slips and pushes the corner stool free with her boot. The week's work still owns the rest of her evening, she tells you easily, though there's stove warmth if you want the river damp off your clothes.
-  *elseif (ta_hub_greet = 1)
-    Talia sets her charcoal stick down when the loft latch clicks, the strain around her shoulders easing at the sight of you. She still has brine tallies to settle before bed, she says quietly, but you're welcome to share the stove awhile.
-  *else
-    Talia turns from pouring water for two cups and nods toward the dry chair beside the flue. With the week's main quiet evening already spent together, she leaves her curing notes open on the table, though her crooked smile warms as you step inside.
-  *if (talia_last_evening = "accounts")
-    "I paid the shed crew their full share this morning," she adds quietly. "The strongbox is lighter, but nobody avoided my eyes on the gangway."
-  *elseif (talia_last_evening = "casks")
-    "The cooper replaced those green staves before noon," she says, a faint edge of satisfaction in her voice. "Good seasoned white oak this time. He knows I check the barrel rims now."
-  *elseif (talia_last_evening = "eel")
-    "I sent two tins of caulking wax down to old Maren's slip to answer for that basket of eel," she says with a small smile. "No tallies, just neighbor to neighbor."
-  *elseif (talia_last_evening = "gloves")
-    She glances toward the peg by the door where the waxed river gloves hang finished. "Those seams held through four hours of cold brine today without a drop getting in."
-  *elseif (talia_last_evening = "oilcloth")
-    "That mended oilcloth held the whole upper rack dry through the morning squall," she tells you. "Not a single stitch pulled."
-  *elseif (talia_last_evening = "floats")
-    "Half the cedar floats we sorted are already out on the drift-nets below the weir," she says. "They ride high enough to spot in the dusk."
-  *elseif (talia_last_evening = "river")
-    "The current eased around dawn," she murmurs, glancing toward the dark window. "The mooring lines stopped groaning just after first light."
-  *elseif (talia_last_evening = "smokehouse")
-    "The morning batch came out of the alder smoke with the best color we've had all month," she says. "Walking the vents with you brought me luck."
-  *elseif (talia_last_evening = "floodmark")
-    "I checked the river gauge on the piling when I went down at sunrise," she says softly. "Two fingers below the old mark. The banks are holding."
-  *elseif (talia_last_evening = "night")
-    Her eyes hold yours a moment longer, her fingers brushing your sleeve as you step toward the stove. "The room felt bigger after you left at dawn. In a good way—and a quiet one."
-  *elseif (talia_last_evening = "roof")
-    "The roof, the accounts, and the crew are all still standing," she says, echoing your first night here with a crooked smile.
-*if ((talia_intimacy_unlocked) and (not(time_period = "Night")))
-  *if (ta_hub_greet = 0)
-    Talia glances toward the shuttered window and nudges the kettle closer to the stove pipe, saying she isn't turning in early if you feel like lingering.
-  *elseif (ta_hub_greet = 1)
-    With twilight still holding down over the barges, Talia leaves the table clear for two and signals that she's in no hurry to end the evening.
-  *else
-    Talia sets the wooden bar aside instead of latching the shutters for night, giving you a quiet look that invites you to stay awhile longer.
-
-*choice
-  *if ((talia_bond >= 15) and (not(talia_keepsake_given)))
-    # Ask about the braided cord ring beside the stove.
-      *goto af_talia_keepsake
-  *if (ta_weekly_open)
-    # Spend an evening with Talia. [~1 hour]
-      *goto af_talia_weekly_event
-  *if ((talia_intimacy_unlocked) and ((ta_weekly_open) and (time_period = "Night")))
-    # Ask Talia whether she wants you to stay the night. [~8 hours]
-      *goto af_talia_intimacy_offer
-  *if ((talia_care_day = 0) or ((campaign_day - talia_care_day) >= 7))
-    # Ask Talia to put together a road parcel before you head out. [~30 min]
-      *goto af_talia_road_care
-  *if ((has_honey) or ((has_wine) or (has_linen)))
-    # Offer a spare comfort from your pack for Talia's loft.
-      *goto af_talia_reciprocal_gift
-  # Stay a while and help with the evening's small work. [~2 hours]
-    *goto af_talia_ordinary_evening
-  # Leave Talia to her evening.
+*if (not(ta_rp_eve = campaign_day))
+  *if (not(ta_rp_used))
+    *temp ta_hub_greet (((campaign_day * 3) + clock_hour) modulo 3)
     *if (ta_hub_greet = 0)
-      You set your empty cup beside the stove and tell her to get some rest while the wharves are quiet. Talia walks you to the top of the stairs, pauses with a hand at your shoulder, and watches until you reach the lower lane.
+      Talia glances up from a stack of cargo slips and nudges the corner stool free with her heel, smiling as you step clear of the mist.
     *elseif (ta_hub_greet = 1)
-      You push the stool back under the table so she can close out the night in peace. Talia sees you down the narrow stair past the curing racks and lingers by the door frame until your footsteps fade toward the bridge.
+      Talia lays her charcoal stick down when the latch clicks, the strain around her shoulders easing at the sight of you.
     *else
-      You take your leave before the harbor fog thickens down on the boards. Talia sets a quick, warm squeeze against your forearm at the threshold and tells you softly to watch the wet planks down below.
+      Talia turns from pouring water for two tin mugs and nods toward the chair by the flue.
 
+*label af_talia_loft_menu
+*set wait_ok_page page_id
+*temp ta_can_eat ((not(ta_meal_day = campaign_day)) and (not(time_period = "Pre-Dawn")))
+*temp ta_can_sleep ((((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn")) and (not((ta_woke_day = campaign_day) and (time_period = "Pre-Dawn"))))
+*temp ta_evening ((time_period = "Dusk") or (time_period = "Night"))
+*choice
+  *if ((ta_can_eat) and (not(ta_rp_eve = campaign_day)))
+    # Eat with Talia by the stove. [~30 min]
+      *goto ta_meal
+  *if ((ta_can_eat) and (not(ta_rp_talk_day = campaign_day)))
+    # [Roleplay] Share supper and talk with Talia. [~1 hour]
+      *set rp_active_scene "talia_loft_talk"
+      *goto ta_rp_talk
+  *if ((not(ta_can_eat)) and (not(ta_rp_talk_day = campaign_day)))
+    # [Roleplay] Sit by the stove and talk with Talia. [~1 hour]
+      *set rp_active_scene "talia_loft_talk"
+      *goto ta_rp_talk
+  *if ((rp_direct_bed) and ((ta_evening) and (not(ta_tryst_day = campaign_day))))
+    # Draw Talia toward the bed. [~1 hour]
+      *set rp_active_scene "none"
+      *goto ta_tryst
+  *if ((rp_direct_bed) and ((ta_evening) and (not(ta_tryst_day = campaign_day))))
+    # [Roleplay] Draw Talia toward the bed. [~1 hour]
+      *set rp_active_scene "talia_loft_intimate"
+      *goto ta_tryst
+  *if (not(ta_bath_day = campaign_day))
+    # Heat water for the cedar tub and wash up. [~30 min]
+      *goto ta_bath
+  *if (ta_can_sleep)
+    # Stay the night in Talia's bed. [~8 hours]
+      *goto ta_sleep
+  # Leave Talia's loft for Alderford.
     *goto_scene alderford/alderford alderford
 
-*comment Ordinary time is deliberately repeatable: it gives the relationship a lived-in rhythm,
-*comment but does not award Bond or consume the once-weekly meaningful evening.
-*label af_talia_ordinary_evening
-*temp ta_ordinary_variant (campaign_day modulo 3)
-*if (ta_ordinary_variant = 0)
-  Talia has a heap of dry wrapping cloth on the table and a stack of small parcels waiting beside it. She nudges the cloth toward you. "Nothing heroic," she says. "Just enough hands to make the pile stop looking at me."
+*comment Counts at most one loft visit per campaign day after time advance (midnight-safe on Stats replay).
+*label ta_count_visit
+*comment replay-ok: ta_visit_day is stamped right below after time advance, so a replayed page never double-counts.
+*if (not(ta_visit_day = campaign_day))
+  *set ta_visit_day campaign_day
+  *set ta_visits + 1
+*return
 
-  You take the cloth and begin folding it around the parcels while she ties them off. The work is easy to fall into: fold, turn, knot, stack. After a while, Talia bumps your shoulder with hers when she reaches for the next piece.
-
-  "You are better company than the pile," she says.
-*elseif (ta_ordinary_variant = 1)
-  A basket of clean jars waits by the stove, their lids in a separate heap. Talia is wiping each one dry before setting it on the shelf. When you move to help, she gives you a grateful look rather than an instruction.
-
-  You pass jars to her and take the dry ones she hands back, filling the shelf a little at a time. The only sounds are the soft click of glass, the stove, and the river below. Talia hums under her breath before she seems to notice she is doing it.
-
-  "That is more like an evening," she says quietly.
-*else
-  Talia has brought a crate of damp line up from the lower shed, and the two of you stretch it between the posts by the window to dry. It is slow work, feeding each length through your hands and keeping it from tangling.
-
-  When the last coil is hung, you lean beside her at the window for a moment. The wharf lights shiver in the water below. Talia lets out a small breath and leaves the line where it is instead of finding another task.
-
-  "Thank you," she says. "I don't always remember that a thing can wait until morning."
-
-*set hours_to_pass 2
-*set minutes_to_pass 0
-*set time_advance_call_id "af_talia_ordinary_evening"
-*gosub_scene calendar advance_time
-*gosub_scene calendar recalc_hp_from_neglect
-*if (hp_current <= 0)
-  *set death_cause "starvation"
-  *if (neglect_damage_fatigue > neglect_damage_hunger)
-    *set death_cause "exhaustion"
-  *goto_scene death death_screen
-
-*page_break Return to Alderford...
-*goto_scene alderford/alderford alderford
-
-*label af_talia_weekly_event
-*temp ta_event (ta_week modulo 3)
-*temp ta_cycle (((ta_week - 1) - ((ta_week - 1) modulo 3)) / 3)
-*temp ta_variant (ta_cycle modulo 3)
-*if (ta_event = 1)
-  *if (ta_variant = 0)
-    *set talia_last_evening "accounts"
-    Talia has spread a few damp account slips across the table, each weighed down with a spoon. "The work isn't difficult," she says. "It's deciding which honest expense gets to hurt first."
-
-    *choice
-      # Ask whether she wants to talk about what is really bothering her.
-        You pull a chair closer. "Do you want to talk about the papers, or about what they are doing to you?"
-
-        Talia's fingers still on the nearest slip. "The second one." Her jaw tightens. "I can pay the crew early and leave myself lean, or hold the coin and make them wonder whether I'm any better than the people I hate. I know the answer. I just wish it didn't sit in my chest like a stone."
-      # Tell her you did not come upstairs to hear her punish herself.
-        You cover the nearest slip with your hand. "I didn't come upstairs to hear you punish yourself for caring about people."
-
-        Talia lets out a breath that almost becomes a laugh. "You make that sound less noble than I was trying to make it." She folds the slip once. "Thank you."
-      # Tell her the papers can wait until morning, then ask her to sit with you.
-        You stack the slips into a neat pile. "They can wait until morning. Sit with me instead."
-
-        Talia watches you for a moment before moving the pile aside. "All right," she says softly. "Just for tonight."
-  *elseif (ta_variant = 1)
-    *set talia_last_evening "casks"
-    A pried-out barrel stave lies across the table beside Talia's knife, showing a pale streak of unseasoned sapwood along the inner edge. "The cooper tried to pass green timber into the salt-pack," she says flatly. "We would have lost three casks of cured trout before the first river frost."
-
-    *choice
-      # Ask whether the cooper thought she wouldn't check the staves herself.
-        You pick up the stave and turn it toward the lamp. "Did he think you wouldn't check the timber yourself?"
-
-        "He thought I'd be too busy on the slips to pull an iron hoop," Talia says. A brief, dry smile touches her mouth. "He forgot I smelled wet oak before I could read a bill of lading."
-      # Tell her a sharp eye saves more work than an argument afterward.
-        You set the stave back beside her knife. "A sharp eye saves more work than an argument when the fish are already spoiled."
-
-        "True enough," she says, leaning back with a tired sigh. "Still, it wears on you—waiting for someone to test where the walls are soft."
-      # Offer to walk down with her when she returns the bad stave in the morning.
-        You tap the pale wood with one knuckle. "Want company when you drop that on his bench tomorrow?"
-
-        Talia looks at you for a second before nodding. "I don't need anyone to fight him for me," she says softly. "Standing beside me while I do it is another thing. Yes."
-  *else
-    *set talia_last_evening "eel"
-    A covered willow basket sits beside a loaf of dark rye on the table. When Talia lifts the cloth, the rich, smoky scent of cured silver-eel fills the small room. "Old Maren left it at the stair foot," she says. "Wouldn't let me knock a copper off her curing fees for it."
-
-    *choice
-      # Tell her that kind of memory is worth more than any written bond.
-        You break off a heel of the rye and pass it to her. "A debt somebody remembers like that is worth more than anything on paper."
-
-        Talia nods slowly. "Her skiff got jammed in the spring ice ten years back, and my father dragged it clear with our work-horse before the thaw crushed it. I didn't even know she still counted it."
-      # Ask what she remembers about her father helping the lower slips.
-        You settle into the chair opposite hers. "Was your father always like that along the slips?"
-
-        "Half the time, yes," she says, a fond ache in her voice. "He drove my mother half mad giving away brine and rope after bad floods. Now I look at Maren's basket and think maybe he knew what he was doing."
-      # Suggest sharing the eel and rye while the stove is still warm.
-        You lift two tin plates from the shelf. "Let's eat it while the stove's still hot. Honor old Maren properly."
-
-        Talia laughs softly and peels the willow lid clear. "That's the best argument I've heard all day."
-*elseif (ta_event = 2)
-  *if (ta_variant = 0)
-    *set talia_last_evening "gloves"
-    The stove is low, and Talia is working wax into the seams of a pair of river gloves. She has been at the same glove since you came in. "I've got people who can finish these," she says, not looking up. "Some nights I keep a small job in my hands because then I don't have to decide what to do with myself."
-
-    *choice
-      # Ask what has made it hard to be still tonight.
-        You sit beside her. "What has made it hard to be still tonight?"
-
-        Talia rubs her thumb over the worn leather. "Nothing single. That is the trouble." She glances toward you. "When a day has too many small cuts, I start looking for one thing I can fix with my hands."
-      # Offer your hand and ask her to put the glove down for a while.
-        You hold out your hand. "Put it down for a while. Sit with me instead."
-
-        Talia looks at your hand, then gives the glove one last careful pass before setting it aside. Her fingers settle into yours. "You make stopping sound possible."
-      # Tell her you are glad she does not have to fill every quiet moment alone.
-        You rest a hand over the glove. "I'm glad you don't have to fill every quiet moment alone."
-
-        Talia's expression softens. "Neither am I," she says. "That is still new enough to feel strange."
-  *elseif (ta_variant = 1)
-    *set talia_last_evening "oilcloth"
-    Talia has a heavy canvas tarp spread across her knees, drawing tarred twine through a wind-rip with a curved bone needle while a pot of mint and dried yarrow steeps on the stove. Her thumb shows an old pale nick beside the twine.
-
-    *choice
-      # Hold the heavy canvas taut so her stitches pull straight.
-        You take the far edge of the tarp across your own knees and pull steady tension against her hand. "Pull through when you're ready."
-
-        Talia glances up in brief surprise, then settles into the rhythm. Four stitches come tight and even before she murmurs, "Having two extra hands beats biting the hem."
-      # Ask why she mends the shed tarps herself after a full day below.
-        You watch the needle pass in and out. "You spend all day managing crews. Why spend your evening stitching canvas?"
-
-        "Because canvas doesn't argue about harbor dues," Talia says with a crooked smile. "If I pull a stitch tight, it stays tight."
-      # Pour the steeped tea into both cups and tell her to warm her hands first.
-        You reach behind her for the pot and pour two steaming mugs, setting one at her elbow. "Drink before it cools. Your knuckles are cold."
-
-        Talia lets the needle rest in the seam and folds both hands around the warm pottery. "All right," she concedes softly. "Ten minutes off the tar."
-  *else
-    *set talia_last_evening "floats"
-    A wooden bucket of river water sits beside the table next to a heap of carved cedar net-floats. Talia presses each one under the surface and watches how briskly it bobs back up, sorting the heavy, soaked pieces to the side.
-
-    *choice
-      # Ask how she tells good drift-cedar before it hits the water.
-        You lift one of the carved blocks, smelling the sharp resin. "How do you spot the ones that'll drink river water?"
-
-        "By weight and by the end-grain," Talia explains, touching your palm to show the tight pale rings. "Tight grain sheds water. Loose winter wood sinks before dawn."
-      # Help her test the remaining floats and stack the sound ones by the rack.
-        You kneel beside the bucket and take half the pile, dipping each block and wiping it off with a cloth before setting it upright.
-
-        She works beside you without hurrying, knocking her forearm lightly against yours as you reach for the same dry spot on the floor. "See? Good eye for grain already."
-      # Tease her that even her rest evenings involve testing things against the river.
-        You watch a float bob like a cork. "Do you ever stop testing things against the Grey, Talia?"
-
-        She flicks three cold drops off her fingers toward your cheek, laughing softly. "When the river stops testing everything we build on its banks, maybe."
-*else
-  *if (ta_variant = 0)
-    *set talia_last_evening "river"
-    Talia brings two cups down to the wharf rail. The lower river is black beyond the lamps, and the mooring lines strain and ease with each change in the current. She does not speak for a while, only watches the lamps slide across the water.
-
-    *choice
-      # Ask whether the river still feels like home to her.
-        You rest your hands on the rail. "Does this still feel like home to you?"
-
-        Talia takes her time answering. "Most days. Other days it feels like the thing that has asked the most from me." She looks sideways at you. "Both can be true, I suppose."
-      # Tell her you like seeing her away from the loft for a while.
-        You look from the water to her. "I like seeing you away from the loft for a while."
-
-        Talia's shoulder brushes yours. "I forget I'm allowed to be anywhere else sometimes." She looks back to the water. "You make that harder to forget."
-      # Tell her she does not have to watch the river alone tonight.
-        You lean against the rail beside her. "You don't have to watch it alone tonight."
-
-        Talia lowers her gaze to the cup between her hands. "No," she says. "I don't." Her shoulder comes to rest against yours and stays there.
-  *elseif (ta_variant = 1)
-    *set talia_last_evening "smokehouse"
-    Talia leads you out onto the narrow timber catwalk behind the smokehouse vents after the alder fires have been banked for the night. Thin ribbons of sweet smoke drift into the river mist while a late barge poles past in the dark channel.
-
-    *choice
-      # Ask how she knows by scent alone when the smoke-cure is right.
-        You breathe in the warm woodsmoke. "How can you tell from out here whether the vents are drawing right?"
-
-        "Sweet when the alder burns clean," Talia says, resting her elbows on the rail. "Sour if green damp gets under the grate. You stop smelling it with your nose after ten years and start feeling it in your throat."
-      # Stand with her at the corner rail and watch the barge lantern pass.
-        You step close beside her, letting your shoulder press against hers as the barge's horn lantern glides out of sight toward the bend.
-
-        She exhales a slow plume of breath into the cool air and leans into your warmth. "No one shouting for dock hands. Just the poles in the gravel."
-      # Tell her the sheds feel peaceful when the day's shouting is done.
-        You look back at the darkened shed roofs. "It's strange seeing this place so quiet after the noon rush."
-
-        "It earns the quiet," Talia murmurs, turning her face toward yours. "And I like having someone here to share it before the smoke cools."
-  *else
-    *set talia_last_evening "floodmark"
-    Talia pauses on the dry timber steps above the high-water mark, running two fingers over a row of notched lines cut deep into the ironwood piling—old winter flood marks her father carved over thirty years.
-
-    *choice
-      # Ask which winter cut the highest notch on the post.
-        You crouch slightly to trace the top scar with your eyes. "Which winter reached up there?"
-
-        "Twelve years ago," Talia says quietly. "Ice backed up below the stone bridge and flooded every cellar on the lower lane. My mother sat on the curing rafters for two days until it broke."
-      # Trace the newest notch and say the wharf has weathered worse than what it faces now.
-        You touch the crisp lower notch beside her hand. "That post has stood through worse than what the wharf cartels throw at it."
-
-        Talia looks from the piling to your face, her mouth softening. "You have a stubborn way of reminding me what holds."
-      # Draw her back toward the warm stair before the river chill settles in.
-        You catch her cold fingers in yours and tug her gently back toward the stair door. "Come back inside before the mist gets through your collar."
-
-        She lets you pull her up the first step, her hand lingering in yours at the latch. "Bossy tonight, aren't you?" she says, though she smiles.
-
-*label af_talia_weekly_close
-*set talia_bond_week ta_week
-*if (not(talia_bond_award_locked)) or (not(locked_talia_bond_page_id = page_id))
-  *set talia_bond + 3
-  *set talia_bond_award_locked true
-  *set locked_talia_bond_page_id page_id
-*set hours_to_pass 0
+*comment ====================================================================================
+*comment EVENING LOFT ROLEPLAY TALK (rp-characters/talia.js talia_loft_talk)
+*comment ====================================================================================
+*label ta_rp_talk
+*temp ta_supper_fed ((not(ta_meal_day = campaign_day)) and (not(time_period = "Pre-Dawn")))
 *set minutes_to_pass 60
-*set time_advance_call_id "af_talia_weekly_evening"
-*gosub_scene calendar advance_time
-*gosub_scene calendar recalc_hp_from_neglect
-*if (hp_current <= 0)
-  *set death_cause "starvation"
-  *if (neglect_damage_fatigue > neglect_damage_hunger)
-    *set death_cause "exhaustion"
-  *goto_scene death death_screen
-
-*if ((talia_bond >= 20) and (not(talia_intimacy_unlocked)))
-  *set talia_intimacy_unlocked true
-  At the foot of the stair, Talia catches your hand before you can turn toward the street. She looks at it for a moment, then meets your eyes.
-
-  "I keep finding reasons to ask you upstairs," she says. "Work. The river. A cup that is already cold." A quiet, nervous smile touches her mouth. "I do not want to pretend those are the only reasons. If you want to stay with me, ask. I want the answer to be something we choose together."
-
-*if (show_stat_hints)
-  [b][Talia Bond +3: ${talia_bond}][/b]
-*page_break Return to Alderford…
-*goto_scene alderford/alderford alderford
-
-*comment ====================================================================================
-*comment TALIA: repeat intimacy unlocks at 20 Bond. It consumes the relationship's meaningful
-*comment evening for the week, gives the global encounter count and a distinct three-day boon.
-*comment ====================================================================================
-
-*label af_talia_intimacy_offer
-*set talia_bond_week ta_week
-*temp ta_tone_beat ((campaign_day + clock_hour) modulo 3)
-*if (ta_tone_beat = 0)
-  Talia waits by the stove after the last of the work has been put aside. She doesn't reach for you or turn away; she simply gives you room to answer the question between you.
-*elseif (ta_tone_beat = 1)
-  Talia turns down the oil lamp until the loft sits in amber shadow, then pauses beside the narrow bed and looks over her shoulder at you without rushing.
+*set time_advance_call_id "ta_rp_talk"
+*gosub_scene alderford/alderford af_pass_time
+*set ta_rp_used true
+*set ta_rp_eve campaign_day
+*set ta_rp_talk_day campaign_day
+*gosub ta_count_visit
+*set rp_ate_meal false
+*set rp_had_drink false
+*set rp_slept false
+*set rp_washed false
+*set rp_extra_minutes 0
+*gosub_scene equipment rp_reset_exchange
+*comment Menu picked once per page so opening Stats never shifts supper into tea.
+*if (not(ta_rp_page = page_id))
+  *set ta_rp_page page_id
+  *if (ta_supper_fed)
+    *set ta_rp_menu ((campaign_day modulo 4) + 1)
+  *else
+    *set ta_rp_menu ((campaign_day modulo 4) + 5)
+*if (ta_rp_menu = 1)
+  Talia lays out two plates of smoked trout and sliced country bread with a butter dish, fills two earthenware tumblers with clove-spiced cider off the hob, and nudges a stool free with her foot.
+*elseif (ta_rp_menu = 2)
+  A pot of barley-and-eel broth simmers on the trivet. Talia ladles two deep bowls, adds crusty loaf heels, and pours herb tea into plain pottery before sitting opposite you.
+*elseif (ta_rp_menu = 3)
+  Talia slides pan-seared perch and marsh herbs onto tin plates, leaves toasted bread between them, and carries over two steaming mugs of mulled apple drink from the fire.
+*elseif (ta_rp_menu = 4)
+  The staved cedar wash-tub stands drawn and misting by the iron grate, rendered tallow soap and dry linen towels waiting on the low bench. On the oak board sits a supper of smoked fish, brown bread, hard cheese, and spiced orchard pressings.
+*elseif (ta_rp_menu = 5)
+  Talia pushes her wharf sheets to one corner of the bench, pours two steaming bowls of mint-and-yarrow infusion from the blackened kettle, and settles across from you.
+*elseif (ta_rp_menu = 6)
+  A pair of waxed work gloves and a tin of grease rest at one end of the plank board. Talia ladles warm mulled drink into clay tumblers, hands one across, and leans against her chair in the amber lamplight.
+*elseif (ta_rp_menu = 7)
+  A strip of shed oilcloth and a curved bone needle lie folded by the shuttered casement. Talia fills two tin mugs with herb tea from the kettle and nudges a stool closer to the fire warmth.
 *else
-  With the lower wharf quiet beneath the boards, Talia clears the tally papers off the table and leans back against the edge, watching your face calmly.
+  Warm mist curls off the staved cedar wash-tub drawn by the firebox, with tallow soap and clean linen towels warmed by the pipe. Talia fills two pottery vessels with hot mulled cider and leaves one within easy reach.
 
-*choice
-  # Ask Talia what she wants tonight.
-    *if (ta_tone_beat = 0)
-      You take her hand, keeping your voice low. "What do you want tonight?"
+[RP_SESSION:${rp_active_scene}]
+*page_break Finish your visit…
+*goto ta_rp_talk_after
 
-      Her fingers close around yours. "To stop being the one who holds everything upright for a little while." She takes a careful breath. "And to be wanted without having to make a bargain of it."
-    *elseif (ta_tone_beat = 1)
-      You step close enough to catch her fingers in yours and ask softly what kind of night she's hoping for.
+*label ta_rp_talk_after
+*gosub_scene equipment rp_apply_extra_time
+*gosub_scene equipment rp_settle_exchange "ta_rp_gift_day" "ta_rp_favor" 30
+*if (((rp_ate_meal) or (rp_had_drink)) and (not(ta_meal_day = campaign_day)))
+  *set ta_meal_day campaign_day
+  *set tavern_item_cost_copper 0
+  *set tavern_item_hp_heal 0
+  *set tavern_item_temp_hp 0
+  *if (rp_ate_meal)
+    *set tavern_item_type "food"
+    *set tavern_item_buff_name "Talia's Supper"
+    *set tavern_item_buff_desc "+1 CON"
+    *set tavern_item_buff_stat "con"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 240
+  *else
+    *set tavern_item_type "drink"
+    *set tavern_item_buff_name ""
+    *set tavern_item_buff_desc ""
+    *set tavern_item_buff_stat "none"
+    *set tavern_item_buff_bonus 0
+    *set tavern_item_buff_minutes 0
+  *gosub_scene economy buy_tavern_item
+*set rp_ate_meal false
+*set rp_had_drink false
+*if (rp_washed)
+  *set minutes_since_wash 0
+  *set hygiene_stage "Clean"
+  *gosub_scene calendar update_hub_condition
+  *set ta_bath_day campaign_day
+  *set rp_washed false
+  [b][🧼 Washed: Hygiene Restored to Clean][/b]
 
-      Talia lets out a quiet breath and leans her forehead briefly against your shoulder. "No paperwork, no schedules, and nobody calling up the stair," she murmurs, drawing you down beside her. "Just you staying."
-    *else
-      You brush a stray strand back from her temple and ask what she needs after a day on the wharves.
+*if (rp_escalated)
+  *set minutes_to_pass 60
+  *set time_advance_call_id "ta_rp_talk_tryst"
+  *gosub_scene alderford/alderford af_pass_time
+  *comment replay-ok: ta_tryst_day is stamped right after time advance so midnight crossings never double-count.
+  *if (not(ta_tryst_day = campaign_day))
+    *set ta_trysts + 1
+  *set ta_tryst_day campaign_day
+  *goto ta_tryst_after
+*if (rp_slept)
+  *goto ta_sleep_rp
+*set rp_active_scene "none"
+*set rp_escalated false
+*goto af_talia_loft_hub
 
-      Her eyes soften as she rests her cheek against your palm for a beat. "Somewhere quiet where I don't have to guess whether someone's staying until morning," she whispers, tugging you toward the bed by the hand.
-    *set talia_intimacy_tone "ask"
-    *goto af_talia_intimacy_scene
-  # Tell Talia you want her, plainly.
-    *if (ta_tone_beat = 0)
-      You step close enough that she can choose the distance. "I want you, Talia. I've wanted to stay since I came up those stairs."
-
-      Her breath catches, then she gives you a small, unguarded smile. "That's plain enough for me." She draws you in by the hand and kisses you before either of you can find a safer sentence.
-    *elseif (ta_tone_beat = 1)
-      You close the distance beside the stove and lay a steady hand at her waist. "I came up here tonight because I wanted you, Talia—plain and simple."
-
-      Warmth rises quickly in her expression. "Then stop standing on ceremony," she murmurs, hooking her fingers in your collar to pull you down to her mouth.
-    *else
-      You meet her eyes without looking away. "All day on the quay I found myself thinking about coming up here to you."
-
-      A brief, startled laugh leaves her throat before her smile softens into heat. "Good," she whispers, catching your wrist to pull you onto the blankets. "Don't waste the trip."
-    *set talia_intimacy_tone "want"
-    *goto af_talia_intimacy_scene
-  # Tell Talia she can set the pace.
-    *if (ta_tone_beat = 0)
-      You hold her gaze. "Show me what you want. I'm here, and I'll follow you."
-
-      Talia studies your face before she nods. Her palm settles against your chest. "Then stay with me," she says. "Don't make me guess."
-    *elseif (ta_tone_beat = 1)
-      You raise both her hands gently to your chest and stay still under her gaze. "Tonight runs at your speed, Talia."
-
-      Her grip steadies against your ribs as she steps closer into your space. "All right," she whispers, tilting her chin up to kiss you first. "Then don't hold back when I ask."
-    *else
-      You nod toward the warm corner behind the stove and leave the distance hers to close. "Tell me how you want this night."
-
-      A slow, decisive look crosses her face; she reaches out, takes your shirt in one hand, and pulls you with her toward the bed. "Like this."
-    *set talia_intimacy_tone "lead"
-    *goto af_talia_intimacy_scene
-  # Say you would rather sit together tonight.
-    *if (ta_tone_beat = 0)
-      You brush your thumb across the back of her hand. "I want to stay. I don't need more than being here with you tonight."
-
-      The tension leaves Talia's shoulders. "Then that's what we'll do." She guides you to the table and pours the last of the kettle between two cups.
-    *elseif (ta_tone_beat = 1)
-      You squeeze her fingers lightly and motion toward the warm benches beside the stove. "Let's just sit awhile before I head back out. No hurry past that."
-
-      "Good," she says softly, pulling the knit shawl around her shoulders as she joins you by the fire. "Quiet suits me tonight too."
-    *else
-      You shake your head gently and pull out the second stool by the hearth pipe. "I just wanted an easy hour with you away from the docks."
-
-      Talia touches your arm with a quiet nod before filling both tin cups from the simmering pot. "Then pull closer to the warmth."
-    *set talia_intimacy_tone "quiet"
-    *goto af_talia_intimacy_quiet
-
-*label af_talia_intimacy_scene
+*comment ====================================================================================
+*comment INTIMATE SCENE: ROLEPLAY OR WRITTEN TWIN (rp-characters/talia.js talia_loft_intimate)
+*comment ====================================================================================
+*label ta_tryst
+*set minutes_to_pass 60
+*set time_advance_call_id "ta_tryst"
+*gosub_scene alderford/alderford af_pass_time
+*gosub ta_count_visit
+*comment replay-ok: ta_tryst_day is stamped right after time advance so midnight crossings never double-count.
+*if (not(ta_tryst_day = campaign_day))
+  *set ta_trysts + 1
+*set ta_tryst_day campaign_day
 *set ambience_intimacy true
-*temp ta_intimacy_variant (campaign_day modulo 3)
-*if (ta_intimacy_variant = 0)
-  Talia closes the loft door and presses you back onto the narrow bed before climbing into your lap. Her kiss is hungry rather than hurried, one hand firm at the back of your neck while the other guides you where she wants you. When she lowers herself onto you, the heat and tightness draw a broken breath from both of you. She starts slowly, watching your face, then finds a harder rhythm, hips rolling against yours until the bedframe gives a steady creak beneath you.
+*if (not(rp_active_scene = "none"))
+  *set ta_rp_used true
+  *set ta_rp_eve campaign_day
+  *set rp_encounter_rating 0
+  *set rp_slept false
+  *set rp_washed false
+  *temp ta_open ((campaign_day modulo 3) + 1)
+  *if (ta_open = 1)
+    Talia drops the wooden bar across the door, turns the oil lamp low so the room sits in amber shadow, and waits by the iron stove with her hands loose at her sides.
+  *elseif (ta_open = 2)
+    Talia sweeps the wharf papers aside, latches the shutters against the mist, and meets your gaze calmly from the edge of the timber bedstead.
+  *else
+    Talia shifts the blackened kettle off the coals, unpins her copper-auburn hair so it falls over her shoulders, and steps into your reach without looking away.
 
-  "Tell me if you want me to slow," she manages, breathless.
+  [RP_SESSION:${rp_active_scene}]
+  *page_break Let the moment pass…
+  *goto ta_tryst_after
 
-  You answer by pulling her closer. Talia's hands tighten on your shoulders as the rhythm breaks apart into rougher, quicker movement. She comes with a sharp gasp against your mouth, still moving through the shudder of it until you follow her over the edge.
+*temp ta_v (ta_trysts modulo 3)
+*if (ta_v = 1)
+  Talia bolts the door and steps straight into your hold. When you catch both her wrists in one hand and guide her onto the thick wool blankets, her breath catches and all the day's armor leaves her shoulders at once. You pin her wrists overhead and take the pace yourself, slow and deliberate, while her hips arch up to meet every deep stroke and her voice breaks on low, breathless gasps.
 
-  Afterwards, she keeps one hand at the back of your neck and laughs once, quietly, as if surprised to find herself there. "I forgot how good it is not to be alone in my own room," she says.
-*elseif (ta_intimacy_variant = 1)
-  The stove has made the small loft warm, but Talia draws you away from it and down onto the bed with a hand hooked in yours. She turns beneath you, then reaches back for you with a look that is more command than question. When you press into her from behind, she arches with a sharp sound and pushes back to meet you, one hand braced in the blankets and the other reaching for yours.
+  When you murmur against her throat that she has done enough today and she is taking it well, she shudders violently around you, her body tightening as she breaks apart under your hand before pulling you over the edge alongside her.
+*elseif (ta_v = 2)
+  Talia lingers by the iron grate before you catch her waist and draw her over your knee across the timber bedstead. A few sharp open-palm smacks across her bare thighs and ass draw a startled gasp, then a hot flush that turns every bit of stubbornness into eager, breathless surrender.
 
-  The first pace is careful only long enough to make sure she wants it. Then Talia tells you not to hold back. The bed knocks softly against the wall as you take her harder, her breath breaking into your name and half-formed encouragements. When she comes, her body tightens around you and her fingers lock through yours; the release catches you both hard enough that neither of you can speak for a while afterward.
-
-  Talia stays close when it is over, her forehead resting against yours. "You make it easier to stop bracing for the next thing," she murmurs.
+  When you roll her onto her stomach and press in from behind with one firm hand holding her hip against the feather tick, she arches into you without holding anything in reserve, gripping the blankets as release shakes through both of you at once.
 *else
-  Talia catches you halfway to the bed and kisses you hard enough to steal the next breath from both of you. She pulls you down with her, face to face, and holds your gaze while her legs draw you in. The first thrust makes her mouth open on a quiet, startled sound; the next makes her grip your hand and keep it against her chest.
+  At the mantel, you lift the smooth coil of waxed hemp cord from the shelf and loop it cleanly around Talia's wrists, drawing her arms up to the tall oak bedpost. She watches your face with wide, bright sea-green eyes and lets out a shaky breath as the last knot settles, leaning onto the wool while you take your time with her.
 
-  "There," she whispers. "Do not go anywhere."
+  Freed from steering anything, she meets every deep, steady thrust with unguarded heat, gasping softly whenever you press a firm palm to her hip or murmur low praise against her ear before both of you shatter together in the quiet room.
 
-  You do not. The night narrows to the warmth of her body, the press and drag of each movement, and the low, unguarded sounds she can no longer keep quiet. She meets you stroke for stroke until the tension between you turns unbearable, then breaks around both of you at once. Talia clings to you afterward, breathing hard, as though the river could not take anything from this room while you are still there.
+*gosub_scene economy record_visit_log "ta_visit_log" "sex"
+*goto ta_tryst_after
 
-  Her fingers trace once along your hand beneath the blanket. "Stay close," she says. "Just until morning."
-
-*page_break Stay close…
-*set ambience_intimacy false
-*goto af_talia_after_intimacy
-
-*label af_talia_intimacy_quiet
-*temp ta_quiet_beat ((campaign_day + clock_hour) modulo 3)
-*if (ta_quiet_beat = 0)
-  You sit together until the kettle goes cold. Talia talks a little about a shipment down at the quay, listens when you speak, and lets the quiet stretches stay comfortable between you. When the hour has passed, she walks you to the stair with her hand resting lightly at your back.
-
-  "Come back when you want quiet," she says. "It isn't a lesser thing."
-*elseif (ta_quiet_beat = 1)
-  You pull two stools close beside the stove and share a wedge of salted bread while the river laps softly under the pilings. When you finally rise for the night, Talia hooks her fingers through yours for a beat by the door frame.
-
-  "Knowing you're close by makes the whole loft settle easier," she tells you low before latching the rail behind you.
-*else
-  Talia leaves the cargo slips stacked face-down and leans her shoulder against yours on the bench by the window, watching the single wharf lantern sway over the black water. After a warm, unhurried hour, she walks you down to the landing with a quiet squeeze of your wrist.
-
-  "Mind the wet planks on your way up the street," she whispers at the bottom step.
-*set talia_intimacy_tone ""
-*page_break Return to the loft…
-*goto af_talia_after_quiet
-
-*label af_talia_after_intimacy
-*set talia_last_evening "night"
-*temp ta_after_beat ((campaign_day + clock_hour) modulo 3)
+*comment rp_active_scene and ambience_intimacy are cleared on the next page, never here (Stats replay guard).
+*comment Grade stretches Clear Bearings (+1 PER) from 24 hours (grade <= 5) up to 48 hours at grade 20 (mirrors talia.js formatBoon).
+*label ta_tryst_after
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
   *set intimate_encounters + 1
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
-*if (not(talia_bond_award_locked)) or (not(locked_talia_bond_page_id = page_id))
-  *set talia_bond + 2
-  *set talia_bond_award_locked true
-  *set locked_talia_bond_page_id page_id
+*if (rp_washed)
+  *set minutes_since_wash 0
+  *set hygiene_stage "Clean"
+  *gosub_scene calendar update_hub_condition
+  *set ta_bath_day campaign_day
+  *set rp_washed false
+  [b][🧼 Washed: Hygiene Restored to Clean][/b]
 
-Afterward, Talia stays close beneath the blankets until the river noise outside settles into something distant and steady.
+*temp ta_rating 0
+*if (not(rp_active_scene = "none"))
+  *set ta_rating rp_encounter_rating
+*if (ta_rating < 0)
+  *set ta_rating 0
+*if (ta_rating > 20)
+  *set ta_rating 20
+*temp ta_boon_min 1440
+*if (ta_rating > 5)
+  *set ta_boon_min (1440 + ((ta_rating - 5) * 96))
+*temp ta_boon_m (ta_boon_min modulo 60)
+*temp ta_boon_h ((ta_boon_min - ta_boon_m) / 60)
+*temp ta_boon_label "${ta_boon_h} hours"
+*if (ta_boon_m > 0)
+  *set ta_boon_label "${ta_boon_h} hours ${ta_boon_m} minutes"
+*if ((not(rp_slept)) and (not(ta_rp_eve = campaign_day)))
+  Afterward the coals tick down inside the grate and the Grey moves steadily beneath the pilings. Talia stays tucked against your warmth under the blankets, her fingers resting lightly over your ribs.
 
-*if (talia_intimacy_tone = "ask")
-  *if (ta_after_beat = 0)
-    "Thank you for asking," she says. "Wanting something doesn't always make it easy to say out loud."
-  *elseif (ta_after_beat = 1)
-    "You make it safe to answer honestly," Talia murmurs against your shoulder. "Most people only ask after they've made up their minds."
+*set unique_buff_input_name "Clear Bearings"
+*set unique_buff_input_desc "+1 PER (Talia's Grounded Eye)"
+*set unique_buff_input_stat "per"
+*set unique_buff_input_bonus 1
+*set unique_buff_input_minutes ta_boon_min
+*gosub_scene economy apply_unique_buff
+
+[b][❤️ Clear Bearings: +1 PER for ${ta_boon_label}][/b]
+*if (rp_slept)
+  *goto ta_sleep_rp
+*choice
+  # Stay the night in Talia's bed. [~8 hours]
+    *set ambience_intimacy false
+    *set rp_active_scene "none"
+    *set rp_escalated false
+    *set rp_slept false
+    *goto ta_sleep
+  # Dress and step back down to Alderford.
+    *set ambience_intimacy false
+    *set rp_active_scene "none"
+    *set rp_escalated false
+    *set rp_slept false
+    *goto_scene alderford/alderford alderford
+
+*comment ====================================================================================
+*comment BATH, MEAL, SLEEP, AND WRITTEN FALLBACKS (for non-server play)
+*comment ====================================================================================
+*label ta_bath
+*set minutes_to_pass 30
+*set time_advance_call_id "ta_bath"
+*gosub_scene alderford/alderford af_pass_time
+*set ta_bath_day campaign_day
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+*gosub_scene economy record_visit_log "ta_visit_log" "bath"
+*if (not(ta_rp_eve = campaign_day))
+  *temp ta_b (campaign_day modulo 3)
+  *if (ta_b = 0)
+    You tip the steaming kettle into the staved cedar wash-tub and temper it from the water bucket. Talia leaves a pale cake of her own rendered tallow soap on the bench and hangs a clean linen towel over the flue rail while you scrub the road dust off in the rising mist.
+  *elseif (ta_b = 1)
+    The firebox heats two kettles quickly. You slide down into the steaming cedar basin while the current laps below the floorboards, washing clean with tallow soap before stepping onto the dry boards by the flue.
   *else
-    "Ask me like that anytime you're up here," she whispers softly, her fingers tracing idle shapes across your chest.
-*elseif (talia_intimacy_tone = "want")
-  *if (ta_after_beat = 0)
-    "You make a plain answer feel safe," Talia says, her fingers threading through yours.
-  *elseif (ta_after_beat = 1)
-    "No guessing with you," she murmurs, smiling lazily against the hollow of your throat. "I like knowing straight away."
-  *else
-    "Next time you look at me like that by the stove, don't wait to say it," Talia whispers before burying her face against you.
-*elseif (talia_intimacy_tone = "lead")
-  *if (ta_after_beat = 0)
-    "Trust is a strange thing," she says. "It isn't giving up control. It's knowing I can reach for you and be met."
-  *elseif (ta_after_beat = 1)
-    "You stayed right where I pulled you," Talia breathes, a satisfied edge warming her quiet voice. "Good."
-  *else
-    "Don't think I'm doing all the steering every night," she teases softly in the dark, tightening her grip around your hand. "Next week I'll let you surprise me."
+    You fill the tub by the iron pipe and soak until the damp chill leaves your shoulders, finishing with a linen towel warmed against the flue.
+
+[b][🧼 Washed: Hygiene Restored to Clean][/b]
+
+*goto af_talia_loft_menu
+
+*label ta_meal
+*set minutes_to_pass 30
+*set time_advance_call_id "ta_meal"
+*gosub_scene alderford/alderford af_pass_time
+*set ta_meal_day campaign_day
+*gosub ta_count_visit
+*set tavern_item_cost_copper 0
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "food"
+*set tavern_item_buff_name "Talia's Supper"
+*set tavern_item_buff_desc "+1 CON"
+*set tavern_item_buff_stat "con"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*gosub_scene economy record_visit_log "ta_visit_log" "meal"
+*temp ta_m (campaign_day modulo 3)
+*if (ta_m = 0)
+  Talia lays out smoked trout, thick heels of crusty loaf, and two cups of clove-spiced cider warmed over the coals. You eat unhurriedly while the traffic dies down below the curing racks.
+*elseif (ta_m = 1)
+  Supper is barley-and-eel broth ladled from the iron pot with toasted bread and salt butter. The warmth settles straight into your ribs while the shutters hold out the mist.
 *else
-  *if (ta_after_beat = 0)
-    "I'm glad you stayed," she says softly. "For all of it."
-  *elseif (ta_after_beat = 1)
-    "The loft always feels bigger in a good way when you share it," Talia murmurs before drifting close against your warmth.
-  *else
-    "Don't sneak out before light," she breathes against your neck, pulling the blanket higher over both shoulders.
-*set talia_intimacy_tone ""
-*if (show_stat_hints)
-  [b][Talia Bond +2: ${talia_bond}][/b]
+  Talia pans fresh perch with dried marsh herbs and pours steaming spiced cider, pushing her cargo slips aside so the whole board belongs to the meal.
+
+*goto af_talia_loft_menu
+
+*comment Quiet mechanical sleep settlement when the player already went to sleep inside a roleplay.
+*label ta_sleep_rp
+*set ambience_intimacy false
+*gosub_scene economy record_visit_log "ta_visit_log" "sleep"
 *set hours_to_pass 8
 *set minutes_to_pass 0
-*set time_advance_call_id "af_talia_intimacy_sleep"
+*set time_advance_call_id "ta_sleep_rp"
 *gosub_scene calendar advance_time
 *if (hp_current <= 0)
   *set death_cause "starvation"
   *if (neglect_damage_fatigue > neglect_damage_hunger)
     *set death_cause "exhaustion"
   *goto_scene death death_screen
-
 *set sleep_location_id "talia_loft"
 *set sleep_is_shared false
 *set sleep_is_permanent_home false
@@ -606,148 +385,178 @@ Afterward, Talia stays close beneath the blankets until the river noise outside 
 *set sleep_tier_stat2 "none"
 *set sleep_tier_bonus2 0
 *gosub_scene calendar resolve_sleep
-*set minutes_since_wash 0
-*set hygiene_stage "Clean"
-*set unique_buff_input_name "Clear Bearings"
-*set unique_buff_input_desc "+1 PER (Talia's Grounded Eye)"
-*set unique_buff_input_stat "per"
-*set unique_buff_input_bonus 1
-*set unique_buff_input_minutes 4320
-*gosub_scene economy apply_unique_buff
 *gosub_scene calendar update_hub_condition
+*set ta_woke_day campaign_day
+You wake in Talia's loft above the curing sheds.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+*goto ta_wake_menu
 
-*temp ta_wake_beat (campaign_day modulo 3)
-*if (ta_wake_beat = 0)
-  When morning comes, Talia sits with you over a little food and makes room for the road ahead in the way she understands best: plainly. She asks what you need, what you're avoiding, and what can wait. By the time you leave, your next steps feel less tangled.
-*elseif (ta_wake_beat = 1)
-  Barge ropes creak gently along the pilings as pale river light comes through the loft shutters. Talia boils water on the stove and sits beside you with sliced rye and smoked fish, helping you sort what belongs on today's trail from what isn't yours to fix.
-*else
-  First light finds Talia already dressed by the window, checking the weather down the reach before turning back to pour two hot cups. While you eat, she points out two clearer routes past the muddy flats and brushes your cheek at the stair before unlocking the shed door below.
-
-[b][Clear Bearings: +1 PER for 3 days | Long Rest Resolved | Hygiene Restored to Clean][/b]
-*page_break Return to Alderford…
-*goto_scene alderford/alderford alderford
-
-*label af_talia_after_quiet
-*temp ta_quiet_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
-*set talia_bond_week ta_quiet_week
-*set hours_to_pass 0
-*set minutes_to_pass 60
-*set time_advance_call_id "af_talia_quiet_evening"
+*label ta_sleep
+*set ambience_intimacy false
+*gosub_scene economy record_visit_log "ta_visit_log" "sleep"
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "ta_sleep"
 *gosub_scene calendar advance_time
-*gosub_scene calendar recalc_hp_from_neglect
 *if (hp_current <= 0)
   *set death_cause "starvation"
   *if (neglect_damage_fatigue > neglect_damage_hunger)
     *set death_cause "exhaustion"
   *goto_scene death death_screen
-
-*goto_scene alderford/alderford alderford
-
-*label af_talia_keepsake
-*set talia_keepsake_given true
-*set has_talia_cord_ring true
-You nod toward the small twist of waxed hemp and dark leather resting on the clean cloth by the stove. "That's finer cord-work than you use on the river-floats."
-
-Talia picks it up and turns it in the lamplight—a braided ring bound in neat brass wire around a pale river shell with a soft luster. "Picked the shell off the gravel bar below the weir last spring," she says, slipping it onto your palm with a crooked smile. "Waxed the cord twice so rain won't rot it. Wear it when you're out past the bridge."
-
-[b][+ Talia's River-Cord Ring][/b] (Ring slot: +1 Perception while worn.)
-
-*page_break Slip it into your pack
-*goto af_talia_loft_hub
-
-*label af_talia_road_care
-*set talia_care_day campaign_day
-You glance toward the curing racks and the bread-box by the stove. "Got half an hour to spare a little salt fish and rye before I'm back on the road?"
-
-Talia already has the oiled wrapping cloth spread before you finish asking. She sorts through the rack for the driest smoked fillets, pairs them with dense rye and a pinch of marsh herbs, and ties the parcel tight with twine.
-*if ((not(has_trail_rations)) or (spare_trail_rations < 2))
-  *if (not(has_trail_rations))
-    *set has_trail_rations true
-  *else
-    *set spare_trail_rations + 1
-
-  "Dry enough to ride in a wet pack for a week," she says, pressing it into your hands. "Don't let the innkeepers charge you silver for worse."
-
-  [b][+1 Trail Rations][/b]
+*set sleep_location_id "talia_loft"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn false
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*gosub_scene calendar update_hub_condition
+*set ta_woke_day campaign_day
+*if (ta_rp_eve = campaign_day)
+  You wake in Talia's loft above the curing sheds.
 *else
+  Barge ropes creak gently along the pilings as pale morning light filters around the shutters. The feather tick and heavy wool blankets held the hearth warmth through the night, and the quay below is already stirring for the early shift.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+*goto ta_wake_menu
 
-  Seeing your pack already full of road rations, she sets the extra parcel aside for a warm plate right now—hot smoked trout, toasted rye, and sharp herb tea that settles straight into your ribs. "No sense weighing down your straps when you're already stocked," she says. "Eat it hot instead."
-
-  *set unique_buff_input_name "Well-Provisioned"
-  *set unique_buff_input_desc "+1 CON (Talia's Loft Pack)"
-  *set unique_buff_input_stat "con"
-  *set unique_buff_input_bonus 1
-  *set unique_buff_input_minutes 1440
-  *gosub_scene economy apply_unique_buff
-
-  [b][Buff: Well-Provisioned (+1 CON for 24 hours)][/b]
-
-*set hours_to_pass 0
-*set minutes_to_pass 30
-*set time_advance_call_id "af_talia_road_care"
-*gosub_scene calendar advance_time
-*gosub_scene calendar recalc_hp_from_neglect
-*if (hp_current <= 0)
-  *set death_cause "starvation"
-  *if (neglect_damage_fatigue > neglect_damage_hunger)
-    *set death_cause "exhaustion"
-  *goto_scene death death_screen
-
-*page_break Thank her and step back
-*goto af_talia_loft_hub
-
-*label af_talia_reciprocal_gift
-You unlace your pack beside the stool. "I've been hauling something up the road that'd do better in your loft than bruising my shoulders."
-*temp ta_gift_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*label ta_wake_menu
+*set wait_ok_page page_id
 *choice
-  *if (has_honey)
-    # Hand over a pottery jar of amber honey.
-      *if (spare_honey > 0)
-        *set spare_honey - 1
-      *else
-        *set has_honey false
-      You set the small pottery jar on the table beside her tea cups. "Strained amber honey. Better than chewing salt pork all winter."
+  *if (not(ta_meal_day = campaign_day))
+    # Eat a quick morning bite before heading out. [~10 min]
+      *set ambience_intimacy false
+      *set rp_active_scene "none"
+      *set rp_escalated false
+      *set rp_slept false
+      *goto ta_breakfast
+  # Pull the loft door shut behind you and head down to Alderford.
+    *set ambience_intimacy false
+    *set rp_active_scene "none"
+    *set rp_escalated false
+    *set rp_slept false
+    *goto_scene alderford/alderford alderford
 
-      Talia lifts the wax-paper lid, catches the scent, and laughs softly under her breath. "Real clover honey—not the watered stuff from the fairground carts. I'll hide this behind the brine jars before the shed crew smells it."
-      *if (not(talia_gift_week = ta_gift_week))
-        *set talia_gift_week ta_gift_week
-        *set talia_bond + 1
+*label ta_breakfast
+*set minutes_to_pass 10
+*set time_advance_call_id "ta_breakfast"
+*gosub_scene alderford/alderford af_pass_time
+*set ta_meal_day campaign_day
+*set tavern_item_cost_copper 0
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "food"
+*set tavern_item_buff_name ""
+*set tavern_item_buff_desc ""
+*set tavern_item_buff_stat "none"
+*set tavern_item_buff_bonus 0
+*set tavern_item_buff_minutes 0
+*gosub_scene economy buy_tavern_item
+Sliced country bread, a cut of smoked fish, and a tin mug from the kettle sit waiting by the grate. You eat quickly before gathering your pack for the road.
 
-        [b][Talia Bond +1][/b]
-      *page_break Settle back by the stove
-      *goto af_talia_loft_hub
-  *if (has_wine)
-    # Hand over a small cask of red wine.
-      *if (spare_wine > 0)
-        *set spare_wine - 1
-      *else
-        *set has_wine false
-      You heft the iron-hooped wine cask onto the floorboards beside the stove. "Been carrying this far enough. Figured it'd taste better dry and out of the rain."
+*goto ta_wake_menu
 
-      Talia taps the oak stave with her knuckles and raises an eyebrow, half amused and half touched. "That's a serious weight to haul up my stairs. Next night the river freezes you're helping me pull the bung."
-      *if (not(talia_gift_week = ta_gift_week))
-        *set talia_gift_week ta_gift_week
-        *set talia_bond + 1
+*comment ====================================================================================
+*comment PARKER'S CURING LOFT — DAYTIME COUNTER (Morning–Afternoon stop from lower_wharf_market.txt)
+*comment ====================================================================================
+*label af_talia_wharf
+*set scenery_subplace "generic_curing_shed"
+*set ambience_intimacy false
+*set minutes_to_pass 5
+*set time_advance_call_id "af_talia_wharf_walk"
+*gosub_scene alderford/alderford af_walk_time
 
-        [b][Talia Bond +1][/b]
-      *page_break Settle back by the stove
-      *goto af_talia_loft_hub
-  *if (has_linen)
-    # Hand over a bolt of close-woven linen.
-      *if (spare_linen > 0)
-        *set spare_linen - 1
-      *else
-        *set has_linen false
-      You lay the bolt of clean linen across the end of the table. "Good dry cloth—for wrapping, patching, or whatever else the damp eats first."
+*if (not(talia_romanced))
+  *set scenery_subplace ""
+  *goto_scene alderford/alderford alderford
 
-      Talia runs her thumb along the weave, nodding slowly. "Tighter thread than anything we get off the barges. Half of this'll line my winter shutters before the frost sets in."
-      *if (not(talia_gift_week = ta_gift_week))
-        *set talia_gift_week ta_gift_week
-        *set talia_bond + 1
+*label af_talia_wharf_hub
+*set scenery_subplace "generic_curing_shed"
+*set met_talia true
+[b]◈ PARKER'S CURING LOFT[/b]
 
-        [b][Talia Bond +1][/b]
-      *page_break Settle back by the stove
-      *goto af_talia_loft_hub
-  # Tie your pack back up for now.
-    *goto af_talia_loft_hub
+*if (day_of_week = "Hallowday")
+  Under the deep timber overhang cut with the old F.P. lintel, the ground-floor curing sheds sit uncommonly quiet for Hallowday. The brine vats are lidded under heavy boards, the smokehouse vents are banked low, and the cutting crew has the day off while a few townsfolk pass down the lower quay.
+*else
+  Under the deep timber overhang cut with the old F.P. lintel, the ground-floor curing sheds sit open to the lower wharf. Brine barrels stand in neat rows on the wet planks, amber cakes of caulking wax line the balance shelf, and sweet alder smoke drifts past the awning from the smokehouse vents out back. Beyond the counter bar, Maren and two cutters check barrel marks while porters wheel loads past the quay.
+
+*if (weather_severity >= 3)
+  Rain sheets off the timber overhang into the yard while carters hunch past under oilcloths.
+*elseif (weather = "Rain")
+  Rain patters on the awning edge and darkens the cobbles outside the step.
+*elseif (weather = "Fog")
+  River fog hangs low across the quay, softening the clatter of the crane chain.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Slush coats the lane beyond the step, though the awning holds warm air off the smokehouse vents.
+
+*if (not(ta_day_rp_day = campaign_day))
+  *if (day_of_week = "Hallowday")
+    Talia stands near the counter in a clean wool shawl over her work blouse, checking the river gauge on the outer piling. Catching sight of you, she gives you an easy nod.
+  *else
+    Talia works the ground-floor curing board in a split-leather apron with her copper-auburn hair bound under a linen headcloth, checking chalk marks on a row of pitched casks. Catching sight of you at the rail, she wipes brine from her thumb and gives you an unhurried nod.
+
+*label af_talia_wharf_menu
+*set scenery_subplace "generic_curing_shed"
+*set wait_ok_page page_id
+*choice
+  *if (not(ta_day_rp_day = campaign_day))
+    # [Roleplay] Talk with Talia at the curing counter. [~20 min]
+      *set rp_active_scene "talia_wharf_talk"
+      *goto af_talia_wharf_rp
+  *if (not(street_life = "empty"))
+    # Step back into the Lower Wharf Market.
+      *set scenery_subplace ""
+      *goto_scene alderford/lower_wharf_market af_market_return
+  # Return to Alderford.
+    *set scenery_subplace ""
+    *goto_scene alderford/alderford alderford
+
+*label af_talia_wharf_rp
+*set scenery_subplace "generic_curing_shed"
+*set minutes_to_pass 20
+*set time_advance_call_id "af_talia_wharf_rp"
+*gosub_scene alderford/alderford af_pass_time
+*set ta_rp_used true
+*set ta_day_rp_day campaign_day
+*set rp_ate_meal false
+*set rp_had_drink false
+*set rp_slept false
+*set rp_washed false
+*set rp_extra_minutes 0
+*gosub_scene equipment rp_reset_exchange
+*gosub_scene equipment rp_reset_trade_tip
+[b]◈ PARKER'S CURING LOFT[/b]
+
+*if (day_of_week = "Ironday")
+  Coarse grey salt dusts the weighing boards beside an open vat. Talia checks a High Grey Road cart load against her chalk marks, brushes salt from her palms onto her apron, and turns to you over the rail.
+*elseif (day_of_week = "Tideday")
+  Warm tins of rendered tallow and beeswax sit lined across the plank board while sweet heat drifts out from the kettle hearth. Talia presses a brass lid flush, nudges a stack clear of your elbow, and leans forward to greet you.
+*elseif (day_of_week = "Marketday")
+  Flatboats bump the quay timbers and carters call out at the beam scale behind you. Talia waves two rolled firkins onward toward the wooden crane, lets out a dry breath, and claims a quiet moment with you by the corner post.
+*elseif (day_of_week = "Hearthday")
+  Damp oilcloth sheets and a curved bone needle lie folded beside a cooper's rim hoop on the board. Talia sets down her oak mallet after tapping a suspect stave tight and greets you with a crooked smile.
+*elseif (day_of_week = "Forgeday")
+  A small leather coin pouch and a sheaf of Port Valen barge slips rest at one end of the desk. Talia finishes counting copper into a young cutter's palm, sends her back toward the racks, and turns her full attention to you.
+*elseif (day_of_week = "Greyday")
+  Cedar firkins of smoked river-trout stand nailed and stenciled for the morning transport hull down to Valen. Talia sweeps wood shavings off the counter edge with her forearm and settles her elbows on the wood opposite you.
+*else
+  With the vats lidded and her hands away for Hallowday, the shed floor lies unusually still. Talia comes in from checking the river gauge along the outer piling, tucks a loose strand back under her kerchief, and leans against the rail beside you.
+
+[RP_SESSION:${rp_active_scene}]
+*page_break Step back from the counter…
+*goto af_talia_wharf_rp_after
+
+*label af_talia_wharf_rp_after
+*set scenery_subplace "generic_curing_shed"
+*gosub_scene equipment rp_apply_extra_time
+*gosub_scene equipment rp_settle_exchange "ta_rp_gift_day" "ta_rp_favor" 30
+*gosub_scene equipment rp_settle_trade_tip "ta_rp_tip_day"
+*set rp_active_scene "none"
+*set rp_escalated false
+*goto af_talia_wharf_hub

@@ -1,0 +1,36 @@
+{
+  "note": "Talia loft RP talk with overnight sleep (rp_slept: true): settles 8-hour Long Rest quietly via ta_sleep_rp and wakes in her loft (refresh-safe).",
+  "scene": "alderford/talia_loft",
+  "label": "ta_rp_talk_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Rain",
+  "time": "Night",
+  "day": "Ironday",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "alderford",
+    "campaign_day": 14,
+    "talia_romanced": true,
+    "af_talia_after_hours_seen": true,
+    "ta_visits": 2,
+    "ta_rp_used": true,
+    "ta_rp_eve": 14,
+    "ta_rp_talk_day": 14,
+    "rp_active_scene": "talia_loft_talk",
+    "rp_escalated": false,
+    "rp_slept": true
+  },
+  "steps": [
+    { "pick": "Pull the loft door shut behind you" }
+  ],
+  "watch": ["ta_woke_day", "rp_active_scene", "rp_slept", "ambience_intimacy"],
+  "expect": {
+    "vars": {
+      "rp_active_scene": "none",
+      "rp_slept": false,
+      "ambience_intimacy": false
+    },
+    "text": ["You wake in Talia's loft above the curing sheds."]
+  }
+}

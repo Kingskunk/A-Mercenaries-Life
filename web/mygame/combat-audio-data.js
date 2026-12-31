@@ -211,9 +211,6 @@ window.COMBAT_CLIPS = {
     "bow_missed_1.ogg?v=a051783e7d",
     "bow_missed_2.ogg?v=0190b95c2d"
   ],
-  "combat_duel": [
-    "combat_duel.ogg?v=9aa8f970f0"
-  ],
   "combat_archery": [
     "combat_archery_1.ogg?v=63775c4b93"
   ],
@@ -248,6 +245,10 @@ window.COMBAT_CLIPS = {
   "combat_draugr": [
     "combat_draugr_1.ogg?v=a09815a646",
     "combat_draugr_2.ogg?v=14fc50faa2"
+  ],
+  "combat_duel": [
+    "combat_duel_1.ogg?v=c452a72982",
+    "combat_duel_2.ogg?v=ce7507b589"
   ],
   "combat_duel_haft": [
     "combat_duel_haft_1.ogg?v=e32e70f5ec",
@@ -297,6 +298,18 @@ window.COMBAT_CLIPS = {
   "combat_leucrotta": [
     "combat_leucrotta_1.ogg?v=85510e45d2",
     "combat_leucrotta_2.ogg?v=3e0c7ab097"
+  ],
+  "combat_melee_flesh": [
+    "combat_melee_flesh_1.ogg?v=e6969633c5",
+    "combat_melee_flesh_2.ogg?v=0880e7481d"
+  ],
+  "combat_melee_flesh_blunt": [
+    "combat_melee_flesh_blunt_1.ogg?v=ea3ec0b525",
+    "combat_melee_flesh_blunt_2.ogg?v=96b85a0f66"
+  ],
+  "combat_melee_shell": [
+    "combat_melee_shell_1.ogg?v=a31c3e4654",
+    "combat_melee_shell_2.ogg?v=85586ed342"
   ],
   "combat_metal": [
     "combat_metal_1.ogg?v=f97f68432b",
@@ -509,6 +522,12 @@ window.COMBAT_CLIPS = {
     "impact_armor_blunt_2.ogg?v=9efeb63922",
     "impact_armor_blunt_3.ogg?v=18b6d16499",
     "impact_armor_blunt_4.ogg?v=19801bd368"
+  ],
+  "impact_blade": [
+    "impact_blade_1.ogg?v=c112388461",
+    "impact_blade_2.ogg?v=9b9fb1cd97",
+    "impact_blade_3.ogg?v=ba87fa310c",
+    "impact_blade_4.ogg?v=84010a4962"
   ],
   "impact_blunt": [
     "impact_blunt_1.ogg?v=a5ee641e37",

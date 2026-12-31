@@ -126,7 +126,7 @@
       id: "timber_axe", category: "weapons", owned: "has_timber_axe", slot: "Weapon",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_timber_axe) || 0); return "Battleaxe" + (n > 1 ? " ×" + n : ""); },
-      description: "Broad-bearded one-handed war axe with a hardened edge.",
+      description: "Broad-bearded one-handed war axe of dark forged iron on a pale ash haft.",
       traits: "1d8 Slashing, Versatile (1d10)",
       badge: function (s) { return s.equipped_weapon_id === "timber_axe" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "timber_axe" }
@@ -135,7 +135,7 @@
       id: "stiletto", category: "weapons", owned: "has_stiletto", slot: "Weapon",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_stiletto) || 0); return "Stiletto" + (n > 1 ? " ×" + n : ""); },
-      description: "Slender square-section thrusting dagger ground from scrap file-steel.",
+      description: "Slender square-section dark-steel thrusting dagger with a needle point and cord-wrapped grip.",
       traits: "1d4 Piercing, Finesse",
       badge: function (s) { return s.equipped_weapon_id === "stiletto" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "stiletto" }
@@ -144,7 +144,7 @@
       id: "road_club", category: "weapons", owned: "has_road_club", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_road_club) || 0); return "Wooden Club" + (n > 1 ? " ×" + n : ""); },
-      description: "Knotted hardwood club with an iron band at the head.",
+      description: "Knotted dark hardwood club banded with hammered iron at the head.",
       traits: "1d4 Bludgeoning, One-Handed",
       badge: function (s) { return s.equipped_weapon_id === "road_club" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "road_club" }
@@ -153,7 +153,7 @@
       id: "cord_sling", category: "weapons", owned: "has_cord_sling", slot: "Weapon",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cord_sling) || 0); return "Cord Sling" + (n > 1 ? " ×" + n : ""); },
-      description: "Braided cord and a leather pouch for throwing stones.",
+      description: "Braided brown hemp cord sling with a worn leather stone pouch.",
       traits: "1d4 Bludgeoning, Ranged, One-Handed",
       badge: function (s) { return s.equipped_weapon_id === "cord_sling" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "cord_sling" }
@@ -162,7 +162,7 @@
       id: "hunting_bow", category: "weapons", owned: "has_hunting_bow", slot: "Weapon, two-handed",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_hunting_bow) || 0); return "Hunting Bow" + (n > 1 ? " ×" + n : ""); },
-      description: "Plain yew stave with a waxed string.",
+      description: "Plain reddish-brown yew stave bow strung with waxed hemp.",
       traits: "1d6 Piercing, Ranged, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "hunting_bow" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "hunting_bow" }
@@ -171,13 +171,13 @@
       id: "iron_crowbar", category: "provisions", owned: "has_iron_crowbar",
       weight: 5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_iron_crowbar) || 0); return "Iron Prybar" + (n > 1 ? " ×" + n : ""); },
-      description: "Cold-forged crowbar and tempered wedges for forcing stubborn locks and stone seams."
+      description: "Three-foot octagonal bar of dark cold-forged iron with a curved claw, chisel heel, and tempered wedges."
     },
     {
       id: "torvald_iron_sallet", category: "apparel", owned: "has_torvald_iron_sallet", slot: "Head",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_torvald_iron_sallet) || 0); return "Iron Skullcap" + (n > 1 ? " ×" + n : ""); },
-      description: "Plain riveted steel skullcap, guild-stamped at Torvald's forge.",
+      description: "Plain riveted dark-steel skullcap with a small smith's touchmark stamped at the brow.",
       traits: "+1 AC, Counts as Armor; rain -10%, heat +10%",
       badge: function (s) { return s.equipped_head_id === "torvald_iron_sallet" ? "Equipped, +1 AC" : "Stowed"; },
       equip: { slot: "head", id: "torvald_iron_sallet" }
@@ -186,7 +186,7 @@
       id: "torvald_hide_cap", category: "apparel", owned: "has_torvald_hide_cap", slot: "Head",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_torvald_hide_cap) || 0); return "Leather Watch Cap" + (n > 1 ? " ×" + n : ""); },
-      description: "Stiffened leather skullcap, cheap and close-fitting under a hood.",
+      description: "Close-fitting stiffened dark-brown leather skullcap.",
       traits: "Weather wear: cold -10%, rain -5%",
       badge: function (s) { return s.equipped_head_id === "torvald_hide_cap" ? "Equipped" : "Stowed"; },
       equip: { slot: "head", id: "torvald_hide_cap" }
@@ -195,7 +195,7 @@
       id: "brigandine", category: "apparel", owned: "has_brigandine", slot: "Body armor",
       weight: 20, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_brigandine) || 0); return "Studded Gambeson" + (n > 1 ? " ×" + n : ""); },
-      description: "Quilted wool-and-canvas coat with rows of iron studs sewn between the layers.",
+      description: "Drab olive-brown quilted wool-and-canvas coat with rows of dull iron studs sewn between the layers.",
       traits: "Medium Armor: AC 13 + DEX, max +2; cold -20%, rain -10%, heat +20%",
       badge: function (s) { return s.equipped_armor_id === "brigandine" ? "Worn, Medium Armor" : "Stowed"; },
       equip: { slot: "armor", id: "brigandine" }
@@ -204,7 +204,7 @@
       id: "chain_jack", category: "apparel", owned: "has_chain_jack", slot: "Body armor",
       weight: 20, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_chain_jack) || 0); return "Iron Chain Shirt" + (n > 1 ? " ×" + n : ""); },
-      description: "Hand-closed mail rings over a wool lining, with doubled seams at the neck and hips.",
+      description: "Oiled grey iron mail shirt of hand-closed rings over dark grey wool lining, doubled at neck and hips.",
       traits: "Medium Armor: AC 13 + DEX, max +2; cold -10%, rain -5%, heat +15%",
       badge: function (s) { return s.equipped_armor_id === "chain_jack" ? "Worn, Medium Armor" : "Stowed"; },
       equip: { slot: "armor", id: "chain_jack" }
@@ -213,7 +213,7 @@
       id: "plate_harness", category: "apparel", owned: "has_plate_harness", slot: "Body armor",
       weight: 65, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_plate_harness) || 0); return "Iron Plate Harness" + (n > 1 ? " ×" + n : ""); },
-      description: "Overlapping iron plates riveted over a mail coat, with hinged shoulders and lapped hip plates.",
+      description: "Overlapping burnished-iron plates riveted over a dark mail coat, with hinged shoulders and lapped hip plates.",
       traits: "Heavy Armor: AC 18, no DEX bonus; cold -15%, rain -20%, heat +35%",
       badge: function (s) { return s.equipped_armor_id === "plate_harness" ? "Worn, Heavy Armor" : "Stowed"; },
       equip: { slot: "armor", id: "plate_harness" }
@@ -222,7 +222,7 @@
       id: "warming_liniment", category: "consumables", owned: "has_warming_liniment",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_warming_liniment) || 0); return "Warming Liniment" + (n > 1 ? " ×" + n : ""); },
-      description: "Pot of grey camphor-and-thyme tallow for stiff joints.",
+      description: "Waxed-paper twist of grey camphor-and-thyme tallow for stiff joints.",
       badge: function (s) { return "+1 STR for 12 hours" + (function (s) { for (var n = 1; n <= 3; n++) { var a = s["unique_buff" + n + "_active"]; if ((a === true || a === "true") && s["unique_buff" + n + "_name"] === "Warming Liniment") return true; } return false; }(s) ? " · active, using it refreshes" : ""); },
       useLabel: function (s) { return function (s) { for (var n = 1; n <= 3; n++) { var a = s["unique_buff" + n + "_active"]; if ((a === true || a === "true") && s["unique_buff" + n + "_name"] === "Warming Liniment") return true; } return false; }(s) ? "Refresh" : "Use"; },
       use: true
@@ -231,7 +231,7 @@
       id: "clear_head_draught", category: "consumables", owned: "has_clear_head_draught",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_clear_head_draught) || 0); return "Clear-Head Draught" + (n > 1 ? " ×" + n : ""); },
-      description: "Corked bottle of amber pine-and-mint tonic.",
+      description: "Corked glass bottle of clear amber pine-and-mint tonic with a sharp bitter scent.",
       badge: function (s) { return "+1 WIS for 12 hours" + (function (s) { for (var n = 1; n <= 3; n++) { var a = s["unique_buff" + n + "_active"]; if ((a === true || a === "true") && s["unique_buff" + n + "_name"] === "Clear-Head Draught") return true; } return false; }(s) ? " · active, using it refreshes" : ""); },
       useLabel: function (s) { return function (s) { for (var n = 1; n <= 3; n++) { var a = s["unique_buff" + n + "_active"]; if ((a === true || a === "true") && s["unique_buff" + n + "_name"] === "Clear-Head Draught") return true; } return false; }(s) ? "Refresh" : "Use"; },
       use: true
@@ -240,7 +240,7 @@
       id: "philter_of_remembrance", category: "consumables", owned: "has_philter_of_remembrance",
       weight: 0.3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_philter_of_remembrance) || 0); return "Philter of Remembrance" + (n > 1 ? " ×" + n : ""); },
-      description: "A small rope-necked flask of scent that stirs vivid memories in whoever breathes it.",
+      description: "Small rope-necked glass flask of slowly swirling pink-and-violet scent that stirs vivid memories.",
       badge: function (s) { return "+1 CHA for 4 hours" + (function (s) { for (var n = 1; n <= 3; n++) { var a = s["unique_buff" + n + "_active"]; if ((a === true || a === "true") && s["unique_buff" + n + "_name"] === "Philter of Remembrance") return true; } return false; }(s) ? " · active, using it refreshes" : ""); },
       useLabel: function (s) { return function (s) { for (var n = 1; n <= 3; n++) { var a = s["unique_buff" + n + "_active"]; if ((a === true || a === "true") && s["unique_buff" + n + "_name"] === "Philter of Remembrance") return true; } return false; }(s) ? "Refresh" : "Use"; },
       use: true
@@ -249,7 +249,7 @@
       id: "althea_phial", category: "consumables", owned: "has_althea_phial",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_althea_phial) || 0); return "Saint Althea's Water" + (n > 1 ? " ×" + n : ""); },
-      description: "Wax-stoppered clay flask of blessed cistern-water steeped with wild angelica and mountain arnica.",
+      description: "Wax-stoppered clay flask of clear, faintly herbal blessed cistern-water steeped with wild angelica and mountain arnica.",
       badge: "Restores 2d4+2 HP",
       use: true
     },
@@ -257,7 +257,7 @@
       id: "linen_bandage", category: "consumables", owned: "has_linen_bandage",
       weight: 0.2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_linen_bandage) || 0); return "Linen Bandage" + (n > 1 ? " ×" + n : ""); },
-      description: "Boiled linen rolled around a pad of comfrey leaf, for binding a wound before sleep.",
+      description: "Clean strip of white boiled linen rolled tight around a green comfrey leaf pad and tied with thread.",
       badge: "+1 HP from your next sleep",
       use: true
     },
@@ -273,7 +273,7 @@
       id: "trail_rations", category: "consumables", owned: "has_trail_rations",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_trail_rations) || 0); return "Trail Rations" + (n > 1 ? " ×" + n : ""); },
-      description: "Cloth-wrapped biscuit, dried sausage and raisins, a full meal for the road.",
+      description: "Cloth-wrapped hard pale biscuit, dark dried sausage, and wrinkled raisins, a full meal for the road.",
       badge: "Clears hunger, like a meal",
       use: true
     },
@@ -281,7 +281,7 @@
       id: "heartwood_fruit", category: "consumables", owned: "has_heartwood_fruit",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_heartwood_fruit) || 0); return "Heartwood Fruit" + (n > 1 ? " ×" + n : ""); },
-      description: "Pale fruit from the old tree in the Longshade.",
+      description: "Small pale cream-colored fruit, firm and smooth as a river stone, from the old tree in the Longshade.",
       badge: "One training session, once a day",
       use: true
     },
@@ -289,13 +289,13 @@
       id: "honey", category: "provisions", owned: "has_honey",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_honey) || 0); return "Honey" + (n > 1 ? " ×" + n : ""); },
-      description: "Strained amber honey, sealed in a small pottery jar for the pot, pastry, or market stall."
+      description: "Small wax-sealed stoneware jar of clear amber honey, for the pot, pastry, or market stall."
     },
     {
       id: "honeycomb", category: "consumables", owned: "has_honeycomb",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_honeycomb) || 0); return "Honeycomb" + (n > 1 ? " ×" + n : ""); },
-      description: "Dark gold comb from wild bees: a snack, a gift for a bear, and part of Green Honey Mash.",
+      description: "Slab of dark-gold wild honeycomb wrapped in broad green leaves.",
       badge: "Holds off about 9 hours of hunger",
       use: true
     },
@@ -303,25 +303,25 @@
       id: "boar_meat", category: "provisions", owned: "has_boar_meat",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_boar_meat) || 0); return "Pork Meat" + (n > 1 ? " ×" + n : ""); },
-      description: "Dark, close-grained pork from the woods, for cooking or a trapper's trade."
+      description: "Leaf-wrapped haunch of dark, close-grained wild pork for the fire or a trapper's trade."
     },
     {
       id: "venison", category: "provisions", owned: "has_venison",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_venison) || 0); return "Venison" + (n > 1 ? " ×" + n : ""); },
-      description: "Lean, dark meat from an elk, for cooking or a trapper's trade."
+      description: "Leaf-wrapped haunch of lean dark-red elk venison for the fire or a trapper's trade."
     },
     {
       id: "beef", category: "provisions", owned: "has_beef",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_beef) || 0); return "Beef" + (n > 1 ? " ×" + n : ""); },
-      description: "Butchered beef off the drove, for cooking or the pot."
+      description: "Waxed-paper parcel of dark-red butchered beef off the autumn drove, for the pot."
     },
     {
       id: "barley_loaf", category: "consumables", owned: "has_barley_loaf",
       weight: 0.75, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_barley_loaf) || 0); return "Bread" + (n > 1 ? " ×" + n : ""); },
-      description: "Dense barley-and-oat loaf from a Barleycross farm oven.",
+      description: "Dense dark-crusted loaf of barley and oat flour from a village oven.",
       badge: "Holds off about 12 hours of hunger",
       use: true
     },
@@ -329,13 +329,13 @@
       id: "grain", category: "provisions", owned: "has_grain",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_grain) || 0); return "Grain" + (n > 1 ? " ×" + n : ""); },
-      description: "Two-pound sack of grain, for milling, porridge, brewing, or a pot."
+      description: "Tied two-pound burlap sack of dry golden-tan whole grain, clean from the threshing floor."
     },
     {
       id: "cheese", category: "consumables", owned: "has_cheese",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cheese) || 0); return "Cheese" + (n > 1 ? " ×" + n : ""); },
-      description: "Waxed wedge of sharp hard cheese from the village dairies.",
+      description: "Cloth-wrapped wedge of pale yellow sharp hard cheese coated in protective rind wax.",
       badge: "Holds off about 12 hours of hunger",
       use: true
     },
@@ -343,19 +343,19 @@
       id: "butter", category: "provisions", owned: "has_butter",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_butter) || 0); return "Butter" + (n > 1 ? " ×" + n : ""); },
-      description: "Salted block of village butter, for the pan, the loaf and the pot."
+      description: "Pale yellow salted block of churned village butter wrapped in damp muslin."
     },
     {
       id: "animal_fat", category: "provisions", owned: "has_animal_fat",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_animal_fat) || 0); return "Animal Fat" + (n > 1 ? " ×" + n : ""); },
-      description: "Rendered lard or tallow, for the pan, the lamp and dressing leather."
+      description: "White waxy slab of rendered lard or tallow set in a clay lid, for the pan, lamp, or leather."
     },
     {
       id: "orchard_apple", category: "consumables", owned: "has_orchard_apple",
       weight: 0.25, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_orchard_apple) || 0); return "Orchard Apple" + (n > 1 ? " ×" + n : ""); },
-      description: "Firm tart apple from a Barleycross hedgerow orchard.",
+      description: "Firm green-and-red tart apple from a hedgerow orchard, rubbed clean.",
       badge: "Holds off about 6 hours of hunger",
       use: true
     },
@@ -363,7 +363,7 @@
       id: "grapes", category: "consumables", owned: "has_grapes",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_grapes) || 0); return "Grapes" + (n > 1 ? " ×" + n : ""); },
-      description: "Dark bunch of vineyard grapes, still dusty with bloom.",
+      description: "Heavy bunch of dark purple vineyard grapes, dusty with natural bloom.",
       badge: "Holds off about 5 hours of hunger",
       use: true
     },
@@ -371,13 +371,13 @@
       id: "wine", category: "provisions", owned: "has_wine",
       weight: 20, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_wine) || 0); return "Wine Cask" + (n > 1 ? " ×" + n : ""); },
-      description: "Small iron-hooped cask of red vineyard wine."
+      description: "Small iron-hooped oak cask of red vineyard wine, its staves stained dark around the bung."
     },
     {
       id: "olives", category: "consumables", owned: "has_olives",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_olives) || 0); return "Olives" + (n > 1 ? " ×" + n : ""); },
-      description: "Small basket of brined green olives.",
+      description: "Small clay pot of brined green olives packed tight with a sprig of bitter herb.",
       badge: "Holds off about 4 hours of hunger",
       use: true
     },
@@ -385,61 +385,61 @@
       id: "oil", category: "provisions", owned: "has_oil",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_oil) || 0); return "Olive Oil" + (n > 1 ? " ×" + n : ""); },
-      description: "Two-handled clay jar of pressed olive oil."
+      description: "Wax-stoppered two-handled clay jar of pale golden pressed olive oil."
     },
     {
       id: "flax", category: "provisions", owned: "has_flax",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_flax) || 0); return "Flax" + (n > 1 ? " ×" + n : ""); },
-      description: "Bale of retted flax fibre, for the loom."
+      description: "Twine-bound bale of pale silky retted flax fibre, combed straight for the loom."
     },
     {
       id: "linen", category: "provisions", owned: "has_linen",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_linen) || 0); return "Linen Cloth" + (n > 1 ? " ×" + n : ""); },
-      description: "Bolt of close-woven linen cloth, ready for a tailor."
+      description: "Folded bolt of pale off-white close-woven linen cloth, cut fresh from the loom."
     },
     {
       id: "root_vegetable_bundle", category: "provisions", owned: "has_root_vegetable_bundle",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_root_vegetable_bundle) || 0); return "Root-Vegetable Bundle" + (n > 1 ? " ×" + n : ""); },
-      description: "String-tied carrots and turnips from the village root fields, ready for a pot."
+      description: "String-tied bundle of scrubbed orange carrots and pale purple-topped turnips for the pot."
     },
     {
       id: "farm_eggs", category: "provisions", owned: "has_farm_eggs",
       weight: 0.75, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_farm_eggs) || 0); return "Eggs" + (n > 1 ? " ×" + n : ""); },
-      description: "Six brown eggs packed safely in straw, for frying, baking, or a pot."
+      description: "Six speckled brown eggs cushioned in dry straw inside a lidded chip basket."
     },
     {
       id: "onions", category: "provisions", owned: "has_onions",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_onions) || 0); return "Onions" + (n > 1 ? " ×" + n : ""); },
-      description: "Four dry onions on a stem-string, a cheap base for a pot or a roadside meal."
+      description: "Four dry coppery-skinned onions braided together by their papery stems."
     },
     {
       id: "potatoes", category: "provisions", owned: "has_potatoes",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_potatoes) || 0); return "Potatoes" + (n > 1 ? " ×" + n : ""); },
-      description: "Small potatoes in a cloth net, good roasted in embers or added to a pot."
+      description: "Coarse cloth net of small waxy brown-skinned potatoes, scrubbed but still dusted with soil."
     },
     {
       id: "tomatoes", category: "provisions", owned: "has_tomatoes",
       weight: 0.75, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_tomatoes) || 0); return "Tomatoes" + (n > 1 ? " ×" + n : ""); },
-      description: "Ripe red tomatoes from a sheltered garden, for cooking down in a pot."
+      description: "Shallow chip basket of ripe red garden tomatoes for cooking down in a pot."
     },
     {
       id: "dressed_chicken", category: "provisions", owned: "has_dressed_chicken",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_dressed_chicken) || 0); return "Chicken Meat" + (n > 1 ? " ×" + n : ""); },
-      description: "Plucked and cleaned farm chicken, wrapped for the road and ready for a fire or pot."
+      description: "Plucked pale farm chicken wrapped in waxed paper and tied at the legs with twine."
     },
     {
       id: "fish", category: "provisions", owned: "has_fish",
       weight: 0.75, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_fish) || 0); return "Fish" + (n > 1 ? " ×" + n : ""); },
-      description: "A whole fish, salted and packed for the road, for the pan or the pot."
+      description: "Whole silver-scaled fish packed in coarse salt and damp straw for the pan or pot."
     },
     {
       id: "grey_pike", category: "provisions", owned: "has_grey_pike",
@@ -473,61 +473,61 @@
       id: "cabbage", category: "provisions", owned: "has_cabbage",
       weight: 1.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cabbage) || 0); return "Cabbage" + (n > 1 ? " ×" + n : ""); },
-      description: "Fresh field cabbage, a cheap staple for soups, braises, and pickling."
+      description: "Firm round green field cabbage with dusty outer leaves, for soups, braises, and pickling."
     },
     {
       id: "pumpkin", category: "provisions", owned: "has_pumpkin",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pumpkin) || 0); return "Pumpkin" + (n > 1 ? " ×" + n : ""); },
-      description: "Whole pumpkin for roasting, stews, pies, or storing through the colder weeks."
+      description: "Squat hard-rinded orange pumpkin with a dry curling stem, for roasting, stews, or storage."
     },
     {
       id: "hemp_rope", category: "provisions", owned: "has_hemp_rope",
       weight: 10, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_hemp_rope) || 0); return "Hemp Rope" + (n > 1 ? " ×" + n : ""); },
-      description: "Fifty feet of tarred hemp rope, coiled and tied off."
+      description: "Fifty feet of thumb-thick dark tarred hemp rope, coiled tight and tied off."
     },
     {
       id: "pitch_torch", category: "provisions", owned: "has_pitch_torch",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pitch_torch) || 0); return "Torch" + (n > 1 ? " ×" + n : ""); },
-      description: "Pine stave wrapped in tarred rag and dipped in pitch."
+      description: "Pine stave bound with dark tarred rag and dipped black in pitch."
     },
     {
       id: "lamp_oil", category: "provisions", owned: "has_lamp_oil",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_lamp_oil) || 0); return "Oil" + (n > 1 ? " ×" + n : ""); },
-      description: "Stoppered tin flask of oil."
+      description: "Stoppered dull-tin flask of clear pale lamp oil for lanterns."
     },
     {
       id: "hooded_lantern", category: "provisions", owned: "has_hooded_lantern",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_hooded_lantern) || 0); return "Hooded Lantern" + (n > 1 ? " ×" + n : ""); },
-      description: "Iron lantern with horn windows and a sliding tin shutter."
+      description: "Blackened iron lantern with amber horn windows and a sliding tin shutter."
     },
     {
       id: "tool_kit", category: "provisions", owned: "has_tool_kit",
       weight: 10, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_tool_kit) || 0); return "Repair Kit" + (n > 1 ? " ×" + n : ""); },
-      description: "Canvas roll of repair tools for field fixes and simple mechanisms."
+      description: "Rolled brown canvas pouch holding a claw hammer, chisel, awl, pliers, folding saw, and soft wire."
     },
     {
       id: "shovel", category: "provisions", owned: "has_shovel",
       weight: 5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_shovel) || 0); return "Shovel" + (n > 1 ? " ×" + n : ""); },
-      description: "Long-handled iron shovel for digging."
+      description: "Long-handled shovel with a flat dark-iron blade and a smooth worn ash handle."
     },
     {
       id: "lute", category: "provisions", owned: "has_lute",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_lute) || 0); return "Lute" + (n > 1 ? " ×" + n : ""); },
-      description: "Plain maple lute with seven gut strings and a worn pick-guard."
+      description: "Pear-bellied pale maple lute with seven gut strings, a worn pick-guard, and one mismatched wooden peg."
     },
     {
       id: "tinderbox", category: "provisions", owned: "has_tinderbox",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_tinderbox) || 0); return "Flint and Tinderbox" + (n > 1 ? " ×" + n : ""); },
-      description: "Dented tin box with a striker, flint and dry char-cloth."
+      description: "Dented dull-tin box holding an iron striker, grey flint lump, and blackened char-cloth."
     },
     {
       id: "water_jug", category: "provisions", owned: "has_water_jug",
@@ -535,27 +535,27 @@
       held: { var: "jug_full", extra: 7, full: "full of water", empty: "empty" },
       traits: function (s) { var n = 1 + (Number(s.spare_water_jug) || 0), f = Math.max(0, Math.min(n, Number(s.jug_full) || 0)); return n === 1 ? (f ? "Full of water" : "Empty") : n + " jugs: " + f + " " + "full of water" + ", " + (n - f) + " empty"; },
       name: function (s) { var n = 1 + (Number(s.spare_water_jug) || 0); return "Water Jug" + (n > 1 ? " ×" + n : ""); },
-      description: "Glazed clay jug with a corked neck and a leather-wrapped grip."
+      description: "Brown-glazed clay jug with a corded cork stopper and a leather-wrapped grip."
     },
     {
       id: "scroll_magic_missile", category: "consumables", owned: "has_scroll_magic_missile",
       weight: 0.05, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_scroll_magic_missile) || 0); return "Magic Missile Scroll" + (n > 1 ? " ×" + n : ""); },
-      description: "Rolled paper with three lines of silver-dusted script.",
+      description: "Tight roll of cream paper tied with blue thread, its three lines dusted in silver.",
       badge: "Read in a fight: three darts of force that never miss"
     },
     {
       id: "scroll_healing_word", category: "consumables", owned: "has_scroll_healing_word",
       weight: 0.05, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_scroll_healing_word) || 0); return "Healing Word Scroll" + (n > 1 ? " ×" + n : ""); },
-      description: "Short slip of folded paper with one bright line of script.",
+      description: "Folded slip of pale paper sealed with green wax, holding one bright line of script.",
       badge: "Read in a fight, as a bonus action: heal 2d4 plus your casting modifier"
     },
     {
       id: "scroll_mage_armor", category: "consumables", owned: "has_scroll_mage_armor",
       weight: 0.05, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_scroll_mage_armor) || 0); return "Mage Armor Scroll" + (n > 1 ? " ×" + n : ""); },
-      description: "Long narrow scroll lettered in careful columns.",
+      description: "Long narrow pale scroll lettered in careful dark columns and tied with plain grey cord.",
       badge: "Read: base AC 13 + Dexterity for 24 hours, with no armor worn",
       use: true
     },
@@ -570,7 +570,7 @@
       id: "scroll_false_life", category: "consumables", owned: "has_scroll_false_life",
       weight: 0.05, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_scroll_false_life) || 0); return "False Life Scroll" + (n > 1 ? " ×" + n : ""); },
-      description: "Stiff yellowed sheet on a wooden spindle.",
+      description: "Stiff yellowed sheet rolled on a wooden spindle, lettered in ink pale as bone.",
       badge: "Read: 1d4 + 4 temporary hit points for 12 hours",
       use: true
     },
@@ -719,7 +719,7 @@
       id: "scroll_cure_wounds", category: "consumables", owned: "has_scroll_cure_wounds",
       weight: 0.05, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_scroll_cure_wounds) || 0); return "Cure Wounds Scroll" + (n > 1 ? " ×" + n : ""); },
-      description: "Strip of paper that is warm to the touch.",
+      description: "Warm pale strip of paper carrying clean copper-colored script, comforting to hold.",
       badge: "Read in a fight: heal yourself or an ally beside you for 2d8"
     },
     {
@@ -817,7 +817,7 @@
       id: "book_hearth_book", category: "misc", owned: "has_book_hearth_book",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_book_hearth_book) || 0); return "The Hearth Book" + (n > 1 ? " ×" + n : ""); },
-      description: "Plain brown cookbook, its pages spotted with grease.",
+      description: "Plain brown leather-bound cookbook with a cracked spine, its pale pages spotted with old grease.",
       badge: function (s) { var r = Number(s.book_hearth_book_read) || 0; return r >= 7 ? "Finished: its recipes are learned" : (r === 0 ? "Read an hour a day for 7 days" : "Read " + r + " of 7 days" + (Number(s.book_hearth_book_day) === Number(s.campaign_day) ? ", today's reading done" : "")); },
       useLabel: "Read",
       book: { days: 7, minutes: 60, read: "book_hearth_book_read", day: "book_hearth_book_day" },
@@ -827,7 +827,7 @@
       id: "book_primer_of_wards", category: "misc", owned: "has_book_primer_of_wards",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_book_primer_of_wards) || 0); return "Primer of Wards" + (n > 1 ? " ×" + n : ""); },
-      description: "Slim green herbal of protective draughts.",
+      description: "Slim green cloth-bound herbal filled with hand-copied wards and faded ink drawings of plants.",
       badge: function (s) { var r = Number(s.book_primer_of_wards_read) || 0; return r >= 7 ? "Finished: its recipes are learned" : (r === 0 ? "Read an hour a day for 7 days" : "Read " + r + " of 7 days" + (Number(s.book_primer_of_wards_day) === Number(s.campaign_day) ? ", today's reading done" : "")); },
       useLabel: "Read",
       book: { days: 7, minutes: 60, read: "book_primer_of_wards_read", day: "book_primer_of_wards_day" },
@@ -837,7 +837,7 @@
       id: "fishing_rod", category: "misc", owned: "has_fishing_rod",
       weight: 1.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_fishing_rod) || 0); return "Fishing Rod" + (n > 1 ? " ×" + n : ""); },
-      description: "Jointed ash rod with a reel of waxed line and a tin of hooks.",
+      description: "Jointed pale ash rod with a cork grip, wooden reel of waxed line, and small tin of hooks.",
       badge: "Fish for an hour at a river, lake, stream or the shore: a Survival check for a catch",
       useLabel: "Fish",
       fishing: true,
@@ -853,7 +853,7 @@
       id: "dripping_roasted_boar", category: "consumables", owned: "has_dripping_roasted_boar",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_dripping_roasted_boar) || 0); return "Dripping-Roasted Boar" + (n > 1 ? " ×" + n : ""); },
-      description: "Roast boar wrapped in cloth, glossy with its own fat.",
+      description: "Cloth-wrapped thick slice of dark-roasted boar, glossy with seasoned brown dripping.",
       badge: "A full meal: +1 STR for 12 hours, +2 temporary HP",
       use: true
     },
@@ -861,7 +861,7 @@
       id: "onion_seared_venison", category: "consumables", owned: "has_onion_seared_venison",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_onion_seared_venison) || 0); return "Onion-Seared Venison" + (n > 1 ? " ×" + n : ""); },
-      description: "Seared venison and brown onions wrapped in cloth.",
+      description: "Cloth-wrapped strips of dark-seared lean venison packed with a heap of soft caramelized brown onions.",
       badge: "A full meal: +1 DEX for 12 hours, +2 temporary HP",
       use: true
     },
@@ -869,7 +869,7 @@
       id: "pot_braised_chicken", category: "consumables", owned: "has_pot_braised_chicken",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pot_braised_chicken) || 0); return "Pot-Braised Chicken and Roots" + (n > 1 ? " ×" + n : ""); },
-      description: "Braised chicken with carrots and turnips, wrapped in cloth.",
+      description: "Cloth-wrapped quarter of golden-brown braised chicken with tender orange carrots and pale turnips.",
       badge: "A full meal: +1 CON for 12 hours, +2 temporary HP",
       use: true
     },
@@ -877,7 +877,7 @@
       id: "riverfish_barley_pottage", category: "consumables", owned: "has_riverfish_barley_pottage",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_riverfish_barley_pottage) || 0); return "Riverfish and Barley Pottage" + (n > 1 ? " ×" + n : ""); },
-      description: "Crock of riverfish and barley pottage.",
+      description: "Covered stoneware crock of thick pale pottage packed with flaked white riverfish and swollen barley.",
       badge: "A full meal: +1 CON for 10 hours, +2 temporary HP",
       use: true
     },
@@ -885,7 +885,7 @@
       id: "tomato_riverfish_broth", category: "consumables", owned: "has_tomato_riverfish_broth",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_tomato_riverfish_broth) || 0); return "Tomato Riverfish Broth" + (n > 1 ? " ×" + n : ""); },
-      description: "Stoppered crock of tomato and riverfish broth.",
+      description: "Stoppered clay crock of rich red tomato broth flecked with tender white riverfish.",
       badge: "A full meal: +1 WIS for 10 hours, +2 temporary HP",
       use: true
     },
@@ -893,7 +893,7 @@
       id: "smoked_sausage_braise", category: "consumables", owned: "has_smoked_sausage_braise",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_smoked_sausage_braise) || 0); return "Pork and Cabbage Braise" + (n > 1 ? " ×" + n : ""); },
-      description: "Crock of cabbage braised with pork.",
+      description: "Covered clay crock of soft pale-green cabbage braised in savory gravy with browned pork.",
       badge: "A full meal: +1 STR for 10 hours, +2 temporary HP",
       use: true
     },
@@ -901,7 +901,7 @@
       id: "pumpkin_onion_soup", category: "consumables", owned: "has_pumpkin_onion_soup",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pumpkin_onion_soup) || 0); return "Pumpkin and Onion Soup" + (n > 1 ? " ×" + n : ""); },
-      description: "Stoppered crock of pumpkin and onion soup.",
+      description: "Stoppered stoneware crock of thick bright-orange pumpkin and sweet onion soup.",
       badge: "A full meal: +1 WIS for 8 hours, +1 temporary HP",
       use: true
     },
@@ -909,7 +909,7 @@
       id: "field_garden_stew", category: "consumables", owned: "has_field_garden_stew",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_field_garden_stew) || 0); return "Field-Garden Stew" + (n > 1 ? " ×" + n : ""); },
-      description: "Crock of root and cabbage stew.",
+      description: "Covered clay crock of orange carrots, pale turnips, and green cabbage in a thick brown broth.",
       badge: "A full meal: +1 CON for 8 hours, +1 temporary HP",
       use: true
     },
@@ -917,7 +917,7 @@
       id: "honeyed_barley_porridge", category: "consumables", owned: "has_honeyed_barley_porridge",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_honeyed_barley_porridge) || 0); return "Honeyed Barley Porridge" + (n > 1 ? " ×" + n : ""); },
-      description: "Crock of barley porridge sweetened with honey.",
+      description: "Covered clay crock of firm pale-tan barley porridge marbled with glossy amber honey.",
       badge: "A full meal: +1 INT for 8 hours, +1 temporary HP",
       use: true
     },
@@ -925,7 +925,7 @@
       id: "apple_barley_porridge", category: "consumables", owned: "has_apple_barley_porridge",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_apple_barley_porridge) || 0); return "Apple Barley Porridge" + (n > 1 ? " ×" + n : ""); },
-      description: "Crock of barley porridge with stewed apple.",
+      description: "Covered clay crock of thick tan barley porridge studded with soft chunks of golden stewed apple.",
       badge: "A full meal: +1 CON for 8 hours, +1 temporary HP",
       use: true
     },
@@ -933,7 +933,7 @@
       id: "acorn_truffle_pottage", category: "consumables", owned: "has_acorn_truffle_pottage",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_acorn_truffle_pottage) || 0); return "Acorn-Truffle Pottage" + (n > 1 ? " ×" + n : ""); },
-      description: "Crock of potato pottage with acorn truffle.",
+      description: "Covered stoneware crock of rich dark-brown potato pottage flecked with earthy black acorn truffle.",
       badge: "A full meal: +1 INT for 12 hours, +2 temporary HP",
       use: true
     },
@@ -941,7 +941,7 @@
       id: "brambleberry_barley_pudding", category: "consumables", owned: "has_brambleberry_barley_pudding",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_brambleberry_barley_pudding) || 0); return "Brambleberry Barley Pudding" + (n > 1 ? " ×" + n : ""); },
-      description: "Crock of barley pudding streaked with brambleberry.",
+      description: "Covered clay crock of dense pale barley pudding streaked dark purple with crushed brambleberries.",
       badge: "A full meal: +1 CHA for 12 hours, +2 temporary HP",
       use: true
     },
@@ -949,7 +949,7 @@
       id: "buttered_potato_mash", category: "consumables", owned: "has_buttered_potato_mash",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_buttered_potato_mash) || 0); return "Buttered Potato Mash" + (n > 1 ? " ×" + n : ""); },
-      description: "Covered crock of buttered potato mash.",
+      description: "Covered clay crock of smooth cream-white potato mash pooled with melted yellow salted butter.",
       badge: "A full meal: +1 DEX for 8 hours, +1 temporary HP",
       use: true
     },
@@ -957,7 +957,7 @@
       id: "cheese_onion_soup", category: "consumables", owned: "has_cheese_onion_soup",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cheese_onion_soup) || 0); return "Cheese and Onion Soup" + (n > 1 ? " ×" + n : ""); },
-      description: "Crock of onion soup under a crust of cheese.",
+      description: "Stoppered clay crock of rich brown onion soup sealed under a browned crust of melted yellow cheese.",
       badge: "A full meal: +1 CHA for 10 hours, +2 temporary HP",
       use: true
     },
@@ -965,7 +965,7 @@
       id: "pork_potato_hash", category: "consumables", owned: "has_pork_potato_hash",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pork_potato_hash) || 0); return "Pork and Potato Hash" + (n > 1 ? " ×" + n : ""); },
-      description: "Crock of fried pork and potato hash.",
+      description: "Covered clay crock of diced browned pork and golden-crisp fried potato chunks.",
       badge: "A full meal: +1 STR for 10 hours, +2 temporary HP",
       use: true
     },
@@ -979,43 +979,43 @@
       id: "camp_kit", category: "provisions", owned: "has_camp_kit",
       weight: 25, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_camp_kit) || 0); return "Camp Kit" + (function () { var w = Number(s.camp_kit_wear) || 0; return w >= 16 ? " (Ragged)" : w >= 8 ? " (Worn)" : ""; })() + (n > 1 ? " ×" + n : ""); },
-      description: "Canvas tent, poles and pegs rolled in a wool bedroll, with needle and thread."
+      description: "Rolled olive-grey wool bedroll wrapped around a drab canvas tent, wooden poles, pegs, bone needle, and waxed thread."
     },
     {
       id: "waxed_oilcloth", category: "provisions", owned: "has_waxed_oilcloth",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_waxed_oilcloth) || 0); return "Oilcloth Sheet" + (n > 1 ? " ×" + n : ""); },
-      description: "Square of canvas soaked in linseed oil and wax, stiff and rain-proof."
+      description: "Stiff dark-tan canvas square soaked in linseed oil and wax to turn rain."
     },
     {
       id: "lockpick_set", category: "provisions", owned: "has_lockpick_set",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_lockpick_set) || 0); return "Lockpick Set" + (n > 1 ? " ×" + n : ""); },
-      description: "Leather roll of slim steel picks, tension wrenches and a hooked rake."
+      description: "Dark-brown leather roll holding slim steel picks, tension wrenches, and a hooked rake."
     },
     {
       id: "spectacles", category: "provisions", owned: "has_spectacles",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_spectacles) || 0); return "Spectacles" + (n > 1 ? " ×" + n : ""); },
-      description: "Brass-framed spectacles that bring far and small things back into focus."
+      description: "Clear ground-glass lenses in a slender bent brass frame, kept in a slim leather case."
     },
     {
       id: "padlock", category: "provisions", owned: "has_padlock",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_padlock) || 0); return "Padlock and Key" + (n > 1 ? " ×" + n : ""); },
-      description: "Heavy brass padlock with a steel shackle and two keys."
+      description: "Heavy dull-brass padlock with a hardened grey steel shackle and two iron keys on a cord."
     },
     {
       id: "door_bolt", category: "provisions", owned: "has_door_bolt",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_door_bolt) || 0); return "Door Bolt" + (n > 1 ? " ×" + n : ""); },
-      description: "Forged iron slide-bolt with a keeper plate and wood screws."
+      description: "Black forged-iron slide-bolt with its keeper plate and four wood screws wrapped in cloth."
     },
     {
       id: "iron_manacles", category: "provisions", owned: "has_iron_manacles",
       weight: 6, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_iron_manacles) || 0); return "Iron Manacles" + (n > 1 ? " ×" + n : ""); },
-      description: "Pair of hinged iron cuffs on a short chain, with one key."
+      description: "Heavy hinged dark-iron cuffs joined by a short linked chain, with one iron key on a ring."
     },
     {
       id: "broadcloth_cloak", category: "apparel", owned: "has_broadcloth_cloak", slot: "Cloak",
@@ -1030,7 +1030,7 @@
       id: "storm_cape", category: "apparel", owned: "has_storm_cape", slot: "Cloak",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_storm_cape) || 0); return "Storm Cape" + (n > 1 ? " ×" + n : ""); },
-      description: "Short waxed cape that sheds rain like a slate roof.",
+      description: "Short dark-ochre waxed cape of canvas-backed wool rubbed shiny with beeswax.",
       traits: "Weather wear: cold -30%, rain -75%",
       badge: function (s) { return s.equipped_cloak_id === "storm_cape" ? "Worn" : "Stowed"; },
       equip: { slot: "cloak", id: "storm_cape" }
@@ -1048,7 +1048,7 @@
       id: "summer_duster", category: "apparel", owned: "has_summer_duster", slot: "Cloak",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_summer_duster) || 0); return "Summer Duster" + (n > 1 ? " ×" + n : ""); },
-      description: "Loose ankle-length linen coat with a vented back.",
+      description: "Loose ankle-length coat of bleached off-white linen with wide sleeves and a vented back.",
       traits: "Weather wear: cold -10%, rain -30%, heat -60%",
       badge: function (s) { return s.equipped_cloak_id === "summer_duster" ? "Worn" : "Stowed"; },
       equip: { slot: "cloak", id: "summer_duster" }
@@ -1066,7 +1066,7 @@
       id: "fur_cap", category: "apparel", owned: "has_fur_cap", slot: "Head",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_fur_cap) || 0); return "Fur Cap" + (n > 1 ? " ×" + n : ""); },
-      description: "Close wool cap with fur-trimmed flaps.",
+      description: "Close dark-brown wool cap with pale rabbit-fur ear flaps tied under the chin with a leather lace.",
       traits: "Weather wear: cold -20%",
       badge: function (s) { return s.equipped_head_id === "fur_cap" ? "Worn" : "Stowed"; },
       equip: { slot: "head", id: "fur_cap" }
@@ -1093,7 +1093,7 @@
       id: "lined_gloves", category: "apparel", owned: "has_lined_gloves", slot: "Hands",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_lined_gloves) || 0); return "Lined Gloves" + (n > 1 ? " ×" + n : ""); },
-      description: "Soft leather gloves lined with combed fleece.",
+      description: "Supple russet-brown leather gloves lined with pale combed fleece and long cuffs.",
       traits: "Weather wear: cold -20%",
       badge: function (s) { return s.equipped_hands_id === "lined_gloves" ? "Worn" : "Stowed"; },
       equip: { slot: "hands", id: "lined_gloves" }
@@ -1122,7 +1122,7 @@
       id: "waxed_boots", category: "apparel", owned: "has_waxed_boots", slot: "Feet",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_waxed_boots) || 0); return "Rain Boots" + (n > 1 ? " ×" + n : ""); },
-      description: "Knee-high oiled calf boots with waxed seams.",
+      description: "Knee-high dark-brown oiled calfskin boots with waxed seams.",
       traits: "Weather wear: cold -10%, rain -25%",
       badge: function (s) { return s.equipped_feet_id === "waxed_boots" ? "Worn" : "Stowed"; },
       equip: { slot: "feet", id: "waxed_boots" }
@@ -1131,7 +1131,7 @@
       id: "winter_boots", category: "apparel", owned: "has_winter_boots", slot: "Feet",
       weight: 5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_winter_boots) || 0); return "Winter Boots" + (n > 1 ? " ×" + n : ""); },
-      description: "Thick-soled boots lined with pressed felt.",
+      description: "Thick-soled dark-brown leather boots lined with grey pressed felt and laced high to a wool snow-cuff.",
       traits: "Weather wear: cold -25%",
       badge: function (s) { return s.equipped_feet_id === "winter_boots" ? "Worn" : "Stowed"; },
       equip: { slot: "feet", id: "winter_boots" }
@@ -1169,7 +1169,7 @@
       id: "court_coat", category: "apparel", owned: "has_court_coat", slot: "Body armor",
       weight: 4, stow: true, stack: false,
       name: "Envoy's Court Coat",
-      description: "Charcoal wool coat, silk-lined and cut close through the shoulder.",
+      description: "Long-skirted charcoal wool coat with covered buttons and a dark silk lining, cut close through the shoulder.",
       traits: "Cloth armor: AC 10 + DEX; cold -25%, rain -10%; +2 CHA",
       badge: function (s) { return s.equipped_armor_id === "court_coat" ? "Worn, Cloth Armor" : "Stowed"; },
       equip: { slot: "armor", id: "court_coat" },
@@ -1179,13 +1179,13 @@
       id: "bramble_heart", category: "provisions", owned: "has_bramble_heart",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_bramble_heart) || 0); return "Gnarled Bramble Heart" + (n > 1 ? " ×" + n : ""); },
-      description: "Black bramble knotted into a heart, warm to the touch; once a day it calls up Blight Twigs in a fight."
+      description: "Fist-sized knot of black bramble grown into a warm heart; once a day it calls up Blight Twigs in a fight."
     },
     {
       id: "poisoners_robes", category: "apparel", owned: "has_poisoners_robes", slot: "Body armor",
       weight: 3, stow: true, stack: false,
       name: "Poisoner's Robes",
-      description: "Dull green-black robes, bitter-threaded at hem and cuff.",
+      description: "Dull green-black wool robes stitched at hem and cuff with faintly bitter dark thread.",
       traits: "Cloth armor: AC 10 + DEX; +1d4 to the poison damage of your spells; cold -10%, rain -10%",
       badge: function (s) { return s.equipped_armor_id === "poisoners_robes" ? "Worn, Cloth Armor" : "Stowed"; },
       equip: { slot: "armor", id: "poisoners_robes" }
@@ -1221,7 +1221,7 @@
       id: "wooden_clogs", category: "apparel", owned: "has_wooden_clogs", slot: "Feet",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_wooden_clogs) || 0); return "Wooden Clogs" + (n > 1 ? " ×" + n : ""); },
-      description: "Deep-heeled ash clogs carved from the block.",
+      description: "Deep-heeled pale ash-wood clogs carved from the block, tarred black inside the toe.",
       traits: "Weather wear: rain -15%",
       badge: function (s) { return s.equipped_feet_id === "wooden_clogs" ? "Worn" : "Stowed"; },
       equip: { slot: "feet", id: "wooden_clogs" }
@@ -1230,103 +1230,103 @@
       id: "iron_ore", category: "provisions", owned: "has_iron_ore",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_iron_ore) || 0); return "Iron Ore" + (n > 1 ? " ×" + n : ""); },
-      description: "Hand-sorted red iron ore from the Eastcut, for a smelter's furnace."
+      description: "Heavy lumpy chunk of rusty-red Eastcut iron ore, dusting the fingers with red grit."
     },
     {
       id: "limestone", category: "provisions", owned: "has_limestone",
       weight: 6, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_limestone) || 0); return "Limestone" + (n > 1 ? " ×" + n : ""); },
-      description: "Six-pound piece of limestone, for masonry or burning into lime."
+      description: "Six-pound chunk of pale chalk-dusted quarry limestone, for masonry or burning into lime."
     },
     {
       id: "iron_bar", category: "provisions", owned: "has_iron_bar",
       weight: 2.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_iron_bar) || 0); return "Iron Bar" + (n > 1 ? " ×" + n : ""); },
-      description: "Single forged bar of wrought iron, ready for a smith's work."
+      description: "Single hammer-marked rectangular bar of dark-grey wrought iron from a smith's rack."
     },
     {
       id: "longshade_timber", category: "provisions", owned: "has_longshade_timber",
       weight: 6, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_longshade_timber) || 0); return "Timber" + (n > 1 ? " ×" + n : ""); },
-      description: "Seasoned length of Longshade ash, squared and ready for a wright's work."
+      description: "Squared length of pale seasoned Longshade ash with both ends sealed in dark pitch."
     },
     {
       id: "charcoal", category: "provisions", owned: "has_charcoal",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_charcoal) || 0); return "Charcoal" + (n > 1 ? " ×" + n : ""); },
-      description: "Sack of Ashrun charcoal, burned slow in the earth-covered mounds."
+      description: "Coarse soot-smudged sack of light black Ashrun charcoal, smelling of the earth clamp."
     },
     {
       id: "salt", category: "provisions", owned: "has_salt",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_salt) || 0); return "Salt" + (n > 1 ? " ×" + n : ""); },
-      description: "Two-pound sack of coarse coast salt, for curing and the cook-pot."
+      description: "Hard-packed two-pound canvas sack of coarse grey coast salt, for curing and the cook-pot."
     },
     {
       id: "beeswax", category: "provisions", owned: "has_beeswax",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_beeswax) || 0); return "Beeswax" + (n > 1 ? " ×" + n : ""); },
-      description: "One-pound cake of clean beeswax for candles, seals, and waterproofing."
+      description: "Wrapped one-pound cake of clean golden beeswax, faintly honey-scented, for candles and sealing."
     },
     {
       id: "furs", category: "provisions", owned: "has_furs",
       weight: 1.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_furs) || 0); return "Furs" + (n > 1 ? " ×" + n : ""); },
-      description: "Bundle of dressed furs, tied for the pack and ready for a furrier."
+      description: "Twine-tied bundle of soft russet fox and dark-brown marten pelts laid skin to skin."
     },
     {
       id: "leather", category: "provisions", owned: "has_leather",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_leather) || 0); return "Leather" + (n > 1 ? " ×" + n : ""); },
-      description: "Stack of bark-tanned hides, ready for a saddler or cobbler."
+      description: "Tied stack of stiff bark-tanned leather hides in three shades of warm brown."
     },
     {
       id: "wool", category: "provisions", owned: "has_wool",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_wool) || 0); return "Wool" + (n > 1 ? " ×" + n : ""); },
-      description: "Sack of washed fleece, ready for the spinner."
+      description: "Cloth sack of greasy off-white washed sheep's fleece, smelling faintly of the fold."
     },
     {
       id: "hemp", category: "provisions", owned: "has_hemp",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_hemp) || 0); return "Hemp" + (n > 1 ? " ×" + n : ""); },
-      description: "Bale of retted hemp fibre, for the ropewalk and the loom."
+      description: "Twine-bound bale of pale golden-grey retted hemp fibre, combed straight for rope and coarse cloth."
     },
     {
       id: "ale", category: "provisions", owned: "has_ale",
       weight: 12, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_ale) || 0); return "Ale Cask" + (n > 1 ? " ×" + n : ""); },
-      description: "Squat cask of brown barley ale, brewed from the village's own grain."
+      description: "Squat wax-bunged oak cask of brown barley ale, its staves still damp from the brewhouse."
     },
     {
       id: "clay", category: "provisions", owned: "has_clay",
       weight: 8, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_clay) || 0); return "Clay" + (n > 1 ? " ×" + n : ""); },
-      description: "Sacked lumps of red-brown clay, for the potter's wheel and kiln."
+      description: "Coarse sacking holding cold, heavy kneaded lumps of wet red-brown lake clay for the potter's wheel."
     },
     {
       id: "pottery", category: "provisions", owned: "has_pottery",
       weight: 10, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pottery) || 0); return "Pottery" + (n > 1 ? " ×" + n : ""); },
-      description: "Straw-packed set of earthenware: lidded crock, jug and bowl."
+      description: "Straw-packed set of plain terracotta-red fired earthenware: a lidded crock, jug, and bowl."
     },
     {
       id: "ironware", category: "provisions", owned: "has_ironware",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_ironware) || 0); return "Ironware" + (n > 1 ? " ×" + n : ""); },
-      description: "Smith-made cooking pot packed with strap hinges and nails."
+      description: "Soot-black forged iron cooking pot packed inside with strap hinges and square nails."
     },
     {
       id: "wool_cloth", category: "provisions", owned: "has_wool_cloth",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_wool_cloth) || 0); return "Wool Cloth" + (n > 1 ? " ×" + n : ""); },
-      description: "Bolt of close-woven wool cloth, ready for a tailor."
+      description: "Heavy folded bolt of undyed oatmeal-grey close-woven wool cloth, cut fresh from the loom."
     },
     {
       id: "flimsy_jeweled_dagger", category: "weapons", owned: "has_flimsy_jeweled_dagger", slot: "Weapon",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_flimsy_jeweled_dagger) || 0); return "Flimsy Jeweled Dagger" + (n > 1 ? " ×" + n : ""); },
-      description: "Showy dagger with a jeweled hilt and a thin blade.",
+      description: "Showy narrow-bladed polished dagger with a gilt hilt set with bright colored glass stones.",
       traits: "1d4 Piercing, Finesse, Flimsy (-1 to attack)",
       badge: function (s) { return s.equipped_weapon_id === "flimsy_jeweled_dagger" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "flimsy_jeweled_dagger" }
@@ -1335,7 +1335,7 @@
       id: "scrapling_claw_weapon", category: "weapons", owned: "has_scrapling_claw_weapon", slot: "Weapon",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_scrapling_claw_weapon) || 0); return "Scrapling Claw" + (n > 1 ? " ×" + n : ""); },
-      description: "Knotted wooden limb with its claws bound in a leather strap.",
+      description: "Knotted pale-grey wooden limb ending in hooked claws, bound tight in a stitched brown leather grip.",
       traits: "1d4 Bludgeoning, One-Handed, Magic +1, fades after a week",
       badge: function (s) { return s.equipped_weapon_id === "scrapling_claw_weapon" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "scrapling_claw_weapon" }
@@ -1344,53 +1344,53 @@
       id: "grease_flask", category: "consumables", owned: "has_grease_flask",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_grease_flask) || 0); return "Grease Flask" + (n > 1 ? " ×" + n : ""); },
-      description: "Stoppered clay flask of rendered tallow and pitch-oil, for throwing.",
+      description: "Stoppered clay flask of thick yellow rendered tallow and pitch-oil, made for throwing.",
       badge: "Thrown: a foe that fails a Dex save slips when it moves"
     },
     {
       id: "alchemists_fire", category: "consumables", owned: "has_alchemists_fire",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_alchemists_fire) || 0); return "Alchemist's Fire" + (n > 1 ? " ×" + n : ""); },
-      description: "Sealed glass flask of a sticky mixture that catches fire in open air.",
+      description: "Sealed glass flask of sticky amber alchemical oil that catches fire in open air.",
       badge: "Thrown: 1d4 fire, then burns for 3 turns"
     },
     {
       id: "fire_arrow", category: "consumables", owned: "has_fire_arrow",
       weight: 0.05, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_fire_arrow) || 0); return "Fire Arrow" + (n > 1 ? " ×" + n : ""); },
-      description: "Arrow wound with pitch-soaked cord that catches in open air.",
+      description: "Ash-shafted arrow wound behind its iron head with black pitch-soaked cord that catches flame in open air.",
       badge: "Shot: your bow attack plus 1d4 fire, then burns for 2 turns"
     },
     {
       id: "ice_arrow", category: "consumables", owned: "has_ice_arrow",
       weight: 0.05, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_ice_arrow) || 0); return "Ice Arrow" + (n > 1 ? " ×" + n : ""); },
-      description: "Arrow tipped with pale frost-flint packed in damp moss.",
+      description: "Pale ash-shafted arrow tipped with a sliver of frost-white flint packed in damp green moss.",
       badge: "Shot: your bow attack plus 1d4 cold, and the target is slowed"
     },
     {
       id: "mortar_pestle", category: "provisions", owned: "has_mortar_pestle",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_mortar_pestle) || 0); return "Mortar and Pestle" + (n > 1 ? " ×" + n : ""); },
-      description: "Bronze mortar and stone pestle for grinding herbs into poultices and salves."
+      description: "Small green-stained bronze mortar and grey stone pestle for grinding herbs into poultices and salves."
     },
     {
       id: "empty_potion_vial", category: "provisions", owned: "has_empty_potion_vial",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_empty_potion_vial) || 0); return "Empty Potion Vial" + (n > 1 ? " ×" + n : ""); },
-      description: "Clear-glass vial with a snug cork, for bottling a brew."
+      description: "Small clear-glass vial with a snug cork stopper and a tiny brass wire tag."
     },
     {
       id: "portable_burner", category: "provisions", owned: "has_portable_burner",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_portable_burner) || 0); return "Portable Burner" + (n > 1 ? " ×" + n : ""); },
-      description: "Squat brass burner with an oil well and a lipped pan, for brewing on the road."
+      description: "Squat three-legged brass burner with a banded wooden body, small oil well, and lipped pan."
     },
     {
       id: "herbalists_field_notes", category: "misc", owned: "has_herbalists_field_notes",
       weight: 0.5, stow: true, stack: false,
       name: "Herbalist's Field Notes",
-      description: "Weathered herbal notes recording Green Honey Mash (shadefern and honeycomb), Restful Balsam, and Winterward Tea."
+      description: "Weathered oil-spotted notebook tied with fraying green cord, recording Green Honey Mash (shadefern and honeycomb), Restful Balsam, and Winterward Tea."
     },
     {
       id: "mending_draught", category: "consumables", owned: "has_mending_draught",
@@ -1404,7 +1404,7 @@
       id: "potion_barkskin", category: "consumables", owned: "has_potion_barkskin",
       weight: 0.3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_potion_barkskin) || 0); return "Potion of Barkskin" + (n > 1 ? " ×" + n : ""); },
-      description: "A green glass vial of brown brew that smells of oak bark.",
+      description: "Green glass vial of murky brown brew smelling of oak bark and wet earth.",
       badge: "For 1 hour: your armor class is at least 16",
       use: true
     },
@@ -1428,7 +1428,7 @@
       id: "fire_resistance_potion", category: "consumables", owned: "has_fire_resistance_potion",
       weight: 0.3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_fire_resistance_potion) || 0); return "Fire Resistance Potion" + (n > 1 ? " ×" + n : ""); },
-      description: "A squat vial of orange-gold liquid, warm to the touch.",
+      description: "Squat glass vial of glowing orange-gold liquid, warm to the touch and smelling of cinders.",
       badge: "For 1 hour: resistance to fire damage",
       use: true
     },
@@ -1436,7 +1436,7 @@
       id: "cold_resistance_potion", category: "consumables", owned: "has_cold_resistance_potion",
       weight: 0.3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cold_resistance_potion) || 0); return "Cold Resistance Potion" + (n > 1 ? " ×" + n : ""); },
-      description: "A slim vial of pale blue liquid, frosted on the outside.",
+      description: "Slim glass vial of pale blue liquid, frosted white on the outside and smelling of mint and snow.",
       badge: "For 1 hour: resistance to cold damage",
       use: true
     },
@@ -1444,7 +1444,7 @@
       id: "heroism_potion", category: "consumables", owned: "has_heroism_potion",
       weight: 0.3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_heroism_potion) || 0); return "Heroism Potion" + (n > 1 ? " ×" + n : ""); },
-      description: "A heavy vial of bright gold liquid that glows faintly.",
+      description: "Heavy glass vial of bright gold liquid that sheds a faint steady glow.",
       badge: "Gain 10 temporary HP (the larger of this and any you hold)",
       use: true
     },
@@ -1516,7 +1516,7 @@
       id: "moonshard", category: "weapons", owned: "has_moonshard", slot: "Weapon",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_moonshard) || 0); return "Moonshard" + (n > 1 ? " ×" + n : ""); },
-      description: "Pale-bladed dagger that shimmers with its own light.",
+      description: "Slender dagger with a pale silver-white blade that sheds a cool moonlit shimmer when drawn.",
       traits: "1d4 Piercing, Finesse; casts Light while in hand, Magic +1",
       badge: function (s) { return s.equipped_weapon_id === "moonshard" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "moonshard" }
@@ -1525,7 +1525,7 @@
       id: "longsword", category: "weapons", owned: "has_longsword", slot: "Weapon",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_longsword) || 0); return "Longsword" + (n > 1 ? " ×" + n : ""); },
-      description: "Straight double-edged blade with a plain cross guard.",
+      description: "Straight double-edged steel blade over a yard long, with a plain iron cross guard and dark leather grip.",
       traits: "1d8 Slashing, Versatile (1d10)",
       badge: function (s) { return s.equipped_weapon_id === "longsword" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "longsword" }
@@ -1534,7 +1534,7 @@
       id: "shortsword", category: "weapons", owned: "has_shortsword", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_shortsword) || 0); return "Shortsword" + (n > 1 ? " ×" + n : ""); },
-      description: "Short broad thrusting blade with a cord-wrapped grip.",
+      description: "Short broad steel thrusting blade with a plain iron guard and dark cord-wrapped wooden grip.",
       traits: "1d6 Piercing, Finesse, One-Handed",
       badge: function (s) { return s.equipped_weapon_id === "shortsword" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "shortsword" }
@@ -1543,7 +1543,7 @@
       id: "rapier", category: "weapons", owned: "has_rapier", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_rapier) || 0); return "Rapier" + (n > 1 ? " ×" + n : ""); },
-      description: "Long narrow blade with a guard of bent steel bars.",
+      description: "Long narrow bright-steel blade with a needle point and a swept guard of bent steel bars.",
       traits: "1d8 Piercing, Finesse, One-Handed",
       badge: function (s) { return s.equipped_weapon_id === "rapier" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "rapier" }
@@ -1552,7 +1552,7 @@
       id: "scimitar", category: "weapons", owned: "has_scimitar", slot: "Weapon",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_scimitar) || 0); return "Scimitar" + (n > 1 ? " ×" + n : ""); },
-      description: "Curved single-edged blade that widens toward the tip.",
+      description: "Curved single-edged steel blade widening toward the tip, with a brass pommel and wrapped grip.",
       traits: "1d6 Slashing, Finesse, One-Handed",
       badge: function (s) { return s.equipped_weapon_id === "scimitar" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "scimitar" }
@@ -1561,7 +1561,7 @@
       id: "warhammer", category: "weapons", owned: "has_warhammer", slot: "Weapon",
       weight: 5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_warhammer) || 0); return "Warhammer" + (n > 1 ? " ×" + n : ""); },
-      description: "Square iron head on an ash haft, spiked behind.",
+      description: "Square dark-iron hammerhead with a back spike set on a pale ash haft.",
       traits: "1d8 Bludgeoning, Versatile (1d10)",
       badge: function (s) { return s.equipped_weapon_id === "warhammer" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "warhammer" }
@@ -1570,7 +1570,7 @@
       id: "greataxe", category: "weapons", owned: "has_greataxe", slot: "Weapon, two-handed",
       weight: 7, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_greataxe) || 0); return "Greataxe" + (n > 1 ? " ×" + n : ""); },
-      description: "Wide crescent axe head on a long two-handed haft.",
+      description: "Wide crescent steel axe head mounted on a long two-handed ash haft.",
       traits: "1d12 Slashing, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "greataxe" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "greataxe" }
@@ -1579,7 +1579,7 @@
       id: "longbow", category: "weapons", owned: "has_longbow", slot: "Weapon, two-handed",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_longbow) || 0); return "Longbow" + (n > 1 ? " ×" + n : ""); },
-      description: "Tall single-stave bow strung with waxed hemp.",
+      description: "Man-tall single-stave pale yew longbow strung with waxed hemp.",
       traits: "1d8 Piercing, Ranged, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "longbow" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "longbow" }
@@ -1588,7 +1588,7 @@
       id: "mace", category: "weapons", owned: "has_mace", slot: "Weapon",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_mace) || 0); return "Mace" + (n > 1 ? " ×" + n : ""); },
-      description: "Flanged iron head on a short haft.",
+      description: "Flanged dark-iron mace head mounted on a short iron-bound wooden haft.",
       traits: "1d6 Bludgeoning, One-Handed",
       badge: function (s) { return s.equipped_weapon_id === "mace" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "mace" }
@@ -1597,7 +1597,7 @@
       id: "handaxe", category: "weapons", owned: "has_handaxe", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_handaxe) || 0); return "Handaxe" + (n > 1 ? " ×" + n : ""); },
-      description: "Small short-hafted axe that hangs from a belt.",
+      description: "Small dark-iron bearded axe on a short scarred ash haft hung at the belt.",
       traits: "1d6 Slashing, One-Handed",
       badge: function (s) { return s.equipped_weapon_id === "handaxe" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "handaxe" }
@@ -1606,7 +1606,7 @@
       id: "greatsword", category: "weapons", owned: "has_greatsword", slot: "Weapon, two-handed",
       weight: 6, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_greatsword) || 0); return "Greatsword" + (n > 1 ? " ×" + n : ""); },
-      description: "Long two-handed blade with a wide cross guard.",
+      description: "Long heavy two-handed steel blade with a wide iron cross guard and dark leather grip.",
       traits: "2d6 Slashing, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "greatsword" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "greatsword" }
@@ -1615,7 +1615,7 @@
       id: "maul", category: "weapons", owned: "has_maul", slot: "Weapon, two-handed",
       weight: 10, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_maul) || 0); return "Maul" + (n > 1 ? " ×" + n : ""); },
-      description: "Heavy iron block on a long two-handed haft.",
+      description: "Heavy square block of dark iron set on a long two-handed ash haft.",
       traits: "2d6 Bludgeoning, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "maul" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "maul" }
@@ -1624,7 +1624,7 @@
       id: "morningstar", category: "weapons", owned: "has_morningstar", slot: "Weapon",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_morningstar) || 0); return "Morningstar" + (n > 1 ? " ×" + n : ""); },
-      description: "Spiked iron head on a leather-bound ash haft.",
+      description: "Spiked dark-iron ball mounted on a stout ash haft bound in worn brown leather.",
       traits: "1d8 Piercing",
       badge: function (s) { return s.equipped_weapon_id === "morningstar" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "morningstar" }
@@ -1633,7 +1633,7 @@
       id: "flail", category: "weapons", owned: "has_flail", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_flail) || 0); return "Flail" + (n > 1 ? " ×" + n : ""); },
-      description: "Ribbed iron head on a short chain.",
+      description: "Ribbed dark-iron head hung on a short iron chain from a turned wooden handle.",
       traits: "1d8 Bludgeoning",
       badge: function (s) { return s.equipped_weapon_id === "flail" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "flail" }
@@ -1642,7 +1642,7 @@
       id: "war_pick", category: "weapons", owned: "has_war_pick", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_war_pick) || 0); return "War Pick" + (n > 1 ? " ×" + n : ""); },
-      description: "Curved iron spike on a short haft.",
+      description: "Narrow down-curved dark-iron spike on a short ash haft.",
       traits: "1d8 Piercing, Versatile (1d10)",
       badge: function (s) { return s.equipped_weapon_id === "war_pick" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "war_pick" }
@@ -1651,7 +1651,7 @@
       id: "sickle", category: "weapons", owned: "has_sickle", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_sickle) || 0); return "Sickle" + (n > 1 ? " ×" + n : ""); },
-      description: "Hooked iron blade on a short handle.",
+      description: "Hooked bright-edged iron blade set into a short worn wooden handle.",
       traits: "1d4 Slashing, Light",
       badge: function (s) { return s.equipped_weapon_id === "sickle" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "sickle" }
@@ -1660,7 +1660,7 @@
       id: "light_hammer", category: "weapons", owned: "has_light_hammer", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_light_hammer) || 0); return "Light Hammer" + (n > 1 ? " ×" + n : ""); },
-      description: "Small iron hammer, balanced for a throw.",
+      description: "Small square-faced dark-iron hammer on a short ash haft.",
       traits: "1d4 Bludgeoning, Light, Thrown",
       badge: function (s) { return s.equipped_weapon_id === "light_hammer" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "light_hammer" }
@@ -1669,7 +1669,7 @@
       id: "javelin", category: "weapons", owned: "has_javelin", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_javelin) || 0); return "Javelin" + (n > 1 ? " ×" + n : ""); },
-      description: "Light ash shaft with a narrow iron head.",
+      description: "Slender pale ash shaft with a narrow leaf-shaped iron point.",
       traits: "1d6 Piercing, Thrown",
       badge: function (s) { return s.equipped_weapon_id === "javelin" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "javelin" }
@@ -1678,7 +1678,7 @@
       id: "greatclub", category: "weapons", owned: "has_greatclub", slot: "Weapon, two-handed",
       weight: 10, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_greatclub) || 0); return "Greatclub" + (n > 1 ? " ×" + n : ""); },
-      description: "Heavy oak root, swung with both hands.",
+      description: "Heavy length of gnarled brown oak root shaved smooth at the two-handed grip.",
       traits: "1d8 Bludgeoning, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "greatclub" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "greatclub" }
@@ -1687,7 +1687,7 @@
       id: "dart", category: "weapons", owned: "has_dart", slot: "Weapon",
       weight: 0.25, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_dart) || 0); return "Dart" + (n > 1 ? " ×" + n : ""); },
-      description: "Weighted iron spike with goose-feather flights.",
+      description: "Short weighted dark-iron spike flighted with white goose feathers.",
       traits: "1d4 Piercing, Finesse, Thrown",
       badge: function (s) { return s.equipped_weapon_id === "dart" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "dart" }
@@ -1696,7 +1696,7 @@
       id: "light_crossbow", category: "weapons", owned: "has_light_crossbow", slot: "Weapon, two-handed",
       weight: 5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_light_crossbow) || 0); return "Light Crossbow" + (n > 1 ? " ×" + n : ""); },
-      description: "Ash stock with a horn-and-sinew bow.",
+      description: "Short pale ash stock fitted with a dark horn-and-sinew bow and an iron trigger.",
       traits: "1d8 Piercing, Ranged, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "light_crossbow" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "light_crossbow" }
@@ -1705,7 +1705,7 @@
       id: "pike", category: "weapons", owned: "has_pike", slot: "Weapon, two-handed",
       weight: 18, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pike) || 0); return "Pike" + (n > 1 ? " ×" + n : ""); },
-      description: "Long ash shaft with a small square head.",
+      description: "Long pale ash shaft with a small four-sided iron spearhead and riveted iron side-straps.",
       traits: "1d10 Piercing, Reach, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "pike" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "pike" }
@@ -1714,7 +1714,7 @@
       id: "glaive", category: "weapons", owned: "has_glaive", slot: "Weapon, two-handed",
       weight: 6, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_glaive) || 0); return "Glaive" + (n > 1 ? " ×" + n : ""); },
-      description: "Curved blade on a seven-foot haft.",
+      description: "Long single-edged curved steel blade socketed onto a seven-foot ash haft.",
       traits: "1d10 Slashing, Reach, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "glaive" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "glaive" }
@@ -1723,7 +1723,7 @@
       id: "halberd", category: "weapons", owned: "has_halberd", slot: "Weapon, two-handed",
       weight: 6, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_halberd) || 0); return "Halberd" + (n > 1 ? " ×" + n : ""); },
-      description: "Axe blade, hook and spike on a long haft.",
+      description: "Dark-iron axe blade, back hook, and top spike riveted onto a six-foot ash haft.",
       traits: "1d10 Slashing, Reach, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "halberd" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "halberd" }
@@ -1732,7 +1732,7 @@
       id: "heavy_crossbow", category: "weapons", owned: "has_heavy_crossbow", slot: "Weapon, two-handed",
       weight: 18, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_heavy_crossbow) || 0); return "Heavy Crossbow" + (n > 1 ? " ×" + n : ""); },
-      description: "Oak stock, steel bow and a crank windlass.",
+      description: "Thick dark oak stock fitted with a grey steel bow and an iron crank windlass.",
       traits: "1d10 Piercing, Ranged, Two-Handed",
       badge: function (s) { return s.equipped_weapon_id === "heavy_crossbow" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "heavy_crossbow" }
@@ -1741,7 +1741,7 @@
       id: "longsword_plus1", category: "weapons", owned: "has_longsword_plus1", slot: "Weapon",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_longsword_plus1) || 0); return "Longsword +1" + (n > 1 ? " ×" + n : ""); },
-      description: "Straight blade that holds its edge past reason.",
+      description: "Straight double-edged bright-steel longsword with a plain iron cross guard, its mirror-clean edge free of nicks.",
       traits: "1d8 Slashing, Versatile (1d10), Magic +1, Magic +1",
       badge: function (s) { return s.equipped_weapon_id === "longsword_plus1" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "longsword_plus1" }
@@ -1750,7 +1750,7 @@
       id: "rapier_plus1", category: "weapons", owned: "has_rapier_plus1", slot: "Weapon",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_rapier_plus1) || 0); return "Rapier +1" + (n > 1 ? " ×" + n : ""); },
-      description: "Needle-pointed blade, lighter in hand than on a scale.",
+      description: "Slender needle-pointed pale-steel rapier in a swept guard of finely bent steel bars.",
       traits: "1d8 Piercing, Finesse, Magic +1, Magic +1",
       badge: function (s) { return s.equipped_weapon_id === "rapier_plus1" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "rapier_plus1" }
@@ -1759,7 +1759,7 @@
       id: "dagger_plus1", category: "weapons", owned: "has_dagger_plus1", slot: "Weapon",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_dagger_plus1) || 0); return "Dagger +1" + (n > 1 ? " ×" + n : ""); },
-      description: "Plain dagger whose edge needs no stone.",
+      description: "Plain double-edged bright-steel dagger with a pale carved bone grip and a keen unmarred edge.",
       traits: "1d4 Piercing, Finesse, Thrown, Magic +1, Magic +1",
       badge: function (s) { return s.equipped_weapon_id === "dagger_plus1" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "dagger_plus1" }
@@ -1768,7 +1768,7 @@
       id: "mace_plus1", category: "weapons", owned: "has_mace_plus1", slot: "Weapon",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_mace_plus1) || 0); return "Mace +1" + (n > 1 ? " ×" + n : ""); },
-      description: "Flanged iron head that lands heavier than the swing.",
+      description: "Flanged iron mace darkened with age on a short iron-bound haft, every flange filed razor-sharp.",
       traits: "1d6 Bludgeoning, Magic +1, Magic +1",
       badge: function (s) { return s.equipped_weapon_id === "mace_plus1" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "mace_plus1" }
@@ -1777,7 +1777,7 @@
       id: "shortbow_plus1", category: "weapons", owned: "has_shortbow_plus1", slot: "Weapon, two-handed",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_shortbow_plus1) || 0); return "Shortbow +1" + (n > 1 ? " ×" + n : ""); },
-      description: "Recurved horn bow whose string never frays.",
+      description: "Compact recurved bow of polished dark horn and pale wood with a taut waxed string.",
       traits: "1d6 Piercing, Ranged, Two-Handed, Magic +1, Magic +1",
       badge: function (s) { return s.equipped_weapon_id === "shortbow_plus1" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "shortbow_plus1" }
@@ -1786,7 +1786,7 @@
       id: "greataxe_plus1", category: "weapons", owned: "has_greataxe_plus1", slot: "Weapon, two-handed",
       weight: 7, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_greataxe_plus1) || 0); return "Greataxe +1" + (n > 1 ? " ×" + n : ""); },
-      description: "Bronze-bound crescent axe whose edge never dulls.",
+      description: "Wide crescent steel axe head on a long ash haft bound in aged green-patina bronze.",
       traits: "1d12 Slashing, Two-Handed, Magic +1, Magic +1",
       badge: function (s) { return s.equipped_weapon_id === "greataxe_plus1" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "greataxe_plus1" }
@@ -1795,7 +1795,7 @@
       id: "ice_spiked_greatclub", category: "weapons", owned: "has_ice_spiked_greatclub", slot: "Weapon, two-handed",
       weight: 10, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_ice_spiked_greatclub) || 0); return "Ice Spiked Greatclub" + (n > 1 ? " ×" + n : ""); },
-      description: "Giant's bell clapper, bristling with ice.",
+      description: "Massive dark-iron bell clapper bound with rough hide at the grip, its heavy knob bristling with pale blue-white ice spikes.",
       traits: "1d8 Bludgeoning, Two-Handed, Magic +1, +1d4 Cold, Stuns on a critical hit",
       badge: function (s) { return s.equipped_weapon_id === "ice_spiked_greatclub" ? "Equipped" : ""; },
       equip: { slot: "weapon", id: "ice_spiked_greatclub" }
@@ -1804,7 +1804,7 @@
       id: "hide_armor", category: "apparel", owned: "has_hide_armor", slot: "Body armor",
       weight: 12, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_hide_armor) || 0); return "Hide Armor" + (n > 1 ? " ×" + n : ""); },
-      description: "Overlapping cured hides laced into a heavy coat.",
+      description: "Heavy coat of overlapping tawny-brown cured hides laced together, with rough fur left on the shoulders.",
       traits: "Medium Armor: AC 12 + DEX, max +2; cold -20%, rain -10%, heat +20%",
       badge: function (s) { return s.equipped_armor_id === "hide_armor" ? "Worn, Medium Armor" : "Stowed"; },
       equip: { slot: "armor", id: "hide_armor" }
@@ -1813,7 +1813,7 @@
       id: "padded_armor", category: "apparel", owned: "has_padded_armor", slot: "Body armor",
       weight: 8, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_padded_armor) || 0); return "Padded Armor" + (n > 1 ? " ×" + n : ""); },
-      description: "Diamond-quilted gambeson of layered linen and wool batting.",
+      description: "Unbleached off-white diamond-quilted gambeson of layered linen and wool, laced at the throat and buckled at the waist.",
       traits: "Light Armor: AC 11 + DEX; cold -15%, rain -5%, heat +15%",
       badge: function (s) { return s.equipped_armor_id === "padded_armor" ? "Worn, Light Armor" : "Stowed"; },
       equip: { slot: "armor", id: "padded_armor" }
@@ -1822,7 +1822,7 @@
       id: "leather_armor", category: "apparel", owned: "has_leather_armor", slot: "Body armor",
       weight: 10, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_leather_armor) || 0); return "Leather Armor" + (n > 1 ? " ×" + n : ""); },
-      description: "Shaped cuirass of boiled leather buckled at the sides with layered shoulder caps.",
+      description: "Shaped cuirass of boiled chestnut leather buckled at the sides, with layered shoulder caps.",
       traits: "Light Armor: AC 11 + DEX; cold -10%, rain -10%, heat +5%",
       badge: function (s) { return s.equipped_armor_id === "leather_armor" ? "Worn, Light Armor" : "Stowed"; },
       equip: { slot: "armor", id: "leather_armor" }
@@ -1831,7 +1831,7 @@
       id: "studded_leather", category: "apparel", owned: "has_studded_leather", slot: "Body armor",
       weight: 13, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_studded_leather) || 0); return "Studded Leather" + (n > 1 ? " ×" + n : ""); },
-      description: "Fitted leather coat set with rows of iron rivets.",
+      description: "Close-fitted dark-brown boiled-leather coat set with rows of dull iron rivets.",
       traits: "Light Armor: AC 12 + DEX; cold -10%, rain -15%, heat +10%",
       badge: function (s) { return s.equipped_armor_id === "studded_leather" ? "Worn, Light Armor" : "Stowed"; },
       equip: { slot: "armor", id: "studded_leather" }
@@ -1840,7 +1840,7 @@
       id: "ring_mail", category: "apparel", owned: "has_ring_mail", slot: "Body armor",
       weight: 40, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_ring_mail) || 0); return "Ring Mail" + (n > 1 ? " ×" + n : ""); },
-      description: "Leather coat sewn with heavy iron rings.",
+      description: "Long dark-brown leather coat sewn collar-to-knee with heavy flat iron rings.",
       traits: "Heavy Armor: AC 14 (no DEX); cold -15%, rain -15%, heat +25%",
       badge: function (s) { return s.equipped_armor_id === "ring_mail" ? "Worn, Heavy Armor" : "Stowed"; },
       equip: { slot: "armor", id: "ring_mail" }
@@ -1849,7 +1849,7 @@
       id: "breastplate", category: "apparel", owned: "has_breastplate", slot: "Body armor",
       weight: 20, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_breastplate) || 0); return "Breastplate" + (n > 1 ? " ×" + n : ""); },
-      description: "Fitted steel chest and back plates.",
+      description: "Fitted burnished-steel chest and back plates strapped at the sides, with a dark leather skirt below the waist.",
       traits: "Medium Armor: AC 14 + DEX, max +2; cold -5%, rain -15%, heat +15%",
       badge: function (s) { return s.equipped_armor_id === "breastplate" ? "Worn, Medium Armor" : "Stowed"; },
       equip: { slot: "armor", id: "breastplate" }
@@ -1858,7 +1858,7 @@
       id: "scale_mail", category: "apparel", owned: "has_scale_mail", slot: "Body armor",
       weight: 45, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_scale_mail) || 0); return "Scale Mail" + (n > 1 ? " ×" + n : ""); },
-      description: "Leather coat overlapped with rows of stamped iron scales.",
+      description: "Knee-length dark-brown leather coat overlapped with rows of dull stamped iron scales, laced across chest and shoulders.",
       traits: "Medium Armor: AC 14 + DEX, max +2; cold -15%, rain -15%, heat +20%",
       badge: function (s) { return s.equipped_armor_id === "scale_mail" ? "Worn, Medium Armor" : "Stowed"; },
       equip: { slot: "armor", id: "scale_mail" }
@@ -1867,7 +1867,7 @@
       id: "half_plate", category: "apparel", owned: "has_half_plate", slot: "Body armor",
       weight: 40, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_half_plate) || 0); return "Half Plate" + (n > 1 ? " ×" + n : ""); },
-      description: "Shaped steel plates buckled over a padded coat for chest, shoulders, and limbs.",
+      description: "Shaped burnished-steel plates buckled over a dark padded coat across the chest, shoulders, and shins.",
       traits: "Medium Armor: AC 15 + DEX, max +2; cold -10%, rain -20%, heat +25%",
       badge: function (s) { return s.equipped_armor_id === "half_plate" ? "Worn, Medium Armor" : "Stowed"; },
       equip: { slot: "armor", id: "half_plate" }
@@ -1876,7 +1876,7 @@
       id: "chain_mail", category: "apparel", owned: "has_chain_mail", slot: "Body armor",
       weight: 55, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_chain_mail) || 0); return "Chain Mail" + (n > 1 ? " ×" + n : ""); },
-      description: "Full knee-length hauberk of riveted iron rings over thick quilting.",
+      description: "Full knee-length hauberk of oiled grey riveted iron rings over dark quilting, sleeved to the wrists.",
       traits: "Heavy Armor: AC 16 (no DEX); cold -15%, rain -10%, heat +25%",
       badge: function (s) { return s.equipped_armor_id === "chain_mail" ? "Worn, Heavy Armor" : "Stowed"; },
       equip: { slot: "armor", id: "chain_mail" }
@@ -1885,7 +1885,7 @@
       id: "splint_mail", category: "apparel", owned: "has_splint_mail", slot: "Body armor",
       weight: 60, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_splint_mail) || 0); return "Splint Mail" + (n > 1 ? " ×" + n : ""); },
-      description: "Vertical steel strips riveted to heavy leather over mail at the joints.",
+      description: "Narrow vertical strips of dull tempered steel riveted onto dark leather, buckled over grey mail at elbows and knees.",
       traits: "Heavy Armor: AC 17 (no DEX); cold -15%, rain -15%, heat +30%",
       badge: function (s) { return s.equipped_armor_id === "splint_mail" ? "Worn, Heavy Armor" : "Stowed"; },
       equip: { slot: "armor", id: "splint_mail" }
@@ -1894,7 +1894,7 @@
       id: "lesser_amulet_of_the_beast", category: "apparel", owned: "has_lesser_amulet_of_the_beast", slot: "Neck",
       weight: 0.2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_lesser_amulet_of_the_beast) || 0); return "Lesser Amulet of the Beast" + (n > 1 ? " ×" + n : ""); },
-      description: "Carved horn pendant on a braided leather cord.",
+      description: "Carved pendant of smooth dark horn on a braided brown leather cord.",
       traits: "Resistance to natural attacks from Beast creatures",
       badge: function (s) { return s.equipped_neck_id === "lesser_amulet_of_the_beast" ? "Worn" : "Stowed"; },
       equip: { slot: "neck", id: "lesser_amulet_of_the_beast" }
@@ -1903,13 +1903,13 @@
       id: "iron_gap_poster", category: "misc", owned: "has_iron_gap_poster",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_iron_gap_poster) || 0); return "Iron Gap Wanted Poster" + (n > 1 ? " ×" + n : ""); },
-      description: "Singed wanted poster for the Wolf of the Road, Iron Gap constabulary."
+      description: "Large thick cream sheet, singed brown along one edge, bearing an ink portrait of a scarred half-orc and the Iron Gap constabulary mark."
     },
     {
       id: "solaines_unfinished_letter", category: "misc", owned: "has_solaines_unfinished_letter",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_solaines_unfinished_letter) || 0); return "Solaine's Unfinished Letter" + (n > 1 ? " ×" + n : ""); },
-      description: "Tear-stained letter in a looping hand, addressed to Tomlin."
+      description: "Tear-stained pale sheet in an elegant looping dark hand, addressed to Tomlin with lines crossed out."
     },
     {
       id: "bloodstained_lavender_ribbon", category: "misc", owned: "has_bloodstained_lavender_ribbon",
@@ -1927,13 +1927,13 @@
       id: "mayors_letter", category: "misc", owned: "has_mayors_letter",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_mayors_letter) || 0); return "The Mayor's Letter" + (n > 1 ? " ×" + n : ""); },
-      description: "Short letter from Mayor Anathram, sealed with plain Hall wax."
+      description: "Short square-handed letter on heavy buff paper, sealed with plain Hall wax."
     },
     {
       id: "iron_gap_warrant", category: "misc", owned: "has_iron_gap_warrant",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_iron_gap_warrant) || 0); return "Iron Gap Warrant" + (n > 1 ? " ×" + n : ""); },
-      description: "Rolled bounty warrant for the Wolf of the Road, Iron Gap constabulary."
+      description: "Rolled cream vellum bounty warrant from a leather case, bearing the Iron Gap constabulary stamp for the Wolf of the Road."
     },
     {
       id: "morvath_signet", category: "valuables", owned: "has_morvath_signet",
@@ -2065,7 +2065,7 @@
       id: "jewelry_gold_necklace", category: "accessories", owned: "has_jewelry_gold_necklace", slot: "Neck",
       weight: 0.2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_jewelry_gold_necklace) || 0); return "Fine Gold Necklace" + (n > 1 ? " ×" + n : ""); },
-      description: "Fine gold necklace with a worked central drop and careful joins.",
+      description: "Fine yellow-gold link necklace with a worked central drop.",
       traits: "Neck slot; fine worked gold",
       badge: function (s) { return s.equipped_neck_id === "jewelry_gold_necklace" ? "Worn" : "Stowed"; },
       equip: { slot: "neck", id: "jewelry_gold_necklace" }
@@ -2116,7 +2116,7 @@
       id: "linen_tunic", category: "apparel", owned: "has_linen_tunic", slot: "Body armor",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_linen_tunic) || 0); return "Linen Tunic" + (n > 1 ? " ×" + n : ""); },
-      description: "Loose pale linen tunic woven light for summer roads.",
+      description: "Loose-cut tunic of pale unbleached linen with a laced throat and rolled cuffs.",
       traits: "Cloth armor: AC 10 + DEX; heat -25%",
       badge: function (s) { return s.equipped_armor_id === "linen_tunic" ? "Worn, Cloth Armor" : "Stowed"; },
       equip: { slot: "armor", id: "linen_tunic" }
@@ -2125,7 +2125,7 @@
       id: "wool_doublet", category: "apparel", owned: "has_wool_doublet", slot: "Body armor",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_wool_doublet) || 0); return "Wool Doublet" + (n > 1 ? " ×" + n : ""); },
-      description: "Fitted moss-green wool doublet lined with plain linen.",
+      description: "Fitted moss-green wool doublet lined with plain linen, buttoned cleanly to the throat.",
       traits: "Cloth armor: AC 10 + DEX; cold -15%, rain -10%",
       badge: function (s) { return s.equipped_armor_id === "wool_doublet" ? "Worn, Cloth Armor" : "Stowed"; },
       equip: { slot: "armor", id: "wool_doublet" }
@@ -2134,7 +2134,7 @@
       id: "greatcoat", category: "apparel", owned: "has_greatcoat", slot: "Body armor",
       weight: 6, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_greatcoat) || 0); return "Greatcoat" + (n > 1 ? " ×" + n : ""); },
-      description: "Heavy double-breasted fulled wool coat with wide collar.",
+      description: "Heavy double-breasted coat of fulled peat-brown wool with a wide folded collar and pale bone buttons.",
       traits: "Cloth armor: AC 10 + DEX; cold -30%, rain -15%, heat +25%",
       badge: function (s) { return s.equipped_armor_id === "greatcoat" ? "Worn, Cloth Armor" : "Stowed"; },
       equip: { slot: "armor", id: "greatcoat" }
@@ -2143,7 +2143,7 @@
       id: "raincoat", category: "apparel", owned: "has_raincoat", slot: "Body armor",
       weight: 5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_raincoat) || 0); return "Raincoat" + (n > 1 ? " ×" + n : ""); },
-      description: "Waxed-canvas storm coat with shoulder capelet and horn buttons.",
+      description: "Sturdy dark weathered-brown waxed-canvas storm coat with a high collar, short shoulder capelet, and horn buttons.",
       traits: "Cloth armor: AC 10 + DEX; cold -15%, rain -35%, heat +15%",
       badge: function (s) { return s.equipped_armor_id === "raincoat" ? "Worn, Cloth Armor" : "Stowed"; },
       equip: { slot: "armor", id: "raincoat" }
@@ -2179,7 +2179,7 @@
       id: "rain_hood", category: "apparel", owned: "has_rain_hood", slot: "Head",
       weight: 0.7, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_rain_hood) || 0); return "Rain Hood" + (n > 1 ? " ×" + n : ""); },
-      description: "Deep waxed-canvas hood with a short shoulder skirt.",
+      description: "Deep dark-brown waxed-canvas hood with a short shoulder skirt and leather throat ties.",
       traits: "Weather wear: cold -10%, rain -25%",
       badge: function (s) { return s.equipped_head_id === "rain_hood" ? "Worn" : "Stowed"; },
       equip: { slot: "head", id: "rain_hood" }
@@ -2206,7 +2206,7 @@
       id: "hobnailed_boots", category: "apparel", owned: "has_hobnailed_boots", slot: "Feet",
       weight: 4.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_hobnailed_boots) || 0); return "Hobnailed Boots" + (n > 1 ? " ×" + n : ""); },
-      description: "Heavy oxhide boots with iron-hobnailed soles.",
+      description: "Heavy dark-brown oxhide boots with thick double soles studded in iron hobnails.",
       traits: "Weather wear: cold -10%, rain -10%; Sure Footing +1",
       badge: function (s) { return s.equipped_feet_id === "hobnailed_boots" ? "Worn" : "Stowed"; },
       equip: { slot: "feet", id: "hobnailed_boots" }
@@ -2215,7 +2215,7 @@
       id: "wool_sash", category: "apparel", owned: "has_wool_sash", slot: "Waist",
       weight: 0.8, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_wool_sash) || 0); return "Wool Sash" + (n > 1 ? " ×" + n : ""); },
-      description: "Thick band of striped fulled wool worn snug at the waist.",
+      description: "Thick band of charcoal-and-russet striped fulled wool wound snug at the waist.",
       traits: "Weather wear: cold -15%, heat +10%",
       badge: function (s) { return s.equipped_waist_id === "wool_sash" ? "Worn" : "Stowed"; },
       equip: { slot: "waist", id: "wool_sash" }
@@ -2228,7 +2228,7 @@
       id: "talia_oiled_cloak", category: "apparel", owned: "has_talia_oiled_cloak",
       weight: 4,
       name: "Talia's Cloak",
-      description: "Heavy oil-dark cloak, waxed against river spray and marsh rot.",
+      description: "Heavy oil-dark charcoal wool cloak, rubbed thick with tallow wax against river spray and marsh rot.",
       badge: function (s) { return s.equipped_cloak_id === "talia_oiled_cloak" ? "Worn" : "Stowed"; },
       equip: { slot: "cloak", id: "talia_oiled_cloak" }
     },
@@ -2236,7 +2236,7 @@
       id: "rorik_grip_wraps", category: "apparel", owned: "has_rorik_grip_wraps",
       weight: 0.5,
       name: "Rorik's Grip Wraps",
-      description: "Tarred cord wound over the palm for a sure grip.",
+      description: "Black tarred linen cord wound snug across the palms and knuckles for a sure grip.",
       badge: function (s) { return s.equipped_hands_id === "rorik_grip_wraps" ? "Worn" : "Stowed"; },
       equip: { slot: "hands", id: "rorik_grip_wraps" }
     },
@@ -2244,7 +2244,7 @@
       id: "rorik_campaign_belt", category: "apparel", owned: "has_rorik_campaign_belt",
       weight: 1,
       name: "Rorik's Campaign Belt",
-      description: "A broad belt riveted with iron studs.",
+      description: "Broad dark-brown saddle-leather belt riveted along its length with dull iron studs and a heavy iron buckle.",
       badge: function (s) { return s.equipped_waist_id === "rorik_campaign_belt" ? "Worn" : "Stowed"; },
       equip: { slot: "waist", id: "rorik_campaign_belt" }
     },
@@ -2252,7 +2252,7 @@
       id: "talia_deck_boots", category: "apparel", owned: "has_talia_deck_boots",
       weight: 4,
       name: "Talia's Deck Boots",
-      description: "Waterproofed brine-shed boots, wax-sealed river-tight.",
+      description: "Mid-calf dark-brown leather brine-shed boots, rubbed dark and slick with rendered tallow wax along every seam.",
       badge: function (s) { return s.equipped_feet_id === "talia_deck_boots" ? "Worn" : "Stowed"; },
       equip: { slot: "feet", id: "talia_deck_boots" }
     },
@@ -2341,7 +2341,7 @@
       id: "hearthstone_talisman", category: "accessories", owned: "has_hearthstone_talisman",
       weight: 1,
       name: "Torvald's Hearthstone Talisman",
-      description: "Ancient highland furnace lodestone on braided oxhide.",
+      description: "Polished charcoal-dark lodestone banded in cold-hammered iron on a stout braided dark-brown oxhide cord.",
       badge: function (s) { return truthy(s.hearthstone_attuned) ? "Attuned, +1 Constitution" : "Not Attuned"; },
       // Attuning cascades into recalculate_attuned_bonuses (startup.txt), which touches CON and max HP, so the panel never writes it itself: inventory.js hands
       // it to ChoiceScript (choicescript_stats codex_attune_do), the same way a piece with an ability-score bonus is handed to codex_equip_do.
@@ -2351,7 +2351,7 @@
       id: "shield", category: "accessories", owned: "has_shield",
       weight: 5,
       name: "Studded Shield",
-      description: "A round wooden shield faced with iron studs and a hammered boss.",
+      description: "Round weathered oak shield bound in dark leather and faced with dull iron studs around a hammered iron boss.",
       badge: function (s) { return (truthy(s.shield_equipped) && (s.equipped_shield_id || "shield") === "shield") ? "Equipped, +1 AC" : "Stowed, +1 AC"; },
       equip: { slot: "shield", id: "shield" }
     },
@@ -2359,7 +2359,7 @@
       id: "steel_shield", category: "accessories", owned: "has_steel_shield",
       weight: 8,
       name: "Steel Shield",
-      description: "A forged steel heater shield, rolled at the rim and strapped in heavy leather.",
+      description: "Forged grey steel heater shield, rolled at the rim and strapped inside with heavy dark leather.",
       badge: function (s) { return (truthy(s.shield_equipped) && s.equipped_shield_id === "steel_shield") ? "Equipped, +2 AC" : "Stowed, +2 AC"; },
       equip: { slot: "shield", id: "steel_shield" }
     },
@@ -2370,7 +2370,7 @@
       weight: 2,
       owned: function (s) { return Number(s.scrap_steel) > 0; },
       name: function (s) { return "Scrap Steel (" + Number(s.scrap_steel) + ")"; },
-      description: "Bent blades and iron fittings, worth a little to a smith by weight.",
+      description: "Tied bundle of rusted bent blades and dull iron fittings, worth a little to a smith by weight.",
       badge: "Sells to a smith"
     },
     {
@@ -2378,7 +2378,7 @@
       weight: 0.5,
       owned: function (s) { return Number(s.frog_slime) > 0; },
       name: function (s) { return "Frog Slime (" + Number(s.frog_slime) + ")"; },
-      description: "Cold, clear slime scraped from a giant frog. Ambrose buys it by the jar.",
+      description: "Stoppered glass jar of cold, clear greenish slime scraped from a giant frog. Ambrose buys it by the jar.",
       badge: "Sells to a herbalist",
       // An alchemy ingredient since 2026-12-21 (A Primer of Wards teaches its two potions; nothing is brewed from it before that).
       alchemy: { source: "giant_frog", form: "slime", rarity: "common", potency: 1, effects: ["resist_fire", "resist_frost"] }
@@ -2388,7 +2388,7 @@
       weight: 0.2,
       owned: function (s) { return Number(s.centipede_gland) > 0; },
       name: function (s) { return "Centipede Gland (" + Number(s.centipede_gland) + ")"; },
-      description: "A venom gland cut from a giant centipede. Ambrose buys it by the piece.",
+      description: "Bulbous pale-yellow venom sac cut from a giant centipede and wrapped in oiled paper. Ambrose buys it by the piece.",
       badge: "Sells to a herbalist"
     },
     {
@@ -2396,7 +2396,7 @@
       weight: 0.2,
       owned: function (s) { return Number(s.viper_venom) > 0; },
       name: function (s) { return "Viper Venom (" + Number(s.viper_venom) + ")"; },
-      description: "Venom milked from a giant viper.",
+      description: "Small stoppered glass phial of thin amber-yellow venom milked from a giant viper.",
       badge: "Sells to a herbalist"
     },
     {
@@ -2404,7 +2404,7 @@
       weight: 0.2,
       owned: function (s) { return Number(s.giant_spider_venom) > 0; },
       name: function (s) { return "Spider Venom (" + Number(s.giant_spider_venom) + ")"; },
-      description: "Venom drawn from the fangs of a giant spider.",
+      description: "Small stoppered glass phial of cloudy pale-green venom drawn from a giant spider's fangs.",
       badge: "Sells to a herbalist"
     },
     {
@@ -2430,7 +2430,7 @@
       weight: 0.5,
       owned: function (s) { return Number(s.scrapling_claw) > 0; },
       name: function (s) { return "Scrapling Claw (" + Number(s.scrapling_claw) + ")"; },
-      description: "A hooked claw of knotted wood, still sharp. Roi Sunderhammer may know what to make of it."
+      description: "Hooked pale-grey claw of knotted dead wood, still sharp at the tip. Roi Sunderhammer may know what to make of it."
     },
     {
       id: "sage", category: "provisions",
@@ -2461,14 +2461,14 @@
       weight: 0.5,
       owned: function (s) { return Number(s.grave_ichor) > 0; },
       name: function (s) { return "Grave Ichor (" + Number(s.grave_ichor) + ")"; },
-      description: "Black fluid drawn from the drowned dead. Ambrose buys it by the phial.",
+      description: "Stoppered glass phial of thick oil-black fluid drawn from the drowned dead. Ambrose buys it by the phial.",
       badge: "Sells to a herbalist"
     },
     {
       id: "raw_hide", category: "provisions", weight: 3,
       owned: function (s) { return Number(s.raw_hide) > 0; },
       name: function (s) { return "Raw Hide (" + Number(s.raw_hide) + ")"; },
-      description: "A skinned hide, still green. A trapper or the Hide Yard buys it by the piece.",
+      description: "A rolled brown animal pelt, scraped rough and still green from skinning. A trapper or the Hide Yard buys it by the piece.",
       badge: "Sells to a trapper"
     },
     {
@@ -2499,7 +2499,7 @@
       id: "brinecap", category: "provisions", weight: 0.1,
       owned: function (s) { return Number(s.brinecap) > 0; },
       name: function (s) { return "Brinecap (" + Number(s.brinecap) + ")"; },
-      description: "A squat, salt-speckled fungus gathered above the channel's high-water line.",
+      description: "Squat brown-capped fungus speckled white with dried salt, gathered above the channel's high-water line.",
       badge: "Ingredient",
       alchemy: { source: "silt_gates", form: "fungus", rarity: "common", potency: 1, effects: ["resist_poison", "hold_breath"] }
     },
@@ -2515,7 +2515,7 @@
       id: "cistern_spores", category: "provisions", weight: 0.1,
       owned: function (s) { return Number(s.cistern_spores) > 0; },
       name: function (s) { return "Cistern Spores (" + Number(s.cistern_spores) + ")"; },
-      description: "Fine, dry spores collected from an old culvert beyond the reach of the tide.",
+      description: "Folded paper packet of fine pale-ochre dry spores collected from an old culvert beyond the reach of the tide.",
       badge: "Ingredient",
       alchemy: { source: "silt_gates", form: "spore", rarity: "rare", potency: 1, effects: ["keen_sight", "fortify_health"] }
     },
@@ -2523,7 +2523,7 @@
       id: "glowmold", category: "provisions", weight: 0.1,
       owned: function (s) { return Number(s.glowmold) > 0; },
       name: function (s) { return "Glowmold (" + Number(s.glowmold) + ")"; },
-      description: "A faintly luminous film gathered from stone kept wet and dark.",
+      description: "Scraped patch of damp pale-green mold that gives off a faint blue-green glow in the dark.",
       badge: "Ingredient",
       alchemy: { source: "silt_gates", form: "mold", rarity: "uncommon", potency: 1, effects: ["fortify_health", "mend"] }
     },
@@ -2571,47 +2571,47 @@
       id: "odessa_salve", category: "provisions", owned: "prep_odessa_salve",
       weight: 0.5,
       name: "Tin of Camphor Fat",
-      description: "Pungent herbal lanolin balm from Surgeon Odessa."
+      description: "Small tin of pale yellow, pungent herbal lanolin balm from Surgeon Odessa."
     },
     {
       id: "fish_cache", category: "provisions", owned: "found_fish_cache",
       weight: 5,
       name: "Aruaca Provisions Cache",
-      description: "Smoked river fish, dried meat, and rushlight candle stubs."
+      description: "Oilcloth-wrapped bundle of dark smoked river fish, strips of dried meat, and pale rushlight candle stubs."
     },
     {
       id: "kestrel_dispatch", category: "provisions",
       weight: 0.1,
       owned: function (s) { return truthy(s.errand_kestrel_unlocked) && !truthy(s.visited_bivouac_kestrel); },
       name: "Sentry Dispatch Order",
-      description: "Wooden dispatch board and straightened iron bodkins."
+      description: "Weathered pine dispatch board clipped with orders beside a bundle of straightened iron bodkins."
     },
     {
       id: "ysolde_requisition", category: "provisions",
       weight: 0.1,
       owned: function (s) { return truthy(s.errand_ysolde_unlocked) && !truthy(s.visited_bivouac_ysolde); },
       name: "Cadre Supply Requisition",
-      description: "Crate of beeswax tapers and reagent requisition chits."
+      description: "Small slatted wood crate of yellow beeswax tapers and stamped reagent requisition chits."
     },
     {
       id: "vanguard_grease_chit", category: "provisions",
       weight: 0.1,
       owned: function (s) { return truthy(s.errand_vanguard_unlocked) && !truthy(s.visited_bivouac_lyra); },
       name: "Armorer's Grease Chit",
-      description: "Signed requisition chit for blade-grease."
+      description: "Folded grey paper chit signed in dark ink for a measure of armorer's blade-grease."
     },
     {
       id: "customs_vellum", category: "provisions",
       weight: 0.1,
       owned: function (s) { return truthy(s.found_customs_vellum) && !truthy(s.turned_in_customs_vellum); },
       name: "Grey Waterway Toll Register",
-      description: "Preserved provincial toll ledger with the three-headed hawk imperial wax seal."
+      description: "Water-stained provincial toll ledger on heavy vellum, stamped with a cracked red imperial three-headed hawk wax seal."
     },
     {
       id: "waterproof_gear", category: "provisions", owned: "prep_waterproof_gear",
       weight: 4,
       name: "Waterproofing Grease Tins",
-      description: "Refined mutton wax and hoof oil for boots and bowstring seams."
+      description: "Two sealed tin boxes of pale-amber rendered mutton wax and hoof oil for boots and bowstring seams."
     },
 
     // ---- documents & leverage ----
@@ -2640,14 +2640,14 @@
       id: "diverted_timber_waybill", category: "documents", owned: "has_diverted_timber_waybill",
       weight: 0.1,
       name: "Diverted Timber Waybill",
-      description: "Scribed transit waybill bearing Master Hendryk's personal proof-stamp, falsely condemning naval heartwood for worm-rot.",
+      description: "Cream parchment transit waybill stamped in dark wax with Master Hendryk's personal proof-mark, falsely condemning naval heartwood for worm-rot.",
       badge: "Evidence"
     },
     {
       id: "silt_gate_payout_slip", category: "documents", owned: "has_silt_gate_payout_slip",
       weight: 0.1,
       name: "Broker's Payout Slip",
-      description: "Wax vellum in a smuggler's hand, listing the night-sergeants who take weekly payoffs to leave the Silt-Gates unwatched.",
+      description: "Folded yellow wax-vellum slip in cramped dark ink, listing the night-sergeants who take weekly payoffs to leave the Silt-Gates unwatched.",
       badge: "Leverage"
     },
     {

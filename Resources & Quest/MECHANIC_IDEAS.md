@@ -80,3 +80,14 @@ Logged 2026-12-28. Right now **Lye Soap** (`lye_soap`) is the only soap item in 
 - **Mechanical hook:** Washing with scented soap (at camp, an inn washstand, a house tub, or in RP) could grant a lighter/shorter grooming buff (e.g. `+1 CHA` for 3–4 hours, non-stacking with `Freshly Bathed` and `Carnal Warmth` via `apply_grooming_buff`), while plain lye soap only restores `Clean` hygiene.
 - **Roleplay & gifting hook:** Carrying a nice bar of scented soap makes a natural, affordable gift for companions (`exchange.takes` for Lina, Lyra, Vera, etc.) and gives the RP engine something concrete to acknowledge when bathing together.
 - **Needs before building:** Item icons, `gear_catalog.json` entries + shop placement, and deciding whether inn/home washes can consume carried scented soap optionally instead of defaulting to free rough soap.
+
+## Runaway bounties: a job only Stenmark has
+
+Logged 2026-12-31 (the designer's idea, from the Keldrow plan). House Karr pays a reward for runaways and deserters, and every notice board in Stenmark already mentions those rewards, but nothing can be done about them. This would be a radiant job that turns up now and then on Stenmark's boards and nowhere else.
+
+- **What it is.** A posting describes somebody and says where they were last seen. The player asks around, finds them on a road, in the hills or in a village, and decides what to do.
+- **Why it fits.** The bounty system already takes prisoners alive, holds them on the road, lets them escape and pays at a board or a jail (`forts/bounty_board`, `bb_hand_do`). Stenmark also has a gap to fill: serving legal papers is switched off there until it has a version of its own (`writPosting` in `contracts-data.js`).
+- **What makes it different from a bounty.** Most of these people haven't hurt anyone. By the approved lore, a runaway goes back to work with the reward added to what they owe, and a deserter hangs. So each one needs at least three ways out: bring them in, let them go, or take what they offer to look the other way.
+- **How often.** Not every day, and never on every board at once. A rare posting gets noticed, and a daily one becomes a job like any other.
+- **To settle first.** What it pays next to an ordinary bounty. Whether some are families with children, and whether the player can take those in at all. Whether letting people go is ever noticed by House Karr, or by the villages. Whether some of them really are dangerous.
+- **Keep apart from Keldrow.** In Keldrow the player never sees who is hiding there, so no posting should lead to that house.

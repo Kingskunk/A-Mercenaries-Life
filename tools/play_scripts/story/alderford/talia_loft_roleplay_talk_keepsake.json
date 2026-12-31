@@ -1,0 +1,71 @@
+{
+  "note": "Talia evening loft RP talk settlement: player offers honey, Talia gives keepsake ring (talia_cord_ring), shares supper and cedar wash-tub bath, clears rp_active_scene (refresh-safe).",
+  "scene": "alderford/talia_loft",
+  "label": "ta_rp_talk_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Ironday",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "alderford",
+    "campaign_day": 10,
+    "talia_romanced": true,
+    "af_talia_after_hours_seen": true,
+    "ta_visits": 3,
+    "ta_rp_used": true,
+    "ta_rp_eve": 10,
+    "ta_rp_talk_day": 10,
+    "ta_meal_day": 0,
+    "ta_bath_day": 0,
+    "has_talia_cord_ring": false,
+    "has_honey": true,
+    "spare_honey": 0,
+    "minutes_since_wash": 2000,
+    "minutes_since_meal": 1000,
+    "rp_active_scene": "talia_loft_talk",
+    "rp_escalated": false,
+    "rp_ate_meal": true,
+    "rp_had_drink": true,
+    "rp_washed": true,
+    "rp_slept": false,
+    "rp_took_id": "honey",
+    "rp_took_qty": 1,
+    "rp_gave_id": "talia_cord_ring",
+    "rp_gave_qty": 1,
+    "rp_gave_earned": false
+  },
+  "steps": [
+    { "pick": "Leave Talia's loft for Alderford" }
+  ],
+  "watch": [
+    "has_talia_cord_ring",
+    "talia_keepsake_given",
+    "has_honey",
+    "ta_rp_favor",
+    "ta_meal_day",
+    "ta_bath_day",
+    "hygiene_stage",
+    "food_buff_name",
+    "rp_active_scene"
+  ],
+  "expect": {
+    "vars": {
+      "has_talia_cord_ring": true,
+      "talia_keepsake_given": true,
+      "has_honey": false,
+      "ta_rp_favor": 4,
+      "ta_meal_day": 10,
+      "ta_bath_day": 10,
+      "hygiene_stage": "Clean",
+      "food_buff_name": "Talia's Supper",
+      "rp_active_scene": "none"
+    },
+    "text": [
+      "Gave: Honey",
+      "Received: Talia's River-Cord Ring",
+      "Washed: Hygiene Restored to Clean"
+    ]
+  }
+}

@@ -79,7 +79,10 @@
   *if (af_ok_market)
     # [b]The Lower Wharf Market[/b]: bulk lots, weighbridge and river goods. [~5 min]
       *goto_scene alderford/lower_wharf_market af_market
-  *if (not(af_ok_market))
+  *if ((not(af_ok_market)) and (((talia_romanced) and (time_period = "Night")) and (not(street_life = "empty"))))
+    # [b]The Lower Wharf Market[/b]: trading sheds shut, light burning above Parker's Curing Loft. [~5 min]
+      *goto_scene alderford/lower_wharf_market af_market
+  *if ((not(af_ok_market)) and (not(((talia_romanced) and (time_period = "Night")) and (not(street_life = "empty")))))
     # [b]The Lower Wharf Market[/b]: ${af_market_closed_reason}.
       *goto af_closed_market
   *comment The carters' lot is not a hub choice (the user's call, 2026-10-30): the Town card lists it and the Factor's Hall board links to it. The hidden option is the card's door.
@@ -104,10 +107,6 @@
     *if ((time_period = "Dusk") or (time_period = "Night"))
       # [b]Janna's Side Door[/b]: call on her after the forge is shut. [~5 min]
         *goto_scene alderford/janna_alcove af_janna_alcove
-  *if (talia_romanced)
-    *if ((time_period = "Dusk") or (time_period = "Night"))
-      # [b]Talia's Curing Loft[/b]: call on her above the lower wharves. [~5 min]
-        *goto_scene alderford/talia_loft af_talia_loft
   *if (nc_show_house)
     *if ((time_period = "Dusk") or (time_period = "Night"))
       # [b]Rennick's House[/b]: the green door up on the mill bank. [~10 min]

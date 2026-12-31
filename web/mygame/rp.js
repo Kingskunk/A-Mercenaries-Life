@@ -283,38 +283,91 @@
     var undressed = (cfg && cfg._escalatedFromTalk)
       ? false
       : ((cfg && cfg.undressed !== undefined) ? cfg.undressed !== false : (!kindGear || kindGear.undressed));
-    var primaryWeapon = (s.weapon_prose && s.equipped_weapon_id !== "none") ? s.weapon_prose : "";
-    var secondaryWeapon = (s.sidearm_prose && s.equipped_sidearm_id && s.equipped_sidearm_id !== "none" && s.sidearm_prose !== "empty hand") ? s.sidearm_prose : "";
-    var equippedShield = (truthy(s.shield_equipped) && s.shield_prose && s.shield_prose !== "free off-hand") ? s.shield_prose : "";
+    var resolveLook = (window.RP_DATA_HELPERS && window.RP_DATA_HELPERS.resolveGearLook) || function () { return ""; };
+    function gearLabelWithLook(id, slot, prose) {
+      var p = String(prose || "").trim();
+      var look = resolveLook(id, slot, s);
+      if (!look) return p;
+      if (!p) return look;
+      // Avoid redundant "iron plate harness (overlapping iron plates...)" when look already starts with the exact prose
+      if (look.toLowerCase().indexOf(p.toLowerCase()) === 0) return look;
+      return p + " (" + look + ")";
+    }
+    function gearVisualOnly(id, slot, prose) {
+      return resolveLook(id, slot, s) || String(prose || "").trim();
+    }
+
+    var primaryWeapon = (s.weapon_prose && s.equipped_weapon_id !== "none")
+      ? gearLabelWithLook(s.equipped_weapon_id, "weapon", s.weapon_prose) : "";
+    var secondaryWeapon = (s.sidearm_prose && s.equipped_sidearm_id && s.equipped_sidearm_id !== "none" && s.sidearm_prose !== "empty hand")
+      ? gearLabelWithLook(s.equipped_sidearm_id, "sidearm", s.sidearm_prose) : "";
+    var shieldId = truthy(s.shield_equipped) ? (s.equipped_shield_id && s.equipped_shield_id !== "none" ? s.equipped_shield_id : "shield") : "";
+    var equippedShield = (shieldId && s.shield_prose && s.shield_prose !== "free off-hand")
+      ? gearLabelWithLook(shieldId, "shield", s.shield_prose) : "";
+
+    var lines = [];
+    if (parts.length) lines.push(parts.join(" | "));
+
     if (undressed) {
       var laidWeapons = [];
       if (primaryWeapon) laidWeapons.push(primaryWeapon);
       if (secondaryWeapon) laidWeapons.push(secondaryWeapon);
-      if (laidWeapons.length === 1) parts.push("Weapon laid nearby: " + laidWeapons[0]);
-      else if (laidWeapons.length > 1) parts.push("Weapons laid nearby: " + laidWeapons.join(", "));
-      if (equippedShield) parts.push("Shield laid nearby: " + equippedShield);
-      if (s.armor_prose && s.equipped_armor_id !== "none") parts.push("Armor removed: " + s.armor_prose);
+      if (laidWeapons.length === 1) lines.push("Weapon laid nearby: " + laidWeapons[0]);
+      else if (laidWeapons.length > 1) lines.push("Weapons laid nearby: " + laidWeapons.join("; "));
+      if (equippedShield) lines.push("Shield laid nearby: " + equippedShield);
+      if (s.armor_prose && s.equipped_armor_id !== "none") {
+        lines.push("Armor removed: " + gearLabelWithLook(s.equipped_armor_id, "armor", s.armor_prose));
+      }
     } else {
-      var worn = [];
-      if (s.armor_prose && s.equipped_armor_id !== "none") worn.push(s.armor_prose);
-      if (s.cloak_prose && s.equipped_cloak_id !== "none") worn.push(s.cloak_prose);
-      if (s.head_prose && s.equipped_head_id !== "none") worn.push(s.head_prose);
-      if (s.neck_prose && s.equipped_neck_id && s.equipped_neck_id !== "none" && s.neck_prose !== "bare throat") worn.push(s.neck_prose);
-      if (s.waist_prose && s.equipped_waist_id && s.equipped_waist_id !== "none" && s.waist_prose !== "unbelted waist") worn.push(s.waist_prose);
-      if (s.hands_prose && s.equipped_hands_id !== "none") worn.push(s.hands_prose);
-      if (s.ring1_prose && s.equipped_ring1_id && s.equipped_ring1_id !== "none" && s.ring1_prose !== "bare finger") worn.push(s.ring1_prose);
-      if (s.ring2_prose && s.equipped_ring2_id && s.equipped_ring2_id !== "none" && s.ring2_prose !== "bare finger") worn.push(s.ring2_prose);
-      if (s.feet_prose && s.equipped_feet_id !== "none") worn.push(s.feet_prose);
-      // The gear slots say nothing of what is under the armor; without this the AI invents it once the armor comes off.
+      var wearLines = [];
       var armorWorn = s.armor_prose && s.equipped_armor_id !== "none";
-      if (armorWorn && !/shirt|tunic|blouse|clothes|robe|dress|gown/i.test(String(s.armor_prose))) worn.push("a plain linen shirt and trousers under the armor");
-      if (worn.length) parts.push("Wearing: " + worn.join(", "));
-      // "Weapon", not "Weapon at side": a bow is carried on the back, a spear in the hand.
-      if (primaryWeapon) parts.push("Weapon: " + primaryWeapon);
-      if (secondaryWeapon) parts.push("Secondary weapon: " + secondaryWeapon);
-      if (equippedShield) parts.push("Off-hand: " + equippedShield);
+      if (armorWorn) {
+        var isPlainClothes = (s.armor_type === "cloth") || /shirt|tunic|blouse|clothes|robe|dress|gown|doublet|coat|vest|cassock/i.test(String(s.armor_prose));
+        if (isPlainClothes) {
+          wearLines.push("- Clothes: " + gearVisualOnly(s.equipped_armor_id, "armor", s.armor_prose));
+        } else {
+          // The gear slots say nothing of what is under armor; state it so the AI does not invent luxury fabrics once armor comes off.
+          wearLines.push("- Armor: " + gearLabelWithLook(s.equipped_armor_id, "armor", s.armor_prose) + ", over a plain linen shirt and trousers");
+        }
+      }
+      if (s.cloak_prose && s.equipped_cloak_id && s.equipped_cloak_id !== "none") {
+        wearLines.push("- Cloak: " + gearVisualOnly(s.equipped_cloak_id, "cloak", s.cloak_prose));
+      }
+      if (s.head_prose && s.equipped_head_id && s.equipped_head_id !== "none" && s.head_prose !== "bare head") {
+        wearLines.push("- Head: " + gearVisualOnly(s.equipped_head_id, "head", s.head_prose));
+      }
+      if (s.feet_prose && s.equipped_feet_id && s.equipped_feet_id !== "none") {
+        wearLines.push("- Boots: " + gearVisualOnly(s.equipped_feet_id, "feet", s.feet_prose));
+      }
+      var beltHands = [];
+      if (s.waist_prose && s.equipped_waist_id && s.equipped_waist_id !== "none" && s.waist_prose !== "unbelted waist") {
+        beltHands.push(gearVisualOnly(s.equipped_waist_id, "waist", s.waist_prose));
+      }
+      if (s.hands_prose && s.equipped_hands_id && s.equipped_hands_id !== "none") {
+        beltHands.push(gearVisualOnly(s.equipped_hands_id, "hands", s.hands_prose));
+      }
+      if (beltHands.length) wearLines.push("- Belt & hands: " + beltHands.join("; "));
+      var neckRings = [];
+      if (s.neck_prose && s.equipped_neck_id && s.equipped_neck_id !== "none" && s.neck_prose !== "bare throat") {
+        neckRings.push(gearVisualOnly(s.equipped_neck_id, "neck", s.neck_prose));
+      }
+      if (s.ring1_prose && s.equipped_ring1_id && s.equipped_ring1_id !== "none" && s.ring1_prose !== "bare finger") {
+        neckRings.push(gearVisualOnly(s.equipped_ring1_id, "ring", s.ring1_prose));
+      }
+      if (s.ring2_prose && s.equipped_ring2_id && s.equipped_ring2_id !== "none" && s.ring2_prose !== "bare finger") {
+        neckRings.push(gearVisualOnly(s.equipped_ring2_id, "ring", s.ring2_prose));
+      }
+      if (neckRings.length) wearLines.push("- Neck & rings: " + neckRings.join("; "));
+      if (wearLines.length) {
+        lines.push("Wearing:\n" + wearLines.join("\n"));
+      }
+      var arms = [];
+      if (primaryWeapon) arms.push(primaryWeapon);
+      if (secondaryWeapon) arms.push(secondaryWeapon);
+      if (equippedShield) arms.push(equippedShield);
+      if (arms.length) lines.push("Carried arms: " + arms.join("; "));
     }
-    return parts.join(" | ") || "A road-weary mercenary";
+    return lines.join("\n") || "A road-weary mercenary";
   }
 
   // The game's own calendar (calendar.txt): twelve star-sign months of 28 to 32 days, a seven-day week, years in IR.
@@ -828,6 +881,7 @@
       max: Math.max(1, Number(entry.max) || 1),
       tier: entry.tier === "earned" ? "earned" : "token",
       ask: !!entry.ask,
+      bypassCooldown: !!entry.bypassCooldown,
       cue: entry.cue || "",
       when: typeof entry.when === "function" ? entry.when : null
     };
@@ -913,12 +967,11 @@
     }
     var liveFavor = baseFavor + tookValue;
     var availableGives = [];
-    if (canGiveToday) {
-      ex.gives.forEach(function (it) {
-        if (it.tier === "earned" && ex.favorVar && liveFavor < it.unitValue) return;
-        availableGives.push(it);
-      });
-    }
+    ex.gives.forEach(function (it) {
+      if (!canGiveToday && !it.bypassCooldown) return;
+      if (it.tier === "earned" && ex.favorVar && liveFavor < it.unitValue) return;
+      availableGives.push(it);
+    });
     return {
       canGiveToday: canGiveToday,
       baseFavor: baseFavor,
@@ -976,7 +1029,7 @@
         out.tookQty = av.tookQty;
       }
       var rawGaveId = r.gaveId || r.gave_id || "";
-      if (rawGaveId && av.canGiveToday) {
+      if (rawGaveId && av.availableGives.length) {
         var gItem = exchangeItemFor(av.availableGives, rawGaveId);
         if (gItem) {
           out.gaveId = gItem.id;
@@ -1020,11 +1073,12 @@
         rules.push("- took_id / took_qty: ONLY if " + P + " offered or handed over one of these carried items AND " + C + " accepted and kept it (if she refused it or handed it back, use \"\" and 0). Allowed items: " +
           av.availableTakes.map(function (it) { return it.id + " (" + it.title + ", max " + it.cap + ")"; }).join(", ") + ".");
       }
-      if (ex.gives.length && av.canGiveToday) {
-        // List all gives items (earned items may unlock if took_id is accepted in this same visit; validateSceneOutcomes enforces final favor).
+      var promptGives = av.canGiveToday ? ex.gives : ex.gives.filter(function (it) { return it.bypassCooldown; });
+      if (promptGives.length) {
+        // List eligible gives items (earned items may unlock if took_id is accepted in this same visit; validateSceneOutcomes enforces final favor).
         keys.push('"gave_id": "<id or empty string>"');
         rules.push("- gave_id: ONLY if " + C + " actually handed over one of these items for " + P + " to keep and take away (not merely serving supper at the table). Allowed items: " +
-          ex.gives.map(function (it) { return it.id + " (" + it.title + ")"; }).join(", ") + ".");
+          promptGives.map(function (it) { return it.id + " (" + it.title + ")"; }).join(", ") + ".");
       }
     }
     if (tip && !tip.onCooldown) {
@@ -1587,12 +1641,12 @@
         }
       }
       if (ex.gives.length) {
-        if (!av.canGiveToday) {
-          exLines.push("She already gave the player something recently and has nothing set aside to give away today.");
-        } else if (av.availableGives.length) {
+        if (av.availableGives.length) {
           exLines.push("Items she could spare today if the moment and her mood genuinely earn it (at most one this visit): " + av.availableGives.map(function (it) {
             return it.title + (it.cue ? " (" + it.cue + ")" : "");
           }).join("; ") + ".");
+        } else if (!av.canGiveToday) {
+          exLines.push("She already gave the player something recently and has nothing set aside to give away today.");
         } else {
           exLines.push("She has nothing set aside to give away today.");
         }
@@ -3534,9 +3588,9 @@
         selects.push(
           '<label class="rp-outcome-field"><span>Received from ' + esc(who) + ':</span>' +
           '<select class="rp-select rp-outcome-select" data-outcome="gave"' + (o.availableGives.length ? '' : ' disabled') + '>' +
-          (o.canGiveToday
-            ? (o.availableGives.length ? gaveOpts.join("") : '<option value="">None available</option>')
-            : '<option value="">On cooldown today</option>') +
+          (o.availableGives.length
+            ? gaveOpts.join("")
+            : (o.canGiveToday ? '<option value="">None available</option>' : '<option value="">On cooldown today</option>')) +
           '</select></label>'
         );
       }

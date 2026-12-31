@@ -163,7 +163,8 @@ for (const out of ["reserve", "surrendered"]) {
 assert.equal(audio.targets({...wolves, combat_enemy2_hp:0}).combat_canine, soloLevel);
 assert.ok(audio.targets({...wolves,combat_ally_count:1,combat_ally1_name:"Guard",combat_ally1_hp:8}).combat_canine > pairLevel);
 tick(wolves,1,40);
-const growl = media.find(el => /combat_canine_\d/.test(el.file));
+const growls = () => media.filter(el => /combat_canine_\d/.test(el.file));
+const growl = growls()[0];
 tick(solo,1,1);
 assert.ok(growl.volume > soloLevel && growl.volume < pairLevel);
 tick(wolves,1,20);
@@ -176,10 +177,10 @@ assert.ok(Math.abs(growl.volume-pairLevel) < .001);
 // The next take starts just before the first one ends: slow load, equal-power handoff, then mute.
 for (const el of media) el.readyState = 4;
 const left = () => growl.duration - growl.currentTime;
-while (left() > 2.7) { tick(wolves,1,1); assert.equal(media.length,1); }
+while (left() > 2.7) { tick(wolves,1,1); assert.equal(growls().length,1); }
 tick(wolves,1,2);
-assert.equal(media.length,2);
-const incoming = media[1];
+assert.equal(growls().length,2);
+const incoming = growls()[1];
 assert.equal(incoming.volume,0);
 assert.notEqual(incoming.file,growl.file);
 incoming.readyState = 4;
@@ -190,14 +191,14 @@ tick(wolves,1,10);
 assert.ok(growl.paused && !incoming.paused);
 assert.ok(!growl.loop && incoming.loop);
 tick(wolves,1,1);
-assert.equal(media.length,2);
+assert.equal(growls().length,2);
 tick(wolves,0,1);
 assert.ok(media.every(el=>el.paused));
 reset();
 tick(wolves);
-assert.deepEqual(audio.debug().loops.sort(), ["combat_canine"]);
+assert.deepEqual(audio.debug().loops.sort(), ["combat_canine","combat_melee_flesh"]);
 tick({...wolves, combat_enemy2_hp:0});
-assert.deepEqual(audio.debug().loops.sort(), ["combat_canine"]);
+assert.deepEqual(audio.debug().loops.sort(), ["combat_canine","combat_melee_flesh"]);
 reset();
 const attacked = play({scene:"combat",label:"fight_wolf_pair",preset:"Vanguard Line Fighter",
   seed:1,steps:[{pick:"End your turn"}],stats:{hp_current:50,hp_max:50}});
@@ -249,7 +250,7 @@ for (const [name, family] of [["Giant Spider","spider"],["Giant Viper","serpenti
   const far = audio.targets(s);
   assert.deepEqual(Object.keys(far), [key]);
   // Legs on stone are heard as it stalks, never while it stands and bites.
-  if (family === "spider") assert.deepEqual(audio.targets({...s,combat_enemy1_range:0}), {});
+  if (family === "spider") assert.deepEqual(Object.keys(audio.targets({...s,combat_enemy1_range:0})), ["combat_melee_shell"]);
   else assert.ok(far[key] < audio.targets({...s,combat_enemy1_range:0})[key]);
 }
 const mixed = audio.targets({...two,combat_enemy2_name:"Grey Wolf"});
@@ -350,7 +351,7 @@ tick({...beast,combat_enemy1_name:"Unknown",combat_enemy1_type_id:"monstrosity"}
 assert.equal(spoken(),0);
 // No fight loops the sound of moving, and nobody's grunt is heard against creatures alone.
 assert.deepEqual(Object.keys(window.COMBAT_CLIPS).filter(k=>/movement|footwork|shamble|steps|skirmish|group/.test(k)),[]);
-assert.deepEqual(Object.keys(audio.targets({...beast,equipped_armor_id:"chain_mail"})),["combat_leucrotta"]);
+assert.deepEqual(Object.keys(audio.targets({...beast,equipped_armor_id:"chain_mail"})),["combat_melee_flesh","combat_leucrotta"]);
 for (const line of fs.readFileSync(path.join(__dirname,"../Resources & Quest/CREATURE_AUDIO.txt"),"utf8").trim().split(/\r?\n/)) {
   if (line.startsWith("#")) continue;
   const [family,count] = line.toLowerCase().split("|");
@@ -358,9 +359,9 @@ for (const line of fs.readFileSync(path.join(__dirname,"../Resources & Quest/CRE
   assert.ok(used.has(family),"Unused creature sound "+family);
 }
 const pair = {...two,combat_enemy1_name:"Grey Wolf",combat_enemy2_name:"Wild Boar",combat_player_chosen_target:2};
-assert.deepEqual(Object.keys(audio.targets(pair)),["combat_boar"]);
-assert.deepEqual(Object.keys(audio.targets({...pair,combat_enemy2_hp:0})),["combat_canine"]);
-assert.deepEqual(Object.keys(audio.targets({...base,combat_enemy1_name:"Unknown",combat_enemy1_type_id:"beast"})),["combat_beast_snarls_growls"]);
+assert.deepEqual(Object.keys(audio.targets(pair)),["combat_melee_flesh","combat_boar"]);
+assert.deepEqual(Object.keys(audio.targets({...pair,combat_enemy2_hp:0})),["combat_melee_flesh","combat_canine"]);
+assert.deepEqual(Object.keys(audio.targets({...base,combat_enemy1_name:"Unknown",combat_enemy1_type_id:"beast"})),["combat_melee_flesh","combat_beast_snarls_growls"]);
 reset();
 audio.attack({...base,combat_enemy1_type_id:"skeleton_archer",combat_enemy1_weapon_type:"ranged"},"enemy",1,"player0",true,"",false);
 tick(base);
@@ -406,10 +407,51 @@ for (const [weapon, damage, type, foeDamage, bed, swing, parry] of [
   tick(s);
   assert.equal(heard[1],parry,weapon+" "+heard);
 }
+// On bare skin or hide a blade slices. Spears, blunt weapons and claws thud.
+for (const [weapon, damage, wound] of [
+  ["longsword","slashing","impact_blade"],["dagger","piercing","impact_blade"],["greataxe","slashing","impact_blade"],
+  ["halberd","slashing","impact_blade"],["spear","piercing","impact_flesh"],["mace","bludgeoning","impact_blunt"]
+]) {
+  const s = {...base,combat_enemy1_name:"Grey Wolf",combat_enemy1_dmg_type:"slashing",weapon,weapon_damage_type:damage,weapon_type:"melee"};
+  reset();
+  audio.attack(s,"player",0,"enemy1",true,"",false);
+  tick(s);
+  assert.equal(heard[1],wound,weapon);
+  reset();
+  audio.attack(s,"player",0,"enemy1",true,"",true);
+  tick(s);
+  assert.deepEqual(heard.slice(1,3),wound === "impact_blade" ? ["impact_heavy","impact_blade"] : ["impact_heavy"],weapon+" crit");
+  reset();
+  audio.attack(s,"enemy",1,"player0",true,"",false);
+  tick(s);
+  assert.equal(heard[1],"impact_flesh","claws");
+}
 // A foe with no known blunt weapon may be swinging fists, so nothing rings.
 assert.equal(audio.targets({...base,combat_enemy1_name:"Drunk Drover",combat_enemy1_dmg_type:"bludgeoning",weapon:"longsword"}).combat_duel,undefined);
-// Creatures keep their own sounds whatever the player holds.
-assert.deepEqual(audio.targets({...wolves,weapon:"longsword"}),audio.targets({...wolves,weapon:"ash quarterstaff"}));
+// Blows are traded with a creature in reach, by what your weapon meets, and stay louder than its own noises.
+const blade = {weapon:"longsword",weapon_damage_type:"slashing"}, staff = {weapon:"ash quarterstaff",weapon_damage_type:"bludgeoning"};
+for (const [name, held, bed] of [
+  ["Zombie",blade,"combat_melee_flesh"],["Zombie",staff,"combat_melee_flesh_blunt"],["Lacedon",blade,"combat_melee_flesh"],
+  ["Grey Wolf",blade,"combat_melee_flesh"],["Grey Wolf",staff,"combat_melee_flesh_blunt"],
+  ["Giant Spider",blade,"combat_melee_shell"],["Giant Centipede",staff,"combat_melee_shell"],["Giant Burrower",blade,"combat_melee_shell"],
+  ["Skeleton Warrior",blade,"combat_duel"],["Draugr",staff,"combat_duel_haft"],
+  ["Wight",{weapon:"mace",weapon_damage_type:"bludgeoning"},"combat_duel_heavy"],
+  ["Young Frost Giant",blade,"combat_duel_heavy"],["Twig Blight",blade,"combat_duel_haft"],
+  ["Zombie",{weapon:"unarmed",weapon_damage_type:"bludgeoning"},"combat_unarmed"]
+]) {
+  const s = {...base,...held,combat_enemy1_name:name}, near = audio.targets(s);
+  const loud = Object.keys(near).filter(key=>/melee|duel|unarmed/.test(key));
+  assert.deepEqual(loud,[bed],name+" "+held.weapon);
+  for (const key in near) if (key !== bed) assert.ok(near[key] < near[bed],name+" "+key);
+  assert.ok(!Object.keys(audio.targets({...s,combat_enemy1_range:1})).some(key=>/melee|duel|unarmed/.test(key)),name);
+}
+// With a bow in hand, only a companion in reach trades blows.
+const archer = {...base,weapon:"shortbow",weapon_type:"ranged",weapon_damage_type:"piercing",combat_enemy1_name:"Zombie"};
+assert.deepEqual(Object.keys(audio.targets(archer)),["combat_undead"]);
+const helped = {...archer,combat_ally_count:1,combat_ally1_name:"Rook",combat_ally1_hp:10,combat_ally1_max_hp:10,
+  combat_ally1_range:0,combat_ally1_type_id:"swordsman",combat_ally1_dmg_type:"slashing"};
+assert.ok(audio.targets(helped).combat_melee_flesh);
+assert.ok(!audio.targets({...helped,combat_ally1_range:1}).combat_melee_flesh);
 reset();
 for (let page_id=3;page_id<15;page_id++) {
   const s = {...base,page_id};
@@ -440,7 +482,7 @@ audio.attack(bones,"player",0,"enemy1",true,"",true);
 tick({...bones,combat_enemy1_hp:5});
 assert.ok(heard.includes("pain_skeleton"));
 const giant = {...base,combat_enemy1_name:"Giant Burrower"};
-assert.deepEqual(audio.targets(giant),{});
+assert.deepEqual(Object.keys(audio.targets(giant)),["combat_melee_shell"]);
 assert.deepEqual(Object.keys(audio.targets({...giant,combat_enemy1_range:1})),["combat_burrower"]);
 for (const source of ["net","spider_web","combat_enemy1_web"]) {
   reset();
@@ -461,8 +503,8 @@ for (let page_id=3;page_id<10;page_id++) {
 assert.equal(audio.debug().playing,7);
 audio.attack({...hurt,page_id:10,weapon:"longsword"},"player",0,"enemy1",true,"",true);
 tick({...hurt,page_id:10});
-assert.deepEqual(heard.slice(-4),["sword_attack","impact_heavy","death_human_female","body_fall"]);
-assert.equal(shots.filter(el=>el.paused).length,4);
+assert.deepEqual(heard.slice(-5),["sword_attack","impact_heavy","impact_blade","death_human_female","body_fall"]);
+assert.equal(shots.filter(el=>el.paused).length,5);
 assert.equal(audio.debug().playing,7);
 reset();
 audio.walk({...base,combat_lane_player_position:3},3);
@@ -517,7 +559,7 @@ for (const [name, required] of Object.entries({
   wh_eagle_rage_dash_disengage:["player_rage"],
   extra_attack_action_surge_after_one_swing:["player_surge"],
   command_flee_provokes_oa:["magic_arcane","attack_haft"],
-  bm_riposte_counters_a_miss:["sword_attack","impact_flesh"],
+  bm_riposte_counters_a_miss:["sword_attack","impact_blade"],
   ai_shove_onto_grease:["attack_whoosh","impact_blunt"],
   ai_ally_shoves_foe_onto_grease:["attack_whoosh","impact_blunt"],
   player_frightened_check_disadvantage:["attack_whoosh"],
@@ -555,6 +597,6 @@ for (const [name, required] of Object.entries({
   }
   if (name === "combat_potion_antidote_not_poisoned") assert.ok(!heard.includes("potion_drink"));
   if (name === "water_throw_hit") assert.ok(!heard.includes("glass_shatter"));
-  if (name === "giant_spider_bite_venom") assert.deepEqual(audio.debug().loops,[]);
+  if (name === "giant_spider_bite_venom") assert.deepEqual(audio.debug().loops,["combat_melee_shell"]);
   console.log(name, heard.join(", "));
 }

@@ -59,6 +59,16 @@
     Hallowday: "Store is shut for the rest day; helps Marlow tally freight rolls downstairs in the morning, then has the loft to herself from dusk onward."
   });
 
+  RPSchedules.add("talia", {
+    Ironday: "Opens the brine vats at first bell with Maren, checks the salt loads coming off the High Grey Road carts, and inspects the smokehouse grates before dusk.",
+    Tideday: "Renders mutton tallow and beeswax over the slow kettles for waterproofing tins, tests every lid at the counter, and tallies the shed crew's weights.",
+    Marketday: "Busiest morning on the Lower Wharf as flatboats and carters pack the beam scale; minds the curing counter herself and watches every cask rolled to the crane.",
+    Hearthday: "Walks the upper drying racks with Maren, trims bad staves out of the cooper's barrel lot, and patches damp oilcloth covers before the evening rain.",
+    Forgeday: "Settles wages with her cutters and wax-hands before noon, checks the downriver Port Valen barge bills, and scrubs the brine off her arms once the wharf quiets.",
+    Greyday: "Packs smoked river-trout and salted firkins for the morning transport hulls, sweeps down the counter boards, and banks the alder vents low for the weekend.",
+    Hallowday: "Curing vats stay covered and the shed crew takes the day off; she checks the river gauge at the piling, mends cord or gear by her loft stove, and keeps the afternoon quiet."
+  });
+
   RPSchedules.add("fluralainn", {
     Ironday: "Tends the tender new shoots along the oak's lower trunk in the morning and listens to the Briarvine sprites report on the northern creek.",
     Tideday: "Wades knee-deep in the clear stream clearing fallen twigs from the gravel bed, then dries her hair in the dappled light against the roots.",

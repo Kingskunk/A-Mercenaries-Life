@@ -6,7 +6,7 @@
 
 Choose the outcome of *The Last Wagon Home* and, if applicable, the conversation over dinner. The preview begins at 14:00 after the ten-minute walk from Barolo. In game check for a fresh arrival at 10:00–14:59, people about, severity under 3, stage 5 and at least seven days since `ba_lw_done_day`. Require completion or refusal with the news already heard. Only approaching fixes the day. Keep Margot away from the yard for the remainder of a day she appears at the gate.
 
-- Leave the side panel alone for a dry visit. Set `venue` to `rain` for a wet garden and sheltered supper, or `hall` for a cold day indoors. To test deteriorating weather, switch before the next move and stay under cover. In game use winter, `weather_cold` or `weather_severity >= 2` for the hall, otherwise `weather_wet` for the terrace. The preview switches to the lamplit picture at 19:00. The live blend runs from 17:30 to 20:30.
+- Leave the side panel alone for a dry visit. Set `venue` to `rain` for a rainy visit under cover, or `hall` for a cold day indoors. To test deteriorating weather, switch before the next move and stay under cover. In game use winter, `weather_cold` or `weather_severity >= 2` for the hall, otherwise `weather_wet` for the terrace. The preview switches to the lamplit picture at 19:00. The live blend runs from 17:30 to 20:30.
 - Tick `ba_know_garran` for a prior visit to the Village Head’s Hall. You know his name, not his face. Use Start again to change history. Pick Pass or Miss at each roll. The two preparations each lower the last DC by one, from 12 to a minimum of 10.
 - The five-minute walk up, fifteen minutes at the tables, ten by the cart and fifteen with the men take you to 14:45. The live wait to 16:00 is the remaining interval. No page time, food, Inspiration or credit is charged to a real save. Honour timed jobs, exposure on the walks and normal hunger and fatigue. Credit the family favour once on either outcome. The exit adds five minutes only if you went up to the house.
 - The ending exclusions cover prior history, introductions and local actions already resolved on the page. Meeting Aldwin and the growers at the cart carries forward without a second introduction at the gate. Keep actual introductions and private moments separate from public knowledge.
@@ -141,117 +141,76 @@ set ba_aw_favour = offered
 # gate_no
 set ba_aw_favour = declined
 set ba_aw_left
-"I can't stay today, Margot. Give the bride my best."
+? ba_lw_finished: "I can't stay today, Margot. Give the bride my best."
 
-"I will. Enjoy the rest of your afternoon."
+? ba_lw_declined: "Thanks for the offer, Kitto. I can't stay. Give Edlyn my best."
+
+? ba_lw_finished: "I will. Enjoy the rest of your afternoon."
+
+? ba_lw_declined: Kitto looks back over his shoulder. "I will. Thanks!"
 
 You head on up the Vineyard Roads.
 
 # steps
-? !venue or venue = rain: bg barolo_belward_garden day
-? !venue or venue = rain: [b]◈ BELWARD HOUSE · THE GARDEN[/b]
+? venue != hall: bg barolo_belward_terrace day
+? venue != hall: [b]◈ BELWARD HOUSE · THE TERRACE[/b]
 ? venue = hall: bg barolo_belward_hall day
 ? venue = hall: [b]◈ BELWARD HOUSE · THE HALL[/b]
+
 ? ba_lw_finished: "I'd be glad to. How do you know the bride?"
 
 ? ba_lw_declined: "I've got time for a drink. How do you know the bride, Margot?"
 
 "We grew up together. See that terrace? We learnt to dance up there."
 
-You follow her between the vines. Beyond the last row, two old pear trees shade the lawn in front of the house. A carriage pulls away from the steps and disappears through a stone arch.
+Beyond two old pear trees, a young woman in a wedding dress waits on the steps. She has warm brown skin, black curls and an armful of flowers.
 
-A young woman in a wedding dress comes down the steps with her arms full of flowers. She has warm brown skin, black curls and a gap between her front teeth that shows when she smiles.
+? ba_lw_finished: "Edlyn Belward, meet ${name}," Margot says. "And here's the groom. Kitto Merriden. He drives for us."
 
-? ba_lw_finished: "Edlyn, I've brought you a guest. This is ${name}." Margot turns to you. "Edlyn Belward. And the fellow coming up behind you is Kitto Merriden. He drives for us."
+? ba_lw_finished: A young man with thick dark hair offers you his hand. His little finger bends inwards. "Glad you could come."
 
-? ba_lw_finished: A young man with thick dark hair and a crooked little finger offers you his hand. "Glad you could come."
+? ba_lw_declined: Kitto comes back to meet you. "Edlyn Belward, this is ${name}. I promised him a drink."
 
-? ba_lw_declined: Kitto comes back down to meet you. "Edlyn Belward, this is ${name}. I promised him a drink. Where have we put the wine?"
-
-? ba_lw_declined: "Dad's got a jug of water and a bottle of the good white on the steps. Help yourself."
+? ba_lw_declined: "There's wine and water on the table," she says. "Help yourself."
 
 set met_edlyn_belward
 set met_kitto_merriden
 set ba_aw_met_couple
-? ba_lw_finished: "You're very welcome," Edlyn says. "I saved you the seat beside Margot."
+"Margot, hold these for me. You've got a pin coming loose."
 
-? ba_lw_declined: "Any friend of Margot's is welcome here," Edlyn says.
+Edlyn hands her the flowers and slips the pin back into Margot's hair.
 
-"Margot, hold these a moment, would you?"
+? ba_lw_finished: "Dad, come and meet Margot's guest."
 
-She hands Margot the flowers and eases a loose pin back into her hair.
+? ba_lw_declined: "Dad, come and meet ${name}. Kitto invited him up for a drink."
 
-"That's better. Dad, come and meet Margot's guest."
-
-A man with deep brown skin and black curls comes down the steps. A dimple shows in his cheek as he smiles and shakes your hand. "Rufin Belward. Make yourself at home."
+A man with deep brown skin and black curls offers you his hand. "Rufin Belward. Make yourself at home."
 
 set met_rufin_belward
-? ba_lw_declined: Kitto holds up a cup. "Wine or water?"
-
-- if ba_lw_declined: Take a little white wine. -> white
-- if ba_lw_declined: Ask for water. -> water
-- if ba_lw_declined: Thank him and pass on the drink. -> no_drink
-=== Follow Edlyn and Kitto to the tables… -> card
-
-# white
-"I'll try the white, thanks." Kitto pours you a little. It's cool and sharp on your tongue.
--> cup
-
-# water
-"Water, please." You drink your fill and put the cup back beside the jug.
--> cup
-
-# no_drink
-"Thanks, Kitto. I'm fine for now."
--> cup
-
-# cup
-You follow Kitto and Edlyn to the tables.
 -> card
 
 # card
-? !venue or venue = rain: bg barolo_belward_terrace day
-? venue = hall: bg barolo_belward_hall day
-? venue = hall: You step into the hall. A log settles in the fireplace. Through a wide stone arch you can see servants laying out the family silver.
-? !venue or venue = rain: [b]◈ BELWARD HOUSE · THE TERRACE[/b]
+? venue = hall: You follow them into the hall. Kitto picks up a place card at the far end of the table.
 
-? venue != hall: Stone pillars run the length of the covered terrace. Beyond the low railing, rows of vines climb the opposite hill.
-
-Kitto stops by a folded card at the far end of a table.
+? venue != hall: On the terrace, Kitto picks up a place card at the far end of the table.
 
 "Edlyn, did you move Dad?"
 
-"No. I put him beside you myself."
+"No. I put him beside you myself." She looks at the card. "Mum's been sorting out the tables. I'll ask her."
 
-He turns the card so she can read it. "Then why's he down here?"
+Kitto points out a man with a deep cleft in his chin and grey at his temples. "That's my father, Godfrey. He saw his name down here. He'll think I moved him."
 
-"Give me a minute. Mum's been seeing to the tables."
-
-Kitto beckons you and Margot closer. He points out a man with a deep cleft in his chin and grey at his temples, some way off among the guests.
-
-"That's my father, Godfrey. I asked him to sit with me. Now he's seen this."
-
-- Ask Kitto why he's worried. -> trouble
-- Offer to put the card back. -> move_card
-
-# trouble
-"Edlyn can put his name back where it belongs. What's worrying you?"
--> request
-
-# move_card
-"I can put it back for you. Which side did you want him on?"
-
-"On my right. Trouble is, he's seen it here already."
+"Can't we just put it back?" you ask.
 -> request
 
 # request
-"When I left the family vineyard to drive for the Durnells, Dad told me if I liked eating with the drivers so much, I could take all my meals there."
+"I wish it was that simple," Kitto says. "Dad wanted me to work the vineyard with him. When I went to drive for the Durnells, he said, 'If you like eating with the drivers so much, you can have all your meals there.'"
 
-Kitto runs his thumb along the fold in the card. "We still talk. But this was going to be the first time we'd sat down to a meal together since I left."
+Kitto turns the card over in his hands. "We still talk. But this was going to be our first meal together since I left."
 
-"I could have a word with him," Margot says. "Mind you, last time I tried, he told me my father had stolen his son."
+"I tried talking to him once," Margot says. "He told me my father had stolen his son."
 
-Kitto looks at you. "Could you give me a hand? I'd like to talk to him without half the family listening in."
+"Could you help me get Dad on his own?" Kitto asks you. "I don't want half the family listening in."
 
 - Help Kitto get a word with his father. [40 min] -> mother
 - Leave the family to it and walk back to the road. [5 min] -> family_no
@@ -269,14 +228,16 @@ set ba_aw_favour = helping
 
 Edlyn leads you over to a woman with silver streaks in her dark hair. She's straightening the forks on the long table.
 
-"Mum, this is ${name}. He's here with Margot."
+? ba_lw_finished: "Mum, this is ${name}. He's here with Margot."
+
+? ba_lw_declined: "Mum, this is ${name}. He's offered to help Kitto."
 
 "Elfrida Belward." The woman offers you her hand. "Do sit down if you can find a chair."
 
 set met_elfrida_belward
 "Mum, why have you put the Avenels beside us? Kitto's dad was meant to sit there."
 
-"I spent my wedding supper going round the room thanking people. By the time I got back, they'd taken my plate away. I thought if you had the Avenels here, you might get to eat."
+"I spent my wedding supper going round the room thanking people. By the time I got back, they'd taken my plate away. You know how long the Avenels can talk. I thought if they sat with you, at least you could eat while they talked."
 
 "I'll go round with you after the vows. But I want Dad on one side of me and Kitto on the other. And he wants his father beside him."
 
@@ -537,7 +498,7 @@ set met_godfrey_merriden
 
 "I'll stay to see you married. I thought you'd want your friends around you afterwards."
 
-"I wanted you beside me."
+"I wanted you beside me," Kitto says.
 
 ? ba_aw_evidence = place: "I saw you lay those plates out," Godfrey says. "Did Edlyn put you up to that?"
 
@@ -549,7 +510,7 @@ set met_godfrey_merriden
 
 ? !ba_aw_evidence: "Did you? Or did Edlyn ask you to come out here?"
 
-"Edlyn wasn't there when we had that row, Dad. I was."
+"It was my idea, Dad. I've missed having supper with you."
 
 Beside you, a boy in the stable entrance is trying to free a twisted strap. Every time he reaches up, the cart horse tosses its head.
 -> ask
@@ -636,7 +597,7 @@ The horse backs away. "Here, he knows me," the boy says. You give him the lead. 
 -> apart
 
 # together
-? ba_aw_final = vouch: "Of course I did. I thought you'd gone to all that trouble to come here and I'd managed to offend you before you even got in the door."
+? ba_aw_final = vouch: "Of course I did. I saw you read that card. I thought you'd go home before I could explain."
 
 ? ba_aw_final = horse: "Grandad always said you were better with horses than he was."
 
@@ -672,7 +633,11 @@ set ba_aw_favour = apart
 
 ? ba_aw_final != space: Godfrey goes to tell Aldwin he won't need that lift after all. You walk back with Kitto.
 
-Kitto tells Edlyn where his father wants to sit. Clarice offers to trade places with him. Edlyn takes Kitto's hand and the two of them go over to thank her.
+"Dad's staying," Kitto tells Edlyn. "He wants to sit with the growers, though."
+
+"I'll swap with him," Clarice offers.
+
+Edlyn takes Kitto's hand. "Thanks, Clarice."
 -> thanks
 
 # thanks
@@ -685,11 +650,11 @@ Kitto tells Edlyn where his father wants to sit. Clarice offers to trade places 
 
 ? ba_aw_favour = apart: "Thanks for giving me the chance to ask," Kitto says. "I'd have hated to see him go without saying anything."
 
-? ba_lw_declined: "I'd like you to stay," Edlyn says to you. "There's a place for you with Margot if you'd like it."
+? ba_lw_declined: "You came up for a drink and ended up sorting out our wedding supper," Edlyn says. "Will you stay for the wedding? There's a seat beside Margot."
 
 ? ba_lw_finished: "I'm glad you came with Margot," Edlyn says. "You'll stay to see us married, won't you?"
 
-*(14:45 · Family favour complete. One quest counted. The vows are at 16:00.)*
+*(14:45 · Family favour complete. In game, either outcome will count as one quest toward your next level. The vows are at 16:00.)*
 
 - Stay for the wedding and greet the newlyweds. [Until 17:00] -> stay
 - Wish them well and head back to the road. [5 min] -> favour_exit
@@ -710,39 +675,31 @@ You say goodbye to Margot and walk down between the vines.
 set ba_aw_attended
 "I'd love to stay. Let me know if there's anything else I can help with."
 
-Kitto hurries off to change. Two little girls have a length of blue ribbon stretched between them. Margot takes a pair of scissors from the older one.
+Kitto hurries off to change. Two little girls are struggling to unwind a roll of blue ribbon.
 
-"These are Edlyn's cousins. They need sixty pieces, all the same length. I've got a while before she needs me upstairs. Fancy giving us a hand?"
+"Edlyn's cousins," Margot says. "We need a piece for everyone. That's sixty."
 
-- Help Margot and the girls cut the ribbons. -> ribbons
-- Invite Margot to listen to the musicians rehearse instead. -> rehearsal
+"I'll measure if you cut."
+-> ribbons
 
 # ribbons
-"I'll measure if you cut."
+You mark the length against your forearm. By the time you finish, the younger girl has tied three ribbons round your wrist.
 
-You mark the length of the first piece against your forearm. The girls wind the rest off the roll while Margot cuts. By the time you finish, the younger girl has tied three of them round your wrist.
+"I'd offer you my other hand," you tell her, "but I'd quite like to eat tonight."
 
-"She's taken a shine to you," Margot says.
-
-"I'd offer you my other hand," you tell the girl, "but I'd quite like to eat tonight."
-
-She giggles and lets you go. You loosen the knots, keep one ribbon and put the other two back. Together you carry the basket over to the musicians.
--> warning
+She giggles and lets you go. You keep one ribbon and put the others back in the basket.
+-> rehearsal
 
 # rehearsal
-"Have you got time to sit and listen to the fiddles with me?"
-
-Margot cuts a piece to show the girls how long she wants the rest, hands the scissors back and joins you. You sit close enough to hear one of the fiddlers quietly singing the words as he plays.
+You and Margot sit by the fiddlers while they rehearse. One of them sings softly as he plays.
 
 "I never knew there were words to that one," she says. "My father whistles it when he's getting dressed."
-
-By the time the girls bring the basket over, you've picked up most of the tune.
 -> warning
 
 # warning
 ? !venue or venue = rain: bg barolo_belward_terrace day
 ? venue = hall: bg barolo_belward_hall day
-Margot goes upstairs to help Edlyn. When she comes back, the girls are handing out ribbons and Kitto's waiting with his grandfather.
+Margot goes upstairs to help Edlyn. By the time she comes back, the girls are handing out ribbons. She points out a man standing beside Clarice.
 
 "See the one with the long chin? Chestnut hair, blue eyes. That's Garran Avenel."
 
@@ -758,7 +715,7 @@ set ba_know_garran
 
 "Do you want me there when you ask?"
 
-"I'd like you there. I'll do the asking." She slips a ribbon round her wrist. "He'll want to know which of us asked the other. We could let him guess for a bit."
+"I'd like you there. I'll do the asking." She slips a ribbon round her wrist. "If he asks whether we're here together, we could let him guess for a bit."
 
 - Spend the evening together as friends. -> friend
 - if ba_lw_dance != listens: Flirt with Margot and ask for the first dance. -> flirt
@@ -768,7 +725,7 @@ set ba_know_garran
 
 # friend
 set ba_aw_company = friends
-"I'll be there. As a friend, mind you. Save me that seat? I'd like to hear Edlyn's side of those dancing lessons."
+"If he asks, I'll tell him we're here as friends. Save me that seat? I'd like to hear Edlyn's side of those dancing lessons."
 
 "I'll bring her over. She tells it differently every time."
 -> vows
@@ -823,17 +780,9 @@ Kitto gets as far as the first loop before the ribbon slips between his fingers.
 
 "I'd like to go again with you."
 
-They exchange their vows with their hands still joined. As soon as they kiss, the little girl beside them lets go of the basket.
+They exchange their vows with their hands still joined. When they kiss, you join in the cheering. Kitto lifts their hands for everyone to see.
 
-- Join in the cheering. -> cheer
-- Pick up the basket and watch the couple together. -> watch
-
-# cheer
-You clap and call out your congratulations. Kitto turns at the sound of your voice and lifts their joined hands for everyone to see. The little girl scrambles to pick up her basket.
--> greetings
-
-# watch
-You pick up the basket and hand it back to the girl. By the time you turn round Edlyn's trying to get the knot loose with her teeth. Kitto bends down to help her.
+By the time the cheering dies down, Edlyn's trying to get the knot loose with her teeth. Kitto bends down to help her.
 -> greetings
 
 # greetings
@@ -851,9 +800,9 @@ Godfrey waits for them at the end of the row. He kisses Edlyn on the cheek and d
 # vows_exit
 "I'll leave you to your supper. Thank you for having me."
 
-? ba_aw_swap: You catch Lambert on his way to supper. "I'm heading off, Lambert. Enjoy your supper with Margot. See if you can get a word in between courses."
+? ba_aw_swap: You catch Lambert on his way to supper. "I'm heading off, Lambert. You're in luck. You get my share of the roast as well as my seat."
 
-? ba_aw_swap: He laughs. "I'll tell her you said that."
+? ba_aw_swap: He laughs. "I'll hold you to that."
 
 ? !ba_aw_swap: Margot waves Lambert over. "There's a seat going beside me, if you'd like it."
 
@@ -885,57 +834,33 @@ You walk back down the drive.
 
 ? !ba_aw_swap: Margot draws out the chair beside hers for you.
 
-Someone sets a dish of roast chicken and onions in front of you. Steam rises from a loaf as someone tears it in half.
+Someone passes you a platter of roast chicken and onions.
 
-- Help yourself to the roast and some bread. -> eat
-- Pass the food along without eating. -> skip
-
-# eat
-set ba_aw_meal
-You take a piece of dark meat and a spoonful of onions, then mop up the juices with the bread.
-
-*([b]Fed[/b] · Wedding supper)*
--> glass
-
-# skip
-unset ba_aw_meal
-You pass the dish and the bread along to the next guest.
 -> glass
 
 # glass
-Rufin gets to his feet with a cup in his hand.
+Rufin gets to his feet, cup in hand.
 
-"Edlyn, when you were little you used to ask me who'd look after your mother and me when you got married." He smiles at her. "I think we can manage. Go and see some of those places he promised you."
+"Edlyn, when you were little you used to ask who'd look after your mother and me when you got married." He smiles at her. "I think we can manage. Go and see some of those places Kitto promised you."
 
-He raises his cup. "To Edlyn and Kitto."
+He raises his cup. "To Edlyn and Kitto!"
 
-A bottle of white wine and a jug of water are going round.
-
-- Raise a cup of wine. -> wine
-- Toast them with water. -> clear
-- Join the toast without a drink. -> dry
-
-# wine
-You pour a little wine, raise your cup to the couple and take a sip.
--> supper
-
-# clear
-You fill your cup from the jug and drink to the newlyweds.
--> supper
-
-# dry
-"To Edlyn and Kitto!" You join in the call and let the bottle go by.
+"To Edlyn and Kitto!" you call as the wine and water come round.
 -> supper
 
 # supper
-Rufin opens a hand towards the other tables. "Anyone else?"
-
-- Offer a toast of your own. -> toast
-- Ask Edlyn about those dancing lessons when she comes round. -> story
-- Spend some time with the growers from the lower lane. -> neighbours
+- Enjoy supper and offer a toast of your own. -> toast
+- Share the roast and ask Edlyn about learning to dance with Margot. -> story
+- Have supper and spend some time with the growers. -> neighbours
+- Stay for the company and pass the food along. -> skip
 
 # toast
 set ba_aw_supper = toast
+set ba_aw_meal
+You take a helping of chicken and onions. When Rufin asks if anyone else would like to say a few words, you put down your fork.
+
+*([b]Fed[/b] · Wedding supper)*
+
 You stand. "To Edlyn and Kitto. Wherever you go, may you always find your way back to this table."
 
 Kitto lifts his cup to you. Edlyn leans across him to catch your eye. "And may there always be room for you at it."
@@ -949,6 +874,11 @@ Kitto lifts his cup to you. Edlyn leans across him to catch your eye. "And may t
 
 # story
 set ba_aw_supper = story
+set ba_aw_meal
+You help yourself to the roast and mop up the juices with warm bread.
+
+*([b]Fed[/b] · Wedding supper)*
+
 ? ba_aw_swap: Edlyn and Kitto stop to talk with the growers. Margot comes over with them.
 
 ? !ba_aw_swap: Margot catches Edlyn by the hand as she comes round the table and pulls up a chair for her.
@@ -959,15 +889,30 @@ set ba_aw_supper = story
 
 "You counted out loud through every tune," Margot says. "I can still hear you doing it."
 
-- Ask Margot to show you both parts later. -> both
-- Ask Edlyn what finally helped her get the steps right. -> counting
+-> both
 
 # both
 set ba_aw_both
 "Show me both parts later, will you? I want to know what I've let myself in for."
 
-"Gladly." Margot puts a hand on your shoulder. "This one's mine when we turn."
+"Gladly." Margot puts a hand on your shoulder. "When I put my hand here, you let me lead."
 -> ewart
+
+# skip
+unset ba_aw_meal
+set ba_aw_supper = story
+"No thanks, I'm fine." You pass the platter on.
+
+? ba_aw_swap: Margot comes over with Edlyn when the newlyweds stop to greet the growers.
+
+? !ba_aw_swap: Margot waves Edlyn over to join you.
+
+"I hear you two learnt to dance together," you say. "Who had the harder job?"
+
+"I did," Margot says. "You try keeping time with someone who counts to four when the tune goes up to three."
+
+"I got there in the end," Edlyn says.
+-> counting
 
 # counting
 "So how did you learn to dance without counting?"
@@ -979,6 +924,11 @@ She goes to find him, humming a few bars as she goes.
 
 # neighbours
 set ba_aw_supper = growers
+set ba_aw_meal
+You take a slice of roast chicken and a thick piece of bread.
+
+*([b]Fed[/b] · Wedding supper)*
+
 ? ba_aw_company = friends: Before you go, Margot brings Edlyn over as promised. Edlyn tells you how they used to practise with the kitchen door open so they could hear the music from upstairs.
 
 ? !ba_aw_swap: When the plates are cleared you take a seat with the growers.
@@ -1004,7 +954,9 @@ Lambert comes round carrying a little wooden stool. "I used to carry this down t
 
 ? ba_aw_supper != growers and !ba_aw_swap: When you and Margot get up from the table she takes you over to the other guests.
 
-? ba_aw_supper != growers and ba_aw_swap: Margot finds you as the last plates go back to the kitchen.
+? ba_aw_supper = toast and ba_aw_swap: Margot finds you as the last plates go back to the kitchen.
+
+? ba_aw_supper = story and ba_aw_swap: You and Margot make room for the servants coming through to clear the tables.
 
 ? met_ewart_renshaw: Ewart Renshaw waves to you from a chair near the musicians. He's got one foot up on a low bench.
 
@@ -1063,25 +1015,25 @@ Lambert calls for two lines facing each other.
 
 ? !ba_aw_swap: Margot turns to you.
 
-? ba_lw_dance = enjoys: "I've found us one where we change partners. Come on." She holds out her hand.
+? ba_lw_meal and ba_lw_dance = enjoys: "I've found us one where we change partners. Come on." She holds out her hand.
 
-? ba_lw_dance = lesson: "Remember what I told you? Watch the first pair. They're the two in blue."
+? ba_lw_meal and ba_lw_dance = lesson: "Remember what I told you? Watch the first pair. They're the two in blue."
 
-? ba_lw_dance = lesson and ba_aw_company = flirt: "You remember what I told you about my feet?"
+? ba_lw_meal and ba_lw_dance = lesson and ba_aw_company = flirt: "You remember what I told you about my feet?"
 
-? ba_lw_dance = lesson and ba_aw_company = flirt: "I've got all evening to teach you."
+? ba_lw_meal and ba_lw_dance = lesson and ba_aw_company = flirt: "I've got all evening to teach you."
 
-? ba_lw_dance = listens: "I've found us a good seat. You can see both lines from here."
+? ba_lw_meal and ba_lw_dance = listens: "I've found us a good seat. You can see both lines from here."
 
-? ba_lw_dance = unknown: "Do you dance, or would you rather sit this one out with me?"
+? !ba_lw_meal or ba_lw_dance = unknown: "Do you dance, or would you rather sit this one out with me?"
 
 ? ba_aw_both: She touches your shoulder. "I can show you that turn now, if you like."
 -> first_set
 
 # first_set
 - Dance with Margot. -> dance
-- Join Clarice and Lambert for the opening figure. -> figures
-- Sit with Margot beside the musicians. -> tune
+- Join Clarice and Lambert and lead the next turn. -> figures
+- Sit with Margot and request a tune for the girls. -> tune
 
 # dance
 set ba_aw_danced
@@ -1089,7 +1041,7 @@ set ba_aw_danced
 
 You take her hand and step into the line opposite her.
 
-? ba_lw_dance = lesson: You copy the pair in blue. Two steps forward, right hands together, then round you go. Margot mouths the count to you.
+? ba_lw_meal and ba_lw_dance = lesson: You copy the pair in blue. Two steps forward, right hands together, then round you go. Margot mouths the count to you.
 
 ? ba_lw_dance != lesson: At Lambert's call you step forward, join right hands and turn together.
 
@@ -1114,7 +1066,7 @@ You draw her back into the line. Halfway through the next tune she misses a step
 # breath
 "Give me a moment. I'm still trying to get my breath back."
 
-You sit together at the edge of the floor and watch the next set.
+You sit together at the edge of the floor and watch the other couples finish the dance.
 -> set_end
 
 # figures
@@ -1128,17 +1080,12 @@ You join the neighbours. Lambert walks you through the turn and Clarice takes yo
 
 You turn under her arm and come out beside Lambert at the head of the line.
 
-- Lead the next round with Clarice. -> lead
-- Fall back in beside Lambert. -> follow
+-> lead
 
 # lead
 "Come on, Clarice. Let's give them something to follow."
 
-You take her hand and lead the whole line in a winding turn round the floor. She sends you back to Margot with a clap on the shoulder.
--> set_end
-
-# follow
-You step back beside Lambert and let the next pair through. When the tune ends, Margot comes over to join you.
+You lead the line in a winding turn round the floor. When the tune ends, Margot comes over to join you.
 -> set_end
 
 # tune
@@ -1148,19 +1095,12 @@ You take a seat with Margot beside the musicians. During a pause, one of the fid
 
 "Any requests?" he asks. The two little girls call out for a quick tune.
 
-- Ask for a quick tune for the girls. -> quick
-- Ask for something slow enough for the older guests to join in. -> slow
+-> quick
 
 # quick
-"Something quick for these two, please. I think they're ready to sing it for you."
+"Something quick for these two, please."
 
 The fiddler beckons the girls over to sing him the first few notes. He picks it up halfway through and off they go, chasing one another round the dancers.
--> stairs
-
-# slow
-"Something a bit slower, if you know one. Let's get the rest of them up."
-
-He tries a few bars. An old couple by the wall get to their feet and several others follow.
 -> stairs
 
 # stairs
@@ -1197,34 +1137,34 @@ The fiddlers put down their bows. Lambert brings a jug and two cups over to them
 - Thank Margot and leave the party. [Back by 18:35] -> music_exit
 
 # music_exit
-"Thanks for asking me along, Margot. I've enjoyed myself."
+"I'd better get going, Margot. I'm glad I stayed for the music."
 
 "I'm glad you came." She walks you as far as the steps and you head back down the drive.
 -> return_day
 
 # garran
-? ba_aw_swap: You're standing beside Lambert when Garran Avenel stops within earshot.
+? ba_aw_swap: You and Margot are talking to Lambert when Garran Avenel comes over.
 
 ? !ba_aw_swap: Garran Avenel comes over to join you and Margot.
 
 ? ba_aw_danced: "Margot, I saw you two dancing. Is there something you'd like to announce?"
 
-? ba_aw_danced: "If you mean the dance, I think everybody saw it."
+? ba_aw_danced: "We had a dance, Garran," Margot says. "Why do you ask?"
 
 ? !ba_aw_danced: "Margot, did your father mention our conversation?"
 
-? !ba_aw_danced: "Which one, Garran?"
+? !ba_aw_danced: "Which one, Garran?" Margot asks.
 
-"Your father asked me whether I'd thought about getting married."
+"Your father asked me whether I'd thought about getting married," Garran says.
 
 "I heard you telling Clarice that Dad wants you to marry me," Margot says. "Did he actually mention me?"
 
-? ba_aw_joke: Garran glances from her to you. "Hang on. Which of you asked the other to come today?"
+? ba_aw_joke: Garran glances from her to you. "Wait a minute. Are you two here together?"
 
 ? ba_aw_joke: Margot catches your eye and gives you a small nod.
 
 - Step back and let Margot get her answer. -> floor
-- Ask Garran what Cellan said next. -> probe
+- Ask Garran what Margot's father said next. -> probe
 - if ba_aw_joke: Play along with Margot's joke. -> play
 
 # floor
@@ -1254,9 +1194,9 @@ Margot laughs. "He's here with me, Garran. And I'd still like an answer. Did Dad
 # truth
 "No." Garran looks down at his cup. "I'd hoped he might."
 
-"Then I'm glad we had this talk. I don't want to marry you, Garran."
+"Garran, I don't want to marry you. I'd rather you heard that from me."
 
-He takes a moment. "I'd have liked to hear something different. Thanks for telling me yourself."
+He takes a moment. "I see. Well, thanks for telling me yourself."
 
 He excuses himself and goes over to a group by the steps.
 
@@ -1308,8 +1248,7 @@ You stay with them until Edlyn comes to find you with two plates. She leads you 
 ? venue = hall: bg barolo_belward_hall night
 Margot takes the corner piece. The honey's run down both sides and pooled on the plate.
 
-- Ask Margot how she got the best piece. -> honey
-- Enjoy the cake with her. -> taste
+-> honey
 
 # honey
 set ba_aw_knows_honey
@@ -1317,13 +1256,9 @@ set ba_aw_knows_honey
 
 "Edlyn saved it for me. I've had the corner of every birthday cake she's had since we were girls. It's where all the honey ends up."
 
-She cuts off a bit with the edge of her fork and offers it to you. You lean in and take it. She's right about the honey.
--> last
+? ba_aw_meal: She cuts off a bit with the edge of her fork and offers it to you. You lean in and take it. She's right about the honey.
 
-# taste
-You break off a piece of cake. The edges are crisp and the middle's still soft.
-
-For a few minutes you and Margot stand together eating, watching the guests trade partners on the floor.
+? !ba_aw_meal: "You'd better have mine as well," you say, sliding your plate towards her. "In case you missed a drop."
 -> last
 
 # last
@@ -1373,15 +1308,15 @@ set ba_aw_moment = friends
 
 "Even on the morning after her wedding?"
 
-"She made me promise I'd come over if she slept in." Margot turns towards you. "What do you think? Give them till noon?"
+"She made me promise I'd go and wake her if she slept in." Margot turns towards you. "I was thinking I'd give them till noon."
 
-"At least."
+"I'd give them till supper."
 
-You stay with her a little longer, trading suggestions for how to get breakfast to Edlyn without waking Kitto.
+Margot laughs. You spend the rest of the tune working out how to get breakfast to Edlyn without waking Kitto.
 -> walk
 
 # change
-"I know I said we'd come as friends. Would you mind if I asked you out after all?"
+"I know I said we were here as friends, but I'd like to take you out sometime. Would you like that?"
 
 Margot moves a little closer. "I'd like that."
 -> interest

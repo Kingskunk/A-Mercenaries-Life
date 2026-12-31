@@ -58,7 +58,7 @@ const baseStats = {
 
 const spec = RP.resolveSceneOutcomesSpec(supperCfg, supperCfg, baseStats);
 check("lina_supper resolves hospitality (meal + sleep) and exchange",
-  !!spec && !!spec.hosp && spec.hosp.meal === true && spec.hosp.sleep === true && !!spec.ex && spec.ex.takes.length === 7 && spec.ex.gives.length === 5);
+  !!spec && !!spec.hosp && spec.hosp.meal === true && spec.hosp.sleep === true && !!spec.ex && spec.ex.takes.length === 7 && spec.ex.gives.length === 6);
 
 const afternoonSpec = RP.resolveSceneOutcomesSpec(supperCfg, supperCfg, Object.assign({}, baseStats, { time_period: "Afternoon" }));
 check("afternoon supper allows meal but not sleep", !!afternoonSpec && afternoonSpec.hosp.meal === true && afternoonSpec.hosp.sleep === false);
@@ -186,6 +186,44 @@ const sysIlyra1 = RP.buildSystemPrompt(ilyraCfg, sIlyra);
 const sysIlyra2 = RP.buildSystemPrompt(ilyraCfg, Object.assign({}, sIlyra, { trade_seen: "af_market@12#1:grain=20/10", if_rp_tip_day: 11 }));
 check("tradeTip system prompt stays byte-identical regardless of trade_seen or cooldown (cache-safe)",
   sysIlyra1 === sysIlyra2 && /ROAD & MARKET WORD/.test(sysIlyra1));
+
+// Talia keepsake (talia_cord_ring), bypassCooldown, wash/sleep/meal, and daytime wharf tradeTip
+const taliaTalkCfg = RP.resolveSceneConfig("talia_loft_talk");
+const taliaWharfCfg = RP.resolveSceneConfig("talia_wharf_talk");
+const sTaliaEarly = {
+  campaign_day: 12, world_seed: 7, current_district: "alderford", time_period: "Dusk", name: "Corin",
+  talia_romanced: true, ta_visits: 2, ta_trysts: 1, ta_rp_menu: 4, ta_meal_day: 0, ta_woke_day: 0,
+  ta_rp_gift_day: 0, ta_rp_favor: 0, has_talia_cord_ring: false
+};
+const taliaEarlySpec = RP.resolveSceneOutcomesSpec(taliaTalkCfg, taliaTalkCfg, sTaliaEarly);
+check("Talia keepsake stays gated below ta_visits 3 while hospitality wash/sleep/meal resolve",
+  !!taliaEarlySpec && taliaEarlySpec.hosp.wash === true && taliaEarlySpec.hosp.sleep === true && taliaEarlySpec.hosp.meal === true &&
+  !taliaEarlySpec.ex.gives.some(g => g.id === "talia_cord_ring"));
+
+const sTaliaReadyCool = Object.assign({}, sTaliaEarly, { ta_visits: 3, ta_rp_gift_day: 11 });
+const taliaCoolSpec = RP.resolveSceneOutcomesSpec(taliaTalkCfg, taliaTalkCfg, sTaliaReadyCool);
+const taliaCoolPrompt = RP.buildOutcomeCheckPrompt(taliaCoolSpec, taliaTalkCfg, sTaliaReadyCool, "Talia slips the braided river-cord ring onto Corin's palm.");
+const taliaCoolParsed = RP.parseOutcomeCheckResponse('{"washed": true, "slept": true, "gave_id": "talia_cord_ring"}', taliaCoolSpec, sTaliaReadyCool);
+check("Talia keepsake unlocks at ta_visits >= 3 and bypasses normal parcel cooldown",
+  !!taliaCoolSpec && taliaCoolSpec.ex.gives.some(g => g.id === "talia_cord_ring") &&
+  /talia_cord_ring/.test(taliaCoolPrompt.system) && !/trail_rations/.test(taliaCoolPrompt.system) &&
+  !!taliaCoolParsed && taliaCoolParsed.gaveId === "talia_cord_ring" && taliaCoolParsed.washed === true && taliaCoolParsed.slept === true,
+  JSON.stringify(taliaCoolParsed));
+
+const sTaliaOwned = Object.assign({}, sTaliaReadyCool, { has_talia_cord_ring: true });
+const taliaOwnedSpec = RP.resolveSceneOutcomesSpec(taliaTalkCfg, taliaTalkCfg, sTaliaOwned);
+check("Talia keepsake disappears once player owns talia_cord_ring",
+  !!taliaOwnedSpec && !taliaOwnedSpec.ex.gives.some(g => g.id === "talia_cord_ring"));
+
+const sTaliaWharf = {
+  campaign_day: 12, world_seed: 7, current_district: "alderford", time_period: "Afternoon", name: "Corin",
+  talia_romanced: true, ta_visits: 4, ta_rp_gift_day: 0, ta_rp_favor: 0, ta_rp_tip_day: 0, trade_seen: "", has_talia_cord_ring: false
+};
+const taliaWharfSpec = RP.resolveSceneOutcomesSpec(taliaWharfCfg, taliaWharfCfg, sTaliaWharf);
+check("Talia daytime wharf talk has tradeTip from af_market, no sleep/wash, and no keepsake ring",
+  !!taliaWharfSpec && !taliaWharfSpec.hosp && !!taliaWharfSpec.tip && taliaWharfSpec.tip.fromKey === "af_market" &&
+  taliaWharfSpec.tip.key !== "af_market" && !taliaWharfSpec.ex.gives.some(g => g.id === "talia_cord_ring"),
+  JSON.stringify(taliaWharfSpec && { hosp: taliaWharfSpec.hosp, tip: taliaWharfSpec.tip }));
 
 console.log(fails ? "\n" + fails + " check(s) failed." : "\nAll checks passed.");
 process.exit(fails ? 1 : 0);

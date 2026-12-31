@@ -82,6 +82,7 @@ global.MutationObserver = function () { this.observe = noop; this.disconnect = n
 global.addEventListener = noop;
 
 // The catalog, discard rules, knowledge pools and weekly schedules first, in the page's order.
+require(path.join(GAME, "inventory-data.js"));
 require(path.join(GAME, "discard-data.generated.js"));
 global.Discard = require(path.join(GAME, "discard.js"));
 require(path.join(GAME, "trade-data.generated.js"));
