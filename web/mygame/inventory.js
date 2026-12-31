@@ -818,7 +818,7 @@
     if (sl.bucket === "shield") {
       if (truthy(s.shield_equipped)) acts += '<button type="button" class="inv-use" data-takeoff>Stow the shield</button>';
     } else if (d.bucket === "neck" && truthy(s.hearthstone_attuned)) {
-      acts += '<button type="button" class="inv-use" data-attune="break">Break the attunement</button>';
+      acts += '<button type="button" class="inv-use" data-attune="break"' + (view.pending ? " disabled" : "") + '>Break the attunement</button>';
     } else if (off) {
       acts += '<button type="button" class="inv-use" data-takeoff>' + (off === "none" ? "Take off" : "Back to your starting piece") + "</button>";
     }
@@ -951,8 +951,8 @@
         (sel.weight ? '<div class="inv-item-weight">' + weightText(sel.weight, sc.count) + "</div>" : "") +
         (sel.description ? '<div class="inv-item-desc">' + esc(sel.description) + "</div>" : "") + "</div>" +
         '<div class="inv-detail-acts">' +
-        (sel.equip && sel.equip.attune ? '<button type="button" class="inv-use" data-attune="' + (truthy(s.hearthstone_attuned) ? "break" : "attune") + '">' + (truthy(s.hearthstone_attuned) ? "Break attunement" : "Attune") + "</button>"
-          : (sel.equip ? '<button type="button" class="inv-use" data-equip-sel>Equip</button>' : "")) +
+        (sel.equip && sel.equip.attune ? '<button type="button" class="inv-use" data-attune="' + (truthy(s.hearthstone_attuned) ? "break" : "attune") + '"' + (view.pending ? " disabled" : "") + '>' + (truthy(s.hearthstone_attuned) ? "Break attunement" : "Attune") + "</button>"
+          : (sel.equip ? '<button type="button" class="inv-use" data-equip-sel' + (view.pending ? " disabled" : "") + '>Equip</button>' : "")) +
         (sel.id === "hall_insignia" ? '<button type="button" class="inv-use" data-act="service">View service record</button>' : "") +
         (sel.id === "water_jug" ? jugActionButtons(s) :
           (sel.use ? '<button type="button" class="inv-use" data-use="' + esc(sel.id) + '"' + (canUse() && !view.pending && !useWhy(sel, s) ? "" : " disabled") + ">" + esc(sel.useLabel) + "</button>" : "")) +
@@ -1788,31 +1788,55 @@
       return item.statBonus && item.equip && item.equip.slot === bucket && item.equip.id === id;
     });
   }
-  // Attuning the Hearthstone changes CON and max HP, so ChoiceScript does it (choicescript_stats codex_attune_do); not available during a fight, like any hand-off.
+  // Attuning the Hearthstone changes CON and max HP, so ChoiceScript does it (choicescript_stats codex_attune_do) via quietRun:
+  // the panel stays open and shows the one-line result inline, and the page behind refreshes once when the panel closes.
   function attuneViaDossier(action) {
-    if (!canUse()) { note("Attunement is changed from the dossier, and not in the middle of a fight."); render(); return; }
+    if (view.pending) return;
+    if (!canUse()) {
+      var sc = statsNow().scene;
+      note(truthy(statsNow().combat_engaged)
+        ? "You cannot change what you are attuned to in the middle of a fight."
+        : (sc && sc.secondaryMode === "stats"
+          ? "Close the dossier first to change attunement."
+          : "You cannot change attunement right now."));
+      render();
+      return;
+    }
     statsNow().attune_action = action;
-    view.dirty = false;   // this hand-off rebuilds the page itself
-    close();
-    var scene = new window.Scene("choicescript_stats", window.stats, window.nav, { secondaryMode: "stats", saveSlot: "temp" });
-    scene.targetLabel = { label: "codex_attune_do", origin: "url", originLine: 0 };
-    window.clearScreen(function () {
-      if (typeof window.setButtonTitles === "function") window.setButtonTitles();
-      scene.execute();
+    view.pending = true; view.useMsg = ""; render();
+    quietRun("codex_attune_do", function (ok) {
+      var msg = String(window.stats.spell_cast_toast || "");
+      window.stats.spell_cast_toast = "";
+      view.pending = false;
+      note(""); view.useMsg = msg || (ok ? "" : "That did not finish. Try again.");
+      view.dirty = true;
+      if (dlg && dlg.open) render();
     });
   }
   function equipViaDossier(bucket, id) {
-    if (!canUse()) { note("That piece changes an ability score, so it is put on from the dossier, and not in the middle of a fight."); render(); return; }
+    if (view.pending) return;
+    if (!canUse()) {
+      var sc = statsNow().scene;
+      note(truthy(statsNow().combat_engaged)
+        ? "You cannot change what you are wearing in the middle of a fight."
+        : (sc && sc.secondaryMode === "stats"
+          ? "Close the dossier first to swap gear that changes an ability score."
+          : "You cannot change that piece right now."));
+      render();
+      return;
+    }
     var st = statsNow();
     st.equip_slot = bucket;
     st.equip_item_id = id;
-    view.dirty = false;   // this hand-off rebuilds the page itself
-    close();
-    var scene = new window.Scene("choicescript_stats", window.stats, window.nav, { secondaryMode: "stats", saveSlot: "temp" });
-    scene.targetLabel = { label: "codex_equip_do", origin: "url", originLine: 0 };
-    window.clearScreen(function () {
-      if (typeof window.setButtonTitles === "function") window.setButtonTitles();
-      scene.execute();
+    view.pending = true; view.useMsg = ""; render();
+    quietRun("codex_equip_do", function (ok) {
+      var msg = String(window.stats.spell_cast_toast || "");
+      window.stats.spell_cast_toast = "";
+      view.pending = false;
+      if (ok) { view.slot = null; view.sel = null; }
+      note(""); view.useMsg = msg || (ok ? "" : "That did not finish. Try again.");
+      view.dirty = true;
+      if (dlg && dlg.open) render();
     });
   }
 

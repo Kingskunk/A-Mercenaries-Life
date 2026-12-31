@@ -984,37 +984,32 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *page_break Back to the dossier…
 *goto_scene choicescript_stats
 
-*comment The inventory panel sends a swap here when it changes an ability score (a piece with a bonus is going on or off), so
-*comment ChoiceScript re-derives the scores, max HP and AC. equip_slot and equip_item_id are set by the panel.
+*comment ONE-SHOT EQUIP (stat-bonus swap, run by inventory.js quietRun). The inventory panel sends a swap here when it changes an ability score (a piece with a bonus is going on or off), so
+*comment ChoiceScript re-derives the scores, max HP and AC. equip_slot and equip_item_id are set by the panel; the one-line result goes through spell_cast_toast.
 *label codex_equip_do
 *if (combat_engaged)
-  You cannot change what you are wearing in the middle of a fight.
-  *page_break Back to the dossier…
-  *goto_scene choicescript_stats
+  *set spell_cast_toast "You cannot change what you are wearing in the middle of a fight."
+  *finish
 *gosub_scene equipment equip_by_slot equip_slot equip_item_id
-You change into it and settle the fit.
-*page_break Back to your dossier…
-*goto_scene choicescript_stats
+*set spell_cast_toast ""
+*finish
 
-*comment The inventory panel sends an attunement change here (2026-10-02). Attuning the Hearthstone Talisman cascades into recalculate_attuned_bonuses, which
-*comment touches CON and max HP, so ChoiceScript does it, through attune_item / unattune_item. attune_action is
-*comment "attune" or "break", set by the panel.
+*comment ONE-SHOT ATTUNEMENT (run by inventory.js quietRun). Attuning or unattuning the Hearthstone Talisman cascades into recalculate_attuned_bonuses, which
+*comment touches CON and max HP, so ChoiceScript does it through attune_item / unattune_item. attune_action is "attune" or "break", set by the panel; the one-line result goes through spell_cast_toast.
 *label codex_attune_do
 *if (combat_engaged)
-  You cannot change what you are attuned to in the middle of a fight.
-  *page_break Back to the dossier…
-  *goto_scene choicescript_stats
+  *set spell_cast_toast "You cannot change what you are attuned to in the middle of a fight."
+  *finish
 *if (attune_action = "break")
   *gosub_scene equipment unattune_item "hearthstone_talisman"
-  The warmth goes out of the lodestone, and it is a heavy stone on an oxhide cord again.
+  *set spell_cast_toast "The warmth goes out of the lodestone, and it is a heavy stone on an oxhide cord again."
 *else
   *if (attuned_count >= max_attunement_slots)
-    You are already bound to as much as you can hold steady. Break another attunement first.
+    *set spell_cast_toast "You are already bound to as much as you can hold steady. Break another attunement first."
   *else
     *gosub_scene equipment attune_item "hearthstone_talisman"
-    The lodestone warms against your chest, like a hearth banked for the night, and you feel steadier for it.
-*page_break Back to your dossier…
-*goto_scene choicescript_stats
+    *set spell_cast_toast "The lodestone warms against your chest, like a hearth banked for the night, and you feel steadier for it."
+*finish
 
 *label codex_abilities
 *temp ab_casting_mod 0
