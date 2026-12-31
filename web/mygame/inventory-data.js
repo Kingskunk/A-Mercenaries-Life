@@ -2309,7 +2309,8 @@
       name: "Althea's Stone Ring",
       description: "Flat river stone, silver-wired, taken from Saint Althea's altar offerings. +1 Medicine while worn.",
       badge: function (s) { return (s.equipped_ring1_id === "althea_votive_ring" || s.equipped_ring2_id === "althea_votive_ring") ? "Worn" : "Stowed"; },
-      equip: { slot: "ring", id: "althea_votive_ring" }
+      equip: { slot: "ring", id: "althea_votive_ring" },
+      skillBonus: { medicine: 1 }
     },
     {
       id: "janna_forged_ring", category: "accessories", owned: "has_janna_forged_ring",
@@ -2317,7 +2318,8 @@
       name: "Janna's Iron Ring",
       description: "Hammered wrought iron inlaid with copper and marked with Janna's diamond touchmark. +1 Athletics while worn.",
       badge: function (s) { return (s.equipped_ring1_id === "janna_forged_ring" || s.equipped_ring2_id === "janna_forged_ring") ? "Worn" : "Stowed"; },
-      equip: { slot: "ring", id: "janna_forged_ring" }
+      equip: { slot: "ring", id: "janna_forged_ring" },
+      skillBonus: { athletics: 1 }
     },
     {
       id: "talia_cord_ring", category: "accessories", owned: "has_talia_cord_ring",
@@ -2325,7 +2327,8 @@
       name: "Talia's River-Cord Ring",
       description: "Waxed hemp and dark leather braided around a pale river shell in brass wire. +1 Perception while worn.",
       badge: function (s) { return (s.equipped_ring1_id === "talia_cord_ring" || s.equipped_ring2_id === "talia_cord_ring") ? "Worn" : "Stowed"; },
-      equip: { slot: "ring", id: "talia_cord_ring" }
+      equip: { slot: "ring", id: "talia_cord_ring" },
+      skillBonus: { perception: 1 }
     },
     {
       id: "silverstar", category: "accessories", owned: "has_silverstar",
@@ -2674,6 +2677,20 @@
     // ---- consumables ----
     // (Saint Althea's phial, Ambrose's liniment and draught come from the catalog, in the generated block above.)
   ]
+};
+
+// What the worn rings add to one skill ("medicine", "sleight_of_hand"), from each ring's own `skillBonus` field: { total, label }, the label reading "Althea's Stone Ring +1".
+// Going through the items counts a ring once even when both slots name it. The sidebar, the fight bar and the manual read this; the roll adds its own in dice_engine.txt
+// roll_d20_check, so a new ring needs its line there and its field here.
+(typeof window !== "undefined" ? window : global).wornSkillBonus = function (s, skill) {
+  var total = 0, names = [];
+  INVENTORY.items.forEach(function (it) {
+    var n = (it.skillBonus && it.skillBonus[skill]) || 0;
+    if (!n || (s.equipped_ring1_id !== it.id && s.equipped_ring2_id !== it.id)) return;
+    total += n;
+    names.push(it.name + (n < 0 ? " −" : " +") + Math.abs(n));
+  });
+  return { total: total, label: names.join(", ") };
 };
 
 function insignia() { return (typeof window !== "undefined" ? window : global).Insignia; }
