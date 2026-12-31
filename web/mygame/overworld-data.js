@@ -1451,7 +1451,11 @@
   });
 
   // The QUICKEST way from one tile to another (by time, so a mile of pathless forest counts double), by Dijkstra: the map is tiny, so a plain scan is enough.
-  function route(from, to) {
+  function route(from, to) { return quickest(from, to, false); }
+  // The way a wagon goes (2026-12-31, the user): only on "road", never on a dirt track or across country, so a new track on the map never moves a caravan (caravan-data.js,
+  // hall_escort.txt). tools/freight_routes.js keeps the trade's wagons to the roads the same way. tools/check_overworld_map.js checks that every caravan line has such a way.
+  function wagonRoute(from, to) { return quickest(from, to, true); }
+  function quickest(from, to, roadsOnly) {
     if (!isOpen(from) || !isOpen(to)) return { ok: false, path: [], legs: [], miles: 0, minutes: 0 };
     var dist = {}, prev = {}, done = {};
     Object.keys(NODES).forEach(function (id) { dist[id] = Infinity; });
@@ -1462,7 +1466,7 @@
       if (cur === null || cur === to) break;
       done[cur] = true;
       adj[cur].forEach(function (n) {
-        if (!isOpen(n.to)) return;
+        if (!isOpen(n.to) || (roadsOnly && n.terrain !== "road")) return;
         var d = dist[cur] + n.miles * n.pace;
         if (d < dist[n.to]) { dist[n.to] = d; prev[n.to] = cur; }
       });
@@ -1476,7 +1480,7 @@
       var m = 0, pace = 100, terrain = "road";
       // the cheapest way between the two tiles, if a pair were ever joined twice
       var bestCost = Infinity;
-      adj[path[i]].forEach(function (n) { if (n.to === path[i + 1] && n.miles * n.pace < bestCost) { bestCost = n.miles * n.pace; m = n.miles; pace = n.pace; terrain = n.terrain; } });
+      adj[path[i]].forEach(function (n) { if (n.to === path[i + 1] && !(roadsOnly && n.terrain !== "road") && n.miles * n.pace < bestCost) { bestCost = n.miles * n.pace; m = n.miles; pace = n.pace; terrain = n.terrain; } });
       var mins = Math.round(m * MINUTES_PER_MILE * pace / 100);
       legs.push({ from: path[i], to: path[i + 1], miles: m, pace: pace, terrain: terrain, minutes: mins });
       miles += m; minutes += mins;
@@ -1873,5 +1877,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, isShown: isShown, hiddenFlag: hiddenFlag, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, coinText: coinText, horseNight: horseNight, rosterNights: rosterNights, horseFee: horseFee, horseHoldLeft: horseHoldLeft, boardRate: boardRate, boardLeft: boardLeft, postTargets: postTargets, sendTargets: sendTargets, sendMount: sendMount, homeAt: homeAt, homeFree: homeFree, postCost: postCost, postBoard: postBoard, nearestStable: nearestStable, inWhistleRange: inWhistleRange, dangerOf: function (id) { return dangerOf(NODES[id]); }, route: route, tollOn: tollOn, tolls: TOLLS, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH, hash100: hash100, dangerOfNode: dangerOf, kindIn: kindIn, haltEligible: haltEligible, daylightStart: DAYLIGHT_START, duskStart: DUSK_START, nightStart: NIGHT_START };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, isShown: isShown, hiddenFlag: hiddenFlag, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, coinText: coinText, horseNight: horseNight, rosterNights: rosterNights, horseFee: horseFee, horseHoldLeft: horseHoldLeft, boardRate: boardRate, boardLeft: boardLeft, postTargets: postTargets, sendTargets: sendTargets, sendMount: sendMount, homeAt: homeAt, homeFree: homeFree, postCost: postCost, postBoard: postBoard, nearestStable: nearestStable, inWhistleRange: inWhistleRange, dangerOf: function (id) { return dangerOf(NODES[id]); }, route: route, wagonRoute: wagonRoute, tollOn: tollOn, tolls: TOLLS, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH, hash100: hash100, dangerOfNode: dangerOf, kindIn: kindIn, haltEligible: haltEligible, daylightStart: DAYLIGHT_START, duskStart: DUSK_START, nightStart: NIGHT_START };
 })(typeof window !== "undefined" ? window : global);

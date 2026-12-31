@@ -88,6 +88,13 @@ O.edges.forEach((e) => {
   if (seenEdges[k]) fail("the road " + k + " is listed twice"); seenEdges[k] = true;
 });
 ids.forEach((a) => ids.forEach((b) => { if (!O.route(a, b).ok) fail("no way from " + a + " to " + b); }));
+// Wagons keep to roads (2026-12-31): every caravan line needs a way with no track on it, short enough for the escort.
+O.caravanLines.forEach((ln) => {
+  const r = O.wagonRoute(ln.from, ln.to), tag = "the wagon line from " + ln.from + " to " + ln.to;
+  if (!r.ok) { fail(tag + " has no way by road"); return; }
+  if (r.legs.some((l) => l.terrain !== "road")) fail(tag + " leaves the road: " + r.path.join(" > "));
+  if (r.legs.length > O.convoyMaxLegs) fail(tag + " is " + r.legs.length + " legs by road, more than the escort's " + O.convoyMaxLegs);
+});
 const spots = {};
 ids.forEach((id) => {
   const n = O.nodes[id], k = n.x + "," + n.y;

@@ -3,11 +3,11 @@
  * of overworld-data.js 2026-12-04 so that file holds the map alone.
  *
  * Loads after overworld-data.js and adds its functions to the same window.Overworld object, so scenes still call Overworld.convoyPlan(...) and the rest. It reads the map
- * through what overworld-data.js exports: nodes, route, coinText, hash100, dangerOfNode, kindIn and haltEligible (the last two are shared with the solo road events).
+ * through what overworld-data.js exports: nodes, wagonRoute, coinText, hash100, dangerOfNode, kindIn and haltEligible (the last two are shared with the solo road events).
  */
 (function (root) {
   var O = root.Overworld;
-  var NODES = O.nodes, route = O.route, coinText = O.coinText, hash100 = O.hash100, dangerOf = O.dangerOfNode, kindIn = O.kindIn, haltEligible = O.haltEligible;
+  var NODES = O.nodes, wagonRoute = O.wagonRoute, coinText = O.coinText, hash100 = O.hash100, dangerOf = O.dangerOfNode, kindIn = O.kindIn, haltEligible = O.haltEligible;
 
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   // THE CARAVAN ESCORT'S ROAD (radiant/hall_escort.txt). Pure functions of the route, the tile data, the clock and a seed, so a refresh replays them to the same answer and nothing here is random.
@@ -50,7 +50,7 @@
   }
   // From leg startLeg of the route, walk until the next stop. nowMin is the clock in minutes past midnight, haltedToday is true when a halt event has already happened today (one a day at most).
   function convoyPlan(from, to, startLeg, nowMin, seed, haltedToday, pace) {
-    var r = route(from, to), legs = r.legs || [];
+    var r = wagonRoute(from, to), legs = r.legs || [];
     pace = pace || CONVOY_PACE;
     var i = startLeg, t = nowMin, mins = 0, miles = 0, walk = [], stop = "", haltEv = 0, act2 = "go";
     while (i < legs.length) {
@@ -83,7 +83,7 @@
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   // THE CARAVAN YARDS AND LINES (radiant/hall_escort.txt), 2026-10-30. A YARD is a place where a wagon line is made up and signed: the Port Valen wagon yard, the Timbermouth lot, the Alderford carters' lot. A LINE
   // is one route a yard runs on one day of the week (prose never names the day), told with the opening phrase the master uses, the place text and the road talk. The road itself is not here: the caravan walks
-  // the legs of Overworld.route(from, to), and its prose comes from the tiles' walk, camp, depart and arrive fields. To add a town: one entry in CARAVAN_YARDS (place is the key hall_escort.txt es_back and es_missed
+  // the legs of Overworld.wagonRoute(from, to), which keeps to roads, and its prose comes from the tiles' walk, camp, depart and arrive fields. To add a town: one entry in CARAVAN_YARDS (place is the key hall_escort.txt es_back and es_missed
   // answer to, seed and setting make the wagon master's face, one seed per yard so nobody stands at two), one entry per line it runs in CARAVAN_LINES (a yard's FIRST line is what its master describes on a
   // day with no line), and the labels that bring the player in and out (see es_back, es_arrive_at and the town's own lot scene). A line that runs on the same day of the week as another line of its yard is a
   // mistake: the yard would offer only one of them. A yard with its own lot scene (the Timbermouth lot, the Alderford carters' lot, Port Valen's yard) needs only the five fields above; a yard that uses the shared lot
@@ -240,7 +240,7 @@
     var mine = CARAVAN_LINES.filter(function (l) { return l.from === from; });
     var line = mine.filter(function (l) { return l.dow === dow; })[0] || mine[0];
     if (!line) return null;
-    var r = route(line.from, line.to);
+    var r = wagonRoute(line.from, line.to);
     return {
       from: line.from, to: line.to, place: caravanYard(from).place, destName: NODES[line.to].name, opens: line.opens, dow: line.dow, placeText: line.placeText, roadTalk: line.roadTalk, notice: line.notice, postingNo: line.postingNo || "", daysText: line.days || "Two",
       miles: r.miles, feeText: coinText(convoyFee(r.miles, 0, 0))

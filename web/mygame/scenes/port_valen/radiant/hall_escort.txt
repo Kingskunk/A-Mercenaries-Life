@@ -327,7 +327,7 @@ ${rj_escort_master} finds your name and nods. "Good. You are in time. Four wagon
 
 *comment ════════════════════════════════════════════════════════════════════════════════════
 *comment THE ROAD (second piece, now driven by the route and played in STRETCHES). A travel contract played as a short chain of pages. The caravan sets the pace (es_pace, 30 minutes a mile) and the camp, so this is NOT
-*comment the free overworld map and the player cannot wander off. The caravan walks the legs of Overworld.route(rj_escort_from, rj_escort_to) (overworld-data.js), so the same pages run in either direction and over
+*comment the free overworld map and the player cannot wander off. The caravan walks the legs of Overworld.wagonRoute(rj_escort_from, rj_escort_to) (overworld-data.js, roads only), so the same pages run in either direction and over
 *comment any route of up to Overworld.convoyMaxLegs (7) legs, about four days. Nothing here names a tile: the text of the road comes from the tile fields walk, camp, depart and arrive.
 *comment
 *comment A STRETCH is one page: the walk from where the caravan stands to its next stop, with the quiet legs in between folded into one summary line. The planning is a pure function (Overworld.convoyPlan, caravan-data.js):
@@ -408,7 +408,7 @@ ${rj_escort_master} finds your name and nods. "Good. You are in time. Four wagon
 
 *comment ── the leg in hand (es_cur_leg) worked out from the route and the tile data. Pure: it only reads, so a replay can call it freely. ──
 *label es_load_leg
-*script var o = window.Overworld; var r = o.route(String(stats.rj_escort_from), String(stats.rj_escort_to)); var i = Number(stats.es_cur_leg); var L = r.legs[i]; var N = r.legs[i + 1]; var pace = Number(stats.es_pace); stats.es_leg_count = r.legs.length; stats.es_total_miles = r.ok ? r.miles : 0; stats.es_next_minutes = N ? N.miles * pace : 0; if (L) { var n = o.nodes[L.to]; stats.es_leg_to = L.to; stats.es_leg_name = n.name; stats.es_leg_head = n.name.toUpperCase(); stats.es_leg_kind = n.kind; stats.es_leg_danger = o.dangerOf(L.to); stats.es_leg_walk = (n.walkVia && n.walkVia[L.from]) || n.walk || ""; stats.es_leg_camp = n.camp || ""; stats.es_leg_arrive = (n.arriveVia && n.arriveVia[L.from]) || n.arrive || ""; stats.es_leg_minutes = L.miles * pace; }
+*script var o = window.Overworld; var r = o.wagonRoute(String(stats.rj_escort_from), String(stats.rj_escort_to)); var i = Number(stats.es_cur_leg); var L = r.legs[i]; var N = r.legs[i + 1]; var pace = Number(stats.es_pace); stats.es_leg_count = r.legs.length; stats.es_total_miles = r.ok ? r.miles : 0; stats.es_next_minutes = N ? N.miles * pace : 0; if (L) { var n = o.nodes[L.to]; stats.es_leg_to = L.to; stats.es_leg_name = n.name; stats.es_leg_head = n.name.toUpperCase(); stats.es_leg_kind = n.kind; stats.es_leg_danger = o.dangerOf(L.to); stats.es_leg_walk = (n.walkVia && n.walkVia[L.from]) || n.walk || ""; stats.es_leg_camp = n.camp || ""; stats.es_leg_arrive = (n.arriveVia && n.arriveVia[L.from]) || n.arrive || ""; stats.es_leg_minutes = L.miles * pace; }
 *return
 
 *comment ── the next stretch, from leg es_next_leg and the clock: where it ends (es_str_end, one past the last leg walked), what it covers, and what follows it (es_act: "pay", "beat" or "camp"; es_halt_ev the halt event's number;
@@ -434,7 +434,7 @@ ${rj_escort_master} finds your name and nods. "Good. You are in time. Four wagon
 *page_break The caravan starts to roll…
 [b]◈ OUT OF THE YARD[/b]
 *line_break
-*script var o = window.Overworld; var n = o.nodes[String(stats.rj_escort_from)]; var l0 = o.route(String(stats.rj_escort_from), String(stats.rj_escort_to)).legs[0]; var dv = (n && n.departVia && l0) ? n.departVia[l0.to] : ""; stats.es_depart = dv ? dv : (n && n.depart) ? n.depart : "The head of the column lurches forward, ox by ox, and the wagons take up the weight of their loads with a groan of axles.";
+*script var o = window.Overworld; var n = o.nodes[String(stats.rj_escort_from)]; var l0 = o.wagonRoute(String(stats.rj_escort_from), String(stats.rj_escort_to)).legs[0]; var dv = (n && n.departVia && l0) ? n.departVia[l0.to] : ""; stats.es_depart = dv ? dv : (n && n.depart) ? n.depart : "The head of the column lurches forward, ox by ox, and the wagons take up the weight of their loads with a groan of axles.";
 ${es_depart}
 ${rj_escort_master} walks the length of the column once, counting, and then goes up to the lead horse and does not look back.
 *gosub_scene overworld/overworld ow_sky
