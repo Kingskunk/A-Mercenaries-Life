@@ -215,7 +215,7 @@
   function owedSkills() { return fighting() ? 0 : openSlots(); }
   // The same sum as the sidebar's Skills list (index.html skillsHtml).
   function bonus(k, twice) {
-    var n = (Number(s()[k.ability + "_mod"]) || 0) + (Number(s().prof_bonus) || 0) * (twice ? 2 : 1);
+    var n = (Number(s()[k.ability + "_mod"]) || 0) + (Number(s().prof_bonus) || 0) * (twice ? 2 : 1) + window.wornSkillBonus(s(), k.id).total;
     return (n < 0 ? "−" : "+") + Math.abs(n);
   }
   function skillsPage() {

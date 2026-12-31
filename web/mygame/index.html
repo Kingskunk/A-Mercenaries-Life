@@ -918,7 +918,7 @@ button#statSidebar .turnRow,
   }
   function signed(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
   // The Skills list. Each total is what roll_skill_check would use: the ability modifier, plus proficiency, doubled for expertise, or half (rounded down) for a Bard of
-  // level 2+ on a skill they are not trained in (Jack of All Trades). Fatigue, hygiene and routine penalties are applied at the roll, so they are named in a note and
+  // level 2+ on a skill they are not trained in (Jack of All Trades), plus what a worn ring adds (inventory-data.js wornSkillBonus), named in the hover tip. Fatigue, hygiene and routine penalties are applied at the roll, so they are named in a note and
   // not folded into the numbers.
   function skillsHtml(s) {
     var p = Number(s.prof_bonus) || 0, experts = sbExpertSkills(s), jack = isTruthy(s.feature_jack_of_all_trades);
@@ -936,8 +936,10 @@ button#statSidebar .turnRow,
       var bonus = expert ? 2 * p : (trained ? p : (jack ? Math.floor(p / 2) : 0));
       var mark = expert ? "◆" : (trained ? "●" : (bonus ? "½" : "○"));
       var tip = expert ? "Expertise: double proficiency" : (trained ? "Proficient" : (bonus ? "Jack of All Trades: half proficiency" : "Not proficient"));
+      var worn = window.wornSkillBonus(s, name.toLowerCase().replace(/ /g, "_"));
+      if (worn.total) tip += "; " + worn.label;
       return "<div class=\"sbSkill" + (expert ? " expert" : (trained ? " trained" : "")) + "\" data-tip=\"" + tip + "\"><i>" + mark + "</i><span>" + name + "</span><em>" + ab.toUpperCase() +
-        "</em><b>" + signed((Number(s[ab + "_mod"]) || 0) + bonus) + "</b></div>";
+        "</em><b>" + signed((Number(s[ab + "_mod"]) || 0) + bonus + worn.total) + "</b></div>";
     }).join("");
     return "<div class=\"sbSkills\">" + rows + "</div>" +
       "<div class=\"timePeriod\">● proficient &nbsp;◆ expertise &nbsp;½ half &nbsp;○ none</div>" +
