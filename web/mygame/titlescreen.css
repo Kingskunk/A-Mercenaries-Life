@@ -39,6 +39,17 @@
   top: 50%;
   transform: translateY(-50%);
   width: 640px;
+  max-width: calc(91% - 16px);
+  /* A window too short for the whole menu scrolls it (--z is the page zoom, index.html). */
+  max-height: calc(100vh / var(--z, 1) - 24px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+/* Short or narrow windows: a smaller title and tighter rows, so the menu fits before it has to scroll. */
+@media (max-height: 760px), (max-width: 760px) {
+  #titleScreen .ts-title { font-size: 40px; }
+  #titleScreen .ts-rule { margin: 14px 0 16px; }
+  #titleScreen .ts-item { padding-top: 6px; padding-bottom: 6px; font-size: 19px; max-width: 100%; }
 }
 
 #titleScreen .ts-title {
