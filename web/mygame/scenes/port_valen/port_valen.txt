@@ -287,6 +287,9 @@ The Watch captain offers Vane a wax-closed parchment writ bearing the Council ma
 *else
   You make landfall clean and dry, the crossing behind you without a single mark to show for it.
 
+*if (prep_waterproof_gear)
+  The last of your waterproofing grease went into your boots and straps on the river, and the tins are empty.
+
 [b]◈ PORT VALEN: HARBOR QUAYSIDE[/b]
 *line_break
 • [b]Date:[/b] ${calendar_date} (Day ${campaign_day})
@@ -301,6 +304,8 @@ The Watch captain offers Vane a wax-closed parchment writ bearing the Council ma
 
 *choice
   # Make landfall at Port Valen...
+    *comment The crossing used the grease up. Cleared here, a page after the cold check, so closing the sheet on that page still replays it with the advantage.
+    *set prep_waterproof_gear false
     *goto port_valen_hub
   *if (vane_independent_operative)
     # ↦ Walk to the district picked on the sidebar. [port_valen:read]
