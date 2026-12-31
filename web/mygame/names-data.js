@@ -60,7 +60,8 @@
     "Beric", "Weyland",
     "Sten", "Nygaard", "Dilly", "Hayward", "Anders", "Rask",
     "Ragna", "Aune", "Kaspar", "Wendel", "Torsten", "Halvard", "Strand", "Olle",
-    "Hjalmar", "Borghild", "Toft"];
+    "Hjalmar", "Borghild", "Toft",
+    "Thyra", "Ivar", "Dahl", "Bjarne", "Foss", "Sigrid"];
 
   var HUMAN = {
     male: [

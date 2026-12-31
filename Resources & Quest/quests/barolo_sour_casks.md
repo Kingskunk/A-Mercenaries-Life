@@ -105,7 +105,7 @@ You reach for the sheet, and the village head's mark beside the dark blue wax sh
 *gosub ba_sc_advance_time
 [b]◈ DURNELL YARD[/b]
 *line_break
-The broad cart lane climbs out past the village trough and opens onto a wide walled yard stacked high with oak barrels, harnessed freight wagons, and spare wheels leaned against a stone wine barn built straight into the hillside. The air smells of fresh oak shavings, mule hay, and damp earth.
+The broad cart lane climbs out past the village trough and opens onto a wide walled yard stacked high with oak barrels, harnessed wine wagons, and spare wheels leaned against a stone wine barn built straight into the hillside. The air smells of fresh oak shavings, mule hay, and damp earth.
 *gosub ba_sc_outdoor_sky
 
 A yard hand checks the House Gault mark on your Contractor's Insignia at the open gate and jerks his thumb toward the wine barn steps.
@@ -121,7 +121,7 @@ Standing beside a row of chalked barrels is a compact, capable woman in her mid-
 *else
   Margot Durnell steps clear of the loading bay and nods once to your brass disc. "Good. You came straight here, ${name}."
 
-She steers you out of earshot of the workers rolling casks across the cobbles. "My father is in Langston closing our autumn freight contract with buyers," she says, keeping her voice flat and tight. "He left this pressing and shipment in my hands. The day he signs, four wagons roll out of this gate. Over the last four mornings, we tapped four casks from our best reserve line, and every single one came out sharp as cheap vinegar."
+She steers you out of earshot of the workers rolling casks across the cobbles. "My father's in Langston selling our autumn wine," she says. "I'm in charge of the pressing here. As soon as he signs, I've got four wagons to send him. We've opened a cask of our best reserve every morning for four days now. Every one of them tastes like vinegar."
 
 "Wine turns sour sometimes," you say, eyeing the stacked wood. "What makes you think it's someone's doing?"
 
@@ -846,7 +846,7 @@ No silver changes hands, your Contractor's Insignia stays untouched, and Margot 
 
 ```choicescript
 *comment ====================================================================================
-*comment DURNELL YARD (Barolo): House Durnell's freight and wine yard on the broad cart lane.
+*comment DURNELL YARD (Barolo): House Durnell's wine yard on the broad cart lane.
 *comment Unlocked as a persistent contact hub once ba_durnell_open = true (from sour_casks.txt).
 *comment Built to CONTENT_WORKFLOW.md §1 so future House Durnell follow-up quests attach cleanly
 *comment here without editing barolo.txt or sour_casks.txt.
@@ -925,7 +925,7 @@ No silver changes hands, your Contractor's Insignia stays untouched, and Margot 
 *return
 
 *label ba_dy_place
-House Durnell's estate yard opens off the broad cart lane behind a sturdy stone wall and a double timber gate. Long loading skids line the front of a stone wine barn built into the hillside, flanked by wagon bays, a stone water trough fed by a hillside pipe, and neat ranks of oak barrels drying in the air. The yard smells of cut oak, axle grease, hay, and tart wine soaking into old wood.
+The Durnells' wine yard opens off the broad cart lane behind a sturdy stone wall and a double timber gate. Long loading skids line the front of a stone wine barn built into the hillside, flanked by wagon bays, a stone water trough fed by a hillside pipe, and neat ranks of oak barrels drying in the air. The yard smells of cut oak, axle grease, hay, and tart wine soaking into old wood.
 *return
 
 *label ba_dy_sky
@@ -956,7 +956,7 @@ The gate hand recognizes you at once and waves you through without asking for yo
 *if (time_period = "Dusk")
   Yard hands unharness the last mule teams beside the water trough and lash canvas over the loaded carts for the night.
 *elseif (dy_vignette = 1)
-  Two workers roll a full barrel up timber skids onto a Langston freight bed, calling out their count together.
+  Two workers roll a full barrel up timber skids onto a wagon bound for Langston, calling out their count together.
 *elseif (dy_vignette = 2)
   A cooper drives an iron hoop tight onto a pale oak barrel with sharp, ringing blows of his hammer.
 *elseif (dy_vignette = 3)
@@ -980,7 +980,7 @@ The gate hand recognizes you at once and waves you through without asking for yo
       *gosub_scene Langston/barolo/barolo ba_walk_time
       "Word from Langston must be better now that your reserve is safe," you say. "How's your father getting on with House Gault's buyers?"
 
-      Margot smiles briefly, leaning one shoulder against the stone doorpost. "Well enough that he sent a rider back asking for ten more casks before the roads turn soft. Cellan grew up sleeping under wagon beds, ${name}. He still thinks getting 'landed gentry' inked beside our name in Hobart's book will make the old families stop looking down their noses at us. Me, I'd rather have full wagons and honest wages paid on the day."
+      "He wants ten more casks." Margot leans against the stone doorpost. "Dad used to sleep under his wagon when he hauled other people's goods. Now he buys grapes and wine from half the hill, and he still thinks he needs Hobart to write 'landed gentry' beside our name. I'll settle for selling every cask we've got and paying our people on time."
 
       *goto ba_dy_margot_talk_menu
   *if (not(ba_dy_asked_houses))
@@ -994,7 +994,7 @@ The gate hand recognizes you at once and waves you through without asking for yo
       "You thought one of the other houses was behind those soured barrels at first," you remark. "How do things stand between the three estates now?"
 
       *if (ba_durnell_leverage)
-        Margot lets out a quiet, pleased laugh. "Better than they've stood in five years, thanks to you. When I sent word up to Lady Maelin Veyre and Mistress Tressa Avenel about that Langston broker poaching Barolo wine, even Maelin stopped her carriage in the lane to thank me. First polite nod she's given a Durnell since I was twelve. Doesn't mean Lucan Veyre or Garran Avenel will turn into friends overnight, mind, but they stopped calling us mere carters."
+        Margot lets out a quiet, pleased laugh. "Better than they've stood in five years, thanks to you. When I sent word up to Lady Maelin Veyre and Mistress Tressa Avenel about that Langston broker poaching Barolo wine, even Maelin stopped her carriage in the lane to thank me. First polite nod she's given a Durnell since I was twelve. Doesn't mean Lucan Veyre or Garran Avenel will turn into friends overnight, mind, but they've stopped asking Dad if he still hires out his wagons."
       *else
         Margot shrugs, glancing up the hill toward the terraced walls. "Polite on the surface, same as always. Lady Maelin Veyre guards her old-vine name like a castle wall, and Mistress Tressa Avenel looks out for the small growers down on the lower lane while her nephew Garran tries to act twice his size. Still, I'm glad I didn't accuse any of them over Giles's dice debts. That would've split the hill in two."
 
@@ -1007,7 +1007,7 @@ The gate hand recognizes you at once and waves you through without asking for yo
       *gosub_scene Langston/barolo/barolo ba_walk_time
       "Your yard looks steady enough today," you say. "Think you'll need an outside hand again anytime soon?"
 
-      Margot taps her chalk slate thoughtfully. "Nothing I'd pin on Hobart's board this week. Once Cellan gets back from Langston, though, we're looking at opening a winter freight run past Broadmead and down toward Hartwell, and there's bound to be trouble on those roads that ordinary carters can't settle. Keep checking in when you pass through Barolo, ${name}. You're first on my list."
+      Margot taps her chalk slate. "We're hoping to sell our wine in Hartwell this winter. If we get the order, I'll need someone to ride with the wagons past Broadmead. Keep checking in when you pass through Barolo, ${name}. You're first on my list."
 
       *goto ba_dy_margot_talk_menu
   # Leave Margot to the yard work for now.
@@ -1039,7 +1039,7 @@ Add this object to `window.QUESTLOG`:
       },
       clues: function (s) {
         var c = [];
-        if (Number(s.ba_sc_stage) >= 2) c.push("Four of House Durnell's ten reserve barrels have turned to sharp vinegar before the Langston freight shipment.");
+        if (Number(s.ba_sc_stage) >= 2) c.push("Four of House Durnell's ten reserve barrels have turned to sharp vinegar before the wine goes to Langston.");
         if (truthy(s.ba_sc_clue_swap)) c.push("The spoiled liquid is thin, watered vinegar. Someone drained the good reserve wine out and topped the barrels up for weight.");
         if (truthy(s.ba_sc_clue_inside)) c.push("Fresh beeswax hides pry marks on the plugs, and chalk dust on the inside bolt shows someone opened the back cellar door from within after dark.");
         if (truthy(s.ba_sc_lead_giles)) c.push("Odalie Hollowell says Durnell's cellar hand, Giles Stroud, paid off heavy Red Stave dice debts three nights ago, while a Langston buyer parked an empty cart behind her yard.");
@@ -1063,7 +1063,7 @@ Add `"Durnell Yard"` to `barolo`'s `aliases` and `link`, add `"margot_durnell"` 
 
 ```javascript
         if (truthy(s.ba_durnell_yard_seen)) {
-          out.push("Durnell Yard sits along the broad cart lane behind a stone wall and double timber gate: a busy courtyard of oak barrels, freight wagons, loading skids, and a stone wine barn built into the hillside, run day to day by [[margot_durnell|Margot Durnell]].");
+          out.push("Durnell Yard sits along the broad cart lane behind a stone wall and double timber gate: a busy courtyard of oak barrels, wine wagons, loading skids, and a stone wine barn built into the hillside, run day to day by [[margot_durnell|Margot Durnell]].");
         }
         if (truthy(s.ba_sc_finished)) {
           if (s.ba_sc_ending === "turned_in") {
@@ -1083,14 +1083,14 @@ Add `"Durnell Yard"` to `barolo`'s `aliases` and `link`, add `"margot_durnell"` 
 ```javascript
     {
       id: "house_durnell", category: "factions", title: "House Durnell",
-      sub: "A prosperous vineyard and freight estate in Barolo",
+      sub: "Wine merchants in Barolo",
       tags: ["Barolo", "Estate", "Western Vale", "Trade"],
       aliases: ["Durnell", "Master Cellan", "Master Cellan Durnell", "Cellan Durnell", "Margot Durnell", "cart lane yard", "Durnell Yard"],
       link: ["House Durnell", "Cellan Durnell", "Master Cellan"],
       unlock: "ba_know_durnell",
       body: function (s) {
         var out = [
-          "One of the three big houses of [[barolo|Barolo]], seated at the large yard along the cart lane. It is headed by Master Cellan Durnell, who rose from the wagon and freight trade; he is known for paying wages on the day and remembering every favour."
+          "One of the three big houses of [[barolo|Barolo]]. Master Cellan Durnell made his start hauling freight. His family now buys grapes and wine from local growers, makes its own wine and sells under the Durnell mark. Its teams carry only goods the family owns."
         ];
         if (truthy(s.ba_know_margot) || truthy(s.met_margot_durnell)) {
           out.push("His daughter, [[margot_durnell|Margot Durnell]], oversees the daily work of the yard and its teams.");
@@ -1112,7 +1112,7 @@ Add `"Durnell Yard"` to `barolo`'s `aliases` and `link`, add `"margot_durnell"` 
 ```javascript
     {
       id: "margot_durnell", category: "people", title: "Margot Durnell",
-      sub: "Heir to House Durnell, running Durnell Yard",
+      sub: "Heir to House Durnell, wine merchants of Barolo",
       role: "Yard Manager & Heir, House Durnell (Barolo)",
       tags: ["Barolo", "House Gault", "Trade"],
       aliases: ["Margot", "Durnell", "Durnell Yard"],
@@ -1120,7 +1120,7 @@ Add `"Durnell Yard"` to `barolo`'s `aliases` and `link`, add `"margot_durnell"` 
       unlock: "met_margot_durnell",
       body: function (s) {
         var out = [
-          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the daily work of [[barolo|Durnell Yard]] along Barolo's broad cart lane. She has sun-browned skin, dark brown hair pinned back with a wooden comb, sharp hazel eyes, and chalk smudges on her rolled linen sleeve beneath a dark russet wool vest."
+          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs her family's wine business at [[barolo|Durnell Yard]] along Barolo's broad cart lane. She has sun-browned skin, dark brown hair pinned back with a wooden comb, sharp hazel eyes, and chalk smudges on her rolled linen sleeve beneath a dark russet wool vest."
         ];
         if (s.ba_sc_ending === "turned_in") {
           out.push("When you caught her barrelman [[giles_stroud|Giles Stroud]] siphoning House Durnell's reserve wine and topping the casks up with vinegar, she put Giles on Hobart Thring's roll to work off the loss and opened Durnell Yard's gate to you.");
@@ -1134,7 +1134,7 @@ Add `"Durnell Yard"` to `barolo`'s `aliases` and `link`, add `"margot_durnell"` 
           out.push("After two more reserve casks were stolen in the dark and Giles Stroud escaped, she closed Durnell Yard's gate to you.");
         }
         if (truthy(s.ba_dy_asked_cellan)) {
-          out.push("While Cellan still hopes for a 'landed gentry' entry in Hobart Thring's book, Margot cares more for sound freight wagons and wages paid on the day.");
+          out.push("While Cellan still hopes for a 'landed gentry' entry in Hobart Thring's book, Margot cares more for selling the family's wine and paying the yard hands on time.");
         }
         return out;
       },
@@ -1224,7 +1224,7 @@ Place the hours subroutine and night-tag `*temp` **above** `*choice` (never insi
     # Watch for the night handoff along the broad lane.${vr_night_tag}
       *goto_scene Langston/barolo/sour_casks ba_sc_night_day_check
   *if (((ba_sc_finished) and (ba_durnell_open)) and (ba_ok_durnell))
-    # [b]Durnell Yard[/b]: walk along the broad cart lane to Margot Durnell's estate yard. [~10 min]
+    # [b]Durnell Yard[/b]: walk along the broad cart lane to Margot Durnell's wine yard. [~10 min]
       *goto_scene Langston/barolo/durnell_yard ba_dy
   *if (((ba_sc_finished) and (ba_durnell_open)) and (not(ba_ok_durnell)))
     # [b]Durnell Yard[/b]: ${ba_durnell_closed_reason}.
@@ -1258,7 +1258,7 @@ Add inside `*choice` right after `# ⚖ Settle up at the tables.`:
 #### E. `web/mygame/scenes/Langston/barolo/village_heads_hall.txt`
 1. In `ba_hl_head_heirs`, replace `"Ressa Durnell"` with `"Margot Durnell"`:
 ```choicescript
-He goes on without looking up. "Lucan Veyre is Lady Maelin's son and will have the stone house. Margot Durnell, Master Cellan's daughter, runs the Durnell yard, and everyone on the cart lane knows it. Garran Avenel is Mistress Tressa's nephew. He'll have the Avenel land after her, and he would like that said more often."
+He goes on without looking up. "Lucan Veyre is Lady Maelin's son and will have the stone house. Margot Durnell, Master Cellan's daughter, runs the family's wine business, and everyone on the cart road knows it. Garran Avenel is Mistress Tressa's nephew. He'll have the Avenel land after her, and he would like that said more often."
 ```
 2. Optional reactive greeting in `ba_hl_head` (inside `*else` when returning to Hobart after `ba_sc_finished`):
 ```choicescript
@@ -1334,12 +1334,12 @@ Checked against `BACKDROP_ART_WORKFLOW.md` and the Barolo pictures already in th
 * **Files:** `Barolo_Durnell_Yard_Day.png` / `Barolo_Durnell_Yard_Night.png`
 * **Used in:** `sour_casks.txt` (`ba_sc_yard`, the three `ba_sc_resolve*` labels) and `durnell_yard.txt` (`ba_dy_arrive`, `ba_dy_menu`), plus every later House Durnell quest.
 * **Sound:** `ALIAS` in `ambience.js`: `barolo_durnell_yard: "village",` (open air, like `barolo_market`).
-* **Prose it must match:** a walled yard entered through a double timber gate; a stone wine barn built into the hillside with red roof tiles and an open doorway; a low oak cellar door set into the slope beside it; loading skids along the barn front; wagon bays; freight wagons and spare wheels leaned against the barn; a stone water trough fed by a pipe from the hillside; ranks of oak barrels drying in the air; cobbles.
+* **Prose it must match:** a walled yard entered through a double timber gate; a stone wine barn built into the hillside with red roof tiles and an open doorway; a low oak cellar door set into the slope beside it; loading skids along the barn front; wagon bays; wine wagons and spare wheels leaned against the barn; a stone water trough fed by a pipe from the hillside; ranks of oak barrels drying in the air; cobbles.
 
 **Day prompt:**
 ```
-A wide 16:9 cinematic landscape of a walled wine and freight yard on a vineyard hillside. Realistic, detailed, gritty historical-drama still, photo-real painting, no cartoon outlines, no fantasy glow.
-Setting: a pre-industrial countryside wine village of pale cream limestone and terracotta roof tiles. A cobbled yard enclosed by a pale drystone wall, seen from just inside its open double timber gate. Across the yard, a long stone wine barn built straight into a pale chalk hillside, with a red clay tile roof and a wide open timber doorway; beside it a low, heavy oak cellar door set into the slope itself. Timber loading skids slope up to the barn front. Under a tiled lean-to, two open wagon bays hold plain wooden freight wagons with no animals; spare wooden wheels lean against the barn wall. Long ranks of oak wine barrels stand drying in the air along the wall. A carved stone water trough fed by a short iron pipe coming out of the hillside.
+A wide 16:9 cinematic landscape of the walled yard of a wine merchant on a vineyard hillside. Realistic, detailed, gritty historical-drama still, photo-real painting, no cartoon outlines, no fantasy glow.
+Setting: a pre-industrial countryside wine village of pale cream limestone and terracotta roof tiles. A cobbled yard enclosed by a pale drystone wall, seen from just inside its open double timber gate. Across the yard, a long stone wine barn built straight into a pale chalk hillside, with a red clay tile roof and a wide open timber doorway; beside it a low, heavy oak cellar door set into the slope itself. Timber loading skids slope up to the barn front. Under a tiled lean-to, two open wagon bays hold plain wooden wine wagons with no animals; spare wooden wheels lean against the barn wall. Long ranks of oak wine barrels stand drying in the air along the wall. A carved stone water trough fed by a short iron pipe coming out of the hillside.
 Camera: first-person point of view, as if the viewer is standing just inside the gate at standing eye height (about 1.6 m), looking level across the yard with a natural 28 to 35 mm lens. Not an aerial, overlook or bird's-eye view. Near objects within a few paces (the edge of the open timber gate, a stacked barrel, the cobbles underfoot), the barn and cellar door at 15 to 30 paces, and behind the barn roof the hillside rising in vine terraces with a few dark cypress trees under a soft sky. The barn roof is seen from below and the horizon is about mid-frame. The cobbles lead the eye in from the bottom of the frame.
 Light and colour: soft warm daylight, muted palette of cream stone, terracotta, oak brown and olive-green vines. Nothing saturated.
 Everything is worn and used: moss in the cobble joints, weathered gate timbers, wood shavings, a coiled rope, a mallet on a barrel head. The cobbles are dry, with no mud, no puddles, no wheel ruts, no tyre or tread tracks, no parallel tracks.

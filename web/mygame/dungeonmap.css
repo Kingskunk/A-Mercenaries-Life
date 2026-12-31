@@ -41,21 +41,21 @@
 :is(#dungeonMap, #dungeonPanel) .dm-node text { fill: var(--ch-text); font: 600 14px Helvetica, Arial, sans-serif; }
 :is(#dungeonMap, #dungeonPanel) .dm-node .dm-label { fill: var(--ch-dim); font-size: 12px; }
 
-/* over a dungeon's battlemap art: sleek pins + translucent pills tucked below center so room art stays visible, full readability */
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-edge { stroke: rgba(236, 224, 198, 0.68); stroke-width: 4.5; opacity: 0.92; filter: drop-shadow(0 0 2px #000); }
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-edge-hot { stroke: #ece4d2; }
+/* over a dungeon's battlemap art: sleek pins + translucent pills tucked below center so room art stays visible, full readability (no per-element CSS drop-shadow filters for 60fps tablet performance) */
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-edges-bg { stroke: rgba(10, 8, 6, 0.74); stroke-width: 8.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-edge { stroke: rgba(236, 224, 198, 0.78); stroke-width: 4.5; opacity: 0.94; }
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-edge-hot { stroke: #f0e8d6; }
 :is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-edge-adj { stroke: #f2d38a; stroke-width: 5.5; opacity: 1; }
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-stub { opacity: 0.95; filter: drop-shadow(0 0 2px #000); }
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-node { filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85)); }
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-faint { opacity: 0.94; }
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-stub { opacity: 0.95; }
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-faint { opacity: 0.95; }
 :is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-node .dm-label { fill: var(--ch-text); }
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-pin { fill: rgba(22, 18, 15, 0.88); stroke: #d6c39c; stroke-width: 2.8; }
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-pin { fill: rgba(20, 16, 13, 0.92); stroke: #d6c39c; stroke-width: 2.8; }
 :is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-adj .dm-pin { stroke: var(--ch-brass); }
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-here .dm-pin { fill: rgba(38, 28, 16, 0.95); stroke: var(--ch-brass); stroke-width: 3.2; }
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-here .dm-pin { fill: rgba(38, 28, 16, 0.96); stroke: var(--ch-brass); stroke-width: 3.2; }
 :is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-pin-core { fill: var(--ch-brass); stroke: none; }
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-pill { fill: rgba(14, 12, 10, 0.82); stroke: rgba(214, 195, 156, 0.45); stroke-width: 1.5; }
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-here .dm-pill { stroke: var(--ch-brass); fill: rgba(22, 17, 12, 0.92); }
-:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-pill-exit { stroke: rgba(132, 190, 218, 0.55); }
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-pill { fill: rgba(14, 12, 10, 0.88); stroke: rgba(214, 195, 156, 0.52); stroke-width: 1.6; }
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-here .dm-pill { stroke: var(--ch-brass); fill: rgba(22, 17, 12, 0.94); }
+:is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-pill-exit { stroke: rgba(132, 190, 218, 0.62); }
 :is(#dungeonMap, #dungeonPanel) .dm-on-art .dm-pill-txt { fill: #f4ecd9; font: 600 12.5px Helvetica, Arial, sans-serif; }
 
 :is(#dungeonMap, #dungeonPanel) .dm-ladder { stroke: var(--ch-dim); stroke-width: 2.5; fill: none; stroke-linecap: round; }
@@ -75,7 +75,7 @@
 @keyframes dm-pulse { 50% { opacity: 0.25; } }
 
 /* hover route preview highlight */
-:is(#dungeonMap, #dungeonPanel) .dm-edge.dm-route-hi { stroke: #ffd46b; stroke-width: 7.5; opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 200, 70, 0.75)); }
+:is(#dungeonMap, #dungeonPanel) .dm-edge.dm-route-hi { stroke: #ffd46b; stroke-width: 7.5; opacity: 1; }
 :is(#dungeonMap, #dungeonPanel) .dm-stubg.dm-stub-hi .dm-stub { stroke: #ffd46b; stroke-width: 6; opacity: 1; }
 :is(#dungeonMap, #dungeonPanel) .dm-stubg.dm-stub-hi .dm-q-bg { stroke: #ffd46b; fill: rgba(34, 26, 14, 0.95); }
 :is(#dungeonMap, #dungeonPanel) .dm-stubg.dm-stub-hi .dm-q { fill: #fff3c4; }
@@ -108,13 +108,75 @@
 @media (prefers-reduced-motion: reduce) { :is(#dungeonMap, #dungeonPanel) .dm-ring { animation: none; } }
 @media (max-width: 860px) { #dungeonMap { width: calc(100vw / var(--z, 1)); height: calc(100vh / var(--z, 1)); border-radius: 0; } }
 
-/* THE MAP IN THE PAGE (2026-10-14): drawn above the options while a run is on and the page offers moves; the move options are hidden while it is up (body.dgMapOn), "Classic list" (C) shows them again. */
+:root { --dg-dock-h: 0px; }
+
+/* SPLIT-PANE DOCK (2026-12-31): mounted outside #container1 so the dungeon map stays locked in the lower part of the bronze frame
+   and never shifts, scrolls, or flickers across room turns. Mirrors body[data-theme] .container's outer box pixel-for-pixel. */
+#dungeonDock {
+  position: fixed;
+  left: var(--rail-w);
+  right: var(--side-w);
+  bottom: calc(18px + var(--bhud-h, 0px));
+  width: auto;
+  max-width: 1100px;
+  margin: 0 auto;
+  border-left: 38px solid transparent;
+  border-right: 38px solid transparent;
+  border-bottom: 38px solid transparent;
+  pointer-events: none;
+  z-index: 25;
+}
+#dungeonDock > #dungeonPanel {
+  pointer-events: auto;
+  margin: 0 22px 10px;
+  box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.5);
+}
+body[data-theme].dgMapDock #main {
+  margin-bottom: var(--dg-dock-h, 0px);
+  padding-bottom: 14px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 12px), transparent 100%);
+}
+
+/* THE MAP PANEL (2026-10-14; split-pane dock 2026-12-31): locked at the bottom of the story column while a run is on; movement options stay hidden, and C hides/shows the map. */
 #dungeonPanel {
-  margin: 0.9em 0 0.5em; padding: 0.7em; border: 1px solid var(--ch-line-hi); border-radius: 6px; background: var(--ch-bg-deep); color: var(--ch-text);
+  position: relative;
+  margin: 0.9em 0 0.5em; padding: 0 0.7em 0.7em; border: 1px solid var(--ch-line-hi); border-radius: 6px; background: var(--ch-bg-deep); color: var(--ch-text);
   font-family: var(--ch-font-ui, Helvetica, Arial, sans-serif); font-size: 15px; line-height: 1.4;
 }
+#dungeonPanel.dp-collapsed { padding-top: 0.55em; padding-bottom: 0.55em; }
 #dungeonPanel * { box-sizing: border-box; }
 #dungeonPanel button { font: inherit; color: inherit; cursor: pointer; }
+
+/* draggable split-pane top divider */
+#dungeonPanel .dp-resize {
+  height: 13px; margin: 0 -0.7em 0.2em; display: flex; align-items: center; justify-content: center;
+  cursor: ns-resize; touch-action: none;
+}
+#dungeonPanel .dp-resize span {
+  width: 44px; height: 3px; border-radius: 999px;
+  background: rgba(208, 173, 107, 0.36); transition: background 0.12s, width 0.12s;
+}
+#dungeonPanel .dp-resize:hover span, body.dgResizing #dungeonPanel .dp-resize span { background: var(--ch-brass); width: 64px; }
+body.dgResizing, body.dgResizing * { cursor: ns-resize !important; user-select: none !important; -webkit-user-select: none !important; }
+
+/* subtle overflow cue floating at the bottom-right of the prose pane above the docked map */
+#dungeonPanel .dp-more {
+  position: absolute; right: 12px; bottom: calc(100% + 8px); z-index: 4;
+  display: inline-flex; align-items: center; gap: 0.35em; padding: 0.24em 0.72em;
+  border: 1px solid rgba(208, 173, 107, 0.55); border-radius: 999px;
+  background: rgba(18, 15, 13, 0.92); color: var(--ch-brass); font-size: 12.5px; font-weight: 600;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.6);
+  opacity: 0; pointer-events: none; transform: translateY(4px);
+  transition: opacity 0.16s ease, transform 0.16s ease, border-color 0.12s;
+}
+#dungeonPanel .dp-more.on { opacity: 1; pointer-events: auto; transform: translateY(0); }
+#dungeonPanel .dp-more:hover { border-color: #f6e2b3; color: #f6e2b3; }
+#dungeonPanel .dp-more kbd {
+  font: 600 11px var(--ch-font-ui, Helvetica, Arial, sans-serif); padding: 0.04em 0.32em; border-radius: 3px;
+  border: 1px solid var(--ch-line-hi); background: rgba(255, 255, 255, 0.06); color: var(--ch-dim); line-height: 1.2;
+}
+
 #dungeonPanel .dp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.55em; }
 #dungeonPanel .dp-title { font: 600 14px var(--ch-font-head, Georgia, serif); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ch-brass); }
 #dungeonPanel .dp-spacer { flex: 1; min-width: 0.5em; }
@@ -125,57 +187,73 @@
   border: 1px solid var(--ch-line-hi); background: rgba(255, 255, 255, 0.06); color: var(--ch-dim); line-height: 1.2;
 }
 #dungeonPanel .dp-stop { border-color: var(--ch-crimson); }
-#dungeonPanel .dp-mapbox { position: relative; margin-top: 0.5em; height: 27rem; max-height: 70vh; background: var(--ch-bg); border: 1px solid var(--ch-line); border-radius: 4px; overflow: hidden; }
+#dungeonPanel .dp-mapbox {
+  position: relative; margin-top: 0.45em;
+  height: var(--dg-map-h, clamp(240px, calc(((100vh / var(--z, 1)) * 0.52) - 70px), 480px));
+  min-height: 180px; max-height: calc((100vh / var(--z, 1)) - 270px);
+  background: var(--ch-bg); border: 1px solid var(--ch-line); border-radius: 4px; overflow: hidden;
+}
+@media (max-width: 760px) {
+  #dungeonDock { border-left-width: 22px; border-right-width: 22px; border-bottom-width: 22px; }
+  #dungeonDock > #dungeonPanel { margin: 0 12px 6px; }
+  #dungeonPanel .dp-mapbox { height: var(--dg-map-h, clamp(210px, calc(((100vh / var(--z, 1)) * 0.46) - 50px), 380px)); }
+}
+#dungeonPanel .dp-layer {
+  position: absolute; left: -50%; top: -50%; width: 200%; height: 200%;
+  transform-origin: 50% 50%; will-change: transform;
+}
+#dungeonPanel .dm-art-canvas { position: absolute; pointer-events: none; display: none; }
+#dungeonPanel .dp-svg-slot { position: relative; z-index: 1; width: 100%; height: 100%; }
 #dungeonPanel .dm-svg { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 #dungeonPanel .dm-svg.dragging { cursor: grabbing; }
 #dungeonPanel .dp-ctl { position: absolute; top: 0.5em; right: 0.5em; display: flex; flex-direction: column; gap: 0.3em; z-index: 2; }
 #dungeonPanel .dp-ctl button { min-width: 2.2em; padding: 0.25em 0.4em; border: 1px solid var(--ch-line-hi); border-radius: 4px; background: var(--ch-card, var(--ch-bg)); opacity: 0.92; font-size: 0.9em; }
 #dungeonPanel .dp-ctl button:hover { border-color: var(--ch-brass); opacity: 1; }
 
-/* floating room actions overlay (pop-out / tuck-in card anchored bottom-left inside .dp-mapbox; grows to fit up to 109-char single-line choices without wrapping on desktop) */
+/* floating room actions overlay (pop-out / tuck-in card anchored bottom-left inside .dp-mapbox; grows to fit long single-line choices without wrapping on desktop) */
 #dungeonPanel .dp-actions {
   position: absolute; left: 0.6em; bottom: 0.6em; z-index: 3;
-  width: max-content; min-width: min(280px, calc(100% - 1.2em)); max-width: calc(100% - 1.2em); max-height: calc(100% - 1.2em);
+  width: max-content; min-width: min(320px, calc(100% - 1.2em)); max-width: calc(100% - 1.2em); max-height: calc(100% - 1.2em);
   display: flex; flex-direction: column;
-  background: rgba(18, 15, 13, 0.91); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: rgba(18, 15, 13, 0.95);
   border: 1px solid rgba(208, 173, 107, 0.5); border-radius: 6px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65); overflow: hidden;
 }
 #dungeonPanel .dp-actions.dp-actions-tucked { width: auto; min-width: 0; max-height: none; border-radius: 999px; }
 #dungeonPanel .dp-act-tab {
-  display: inline-flex; align-items: center; gap: 0.45em; padding: 0.36em 0.8em;
-  background: none; border: none; color: var(--ch-brass); font-size: 0.85em; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 0.45em; padding: 0.42em 0.9em;
+  background: none; border: none; color: var(--ch-brass); font-size: 15px; font-weight: 600;
 }
 #dungeonPanel .dp-act-tab:hover { color: #f6e2b3; }
 #dungeonPanel .dp-act-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.6em;
-  padding: 0.4em 0.65em; border-bottom: 1px solid rgba(208, 173, 107, 0.22);
+  display: flex; align-items: center; justify-content: space-between; gap: 0.7em;
+  padding: 0.46em 0.75em; border-bottom: 1px solid rgba(208, 173, 107, 0.22);
   background: rgba(255, 255, 255, 0.03);
 }
-#dungeonPanel .dp-act-title { font: 600 12px var(--ch-font-head, Georgia, serif); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ch-brass); }
+#dungeonPanel .dp-act-title { font: 600 14px var(--ch-font-head, Georgia, serif); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ch-brass); }
 #dungeonPanel .dp-act-hide {
-  display: inline-flex; align-items: center; gap: 0.35em; padding: 0.12em 0.45em;
+  display: inline-flex; align-items: center; gap: 0.4em; padding: 0.18em 0.55em;
   background: rgba(255, 255, 255, 0.04); border: 1px solid var(--ch-line); border-radius: 4px;
-  color: var(--ch-dim); font-size: 0.78em;
+  color: var(--ch-dim); font-size: 13.5px;
 }
 #dungeonPanel .dp-act-hide:hover { border-color: var(--ch-brass); color: var(--ch-text); }
-#dungeonPanel .dp-act-list { display: flex; flex-direction: column; gap: 0.32em; padding: 0.45em; overflow-y: auto; max-height: 14.5rem; }
+#dungeonPanel .dp-act-list { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: 0.38em; padding: 0.52em; overflow-y: auto; max-height: 17.5rem; }
 #dungeonPanel .dp-act-item {
-  display: flex; align-items: flex-start; gap: 0.5em; width: 100%; text-align: left;
-  padding: 0.44em 0.6em; border: 1px solid rgba(214, 195, 156, 0.26); border-radius: 4px;
-  background: rgba(34, 28, 24, 0.85); color: var(--ch-text); font-size: 0.86em; line-height: 1.32;
+  display: flex; align-items: flex-start; gap: 0.55em; width: 100%; text-align: left;
+  padding: 0.5em 0.7em; border: 1px solid rgba(214, 195, 156, 0.26); border-radius: 4px;
+  background: rgba(34, 28, 24, 0.88); color: var(--ch-text); font-size: 16.5px; line-height: 1.38;
   transition: border-color 0.12s, background 0.12s;
 }
 #dungeonPanel .dp-act-item:hover { border-color: var(--ch-brass); background: rgba(52, 41, 30, 0.95); }
 #dungeonPanel .dp-act-item.dp-act-muted { opacity: 0.72; font-style: italic; background: rgba(24, 21, 19, 0.72); }
 #dungeonPanel .dp-act-item.dp-act-muted:hover { opacity: 0.95; }
 #dungeonPanel .dp-act-k {
-  flex: 0 0 auto; margin-top: 0.06em; min-width: 1.45em; text-align: center;
-  font: 700 0.8em var(--ch-font-ui, Helvetica, Arial, sans-serif); padding: 0.08em 0.3em; border-radius: 3px;
+  flex: 0 0 auto; margin-top: 0.08em; min-width: 1.55em; text-align: center;
+  font: 700 13.5px var(--ch-font-ui, Helvetica, Arial, sans-serif); padding: 0.1em 0.35em; border-radius: 3px;
   border: 1px solid rgba(208, 173, 107, 0.42); background: rgba(0, 0, 0, 0.35); color: var(--ch-brass); line-height: 1.2;
 }
 #dungeonPanel .dp-actions kbd:not(.dp-act-k) {
-  font: 600 0.82em var(--ch-font-ui, Helvetica, Arial, sans-serif); padding: 0.04em 0.3em; border-radius: 3px;
+  font: 600 12px var(--ch-font-ui, Helvetica, Arial, sans-serif); padding: 0.06em 0.35em; border-radius: 3px;
   border: 1px solid var(--ch-line-hi); background: rgba(255, 255, 255, 0.06); color: var(--ch-dim); line-height: 1.2;
 }
 #dungeonPanel .dp-act-txt { flex: 1 1 auto; }
@@ -186,7 +264,7 @@
 :is(#dungeonMap, #dungeonPanel) .dm-node .dm-hit,
 :is(#dungeonMap, #dungeonPanel) .dm-hit { fill: transparent; stroke: none; pointer-events: all; }
 :is(#dungeonMap, #dungeonPanel) .dm-stubg:hover .dm-q { fill: #fff; }
-body.dgMapOn #main form .choice > div.dgMove { display: none; }
-/* a page with nothing to do but move, chalk or leave: the map is the whole page, and the list and its Next button are put away */
-body.dgMapOnly #container1 form, body.dgMapOnly #container1 #main > button.next { display: none; }
+body.dgMapOn .container #main form .choice > div.dgMove { display: none; }
+/* while the map and its actions overlay are up (or hidden on a quiet corridor with no room actions), hide the native form & Next button across both #container1 and a fading #container2 */
+body.dgMapOnly .container form, body.dgMapOnly .container #main > button.next { display: none; }
 #dungeonPanel .dp-note { color: var(--ch-dim); font-size: 0.82em; padding: 0.1em 0.45em; border-radius: 4px; background: rgba(255, 255, 255, 0.05); }

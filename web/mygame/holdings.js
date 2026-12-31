@@ -199,17 +199,37 @@
         // A weedy half paid for is cleared once its hands are done (clearField with a ready day).
         st.fields.forEach(function (f) { if (f.id === "weedy" && !f.cleared && f.readyDay && day + 7 > f.readyDay) { f.cleared = true; f.readyDay = 0; } });
 
-        // Sowing: the week that holds the first of Aries. Each worked field takes its planned crop (or last year's); seed comes out of the takings.
+        // Sowing: the week that holds the first of Aries. Each worked field takes its planned crop (or Merel's judgement while the player is away); seed comes out of the takings.
         if (weekHolds(day, 0)) {
           st.fields.forEach(function (f) {
             if (f.id === "weedy" && !f.cleared) { f.crop = "weeds"; return; }
-            var c = f.next || (f.crop === "weeds" ? "barley" : f.crop);
+            var c;
+            if (f.next) {
+              c = f.next;
+            } else if (f.crop === "weeds") {
+              // Newly cleared thin ground: Merel puts it in beans for one season to bring it to full size and feed the soil.
+              c = f.size < 1 ? "beans" : "barley";
+              if (c === "beans") r.notes.push("broke_beans");
+            } else if (f.crop === "beans") {
+              // After a soil-feeding bean year, Merel rotates back to barley to reap the +20% rich soil unless told otherwise.
+              c = "barley";
+              r.notes.push("rotated");
+            } else {
+              c = f.crop;
+            }
             f.crop = c; f.next = "";
             // seed comes out of the store first (10c a bushel); only what the store lacks is bought
             var need = Math.round(CROPS[c].seed * f.size / 10), fromStore = Math.min(need, Math.floor(st.store.grain));
             st.store.grain -= fromStore;
             r.seed += (need - fromStore) * 10;
           });
+          // Competent yard-keeping: if murrain or raids thinned the baseline dozen hens, Merel replaces them from a neighbour once sickness has passed (3c each from takings).
+          if (st.hens < 12 && !murrainStart(seed, this.tile, day)) {
+            var buyHens = 12 - st.hens;
+            st.hens = 12;
+            r.cost += buyHens * STOCK.hens.price;
+            r.notes.push("restocked");
+          }
           st.sownYear = yearAt(day, 0);
           if (st.lease) { r.cost += 50; r.notes.push("lease"); }                                    // the grazing lease, 5 silver a year
           st.fields.forEach(function (f) { if (f.leased) r.cost += 100; });                          // the fallow strip, if only leased: 1 gold a year
@@ -416,7 +436,7 @@
     stats[p + "_rep_murrain"] = s.notes.indexOf("murrain") >= 0;
     stats[p + "_rep_bumper"] = s.notes.indexOf("bumper_harvest") >= 0;
     stats[p + "_rep_held"] = s.notes.indexOf("held") >= 0;
-    ["calf", "shearing", "lambs", "goslings", "slaughter", "fodder", "hard_winter", "lost_poultry", "lost_sheep", "lost_pig", "short", "apples", "honey", "mill", "tax", "tax_kind", "loan_back", "rick_fire", "ewe_lost"].forEach(function (n) { stats[p + "_rep_" + n] = s.notes.indexOf(n) >= 0; });
+    ["calf", "shearing", "lambs", "goslings", "slaughter", "fodder", "hard_winter", "lost_poultry", "lost_sheep", "lost_pig", "short", "apples", "honey", "mill", "tax", "tax_kind", "loan_back", "rick_fire", "ewe_lost", "rotated", "broke_beans", "restocked"].forEach(function (n) { stats[p + "_rep_" + n] = s.notes.indexOf(n) >= 0; });
     if (st.fields) {
       var today = num(stats.campaign_day), yd = yearDay(today), yr = yearOf(today);
       st.fields.forEach(function (f, i) {
@@ -680,6 +700,308 @@
     return st;
   }
 
-  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, setHands: setHands, build: build, addField: addField, labourCover: labourCover, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay, trample: trample, setNeighbourOx: setNeighbourOx, payTax: payTax, taxAssessed: taxAssessed, winterDeal: winterDeal, rickFire: rickFire, meetFire: meetFire, fireYd: fireYd, lostEwe: lostEwe, eweYd: eweYd,
+  // Produce taken home in kind (pellam_farm.txt pf_produce): deducted from st.held, granted to the player's pack by ChoiceScript.
+  var PRODUCE = {
+    farm_eggs:       { name: "Eggs",         price: 2, stat: "pf_desk_p_eggs",    req: function (st) { return (st.hens || 0) > 0; } },
+    dressed_chicken: { name: "Chicken meat", price: 4, stat: "pf_desk_p_chicken", req: function (st) { return (st.hens || 0) > 12; } },
+    cheese:          { name: "Cheese",       price: 2, stat: "pf_desk_p_cheese",  req: function (st) { return (st.stock && st.stock.cow || 0) > 0; } },
+    butter:          { name: "Butter",       price: 3, stat: "pf_desk_p_butter",  req: function (st) { return (st.stock && st.stock.cow || 0) > 0; } },
+    boar_meat:       { name: "Salt pork",    price: 4, stat: "pf_desk_p_pork",    req: function (st) { return (st.pork || 0) > 0; } }
+  };
+  var BUILD_META = {
+    barn:    { name: "Barn",           cost: 300,  weeks: 3, split: true,  hands: 0,   note: "Stops 10% winter spoilage · Grain cap 40 → 120 bu" },
+    orchard: { name: "Apple orchard",  cost: 150,  weeks: 0, split: true,  hands: 1,   note: "Apples from 2nd autumn (~4g/yr) · +1 hand" },
+    bees:    { name: "Three beehives", cost: 50,   weeks: 0, split: true,  hands: 0.5, note: "Honey & wax in late Virgo (~2g/yr) · +0.5 hands" },
+    mill:    { name: "Mill share",     cost: 1500, weeks: 0, split: false, hands: 0,   note: "1g 5s rent every Scorpio (yours alone)" },
+    loft:    { name: "Fitted loft",    cost: 150,  days: 3,  split: false, hands: 0,   note: "Bed frame, chest & shutter · Private-room sleep" },
+    cottage: { name: "Your cottage",   cost: 800,  weeks: 3, split: false, hands: 0,   note: "Private home, hearth & oven, wash tub" }
+  };
+  function winterNeed(st) {
+    var K = (st && st.stock) || {}, grazers = (K.cow || 0) + (K.ox || 0);
+    var wkNormal = grazers * 2 + (K.geese || 0) * 0.03 + Math.max(0, (st && st.hens || 0) - 12) * 0.05;
+    var wkHard = wkNormal * 2 + (K.sheep || 0) * 0.1;
+    return {
+      weekNormal: Math.round(wkNormal * 10) / 10,
+      weekHard: Math.round(wkHard * 10) / 10,
+      seasonNormal: Math.ceil(wkNormal * 13),
+      seasonHard: Math.ceil(wkHard * 13)
+    };
+  }
+  function cloneState(st) { return JSON.parse(JSON.stringify(st)); }
+  function purseOf(stats) { return num(stats.gold) * 100 + num(stats.silver) * 10 + num(stats.copper); }
+
+  // Validate and preview a staged Farm Desk order without mutating live stats.
+  function previewDesk(stats, id, order) {
+    var def = HOLDINGS[id], base = parse(stats, id);
+    if (!def || !base) return { ok: false, error: "Holding not owned.", changes: 0 };
+    order = order || {};
+    var st = cloneState(base), today = num(stats.campaign_day), yd = yearDay(today), yr = yearOf(today);
+    var season = seasonOf(today), sowOpen = yd < 90;
+    var cashOut = 0, cashIn = 0, produceCost = 0, collectAmt = 0, changes = 0;
+    var lines = [], items = [], stories = {}, applied = { crops: {}, stock: {}, hands: {}, build: {}, produce: {} };
+    var labBefore = labourCover(base), winBefore = winterNeed(base), taxBefore = taxAssessed(base);
+    var purseBefore = purseOf(stats), heldBefore = base.held || 0;
+
+    // 1. Field crops
+    var oCrops = order.crops || {};
+    st.fields.forEach(function (f, idx) {
+      var n = idx + 1, want = oCrops[n] || oCrops[String(n)];
+      if (!want || !CROPS[want]) return;
+      if (f.id === "weedy" && !f.cleared) return;
+      var cur = f.next || f.crop;
+      if (want === cur) return;
+      if (sowOpen && st.sownYear === yr) { f.crop = want; f.next = ""; } else f.next = want;
+      applied.crops[n] = want;
+      changes++;
+      lines.push("set " + f.name.toLowerCase() + " to " + CROPS[want].name.toLowerCase());
+    });
+
+    // 2. Winter harvest hold toggle
+    if (typeof order.hold === "boolean" && order.hold !== !!base.holdOn) {
+      st.holdOn = order.hold;
+      applied.hold = order.hold;
+      changes++;
+      if (order.hold && !truthy(stats.pf_hold_talked)) stories.hold = true;
+      else lines.push(order.hold ? "told Merel to hold part of the harvest for winter" : "told Merel to sell the harvest as it comes in");
+    }
+
+    // 3. Pay Lane hands to clear the weedy half
+    var weedy = st.fields[1];
+    if (order.clearPay && weedy && !weedy.cleared && !weedy.readyDay && season !== "Winter") {
+      weedy.readyDay = today + 7;
+      cashOut += 40;
+      applied.clearPay = true;
+      changes++;
+      lines.push("paid two brothers from the Lane to clear the weedy half (ready in a week)");
+    }
+
+    // 4. Livestock (relative to current base counts: buy OR sell per kind)
+    var oStock = order.stock || {}, K0 = base.stock || {}, K1 = st.stock || {};
+    // Sty first so pigs can be staged in the same turn
+    if (num(oStock.sty) === 1 && !(K0.sty > 0)) {
+      K1.sty = 1; cashOut += 5; applied.stock.sty = 1; changes++;
+      lines.push("had a pigsty knocked together against the byre");
+    }
+    var maxSheep = st.lease ? 20 : STOCK.sheep.max;
+    var maxGeese = st.lease ? 12 : STOCK.geese.max;
+    function stepStock(kind, wantVal, curVal, minVal, maxVal, buyLot, buyCost, sellFn, buyTextFn, sellTextFn, extraGuard) {
+      if (wantVal === undefined || wantVal === null) return;
+      var w = Math.max(minVal, Math.min(maxVal, Math.floor(num(wantVal))));
+      if (w === curVal) return;
+      if (w > curVal) {
+        if (extraGuard && !extraGuard()) return;
+        var diff = w - curVal;
+        var lots = Math.floor(diff / buyLot);
+        if (lots <= 0) return;
+        var finalN = curVal + lots * buyLot;
+        if (finalN > maxVal) return;
+        cashOut += lots * buyCost;
+        if (kind === "hens") st.hens = finalN; else K1[kind] = finalN;
+        if (kind === "pigs") st.pigsYear = yr;
+        applied.stock[kind] = finalN;
+        changes++;
+        lines.push(buyTextFn(lots * buyLot, finalN));
+      } else {
+        var sold = curVal - w;
+        cashIn += sellFn(sold);
+        if (kind === "hens") st.hens = w; else K1[kind] = w;
+        applied.stock[kind] = w;
+        changes++;
+        lines.push(sellTextFn(sold, w));
+      }
+    }
+    stepStock("hens", oStock.hens, base.hens, 12, STOCK.hens.max, 6, 9,
+      function (sold) { return Math.floor(sold * 3 / 4); },
+      function (n) { return "bought " + n + " laying hens"; },
+      function (n) { return "sold " + n + " hens"; });
+    stepStock("geese", oStock.geese, K0.geese || 0, 0, maxGeese, 6, 25,
+      function (sold) { return Math.floor(sold * 25 / 12); },
+      function (n) { return "bought " + (n === 6 ? "a gaggle of six geese" : n + " geese"); },
+      function (n) { return "sold " + n + (n === 1 ? " goose" : " geese"); });
+    stepStock("pigs", oStock.pigs, K0.pigs || 0, 0, STOCK.pigs.max, 2, 10,
+      function (sold) { return Math.floor(sold * 5 / 2); },
+      function () { return "bought two weaner pigs for the sty"; },
+      function (n) { return "sold " + n + (n === 1 ? " pig" : " pigs"); },
+      function () { return (K1.sty || 0) > 0 && sowOpen; });
+    stepStock("cow", oStock.cow, K0.cow || 0, 0, 1, 1, 200,
+      function () { return 100; },
+      function () { return "bought a milk cow"; },
+      function () { return "sold the milk cow"; });
+    stepStock("ox", oStock.ox, K0.ox || 0, 0, 1, 1, 250,
+      function () { return 125; },
+      function () { return "bought an ox for the plough"; },
+      function () { return "sold the ox"; });
+    stepStock("sheep", oStock.sheep, K0.sheep || 0, 0, maxSheep, 5, 125,
+      function (sold) { return sold * 12; },
+      function (n) { return "bought " + n + " ewes for the common"; },
+      function (n) { return "sold " + n + (n === 1 ? " ewe" : " ewes"); });
+
+    // 5. Buildings & improvements
+    var oBuild = order.build || {};
+    if (oBuild.barn && !base.barn) {
+      st.barn = today + 7 * BUILD.barn.weeks; cashOut += BUILD_META.barn.cost; applied.build.barn = true; stories.barn = true; changes++;
+    }
+    if (oBuild.orchard && !(base.orchard && base.orchard.planted)) {
+      st.orchard = { planted: today }; cashOut += BUILD_META.orchard.cost; applied.build.orchard = true; stories.orchard = true; changes++;
+    }
+    if (oBuild.bees && !base.bees) {
+      st.bees = 3; cashOut += BUILD_META.bees.cost; applied.build.bees = true; stories.bees = true; changes++;
+    }
+    if (oBuild.mill && !base.mill) {
+      st.mill = true; cashOut += BUILD_META.mill.cost; applied.build.mill = true; stories.mill = true; changes++;
+    }
+    if (oBuild.loft && !truthy(stats.pf_loft_decent) && !(num(stats.pf_loft_ready_day) > 0)) {
+      cashOut += BUILD_META.loft.cost; applied.build.loft = true; stories.loft = true; changes++;
+    }
+    if (oBuild.cottage && !truthy(stats.pf_cottage) && !(num(stats.pf_cottage_ready_day) > 0)) {
+      cashOut += BUILD_META.cottage.cost; applied.build.cottage = true; stories.cottage = true; changes++;
+    }
+
+    // 6. Hired hands (evaluated against projected stock & buildings so you can expand and hire in one visit)
+    var oHands = order.hands || {}, H0 = base.hands || {}, H1 = st.hands || {};
+    if (oHands.farmhand !== undefined) {
+      var curFh = H0.farmhand || 0, wantFh = Math.max(0, Math.min(2, Math.floor(num(oHands.farmhand))));
+      var projNeed = labourNeed(st).all;
+      if (wantFh === 2 && curFh < 2 && projNeed <= MEREL_HANDS + HANDS.farmhand.hands) wantFh = Math.max(curFh, 1);
+      if (wantFh !== curFh) {
+        H1.farmhand = wantFh;
+        applied.hands.farmhand = wantFh;
+        changes++;
+        if (wantFh > curFh) {
+          if (curFh === 0) {
+            if (!truthy(stats.met_hob)) stories.hob = true;
+            else lines.push("hired Hob back on");
+          }
+          if (wantFh === 2) {
+            if (!truthy(stats.met_wat)) stories.wat = true;
+            else lines.push("hired Wat back on as a second hand");
+          }
+        } else {
+          lines.push(curFh - wantFh === 2 ? "paid off both farmhands" : "paid off a farmhand");
+        }
+      }
+    }
+    if (oHands.shepherd !== undefined) {
+      var curSh = H0.shepherd || 0, wantSh = Math.max(0, Math.min(1, Math.floor(num(oHands.shepherd))));
+      if (wantSh === 1 && !((K1.sheep || 0) > 0 || (K1.geese || 0) > 0)) wantSh = 0;
+      if (wantSh !== curSh) {
+        H1.shepherd = wantSh;
+        applied.hands.shepherd = wantSh;
+        changes++;
+        if (wantSh === 1) {
+          if (!truthy(stats.met_davy)) stories.davy = true;
+          else lines.push("brought Davy back on to watch the flock");
+        } else {
+          lines.push("paid Davy off");
+        }
+      }
+    }
+
+    // 7. Produce taken home in kind (out of st.held)
+    var oProd = order.produce || {};
+    Object.keys(PRODUCE).forEach(function (k) {
+      var P = PRODUCE[k], q = Math.max(0, Math.floor(num(oProd[k])));
+      if (q <= 0 || !P.req(st)) return;
+      produceCost += q * P.price;
+      applied.produce[k] = q;
+      items.push((q > 1 ? q + " × " : "") + P.name);
+      changes++;
+    });
+    if (items.length) lines.push("took produce home out of your share");
+
+    // 8. Collect waiting share (after produce deduction)
+    var heldAfterProd = Math.max(0, heldBefore - produceCost);
+    if (order.collect && heldAfterProd > 0) {
+      collectAmt = heldAfterProd;
+      st.held = 0;
+      cashIn += collectAmt;
+      applied.collect = true;
+      changes++;
+      lines.push("collected your share (" + coinText(collectAmt) + ")");
+    } else {
+      st.held = heldAfterProd;
+    }
+
+    var netCoin = cashIn - cashOut, purseAfter = purseBefore + netCoin;
+    var ok = true, error = "";
+    if (produceCost > heldBefore) { ok = false; error = "Not enough waiting with Merel for that produce."; }
+    else if (purseAfter < 0) { ok = false; error = "Short " + coinText(-purseAfter) + "."; }
+
+    return {
+      ok: ok, error: error, changes: changes,
+      cashOut: cashOut, cashIn: cashIn, netCoin: netCoin,
+      produceCost: produceCost, collectAmt: collectAmt,
+      purseBefore: purseBefore, purseAfter: purseAfter,
+      heldBefore: heldBefore, heldAfter: st.held,
+      labourBefore: labBefore, labourAfter: labourCover(st),
+      winterBefore: winBefore, winterAfter: winterNeed(st),
+      taxBefore: taxBefore, taxAfter: taxAssessed(st),
+      stAfter: st, applied: applied, lines: lines, items: items, stories: stories
+    };
+  }
+
+  function joinClause(arr) {
+    if (!arr.length) return "";
+    if (arr.length === 1) return arr[0];
+    if (arr.length === 2) return arr[0] + " and " + arr[1];
+    return arr.slice(0, -1).join(", ") + ", and " + arr[arr.length - 1];
+  }
+
+  // Called by ChoiceScript (pellam_farm.txt pf_desk_settle) inside its page_id replay lock.
+  function applyDeskOrder(stats, id) {
+    var clearFlags = ["pf_desk_story_hob", "pf_desk_story_wat", "pf_desk_story_davy", "pf_desk_story_hold", "pf_desk_story_loft", "pf_desk_story_cottage", "pf_desk_story_barn", "pf_desk_story_orchard", "pf_desk_story_bees", "pf_desk_story_mill"];
+    clearFlags.forEach(function (k) { stats[k] = false; });
+    stats.pf_desk_net = 0; stats.pf_desk_net_txt = ""; stats.pf_desk_summary = ""; stats.pf_desk_items = ""; stats.pf_desk_action = "";
+    stats.pf_desk_p_eggs = 0; stats.pf_desk_p_chicken = 0; stats.pf_desk_p_cheese = 0; stats.pf_desk_p_butter = 0; stats.pf_desk_p_pork = 0;
+
+    var raw = String(stats.pf_desk_order || ""), order = null;
+    stats.pf_desk_order = "";
+    if (!raw) return false;
+    try { order = JSON.parse(raw); } catch (e) { return false; }
+    if (order && order.action === "clear_self") { stats.pf_desk_action = "clear_self"; return true; }
+
+    var res = previewDesk(stats, id, order);
+    if (!res.ok || res.changes === 0) return false;
+
+    var ap = res.applied, today = num(stats.campaign_day);
+    Object.keys(ap.crops).forEach(function (n) { setCrop(stats, id, num(n), ap.crops[n]); });
+    if (typeof ap.hold === "boolean") {
+      setHold(stats, id, ap.hold);
+      if (ap.hold && !truthy(stats.pf_hold_talked)) stats.pf_hold_talked = true;
+    }
+    if (ap.clearPay) clearField(stats, id, today + 7);
+    if (ap.stock.sty !== undefined) setStock(stats, id, "sty", ap.stock.sty);
+    ["hens", "geese", "pigs", "cow", "ox", "sheep"].forEach(function (k) {
+      if (ap.stock[k] !== undefined) setStock(stats, id, k, ap.stock[k]);
+    });
+    ["barn", "orchard", "bees", "mill"].forEach(function (b) { if (ap.build[b]) build(stats, id, b); });
+    if (ap.build.loft) stats.pf_loft_ready_day = today + 3;
+    if (ap.build.cottage) stats.pf_cottage_ready_day = today + 21;
+    if (ap.hands.farmhand !== undefined) {
+      if (ap.hands.farmhand >= 1) stats.met_hob = true;
+      if (ap.hands.farmhand >= 2) stats.met_wat = true;
+      setHands(stats, id, "farmhand", ap.hands.farmhand);
+    }
+    if (ap.hands.shepherd !== undefined) {
+      if (ap.hands.shepherd >= 1) stats.met_davy = true;
+      setHands(stats, id, "shepherd", ap.hands.shepherd);
+    }
+    if (res.produceCost > 0) {
+      takeProduce(stats, id, res.produceCost);
+      Object.keys(ap.produce).forEach(function (k) { stats[PRODUCE[k].stat] = ap.produce[k]; });
+      stats.pf_desk_items = res.items.join(", ");
+    }
+    if (ap.collect) collect(stats, id);
+
+    Object.keys(res.stories).forEach(function (s) { stats["pf_desk_story_" + s] = true; });
+    stats.pf_desk_net = res.netCoin;
+    stats.pf_desk_net_txt = coinText(Math.abs(res.netCoin));
+    if (res.lines.length) {
+      stats.pf_desk_summary = "You go through the account book with Merel and settle the rest: you " + joinClause(res.lines) + ".";
+    }
+    return true;
+  }
+
+  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, PRODUCE: PRODUCE, BUILD_META: BUILD_META, setHands: setHands, build: build, addField: addField, labourCover: labourCover, winterNeed: winterNeed, previewDesk: previewDesk, applyDeskOrder: applyDeskOrder, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay, trample: trample, setNeighbourOx: setNeighbourOx, payTax: payTax, taxAssessed: taxAssessed, winterDeal: winterDeal, rickFire: rickFire, meetFire: meetFire, fireYd: fireYd, lostEwe: lostEwe, eweYd: eweYd,
     simulate: simulate, coinText: coinText, seasonOf: seasonOf, yearDay: yearDay, yearOf: yearOf };
 }));

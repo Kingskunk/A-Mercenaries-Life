@@ -61,7 +61,7 @@ Ewart is the older man on the last wagon today. The young driver held at the bri
 
 ## What happened before you arrived
 
-Three wagons left the same vineyard after dropping off a load of empty casks. Margot sent all three home by the longer road because a grower had warned her about loose chalk at the old quarry. Ewart took the shortcut in the last wagon. He wanted to have it stabled and be eating before the younger drivers got back.
+Three wagons left the same vineyard after dropping off the Durnells' empty casks for wine the house had already bought. Margot sent all three home by the longer road because a grower had warned her about loose chalk at the old quarry. Ewart took the shortcut in the last wagon. He wanted to have it stabled and be eating before the younger drivers got back.
 
 The old road passes under a short arch of uncut chalk. A shallow drain runs along the left wall. The near rear wheel broke through its stone cover. Ewart stopped, put on the brake and climbed down. He tried to lift the axle with a long oak bar from the wagon. The edge crumbled again, the bar kicked sideways and the axle came down on his boot. Brindle ran out past the team. The regular knock from inside the arch is Ewart striking the wheel with his brass buckle.
 
@@ -85,7 +85,7 @@ Add **Stop and ask Margot who she's waiting for** alongside the normal Vineyard 
 
 > "Expecting someone?"
 >
-> "Ewart Renshaw. He drove the last of our three wagons out of the vineyard. The other two got back a good hour ago. Both drivers said he was right behind them."
+> "Ewart Renshaw. We sent three wagons up to the vineyard with empty casks for wine we'd bought. He was the last to leave. The other two got back a good hour ago. Both drivers said he was right behind them."
 >
 > A dog with a white muzzle comes running round the bend. He brushes past your knees and plants both front paws against Margot's skirt.
 >
@@ -240,7 +240,7 @@ The axle settles against the blocks. Ewart grabs your wrist. "Please. Don't move
 >
 > "Even in winter."
 
-Ewart agrees. Set `ba_lw_ending = teaching`. The long entrapment and his decision matter even if magic eased the injury. Nobody diagnoses a permanent disability in a chalk tunnel. Let him carry the choice into the wedding and the freight trial.
+Ewart agrees. Set `ba_lw_ending = teaching`. The long entrapment and his decision matter even if magic eased the injury. Nobody diagnoses a permanent disability in a chalk tunnel. Let him carry the choice into the wedding and the winter wine delivery.
 
 ## 5. Bringing him home
 

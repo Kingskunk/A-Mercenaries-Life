@@ -10,7 +10,7 @@ Barolo, Western Vale. Part IV of Margot Durnell’s story. **Recommended level 4
 
 Edlyn Belward is marrying Kitto Merriden at the vineyard where she grew up. Edlyn and Margot learnt to dance on its covered terrace. Today two fiddlers are tuning up there, the family’s best silver is out and the cooks are feeding sixty. Margot has been given a place for a guest at the family table. She’d like to spend the evening with you.
 
-Kitto left his father’s vines to drive for the Durnells. In their last argument Godfrey told him that if he liked eating with the drivers so much, he could take all his meals there. They’ve spoken since, but they haven’t shared a meal. Kitto asked Edlyn to save his father the place beside him at their wedding.
+Kitto left his father’s vines to deliver wine for the Durnells. In their last argument Godfrey told him that if he liked eating with the drivers so much, he could take all his meals there. They’ve spoken since, but they haven’t shared a meal. Kitto asked Edlyn to save his father the place beside him at their wedding.
 
 Edlyn’s mother rearranged the tables this morning so the couple could greet prominent guests without spending supper on their feet. Godfrey saw his place at the far end of the terrace. He took it as his son’s answer and quietly asked his father, Aldwin, for a ride home after the vows.
 
@@ -49,7 +49,7 @@ Margot has a guest place available here too. She hasn’t asked you to be her da
 | **Edlyn Belward** | Human woman, mid-twenties. Warm brown skin, black curls, dark brown eyes, a gap between her front teeth. | Wants one hour with the people she and Kitto chose. She loves her mother and knows how much work went into the feast. She can say what she wants once she understands the change. |
 | **Kitto Merriden** | Human man, late twenties. Tawny skin, thick dark hair, green eyes, one crooked little finger. | Wants to eat with his father again. He’s afraid a public invitation will sound like pity. He has to speak for himself eventually. |
 | **Godfrey Merriden** | Human man, early fifties. Weathered brown skin, close black hair greying at the temples, green eyes, a deep cleft in his chin. | Expected Kitto to take over his vines. He’s ashamed of what he said and afraid his son’s invitation came from Edlyn. |
-| **Aldwin Merriden** | Human man, mid-seventies. Brown skin, sparse white hair, pale green eyes, long nose broken at the bridge. | Retired carrier, Godfrey’s father. He taught Kitto to drive. He’ll honour his son’s request for a ride and won’t speak for either man. |
+| **Aldwin Merriden** | Human man, mid-seventies. Brown skin, sparse white hair, pale green eyes, long nose broken at the bridge. | Godfrey’s father. A retired independent carrier who ran Merriden's Freight Yard. He taught Kitto to drive. He’ll honour his son’s request for a ride and won’t speak for either man. |
 | **Elfrida Belward** | Human woman, early fifties. Warm brown skin, dark hair streaked with silver, brown eyes and a long oval face. | Remembers her own wedding supper going cold as she greeted guests. Thinks putting the most prominent families at Edlyn’s table will save her daughter the trouble. |
 | **Rufin Belward** | Human man, late fifties. Deep brown skin, black curls, dark eyes, a dimple in one cheek. | Edlyn’s father. Wants his daughter to enjoy her supper. Keeps the guests occupied while the table is set and asks for a toast. |
 | **Clarice Harlby** | Human woman, forties. Fair freckled skin, auburn braid, grey eyes, broad shoulders. | Grower from the lower lane. She taught both girls to dance. Wants the older guests included, even if it means moving chairs again. |
@@ -65,7 +65,7 @@ Checked the proposed first names and surnames against [RESERVED](../../web/mygam
 
 | Place | People, objects and movement |
 | --- | --- |
-| Vineyard Roads | A gate off the lane leads up to Belward House. Allow five minutes each way. The old coaching yard is farther down the road towards Broadmead. Nobody visits it. |
+| Vineyard Roads | A gate off the lane leads up to Belward House. Allow five minutes each way. Merriden's Freight Yard lies farther down the road towards Broadmead. Nobody visits it. |
 | Belward House | Stone house with blue shutters. Carriages unload by the front steps. On the service side Aldwin’s borrowed cart carries benches from his old drivers’ dining room. A stable hand leads the horse to the stable entrance to loosen its harness. Aldwin goes home by cart after the party. |
 | Covered terrace | The vows take place here. Elfrida has rearranged the place cards. The household moves the ceremony benches to the edges for dancing. Leave a wide passage for Ewart. |
 | Family table | Twenty places including the couple. Forty more guests eat on the terrace. On a warm dry day the twenty eat beneath the pear trees. In rain use the screened end of the terrace. In cold or dangerous conditions use the dining room and adjoining hall for the whole party. |
@@ -113,9 +113,11 @@ At the cart Edlyn introduces Clarice and Lambert. If Lambert helped at the gate,
 >
 > “You’ll have a proper chair for supper, Grandad.”
 
-Kitto introduces Aldwin. Margot asks if these are the benches from his old coaching yard on the Broadmead road. “They are. I’ve still got the yard. I’m hoping to sell it to someone who’ll use it.” Margot remembers sitting on two cushions to see over the front of a wagon there. Aldwin mentions that a man came to see the house. Ewart taught her to drive. Aldwin taught Kitto.
+Kitto introduces Aldwin. Margot recognises the benches from the drivers’ dining room. Her father used to take her to **Merriden's Freight Yard** on the Broadmead road when he still hauled goods for hire. Today the Durnells are wine merchants and the family’s wagons carry their own goods. She needed two cushions to see over the front of a wagon. Keep the distinction between visiting with Cellan and learning to drive from Ewart. Aldwin taught Kitto.
 
-> “Was he interested?” Margot asks.
+> “I used to run a few wagons out of there,” Aldwin says. “Mostly wine to Hartwell and Langston. I still live in the house. I'd like to sell the place to someone who'll get the wagons running again.”
+
+> Margot takes the cushion from Kitto. “Didn't someone come to look at the place?”
 >
 > “First thing he asked was how much it’d cost to pull the house down.”
 >
@@ -269,13 +271,13 @@ Allow fifteen minutes for staying or stepping away. Leave immediately at 19:00 i
 
 - Pass the initial sight without approaching and nothing is fixed. After W0, a refusal lets the wedding go ahead without you. Record no meetings, meals or scenes the player missed. If you went up and left at W1, keep only introductions actually made. The family handles the seating privately. No reported outcome invented for either route.
 - After W3 the family outcome stands even if you never attend. Later departures keep only events played. Show the road heading and current conditions once on return. No repeat invitation, free supper or re-entry through the gate.
-- The next morning the estate returns to ordinary private use. Aldwin takes the benches home with help from the growers. If the old yard comes up again, let him make **one fair offer** in that story. No terms, price, sale flag or property visit here.
+- The next morning the estate returns to ordinary private use. Aldwin takes the benches home with help from the growers. He makes one offer in [A Yard of Our Own](a_yard_of_our_own.md). Leave the inspection, price, residential rights and sale for that visit. Keep Aldwin’s independent freight business distinct from the Durnells’ wine trade.
 
 ## Reward and lasting effects
 
 - The favour is complete when Kitto gets his answer at W3. Both outcomes count **one completed quest**. The player agreed to give him a chance to speak, and the lasting difference is whether his father apologises and sits beside him. No credit for passing or leaving before helping. No wages, loot, free room or bonus Heroic Inspiration.
 - Attendance grants the option of a meal and drinks. The hosts welcome you at future family gatherings in dialogue only. No permanent house access. W5–W8 are time with friends, with the player free to leave. Neither the family result nor a skill roll decides Margot’s interest.
-- Retain recognition of the two growers and Aldwin only on meeting them. Knowing the yard is for sale is distinct from having asked about its condition. Keep the relationship private. Friendship, a flirtation or a mutual kiss can coexist with working together. No personal visits, roleplay or access to Margot’s rooms until the conclusion of VII and her invitation.
+- Retain recognition of the two growers and Aldwin only on meeting them. Knowing the yard is for sale is distinct from having asked about its condition. Keep the relationship private. Friendship, a flirtation or a mutual kiss can coexist with working together. The wedding ends on the Vineyard Roads. Part V can include a separate, one-time invitation to Margot’s rooms. Repeat visits and roleplay require a standing invitation after the final scripted quest, currently VIII.
 
 ## Systems and content handoff
 
@@ -313,7 +315,7 @@ All three pairs are in the [scenery registry](../../web/mygame/scenery-data.js) 
 | W0, rescue | Margot knows you through the previous jobs. Edlyn invited her and a guest, told her the hour and grew up with her. Margot points out the house she knows. | The player knows the bride’s first name, that she’s Margot’s friend, the venue and hour. No groom’s name or knowledge of a quarrel yet. |
 | W0, news | Margot names her driver at the gate. Kitto is the groom and knows the hour, bride and benches. He saw his grandfather bring the cart. | The player knows Kitto and Edlyn’s name. The drink invitation grants no date. No assumption of dinner at Durnell House. |
 | W1, both | Introduce whichever partner is new. Edlyn names her parents. Kitto saw the card and repeats his father’s words. Edlyn placed him originally. Margot heard Godfrey blame her family. Elfrida explains her own decision. | Can speak about the card and Kitto’s wish. No claim that Godfrey has decided to go home. Edlyn gives the group sizes if the conversation needs numbers. |
-| W2 | Edlyn names the growers and explains the lessons. Kitto introduces his grandfather. Margot knows the yard and remembers riding there. Aldwin confirms it is his, describes the prospective buyer and reports his son’s request directly. | Only the optional question reveals the roof and condition. Aldwin heard the request. He cannot tell you why Godfrey made it. |
+| W2 | Edlyn names the growers and explains the lessons. Kitto introduces his grandfather. Margot names Merriden's Freight Yard and remembers visiting with Cellan. Aldwin describes his wine runs to Hartwell and Langston, describes the prospective buyer and reports his son’s request directly. | Only the optional question reveals the roof and condition. Aldwin heard the request. He cannot tell you why Godfrey made it. |
 | W3 | Kitto names Godfrey. Godfrey states his doubt. The host’s private explanation to Godfrey, sketch or witnessed place setting can only come from its own successful route. Kitto reports any private result. | Shared supper, apology and later conversation reflect the outcome. No player line invents how long the seat was saved. |
 | W4 | Margot points out Garran, names her father Cellan as the subject of the rumour and quotes what she personally heard Garran tell Clarice. | Only Garran can report Cellan’s actual words at W7. Neither the player nor Margot claims to have heard the original conversation. |
 | W5–W6 | The couple, Ewart and growers tell their own stories. Margot introduces Ewart to first-time acquaintances. Her invitation uses the player’s own kitchen answer or an open question. | No unseen rescue, injury prognosis, prior dance or friendship assumed. |
@@ -348,6 +350,8 @@ Read [Part III](../../web/mygame/scenes/Langston/barolo/last_wagon_home.txt) dir
 | `lw_decline` then `lw_news` | `ba_lw_declined` and `ba_lw_done_day` date the refusal. Later `ba_lw_news` sets stage 5 and `teaching` without completion or a meeting. Require the news even if seven days elapsed. |
 | `lw_dance` from `lw_meal_talk` | `ba_lw_dance` is `enjoys`, `lesson` or `listens` only after the respective answer. `unknown` covers no meal and a meal without that topic. No glove or payment check. |
 | [Village Head’s Hall](../../web/mygame/scenes/Langston/barolo/village_heads_hall.txt) | `ba_know_garran` unlocks the name and position only. Identify him visually on every path. Set knowledge when Margot actually explains who he is. |
+
+**Into [Part V](a_yard_of_our_own.md).** Seven campaign days after `ba_aw_visit_day`, require `ba_aw_left`, `ba_aw_knows_yard` and `ba_aw_favour` of `together` or `apart`. Both routes met Aldwin, Clarice and Lambert at the cart. Leaving before the vows qualifies. Passing the gate or refusing the favour doesn't. Keep Kitto’s invitation for a drink distinct from Margot’s wedding invitation. Carry forward only the roof question, supper stories and personal moments the player actually experienced. No romance requirement or promise of investment.
 
 ### Time, weather and closure
 

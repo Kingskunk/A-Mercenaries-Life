@@ -10,9 +10,8 @@
  * The LAYOUT of each dungeon (positions in grid cells, east and south positive, and the list of ways between places) is the one thing the map owns that ChoiceScript also knows: the scene files' exits.
  * It lives in web/mygame/dungeons/<id>.js, and tools/check_dungeon_map.js compares it with the scene, so a changed exit that is not changed there fails that check.
  *
- * THE MAP IN THE PAGE (2026-10-14; UX Pass 1, 2026-12-30): while a run is on and the page offers moves, the same drawing is shown above the page's options and stays open on room pages above non-move
- * actions so the player never loses spatial bearings. Clicking a place steps or auto-walks there; hovering previews the BFS route, step count, time, and unchalked halls; the M modal is also clickable.
- * Hotkeys: C toggles Map / Classic list, X marks with chalk, Arrow keys step N/S/E/W, + / - zoom, 0 fit all, Home centre on player, M open/close expanded map, Escape stops walking.
+ * THE MAP IN THE PAGE (2026-10-14; UX Pass 1, 2026-12-30; split-pane dock 2026-12-31): docked inside the lower part of the bronze frame while a run is on, with a draggable top divider and room-actions overlay.
+ * Hotkeys: C hides/shows the map, E tucks/opens room actions, 1-9 picks room actions, X marks/scrubs chalk, P patrols, Arrow keys step N/S/E/W, + / - zoom, 0 fit all, Home centre on player, M open/close expanded map, Escape stops walking.
  */
 (function () {
   "use strict";
@@ -98,7 +97,10 @@
       return measureCtx.measureText(t).width;
     } catch (e) { return String(t).length * 8; }
   }
+  var roomFitCache = {}, pillFitCache = {};
   function roomFit(name, maxW) {
+    var key = (maxW || 104) + "|" + name;
+    if (roomFitCache[key]) return roomFitCache[key];
     var words = String(name == null ? "" : name).split(/\s+/).filter(Boolean), lines = [], cur = "", MAXW = maxW || 104, widest = 0;
     words.forEach(function (w) {
       var t = cur ? cur + " " + w : w;
@@ -106,9 +108,10 @@
     });
     if (cur) lines.push(cur);
     lines.forEach(function (l) { widest = Math.max(widest, textWidth(l)); });
-    return { lines: lines, w: Math.max(92, Math.ceil(widest) + 24), h: Math.max(40, lines.length * 17 + 14) };
+    return (roomFitCache[key] = { lines: lines, w: Math.max(92, Math.ceil(widest) + 24), h: Math.max(40, lines.length * 17 + 14) });
   }
   function pillFit(name) {
+    if (pillFitCache[name]) return pillFitCache[name];
     var words = String(name == null ? "" : name).split(/\s+/).filter(Boolean), lines = [], cur = "", MAXW = 132, widest = 0;
     var font = "600 12.5px Helvetica, Arial, sans-serif";
     words.forEach(function (w) {
@@ -117,7 +120,7 @@
     });
     if (cur) lines.push(cur);
     lines.forEach(function (l) { widest = Math.max(widest, textWidth(l, font)); });
-    return { lines: lines, w: Math.max(54, Math.ceil(widest) + 16), h: lines.length * 15 + 8 };
+    return (pillFitCache[name] = { lines: lines, w: Math.max(54, Math.ceil(widest) + 16), h: lines.length * 15 + 8 });
   }
   // A PICTURE UNDER THE MAP (2026-12-05, the user: the Ashstone Barrow's battle map). A layout may carry
   //   backdrop: { src: "<file in dungeon-art/>", x: <left>, y: <top>, w: <width>, h: <height> }   (grid cells, like node positions)
@@ -125,6 +128,7 @@
   // mapped is uncovered (a node's area: [x, y, w, h] or ellipse: [cx, cy, rx, ry] in cells; otherwise a circle of the node's reveal or backdrop.reveal cells),
   // plus a band along each way between two mapped places (backdrop.band cells wide). A place stood on in the dark (blind) uncovers nothing.
   var ART_BASES = ["dungeon-art/", "../../dungeon-art/", "../dungeon-art/"], artBase = null, artProbing = false, artSeq = 0;
+  var artImgs = {};   // file -> { img, ok, loading, cbs: [] }
   function probeArt(file) {
     if (artBase || artProbing) return;
     artProbing = true;
@@ -141,9 +145,174 @@
       img.src = b + file;
     })();
   }
+  function loadArtImage(file, onDone) {
+    if (!file || typeof Image === "undefined") return null;
+    var entry = artImgs[file];
+    if (entry && entry.ok) return entry.img;
+    if (!entry) {
+      entry = artImgs[file] = { img: null, ok: false, loading: true, cbs: [] };
+      var bases = artBase ? [artBase] : ART_BASES, i = 0;
+      (function tryNext() {
+        if (i >= bases.length) { entry.loading = false; return; }
+        var b = bases[i++], im = new Image();
+        im.onload = function () {
+          if (!artBase) artBase = b;
+          entry.img = im; entry.ok = true; entry.loading = false;
+          var list = entry.cbs.splice(0);
+          for (var j = 0; j < list.length; j++) list[j](im);
+        };
+        im.onerror = tryNext;
+        im.src = b + file;
+      })();
+    }
+    if (onDone && entry.cbs.indexOf(onDone) < 0) entry.cbs.push(onDone);
+    return null;
+  }
   function dayMix(s) {
     var hr = (Number(s.clock_hour) || 0) + (Number(s.clock_minute) || 0) / 60;
     return window.Scenery && window.Scenery.daylight ? window.Scenery.daylight(hr) : (hr >= 6 && hr < 19 ? 1 : 0);
+  }
+  function traceWayCanvas(ctx, pts, smooth, ox, oy, sx, sy) {
+    if (!pts.length) return;
+    ctx.beginPath();
+    ctx.moveTo((pts[0][0] * CELL - ox) * sx, (pts[0][1] * CELL - oy) * sy);
+    if (!smooth || pts.length < 3) {
+      for (var i = 1; i < pts.length; i++) ctx.lineTo((pts[i][0] * CELL - ox) * sx, (pts[i][1] * CELL - oy) * sy);
+    } else {
+      for (var j = 0; j < pts.length - 1; j++) {
+        var p0 = pts[j - 1] || pts[j], p1 = pts[j], p2 = pts[j + 1], p3 = pts[j + 2] || p2;
+        ctx.bezierCurveTo(
+          ((p1[0] + (p2[0] - p0[0]) / 6) * CELL - ox) * sx, ((p1[1] + (p2[1] - p0[1]) / 6) * CELL - oy) * sy,
+          ((p2[0] - (p3[0] - p1[0]) / 6) * CELL - ox) * sx, ((p2[1] - (p3[1] - p1[1]) / 6) * CELL - oy) * sy,
+          (p2[0] * CELL - ox) * sx, (p2[1] * CELL - oy) * sy
+        );
+      }
+    }
+    ctx.stroke();
+  }
+  // Pre-baked fog-of-war battlemap cache (2026-12-31): composites the battlemap art + soft reveal mask ONCE onto an offscreen canvas
+  // whenever explored rooms or daylight change, eliminating expensive live SVG <feGaussianBlur> + <mask> repaints on tablets.
+  var MAX_ART_DIM = 1400;
+  var artCache = { key: "", canvas: null, mask: null };
+  var lastArtRect = null;
+  function backdropBounds(m, show, blind, pts) {
+    var b = m.backdrop;
+    if (!b || !b.src) return false;
+    var any = false;
+    Object.keys(show).forEach(function (id) {
+      if (id === blind) return;
+      var n = m.nodes[id], r = (n.reveal || b.reveal || 1.2) * CELL, x = n.x * CELL, y = n.y * CELL;
+      if (n.ellipse) {
+        var ex = n.ellipse[0] * CELL, ey = n.ellipse[1] * CELL, rx = n.ellipse[2] * CELL, ry = n.ellipse[3] * CELL;
+        pts.push([ex - rx, ey - ry], [ex + rx, ey + ry]);
+      } else if (n.area) {
+        var ax = n.area[0] * CELL, ay = n.area[1] * CELL, aw = n.area[2] * CELL, ah = n.area[3] * CELL;
+        pts.push([ax, ay], [ax + aw, ay + ah]);
+      } else {
+        pts.push([x - r * 0.8, y - r * 0.8], [x + r * 0.8, y + r * 0.8]);
+      }
+      any = true;
+    });
+    return any;
+  }
+  function paintArtCanvas(cv, m, s, show, blind, onLoaded) {
+    if (!cv) return;
+    var b = m && m.backdrop;
+    if (!b || !b.src) {
+      cv.style.display = "none";
+      cv.removeAttribute("data-art-key");
+      lastArtRect = null;
+      return;
+    }
+    var seenIds = Object.keys(show).filter(function (id) { return id !== blind; }).sort();
+    if (!seenIds.length) {
+      cv.style.display = "none";
+      cv.removeAttribute("data-art-key");
+      lastArtRect = null;
+      return;
+    }
+    var day = b.srcNight ? dayMix(s) : 1;
+    var needDay = !b.srcNight || day > 0.01;
+    var needNight = !!b.srcNight && day < 0.99;
+    var dayImg = needDay ? loadArtImage(b.src, onLoaded) : null;
+    var nightImg = needNight ? loadArtImage(b.srcNight, onLoaded) : null;
+    if ((needDay && !dayImg) || (needNight && !nightImg)) {
+      cv.style.display = "none";
+      lastArtRect = { x: b.x * CELL, y: b.y * CELL, w: b.w * CELL, h: b.h * CELL };
+      return;
+    }
+    var baseImg = dayImg || nightImg;
+    var key = [s.dg_table, seenIds.join(","), b.srcNight ? day.toFixed(2) : "1"].join("|");
+    var x0 = b.x * CELL, y0 = b.y * CELL, bw = b.w * CELL, bh = b.h * CELL;
+    lastArtRect = { x: x0, y: y0, w: bw, h: bh };
+    if (artCache.key !== key || !artCache.canvas) {
+      var nw = baseImg.naturalWidth || 1200, nh = baseImg.naturalHeight || 800;
+      var sc = Math.min(1, MAX_ART_DIM / Math.max(nw, nh));
+      var cw = Math.max(64, Math.round(nw * sc)), ch = Math.max(64, Math.round(nh * sc));
+      if (!artCache.canvas) artCache.canvas = document.createElement("canvas");
+      if (!artCache.mask) artCache.mask = document.createElement("canvas");
+      artCache.canvas.width = cw; artCache.canvas.height = ch;
+      artCache.mask.width = cw; artCache.mask.height = ch;
+      var ctx = artCache.canvas.getContext("2d"), mctx = artCache.mask.getContext("2d");
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.globalCompositeOperation = "source-over";
+      if (needNight && needDay) {
+        ctx.drawImage(nightImg, 0, 0, cw, ch);
+        ctx.globalAlpha = day;
+        ctx.drawImage(dayImg, 0, 0, cw, ch);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.drawImage(baseImg, 0, 0, cw, ch);
+      }
+      var sx = cw / bw, sy = ch / bh, band = (b.band || 0.7) * CELL;
+      var blurPx = Math.max(1, (b.soft || 0.15) * CELL * sx);
+      mctx.clearRect(0, 0, cw, ch);
+      mctx.save();
+      try { mctx.filter = "blur(" + blurPx.toFixed(1) + "px)"; } catch (e) {}
+      mctx.fillStyle = "#fff";
+      mctx.strokeStyle = "#fff";
+      mctx.lineCap = "round";
+      mctx.lineJoin = "round";
+      seenIds.forEach(function (id) {
+        var n = m.nodes[id], r = (n.reveal || b.reveal || 1.2) * CELL;
+        if (n.ellipse) {
+          mctx.beginPath();
+          mctx.ellipse((n.ellipse[0] * CELL - x0) * sx, (n.ellipse[1] * CELL - y0) * sy, n.ellipse[2] * CELL * sx, n.ellipse[3] * CELL * sy, 0, 0, Math.PI * 2);
+          mctx.fill();
+        } else if (n.area) {
+          mctx.fillRect((n.area[0] * CELL - x0) * sx, (n.area[1] * CELL - y0) * sy, n.area[2] * CELL * sx, n.area[3] * CELL * sy);
+        } else {
+          mctx.beginPath();
+          mctx.ellipse((n.x * CELL - x0) * sx, (n.y * CELL - y0) * sy, r * sx, r * sy, 0, 0, Math.PI * 2);
+          mctx.fill();
+        }
+      });
+      m.edges.forEach(function (e) {
+        if (!liveEdge(s, e) || !show[e[0]] || !show[e[1]] || e[0] === blind || e[1] === blind) return;
+        var sh = edgeShape(e), wb = sh && sh.band ? sh.band * CELL : band;
+        mctx.lineWidth = wb * sx;
+        traceWayCanvas(mctx, wayPoints(m, e), !!(sh && sh.smooth), x0, y0, sx, sy);
+      });
+      mctx.restore();
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(artCache.mask, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      artCache.key = key;
+    }
+    if (cv.getAttribute("data-art-key") !== key) {
+      cv.width = artCache.canvas.width;
+      cv.height = artCache.canvas.height;
+      cv.getContext("2d").drawImage(artCache.canvas, 0, 0);
+      cv.setAttribute("data-art-key", key);
+    }
+    cv.style.display = "block";
+  }
+  function positionArtCanvas(cv, rect, vx, vy, fw, fh) {
+    if (!cv || !rect || !fw || !fh) return;
+    cv.style.left = ((rect.x - vx) / fw * 100).toFixed(4) + "%";
+    cv.style.top = ((rect.y - vy) / fh * 100).toFixed(4) + "%";
+    cv.style.width = (rect.w / fw * 100).toFixed(4) + "%";
+    cv.style.height = (rect.h / fh * 100).toFixed(4) + "%";
   }
   function backdropSvg(m, s, show, blind, pts) {
     var b = m.backdrop;
@@ -178,10 +347,16 @@
     var base = artBase || ART_BASES[0], artLayer = "";
     if (b.srcNight) {
       var day = dayMix(s);
-      artLayer = '<g mask="url(#' + uid + 'm)">' +
-        '<image class="dm-art" href="' + base + esc(b.srcNight) + '" data-art="' + esc(b.srcNight) + '" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>' +
-        '<image class="dm-art" href="' + base + esc(b.src) + '" data-art="' + esc(b.src) + '" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" opacity="' + day.toFixed(3) + '"/>' +
-      '</g>';
+      if (day >= 0.99) {
+        artLayer = '<image class="dm-art" href="' + base + esc(b.src) + '" data-art="' + esc(b.src) + '" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" mask="url(#' + uid + 'm)"/>';
+      } else if (day <= 0.01) {
+        artLayer = '<image class="dm-art" href="' + base + esc(b.srcNight) + '" data-art="' + esc(b.srcNight) + '" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" mask="url(#' + uid + 'm)"/>';
+      } else {
+        artLayer = '<g mask="url(#' + uid + 'm)">' +
+          '<image class="dm-art" href="' + base + esc(b.srcNight) + '" data-art="' + esc(b.srcNight) + '" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>' +
+          '<image class="dm-art" href="' + base + esc(b.src) + '" data-art="' + esc(b.src) + '" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" opacity="' + day.toFixed(3) + '"/>' +
+        '</g>';
+      }
     } else {
       artLayer = '<image class="dm-art" href="' + base + esc(b.src) + '" data-art="' + esc(b.src) + '" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" mask="url(#' + uid + 'm)"/>';
     }
@@ -190,9 +365,10 @@
       artLayer;
   }
 
-  function svgFor(s) {
+  function svgFor(s, opts) {
     var m = mapFor(s);
     if (!m) return "";
+    var noArt = !!(opts && opts.noArt);
     var here = truthy(s.dg_in_run) ? s.dg_pos : "";
     var show = {};
     Object.keys(m.nodes).forEach(function (id) { if (seen(s, id)) show[id] = true; });
@@ -200,7 +376,7 @@
     // dot with no name and is not recorded: the map still does not learn a place in the dark.
     var blind = "";
     if (here && m.nodes[here] && !show[here]) { show[here] = true; blind = here; }
-    var edgesHtml = "", stubsHtml = "", nodesHtml = "", pts = [];
+    var edgesBgD = "", edgesHtml = "", stubsHtml = "", nodesHtml = "", pts = [];
     var hasArt = !!(m.backdrop && m.backdrop.src);
 
     // Adjacent edges from player's current position get a subtle neighbor accent so 1-step exits read immediately.
@@ -219,7 +395,9 @@
       if (sa && sb) {
         var near = (e[0] === here || e[1] === here) ? " dm-edge-adj" : "";
         var hot = marked(s, e[0]) && marked(s, e[1]) ? " dm-edge-hot" : "";
-        edgesHtml += '<path class="dm-edge' + hot + near + '" data-edge="' + esc(edgeKey(e[0], e[1])) + '" d="' + wayD(m, e) + '" fill="none" stroke-linejoin="round"/>';
+        var d = wayD(m, e);
+        if (hasArt) edgesBgD += d + " ";
+        edgesHtml += '<path class="dm-edge' + hot + near + '" data-edge="' + esc(edgeKey(e[0], e[1])) + '" d="' + d + '" fill="none" stroke-linejoin="round"/>';
         wayPoints(m, e).slice(1, -1).forEach(function (p) { pts.push([p[0] * CELL, p[1] * CELL]); });
       } else if (sa || sb) {
         // a way out of a seen place into one the player has not seen: a short dashed stub toward it, ending in a question mark
@@ -229,6 +407,7 @@
         var x1 = from.x * CELL, y1 = from.y * CELL, x2 = x1 + (dx / len) * CELL * 0.46, y2 = y1 + (dy / len) * CELL * 0.46;
         var qx = x1 + (dx / len) * CELL * 0.62, qy = y1 + (dy / len) * CELL * 0.62;
         var nearStub = fromId === here ? " dm-stub-adj" : "";
+        if (hasArt) edgesBgD += "M" + x1 + " " + y1 + " L" + x2 + " " + y2 + " ";
         stubsHtml += '<g class="dm-stubg' + nearStub + '" data-node="' + esc(toId) + '" data-from="' + esc(fromId) + '" data-edge="' + esc(edgeKey(fromId, toId)) + '">' +
           '<line class="dm-stub" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' +
           '<circle class="dm-hit" cx="' + qx + '" cy="' + qy + '" r="26"/>' +
@@ -285,13 +464,23 @@
     });
 
     if (!pts.length) return "";
-    var art = backdropSvg(m, s, show, blind, pts);
+    var art = "", onArt = false;
+    if (noArt) {
+      onArt = backdropBounds(m, show, blind, pts);
+    } else {
+      art = backdropSvg(m, s, show, blind, pts);
+      onArt = !!art;
+    }
     var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach(function (p) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
     lastBounds = { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
     var pad = 80, w = Math.max(maxX - minX + pad * 2, CELL * 4), h = Math.max(maxY - minY + pad * 2, CELL * 2.5);
     var vx = (minX + maxX) / 2 - w / 2, vy = (minY + maxY) / 2 - h / 2;
-    return '<svg class="dm-svg' + (art ? " dm-on-art" : "") + '" viewBox="' + vx + " " + vy + " " + w + " " + h + '" role="img" aria-label="Map of ' + esc(m.title) + '">' + art + edgesHtml + stubsHtml + nodesHtml + "</svg>";
+    var bgPath = (onArt && edgesBgD) ? '<path class="dm-edges-bg" d="' + edgesBgD + '"/>' : "";
+    var par = noArt ? ' preserveAspectRatio="none"' : "";
+    var out = '<svg class="dm-svg' + (onArt ? " dm-on-art" : "") + '" viewBox="' + vx + " " + vy + " " + w + " " + h + '"' + par + ' role="img" aria-label="Map of ' + esc(m.title) + '">' + art + bgPath + edgesHtml + stubsHtml + nodesHtml + "</svg>";
+    if (opts) { opts.show = show; opts.blind = blind; }
+    return out;
   }
 
   function chalkLine(s) {
@@ -397,14 +586,20 @@
   DM.quiet = function () { var i = scanPage(); return !!(i && !i.interesting); };
   DM.open = open; DM.close = close; DM.toggle = toggle; DM.svgFor = svgFor;   // svgFor is exposed for the tests (tools and browser probes)
 
-  /* ---------------------------------------------------------------- the map in the page (2026-10-14)
-   * While a run is on and the page offers moves, the map is drawn above the page's options and is the way to move: a click on a neighbouring place presses that way's own option ("Go north." and
-   * so on), and a click on a farther place WALKS there, pressing one step after another along the quickest route through places already mapped. Nothing is written to the game's state: every
-   * press is the real option, so the scene runs the step, the light, the roll and the replay lock exactly as it does from the list. The walk stops at once on anything that is not a plain place
-   * page (an encounter, a light prompt, a page break, being sent back), on a place whose options include something other than moving, chalking or leaving, and at the destination. The move
-   * options are hidden while the map is up (body.dgMapOn); "Classic list" (or C) puts them back, and "Show map" (or C) returns, like the battle HUD. */
-  var PANEL_ID = "dungeonPanel";
-  var classic = false, actionsTuckedAt = "", panelSig = "", walk = null, walkTimer = 0, queuedScan = false;
+  /* ---------------------------------------------------------------- the map docked in the page (2026-10-14; split-pane dock 2026-12-31)
+   * Mounted outside #container1 so stepping and auto-walking never jump or flicker the map. Clicking a neighbouring place presses its hidden ChoiceScript move radio;
+   * clicking farther walks step by step along BFS. Movement options ("Go north", etc.) and dock actions stay hidden in the page; C hides/shows the map so long prose can fill the frame. */
+  var DOCK_ID = "dungeonDock", PANEL_ID = "dungeonPanel", MAP_H_KEY = "dg_map_h_v1";
+  var mapHidden = false, actionsTuckedAt = "", panelSig = "", walk = null, walkTimer = 0, queuedScan = false, dockRO = null, savedMapH = 0;
+  try {
+    var rawH = Number(localStorage.getItem(MAP_H_KEY));
+    if (isFinite(rawH) && rawH >= 180 && rawH <= 900) savedMapH = Math.round(rawH);
+  } catch (e) {}
+  function applyMapHeight(px) {
+    if (px && isFinite(px)) document.documentElement.style.setProperty("--dg-map-h", Math.round(px) + "px");
+    else document.documentElement.style.removeProperty("--dg-map-h");
+  }
+  if (savedMapH) applyMapHeight(savedMapH);
   // The word a way is called by, from where it leaves a place (2026-10-15: the places may sit anywhere, not only on a grid). Eight points of the compass by angle: a cardinal word covers 60 degrees centred
   // on its direction (a trail that bends a little still reads as "east"), a diagonal word the 30 degrees between. tools/check_dungeon_map.js uses the same rule and fails a place whose ways share a word.
   function compassWord(dx, dy) {
@@ -458,7 +653,8 @@
     var forms = (document.getElementById("main") || document).querySelectorAll("form");
     return forms.length ? forms[forms.length - 1] : null;
   }
-  function panelEl() { return document.querySelector("#container1 #" + PANEL_ID) || document.getElementById(PANEL_ID); }
+  function dockEl() { return document.getElementById(DOCK_ID); }
+  function panelEl() { return document.getElementById(PANEL_ID); }
 
   // The page's options sorted into moves (a "Go <direction>" to a neighbouring place on the map) and the rest. null unless this is a dungeon place page with at least one move.
   function scanPage() {
@@ -481,11 +677,11 @@
         dirs[dir] = toId;
         count++;
       }
-      else if (/^Mark this/.test(text)) chalk = { radio: radio, text: text };
-      else if (/^Scrub the chalk/.test(text)) scrub = { radio: radio, text: text };
-      else if (/^Patrol\b/.test(text)) patrol = { radio: radio, text: text };
+      else if (/^Mark this/.test(text)) chalk = { radio: radio, text: text, box: box };
+      else if (/^Scrub the chalk/.test(text)) scrub = { radio: radio, text: text, box: box };
+      else if (/^Patrol\b/.test(text)) patrol = { radio: radio, text: text, box: box };
       else if (text.charAt(0) === "\u23F3") { /* the hidden wait option (dungeonwait.js): not something to do */ }
-      else if (/^Go (up|down|back out)\b/.test(text) || text.charCodeAt(0) === 0x26FA) leaves.push({ radio: radio, text: text });   // a way out, or making camp (u+26FA, a dungeon safe room: 2026-12-08): a panel button, and the page stays quiet
+      else if (/^Go (up|down|back out)\b/.test(text) || text.charCodeAt(0) === 0x26FA) leaves.push({ radio: radio, text: text, box: box });   // a way out, or making camp (u+26FA, a dungeon safe room: 2026-12-08): a panel button, and the page stays quiet
       else actions.push({ radio: radio, text: text, muted: /^\(.*\)$/.test(text) });
     }
     return count ? { s: s, m: m, here: here, moves: moves, dirs: dirs, interesting: actions.length > 0, chalk: chalk, scrub: scrub, patrol: patrol, leaves: leaves, actions: actions } : null;
@@ -498,17 +694,16 @@
     return true;
   }
 
-  // Three ways to show a page. "only": nothing to do here but move, chalk or leave, so the map is the whole page and the option list (and its Next button) is put away.
-  // "list": the place also has room actions (search, climb, forage, fight); the map stays open above those actions so the player keeps their bearings without re-opening it on every room.
-  // "classic": the player toggled Classic list (button or C key), collapsing the map to a slim bar until toggled back.
+  // Three ways to show a page. "only": map shown, quiet corridor. "list": map shown, room also has actions (mirrored in the floating overlay).
+  // "hidden": the player hid the map (button or C key), collapsing it to a slim bottom bar so prose fills the frame; movement & dock options stay hidden, and only real room actions (if any) appear under the prose.
   function modeOf(info) {
-    if (classic) return "classic";
+    if (mapHidden) return "hidden";
     return info.interesting ? "list" : "only";
   }
 
   function defaultHint(info) {
     if (walk) return "Walking… press Esc or click Stop to halt.";
-    var base = "Click a place or ? to travel. Arrows step · C list · M expand";
+    var base = "Click a place or ? to travel. Arrows step · C hide map · M expand";
     if (info && info.actions && info.actions.length) base += " · E actions · 1-" + Math.min(9, info.actions.length) + " pick";
     if (info && info.chalk) base += " · X chalk";
     else if (info && info.scrub) base += " · X scrub chalk";
@@ -565,21 +760,29 @@
     '</div>';
   }
 
-  function panelHtml(info) {
-    var s = info.s, mode = modeOf(info);
-    if (mode === "classic") {
-      return '<div class="dp-head"><span class="dp-title">' + esc(info.m.title) + '</span>' +
-        '<span class="dp-spacer"></span>' + statusChipsHtml(info.m, s) +
-        '<button type="button" class="dp-btn" data-act="map" title="Show interactive map (C)">Show map <kbd>C</kbd></button></div>';
-    }
-    var head = '<div class="dp-head"><span class="dp-title">' + esc(info.m.title) + '</span>' +
-      '<span class="dp-spacer"></span>' + statusChipsHtml(info.m, s) +
+  var lastHeadSig = "", lastActSig = "", lastMapSig = "";
+
+  function headInnerHtml(info, mode) {
+    var s = info.s;
+    var barControls = statusChipsHtml(info.m, s) +
       (info.chalk && !walk ? '<button type="button" class="dp-btn" data-act="chalk" title="Mark this junction with chalk (X)">Mark chalk <kbd>X</kbd></button>' : "") +
       (info.scrub && !walk ? '<button type="button" class="dp-btn" data-act="scrub" title="Scrub the chalk mark off (X)">Scrub chalk <kbd>X</kbd></button>' : "") +
       (info.patrol && !walk ? '<button type="button" class="dp-btn" data-act="patrol" title="Patrol for wandering encounters (P)">Patrol <kbd>P</kbd></button>' : "") +
-      (!walk ? info.leaves.map(function (l, i) { return '<button type="button" class="dp-btn dp-leave" data-act="leave" data-i="' + i + '">' + esc(l.text) + "</button>"; }).join("") : "") +
+      (!walk ? info.leaves.map(function (l, i) { return '<button type="button" class="dp-btn dp-leave" data-act="leave" data-i="' + i + '">' + esc(l.text) + "</button>"; }).join("") : "");
+    if (mode === "hidden") {
+      return '<span class="dp-title">' + esc(info.m.title) + '</span>' +
+        '<span class="dp-spacer"></span>' + barControls +
+        '<button type="button" class="dp-btn" data-act="show" title="Show dungeon map (C)">Show map <kbd>C</kbd></button>';
+    }
+    return '<span class="dp-title">' + esc(info.m.title) + '</span>' +
+      '<span class="dp-spacer"></span>' + barControls +
       (walk ? '<button type="button" class="dp-btn dp-stop" data-act="stop" title="Stop walking (Esc)">Stop walking</button>' : "") +
-      '<button type="button" class="dp-btn" data-act="classic" title="Switch to classic choice list (C)">Classic list <kbd>C</kbd></button></div>';
+      '<button type="button" class="dp-btn" data-act="hide" title="Hide map to read full prose (C)">Hide map <kbd>C</kbd></button>';
+  }
+
+  function mapShellHtml() {
+    var moreBtn = '<button type="button" class="dp-more" data-act="more" title="Scroll prose down (or press C to hide the map)">&#x2193; More below &middot; scroll or <kbd>C</kbd></button>';
+    var grip = '<div class="dp-resize" title="Drag to resize map · Double-click to reset" aria-hidden="true"><span></span></div>';
     var ctl = '<div class="dp-ctl">' +
       '<button type="button" data-act="zoomin" title="Zoom in (+)" aria-label="Zoom in">+</button>' +
       '<button type="button" data-act="zoomout" title="Zoom out (-)" aria-label="Zoom out">&minus;</button>' +
@@ -587,74 +790,151 @@
       '<button type="button" data-act="all" title="Show everything mapped (0)" aria-label="Show everything mapped">All</button>' +
       '<button type="button" data-act="expand" title="Open larger interactive map (M)" aria-label="Open larger map">&#x2922;</button>' +
     '</div>';
-    return head + '<div class="dp-mapbox">' + svgFor(s) + ctl + actionsOverlayHtml(info) + '</div><div class="dp-hint">' + esc(defaultHint(info)) + "</div>";
+    return moreBtn + grip + '<div class="dp-head"></div>' +
+      '<div class="dp-mapbox">' +
+        '<div class="dp-layer"><canvas class="dm-art-canvas"></canvas><div class="dp-svg-slot"></div></div>' +
+        ctl + '<div class="dp-actions-slot"></div>' +
+      '</div><div class="dp-hint"></div>';
   }
 
-  function panelSignature(info) {
+  function panelParts(info) {
     var s = info.s, bits = [];
     Object.keys(info.m.nodes).forEach(function (id) { bits.push(marked(s, id) ? 2 : (seen(s, id) ? 1 : 0)); });
     var daySig = (info.m.backdrop && info.m.backdrop.srcNight) ? dayMix(s).toFixed(2) : "";
     var li = lightInfo(s), ti = tideInfo(info.m, s);
-    var actSig = info.actions.map(function (a) { return a.text; }).join("|");
+    var actList = info.actions.map(function (a) { return a.text; }).join("|");
     var tucked = actionsTuckedAt === info.here ? 1 : 0;
-    return [info.here, bits.join(""), modeOf(info), walk ? walk.path.join(">") : "", info.chalk ? 1 : 0, info.scrub ? 1 : 0, info.patrol ? 1 : 0, info.leaves.length, actSig, tucked, chalkLine(s), li.text, ti ? ti.text : "", daySig].join("#");
+    var mode = modeOf(info), wSig = walk ? walk.path.join(">") : "";
+    var mapSig = [info.s.dg_table, info.here, bits.join(""), daySig].join("|");
+    var headSig = [info.m.title, mode, wSig, info.chalk ? 1 : 0, info.scrub ? 1 : 0, info.patrol ? 1 : 0, info.leaves.length, chalkLine(s), li.text, ti ? ti.text : ""].join("|");
+    var actSig = [mode, wSig ? 1 : 0, actList, tucked].join("|");
+    return { sig: [mapSig, headSig, actSig].join("#"), mapSig: mapSig, headSig: headSig, actSig: actSig };
+  }
+
+  function tagHiddenChoices(info) {
+    Object.keys(info.moves).forEach(function (id) { if (info.moves[id].box && info.moves[id].box.classList) info.moves[id].box.classList.add("dgMove"); });
+    if (info.chalk && info.chalk.box && info.chalk.box.classList) info.chalk.box.classList.add("dgMove");
+    if (info.scrub && info.scrub.box && info.scrub.box.classList) info.scrub.box.classList.add("dgMove");
+    if (info.patrol && info.patrol.box && info.patrol.box.classList) info.patrol.box.classList.add("dgMove");
+    info.leaves.forEach(function (l) { if (l.box && l.box.classList) l.box.classList.add("dgMove"); });
+  }
+
+  function updateOverflowCue() {
+    var btn = document.querySelector("#" + PANEL_ID + " .dp-more");
+    if (!btn) return;
+    var m = document.querySelector("#container1 #main") || document.getElementById("main");
+    var show = !!(m && !mapHidden && (m.scrollHeight - m.scrollTop - m.clientHeight > 14));
+    btn.classList.toggle("on", show);
+  }
+
+  function syncDockHeight() {
+    var el = panelEl();
+    var h = el ? (el.offsetHeight + 16) : 0;
+    document.documentElement.style.setProperty("--dg-dock-h", h + "px");
+    updateOverflowCue();
   }
 
   function removePanel() {
+    if (dockRO) { try { dockRO.disconnect(); } catch (e) {} dockRO = null; }
+    var dk = dockEl();
+    if (dk && dk.parentNode) dk.parentNode.removeChild(dk);
     var el = panelEl();
     if (el && el.parentNode) el.parentNode.removeChild(el);
     document.body.classList.remove("dgMapOn");
     document.body.classList.remove("dgMapOnly");
-    panelSig = "";
+    document.body.classList.remove("dgMapDock");
+    document.documentElement.style.setProperty("--dg-dock-h", "0px");
+    panelSig = ""; lastHeadSig = ""; lastActSig = ""; lastMapSig = "";
+    activePtrs = {}; drag = null; pinch = null;
   }
 
-  function scroller(el) {
-    for (var e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
-      var oy = window.getComputedStyle(e).overflowY;
-      if ((oy === "auto" || oy === "scroll") && e.scrollHeight > e.clientHeight + 2) return e;
-    }
-    return null;
-  }
-  // Once per new quiet corridor page, so the whole map is in view; on action rooms ("list"), leave scroll at the top so prose + map + choices read naturally.
-  function bringIntoView(el) {
-    setTimeout(function () {
-      if (!document.documentElement.contains(el)) return;
-      var sc = scroller(el), r = el.getBoundingClientRect();
-      var top = sc ? sc.getBoundingClientRect().top : 0, bottom = sc ? sc.getBoundingClientRect().bottom : (window.innerHeight || document.documentElement.clientHeight);
-      if (r.top >= top && r.bottom <= bottom) return;
-      if (sc) sc.scrollTop = Math.max(0, sc.scrollTop + (r.top - top) - 12);
-      else window.scrollTo(0, Math.max(0, (window.pageYOffset || document.documentElement.scrollTop || 0) + r.top - 12));
-    }, 250);
+  function pageSettled() {
+    var t = document.querySelector("#container1 #text");
+    return !!(document.querySelector("#container1 button.next") || document.querySelector("#container1 form .choice label") || (t && t.childNodes.length > 0));
   }
 
   function scan() {
     var info = scanPage();
     var el = panelEl();
     if (!info) {
-      // not a place page (or the page is still being built): put the panel away, but a walk in progress is judged by walkTick, not here
-      if (el || document.body.classList.contains("dgMapOn")) removePanel();
+      // Mid-page-turn inside a dungeon run: ChoiceScript clears #main briefly before appending the next room.
+      // Keep the docked map mounted until the new page settles so stepping/auto-walking never flickers.
+      if (el && truthy(statsNow().dg_in_run) && !pageSettled()) return;
+      if (el || document.body.classList.contains("dgMapOn") || document.body.classList.contains("dgMapDock")) removePanel();
       if (!truthy(statsNow().dg_in_run)) view = null;
       return;
     }
-    var sig = panelSignature(info);
-    if (el && sig === panelSig) return;
-    var fresh = !el;
+    var parts = panelParts(info);
+    var mode = modeOf(info);
+    var hideForm = mode !== "hidden" || !info.actions.length;
+    if (el && parts.sig === panelSig) {
+      tagHiddenChoices(info);
+      document.body.classList.add("dgMapOn");
+      document.body.classList.toggle("dgMapOnly", hideForm);
+      document.body.classList.add("dgMapDock");
+      updateOverflowCue();
+      return;
+    }
     if (!el) {
-      var f = liveForm();
-      if (!f || !f.parentNode) return;
+      var dk = dockEl();
+      if (!dk) {
+        dk = document.createElement("div");
+        dk.id = DOCK_ID;
+        document.body.appendChild(dk);
+      }
       el = document.createElement("div");
       el.id = PANEL_ID;
-      f.parentNode.insertBefore(el, f);
+      dk.appendChild(el);
+      if (window.ResizeObserver) {
+        dockRO = new ResizeObserver(function () {
+          if (!panelEl()) return;
+          syncDockHeight();
+          applyView();
+        });
+        dockRO.observe(el);
+      }
     }
-    el.innerHTML = panelHtml(info);
-    panelSig = sig;
-    var mode = modeOf(info);
-    if (mode !== "classic") { followPlayer(info); applyView(); }
-    Object.keys(info.moves).forEach(function (id) { if (info.moves[id].box.classList) info.moves[id].box.classList.add("dgMove"); });
-    document.body.classList.toggle("dgMapOn", mode !== "classic");
-    // All room actions are now mirrored in the floating overlay inside .dp-mapbox, so hide the native form & Next button whenever the map is active.
-    document.body.classList.toggle("dgMapOnly", mode !== "classic");
-    if (fresh && mode === "only") bringIntoView(el);
+    el.classList.toggle("dp-collapsed", mode === "hidden");
+    if (mode === "hidden") {
+      el.innerHTML = '<div class="dp-head">' + headInnerHtml(info, mode) + '</div>';
+      lastHeadSig = parts.headSig; lastActSig = ""; lastMapSig = "";
+    } else {
+      if (!el.querySelector(".dp-mapbox")) {
+        el.innerHTML = mapShellHtml();
+        lastHeadSig = ""; lastActSig = ""; lastMapSig = "";
+      }
+      if (parts.headSig !== lastHeadSig) {
+        var hd = el.querySelector(".dp-head");
+        if (hd) hd.innerHTML = headInnerHtml(info, mode);
+        lastHeadSig = parts.headSig;
+      }
+      if (parts.actSig !== lastActSig) {
+        var as = el.querySelector(".dp-actions-slot");
+        if (as) as.innerHTML = actionsOverlayHtml(info);
+        lastActSig = parts.actSig;
+      }
+      var ht = el.querySelector(".dp-hint");
+      if (ht) ht.textContent = defaultHint(info);
+      if (parts.mapSig !== lastMapSig) {
+        var slot = el.querySelector(".dp-svg-slot"), cv = el.querySelector(".dm-art-canvas");
+        var svgOpts = { noArt: true };
+        if (slot) slot.innerHTML = svgFor(info.s, svgOpts);
+        paintArtCanvas(cv, info.m, info.s, svgOpts.show || {}, svgOpts.blind || "", function () {
+          if (panelEl()) { lastMapSig = ""; panelSig = ""; queueScan(); }
+        });
+        lastMapSig = parts.mapSig;
+        followPlayer(info);
+        applyView();
+      }
+    }
+    panelSig = parts.sig;
+    tagHiddenChoices(info);
+    document.body.classList.add("dgMapOn");
+    // Hide the native form whenever the map is up (actions live in the overlay) OR when hidden on a quiet corridor (only prose remains).
+    document.body.classList.toggle("dgMapOnly", hideForm);
+    document.body.classList.add("dgMapDock");
+    syncDockHeight();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(updateOverflowCue);
   }
   function queueScan() {
     if (queuedScan) return;
@@ -664,10 +944,10 @@
   }
 
 
-  /* ------------------------------ the view: pan and zoom (the same feel as the overworld map)
-   * The panel is a fixed-size window onto the drawing, not a fit of all of it, so the map keeps its size as more is explored. It opens on the player at a comfortable zoom and follows them
-   * when they walk toward its edge; drag pans, the wheel and + / - zoom, "Me" centres on the player and "All" shows everything mapped. */
-  var MIN_W = 260;
+  /* ------------------------------ the view: GPU-accelerated overscan pan, wheel zoom, and 2-finger tablet pinch (matching overworldmap.js)
+   * During a live drag, wheel fling, or pinch gesture we only update .dp-layer's CSS transform (GPU layer slide, 0 SVG repaints).
+   * Once the gesture settles (or moves past the 50% overscan margin), the viewBox and pre-baked art canvas commit once. */
+  var MIN_W = 260, OVERSCAN = 0.5;
   var view = null, viewTable = "";
 
   // How wide a stretch of the map the window opens on: about 0.9 screen pixels to an SVG unit, so a wide window shows more of the map at the same size of place and name, between 7 and 14 cells.
@@ -677,14 +957,28 @@
   }
   function nodeXY(m, id) { var n = m.nodes[id]; return n ? { x: n.x * CELL, y: n.y * CELL } : null; }
   function boxSize() {
-    var el = panelEl(), sv = el && el.querySelector(".dp-mapbox svg");
-    return sv ? { el: sv, w: sv.clientWidth || 600, h: sv.clientHeight || 360 } : null;
+    var el = panelEl(), fr = el && el.querySelector(".dp-mapbox"), ly = el && el.querySelector(".dp-layer"), sv = el && el.querySelector(".dp-layer svg"), cv = el && el.querySelector(".dm-art-canvas");
+    return (fr && ly && sv) ? { el: sv, layer: ly, frame: fr, cv: cv, w: fr.clientWidth || 600, h: fr.clientHeight || 360 } : null;
   }
-  function applyView() {
+  function applyView(live) {
     var bx = boxSize();
     if (!bx || !view) return;
-    var h = view.w * (bx.h / bx.w);
-    bx.el.setAttribute("viewBox", (view.cx - view.w / 2) + " " + (view.cy - h / 2) + " " + view.w + " " + h);
+    var d = bx.layer.dpDrawn;
+    if (live && d && d.bw === bx.w && d.bh === bx.h) {
+      var s = d.w / view.w, ppu = bx.w / d.w;
+      var tx = -(view.cx - d.cx) * ppu * s, ty = -(view.cy - d.cy) * ppu * s;
+      var half = (1 + 2 * OVERSCAN) * s / 2;
+      if (s <= 3 && s >= 0.4 && Math.abs(tx) + bx.w / 2 <= half * bx.w && Math.abs(ty) + bx.h / 2 <= half * bx.h) {
+        bx.layer.style.transform = "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + s.toFixed(4) + ")";
+        return;
+      }
+    }
+    var h = view.w * (bx.h / bx.w), fw = view.w * (1 + 2 * OVERSCAN), fh = h * (1 + 2 * OVERSCAN);
+    var vx = view.cx - fw / 2, vy = view.cy - fh / 2;
+    bx.el.setAttribute("viewBox", vx + " " + vy + " " + fw + " " + fh);
+    if (bx.cv && lastArtRect) positionArtCanvas(bx.cv, lastArtRect, vx, vy, fw, fh);
+    bx.layer.style.transform = "";
+    bx.layer.dpDrawn = { cx: view.cx, cy: view.cy, w: view.w, bw: bx.w, bh: bx.h };
   }
   function fitView() {
     var b = lastBounds, bx = boxSize();
@@ -692,14 +986,17 @@
     var aspect = bx ? bx.h / bx.w : 0.6;
     view = { cx: (b.minX + b.maxX) / 2, cy: (b.minY + b.maxY) / 2, w: Math.max(b.maxX - b.minX + 200, (b.maxY - b.minY + 200) / aspect, CELL * 3) };
   }
-  function zoomAt(factor, px, py) {
+  function maxZoomW() {
+    var b = lastBounds;
+    return b ? Math.max((b.maxX - b.minX) * 1.6 + 300, 1000) : 1600;
+  }
+  function zoomAt(factor, px, py, live) {
     var bx = boxSize();
     if (!bx || !view) return;
-    var b = lastBounds, maxW = b ? Math.max((b.maxX - b.minX) * 1.6 + 300, 1000) : 1600;
-    var nw = Math.min(maxW, Math.max(MIN_W, view.w * factor)), h = view.w * (bx.h / bx.w);
+    var nw = Math.min(maxZoomW(), Math.max(MIN_W, view.w * factor)), h = view.w * (bx.h / bx.w);
     var wx = view.cx - view.w / 2 + px * view.w, wy = view.cy - h / 2 + py * h, nh = nw * (bx.h / bx.w);
     view = { cx: wx - px * nw + nw / 2, cy: wy - py * nh + nh / 2, w: nw };
-    applyView();
+    applyView(live);
   }
   // Open on the player, and re-centre only when they get near the edge of what is shown (so a pan the player made is not undone by every step).
   function followPlayer(info) {
@@ -710,49 +1007,111 @@
     if (xy.x < view.cx - view.w / 2 + margin || xy.x > view.cx + view.w / 2 - margin || xy.y < view.cy - h / 2 + margin || xy.y > view.cy + h / 2 - margin) { view.cx = xy.x; view.cy = xy.y; }
   }
 
-  // Drag to pan. Pointer capture starts only once the pointer has moved a few pixels, so a plain click still reaches the place it landed on.
-  var drag = null, dragMoved = false;
+  // 1-finger drag to pan + 2-finger tablet pinch-to-zoom, coalesced via requestAnimationFrame.
+  var activePtrs = {}, drag = null, pinch = null, dragMoved = false, panFrame = null;
+  function scheduleLiveView() {
+    if (panFrame !== null) return;
+    panFrame = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+      panFrame = null;
+      applyView(true);
+    });
+  }
   document.addEventListener("pointerdown", function (ev) {
     var bx = boxSize();
     if (!bx || !view || !bx.el.contains(ev.target) || (ev.pointerType === "mouse" && ev.button !== 0)) return;
-    drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, cx: view.cx, cy: view.cy, moved: false };
-    dragMoved = false;
+    activePtrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    var ids = Object.keys(activePtrs);
+    if (ids.length === 2) {
+      // Transition cleanly from pan to 2-finger pinch-to-zoom
+      if (drag && bx.el.classList) bx.el.classList.remove("dragging");
+      drag = null;
+      dragMoved = true;
+      var p1 = activePtrs[ids[0]], p2 = activePtrs[ids[1]], r = bx.frame.getBoundingClientRect();
+      var dist0 = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+      var mx0 = (p1.x + p2.x) / 2, my0 = (p1.y + p2.y) / 2;
+      var px0 = (mx0 - r.left) / (r.width || 1), py0 = (my0 - r.top) / (r.height || 1);
+      var h0 = view.w * (bx.h / bx.w);
+      pinch = {
+        ids: ids, dist0: dist0,
+        wx: view.cx - view.w / 2 + px0 * view.w, wy: view.cy - h0 / 2 + py0 * h0,
+        w0: view.w, r: r, aspect: bx.h / bx.w
+      };
+      return;
+    }
+    if (ids.length === 1) {
+      drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, cx: view.cx, cy: view.cy, w: bx.w, vw: view.w, z: window.UI_ZOOM || 1, moved: false };
+      dragMoved = false;
+    }
   });
   document.addEventListener("pointermove", function (ev) {
-    if (!drag || ev.pointerId !== drag.id) return;
-    var bx = boxSize();
-    if (!bx || !view) return;
-    var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (activePtrs[ev.pointerId]) activePtrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    if (pinch && activePtrs[pinch.ids[0]] && activePtrs[pinch.ids[1]]) {
+      var p1 = activePtrs[pinch.ids[0]], p2 = activePtrs[pinch.ids[1]];
+      var dist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+      var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      var px = (mx - pinch.r.left) / (pinch.r.width || 1), py = (my - pinch.r.top) / (pinch.r.height || 1);
+      var nw = Math.min(maxZoomW(), Math.max(MIN_W, pinch.w0 * (pinch.dist0 / dist)));
+      var nh = nw * pinch.aspect;
+      view = { cx: pinch.wx - px * nw + nw / 2, cy: pinch.wy - py * nh + nh / 2, w: nw };
+      scheduleLiveView();
+      return;
+    }
+    if (!drag || ev.pointerId !== drag.id || !view) return;
+    var dx = (ev.clientX - drag.x) / drag.z, dy = (ev.clientY - drag.y) / drag.z;
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
-    if (!drag.moved) { drag.moved = true; dragMoved = true; try { bx.el.setPointerCapture(ev.pointerId); } catch (e) { /* not capturable: the drag still works */ } bx.el.classList.add("dragging"); }
-    var k = view.w / bx.w;
+    if (!drag.moved) {
+      var bx = boxSize();
+      drag.moved = true; dragMoved = true;
+      if (bx) { try { bx.el.setPointerCapture(ev.pointerId); } catch (e) {} bx.el.classList.add("dragging"); }
+    }
+    var k = drag.vw / drag.w;
     view.cx = drag.cx - dx * k; view.cy = drag.cy - dy * k;
-    applyView();
+    scheduleLiveView();
   });
   function endDrag(ev) {
+    delete activePtrs[ev.pointerId];
+    if (pinch && (String(ev.pointerId) === pinch.ids[0] || String(ev.pointerId) === pinch.ids[1])) {
+      pinch = null;
+      applyView(false);
+      return;
+    }
     if (!drag || ev.pointerId !== drag.id) return;
-    var bx = boxSize();
+    var moved = drag.moved, bx = boxSize();
     drag = null;
-    if (bx) { bx.el.classList.remove("dragging"); try { bx.el.releasePointerCapture(ev.pointerId); } catch (e) { /* already released */ } }
+    if (bx) { bx.el.classList.remove("dragging"); try { bx.el.releasePointerCapture(ev.pointerId); } catch (e) {} }
+    if (moved) applyView(false);
   }
   document.addEventListener("pointerup", endDrag);
   document.addEventListener("pointercancel", endDrag);
+
+  var wheelFrame = null, wheelQueued = null, wheelIdle = null;
   document.addEventListener("wheel", function (ev) {
     var bx = boxSize();
     if (!bx || !view || !bx.el.contains(ev.target)) return;
     ev.preventDefault();
-    var r = bx.el.getBoundingClientRect();
-    zoomAt(ev.deltaY > 0 ? 1.18 : 1 / 1.18, (ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height);
+    var r = bx.frame.getBoundingClientRect();
+    var factor = ev.deltaY > 0 ? 1.18 : 1 / 1.18;
+    var px = (ev.clientX - r.left) / (r.width || 1), py = (ev.clientY - r.top) / (r.height || 1);
+    wheelQueued = { factor: wheelQueued ? wheelQueued.factor * factor : factor, px: px, py: py };
+    if (wheelFrame === null) wheelFrame = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+      wheelFrame = null;
+      var q = wheelQueued; wheelQueued = null;
+      if (q) zoomAt(q.factor, q.px, q.py, true);
+    });
+    if (wheelIdle) clearTimeout(wheelIdle);
+    wheelIdle = setTimeout(function () { wheelIdle = null; applyView(false); }, 160);
   }, { passive: false });
 
-  // Hover route preview inside the in-page panel
+  // Hover route preview inside the in-page panel (mouse/pen only — skip on touch taps)
   document.addEventListener("pointerover", function (ev) {
+    if (ev.pointerType === "touch") return;
     var panel = panelEl();
     if (!panel || !panel.contains(ev.target)) return;
     var node = ev.target && ev.target.closest ? ev.target.closest("[data-node]") : null;
     if (node) previewRouteIn(panel, node.getAttribute("data-node"));
   });
   document.addEventListener("pointerout", function (ev) {
+    if (ev.pointerType === "touch") return;
     var panel = panelEl();
     if (!panel || !panel.contains(ev.target)) return;
     var node = ev.target && ev.target.closest ? ev.target.closest("[data-node]") : null;
@@ -829,11 +1188,67 @@
     return diag.length === 1 ? diag[0] : null;
   }
 
-  function toggleClassic() {
-    classic = !classic;
-    if (classic && walk) stopWalk();
+  function toggleMapHidden() {
+    mapHidden = !mapHidden;
+    if (mapHidden && walk) stopWalk();
     else { panelSig = ""; queueScan(); }
   }
+
+  // Draggable top divider on the docked panel (saved per browser; double-click resets to default).
+  var rdrag = null;
+  document.addEventListener("pointerdown", function (ev) {
+    var grip = ev.target && ev.target.closest ? ev.target.closest("#" + PANEL_ID + " .dp-resize") : null;
+    if (!grip || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+    var mb = document.querySelector("#" + PANEL_ID + " .dp-mapbox");
+    if (!mb) return;
+    ev.preventDefault();
+    var z = window.UI_ZOOM || 1;
+    var c1 = document.getElementById("container1");
+    var panel = panelEl();
+    var frameH = c1 ? c1.clientHeight : Math.round((window.innerHeight || 800) / z - 108);
+    var hdr = document.querySelector("#container1 #header");
+    var hdrH = hdr ? hdr.offsetHeight : 46;
+    var chromeH = panel ? Math.max(50, panel.offsetHeight - mb.offsetHeight) : 82;
+    var maxH = Math.max(220, frameH - hdrH - chromeH - 110);
+    rdrag = { id: ev.pointerId, y: ev.clientY, startH: mb.offsetHeight, maxH: maxH, curH: mb.offsetHeight, grip: grip };
+    try { grip.setPointerCapture(ev.pointerId); } catch (e) {}
+    document.body.classList.add("dgResizing");
+  });
+  document.addEventListener("pointermove", function (ev) {
+    if (!rdrag || ev.pointerId !== rdrag.id) return;
+    var z = window.UI_ZOOM || 1;
+    var dy = (rdrag.y - ev.clientY) / z;
+    var nh = Math.max(180, Math.min(rdrag.maxH, Math.round(rdrag.startH + dy)));
+    rdrag.curH = nh;
+    applyMapHeight(nh);
+    syncDockHeight();
+    applyView();
+  });
+  function endResize(ev) {
+    if (!rdrag || (ev && ev.pointerId !== rdrag.id)) return;
+    var h = rdrag.curH;
+    try { if (rdrag.grip && rdrag.grip.hasPointerCapture && rdrag.grip.hasPointerCapture(rdrag.id)) rdrag.grip.releasePointerCapture(rdrag.id); } catch (e) {}
+    rdrag = null;
+    document.body.classList.remove("dgResizing");
+    savedMapH = h;
+    try { localStorage.setItem(MAP_H_KEY, String(h)); } catch (e) {}
+  }
+  document.addEventListener("pointerup", endResize);
+  document.addEventListener("pointercancel", endResize);
+  document.addEventListener("dblclick", function (ev) {
+    var grip = ev.target && ev.target.closest ? ev.target.closest("#" + PANEL_ID + " .dp-resize") : null;
+    if (!grip) return;
+    ev.preventDefault();
+    savedMapH = 0;
+    applyMapHeight(0);
+    try { localStorage.removeItem(MAP_H_KEY); } catch (e) {}
+    syncDockHeight();
+    applyView();
+  });
+
+  document.addEventListener("scroll", function (ev) {
+    if (ev.target && ev.target.id === "main" && panelEl()) updateOverflowCue();
+  }, true);
 
   document.addEventListener("click", function (ev) {
     var panel = panelEl();
@@ -841,8 +1256,12 @@
     var act = ev.target.closest ? ev.target.closest("[data-act]") : null;
     if (act) {
       var a = act.getAttribute("data-act");
-      if (a === "classic") { classic = true; if (walk) stopWalk(); else { panelSig = ""; queueScan(); } }
-      else if (a === "map") { classic = false; panelSig = ""; queueScan(); }
+      if (a === "hide") { mapHidden = true; if (walk) stopWalk(); else { panelSig = ""; queueScan(); } }
+      else if (a === "show") { mapHidden = false; panelSig = ""; queueScan(); }
+      else if (a === "more") {
+        var m = document.querySelector("#container1 #main") || document.getElementById("main");
+        if (m) m.scrollBy({ top: Math.max(120, m.clientHeight - 40), behavior: "smooth" });
+      }
       else if (a === "expand") open();
       else if (a === "toggle-actions") {
         var ti = scanPage();
@@ -868,7 +1287,19 @@
     if (node) { if (walk) stopWalk(); go(node.getAttribute("data-node")); }
   });
   document.addEventListener("keydown", function (ev) { if (walk && ev.key === "Escape") stopWalk(); });
-  if (window.MutationObserver) new MutationObserver(queueScan).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("resize", function () { if (panelEl()) { syncDockHeight(); applyView(); } });
+  if (window.MutationObserver) {
+    new MutationObserver(function (muts) {
+      var dk = dockEl();
+      for (var i = 0; i < muts.length; i++) {
+        var t = muts[i].target;
+        if (dk && dk.contains(t)) continue;
+        if (t && t.tagName && /^(GSB-BAR|GSB-THUMB|GTIP-BOX)$/i.test(t.tagName)) continue;
+        queueScan();
+        return;
+      }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  }
   DM.panel = { lastStop: function () { return lastStop; }, walking: function () { return walk ? { path: walk.path.slice(), age: Date.now() - walk.pressedAt, hold: walk.hold } : null; }, scan: scan, route: function (from, to) { var s = statsNow(), m = mapFor(s); return m ? route(s, m, from, to) : null; } };
 
   function isTextTarget(t) {
@@ -887,8 +1318,13 @@
     var info = scanPage();
     if (!info) return;
     var mode = modeOf(info);
-    if ((ev.key === "c" || ev.key === "C") && !ev.repeat) { ev.preventDefault(); toggleClassic(); return; }
-    if (mode === "classic") return;
+    if ((ev.key === "c" || ev.key === "C") && !ev.repeat) { ev.preventDefault(); toggleMapHidden(); return; }
+    if ((ev.key === "x" || ev.key === "X") && !ev.repeat && !walk) {
+      if (info.chalk) { ev.preventDefault(); press(info.chalk.radio); return; }
+      if (info.scrub) { ev.preventDefault(); press(info.scrub.radio); return; }
+    }
+    if ((ev.key === "p" || ev.key === "P") && !ev.repeat && !walk && info.patrol) { ev.preventDefault(); press(info.patrol.radio); return; }
+    if (mode === "hidden") return;
     if ((ev.key === "e" || ev.key === "E") && !ev.repeat && !walk && info.actions.length) {
       ev.preventDefault();
       actionsTuckedAt = (actionsTuckedAt === info.here) ? "" : info.here;
@@ -900,11 +1336,6 @@
       var actObj = info.actions[Number(ev.key) - 1];
       if (actObj) { ev.preventDefault(); press(actObj.radio); return; }
     }
-    if ((ev.key === "x" || ev.key === "X") && !ev.repeat && !walk) {
-      if (info.chalk) { ev.preventDefault(); press(info.chalk.radio); return; }
-      if (info.scrub) { ev.preventDefault(); press(info.scrub.radio); return; }
-    }
-    if ((ev.key === "p" || ev.key === "P") && !ev.repeat && !walk && info.patrol) { ev.preventDefault(); press(info.patrol.radio); return; }
     if ((ev.key === "+" || ev.key === "=") && !ev.repeat) { ev.preventDefault(); zoomAt(1 / 1.4, 0.5, 0.5); return; }
     if ((ev.key === "-" || ev.key === "_") && !ev.repeat) { ev.preventDefault(); zoomAt(1.4, 0.5, 0.5); return; }
     if (ev.key === "0" && !ev.repeat) { ev.preventDefault(); fitView(); applyView(); return; }

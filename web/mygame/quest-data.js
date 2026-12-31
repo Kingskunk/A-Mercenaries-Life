@@ -606,7 +606,7 @@
       },
       clues: function (s) {
         var c = [];
-        if (Number(s.ba_sc_stage) >= 2) c.push("Four of House Durnell's ten reserve barrels have turned to sharp vinegar before the Langston freight shipment.");
+        if (Number(s.ba_sc_stage) >= 2) c.push("Four of House Durnell's ten reserve barrels have turned to sharp vinegar before the wine goes to Langston.");
         if (truthy(s.ba_sc_clue_swap) && !truthy(s.ba_sc_clue_cat)) c.push("The spoiled liquid is thin, watered vinegar. Someone drained the good reserve wine out and topped the barrels up for weight.");
         if (truthy(s.ba_sc_clue_cat)) c.push("The cellar cat saw a yard hand open the back door after dark for a carter. Two small barrels went out and sharp-smelling vinegar went back in.");
         else if (truthy(s.ba_sc_clue_inside)) c.push("Fresh beeswax hides pry marks on the plugs, and chalk dust on the inside bolt shows someone opened the back cellar door from within after dark.");
@@ -639,7 +639,7 @@
       clues: function (s) {
         var c = [];
         if (truthy(s.ba_fm_saw_barrel)) c.push("A Langston taproom keeper poured out a barrel at Barolo Market with House Durnell's mark burned into it, shouting the name of the buyer who sold it: Lester Pym.");
-        if (truthy(s.ba_fm_knows_loan)) c.push("Cellan Durnell borrowed twenty silver for the south strip beside House Veyre's wall. If his wagons miss the Langston delivery, he sells two freight teams to cover it.");
+        if (truthy(s.ba_fm_knows_loan)) c.push("Cellan Durnell borrowed twenty silver for the south strip beside House Veyre's wall. If his wagons miss the Langston delivery, he sells two wagon teams to cover it.");
         if (truthy(s.ba_fm_prep_tracks)) c.push("Whoever cut Durnell's harness knew draught tackle, and the horse's shoes were packed with red clay, not Barolo's pale chalk.");
         if (truthy(s.ba_fm_knows_flaw)) c.push("The forged brand slipped on the upper vine leaf, leaving a small triangular nick no real Durnell barrel carries.");
         if (truthy(s.ba_fm_kestner_named)) c.push("Odalie Hollowell saw Pym drinking with Derrick Kestner, a bruiser from Langston's wagon lanes who won't hold the bridge past dawn without silver in hand.");

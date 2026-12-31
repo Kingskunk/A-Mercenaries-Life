@@ -494,6 +494,11 @@ function compile(){
   verifyFileName("stenmark/thursby/latecomer_inn.txt");
   verifyFileName("stenmark/thursby/thursby_market.txt");
   verifyFileName("stenmark/thursby/overseers_hall.txt");
+  verifyFileName("stenmark/keldrow/keldrow.txt");
+  verifyFileName("stenmark/keldrow/white_bear.txt");
+  verifyFileName("stenmark/keldrow/salt_house.txt");
+  verifyFileName("stenmark/keldrow/keldrow_market.txt");
+  verifyFileName("stenmark/keldrow/overseers_hall.txt");
   verifyFileName("timbermouth/ashrun_holt/ashrun_holt.txt");
   verifyFileName("timbermouth/ashrun_holt/longhouse.txt");
   verifyFileName("timbermouth/ashrun_holt/hide_yard.txt");

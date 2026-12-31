@@ -58,6 +58,18 @@ RPKnowledge.pool("stenmark", {
     {
       id: "kaspar_wendel", title: "Kaspar Wendel", aliases: ["Overseer Wendel", "Kaspar Wendel", "Overseer of Hawkrigg"], see: "kaspar_wendel",
       common: "Kaspar Wendel is the Overseer of Hawkrigg, which means he runs the village for Baron Karr. He's a thin, neat, very formal man in his late thirties, sent from Brandreth, and he's afraid of heights. While he worked for the Steward he wrote the note that got the last Overseer, Halvard Strand, sent to the Red Wardens, and he told the village so himself. People are polite to him and won't sit with him. He eats at the False Alarm Inn every night and rents a room there."
+    },
+    {
+      id: "thyra", title: "Thyra", aliases: ["The White Bear", "White Bear", "Thyra"], see: "thyra",
+      common: "Thyra runs the White Bear, the inn in Keldrow. The people from the salt house eat there at all hours, because the fires under the pans are never left. She's a thin, freckled woman of about thirty with long brown hair tied up in a scarf. She was born upstairs at the inn, and the farthest she's ever been is Wetherfell, so she asks everybody where they've come from. She cooks salt beef and serves it with bread and honey."
+    },
+    {
+      id: "ivar_dahl", title: "Ivar Dahl", aliases: ["Overseer Dahl", "Ivar Dahl", "Overseer of Keldrow"], see: "ivar_dahl",
+      common: "Ivar Dahl is the Overseer of Keldrow, which means he runs the village and its salt for Baron Karr. He's a heavy man of about fifty with a shaved head, small white burn scars up his arms, and the key to the salt store on a chain around his neck. He counts everything, and if somebody interrupts him he has to start again. In the morning he's at the salt house, and after that he's in the Overseer's Hall, right under the salt."
+    },
+    {
+      id: "bjarne_foss", title: "Bjarne Foss", aliases: ["Bjarne Foss"], see: "bjarne_foss",
+      common: "Bjarne Foss keeps the bees in Keldrow and sells the honey at the market. He's a very big, very old, bald man with thick white eyebrows and three plain rings on one finger, and he whispers because the bees don't like noise. He tells them the village's news every evening. His daughter and her family were sent to the mine at Stainbeck to work off what they owed."
     }
   ]
 });

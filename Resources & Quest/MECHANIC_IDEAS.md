@@ -90,4 +90,3 @@ Logged 2026-12-31 (the designer's idea, from the Keldrow plan). House Karr pays 
 - **What makes it different from a bounty.** Most of these people haven't hurt anyone. By the approved lore, a runaway goes back to work with the reward added to what they owe, and a deserter hangs. So each one needs at least three ways out: bring them in, let them go, or take what they offer to look the other way.
 - **How often.** Not every day, and never on every board at once. A rare posting gets noticed, and a daily one becomes a job like any other.
 - **To settle first.** What it pays next to an ordinary bounty. Whether some are families with children, and whether the player can take those in at all. Whether letting people go is ever noticed by House Karr, or by the villages. Whether some of them really are dangerous.
-- **Keep apart from Keldrow.** In Keldrow the player never sees who is hiding there, so no posting should lead to that house.

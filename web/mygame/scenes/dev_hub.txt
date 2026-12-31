@@ -916,6 +916,17 @@ Start in a settlement:
     *set wx_zone "stenmark"
     *set wx_profile "highland"
     *goto_scene stenmark/thursby/thursby ts_arrive
+  # 🧂 Keldrow -- the lane on a first visit, in the morning
+    *gosub dev_town_morning
+    *set kd_seen false
+    *set kd_arrival_seen false
+    *set kd_exit_seen false
+    *set ow_on false
+    *set ow_from "dr"
+    *set ow_pos "kd"
+    *set wx_zone "stenmark"
+    *set wx_profile "highland"
+    *goto_scene stenmark/keldrow/keldrow kd_arrive
   # ← Back to the categories
     *goto dev_scene_select
 
@@ -1181,6 +1192,8 @@ Jump into a quest:
     *goto dev_start_show_of_hands
   # 📜 Any Questions (Barleycross) -- the bench, after Show of Hands (turned)
     *goto dev_start_any_questions
+  # 🌾 The Pellam Farm (Barleycross) -- owned farm in Spring, coin & share waiting (Farm Desk test)
+    *goto dev_start_pellam_farm
   # 🍽 The Empty Chair (Oatcroft) -- the Blue Heron, Midday in autumn, Honora already met
     *goto dev_start_empty_chair
   # 🤺 A Man of His Word (Dunmow) -- the Plum & Boar at 18:30, level 3, Linnea already met: order anything
@@ -1428,6 +1441,62 @@ Jump into a quest:
 *set bc_sh_day (campaign_day - 8)
 *gosub_scene calendar update_hub_condition
 *goto_scene timbermouth/barleycross/green bc_hall
+
+*comment The Pellam Farm (Barleycross): owned farm on a clear Spring morning (11th of Aries, 429 IR; sowing & ploughing open, 6 weeks settled, waiting share & coin ready to test the Farm Desk UI).
+*label dev_start_pellam_farm
+*gosub dev_town_morning
+*set current_district "barleycross"
+*set ow_pos "fv"
+*set wx_zone "reach"
+*set wx_profile "open_country"
+*set bc_seen true
+*set bc_hall_seen true
+*set bc_head_seen true
+*set bc_lane_seen true
+*set campaign_day 148
+*set calendar_year 429
+*set calendar_month_num 1
+*set calendar_month "Aries"
+*set calendar_day 11
+*set calendar_date "11th of Aries, 429 IR"
+*set current_season "Spring"
+*set clock_hour 8
+*set clock_minute 0
+*set clock_time "08:00"
+*set time_period "Morning"
+*set day_of_week "Ironday"
+*set weather "Clear"
+*set weather_severity 0
+*set pf_stage "owned"
+*set pf_owned true
+*set pf_deal_year 428
+*set pf_deal_day 106
+*set pf_trust 2
+*set pf_trust_set true
+*set pf_farm_seen true
+*set met_linnet true
+*set pf_hedge "done"
+*set pf_garrow "friendly"
+*set met_tam true
+*set pf_loft_decent false
+*set pf_loft_ready_day 0
+*set pf_cottage false
+*set pf_cottage_ready_day 0
+*set pf_cottage_done_page 0
+*set pf_f2_half false
+*set pf_hold_talked false
+*set met_hob false
+*set met_wat false
+*set met_davy false
+*set pf_desk_order ""
+*set pf_desk_done_page 0
+*set gold 25
+*set silver 5
+*set copper 0
+*set hold_pellam ""
+*script if (window.Holdings) { var origDay = stats.campaign_day; stats.campaign_day = 106; window.Holdings.settle(stats, "pellam"); var st0 = window.Holdings.state(stats, "pellam"); if (st0) { st0.store.grain = 18; st0.held = 120; stats.hold_pellam = JSON.stringify(st0); } stats.campaign_day = origDay; window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+*gosub_scene calendar update_hub_condition
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
 
 *comment The starting state for A Man of His Word: a clear evening on Larkridge, level 3 at full health, with Linnea Arden already met. The first paid plate or glass starts it.
 *label dev_start_man_of_his_word

@@ -1373,6 +1373,54 @@
         see: ["thursby"]
       },
       {
+        id: "thyra", category: "people", title: "Thyra",
+        sub: "Innkeeper of the White Bear",
+        role: "Innkeeper, the White Bear (Keldrow)",
+        tags: ["Keldrow", "Lodging"], aliases: ["Thyra", "The White Bear", "White Bear"],
+        link: ["Thyra"],
+        unlock: "met_thyra",
+        body: function (s) {
+          var out = ["Thyra runs the White Bear in [[keldrow|Keldrow]]. She's a thin, freckled human woman of about thirty with long brown hair tied up in a scarf, and she wants to know where everybody has come from."];
+          if (truthy(s.kd_in_asked_bear)) out.push("Her grandfather painted the bear on the door. It's [[stenmark_gods|Yrsa]], the Winter Mother, and people touch its nose on their way out in the snow, so that she'll see them home.");
+          if (truthy(s.kd_in_asked_box)) out.push("A drover once left a letter under his pillow, asking a woman in [[hawkrigg|Hawkrigg]] to marry him. He'd written at the end that he was never going to send it, so Thyra sent it for him. They got married, and his wife still doesn't know.");
+          if (truthy(s.kd_in_asked_world)) out.push("She was born upstairs at the inn, and the farthest she's ever been is [[wetherfell|Wetherfell]], for a wedding. She collects what other people have seen." + (truthy(s.kd_in_flirted) ? " You offered to take her to see it for herself." : ""));
+          return out;
+        },
+        see: ["keldrow"]
+      },
+      {
+        id: "ivar_dahl", category: "people", title: "Ivar Dahl",
+        sub: "Overseer of Keldrow",
+        role: "Overseer of Keldrow",
+        tags: ["Keldrow", "Karr"], aliases: ["Ivar", "Dahl", "Overseer Dahl", "Overseer of Keldrow"],
+        link: ["Ivar Dahl", "Overseer Dahl", "Ivar"],
+        unlock: "met_ivar",
+        body: function (s) {
+          var out = ["Ivar runs [[keldrow|Keldrow]] and its salt for the Baron. He's a heavy human man of about fifty with a shaved head, small white burn scars up his arms, and an iron key on a chain around his neck. If you talk to him while he's counting, he has to start again. He's at the salt house in the morning, and in the Overseer's Hall from midday to dusk."];
+          if (truthy(s.kd_oh_asked_salt)) out.push("The forts get their salt first, because the soldiers live on salted meat all winter, and the Baron sells the rest. Fresh water is leaking into the spring and there's less salt in it every year, but the village still owes eighty sacks a month. He had to write down the names of the families who couldn't keep up, and they were sent to the mine at Stainbeck. He asks the Baron every autumn to come and taste the water.");
+          if (truthy(s.kd_oh_asked_key)) out.push("He lost the key once, the night before a salt wagon came. The whole village got into the spring to look for it, and it was in his other coat.");
+          if (truthy(s.kd_oh_asked_lunch)) out.push("He stood over the pans for so many years that he can't smell or taste anything. He's never told his wife, who's proud of her cooking. You told him what to say about the pie.");
+          return out;
+        },
+        see: ["keldrow"]
+      },
+      {
+        id: "bjarne_foss", category: "people", title: "Bjarne Foss",
+        sub: "Beekeeper in Keldrow",
+        role: "Beekeeper (Keldrow)",
+        tags: ["Keldrow", "Trade"], aliases: ["Bjarne", "Foss", "honey", "bees"],
+        link: ["Bjarne Foss", "Bjarne"],
+        unlock: "met_bjarne",
+        body: function (s) {
+          var out = ["Bjarne sells honey from the second window at Keldrow Market, in [[keldrow|Keldrow]]. He's a very big, very old human man, bald, with thick white eyebrows and three plain rings on one finger. He whispers, even when there isn't a bee anywhere near him."];
+          if (truthy(s.kd_bj_asked_bees)) out.push("He goes up to the hives every evening and tells the bees the news, so that they won't be offended and fly away." + (truthy(s.kd_bj_heard_bees) ? " He's told them about you, and he's told you what they said." : " He's going to tell them about you."));
+          if (truthy(s.kd_bj_asked_daughter)) out.push("His daughter's family fell behind with what they owed, and the Baron sent them to the mine at Stainbeck. None of them can write. He sends her a jar of honey with the salt wagon every month, and she sends the jar back with something in it.");
+          if (truthy(s.kd_bj_asked_rings)) out.push("He's had three weddings and two wives. The first one, Sigrid, was also the last. She's buried behind the hives, and he tells her the news as well.");
+          return out;
+        },
+        see: ["keldrow"]
+      },
+      {
         id: "nessa_pell", category: "people", title: "Nessa Pell",
         sub: "Provisioner at Pell's Stores",
         role: "General-goods merchant, the Lower Wharf Market",
@@ -1543,6 +1591,24 @@
           return out;
         },
         see: ["stenmark", "black_pike"]
+      },
+      {
+        id: "keldrow", category: "places", title: "Keldrow",
+        link: ["Keldrow"],
+        sub: "A salt village in Stenmark",
+        tags: ["Karr", "Highlands", "Trade"], aliases: ["Keldrow", "The White Bear", "White Bear", "Keldrow Market", "The Overseer's Hall", "The Salt House", "salt"],
+        unlock: function (s) { return truthy(s.kd_seen); },
+        body: function (s) {
+          var out = [
+            "A village of about a hundred and fifty people in [[stenmark|Stenmark]], under the mountains, fourteen miles from [[wetherfell|Wetherfell]]. Half of its sixty stone houses are empty. The water in the spring is warm and salty. When it isn't storming, a soldier looks through your pack on the way out, in case you've got any salt without a stamp."
+          ];
+          if (truthy(s.met_thyra)) out.push("The White Bear is beside the spring, with a white bear painted on the door. [[thyra|Thyra]] runs it. There's salt beef, ale, a room upstairs and a stable. It never closes, and after dark there's a dice game.");
+          if (truthy(s.kd_salt_seen)) out.push("The Salt House is the next building up. The water from the spring is boiled away in four iron pans, and the fires are never let out. There's a pool outside where you can wash for nothing.");
+          if (truthy(s.kd_market_seen)) out.push("Keldrow Market is in two of the empty houses, and the sellers sell through the windows. There's salt, and a little honey" + (truthy(s.met_bjarne) ? " from [[bjarne_foss|Bjarne Foss]]" : "") + ". It's open from morning to dusk, every day, except in dangerous weather.");
+          if (truthy(s.kd_hall_seen)) out.push("The Overseer's Hall is across the lane, with a soldier on the door and the salt in the loft. The notice board is inside. It's open from morning to dusk, and padlocked at night." + (truthy(s.met_ivar) ? " [[ivar_dahl|Ivar Dahl]] is the Overseer. He's there from midday. Nobody can buy a Contractor's Insignia here." : ""));
+          return out;
+        },
+        see: ["stenmark", "wetherfell"]
       },
       {
         id: "stenmark", category: "places", title: "Stenmark",

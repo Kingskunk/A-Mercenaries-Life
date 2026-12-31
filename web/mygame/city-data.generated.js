@@ -1915,6 +1915,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "keldrow": {
+  "name": "Keldrow",
+  "keys": [
+   "kd_menu:kd_oh",
+   "kd_oh_menu:kd_oh_board",
+   "kd_menu:kd_in",
+   "kd_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "kd_hall_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "kd_menu:kd_oh",
+     "kd_oh_menu:kd_oh_board"
+    ],
+    "stepMin": [
+     0,
+     0
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The White Bear",
+    "seen": "met_thyra",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the White Bear.",
+    "steps": [
+     "kd_menu:kd_in"
+    ],
+    "stepMin": [
+     0
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Keldrow",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Keldrow.",
+    "steps": [
+     "kd_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "harwick": {
   "name": "Harwick",
   "keys": [

@@ -317,6 +317,35 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *script if (stats.scene) stats.scene.screenEmpty = true;
 *finish
 
+*comment ONE-SHOT FARM WORK (2026-12-31, the designer: "Clear it yourself" must stay in the Holdings panel). holdingspanel.js runs this through quietRun; pellam_farm.txt pf_clear_quiet does the day's work, and its result is in pf_clear_note.
+*comment The roll's lock and advance_time's lock are taken off for this call and put back as found, for the reasons codex_craft_now gives.
+*label codex_farm_clear
+*if (combat_engaged)
+  *finish
+*temp cfc_roll_locked roll_locked
+*temp cfc_roll_page locked_page_id
+*temp cfc_roll_guidance locked_guidance_roll
+*temp cfc_roll_adv locked_adv_label
+*temp cfc_time_locked time_advance_locked
+*temp cfc_time_page locked_time_advance_page_id
+*temp cfc_time_id locked_time_advance_id
+*temp cfc_time_calls time_advance_page_calls
+*temp cfc_time_call time_advance_call_id
+*set roll_locked false
+*set time_advance_locked false
+*gosub_scene timbermouth/barleycross/pellam_farm pf_clear_quiet
+*set roll_locked cfc_roll_locked
+*set locked_page_id cfc_roll_page
+*set locked_guidance_roll cfc_roll_guidance
+*set locked_adv_label cfc_roll_adv
+*set time_advance_locked cfc_time_locked
+*set locked_time_advance_page_id cfc_time_page
+*set locked_time_advance_id cfc_time_id
+*set time_advance_page_calls cfc_time_calls
+*set time_advance_call_id cfc_time_call
+*script if (stats.scene) stats.scene.screenEmpty = true;
+*finish
+
 *comment TRADE SETTLE (2026-11-02, the user: the trade panel must not force-close on a purchase, and the receipt belongs in the panel, as crafting's does). The trade panel (trade.js) writes the cart and the agreed totals into the stats and runs this label
 *comment through quietRun, with no page change. It is the same settle the open markets' (and, via ctn_pass, the tailor's and the pawnshop's) scenes run (shop_begin, the shared cart routine, shop_check, apply, coin, time), keyed by shop_open, with the result as one line in trade_toast. The time lock is saved and put back, as crafting does.
 *label codex_trade_now

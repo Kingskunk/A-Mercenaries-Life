@@ -13567,6 +13567,7 @@
 *create market_wt_market ""
 *create market_hg_market ""
 *create market_ts_market ""
+*create market_kd_market ""
 *create market_hkstore ""
 *create market_dmstore ""
 *create market_dmdraper ""
@@ -14065,6 +14066,10 @@
 *create latecomer_dice_bankroll 30
 *create latecomer_dice_bankroll_max 30
 *create latecomer_dice_bankroll_rolled_day 0
+*comment The White Bear, Keldrow (stenmark/keldrow/white_bear.txt), at night and before dawn.
+*create bear_dice_bankroll 30
+*create bear_dice_bankroll_max 30
+*create bear_dice_bankroll_rolled_day 0
 *comment The Spare Bed Inn, Wetherfell (stenmark/wetherfell/spare_bed_inn.txt), up at dusk and at night.
 *create sparebed_dice_bankroll 30
 *create sparebed_dice_bankroll_max 30
@@ -14615,6 +14620,8 @@
 *comment Scene-side Phase 3 state: half the weedy strip cleared by a failed work day (a second day finishes it); the times each work day has been done (the first is quoted, later
 *comment ones described); First Harvest played; the decent loft (ordered: ready on pf_loft_ready_day; done: pf_loft_decent); the crop being set on the sowing page.
 *create pf_f2_half false
+*comment pf_clear_note: what a day's clearing came to, for the Holdings panel to show (pellam_farm.txt pf_clear_quiet).
+*create pf_clear_note ""
 *create pf_plough_times 0
 *create pf_harvest_times 0
 *create pf_first_harvest false
@@ -14799,6 +14806,33 @@
 *create pf_rep_ewe_lost false
 *create pf_ew_late false
 *create pf_ew_out ""
+*comment Farm Desk UI bridge (holdingspanel.js + holdings.js applyDeskOrder + pellam_farm.txt pf_desk_settle): staged JSON order, page replay lock, net coin delta, produce counts, and first-time story beat flags.
+*create pf_desk_order ""
+*create pf_desk_done_page 0
+*create pf_desk_net 0
+*create pf_desk_net_txt ""
+*create pf_desk_summary ""
+*create pf_desk_items ""
+*create pf_desk_action ""
+*create pf_desk_p_eggs 0
+*create pf_desk_p_chicken 0
+*create pf_desk_p_cheese 0
+*create pf_desk_p_butter 0
+*create pf_desk_p_pork 0
+*create pf_desk_story_hob false
+*create pf_desk_story_wat false
+*create pf_desk_story_davy false
+*create pf_desk_story_hold false
+*create pf_desk_story_loft false
+*create pf_desk_story_cottage false
+*create pf_desk_story_barn false
+*create pf_desk_story_orchard false
+*create pf_desk_story_bees false
+*create pf_desk_story_mill false
+*comment Autonomous farm management report notes (holdings.js): Merel rotated beans to barley, broke newly cleared thin ground with beans, or restocked the baseline dozen yard hens.
+*create pf_rep_rotated false
+*create pf_rep_broke_beans false
+*create pf_rep_restocked false
 *comment ── THE BOUNDARY STONE (Pellam farm, Phase 5d; timbermouth/barleycross/pellam_boundary_stone.txt; plan Resources & Quest/quests/pellam_boundary_stone.md) ──
 *comment bs_stage: "none" -> "told" (Merel) -> "disputed" (the clerk; the hearing is set) -> "won" or "lost". bs_told_day / bs_hearing_day: the day of each.
 *create bs_stage "none"
@@ -17167,6 +17201,48 @@
 *create hg_oh_asked_wall false
 *create hg_oh_asked_list false
 *create hg_told_kaspar false
+*comment Keldrow, Stenmark's salt village (stenmark/keldrow/keldrow.txt, Resources & Quest/KELDROW_PLAN.md). kd_seen also opens its Lorebook entry. kd_exit_seen: the soldier at the bottom of the lane has searched his pack once.
+*create kd_seen false
+*create kd_arrival_seen false
+*create kd_exit_seen false
+*comment The White Bear (stenmark/keldrow/white_bear.txt): Thyra, when the rented bed runs out (in minutes), first looks, her one-time topics, and the kitchen, which no quest opens yet. kd_in_flirted: he offered to take her to see the world.
+*create met_thyra false
+*create kd_in_bed_until 0
+*create kd_bed_seen false
+*create kd_beef_seen false
+*create kd_stable_seen false
+*create kd_dice_seen false
+*create kd_in_asked_bear false
+*create kd_in_asked_box false
+*create kd_in_asked_world false
+*create kd_in_flirted false
+*create kd_in_kitchen_unlocked false
+*comment The Salt House (stenmark/keldrow/salt_house.txt): first look, the first time the soldier checks his sleeves, and the pool outside with its two old women.
+*create kd_salt_seen false
+*create kd_salt_exit_seen false
+*create kd_pool_seen false
+*create kd_pool_women_seen false
+*comment Keldrow Market (stenmark/keldrow/keldrow_market.txt): hours and first look. Its shelf and purse are market_kd_market in 48_market.txt.
+*create kd_ok_market false
+*create kd_market_closed_reason ""
+*create kd_market_seen false
+*comment Bjarne Foss at the second window. kd_bj_word: what the player told him to say to the bees ("passing", "friend", "handsome" or "tired"), and the day. kd_bj_heard_bees: he has passed on their answer.
+*create met_bjarne false
+*create kd_bj_asked_bees false
+*create kd_bj_asked_daughter false
+*create kd_bj_asked_rings false
+*create kd_bj_word ""
+*create kd_bj_word_day 0
+*create kd_bj_heard_bees false
+*comment The Overseer's Hall (stenmark/keldrow/overseers_hall.txt). kd_ok_hall: the padlock is off (Morning to Dusk). kd_ok_overseer: Ivar Dahl is in it (from Midday). Then first looks, meeting him, and his three one-time topics.
+*create kd_ok_hall false
+*create kd_ok_overseer false
+*create kd_hall_seen false
+*create kd_board_seen false
+*create met_ivar false
+*create kd_oh_asked_salt false
+*create kd_oh_asked_key false
+*create kd_oh_asked_lunch false
 *comment THE LAST WAGON HOME (Langston/barolo/last_wagon_home.txt): Barolo, Part III of Margot Durnell's story. Every variable starts ba_lw_.
 *comment ba_lw_stage: 0 unstarted, 1 on the track, 2 at the team, 3 under the wagon, 4 taking Ewart home, 5 resolved.
 *create ba_lw_stage 0

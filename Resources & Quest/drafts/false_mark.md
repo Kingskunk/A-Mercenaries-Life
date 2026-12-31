@@ -100,7 +100,7 @@ set met_cellan_durnell
 set ba_fm_patron = durnell
 set ba_fm_pym_named
 
-Inside the stone walls of Durnell Yard, two men in work aprons are unbuckling a lathered draught horse from a freight cart. Both of its heavy leather traces hang sliced clean through near the collar. On an upturned barrel beside the wine barn sits a bruised young human man pressing a wet rag to his ribs.
+Inside the stone walls of Durnell Yard, two men in work aprons are unbuckling a lathered draught horse from a wine cart. Both of its heavy leather traces hang sliced clean through near the collar. On an upturned barrel beside the wine barn sits a bruised young human man pressing a wet rag to his ribs.
 
 Across the cobbles stands Margot Durnell beside a thick-shouldered human in his late fifties with iron-grey hair combed straight back, a short grey beard, and a well-cut charcoal riding coat. He breaks off shouting orders across the yard when Margot touches his elbow and nods your way.
 
@@ -139,7 +139,7 @@ You watch the tight line around Cellan's eyes and the way his fingers tap twice 
 
 Margot's head snaps round toward her father as though she just connected the dots. "Father? Please tell me you didn't."
 
-Cellan lets out a sharp breath through his teeth and drops his voice. "I borrowed twenty silver to bid on the south strip beside House Veyre's wall. Comes due in two days. If those fake barrels sour our Langston buyers and my wagons miss the morning delivery, I don't just lose a sale, ${name}. I sell two freight teams to cover the loan."
+Cellan lets out a sharp breath through his teeth and drops his voice. "I borrowed twenty silver to bid on the south strip beside House Veyre's wall. Comes due in two days. If those fake barrels sour our Langston buyers and my wagons miss the morning delivery, I don't just lose a sale, ${name}. I sell two wagon teams to cover the loan."
 
 Margot's jaw sets hard, and she waits until the men at the horse turn away. "Then we cannot afford a mess tonight," she tells you quietly. "Stop Pym cleanly if you can."
 -> ba_fm_durnell_menu
@@ -147,7 +147,7 @@ Margot's jaw sets hard, and she waits until the men at the horse turn away. "The
 # ba_fm_loan_fail
 "Sounds like more than pride is riding on this shipment," you say, studying Cellan's face.
 
-Cellan meets your eyes without blinking. "Twenty years building House Durnell's name on honest freight is plenty to fight for, ${name}. Keep your eyes on Lester Pym and leave my accounts to me."
+Cellan meets your eyes without blinking. "I've spent twenty years building this business. When someone orders Durnell wine, I want them to know what they're getting. You worry about Lester Pym, ${name}. I'll worry about my accounts."
 -> ba_fm_durnell_menu
 
 # ba_fm_durnell_ask_hall
@@ -888,7 +888,7 @@ set ba_fm_finished
 
 You reach Barolo's arch as grey morning lifts over the terraces and report smoothly that the old barn stood empty and the road crew had already vanished before you arrived.
 
-By mid-afternoon, the truth rides back from Langston faster than any wagon. Twelve casks of sour valley wine, dyed with berries and bearing House Durnell's burned mark, were sold and poured before Barolo's delayed carts reached the town square. Three Langston inns reject Cellan's genuine load on the spot. By dusk, word runs up the hill that Cellan Durnell had to sell two freight teams to cover his Langston loan, Durnell Yard's heavy timber gate slams shut against you for good, and growers at Barolo Market curse falling prices for weeks.
+By mid-afternoon, the truth rides back from Langston faster than any wagon. Twelve casks of sour valley wine, dyed with berries and bearing House Durnell's burned mark, were sold and poured before Barolo's delayed carts reached the town square. Three Langston inns reject Cellan's genuine load on the spot. By dusk, word runs up the hill that Cellan Durnell had to sell two wagon teams to cover his Langston loan, Durnell Yard's heavy timber gate slams shut against you for good, and growers at Barolo Market curse falling prices for weeks.
 
 ? ba_fm_bridge_cleared: Nobody asks yet how a barn could stand empty while its bridge crew lay beaten on the road.
 ? ba_fm_carter_ally: The young driver waited at the side door the whole time. He saw you walk out with Pym's pouch, and now he won't meet your eye.

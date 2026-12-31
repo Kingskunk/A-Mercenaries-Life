@@ -1260,7 +1260,7 @@
       id: "salt", category: "provisions", owned: "has_salt",
       weight: 2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_salt) || 0); return "Salt" + (n > 1 ? " ×" + n : ""); },
-      description: "Hard-packed two-pound canvas sack of coarse grey coast salt, for curing and the cook-pot."
+      description: "Hard-packed two-pound canvas sack of coarse salt, for curing and the cook-pot."
     },
     {
       id: "beeswax", category: "provisions", owned: "has_beeswax",

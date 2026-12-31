@@ -208,6 +208,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Thursby", steps: [S("ts_menu", "ow_here", "stenmark/thursby/thursby.txt")], done: "You take the road out of Thursby." }
     }
   },
+  // Keldrow: the notice board is inside the Overseer's Hall, which is padlocked from night until morning (kd_oh_shut), the inn is the White Bear, and all three roads meet at the bottom of the lane.
+  keldrow: {
+    name: "Keldrow", start: "keldrow", startScene: "stenmark/keldrow/keldrow", hubFile: "stenmark/keldrow/keldrow.txt", hubLabels: ["keldrow", "kd_menu", "kd_return", "kd_shut_out", "kd_in_return", "kd_sh_return", "kd_pool_return", "kd_market_return", "kd_market_shut", "kd_oh_return", "kd_oh_shut"], menus: { kd_in_hall: "kd_in_menu" },
+    files: ["stenmark/keldrow/white_bear.txt", "stenmark/keldrow/salt_house.txt", "stenmark/keldrow/overseers_hall.txt", "stenmark/keldrow/keldrow_market.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "kd_hall_seen", steps: [S("kd_menu", "kd_oh", "stenmark/keldrow/keldrow.txt"), S("kd_oh_menu", "kd_oh_board", "stenmark/keldrow/overseers_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The White Bear", seen: "met_thyra", steps: [S("kd_menu", "kd_in", "stenmark/keldrow/keldrow.txt")], done: "You are at the White Bear." },
+      leave: { name: "Leave Keldrow", steps: [S("kd_menu", "ow_here", "stenmark/keldrow/keldrow.txt")], done: "You take the road out of Keldrow." }
+    }
+  },
   // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.
   harwick: {
     name: "Harwick", start: "harwick", startScene: "harwick/harwick/harwick", hubFile: "harwick/harwick/harwick.txt", hubLabels: ["harwick", "hk_menu", "hk_return"],

@@ -1,5 +1,5 @@
 *comment ====================================================================================
-*comment DURNELL YARD (Barolo): House Durnell's freight and wine yard on the broad cart lane.
+*comment DURNELL YARD (Barolo): House Durnell's wine yard on the broad cart lane.
 *comment Unlocked as a persistent contact hub once ba_durnell_open = true (from sour_casks.txt).
 *comment Built to CONTENT_WORKFLOW.md §1 so future House Durnell follow-up quests attach cleanly
 *comment here without editing barolo.txt or sour_casks.txt.
@@ -56,7 +56,7 @@
 
       *goto ba_dy_margot_talk_menu
   *if ((((ba_fm_ready) and (ba_fm_patron = "none")) and (not(ba_fm_finished))) and (not(time_period = "Dusk")))
-    # Cross to Cellan Durnell and the freight cart with its traces cut.
+    # Cross to Cellan Durnell and the wine cart with its traces cut.
       *goto_scene Langston/barolo/false_mark ba_fm_durnell_start
   *if (((ba_fm_patron = "durnell") and (ba_fm_stage = 0)) and (not(ba_fm_finished)))
     # Go back to Cellan about the job on the Langston road.
@@ -92,7 +92,7 @@
 *return
 
 *label ba_dy_place
-House Durnell's estate yard opens off the broad cart road behind a sturdy stone wall and a double timber gate. Long loading skids line the front of a stone wine barn built into the hillside, flanked by wagon bays, a stone water trough fed by a hillside pipe, and neat ranks of oak barrels drying in the air. The yard smells of cut oak, axle grease, hay, and tart wine soaking into old wood.
+The Durnells' wine yard opens off the broad cart road behind a sturdy stone wall and a double timber gate. Long loading skids line the front of a stone wine barn built into the hillside, flanked by wagon bays, a stone water trough fed by a hillside pipe, and neat ranks of oak barrels drying in the air. The yard smells of cut oak, axle grease, hay, and tart wine soaking into old wood.
 *return
 
 *label ba_dy_sky
@@ -134,7 +134,7 @@ House Durnell's estate yard opens off the broad cart road behind a sturdy stone 
 *if (time_period = "Dusk")
   Yard hands unharness the last mule teams beside the water trough and lash canvas over the loaded carts for the night.
 *elseif (dy_vignette = 1)
-  Two workers roll a full barrel up timber skids onto a Langston freight bed, calling out their count together.
+  Two workers roll a full barrel up timber skids onto a wagon bound for Langston, calling out their count together.
 *elseif (dy_vignette = 2)
   A cooper drives an iron hoop tight onto a pale oak barrel with sharp, ringing blows of his hammer.
 *elseif (dy_vignette = 3)
@@ -152,9 +152,9 @@ House Durnell's estate yard opens off the broad cart road behind a sturdy stone 
 *gosub_scene calendar advance_time
 *if (not(met_cellan_durnell))
   *set met_cellan_durnell true
-  A broad man in his late fifties sets a handful of freight slips down on a barrel. He has iron-grey hair and a short grey beard. "Cellan Durnell," he says, offering his hand. "Hobart told me who cleared the bridge. I've been meaning to thank you."
+  A broad man in his late fifties sets a handful of wine orders down on a barrel. He has iron-grey hair and a short grey beard. "Cellan Durnell," he says, offering his hand. "Hobart told me who cleared the bridge. I've been meaning to thank you."
 *else
-  Cellan Durnell is sorting freight slips on a barrel head by the barn door. He waves you over before you reach him.
+  Cellan Durnell is sorting wine orders on a barrel head by the barn door. He waves you over before you reach him.
 
 *if (ba_fm_ending = "ruined_public")
   "The Dunmow buyer came up the hill herself," he says, grinning. "Tasted from three casks, haggled me down a mark a barrel, and signed for the spring shipment. That's House Durnell's first Dunmow contract, ${name}."
@@ -182,7 +182,7 @@ House Durnell's estate yard opens off the broad cart road behind a sturdy stone 
       *gosub_scene Langston/barolo/barolo ba_walk_time
       "How's your father getting on with the buyers in Langston?" you ask.
 
-      "Well enough. His last order was for ten more casks." Margot leans against the stone doorpost. "Father grew up sleeping under wagons, ${name}. He still thinks getting 'landed gentry' written beside our name in Hobart's book will make the old families stop looking down their noses at us. Me, I'd rather have full wagons and honest wages paid on the day."
+      "He wants ten more casks." Margot leans against the stone doorpost. "Dad used to sleep under his wagon when he hauled other people's goods. Now he buys grapes and wine from half the hill, and he still thinks he needs Hobart to write 'landed gentry' beside our name. I'll settle for selling every cask we've got and paying our people on time."
 
       *goto ba_dy_margot_talk_menu
   *if (not(ba_dy_asked_houses))
@@ -196,7 +196,7 @@ House Durnell's estate yard opens off the broad cart road behind a sturdy stone 
       "How do you get along with the Veyres and the Avenels?" you ask.
 
       *if (ba_durnell_leverage)
-        Margot lets out a quiet, pleased laugh. "Better than they've stood in five years, thanks to you. When I sent word up to Lady Maelin Veyre and Mistress Tressa Avenel about that Langston broker poaching Barolo wine, even Maelin stopped her carriage in the street to thank me. First polite nod she's given a Durnell since I was twelve. Doesn't mean Lucan Veyre or Garran Avenel will turn into friends overnight, mind, but they stopped calling us mere carters."
+        Margot lets out a quiet, pleased laugh. "Better than they've stood in five years, thanks to you. When I sent word up to Lady Maelin Veyre and Mistress Tressa Avenel about that Langston broker poaching Barolo wine, even Maelin stopped her carriage in the street to thank me. First polite nod she's given a Durnell since I was twelve. Doesn't mean Lucan Veyre or Garran Avenel will turn into friends overnight, mind, but they've stopped asking Dad if he still hires out his wagons."
       *elseif (ba_sc_ending = "bribed")
         "Lady Maelin cares about the name on her wine. Mistress Tressa looks after the little growers down the hill. Neither of them needs to hear how much Father spent on barrels we couldn't use."
       *else
@@ -211,7 +211,7 @@ House Durnell's estate yard opens off the broad cart road behind a sturdy stone 
       *gosub_scene Langston/barolo/barolo ba_walk_time
       "Your yard looks steady enough today," you say. "Think you'll need an outside hand again anytime soon?"
 
-      "We're looking at a winter freight run past Broadmead to Hartwell," Margot says. "I'll need someone to ride with the wagons."
+      "We're hoping to sell our wine in Hartwell this winter," Margot says. "If we get the order, I'll need someone to ride with the wagons past Broadmead."
       *if (ba_sc_ending = "bribed_caught")
         "Come by when you're next in Barolo. We can talk about it then."
       *else

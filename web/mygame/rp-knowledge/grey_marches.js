@@ -167,7 +167,7 @@ RPKnowledge.pool("grey_marches", {
     {
       id: "barolo", title: "Barolo", aliases: [], see: "barolo", commonIn: ["western_vale", "barolo"],
       common: "The wine village on a chalk rise east of Langston, among terraces of vines, with manor houses looking out over the Vale.",
-      learned: "A stone-built village of growers and the centre of a wider vineyard country, east of Langston. Three houses dominate it: Veyre at the old manor on the crest, Durnell with its freight yard, and Avenel at the lower farm. Hobart Thring is its village head; the Red Stave is its inn."
+      learned: "A stone-built village of growers and the centre of a wider vineyard country, east of Langston. Three houses dominate it: Veyre at the old manor on the crest, the Durnell wine merchants on the cart road, and Avenel at the lower farm. Hobart Thring is its village head; the Red Stave is its inn."
     },
     {
       id: "broadmead", title: "Broadmead", aliases: [], see: "broadmead", commonIn: ["western_vale"],
@@ -300,9 +300,8 @@ RPKnowledge.pool("grey_marches", {
     },
     {
       id: "keldrow", title: "Keldrow", aliases: [], commonIn: ["stenmark"],
-      common: "A nearly empty village under the Coldspine with a spring that never freezes. The sick used to walk for days to reach its winter-wife. A quarter of its families ran from their debts in one night in 424, and more have gone since. About eighty people are left, most of them old.",
-      learned: "A village that had about 300 people and has about 80, with twenty of its sixty houses lived in. It grew up around a healing spring about 200 years ago. A quarter of its families fled their debts over the Coldspine one night in 424, and the dues they left behind drove out more. It has had no Overseer since 426, so a tax collector rides over from Haverdale.",
-      secret: "The villagers let runaways sleep in the empty houses, and nobody reports them."
+      common: "A half-empty village under the Coldspine, and the only place in Stenmark that makes salt. The water comes out of the mountain warm and salty, and people boil it away in iron pans. The spring, the pans and the salt all belong to the Baron. Families who fell too far behind with what they owed were sent to the mine at Stainbeck, and about 150 people are left. Soldiers guard the salt, and look through everybody's pack on the way out.",
+      learned: "A village that had about 300 people and has about 150, with thirty of its sixty houses lived in. It grew up around a warm salt spring about 200 years ago. It owes the Baron eighty sacks a month. His forts get theirs first, to salt meat for the winter, and he sells the rest. The spring has been getting weaker for years, so the same water makes less salt, but the Baron still wants eighty sacks. Eight soldiers and a sergeant guard it. Every honest sack carries the Overseer's stamp, a mountain with three lines under it, and salt without the stamp is stolen."
     },
     {
       id: "drossgate", title: "Drossgate", aliases: [], commonIn: ["stenmark"],

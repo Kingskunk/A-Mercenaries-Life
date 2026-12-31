@@ -196,7 +196,11 @@
     timbermouth_clara_loft: "village_room", // enclosed loft above Marlow's General Store in Timbermouth (muffled village day/night)
     marlcross_cottage: "village",         // Old Bess's southern cottage porch and garden gate
     barolo_market: "village",             // the paved market yard is open air
-    barolo_durnell_yard: "village",       // the open-air wine and freight yard
+    barolo_durnell_yard: "village",       // the wine merchants' yard
+    barolo_merriden_yard_old: "open_road",
+    barolo_merriden_yard: "open_road",    // the team travels, so no permanent stable sounds
+    barolo_merriden_dining_room: "village_room",
+    barolo_margot_rooms: "village_room",
     barolo_durnell_kitchen: "village_room",
     barolo_belward_garden: "village",
     barolo_belward_hall: "village_room",
@@ -268,6 +272,7 @@
     generic_village_gathering_hall: "village_hall",
     reedmere_flax_hall: "village_hall",
     stenmark_village_inn: "lodgings", stenmark_shepherds_cottage: "lodgings", stenmark_byre: "lodgings", stenmark_storehouse: "lodgings",   // Stenmark village rooms (2026-12-28): a fire and crockery (homes below), and no tavern crowd, because nobody in Wetherfell talks
+    stenmark_sickhouse: "lodgings", stenmark_salt_house: "lodgings",   // a room of sickbeds that no scene uses yet, and the Salt House in Keldrow (homes below adds the fires)
     stenmark_healers_house: "lodgings",   // Gudrun's kitchen in Black Pike (homes below adds the fire and crockery)
     stenmark_muster_hall: "village_hall", stenmark_overseers_hall: "village_hall", stenmark_muster_hall_office: "lodgings",   // the office is a working room by day (workrooms below)
     generic_farm_hayloft: "lodgings",
@@ -554,7 +559,7 @@
     if (name === "town_market" && (s.sceneName === "Langston/market" || s.sceneName === "hartwell/hartwell/hartwell_market" ||
         s.sceneName === "alderford/lower_wharf_market" || s.sceneName === "dunmow/loom_square_market")) return open ? market : quietStreet;
     if (name === "black_pike_market") return hour >= 7 && hour < 21 ? market : quietStreet;   // no rest day in Stenmark
-    if (s.sceneName === "stenmark/wetherfell/wetherfell_market" || s.sceneName === "stenmark/hawkrigg/hawkrigg_market" || s.sceneName === "stenmark/thursby/thursby_market") return hour >= 7 && hour < 21 ? market : quietStreet;
+    if (s.sceneName === "stenmark/wetherfell/wetherfell_market" || s.sceneName === "stenmark/hawkrigg/hawkrigg_market" || s.sceneName === "stenmark/thursby/thursby_market" || s.sceneName === "stenmark/keldrow/keldrow_market") return hour >= 7 && hour < 21 ? market : quietStreet;
     if (name === "harwick_market") return open ? market : quietStreet;
     if (name === "stonehouse_lane") return quietStreet;
     if (name === "generic_town_street" && s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
@@ -592,7 +597,8 @@
         name === "grey_river_gorge_arch" || name === "grey_gorge_outlaw_camp") return ravine;
     if (name === "heather_moors") return moor;
     if (name === "marsh") return marsh;
-    if (name === "barolo_vineyard_roads" || name === "barolo_quarry_track") return vineyard;
+    if (name === "barolo_vineyard_roads" || name === "barolo_quarry_track" ||
+        name === "barolo_merriden_yard_old" || name === "barolo_merriden_yard") return vineyard;
     if (name === "ashrun_mouth") return riverbank;
     if (name === "greybank_rise") return riverRise;
     if (name === "woodroad" || name === "overworld_forest_road") return woodTrack;
@@ -642,7 +648,8 @@
     "stenmark/black_pike/muster_hall": "bp_ok_hall",
     "stenmark/wetherfell/overseers_hall": "wt_ok_overseer",
     "stenmark/hawkrigg/overseers_hall": "hg_ok_overseer",
-    "stenmark/thursby/overseers_hall": "ts_ok_overseer"
+    "stenmark/thursby/overseers_hall": "ts_ok_overseer",
+    "stenmark/keldrow/overseers_hall": "kd_ok_overseer"
   };
   var concourse = { accents: ["steps", "bench", "papers"] };
   var publicGallery = { accents: ["papers", "bench"] };
@@ -743,6 +750,8 @@
   var table = { accentPrefix: "home_", accents: ["chair", "crockery"] };
   var homes = {
     barolo_durnell_kitchen: { level: 0.44, fire: 0.32, activity: table },
+    barolo_merriden_dining_room: { level: 0.42, fire: 0.32 },
+    barolo_margot_rooms: { level: 0.39, fire: 0.18 },
     barolo_belward_hall: { level: 0.44, fire: 0.32, activity: table },
     greybank_cottage_inside: { level: 0.52 },
     pellam_cottage: { level: 0.45, fire: 0.26, fields: 0.09 },
@@ -752,6 +761,8 @@
     talia_loft: { level: 0.38, fire: 0.15, activity: table },
     janna_hearth_alcove: { level: 0.36, fire: 0.32 },
     stenmark_healers_house: { level: 0.42, fire: 0.3, activity: table },
+    stenmark_sickhouse: { level: 0.4, fire: 0.32 },   // a room of sickbeds that no scene uses yet: the fire and no crockery
+    stenmark_salt_house: { level: 0.5, fire: 0.48 },   // four peat fires under the pans
     stenmark_village_inn: { level: 0.44, fire: 0.32, activity: table },
     stenmark_shepherds_cottage: { level: 0.4, fire: 0.32 },
     generic_quiet_lodgings: { level: 0.47, street: 0.15, activity: boards },
@@ -781,7 +792,7 @@
       // Scenery falls back to the yard when the cottage picture is unavailable.
       var name = names[i] === "pellam_farm" && s.scenery_subplace === "pellam_cottage" ? "pellam_cottage" : names[i];
       var kind = ALIAS[name] || name, spec = SOUND[kind];
-      if (name === "stenmark_village_inn" && (s.sceneName === "stenmark/hawkrigg/false_alarm_inn" || s.sceneName === "stenmark/thursby/latecomer_inn")) { kind = "tavern"; spec = SOUND.tavern; }   // people talk in these two
+      if (name === "stenmark_village_inn" && (s.sceneName === "stenmark/hawkrigg/false_alarm_inn" || s.sceneName === "stenmark/thursby/latecomer_inn" || s.sceneName === "stenmark/keldrow/white_bear")) { kind = "tavern"; spec = SOUND.tavern; }   // people talk in these three
       if (!spec) continue;
       if (kind === "warcamp" && s.scenery_subplace === "prologue_cadre_pavilion") spec = SOUND.medical_pavilion;
       var terrain = wildernessView(s, names[i]);

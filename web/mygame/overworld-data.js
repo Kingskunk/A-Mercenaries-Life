@@ -105,7 +105,7 @@
   };
   var DEFAULT_WEATHER_ZONE = "reach";
   // A district (stats.current_district) the player is in while NOT on the overworld, where it is not the default zone. Langston is a town, not a tile; a Vale dungeon or farm would be listed here too.
-  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale", black_pike: "stenmark", wetherfell: "stenmark", hawkrigg: "stenmark", thursby: "stenmark" };
+  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale", black_pike: "stenmark", wetherfell: "stenmark", hawkrigg: "stenmark", thursby: "stenmark", keldrow: "stenmark" };
   // The fields a zone owns: its key in a parked slot -> the stat it is swapped with. day/dayWet is the zone's actual rolled condition for today (calendar.txt weather_day/weather_day_wet); weather itself
   // is the live value calendar.txt's weather_now derives from day/winStart/winLen/winFiller and the clock, re-derived right after a swap, so parking it here is only a belt-and-braces copy.
   var WEATHER_FIELDS = { weather: "weather", day: "weather_day", dayWet: "weather_day_wet", tomorrow: "weather_tomorrow", missed: "forecast_missed", rain: "rain_streak", dry: "dry_streak", winStart: "wx_window_start", winLen: "wx_window_len", winFiller: "wx_window_filler" };
@@ -1004,9 +1004,9 @@
       climate: -2,
       danger: 2,
       walk: "A cluster of stone houses comes into view below the mountains, with steam drifting up from the middle of them.",
-      info: "A village under the Coldspine, built around a spring that never freezes. Most of its houses stand empty. It makes a little honey, but it has no market.",
-      here: "Most of the stone houses in Keldrow are empty. Their doors and shutters are gone, and through some of them you can see the moor on the other side. Smoke rises from the few that are still lived in. Steam drifts up from a spring in the middle of the village, and there's a row of beehives behind a wall, out of the wind.",
-      hereNight: "A handful of windows are lit, all of them close to the spring. The rest of the village is dark, with black gaps where the doors used to be.",
+      info: "A village under the Coldspine that boils salt from a warm spring for the Baron. Half of its houses stand empty. Its market sells salt and a little honey.",
+      here: "Half of the stone houses in Keldrow are empty. Their doors and shutters are gone, and through some of them you can see the moor on the other side. Smoke is pouring out of one long building in the middle of the village, and steam drifts up from the spring beside it. There's a row of beehives along the top of a high wall.",
+      hereNight: "About half of the houses have a light in them, and the rest are dark, with black gaps where the doors used to be. One long building beside the spring is still smoking.",
       hereStorm: "The wind blows straight through the empty houses and out the other side. Every house that still has shutters has closed them, and the steam is torn off the spring as fast as it rises."
     },
     as: {

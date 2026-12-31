@@ -1,0 +1,393 @@
+*comment ====================================================================================
+*comment KELDROW: a salt village of about 150 people under the Coldspine, with half of its sixty houses empty (overworld tile "kd"). Plan: Resources & Quest/KELDROW_PLAN.md. Approved draft: Resources & Quest/drafts/keldrow.md.
+*comment Places: the White Bear (white_bear.txt), the Salt House and the warm pool outside it (salt_house.txt), Keldrow Market (keldrow_market.txt) and the Overseer's Hall (overseers_hall.txt). The spring and the beehives are only scenery.
+*comment The Baron owns the spring, the pans and the salt. Eight soldiers and a sergeant guard it, and they do nothing else for the village. One of them looks through the player's pack on the way out (kd_search the first time, kd_gate_out after that), except in dangerous weather. It never costs anything.
+*comment There is no healer, no general store and no Insignia counter here. Black Pike has all of them.
+*comment Climate: Stenmark is two steps colder than the coast, so kd_enter sets climate_shift to minus 2, written (0 - 2) because "*set x -2" takes 2 away each time.
+*comment Rest days: Stenmark has none in common. Never close anything here because it is Hallowday.
+*comment Nobody in the village counts the years, so the talks stay true however long the game has run.
+*comment Backdrop: keldrow (day and night), for the lane, the pool and the market.
+*comment ====================================================================================
+
+*label keldrow
+*gosub kd_enter
+*gosub kd_header
+*gosub kd_layers
+*goto kd_menu
+
+*comment Shared setup, so a direct visit and a later return land in the same state. kd_first_hub is true only on the first visit.
+*label kd_enter
+*temp kd_first_hub false
+*if (not(kd_seen))
+  *set kd_first_hub true
+*set current_district "keldrow"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set kd_seen true
+*gosub_scene calendar update_hub_condition
+*gosub kd_market_hours
+*gosub kd_hall_hours
+*gosub kd_now
+*return
+
+*comment What this hour allows in the village. kd_storm: dangerous weather has emptied the lane. kd_fair: neither wet nor foggy, so people are out.
+*label kd_now
+*temp kd_dark ((time_period = "Night") or (time_period = "Pre-Dawn"))
+*temp kd_storm (street_life = "empty")
+*temp kd_fair ((not(kd_storm)) and ((weather = "Clear") or (weather = "Overcast")))
+*comment The day is added to the hour, so that the same hour looks different tomorrow.
+*temp kd_vignette ((campaign_day + clock_hour) modulo 6) + 1
+*return
+
+*comment Keldrow Market: Morning to Dusk, every day. It shuts at night, and when dangerous weather has emptied the lane.
+*label kd_market_hours
+*set kd_ok_market false
+*set kd_market_closed_reason "shut until morning"
+*if (street_life = "empty")
+  *set kd_market_closed_reason "not in this weather"
+  *return
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *return
+*set kd_ok_market true
+*set kd_market_closed_reason ""
+*return
+
+*comment The Overseer's Hall is open from Morning to Dusk in any weather, and padlocked after that (kd_ok_hall). Ivar Dahl is in it from Midday (kd_ok_overseer). In the Morning he is at the Salt House, and a soldier lets the player in to read the board.
+*label kd_hall_hours
+*set kd_ok_hall (not((time_period = "Night") or (time_period = "Pre-Dawn")))
+*set kd_ok_overseer ((kd_ok_hall) and (not(time_period = "Morning")))
+*return
+
+*comment The overworld's Keldrow tile (kd) enters here. Every road meets at the bottom of the lane. The walk in costs five minutes.
+*label kd_arrive
+*set current_district "keldrow"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set minutes_to_pass 5
+*set time_advance_call_id "kd_arrive_1"
+*gosub kd_walk_time
+*temp kd_first_arrival (not(kd_arrival_seen))
+*gosub kd_enter
+*temp kd_dark ((time_period = "Night") or (time_period = "Pre-Dawn"))
+*temp kd_storm (street_life = "empty")
+*gosub kd_header
+*if (kd_first_arrival)
+  *gosub kd_arrive_first
+*else
+  *gosub kd_arrive_again
+*set kd_arrival_seen true
+
+*gosub kd_layers
+*goto kd_menu
+
+*label kd_arrive_first
+*if (kd_storm)
+  You come up the lane with your head down. Somebody opens a shutter just wide enough to shout through. "The door with the bear on it!" Then it slams.
+  *return
+*if (kd_dark)
+  You've only gone a few steps up the lane when somebody holds up a lantern in front of you. It's a soldier, and he has a good look at your face, and then at your pack.
+
+  "What are you looking for?" you ask.
+
+  "Salt. You haven't got any." He lowers the lantern. "If you want a bed, it's the door with the bear on it. Go in quietly, or you'll wake all of them."
+  *return
+There's a soldier sitting on a wall at the bottom of the lane. He gets up when he sees you. "Are you carrying any salt?" he asks.
+
+"I've only just got here."
+
+"You're fine going in. It's coming out that I have to ask about." He has a look at your pack anyway. "If you buy any, make sure there's a stamp on the sack."
+
+"What if there isn't?"
+
+"Then somebody's stolen it from the Baron, and you've got it." He sits back down on his wall. "The inn's the one with the bear on the door."
+*return
+
+*label kd_arrive_again
+*if (kd_storm)
+  You come up the lane with your head down, holding on to the walls.
+*elseif (kd_dark)
+  You walk up the lane in the dark. The soldier at the bottom of it holds up his lantern to see who you are, and lets you past.
+*else
+  You walk up the lane from the road. The soldier on the wall looks at your pack, and nods.
+*return
+
+*comment ── THE WAY OUT ── The first time, in weather that lets the soldier stand out there, it is a page of its own.
+*label kd_search
+*set kd_exit_seen true
+*gosub kd_header
+*if (kd_dark)
+  The soldier at the bottom of the lane puts his lantern down on the wall and holds out his hand for your pack.
+*else
+  The soldier at the bottom of the lane gets up off his wall and holds out his hand for your pack.
+
+"I have to look at everybody who's going out," he says. "If there's any salt in here, it needs the Overseer's stamp on the sack." He takes your things out one at a time and puts them in a row along the wall.
+
+"Does anybody ever try to sneak some out?" you ask.
+
+"There was a man who went past me every morning on his way to dig peat, with a loaf of bread under his arm. He'd hollowed it out and filled it with salt. I'd never have known, but one morning I was hungry."
+
+"What happened to him?"
+
+"The Red Wardens have got him. Ten years."
+
+"Ten years, for a loaf of bread?"
+
+"I only had to report it. I didn't know they'd give him ten years." He puts your things back and hands you the pack. "You're all right. You can go."
+
+*page_break Walk down to the road…
+*set ow_pos "kd"
+*goto_scene overworld/overworld ow_here
+
+*comment After that it is one line, and it prints above the map page.
+*label kd_gate_out
+*if (kd_storm)
+  You walk back down the lane to the road. There's nobody at the bottom of it in this weather.
+*elseif (kd_dark)
+  The soldier at the bottom of the lane holds his lantern over your pack while he looks through it, and then he lets you go.
+*elseif ((kd_vignette modulo 2) = 0)
+  There's a cart at the bottom of the lane, and the soldier has his arm in a barrel of turnips, right up to the shoulder. He has a quick look in your pack with his other hand, and lets you go.
+*else
+  The soldier at the bottom of the lane looks through your pack, gives it back to you, and sits down on his wall again.
+
+*return
+
+*label kd_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label kd_header
+[b]◈ KELDROW[/b]
+*line_break
+*return
+
+*label kd_layers
+*gosub kd_place
+
+*gosub kd_sky
+
+*gosub kd_street
+*return
+
+*comment Anything that sends the player back to the village without a place of its own returns here.
+*label kd_return
+*gosub kd_enter
+*gosub kd_header
+You're back in the lane, beside the spring.
+*goto kd_menu
+
+*comment A place that has shut around the player: it has said so, and the player is in the lane on the same page.
+*label kd_shut_out
+*gosub kd_enter
+*goto kd_menu
+
+*comment The White Bear returns here.
+*label kd_in_return
+*gosub kd_enter
+*gosub kd_header
+You go back out into the lane.
+*goto kd_menu
+
+*comment The Salt House returns here. The soldier inside the door looks at everybody's hands and sleeves.
+*label kd_sh_return
+*temp kd_first_out (not(kd_salt_exit_seen))
+*set kd_salt_exit_seen true
+*gosub kd_enter
+*gosub kd_header
+*if (kd_first_out)
+  The soldier by the door has a look at your hands, and then he makes you shake out your sleeves. When he's happy, you go back out into the lane, and it feels twice as cold as it did before.
+*elseif ((kd_vignette modulo 2) = 0)
+  The soldier has a look at your hands and lets you go. It's freezing in the lane after the heat of the pans.
+*else
+  You shake out your sleeves for the soldier and go back out into the lane.
+*goto kd_menu
+
+*comment The pool outside the Salt House returns here.
+*label kd_pool_return
+*gosub kd_enter
+*gosub kd_header
+You leave the pool and go back to the lane.
+*goto kd_menu
+
+*comment Keldrow Market returns here. kd_market_shut is the shut market.
+*label kd_market_return
+*gosub kd_enter
+*gosub kd_header
+You go back up the lane, past the empty houses.
+*goto kd_menu
+
+*comment A market that has opened while the player waited on this page says so.
+*label kd_market_shut
+*gosub kd_enter
+*if (kd_ok_market)
+  *gosub kd_header
+  The salt is being carried back down to the market, one sack at a time.
+  *goto kd_menu
+[b]◈ KELDROW MARKET[/b]
+*line_break
+*if (kd_storm)
+  Boards have been nailed over the windows, and the salt has gone back to the hall until the weather's over.
+*else
+  There's nobody at the windows. All the salt has gone back to the hall for the night.
+
+*goto kd_menu
+
+*comment The Overseer's Hall returns here. kd_oh_shut is the locked door.
+*label kd_oh_return
+*gosub kd_enter
+*gosub kd_header
+You go back out, past the soldier on the door.
+*goto kd_menu
+
+*label kd_oh_shut
+*gosub kd_enter
+*gosub kd_header
+*if (kd_ok_hall)
+  The padlock is off the door of the Overseer's Hall, and there's only one soldier outside it now.
+*else
+  The padlock is on, and there are two soldiers on the door instead of one. "Come back in the morning," one of them says.
+*goto kd_menu
+
+*label kd_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The spring is too salty to drink. The well is behind the inn, and the stable there has fresh water.
+*set wait_ok_page page_id
+*choice
+  # [b]The White Bear[/b]: the inn beside the spring. [~5 min]
+    *goto_scene stenmark/keldrow/white_bear kd_in
+  # [b]The Salt House[/b]: the pans, and the warm pool outside. [~5 min]
+    *goto_scene stenmark/keldrow/salt_house kd_sh
+  *if (kd_ok_market)
+    # [b]Keldrow Market[/b]: in two of the empty houses. [~5 min]
+      *goto_scene stenmark/keldrow/keldrow_market kd_market
+  *else
+    # [b]Keldrow Market[/b] (${kd_market_closed_reason}).
+      *goto_scene stenmark/keldrow/keldrow_market kd_market_closed
+  *if (kd_ok_hall)
+    # [b]The Overseer's Hall[/b]: jobs, and the salt store. [~5 min]
+      *goto_scene stenmark/keldrow/overseers_hall kd_oh
+  *else
+    # [b]The Overseer's Hall[/b] (locked until morning).
+      *goto kd_oh_shut
+  # Leave Keldrow.
+    *if ((not(kd_storm)) and (not(kd_exit_seen)))
+      *goto kd_search
+    *gosub kd_gate_out
+    *set ow_pos "kd"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:BEGIN place_steps kd_menu:kd_oh kd_menu:kd_in kd_menu:ow_here -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  *if (kd_ok_hall)
+    # ⇥ [pvgo:kd_menu:kd_oh]
+      *goto_scene stenmark/keldrow/overseers_hall kd_oh
+  # ⇥ [pvgo:kd_menu:kd_in]
+    *goto_scene stenmark/keldrow/white_bear kd_in
+  # ⇥ [pvgo:kd_menu:ow_here]
+    *if ((not(kd_storm)) and (not(kd_exit_seen)))
+      *goto kd_search
+    *gosub kd_gate_out
+    *set ow_pos "kd"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:END place_steps kd_menu:kd_oh kd_menu:kd_in kd_menu:ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed buildings and ground only. The long description prints once.
+*label kd_place
+*if (kd_first_hub)
+  Keldrow has about sixty stone houses, and it's easy to tell which ones are lived in, because they still have doors. Everything worth taking has been stripped from the others and used to mend the rest.
+
+  The lane runs up to a stone pool in the middle of the village, with steps down into it and warm water steaming inside. The White Bear is right beside it, long and low, with a white bear painted on the door. The next building up is the salt house. You can smell the smoke from here.
+
+  The Overseer's Hall is across the lane, and the padlock on its door is as big as your fist. The house next to it has been given a new door, and there are spears leaning behind the window, so that must be where the soldiers sleep.
+
+  Farther up there's a high stone wall with a row of straw beehives along the top of it, and after one last house, the mountain begins.
+*else
+  The lane runs up between the houses to the steaming pool, with the White Bear and the salt house on one side and the Overseer's Hall on the other. The beehives are at the top end, under the mountain.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then what the last rain left behind.
+*label kd_sky
+*if (weather = "Blizzard")
+  You can't see across the lane for snow. The only bare ground is the strip around the spring, where the snow melts as it lands.
+*elseif (weather = "Storm")
+  Rain is coming down the lane sideways, and the wind is screaming over the chimneys.
+*elseif (weather = "Rain")
+  It's raining, and it's blowing in at the empty doorways and running across the floors.
+*elseif (weather = "Sleet")
+  Sleet is coming down, and it's piling up in all the empty doorways.
+*elseif (weather = "Snow")
+  It's snowing. There's white on everything except the pool and the ground around it.
+*elseif (weather = "Fog")
+  There's fog all the way up the lane, and you can't tell where it stops and the steam from the spring starts.
+*elseif ((kd_dark) and (weather = "Clear"))
+  The stars are out, and the steam from the spring is white against the dark.
+*elseif (kd_dark)
+  There are no stars. The windows of the inn are all you've got to see by.
+*elseif (weather = "Overcast")
+  The sky is low and grey, and the top of the mountain has gone into it.
+*elseif (time_period = "Dusk")
+  The sun has gone from the lane, but the top of the mountain is still pink.
+*elseif (current_season = "Winter")
+  The sun is out, but it's too low to get over the mountain, and the whole village is in shadow.
+*else
+  The sun is out, and it's shining straight through some of the houses.
+*if ((kd_fair) or ((not(kd_storm)) and (weather = "Fog")))
+  *if (ground_state = "sodden")
+    The lane is deep in mud. Old floorboards have been laid across the worst of it.
+  *elseif (ground_state = "wet")
+    The lane is muddy, and there are puddles in some of the doorways.
+*return
+
+*comment ── LAYER 3: PEOPLE ──
+*label kd_street
+*if (kd_storm)
+  Nobody's out except the soldier at the hall door, and he has pulled his cloak right over his head.
+  *return
+*if (time_period = "Pre-Dawn")
+  You can hear shoveling in the salt house. The rest of the village is asleep.
+  *return
+*if (time_period = "Dusk")
+  People are changing over at the salt house. The ones coming out are red in the face, and the ones going in have brought their supper with them.
+  *return
+*if (time_period = "Night")
+  *if (kd_vignette = 1)
+    Somebody is snoring so loudly that you can hear it from the middle of the lane.
+  *elseif (kd_vignette = 2)
+    Somebody is singing in the salt house to stay awake. Somebody else is asking them to stop.
+  *elseif (kd_vignette = 3)
+    Two old women are walking home from the spring with wet hair. They're arm in arm, so that neither of them slips.
+  *elseif (kd_vignette = 4)
+    An owl is living in one of the empty houses. It looks out of the window at you.
+  *elseif (kd_vignette = 5)
+    Two men have come out of the salt house to cool down. They've taken their shirts off, and they're steaming.
+  *else
+    The soldier outside the hall is walking up and down to keep his feet warm. He counts his steps under his breath.
+  *return
+*if (not(kd_fair))
+  There's hardly anybody out, and the ones who are have pulled sacks over their heads.
+  *return
+*if (current_season = "Spring")
+  Two people are up on a roof, patching it with slates from the house next door.
+*elseif (current_season = "Summer")
+  Everybody who isn't working seems to be outside, and most of them are sitting around the spring with their feet in it.
+*elseif (current_season = "Autumn")
+  A man is taking up the floor in one of the empty houses, and he's stacking the boards outside his own.
+*else
+  Ashes have been put down on the path to every house that's lived in, so that nobody slips.
+
+*if (kd_vignette = 1)
+  An old man and an old woman are carrying a door up the lane between them. Every few steps they put it down and have a rest.
+*elseif (kd_vignette = 2)
+  Some children are playing hide-and-seek in the empty houses. There are so many places to hide that the girl who's looking has sat down in the lane and given up.
+*elseif (kd_vignette = 3)
+  A woman is hanging out her washing in the windows of the house next to hers. Nobody lives there to mind.
+*elseif (kd_vignette = 4)
+  Two men are dragging a sledge up to the salt house, piled high with peat. They've stopped to argue about whose turn it is to push.
+*elseif (kd_vignette = 5)
+  A wagon is being loaded outside the hall. One soldier counts the sacks as they go on, and then another one counts them again.
+*else
+  A dog goes into one empty house and comes out of a different one.
+*return

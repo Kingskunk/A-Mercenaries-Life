@@ -2,39 +2,41 @@
 
 ## Status
 
-**Plan approved, 2026-12-31.** The playable draft is [drafts/keldrow.md](drafts/keldrow.md), waiting for the designer's review. The map tile is open, but the village has no pages yet, and nothing below is in the game.
+**Started again as a salt village, 2026-12-31.** The first version was a healing village with runaways hidden in it. The designer turned it down: Stenmark is a military state, and a poor village that sick people walk for days to reach wouldn't be poor. He chose salt instead. The approved draft is [drafts/keldrow.md](drafts/keldrow.md).
 
-Its history, people and troubles are already approved in [STENMARK_PLAN.md](STENMARK_PLAN.md) ("Keldrow", and "Muster Halls and Overseer's Halls"). This file covers what the player can visit. New inventions are listed in section 8.
+**Built and in the game, 2026-12-31.** Section 10 lists the files and what changed on the way in.
 
-**The approved facts, in short**
+Its short history is in [STENMARK_PLAN.md](STENMARK_PLAN.md) ("Keldrow"). New inventions are listed in section 8.
 
-- Keldrow is a village at the foot of the Coldspine, the mountains along the south of Stenmark. Wetherfell is 14 miles away by road. It has about 60 stone houses, and people live in 20 of them.
-- About 200 years ago a winter-wife, one of Stenmark's healers, settled beside a spring that never freezes. Sick people walked for days to reach her, and a village grew up around the two of them.
-- Every household in Stenmark owes the Baron something each year (a soldier, ore or grain), and whatever it can't pay is written down as debt. One night in 424 a quarter of Keldrow's families ran from their debts, over the mountains. What they owed was shared out among the people who stayed, so more ran, and more after that.
-- About 80 people are left, where there were 300. Most of them are old. There are six children.
-- The Overseer, the Baron's man in charge of the village, asked to be moved in 426. Nobody has replaced him, and his hall is locked. A tax collector rides over from Haverdale. The winter-wife is the one people listen to.
-- Runaways sometimes sleep in the empty houses. Nobody reports it, which makes all of them guilty of a crime. If you ask who lives in an empty house, the answer is always "nobody".
-- It makes a little honey. It has no market.
+**The facts, in short**
+
+- Keldrow is a village at the foot of the Coldspine, the mountains along the south of Stenmark. Wetherfell is 14 miles away by road.
+- **It makes salt, and it's the only place in Stenmark that does.** Rain and melted snow sink through the mountain and run over salt buried in the rock. The water comes up again in Keldrow, warm and salty, and it never freezes. People boil it in wide iron pans and rake out the salt. They burn peat, which is dug from the moor, because there's hardly any wood nearby.
+- **The Baron owns all of it:** the spring, the pans and the salt. His Overseer lives in the village and runs the work for him. The salt is stored in the Overseer's Hall, behind a padlock, with a soldier on the door.
+- **The soldiers.** There are eight, and a sergeant, and none of them is named. They take orders from the Overseer, but only about the salt, so nobody protects the village itself. They sleep in the house next to the hall, the only empty one that was given a new door. By day there's one at the bottom of the lane, one on the hall door and one in the salt house. At night there are two on the hall door.
+- **Where the salt goes.** The village owes the Baron eighty sacks a month. His forts get theirs first, because the soldiers live on salted meat all winter. He sells the rest for coin, to every butcher, cheesemaker and tanner in Stenmark. If the village makes more than eighty, people can sell what's left over at their own market.
+- **Why it's poor.** Fresh water has been leaking into the spring for years, somewhere down in the rock, so it takes more water and more peat to make less salt. The Baron still wants eighty sacks. Whatever they're short by is written down and added to the next month.
+- **Why half the houses are empty.** The families who got furthest behind were conscripted, which means the Baron can send them wherever he needs hands until the debt is paid. A weak spring needs fewer people, and the mine at Stainbeck always needs more. About 150 people live here now, in 30 of the 60 houses. There used to be 300.
+- **Ashbrook,** the next village along the Underspine, salted its meat with Keldrow's salt. The Baron's soldiers burned it in the summer of 428.
 
 ---
 
 ## 1. What the player can visit
 
-One hub and four places, and a fifth after dark. Everything else is scenery.
+One hub and four places. Everything else is scenery. The first salt draft had seven, and the designer asked for less clutter.
 
 | Place | What it is | Where |
 |---|---|---|
-| **The Winter-Wife's House** | A bed, a meal and a healer, all in one house | Beside the spring |
-| **The Spring** | A warm stone pool to wash in | The middle of the village |
-| **The Beehives** | The beekeeper, who sells a jar of honey | The top end, under the mountain |
-| **The Notice Board** | Jobs and bounties, on the wall of the locked hall | Across from the spring |
-| **The House with the Bowl** | An empty house with somebody's supper on the doorstep (section 6) | The last house before the mountain |
+| **The White Bear** | The inn: meals, ale, a room upstairs, dice and a stable | Beside the spring |
+| **The Salt House** | The pans and the people working them, and the warm pool outside to wash in | The next building up from the inn |
+| **Keldrow Market** | Salt, and Bjarne Foss selling his honey | In two empty houses, near the bottom of the lane |
+| **The Overseer's Hall** | The Overseer, the notice board and the salt store | Across from the spring |
 
-**Scenery only, with no button:** the empty houses, the locked hall and the mountain.
+**Scenery only, with no button:** the spring, the beehives, the empty houses, the last house and the mountain.
 
-**Not here:** an inn, a market, a general store, dice or an Insignia counter. The winter-wife's house stands in for the inn.
+**Not here:** a general store, a healer or an Insignia counter. Like every village in Stenmark it has a winter-wife, but she stays in the background.
 
-**What makes it different from the other villages:** the other three have an inn, a market and an Overseer. Keldrow has lost all of that, and what's left is the thing it started with, a healer beside a spring. People in the other villages are shy, or careful, or blunt. People here are kind to you and lie to you.
+**What makes it different from the other villages:** Wetherfell, Hawkrigg and Thursby look after themselves and pay the Baron his share. Keldrow works for him directly. There are soldiers on the hall door and every sack is counted, in a village where half the houses have no doors.
 
 ---
 
@@ -43,24 +45,25 @@ One hub and four places, and a fifth after dark. Everything else is scenery.
 ```text
                      the COLDSPINE
           ~   ~   ~   ~   ~   ~   ~   ~   ~
-        [ THE HOUSE WITH THE BOWL ]
+                the last house
                     |
-            [ THE BEEHIVES ]
+                    |        [ the beehives, on ]
+                    |        [ top of the wall  ]
+   [ THE SALT  ]----|
+   [ HOUSE     ]    |
+   [ THE WHITE ]    |        [ THE OVERSEER'S  ]
+   [ BEAR, with]--( the  )---[ HALL, and its   ]
+   [ its stable]  ( spring ) [ notice board    ]
                     |
-     empty     empty     house     empty
-                    |
-  [ THE NOTICE ]    |    ( THE  )  [ THE WINTER- ]
-  [ BOARD, on  ]----+----( SPRING )[ WIFE'S      ]
-  [ the locked ]    |              [ HOUSE       ]
-  [ hall       ]    |
-     house     empty     empty     house
+     house     [ KELDROW MARKET, in ]     empty
+               [ two empty houses   ]
                     |
  Drovers' Way ----- road ----- Old Harvest Road
                     |
               the Underspine
 ```
 
-The three roads meet at the bottom of the lane, so the player always comes in at the same spot.
+The three roads meet at the bottom of the lane, so the player always comes in at the same spot. A soldier stops him there the first time, and looks through his pack every time he leaves. There's nobody there in a storm or a blizzard.
 
 ---
 
@@ -72,21 +75,23 @@ No weather, light, time or people.
 
 > Keldrow has about sixty stone houses, and it's easy to tell which ones are lived in, because they still have doors. Everything worth taking has been stripped from the others and used to mend the rest.
 >
-> The lane runs straight up to the spring in the middle of the village. The water comes up warm into a stone pool with steps down into it and a low wall around it. The Winter-Wife's House is right beside it, long and low, with a white bear painted on the door.
+> The lane runs up to a stone pool in the middle of the village, with steps down into it and warm water steaming inside. The White Bear is right beside it, long and low, with a white bear painted on the door. The next building up is the salt house. You can smell the smoke from here.
 >
-> The Overseer's Hall is on the other side of the lane. There's a padlock on the door, and a notice board on the wall outside. At the top of the lane there's a row of straw beehives behind a high wall, and after one last house, the mountain begins.
+> The Overseer's Hall is across the lane, and the padlock on its door is as big as your fist. The house next to it has been given a new door, and there are spears leaning behind the window, so that must be where the soldiers sleep.
+>
+> Farther up there's a high stone wall with a row of straw beehives along the top of it, and after one last house, the mountain begins.
 
 **After that**
 
-> The lane runs up between the empty houses to the spring, with the Winter-Wife's House on one side and the locked hall on the other. The beehives are at the top end, under the mountain.
+> The lane runs up between the houses to the steaming pool, with the White Bear and the salt house on one side and the Overseer's Hall on the other. The beehives are at the top end, under the mountain.
 
-### Street life, ideas for the six small scenes
+### Street life, the six small scenes
 
 1. An old man and an old woman carry a door up the lane between them, stopping every few steps to rest.
-2. Six children play hide-and-seek in the empty houses, which takes a long time, because there are forty of them.
-3. A woman hangs her washing in a window with no shutters. The house isn't hers.
-4. Two old men sit on the wall around the spring with their trousers rolled up and their feet in the water.
-5. A man says good morning, asks which road you came in by, and tells you that nobody else has come that way.
+2. Some children play hide-and-seek in the empty houses, and there are too many places to hide.
+3. A woman hangs her washing in the windows of the house next door, because nobody lives there to mind.
+4. Two men drag a sledge full of peat up to the salt house.
+5. A wagon is loaded outside the hall. One soldier counts the sacks going on, and another counts them again.
 6. A dog goes into one empty house and comes out of another.
 
 ---
@@ -97,99 +102,99 @@ A shut place stays on the menu with its reason, and costs no time.
 
 | # | Button | Hours | When it's shut | Walk |
 |---|---|---|---|---|
-| 1 | **The Winter-Wife's House**: beside the spring, with the white bear on the door. | Always open | Never | ~5 min |
-| 2 | **The Spring**: the stone pool in the middle of the village. | Always, except in a storm or blizzard | *not in this weather* | ~5 min |
-| 3 | **The Beehives**: at the top of the lane. | Morning to Dusk | *he's gone in for the night* / *not in this weather* | ~5 min |
-| 4 | **The Notice Board**: outside the locked hall. | Always. It's under the eaves | Never | ~5 min |
-| 5 | **The House with the Bowl**: the last house before the mountain. | Dusk until dawn, once the player has noticed the bowl | Not shown by day, or in a storm or blizzard | ~5 min |
-| 6 | Leave Keldrow. | Always | Never | To the map |
+| 1 | **The White Bear**: the inn beside the spring. | Always open | Never | ~5 min |
+| 2 | **The Salt House**: the pans, and the warm pool outside. | Always open. The fires are never let out. The pool can't be used in a storm or a blizzard | Never | ~5 min |
+| 3 | **Keldrow Market**: in two of the empty houses. | Morning to Dusk | *shut until morning* / *not in this weather* | ~5 min |
+| 4 | **The Overseer's Hall**: jobs, and the salt store. | Morning to Dusk. The Overseer is only there from Midday. In the Morning a soldier lets you in to read the board | *locked until morning* | ~5 min |
+| 5 | Leave Keldrow. | Always | Never | To the map |
 
-- **Bad weather:** the Winter-Wife's House never shuts, so nobody is stranded.
-- **Fresh water:** the spring, where it comes out of the rock above the pool, and the Winter-Wife's House.
-- **Waiting:** allowed on the lane and at all of the places except the last house.
-- **Map buttons:** the house, the spring, the beehives and the board each get one after the first visit.
-- **Winter:** hardly anybody here is fit to be sent to the forts, so the village is no emptier than usual.
+- **Bad weather:** the inn and the salt house never shut, so nobody is stranded.
+- **Drinking water** comes from a well behind the inn. The spring is too salty to drink, so a waterskin can't be filled there.
+- **Waiting:** allowed on the lane and at every place.
+- **Map buttons:** each place gets one after the first visit.
 
 ---
 
 ## 5. The places
 
-### The Winter-Wife's House
+### The White Bear
 
-A long room with a row of twelve beds down one wall and a fire at the end. It was built for the people who used to come here to be healed. Two or three of the beds are in use. The rest are made up anyway, every morning.
+A normal village inn: a stone room with one long table, a big fire at the end and rooms upstairs. The people from the salt house eat here at all hours, because the pans are never left. The other guests are carters, drovers and soldiers.
 
-- **Offers:** a meal, a bed, a wash, and treatment for wounds. The food is turnip soup with bread and honey.
-- **Drinks:** hot water with honey in it. There's no ale.
-- **Healing:** the same as Gudrun's in Black Pike: 5 copper, once a day, +4 health. It shares the daily limit with every other healer. She sells no potions and no remedies.
-- **A bed:** cheaper than an inn room, because it's one bed in a row with a blanket hung up for a curtain.
-- **Letters** are handed to her, as the game already says.
-- **A stable:** in the barn next door, where some of the stalls are made out of old front doors. It opens the shared stalls, at the village rate.
+*(Rewritten 2026-12-31. It was one long room with twelve beds in it, left over from the healing village. The designer had it made a normal inn.)*
 
-### The Spring
+- **Offers:** a hot meal, ale, a room, a wash, dice and a stable, at the same prices as the other villages. The food is salt beef and turnips, with bread and honey. The ale has honey in it.
+- **The room** is upstairs, under the roof, and its window looks out on the pool and the salt house.
+- **Dice** are on their own page, before dawn and at night. They're thrown on the end of the table.
+- **The stable** is a barn on the end of the inn, and some of the stalls were mended with old front doors. The well is in the yard beside it.
 
-The water is as warm as a bath. It smells a little of iron. People here use it for their knees, their washing and their gossip.
+### The Salt House
 
-- **What the player can do:** wash and warm up, for nothing. It takes about half an hour.
-- **It doesn't heal wounds.** People argue about whether it ever did. This leaves Thyra's treatment worth paying for.
-- **In snow** it's the only place in the village with no snow on it.
+Four iron pans, each as big as a cart and no deeper than your hand, with peat fires under them. The water comes straight from the rock along a wooden channel. It's the hottest place in Stenmark.
 
-### The Beehives
+- **What the player can do:** see how the salt is made, told once on the first visit, get warm, and wash in the pool outside.
+- **In the morning** the Overseer is here, counting baskets.
+- **A soldier** sits on a stool inside the door at every hour, next to the baskets of wet salt. He looks at your hands and has you shake out your sleeves before you go back to the lane.
+- **The pool** is the warm spring in the middle of the lane, a few steps from the door. It catches what the pans don't take, so nobody minds people washing in it. A wash takes about half an hour, costs nothing, warms you up and leaves salt on your skin. It doesn't heal anything, and nobody says it does.
+- **The two old women** with their feet in the water are there the first time he washes by day.
 
-Twelve straw hives on stone shelves, behind a wall that keeps the wind off. Bjarne is here all day, or in the shed beside them, straining honey and mending straw.
+### Keldrow Market
 
-- **Sells:** one jar of honey a day, at the ordinary price.
-- **In winter** the hives are wrapped in sacking and the bees stay in, but he comes and listens to them.
+Two of the empty houses near the bottom of the lane still have good roofs. The sellers stand inside, where the salt stays dry, and sell to you through the windows.
 
-### The Notice Board
+- **Bjarne Foss** is at the second window, selling honey from his own hives. It's in the trade panel with everything else, so he has no shop of his own.
+- **Makes:** salt, and a little honey. Every sack has the Overseer's stamp on it. Salt without a stamp has been stolen from the Baron.
+- **Small:** a small market with a small purse, like Wetherfell's.
 
-The board is the only part of the Overseer's Hall still in use. Through the window you can see the same room as in every village, with dust on the table and the chest standing open and empty.
+### The Overseer's Hall
 
-- **Jobs and bounties,** as in the other villages. Somebody without an Insignia is told to go to Black Pike, by a line at the bottom of the board.
-- **What's different here:** the rewards for runaways are supposed to be on the board, and they are. They've been folded up small and pushed under one corner of the board, to stop it rattling.
+The same stone room as in every village, with the salt stored in the loft above it, where the fire keeps it dry. The beams have bent in the middle.
+
+- **The notice board** is beside the window, as in the picture, so jobs can be taken from morning to dusk and not at night. Somebody without an Insignia is told to go to Black Pike.
+- **In the morning** the Overseer is at the salt house, and the soldier on the door lets you in to read the board.
+- **Letters and finished jobs** are handed in here, as in every other village.
 
 ---
 
 ## 6. The people
 
-Two named people. Everyone else stays unnamed.
+Three named people. Everyone else stays unnamed.
 
-### Thyra, the Winter-Wife's House
+### Thyra, the White Bear
 
-*(human woman, early 30s)*
+*(human woman, about 30)*
 
-- **Looks:** thin and quick, with freckles, long brown hair tied up in a scarf, and an iron brace on her left leg. Her hands are pink from hot water.
-- **Life:** When she was seven a fever took most of the use of her left leg, and her parents carried her here from a farm near Haverdale. They had four other children and a harvest to get in, so they left her with the old winter-wife until spring. In spring she could walk again, and she asked to stay. She was nineteen when the old woman died. The whole village does what she says, and half of them still call her "the girl".
-- **Voice:** Brisk and tired. She treats everybody like a patient, and she doesn't know what to do when somebody asks how she is. *("Boots off. Sit down there. When did you last sleep in a bed?")*
+- **Looks:** thin and quick, with freckles and long brown hair tied up in a scarf.
+- **Life:** She was born upstairs, and the inn was her mother's. She has never been further than Wetherfell.
+- **Voice:** Brisk and nosy. She asks everybody where they've come from, and she wants all of it. *("Shut the door, you're letting the warm out.")*
 - **What the player can ask her**
-  1. **Twelve beds and hardly anyone in them** (the place). How the village began, and how people used to queue down the lane. They stopped coming when the roads filled up with the Baron's riders, because a sick man on the road looks like a runaway. She still makes the beds, in case.
-  2. **How she came here** (personal). The fever, the leg, and the first patient she ever had on her own: an old man who looked at her and asked when the real one was coming.
-  3. **Everywhere she's never been** (personal). She hasn't gone further than Wetherfell since she was seven. She asks every patient about where they come from, and she's collected most of the world that way, though some of it doesn't fit together. She asks the player for a place, and he chooses what to tell her about. He can flirt with her here if he likes.
+  1. **The bear on the door** (the place). Her grandfather painted the Winter Mother there so that she'd stop blowing the roof off.
+  2. **What people leave behind** (personal). She has a box of it. One drover left a marriage proposal under his pillow that he'd decided never to send, so she sent it for him.
+  3. **Everywhere she's never been** (personal). She asks the player for a place, and he chooses what to tell her about. He can flirt with her here.
 
-### Bjarne Foss, the Beehives
+### Overseer Ivar Dahl, the Overseer's Hall
 
-*(human man, mid 70s)*
+*(human man, about 50)*
 
-- **Looks:** very big and very slow, bald, with thick white eyebrows and honey on his sleeves. He moves as if he's under water, so as not to upset the bees.
-- **Life:** He was a cattle drover until his knees gave out. His daughter and her family were among the first to run. She wanted him to come. He told her that somebody had to look after the bees, and what they owed was added to what he owes.
-- **Voice:** Slow, warm, and almost a whisper, even indoors, because he's got used to it. *("Come round this side. Slowly. There. Now they can see who you are.")*
+- **Looks:** heavy, with a shaved head, small white burn scars all the way up his arms, and an iron key on a chain around his neck.
+- **Life:** He was born here and worked the pans until the Baron gave him the key. Now he holds his own neighbors to a number that he knows they can't reach.
+- **Voice:** Plain and patient. He gives you the number first. *("Fifty-two. If you talk to me before I get to the end, I have to start again.")*
 - **What the player can ask him**
-  1. **The empty houses** (the place). The night the families left, told once. He heard them go, and lay there listening. He says it was the bees that made him stay, and then he tells you the truth: with his knees, he'd have slowed them down. He's never heard whether they got over. This is a serious conversation, and the player answers it seriously.
-  2. **Talking to the bees** (personal). He tells the hives everything that happens in the village, because bees that aren't told the news will leave. He introduces the player to them, and asks him to say something about himself.
-  3. **His three weddings** (personal). He's been married three times, and two of those were to the same woman. He tells you what went wrong in between.
+  1. **The salt** (the place). Who owns it, where it goes, why the spring is failing and where the families went. This is where the business is explained, once. It's a serious conversation, and the player answers it seriously.
+  2. **The key** (personal). He lost it once. The whole village spent a night in the pool, feeling for it with their toes.
+  3. **His lunch** (personal). Years over the pans took away his sense of taste. He has never told his wife, who's proud of her cooking.
 
-### The bowl
+### Bjarne Foss, Keldrow Market
 
-A small thing the player can find out alone.
+*(human man, 70 or more)*
 
-- **How you notice it.** At Dusk there's a bowl with a lid on it, on the doorstep of the last house, with a spoon on top. The house has no door, and there's no light inside. By Morning the bowl has gone.
-- **What they tell you.** Ask Thyra or Bjarne, and they say it's for Yrsa, the Winter Mother, who is Stenmark's goddess of healing and winter. That's a real custom, and everybody in Stenmark knows it: a family she has spared puts a bowl out for her on the first night of snow. Once a year. Keldrow does it every night, and gives her a spoon.
-- **What's going on.** It's supper for whoever is hiding there. The households take turns to cook it. They won't tell the collector, and they won't tell you.
-- **What you can do:**
-  1. **Put some food of your own beside it,** once you've been told the lie. It costs one ration. In the morning the bowl has been washed and is back on Thyra's shelf, and she stops telling you that nobody lives there. From then on you're given your soup in one of the bowls with a lid.
-  2. **Go in and look.** The ashes are warm. There's a folded blanket, a very small sock drying on a nail, and an open window at the back. Whoever it was heard you coming. The next day everybody is polite to you, and nobody asks which road you came by, because they already know which house you went into.
-  3. **Leave it alone.** Nothing changes. The bowl is there every night.
-- **You never see who it is,** and nobody ever gives a name.
-- **What it changes:** how Thyra, Bjarne and the people on the lane treat you afterward. There's no coin and no reward.
+- **Looks:** very big and very slow, bald, with thick white eyebrows and three plain rings on one finger.
+- **Life:** He was a cattle drover until his knees gave out. He looks after the beehives at the top of the lane, and sells the honey from the window of the house that used to be his daughter's.
+- **Voice:** Slow and warm, and almost a whisper, because he's got used to it. *("Are we whispering?" he whispers.)*
+- **What the player can ask him**
+  1. **Talking to the bees** (the place). He tells the hives all the village news every evening. The player chooses what they're told about him, and the next day Bjarne passes on what they said.
+  2. **His daughter** (personal). Her family was sent to Stainbeck, and he couldn't go. She can't write and he can't read, so they send a honey jar back and forth with things in it. This is a serious conversation.
+  3. **His three weddings** (personal). Two of them were to the same woman.
 
 ---
 
@@ -197,58 +202,49 @@ A small thing the player can find out alone.
 
 | Place | Picture | New or not |
 |---|---|---|
-| The lane and the map tile | `keldrow`, day and night | **New.** The steaming pool in the middle, doorless stone houses on both sides, the beehives behind their wall, and the mountain close behind. The map tile borrows the road picture for now, and would use this one |
-| The Spring, the Notice Board and the House with the Bowl | `keldrow` | The same picture |
-| The Beehives | `keldrow` | The same picture |
-| The Winter-Wife's House, and the bed there | `stenmark_sickhouse`, day and night | **New.** A long stone room with a row of made beds, blankets hung between them and a fire at the end. Gudrun's kitchen has only one bench, so it can't stand in for this |
+| The lane, the pool and the Market, and the map tile | `keldrow`, day and night | **Made 2026-12-31.** The map tile still borrows the road picture, and would use this one |
+| The White Bear | `stenmark_village_inn`, day and night | In the game. Shared with the inns at Wetherfell, Hawkrigg and Thursby |
+| The room at the White Bear | `stenmark_town_inn_room`, day and night | In the game. Shared with the same three inns |
+| Not used | `stenmark_sickhouse`, day and night | Made 2026-12-31 for the healing village. Free for a healer's house or a fort infirmary |
+| The Salt House | `stenmark_salt_house`, day and night | **Made 2026-12-31,** for 413 credits. Four pans with peat fires under them, the water channel, the dripping baskets and the peat stack |
+| The Overseer's Hall | `stenmark_overseers_hall` | In the game. It shows the notice board beside the window |
 | The stable | `stenmark_village_stable`, day and night | In the game |
 
-A day and night pair for Hawkrigg or Gudrun's kitchen cost 413 credits, so the two pairs here would be about 830.
-
-**Sound:** the village sound on the lane, with running water at the spring and bees at the hives in the warm months, and a quiet room with a fire at Thyra's.
+**Sound:** the village sound on the lane, running water at the pool, people talking at the inn, and big fires with bubbling water at the salt house.
 
 ---
 
 ## 8. What I made up
 
-- The names Thyra and Bjarne Foss, and everything about their lives
-- The twelve beds, the brace, the bear on the door (Gudrun has the same one in Black Pike) and the barn used as a stable
-- The bowl on the doorstep every night, and the households taking turns. The approved lore only has the bowl on the first night of snow, and the villagers looking the other way
-- People no longer coming to be healed because the riders take them for runaways
-- The hall's chest being empty, and the runaway notices being folded under the corner of the board
-- The spring being a stone pool that people wash in, and smelling of iron
-- The prices: 2 copper for a meal, 1 for hot honey water and 2 for a bed. The other villages charge 4 for a room
+- The names Ivar Dahl, Thyra and Bjarne Foss, and everything about their lives
+- Eighty sacks a month, 150 people, and 30 houses out of 60 lived in
+- The forts being served before anything is sold, and the village keeping whatever it makes over eighty sacks
+- The stamp on every sack, the soldiers on the door and at the bottom of the lane, and the salt in the loft
+- The market in two empty houses, and the well behind the inn
+- The bear on the door having been painted to stop the roof blowing off, and people rubbing its nose
+- Salt beef and turnips, and honey in the ale
 
 ---
 
 ## 9. Decided by the designer, 2026-12-31
 
-1. **The bowl.** Yes, as written in section 6.
-2. **Turning the runaways in.** Not in Keldrow. The player never sees anybody, so he has nothing to report. The designer likes it as a radiant job that only Stenmark has, and it's logged in [MECHANIC_IDEAS.md](MECHANIC_IDEAS.md) ("Runaway bounties").
-3. **What the spring does.** It washes you and warms you, for nothing, and it doesn't heal.
-4. **No dice and no ale.** Recommended, and the designer didn't say either way. The draft leaves both out: this is a sick house, and nobody here has a spare coin to bet. It does have a stable.
+1. **No healing village and no runaways.** A place that the whole of Stenmark walks to wouldn't be poor, and the Baron wouldn't leave a village without an Overseer. The bowl on the doorstep, the hidden runaways, the empty hall and the beds for the sick are all cut.
+2. **Salt, not cattle.** Nobody else in Stenmark makes it.
+3. **It's a big business, and the Baron sells it.** The Overseer runs it for him.
+4. **Four places instead of seven.** The notice board is inside the hall, the pool is part of the Salt House, and Bjarne sells his honey at the market. The spring and the beehives are background.
+5. **The salt is guarded properly.** There's a check on the way out of the village, a guard in the Salt House, and eight soldiers under a sergeant.
+6. **Turning runaways in for a reward** isn't in Keldrow. The idea is logged in [MECHANIC_IDEAS.md](MECHANIC_IDEAS.md) ("Runaway bounties") as a job for all of Stenmark.
 
 ---
 
-## 10. Build order
+## 10. How it was built
 
-1. A playable draft of the whole village, for the designer to test and correct
-2. The new pictures, day first, then night
-3. The lane: the way in from the map, weather and street life
-4. The Winter-Wife's House, which also gives the village its sidebar card
-5. The Spring, the Notice Board and the Beehives
-6. The bowl
-
-**Don't forget when building**
-
-- Tile `kd`, label prefix `kd_`, files in `web/mygame/scenes/stenmark/keldrow/`.
-- Every way in sets `climate_shift` to minus 2, written `*set climate_shift (0 - 2)`.
-- Keldrow needs a line in `DISTRICT_ZONE` (`overworld-data.js`), a way back from the job board (`cr_back` in `hall_courier.txt`), its named people in `RESERVED` (`names-data.js`), and its population in `market_defs.json`. It has no market, but its people still eat.
-- **The stamp on a job.** Every village's jobs carry "the Overseer's stamp", and Keldrow has no Overseer. It should be the Haverdale collector's stamp here, and anything handed in "at the Overseer's Hall" should go to the Winter-Wife's House, as letters already do.
-- **Honey:** Keldrow is a minor maker. Run the market and freight checks before and after.
-- Add `keldrow` to the lines that name the other villages for the shared stalls: `sy_room` in `stable_yard.txt` and the `stable_yard` rule in `scenery.js`.
+- **Files:** `web/mygame/scenes/stenmark/keldrow/` has `keldrow.txt` (the lane and the check on the way out), `white_bear.txt`, `salt_house.txt` (with the pool), `keldrow_market.txt` (with Bjarne) and `overseers_hall.txt`. The variables are in `startup_parts/98_keldrow.txt`.
+- **Play scripts:** `keldrow_*`, `white_bear_*` and `salt_house_*` in `tools/play_scripts/story/stenmark/`.
+- **Trade:** Keldrow is a main maker of salt and a small maker of honey, and its market has a purse of 300. A sack of salt costs 5c there. It went from 7.5c to 6.9c in Wetherfell and from 7.5c to 7.1c in Hawkrigg. In Barolo it went up from 7.6c to 8.4c, and in the towns around Langston by about half a copper. The best trade routes in the game didn't change.
+- **The check on the way out** is a talk the first time, on its own page. After that it's one line above the map page, so leaving never needs an extra click. It has no cost and no penalty, and it doesn't happen in a storm or a blizzard.
+- **What the bees said** is ready the day after the player tells Bjarne something.
+- **The pool** gets the player clean, and that's all it does. The draft's "Warmed Through" had nothing behind it, so the game doesn't promise it.
+- **The job board:** Keldrow has no sheep, so its rat jobs never happen in a fleece shed.
 - **Nothing here counts the years.** People say "a few winters back", so the talks stay true however long the game has run.
-- Neither of them admits to the bowl unless the player has put food beside it, or has gone into the house and owns up to it. Check every page.
-- The player can only leave food after he's been told the lie about the bowl. The house has no door, so he can go in and look on any night.
-- The map tile already describes the empty houses, the steam and the hives. After the first visit, the hub shouldn't explain them again.
-- Add a Lorebook entry for the village and one for each named person.
+- The village picture shows a few papers on the hall's front wall. The text doesn't mention them, because the jobs are inside.

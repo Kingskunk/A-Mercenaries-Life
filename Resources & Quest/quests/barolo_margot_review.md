@@ -1,10 +1,10 @@
 # Margot Durnell and the Barolo quests
 
-Parts I through III are playable. Next up is [A Wedding in Barolo](a_wedding_in_barolo.md). Margot can be both a business partner and a lover. Neither a date nor a business agreement implies a long-term romantic commitment. See the [five follow-up pitches](../Random%20Quest%20Ideas.md#barolo) and [Part III outline](the_last_wagon_home.md). No further authored Margot quests are planned after VII.
+Parts I through IV are playable. [A Yard of Our Own](a_yard_of_our_own.md) follows [A Wedding in Barolo](a_wedding_in_barolo.md). See the [remaining pitches](../Random%20Quest%20Ideas.md#margot-durnell-and-the-freight-yard). Margot can be both a business partner and a lover. Neither a date nor a business agreement implies a long-term romantic commitment. VIII is the last planned scripted quest.
 
 ## What the story is about
 
-Margot already runs the yard and stands to inherit it. She can hire you to bring back stolen wine, but her father can risk two of her teams on a land purchase without telling her. **Who gets to decide what happens to the business while Cellan is still alive?** That question can carry the family story all the way to Dunmow.
+Cellan started as a carrier. Today House Durnell buys grapes and wine from growers, makes its own wine and sells under the Durnell mark. Its teams collect what the house buys and deliver what it sells. Margot runs the wine yard and stands to inherit it. At Barolo Freight Yard she manages carriage for people who already have buyers. They keep the proceeds of their sales. The player's business earns a delivery fee.
 
 Give Cellan a good reason to want land. When he was a driver, a bad season meant other people decided whether he ate. He wants his daughter to own something people will always need. Margot remembers those years too. She knows exactly which families will go hungry if he sells the teams. Both pride and affection should come through when they argue.
 
@@ -39,32 +39,33 @@ The live game checks `ba_durnell_open` on the [Vineyard Roads](../../web/mygame/
 
 The young driver at the bridge can describe only what he witnessed. Check whether he was freed, came to the barn or was hurt before using his story.
 
-## Revised direction for the seven parts
+## Revised direction for the eight parts
 
 | Part | Keep | Change |
 | --- | --- | --- |
 | I. The Sour Casks | Margot's first shipment under her own supervision. | Establish why her judgement matters to her. Let the existing theft carry the scene. No flirtation needed. |
 | II. The False Mark | The threat to the wagons and Cellan's gamble. | Keep the loan private unless learned. If you missed it, Margot can tell you herself later. A public victory earns business. A violent one still saves the drivers' livelihoods. |
 | III. The Last Wagon Home | Margot takes you out to find the older driver who taught her. | Brindle finds Margot at the turnoff for Durnell Yard. Ewart can return to driving or teach in the yard. After a refusal, wait for the news in Barolo before IV. |
-| IV. A Wedding in Barolo | Margot wants your company at a friend's wedding. | Drop the second missing man and the compulsory pretend courtship. Let the wedding be funny and social. Edlyn's family hosts sixty at their vineyard. Help the couple get their hour under the pear trees and keep Kitto's father beside him. Meet Aldwin, his grandfather, when he brings benches from his old coaching yard. |
-| V. The Winter Run | Margot leads her first freight run to Hartwell via Broadmead. | Make it a trial for a winter contract, available in any season. Use the real road and weather. The challenge is bringing three loaded wagons safely across open country when a team bolts. Cut the overturned coach and another injured stranger. |
-| VI. A Place at the Table | Maelin offers Cellan a way to secure land beside her wall in return for priority freight. | Maelin can help settle a land deal. She can't make him noble. The cost becomes personal when the growers whose loads would be refused are people you met at the wedding. |
-| VII. An Offer from Dunmow | Margot has a genuine chance to work for herself. | Settle who can sign contracts, pledge teams and pay the drivers. Finish in Barolo with a private conversation about what the two of you want. This is the last scripted Margot story. |
+| IV. A Wedding in Barolo | Bring Kitto and Godfrey together at Edlyn's family vineyard. | Kitto delivers Durnell wine. Meet Aldwin when he brings benches from Merriden's Freight Yard. Both seating outcomes and an early departure after helping lead to V. |
+| V. A Yard of Our Own | Give growers with their own buyers a weekly wagon to Hartwell. | Buy Aldwin's yard for the agreed fifty-gold investment, keep his home private and arrange the return oil order. Cellan recognises his old trade. Margot manages both yards with separate staff. |
+| VI. The Winter Run | Deliver three wagonloads of Durnell wine to a prospective winter buyer. | A bolting team puts the other wagons at risk. Keep the regular freight wagon on its own run. |
+| VII. A Place at the Table | Maelin wants a guaranteed sale for surplus grapes in return for settling a boundary. | Limit how much fruit must reach the wine barn in one morning. Keep the existing purchase promises and track the effect on later harvests. |
+| VIII. An Offer from Dunmow | A merchant offers to pay for space and local distribution at Barolo Freight Yard. | Protect the regular run. Decide on the offer together and give Margot and the player a private conversation about what they want. |
 
 ### Connections worth keeping
 
 - **The rescue.** Make the older driver a different person from the young captive. Margot handles the team and rigging while you reach him. If his injury ends his driving days, he can teach the younger drivers and still be at the wedding. Never offer Margot's bed as payment.
 - **The wedding.** Let Garran turn a dance into gossip about an engagement. Margot can correct him herself. Ask whether she wants a friend beside her, a real date or help playing along for a laugh. Give the player who turns down a dance something equally personal, like sharing the cake Edlyn saved for Margot on the terrace. A mutual kiss can be scripted here. It doesn't open roleplay or commit anyone to sex.
-- **The road.** The established Langston–Hartwell carriers already stop overnight at Broadmead. Margot is testing a Durnell service from Barolo, not discovering a road. A quiet evening together gives either friends or sweethearts room to talk. Even if the run loses money, a Hartwell carrier can see how she saved the teams and paid her people. The carrier's recommendation can reach Dunmow.
-- **The family connection.** The [Western Vale plan](../WESTERN_VALE_NOBILITY_PLAN.md) makes Milo Falwick, the Viscountess's consort, Cellan's cousin. Let Cellan offer a letter of introduction for Hartwell. Margot might gladly take a dinner invitation and still want to earn the freight contract on her own terms. Introduce the kinship in dialogue before the player can ask about it.
-- **The dinner.** Let Cellan admit why the land matters to him. Margot can negotiate a limit on how many wagons Maelin gets at harvest. If Cellan signs away too much capacity, honour that cost in VII. Don't dismiss drivers in VI only to quietly bring them all back at the finale.
-- **The offer.** After public exposure the original buyer writes to Margot directly. After the fight a different Dunmow employer approaches through the Hartwell carrier. Neither employer needs to recognize the player. Both offers are for running the western business from Barolo, with a real choice between working independently and becoming a partner in the family yard. Margot makes that decision. Romance never determines where she lives or whether she has a career.
+- **The road.** The Durnells are trying to secure a winter wine order. Let the drivers introduce Margot to the buyer's usual carrier in Hartwell. He can recommend her even if the trip costs more than it earns. Keep the evening at Broadmead for friends or sweethearts.
+- **The family connection.** The [Western Vale plan](../WESTERN_VALE_NOBILITY_PLAN.md) makes Milo Falwick, the Viscountess's consort, Cellan's cousin. Let Cellan offer a letter of introduction for Hartwell. Margot might gladly take a dinner invitation and still want to earn the wine order on her own terms. Introduce the kinship in dialogue before the player can ask about it.
+- **The dinner.** Give Cellan room to explain why the land matters. Clarice and Lambert can sell grapes to the Durnells and still have their own wine to send to Hartwell. The harvest agreement governs the family’s purchases. Remember which mornings Margot is needed at the wine barn in VIII.
+- **The offer.** After public exposure the original Dunmow buyer approaches Margot about a separate contract for the freight yard. After the fight a different merchant writes on the Hartwell carrier's recommendation. A refusal leaves the original business intact.
 
 ## Durnell House and Margot's private rooms
 
-Durnell Yard is the working courtyard of the family estate. The two-storey stone residence above the wine barn is Durnell House. Cellan and Margot live there. The household shares a kitchen and dining room. From the Vineyard Roads a separate path leads through a side courtyard to an outside stair. Margot's own door opens onto a sitting room with a hearth, a kettle, a wooden tub and screen, a settle long enough to sleep on and a separate bedroom beyond.
+Durnell Yard is the family's wine yard, with a barn, cellars and space to load the delivery wagons. The two-storey stone residence above the wine barn is Durnell House. Cellan and Margot live there. The household shares a kitchen and dining room. From the Vineyard Roads a separate path leads through a side courtyard to an outside stair. Margot's own door opens onto a sitting room with a hearth, a kettle, a wooden tub and screen, a settle long enough to sleep on and a separate bedroom beyond.
 
-In III she can invite you to wash your hands and eat in the family kitchen. IV starts at the gate to Edlyn's family vineyard on the Vineyard Roads. Both scenes have a definite end. Her rooms become a repeatable destination only after VII and her invitation.
+In III Margot can invite you to the family kitchen. IV ends on the Vineyard Roads. V allows a one-time invitation upstairs, including a bath or overnight stay by choice. Her rooms become a repeatable destination only after VIII and a standing invitation.
 
 > "I nearly sent a boy after you this morning," Margot says.
 >
@@ -90,7 +91,7 @@ Use that exchange for someone who's shown interest in visiting. A player who wan
 | Overnight | Resolve a full night's sleep once, whether chosen from the menu or agreed during roleplay. On waking, account for her leaving early for work. Let the player leave directly for the lane when the yard is shut. |
 | Handoff | Finish the business agreement, family conversation, reward, relationship decision and invitation in authored scenes. Only then enable roleplay on a subsequent visit. No unfinished Margot job, pending scripted romance milestone or future quest teaser. |
 
-Give roleplay the final business arrangement, family relationships, who still works at the yard, the player's choices with Margot and only the secrets she learned. The public Barolo knowledge should never expose her private life. After VII, continuing the relationship belongs to roleplay.
+Give roleplay the final business arrangement, family relationships, who still works at the yard, the player's choices with Margot and only the secrets she learned. The public Barolo knowledge should never expose her private life. After VIII, continuing the relationship belongs to roleplay.
 
 ## Checks before an outline
 

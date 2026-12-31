@@ -134,6 +134,8 @@ const expectedScenes = [
   { file: 'web/mygame/scenes/stenmark/hawkrigg/false_alarm_inn.txt', label: 'The False Alarm Inn big room and guest room' },
   // Thursby
   { file: 'web/mygame/scenes/stenmark/thursby/latecomer_inn.txt', label: 'The Latecomer Inn big room, guest room and stable' },
+  // Keldrow (the spring is too salty to drink)
+  { file: 'web/mygame/scenes/stenmark/keldrow/white_bear.txt', label: 'The White Bear common room, room and stable' },
   // Oatcroft
   { file: 'web/mygame/scenes/dunmow/oatcroft/oatcroft.txt', label: 'Oatcroft green well' },
   { file: 'web/mygame/scenes/dunmow/oatcroft/lakefront.txt', label: 'Oatcroft lakefront shore' },

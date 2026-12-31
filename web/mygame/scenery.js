@@ -33,9 +33,10 @@
   // A single is a room unless it is in OUTDOOR_SINGLES, and a pair is outdoors unless it is in INDOOR_PAIRS. So a new room with day and night pictures needs its key here; check_ambience.js says so if it is missing.
   var INDOOR_PAIRS = wordSet(
     "barolo_durnell_kitchen barolo_quarry_arch barolo_belward_terrace barolo_belward_hall " +
+    "barolo_merriden_dining_room barolo_margot_rooms " +
     "dunmow_kilnshore_upper_room " +
     "thorne_hall thorne_hall_room 7_lantern_lane alderford_gatehouse_guardroom ashrun_holt_longhouse ashstone_barrow_coffin_hall black_oath_gangway_loft brinewick_tide_house " +
-    "stenmark_healers_house stenmark_town_inn stenmark_town_inn_room stenmark_village_inn stenmark_village_stable broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
+    "stenmark_healers_house stenmark_sickhouse stenmark_salt_house stenmark_town_inn stenmark_town_inn_room stenmark_village_inn stenmark_village_stable broadmead_villageheadhall civic_cathedral_nave civic_saint_althea_chapel deep_ashstone_barrow_back_door dredge_anneth_rooms dredge_ede_room " +
     "generic_bookshop generic_camp_tent_interior generic_clothing_store generic_coaching_inn generic_coaching_inn_room generic_counting_house_office generic_curing_shed generic_goldsmith_shop " +
     "generic_parlour generic_pawnshop generic_quiet_lodgings generic_supper_house generic_town_inn generic_town_inn_room generic_trade_shop generic_trade_shop_open " +
     "generic_village_gathering_hall generic_village_inn generic_village_inn_room generic_warehouse_undercroft generic_workshop_smithy " +
@@ -76,7 +77,6 @@
     the_muster_road: "stenmark_road",
     the_barred_road: "western_vale_road",   // the Vale side of Iron Gap
     the_whin_hills: "heather_moors",
-    keldrow: "stenmark_road",       // borrows the road picture until its hub is built (2026-12-30)
     marlcross: "village_green",
     barleycross: "village_green",
     oxworth: "village_green",
@@ -184,6 +184,11 @@
     "stenmark/thursby/thursby_market": "thursby",   // the old paving is at the front of the picture
     "stenmark/thursby/latecomer_inn": "stenmark_village_inn",
     "stenmark/thursby/overseers_hall": "stenmark_overseers_hall",
+    "stenmark/keldrow/keldrow": "keldrow",   // the lane, with the warm pool in the middle
+    "stenmark/keldrow/keldrow_market": "keldrow",
+    "stenmark/keldrow/white_bear": "stenmark_village_inn",
+    "stenmark/keldrow/salt_house": "stenmark_salt_house",
+    "stenmark/keldrow/overseers_hall": "stenmark_overseers_hall",
     "stenmark/black_pike/muster_hall": "stenmark_muster_hall",   // every Muster Hall in Stenmark can use this picture
     "dunmow/rope_and_crock": "generic_trade_shop_open", // Stay at Hilda's counter when conversation hides the Trade button.
     "dunmow/loomgate_drapery": "generic_clothing_store",
@@ -678,7 +683,7 @@
     function (s) { return s.sceneName === "horse_dealer" && s.horse_place === "bm" ? "remount_yard" : undefined; }, // Broadmead's Countess's Remount Yard
     function (s) { return s.sceneName === "stable_yard" && s.current_district === "oatcroft" ? "oatcroft_stable" : undefined; }, // the stalls at the Blue Heron, which has its own picture (the map tile finds it by name)
     function (s) { return s.sceneName === "stable_yard" && s.current_district === "black_pike" ? "stenmark_stable_yard" : undefined; }, // the stalls at the Bread Cart Inn
-    function (s) { return s.sceneName === "stable_yard" && (s.current_district === "hawkrigg" || s.current_district === "wetherfell" || s.current_district === "thursby") ? "stenmark_village_stable" : undefined; }, // the stalls at a village inn in Stenmark
+    function (s) { return s.sceneName === "stable_yard" && (s.current_district === "hawkrigg" || s.current_district === "wetherfell" || s.current_district === "thursby" || s.current_district === "keldrow") ? "stenmark_village_stable" : undefined; }, // the stalls at a village inn in Stenmark
     function (s) { return s.sceneName === "stable_yard" ? (Number(s.horse_rate) === 1 ? "village_stable_yard" : "generic_town_stable") : undefined; }, // shared interactive stable stall view matches village vs town stable backdrop
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_stable" ? overworldStable(s) : undefined; }, // overworld stabling matches the settlement's stable automatically
     function (s) { return s.sceneName === "overworld/overworld" && s.scenery_subplace === "ow_home_stable" ? (s.ow_pos === "fv" ? "pellam_farm" : "7_lantern_lane") : undefined; }, // stalling or collecting a mount at the player's own home
@@ -717,7 +722,9 @@
     function (s) { return s.sceneName === "stenmark/black_pike/muster_hall" && s.scenery_subplace === "bp_mh_office" ? "stenmark_muster_hall_office" : undefined; }, // Steward Lindgren's office
     function (s) { return s.sceneName === "stenmark/black_pike/bread_cart" && s.scenery_subplace === "bp_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Bread Cart Inn
     function (s) { return s.sceneName === "stenmark/wetherfell/spare_bed_inn" && s.scenery_subplace === "wt_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Spare Bed Inn
-    function (s) { return (s.sceneName === "stenmark/hawkrigg/false_alarm_inn" && s.scenery_subplace === "hg_in_stable") || (s.sceneName === "stenmark/wetherfell/spare_bed_inn" && s.scenery_subplace === "wt_in_stable") || (s.sceneName === "stenmark/thursby/latecomer_inn" && s.scenery_subplace === "ts_in_stable") ? "stenmark_village_stable" : undefined; }, // the stables at the village inns in Stenmark
+    function (s) { return (s.sceneName === "stenmark/hawkrigg/false_alarm_inn" && s.scenery_subplace === "hg_in_stable") || (s.sceneName === "stenmark/wetherfell/spare_bed_inn" && s.scenery_subplace === "wt_in_stable") || (s.sceneName === "stenmark/thursby/latecomer_inn" && s.scenery_subplace === "ts_in_stable") || (s.sceneName === "stenmark/keldrow/white_bear" && s.scenery_subplace === "kd_in_stable") ? "stenmark_village_stable" : undefined; }, // the stables at the village inns in Stenmark
+    function (s) { return s.sceneName === "stenmark/keldrow/white_bear" && s.scenery_subplace === "kd_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the White Bear
+    function (s) { return s.sceneName === "stenmark/keldrow/salt_house" && s.scenery_subplace === "kd_pool" ? "keldrow" : undefined; }, // the warm pool outside the Salt House
     function (s) { return s.sceneName === "stenmark/hawkrigg/false_alarm_inn" && s.scenery_subplace === "hg_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the False Alarm Inn
     function (s) { return s.sceneName === "stenmark/thursby/latecomer_inn" && s.scenery_subplace === "ts_in_room" ? "stenmark_town_inn_room" : undefined; }, // a room at the Latecomer Inn
     function (s) { return s.sceneName === "stenmark/thursby/latecomer_inn" && s.scenery_subplace === "ts_in_stone" ? "thursby" : undefined; }, // out at the Oath Stone with the whole inn

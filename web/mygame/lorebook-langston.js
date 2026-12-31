@@ -98,8 +98,8 @@
           out.push(veyre);
         }
         if (truthy(s.ba_know_durnell)) {
-          var durnell = "<b>House Durnell.</b> Seated at the large yard along the cart road, headed by " + (truthy(s.met_cellan_durnell) ? "[[cellan_durnell|Master Cellan Durnell]]" : "Master Cellan Durnell") + ", who rose from the wagon and freight trade; he is known for paying wages on the day and remembering every favour.";
-          if (truthy(s.ba_know_margot) || truthy(s.met_margot_durnell)) durnell += " His daughter, [[margot_durnell|Margot Durnell]], oversees the daily work of the yard and its teams.";
+          var durnell = "<b>House Durnell.</b> Wine merchants on the cart road. " + (truthy(s.met_cellan_durnell) ? "[[cellan_durnell|Master Cellan Durnell]]" : "Master Cellan Durnell") + " earned his first money hauling freight. The family buys grapes and wine from local growers, makes wine of its own and sells under the Durnell mark. Its wagons carry only the house's own goods.";
+          if (truthy(s.ba_know_margot) || truthy(s.met_margot_durnell)) durnell += " His daughter, [[margot_durnell|Margot Durnell]], manages the cellars, orders and deliveries.";
           if (truthy(s.ba_know_house_wants)) durnell += " Master Cellan quietly seeks social recognition to match his wealth, hoping to see 'landed gentry' written beside his name in the Hall's posting book.";
           if (truthy(s.ba_durnell_leverage)) durnell += " Warning House Veyre and House Avenel about a Langston broker poaching Barolo reserve wine earned the Durnells quiet respect along the hill.";
           out.push(durnell);
@@ -111,7 +111,7 @@
           out.push(avenel);
         }
         if (truthy(s.ba_durnell_yard_seen)) {
-          out.push("Durnell Yard sits along the cart road behind a stone wall and double timber gate: a busy courtyard of oak barrels, freight wagons, loading skids, and a stone wine barn built into the hillside, run day to day by [[margot_durnell|Margot Durnell]].");
+          out.push("Durnell Yard sits along the cart road behind a stone wall and double timber gate: a busy courtyard of oak barrels, wine wagons, loading skids, and a stone wine barn built into the hillside, run day to day by [[margot_durnell|Margot Durnell]].");
         }
         if (truthy(s.ba_sc_finished)) {
           if (s.ba_sc_ending === "turned_in") {
@@ -141,7 +141,7 @@
           out.push("Ewart Renshaw, a driver for House Durnell, was trapped under his wagon in the old chalk quarry above the vineyard lanes. The yard hands sawed through the axle and brought him home.");
         }
         if (truthy(s.ba_aw_met_couple)) out.push("Belward House stands among the vines above the Vineyard Roads. The Belwards held [[edlyn_belward|Edlyn]] and [[kitto_merriden|Kitto]]'s wedding there.");
-        if (truthy(s.ba_aw_knows_yard)) out.push("On the Broadmead road, [[aldwin_merriden|Aldwin Merriden]] still lives at his old coaching yard. He's looking for someone to buy it and put it back to work.");
+        if (truthy(s.ba_aw_knows_yard)) out.push("Merriden's Freight Yard stands on the Broadmead road outside Barolo. [[aldwin_merriden|Aldwin Merriden]] still lives there and wants to sell the property to someone who'll put the wagons back on the road.");
         return out;
       },
       see: ["western_vale", "house_gault", "broadmead", "fallowmere", "hobart_thring", "odalie_hollowell", "margot_durnell", "langston"]
@@ -489,7 +489,7 @@
     },
     {
       id: "margot_durnell", category: "people", title: "Margot Durnell",
-      sub: "Heir to House Durnell, running Durnell Yard",
+      sub: "Heir to House Durnell, wine merchants of Barolo",
       role: "Yard Manager & Heir, House Durnell (Barolo)",
       tags: ["Barolo", "House Gault", "Trade"],
       aliases: ["Margot", "Durnell", "Durnell Yard"],
@@ -497,7 +497,7 @@
       unlock: "met_margot_durnell",
       body: function (s) {
         var out = [
-          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the daily work of [[barolo|Durnell Yard]] along Barolo's cart road. She has sun-browned skin, dark brown hair pinned back with a wooden comb, and sharp hazel eyes. She wears a dark russet wool vest over linen with the sleeves rolled up."
+          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the family's wine business at [[barolo|Durnell Yard]] along Barolo's cart road. She has sun-browned skin, dark brown hair pinned back with a wooden comb, and sharp hazel eyes. She wears a dark russet wool vest over linen with the sleeves rolled up."
         ];
         if (s.ba_sc_ending === "turned_in") {
           out.push("When you caught her barrelman [[giles_stroud|Giles Stroud]] siphoning House Durnell's reserve wine and topping the casks up with vinegar, she put Giles on Hobart Thring's roll to work off the loss and opened Durnell Yard's gate to you.");
@@ -511,7 +511,7 @@
           out.push("After two more reserve casks were stolen in the dark and Giles Stroud escaped, she closed Durnell Yard's gate to you.");
         }
         if (truthy(s.ba_dy_asked_cellan)) {
-          out.push("While Cellan still hopes for a 'landed gentry' entry in Hobart Thring's book, Margot cares more for sound freight wagons and wages paid on the day.");
+          out.push("While Cellan still hopes for a 'landed gentry' entry in Hobart Thring's book, Margot cares more for selling the family's wine and paying the yard hands on time.");
         }
         if (truthy(s.ba_fm_finished)) {
           if (s.ba_fm_ending === "ruined_public" || s.ba_fm_ending === "cleared_force") {
@@ -536,6 +536,7 @@
           if (truthy(s.ba_lw_knows_gloves)) out.push("The child's driving gloves by the hearth are hers. Ewart cut them down from a pair of his when she was eight.");
           if (s.ba_lw_dance && s.ba_lw_dance !== "unknown") out.push("On a day to herself she goes dancing at the Red Stave, if she can find anyone to go with.");
         }
+        if (truthy(s.ba_aw_knows_yard)) out.push("As a girl she went with her father to Merriden's Freight Yard when he still hauled goods for hire. She sat on two cushions to see over the front of a wagon.");
         if (truthy(s.ba_aw_met_couple)) out.push("She grew up with [[edlyn_belward|Edlyn Belward]]. The girls learnt to dance together at Belward House.");
         if (truthy(s.ba_aw_danced)) out.push("You danced together at Edlyn's wedding.");
         if (truthy(s.ba_aw_knows_honey)) out.push("Edlyn has saved her the corner of every birthday cake since they were girls. That's where the honey collects.");
@@ -596,7 +597,7 @@
       link: ["Kitto Merriden", "Kitto"],
       unlock: "met_kitto_merriden",
       body: function (s) {
-        var out = ["A young man with thick dark hair and green eyes. He drives for [[margot_durnell|Margot Durnell]] in Barolo."];
+        var out = ["A young man with thick dark hair and green eyes. He delivers the family's wine for [[margot_durnell|Margot Durnell]] in Barolo."];
         if (truthy(s.ba_aw_met_couple)) out.push("He left his father's vineyard to drive wagons. He hoped his wedding to [[edlyn_belward|Edlyn Belward]] would be their first meal together since the quarrel.");
         if (s.ba_aw_favour === "together") out.push("Godfrey apologised for what he said and agreed to sit beside his son.");
         if (s.ba_aw_favour === "apart") out.push("His father agreed to stay for supper but asked to sit with the growers.");
@@ -629,8 +630,8 @@
       link: ["Aldwin Merriden", "Aldwin"],
       unlock: "met_aldwin_merriden",
       body: function (s) {
-        var out = ["Kitto's grandfather, an older man with sparse white hair and a crooked nose. He still lives at his old coaching yard on the Broadmead road."];
-        if (truthy(s.ba_aw_knows_yard)) out.push("He wants to sell the yard to someone who'll get the wagons running again.");
+        var out = ["Kitto's grandfather is a retired carrier with sparse white hair and a crooked nose."];
+        if (truthy(s.ba_aw_knows_yard)) out.push("He ran a small fleet of wagons from Merriden's Freight Yard on the Broadmead road, carrying mostly wine to Hartwell and Langston. He still lives in the house and wants to see the yard working again.");
         if (truthy(s.ba_aw_asked_yard)) out.push("Aldwin says the house and stables are sound. The warehouse needs a new roof.");
         return out;
       },
@@ -707,18 +708,18 @@
     },
     {
       id: "cellan_durnell", category: "people", title: "Cellan Durnell",
-      sub: "Head of House Durnell, Barolo",
-      role: "Master of House Durnell (Barolo)",
+      sub: "Wine merchant and head of House Durnell, Barolo",
+      role: "Wine merchant, master of House Durnell (Barolo)",
       tags: ["Barolo", "House Gault", "Trade"],
       aliases: ["Cellan", "Master Durnell"],
       link: ["Cellan Durnell", "Cellan"],
       unlock: "met_cellan_durnell",
       body: function (s) {
         var out = [
-          "Master of House Durnell and father of [[margot_durnell|Margot Durnell]], a thick-shouldered human in his late fifties with iron-grey hair combed straight back, a short grey beard and a well-cut charcoal riding coat. He built the house up from the wagon and freight trade over twenty years, pays wages on the day, and remembers every favour and every slight."
+          "Master of House Durnell and father of [[margot_durnell|Margot Durnell]], a thick-shouldered human in his late fifties with iron-grey hair combed straight back, a short grey beard and a well-cut charcoal riding coat. Over twenty years he went from hauling other people's goods to selling wine under his own name. He buys grapes and wine from the hill growers and sends his own casks to market. He pays wages on the day and remembers every favour and every slight."
         ];
         if (truthy(s.ba_fm_knows_loan)) {
-          out.push("He borrowed twenty silver to bid on the south strip beside House Veyre's wall, and told almost no one. A missed Langston delivery would have cost him two freight teams.");
+          out.push("He borrowed twenty silver to bid on the south strip beside House Veyre's wall, and told almost no one. A missed Langston delivery would have cost him two wagon teams.");
         }
         if (s.ba_fm_patron === "hobart" && (s.ba_fm_ending === "ruined_public" || s.ba_fm_ending === "cleared_force")) {
           out.push("Hobart paid you for clearing the Langston road. Cellan's wagons made their delivery, and Durnell Yard is open to you again.");
@@ -727,7 +728,7 @@
         } else if (s.ba_fm_ending === "cleared_force") {
           out.push("He paid you in full for clearing the Langston road, though he grumbles that the fighting cost him the Dunmow buyer.");
         } else if (s.ba_fm_ending === "sold_out") {
-          out.push("Pym's forged barrels were poured in Langston under his mark. Cellan sold two freight teams to cover his loan, and his yard gate is shut to you.");
+          out.push("Pym's forged barrels were poured in Langston under his mark. Cellan sold two wagon teams to cover his loan, and his yard gate is shut to you.");
         } else if (s.ba_fm_ending === "failed") {
           out.push("Pym's crew held the Langston road, and Cellan's genuine wine arrived too late. His yard gate is shut to you.");
         }

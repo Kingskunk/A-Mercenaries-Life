@@ -6,7 +6,7 @@ Planning only. Nothing in this file is in the game unless the "Already in the ga
 
 **The map comes first.** Stenmark is a territory in `web/mygame/overworld-data.js` (id `karr`, with its own weather zone), and it is plotted in the Overworld tool. The lore is settled around it.
 
-**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). So are Keldrow, Ashbrook, the Underspine, the Old Harvest Road, the Charcoal Road, Orecart Cross, the Whin Hills and Coldhearth (designer, 2026-12-30). The first four settlements have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`, `HAWKRIGG_PLAN.md`, `THURSBY_PLAN.md`). Keldrow is only a map tile so far, and its hub plan is approved (`KELDROW_PLAN.md`). The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
+**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). So are Keldrow, Ashbrook, the Underspine, the Old Harvest Road, the Charcoal Road, Orecart Cross, the Whin Hills and Coldhearth (designer, 2026-12-30). Five settlements have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`, `HAWKRIGG_PLAN.md`, `THURSBY_PLAN.md`, and `KELDROW_PLAN.md` since 2026-12-31). The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
 
 ## The idea
 
@@ -54,7 +54,7 @@ The names are settled. What each place trades is settled too (see Trade).
 | `hg` | Hawkrigg | Village | The barony's quarry. Limestone for building and for the furnaces |
 | `ts` | Thursby | Village | Timber |
 | `wt` | Wetherfell | Village | Sheep and wool, under the Coldspine |
-| `kd` | Keldrow | Village | Nearly abandoned because of debt and runaways. A little honey, no market |
+| `kd` | Keldrow | Village | The only salt in Stenmark, boiled from a warm spring. Half empty |
 | `as` | Ashbrook | Village | Burned in the summer of 428 and left in ruins. Nobody lives there. The map tile stays a village with `empty: true`, so no job is sent there (designer, 2026-12-27) |
 | `ws` | Wolfscar | Fort | The northern fort facing the Vermilion Weald. Red Wardens |
 | `hr` | Harrock | Fort | The middle fort, set back so it can send help to either of the others. Red Wardens |
@@ -82,7 +82,7 @@ The names are settled. What each place trades is settled too (see Trade).
 
 The open tiles have their own map text, with night and storm lines (seven on 2026-12-27, eight more on 2026-12-30, awaiting the designer's read). Every other tile still has the tool's stand-in text.
 
-Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, and the player can camp there. Letters for Keldrow are left at the winter-wife's house, because the hall is locked.
+Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, and the player can camp there. Letters for Keldrow are left at its Overseer's Hall, like every other village's.
 
 **Pictures (2026-12-27).** The open roads share `Stenmark_Road`, Iron Gap has its own `Iron_Gap`, and the Spear Road uses the forest road. Camps on the open roads use the moor camp. The Whin Hills use the Heather Moors picture and the Barred Road uses the Vale road's. Black Pike has its own `Black_Pike`, for its map tile and for its hub when that is built: the street just inside the gate, with the storehouse steps on the left and the ravine on the right. It shows a small stone bridge over the ravine in the distance, which the designer chose to leave in, so the hub text has to allow for it. Wetherfell, Hawkrigg and Thursby borrow the Stenmark road picture for now. Keldrow borrows it too (2026-12-30). Ashbrook and Coldhearth have their own, `Ashbrook` and `Coldhearth`: Ashbrook looks down the burned lane to the one whole hall, with the roofless manor on the right, and Coldhearth looks across the flooded mine and its ring of empty houses. The other towns and villages, and the forts, have no map picture yet.
 
@@ -92,7 +92,7 @@ Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, a
 - **Karr's Keep** stands 12 miles north of Brandreth by road.
 - **Who runs a place:** a village has an **Overseer**, a town has a **Steward**, and a fort has a **Captain**. Captains run forts and nothing else. The Baron appoints Overseers and Stewards directly, so they answer to him and not to their neighbors. Overseer is Stenmark's word for a village head. Steward means the same as in the Vale, where Hartwell and Harwick have one: someone the lord appoints to run a town. The designer chose it over "Provost" (2026-12-27), which sounds like a church title. Only Stenmark uses "Overseer" (designer, 2026-12-27): Bran at Alderford's granary is now "Granary Master" and Berek at Redvein's mine is "Taskmaster". Avoid "Reeve", because the game already calls Karr's collectors "tax-reeves".
 - **Ashbrook** is in ruins and nobody is rebuilding it (designer, 2026-12-27).
-- **Keldrow** is nearly abandoned because of debt and runaways.
+- **Keldrow** makes all of Stenmark's salt for the Baron. The spring is getting weaker, and half the houses are empty.
 
 **Suggested, not approved:**
 
@@ -125,7 +125,7 @@ Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, a
 | Thursby | 400 | A stone where people swore oaths | Older than the Empire | An attack out of the Weald | Blunt, but turns nobody away | Modest | Very low |
 | Hawkrigg | 350 | An imperial beacon | 200 years | Its Overseer was painted red | Kind to travelers, cold to officials | Modest | Low |
 | Wetherfell | 300 | Summer huts for shepherds | 150 years | A spring blizzard | Shy and generous | Poor | Very low |
-| Keldrow | 80 | A healing spring | 200 years | A quarter of its families ran in one night | Guarded | Destitute | Low |
+| Keldrow | 150 | A warm salt spring | 200 years | The spring is getting weaker, and half its families were sent to the mines | Worn out | Poor | Low |
 
 ### Stainbeck
 
@@ -277,21 +277,23 @@ Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, a
 
 ### Keldrow
 
+*(Rewritten 2026-12-31. The designer dropped the healing spring and the runaways, and chose salt. The full version is in `KELDROW_PLAN.md`.)*
+
 **Step 1: The place**
 
-- **Origin and age.** About 200 years old. A winter-wife settled by a spring that never freezes, and sick people came to her. Others followed to nurse them, and then to live there. It was never rich, but people used to walk for days to reach it.
-- **Hardships.** Debt. One night in 424 a quarter of its families left and went over the Coldspine. Their dues were spread over those who stayed, so more ran, and more after that.
-- **Specialty.** A little honey. It has no market.
-- **Size, condition and surroundings.** About 60 houses, with 20 lived in. The rest have lost their shutters and doors to other people's repairs. The spring is still kept clean. The country around it is empty, and people on the road here are often hiding from someone.
+- **Origin and age.** About 200 years old. People settled here to boil salt out of a warm spring that never freezes. The water runs over salt buried inside the mountain before it comes up.
+- **Hardships.** Fresh water has been leaking into the spring for years, so it takes more peat to make less salt. The village owes the Baron eighty sacks a month, the same as when the spring was strong. The families who fell furthest behind were conscripted and sent to the mine at Stainbeck.
+- **Specialty.** Salt, the only salt made in Stenmark, and a little honey. It has a small market.
+- **Size, condition and surroundings.** About 60 houses, with 30 lived in. The rest have lost their shutters and doors to other people's repairs. The country around it is empty moor, where the peat is dug. Its nearest neighbor was Ashbrook, which salted its meat here until it was burned in 428.
 
 **Step 2: The community**
 
-- **People.** 80, where there were about 300. Mostly human and mostly old. There are six children.
-- **Disposition.** Guarded. People are gentle with the sick and tell everyone else nothing. Ask who lives in the empty houses and the answer is always "nobody".
-- **Leadership and law.** The last Overseer asked to be moved in 426, and the Baron hasn't sent another. A tax collector rides over from Haverdale instead. The winter-wife is the one people listen to.
-- **Wealth and crime.** Destitute. Now and then a runaway sleeps in an empty house, and nobody reports it. That's a crime for all of them.
+- **People.** About 150, where there were 300. Mostly human.
+- **Disposition.** Worn out, and good to each other.
+- **Leadership and law.** The Baron owns the spring, the pans and the salt. Overseer Ivar Dahl runs it for him. He was born here and used to work the pans himself. The salt is locked in his hall. Eight soldiers and a sergeant guard it, and they do nothing else for the village.
+- **Wealth and crime.** The salt is worth a lot, and the village is poor. The forts get theirs first, and the Baron sells the rest. People can only sell what they make over the eighty sacks. Selling salt without the Overseer's stamp on the sack is stealing from the Baron.
 
-**For the hub:** the steaming spring, the doorless houses, and the beehives.
+**For the hub:** the steaming spring, the salt house, the doorless houses, and the beehives.
 
 ## Towns
 
@@ -361,7 +363,7 @@ The hub, its shops and its people are drafted in [BLACK_PIKE_PLAN.md](BLACK_PIKE
 **Where a village differs**
 
 - **Ashbrook:** the hall is the only building the riders didn't burn. It's locked, and nothing is posted on its board.
-- **Keldrow:** the hall has been locked since the Overseer left in 426. The board outside is still used.
+- **Keldrow:** the hall is also where the Baron's salt is stored, so there's always a soldier on the door. It's open from morning to dusk, and the soldier lets people in to read the board while the Overseer is out in the morning. It's padlocked at night.
 - **Stainbeck:** the hall stands next to the old long house, where the guards sleep.
 - **Kettleby:** the five hamlets each hold their own meetings on their own greens, and the hall is only for the Overseer's business.
 
@@ -447,7 +449,7 @@ Every posting names its patron and the Steward's or the Overseer's stamp. People
 
 **Settled by the designer on 2026-12-27. Only Black Pike's market is in the game** (its people, its leather and ironware, and what its trades use), with ironware added on 2026-12-28. The other places, the other three new goods and the barred gate are not. Stenmark has a strong focus on metals, with little local food. The trades, the four new goods and the extra cost at the barred gate are settled. Prices, weights and headcounts are the trial's numbers, and can be tuned when it is built.
 
-**The chain:** Stainbeck digs iron ore. Brandreth smelts it into bars. Kettleby turns bars into ironware, and Kolgarth turns bars and Argill's coal into steel. Building stone comes from Hawkrigg's quarry, and the furnaces and forts use most of it. Food, oil, wine, cloth, salt and pottery come in from outside.
+**The chain:** Stainbeck digs iron ore. Brandreth smelts it into bars. Kettleby turns bars into ironware, and Kolgarth turns bars and Argill's coal into steel. Building stone comes from Hawkrigg's quarry, and the furnaces and forts use most of it. Keldrow boils salt, for the forts first and then for the Baron to sell (designer, 2026-12-31). Food, oil, wine, cloth and pottery come in from outside, and so does the rest of the salt.
 
 | Place | People | Sells | Needs most |
 |---|---|---|---|
@@ -461,7 +463,7 @@ Every posting names its patron and the Steward's or the Overseer's stamp. People
 | Thursby | 400 | **Timber**, a few hides, furs and pork, and a little charcoal | Oil, cloth, grain |
 | Hawkrigg | 350 | **Limestone**, for building and for the furnaces | Food, cloth |
 | Wetherfell | 300 | **Wool**, a little cheese, butter and animal fat | Oil, cloth, grain |
-| Keldrow | 80 | A little honey. No market | |
+| Keldrow | 150 | **Salt**, a little honey | Food, cloth |
 
 Bold is a major maker. The five forts have no market but use food, ale, steel, leather and timber. That is about 8,200 people with the forts.
 
@@ -503,6 +505,7 @@ Bold is a major maker. The five forts have no market but use food, ale, steel, l
 - Rerun again on 2026-12-27 with Hawkrigg as a major limestone quarry. Limestone gets about 8% cheaper across Stenmark. No other good moved by 5% or more, and no route above changed. It's heavy and cheap, so it isn't worth hauling far.
 - **Built on 2026-12-28.** The live game was measured before and after Hawkrigg opened. A block of limestone costs 2.0c in Hawkrigg and 2.1c in Black Pike, down from 2.5c. Dennholt's went up from 2.0c to 2.3c. Food moved by a tenth of a copper in a few markets. The best route is still Barleycross and Timbermouth at 2.17c a mile, and limestone never adds more than 0.07c a mile to a route.
 - **Thursby built on 2026-12-29.** A load of timber costs 5.4c in Thursby. It costs 5.6c in Black Pike (down from 6.4c), and 5.8c in Wetherfell and Hawkrigg (down from 6.6c). Pork, raw hide, furs and charcoal are about 5% cheaper in those three. No market outside Stenmark moved by more than 3%.
+- **Keldrow built on 2026-12-31.** A sack of salt costs 5.0c there, 6.9c in Wetherfell (down from 7.5c) and 7.1c in Hawkrigg (down from 7.5c). It got about 8% cheaper in the villages around Hartwell and Harwick, and 6% to 11% dearer in Barolo, Langston, Alderford and Redvein, because Brinewick now sells some of its salt elsewhere. No route from Keldrow pays more than 0.6c a mile, and the best route is still Barleycross and Timbermouth.
 - The numbers behind the trial are a first guess. The full `check_market_loops.js` has to pass when it is built.
 
 ## Streams and woods
@@ -646,7 +649,7 @@ Reviewed on 2026-12-27. 0 is safe, 1 uneasy, 2 rough, 3 dangerous. The number ra
 | **0** | Karr's Keep, the Keep Road | The Baron's own garrison |
 | **1** | Black Pike, Brandreth, Wetherfell, Hawkrigg, Haverdale, Kettleby, Kolgarth, Argill, Stainbeck, Drovers' Way, the Pike Road, the Harvest Road, the Charcoal Road, Orecart Cross, Silver Fork | Settled country and its roads |
 | **2** | Iron Gap, Drossgate | Karr's riders and Gault's patrols fight here |
-| **2** | Keldrow, the Underspine, the Whin Hills, Coldhearth, Ashbrook | Emptied or empty ground, with nobody to call for help |
+| **2** | Keldrow, the Underspine, the Whin Hills, Coldhearth, Ashbrook | Emptied or empty ground, with nobody to call for help. Keldrow has soldiers, but they stay with the salt |
 | **2** | The Furnace Road | The road in from Wolfscar |
 | **3** | Thursby, the Spear Road, Harrock, Fenward, the Muster Road, Wolfscar | The eastern border and the Vermilion Weald |
 

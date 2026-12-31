@@ -15,13 +15,13 @@ RPKnowledge.pool("barolo", {
     },
     {
       id: "house_veyre", title: "House Veyre", aliases: ["the Veyres", "Lady Maelin", "Maelin Veyre", "Lucan Veyre", "the manor on the crest"], see: "barolo",
-      common: "The oldest of Barolo's three vineyard houses, at the stone manor on the crest. Lady Maelin Veyre, a proud widow, heads it; her son Lucan is heir.",
-      learned: "The oldest of Barolo's three vineyard houses, at the stone manor on the crest. Lady Maelin Veyre, a proud widow, heads it; her son Lucan is heir. Lady Maelin holds strictly to her family's honour and debts, and keeps pressing the village head to uphold the house's old unwritten privileges in any dispute that touches its land."
+      common: "The oldest of Barolo's three great houses, at the stone manor on the crest. Lady Maelin Veyre, a proud widow, heads it; her son Lucan is heir.",
+      learned: "The oldest of Barolo's three great houses, at the stone manor on the crest. Lady Maelin Veyre, a proud widow, heads it; her son Lucan is heir. Lady Maelin holds strictly to her family's honour and debts, and keeps pressing the village head to uphold the house's old unwritten privileges in any dispute that touches its land."
     },
     {
-      id: "house_durnell", title: "House Durnell", aliases: ["the Durnells", "Cellan Durnell", "Master Cellan", "Margot Durnell", "the freight yard"], see: "barolo",
-      common: "The house at the big yard on the cart road. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Margot runs the yard and its teams.",
-      learned: "The house at the big yard on the cart road. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Margot runs the yard and its teams. Cellan quietly wants the recognition to match his money: to see 'landed gentry' written beside his name in the Hall's posting book."
+      id: "house_durnell", title: "House Durnell", aliases: ["the Durnells", "Cellan Durnell", "Master Cellan", "Margot Durnell", "Durnell Yard", "the Durnell wine yard"], see: "barolo",
+      common: "Wine merchants on the cart road. Cellan Durnell started out hauling freight. His family now buys grapes and wine, makes its own wine and sells under the Durnell mark. Margot runs the wine yard. The house uses its teams only for goods it owns. Cellan pays wages on the day and remembers every favour.",
+      learned: "Wine merchants on the cart road. Cellan Durnell started out hauling freight. His family now buys grapes and wine, makes its own wine and sells under the Durnell mark. Margot runs the wine yard. The house uses its teams only for goods it owns. Cellan pays wages on the day and remembers every favour. Cellan quietly wants the recognition to match his money: to see 'landed gentry' written beside his name in the Hall's posting book."
     },
     {
       id: "house_avenel", title: "House Avenel", aliases: ["the Avenels", "Tressa Avenel", "Mistress Tressa", "Garran Avenel", "the lower farm"], see: "barolo",

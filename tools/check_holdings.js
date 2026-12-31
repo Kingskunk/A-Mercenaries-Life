@@ -237,5 +237,55 @@ ok(eBoth.f.pf_sheep === 10 && eLamb.f.pf_sheep === 10 && eEwe.f.pf_sheep === 9 &
 const noFlock = { pf_owned: true, campaign_day: 138, world_seed: es }; H.settle(noFlock, "pellam"); noFlock.campaign_day = eweDay; H.settle(noFlock, "pellam");
 ok(!noFlock.pf_ewe_now, "a farm with no sheep has no ewe to lose");
 
+// ── FARM DESK (previewDesk / applyDeskOrder) ──
+const dk = { pf_owned: true, campaign_day: 148, world_seed: 7, gold: 10, silver: 0, copper: 0, pf_loft_decent: false, pf_loft_ready_day: 0, pf_cottage: false, pf_cottage_ready_day: 0, met_hob: false, met_wat: false, met_davy: false, pf_hold_talked: false };
+H.settle(dk, "pellam");
+const dkSt = H.state(dk, "pellam"); dkSt.held = 50; dk.hold_pellam = JSON.stringify(dkSt); H.settle(dk, "pellam");
+const dkOrder = {
+  collect: true,
+  crops: { 1: "oats" },
+  hold: true,
+  clearPay: true,
+  stock: { hens: 18, sty: 1, pigs: 2, cow: 1, sheep: 5 },
+  hands: { farmhand: 1, shepherd: 1 },
+  build: { barn: true, loft: true },
+  produce: { farm_eggs: 3, cheese: 2 }
+};
+const pr = H.previewDesk(dk, "pellam", dkOrder);
+// Cash out: clearPay 40 + hens 9 + sty 5 + pigs 10 + cow 200 + sheep 125 + barn 300 + loft 150 = 839c
+// Produce: 3*2 + 2*2 = 10c out of 50c held -> collect 40c -> net = 40 - 839 = -799c
+ok(pr.ok && pr.cashOut === 839 && pr.produceCost === 10 && pr.collectAmt === 40 && pr.netCoin === -799, "Farm Desk preview totals coin, produce and collection accurately (net " + pr.netCoin + "c)");
+ok(pr.stories.hob && pr.stories.davy && pr.stories.hold && pr.stories.barn && pr.stories.loft, "Farm Desk preview flags first-time intros and builds");
+dk.pf_desk_order = JSON.stringify(dkOrder);
+const appliedOk = H.applyDeskOrder(dk, "pellam");
+ok(appliedOk && dk.pf_desk_net === -799 && dk.pf_desk_p_eggs === 3 && dk.pf_desk_p_cheese === 2 && dk.pf_held === 0 && dk.pf_cow === 1 && dk.pf_sheep === 5 && dk.pf_pigs === 2 && dk.pf_farmhand === 1 && dk.pf_shepherd === 1 && dk.pf_barn === 169 && dk.pf_loft_ready_day === 151 && dk.met_hob && dk.met_davy && dk.pf_hold_talked, "Farm Desk applyDeskOrder commits all staged changes cleanly");
+const poor = H.previewDesk({ pf_owned: true, campaign_day: 148, world_seed: 7, gold: 0, silver: 1, copper: 0, hold_pellam: dk.hold_pellam }, "pellam", { build: { cottage: true } });
+ok(!poor.ok && /Short/.test(poor.error), "Farm Desk refuses unaffordable orders");
+
+// ── AUTONOMOUS MANAGEMENT (Merel's judgement while the player is away) ──
+global.World = null;
+const autoFarm = { pf_owned: true, campaign_day: 130, world_seed: 5 };
+H.settle(autoFarm, "pellam");
+H.clearField(autoFarm, "pellam", 0);   // cleared with no crop order left behind
+autoFarm.campaign_day = 150;           // past Year 1 sowing (1 Aries = day 138)
+H.settle(autoFarm, "pellam");
+const y1Crop = autoFarm.pf_f2_crop, y1Broke = autoFarm.pf_rep_broke_beans;
+H.markSeen(autoFarm, "pellam");
+autoFarm.campaign_day = 510;           // past Year 2 sowing (1 Aries = day 498)
+H.settle(autoFarm, "pellam");
+ok(y1Crop === "beans" && y1Broke && autoFarm.pf_f2_crop === "barley" && autoFarm.pf_rep_rotated && H.state(autoFarm, "pellam").fields[1].size === 1, "away past sowing, Merel puts newly cleared thin ground into beans then rotates it to barley (yr1 " + y1Crop + ", yr2 " + autoFarm.pf_f2_crop + ")");
+const explicitBeans = { pf_owned: true, campaign_day: 130, world_seed: 5 };
+H.settle(explicitBeans, "pellam");
+H.setCrop(explicitBeans, "pellam", 1, "beans");
+explicitBeans.campaign_day = 250; H.settle(explicitBeans, "pellam");
+H.setCrop(explicitBeans, "pellam", 1, "beans");   // after spring, player explicitly plans beans again for next year
+explicitBeans.campaign_day = 510; H.settle(explicitBeans, "pellam");
+ok(explicitBeans.pf_f1_crop === "beans", "an explicit player crop order overrides Merel's auto-rotation");
+const coop = { pf_owned: true, campaign_day: 130, world_seed: 5 };
+H.settle(coop, "pellam");
+const cSt = H.state(coop, "pellam"); cSt.hens = 9; coop.hold_pellam = JSON.stringify(cSt);
+coop.campaign_day = 150; H.settle(coop, "pellam");
+ok(coop.pf_hens === 12 && coop.pf_rep_restocked, "Merel restocks a thinned yard coop back up to a dozen at spring sowing (hens " + coop.pf_hens + ")");
+
 console.log(fails ? "\ncheck_holdings: " + fails + " rule(s) broken" : "\ncheck_holdings: all rules hold");
 process.exit(fails ? 1 : 0);
