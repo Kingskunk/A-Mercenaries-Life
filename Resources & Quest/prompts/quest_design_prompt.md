@@ -68,7 +68,7 @@ Follow the outline with a brief self-audit:
 - **Who knows what:** every name and fact used after the opening, and the page where the player (or the NPC saying it) learns it on EVERY route that reaches the page using it. A name heard on one route is unknown on another.
 - **Shared pages:** each beat reached from more than one place, with what differs between the routes into it (where the player is standing, what was already said, who is still present). Each difference needs its own line.
 - **Off-page people and things:** everyone held, sent away or left behind, and how each ending accounts for them. Head counts, exits and props in each set-piece room stay the same on every page.
-- **Offers:** any bargain, bribe or point of no return ends on a choice that includes saying no. A page carries out only what its button said.
+- **Offers:** the player can decline or put off a quest before accepting it, so a new one never derails what they're already doing. Once it's accepted, it doesn't need a way out. A page carries out only what its button said.
 - **Sequel:** every Part 1 flag this quest reads, and the Part 1 ending that sets it.
 
 Flag anything that breaks a rule in my rule files instead of quietly bending it. Then stop for my review.
