@@ -115,3 +115,114 @@ The next quest only checks that this one is finished.
 - **Old quests:** it reads that both are over, whether you’ve met Sabine, and whether you killed her two men. The last two change one line each.
 - **Off the page:** the broad man is dead. The thin man is dead or gone. Nobody in the church saw your face. The cup is in Skeat’s box until Part 4, when you put it back.
 - **Strains a rule:** the fight is to the death with no running. Your rules allow that where losing would let the target get away, and here they’d have the cup.
+
+## Quest 2: The Rent and the Book
+
+The second Myriad quest, in Step 2 of your quest design prompt. It’s only an outline. Nothing is drafted or built.
+
+**In one line:** Skeat wants a warlock out of a cellar and a stolen cargo book back, and the book turns out to show him robbing his own guild.
+
+### Trigger and level
+
+- Level 4 or higher, from the day after A Letter for Skeat.
+- It starts when you ask Sabine for work at the net house. She’s on the slip at dusk, at night and early in the morning.
+- Nobody comes looking for you, and nothing happens until you ask.
+
+### Start
+
+Sabine reads two jobs off the back of a torn receipt. Skeat never comes down to the slip if he can help it.
+
+- **The rent:** a polite man called Vosper rents a cellar from the hall, under the last tenement by the wall. He’s four months behind. When the lake gives up a drowned man, her rowers leave him on the shingle for the Cloister’s cart. Lately they’ve been gone before the cart comes, and the smell from that cellar is getting into the nets.
+- **The book:** Fitch kept the hall’s accounts until he ran off with her cargo book. He drinks at the Plum & Boar, and he’s trying to sell it.
+- **The pay:** 15 silver for both, the cellar first.
+- **Your answer:** ask about either job, say yes, or leave it for another day. Saying yes is how you accept.
+
+**What Sabine is holding back:** Skeat wants that book more than the rent, and she doesn’t know why. She wants to read it before he does.
+
+### Dramatis Personae
+
+| Who | Looks | Speech | Goal, and the problem for you |
+| --- | --- | --- | --- |
+| **Sabine Kess** (in the game) | As in quest 1. Tonight the oiled coat is over the back of a chair, and she’s in a dark wool shirt with the sleeves pushed up, belted tight at the waist. He notices the way she stands on a moving slip, loose in the hips, as if the floor was always going to tilt | Dry and quick | To know what’s in her own book. She has to decide if she can trust you with it |
+| **Vosper** (new) | Human, 30s, thin, pale eyes, fingernails black to the quick | Educated, sorry for the trouble, far too polite | To be left alone with his dead. He won’t leave |
+| **Fitch** (new) | Human, 20s, red hair, can’t sit still | Fast, and he never finishes a sentence | To sell the book and get out of Dunmow. He’s scared enough to run |
+| **Linnea Arden** (in the game) | As she is now | Unhurried and clear | A quiet room. She’ll put you both out if you raise your voice |
+
+Unnamed: two hired swords, an older man and a woman with two rings in her ear.
+
+### Flow
+
+Each job is a closed loop, with a night’s sleep between them. The cellar comes first. Fitch can be found the next evening, or any evening after that when the Plum & Boar is open.
+
+### Middle
+
+#### 1. The cellar
+
+Something heavy is being dragged across the floor down there, and somebody is humming.
+
+| Way in | If it goes wrong |
+| --- | --- |
+| Down the front steps | No roll. A normal start |
+| The coal hatch: Athletics or Sleight of Hand, DC 13. Pass and you go first | The hatch rings like a bell, and they’re ready for you |
+| Knock and be the rent man: Deception, DC 13. Disguise Self or Charm Person does it with no roll. Pass and one of the dead never gets up | “Mr. Skeat’s man always brings a receipt.” They’re ready for you |
+
+**First fight:** a drowned man (zombie, 22 HP, AC 8) and two skeletons (13 HP, AC 14). Then you get a minute to bandage up or drink something.
+
+#### 2. Vosper
+
+He’s behind a stone slab with a lamp on it, upset about the mess. He’s nearly finished, he says, and could you come back at the end of the month? You can ask who the dead were, tell him he’s evicted, or say nothing. He never thought to ask who they were.
+
+**Second fight:** Vosper (warlock, 28 HP, AC 12, Eldritch Blast, Hex and Arms of Hadar) with a skeleton and a skeleton archer (13 HP each). When he falls, so do they. There’s a Healing Potion on his shelf and a polite note in his rent box.
+
+#### 3. Fitch, at the Plum & Boar
+
+He’s behind the screen with his back to the wall, and there’s a flat parcel under his chair.
+
+| How you get the book | If it goes wrong |
+| --- | --- |
+| Buy it for 10 silver | No roll |
+| Lift it: Sleight of Hand, DC 13, easier with Mage Hand | He sees you and bolts out the back with it |
+| Mention Skeat, quietly: Intimidation, DC 13 | He knocks his chair over, and Linnea puts you both out |
+| Wait outside and follow him | No roll, and he isn’t alone |
+
+**Third fight, only if it goes that way:** his two hired swords (16 HP, AC 13 each) in the street below. Fitch drops the book and runs. Every route ends with the book in your hands.
+
+#### 4. What’s in it
+
+You and Sabine read it at her table by the slip. Every third week there’s a landing that isn’t hers, on a night she was out on the lake, with two hooks drawn beside it. That’s the Long Hooks, a gang up the shore who want the Myriad gone. Skeat has been letting them use the Myriad’s own slip, and keeping what they pay him.
+
+That’s why Fitch ran. He’d worked out what the book was worth.
+
+### End
+
+**One ending.** Sabine hides the book under a floorboard and tells Skeat it went into the lake with Fitch’s bag. He pays for both jobs and goes back upstairs. She knows, she knows that you know, and neither of you says a word.
+
+The next quest only checks that this one is finished.
+
+**Her first evening** opens after this, on any night. She’s on her own boat with a bottle of plum brandy and two cups. It’s optional, nothing is lost by skipping it, and no quest reads it.
+
+### Reward
+
+- **15 silver,** for two jobs over two days. If you bought the book, you’ve kept 5 of it, and you paid to skip a fight.
+- **A Healing Potion** from Vosper’s shelf.
+- It counts toward level 5.
+
+### What it touches, and what’s new
+
+- **Systems:** combat with fixed ground, time of day, the level-up count. No Heroic Inspiration.
+- **Places you already have:** Kilnshore and the Plum & Boar, and the net house from quest 1.
+- **Backdrops you already have:** `generic_warehouse_undercroft` (the slip), `generic_domestic_cellar`, `generic_supper_house`, `dunmow_kilnshore`.
+- **New art:** portraits of Vosper and Fitch.
+- **New items and enemies:** none. The book is only ever in the story, never in your pack.
+- **Size:** about 20 to 25 pages.
+
+### Self-audit
+
+- **Sources:** Sabine’s rowers find the drowned, so they know when one goes missing. She knows the rent is late because it’s on Skeat’s list. The book itself shows the landings.
+- **Time:** no day names and no dates. The cellar works at any hour, and Fitch only in the evening.
+- **Weather:** the street fight is in the open, and rain doesn’t change it. The cellar is indoors.
+- **Who knows what:** you first hear of the Long Hooks from Sabine, on every route. Keane doesn’t know about them yet.
+- **Shared pages:** reading the book has one line for how you got it: bought, lifted, handed over, or picked up off the street.
+- **Old quests:** it reads nothing from Room Four’s Baggage or Tar & Teeth.
+- **Off the page:** Vosper is dead, and his dead go up to the Cloister to be buried. Fitch leaves Dunmow on every route. The two swords are dead, or you never met them.
+- **Strains a rule:** all the fights are to the death with no running. The first two are back to back, and nobody has tested how hard that is at level 4.
