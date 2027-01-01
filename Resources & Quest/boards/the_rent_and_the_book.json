@@ -1,0 +1,833 @@
+{
+  "title": "The Myriad 2 · The Rent and the Book · Dunmow",
+  "cards": [
+    {
+      "id": "trigger",
+      "w": 420,
+      "title": "01   Trigger · ask Sabine for work",
+      "status": "planned",
+      "full": true,
+      "text": "A button on the hall's own menu, from the day after Part 1. Sabine is at the bottom of the slip whenever she's in, and she's in from Dusk to Night and early in the morning.\n- Nothing starts until you ask. She never comes looking.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_hook"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done",
+          "value": "1"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done_day"
+        }
+      ],
+      "x": 560,
+      "y": 70
+    },
+    {
+      "id": "jobs",
+      "w": 420,
+      "title": "02   Two jobs off Skeat's list",
+      "status": "planned",
+      "full": true,
+      "text": "She reads them off the back of a torn receipt, because Skeat doesn't come down to the boats if he can help it.\n- **The cellar.** A polite man called Vosper rents one under the last tenement by the wall. He's four months behind. When the lake gives up a drowned man, her rowers leave him on the shingle for the Cloister's cart, and lately they've been gone before the cart comes. Skeat wants him out, and doesn't mind how.\n- **The book.** Fitch, who used to keep the hall's accounts, has gone off with her cargo book. Red hair, can't sit still. He drinks at the Plum & Boar and he's trying to sell it.\n- **15 silver** for both. The cellar first, because the smell is getting into the nets.\nAsk about either one, say yes, or leave it for another day. Saying yes is how you accept.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_jobs"
+        },
+        {
+          "type": "flag",
+          "name": "dm_m2_on",
+          "value": "true"
+        }
+      ],
+      "x": 560,
+      "y": 310
+    },
+    {
+      "id": "notyet",
+      "w": 420,
+      "title": "Another day",
+      "status": "planned",
+      "full": true,
+      "text": "She shrugs and folds the receipt up again. Same offer the next time you ask.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_not_yet"
+        }
+      ],
+      "color": "#c8c0b0",
+      "x": 1080,
+      "y": 310
+    },
+    {
+      "id": "cellar",
+      "w": 420,
+      "title": "03   The cellar",
+      "status": "planned",
+      "full": true,
+      "text": "Any hour. Steps down to a low door at the front, and a coal hatch round the side with a rusted hasp. Something is being dragged across the floor inside, slowly, and somebody is humming.\n**Choose how to go in.** From here to the end of the cellar it's a closed loop.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_cellar"
+        }
+      ],
+      "x": 560,
+      "y": 890
+    },
+    {
+      "id": "c_steps",
+      "w": 420,
+      "title": "03A   Down the front steps · no roll",
+      "status": "planned",
+      "full": true,
+      "text": "You put your foot to the door. He's heard better plans, but he wasn't expecting this one either.\n- A normal start.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_cellar_steps"
+        }
+      ],
+      "x": 40,
+      "y": 1170
+    },
+    {
+      "id": "c_hatch",
+      "w": 420,
+      "title": "03B   The coal hatch · STR Athletics or DEX Sleight of Hand DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "Lift the hasp out of the rotten frame and go down the chute.\n- Pass: you land behind them, and you go first.\n- Fail: the hatch comes off in your hands and rings like a bell. They're up and facing you (`dm_m2_loud`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_cellar_hatch"
+        },
+        {
+          "type": "flag",
+          "name": "dm_m2_loud",
+          "value": "true"
+        }
+      ],
+      "x": 560,
+      "y": 1170
+    },
+    {
+      "id": "c_rent",
+      "w": 420,
+      "title": "03C   Knock, and be the rent man · CHA Deception DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "He does owe rent, and he's the sort who would be embarrassed about it. `disguise_self` or `charm_person` passes with no roll.\n- Pass: he opens up himself and goes to look for his purse. One of the dead is still lying on the table, half sewn (`dm_m2_rent`).\n- Fail: “Mr. Skeat's man always brings a receipt.” He shuts the inner door and starts calling names (`dm_m2_loud`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_cellar_rent"
+        },
+        {
+          "type": "flag",
+          "name": "dm_m2_rent",
+          "value": "true"
+        }
+      ],
+      "x": 1080,
+      "y": 1170
+    },
+    {
+      "id": "fight2",
+      "w": 420,
+      "title": "Fight 2 · the cellar steps",
+      "status": "planned",
+      "full": true,
+      "text": "**Incoming routes:** the front steps, the hatch, the front door with his purse in his hand.\nA drowned man, still dripping, and two sets of bones come out of the dark between the arches.\n- **Win:** you get a minute. Bandage, drink something, catch your breath.\n- **Lose:** you die here.\nFull setup on the fight slots card below.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_fight2"
+        }
+      ],
+      "color": "#e0533d",
+      "x": 560,
+      "y": 1510
+    },
+    {
+      "id": "vosper",
+      "w": 420,
+      "title": "04   The polite man · Vosper",
+      "status": "planned",
+      "full": true,
+      "text": "Thin, thirty or so, pale eyes, fingernails black to the quick. He's behind a stone slab with a lamp on it and he's upset about the mess.\nHe says **Vosper** like you ought to have been told. He's nearly finished, he says, and if you'd come back at the end of the month.\n- Ask who they were. He doesn't know. He never thought to ask.\n- Tell him he's evicted.\n- Say nothing and come round the slab.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_vosper"
+        },
+        {
+          "type": "flag",
+          "name": "met_vosper"
+        }
+      ],
+      "x": 1080,
+      "y": 1510
+    },
+    {
+      "id": "fight3",
+      "w": 420,
+      "title": "Fight 3 · Vosper",
+      "status": "planned",
+      "full": true,
+      "text": "Two more get up when he says so. When Vosper falls, whatever is left falls with him.\n- **Win:** a Healing Potion off his shelf. His rent box has nothing in it but a polite note.\n- **Lose:** you die here.\nFull setup on the fight slots card below.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_fight3"
+        }
+      ],
+      "color": "#e0533d",
+      "x": 560,
+      "y": 1880
+    },
+    {
+      "id": "cellar_after",
+      "w": 420,
+      "title": "05   Quiet down there",
+      "status": "planned",
+      "full": true,
+      "text": "You shut the lamp off and go up. Sabine has sent a barrow and a man who doesn't ask questions. The dead go up to the Cloister before morning, and this time they get buried.\n- Go and sleep. Fitch drinks in the evening, so it's tomorrow's work.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_cellar_after"
+        },
+        {
+          "type": "flag",
+          "name": "dm_m2_cellar",
+          "value": "true"
+        }
+      ],
+      "x": 1080,
+      "y": 1880
+    },
+    {
+      "id": "linnea",
+      "w": 420,
+      "title": "What Linnea makes of it",
+      "status": "planned",
+      "full": true,
+      "text": "If you were put out, one dry line from her the next time you come in, then things are as they were. Nothing else in Dunmow hears about it.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 2290
+    },
+    {
+      "id": "fitch",
+      "w": 420,
+      "title": "06   A red-haired man who can't sit still",
+      "status": "planned",
+      "full": true,
+      "text": "The Plum & Boar, Dusk to Night, any day after the cellar. He's at the table behind the screen with his back to the wall and his knee going up and down. There's a flat parcel under his chair. Sabine told you the hair.\n- **Incoming routes:** Linnea Arden knows you, or she doesn't (`met_linnea`). She seats you the usual way.\n- He says his name is **Fitch** once you sit down, as if you might be buying.\n**One way to get the book.** He can hear the kitchen, so you can't wait all night.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_fitch"
+        },
+        {
+          "type": "flag",
+          "name": "met_fitch"
+        },
+        {
+          "type": "flag",
+          "name": "met_linnea"
+        }
+      ],
+      "x": 560,
+      "y": 2290
+    },
+    {
+      "id": "f_pay",
+      "w": 420,
+      "title": "06A   Buy it · 10 silver",
+      "status": "planned",
+      "full": true,
+      "text": "He asks for a gold crown, looks at your face, and takes ten silver.\n- No roll. He's gone from Dunmow by morning.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_fitch_pay"
+        }
+      ],
+      "x": 40,
+      "y": 2650
+    },
+    {
+      "id": "f_lift",
+      "w": 420,
+      "title": "06B   Lift it · DEX Sleight of Hand DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "Drop something, pick up two things. `mage_hand` gives advantage.\n- Pass: you're halfway down the hill before he looks.\n- Fail: he looks. He goes out the back with it under his arm, and you go after him.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_fitch_lift"
+        }
+      ],
+      "x": 560,
+      "y": 2650
+    },
+    {
+      "id": "f_scare",
+      "w": 420,
+      "title": "06C   Mention Skeat · CHA Intimidation DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "Quietly. Linnea won't have shouting in here.\n- Pass: he pushes the parcel across with one finger and asks you to say he was hard to find.\n- Fail: he stands up too fast, the chair goes over, and Linnea has you both put out in the street. She'll still serve you tomorrow.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_fitch_scare"
+        }
+      ],
+      "x": 1080,
+      "y": 2650
+    },
+    {
+      "id": "f_follow",
+      "w": 420,
+      "title": "06D   Wait outside and follow him · no roll",
+      "status": "planned",
+      "full": true,
+      "text": "He comes out after an hour with the parcel, and he isn't alone. He's hired two swords to walk him to his room.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_fitch_follow"
+        }
+      ],
+      "x": 1600,
+      "y": 2650
+    },
+    {
+      "id": "fight4",
+      "w": 420,
+      "title": "Fight 4 · the street below the Plum & Boar",
+      "status": "planned",
+      "full": true,
+      "text": "**Only if it comes to that.** Routes in: you followed him, the lift went wrong, or you were both thrown out.\n- **Win:** the two swords are dead and Fitch has dropped the parcel and run. He leaves Dunmow.\n- **Lose:** you die here.\nFull setup on the fight slots card below.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_fight4"
+        }
+      ],
+      "color": "#e0533d",
+      "x": 1600,
+      "y": 2960
+    },
+    {
+      "id": "book",
+      "w": 420,
+      "title": "07   The cargo book",
+      "status": "planned",
+      "full": true,
+      "text": "**Incoming routes:** paid for, lifted, handed over, or picked up off the cobbles. Whichever it was, you have it, and it isn't marked.\nYou and Sabine read it at her table by the slip, with her finger going down the columns. The Myriad's own boats, the Myriad's own dates, and every third week a landing that isn't hers, on a night she was out on the lake. The mark beside it is two hooks.\n“That's the **Long Hooks**,” she says. They're the gang up the shore who'd like the Myriad gone. Skeat has been letting them use the Myriad's own slip and keeping what they pay him. That's why Fitch ran. He'd worked out what the book was worth.\n- Ask what she'll do. Nothing tonight.\n- Ask what she wants you to do. The same.\n- Put the book in the stove. She says no, and hides it under a floorboard.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_book"
+        },
+        {
+          "type": "flag",
+          "name": "dm_m2_book",
+          "value": "true"
+        }
+      ],
+      "x": 560,
+      "y": 3390
+    },
+    {
+      "id": "end",
+      "w": 420,
+      "title": "08   Ending · neither of you says a word",
+      "status": "planned",
+      "full": true,
+      "text": "**One ending.** She tells Skeat the book went in the lake with Fitch's bag. He counts out the money for both jobs and goes back up.\n- **15 silver**, and the Healing Potion from the cellar. Counts toward level 5.\n- **What became of them:** Vosper is dead, and his dead have gone up to the Cloister to be buried. Fitch has left Dunmow. His two swords are dead or never came into it. Skeat doesn't know you can read a cargo book.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_end"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done",
+          "value": "2"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done_day"
+        }
+      ],
+      "color": "#7bbf5e",
+      "x": 560,
+      "y": 3890
+    },
+    {
+      "id": "evening",
+      "w": 420,
+      "title": "Evening · Sabine 1 · plum brandy on her boat",
+      "status": "planned",
+      "full": true,
+      "text": "**Optional, and it opens for everyone.** Any night after this part, a button on the slip: she's sitting on her own boat with a bottle and two cups.\nShe talks about the week she spent stuck in that cove with something big going round and round underneath. She doesn't talk about how it ended, so this works for every version of it.\n- Ask why she runs boats. Ask what she'd do with the hall. Or ask if there's room on that bench.\n- Stay, go, or say another time. Going costs nothing, and the bottle is there the next night.\n- A night together gives the boost the game already uses. `dm_my_sabine_evenings` goes up by one.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/the_rent_and_the_book.txt",
+          "label": "rb_sabine_evening"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_sabine_evenings"
+        }
+      ],
+      "color": "#e08fb8",
+      "x": 1080,
+      "y": 3890
+    },
+    {
+      "id": "wkw",
+      "w": 420,
+      "title": "Who knows what",
+      "status": "planned",
+      "full": true,
+      "text": "- **Vosper's name, the rent, the drowned who go missing off the shingle:** Sabine, card 02. Her rowers find them, so they know. He says it himself at 04.\n- **Fitch's name and his red hair:** Sabine, 02.\n- **What Sabine keeps back at 02:** Skeat wants the book more than the rent, and she doesn't know why. She wants to read it before he does.\n- **The Long Hooks:** first heard at 07, from Sabine, on every route.\n- **That Skeat lands their cargo:** you and Sabine, from the book. Nobody else.\n- **Keane** doesn't know yet. You have no proof you could carry out of the hall, because the book stays under the floor.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 4450
+    },
+    {
+      "id": "stage_cellar",
+      "w": 420,
+      "title": "Stage · the cellar",
+      "status": "planned",
+      "full": true,
+      "text": "`generic_domestic_cellar`. Brick arches, a stone slab with a lamp, shelves, five long boxes against the back wall. **Exits:** the front steps, the coal hatch. **Who:** Vosper, one dead man walking, four sets of bones. Two of the bones are still in their boxes until Fight 3. **Head count:** 6, or 5 that matter if you were the rent man.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 560,
+      "y": 4450
+    },
+    {
+      "id": "stage_plum",
+      "w": 420,
+      "title": "Stage · the Plum & Boar, and the street",
+      "status": "planned",
+      "full": true,
+      "text": "`generic_supper_house`. Fitch sits behind the screen near the stairs, back to the wall, parcel under the chair, a knife he'd never use. **Exits:** the street door, the kitchen. Other tables are full and nobody else is armed.\nThe street: a steep lane, one lamp, a garden wall. Fitch and two hired swords, who have their blades out by the time you reach them. **Head count:** 3, and Fitch runs.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 1080,
+      "y": 4450
+    },
+    {
+      "id": "offpage",
+      "w": 420,
+      "title": "Left behind, and what carries on",
+      "status": "planned",
+      "full": true,
+      "text": "**Read from earlier parts:** `dm_my_done` (how many parts are finished) and `dm_my_done_day`. Nothing else.\n**Left for later parts:** the same two, one higher. Every other flag on this board is used inside this part and never again.\nEvenings keep their own count (`dm_my_sabine_evenings`, `dm_my_keane_evenings`, 0 to 3) and no part reads it.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_my_done"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done_day"
+        }
+      ],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 4870
+    },
+    {
+      "id": "timing",
+      "w": 420,
+      "title": "Time and weather",
+      "status": "planned",
+      "full": true,
+      "text": "- The cellar: any hour, about an hour and a half.\n- Fitch: the next evening or any evening after it.\n- The book: the same night.\n- Rain: the street fight is open to the sky, so it's wet. The cellar isn't.\n- The next part opens three days later.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 560,
+      "y": 4870
+    },
+    {
+      "id": "slots_fight2",
+      "w": 420,
+      "title": "Fight slots · Fight 2 · the cellar steps",
+      "status": "planned",
+      "full": true,
+      "text": "**Flags:** `combat_player_can_die` true, `combat_no_flee` true, `combat_open_sky` false, `combat_terrain_layout` \"fixed\".\n**Enemies**\n- Enemy 1 · the drowned man · zombie · gender: none · not a boss\n- 22 HP, AC 8, `pos 4`, `undead_fortitude`, immune to poison.\n- Enemy 2 · the first skeleton · skeleton · gender: none · not a boss\n- 13 HP, AC 14, `pos 5`, immune to poison.\n- Enemy 3 · the second skeleton · skeleton · gender: none · not a boss\n- 13 HP, AC 14, `pos 5`, immune to poison.\nNo boss.\n**Allies:** none.\n**Ground:** `pos 4` the foot of the steps (`chokepoint`, capacity 1, doesn't block sight). By the hatch or as the rent man you're already past the steps, so this slot is empty.\n**What your way in changes**\n- Front steps: a normal start.\n- Hatch, pass: `combat_player_surprise` true.\n- Rent man, pass: slot 3 stays empty. It's the one on the table.\n- `dm_m2_loud`: `combat_enemy_advantage` true.\n**Fight sound** · zombie · reuse: the `zombie` profile (presence, slam, grunt of pain, fall).\n**Fight sound** · skeleton · reuse: the `skeleton` profile (rusted blade, rattle, collapse).",
+      "links": [],
+      "color": "#e0533d",
+      "x": 40,
+      "y": 5160
+    },
+    {
+      "id": "slots_fight3",
+      "w": 420,
+      "title": "Fight slots · Fight 3 · Vosper",
+      "status": "planned",
+      "full": true,
+      "text": "**Flags:** `combat_player_can_die` true, `combat_no_flee` true, `combat_open_sky` false, `combat_terrain_layout` \"fixed\", `combat_leader_slot` 1.\n**Enemies**\n- Enemy 1 · Vosper · warlock · gender: m · boss (combat_leader_slot 1)\n- 28 HP, AC 12, `pos 6`, cantrip `eldritch_blast`, spells `hex`, `arms_of_hadar`.\n- Enemy 2 · the tall skeleton · skeleton · gender: none · not a boss\n- 13 HP, AC 14, `pos 4`, immune to poison.\n- Enemy 3 · the skeleton with a bow · skeleton_archer · gender: none · not a boss\n- 13 HP, AC 14, `pos 5`, immune to poison.\n**Allies:** none.\n**Ground:** `pos 5` the stone slab (`cover`, capacity 2). `pos 2` a brick pillar (`cover`, capacity 1).\n**What your way in changes**\n- The same on every route. You've had a minute's rest.\n**Fight sound** · skeleton, skeleton archer · reuse: the `skeleton` profile.",
+      "links": [],
+      "color": "#e0533d",
+      "x": 560,
+      "y": 5160
+    },
+    {
+      "id": "slots_fight4",
+      "w": 420,
+      "title": "Fight slots · Fight 4 · the street below the Plum & Boar",
+      "status": "planned",
+      "full": true,
+      "text": "**Flags:** `combat_player_can_die` true, `combat_no_flee` true, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n**Enemies**\n- Enemy 1 · the older sellsword · swordsman · gender: m · not a boss\n- 16 HP, AC 13, `pos 4`, `feint`.\n- Enemy 2 · the woman with two rings in her ear · swordsman · gender: f · not a boss\n- 16 HP, AC 13, `pos 4`, `offhand_knife`.\nNo boss.\n**Allies:** none.\n**Ground:** Nothing. An open street with a wall on one side.\n**What your way in changes**\n- Followed him out: a normal start.\n- Missed the lift, or the scare went wrong: `combat_enemy_advantage` true. They were waiting for the door to open.",
+      "links": [],
+      "color": "#e0533d",
+      "x": 1080,
+      "y": 5160
+    },
+    {
+      "id": "cast",
+      "w": 420,
+      "title": "Dramatis Personae",
+      "status": "planned",
+      "full": true,
+      "text": "**Vosper.** Human, 30s, thin, pale eyes, fingernails black to the quick. Educated, apologetic, far too polite.\n**Fitch.** Human, 20s, red hair, can't keep still. Talks fast and never finishes.\n**Sabine Kess.** As in Part 1. The oiled coat is over the back of a chair, and she's in a dark wool shirt with the sleeves pushed up, belted tight at the waist. She stands loose in the hips on a moving slip, as if the floor was always going to tilt. This is the part where you find out she's good at her job.\n**Linnea Arden.** As she is now.\n**Unnamed:** the older sellsword, the woman with two rings in her ear, the man with the barrow.",
+      "links": [],
+      "color": "#b48ce0",
+      "x": 40,
+      "y": 5980
+    },
+    {
+      "id": "scenery",
+      "w": 420,
+      "title": "Scenery",
+      "status": "planned",
+      "full": true,
+      "text": "All reused: `generic_warehouse_undercroft` (the slip), `generic_domestic_cellar`, `generic_supper_house`, `dunmow_kilnshore`, and Larkridge's own street.\n- **Portraits:** Vosper, Fitch.",
+      "links": [],
+      "color": "#b48ce0",
+      "x": 560,
+      "y": 5980
+    },
+    {
+      "id": "lore",
+      "w": 420,
+      "title": "Lorebook and quest log",
+      "status": "planned",
+      "full": true,
+      "text": "New entries for Vosper, Fitch and the Long Hooks. The Long Hooks open at card 07 and say only that they land cargo up the shore.\n**The Rent and the Book.** Kilnshore, Dunmow.\n“Skeat has two jobs going. One is about the rent and the other is about a book.”\n- Stage lines: clear the cellar; find Fitch at the Plum & Boar; take the book to Sabine.",
+      "links": [],
+      "color": "#b48ce0",
+      "x": 1080,
+      "y": 5980
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_trigger_jobs_0",
+      "from": "trigger",
+      "to": "jobs",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_jobs_notyet_1",
+      "from": "jobs",
+      "to": "notyet",
+      "label": "Another day",
+      "dir": "to",
+      "dashed": true,
+      "color": "#c8c0b0"
+    },
+    {
+      "id": "t_jobs_cellar_2",
+      "from": "jobs",
+      "to": "cellar",
+      "label": "Say yes",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_cellar_c_steps_3",
+      "from": "cellar",
+      "to": "c_steps",
+      "label": "Front steps",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_c_steps_fight2_4",
+      "from": "c_steps",
+      "to": "fight2",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_cellar_c_hatch_5",
+      "from": "cellar",
+      "to": "c_hatch",
+      "label": "The coal hatch",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_c_hatch_fight2_6",
+      "from": "c_hatch",
+      "to": "fight2",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_cellar_c_rent_7",
+      "from": "cellar",
+      "to": "c_rent",
+      "label": "Knock",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_c_rent_fight2_8",
+      "from": "c_rent",
+      "to": "fight2",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_fight2_vosper_9",
+      "from": "fight2",
+      "to": "vosper",
+      "label": "Win",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_vosper_fight3_10",
+      "from": "vosper",
+      "to": "fight3",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_fight3_cellar_after_11",
+      "from": "fight3",
+      "to": "cellar_after",
+      "label": "Win",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_cellar_after_fitch_12",
+      "from": "cellar_after",
+      "to": "fitch",
+      "label": "The next evening",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_fitch_f_pay_13",
+      "from": "fitch",
+      "to": "f_pay",
+      "label": "Buy it",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_fitch_f_lift_14",
+      "from": "fitch",
+      "to": "f_lift",
+      "label": "Lift it",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_fitch_f_scare_15",
+      "from": "fitch",
+      "to": "f_scare",
+      "label": "Mention Skeat",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_fitch_f_follow_16",
+      "from": "fitch",
+      "to": "f_follow",
+      "label": "Wait outside",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_f_lift_fight4_17",
+      "from": "f_lift",
+      "to": "fight4",
+      "label": "Fail",
+      "dir": "to",
+      "dashed": true,
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_f_scare_fight4_18",
+      "from": "f_scare",
+      "to": "fight4",
+      "label": "Fail",
+      "dir": "to",
+      "dashed": true,
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_f_follow_fight4_19",
+      "from": "f_follow",
+      "to": "fight4",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_f_pay_book_20",
+      "from": "f_pay",
+      "to": "book",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_f_lift_book_21",
+      "from": "f_lift",
+      "to": "book",
+      "label": "Pass",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_f_scare_book_22",
+      "from": "f_scare",
+      "to": "book",
+      "label": "Pass",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_fight4_book_23",
+      "from": "fight4",
+      "to": "book",
+      "label": "Win",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_book_end_24",
+      "from": "book",
+      "to": "end",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_end_evening_25",
+      "from": "end",
+      "to": "evening",
+      "label": "Any night after",
+      "dir": "to",
+      "dashed": true,
+      "color": "#e08fb8"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_hook",
+      "x": 0,
+      "y": 0,
+      "w": 2060,
+      "h": 730,
+      "title": "I   •   The net house   /   Sabine has two jobs",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_cellar",
+      "x": 0,
+      "y": 820,
+      "w": 2060,
+      "h": 1310,
+      "title": "II   •   Kilnshore   /   The cellar under the last tenement",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_fitch",
+      "x": 0,
+      "y": 2220,
+      "w": 2060,
+      "h": 1010,
+      "title": "III   •   Larkridge   /   The Plum & Boar",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_end",
+      "x": 0,
+      "y": 3320,
+      "w": 2060,
+      "h": 970,
+      "title": "IV   •   The slip   /   What's in the book",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_plan",
+      "x": 0,
+      "y": 4380,
+      "w": 2060,
+      "h": 1440,
+      "title": "Planning notes   •   Who knows what   /   Stages   /   Fight slots",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "frame_people",
+      "x": 0,
+      "y": 5910,
+      "w": 2060,
+      "h": 410,
+      "title": "Dramatis Personae   •   Scenery   •   Lorebook   •   Quest log",
+      "color": "#b48ce0"
+    }
+  ]
+}
