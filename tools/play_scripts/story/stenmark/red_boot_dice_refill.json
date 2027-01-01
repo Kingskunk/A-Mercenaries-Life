@@ -1,0 +1,35 @@
+{
+  "_why": "The bank is full again the next day.",
+  "extends": "_fixtures/stainbeck.json",
+  "scene": "stenmark/stainbeck/red_boot",
+  "label": "sn_in_hall",
+  "time": "Night",
+  "stats": {
+    "clock_hour": 22,
+    "clock_minute": 0,
+    "time_period": "Night",
+    "sn_seen": true,
+    "sn_met_guard": true,
+    "met_brokk": true,
+    "redboot_dice_bankroll": 2
+  },
+  "steps": [
+    {
+      "pick": "Take a room"
+    },
+    {
+      "pick": "Sleep"
+    },
+    {
+      "pick": "Go back downstairs"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "redboot_dice_bankroll": 30
+    },
+    "noText": [
+      "Take a seat at the dice"
+    ]
+  }
+}

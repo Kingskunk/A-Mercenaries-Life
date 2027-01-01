@@ -6,7 +6,7 @@ Planning only. Nothing in this file is in the game unless the "Already in the ga
 
 **The map comes first.** Stenmark is a territory in `web/mygame/overworld-data.js` (id `karr`, with its own weather zone), and it is plotted in the Overworld tool. The lore is settled around it.
 
-**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). So are Keldrow, Ashbrook, the Underspine, the Old Harvest Road, the Charcoal Road, Orecart Cross, the Whin Hills and Coldhearth (designer, 2026-12-30). Five settlements have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`, `HAWKRIGG_PLAN.md`, `THURSBY_PLAN.md`, and `KELDROW_PLAN.md` since 2026-12-31). The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
+**Players can see one part of it.** Black Pike, Wetherfell, Hawkrigg, Thursby, Drovers' Way, the Pike Road and the Spear Road are open from the start (designer, 2026-12-27; `hiddenUntil: false` on each tile). So are Keldrow, Ashbrook, the Underspine, the Old Harvest Road, the Charcoal Road, Orecart Cross, the Whin Hills and Coldhearth (designer, 2026-12-30), and Stainbeck (2027-01-01). Six settlements have their hubs (`BLACK_PIKE_PLAN.md`, `WETHERFELL_PLAN.md`, `HAWKRIGG_PLAN.md`, `THURSBY_PLAN.md`, `KELDROW_PLAN.md` since 2026-12-31, and `STAINBECK_PLAN.md` since 2027-01-01). The rest of the territory is off the map, and nobody can walk to it, until the flag `stenmark_open` is true (`startup_parts/98_stenmark.txt`). Nothing sets it. A new tile in this territory is hidden from the start. The road tile `br` is Vale land but has the same flag, because it only leads to Iron Gap.
 
 ## The idea
 
@@ -93,10 +93,10 @@ Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, a
 - **Who runs a place:** a village has an **Overseer**, a town has a **Steward**, and a fort has a **Captain**. Captains run forts and nothing else. The Baron appoints Overseers and Stewards directly, so they answer to him and not to their neighbors. Overseer is Stenmark's word for a village head. Steward means the same as in the Vale, where Hartwell and Harwick have one: someone the lord appoints to run a town. The designer chose it over "Provost" (2026-12-27), which sounds like a church title. Only Stenmark uses "Overseer" (designer, 2026-12-27): Bran at Alderford's granary is now "Granary Master" and Berek at Redvein's mine is "Taskmaster". Avoid "Reeve", because the game already calls Karr's collectors "tax-reeves".
 - **Ashbrook** is in ruins and nobody is rebuilding it (designer, 2026-12-27).
 - **Keldrow** makes all of Stenmark's salt for the Baron. The spring is getting weaker, and half the houses are empty.
+- **Stainbeck** stands on ground House Gault claims (designer, 2026-12-31).
 
 **Suggested, not approved:**
 
-- Stainbeck stands on ground Gault claims.
 - The Baron's company store is at Argill.
 - The Forge-Elders are at Kolgarth.
 
@@ -131,19 +131,19 @@ Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, a
 
 **Step 1: The place**
 
-- **Origin and age.** About 300 years old. It began as one long house where travelers caught by snow in Iron Gap could wait for the road to clear. The family who kept it charged for the firewood and nothing else. The village grew around it, and nobody dug there until a spring flood cut away the bank and showed the ore.
-- **Hardships.** Gault's patrols have raided it twice since the Grey Rising. The second time, nine people died defending a row of ore carts that weren't theirs.
+- **Origin and age.** About 300 years old. It began as one long house where travelers caught by snow in Iron Gap could wait for the road to clear. The family who owned it charged for the firewood and nothing else. The village grew around it, and it became the village inn. Nobody dug there until a spring flood cut away the bank and showed the ore.
+- **Hardships.** House Gault claims the ground it stands on (designer, 2026-12-31), and its patrols have raided the village twice since the Grey Rising. The second time, nine people died defending a row of ore carts that weren't theirs.
 - **Specialty.** Iron ore.
-- **Size, condition and surroundings.** About 120 houses, close together on both sides of a stream that runs rust-brown. The older houses are stone. The rest are patched timber, stained red to the knee by the mud. The long house still stands in the middle. Carts come through all day, and few of their drivers stay.
+- **Size, condition and surroundings.** About 120 houses, close together on both sides of a stream that runs rust-brown. The older houses are stone. The rest are patched timber, stained red to the knee by the mud. The inn, which is the old long house, still stands in the middle. Carts come through all day, and few of their drivers stay.
 
 **Step 2: The community**
 
 - **People.** Mostly human, with about one in five a dwarf. Families are large, and several generations share a house.
-- **Disposition.** Wary, above all of anyone who comes in by the west road. People ask which way you came before they ask your name.
-- **Leadership and law.** The Overseer keeps ten of the Baron's guards here because of the raids. The guards sleep in the long house, and people resent that it isn't for travelers any more.
-- **Wealth and crime.** Modest. There's some smuggling through the hills, and drunken fights with the guards.
+- **Disposition.** Wary, above all of anyone who comes in by the west road.
+- **Leadership and law.** Thirty of the Baron's soldiers and a sergeant live in a stone barracks beside the mine road (designer, 2026-12-31). After the second raid the Baron had a ditch, a low stone wall and a watch platform built on the west side, where the raiders came from. The wall covers the mine and the ore wagons, and the last row of houses is outside it. Nine people had died defending the Baron's ore, and he built a wall around the ore. That's why the village resents it.
+- **Wealth and crime.** Modest. There's some smuggling through the hills, and now and then a fight between miners and soldiers.
 
-**For the hub:** the brown stream, the long house, and a watch platform facing west.
+**For the hub:** the brown stream, the inn in the old long house, and a wall that stops before the last row of houses. The full plan is in [STAINBECK_PLAN.md](STAINBECK_PLAN.md).
 
 ### Argill
 
@@ -364,7 +364,7 @@ The hub, its shops and its people are drafted in [BLACK_PIKE_PLAN.md](BLACK_PIKE
 
 - **Ashbrook:** the hall is the only building the riders didn't burn. It's locked, and nothing is posted on its board.
 - **Keldrow:** the hall is also where the Baron's salt is stored, so there's always a soldier on the door. It's open from morning to dusk, and the soldier lets people in to read the board while the Overseer is out in the morning. It's padlocked at night.
-- **Stainbeck:** the hall stands next to the old long house, where the guards sleep.
+- **Stainbeck:** the hall stands next to the inn. The soldiers have their own barracks, and they answer to the captain at Drossgate and not to the Overseer.
 - **Kettleby:** the five hamlets each hold their own meetings on their own greens, and the hall is only for the Overseer's business.
 
 ### Insignia ranks

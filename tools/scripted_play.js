@@ -33,10 +33,13 @@
  *   Examples: tools/play_scripts/<area>/*.json (area folders: combat, character, systems, story/<region>)
  *
  * Script fields (JSON file, "-" for stdin, or key=value on the command line, which override the file):
- *   scene     scene file without .txt (default port_valen)
+ *   extends   path (or array of paths) under tools/play_scripts/ to a shared fixture JSON (e.g. "_fixtures/morvath_base.json"); base fields are inherited
+ *             and stats shallow-merged with the child winning. Use fixtures instead of routing play scripts through dev_hub quest entries.
+ *   scene     scene file without .txt (default port_valen). Never use dev_hub quest labels (dev_start_*, dev_*_setup); start in the real scene.
  *   label     label to start at (required to start mid-scene; omit to start at the top)
  *   preset    text found in a dev-menu option, e.g. "Cadre Battle-Abjurer" (default "Vanguard Line Fighter"). "none" (2026-12-30) picks no preset: the
  *             run starts as a new player's does, with every variable at its *create value. Start it at dev_hub : mode_select to go through real creation.
+ *   level     character level (1..5): runs update_dnd_stats, refills HP, and refreshes class features & level-up progress before stats overrides apply
  *   weather   Clear, Overcast, Rain, Fog, Snow, Sleet, Storm or Blizzard (pins the whole day in the zone: sets weather_day and an all-day window too)
  *   time      Pre-Dawn, Morning, Midday, Afternoon, Dusk or Night (sets the hour and the clock text)
  *   day       Ironday, Tideday, Marketday, Hearthday, Forgeday, Greyday or Hallowday (sets campaign_day)
@@ -165,7 +168,7 @@ var TOUCHED = {};
 // target (and a *goto_scene's label), and a label line the run fell through onto. play_all.js sets PLAY_LABELS_FILE and keeps them in its coverage file.
 var LABELS_REACHED = {};
 function noteLabel(sceneName, label) {
-  if (!label || /^sim(flags|features|fight|end)$/.test(sceneName)) return;
+  if (!label || /^sim(flags|features|level|fight|end)$/.test(sceneName)) return;
   (LABELS_REACHED[sceneName] = LABELS_REACHED[sceneName] || {})[String(label).toLowerCase()] = true;
 }
 var origLabelCmd = Scene.prototype.label;
@@ -200,13 +203,14 @@ Scene.prototype.loadScene = function () {
   // constantly, so about 60% of a run went on re-checksumming half-megabyte files and another 20% on re-reading and re-splitting them. The compiled game
   // never pays this: it hands each scene its lines, labels and checksum ready-made (loadLinesFast). This does the same after a scene's first load.
   // Nothing writes to a loaded scene's lines or labels, so one copy is shared. Set SCENE_CACHE_OFF=1 to load the old way.
-  if (!/^sim(flags|features|fight|end)$/.test(this.name)) TOUCHED[this.name] = true;
+  if (!/^sim(flags|features|level|fight|end)$/.test(this.name)) TOUCHED[this.name] = true;
   var cached = SCENE_CACHE[GAME + "/" + this.name];
   if (cached) {
     this.crc = cached.crc; this.lines = cached.lines; this.labels = cached.labels;
   } else {
     var file = this.name === "simflags" ? "*gosub_scene calendar update_hub_condition\n*finish"
       : this.name === "simfeatures" ? "*gosub_scene character_progression refresh_features\n*finish"
+      : this.name === "simlevel" ? "*gosub_scene character_stats update_dnd_stats\n*set hp_current hp_max\n*gosub_scene character_progression refresh_features\n*gosub_scene character_progression refresh_level_up_progress\n*finish"
       : this.name === "simfight" ? "*gosub_scene combat fight_library\nFight over: ${combat_outcome}.\n*ending"
       : this.name === "simend" ? "*finish"
       : slurpFile(ROOT + "/web/" + GAME + "/scenes/" + this.name + ".txt");
@@ -616,9 +620,55 @@ function worldFromShorthands(scn) {
 
 function purse() { return (+stats.gold * 100) + (+stats.silver * 10) + (+stats.copper); }
 
-// The character and world a script starts with: the preset, the weather/time/day shorthands, then its stats (2026-11-23, split out of play so
+var PLAY_SCRIPTS_DIR = path.join(ROOT, "tools", "play_scripts");
+
+// Shared fixture inheritance ("extends": "_fixtures/foo.json" or array): base fields are inherited and `stats` are shallow-merged so child scripts override only what differs.
+function resolveExtends(scn, seen) {
+  if (!scn || !scn.extends) return scn;
+  seen = seen || {};
+  var list = Array.isArray(scn.extends) ? scn.extends : [scn.extends];
+  var merged = {}, mergedStats = {};
+  list.forEach(function (ref) {
+    var full = path.isAbsolute(ref) ? ref : path.resolve(PLAY_SCRIPTS_DIR, ref);
+    if (seen[full]) throw new Error("circular extends: " + ref);
+    var nextSeen = Object.assign({}, seen);
+    nextSeen[full] = true;
+    var base = resolveExtends(JSON.parse(fs.readFileSync(full, "utf8")), nextSeen);
+    Object.keys(base).forEach(function (k) {
+      if (k === "stats") Object.assign(mergedStats, base.stats || {});
+      else if (k !== "extends" && k !== "_why") merged[k] = base[k];
+    });
+  });
+  Object.keys(scn).forEach(function (k) {
+    if (k === "stats") Object.assign(mergedStats, scn.stats || {});
+    else if (k !== "extends") merged[k] = scn[k];
+  });
+  if (Object.keys(mergedStats).length) merged.stats = mergedStats;
+  return merged;
+}
+
+// Core dev_hub harness entry points that play scripts legitimately test; anything else in dev_hub is a quest jump that gets rotated out.
+var DEV_HUB_HARNESS_LABELS = {
+  mode_select: true, dev_jump_menu: true, dev_scene_select: true,
+  dev_combat_test_hub: true, dev_combat_test_run: true,
+  dev_dungeon_test_hub: true, dev_store: true
+};
+function devHubQuestWarning(scn) {
+  if (scn.scene !== "dev_hub") return null;
+  var lbl = scn.label || "";
+  if (!DEV_HUB_HARNESS_LABELS[lbl]) {
+    return "starts at dev_hub : " + (lbl || "(top)") + " (a quest jump). Quest entries in dev_hub are rotated out; start in the real scene with stats (or \"extends\": \"_fixtures/...\") instead.";
+  }
+  if (lbl === "dev_scene_select" && (scn.steps || []).some(function (st) { return st && typeof st.pick === "string" && /\bQuests\b/i.test(st.pick); })) {
+    return "navigates through dev_hub's Quests menu. Quest entries in dev_hub are rotated out; start in the real scene with stats (or \"extends\": \"_fixtures/...\") instead.";
+  }
+  return null;
+}
+
+// The character and world a script starts with: the preset, the weather/time/day shorthands, optional level, then its stats (2026-11-23, split out of play so
 // tools/probe_fight.js can start the real page from the same state).
 function prepareStats(scn) {
+  scn = resolveExtends(scn);
   GAME = scn.game || "mygame";
   newGame(scn.preset || DEFAULT_PRESET);
   var world = worldFromShorthands(scn);
@@ -627,6 +677,14 @@ function prepareStats(scn) {
     // Recompute the derived weather flags (street_life, visibility...) from the new weather and time.
     D.mode = "boot"; printed.length = 0;
     new Scene("simflags", stats, nav, { debugMode: false }).execute();
+    printed.length = 0;
+  }
+  if (scn.level !== undefined) {
+    var lvl = parseInt(scn.level, 10);
+    if (!lvl || lvl < 1) throw new Error("level must be a positive integer");
+    stats.character_level = lvl;
+    D.mode = "boot"; printed.length = 0;
+    new Scene("simlevel", stats, nav, { debugMode: false }).execute();
     printed.length = 0;
   }
   Object.keys(scn.stats || {}).forEach(function (k) { stats[k] = scn.stats[k]; });
@@ -644,6 +702,7 @@ function prepareStats(scn) {
 function setupStats(scn) { prepareStats(scn); return stats; }
 
 function play(scn) {
+  scn = resolveExtends(scn);
   prepareStats(scn);
   var purseBefore = purse(), hpBefore = stats.hp_current;
   resetRun();
@@ -703,6 +762,7 @@ function play(scn) {
   }
   return {
     expectFails: expectFails, expectCount: expectCount,
+    devHubWarning: devHubQuestWarning(scn),
     status: status, text: plainTranscript(D.events), events: D.events.slice(), log: D.log.slice(), exits: D.exits.slice(),
     errors: D.errors.slice(), stopped: D.stopped, purseDelta: purse() - purseBefore,
     hpBefore: hpBefore, hp: stats.hp_current, s: stats, watch: watch,
@@ -797,6 +857,7 @@ function formatText(scn, r, opts) {
     else out.push("Expect: " + r.expectCount + " check(s) passed");
   }
   if (layoutWarnings) out.push("LAYOUT: " + layoutWarnings + " page(s) show a heading glued to the sentence before it (see !! above)");
+  if (r.devHubWarning) out.push("!! WARNING (dev_hub quest jump): " + r.devHubWarning);
   r.errors.forEach(function (e) { out.push("ERROR: " + e); });
   errorHints(r.errors).forEach(function (h) { out.push("  hint: " + h); });
   return out.join("\n");
@@ -809,6 +870,7 @@ function formatJson(scn, r) {
   });
   return JSON.stringify({
     status: r.status, events: events, stopped: r.stopped, exits: r.exits, errors: r.errors, hints: errorHints(r.errors),
+    devHubWarning: r.devHubWarning || undefined,
     purseDelta: r.purseDelta, hp: { before: r.hpBefore, after: r.hp }, watch: r.watch,
     expect: r.expectCount ? { checks: r.expectCount, failures: r.expectFails } : undefined,
     refresh: scn.refresh ? { checks: r.refreshChecks, skipped: r.refreshSkipped,
@@ -860,7 +922,7 @@ function main(argv) {
   var scn = {};
   if (file) {
     var src = file === "-" ? fs.readFileSync(0, "utf8") : fs.readFileSync(path.resolve(file), "utf8");
-    scn = JSON.parse(src);
+    scn = resolveExtends(JSON.parse(src));
   }
   Object.keys(kv).forEach(function (k) {
     var v = kv[k];
@@ -868,6 +930,7 @@ function main(argv) {
     else if (k === "picks") scn.steps = parsePicks(v);
     else if (k === "watch" || k === "sabotage") scn[k] = v.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
     else if (k === "refresh") scn.refresh = v === "true";
+    else if (k === "level") scn.level = parseInt(v, 10);
     else scn[k] = v;
   });
   // --trace: turn on the AI decision trace for this run (the same as "combat_ai_trace": true in the stats); the log prints after the result.
@@ -875,7 +938,8 @@ function main(argv) {
   var r = play(scn);
   console.log(flags.json ? formatJson(scn, r) : formatText(scn, r, { raw: !!flags.raw, menus: !flags["no-menus"] }));
   var bad = r.errors.length || r.refreshDiffs.some(function (d) { return !KNOWN_ENGINE_DIFF.test(d); }) ||
-    (!scn.allowDeadSpace && r.deadSpace.length) || r.expectFails.length;
+    (!scn.allowDeadSpace && r.deadSpace.length) || r.expectFails.length ||
+    (flags["no-dev-quest"] && !!r.devHubWarning);
   return bad ? 1 : 0;
 }
 

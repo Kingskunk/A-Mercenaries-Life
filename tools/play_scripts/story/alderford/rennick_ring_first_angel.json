@@ -1,7 +1,8 @@
 {
   "_why": "The ring found before meeting Rennick: Angel names the crest, the player puts it away, then reports and sells in the cellar.",
-  "scene": "dev_hub",
-  "label": "dev_morvath_setup",
+  "extends": "_fixtures/morvath_base.json",
+  "scene": "port_valen/port_valen_dredge_end",
+  "label": "cut_pawn",
   "preset": "Vanguard Line Fighter",
   "weather": "Clear",
   "rand": "high",
@@ -11,12 +12,25 @@
     "name": "Corin",
     "gold": 0,
     "silver": 0,
-    "copper": 5
+    "copper": 5,
+    "nc_rn_lean": "",
+    "has_morvath_signet": true,
+    "has_factors_amulet": true,
+    "ab_sev_looted": true,
+    "ab_sev": "dead_here",
+    "current_district": "dredge_end"
   },
+  "watch": [
+    "nine_court_stage",
+    "nc_morvath_head",
+    "nc_ring_paid",
+    "nc_tailed",
+    "nc_cori_met",
+    "has_morvath_signet",
+    "gold",
+    "clock_time"
+  ],
   "steps": [
-    {
-      "pick": "ring found before ever meeting Rennick"
-    },
     {
       "pick": "Put the gold signet ring"
     },
@@ -29,16 +43,6 @@
     {
       "pick": "Sell the ring to Angel"
     }
-  ],
-  "watch": [
-    "nine_court_stage",
-    "nc_morvath_head",
-    "nc_ring_paid",
-    "nc_tailed",
-    "nc_cori_met",
-    "has_morvath_signet",
-    "gold",
-    "clock_time"
   ],
   "expect": {
     "vars": {

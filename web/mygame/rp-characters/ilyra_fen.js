@@ -67,35 +67,29 @@
         }
         lines.push("- Her opinions, offered in passing: Mara Venn is the only person in Redvein who does her job without being watched. Taskmaster Berek was rotten to the timbers, and she was not surprised. Baron Karr squeezes his own miners dry and calls it law; she will not say his name twice in a night. The Gilded Scales customs men are a cleaner kind of robbery than Karr's. The Alderford supply carter cheats her on the salt every time, and she lets him because he is on time.");
         lines.push("- Her habits: sits with her right side to the room and turns her whole head to look left; strong tea on rest days, not ale; sharpens her knives at midweek whether they need it or not" + (toldSoren ? "; hums a pass guide's song under her breath when she thinks nobody is listening, Haldor's, as badly as he sang it." : "."));
+        var tunnelWhen = formatHowLongAgo(s.campaign_day, s.rv_st_done_day);
+        var debtWhen = formatHowLongAgo(s.campaign_day, s.rv_od_done_day);
+        lines.push("How Ilyra and " + p + " first met in Redvein" + tunnelWhen + " (they both lived it, so she never recites it; pieces come up naturally if asked. If something is not here and not in her memories, it did not happen, and she says she doesn't remember it or never heard):");
+        lines.push("- " + p + " cleared the undead miners out of Redvein's Old South Tunnel and exposed Taskmaster Berek's six-year cover-up of Malkin's five-man crew to Mara Venn, earning a 1-copper room rate and kitchen access at The Red Lantern.");
         if (s.rv_od_ending === "soren_dead") {
-          var ilyraWhen = formatHowLongAgo(s.campaign_day, s.rv_od_done_day);
-          lines.push(
-            "How Ilyra and " + p + " first met in Redvein" + ilyraWhen + ":",
-            "- " + p + " cleared the undead miners out of Redvein's Old South Tunnel and exposed Taskmaster Berek's six-year cover-up of Malkin's five-man crew to Mara Venn, earning a 1-copper room rate and kitchen access at The Red Lantern.",
-            "- When Soren's scout spotted Ilyra at The Red Lantern, " + p + " climbed up to the roofless Stone Lookout on the Coldspine ridge beside her, watched her blind left flank, killed Soren and his crew, and split Haldor's buried iron box evenly: " + p + " took eight silver marks in coin and Ilyra kept the unstamped bars."
-          );
-        } else {
-          lines.push(
-            "How Ilyra and " + p + " first met in Redvein:",
-            "- " + p + " cleared the undead miners out of Redvein's Old South Tunnel and exposed Taskmaster Berek's six-year cover-up of Malkin's five-man crew to Mara Venn, earning a 1-copper room rate and kitchen access at The Red Lantern."
-          );
-          if (s.rv_od_ending === "declined") {
-            lines.push("- When Soren's scout fled, she asked " + p + " to watch her blind left flank at the Stone Lookout for half of Haldor's silver, and " + p + " said it was not their fight. She went up alone. Two dead strangers were found off the upper Eastcut Road by morning, and she has been strictly business with " + p + " since.");
-          } else if (s.rv_od_ending === "fled_ruin") {
-            lines.push("- " + p + " climbed to the Stone Lookout beside her and broke and ran when the fight turned. She made it down by dawn, battered, and will not speak a word about the ridge.");
-          } else if (truthy(s.met_soren)) {
-            lines.push("- Soren's scout has spotted her, and she has asked " + p + " to watch her blind left flank at the Stone Lookout for half of Haldor's silver.");
-          }
+          lines.push("- Later" + debtWhen + ", when Soren's scout spotted Ilyra at The Red Lantern, " + p + " climbed up to the roofless Stone Lookout on the Coldspine ridge beside her, watched her blind left flank, killed Soren and his crew, and split Haldor's buried iron box evenly: " + p + " took eight silver marks in coin and Ilyra kept the unstamped bars.");
+        } else if (s.rv_od_ending === "declined") {
+          lines.push("- When Soren's scout fled, she asked " + p + " to watch her blind left flank at the Stone Lookout for half of Haldor's silver, and " + p + " said it was not their fight. She went up alone. Two dead strangers were found off the upper Eastcut Road by morning, and she has been strictly business with " + p + " since.");
+        } else if (s.rv_od_ending === "fled_ruin") {
+          lines.push("- " + p + " climbed to the Stone Lookout beside her and broke and ran when the fight turned. She made it down by dawn, battered, and will not speak a word about the ridge.");
+        } else if (truthy(s.met_soren)) {
+          lines.push("- Soren's scout has spotted her, and she has asked " + p + " to watch her blind left flank at the Stone Lookout for half of Haldor's silver.");
         }
         var directIlyraTryst = s.rp_active_scene === "ilyra_fen" && !truthy(s.rp_escalated);
         var priorIlyraTrysts = Math.max(0, (Number(s.if_trysts) || 0) - (directIlyraTryst ? 1 : 0));
         if (priorIlyraTrysts > 0) {
-          lines.push("- Ilyra and " + p + " have already had rough, no-strings sex upstairs at The Red Lantern (" + priorIlyraTrysts + " " + (priorIlyraTrysts === 1 ? "time" : "times") + " before).");
+          lines.push("- Ilyra and " + p + " have already spent " + priorIlyraTrysts + (priorIlyraTrysts === 1 ? " intimate night" : " intimate nights") + " upstairs at The Red Lantern before.");
         } else if (directIlyraTryst || truthy(s.rp_escalated)) {
           lines.push("- Tonight is the first time Ilyra and " + p + " have gone upstairs together.");
         }
-        var ilyraLog = formatNonRpVisitLog(s.if_visit_log, s.campaign_day, "upstairs in your room at The Red Lantern");
+        var ilyraLog = formatNonRpVisitLog(s.if_visit_log, s.campaign_day, "upstairs in her room at The Red Lantern");
         if (ilyraLog) lines.push(ilyraLog);
+        lines.push("She knows nothing of " + p + "'s wider contracts, secrets, or travels outside Redvein unless " + p + " tells her.");
         return lines.join("\n");
       },
       worldKnowledge: "Redvein is an iron mining village in the southern Coldspine foothills above Alderford, under the Gilded Scales' customs district. North over the mountain passes lies Baron Aldous Karr's Stenmark.",
@@ -106,8 +100,8 @@
         max: 3
       },
       persona: [
-        "Blunt, rough, direct, unsentimental, and fiercely physical. Too old and scarred for sweet talk or romance; treats sex as hot, primal stress relief between equals who know how to handle steel.",
-        "Dry humor, coarse edges, zero shyness, hates being handled like fragile glass.",
+        "Blunt, grounded, unsentimental, and fiercely physical: dry-humored, coarse-edged, and at ease in her scarred skin, with no patience for coddling or courtly speeches.",
+        "SPEECH & VOICE: clipped, plainspoken mountain-innkeeper speech with contractions. Never flowery, never modern slang.",
         "Express her tastes and boundaries through natural body language, voice and reaction; never name stats, lists or game mechanics aloud."
       ].join(" ")
     }
@@ -131,7 +125,7 @@
       title: "Ilyra Fen",
       subtitle: "Upstairs at The Red Lantern",
       undressed: false,
-      reciprocity: "She pulled the player upstairs herself for rough, no-strings heat between equals who handle steel; she wants unapologetic intensity, never sweet talk or hesitation.",
+      reciprocity: "She brought the player upstairs on her own terms because she wants an equal who can match her strength and appetite, with no strings attached.",
       setting: function (s) {
         var weather = "";
         if (s.weather === "Rain" || s.weather === "Storm") weather = " Mountain rain hammers the timber shutter outside.";

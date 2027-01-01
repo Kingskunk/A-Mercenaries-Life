@@ -167,6 +167,39 @@
 
   // ── The table of holdings ──
   var HOLDINGS = {
+    merriden_yard: {
+      name: "Barolo Freight Yard", tile: "nv", owned: "ba_yo_owned", prefix: "ba_yo",
+      open: function (s) {
+        return { day: num(s.ba_yo_open_day), reserve: 500, held: 0, total: 0, carry: 0, weeks: [], since: null };
+      },
+      settle: function (s, st, today) {
+        var n = 0;
+        while (st.day + 7 <= today) {
+          var season = seasonOf(st.day), jars = { Spring: 24, Summer: 26, Autumn: 28, Winter: 18 }[season];
+          var first = !st.weeks.length;
+          var flour = first && truthy(s.ba_yo_spare) ? 8 : 0;
+          var loading = first && !truthy(s.ba_yo_shared) ? 6 : 0;
+          var dividers = first && !truthy(s.ba_yo_dividers) ? 8 : 0;
+          var sold = 72 + jars * 2 + flour, cost = 80 + loading + dividers, net = sold - cost;
+          var tenths = net * 7 + st.carry, share = Math.floor(tenths / 10);
+          st.carry = tenths % 10;
+          st.held += share;
+          st.total += share;
+          st.weeks.push({ d: st.day, season: season, casks: 12, jars: jars, outward: 72, returning: jars * 2,
+            flour: flour, loading: loading, dividers: dividers, sold: sold, cost: cost, net: net, share: share, margot: net - share });
+          if (st.weeks.length > 12) st.weeks.shift();
+          var report = st.since || (st.since = { weeks: 0, share: 0, net: 0, cost: 0, sold: 0 });
+          report.weeks++;
+          report.share += share;
+          report.net += net;
+          report.cost += cost;
+          report.sold += sold;
+          st.day += 7;
+          n++;
+        }
+        return n;
+      }
+    },
     pellam: {
       name: "The Pellam farm", tile: "fv", owned: "pf_owned", prefix: "pf",
       start: function () {
@@ -423,6 +456,17 @@
 
   // Copy the plain summary the scene reads. Every holding uses its own prefix (pf_ for the Pellam farm).
   function publish(stats, def, st) {
+    if (def === HOLDINGS.merriden_yard) {
+      var last = st.weeks[st.weeks.length - 1], report = st.since;
+      stats.ba_yo_held = st.held;
+      stats.ba_yo_held_txt = coinText(st.held);
+      stats.ba_yo_next = st.day + 7;
+      stats.ba_yo_rep_weeks = report ? report.weeks : 0;
+      stats.ba_yo_rep_share = report ? report.share : 0;
+      stats.ba_yo_last = last ? last.casks + " casks to Hartwell, " + last.jars + " jars back. Fees " + last.sold +
+        " copper, costs " + last.cost + ". Profit " + last.net + " copper. Margot's share " + last.margot + ", yours " + last.share + "." : "";
+      return;
+    }
     var p = def.prefix, s = st.since || { weeks: 0, share: 0, eggs: 0, harvest: 0, notes: [], season: "" };
     stats[p + "_held"] = st.held;
     stats[p + "_held_txt"] = coinText(st.held);
@@ -499,8 +543,8 @@
     var def = HOLDINGS[id];
     if (!def || !truthy(stats[def.owned])) return 0;
     var today = num(stats.campaign_day), st = parse(stats, id);
-    if (!st) st = fresh(def, today);
-    var n = runWeeks(def, st, today, num(stats.world_seed));
+    if (!st) st = def.open ? def.open(stats) : fresh(def, today);
+    var n = def.settle ? def.settle(stats, st, today) : runWeeks(def, st, today, num(stats.world_seed));
     save(stats, id, st);
     publish(stats, def, st);
     return n;
@@ -511,6 +555,10 @@
     st.since = null; save(stats, id, st); publish(stats, def, st);
   }
   function collect(stats, id) {
+    if (id === "merriden_yard") {
+      if (!truthy(stats.ba_yo_owned)) return 0;
+      settle(stats, id);
+    }
     var def = HOLDINGS[id], st = parse(stats, id);
     if (!def || !st) return 0;
     var c = st.held; st.held = 0; save(stats, id, st); publish(stats, def, st);
@@ -521,7 +569,7 @@
   // The farm's decisions (Phase 3). Each SETS a value, so a refreshed page that repeats the call changes nothing.
   function withState(stats, id, fn) {
     var def = HOLDINGS[id], st = parse(stats, id);
-    if (!def || !st) return false;
+    if (!def || !st || !st.fields) return false;
     var ok = fn(st, def);
     save(stats, id, st); publish(stats, def, st);
     return ok !== false;
@@ -671,8 +719,14 @@
     });
   }
   function simulate(id, startDay, days, seed, opts) {
-    var def = HOLDINGS[id], st = fresh(def, startDay), end = startDay + days;
+    var def = HOLDINGS[id], end = startDay + days;
     opts = opts || {};
+    if (def.open) {
+      var initial = def.open({ ba_yo_open_day: startDay });
+      def.settle(opts, initial, end);
+      return initial;
+    }
+    var st = fresh(def, startDay);
     if (opts.cleared) st.fields[1].cleared = true;
     if (opts.hold) st.holdOn = true;
     if (opts.hands) Object.keys(opts.hands).forEach(function (k) { st.hands[k] = opts.hands[k]; });
@@ -733,7 +787,7 @@
   // Validate and preview a staged Farm Desk order without mutating live stats.
   function previewDesk(stats, id, order) {
     var def = HOLDINGS[id], base = parse(stats, id);
-    if (!def || !base) return { ok: false, error: "Holding not owned.", changes: 0 };
+    if (!def || !base || !base.fields) return { ok: false, error: "Farm not owned.", changes: 0 };
     order = order || {};
     var st = cloneState(base), today = num(stats.campaign_day), yd = yearDay(today), yr = yearOf(today);
     var season = seasonOf(today), sowOpen = yd < 90;

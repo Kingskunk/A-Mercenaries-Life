@@ -1405,6 +1405,69 @@
         see: ["keldrow"]
       },
       {
+        id: "brokk_rustad", category: "people", title: "Brokk Rustad",
+        sub: "Innkeeper of the Red Boot",
+        role: "Innkeeper, the Red Boot Inn (Stainbeck)",
+        tags: ["Stainbeck", "Lodging"], aliases: ["Brokk", "Rustad", "The Red Boot Inn", "Red Boot"],
+        link: ["Brokk Rustad", "Brokk"],
+        unlock: "met_brokk",
+        body: function (s) {
+          var out = ["Brokk runs the Red Boot Inn in [[stainbeck|Stainbeck]]. He's a short, square dwarf with a bald head and a neat black beard. He's very polite, and nobody gets past him with their boots on."];
+          if (truthy(s.sn_in_asked_socks)) out.push("He knits grey socks for his guests, and for anybody in the village who's got holes in theirs. He gave the first pair he made to his father, who wore one of them as a hat.");
+          if (truthy(s.sn_in_asked_turid)) out.push("[[turid|Turid]] is his wife. She's human, and they both looked about twenty-five when they got married. He expects to live for another hundred years, and he tries not to count them.");
+          if (truthy(s.sn_in_asked_pair)) out.push("Somebody left a pair of boots behind in his first winter at the inn, during a blizzard, and never came back for them. Brokk still greases them every autumn." + (s.sn_in_pair === "carried" ? " You told him that a friend must have carried the man home." : s.sn_in_pair === "running" ? " You told him that the man was running away from somebody." : s.sn_in_pair === "stayed" ? " You told him that the man might never have left." : ""));
+          return out;
+        },
+        see: ["stainbeck"]
+      },
+      {
+        id: "turid", category: "people", title: "Turid",
+        sub: "Runs the dice at the Red Boot",
+        role: "Dice player (Stainbeck)",
+        tags: ["Stainbeck"], aliases: ["Turid", "dice"],
+        link: ["Turid"],
+        unlock: "met_turid",
+        body: function (s) {
+          var out = ["Turid is at the Red Boot Inn in [[stainbeck|Stainbeck]]. She's a small, white-haired human woman, well over seventy. She sleeps beside the fire all day, and after dark she takes the soldiers' money at dice."];
+          if (truthy(s.sn_in_asked_turid)) out.push("She's married to [[brokk_rustad|Brokk]], the innkeeper. She's worried that he'll be lonely one day, and she's started picking out widows for him.");
+          return out;
+        },
+        see: ["stainbeck", "brokk_rustad"]
+      },
+      {
+        id: "halla_vik", category: "people", title: "Halla Vik",
+        sub: "Overseer of Stainbeck",
+        role: "Overseer of Stainbeck",
+        tags: ["Stainbeck", "Karr"], aliases: ["Halla", "Vik", "Overseer Vik", "Overseer of Stainbeck"],
+        link: ["Halla Vik", "Overseer Vik", "Halla"],
+        unlock: "met_halla",
+        body: function (s) {
+          var out = ["Halla runs [[stainbeck|Stainbeck]] for the Baron. She's a tall human woman of about forty-five with a crooked nose, short fair hair, one brown eye and one bright blue one, and she's very loud. She's in the Overseer's Hall until the afternoon, and then she's up at the mine until dark."];
+          if (truthy(s.sn_oh_asked_wall)) out.push("She asked the Baron for a wall around the village, and he built one around the mine and the wagon yard. The village is building the rest of it out of waste stone. Gault's men came over the hills for the ore one night, before she was the Overseer, and nine people were killed.");
+          if (truthy(s.sn_oh_asked_eye)) out.push("The blue eye is glass. She lost the real one in the mine when she was nineteen. She ordered a brown one from Port Valen and they sent her the wrong color, and she kept it because nobody else in her family has anything like it.");
+          if (truthy(s.sn_oh_asked_early)) out.push("There are eleven people in her house, and they all talk at the same time. She comes to the hall before any of them are awake, so that she can sit by herself for an hour.");
+          return out;
+        },
+        see: ["stainbeck"]
+      },
+      {
+        id: "oddny", category: "people", title: "Oddny",
+        sub: "Breaks ore in Stainbeck",
+        role: "Ore breaker (Stainbeck)",
+        tags: ["Stainbeck"], aliases: ["Oddny", "Sigrid"],
+        link: ["Oddny"],
+        unlock: "met_oddny",
+        body: function (s) {
+          var out = ["Oddny breaks ore with a hammer at the long bench in the wagon yard in [[stainbeck|Stainbeck]]. She's a tall, broad-shouldered human woman in her late thirties with thick pale eyebrows, and she works with her baby, Sigrid, tied to her back."];
+          if (truthy(s.sn_od_asked_jar)) out.push("She's " + (truthy(s.met_bjarne) ? "[[bjarne_foss|Bjarne Foss]]'s daughter. He keeps bees in [[keldrow|Keldrow]]" : "the daughter of Bjarne Foss, who keeps bees in Keldrow") + ". She can't write and he can't read, so when he sends her honey, she sends the jar back with something small in it. Her family got behind with what they owed, and the Baron sent them here to work it off.");
+          if (truthy(s.sn_od_asked_hair)) out.push("The baby's hair looks orange, but it's really yellow. The water in Stainbeck does that to everybody who washes in it.");
+          if (truthy(s.sn_od_asked_boys)) out.push("She has two boys as well, who are six and eight. They live behind a green door, in the last row of houses, outside the wall." + (truthy(s.sn_bj_told) && s.sn_od_message === "house" ? "" : " Her father doesn't know that."));
+          if (truthy(s.sn_od_asked_message)) out.push(s.sn_od_message === "house" ? (truthy(s.sn_bj_told) ? "You told her father about the baby and about the wall." : "She asked you to tell her father about the baby, and about the wall.") : (truthy(s.sn_bj_told) ? "You told her father about the baby." : "She asked you to tell her father about the baby, and nothing about the wall."));
+          return out;
+        },
+        see: ["stainbeck"]
+      },
+      {
         id: "bjarne_foss", category: "people", title: "Bjarne Foss",
         sub: "Beekeeper in Keldrow",
         role: "Beekeeper (Keldrow)",
@@ -1415,6 +1478,7 @@
           var out = ["Bjarne sells honey from the second window at Keldrow Market, in [[keldrow|Keldrow]]. He's a very big, very old human man, bald, with thick white eyebrows and three plain rings on one finger. He whispers, even when there isn't a bee anywhere near him."];
           if (truthy(s.kd_bj_asked_bees)) out.push("He goes up to the hives every evening and tells the bees the news, so that they won't be offended and fly away." + (truthy(s.kd_bj_heard_bees) ? " He's told them about you, and he's told you what they said." : " He's going to tell them about you."));
           if (truthy(s.kd_bj_asked_daughter)) out.push("His daughter's family fell behind with what they owed, and the Baron sent them to the mine at Stainbeck. None of them can write. He sends her a jar of honey with the salt wagon every month, and she sends the jar back with something in it.");
+          if (truthy(s.sn_bj_told)) out.push("You told him that the new baby is a girl, that [[oddny|Oddny]] named her after his wife, and that her hair isn't red." + (s.sn_od_message === "house" ? " You also told him that Oddny's house is outside the wall." : ""));
           if (truthy(s.kd_bj_asked_rings)) out.push("He's had three weddings and two wives. The first one, Sigrid, was also the last. She's buried behind the hives, and he tells her the news as well.");
           return out;
         },
@@ -1591,6 +1655,23 @@
           return out;
         },
         see: ["stenmark", "black_pike"]
+      },
+      {
+        id: "stainbeck", category: "places", title: "Stainbeck",
+        link: ["Stainbeck"],
+        sub: "An iron village in Stenmark",
+        tags: ["Karr", "Highlands", "Trade"], aliases: ["Stainbeck", "The Red Boot Inn", "Red Boot", "Stainbeck Market", "The Overseer's Hall", "iron ore", "iron mine"],
+        unlock: function (s) { return truthy(s.sn_seen); },
+        body: function (s) {
+          var out = [
+            "A village of about six hundred people in [[stenmark|Stenmark]], close to the border with House Gault. The iron mine above it belongs to the Baron, and his soldiers have a barracks beside it. The stream through the middle is rust-brown, and the mud turns everything red."
+          ];
+          if (truthy(s.met_brokk)) out.push("The Red Boot Inn is beside the stream, and everybody takes their boots off at the door. [[brokk_rustad|Brokk Rustad]] runs it. There's mutton stew, ale, a room upstairs and a stable. It never closes, and in a blizzard a room costs one copper bit." + (truthy(s.met_turid) ? " After dark there's a dice game with [[turid|Turid]]." : ""));
+          if (truthy(s.sn_market_seen)) out.push("Stainbeck Market is six stalls along one side of the wagon yard, over the bridge. Five of them sell iron ore. It's open from morning to dusk, every day, except in dangerous weather." + (truthy(s.met_oddny) ? " [[oddny|Oddny]] breaks ore at the bench on the other side of the yard." : ""));
+          if (truthy(s.sn_hall_seen)) out.push("The Overseer's Hall is next to the inn, with a heap of stones beside the door. The notice board is inside. It's open from morning to dusk, and locked at night." + (truthy(s.met_halla) ? " [[halla_vik|Halla Vik]] is the Overseer. She's there until the afternoon, and then she goes up to the mine. Nobody can buy a Contractor's Insignia here." : ""));
+          return out;
+        },
+        see: ["stenmark", "keldrow"]
       },
       {
         id: "keldrow", category: "places", title: "Keldrow",

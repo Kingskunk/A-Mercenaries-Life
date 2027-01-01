@@ -1,6 +1,7 @@
 *comment ====================================================================================
 *comment KELDROW MARKET (Keldrow): two empty houses near the bottom of the lane that still have good roofs. The sellers stand inside, where the salt stays dry, and sell through the windows. Plan: Resources & Quest/KELDROW_PLAN.md, section 5. Approved draft: Resources & Quest/drafts/keldrow.md.
 *comment Bjarne Foss (human man, well over 70) sells his honey from the second window. It was his daughter's house, before she and her family were sent to the mine at Stainbeck. He whispers from habit, because of the bees. The player tells him what to say to them (kd_bj_word), and the next day he passes on what they said.
+*comment His daughter is Oddny, at Stainbeck (stainbeck/stainbeck_market.txt). If she gave the player a message (sn_od_message: "name" or "house"), he can pass it on here once (sn_bj_told). If the player met her first, Bjarne's own family talk waits until the message has been given, and then it's kd_bj_honey instead.
 *comment Open trade hub "kd_market" (tile "kd", trade.js PILOT, market_defs.json, startup_parts/48_market.txt). Keldrow makes salt, and a little honey. A small market with a small purse. What is on sale is only what the village makes over the eighty sacks it owes, and every sack has the Overseer's stamp.
 *comment Open Morning through Dusk, every day; shut at night and while dangerous weather has emptied the lane (hours helper: keldrow.txt kd_market_hours). Never close it because it is Hallowday.
 *comment Backdrop: keldrow.
@@ -191,7 +192,9 @@
 *comment ── BJARNE FOSS ── Three one-time topics, five minutes each, and what the bees said, from the day after he was asked to tell them something (kd_bj_word_day). The trade panel is put away while they talk.
 *label kd_bj_topics
 *temp kd_bj_news (((kd_bj_asked_bees) and (not(kd_bj_heard_bees))) and (campaign_day > kd_bj_word_day))
-*temp kd_bj_talks (((not(kd_bj_asked_bees)) or (not(kd_bj_asked_daughter))) or ((not(kd_bj_asked_rings)) or (kd_bj_news)))
+*temp kd_bj_message ((not(sn_od_message = "")) and (not(sn_bj_told)))
+*temp kd_bj_family ((not(kd_bj_asked_daughter)) and ((not(sn_od_asked_jar)) or (sn_bj_told)))
+*temp kd_bj_talks (((not(kd_bj_asked_bees)) or (kd_bj_family)) or (((not(kd_bj_asked_rings)) or (kd_bj_news)) or (kd_bj_message)))
 *return
 
 *label kd_bj_first
@@ -212,15 +215,22 @@ He leans out until his face is close to yours. "It's from up there," he whispers
 *label kd_bj_menu
 *gosub kd_bj_topics
 *choice
+  *if (kd_bj_message)
+    # Tell Bjarne that you've met his daughter.
+      *goto kd_bj_met_oddny
   *if (kd_bj_news)
     # Ask what the bees said about you.
       *goto kd_bj_answer
   *if (not(kd_bj_asked_bees))
     # Ask what he says to his bees.
       *goto kd_bj_bees
-  *if (not(kd_bj_asked_daughter))
-    # Ask if he has any family here.
-      *goto kd_bj_daughter
+  *if (kd_bj_family)
+    *if (sn_bj_told)
+      # Ask how the honey gets to Stainbeck.
+        *goto kd_bj_honey
+    *else
+      # Ask if he has any family here.
+        *goto kd_bj_daughter
   *if (not(kd_bj_asked_rings))
     # Ask about the three rings on his finger.
       *goto kd_bj_rings
@@ -345,6 +355,70 @@ He feels around in his shirt pocket and holds out his hand. There's a tooth in i
 "You've got a new grandchild," you say. "Congratulations."
 
 "I have." He wipes his eyes with the back of his wrist, and he's smiling. "I told the bees the same night."
+
+*goto kd_bj_after_topic
+
+*comment The message from Oddny.
+*label kd_bj_met_oddny
+*set sn_bj_told true
+*set sn_bj_told_day campaign_day
+*gosub kd_bj_talk_time
+"I've been to Stainbeck," you say. "I met Oddny."
+
+"You saw her?" Bjarne has forgotten to whisper. He gets hold of the windowsill with both hands.
+
+"She's well. They all are. The boys are growing, and there's enough to eat. I watched her break a rock in half without even looking at it."
+
+"She was always strong," he says. He's nodding, and he can't seem to stop. "And the little one? Is there a little one?"
+
+"There is, and it's a girl. Oddny called her Sigrid."
+
+Bjarne looks down at his hand, and he turns the first of his rings all the way around. "That was my wife's name," he whispers.
+
+"I know. Oddny told me." You give him a moment. "I have to tell you something about her hair, though. It isn't red. It's yellow. It's the water there, it turns everything that color."
+
+"I told the bees it had red hair."
+
+"You'd better go up and put it right."
+
+"I'll go tonight," says Bjarne. He takes it very seriously. Then he wipes his eyes. "Have they got a good house?"
+
+*if (sn_od_message = "house")
+  "The roof's good," you say. "And they're building a new wall out there. It's up to Oddny's knee already."
+
+  "What does she need a wall for?"
+
+  "The Baron's wall stops before it gets to her house. She wanted you to know."
+
+  You tell him the rest of it: the bar across the road at night, and the dogs, and how his grandsons fight over who gets to carry the biggest stone home. He listens to all of it, and he doesn't let go of the windowsill.
+
+  "What sort of stones?" he asks, when you've finished.
+
+  "Whatever comes out of the mine."
+
+  "She'll want some flat ones," says Bjarne. He's looking up the lane, at the wall underneath his beehives.
+*else
+  "It's got a good roof," you say. "And a green door."
+
+  "Green," says Bjarne. He's pleased with that. "I'll tell them it's green."
+
+*goto kd_bj_after_topic
+
+*comment His side of it, for a player who met Oddny first.
+*label kd_bj_honey
+*set kd_bj_asked_daughter true
+*gosub kd_bj_talk_time
+"How does the honey get all the way to Stainbeck?" you ask.
+
+"The salt wagon goes that way, every month." He points behind him. There are two jars standing on a shelf, away from the others, and one of them has a bit of blue wool tied around it. "That one's for her, and the other one's for the driver, so that hers gets there."
+
+"So the driver's eaten as much of it as she has."
+
+"He's got very fat," whispers Bjarne. He pats the windowsill. "This was her house. I put the window in for her. I'd take it up there myself, but my knees are finished." He feels around in his shirt pocket and holds out his hand. There's a tooth in it, a very small one. "This was in the last jar she sent back."
+
+"I heard about that one. He made his brother pay to look at the hole."
+
+Bjarne laughs so much that he has to put the tooth away before he drops it.
 
 *goto kd_bj_after_topic
 

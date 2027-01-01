@@ -1,0 +1,330 @@
+*comment ====================================================================================
+*comment STAINBECK: an iron-mining village of about 600 people near Iron Gap (overworld tile "sb"). Plan: Resources & Quest/STAINBECK_PLAN.md. Approved draft: Resources & Quest/drafts/stainbeck.md.
+*comment Places: the Red Boot Inn (red_boot.txt), Stainbeck Market in the wagon yard (stainbeck_market.txt) and the Overseer's Hall (overseers_hall.txt). The mine, the barracks, the wall and the last row of houses are only scenery: the soldiers wouldn't let a stranger into the mine or the barracks.
+*comment The mine is the Baron's. Thirty soldiers live in the barracks and answer to the captain at Drossgate, not to the Overseer. Nobody searches the player on the way out: ore is too heavy to steal in a pack.
+*comment One conversation mentions Gault's raid (the wall, overseers_hall.txt), in two sentences. Nobody else brings up the village's history (designer, 2027-01-01).
+*comment There is no healer, no general store and no Insignia counter here. Black Pike has all of them.
+*comment Climate: Stenmark is two steps colder than the coast, so sn_enter sets climate_shift to minus 2, written (0 - 2) because "*set x -2" takes 2 away each time.
+*comment Rest days: Stenmark has none in common. Never close anything here because it is Hallowday.
+*comment Backdrop: stainbeck (day and night), for the street and the market.
+*comment ====================================================================================
+
+*label stainbeck
+*gosub sn_enter
+*gosub sn_header
+*gosub sn_layers
+*goto sn_menu
+
+*comment Shared setup, so a direct visit and a later return land in the same state. sn_first_hub is true only on the first visit.
+*label sn_enter
+*temp sn_first_hub false
+*if (not(sn_seen))
+  *set sn_first_hub true
+*set current_district "stainbeck"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set sn_seen true
+*gosub_scene calendar update_hub_condition
+*gosub sn_market_hours
+*gosub sn_hall_hours
+*gosub sn_now
+*return
+
+*comment What this hour allows in the village. sn_storm: dangerous weather has emptied the street. sn_fair: neither wet nor foggy, so people are out. sn_bare: he has nothing on his feet.
+*label sn_now
+*temp sn_dark ((time_period = "Night") or (time_period = "Pre-Dawn"))
+*temp sn_storm (street_life = "empty")
+*temp sn_fair ((not(sn_storm)) and ((weather = "Clear") or (weather = "Overcast")))
+*temp sn_bare (equipped_feet_id = "none")
+*comment The day is added to the hour, so that the same hour looks different tomorrow.
+*temp sn_vignette ((campaign_day + clock_hour) modulo 6) + 1
+*return
+
+*comment Stainbeck Market: Morning to Dusk, every day. It shuts at night, and when dangerous weather has emptied the street.
+*label sn_market_hours
+*set sn_ok_market false
+*set sn_market_closed_reason "shut until morning"
+*if (street_life = "empty")
+  *set sn_market_closed_reason "not in this weather"
+  *return
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *return
+*set sn_ok_market true
+*set sn_market_closed_reason ""
+*return
+
+*comment The Overseer's Hall is open from Morning to Dusk in any weather, and locked after that (sn_ok_hall). Halla Vik is in it in the Morning and at Midday (sn_ok_overseer). After that she is up at the mine, and the board can still be read.
+*label sn_hall_hours
+*set sn_ok_hall (not((time_period = "Night") or (time_period = "Pre-Dawn")))
+*set sn_ok_overseer ((time_period = "Morning") or (time_period = "Midday"))
+*return
+
+*comment The overworld's Stainbeck tile (sb) enters here, by the Orecart Cross road. The walk in costs five minutes.
+*label sn_arrive
+*set current_district "stainbeck"
+*set scenery_subplace ""
+*set climate_shift (0 - 2)
+*set minutes_to_pass 5
+*set time_advance_call_id "sn_arrive_1"
+*gosub sn_walk_time
+*gosub sn_enter
+*temp sn_dark ((time_period = "Night") or (time_period = "Pre-Dawn"))
+*temp sn_storm (street_life = "empty")
+*gosub sn_header
+*gosub sn_guard
+
+*gosub sn_layers
+*goto sn_menu
+
+*comment The soldier by the road. He talks to the player once, in weather that lets him stand out there (sn_met_guard), and after that he only nods.
+*label sn_guard
+*if (sn_storm)
+  You walk in past the first houses with your head down. If somebody's supposed to be watching this road, they've gone indoors.
+  *return
+*if (sn_met_guard)
+  *if (sn_dark)
+    The soldier on the road lifts his lantern, sees that it's you, and nods you through.
+  *else
+    The soldier at the side of the road nods you through.
+  *return
+*set sn_met_guard true
+*if (sn_dark)
+  A soldier steps out where the houses begin, and holds up his lantern until he can see your face. Then he nods, and lowers it again.
+*else
+  There's a soldier at the side of the road where the houses begin. He looks over the wagon driver in front of you, and then he looks you over, and he nods you both through.
+
+"Is there anywhere to eat?" you ask him.
+
+"The inn, beside the water. It's got a red boot on the door." He looks over that way himself. "It's mutton stew. Tell them to leave me some."
+
+"Who should I say is asking?"
+
+"They'll know," says the soldier. "I ask everybody."
+*return
+
+*comment The way out is one line, and it prints above the map page.
+*label sn_out
+*if (sn_storm)
+  You walk back out to the road with your collar up. There's nobody there to see you go.
+*elseif (sn_dark)
+  You walk back out past the last of the houses. The soldier on the road lights you as far as his lantern will reach.
+*else
+  You walk back out past the last of the houses. The soldier at the side of the road nods to you, and then he goes back to watching the wagons.
+
+*return
+
+*label sn_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label sn_header
+[b]◈ STAINBECK[/b]
+*line_break
+*return
+
+*label sn_layers
+*gosub sn_place
+
+*gosub sn_sky
+
+*gosub sn_street
+*return
+
+*comment Anything that sends the player back to the village without a place of its own returns here, and so does the stable.
+*label sn_return
+*gosub sn_enter
+*gosub sn_header
+You go back out to the road.
+*goto sn_menu
+
+*comment A place that has shut around the player: it has said so, and the player is on the street on the same page.
+*label sn_shut_out
+*gosub sn_enter
+*goto sn_menu
+
+*comment The Red Boot Inn returns here, by the front door.
+*label sn_in_return
+*gosub sn_enter
+*gosub sn_header
+*if (sn_bare)
+  You go back outside, and the ground's cold under your feet.
+*else
+  You find your ${feet_prose} in the row, put them back on, and go outside.
+*goto sn_menu
+
+*comment Stainbeck Market returns here. sn_market_shut is the shut market.
+*label sn_market_return
+*gosub sn_enter
+*gosub sn_header
+You wait for a wagon to go by, and then you cross back over the bridge.
+*goto sn_menu
+
+*comment A market that has opened while the player waited on this page says so.
+*label sn_market_shut
+*gosub sn_enter
+*if (sn_ok_market)
+  *gosub sn_header
+  The sellers are wheeling their ore back into the yard, one barrow after another.
+  *goto sn_menu
+[b]◈ STAINBECK MARKET[/b]
+*line_break
+*if (sn_storm)
+  The stalls have been pushed up against the wagons and tied down. Even the soldier has gone in.
+*else
+  There's nobody in the yard except the soldier next to the Baron's ore, and he's yawning.
+
+*goto sn_menu
+
+*comment The Overseer's Hall returns here. sn_oh_shut is the locked door.
+*label sn_oh_return
+*gosub sn_enter
+*gosub sn_header
+You go back out past the heap of stones.
+*goto sn_menu
+
+*label sn_oh_shut
+*gosub sn_enter
+*gosub sn_header
+*if (sn_ok_hall)
+  The Overseer's Hall has been unlocked, and there's smoke coming out of the chimney.
+*else
+  The hall is locked, and the fire inside has been put out for the night.
+*goto sn_menu
+
+*label sn_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The trough in front of the inn is filled from the hill by a pipe. Nobody drinks from the stream.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # [b]The Red Boot Inn[/b]: beside the stream. [~5 min]
+    *goto_scene stenmark/stainbeck/red_boot sn_in
+  *if (sn_ok_market)
+    # [b]Stainbeck Market[/b]: in the wagon yard. [~5 min]
+      *goto_scene stenmark/stainbeck/stainbeck_market sn_market
+  *else
+    # [b]Stainbeck Market[/b] (${sn_market_closed_reason}).
+      *goto_scene stenmark/stainbeck/stainbeck_market sn_market_closed
+  *if (sn_ok_hall)
+    # [b]The Overseer's Hall[/b]: next to the inn. [~5 min]
+      *goto_scene stenmark/stainbeck/overseers_hall sn_oh
+  *else
+    # [b]The Overseer's Hall[/b] (locked until morning).
+      *goto sn_oh_shut
+  # Leave Stainbeck.
+    *gosub sn_out
+    *set ow_pos "sb"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:BEGIN place_steps sn_menu:sn_oh sn_menu:sn_in sn_menu:ow_here -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  *if (sn_ok_hall)
+    # ⇥ [pvgo:sn_menu:sn_oh]
+      *goto_scene stenmark/stainbeck/overseers_hall sn_oh
+  # ⇥ [pvgo:sn_menu:sn_in]
+    *goto_scene stenmark/stainbeck/red_boot sn_in
+  # ⇥ [pvgo:sn_menu:ow_here]
+    *gosub sn_out
+    *set ow_pos "sb"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:END place_steps sn_menu:sn_oh sn_menu:sn_in sn_menu:ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed buildings and ground only. The long description prints once.
+*label sn_place
+*if (sn_first_hub)
+  Stainbeck has more than a hundred houses, squeezed together on both sides of a stream that runs rust-brown. The oldest ones are stone. The rest are patched timber, and the mud here is so red that it has stained every one of them up to about your knee.
+
+  The inn is right beside the water, a long stone house with a red boot painted on the door. There's a stone trough in front of it, filled by a wooden pipe that brings clean water down from the hill. The Overseer's Hall is next door. Over the bridge there's a yard for the ore wagons, with a market squeezed in along one side.
+
+  From the yard, a road climbs to the mine, and the Baron's barracks stand beside it. There's a wall on that side of the village, about as high as your chest, with a ditch in front of it and a wooden platform for a lookout. It goes around the mine and the wagon yard, and then it stops. The last row of houses is on the other side of it.
+*else
+  The brown stream runs down between the houses, with the Red Boot and the Overseer's Hall on one side and the wagon yard on the other. The road up to the mine goes past the barracks and the end of the wall.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then what the last rain left behind.
+*label sn_sky
+*if (weather = "Blizzard")
+  The snow is so thick that you can only find the stream by the sound of it.
+*elseif (weather = "Storm")
+  The rain is coming down in sheets, and the stream has risen nearly to the bottom of the bridge.
+*elseif (weather = "Rain")
+  It's raining, and red water is running down the road from the mine.
+*elseif (weather = "Sleet")
+  Sleet is coming down, and it's turning to pink slush on the road.
+*elseif (weather = "Snow")
+  It's snowing. Everything has gone white except the road, where the wheels have turned up the red.
+*elseif (weather = "Fog")
+  There's fog all along the stream, and you can only see one end of the bridge.
+*elseif ((sn_dark) and (weather = "Clear"))
+  The stars are out. There's a light burning up on the platform, and another one at the mine.
+*elseif (sn_dark)
+  There are no stars. The only lights are in the windows of the inn, up on the platform, and at the mine.
+*elseif (weather = "Overcast")
+  The sky is low and grey, and the smoke from the chimneys is going straight up into it.
+*elseif (time_period = "Dusk")
+  The sun has gone down behind the hills, and the sky over there is nearly as red as the road.
+*elseif (current_season = "Winter")
+  The sun is out, but it's low, and the frost hasn't melted off the bridge.
+*else
+  The sun is out, and it makes the whole village look even redder than it is.
+*if ((sn_fair) or ((not(sn_storm)) and (weather = "Fog")))
+  *if (ground_state = "sodden")
+    The road is deep in red mud, and you have to pull your foot free after every step.
+  *elseif (ground_state = "wet")
+    The road is muddy, and every puddle in it is red.
+*return
+
+*comment ── LAYER 3: PEOPLE ──
+*label sn_street
+*if (sn_storm)
+  The only people you can see are two soldiers up on the platform, sitting back to back under one cloak.
+  *return
+*if (time_period = "Pre-Dawn")
+  Some miners are walking up the road with their picks on their shoulders. They're yawning one after another.
+  *return
+*if (time_period = "Dusk")
+  The miners are coming down the road, red from head to foot. They all stop at the stone trough outside the inn to wash their faces.
+  *return
+*if (time_period = "Night")
+  *if (sn_vignette = 1)
+    Two soldiers have come out of the inn, and they're trying to work out which of them has got the other one's boots on.
+  *elseif (sn_vignette = 2)
+    There's a baby crying in one of the houses, and somebody's singing to it. It isn't helping.
+  *elseif (sn_vignette = 3)
+    A soldier is walking along the wall with a lantern. When he gets to the end of it, he turns around.
+  *elseif ((sn_vignette = 4) and (sn_fair))
+    An old man is sitting on his doorstep with his feet in a bucket of hot water. He nods to you.
+  *elseif (sn_vignette = 5)
+    Somebody is snoring, and somebody else is banging on the wall to make them stop.
+  *else
+    A cat is walking along the rail of the bridge. It stops halfway to look down at the water, and then it goes back.
+  *return
+*if (not(sn_fair))
+  The wagons are still coming through, with the drivers bent over under their hoods. There's hardly anybody else out.
+  *return
+*if (current_season = "Spring")
+  Women are leaning out of the upstairs windows, shaking a whole winter out of their blankets.
+*elseif (current_season = "Summer")
+  Every door is open, and there's a grandmother sitting outside most of them, watching the road.
+*elseif (current_season = "Autumn")
+  A family is stacking firewood against the side of their house. It's already up to the windowsill.
+*else
+  Somebody is spreading ashes on the bridge so that the wagons don't slide.
+
+*if (sn_vignette = 1)
+  A wagon full of ore is going over the bridge, and everybody who was already on it has to press up against the rail.
+*elseif (sn_vignette = 2)
+  A woman is hanging out her washing. The shirts must have been white once, but they're all pink now.
+*elseif (sn_vignette = 3)
+  Some children are racing bits of wood down the stream, and arguing about whose is whose.
+*elseif (sn_vignette = 4)
+  Four people are walking up toward the last row of houses, and each of them is carrying a stone.
+*elseif (sn_vignette = 5)
+  Two soldiers walk past some miners. The miners stop talking until they've gone.
+*else
+  An old woman is leaning out of a window, calling somebody in. She goes through five names before she gets to the right one.
+*return

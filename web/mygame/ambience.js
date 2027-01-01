@@ -141,6 +141,7 @@
     stenmark_road: "open_road",
     ashbrook: "open_road", coldhearth: "open_road",   // ruins on the open moor: wind and no people (2026-12-30)
     keldrow: "village",
+    stainbeck: "village",   // the iron village; OVERLAY adds its stream
     road: "open_road", overworld_hilly_road: "open_road",   // the kind of an overworld tile (Scenery.placeNames ends a tile's names with it)
     marsh: "marshland", plains: "open_road", hills: "open_road",   // the wild kinds of an overworld tile (2026-12-03); a named tile below wins over its kind
     the_rattlestone_foothills: "highland", the_scar_hills: "highland", the_gullet_gorge: "highland",
@@ -368,6 +369,7 @@
     longshade_fluralainns_bower: [{ all: "river_current_stream", level: 0.28 }],
     janna_hearth_alcove: [{ all: "watermill_ambience_needs_to_be_layered_on_top_water_and_mill_sound_only", level: 0.16 }],
     talia_loft: [{ all: "river_current_stream", level: 0.18 }],
+    stainbeck: [{ all: "river_current_stream", level: 0.2 }],   // the brown stream through the middle of the street
     caldby: [{ all: "river_current_stream", level: 0.14 }],   // soft hill stream feeding the granite trough at the crossroads
     alderford: [{ all: "watermill_ambience_needs_to_be_layered_on_top_water_and_mill_sound_only", level: 0.34 }],
     millstow: [{ all: "small_waves_river", level: 0.24 }],
@@ -441,6 +443,7 @@
     hawkrigg: { day: "generic_village", night: "generic_village_night", accents: ["quarry", "cart"], breeze: "hill_breeze_stone", quietNight: true },
     thursby: { day: "generic_village", night: "generic_village_night", accents: ["hens", "cart"], quietNight: true },
     keldrow: { day: "generic_village", night: "nature_outdoors_night", accents: ["hens"], breeze: "hill_breeze_stone", quietNight: true },
+    stainbeck: { day: "generic_village", night: "generic_village_night", accents: ["quarry", "cart"], quietNight: true },
     esthorpe: { day: "farm_outdoor_day", night: "generic_village_night", accents: ["hens", "cart"] },
     // The lodge's shooting turf at the green's northern edge (2026-12-18, the designer's pick): open meadow and a light grass breeze
     // by day, the soft outdoor night after dark, and only faint hens carrying over from the green (faint: a quieter cue).
@@ -559,7 +562,7 @@
     if (name === "town_market" && (s.sceneName === "Langston/market" || s.sceneName === "hartwell/hartwell/hartwell_market" ||
         s.sceneName === "alderford/lower_wharf_market" || s.sceneName === "dunmow/loom_square_market")) return open ? market : quietStreet;
     if (name === "black_pike_market") return hour >= 7 && hour < 21 ? market : quietStreet;   // no rest day in Stenmark
-    if (s.sceneName === "stenmark/wetherfell/wetherfell_market" || s.sceneName === "stenmark/hawkrigg/hawkrigg_market" || s.sceneName === "stenmark/thursby/thursby_market" || s.sceneName === "stenmark/keldrow/keldrow_market") return hour >= 7 && hour < 21 ? market : quietStreet;
+    if (s.sceneName === "stenmark/wetherfell/wetherfell_market" || s.sceneName === "stenmark/hawkrigg/hawkrigg_market" || s.sceneName === "stenmark/thursby/thursby_market" || s.sceneName === "stenmark/keldrow/keldrow_market" || s.sceneName === "stenmark/stainbeck/stainbeck_market") return hour >= 7 && hour < 21 ? market : quietStreet;
     if (name === "harwick_market") return open ? market : quietStreet;
     if (name === "stonehouse_lane") return quietStreet;
     if (name === "generic_town_street" && s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
@@ -649,7 +652,8 @@
     "stenmark/wetherfell/overseers_hall": "wt_ok_overseer",
     "stenmark/hawkrigg/overseers_hall": "hg_ok_overseer",
     "stenmark/thursby/overseers_hall": "ts_ok_overseer",
-    "stenmark/keldrow/overseers_hall": "kd_ok_overseer"
+    "stenmark/keldrow/overseers_hall": "kd_ok_overseer",
+    "stenmark/stainbeck/overseers_hall": "sn_ok_overseer"
   };
   var concourse = { accents: ["steps", "bench", "papers"] };
   var publicGallery = { accents: ["papers", "bench"] };
@@ -792,7 +796,7 @@
       // Scenery falls back to the yard when the cottage picture is unavailable.
       var name = names[i] === "pellam_farm" && s.scenery_subplace === "pellam_cottage" ? "pellam_cottage" : names[i];
       var kind = ALIAS[name] || name, spec = SOUND[kind];
-      if (name === "stenmark_village_inn" && (s.sceneName === "stenmark/hawkrigg/false_alarm_inn" || s.sceneName === "stenmark/thursby/latecomer_inn" || s.sceneName === "stenmark/keldrow/white_bear")) { kind = "tavern"; spec = SOUND.tavern; }   // people talk in these three
+      if (name === "stenmark_village_inn" && (s.sceneName === "stenmark/hawkrigg/false_alarm_inn" || s.sceneName === "stenmark/thursby/latecomer_inn" || s.sceneName === "stenmark/keldrow/white_bear" || s.sceneName === "stenmark/stainbeck/red_boot")) { kind = "tavern"; spec = SOUND.tavern; }   // people talk in these four
       if (!spec) continue;
       if (kind === "warcamp" && s.scenery_subplace === "prologue_cadre_pavilion") spec = SOUND.medical_pavilion;
       var terrain = wildernessView(s, names[i]);

@@ -48,12 +48,12 @@
         },
         companion: function (s) {
           var desc = s.dm_ct_generic_desc || "a quiet kiln-ward woman darning a cuff near the stove";
-          return "She works at Maude Harker's parlor house by the cherry tree in Kilnshore. When you looked across the benches, you noticed " + desc + ". She joined you with an easy, unhurried nod. Neither of you offered or asked for a name; the arrangement is plain, discreet, and grounded.";
+          return "She works at Maude Harker's parlor house by the cherry tree in Kilnshore. Across the parlor benches she appeared as " + desc + ", and joined the player with an easy, unhurried nod. Neither offered or asked for a name; the arrangement is plain, discreet, and grounded.";
         },
         npcKnowledge: "She works at Cherry Tree House in Kilnshore, Dunmow, beneath the shadow of the city wall near Azure Lake. She knows only what she can see in this room: the player's build, skin, and the gear the player just took off. Not the player's name, past quests, or private dealings.",
         persona: [
           "She is tactile, grounded in a gritty low-fantasy world, and reacts authentically to her specific personality traits, desires, and boundaries.",
-          "She does not know your name and never invents one for you.",
+          "She does not know the player's name and never invents one for the player.",
           "She does not chatter excessively or use modern slang; her dialogue is sparse and natural, letting physical touch, breath, grip, and small gestures carry the intimacy.",
           "Express her tastes strictly through natural body language, tone, and physical reaction—never name stats, lists, traits, or game mechanics aloud."
         ].join(" "),

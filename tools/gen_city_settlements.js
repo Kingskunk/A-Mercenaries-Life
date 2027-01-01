@@ -218,6 +218,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Keldrow", steps: [S("kd_menu", "ow_here", "stenmark/keldrow/keldrow.txt")], done: "You take the road out of Keldrow." }
     }
   },
+  // Stainbeck: the notice board is inside the Overseer's Hall, which is locked from night until morning (sn_oh_shut), and the inn is the Red Boot.
+  stainbeck: {
+    name: "Stainbeck", start: "stainbeck", startScene: "stenmark/stainbeck/stainbeck", hubFile: "stenmark/stainbeck/stainbeck.txt", hubLabels: ["stainbeck", "sn_menu", "sn_return", "sn_shut_out", "sn_in_return", "sn_market_return", "sn_market_shut", "sn_oh_return", "sn_oh_shut"], menus: { sn_in_hall: "sn_in_menu" },
+    files: ["stenmark/stainbeck/red_boot.txt", "stenmark/stainbeck/overseers_hall.txt", "stenmark/stainbeck/stainbeck_market.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "sn_hall_seen", steps: [S("sn_menu", "sn_oh", "stenmark/stainbeck/stainbeck.txt"), S("sn_oh_menu", "sn_oh_board", "stenmark/stainbeck/overseers_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The Red Boot Inn", seen: "met_brokk", steps: [S("sn_menu", "sn_in", "stenmark/stainbeck/stainbeck.txt")], done: "You are at the Red Boot Inn." },
+      leave: { name: "Leave Stainbeck", steps: [S("sn_menu", "ow_here", "stenmark/stainbeck/stainbeck.txt")], done: "You take the road out of Stainbeck." }
+    }
+  },
   // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.
   harwick: {
     name: "Harwick", start: "harwick", startScene: "harwick/harwick/harwick", hubFile: "harwick/harwick/harwick.txt", hubLabels: ["harwick", "hk_menu", "hk_return"],

@@ -689,6 +689,30 @@
     return { html: renderStatusStrip(id, s, base, prev, manage) + subtabs + pane, manage: manage, prev: prev };
   }
 
+  function freightTab(s) {
+    var st = H().state(s, "merriden_yard"), today = num(s.campaign_day);
+    var remaining = num(s.ba_yo_open_day) - today;
+    var status = remaining > 0 ? "Under repair · Opens in " + plural(remaining, "day") : "Open · One weekly run";
+    var out = "<h3>Barolo Freight Yard</h3><p class='hp-sub'>" + status + "</p>" +
+      "<p>Margot Durnell manages one wagon, a driver and a pair of horses. Twelve casks go to Hartwell and the wagon returns with oil for Barolo.</p>" +
+      "<p>Weekly costs in copper · Driver 48 · Feed 14 · Lodging 8 · Upkeep and dues 10</p>" +
+      "<p>Operating fund " + esc(short(st.reserve)) + " · Your share 70% · Margot’s share 30%</p>" +
+      "<p class='hp-sub'>Waiting at the office · " + esc(short(st.held)) + "</p>" +
+      "<p>Next settlement in " + plural(st.day + 7 - today, "day") + ". Collect at the yard off the Vineyard Roads.</p>";
+    if (!st.weeks.length) return out;
+    out += "<p class='hp-sub'>Recent runs · Copper</p><table class='hp-weeks'><thead><tr><th>Day out</th><th>Wine</th><th>Oil</th><th>Costs</th><th>Net</th><th>Margot</th><th>You</th></tr></thead><tbody>";
+    st.weeks.slice().reverse().forEach(function (w) {
+      out += "<tr><td>" + w.d + "</td><td>" + w.outward + "</td><td>" + w.returning + "</td><td>" + w.cost +
+        "</td><td>" + w.net + "</td><td>" + w.margot + "</td><td>" + w.share + "</td></tr>";
+      var notes = [];
+      if (w.flour) notes.push("Flour delivery +8");
+      if (w.loading) notes.push("Extra loading −6");
+      if (w.dividers) notes.push("Dividers −8");
+      if (notes.length) out += "<tr><td colspan='7'>" + notes.join(" · ") + "</td></tr>";
+    });
+    return out + "</tbody></table>";
+  }
+
   function summaryTab(ids, s) {
     if (!ids.length) return owedTable(s);
     var h = H(), waiting = 0, total = 0, recent = 0;
@@ -819,6 +843,7 @@
     if (tab === "summary") bodyHtml = summaryTab(ids, s);
     else if (tab === "lantern") bodyHtml = lanternTab(s);
     else if (tab === "mounts") bodyHtml = mountsTab(s);
+    else if (tab === "merriden_yard") bodyHtml = freightTab(s);
     else {
       var res = farmTab(tab, s);
       bodyHtml = res.html;

@@ -38,18 +38,36 @@
 [b]◈ DURNELL YARD[/b]
 *line_break
 *gosub ba_dy_layers
+*gosub_scene Langston/barolo/a_yard_of_our_own yo_entry
 *goto ba_dy_menu
 
 *label ba_dy_menu
 *set scenery_subplace "barolo_durnell_yard"
 *comment The Last Wagon Home: Margot is out on the lane or up at the quarry, so there's nobody to talk to by the barn.
 *gosub_scene Langston/barolo/last_wagon_home lw_margot_away
+*gosub_scene Langston/barolo/a_yard_of_our_own yo_barn_window
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *temp dy_talk_done false
 *if (((ba_dy_asked_cellan) and (ba_dy_asked_houses)) and (ba_dy_asked_yard))
   *set dy_talk_done true
 *choice
+  *if (ba_yo_offer and (ba_yo_stage = 0))
+    *if ba_yo_priced
+      # Talk to Margot about buying Merriden's Freight Yard.
+        *goto_scene Langston/barolo/a_yard_of_our_own yo_enquiry
+    *elseif ba_yo_seen
+      # Ask Margot about Clarice's six casks. [10 min]
+        *goto_scene Langston/barolo/a_yard_of_our_own yo_enquiry
+      *if (ba_yo_letter_page = page_id)
+        # Wave back to Clarice and leave Margot to her work. [10 min]
+          *goto_scene Langston/barolo/a_yard_of_our_own yo_pass
+    *else
+      # Catch up with Margot by the wine barn.
+        *goto ba_dy_arrive
+  *if (ba_yo_offer and (ba_yo_stage = 3))
+    # Discuss the freight business with Margot. [up to 25 min]
+      *goto_scene Langston/barolo/a_yard_of_our_own yo_enquiry
   *if ((not(dy_talk_done)) and (not(ba_lw_margot_away)))
     # Walk over and talk with Margot Durnell.
       You cross the cobbled yard to the stone barn steps, where Margot sets her chalk slate down against a barrel head and nods you closer.

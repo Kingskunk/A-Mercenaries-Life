@@ -1,9 +1,11 @@
 {
   "_why": "The named ring shown at the Oar: Corisande learns her father is dead, and Osric is sold the ring the same night.",
-  "scene": "dev_hub",
-  "label": "dev_morvath_setup",
+  "extends": "_fixtures/morvath_base.json",
+  "scene": "alderford/drowned_oar",
+  "label": "af_oar_hall",
   "preset": "Vanguard Line Fighter",
   "weather": "Clear",
+  "time": "Dusk",
   "rand": "high",
   "followScenes": true,
   "refresh": true,
@@ -11,18 +13,31 @@
     "name": "Corin",
     "gold": 0,
     "silver": 0,
-    "copper": 5
+    "copper": 5,
+    "nc_rn_lean": "",
+    "has_morvath_signet": true,
+    "has_factors_amulet": true,
+    "ab_sev_looted": true,
+    "ab_sev": "dead_here",
+    "nc_ring_named": true,
+    "current_district": "alderford",
+    "ow_pos": "af",
+    "clock_hour": 19,
+    "clock_minute": 0,
+    "clock_time": "19:00",
+    "time_period": "Dusk"
   },
+  "watch": [
+    "nine_court_stage",
+    "nc_morvath_head",
+    "nc_ring_paid",
+    "nc_tailed",
+    "nc_cori_met",
+    "has_morvath_signet",
+    "gold",
+    "clock_time"
+  ],
   "steps": [
-    {
-      "pick": "The ring:"
-    },
-    {
-      "pick": "Angel has named the crest"
-    },
-    {
-      "pick": "The Drowned Oar at Dusk"
-    },
     {
       "pick": "Sit down at the corner table"
     },
@@ -44,16 +59,6 @@
     {
       "pick": "Tell him a house seal is worth five"
     }
-  ],
-  "watch": [
-    "nine_court_stage",
-    "nc_morvath_head",
-    "nc_ring_paid",
-    "nc_tailed",
-    "nc_cori_met",
-    "has_morvath_signet",
-    "gold",
-    "clock_time"
   ],
   "expect": {
     "vars": {

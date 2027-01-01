@@ -61,7 +61,8 @@
     "Sten", "Nygaard", "Dilly", "Hayward", "Anders", "Rask",
     "Ragna", "Aune", "Kaspar", "Wendel", "Torsten", "Halvard", "Strand", "Olle",
     "Hjalmar", "Borghild", "Toft",
-    "Thyra", "Ivar", "Dahl", "Bjarne", "Foss", "Sigrid"];
+    "Thyra", "Ivar", "Dahl", "Bjarne", "Foss", "Sigrid",
+    "Brokk", "Rustad", "Turid", "Halla", "Vik", "Oddny"];
 
   var HUMAN = {
     male: [

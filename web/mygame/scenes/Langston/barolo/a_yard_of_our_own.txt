@@ -1,0 +1,2520 @@
+*comment A Yard of Our Own · Barolo V. Normal entry through Durnell Yard.
+*goto_scene dev_hub
+
+*label count_finished_a_yard_of_our_own
+*comment replay-ok: rebuilt from ownership, once per refresh_quests_finished.
+*if ba_yo_owned
+  *set quests_finished + 1
+*return
+
+*label yo_time
+*params yo_mins yo_call yo_outside
+*if (yo_mins <= 0)
+  *return
+*if yo_outside
+  *set exposure_base_mins yo_mins
+  *gosub_scene calendar calc_exposure
+*set minutes_to_pass yo_mins
+*set time_advance_call_id yo_call
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*gosub yo_clock
+*return
+
+*label yo_clock
+*set ba_yo_min ((clock_hour * 60) + clock_minute)
+*set ba_yo_safe ((weather_severity < 3) and (not(street_life = "empty")))
+*set ba_yo_work (ba_yo_safe and (not(day_of_week = "Hallowday")))
+*return
+
+*label yo_barn_window
+*gosub yo_clock
+*gosub_scene Langston/barolo/durnell_yard ba_dy_hours
+*set ba_yo_offer false
+*if ((not(ba_ok_durnell)) or (not(ba_yo_work)))
+  *return
+*if ((ba_lw_margot_away or (not(ba_aw_left))) or (not(ba_aw_knows_yard)))
+  *return
+*if ((ba_aw_visit_day <= 0) or (campaign_day < (ba_aw_visit_day + 7)))
+  *return
+*if ((ba_aw_favour = "together") or (ba_aw_favour = "apart"))
+  *if ((ba_yo_stage = 0) and ((clock_hour >= 8) and (clock_hour < 16)))
+    *set ba_yo_offer true
+  *if ((ba_yo_stage = 3) and ((clock_hour >= 8) and (ba_yo_min <= 1235)))
+    *set ba_yo_offer true
+*return
+
+*label yo_entry
+*gosub yo_barn_window
+*if ((not(ba_yo_offer)) or (ba_yo_stage > 0))
+  *return
+*if (not(ba_yo_seen))
+  *set ba_yo_seen true
+  *set ba_yo_letter_page page_id
+  *set ba_yo_letter_day campaign_day
+*if (ba_yo_letter_page = page_id)
+  *gosub yo_letter
+*return
+
+*label yo_enquiry
+*gosub yo_barn_window
+*if (not(ba_yo_offer))
+  Margot's busy at the barn. You can catch her another morning.
+  *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+*if (ba_yo_stage = 3)
+  *if (ba_yo_talk = "review")
+    *goto yo_again_terms
+  *if (ba_yo_talk = "asked")
+    *goto yo_discuss
+  "Have you got time to go over the orders, Margot?"
+
+  "Yes. Give me a hand with these."
+  *goto yo_missing
+*if ba_yo_priced
+  *goto yo_revisit
+*if (ba_yo_letter_day < campaign_day)
+  *goto yo_again
+*goto yo_ask
+
+*label yo_pass
+You wave back to Clarice and leave Margot to her work.
+
+*label yo_walk_barn
+*gosub yo_time 10 "yo_back_barn" true
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*label yo_inspect_window
+*gosub yo_clock
+*gosub_scene Langston/barolo/durnell_yard ba_dy_hours
+*set ba_yo_trip ((ba_yo_work and ba_ok_durnell) and ((clock_hour >= 8) and (ba_yo_min <= 930)))
+*return
+
+*label yo_market_window
+*gosub yo_clock
+*gosub_scene Langston/barolo/barolo ba_hours
+*set ba_yo_market ((ba_yo_work and ba_ok_market) and ((clock_hour >= 8) and (ba_yo_min <= 900)))
+*return
+
+*label yo_to_market
+"Let's go and see them."
+
+*gosub yo_time 10 "yo_village" true
+*gosub yo_time 5 "yo_stalls" true
+*set ba_market_seen true
+*goto yo_orders
+
+*label yo_market_return
+*set scenery_subplace ""
+*goto_scene Langston/barolo/market ba_market_ground
+
+*label yo_roads
+*gosub yo_time 15 "yo_out_lane" true
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*label yo_weather_exit
+*gosub yo_clock
+*if ba_yo_safe
+  *return
+*label yo_weather_menu
+[i]It's dangerous out on the road. You can stay under cover until the weather clears.[/i]
+*choice
+  # Wait under cover. [30 min]
+    *gosub yo_time 30 "yo_shelter" false
+    *gosub yo_clock
+    *if (not(ba_yo_safe))
+      *goto yo_weather_menu
+    The weather eases enough for you to set out.
+    *return
+  # Take the road anyway.
+    *return
+
+*label yo_hall_return
+*set scenery_subplace ""
+*goto_scene Langston/barolo/village_heads_hall ba_hall_menu
+
+*label yo_again
+*if (campaign_day <= (ba_yo_letter_day + 1))
+  "I'm still thinking about those six casks. Did Clarice find anyone?"
+
+  "I'm still asking around. Lambert needs someone too."
+*else
+  "Did Clarice ever get those six casks to Hartwell?"
+
+  "She did. Found a man with room on his wagon. Her buyer wants another six and Lambert's got four for him too."
+
+  *goto yo_wagons
+*goto yo_wagons
+
+*label yo_ask
+You walk over to Margot and point to the three wagons in front of the barn.
+
+*goto yo_wagons
+
+*label yo_wagons
+*set ba_yo_knew_cellan met_cellan_durnell
+"Couldn't she hire one of yours?"
+
+"Dad stopped taking other people's loads years ago. We buy the wine and sell it ourselves. Clarice has already sold hers."
+
+"Six from Clarice and four from Lambert. That's ten."
+
+"Two more up the hill." Margot looks over at the wagons. "That's a full load."
+
+*if (ba_aw_moment = "friends")
+  You glance towards the house. "Did Edlyn ever get that breakfast?"
+
+*if (ba_aw_moment = "friends")
+  "She brought me mine. I slept through the knocking."
+
+*if (ba_aw_moment = "warm")
+  Margot lowers her voice. "Still fancy an evening out together sometime?"
+
+*choice
+  *if ba_aw_kiss
+    # Catch her eye when the men go into the barn.
+      *goto yo_history
+  *if (ba_aw_moment = "warm")
+    # Tell her you'd like that.
+      *goto yo_date
+  # Ask who could take all twelve.
+    *goto yo_cellan
+  # Ask how her father used to price a trip.
+    *goto yo_cost
+
+*label yo_history
+You catch Margot's eye as the last man goes inside. She comes a little closer.
+
+"Are you staying in Barolo for a while?"
+
+*choice
+  # Tell her you're glad to have some time with her.
+    *goto yo_glad
+  # Tell her you have business to see to.
+    *goto yo_busy
+
+*label yo_glad
+"Long enough to spend some time with you, I hope."
+
+"Good." She slips her hand into yours for a moment. "I'd like that."
+
+*goto yo_cellan
+
+*label yo_busy
+"I've got some business to see to first."
+
+"All right. I'll let you get on with it."
+
+"Actually, there's something I'd like to know before I go."
+
+*goto yo_cellan
+
+*label yo_date
+*set ba_yo_said_yes true
+"I was hoping you'd ask. I'd like that."
+
+"Then we'll have to find an evening when we're both free."
+
+*goto yo_cellan
+
+*label yo_cellan
+*if ((ba_aw_moment = "warm") and (not(ba_yo_said_yes)))
+  "Let's get this wine moving first. Do you know anyone who'd take all twelve?"
+
+*if ((ba_aw_moment != "warm") or ba_yo_said_yes)
+  "A full wagon ought to be worth someone's while. Who could take all twelve?"
+
+*goto yo_father
+
+*label yo_cost
+*if (ba_aw_moment = "warm")
+  "Let's come back to that."
+
+"Twelve casks ought to make the trip worth it. How did your dad work out what to charge?"
+
+*goto yo_father
+
+*label yo_father
+"Let's ask him. Dad?"
+
+*if (not(ba_yo_knew_cellan))
+  A broad man with a short grey beard turns at her call. Margot waves him over. "Dad, this is ${name}. Remember the trouble at the bridge?"
+
+*if (not(ba_yo_knew_cellan))
+  "I do. I owe you my thanks." He offers you his hand. "Cellan Durnell."
+
+*if ba_yo_knew_cellan
+  Cellan brushes the straw off his sleeves and comes over. "Good to see you, ${name}. What can I do for you?"
+*set met_cellan_durnell true
+
+"We need someone to take twelve casks to Hartwell," Margot says. "Any ideas?"
+
+"I'd have sent you to Aldwin Merriden if he were still working. He used to do that run every week."
+
+"And what would you have charged for it?" you ask.
+
+"Depends. What's coming back?"
+
+"Nothing yet."
+
+"Then I'd have charged for both ways. Horses still eat on the way home, and the driver likes to get paid." He glances at you. "Aldwin used to have a load waiting for him before he even left Barolo."
+
+Someone calls out a price from inside the barn. Cellan turns. "That's for the red! Give me a minute, I'll come and show you."
+
+He heads back to the wine.
+
+*choice
+  # Ask if Aldwin ever sold the yard.
+    *goto yo_slate
+  # Ask if Margot has already spoken to Aldwin.
+    *goto yo_visit_question
+
+*label yo_slate
+"Did Aldwin ever sell the yard?"
+
+"No. I've been out to see him twice."
+
+*goto yo_figures
+
+*label yo_visit_question
+"You've talked to Aldwin about this already, haven't you?"
+
+"Twice. He's still looking for a buyer."
+
+*goto yo_figures
+
+*label yo_figures
+Margot pulls a slate out from under a stack of orders. On the back, under a list of names, she's added up a column of figures. The total comes to fifty gold.
+
+"Thirty for the yard, including his last wagon. Five to put the buildings right, two for the wheelwright. Eight for a pair of horses and the harness."
+
+"I make that forty-five. Where's the other five going?"
+
+"Feed, wages, all the things we have to pay for before anyone pays us."
+
+"We?"
+
+She runs a finger along the edge of the slate. "I can find the work. I think I can make a living at it one day. But I don't have fifty gold, and I've been standing here trying to think of a way to ask if you do."
+
+*set ba_yo_priced true
+*gosub yo_time 10 "yo_enquiry" false
+*goto yo_offer
+
+*label yo_later
+"Let me think about it."
+
+"Of course." She turns the slate over. "You know where to find me."
+*goto yo_walk_barn
+
+*label yo_revisit
+"Does fifty gold still get us a yard and a wagon?"
+
+"And two horses. I've checked."
+*goto yo_offer
+
+*label yo_now
+*set ba_yo_stage 1
+"Why don't we go and have a look together? I'd like to see what I'd be buying."
+
+Margot hands the slate to one of the men at the barn and asks him to take over for her.
+
+*gosub yo_time 10 "yo_from_barn" true
+*goto yo_bend
+
+*label yo_bend
+At the bend in the Vineyard Roads, Margot takes a narrow lane between the vines. You follow it all the way to Aldwin's yard.
+
+*goto yo_bell
+
+*label yo_meet
+*set ba_yo_stage 1
+"Could you meet me at the turnoff another morning? I'd like to see the place."
+
+"Of course. Take the road past our gate. I'll meet you where the lane goes off between the vines."
+*goto yo_walk_barn
+
+*label yo_turn
+*if (ba_yo_turn_page != page_id)
+  *gosub yo_inspect_window
+  *if ((not(ba_yo_trip)) or (not(ba_yo_stage = 1)))
+    You can meet Margot at the turnoff on a working day between eight and half past three, weather permitting.
+    *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+  *set ba_yo_turn_page page_id
+Margot waves to you from the mouth of the lane. "I've got someone covering for me at the barn. Shall we?"
+
+You walk up the lane together to Aldwin's yard.
+
+*goto yo_bell
+
+*label yo_bell
+*gosub yo_clock
+*if (not(ba_yo_safe))
+  "We'd better put this off," Margot says. "I'll meet you here when it clears."
+  *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+*gosub yo_time 15 "yo_in_lane" true
+*set scenery_subplace "barolo_merriden_yard_old"
+[b]◈ MERRIDEN'S FREIGHT YARD[/b]
+*line_break
+The gate stands open. A small brass bell hangs from an iron bracket beside it. You give it a ring.
+
+Aldwin opens the house door, drying his hands on a cloth. "Come in. Mind the step."
+
+Your toe catches the edge of it.
+
+"Found it, thanks."
+
+*page_break Follow Aldwin through the kitchen.
+*goto yo_tour
+
+*label yo_tour
+*gosub yo_time 15 "yo_grounds" false
+*set scenery_subplace "barolo_merriden_dining_room"
+[b]◈ THE DRIVERS' DINING ROOM[/b]
+*line_break
+Aldwin takes you through his kitchen into a long room with a fire going at one end. You recognise the benches from the wedding.
+
+"Drivers used to eat here. They slept upstairs." He opens a door at the far end. Beyond it you can make out a desk and a boarded door. "That's the office. Used to open straight onto the yard."
+
+"How do people get in?"
+
+"Through my kitchen. I was having a bath in there once when a fellow walked in to ask for work."
+
+*choice
+  # Ask him to show you the rest of the yard.
+    *goto yo_outside
+  # Ask what happened to the office door.
+    *goto yo_office_door
+
+*label yo_office_door
+"What happened to the door out to the yard?"
+
+"Bottom hinge pulled out. I had no more work coming in, so I put the boards up."
+
+*goto yo_yard_tour
+
+*label yo_outside
+"Can we see the stable and the warehouse?"
+
+"Come on out. You can see both from here."
+
+*goto yo_yard_tour
+
+*label yo_yard_tour
+*set scenery_subplace "barolo_merriden_yard_old"
+[b]◈ MERRIDEN'S FREIGHT YARD[/b]
+*line_break
+He leads you back outside. The straw in the stable is dry. In the warehouse, a strip of sunlight falls across the floor.
+
+*if ba_aw_asked_yard
+  "You mentioned the roof at the wedding." You look up through the gap. "How much has to come off?"
+
+*if (not(ba_aw_asked_yard))
+  "Have a look up there," Aldwin says. You can see sky between two rafters. "How much needs replacing?" you ask.
+
+"The whole lot," Aldwin says. "Even that beam's starting to rot. Margot's had a man out to price the work."
+
+*goto yo_brake
+
+*label yo_brake
+Under the shed stands an empty wagon. A wedge of wood holds one wheel in place. A long lever runs back to the brake.
+
+"Mind if we try it?"
+
+"Go ahead. Last time I took her out she pulled to one side. I want a wheelwright to look her over before anyone puts a load on her."
+
+Margot crouches beside the wheel. "I hope two gold's enough."
+
+[i]Choose one way to check the brake. 20 min.[/i]
+
+*choice
+  # Move the wagon a few feet with Margot.@{show_stat_hints  [Athletics DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "athletics" "" "" "" "" ""
+    *if (check_success)
+      *goto yo_move_hit
+    *goto yo_drawbar
+  *if has_tool_kit
+    # Compare the rims with your Repair Kit.@{show_stat_hints  [Investigation DC 11, +1 Repair Kit]|}
+      *set check_gear_context "leverage_repair"
+      *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "" "" "" ""
+      *if (check_success)
+        *goto yo_rim_hit
+      *goto yo_rim
+  *if (not(has_tool_kit))
+    # Compare the wear on the rims.@{show_stat_hints  [Investigation DC 11]|}
+      *set check_gear_context "leverage_repair"
+      *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "" "" "" ""
+      *if (check_success)
+        *goto yo_rim_hit
+      *goto yo_rim
+  # Get Aldwin to talk you through that last trip.@{show_stat_hints  [Persuasion DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto yo_drag_hit
+    *goto yo_drag
+
+*label yo_move_hit
+*set ba_yo_spare true
+*goto yo_drawbar
+
+*label yo_drawbar
+You and Margot take hold of the long shaft at the front, one on either side. Once you're ready, Aldwin pulls the wedge clear. You ease the wagon onto the level stones.
+
+*if ba_yo_spare
+  At the first scrape you both stop. "There. The brake's still rubbing on the left."
+
+*if (not(ba_yo_spare))
+  You stop after a few feet. The wagon rolls straight. "Hear anything?" Margot shakes her head.
+
+Aldwin puts the wedge back.
+
+*goto yo_diagnosis
+
+*label yo_rim_hit
+*set ba_yo_spare true
+*goto yo_rim
+
+*label yo_rim
+"Would you work the lever for me?"
+
+You stand clear of the wheels and watch the brake come down against each rim.
+*if has_tool_kit
+  You take a straight edge from your Repair Kit to compare the two fittings, then put it away.
+
+*if ba_yo_spare
+  "Look at the left one. It's bent in towards the rim." You show him the bright strip where the wood's been rubbing.
+
+*if (not(ba_yo_spare))
+  Both rims show wear. After a second look you're still no closer to telling him which side pulled.
+
+*goto yo_diagnosis
+
+*label yo_drag_hit
+*set ba_yo_spare true
+*goto yo_drag
+
+*label yo_drag
+"Think back to that last run. Where were you when you first felt it?"
+
+"Coming down the hill with a load of flour."
+
+"And when you put the brake on, which way did you have to steer?"
+
+*if ba_yo_spare
+  Aldwin holds his hands out as though he's got the reins. "To the right. It was pulling left." The two of you find a deep groove on the left rim.
+
+*if (not(ba_yo_spare))
+  Aldwin holds his hands out as though he's got the reins. After a moment he drops them. "I'd be guessing."
+
+*goto yo_diagnosis
+
+*label yo_diagnosis
+*gosub yo_time 20 "yo_wagon" false
+*if ba_yo_spare
+  Aldwin bends down for a closer look. "It's the iron that holds the brake block. I've got one of those."
+
+*if (not(ba_yo_spare))
+  "Best leave that to the wheelwright," you say.
+
+*choice
+  # Ask Aldwin what the repair will cost.
+    *goto yo_repair
+  # Ask Margot how soon she'd need the wagon.
+    *goto yo_timing
+
+*label yo_repair
+"Will two gold still cover the work, Aldwin?"
+
+"It'll cover the whole job, even if he has to come out twice." He turns to Margot. "When do you need it?"
+
+"A week from the day we buy it."
+
+"He can do that."
+
+*goto yo_repair_result
+
+*label yo_timing
+"How soon would you need it, Margot?"
+
+"Ready to go in a week, if we buy it. Can he manage that?"
+
+"Yes," Aldwin says. "Two gold covers a second visit if he needs one."
+
+*goto yo_repair_result
+
+*label yo_repair_result
+*if ba_yo_spare
+  Aldwin brings out a piece of iron from a box under the bench and holds it alongside the bent fitting. The holes line up.
+
+*if ba_yo_spare
+  "He can fit that while he's here. You'll have time to try her out before you go to Hartwell."
+
+*if (not(ba_yo_spare))
+  "He'll have to check both sides and come back with the right part. Give him the full week."
+
+*goto yo_spare
+
+*label yo_spare
+Aldwin unfolds a note and hands it to Margot. "The miller offered me eight copper to bring a load of flour into Barolo," he says. "Said he'd give the work to whoever took the yard."
+
+*if ba_yo_spare
+  "If she passes inspection early, we can try the local stops before we leave," Margot says. "That frees up a day for the miller when we get back from Hartwell."
+
+*goto yo_overhaul
+
+*label yo_overhaul
+*if (not(ba_yo_spare))
+  "I'd better keep that day free for collections when we get back," Margot says. "The miller will have to find someone else this time."
+
+*goto yo_door
+
+*label yo_door
+On the way back to the house you pass the kitchen window. From here you can see right down into the sink.
+
+*choice
+  # Show them where a customer would go looking for Margot.
+    *goto yo_knock
+  # Ask Aldwin what he'd like to keep.
+    *goto yo_keep
+
+*label yo_knock
+You walk up to the kitchen door and knock. "I've got six casks for Hartwell. Is Margot in?"
+
+Aldwin laughs. "That's exactly what I'm afraid of."
+
+*goto yo_right
+
+*label yo_keep
+"If I buy the yard, what do you want to keep for yourself?"
+
+"My home. And I'd like that door to be mine to answer when I feel like it."
+
+*goto yo_right
+
+*label yo_right
+"We'll get that office door open again," Margot says. "Anyone with business here can go straight in from the yard."
+
+Aldwin takes a folded sheet from his pocket. He's drawn the house and the garden, with a line out to the road and another to the well.
+
+"I want these written into the sale. I live here for the rest of my life, I keep my garden and I can get to the well and the road whenever I like."
+
+"Agreed. Would you mind if Margot came to you for advice while she gets started?"
+
+"After breakfast. Give it ninety days and she'll know more about the place than I do." He hands her the paper. "I won't be getting up to see a wagon off."
+
+"Fair enough," she says. "I'll do that myself."
+
+*goto yo_papers
+
+*label yo_papers
+*gosub yo_time 15 "yo_sketch" false
+*set ba_yo_stage 2
+"Take your time deciding," Aldwin tells you at the gate. "You know where I live."
+
+*gosub yo_weather_exit
+*gosub yo_time 15 "yo_inspect_return" true
+*goto yo_market_walk
+
+*label yo_market_walk
+*set scenery_subplace "barolo_vineyard_roads"
+*gosub yo_market_window
+When you reach the Vineyard Roads, Margot folds Aldwin's sketch and puts it away.
+
+*if (ba_yo_market and (ba_yo_min <= 885))
+  "Have you got an hour to spare? I'd like you to meet the growers at the market."
+
+  *choice
+    # Go into Barolo and meet the growers at the market. [15 min walk, 1 hour there]
+      *goto yo_to_market
+    # Meet her at the market another day.
+      *goto yo_market_later
+"Come to the market when you've got an hour," Margot says. "I'd like you to meet the growers."
+*goto yo_market_later
+
+*label yo_market_later
+You agree to meet under the awning by the oil stall on a working morning.
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*label yo_orders
+*gosub yo_market_window
+*if ((not(ba_yo_market)) or (not(ba_yo_stage = 2)))
+  You can meet Margot at the market from eight until three on a working day, weather permitting.
+  *goto yo_market_return
+*script stats.ba_yo_freight_season = window.Holdings ? window.Holdings.seasonOf(stats.campaign_day) : stats.current_season;
+*set scenery_subplace "barolo_market"
+[b]◈ BAROLO MARKET[/b]
+*line_break
+You find Clarice and Lambert under a striped awning. Margot has a letter spread out between two jars of oil.
+
+"The buyer in Hartwell wants twelve casks every week," she says. "He's agreed to take wine from anyone on this list."
+
+You skim the offer. Twenty-three copper a cask for the grower. Another six to whoever delivers it.
+
+Clarice slides a note out from under the letter.
+
+"Six from me, four from Lambert. The man up the hill says he'll bring the other two down to the yard himself. We can take turns after that."
+
+"I don't want you holding wine back while I make up my mind."
+
+"Don't worry, we won't," Lambert says. "You'll have to ask us again when you're ready."
+
+*goto yo_sour
+
+*label yo_sour
+"One thing I want clear," Clarice says. "What happens when he pays for ten and tells me the other two were sour?"
+
+"Which two?"
+
+"Exactly."
+
+"I'd put your mark on all six," you say. "The driver gives you a receipt when he takes them. The buyer checks the marks and plugs at his end and pays each of you separately."
+
+"If my wine's sour, he can take it up with me," she says. "What if a cask falls off the wagon?"
+
+"Then we pay for it," Margot says. "That's our responsibility."
+
+Lambert points down the lower lane. "You'll never get a wagon round that bend. I can bring mine to the turning in a cart, but I'll need a hand moving them across."
+
+*if ((ba_aw_supper = "growers") and (ba_aw_moment != "none"))
+  "I could bring Mother's stool," he adds. "I'll want somewhere to sit if you keep me waiting."
+
+*choice
+  # Show Clarice what she'd get if they shared the wagon.@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto yo_price_hit
+    *goto yo_price
+  # Work out where Lambert's cart fits into the morning.@{show_stat_hints  [Investigation DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "" "" "" ""
+    *if (check_success)
+      *goto yo_times_hit
+    *goto yo_times
+  # Show them how to move the casks straight across.@{show_stat_hints  [Athletics DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "athletics" "" "" "" "" ""
+    *if (check_success)
+      *goto yo_barrel_hit
+    *goto yo_barrel
+
+*label yo_price_hit
+*set ba_yo_shared true
+*goto yo_price
+
+*label yo_price
+"Your six come to a hundred and thirty-eight copper, Clarice. All yours. He pays us another thirty-six for the trip. He could send all four of Lambert's back and you'd still get every copper."
+
+"Good." She turns to Lambert. "How early would you need me?"
+
+*if (not(ba_yo_shared))
+  He tells her. She winces. "I'll still be loading mine."
+
+*goto yo_collection
+
+*label yo_times_hit
+*set ba_yo_shared true
+*goto yo_times
+
+*label yo_times
+You write down when each lot will be ready. The two from uphill will be at the yard first.
+
+*if ba_yo_shared
+  "Pick up Clarice's six next. That leaves four spaces at the back when we get to Lambert. Can you both make the turning by eight?"
+
+*if (not(ba_yo_shared))
+  "What if we call on Lambert first and come back for Clarice's six?"
+
+*if (not(ba_yo_shared))
+  "You'd have to pass my place twice," Clarice says. "And he'd still be there on his own."
+
+*goto yo_collection
+
+*label yo_barrel_hit
+*set ba_yo_shared true
+*goto yo_barrel
+
+*label yo_barrel
+There's an empty cask on its side by the stall. You ask the woman behind the jars if you can borrow it. She nods.
+
+"If the cart pulls up alongside the wagon, we'd have about this much room to work."
+
+*if ba_yo_shared
+  You turn the cask on its rim, guide it through the gap between the stalls and roll it back. "One of you on the cart, the driver on the wagon. No lifting it off the ground."
+
+*if (not(ba_yo_shared))
+  You have to stop halfway to keep the cask from knocking into the stall. "We'd need someone on this side too."
+
+You put the cask back where you found it.
+
+*goto yo_collection
+
+*label yo_collection
+*if ba_yo_shared
+  The two growers compare times. Lambert draws a cross in the dust with his heel. "Here, then. Lower lane, eight o'clock."
+
+*if (not(ba_yo_shared))
+  Lambert scratches his head. "I can manage the regular run once I've got my cart back. First time out I'm borrowing one. It has to be back before eight."
+
+*choice
+  # Ask Margot what that leaves you with.
+    *goto yo_short
+  # Check the cost of the run yourself.
+    *goto yo_add
+
+*label yo_short
+"How much do we make on that, Margot?"
+
+*goto yo_shared
+
+*label yo_add
+"Let me see what it's going to cost us."
+
+You take the slate Margot hands you.
+
+*goto yo_shared
+
+*label yo_shared
+*if ba_yo_shared
+  "They'll meet us at eight from the first trip," Margot says. "We can do it with just the driver."
+
+*goto yo_help
+
+*label yo_help
+*if (not(ba_yo_shared))
+  Margot steps over to a group of men unloading a cart and comes back with a price. "Six copper for an extra pair of hands on the first collection. Whoever brings those four down, we'll have help if we open."
+
+*goto yo_sums
+
+*label yo_sums
+*gosub yo_time 35 "yo_growers" false
+Margot shows you the cost of an ordinary week. Forty-eight copper for the driver, fourteen for feed, eight for nights on the road. Another ten for upkeep and dues.
+
+"Eighty," you say. "And at six a cask we get seventy-two."
+
+"That's right."
+
+"Congratulations. We've found a way to lose eight copper a week."
+
+"That's why I asked you to meet me here." She taps one of the jars. "Want to know where these come from?"
+
+*choice
+  # Guess Hartwell.
+    *goto yo_guess
+  # Ask her to introduce you to the woman at the stall.
+    *goto yo_introduce
+
+*label yo_guess
+"Please tell me there's an olive press in Hartwell."
+
+"There's a very good one," says the woman behind the jars.
+
+*goto yo_jars
+
+*label yo_introduce
+"I'd like to meet the woman who buys them."
+
+Margot waves the woman behind the jars over.
+
+*goto yo_jars
+
+*label yo_jars
+The woman has short dark curls and a spot of oil on one cuff. Margot introduces you.
+
+"We're looking at buying Aldwin's yard," you tell her. "Would you have work for us on the way back?"
+
+"Every week. I buy my oil straight from the press in Hartwell. They pack it for me. Once I've paid, it's mine, even if it sits there for a month."
+
+"Has that happened?"
+
+"Three weeks. A driver got a better offer and left my order behind. The next man broke two jars getting them here."
+
+*goto yo_space
+
+*label yo_space
+"Your order goes on the wagon first, every time," Margot says, writing it down. "We'll send word if we're delayed. You only pay us for what gets here whole, and we cover anything we break."
+
+"Two copper a jar?" the woman asks.
+
+"Yes. Starting when we open."
+
+"And if you break one, you owe me the fourteen copper I paid the press."
+
+"Agreed."
+
+*if (ba_yo_freight_season = "Winter")
+  "I'll want room for eighteen this time of year," she says.
+
+*if (ba_yo_freight_season = "Summer")
+  "I'll want room for twenty-six this time of year," she says.
+
+*if (ba_yo_freight_season = "Autumn")
+  "I'll want room for twenty-eight this time of year," she says.
+
+*if ((ba_yo_freight_season != "Summer") and ((ba_yo_freight_season != "Autumn") and (ba_yo_freight_season != "Winter")))
+  "I'll want room for twenty-four this time of year," she says.
+
+*if ba_yo_spare
+  "We've even got time to test the wagon before the first trip," Margot says. "Aldwin's got the part we need."
+
+*if ba_yo_shared
+  "We've got the collection at the turning settled too," you add. "That gives us time to get to the press before they shut."
+
+*if ((not(ba_yo_spare)) and (not(ba_yo_shared)))
+  The woman reads the offer twice. "I'd like to know a bit more about how you'd do it."
+
+*set ba_yo_dc 12
+*if ba_yo_spare
+  *set ba_yo_dc - 1
+*if ba_yo_shared
+  *set ba_yo_dc - 1
+*choice
+  # Ask how she found out her order had been left behind.@{show_stat_hints  [Insight DC ${ba_yo_dc}]|}
+    *gosub_scene dice_engine roll_skill_check ba_yo_dc "insight" "" "" "" "" ""
+    *if (check_success)
+      *goto yo_listen_hit
+    *goto yo_listen
+  # Show her what she'd pay if a jar broke.@{show_stat_hints  [Persuasion DC ${ba_yo_dc}]|}
+    *gosub_scene dice_engine roll_skill_check ba_yo_dc "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto yo_rate_hit
+    *goto yo_rate
+  # Show her how you'd keep the jars apart.@{show_stat_hints  [Sleight of Hand DC ${ba_yo_dc}]|}
+    *gosub_scene dice_engine roll_skill_check ba_yo_dc "sleight_of_hand" "" "" "" "" ""
+    *if (check_success)
+      *goto yo_pack_hit
+    *goto yo_pack
+
+*label yo_listen_hit
+*set ba_yo_dividers true
+*goto yo_listen
+
+*label yo_listen
+"How did you find out he'd left your order behind?"
+
+"I had to send someone up there. The press had no idea who was meant to collect it."
+
+"Then let's give them the driver's name and the number of jars we've set aside space for. They can tell him exactly what's his when he gets there."
+
+*if ba_yo_dividers
+  "And if he doesn't turn up, they'll know who to ask for at the wine buyer's." She looks at Margot. "Put that in too."
+
+*if (not(ba_yo_dividers))
+  "That's a start. Now how do we stop the jars knocking together?"
+
+*goto yo_test
+
+*label yo_rate_hit
+*set ba_yo_dividers true
+*goto yo_rate
+
+*label yo_rate
+"Let's see what that would come to." You write the two charges side by side, one for the oil and one for the trip.
+
+*if (ba_yo_freight_season = "Summer")
+  "At two a jar we'd charge you fifty-two for the trip. If we break one, you pay fifty and we owe you fourteen for the oil."
+
+*if (ba_yo_freight_season = "Autumn")
+  "At two a jar we'd charge you fifty-six for the trip. If we break one, you pay fifty-four and we owe you fourteen for the oil."
+
+*if (ba_yo_freight_season = "Winter")
+  "At two a jar we'd charge you thirty-six for the trip. If we break one, you pay thirty-four and we owe you fourteen for the oil."
+
+*if ((ba_yo_freight_season != "Summer") and ((ba_yo_freight_season != "Autumn") and (ba_yo_freight_season != "Winter")))
+  "At two a jar we'd charge you forty-eight for the trip. If we break one, you pay forty-six and we owe you fourteen for the oil."
+
+*if ba_yo_dividers
+  "So I could buy another jar with what you give me." She nods. "Good."
+
+*if (not(ba_yo_dividers))
+  "I'd still be short a jar until you went back. I'd sooner you brought them all home."
+
+*goto yo_test
+
+*label yo_pack_hit
+*set ba_yo_dividers true
+*goto yo_pack
+
+*label yo_pack
+"May I use these two to show you?"
+
+"Go ahead. There's straw under the stall."
+
+You bed the jars in a crate and wind a length of cord round their necks, leaving both marks in sight. She rocks the crate.
+
+*if ba_yo_dividers
+  The jars stay put. She turns the crate round to read the marks. "That's how I want them sent."
+
+*if (not(ba_yo_dividers))
+  The straw slips. You ease a hand between the jars as they tip towards each other. "We'll need something firmer between them."
+
+You untie the cord and put the jars back on the stall.
+
+*goto yo_test
+
+*label yo_test
+Margot draws a little square on the paper and divides it into four. "Can your people at the press fit wooden dividers if we send them up with the driver?"
+
+"Of course."
+
+*goto yo_gift
+
+*label yo_gift
+*if ba_yo_dividers
+  The woman pulls a wooden frame out from under the stall. "I've got a spare set you can use. Let me know when you want them."
+
+*goto yo_joiner
+
+*label yo_joiner
+*if (not(ba_yo_dividers))
+  "I can get a set made for eight copper," Margot tells you, showing you a price from a local joiner. "I'll order it when we have the yard."
+
+*goto yo_signed_order
+
+*label yo_signed_order
+*gosub yo_time 25 "yo_press" false
+*set ba_yo_market_day campaign_day
+*gosub yo_clock
+*set ba_yo_stage 3
+The woman signs and gives Margot a copy of the press's offer. "I'll keep sending for my oil the usual way until you give me a date."
+
+*if (ba_yo_freight_season = "Winter")
+  You add the return trip to the slate. "Thirty-six coming back. Even after that eight we were short, we're up twenty-eight a week."
+
+*if (ba_yo_freight_season = "Summer")
+  You add the return trip to the slate. "Fifty-two coming back. Even after that eight we were short, we're up forty-four a week."
+
+*if (ba_yo_freight_season = "Autumn")
+  You add the return trip to the slate. "Fifty-six coming back. Even after that eight we were short, we're up forty-eight a week."
+
+*if ((ba_yo_freight_season != "Summer") and ((ba_yo_freight_season != "Autumn") and (ba_yo_freight_season != "Winter")))
+  You add the return trip to the slate. "Forty-eight coming back. Even after that eight we were short, we're up forty a week."
+
+"On a regular run, yes," Margot says. "The first week will depend on what it costs to get going."
+
+Clarice and Lambert leave with copies of the terms for the wine. Margot folds the orders together and writes the date on the outside.
+
+"Come over to the barn when you're ready. There's still the matter of who's going to run the place."
+
+*if (not(ba_yo_safe))
+  *goto yo_postpone
+*choice
+  *if ba_yo_safe
+    # Walk back with Margot and talk it over. [25 min walk, 25 min there]
+      *goto yo_walk
+  # Meet her at Durnell Yard another day.
+    *goto yo_postpone
+
+*label yo_postpone
+"I'd like to go over those figures first. Can we talk at the barn another day?"
+
+"Any morning. Here, take my copy."
+*goto yo_market_return
+
+*label yo_walk
+"I've got time now if you have."
+
+"Good. Give me a hand with these."
+
+She passes you the slate and gathers up the papers. You walk together through the village and out along the Vineyard Roads.
+
+*gosub yo_time 5 "yo_market_street" true
+*gosub yo_time 10 "yo_road" true
+*gosub yo_time 10 "yo_barn_return" true
+*gosub yo_barn_window
+*if (not(ba_yo_offer))
+  "Come back another morning," Margot says. "I'll keep these here for you."
+  *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+*goto yo_missing
+
+*label yo_missing
+*set scenery_subplace "barolo_durnell_yard"
+[b]◈ DURNELL YARD[/b]
+*line_break
+By the wine barn, Margot spreads the week's expenses out on a barrel. Beside the driver's name you see the wage he asked for. Beside hers there's a blank space.
+
+"You've forgotten someone."
+
+"Who?"
+
+"The woman doing all the work."
+
+"I was hoping you'd bring that up." She leans against the barrel. "I'd like a share of what we make. And if I'm going to run the place, I need to be able to make decisions."
+
+*choice
+  # Ask when she'll have time for a second yard.
+    *goto yo_when
+  # Ask why she wants to take on more work.
+    *goto yo_why
+
+*label yo_when
+*if (not(ba_yo_yard_why))
+  "You've got your hands full here already. When would you find the time?"
+
+*if ba_yo_yard_why
+  "You'd still have the wine yard to run. How would you fit both in?"
+
+"Two mornings a week should do it. There's a man here I can train to see the wine wagons off while I'm away."
+
+*set ba_yo_yard_when true
+*if ba_yo_yard_why
+  *goto yo_pride
+*choice
+  # Ask what appeals to her about running a freight yard.
+    *goto yo_why
+  # Suggest she show her father the order for oil.
+    *goto yo_pride
+
+*label yo_why
+*if (not(ba_yo_yard_when))
+  "You run a whole wine yard already. What makes you want another job?"
+
+*if ba_yo_yard_when
+  "You've given this some thought. What made you want a yard of your own?"
+
+"I like what we do here. But Dad built this place." She looks down at the orders. "I want to see what I can build with one wagon."
+
+"Starting with Clarice's six casks?"
+
+She smiles. "I've been giving her names for years. Just once I'd like to tell her what time the wagon's coming."
+
+*set ba_yo_yard_why true
+*if ba_yo_yard_when
+  *goto yo_pride
+*choice
+  # Ask how she'd find time for both yards.
+    *goto yo_when
+  # Suggest she show her father the order for oil.
+    *goto yo_pride
+
+*label yo_pride
+"Why don't you show your dad what you've got for the trip back?"
+
+*if (not(ba_yo_yard_why))
+  "Dad built this place," she says, looking across at the barn. "I'd love to show him what I could do with one wagon."
+
+Margot calls her father over and hands him the order for the oil.
+
+"We're thinking of buying Aldwin's yard, Dad. That's what we'd bring back from Hartwell."
+
+*if (not(ba_yo_yard_when))
+  "I'd need two mornings a week over there. I can train someone to see the wine wagons off here."
+
+*if ba_yo_yard_when
+  "I'd need someone to take over the loading here two mornings a week."
+
+Cellan reads the order, turns it over and reads the other side.
+
+"All those years I spent trying to get out of carting, and now you want to get into it."
+
+"You did all right out of it, Dad."
+
+"I'd have done better with a load like that coming back." He hands the paper back. "Who've you got in mind?"
+
+She points out a man who's directing a wagon into the barn.
+
+"Him? Yes, he's been here long enough. Show him how you want it done."
+
+Cellan follows the wagon inside. Margot waits until he's out of earshot.
+
+*goto yo_trust
+
+*label yo_trust
+*gosub yo_time 10 "yo_manager" false
+*set ba_yo_talk "asked"
+"I'll still run the wine yard. We'll have our own driver at the other place. He can sign for the casks while I'm here. We'll keep the teams, the orders and the money separate."
+
+*if ((ba_sc_ending = "bribed_caught") and ba_lw_declined)
+  "I remember what you told me about those barrels," she adds. "If we're doing this, I want Hobart to hear the terms from both of us."
+
+*if ((ba_sc_ending = "bribed_caught") and (not(ba_lw_declined)))
+  "We had our trouble over those barrels," she says. "You kept your word at the quarry, though. That matters to me."
+
+*if (((ba_sc_ending != "bribed_caught") or (not(ba_lw_declined))) and ba_hl_head_opened)
+  "I'd like us to put all this in writing with Hobart."
+
+*if (((ba_sc_ending != "bribed_caught") or (not(ba_lw_declined))) and (not(ba_hl_head_opened)))
+  "I'd like us to put all this in writing with Hobart, the village head."
+
+*choice
+  # Ask what she can decide while you're away.
+    *goto yo_authority
+  # Ask who covers a bad week.
+    *goto yo_loss
+  # Ask what share she wants.
+    *goto yo_split
+  # Take some time before discussing the terms.
+    *goto yo_think_terms
+
+*label yo_think_terms
+"I need to give this some thought. Can we pick it up here another time?"
+
+"Of course. I'll keep the papers together."
+*goto yo_walk_barn
+
+*label yo_discuss
+You find a quiet spot by the barn. Margot sets the papers down between you.
+
+*choice
+  # Ask what she can decide while you're away.
+    *goto yo_authority
+  # Ask who covers a bad week.
+    *goto yo_loss
+  # Ask what share she wants.
+    *goto yo_split
+
+*label yo_authority
+"If I'm in Dunmow when a wheel breaks, what do you do?"
+
+"I get it fixed."
+
+"And if you want three more wagons?"
+
+"Then I hope you like getting letters."
+
+*set ba_yo_yard_authority true
+*goto yo_more_terms
+
+*label yo_loss
+"What if we have a bad week? Am I going to come home to a pile of bills?"
+
+"No. That's what the five gold's for. We put back what we had to spend out of it before either of us takes a copper."
+
+*set ba_yo_yard_loss true
+*goto yo_more_terms
+
+*label yo_split
+"If you're doing the work, you deserve a share. What sounds fair to you?"
+
+"Thirty percent of the profit for me. You keep seventy."
+
+"Say we clear forty copper. That's twelve for you. Is it worth it?"
+
+"For two mornings, yes. I couldn't live on it if I did this full time."
+
+*set ba_yo_yard_split true
+*goto yo_more_terms
+
+*label yo_more_terms
+*if ((ba_yo_yard_authority and ba_yo_yard_loss) and ba_yo_yard_split)
+  *goto yo_terms
+*choice
+  *if (not(ba_yo_yard_authority))
+    # Ask what she can decide while you're away.
+      *goto yo_authority
+  *if (not(ba_yo_yard_loss))
+    # Ask who covers a bad week.
+      *goto yo_loss
+  *if (not(ba_yo_yard_split))
+    # Ask what share she wants.
+      *goto yo_split
+  # Go over the agreement together.
+    *goto yo_terms
+
+*label yo_terms
+"Let's get this down on paper."
+
+You draw a line down the middle of a clean sheet. On her side you put the driver, feed, repairs and the orders she can sign herself.
+
+*if ba_yo_yard_authority
+  "I'll put those three wagons on my side, then."
+
+*if (not(ba_yo_yard_authority))
+  "If we want to buy another wagon, that comes to me."
+
+"New routes, big contracts and borrowing too," she says. "You'll own the business, the yard and everything we buy for it. I can't borrow against any of it or help myself to your purse."
+
+*if (not(ba_yo_yard_loss))
+  "And if we have to dip into that five gold," she adds, "we put it back before either of us gets paid."
+
+*if (not(ba_yo_yard_split))
+  You point to the blank beside her name. "We still need to fill this in. How much of the profit do you want?"
+
+*if (not(ba_yo_yard_split))
+  "Thirty percent for me. You keep seventy."
+
+*if (not(ba_yo_yard_split))
+  "Say we clear forty copper. That's twelve for you. Is it worth it?"
+
+*if (not(ba_yo_yard_split))
+  "For two mornings, yes. I couldn't live on it if I did this full time."
+
+*goto yo_agree
+
+*label yo_agree
+*gosub yo_time 15 "yo_terms" false
+*set ba_yo_talk "review"
+"And if I'm halfway across the Vale when someone wants a wagon?"
+
+"They come to me. Your name goes on the roll at the Hall. Mine goes on the orders."
+
+You go through Aldwin's sketch and the order for oil together. Margot adds a line about his offer of advice after breakfast.
+
+"What do you think?" she asks. "Have we got a deal?"
+
+*choice
+  # Agree to put the terms in writing.
+    *goto yo_yes_terms
+  # Give yourself time to decide.
+    *goto yo_consider
+
+*label yo_consider
+"I want a little time before we go to him."
+
+"All right. Nothing changes until you sign."
+*goto yo_walk_barn
+
+*label yo_again_terms
+Margot hands you the sheet with the two columns. The terms are just as you left them.
+
+*choice
+  # Take the agreement to the village head.
+    *goto yo_yes_terms
+  # Leave the offer open and return to the Vineyard Roads.
+    *goto yo_break_here
+
+*label yo_break_here
+"Keep it for me, will you? I'm still making up my mind."
+
+Margot puts it with the orders. You leave by the cart road.
+*goto yo_walk_barn
+
+*label yo_yes_terms
+*set ba_yo_stage 4
+"Let's take it to Hobart. I'd like him to hear it from both of us."
+
+"Go to the Hall between ten and noon on a working day. Ask him to send for us. I'll get someone to cover for me here."
+
+[b]A Yard of Our Own[/b]
+*line_break
+Take the agreement and 50 Gold Crowns to the Village Head's Hall.
+
+*goto yo_walk_barn
+
+*label yo_hall
+*gosub yo_clock
+*gosub_scene Langston/barolo/barolo ba_hall_hours
+*if (((not(ba_ok_hall)) or (not(ba_yo_work))) or ((ba_yo_min < 600) or (ba_yo_min > 720)))
+  "I'd like us all here together," Hobart says. "Come between ten and noon on a working day when the roads are safe."
+  *goto yo_hall_return
+*if ((not(ba_yo_stage = 4)) or ba_yo_owned)
+  *goto yo_hall_return
+*set scenery_subplace "barolo_village_heads_hall"
+"I've come about buying Merriden's Freight Yard. Margot Durnell and Aldwin Merriden are expecting word from us."
+
+*goto yo_summons
+
+*label yo_summons
+"I can send for them now," Hobart says. "Give them three quarters of an hour to get here. We'll need another twenty minutes for the papers."
+
+[b]Merriden's Freight Yard · 50 Gold Crowns[/b]
+
+*gosub yo_funds
+*choice
+  # Ask him to send for them and wait in the study. [65 min in all]
+    *goto yo_gather
+  # Leave without sending for anyone.
+    *goto yo_leave_hall
+
+*label yo_leave_hall
+"Hold off for now. I'll come back when I'm ready."
+
+You leave through the Hall. No one has been called away from work.
+
+*goto yo_hall_return
+
+*label yo_gather
+"Please send for them. I'll wait here."
+
+Hobart calls someone in from the hall and sends word to both yards. You take the chair by the window.
+
+*gosub yo_time 45 "yo_summons" false
+Three quarters of an hour later Aldwin comes in rubbing dust off his shoes. "Been a while since I walked all that way."
+
+Margot follows him in. "Sorry to keep you. I had to find someone to finish the loading."
+
+*goto yo_sketch
+
+*label yo_sketch
+*gosub yo_time 20 "yo_record" false
+Aldwin spreads his drawing out on the table. "This is my front door. I keep the house and the garden for life. There's my path to the road, and I need to get to that well."
+
+Hobart traces each line with his quill. "Where will people come to ask about freight?"
+
+"Here." Margot points to the office. "The outside door's included in the repairs. I've checked the prices, and I've got a driver and a trained pair of horses lined up."
+
+"And your part in the business, Aldwin?"
+
+"I said I'd give her what advice I can for ninety days. After that she can come round for breakfast anyway."
+
+*choice
+  # Ask Hobart to read the agreement aloud.
+    *goto yo_read
+  # Check that Margot can sign orders on her own.
+    *goto yo_sign_orders
+
+*label yo_read
+"Could you read it back to us before I sign?"
+
+*goto yo_record
+
+*label yo_sign_orders
+"Will Margot be able to sign for a load without me?"
+
+"Yes. Listen to how I've put it."
+
+*goto yo_record
+
+*label yo_record
+Hobart reads from the page. "The buyer owns the freight business, land, buildings, wagon, horses and equipment. Aldwin keeps his home and garden for life, with access to his door, the well and the road."
+
+"Margot Durnell may sign for loads, take orders, pay the driver and meet the daily expenses. New investments, routes, major contracts and borrowing require the owner's agreement."
+
+"Once expenses are paid and the five gold restored, Margot gets thirty percent of the profit. The owner gets seventy."
+
+Margot and Aldwin each look over the papers and nod.
+
+*goto yo_quote
+
+*label yo_quote
+[b]Merriden's Freight Yard[/b]
+
+[i]Amounts in Gold Crowns[/i]
+*line_break
+Property and wagon · 30
+*line_break
+Roof, office door and other repairs · 5
+*line_break
+Wagon overhaul · 2
+*line_break
+Trained pair and harness · 8
+*line_break
+Money to run the yard · 5
+
+[b]Total · 50 Gold Crowns[/b]
+
+*gosub yo_funds
+
+The yard opens seven days after the sale. The first week's earnings are due a week after that.
+
+*choice
+  *if ((ba_yo_stage = 4) and ((not(ba_yo_owned)) and (ba_yo_purse >= 5000)))
+    # Buy the yard and fund the business. [50 Gold Crowns]
+      *goto yo_purchase
+  # Ask Hobart to read the terms again.
+    *goto yo_reread
+  # Leave the offer open.
+    *goto yo_leave_open
+
+*label yo_reread
+"Would you mind reading that again?"
+
+"Of course." Hobart turns back to the first page.
+
+*goto yo_record
+
+*label yo_leave_open
+*if (ba_yo_purse < 5000)
+  "I need to get the money together first."
+
+*if (ba_yo_purse >= 5000)
+  "I'd like a little longer to think it over."
+
+"Then we'll leave it open," Aldwin says.
+
+He takes his sketch and Margot gathers the orders. You walk out with them into the Hall.
+
+*goto yo_hall_return
+
+*label yo_purchase
+*if (not((currency_txn_locked and (locked_currency_txn_page_id = page_id)) and (ba_yo_sale_page = page_id)))
+  *if (ba_yo_owned or (not(ba_yo_stage = 4)))
+    *goto yo_hall_return
+  *set ba_yo_purse (((gold * 100) + (silver * 10)) + copper)
+  *if (ba_yo_purse < 5000)
+    *goto yo_leave_open
+  *if (currency_txn_locked and (locked_currency_txn_page_id = page_id))
+    *goto yo_quote
+  *set currency_add_amount -5000
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+  *set ba_yo_sale_page page_id
+  *set ba_yo_purchase_day campaign_day
+  *set ba_yo_open_day (campaign_day + 7)
+  *set ba_yo_late_sale (campaign_day > (ba_yo_market_day + 7))
+  *set ba_yo_owned true
+  *set ba_yo_stage 5
+  *script if (window.Holdings) window.Holdings.settle(stats, "merriden_yard");
+  *gosub_scene character_progression refresh_level_up_progress
+"Put the yard in my name. Aldwin keeps his home, and Margot can sign for the freight."
+
+You sign and count out fifty gold. Hobart records the sale. Aldwin works two keys off a ring, leaving the smaller house key on it.
+
+"Front gate. And a spare."
+
+You give the second key to Margot. She closes her fingers round it.
+
+"Well," she says, trying the weight of the key in her hand. "I'd better go and hire a driver."
+
+[b]Paid 50 Gold Crowns · A Yard of Our Own complete[/b]
+*goto yo_works
+
+*label yo_works
+[b]New holding · Barolo Freight Yard[/b]
+
+*if ba_yo_late_sale
+  "I'll get a fresh list from the growers," Margot says. "It's been over a week. The buyer still wants all twelve."
+
+*if (not(ba_yo_late_sale))
+  "I'll confirm the first twelve with Clarice and Lambert," Margot says. "And give the press our date."
+
+"Come by when we're open. I'd like you to see the place."
+
+The yard opens a week from today. You can check the accounts under Holdings and collect your first share at the office a week after opening.
+
+*goto yo_hall_return
+
+*label yo_loading
+A sandy-haired man pulls the last rope tight across the casks. The horses shift in their harness.
+
+"That's the lot, Margot. Want to count them?"
+
+"Always." She introduces you to the driver, then walks down the side of the wagon, testing the ropes and counting under her breath.
+
+*if ((ba_yo_visit = "first") and (not(ba_yo_late_sale)))
+  Clarice takes a receipt from the driver. Lambert waves his own copy at you. "Got mine at the turning. I came along to see them off."
+
+*if ((ba_yo_visit = "later") or ba_yo_late_sale)
+  The driver's got a list of the cask marks on his seat. "Everyone's had their receipt," he tells Margot.
+
+"Twelve," Margot says. "All yours."
+
+*choice
+  *if ((ba_yo_visit = "first") and (not(ba_yo_late_sale)))
+    # Check Clarice's receipt with her.
+      *goto yo_six
+  *if ((ba_yo_visit = "later") or ba_yo_late_sale)
+    # Check the cask marks with the driver.
+      *goto yo_marks
+  # Take one side of the gate.
+    *goto yo_gate
+  # Stand back with Margot and watch them leave.
+    *goto yo_watch
+
+*label yo_six
+"Can I see how he wrote that up?"
+
+Clarice holds out her copy. You find her mark on six casks. "All there."
+
+"And all mine," she says, folding it away.
+
+*goto yo_gate_choice
+
+*label yo_marks
+"Can we check those marks together?"
+
+The driver reads down the list while you point each one out. Twelve casks accounted for. You step clear of the wheels.
+
+*goto yo_gate_choice
+
+*label yo_gate_choice
+*choice
+  # Take one side of the gate.
+    *goto yo_gate
+  # Stand back with Margot and watch them leave.
+    *goto yo_watch
+
+*label yo_gate
+*set ba_yo_helped_gate true
+You swing one heavy gate open.
+
+*if (ba_yo_visit = "first")
+  Aldwin steps out of the house, starts towards the other half and stops. "Would you mind if I got that one?"
+
+*if (ba_yo_visit = "first")
+  "Please do." You hold your side steady as he swings his open.
+
+*if (ba_yo_visit = "later")
+  Margot takes the other side.
+
+*goto yo_dispatch
+
+*label yo_watch
+You stand beside Margot, out of the way of the team.
+
+*if (ba_yo_visit = "first")
+  Aldwin comes out of the house and takes a few steps towards the gate. He stops and turns to Margot. "Would you mind if I got that?"
+
+*if (ba_yo_visit = "first")
+  "Go on," she says. He swings both sides wide.
+
+*if (ba_yo_visit = "later")
+  The driver opens the gates and climbs back up.
+
+*goto yo_dispatch
+
+*label yo_dispatch
+"Off you go," Margot calls.
+
+The harness draws tight. The wheels clatter over the stones, loud enough to drown out the driver's farewell.
+
+*if ((ba_yo_visit = "first") and ba_yo_helped_gate)
+  Once the wagon clears the entrance, you and Aldwin bring the gates together.
+
+*if ((ba_yo_visit = "first") and (not(ba_yo_helped_gate)))
+  Aldwin draws the gates together behind them.
+
+*if ((ba_yo_visit = "later") and ba_yo_helped_gate)
+  You and Margot draw the gates together as Aldwin comes out of his garden.
+
+*if ((ba_yo_visit = "later") and (not(ba_yo_helped_gate)))
+  You help Margot close the gates as Aldwin comes out of his garden.
+
+*if (ba_yo_visit = "later")
+  "First time they went out, I heard the wheels from my kitchen," he says. "Came straight out to open those gates myself."
+
+*goto yo_noise
+
+*label yo_away
+The space under the shed is empty. Margot slips the office key into her pocket.
+
+*goto yo_look_round
+
+*label yo_receipt
+"Can I see the last entry?"
+
+*set scenery_subplace "generic_counting_house_office"
+[b]◈ THE FREIGHT OFFICE[/b]
+*line_break
+Margot opens the book on the desk.
+
+*if (ba_yo_first_trip and ((ba_yo_visit = "away") or (ba_yo_visit = "due")))
+  "Here. Twelve casks sent out on our first run. I'll have the signed receipt once they're back."
+
+*else
+  She shows you the last receipt from the buyer. Twelve casks delivered, with his signature underneath. Beside it is the payment for the oil run.
+
+You close the book and follow her out into the yard.
+
+*set ba_yo_yard_book true
+*goto yo_look_round
+
+*label yo_roof
+*set scenery_subplace "barolo_merriden_yard"
+"Let's see what we got for our money."
+
+You walk into the warehouse. Where sunlight used to fall across the floor, sacks are stacked against the wall. You look up. The new timbers are still pale.
+
+"First time it rained I came out here with a bucket," Margot says. "Took it home empty."
+
+You step outside together.
+
+*set ba_yo_yard_roof true
+*goto yo_look_round
+
+*label yo_look_round
+*if (ba_yo_yard_book and ba_yo_yard_roof)
+  *if (ba_yo_yard_stable or ((ba_yo_visit != "local") and (ba_yo_visit != "off")))
+    *goto yo_memory
+*choice
+  *if (((ba_yo_visit = "local") or (ba_yo_visit = "off")) and (not(ba_yo_yard_stable)))
+    # Walk across to the stable with Margot.
+      *goto yo_back
+  *if (not(ba_yo_yard_book))
+    # Ask Margot to show you the delivery book.
+      *goto yo_receipt
+  *if (not(ba_yo_yard_roof))
+    # Look at the repaired roof.
+      *goto yo_roof
+  # Ask if Aldwin's home.
+    *goto yo_visit_aldwin
+
+*label yo_visit_aldwin
+"Is Aldwin about? I'd like to see how he's getting on."
+
+"He was in his garden a minute ago. Let's try him there."
+
+*goto yo_memory
+
+*label yo_back
+*set scenery_subplace "barolo_merriden_yard"
+*if ((ba_yo_visit = "local") or (ba_yo_visit = "off"))
+  You walk over to the stable with Margot.
+
+*if (ba_yo_visit = "due")
+  At half past four a pair of horses turns in from the lane, drawing a wagon full of crates. A sandy-haired man climbs down and takes the reins up by the horses' heads.
+
+*if (ba_yo_visit = "due")
+  "There's our driver," Margot says. "Give him a minute to get them settled."
+
+*if ((ba_yo_visit = "local") and yo_mill_day)
+  In the stable yard a sandy-haired man brushes flour off the bed of the wagon. "That's our driver," Margot says. "Just back from the mill."
+
+*if ((ba_yo_visit = "local") and (not(yo_mill_day)))
+  A sandy-haired man is sweeping out the wagon. "That's our driver," Margot says. "We've been out arranging the collections."
+
+*if (ba_yo_visit = "off")
+  A pair of ears pricks up over the stable door. "They've got the day off," Margot tells you. "So has the driver."
+
+*if (ba_yo_visit = "due")
+  *choice
+    # Ask the driver how the road was.
+      *goto yo_road
+    # Help Margot count the jars as they come off.
+      *goto yo_count
+*set ba_yo_yard_stable true
+*goto yo_look_round
+
+*label yo_road
+Once the horses are in, you walk over to the driver. "How was the road?"
+
+"Rough past the bridge. I got down twice to check the jars. Have a look."
+
+He opens the first crate. The wooden dividers are still snug against the straw.
+
+*set ba_yo_yard_road true
+
+*choice
+  # Help Margot count the jars.
+    *goto yo_count
+  # Leave the count to Margot and help the driver unload.
+    *goto yo_unload
+
+*label yo_unload
+You take the first crate from him. He slides the next one over as soon as you set it down. By the time the wagon's empty, Margot has every jar accounted for.
+
+*goto yo_memory
+
+*label yo_count
+"I'll count if you call them out."
+
+*if (not(ba_yo_yard_road))
+  "Have a good look at that first crate," the driver says. "It was rough going past the bridge. I stopped twice to check it."
+
+Margot reads the marks as the driver unloads. You check the last crate against the order. Every jar's there.
+
+*goto yo_memory
+
+*label yo_memory
+*set scenery_subplace "barolo_merriden_yard"
+[b]◈ BAROLO FREIGHT YARD[/b]
+*line_break
+Aldwin waves you over from the garden wall. There's a stool beside him with a cup of tea on it.
+
+"Do you know what I did the morning that first wagon went out? Heard the wheels from my kitchen and went running out to open the gates myself." He smiles into his cup. "So much for sleeping in."
+
+*goto yo_noise
+
+*label yo_noise
+*gosub yo_time 30 "yo_welcome" true
+*set ba_yo_welcomed true
+"I used to complain about the noise," Aldwin says.
+
+"Changed your mind?"
+
+"Years ago."
+
+He goes back through his own front door. Margot comes up beside you.
+
+*goto yo_invite
+
+*label yo_invite
+*gosub yo_clock
+*temp yo_supper_wait (1080 - ba_yo_min)
+"How about supper? Just the two of us. We could have the dining room to ourselves after six."
+
+*choice
+  # Accept and wait inside until six. [${yo_supper_wait} min, then 45 min together]
+    *goto yo_wait
+  # Arrange to come back another evening. [15 min to the Roads]
+    *goto yo_evening
+  # Give her an answer another day. [15 min to the Roads]
+    *goto yo_pending
+  # Congratulate her and leave it there. [15 min to the Roads]
+    *goto yo_business
+
+*label yo_pending
+*set ba_yo_evening "pending"
+*set ba_yo_deferred_supper true
+"Can I let you know when I've got an evening free?"
+
+"Of course. Give me enough notice to get us something nice."
+
+*goto yo_leave_yard
+
+*label yo_later_supper
+You send word to the wine barn. Margot meets you at the side gate. "About that supper we talked about."
+
+"I could do seven," she says. "Would that suit you?"
+
+*choice
+  # Arrange to come back for supper. [15 min to the Roads]
+    *goto yo_evening
+  # Thank her and leave it there. [15 min to the Roads]
+    *goto yo_business
+
+*label yo_business
+"Thanks, but I'll leave you to your evening." You glance up at the new roof. "You did it, Margot. You've got your own wagon going to Hartwell."
+
+"We did." She gives you a smile. "Safe travels, ${name}."
+
+*set ba_yo_evening "closed"
+*goto yo_leave_yard
+
+*label yo_wait
+"I'd like that. Mind if I wait here?"
+
+"Make yourself comfortable by the fire. I'll join you at six."
+
+You settle in by the dining room fire while Margot finishes her work.
+
+*gosub yo_time yo_supper_wait "yo_wait_supper" false
+*goto yo_supper
+
+*label yo_evening
+*if (not(ba_yo_deferred_supper))
+  "I'd love to. Can we make it seven another evening?"
+
+*if ba_yo_deferred_supper
+  "Seven suits me. I'll meet you here."
+
+"Good. Come in by the side gate. I'll be there from six until eight."
+
+*set ba_yo_evening "booked"
+*goto yo_leave_yard
+
+*label yo_booked
+The office is shut. Margot meets you at the side gate, carrying a basket. You take it from her while she opens the dining room door.
+
+*set ba_yo_late_supper true
+*goto yo_supper
+
+*label yo_supper
+*set scenery_subplace "barolo_merriden_dining_room"
+*set ba_yo_paid_week (campaign_day >= (ba_yo_open_day + 7))
+[b]◈ THE DRIVERS' DINING ROOM[/b]
+*line_break
+*if (not(ba_yo_late_supper))
+  At six Margot comes in with a basket on her arm. "I hope you like cheese."
+
+*set ba_yo_evening "accepted"
+*set ba_yo_had_supper true
+She sets out a loaf, a round of cheese wrapped in cloth and a bottle of Durnell wine. You move along the bench to make room for her.
+
+"There's water in the jug if you'd prefer it. What'll you have?"
+
+[i]45 minutes together.[/i]
+
+*choice
+  # Share the bread and cheese and have a glass of wine.
+    *goto yo_both
+  # Take some supper and stick to water.
+    *goto yo_eat
+  # Just have a glass of wine.
+    *goto yo_wine
+  # Have some water and keep her company.
+    *goto yo_water
+
+*label yo_both
+"A bit of everything, please."
+
+You cut the bread and cheese for the two of you. Margot pours you a glass and you take a sip with your supper.
+
+*gosub yo_meal
+*set ba_yo_drank_wine true
+*goto yo_hired
+
+*label yo_eat
+"Bread and cheese would be lovely. I'll have water with mine."
+
+You fill a cup from the jug and help yourself to supper.
+
+*gosub yo_meal
+*goto yo_hired
+
+*label yo_wine
+"Just the wine, thanks."
+
+Margot pours you a glass. You take a sip while she cuts herself a thick slice of bread.
+
+*set ba_yo_drank_wine true
+*goto yo_hired
+
+*label yo_water
+"Water's fine, thanks. I came for the company."
+
+You pour yourself a cup. Margot smiles and helps herself to the cheese.
+
+*goto yo_hired
+
+*label yo_hired
+*gosub yo_time 45 "yo_mealtime" false
+*if ba_yo_meal
+  You pass Margot the last of the bread. She breaks it in two and gives half back.
+
+*if ba_yo_drank_wine
+  "That's good," you say, setting down your glass. "Is there enough left for the driver to have some when he's off duty?"
+
+*if ba_yo_drank_wine
+  "I put a bottle aside for him." Margot starts to smile.
+
+"I nearly made a fool of myself hiring our driver," Margot says. "I told him what I'd pay him. He said he'd start in the morning. Then I got halfway across the yard to ask Dad if that was all right."
+
+*choice
+  # Ask if she made it as far as the barn.
+    *goto yo_barn
+  # Tell her you'd have paid to see Cellan's face.
+    *goto yo_face
+
+*label yo_barn
+"Did you get as far as the barn?"
+
+"All the way to the door. Dad came out and asked what I wanted."
+
+*goto yo_told
+
+*label yo_face
+"I'd have paid to see your dad's face when you asked him."
+
+"I got as far as the barn door before he came out and asked what I wanted. I had about two seconds to think of something to say."
+
+*goto yo_told
+
+*label yo_told
+"What did you tell him?"
+
+"That I'd hired a driver."
+
+She laughs, leaning into your shoulder for a moment.
+
+*if ba_yo_paid_week
+  "Go on, then. What did you buy with your first share?"
+
+*if ba_yo_paid_week
+  "Nothing yet. It's in a little blue pot in my room."
+
+*if ((not(ba_yo_paid_week)) and ba_yo_late_supper)
+  "What have you got in mind for your share?"
+
+*if ((not(ba_yo_paid_week)) and ba_yo_late_supper)
+  "I've got a little blue pot in my room. Every copper I make goes in there."
+
+*if ((not(ba_yo_paid_week)) and (not(ba_yo_late_supper)))
+  "What are you going to do with your first share?" you ask.
+
+*if ((not(ba_yo_paid_week)) and (not(ba_yo_late_supper)))
+  "Put it away in a little blue pot in my room."
+
+"What are you saving for?"
+
+"A few days away. I'd love to go somewhere I've never been and sleep as late as I like. Have breakfast when everyone else is sitting down to lunch."
+
+*choice
+  # Offer to go with her as more than a friend.
+    *goto yo_interest
+  # Ask whose turn it is to pay for supper.
+    *goto yo_friends
+  # Wish her a good trip and help her clear up.
+    *goto yo_friendly
+
+*label yo_friends
+"Before you spend it all on a holiday, whose turn is it to pay for supper?"
+
+"Yours. I brought it all the way up here."
+
+"Then I'll wash up."
+
+"Fair enough. I'll dry."
+
+You carry the plates to the basin by the hearth. By the time you finish she's picked out three places she'd like to visit.
+
+*goto yo_goodbye
+
+*label yo_friendly
+"I hope you get those few days, Margot. You've earned them."
+
+"Thanks. I think I have too."
+
+You help her clear the table and put the rest of the bread and cheese away.
+
+*goto yo_goodbye
+
+*label yo_interest
+"I'd like to come with you. And just so we're clear, I'm asking you out."
+
+*if ba_aw_kiss
+  Margot moves a little closer. "Good. I've wanted a bit more time with you ever since you kissed me at the wedding."
+
+*if (ba_aw_moment = "warm")
+  "You know, when we talked about going out together, I was thinking of an evening." She smiles. "I like your idea better."
+
+*if ((not(ba_aw_kiss)) and (not((ba_aw_moment = "warm"))))
+  She looks at you for a moment, then smiles. "Yes. I'd like that."
+
+"I should warn you," she says. "I really do mean it about sleeping late."
+
+*choice
+  *if ba_aw_kiss
+    # Ask if you can kiss her again.
+      *goto yo_another
+  *if (not(ba_aw_kiss))
+    # Ask if you can kiss her.
+      *goto yo_kiss
+  # Take her hand and stay a while.
+    *goto yo_hand
+  # Tell her you're looking forward to it and say goodnight.
+    *goto yo_part
+
+*label yo_part
+"I'm looking forward to it. Sleep well, Margot."
+
+"You too, ${name}."
+
+You help her pack the basket.
+
+*goto yo_goodbye
+
+*label yo_kiss
+"Can I kiss you?"
+
+*goto yo_consent
+
+*label yo_another
+"Can I kiss you again?"
+
+*goto yo_consent
+
+*label yo_consent
+"Yes." She turns towards you and rests a hand on your cheek.
+
+You lean in and kiss her. When you draw back, her fingers slip down to your hand.
+
+*set ba_yo_kiss true
+*goto yo_invitation
+
+*label yo_hand
+"I'll try to keep quiet until lunch, then."
+
+You offer her your hand. She takes it and settles beside you. For a little while the only sound in the room is the crackle of the fire.
+
+*goto yo_invitation
+
+*label yo_invitation
+*if ba_yo_kiss
+  Margot runs her thumb over your knuckles. "I'm glad you asked."
+
+*if (not(ba_yo_kiss))
+  The fire burns low. You start to get up, but Margot holds on to your hand.
+
+"Would you like to come back with me? I've got my own rooms at the house."
+
+*choice
+  # Tell her you'd like to go with her. [25 min walk]
+    *goto yo_stair
+  # Thank her for supper and say goodnight here.
+    *goto yo_no_rooms
+
+*label yo_no_rooms
+"I think I'll say goodnight here. I'm glad we had this evening together."
+
+"So am I." She gives your hand a squeeze before she lets go.
+
+You help her put everything back in the basket.
+
+*goto yo_goodbye
+
+*label yo_goodbye
+*set ba_yo_evening "closed"
+You hold the side gate for Margot. She locks it behind you and sets off for home with the basket.
+
+*goto yo_leave_yard
+
+*label yo_stair
+"Yes, I'd like that."
+
+*gosub yo_weather_exit
+*gosub yo_time 25 "yo_house" true
+You help her pack up, then walk with her down the lane. At Durnell House you follow her past the main gate to the side courtyard.
+
+*if ba_lw_meal
+  You recognise the outside stair from your visit to the family kitchen. Margot leads you up it and unlocks the door at the top.
+
+*if (not(ba_lw_meal))
+  "This way." Margot shows you a narrow stair up the outside of the house. At the top she unlocks the door and stands aside to let you in.
+
+*set ba_yo_rooms true
+*goto yo_talk
+
+*label yo_talk
+*gosub yo_time 15 "yo_talk" false
+*set scenery_subplace "barolo_margot_rooms"
+[b]◈ DURNELL HOUSE · MARGOT'S ROOMS[/b]
+*line_break
+Margot lights a lamp by the bed. There's a washstand against one wall, a deep wooden tub and a chair by the window. On the sill sits a little blue pot.
+
+"Is that the one?"
+
+"It is." She lifts it down and tips it towards you. "You're the first person I've shown."
+
+You take the chair and she sits on the edge of the bed. For the next quarter of an hour you trade stories about the places you've been.
+
+"Would you like a bath?" she asks. "There's hot water if you want it."
+
+*choice
+  # Accept the bath. [30 min]
+    *goto yo_bath
+  # Thank her and stay where you are.
+    *goto yo_stay
+  # Say goodnight and leave. [10 min]
+    *goto yo_home
+
+*label yo_bath
+"I'd love one, thanks."
+
+You help her fill the tub. Margot takes a book over to the window and gives you some privacy. By the time you've washed, dried off and dressed again, she's several pages in.
+
+"Good book?"
+
+"I've read this page four times." She closes it over one finger and looks up at you.
+
+*gosub yo_time 30 "yo_bath" false
+*set ba_yo_bath true
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+*goto yo_private
+
+*label yo_stay
+"No, thanks. I'm quite comfortable here."
+
+"Then let me get comfortable too." She puts a pillow behind her back and draws her feet up onto the bed.
+
+*goto yo_private
+
+*label yo_private
+*gosub_scene calendar check_intimacy_stamina
+*choice
+  # Ask what she'd like to happen between you tonight.
+    *goto yo_ask_private
+  # Spend a little longer in quiet company.
+    *goto yo_quiet
+  # Say goodnight and leave. [10 min]
+    *goto yo_home
+
+*label yo_ask_private
+You sit down beside her. "What would you like to do tonight, Margot?"
+
+"I'd like to take you to bed." She looks you in the eye. "Do you want that too?"
+
+*if intimacy_spent
+  [i]You're too tired for that tonight.[/i]
+*choice
+  *if (not(intimacy_spent))
+    # Tell her you do. [30 min]
+      *goto yo_intimacy
+  # Tell her you'd just like to sit together.
+    *goto yo_quiet
+  # Tell her you're ready to call it a night. [10 min]
+    *goto yo_home
+
+*label yo_quiet
+"I'd like to sit with you for a while, if that's all right."
+
+"It is."
+
+You sit side by side, looking down over the dark yard. She rests her head against your shoulder.
+
+*goto yo_rest
+
+*label yo_intimacy
+"Yes. I do."
+
+Margot puts her hand in yours and draws you close. You kiss her, and she reaches over to turn down the lamp.
+
+*gosub yo_time 30 "yo_private" false
+
+Later, she lies beside you, following the lines of your palm with one finger.
+
+*if (not(ba_yo_intimate))
+  *set ba_yo_intimate true
+  *set intimate_encounters + 1
+  *set intimacy_since_rest + 1
+  *gosub_scene calendar check_intimacy_stamina
+*goto yo_rest
+
+*label yo_rest
+"Would you like to stay the night?" she asks.
+
+*choice
+  # Ask to stay until morning. [8 hours of sleep]
+    *goto yo_morning
+  # Say goodnight and leave. [10 min]
+    *goto yo_home
+
+*label yo_home
+"I should get going. Goodnight, Margot."
+
+"Goodnight, ${name}."
+
+*if ba_yo_intimate
+  You get dressed while she turns the lamp back up.
+
+She comes to the door with you and holds the lamp high enough to light the steps. You hear the latch click as you reach the bottom.
+
+*set ba_yo_evening "closed"
+*gosub yo_weather_exit
+*gosub yo_time 10 "yo_night_road" true
+As you turn onto the road, you can still see the light in her window.
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*label yo_morning
+"I'd like that. Can I stay till morning?"
+
+"Of course. There's room."
+
+You pull the covers up over the two of you. You settle in together and fall asleep.
+
+*set ba_yo_overnight true
+*set ba_yo_evening "closed"
+*page_break Sleep for eight hours.
+*goto yo_wake
+
+*label yo_wake
+*if (not(ba_yo_rested))
+  *set ba_yo_rested true
+  *gosub yo_time 480 "yo_overnight" false
+  *set sleep_location_id "barolo_durnell_house"
+  *set sleep_is_shared true
+  *set sleep_is_permanent_home false
+  *set sleep_is_paid_inn false
+  *set sleep_tier_name "none"
+  *set sleep_tier_stat1 "none"
+  *set sleep_tier_bonus1 0
+  *set sleep_tier_stat2 "none"
+  *set sleep_tier_bonus2 0
+  *gosub_scene calendar resolve_sleep
+A cart rattles down the lane and wakes you. Margot has one arm across your chest.
+
+"Is it lunchtime yet?" you ask.
+
+She opens one eye. "If only."
+
+She stays there a little longer before she gets up. When you're both dressed she walks you to the door.
+
+"I'll see you when you're back in Barolo."
+
+"I'd like that."
+
+*if (sleep_gear_note != "")
+  ${sleep_gear_note}
+*gosub yo_weather_exit
+You take the outside stair and follow the lane back to the road.
+
+*gosub yo_time 10 "yo_dawn" true
+You look back from the bend. The lamp in Margot's window has gone out.
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*label yo_letter
+A woman with a thick auburn braid stands with Margot by the wine barn. You recognise Clarice from the wedding. She's folding a letter along a crease that's already worn white.
+
+"He's buying all six. Now I've got to get them to Hartwell. Does your dad still know anyone who goes that way?"
+
+"What about Lambert?" Margot asks. "He's got four casks going up there. Would you share a wagon with him?"
+
+"Gladly. Tell him I want my own receipt, though."
+
+Clarice tucks the letter away and gives you a wave on her way out.
+*return
+
+*label yo_offer
+*gosub yo_inspect_window
+*choice
+  *if ba_yo_trip
+    # Suggest you go and look at the place together. [90 min]
+      *goto yo_now
+  # Arrange to meet her at the turnoff another morning.
+    *goto yo_meet
+  # Take some time to think about it.
+    *goto yo_later
+
+*label yo_funds
+*set ba_yo_purse (((gold * 100) + (silver * 10)) + copper)
+You have ${gold} gold, ${silver} silver and ${copper} copper.
+*if (ba_yo_purse < 5000)
+  *temp yo_shortfall (5000 - ba_yo_purse)
+  [b]Short by ${yo_shortfall} copper.[/b]
+*if (ba_yo_purse = 5000)
+  You'll have nothing left in your purse.
+*return
+
+*label yo_meal
+*if (not(ba_yo_meal))
+  *set ba_yo_meal true
+  *set tavern_item_cost_copper 0
+  *set tavern_item_hp_heal 0
+  *set tavern_item_temp_hp 0
+  *set tavern_item_type "food"
+  *set tavern_item_buff_name ""
+  *set tavern_item_buff_desc ""
+  *set tavern_item_buff_stat "none"
+  *set tavern_item_buff_bonus 0
+  *set tavern_item_buff_minutes 0
+  *gosub_scene economy buy_tavern_item
+*return
+
+*label yo_yard
+*label yo_travel
+*if (not(ba_yo_owned))
+  *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+*gosub yo_clock
+*if (not(ba_yo_safe))
+  The lane to the freight yard is unsafe. You can try again when the weather clears.
+  *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+*gosub yo_time 15 "yo_visit_in" true
+*goto yo_gatehouse
+
+*label yo_gatehouse
+*gosub yo_clock
+*temp yo_day (campaign_day - ba_yo_open_day)
+*set scenery_subplace "barolo_merriden_yard"
+*if (yo_day < 0)
+  *set scenery_subplace "barolo_merriden_yard_old"
+[b]◈ BAROLO FREIGHT YARD[/b]
+*line_break
+*if (yo_day < 0)
+  *temp yo_left (ba_yo_open_day - campaign_day)
+  *if (ba_yo_work and ((clock_hour >= 8) and (clock_hour < 16)))
+    The boards are off the office door. A man on a ladder is easing the old tiles down to a boy on the ground. Across the yard the wagon's up on blocks. Aldwin waves to you from his garden.
+  *else
+    The office is shut. A ladder lies under the eaves and the wagon's still up on blocks.
+
+  [b]Under repair · Opens in ${yo_left} @{(yo_left = 1) day|days}[/b]
+  *choice
+    # Walk back to the Vineyard Roads. [15 min]
+      *goto yo_leave_yard
+*set ba_yo_open_seen true
+*script if (window.Holdings) window.Holdings.settle(stats, "merriden_yard");
+*temp yo_route (yo_day modulo 7)
+*temp yo_close 960
+*if (yo_route = 3)
+  *set yo_close 1020
+*set ba_yo_office (ba_yo_work and ((ba_yo_min >= 480) and (ba_yo_min < yo_close)))
+*set ba_yo_can_visit (ba_yo_office and ((not(ba_yo_welcomed)) and (ba_yo_min <= (yo_close - 30))))
+*set ba_yo_can_dine ((ba_yo_evening = "booked") and (ba_yo_safe and ((ba_yo_min >= 1080) and (ba_yo_min <= 1200))))
+*if (not(ba_yo_office))
+  *if (day_of_week = "Hallowday")
+    The office is shut for Hallowday. A notice on the door says it'll open tomorrow at eight.
+  *elseif (not(ba_yo_safe))
+    The shutters are up against the weather.
+  *else
+    The office door is locked. The notice says it opens at eight on working mornings.
+*else
+  The new tiles are in place. From the gate you can see straight through the open office door to the desk.
+  *if ((yo_route = 3) and (ba_yo_min > 990))
+    The empty wagon's under the shed. You can hear the horses in the stable.
+  *if ((not(ba_yo_welcomed)) and (not(ba_yo_can_visit)))
+    You'll need half an hour with Margot. Come back on a working morning.
+*if (ba_yo_evening = "booked")
+  Margot will meet you at the side gate between six and eight in the evening.
+*choice
+  *if ba_yo_can_visit
+    # Meet Margot and see how the yard's doing. [30 min]
+      *goto yo_call
+  *if ba_yo_office
+    # Look over the accounts in the freight office.
+      *goto yo_accounts
+  *if (ba_yo_office and (ba_yo_evening = "pending"))
+    # Ask Margot about supper.
+      *goto yo_later_supper
+  *if ba_yo_can_dine
+    # Meet Margot for supper at the side gate. [45 min]
+      *goto yo_booked
+  *if (ba_yo_work and ((ba_yo_min >= 420) and (ba_yo_min < 480)))
+    # Wait under the shed until the office opens at eight.
+      *gosub yo_time (480 - ba_yo_min) "yo_wait_open" false
+      *goto yo_gatehouse
+  *if ((ba_yo_evening = "booked") and (ba_yo_safe and ((ba_yo_min >= 1020) and (ba_yo_min < 1080))))
+    # Wait for Margot at the side gate until six.
+      *gosub yo_time (1080 - ba_yo_min) "yo_wait_supper" false
+      *goto yo_gatehouse
+  # Walk back to the Vineyard Roads. [15 min]
+    *goto yo_leave_yard
+
+*label yo_leave_yard
+*gosub yo_weather_exit
+*goto yo_roads
+
+*label yo_accounts
+*set scenery_subplace "generic_counting_house_office"
+*script if (window.Holdings) window.Holdings.settle(stats, "merriden_yard");
+[b]◈ THE FREIGHT OFFICE[/b]
+*line_break
+You open the account book on the desk.
+
+*if (ba_yo_last = "")
+  The first payment falls due a week after the yard opens.
+*else
+  [b]Last run[/b]
+  *line_break
+  ${ba_yo_last}
+*if (ba_yo_report_page != page_id)
+  *set ba_yo_report_page page_id
+  *set ba_yo_since_weeks ba_yo_rep_weeks
+  *set ba_yo_since_share ba_yo_rep_share
+  *script if (window.Holdings) window.Holdings.markSeen(stats, "merriden_yard");
+*if (ba_yo_since_weeks > 0)
+
+  Since your last visit, ${ba_yo_since_weeks} @{(ba_yo_since_weeks = 1) run has|runs have} earned you ${ba_yo_since_share} copper.
+
+[b]Waiting · ${ba_yo_held_txt}[/b]
+*line_break
+Next settlement on day ${ba_yo_next}. The five gold for running the yard stays in the business.
+*choice
+  *if (ba_yo_held > 0)
+    # Collect your share. [${ba_yo_held_txt}]
+      *goto yo_collect
+  # Close the book and step outside.
+    *goto yo_gatehouse
+  # Walk back to the Vineyard Roads. [15 min]
+    *goto yo_leave_yard
+
+*label yo_collect
+*if ((not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id)))
+  *if (not(ba_yo_owned))
+    *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+  *script if (window.Holdings) window.Holdings.settle(stats, "merriden_yard");
+  *if (ba_yo_held <= 0)
+    *goto yo_accounts
+  *set ba_yo_collected ba_yo_held_txt
+  *set currency_add_amount 0
+  *script if (window.Holdings) stats.currency_add_amount = window.Holdings.collect(stats, "merriden_yard");
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+You sign for your share and tip the coins into your purse.
+
+[b]Received · ${ba_yo_collected}[/b]
+*choice
+  # Check the balance again.
+    *goto yo_accounts
+  # Step outside.
+    *goto yo_gatehouse
+  # Leave for the Vineyard Roads. [15 min]
+    *goto yo_leave_yard
+
+*label yo_call
+*gosub yo_clock
+*temp yo_age (campaign_day - ba_yo_open_day)
+*temp yo_offset (yo_age modulo 7)
+*comment A Hallowday on the road earns the driver day six off. When it falls at home he rests on Hallowday itself.
+*temp yo_departure (ba_yo_open_day modulo 7)
+*temp yo_mill_day (ba_yo_spare and ((yo_age = 4) or ((yo_age = 5) and (yo_departure = 3))))
+*set ba_yo_visit "away"
+*if ((yo_offset = 0) and (ba_yo_min < 540))
+  *set ba_yo_visit "later"
+  *if (yo_age = 0)
+    *set ba_yo_visit "first"
+*elseif ((yo_offset = 3) and (ba_yo_min <= 990))
+  *set ba_yo_visit "due"
+*elseif (yo_offset >= 4)
+  *set ba_yo_visit "local"
+  *if ((yo_offset = 6) and (yo_departure >= 4))
+    *set ba_yo_visit "off"
+*set ba_yo_first_trip (yo_age < 7)
+*if ((yo_offset = 0) and (ba_yo_min < 540))
+  Margot's beside the wagon, going through the orders with a sandy-haired man.
+  *if (ba_yo_min < 510)
+    *temp yo_early (510 - ba_yo_min)
+    "We'll be ready at half past eight. Can you stay?"
+
+    *choice
+      # Wait under the shed for loading. [${yo_early} min, then 30 min together]
+        *gosub yo_time yo_early "yo_early" false
+        *goto yo_loading
+      # Leave the visit for another time.
+        *goto yo_leave_yard
+  *goto yo_loading
+*if (yo_age >= 90)
+  A strip of paint has worn away where the door catches on the step. A vine has grown halfway up the garden wall.
+
+You arrange for Margot to meet you by the office. She comes out with the key in her hand.
+*if (ba_yo_visit = "due")
+  *if (ba_yo_min = 990)
+    *goto yo_back
+  *temp yo_until (990 - ba_yo_min)
+  "They're due back at half past four," she says. "You're welcome to wait."
+  *choice
+    # Wait indoors to see the team come in. [${yo_until} min, then 30 min together]
+      *gosub yo_time yo_until "yo_team_wait" false
+      *goto yo_back
+    # Look around with Margot now.
+      *goto yo_away
+*if (ba_yo_visit = "away")
+  *goto yo_away
+*goto yo_look_round
+
+*label dev_reset_yard
+*set ba_yo_turn_page "none"
+*set hold_merriden_yard ""
+*set ba_yo_stage 0
+*set ba_yo_dc 0
+*set ba_yo_letter_day 0
+*set ba_yo_market_day 0
+*set ba_yo_purchase_day 0
+*set ba_yo_open_day 0
+*set ba_yo_min 0
+*set ba_yo_purse 0
+*set ba_yo_held 0
+*set ba_yo_next 0
+*set ba_yo_rep_share 0
+*set ba_yo_rep_weeks 0
+*set ba_yo_since_weeks 0
+*set ba_yo_since_share 0
+*set ba_yo_evening "none"
+*set ba_yo_talk "none"
+*set ba_yo_freight_season "none"
+*set ba_yo_visit "none"
+*set ba_yo_letter_page "none"
+*set ba_yo_sale_page "none"
+*set ba_yo_report_page "none"
+*set ba_yo_last ""
+*set ba_yo_collected ""
+*set ba_yo_held_txt ""
+*set ba_yo_bath false
+*set ba_yo_can_dine false
+*set ba_yo_can_visit false
+*set ba_yo_deferred_supper false
+*set ba_yo_dividers false
+*set ba_yo_drank_wine false
+*set ba_yo_first_trip false
+*set ba_yo_had_supper false
+*set ba_yo_helped_gate false
+*set ba_yo_intimate false
+*set ba_yo_kiss false
+*set ba_yo_knew_cellan false
+*set ba_yo_late_sale false
+*set ba_yo_late_supper false
+*set ba_yo_market false
+*set ba_yo_meal false
+*set ba_yo_offer false
+*set ba_yo_office false
+*set ba_yo_open_seen false
+*set ba_yo_overnight false
+*set ba_yo_owned false
+*set ba_yo_paid_week false
+*set ba_yo_priced false
+*set ba_yo_rested false
+*set ba_yo_rooms false
+*set ba_yo_safe false
+*set ba_yo_said_yes false
+*set ba_yo_seen false
+*set ba_yo_shared false
+*set ba_yo_spare false
+*set ba_yo_trip false
+*set ba_yo_welcomed false
+*set ba_yo_work false
+*set ba_yo_yard_authority false
+*set ba_yo_yard_book false
+*set ba_yo_yard_loss false
+*set ba_yo_yard_road false
+*set ba_yo_yard_roof false
+*set ba_yo_yard_split false
+*set ba_yo_yard_stable false
+*set ba_yo_yard_when false
+*set ba_yo_yard_why false
+*return

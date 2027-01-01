@@ -1,0 +1,52 @@
+{
+  "_why": "First visit at night, then the dice: two wins and a loss.",
+  "extends": "_fixtures/stainbeck.json",
+  "scene": "stenmark/stainbeck/red_boot",
+  "label": "sn_in",
+  "time": "Night",
+  "stats": {
+    "clock_hour": 22,
+    "clock_minute": 0,
+    "time_period": "Night",
+    "sn_seen": true,
+    "sn_met_guard": true
+  },
+  "steps": [
+    {
+      "pick": "Take a seat at the dice"
+    },
+    {
+      "pick": "Play a round",
+      "rand": "high"
+    },
+    {
+      "pick": "Play a round",
+      "rand": "high"
+    },
+    {
+      "pick": "Play a round",
+      "rand": "low"
+    },
+    {
+      "pick": "Get up from the dice"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "met_brokk": true,
+      "met_turid": true,
+      "sn_dice_seen": true,
+      "silver": 3,
+      "copper": 9
+    },
+    "text": [
+      "Boots, please",
+      "That's a brave thing to say",
+      "playing dice with three soldiers",
+      "I'm Turid. It's four coppers",
+      "Don't feel sorry for her",
+      "Dice Wager Won",
+      "Dice Wager Lost"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "note": "Flùràlainn grove standalone wash in the limestone basin (ld_bath): restores Clean hygiene, stamps dryad_bath_day, logs bath, hides the wash button afterward, and survives refresh cleanly.",
+  "scene": "longshade/longshade_dryad",
+  "label": "ld_enter",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Tideday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 15,
+    "lsf_dryad_friend": true,
+    "lsf_dubhar_dead": true,
+    "lsf_dubhar_killed_by": "player",
+    "lsf_sprite_dead_pct": 10,
+    "dryad_bond": 24,
+    "dryad_bond_seeded": true,
+    "dryad_first_met": true,
+    "dryad_intimacy_unlocked": true,
+    "dryad_bath_day": 0,
+    "minutes_since_wash": 2800,
+    "hygiene_stage": "Grimy"
+  },
+  "steps": [
+    {
+      "pick": "Wash in the limestone basin below the roots"
+    },
+    {
+      "pick": "Leave her to the grove"
+    }
+  ],
+  "watch": [
+    "minutes_since_wash",
+    "hygiene_stage",
+    "dryad_bath_day",
+    "dryad_visit_log"
+  ],
+  "expect": {
+    "text": [
+      "limestone basin",
+      "wild soapwort",
+      "Washed: Hygiene Restored to Clean"
+    ],
+    "vars": {
+      "minutes_since_wash": 0,
+      "hygiene_stage": "Clean",
+      "dryad_bath_day": 15,
+      "dryad_visit_log": "15:bath"
+    },
+    "status": "exit"
+  }
+}

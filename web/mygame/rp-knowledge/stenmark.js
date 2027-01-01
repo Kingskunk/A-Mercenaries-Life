@@ -70,6 +70,22 @@ RPKnowledge.pool("stenmark", {
     {
       id: "bjarne_foss", title: "Bjarne Foss", aliases: ["Bjarne Foss"], see: "bjarne_foss",
       common: "Bjarne Foss keeps the bees in Keldrow and sells the honey at the market. He's a very big, very old, bald man with thick white eyebrows and three plain rings on one finger, and he whispers because the bees don't like noise. He tells them the village's news every evening. His daughter and her family were sent to the mine at Stainbeck to work off what they owed."
+    },
+    {
+      id: "brokk_rustad", title: "Brokk Rustad", aliases: ["The Red Boot Inn", "Red Boot", "Brokk"], see: "brokk_rustad",
+      common: "Brokk Rustad is a dwarf, and he runs the Red Boot, the inn in Stainbeck. He's short and square and bald, with a neat black beard, and he's polite to everybody. Nobody is allowed past the door in their boots, because of the red mud, so the miners and the soldiers all eat in their socks. He knits grey socks for people who have holes in theirs. His wife is Turid, who's human and much older to look at than he is. In a blizzard he charges one copper bit for a room."
+    },
+    {
+      id: "turid", title: "Turid", aliases: ["Turid"], see: "turid",
+      common: "Turid is married to Brokk Rustad, the innkeeper of the Red Boot in Stainbeck. She's a small, white-haired human woman, well over seventy. She sleeps beside the fire all day and plays dice at night, and she usually wins."
+    },
+    {
+      id: "halla_vik", title: "Halla Vik", aliases: ["Overseer Vik", "Halla Vik", "Overseer of Stainbeck"], see: "halla_vik",
+      common: "Halla Vik is the Overseer of Stainbeck, which means she runs the village for Baron Karr. She used to work in the mine. She's a tall woman of about forty-five with short fair hair, a crooked nose, one brown eye and a bright blue glass one, and she's the loudest person in the village. She's in the Overseer's Hall until the afternoon and up at the mine until dark. The soldiers in the barracks don't answer to her."
+    },
+    {
+      id: "oddny", title: "Oddny", aliases: ["Oddny"], see: "oddny",
+      common: "Oddny breaks ore in the wagon yard in Stainbeck, with her baby, Sigrid, tied to her back. She's a tall, broad-shouldered woman in her late thirties. She and her husband came from Keldrow to work off what they owed the Baron, and they have two boys as well. Her father, Bjarne Foss, still keeps bees in Keldrow and sends her honey."
     }
   ]
 });

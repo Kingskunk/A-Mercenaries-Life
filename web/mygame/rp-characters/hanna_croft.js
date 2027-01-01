@@ -43,12 +43,7 @@
           cue: "If the player acts overly formal, solemn, or stiff, she pokes fun at them until they unbend and meet her halfway."
         }
       },
-      companion: function (s) {
-        var outfit = (s.rp_active_scene === "hanna_talk")
-          ? "wearing a clean linen shift and russet wool kirtle with her tavern apron left behind"
-          : "with her red hair-ribbon untied, copper-brown waves loose over a linen shift and russet kirtle";
-        return "Hanna Croft, early twenties, slight and lively half-elf woman with copper-brown waves, faintly pointed ears, a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin, " + outfit + ".";
-      },
+      companion: "Hanna Croft, early twenties, slight and lively half-elf woman with copper-brown waves, faintly pointed ears, a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin, with her red hair-ribbon untied, copper-brown waves loose over a linen shift and russet kirtle.",
       npcKnowledge: function (s) {
         var p = s.name || "the player";
         var hannaWhen = formatHowLongAgo(s.campaign_day, s.mc_eb_done_day);
@@ -64,18 +59,18 @@
             : "- Private, not yet shared: something about her mother and Port Valen that she keeps to herself. If " + p + " asks, she says only that her mother went to the city and changes the subject. Do not invent more.",
           "- Her opinions, offered in passing: Tamsin Pike is fair and tight with coin and taught her everything, though she would never tell Tamsin so. Sella Morren makes the whole Cross Hall vote on a fence post, which Hanna finds maddening and secretly admires. The Gilded Scales guards on the Grain Green watch the beam scale, not the lanes; she learned that the hard way at the threshing yard. Carters tip well sober and grab when not. The windmill loft is the only place in Marlcross where nobody can see her.",
           "- Her habits: counts the wagon lamps on the High Grey Road from the loft; twists flour-sack twine around her fingers while she talks; eats apples core and all; tucks her hair over her ears when anyone new comes up the ladder.",
-          "How Hanna and " + p + " first met in Marlcross" + hannaWhen + ":"
+          "How Hanna and " + p + " first met in Marlcross" + hannaWhen + " (they both lived it, so she never recites it; pieces come up naturally if asked. If something is not here and not in her memories, it did not happen, and she says she doesn't remember it or never heard):"
         ];
         lines.push("- They met by the hearth at The Wayfarer's Rest while she stacked supper bowls; she joked about road carters drinking the rye ale dry and mentioned walking south past the threshing yard at dusk.");
         if (truthy(s.mc_eb_brawled_carters)) {
-          lines.push("- That evening, three drunken grain carters blocked Hanna against the threshing-yard rails and grabbed her shawl; " + p + " stepped in and beat them off in a brawl by the chaff sheds.");
+          lines.push("- That evening, three drunken grain carters blocked Hanna against the threshing-yard rails and grabbed her shawl; " + p + " stepped in and beat them off in a brawl by the chaff sheds." + (truthy(s.mc_eb_hanna_hurt) ? " She took a knock in the scuffle before " + p + " cleared them out." : ""));
         } else {
-          lines.push("- That evening, three drunken grain carters blocked Hanna against the threshing-yard rails and grabbed her shawl; " + p + " stepped in and drove them off without needing a full brawl.");
+          lines.push("- That evening, three drunken grain carters blocked Hanna against the threshing-yard rails and grabbed her shawl; " + p + " stepped in and drove them off without needing a full brawl." + (truthy(s.mc_eb_hanna_hurt) ? " She caught a shove before " + p + " backed them down." : ""));
         }
         if (s.mc_eb_route === "ridge") {
-          lines.push("- Because lean ridge wolves were prowling the dark lanes once the lamps went out, " + p + " walked Hanna home the long way over the open storehouse rise and windmill slope to Old Bess's back gate.");
+          lines.push("- Because lean ridge wolves were prowling the dark lanes once the lamps went out, " + p + " walked Hanna home the long way over the open storehouse rise and windmill slope to Old Bess's back gate." + (truthy(s.mc_eb_saw_black_dogs) ? " They caught sight of dark shapes moving down below in the dark as they crossed the ridge." : ""));
         } else {
-          lines.push("- Because lean ridge wolves were prowling the dark lanes once the lamps went out, " + p + " walked Hanna home down the southern track past the ox pasture and ditch bridge to Old Bess's gate.");
+          lines.push("- Because lean ridge wolves were prowling the dark lanes once the lamps went out, " + p + " walked Hanna home down the southern track past the ox pasture and ditch bridge to Old Bess's gate." + (truthy(s.mc_eb_saw_black_dogs) ? " They spotted dark shapes prowling near the pasture before reaching the gate." : ""));
         }
         if (s.mc_eb_bess_gift === "loaf") {
           lines.push("- Old Bess met them at the door with an iron fire-poker, thawed at once when she heard what happened, and gave " + p + " a warm loaf of rye bread from their own flour.");
@@ -180,6 +175,7 @@
     hanna_talk: {
       id: "hanna_talk",
       kind: "talk",
+      companion: "Hanna Croft, early twenties, slight and lively half-elf woman with copper-brown waves, faintly pointed ears, a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin, wearing a clean linen shift and russet wool kirtle with her tavern apron left behind.",
       hospitality: {
         meal: function (s) {
           var m = Number(s.hc_rp_menu) || 0;
@@ -191,7 +187,7 @@
         cooldownDays: 3,
         favorVar: "hc_rp_favor",
         favorCap: 30,
-        note: "She hates anything that feels like a tavern-patron coin transaction; she warmly accepts small kitchen comforts, remedies for Old Bess, or town cloth brought casually, and loves sending the player off with Old Bess's baking, kitchen scraps, or useful mill supplies.",
+        note: "She hates anything that feels like a tavern-patron coin transaction; she warmly accepts small kitchen comforts, remedies for Old Bess, or town cloth brought casually, and loves sending the player off with Old Bess's baking, kitchen fare, or useful road comforts.",
         takes: [
           { id: "grapes", max: 2, cue: "sweet road fruit she rarely sees in Marlcross" },
           { id: "honey", max: 2, ask: true, cue: "for Old Bess's evening tea and Hanna's baking" },
@@ -207,9 +203,10 @@
           { id: "barley_loaf", max: 1, tier: "token", cue: "a warm country loaf from Old Bess's oven wrapped in linen" },
           { id: "trail_rations", max: 1, tier: "token", cue: "a cold meat pasty and rye bread wrapped in kitchen cloth for the road" },
           { id: "cheese", max: 1, tier: "token", cue: "a wedge of hard Marlcross farm cheese" },
+          { id: "lye_soap", max: 1, tier: "token", cue: "a bar of Old Bess's rendered lye soap wrapped in scrap linen" },
           { id: "butter", max: 1, tier: "earned", cue: "a small crock of fresh salted Marlcross butter" },
           { id: "linen_bandage", max: 1, tier: "earned", cue: "clean kitchen linen torn and rolled neat for road scrapes" },
-          { id: "hemp_rope", max: 1, tier: "earned", cue: "a sturdy length of hemp rope from the mill loft" }
+          { id: "clearhead_tea", max: 1, tier: "earned", cue: "a tied packet of Old Bess's sharp herb tea for the road" }
         ]
       },
       character: "hanna_croft",
@@ -256,16 +253,6 @@
         var N = s.name || "the player";
         var canBed = root.RP_DATA.hanna_talk.escalate.allowed(s);
         return "Relaxed, curious, and affectionate, watching the crossing lights with " + N + " and trading stories from the inn and the High Grey Road. " + (canBed ? ("She is in the mood tonight: if " + N + " flirts or draws her toward the wool blankets, she welcomes it eagerly.") : "She enjoys leaning close and trading warm banter, while keeping tonight to supper and conversation.");
-      },
-      sceneKnowledge: function (s) {
-        var N = s.name || "the player";
-        var told = [
-          "Tamsin Pike pretends not to notice when Hanna pinches bruised apples or extra pasties from the Rest's pantry",
-          "Old Bess still inspects every cabbage at the Grain Green as if the farmers are trying to swindle her",
-          "she likes guessing where travelers at the Rest are bound just from the mud on their hems and how they guard their satchels",
-          "she wants to walk Port Valen's sea wall and watch the outer ships ride anchor once Old Bess's sister moves down from Alderford to help at the cottage"
-        ];
-        return "Things she can mention to " + N + " if the talk turns that way (her memories show what she has already shared): " + told.join("; ") + ".";
       },
       starters: [
         "Ask what kind of travelers rolled through The Wayfarer's Rest today.",

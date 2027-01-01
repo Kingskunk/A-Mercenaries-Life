@@ -348,6 +348,7 @@ function compile(){
   verifyFileName("Langston/barolo/false_mark.txt");
   verifyFileName("Langston/barolo/last_wagon_home.txt");
   verifyFileName("Langston/barolo/a_wedding_in_barolo.txt");
+  verifyFileName("Langston/barolo/a_yard_of_our_own.txt");
   verifyFileName("Langston/barolo/durnell_yard.txt");
   verifyFileName("Langston/barolo/market.txt");
   verifyFileName("Langston/barolo/village_heads_hall.txt");
@@ -499,6 +500,10 @@ function compile(){
   verifyFileName("stenmark/keldrow/salt_house.txt");
   verifyFileName("stenmark/keldrow/keldrow_market.txt");
   verifyFileName("stenmark/keldrow/overseers_hall.txt");
+  verifyFileName("stenmark/stainbeck/stainbeck.txt");
+  verifyFileName("stenmark/stainbeck/red_boot.txt");
+  verifyFileName("stenmark/stainbeck/stainbeck_market.txt");
+  verifyFileName("stenmark/stainbeck/overseers_hall.txt");
   verifyFileName("timbermouth/ashrun_holt/ashrun_holt.txt");
   verifyFileName("timbermouth/ashrun_holt/longhouse.txt");
   verifyFileName("timbermouth/ashrun_holt/hide_yard.txt");

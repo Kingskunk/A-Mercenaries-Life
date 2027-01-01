@@ -1,0 +1,43 @@
+{
+  "_why": "The tax collector.",
+  "extends": "_fixtures/stainbeck.json",
+  "scene": "stenmark/stainbeck/red_boot",
+  "label": "sn_in_hall",
+  "time": "Night",
+  "stats": {
+    "clock_hour": 22,
+    "clock_minute": 0,
+    "time_period": "Night",
+    "sn_seen": true,
+    "sn_met_guard": true,
+    "met_brokk": true,
+    "met_turid": true
+  },
+  "steps": [
+    {
+      "pick": "Talk with Brokk"
+    },
+    {
+      "pick": "Turid works for him"
+    },
+    {
+      "pick": "clean pair"
+    },
+    {
+      "pick": "running away"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "sn_in_pair": "running"
+    },
+    "text": [
+      "Turid laughs at something",
+      "Does Turid work for you?",
+      "I gave that man my own bed"
+    ],
+    "noText": [
+      "Is she staying here?"
+    ]
+  }
+}

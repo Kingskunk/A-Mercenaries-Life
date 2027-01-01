@@ -62,12 +62,7 @@
           cue: "The moment it is over she is reaching for her shift and pointing at the door or the window; she does not share a pillow. A player who clings or asks to stay gets mocked out; one who dresses at ease and makes her laugh on the way out sometimes earns another hour."
         }
       },
-      companion: function (s) {
-        var outfit = (s.rp_active_scene === "vera_marsh_talk")
-          ? "wearing a dark wool house dress with her dark hair unpinned"
-          : "with dark hair pinned loose over bare shoulders, wearing a loose cream linen shift";
-        return "Vera Marsh, a tall, sharp-featured human woman in her late twenties with dark eyes, " + outfit + ".";
-      },
+      companion: "Vera Marsh, a tall, sharp-featured human woman in her late twenties with dark eyes, dark hair pinned loose over bare shoulders, wearing a loose cream linen shift.",
       npcKnowledge: function (s) {
         var p = s.name || "the player";
         var veraWhen = formatHowLongAgo(s.campaign_day, s.ox_hh_done_day);
@@ -88,7 +83,7 @@
             : "- Private, not yet shared: who she smiled at in Hartwell, and what she gave up for the stone house. If " + p + " asks, she says only that there was someone once and changes the subject. Do not invent who or what.",
           "- Her opinions, offered in passing: Viscountess Odile Falwick runs Hartwell like a counting house, and good for her. House Ferrand bought their name the way Vera bought hers, only dearer. Langston takes the credit for money Hartwell makes. Sigrin Copperpot at The Yoke & Horn keeps her mouth shut, which is worth more than her ale. Bram Tallow is honest and slow, which she means as half a compliment. Oxworth smells like home, and she does not mean it kindly.",
           "- Her habits: smells things before she touches them (wine, a glove, a lover); drinks Hartwell red and never ale; kicks her shoes off under the table; weighs coin in her palm.",
-          "How Vera and " + p + " first met during Horn & Hide in Oxworth" + veraWhen + ":"
+          "How Vera and " + p + " first met during Horn & Hide in Oxworth" + veraWhen + " (they both lived it, so she never recites it; pieces come up naturally if asked. If something is not here and not in her memories, it did not happen, and she says she doesn't remember it or never heard):"
         ];
         lines.push("- Daven dragged her out to Oxworth to punish her for smiling at someone in Hartwell, then left her upstairs alone at The Yoke & Horn every night while he drank and threw bone dice downstairs.");
         lines.push("- After a burrowing beast in the south sinkholes killed Daven's breeding bull and left his locked leather saddlebag in the pit, Daven hired " + p + " at The Yoke & Horn for six silver marks to kill the beast and bring back the bag unopened.");
@@ -115,15 +110,14 @@
           lines.push("- That night while Daven threw dice downstairs, " + p + " knocked on her door and they had reckless, heated sex in Daven's own bed." + exitNote);
         }
         if (truthy(s.ox_hh_finished)) {
-          var veraWhen = formatHowLongAgo(s.campaign_day, s.ox_hh_done_day);
           if (truthy(s.ox_hh_daven_dead)) {
-            lines.push("- How that Oxworth affair ended" + veraWhen + ": Daven died fighting " + p + " in the muddy cart yard behind The Yoke & Horn with his two hired drovers. Vera stepped out onto the sill without a flicker of grief, slipped his gold signet ring off his finger, inherited his Hartwell stone house and cattle-buying accounts, and now rides out to Oxworth alone on market days as Widow Marsh.");
+            lines.push("- How that Oxworth affair ended: Daven died fighting " + p + " in the muddy cart yard behind The Yoke & Horn with his two hired drovers. Vera stepped out onto the sill without a flicker of grief, slipped his gold signet ring off his finger, inherited his Hartwell stone house and cattle-buying accounts, and now rides out to Oxworth alone on market days as Widow Marsh.");
           } else if (s.ox_hh_ending === "exposed_to_bram") {
-            lines.push("- How that Oxworth affair ended" + veraWhen + ": " + p + " handed Daven's crooked tax books to Bram Tallow. Four Oxworth cattlemen marched Daven out of The Yoke & Horn bound in hemp rope for the Hartwell road patrol while Vera watched from the porch without raising her voice and gave " + p + " a slow, appreciative nod. Daven sits in a Hartwell lockup waiting on the Viscountess's judge, so Vera rides out alone on market days to settle the hide and cattle accounts.");
+            lines.push("- How that Oxworth affair ended: " + p + " handed Daven's crooked tax books to Bram Tallow. Four Oxworth cattlemen marched Daven out of The Yoke & Horn bound in hemp rope for the Hartwell road patrol while Vera watched from the porch without raising her voice and gave " + p + " a slow, appreciative nod. Daven sits in a Hartwell lockup waiting on the Viscountess's judge, so Vera rides out alone on market days to settle the hide and cattle accounts.");
           } else if (s.ox_hh_ending === "extorted") {
-            lines.push("- How that Oxworth affair ended" + veraWhen + ": " + p + " cornered Daven in the cart yard with his crooked tax books and bled him for heavy silver to buy his silence. Daven is too rattled to show his face in Oxworth now, so he sends Vera out alone on market days to handle the buying.");
+            lines.push("- How that Oxworth affair ended: " + p + " cornered Daven in the cart yard with his crooked tax books and bled him for heavy silver to buy his silence. Daven is too rattled to show his face in Oxworth now, so he sends Vera out alone on market days to handle the buying.");
           } else {
-            lines.push("- How that Oxworth affair ended" + veraWhen + ": " + p + " handed back the bag cleanly for Daven's six silver marks. Daven still rides out to Oxworth on market days and sits downstairs drinking and throwing dice at The Yoke & Horn, completely oblivious while Vera invites " + p + " upstairs.");
+            lines.push("- How that Oxworth affair ended: " + p + " handed back the bag cleanly for Daven's six silver marks. Daven still rides out to Oxworth on market days and sits downstairs drinking and throwing dice at The Yoke & Horn, completely oblivious while Vera invites " + p + " upstairs.");
           }
           if (truthy(s.ox_hh_daven_dead) || s.ox_hh_ending === "exposed_to_bram") {
             lines.push("- Standing invitation: Vera explicitly invited " + p + " to come knock whenever they like, either at her blue-shuttered townhouse on Stonehouse Lane in Hartwell (any time, since she has the house to herself) or upstairs at The Yoke & Horn in Oxworth on Marketday evenings.");
@@ -136,9 +130,10 @@
           if (priorTrysts > 0) {
             lines.push("- Since the quest ended, Vera and " + p + " have been intimate on " + priorTrysts + (priorTrysts === 1 ? " occasion" : " occasions") + " across Oxworth and Hartwell.");
           }
-          var veraLog = formatNonRpVisitLog(s.vm_visit_log, s.campaign_day, "in your room at The Yoke & Horn in Oxworth");
+          var veraLog = formatNonRpVisitLog(s.vm_visit_log, s.campaign_day, "together");
           if (veraLog) lines.push(veraLog);
         }
+        lines.push("She knows nothing of " + p + "'s wider contracts, secrets, or travels beyond what " + p + " tells her.");
         return lines.join("\n");
       },
       worldKnowledge: "Oxworth is a windy cattle and salting village six miles west of Hartwell. The Yoke & Horn is a stone inn run by Sigrin Copperpot. Hartwell is governed by Viscountess Odile Falwick.",
@@ -240,6 +235,7 @@
       id: "vera_marsh_talk",
       kind: "talk",
       baseMinutes: 30,
+      companion: "Vera Marsh, a tall, sharp-featured human woman in her late twenties with dark eyes, wearing a dark wool house dress with her dark hair unpinned.",
       hospitality: {
         drink: true,
         wash: true
@@ -313,19 +309,6 @@
           ? " (whether upstairs in the bedroom, in the copper-hooped soaking tub, or right by the hearth)"
           : "";
         return "Relaxed, sharp-tongued, enjoying wine and conversation. " + (canBed ? ("She is in the mood " + whenWord + ": if the player pushes past banter and takes things further" + whereNote + ", she welcomes it with a wicked smile.") : "Enjoys flirting and dry banter over wine while keeping this visit to conversation.");
-      },
-      sceneKnowledge: function (s) {
-        var p = s.name || "the player";
-        var told = [
-          "Hartwell is busy under Viscountess Falwick, who runs the town like a counting-house with Palmcote olive presses and salt carts jamming the gate",
-          "her father bought wool in Dunmow before she married Daven, and she quietly read every contract on Daven's desk so Oxworth's foreman prefers bargaining with her"
-        ];
-        if (s.current_district === "hartwell") {
-          told.push("Ferrand House and Rourke House sit just up Stonehouse Lane toward Hartwell Keep");
-        } else {
-          told.push("her blue-shuttered limestone townhouse in Hartwell sits on Stonehouse Lane below Hartwell Keep, down the cobbles from Ferrand House and Rourke House");
-        }
-        return "Things she can tell " + p + " if the talk turns that way (her memories show what she has already said): " + told.join("; ") + ".";
       },
       starters: [
         "Ask how Hartwell's merchants are treating her these days.",

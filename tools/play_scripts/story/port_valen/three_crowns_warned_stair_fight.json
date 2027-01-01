@@ -1,7 +1,8 @@
 {
   "_why": "Grell is warned and brings a man: the stair jump at disadvantage, then two of them on the gangways.",
-  "scene": "dev_hub",
-  "label": "dev_crowns_setup",
+  "extends": "_fixtures/three_crowns_base.json",
+  "scene": "port_valen/port_valen_dredge_end",
+  "label": "cut_pawn",
   "preset": "Vanguard Line Fighter",
   "weather": "Clear",
   "rand": "high",
@@ -13,15 +14,30 @@
     "silver": 5,
     "copper": 0,
     "hp_current": 40,
-    "hp_max": 40
+    "hp_max": 40,
+    "tc_stage": "leads",
+    "tc_knows_next": true,
+    "tc_tried_cobb": true,
+    "tc_tried_ede": true,
+    "tc_tried_lantern": true,
+    "tc_met_cobb": true,
+    "tc_met_ede": true,
+    "tc_warned": true
   },
+  "watch": [
+    "tc_stage",
+    "tc_ending",
+    "lyra_bond",
+    "clock_time",
+    "campaign_day",
+    "gold",
+    "silver",
+    "hp_current",
+    "quests_finished",
+    "tc_man",
+    "tc_lyra_down"
+  ],
   "steps": [
-    {
-      "pick": "suspects nothing"
-    },
-    {
-      "pick": "ready to set the trap"
-    },
     {
       "pick": "talk it over with Lyra"
     },
@@ -76,19 +92,6 @@
     {
       "pick": "you won't stop her"
     }
-  ],
-  "watch": [
-    "tc_stage",
-    "tc_ending",
-    "lyra_bond",
-    "clock_time",
-    "campaign_day",
-    "gold",
-    "silver",
-    "hp_current",
-    "quests_finished",
-    "tc_man",
-    "tc_lyra_down"
   ],
   "expect": {
     "status": "menu",

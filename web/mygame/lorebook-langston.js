@@ -141,7 +141,9 @@
           out.push("Ewart Renshaw, a driver for House Durnell, was trapped under his wagon in the old chalk quarry above the vineyard lanes. The yard hands sawed through the axle and brought him home.");
         }
         if (truthy(s.ba_aw_met_couple)) out.push("Belward House stands among the vines above the Vineyard Roads. The Belwards held [[edlyn_belward|Edlyn]] and [[kitto_merriden|Kitto]]'s wedding there.");
-        if (truthy(s.ba_aw_knows_yard)) out.push("Merriden's Freight Yard stands on the Broadmead road outside Barolo. [[aldwin_merriden|Aldwin Merriden]] still lives there and wants to sell the property to someone who'll put the wagons back on the road.");
+        if (truthy(s.ba_yo_open_seen)) out.push("Barolo Freight Yard stands on the Broadmead road. [[margot_durnell|Margot Durnell]] books a weekly wagon to Hartwell, carrying wine out and oil back.");
+        else if (truthy(s.ba_yo_owned)) out.push("The old yard on the Broadmead road has changed hands. [[aldwin_merriden|Aldwin Merriden]] still lives in the house.");
+        else if (truthy(s.ba_aw_knows_yard)) out.push("Merriden's Freight Yard stands on the Broadmead road outside Barolo. [[aldwin_merriden|Aldwin Merriden]] still lives there and wants to sell the property to someone who'll put the wagons back on the road.");
         return out;
       },
       see: ["western_vale", "house_gault", "broadmead", "fallowmere", "hobart_thring", "odalie_hollowell", "margot_durnell", "langston"]
@@ -537,6 +539,8 @@
           if (s.ba_lw_dance && s.ba_lw_dance !== "unknown") out.push("On a day to herself she goes dancing at the Red Stave, if she can find anyone to go with.");
         }
         if (truthy(s.ba_aw_knows_yard)) out.push("As a girl she went with her father to Merriden's Freight Yard when he still hauled goods for hire. She sat on two cushions to see over the front of a wagon.");
+        if (truthy(s.ba_yo_owned)) out.push("She manages Barolo Freight Yard for a share of the profits. She still runs her family's wine yard and has arranged cover for two mornings a week.");
+        else if (truthy(s.ba_yo_priced)) out.push("She has been visiting Aldwin Merriden to see whether she could make a living running freight.");
         if (truthy(s.ba_aw_met_couple)) out.push("She grew up with [[edlyn_belward|Edlyn Belward]]. The girls learnt to dance together at Belward House.");
         if (truthy(s.ba_aw_danced)) out.push("You danced together at Edlyn's wedding.");
         if (truthy(s.ba_aw_knows_honey)) out.push("Edlyn has saved her the corner of every birthday cake since they were girls. That's where the honey collects.");
@@ -631,8 +635,9 @@
       unlock: "met_aldwin_merriden",
       body: function (s) {
         var out = ["Kitto's grandfather is a retired carrier with sparse white hair and a crooked nose."];
-        if (truthy(s.ba_aw_knows_yard)) out.push("He ran a small fleet of wagons from Merriden's Freight Yard on the Broadmead road, carrying mostly wine to Hartwell and Langston. He still lives in the house and wants to see the yard working again.");
-        if (truthy(s.ba_aw_asked_yard)) out.push("Aldwin says the house and stables are sound. The warehouse needs a new roof.");
+        if (truthy(s.ba_yo_owned)) out.push("He used to haul wine to Hartwell and Langston. When he sold the yard he kept the right to live in his house and tend his garden for the rest of his life.");
+        else if (truthy(s.ba_aw_knows_yard)) out.push("He ran a small fleet of wagons from Merriden's Freight Yard on the Broadmead road, carrying mostly wine to Hartwell and Langston. He still lives in the house and wants to see the yard working again.");
+        if (!truthy(s.ba_yo_owned) && (truthy(s.ba_aw_asked_yard) || Number(s.ba_yo_stage) >= 2)) out.push("The warehouse needs a new roof.");
         return out;
       },
       see: ["barolo"]
@@ -672,7 +677,9 @@
       link: ["Clarice Harlby", "Clarice"],
       unlock: "met_clarice_harlby",
       body: function (s) {
-        return ["A broad-shouldered woman with grey eyes, freckles and auburn hair. She grows grapes on the lower lane and helped teach Margot and Edlyn to dance."];
+        var out = ["A broad-shouldered woman with grey eyes, freckles and auburn hair. She grows grapes on the lower lane and helped teach Margot and Edlyn to dance."];
+        if (truthy(s.ba_yo_seen)) out.push("She found a buyer for six casks of her own wine in Hartwell.");
+        return out;
       },
       see: ["barolo"]
     },
@@ -687,6 +694,7 @@
       body: function (s) {
         var out = ["A fair-haired man with prominent ears. He grows grapes on the lower lane near Clarice Harlby. The two of them taught Edlyn and Margot to dance."];
         if (s.ba_aw_supper === "growers") out.push("His mother taught him the opening figure from a stool beside the steps to Clarice's vineyard.");
+        if (Number(s.ba_yo_stage) >= 3) out.push("The bend in his lane is too tight for a loaded wagon. He brings his casks down to the turning by cart.");
         return out;
       },
       see: ["barolo"]

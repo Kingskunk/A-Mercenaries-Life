@@ -1230,7 +1230,7 @@
       id: "iron_ore", category: "provisions", owned: "has_iron_ore",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_iron_ore) || 0); return "Iron Ore" + (n > 1 ? " ×" + n : ""); },
-      description: "Heavy lumpy chunk of rusty-red Eastcut iron ore, dusting the fingers with red grit."
+      description: "Heavy lumpy chunk of rusty-red iron ore, dusting the fingers with red grit."
     },
     {
       id: "limestone", category: "provisions", owned: "has_limestone",

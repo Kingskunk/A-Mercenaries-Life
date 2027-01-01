@@ -31,7 +31,7 @@
  * requires (optional) is the name of a saved flag (stats.<name>): until it is true the tile is HIDDEN, not just locked. The map does not draw it or its roads, and route() will neither start, end nor pass through it, so the travel button,
  * the forecast and the scene's own trip check all refuse it (Overworld.isOpen(id) says which). Used for the Deep Longshade, which stays off the map until Bark's quest is done.
  * hiddenUntil (optional, 2026-12-26) is the name of a saved flag, on a tile or on a whole territory in TERRITORIES: until it is true the map draws neither the tile nor its roads, and nothing can be routed to it or through it.
- * A tile's own hiddenUntil wins over its territory's, so hiddenUntil: false shows one tile of a hidden territory (Black Pike and its three villages, 2026-12-27; Keldrow, Ashbrook and the ground round them, 2026-12-30).
+ * A tile's own hiddenUntil wins over its territory's, so hiddenUntil: false shows one tile of a hidden territory (Black Pike and its three villages, 2026-12-27; Keldrow, Ashbrook and the ground round them, 2026-12-30; Stainbeck, 2027-01-01).
  * A requires tile is drawn dim with its way shut; a hiddenUntil tile is not there at all. Used for Stenmark while it is being plotted, so a tile added to it is hidden from the start. Overworld.isShown(id) says which.
  * empty (optional, true): a village or town where nobody lives any more. It keeps its kind, but no job is sent there: no letter or parcel, no writ, and no bounty sighting (contracts-data.js, bounty-data.js). It has no stable and no gate either, and the player can make camp there. Used for Ashbrook.
  * ford (optional, true): a crossing of running water the road makes here, where a road event (the ford) can happen; the event reads how high the water is from the weather's memory.
@@ -105,7 +105,7 @@
   };
   var DEFAULT_WEATHER_ZONE = "reach";
   // A district (stats.current_district) the player is in while NOT on the overworld, where it is not the default zone. Langston is a town, not a tile; a Vale dungeon or farm would be listed here too.
-  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale", black_pike: "stenmark", wetherfell: "stenmark", hawkrigg: "stenmark", thursby: "stenmark", keldrow: "stenmark" };
+  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale", black_pike: "stenmark", wetherfell: "stenmark", hawkrigg: "stenmark", thursby: "stenmark", keldrow: "stenmark", stainbeck: "stenmark" };
   // The fields a zone owns: its key in a parked slot -> the stat it is swapped with. day/dayWet is the zone's actual rolled condition for today (calendar.txt weather_day/weather_day_wet); weather itself
   // is the live value calendar.txt's weather_now derives from day/winStart/winLen/winFiller and the clock, re-derived right after a swap, so parking it here is only a belt-and-braces copy.
   var WEATHER_FIELDS = { weather: "weather", day: "weather_day", dayWet: "weather_day_wet", tomorrow: "weather_tomorrow", missed: "forecast_missed", rain: "rain_streak", dry: "dry_streak", winStart: "wx_window_start", winLen: "wx_window_len", winFiller: "wx_window_filler" };
@@ -1102,13 +1102,16 @@
       here: "A fort lies here."
     },
     sb: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Stainbeck", kind: "village", x: -3.27, y: -9.85,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
       danger: 1,
-      info: "A village.",
-      here: "A village lies here."
+      walk: "The road turns red underfoot, and then it drops down toward a village on both sides of a rust-brown stream.",
+      info: "An iron-mining village near the border with House Gault. The mine is the Baron's, and there's a barracks beside it. Its market sells iron ore.",
+      here: "More than a hundred houses are squeezed together along a rust-brown stream, and the mud has stained all of them red up to about the height of your knee. On the far side of the bridge there's a yard full of ore wagons, and a road climbs from there to the mine. A low wall goes around the mine and the yard, and then it stops. The last row of houses is on the other side of it.",
+      hereNight: "There are lights in the windows all along the stream, and two more up the hill, one at the mine and one on a wooden platform above the wall. The water looks black from here.",
+      hereStorm: "The stream is roaring, and red water is pouring down the road from the mine. Every shutter in the village is closed."
     },
     ig: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).

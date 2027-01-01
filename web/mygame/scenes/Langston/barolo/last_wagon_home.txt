@@ -52,6 +52,13 @@
 *comment Sets ba_lw_margot_away for Durnell Yard: she's still at the turnoff where you passed her, or up at the quarry without you.
 *label lw_margot_away
 *set ba_lw_margot_away false
+*comment Margot oversees freight on dispatch and collection mornings. Appointments happen within the freight scene.
+*if (ba_yo_owned and (campaign_day >= ba_yo_open_day))
+  *temp lw_run ((campaign_day - ba_yo_open_day) modulo 7)
+  *if (((lw_run = 0) or (lw_run = 5)) and ((clock_hour >= 8) and (clock_hour < 12)))
+    *set ba_lw_margot_away true
+  *if ((ba_yo_evening = "booked") and (clock_hour >= 18))
+    *set ba_lw_margot_away true
 *if ((ba_aw_cue_day = campaign_day) or (ba_aw_visit_day = campaign_day))
   *set ba_lw_margot_away true
 *gosub lw_window

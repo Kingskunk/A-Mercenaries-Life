@@ -50,6 +50,10 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  *if (ba_yo_stage = 2)
+    # Meet Margot and the wine growers at the oil stall. [1 hour]
+      *set shop_open ""
+      *goto_scene Langston/barolo/a_yard_of_our_own yo_orders
   # ⚖ Settle up at the tables.
     *goto ba_market_settle
   *if ((ba_sc_stage = 2) and (not(ba_sc_tried_market)))

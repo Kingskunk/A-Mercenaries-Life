@@ -1,7 +1,8 @@
 {
   "_why": "Key and page in hand: no fight. Sit with Lyra, lock him in, ask everything, take him to the Watch. Heroic Inspiration +1, bond +6.",
-  "scene": "dev_hub",
-  "label": "dev_crowns_setup",
+  "extends": "_fixtures/three_crowns_base.json",
+  "scene": "port_valen/port_valen_dredge_end",
+  "label": "cut_pawn",
   "preset": "Vanguard Line Fighter",
   "weather": "Clear",
   "rand": "high",
@@ -12,18 +13,29 @@
     "gold": 0,
     "silver": 5,
     "copper": 0,
-    "heroic_inspiration": 0
+    "heroic_inspiration": 0,
+    "tc_stage": "leads",
+    "tc_knows_next": true,
+    "tc_tried_cobb": true,
+    "tc_tried_ede": true,
+    "tc_tried_lantern": true,
+    "tc_met_cobb": true,
+    "tc_met_ede": true,
+    "tc_proof_book": true,
+    "tc_has_key": true
   },
+  "watch": [
+    "tc_stage",
+    "tc_ending",
+    "lyra_bond",
+    "clock_time",
+    "campaign_day",
+    "gold",
+    "silver",
+    "hp_current",
+    "quests_finished"
+  ],
   "steps": [
-    {
-      "pick": "rent page: not found"
-    },
-    {
-      "pick": "key: not taken"
-    },
-    {
-      "pick": "ready to set the trap"
-    },
     {
       "pick": "talk it over with Lyra"
     },
@@ -63,17 +75,6 @@
     {
       "pick": "turn him over to the Watch"
     }
-  ],
-  "watch": [
-    "tc_stage",
-    "tc_ending",
-    "lyra_bond",
-    "clock_time",
-    "campaign_day",
-    "gold",
-    "silver",
-    "hp_current",
-    "quests_finished"
   ],
   "expect": {
     "status": "menu",

@@ -49,6 +49,12 @@
 *set fresh_water_page page_id
 *comment back-choice: ok while no quest or estate options are open, this page describes the roads themselves.
 *choice
+  *if (ba_yo_stage = 1)
+    # Meet Margot at the turnoff for Merriden's Freight Yard. [80 min including return]
+      *goto_scene Langston/barolo/a_yard_of_our_own yo_turn
+  *if ba_yo_owned
+    # [b]Barolo Freight Yard[/b]: take the lane between the vines. [15 min]
+      *goto_scene Langston/barolo/a_yard_of_our_own yo_yard
   *if (ba_aw_cue)
     *if (ba_lw_finished)
       # Stop to talk to Margot.

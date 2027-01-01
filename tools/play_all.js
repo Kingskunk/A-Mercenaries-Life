@@ -41,6 +41,7 @@ function listScripts() {
   const outList = [];
   (function walk(rel) {
     fs.readdirSync(path.join(DIR, rel), { withFileTypes: true }).forEach(function (e) {
+      if (/^_/.test(e.name)) return;   // shared fixtures (e.g. _fixtures/*.json) are extended by scripts, not run alone
       const r = rel ? rel + "/" + e.name : e.name;
       if (e.isDirectory()) walk(r); else if (/\.json$/.test(e.name)) outList.push(r);
     });
@@ -82,15 +83,25 @@ if (flags.changed) {
   let status = "";
   try { status = execSync("git status --porcelain -uall", { cwd: ROOT, encoding: "utf8" }); } catch (e) { console.log("play_all: --changed needs git (" + e.message + ")"); process.exit(1); }
   const paths = status.split(/\r?\n/).filter(Boolean).map(function (l) { const p = l.slice(3).replace(/^"|"$/g, ""); return p.indexOf(" -> ") >= 0 ? p.split(" -> ")[1] : p; });
-  const scenes = {}, scripts = {};
+  const scenes = {}, scripts = {}, fixtures = [];
   let shared = "";
   paths.forEach(function (p) {
     let m = /^web\/mygame\/scenes\/(.+)\.txt$/.exec(p);
     if (m) { scenes[/^startup_parts\//.test(m[1]) ? "startup" : m[1]] = true; return; }
+    m = /^tools\/play_scripts\/(_.+)\.json$/.exec(p);
+    if (m) { fixtures.push(m[1] + ".json"); return; }
     m = /^tools\/play_scripts\/(.+)\.json$/.exec(p);
     if (m) { scripts[path.basename(m[1])] = true; return; }
     if (SHARED.test(p) && !shared) shared = p;
   });
+  if (fixtures.length) {
+    ALL.forEach(function (f) {
+      try {
+        const txt = fs.readFileSync(path.join(DIR, f), "utf8");
+        if (fixtures.some(function (fx) { return txt.indexOf(fx) !== -1; })) scripts[base(f)] = true;
+      } catch (e) {}
+    });
+  }
   if (shared) console.log("play_all: --changed: " + shared + " is loaded by every script, so every script runs.");
   else {
     const index = readIndex();
@@ -107,7 +118,7 @@ if (unindexed) console.log("play_all: " + unindexed + " script(s) not in the ind
 if (!files.length) { console.log("play_all: no script matches."); process.exit(flags.changed || flags.touches ? 0 : 1); }
 if (flags.list) { files.forEach(function (f) { console.log(f.replace(/\.json$/, "")); }); console.log("play_all: " + files.length + " script(s) selected; --list runs nothing."); process.exit(0); }
 
-const started = Date.now(), failed = [];
+const started = Date.now(), failed = [], devHubWarned = [];
 const INDEX_FILE = path.join(os.tmpdir(), "cs_play_index.json"), TOUCH_DIR = path.join(os.tmpdir(), "cs_play_touches_" + process.pid), touches = {};
 const COVERAGE_FILE = path.join(os.tmpdir(), "cs_play_coverage.json"), coverage = {};
 const WRITE_INDEX = !flags.root;
@@ -121,7 +132,9 @@ function launch() {
     const touchFile = path.join(TOUCH_DIR, base(f) + ".json");
     const labelsFile = path.join(TOUCH_DIR, base(f) + ".labels.json");
     const env = WRITE_INDEX ? Object.assign({}, process.env, { PLAY_TOUCHES_FILE: touchFile, PLAY_LABELS_FILE: labelsFile }) : process.env;
-    const child = spawn(process.execPath, [TOOL, path.join(DIR, f)], { cwd: ROOT, env: env });
+    const childArgs = [TOOL, path.join(DIR, f)];
+    if (flags["no-dev-quest"]) childArgs.push("--no-dev-quest");
+    const child = spawn(process.execPath, childArgs, { cwd: ROOT, env: env });
     child.stdout.on("data", function (d) { out += d; });
     child.stderr.on("data", function (d) { out += d; });
     child.on("close", function (code) {
@@ -133,6 +146,7 @@ function launch() {
         try { labels = JSON.parse(fs.readFileSync(labelsFile, "utf8")); fs.unlinkSync(labelsFile); } catch (e) { /* a run that died early: it still counts as failed */ }
         coverage[base(f)] = { path: f.replace(/\.json$/, ""), ok: code === 0, at: Date.now(), labels: labels };
       }
+      if (/^!! WARNING \(dev_hub quest jump\):/m.test(out)) devHubWarned.push(f);
       if (code !== 0) {
         // the lines that say why: the tool's own errors, a refresh check that found differences, dead space
         const why = out.split(/\r?\n/).filter(function (l) { return /^ERROR|^scripted_play:|^!! |Refresh check: .* [1-9]\d* differences/.test(l); }).slice(0, 3);
@@ -168,6 +182,9 @@ function finish() {
     x.why.forEach(function (l) { console.log("    " + l.slice(0, 220)); });
   });
   const secs = Math.round((Date.now() - started) / 1000);
+  if (devHubWarned.length && !flags["no-dev-quest"]) {
+    console.log("play_all: WARNING -- " + devHubWarned.length + " script(s) start at a dev_hub quest jump (avoid for new scripts; use real scene + \"extends\": \"_fixtures/...\", or pass --no-dev-quest to fail on them).");
+  }
   console.log("play_all: " + (files.length - failed.length) + " passed, " + failed.length + " failed, of " + files.length + " scripts in " + secs + "s (" + JOBS + " at a time)." +
     (OUT ? " Transcripts in " + OUT : ""));
   process.exit(failed.length ? 1 : 0);

@@ -40,6 +40,8 @@
   *set hl_clerk_done true
 *comment The village head's door is always open in public hours (the user's call). It is listed while he has something left to say: a free topic, or the houses' requests when the player has asked about the heirs and today's try has not failed.
 *temp hl_head_show false
+*if (ba_yo_stage = 4)
+  *set hl_head_show true
 *if (not(((ba_hl_asked_heirs) and (ba_hl_asked_growers)) and (ba_hl_asked_post)))
   *set hl_head_show true
 *if (((ba_hl_asked_heirs) and (not(ba_hl_asked_wants))) and (ba_hl_wants_fail_day < campaign_day))
@@ -251,9 +253,14 @@
 
   "Hobart Thring," he says. "I'm the village head here. Sit, if you like. I write while I listen, if you don't mind. I forget what I haven't written."
 
-  "I'm new to Barolo," you say. "I wanted to hear from the person who looks after it."
+  *if (ba_yo_stage = 4)
+    "Margot Durnell said I should come and see you."
 
-  "Looks after is generous. Settles, mostly." He turns the page and dips the pen. "What would you like to know?"
+    "Of course." He turns the page and dips his pen. "What can I do for you?"
+  *else
+    "I'm new to Barolo," you say. "I wanted to hear from the person who looks after it."
+
+    "Looks after is generous. Settles, mostly." He turns the page and dips the pen. "What would you like to know?"
 *else
   Hobart Thring looks up from his page and lays the pen across it.
   *if (ba_sc_ending = "turned_in")
@@ -284,17 +291,20 @@ Hobart Thring turns back two pages of his book and lays a finger on a short colu
 *temp hl_wants_ok false
 *if (((ba_hl_asked_heirs) and (not(ba_hl_asked_wants))) and (ba_hl_wants_fail_day < campaign_day))
   *set hl_wants_ok true
-*if (((ba_hl_asked_heirs) and (ba_hl_asked_growers)) and ((ba_hl_asked_post) and (ba_hl_asked_wants)))
+*if ((ba_yo_stage != 4) and (((ba_hl_asked_heirs) and (ba_hl_asked_growers)) and ((ba_hl_asked_post) and (ba_hl_asked_wants))))
   *line_break
   Hobart Thring dips his pen and goes back to his page.
 
   *goto ba_hall_menu
-*if (((ba_hl_asked_heirs) and (ba_hl_asked_growers)) and ((ba_hl_asked_post) and (not(hl_wants_ok))))
+*if ((ba_yo_stage != 4) and (((ba_hl_asked_heirs) and (ba_hl_asked_growers)) and ((ba_hl_asked_post) and (not(hl_wants_ok)))))
   *line_break
   Hobart Thring turns back to his page, and the study is quiet but for the scratch of the pen.
 
   *goto ba_hall_menu
 *choice
+  *if (ba_yo_stage = 4)
+    # Ask Hobart about buying Merriden's Freight Yard. [10:00 to noon]
+      *goto_scene Langston/barolo/a_yard_of_our_own yo_hall
   *if (not(ba_hl_asked_heirs))
     # Ask who owns the big houses on the hill, and who comes after them.
       *goto ba_hl_head_heirs

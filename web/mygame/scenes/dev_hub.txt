@@ -927,71 +927,26 @@ Start in a settlement:
     *set wx_zone "stenmark"
     *set wx_profile "highland"
     *goto_scene stenmark/keldrow/keldrow kd_arrive
+  # ⛏ Stainbeck -- the street on a first visit, in the morning
+    *gosub dev_town_morning
+    *set sn_seen false
+    *set sn_met_guard false
+    *set ow_on false
+    *set ow_from "or"
+    *set ow_pos "sb"
+    *set wx_zone "stenmark"
+    *set wx_profile "highland"
+    *goto_scene stenmark/stainbeck/stainbeck sn_arrive
   # ← Back to the categories
     *goto dev_scene_select
 
+*comment MANUAL TESTING ONLY: quest jumps here are regularly rotated out. Never point tools/play_scripts/*.json at labels here; start scripts in the real scene using "level" and "extends": "_fixtures/<name>.json".
 *label dev_menu_quests
 [b]🛠️ DEVELOPER TESTING: QUESTS[/b]
 *line_break
 Jump into a quest:
 
 *choice
-  # 💧 When the Water Runs (Middle Ward)
-    *gosub dev_clock_day4_morning
-    *gosub_scene port_valen/MiddlewardQuest/when_the_water_runs dev_reset_when_the_water_runs
-    *set dry_lion_resolution "line_registered"
-    *set dry_lion_clerk_favor true
-    *set dry_lion_yard_favor true
-    *set current_district "middle_ward"
-    *set mw_seen true
-    *set mw_bakehouse_seen true
-    *set mw_baths_seen true
-    *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
-  # 🔑 The Dry Vault: strategic finish (dummy book, passphrase)
-    *gosub dev_clock_day4_morning
-    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
-    *set a_key_resolution "strategic"
-    *set a_key_pattern_book "recovered"
-    *set a_key_runner_done true
-    *set a_key_runner_trust true
-    *set current_district "middle_ward"
-    *set mw_seen true
-    *set mw_vael_seen true
-    *set met_vael true
-    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
-  # ⚓ The Third Vote (Black Oath Act II, Beat 1: Korrigan's Loft)
-    *gosub dev_clock_day4_dusk
-    *gosub_scene port_valen/black_oath/black_oath_third_vote dev_reset_third_vote
-    *set current_district "dredge_end"
-    *set dredge_end_seen true
-    *set black_oath_status "associate"
-    *set black_oath_edra_named true
-    *set black_oath_enforcer_met true
-    *set black_oath_enforcer_count 3
-    *set short_purse_stage "completed"
-    *set short_purse_resolution "recovered_enforced"
-    *goto_scene port_valen/black_oath/black_oath_third_vote tv_korrigan_offer
-  # ⚓ The Third Vote (Black Oath Act II, Beat 4: Tideday Night Water-Gate)
-    *gosub dev_clock_day4_dusk
-    *set campaign_day 2
-    *set day_of_week "Tideday"
-    *set clock_hour 21
-    *set clock_minute 15
-    *set clock_time "21:15"
-    *set time_period "Night"
-    *gosub_scene port_valen/black_oath/black_oath_third_vote dev_reset_third_vote
-    *set current_district "dredge_end"
-    *set dredge_end_seen true
-    *set black_oath_status "associate"
-    *set black_oath_edra_named true
-    *set black_oath_enforcer_met true
-    *set black_oath_enforcer_count 3
-    *set short_purse_stage "completed"
-    *set short_purse_resolution "recovered_enforced"
-    *set met_yara true
-    *set met_cade true
-    *set third_vote_stage "active"
-    *goto_scene port_valen/black_oath/black_oath_third_vote tv_watergate_entry
   # ⚖️ Short Weight (Palmcote) -- walk in at dusk; the chase by the well springs on arrival
     *comment Open-world entry: a repeat walk in from tile pc at dusk, so palmcote.txt pc_arrive fires the quest's hook the way play would.
     *gosub dev_clock_day4_dusk
@@ -1008,49 +963,6 @@ Jump into a quest:
     *gosub dev_reset_palmcote_short_weight
     *gosub dev_palmcote_seen
     *goto_scene hartwell/palmcote/palmcote pc_arrive
-  # ⚖️ Lina's place (Palmcote) -- after the best Hall ending, at dusk, in the mood this week
-    *comment Lina as a lover after the warmest Hall ending (designer, 2026-11-25): you made Kelm let go of her wrist at the yard and heard the
-    *comment dead weight; at dusk you hid her in your room at The Green Branch and slept together; at first light you poured the lead shot onto
-    *comment Nora's register and Kelm gave himself up for the patrol, no blood spilled; you refused a coin from Kelm's purse. Yesterday (day 4).
-    *comment lv_mood_week 0 forces a fresh weekly roll; lv_in_mood is set true after it below so the tryst can be tested without luck.
-    *gosub dev_clock_day4_dusk
-    *gosub dev_reset_palmcote_short_weight
-    *gosub dev_palmcote_seen
-    *set campaign_day 5
-    *set pc_sw_stage 5
-    *set pc_sw_finished true
-    *set pc_sw_success true
-    *set pc_sw_reward_claimed true
-    *set pc_sw_ending "exposed"
-    *set pc_sw_lina_stays true
-    *set pc_sw_saw_yard true
-    *set pc_sw_stood_up_day true
-    *set pc_sw_noticed_weight true
-    *set pc_sw_shelter "room"
-    *set met_odda true
-    *set pc_sw_room_rested true
-    *set pc_sw_lina_close true
-    *set pc_sw_lina_trust true
-    *set pc_sw_proof_verified true
-    *set pc_sw_hall_way "proof"
-    *set pc_sw_purse "refused"
-    *set pc_sw_done_day 4
-    *set met_lina_verner true
-    *set met_bailiff_kelm true
-    *set met_house_ferrand true
-    *set lv_first_visit_done false
-    *set lv_tryst_week 0
-    *set lv_meal_day 0
-    *set lv_trysts 0
-    *gosub_scene hartwell/palmcote/lina_verner lv_week_now
-    *set lv_mood_week lv_week
-    *set lv_in_mood true
-    *comment Sample pack items from lina_supper `exchange.takes` so Offer chips and earned Olive Oil (18c) can be tested straight away.
-    *gosub_scene equipment grant_gear "honey" 2
-    *gosub_scene equipment grant_gear "salt" 1
-    *gosub_scene equipment grant_gear "warming_liniment" 1
-    *gosub_scene equipment grant_gear "linen" 1
-    *goto_scene hartwell/palmcote/palmcote pc_return
   # 🐂 Horn & Hide (Oxworth) -- start: afternoon at The Yoke & Horn, Daven Marsh by the hearth
     *comment Open-world player arriving in Oxworth (already knows Sigrin & Bram Tallow, has seen the village places, modest coin). Daven Marsh is loud by the hearth ready to offer the contract.
     *gosub dev_clock_day4_morning
@@ -1065,185 +977,18 @@ Jump into a quest:
     *set silver 2
     *set copper 5
     *goto_scene hartwell/oxworth/yoke_and_horn ox_yh_hall
-  # 🐊 Tar & Teeth (Millstow) -- start: afternoon at the Lake Landing, Orik's southern-cove contract
-    *comment Open-world player arriving in Millstow (already knows Orik, Willem, and Merrit, has heard all 3 cove rumors, modest coin). Orik has the splintered oar ready at the Lake Landing.
-    *gosub dev_clock_day4_morning
-    *set clock_hour 15
-    *set clock_time "15:00"
-    *set time_period "Afternoon"
-    *set day_of_week "Ironday"
-    *gosub dev_reset_millstow_tar_and_teeth
-    *gosub dev_millstow_seen
-    *set gold 0
-    *set silver 2
-    *set copper 5
-    *goto_scene hartwell/millstow/lake_landing ml_landing_front
-  # 🚪 One Door Too Many (Hartwell) -- Hartwell Hall Board (Lvl 2, Gault)
-    *gosub dev_clock_day4_morning
-    *set day_of_week "Ironday"
-    *gosub dev_reset_hartwell_one_door_too_many
-    *set ht_seen true
-    *set ht_arrival_seen true
-    *set ht_hall_seen true
-    *set met_ht_steward true
-    *set current_district "Hartwell"
-    *if (character_level < 2)
-      *set character_level 2
-    *script window.Insignia.issue(stats); window.Insignia.register(stats, "gault");
-    *set gold 0
-    *set silver 2
-    *set copper 5
-    *goto_scene hartwell/hartwell/hartwell_hall ht_hall_board
-  # 🧰 Room Four's Baggage (Hartwell) -- Golden Press at dusk (up to the end of the yard fight)
-    *gosub dev_clock_day4_dusk
-    *set day_of_week "Ironday"
-    *gosub dev_reset_hartwell_room_fours_baggage
-    *set ht_seen true
-    *set ht_arrival_seen true
-    *set ht_gp_seen true
-    *set met_renata true
-    *set current_district "Hartwell"
-    *if (character_level < 3)
-      *set character_level 3
-    *set ht_rb_ready true
-    *set gold 0
-    *set silver 2
-    *set copper 5
-    *goto_scene hartwell/hartwell/golden_press ht_gp_hall
-  # 🐂 Vera Marsh (Oxworth) -- Marketday dusk after best long-term romance ending (exposed_to_bram)
-    *comment Best long-term Vera romance state: killed the burrower, bedded Vera the first night and slipped out the window with Daven's engraved silver hip flask (still unshown/unsold), exposed Daven's double tax books to Bram Tallow so cattlemen hauled him off to Hartwell (no blood in Sigrin's yard, Bram's goodwill + Sigrin's 1-copper room discount active). Marketday (day 10) at Dusk, Vera is in the mood and staying alone upstairs so both tryst and overnight stay work.
-    *gosub dev_clock_day4_dusk
-    *set campaign_day 10
-    *set day_of_week "Marketday"
-    *gosub dev_reset_oxworth_horn_hide
-    *gosub dev_oxworth_seen
-    *set ox_hl_asked_dues true
-    *set ox_hh_stage 5
-    *set ox_hh_finished true
-    *set ox_hh_success true
-    *set ox_hh_reward_claimed true
-    *set ox_hh_done_day 1
-    *set ox_hh_ending "exposed_to_bram"
-    *set ox_hh_prep_bram true
-    *set ox_hh_beast_dead true
-    *set ox_hh_has_bag true
-    *set ox_hh_book_read true
-    *set ox_hh_vera_met_tip true
-    *set ox_hh_vera_done true
-    *set ox_hh_vera_bedded true
-    *set ox_hh_vera_way "window"
-    *set ox_hh_vera_flask true
-    *set ox_hh_bram_goodwill true
-    *set met_daven_marsh true
-    *set met_vera_marsh true
-    *set vm_mood_day campaign_day
-    *set vm_in_mood true
-    *set gold 0
-    *set silver 7
-    *set copper 5
-    *goto_scene hartwell/oxworth/yoke_and_horn ox_yh_hall
-  # 🌾 No Early Bird (Marlcross) -- Beat 4: first evening at the windmill with cellar wine
-    *gosub dev_clock_day4_dusk
-    *set campaign_day 5
-    *gosub_scene port_valen/marlcross/no_early_bird dev_reset_marlcross_early_bird
-    *set current_district "marlcross"
-    *set ow_pos "mc"
-    *set mc_seen true
-    *set mc_rest_seen true
-    *set mc_sella_met true
-    *set met_mc_hanna true
-    *set mc_eb_stage 3
-    *set mc_eb_success true
-    *set mc_eb_reward_claimed true
-    *set mc_eb_invite_day 4
-    *set mc_eb_has_bottle true
-    *goto_scene port_valen/marlcross/no_early_bird mc_eb_windmill_first
-  # 🌾 Hanna's windmill (Marlcross) -- repeatable dusk visit, in the mood this week
-    *gosub dev_clock_day4_dusk
-    *set campaign_day 8
-    *gosub_scene port_valen/marlcross/no_early_bird dev_reset_marlcross_early_bird
-    *set current_district "marlcross"
-    *set ow_pos "mc"
-    *set mc_seen true
-    *set mc_rest_seen true
-    *set mc_sella_met true
-    *set met_mc_hanna true
-    *set mc_eb_stage 5
-    *set mc_eb_finished true
-    *set mc_eb_success true
-    *set mc_eb_reward_claimed true
-    *set mc_eb_ending "windmill_romance"
-    *set mc_eb_done_day 4
-    *set hc_romance true
-    *set hc_trysts 1
-    *gosub_scene port_valen/marlcross/no_early_bird hc_week_now
-    *set hc_mood_week hc_week
-    *set hc_in_mood true
-    *goto_scene port_valen/marlcross/no_early_bird hc_door
   # ✉️ A Lovely Letter (Timbermouth) -- Workshops' Lane (Loran's bench, clear morning)
     *gosub dev_town_morning
     *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter
     *set timbermouth_seen true
     *set tm_works_seen true
     *goto_scene timbermouth/workshops tm_works_bowyer
-  # 🛞 Sound Ash (Timbermouth) -- the Split Pine's hall, Imke at the tables
-    *goto dev_start_sound_ash
-  # ✋ Show of Hands (Barleycross) -- the notice post, Wenna's notice up
-    *goto dev_start_show_of_hands
-  # 📜 Any Questions (Barleycross) -- the bench, after Show of Hands (turned)
-    *goto dev_start_any_questions
   # 🌾 The Pellam Farm (Barleycross) -- owned farm in Spring, coin & share waiting (Farm Desk test)
     *goto dev_start_pellam_farm
   # 🍽 The Empty Chair (Oatcroft) -- the Blue Heron, Midday in autumn, Honora already met
     *goto dev_start_empty_chair
   # 🤺 A Man of His Word (Dunmow) -- the Plum & Boar at 18:30, level 3, Linnea already met: order anything
     *goto dev_start_man_of_his_word
-  # 🐦 Under a Stolen Raven (Port Valen / Whitefold) -- Level 3, Vane summons by day
-    *gosub dev_clock_day4_morning
-    *set character_level 3
-    *gosub_scene character_stats update_dnd_stats
-    *set vane_independent_operative true
-    *set vane_debrief_done true
-    *set vane_debrief_reply "larger_work"
-    *set current_district "middle_ward"
-    *set sr_stage 0
-    *set sr_ending "none"
-    *set sr_report_done false
-    *set sr_reward_claimed false
-    *set sr_ros_down 0
-    *set met_ros_hay false
-    *set met_ned_tarrant false
-    *set met_dunstan_penrose false
-    *set gold 0
-    *set silver 2
-    *set copper 5
-    *goto_scene port_valen/stolen_raven sr_escort
-  # 🧿 Marlow's Amulet (Timbermouth) -- the store counter, amulet in the pack
-    *gosub dev_town_morning
-    *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter
-    *gosub_scene port_valen/simeon_penn dev_reset_simeon
-    *set timbermouth_seen true
-    *set has_factors_amulet true
-    *set ma_told true
-    *goto_scene timbermouth/general_store tm_store
-  # ✉️ A Lovely Letter -- Clara's Loft (Timbermouth, Night, mood on)
-    *gosub dev_clock_day4_dusk
-    *set clock_hour 21
-    *set time_period "Night"
-    *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter
-    *set timbermouth_seen true
-    *set met_tm_clara true
-    *set tm_ll_finished true
-    *set tm_ll_success true
-    *set tm_ll_ending "won_clara"
-    *set tm_ll_exposed_both true
-    *set tm_ll_done_day 1
-    *set tm_ll_stage 5
-    *set cm_romance true
-    *gosub_scene timbermouth/lovely_letter cm_week_now
-    *set cm_mood_week cm_week
-    *set cm_in_mood true
-    *goto_scene timbermouth/lovely_letter cm_door
   # 🗡️ Old Debt on the Ridge (Redvein) -- Red Lantern Dusk 2 days after exposing Berek
     *comment Ready to trigger Old Debt on the Ridge: Singing Tunnel finished via exposed_to_mara, Ilyra aftermath meal completed on day 4, now day 7 at Dusk stepping into The Red Lantern.
     *gosub dev_clock_day4_dusk
@@ -1268,31 +1013,6 @@ Jump into a quest:
     *set silver 8
     *set copper 5
     *goto_scene alderford/redvein/red_lantern rv_lantern_main
-  # 🍷 The False Mark (Barolo) -- Level 2, Morning, after Sour Casks (quiet ending), a barrel poured out
-    *goto dev_start_false_mark
-  # 🐕 The Last Wagon Home (Barolo) -- 09:00, four days after The False Mark, Margot waiting at the turnoff
-    *goto dev_start_last_wagon_home
-  # 💍 A Wedding in Barolo (Level 4) -- 14:00 on the Vineyard Roads, a week after The Last Wagon Home
-    *goto dev_start_wedding
-  # 🧱 Jump to Whitefold on a clear, wet morning with the Weight of the Road hook ready
-    *comment The hook needs: a Morning, Clear weather over wet ground (rain_streak 1), campaign day 30 or later, an Insignia with ten jobs and all four places seen.
-    *gosub dev_clock_day4_morning
-    *set campaign_day 31
-    *set rain_streak 1
-    *gosub dev_chapter3_after_vane
-    *set has_hall_insignia true
-    *set hall_jobs_scales 12
-    *script window.Insignia.register(stats, "scales");
-    *set wf_seen true
-    *set wf_yard_seen true
-    *set wf_fold_seen true
-    *set wf_common_seen true
-    *set wf_ram_seen true
-    *goto_scene alderford/whitefold/whitefold whitefold
-  # 💍 The Morvath Seal (Lyra's Silvered Thread, part 2) -- pick the flags, then where to start
-    *goto dev_morvath_setup
-  # 🗝️ Three Crowns (Lyra goes after Grell) -- pick the flags, then where to start
-    *goto dev_crowns_setup
   # ← Back to the categories
     *goto dev_scene_select
 
@@ -1310,137 +1030,6 @@ Jump into a quest:
   *script window.Insignia.issue(stats);
 *script window.Insignia.register(stats, "gault");
 *goto_scene Langston/barolo/village_heads_hall ba_hall_board
-
-*comment The starting state for The False Mark (story menu and tools/play_scripts/story/langston/false_mark_*.json): Level 2, a clear Morning in Barolo
-*comment three days after The Sour Casks, then the market tell. Part 1 ended quiet_leverage unless a play script's stats already set ba_sc_ending.
-*label dev_start_false_mark
-*gosub dev_clock_day4_morning
-*gosub_scene Langston/barolo/false_mark dev_reset_barolo_false_mark
-*set character_level 2
-*gosub_scene character_stats update_dnd_stats
-*set current_district "barolo"
-*set ow_pos "nv"
-*set wx_zone "vale"
-*set wx_profile "open_country"
-*set ba_seen true
-*set ba_arrival_seen true
-*if (ba_sc_ending = "none")
-  *set ba_sc_ending "quiet_leverage"
-*set ba_sc_finished true
-*set ba_sc_success true
-*set ba_sc_stage 4
-*set ba_sc_done_day campaign_day - 3
-*set met_margot_durnell true
-*set met_giles_stroud true
-*set ba_know_durnell true
-*set ba_know_margot true
-*if ((ba_sc_ending = "turned_in") or ((ba_sc_ending = "quiet_leverage") or (ba_sc_ending = "bribed")))
-  *set ba_durnell_open true
-*if (ba_sc_ending = "quiet_leverage")
-  *set ba_durnell_leverage true
-*set ba_fm_ready true
-*goto_scene Langston/barolo/false_mark ba_fm_market_tell
-
-*comment The starting state for The Last Wagon Home: a clear Morning, Level 3, four days after The False Mark ended well. Part 1 ended quiet_leverage unless ba_sc_ending is already set.
-*label dev_start_wedding
-*gosub dev_prepare_last_wagon
-*if (character_level < 4)
-  *set character_level 4
-*gosub_scene character_stats update_dnd_stats
-*set hp_current hp_max
-*set campaign_day 19
-*set clock_hour 13
-*set clock_minute 50
-*set clock_time "13:50"
-*set time_period "Afternoon"
-*set ba_lw_done_day 12
-*set ba_lw_finished true
-*set ba_lw_stage 5
-*set ba_lw_ending "driving"
-*set ba_lw_meal true
-*set ba_lw_dance "lesson"
-*set ba_lw_reward_claimed true
-*set met_ewart_renshaw true
-*gosub_scene character_progression refresh_level_up_progress
-*gosub_scene calendar update_hub_condition
-*goto_scene Langston/barolo/vineyard_roads ba_vr
-
-*label dev_start_last_wagon_home
-*gosub dev_prepare_last_wagon
-*goto_scene Langston/barolo/vineyard_roads ba_vr
-
-*label dev_prepare_last_wagon
-*gosub dev_town_morning
-*gosub_scene Langston/barolo/false_mark dev_reset_barolo_false_mark
-*gosub_scene Langston/barolo/last_wagon_home dev_reset_last_wagon_home
-*if (character_level < 3)
-  *set character_level 3
-*gosub_scene character_stats update_dnd_stats
-*set hp_current hp_max
-*set campaign_day 12
-*set current_district "barolo"
-*set ow_pos "nv"
-*set wx_zone "vale"
-*set wx_profile "open_country"
-*set ba_seen true
-*set ba_arrival_seen true
-*set ba_vr_seen true
-*if (ba_sc_ending = "none")
-  *set ba_sc_ending "quiet_leverage"
-*set ba_sc_finished true
-*set ba_sc_success true
-*set ba_sc_stage 4
-*set ba_sc_done_day 4
-*set met_margot_durnell true
-*set met_cellan_durnell true
-*set ba_know_durnell true
-*set ba_know_margot true
-*set ba_durnell_open true
-*set ba_fm_ready true
-*set ba_fm_stage 5
-*set ba_fm_finished true
-*set ba_fm_success true
-*set ba_fm_reward_claimed true
-*set ba_fm_ending "ruined_public"
-*set ba_fm_done_day 8
-*set ba_fm_patron "durnell"
-*if ((ba_sc_ending = "bribed_caught") or (ba_sc_ending = "escaped"))
-  *set ba_fm_patron "hobart"
-*gosub_scene calendar update_hub_condition
-*return
-
-*comment The starting state for Show of Hands: a clear Morning in Barleycross, with Wenna Hart already met and no Pellam farm business open.
-*label dev_start_show_of_hands
-*gosub dev_town_morning
-*gosub_scene timbermouth/barleycross/show_of_hands dev_reset_show_of_hands
-*set current_district "barleycross"
-*set ow_pos "fv"
-*set wx_zone "reach"
-*set bc_seen true
-*set bc_hall_seen true
-*set bc_head_seen true
-*gosub_scene calendar update_hub_condition
-*goto_scene timbermouth/barleycross/green bc_hall
-
-*comment The starting state for Any Questions: Show of Hands ended "turned" eight days ago, a clear Morning in Barleycross.
-*label dev_start_any_questions
-*gosub dev_town_morning
-*gosub_scene timbermouth/barleycross/show_of_hands dev_reset_show_of_hands
-*gosub_scene timbermouth/barleycross/any_questions dev_reset_any_questions
-*set current_district "barleycross"
-*set ow_pos "fv"
-*set wx_zone "reach"
-*set bc_seen true
-*set bc_hall_seen true
-*set bc_head_seen true
-*set met_emmet_rowe true
-*set met_sefton_strickland true
-*set bc_sh_stage 2
-*set bc_sh_ending "turned"
-*set bc_sh_success true
-*set bc_sh_day (campaign_day - 8)
-*gosub_scene calendar update_hub_condition
-*goto_scene timbermouth/barleycross/green bc_hall
 
 *comment The Pellam Farm (Barleycross): owned farm on a clear Spring morning (11th of Aries, 429 IR; sowing & ploughing open, 6 weeks settled, waiting share & coin ready to test the Farm Desk UI).
 *label dev_start_pellam_farm
@@ -1542,20 +1131,6 @@ Jump into a quest:
 *gosub_scene calendar update_hub_condition
 *goto_scene dunmow/oatcroft/blue_heron oc_bh
 
-*comment The starting state for Sound Ash: a clear Morning in Timbermouth, with Ressa Hale and Edda Roan already met.
-*label dev_start_sound_ash
-*gosub dev_town_morning
-*gosub_scene timbermouth/sound_ash dev_reset_sound_ash
-*set current_district "timbermouth"
-*set ow_pos "tm"
-*set wx_zone "reach"
-*set timbermouth_seen true
-*set tm_inn_seen true
-*set tm_works_seen true
-*set tm_roan_seen true
-*gosub_scene calendar update_hub_condition
-*goto_scene timbermouth/split_pine_inn tm_inn_hall
-
 *comment Not on the menu: the starting state the Uncut Coat play scripts use (tools/play_scripts/story/harwick/uncut_coat_*.json): Level 2, a clear Morning in Addercombe with Rafe already met, then Rafe's counter with the coat.
 *label dev_start_uncut_coat
 *gosub dev_clock_day4_morning
@@ -1618,486 +1193,6 @@ Jump into a quest:
 *script window.Insignia.register(stats, "gault");
 *goto_scene Langston/fallowmere/fallowmere fm_return
 
-*comment THE MORVATH SEAL (alderford/rennick.txt): the flags are the game's own, set here before a start is picked. Every start runs through the real hubs, so play carries on from there.
-*label dev_morvath_setup
-*gosub dev_morvath_base
-*goto dev_menu_morvath
-
-*label dev_morvath_base
-*gosub dev_town_morning
-*set vane_independent_operative true
-*gosub_scene port_valen/lyra_quests/lyra_nine_court dev_reset_nine_court
-*gosub_scene alderford/rennick dev_reset_morvath_seal
-*gosub dev_barrow_reset
-*set met_lyra true
-*set lyra_bond 22
-*set lyra_quest_stage "resolved"
-*set lyra_resolution "paid"
-*set lyra_paid true
-*set lyra_epi_seen true
-*set lyra_scars_told true
-*set lyra_repaid true
-*set nine_court_hook_seen true
-*set nine_court_pawn_seen true
-*set nine_court_lyra_moved_in true
-*set nine_court_simeon_met true
-*set nine_court_simeon_saved true
-*set nine_court_part1_done true
-*set nine_court_stage "alderford_lead"
-*set cut_pawn_angel_met true
-*set met_maura true
-*set alderford_seen true
-*set af_arrival_seen true
-*set af_market_seen true
-*set af_oar_seen true
-*set pv_quays_seen true
-*set met_rennick false
-*set rennick_reported false
-*set rennick_disposition "unmet"
-*set nc_rn_lean "won"
-*return
-
-*comment THREE CROWNS (port_valen/lyra_quests/three_crowns.txt): the whole of The Morvath Seal done, and the flags set before a start is picked.
-*label dev_crowns_setup
-*gosub dev_morvath_base
-*gosub_scene port_valen/lyra_quests/three_crowns dev_reset_three_crowns
-*set nine_court_stage "part2_done"
-*set nine_court_part2_done true
-*set ab_office_papers true
-*set nc_debriefed true
-*set campaign_day 24
-*set tc_part2_day 20
-*set has_factors_amulet true
-*set sp_home_day 21
-*set cut_seen_gangways true
-*set cut_seen_lamp_stair true
-*set current_district "dredge_end"
-*goto dev_menu_crowns
-
-*label dev_menu_crowns
-[b]🛠️ DEVELOPER TESTING: THREE CROWNS[/b]
-*line_break
-Set the flags, then pick a start.
-
-*choice
-  *if (tc_proof_book)
-    # ⚙ Cobb's rent page: in hand
-      *set tc_proof_book false
-      *goto dev_menu_crowns
-  *if (not(tc_proof_book))
-    # ⚙ Cobb's rent page: not found
-      *set tc_proof_book true
-      *goto dev_menu_crowns
-  *if (tc_ede_told)
-    # ⚙ Ede: has told what she saw
-      *set tc_ede_told false
-      *goto dev_menu_crowns
-  *if (not(tc_ede_told))
-    # ⚙ Ede: has told nothing
-      *set tc_ede_told true
-      *goto dev_menu_crowns
-  *if (tc_has_key)
-    # ⚙ Grell's key: in hand
-      *set tc_has_key false
-      *goto dev_menu_crowns
-  *if (not(tc_has_key))
-    # ⚙ Grell's key: not taken
-      *set tc_has_key true
-      *goto dev_menu_crowns
-  *if (tc_warned)
-    # ⚙ Grell: warned, and bringing a man
-      *set tc_warned false
-      *goto dev_menu_crowns
-  *if (not(tc_warned))
-    # ⚙ Grell: suspects nothing
-      *set tc_warned true
-      *goto dev_menu_crowns
-  *if (lyra_bond >= 22)
-    # ⚙ Lyra's bond: ${lyra_bond}, she takes your word
-      *set lyra_bond 16
-      *goto dev_menu_crowns
-  *if (lyra_bond < 22)
-    # ⚙ Lyra's bond: ${lyra_bond}, the Watch needs a roll
-      *set lyra_bond 22
-      *goto dev_menu_crowns
-  # ▶ The Open Hand, one day after the papers: too soon
-    *set campaign_day 21
-    *goto_scene port_valen/port_valen_dredge_end cut_pawn
-  # ▶ The Open Hand, four days after the papers: the start
-    *goto_scene port_valen/port_valen_dredge_end cut_pawn
-  # ▶ The Upper Gangways at Dusk, to find Cobb
-    *set tc_stage "leads"
-    *gosub dev_morvath_dusk
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ▶ The Upper Gangways by day, to find Ede
-    *set tc_stage "leads"
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ▶ Lamp Stair at Dusk, to find Grell
-    *set tc_stage "leads"
-    *gosub dev_morvath_dusk
-    *goto_scene port_valen/port_valen_dredge_end cut_lamp_page
-  # ▶ The Open Hand by day, ready to set the trap
-    *set tc_stage "leads"
-    *set tc_knows_next true
-    *set tc_tried_cobb true
-    *set tc_tried_ede true
-    *set tc_tried_lantern true
-    *set tc_met_cobb true
-    *set tc_met_ede true
-    *goto_scene port_valen/port_valen_dredge_end cut_pawn
-  # ▶ The Upper Gangways at Dusk, all three leads failed
-    *set tc_stage "leads"
-    *set tc_tried_cobb true
-    *set tc_tried_ede true
-    *set tc_tried_lantern true
-    *set tc_met_cobb true
-    *set tc_met_ede true
-    *set tc_warned true
-    *gosub dev_morvath_dusk
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ▶ Anneth's rooms, two days after the court
-    *gosub dev_crowns_after
-    *set tc_ending "court"
-    *set tc_proof_book true
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ▶ Anneth's rooms, two days after Lyra killed him
-    *gosub dev_crowns_after
-    *set tc_ending "killed"
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ▶ All over: the visits and repairs, in the Afternoon
-    *gosub dev_crowns_after
-    *set tc_ending "court"
-    *set tc_proof_book true
-    *set tc_stage "done"
-    *set tc_finished true
-    *set sp_card true
-    *set has_slipknife_ring true
-    *set clock_hour 14
-    *set clock_minute 0
-    *set clock_time "14:00"
-    *set time_period "Afternoon"
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ▶ Every repair done: Lyra's invitation, at Dusk
-    *gosub dev_lyra_evening
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ▶ The Open Hand in the Morning, with Lyra behind the counter
-    *gosub dev_lyra_morning
-    *goto_scene port_valen/port_valen_dredge_end cut_pawn
-  # ▶ A free evening with Lyra, after "not tonight"
-    *gosub dev_lyra_evening
-    *set le_stage "asked"
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ▶ A free evening with Lyra, after "friends"
-    *gosub dev_lyra_evening
-    *set le_stage "friends"
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ▶ A free evening with Lyra, after the first night
-    *gosub dev_lyra_evening
-    *set le_stage "lovers"
-    *set le_first_answer "yes"
-    *set le_dish "pie"
-    *set le_planning true
-    *set le_terms true
-    *set le_nights 1
-    *set le_first_day 34
-    *set le_last_night 34
-    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
-  # ↺ Reset every flag here
-    *goto dev_crowns_setup
-  # ← Back to the quests
-    *goto dev_menu_quests
-
-*comment Tideday at 18:30, every repair done and the last of them a week back.
-*label dev_lyra_evening
-*gosub dev_crowns_after
-*set tc_ending "court"
-*set tc_proof_book true
-*set tc_stage "done"
-*set tc_finished true
-*set has_slipknife_ring true
-*set tc_visited true
-*set tc_fix_shutter true
-*set tc_fix_lock true
-*set tc_fix_kitchen true
-*set tc_fix_bed true
-*set tc_fix_roof true
-*set tc_fix_loft true
-*set tc_fix_wash true
-*set tc_fix_settle true
-*set tc_fix_loom true
-*set tc_fix_day 30
-*set campaign_day 37
-*set day_of_week "Tideday"
-*set clock_hour 18
-*set clock_minute 30
-*set clock_time "18:30"
-*set time_period "Dusk"
-*return
-
-*comment The morning of the same Tideday, for the Open Hand.
-*label dev_lyra_morning
-*gosub dev_lyra_evening
-*set cut_pawn_angel_met true
-*set clock_hour 9
-*set clock_minute 0
-*set clock_time "09:00"
-*set time_period "Morning"
-*return
-
-*label dev_crowns_after
-*set tc_stage "home"
-*set tc_knows_next true
-*set tc_tried_cobb true
-*set tc_tried_ede true
-*set tc_tried_lantern true
-*set tc_met_cobb true
-*set tc_met_ede true
-*set tc_purse true
-*set tc_done_day 22
-*set currency_add_amount 120
-*gosub_scene economy currency_add
-*return
-
-*label dev_menu_morvath
-*temp dm_past rennick_disposition
-*if (rennick_reported)
-  *set dm_past "reported to Morzan"
-*temp dm_ring "not found yet"
-*if (has_morvath_signet)
-  *set dm_ring "in hand, crest unnamed"
-  *if (nc_ring_named)
-    *set dm_ring "in hand, Angel has named the crest"
-*temp dm_sev "alive in the web"
-*if (ab_sev = "dead_here")
-  *set dm_sev "killed in the web"
-*if (ab_sev = "dead_caught")
-  *set dm_sev "ran, caught and killed"
-*if (ab_sev = "fled")
-  *set dm_sev "ran, found dead further in"
-[b]🛠️ DEVELOPER TESTING: THE MORVATH SEAL[/b]
-*line_break
-Set the flags, then pick a start.
-
-*choice
-  # ⚙ Rennick in the prologue: ${dm_past}
-    *goto dev_morvath_past
-  # ⚙ The ring: ${dm_ring}
-    *goto dev_morvath_ring_menu
-  # ⚙ Severin: ${dm_sev}
-    *goto dev_morvath_severin
-  *if (ab_office_papers)
-    # ⚙ Severin's office papers: read
-      *set ab_office_papers false
-      *goto dev_menu_morvath
-  *if (not(ab_office_papers))
-    # ⚙ Severin's office papers: not read
-      *set ab_office_papers true
-      *goto dev_menu_morvath
-  *if (nc_tailed)
-    # ⚙ Leaning on Rennick (house starts only): lost, and his guard follows you
-      *set nc_tailed false
-      *set nc_rn_lean "won"
-      *goto dev_menu_morvath
-  *if (not(nc_tailed))
-    # ⚙ Leaning on Rennick (house starts only): won
-      *set nc_tailed true
-      *set nc_rn_lean "lost"
-      *goto dev_menu_morvath
-  *if (nc_cori_read)
-    # ⚙ Reading Corisande (after-the-barrow starts): passed
-      *set nc_cori_read false
-      *goto dev_menu_morvath
-  *if (not(nc_cori_read))
-    # ⚙ Reading Corisande (after-the-barrow starts): failed
-      *set nc_cori_read true
-      *goto dev_menu_morvath
-  *if (weather = "Rain")
-    # ⚙ Weather: rain
-      *set weather "Clear"
-      *goto dev_menu_morvath
-  *if (not(weather = "Rain"))
-    # ⚙ Weather: ${weather}
-      *set weather "Rain"
-      *goto dev_menu_morvath
-  # ▶ His booth at the barge berths, by day
-    *gosub dev_morvath_fresh
-    *gosub dev_morvath_in_alderford
-    *goto_scene alderford/lower_wharf_market af_market_return
-  # ▶ The Drowned Oar at Dusk
-    *gosub dev_morvath_fresh
-    *gosub dev_morvath_in_alderford
-    *gosub dev_morvath_dusk
-    *goto_scene alderford/drowned_oar af_oar_hall
-  # ▶ The Drowned Oar at Night
-    *gosub dev_morvath_fresh
-    *gosub dev_morvath_in_alderford
-    *gosub dev_morvath_night
-    *goto_scene alderford/drowned_oar af_oar_hall
-  # ▶ Alderford at Dusk, his house named: Corisande is on the lane
-    *set nine_court_stage "rennick_house"
-    *gosub dev_morvath_in_alderford
-    *gosub dev_morvath_dusk
-    *goto_scene alderford/alderford af_return
-  # ▶ Back from the barrow, job taken: Alderford at Dusk with the ring
-    *gosub dev_morvath_after
-    *set nc_took_job true
-    *gosub dev_morvath_in_alderford
-    *gosub dev_morvath_dusk
-    *goto_scene alderford/alderford af_return
-  # ▶ Back from the barrow, job refused: Alderford at Dusk with the ring
-    *gosub dev_morvath_after
-    *gosub dev_morvath_in_alderford
-    *gosub dev_morvath_dusk
-    *goto_scene alderford/alderford af_return
-  # ▶ The cargo quay by day with the ring (Corisande's bay)
-    *gosub dev_morvath_after
-    *set current_district "harbor_quayside"
-    *set scenery_subplace "port_valen_cargo_quay"
-    *goto_scene port_valen/port_valen pv_poi_quays_menu
-  # ▶ The Open Hand by day with the ring (sell it, or report to Lyra)
-    *gosub dev_morvath_after
-    *set current_district "dredge_end"
-    *goto_scene port_valen/port_valen_dredge_end cut_pawn
-  # ▶ The Open Hand, ring found before ever meeting Rennick
-    *gosub dev_morvath_fresh
-    *gosub dev_morvath_ring
-    *set current_district "dredge_end"
-    *goto_scene port_valen/port_valen_dredge_end cut_pawn
-  # ▶ The Open Hand, back with the papers Lyra sent you for
-    *gosub dev_morvath_after
-    *set has_morvath_signet false
-    *set nc_morvath_head "osric"
-    *set nc_ring_paid true
-    *set nc_debriefed true
-    *set ab_office_papers true
-    *set nine_court_stage "lyra_papers"
-    *set current_district "dredge_end"
-    *goto_scene port_valen/port_valen_dredge_end cut_pawn
-  # ↺ Reset every flag here
-    *goto dev_morvath_setup
-  # ← Back to the quests
-    *goto dev_menu_quests
-
-*comment Each of these sets a value outright and never flips one: the menu page replays on a refresh.
-*label dev_morvath_past
-What happened at the curing sheds?
-
-*choice
-  # Never met him.
-    *set met_rennick false
-    *set rennick_disposition "unmet"
-    *set rennick_reported false
-    *goto dev_menu_morvath
-  # Paid the salters' debts.
-    *set met_rennick true
-    *set rennick_disposition "paid_off"
-    *set rennick_reported false
-    *goto dev_menu_morvath
-  # Faced him down.
-    *set met_rennick true
-    *set rennick_disposition "intimidated"
-    *set rennick_reported false
-    *goto dev_menu_morvath
-  # Beat his guards.
-    *set met_rennick true
-    *set rennick_disposition "humiliated"
-    *set rennick_reported false
-    *goto dev_menu_morvath
-  # Walked away.
-    *set met_rennick true
-    *set rennick_disposition "hostile"
-    *set rennick_reported false
-    *goto dev_menu_morvath
-  # Reported him to Morzan.
-    *set met_rennick true
-    *set rennick_disposition "intimidated"
-    *set rennick_reported true
-    *goto dev_menu_morvath
-
-*label dev_morvath_ring_menu
-Where is the gold signet?
-
-*choice
-  # Not found yet. (Severin is alive in the web.)
-    *set has_morvath_signet false
-    *set nc_ring_named false
-    *set ab_sev "hanging"
-    *set ab_sev_looted false
-    *goto dev_menu_morvath
-  # In hand, crest unnamed.
-    *gosub dev_morvath_ring
-    *set nc_ring_named false
-    *goto dev_menu_morvath
-  # In hand, and Angel has named the crest.
-    *gosub dev_morvath_ring
-    *set nc_ring_named true
-    *goto dev_menu_morvath
-
-*label dev_morvath_severin
-How did Severin die? (Each of these puts his ring in hand.)
-
-*choice
-  # Killed in the web.
-    *gosub dev_morvath_ring
-    *set ab_sev "dead_here"
-    *goto dev_menu_morvath
-  # Ran, caught and killed in the passage.
-    *gosub dev_morvath_ring
-    *set ab_sev "dead_caught"
-    *goto dev_menu_morvath
-  # Got away, found dead further in.
-    *gosub dev_morvath_ring
-    *set ab_sev "fled"
-    *goto dev_menu_morvath
-
-*comment Before he has been leaned on: the lean result is what the starts on the house need, so it is cleared here.
-*label dev_morvath_fresh
-*set nine_court_stage "alderford_lead"
-*set nc_rn_lean ""
-*set nc_tailed false
-*set nc_cori_read false
-*return
-
-*label dev_morvath_ring
-*set has_morvath_signet true
-*set has_factors_amulet true
-*set ab_sev_looted true
-*if (ab_sev = "hanging")
-  *set ab_sev "dead_here"
-*return
-
-*comment Osric's offer heard, Corisande met, Severin dead and the ring in hand.
-*label dev_morvath_after
-*gosub dev_morvath_ring
-*set nine_court_stage "barrow"
-*set met_rennick true
-*set nc_cori_met true
-*set nc_cori_at "lane"
-*set has_morvath_token true
-*set nc_house_state "pitched"
-*set nc_osric_offered_five true
-*set nc_osric_told true
-*return
-
-*label dev_morvath_in_alderford
-*set current_district "alderford"
-*set ow_pos "af"
-*return
-
-*label dev_morvath_dusk
-*set clock_hour 19
-*set clock_minute 0
-*set clock_time "19:00"
-*set time_period "Dusk"
-*return
-
-*label dev_morvath_night
-*set clock_hour 22
-*set clock_minute 0
-*set clock_time "22:00"
-*set time_period "Night"
-*return
-
 *label dev_menu_systems
 [b]🛠️ DEVELOPER TESTING: SYSTEMS TESTS[/b]
 *line_break
@@ -2130,6 +1225,8 @@ Jump to a system's test harness:
     *goto dev_dungeon_test_hub
   # 📖 Copy a spell into your spellbook (character_progression.txt copy_spell)
     *goto dev_copy_spell_hub
+  # 💬 Roleplay Companions -- jump straight to repeatable RP visits (best quest endings)
+    *goto dev_menu_rp_companions
   # 🌟 Heroic Inspiration +1 (dice_engine.txt heroic_award) 
     *if (heroic_inspiration < heroic_inspiration_max)
       *set heroic_inspiration + 1
@@ -2138,6 +1235,555 @@ Jump to a system's test harness:
     *goto dev_menu_systems
   # ← Back to the categories
     *goto dev_scene_select
+
+*comment MANUAL TESTING ONLY: best-ending companion shortcuts for roleplay prompt, mood, hospitality and exchange testing.
+*comment Never point tools/play_scripts/*.json at labels here; start scripts directly in the companion's real scene.
+*label dev_menu_rp_companions
+[b]🛠️ DEVELOPER TESTING: ROLEPLAY COMPANIONS[/b]
+*line_break
+Jump straight to a companion's repeatable RP visit with their best quest endings, best interactions, mood on, and sample gift items where supported:
+
+*choice
+  # ⚖️ Lina Verner (Palmcote) -- best Hall ending, dusk at her cottage, mood on
+    *comment Best Short Weight ending: stood up for Lina at the weighing yard, noticed the dead weight, hid her at The Green Branch and slept together, exposed the lead shot on Nora's register without spilling blood, refused Kelm's purse. Fresh post-quest dusk visit with sample exchange items.
+    *gosub dev_clock_day4_dusk
+    *gosub dev_reset_palmcote_short_weight
+    *gosub dev_palmcote_seen
+    *set current_district "palmcote"
+    *set campaign_day 5
+    *set calendar_day 18
+    *set calendar_date "18th of Scorpio, 428 IR"
+    *set day_of_week "Forgeday"
+    *set pc_sw_stage 5
+    *set pc_sw_finished true
+    *set pc_sw_success true
+    *set pc_sw_reward_claimed true
+    *set pc_sw_ending "exposed"
+    *set pc_sw_lina_stays true
+    *set pc_sw_saw_yard true
+    *set pc_sw_stood_up_day true
+    *set pc_sw_noticed_weight true
+    *set pc_sw_shelter "room"
+    *set met_odda true
+    *set pc_sw_room_rested true
+    *set pc_sw_lina_close true
+    *set pc_sw_lina_trust true
+    *set pc_sw_proof_verified true
+    *set pc_sw_hall_way "proof"
+    *set pc_sw_purse "refused"
+    *set pc_sw_done_day 4
+    *set met_lina_verner true
+    *set met_bailiff_kelm true
+    *set met_house_ferrand true
+    *set lv_first_visit_done false
+    *set lv_tryst_week 0
+    *set lv_meal_day 0
+    *set lv_trysts 0
+    *gosub_scene hartwell/palmcote/lina_verner lv_week_now
+    *set lv_mood_week lv_week
+    *set lv_in_mood true
+    *gosub_scene equipment grant_gear "honey" 2
+    *gosub_scene equipment grant_gear "salt" 1
+    *gosub_scene equipment grant_gear "warming_liniment" 1
+    *gosub_scene equipment grant_gear "linen" 1
+    *goto_scene hartwell/palmcote/lina_verner lv_door
+  # 🐂 Vera Marsh (Oxworth) -- Marketday dusk at The Yoke & Horn, best ending, mood on
+    *comment Best Horn & Hide ending: killed the burrower, bedded Vera the first night and slipped out the window with Daven's engraved silver hip flask, exposed Daven's double tax books to Bram Tallow (no blood in Sigrin's yard, Bram's goodwill + Sigrin's 1-copper discount active). Marketday dusk upstairs at The Yoke & Horn, mood on.
+    *gosub dev_clock_day4_dusk
+    *set campaign_day 10
+    *set calendar_day 23
+    *set calendar_date "23rd of Scorpio, 428 IR"
+    *set day_of_week "Marketday"
+    *gosub dev_reset_oxworth_horn_hide
+    *gosub dev_oxworth_seen
+    *set ox_hl_asked_dues true
+    *set ox_hh_stage 5
+    *set ox_hh_finished true
+    *set ox_hh_success true
+    *set ox_hh_reward_claimed true
+    *set ox_hh_done_day 4
+    *set ox_hh_ending "exposed_to_bram"
+    *set ox_hh_prep_bram true
+    *set ox_hh_beast_dead true
+    *set ox_hh_has_bag true
+    *set ox_hh_book_read true
+    *set ox_hh_vera_met_tip true
+    *set ox_hh_vera_done true
+    *set ox_hh_vera_bedded true
+    *set ox_hh_vera_way "window"
+    *set ox_hh_vera_flask true
+    *set ox_hh_bram_goodwill true
+    *set ox_hh_sigrin_discount true
+    *set ox_yh_rate_copper 1
+    *set met_daven_marsh true
+    *set met_vera_marsh true
+    *set vm_mood_day campaign_day
+    *set vm_in_mood true
+    *set vm_tryst_day 0
+    *set vm_trysts 0
+    *set vm_rp_talk_day 0
+    *set gold 0
+    *set silver 7
+    *set copper 5
+    *goto_scene hartwell/oxworth/vera_marsh vm_door
+  # 🏛️ Vera Marsh (Hartwell) -- Marsh House townhouse at dusk, best ending, mood on
+    *comment Same best Horn & Hide ending (exposed_to_bram), calling at Vera's blue-shuttered townhouse on Stonehouse Lane in Hartwell with parlor wine and upstairs copper-hooped soaking tub ready.
+    *gosub dev_clock_day4_dusk
+    *set campaign_day 9
+    *set calendar_day 22
+    *set calendar_date "22nd of Scorpio, 428 IR"
+    *set day_of_week "Hearthday"
+    *gosub dev_reset_oxworth_horn_hide
+    *gosub dev_oxworth_seen
+    *set ow_pos "ht"
+    *set current_district "hartwell"
+    *set wx_zone "vale"
+    *set ht_seen true
+    *set ht_arrival_seen true
+    *set ht_terrace_seen true
+    *set ht_marsh_seen true
+    *set ox_hl_asked_dues true
+    *set ox_hh_stage 5
+    *set ox_hh_finished true
+    *set ox_hh_success true
+    *set ox_hh_reward_claimed true
+    *set ox_hh_done_day 4
+    *set ox_hh_ending "exposed_to_bram"
+    *set ox_hh_prep_bram true
+    *set ox_hh_beast_dead true
+    *set ox_hh_has_bag true
+    *set ox_hh_book_read true
+    *set ox_hh_vera_met_tip true
+    *set ox_hh_vera_done true
+    *set ox_hh_vera_bedded true
+    *set ox_hh_vera_way "window"
+    *set ox_hh_vera_flask true
+    *set ox_hh_bram_goodwill true
+    *set ox_hh_sigrin_discount true
+    *set ox_yh_rate_copper 1
+    *set met_daven_marsh true
+    *set met_vera_marsh true
+    *set vm_mood_day campaign_day
+    *set vm_in_mood true
+    *set vm_tryst_day 0
+    *set vm_trysts 0
+    *set vm_rp_talk_day 0
+    *set vm_bath_day 0
+    *set gold 0
+    *set silver 7
+    *set copper 5
+    *goto_scene hartwell/hartwell/hartwell_terrace ht_marsh_house
+  # 🌾 Hanna Croft (Marlcross) -- windmill loft at dusk, cellar wine ending, mood on
+    *comment Best No Early Bird ending: fought off the drunken grain carters, walked Hanna over the open windmill ridge past the wolves, accepted Old Bess's warm rye loaf, brought Tamsin's cellar red wine bottle on the first windmill night. Fresh post-quest dusk visit, mood on, with sample exchange items.
+    *gosub dev_clock_day4_dusk
+    *set campaign_day 8
+    *set calendar_day 21
+    *set calendar_date "21st of Scorpio, 428 IR"
+    *set day_of_week "Tideday"
+    *gosub_scene port_valen/marlcross/no_early_bird dev_reset_marlcross_early_bird
+    *set current_district "marlcross"
+    *set ow_pos "mc"
+    *set wx_zone "reach"
+    *set mc_seen true
+    *set mc_rest_seen true
+    *set mc_sella_met true
+    *set met_mc_hanna true
+    *set mc_eb_stage 5
+    *set mc_eb_finished true
+    *set mc_eb_success true
+    *set mc_eb_reward_claimed true
+    *set mc_eb_ending "windmill_romance"
+    *set mc_eb_done_day 4
+    *set mc_eb_brawled_carters true
+    *set mc_eb_route "ridge"
+    *set mc_eb_bess_gift "loaf"
+    *set mc_eb_windmill_drink "bottle"
+    *set hc_romance true
+    *set hc_first_visit_done false
+    *set hc_trysts 1
+    *set hc_tryst_week 0
+    *set hc_tryst_eve 0
+    *set hc_meal_day 0
+    *set hc_rp_talk_day 0
+    *gosub_scene port_valen/marlcross/no_early_bird hc_week_now
+    *set hc_mood_week hc_week
+    *set hc_in_mood true
+    *gosub_scene equipment grant_gear "honey" 2
+    *gosub_scene equipment grant_gear "grapes" 2
+    *gosub_scene equipment grant_gear "warming_liniment" 1
+    *gosub_scene equipment grant_gear "linen_scarf" 1
+    *goto_scene port_valen/marlcross/no_early_bird hc_door
+  # ✉️ Clara Marlow (Timbermouth) -- loft at night, both letters & amulet done, mood on
+    *comment Best Timbermouth state for Clara: exposed both Loran's and Callum's forged letters side by side (won_clara), recovered and returned the Marlow family amulet while refusing payment (ma_day/ma_gift), Marketday night so Jonas is out late at The Split Pine, mood on, with sample exchange items.
+    *gosub dev_clock_day4_dusk
+    *set campaign_day 8
+    *set calendar_day 21
+    *set calendar_date "21st of Scorpio, 428 IR"
+    *set day_of_week "Marketday"
+    *set clock_hour 21
+    *set clock_minute 0
+    *set clock_time "21:00"
+    *set time_period "Night"
+    *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter
+    *set current_district "timbermouth"
+    *set ow_pos "tm"
+    *set wx_zone "reach"
+    *set timbermouth_seen true
+    *set met_tm_clara true
+    *set tm_ll_finished true
+    *set tm_ll_success true
+    *set tm_ll_reward_claimed true
+    *set tm_ll_ending "won_clara"
+    *set tm_ll_exposed_both true
+    *set tm_ll_done_day 4
+    *set tm_ll_stage 5
+    *set tm_amulet_foreshadowed true
+    *set ma_day 6
+    *set ma_gift "refused"
+    *set cm_romance true
+    *set cm_first_visit_done false
+    *set cm_trysts 0
+    *set cm_tryst_week 0
+    *set cm_tryst_eve 0
+    *set cm_meal_day 0
+    *set cm_rp_talk_day 0
+    *gosub_scene timbermouth/lovely_letter cm_week_now
+    *set cm_mood_week cm_week
+    *set cm_in_mood true
+    *gosub_scene equipment grant_gear "honey" 2
+    *gosub_scene equipment grant_gear "beeswax" 1
+    *gosub_scene equipment grant_gear "orchard_apple" 2
+    *gosub_scene equipment grant_gear "linen" 1
+    *goto_scene timbermouth/lovely_letter cm_door
+  # 🏹 Lyra (Port Valen) -- Tideday dusk, best prologue, Three Crowns & repairs, mood on
+    *comment Full best arc for Lyra: Vanguard squadmate, Black Sinks pact, spared the Aruaca woman, sat with her at the bivouac & Alderford taphouse, paid the five silver & heard about her scars, saved Simeon and solved the Silvered Thread & Morvath Seal, caught Grell without Ede getting hurt, proved Anneth's murder in court with the rent book, gave Grell's purse to Nell & Pip, finished all 9 home repairs, lovers with terms agreed. Tideday dusk, mood on, with sample exchange items.
+    *gosub dev_clock_day4_dusk
+    *gosub dev_chapter3_after_vane
+    *set campaign_day 37
+    *set calendar_month_num 9
+    *set calendar_month "Sagittarius"
+    *set calendar_day 20
+    *set calendar_date "20th of Sagittarius, 428 IR"
+    *set day_of_week "Tideday"
+    *set clock_hour 19
+    *set clock_minute 0
+    *set clock_time "19:00"
+    *set time_period "Dusk"
+    *set ow_pos "pv"
+    *set current_district "dredge_end"
+    *set cut_seen_gangways true
+    *set cut_seen_lamp_stair true
+    *set alderford_seen true
+    *set af_arrival_seen true
+    *set af_market_seen true
+    *set af_oar_seen true
+    *set met_maura true
+    *set pv_quays_seen true
+    *set squad "vanguard"
+    *set visited_lyra true
+    *set prep_lyra_pact true
+    *set spared_gate_squatter true
+    *set gate_woman_fate "spared"
+    *set visited_bivouac_lyra true
+    *set visited_lyra_taphouse true
+    *set lyra_pay_generous true
+    *set met_lyra true
+    *set lyra_bond 22
+    *set lyra_quest_stage "resolved"
+    *set lyra_resolution "paid"
+    *set lyra_paid true
+    *set lyra_epi_seen true
+    *set lyra_scars_told true
+    *set lyra_repaid true
+    *set nine_court_hook_seen true
+    *set nine_court_pawn_seen true
+    *set nine_court_lyra_moved_in true
+    *set nine_court_simeon_met true
+    *set nine_court_simeon_saved true
+    *set nine_court_part1_done true
+    *set nine_court_part2_done true
+    *set nine_court_stage "part2_done"
+    *set ab_office_papers true
+    *set nc_debriefed true
+    *set has_factors_amulet true
+    *set cut_pawn_angel_met true
+    *set sp_home_day 21
+    *set tc_part2_day 20
+    *set tc_stage "done"
+    *set tc_finished true
+    *set tc_ending "court"
+    *set tc_proof_book true
+    *set tc_ede_hurt false
+    *set tc_fled false
+    *set tc_told_woke true
+    *set tc_coin_given true
+    *set tc_purse true
+    *set tc_knows_next true
+    *set tc_tried_cobb true
+    *set tc_tried_ede true
+    *set tc_tried_lantern true
+    *set tc_met_cobb true
+    *set tc_met_ede true
+    *set tc_done_day 22
+    *set tc_visited true
+    *set tc_fix_shutter true
+    *set tc_fix_lock true
+    *set tc_fix_kitchen true
+    *set tc_fix_bed true
+    *set tc_fix_roof true
+    *set tc_fix_loft true
+    *set tc_fix_wash true
+    *set tc_fix_settle true
+    *set tc_fix_loom true
+    *set tc_fix_day 30
+    *set tc_supper_day 0
+    *set has_slipknife_ring true
+    *set le_stage "lovers"
+    *set le_first_answer "yes"
+    *set le_dish "stew"
+    *set le_planning true
+    *set le_terms true
+    *set le_nights 1
+    *set le_last_night 33
+    *set le_mood_eve 37
+    *set le_in_mood true
+    *set le_talk_eve 0
+    *set le_rp_eve 0
+    *set le_night_eve 0
+    *set le_left_day 0
+    *gosub_scene equipment grant_gear "slipknife_ring" 1
+    *gosub_scene equipment grant_gear "beeswax" 1
+    *gosub_scene equipment grant_gear "honey" 2
+    *gosub_scene equipment grant_gear "cheese" 2
+    *gosub_scene equipment grant_gear "fish" 2
+    *gosub_scene equipment grant_gear "wool" 2
+    *goto_scene port_valen/lyra_quests/lyra_evenings le_door
+  # 🐟 Talia Parker (Alderford) -- curing loft at dusk, best prologue & Rennick exposed
+    *comment Best Alderford prologue with Talia: called out Rennick's shaved counterweights so Factor Morzan fined him 4 crowns and pulled him off the sheds, hauled every cask clear of the spillway flood, heard all three stove-side talks, received her oiled cloak & deck boots, and spent the first night in her loft. Dusk visit above the lower wharf with sample exchange items.
+    *gosub dev_clock_day4_dusk
+    *gosub dev_chapter3_after_vane
+    *set campaign_day 12
+    *set calendar_day 25
+    *set calendar_date "25th of Scorpio, 428 IR"
+    *set day_of_week "Marketday"
+    *set ow_pos "af"
+    *set wx_zone "reach"
+    *set current_district "alderford"
+    *set alderford_seen true
+    *set af_arrival_seen true
+    *set af_market_seen true
+    *set af_oar_seen true
+    *set met_maura true
+    *set met_talia true
+    *set met_rennick true
+    *set rennick_reported true
+    *set rennick_disposition "intimidated"
+    *set talia_casks_saved true
+    *set talia_invitation_open true
+    *set visited_talia_loft true
+    *set talia_romanced true
+    *set discussed_talia_craft true
+    *set discussed_talia_exemption true
+    *set discussed_talia_nerve true
+    *set has_talia_oiled_cloak true
+    *set has_talia_deck_boots true
+    *set has_talia_cord_ring false
+    *set af_talia_after_hours_seen false
+    *set ta_visits 0
+    *set ta_visit_day 0
+    *set ta_trysts 0
+    *set ta_tryst_day 0
+    *set ta_rp_talk_day 0
+    *set ta_day_rp_day 0
+    *set ta_meal_day 0
+    *set ta_bath_day 0
+    *set ta_woke_day 0
+    *set ta_rp_used false
+    *set ta_rp_eve 0
+    *gosub_scene equipment grant_gear "talia_oiled_cloak" 1
+    *gosub_scene equipment grant_gear "talia_deck_boots" 1
+    *gosub_scene equipment grant_gear "honey" 2
+    *gosub_scene equipment grant_gear "beeswax" 2
+    *gosub_scene equipment grant_gear "orchard_apple" 2
+    *gosub_scene equipment grant_gear "sage" 2
+    *gosub_scene equipment grant_gear "linen" 1
+    *goto_scene alderford/talia_loft af_talia_loft
+  # 🏮 Ilyra Fen (Redvein) -- Red Lantern at night, best Tunnel & Old Debt, mood on
+    *comment Best Redvein arc: cleared Old South Tunnel & exposed Taskmaster Berek to Mara Venn (1-copper room + kitchen access), stood by Ilyra at the Stone Lookout, dropped Soren's scout cleanly, killed Soren with Ilyra unhurt, and split Haldor's silver. Night at The Red Lantern, mood on, coin in pouch for stew & ale.
+    *gosub dev_clock_day4_dusk
+    *set campaign_day 12
+    *set calendar_day 25
+    *set calendar_date "25th of Scorpio, 428 IR"
+    *set day_of_week "Marketday"
+    *set clock_hour 21
+    *set clock_minute 0
+    *set clock_time "21:00"
+    *set time_period "Night"
+    *gosub dev_reset_redvein_quests
+    *gosub dev_redvein_seen
+    *set has_hall_insignia true
+    *set rv_st_stage 5
+    *set rv_st_finished true
+    *set rv_st_success true
+    *set rv_st_reward_claimed true
+    *set rv_st_ending "exposed_to_mara"
+    *set rv_st_mara_exposed true
+    *set rv_st_aftermath_lantern true
+    *set rv_st_done_day 4
+    *set rv_st_undead_dead true
+    *set rv_st_has_tags true
+    *set rv_st_has_berek_seal true
+    *set rv_st_found_wall true
+    *set rv_lantern_kitchen_unlocked true
+    *set rv_lantern_rate_copper 1
+    *set rv_ilyra_spark true
+    *set met_overseer_berek true
+    *set met_soren true
+    *set rv_od_stage 5
+    *set rv_od_finished true
+    *set rv_od_success true
+    *set rv_od_reward_claimed true
+    *set rv_od_ending "soren_dead"
+    *set rv_od_scout_down true
+    *set rv_od_ilyra_hurt false
+    *set rv_od_done_day 7
+    *set rv_od_bedded true
+    *set if_mood_week 2
+    *set if_in_mood true
+    *set if_tryst_week 0
+    *set if_trysts 1
+    *set if_rp_talk_day 0
+    *set gold 0
+    *set silver 8
+    *set copper 5
+    *goto_scene alderford/redvein/red_lantern rv_lantern_main
+  # 🌿 Flùràlainn (Longshade) -- Greening Oak at dusk, best grove & 6 talks, bower open
+    *comment Best Longshade arc: healed the bear & freed her cub, saved the burning oak with water so Flùràlainn fought beside you, stopped the sprite war with lightest casualties (10%), killed Dubhar cleanly, asked Bark about her & earned Heartwood Fruit, oak regreened next season, all 6 evening talks done, bond 24 with bower unlocked. Dusk in the grove with sample exchange items.
+    *gosub dev_clock_day4_dusk
+    *gosub dev_chapter3_after_vane
+    *set campaign_day 25
+    *set calendar_month_num 8
+    *set calendar_year 428
+    *set calendar_day 28
+    *set calendar_date "28th of Scorpio, 428 IR"
+    *set day_of_week "Marketday"
+    *set ow_pos "dl"
+    *set wx_zone "reach"
+    *set lsf_bark_met true
+    *set lsf_bark_spoken true
+    *set lsf_bark_quest true
+    *set lsf_bark_accepted true
+    *set lsf_bark_reward true
+    *set lsf_bark_dryad_asked true
+    *set lsf_fruit_season 1714
+    *set lsf_bear_healed true
+    *set lsf_cub_freed true
+    *set lsf_corruption_found true
+    *set lsf_corruption_cleared true
+    *set lsf_grove_seen true
+    *set lsf_tree_state "saved_by_player"
+    *set lsf_tree_route "water"
+    *set lsf_dryad_talked true
+    *set lsf_dryad_friend true
+    *set lsf_dryad_busy false
+    *set lsf_dryad_hint true
+    *set lsf_dryad_regard_lost false
+    *set lsf_sprites_stopped true
+    *set lsf_sprite_fails 0
+    *set lsf_sprite_dead_pct 10
+    *set lsf_dubhar_found true
+    *set lsf_dubhar_speech_done true
+    *set lsf_dubhar_down true
+    *set lsf_dubhar_dead true
+    *set lsf_dubhar_spared false
+    *set lsf_dubhar_killed_by "player"
+    *set lsf_dubhar_death_season 1713
+    *set dryad_bond_seeded true
+    *set dryad_bond 24
+    *set dryad_first_met true
+    *set dryad_talk_stage 6
+    *set dryad_last_evening "feelings"
+    *set dryad_intimacy_unlocked true
+    *set dryad_first_intimacy_done true
+    *set dryad_morning_count 1
+    *set dryad_trysts 0
+    *set dryad_bond_week 0
+    *set dryad_rp_talk_day 0
+    *set dryad_meal_day 0
+    *set dryad_bath_day 0
+    *set dg_table "longshade_forest"
+    *set dg_start "lsf_r15"
+    *set dg_daylit true
+    *set dg_dev_entry false
+    *gosub_scene dungeon dg_run_begin
+    *set dg_pos "lsf_r15"
+    *gosub_scene dungeon dg_note_seen
+    *gosub_scene equipment grant_gear "honey" 2
+    *gosub_scene equipment grant_gear "orchard_apple" 2
+    *gosub_scene equipment grant_gear "grapes" 2
+    *gosub_scene equipment grant_gear "gem_agate" 1
+    *gosub_scene equipment grant_gear "linen_scarf" 1
+    *goto_scene longshade/longshade_dryad ld_enter
+  # 🍷 Widow Corve's Parlor (Port Valen) -- night, Sable & Brinna both free, talks done
+    *comment Night in Dredge-End with roster locked to pattern 1 so Sable, Brinna, and the anonymous parlor regular are all available, downstairs background talks already heard, fresh stamina and coin ready.
+    *gosub dev_clock_day4_dusk
+    *gosub dev_chapter3_after_vane
+    *set campaign_day 10
+    *set calendar_day 23
+    *set calendar_date "23rd of Scorpio, 428 IR"
+    *set day_of_week "Marketday"
+    *set clock_hour 21
+    *set clock_minute 0
+    *set clock_time "21:00"
+    *set time_period "Night"
+    *set ow_pos "pv"
+    *set current_district "dredge_end"
+    *set cut_seen_lamp_stair true
+    *set cut_seen_gangways true
+    *set corve_roster_day 10
+    *set corve_roster_id 1
+    *set met_corve_sable true
+    *set sable_talk_1 true
+    *set sable_talk_2 true
+    *set sable_visits 1
+    *set sable_visit_week 0
+    *set met_corve_brinna true
+    *set brinna_talk_1 true
+    *set brinna_talk_2 true
+    *set brinna_visits 1
+    *set brinna_visit_week 0
+    *set intimacy_spent false
+    *set gold 2
+    *set silver 0
+    *set copper 0
+    *goto_scene port_valen/port_valen_dredge_end cut_corve
+  # 🍒 Cherry Tree House (Dunmow) -- Kilnshore at night, Maude met, silver ready
+    *comment Night at Maude Harker's parlor house in Kilnshore with fresh stamina and silver ready for a private hour or overnight stay.
+    *gosub dev_clock_day4_dusk
+    *gosub dev_chapter3_after_vane
+    *set campaign_day 10
+    *set calendar_day 23
+    *set calendar_date "23rd of Scorpio, 428 IR"
+    *set day_of_week "Marketday"
+    *set clock_hour 21
+    *set clock_minute 0
+    *set clock_time "21:00"
+    *set time_period "Night"
+    *set ow_pos "dm"
+    *set current_district "kilnshore"
+    *set wx_zone "vale"
+    *set wx_profile "open_country"
+    *set dm_loomgate_seen true
+    *set dm_kilnshore_seen true
+    *set met_maude true
+    *set dm_ct_seen true
+    *set intimacy_spent false
+    *set gold 2
+    *set silver 0
+    *set copper 0
+    *goto_scene dunmow/cherry_tree_house dm_ct_enter
+  # ← Back to the systems menu
+    *goto dev_menu_systems
 
 *comment The shared clock for the jumps that start on day 4 (the day after the Captain's offer): the three times of day the jumps use. Each sets the day, the date, the clock and the period; the Morning and Dusk ones also set clear weather,
 *comment and the Midday one leaves the weather as it is. A jump that needs another day or more calls one and overrides it (Whitefold sets campaign_day 31 afterwards). The town starts have their own, dev_town_morning below.
@@ -2351,41 +1997,6 @@ Jump to a system's test harness:
 *set met_ox_head true
 *return
 
-*comment TAR & TEETH (hartwell/millstow/tar_and_teeth.txt, startup_parts/64_millstow_cove.txt): every quest flag back to its start.
-*label dev_reset_millstow_tar_and_teeth
-*set ml_tt_stage 0
-*set ml_tt_ending ""
-*set ml_tt_finished false
-*set ml_tt_success false
-*set ml_tt_reward_claimed false
-*set ml_tt_sabine_alive true
-*set ml_tt_prep_orik false
-*set ml_tt_has_pitch false
-*set ml_tt_prep_willem false
-*set ml_tt_knows_signal false
-*set ml_tt_prep_merrit false
-*set ml_tt_knows_bounty false
-*set ml_tt_overheard false
-*set ml_tt_baited_cove false
-*set ml_tt_sabine_deal_rate 100
-*set ml_tt_loft_rested false
-*set ml_tt_sabine_bedded false
-*set ml_tt_sabine_respect false
-*set ml_tt_knows_chest false
-*set ml_tt_pier_oil false
-*set ml_tt_beast_burned false
-*set ml_tt_beast_pinned false
-*set ml_tt_beast_dead false
-*set ml_tt_has_trophy false
-*set ml_tt_smugglers_dead false
-*set ml_tt_oak_returned false
-*set ml_tt_willem_free_meal false
-*set ml_tt_aftermath_orik false
-*set ml_tt_aftermath_merrit false
-*set met_sabine_kess false
-*set time_advance_locked false
-*return
-
 *comment ROOM FOUR'S BAGGAGE (hartwell/hartwell/room_fours_baggage.txt, startup_parts/88_room_fours_baggage.txt): every quest flag back to its start.
 *label dev_reset_hartwell_room_fours_baggage
 *set ht_rb_ready false
@@ -2433,55 +2044,6 @@ Jump to a system's test harness:
 *set ht_rb_room_lock_until 0
 *set ht_rb_renata_after false
 *set ht_gp_rate_copper 4
-*return
-
-*comment ONE DOOR TOO MANY (hartwell/hartwell/one_door_too_many.txt, startup_parts/87_one_door_too_many.txt): every quest flag back to its start.
-*label dev_reset_hartwell_one_door_too_many
-*set met_osbert false
-*set met_ellis false
-*set met_wilf false
-*set ht_od_stage ""
-*set ht_od_success false
-*set ht_od_paid false
-*set ht_od_ending ""
-*set ht_od_fate ""
-*set ht_od_resolved_day 0
-*set ht_od_dealer_seen false
-*set ht_od_sleeve false
-*set ht_od_heard_taps false
-*set ht_od_aura_checked false
-*set ht_od_read false
-*set ht_od_proof ""
-*set ht_od_attempts 0
-*set ht_od_wilf_left false
-*set ht_od_cord false
-*set ht_od_bayed false
-*set ht_od_crated false
-*set ht_od_opening ""
-*set ht_od_retreat false
-*set ht_od_lost_sight false
-*set ht_od_book_searched false
-*set ht_od_repair_done false
-*set time_advance_locked false
-*return
-
-*label dev_millstow_seen
-*set vane_independent_operative true
-*set ow_pos "ml"
-*set wx_zone "vale"
-*set current_district "millstow"
-*set ml_seen true
-*set ml_arrival_seen true
-*set ml_ts_seen true
-*set ml_hall_seen true
-*set ml_market_seen true
-*set ml_landing_seen true
-*set met_willem true
-*set met_ml_head true
-*set met_orik true
-*set ml_ts_asked_lanterns true
-*set ml_gh_asked_trouble true
-*set ml_ld_asked_hulls true
 *return
 
 *comment REDVEIN QUESTS (singing_tunnel.txt + old_debt.txt): every flag back to its start.

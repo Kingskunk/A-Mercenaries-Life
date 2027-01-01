@@ -192,11 +192,15 @@ The merchant gives Margot the supplier's standing offer and signs a conditional 
 >
 > “I was hoping you'd bring that up.”
 
-She wants a share and the authority to make everyday decisions. Give her a chance to explain why she's interested in a second yard.
+She wants a share and the authority to make everyday decisions. Let the player ask about her time and her reasons in either order. After one answer, offer the other question or suggest showing Cellan the oil order. After both, go straight to Cellan. Everyone hears about the two mornings, cover at the barn and her wish to build something of her own.
 
 > “You've got your hands full here already. When would you find the time?”
 >
-> “Two mornings a week. I've got someone in mind who can see the wine wagons off here.” She grins. “I'd like to tell Clarice when her wagon's coming the next time she asks me. I've been giving her names for years.”
+> “Two mornings a week should do it. There's a man here I can train to see the wine wagons off while I'm away.”
+>
+> “You've given this some thought. What made you want a yard of your own?”
+>
+> “I like what we do here. But Dad built this place.” She looks down at the orders. “I want to see what I can build with one wagon.”
 
 She's proud of the family business. What appeals to her here is building a service of her own and earning a share as it grows.
 
@@ -212,7 +216,7 @@ Keep his amusement and pride. He built the house over twenty years. Leave the ex
 
 **Trust.** If `ba_sc_ending = "bribed_caught"` and the player declined Ewart's rescue, keep her businesslike. “I remember what you told me about those barrels. If we're doing this, I want Hobart to hear the terms from both of us.” Let the player agree or take time to think. If the player helped Ewart after that lie, she can acknowledge that he kept his word at the quarry. Never expose a successful cover story, treat a refusal as a lie or erase a later wedding kiss. Everyone signs the same agreement.
 
-Let the player ask **who runs things while I'm away**, **what happens if we have a poor week**, or **what share would you take**. Each question gets a spoken line and a concrete answer. All routes hear the same short agreement before deciding.
+Let the player ask about **decisions while away**, **a bad week** and **Margot's share** in any order, including after returning to the barn. Retire each question as she answers it. Offer to go over the agreement after any answer. After all three, move straight into it. Cover any outstanding terms once before the decision. Keep the conversation within the same 25 minutes.
 
 | Term | Agreement |
 | --- | --- |
@@ -268,7 +272,7 @@ After the player's choice, Margot gives the driver the word. Aldwin starts towar
 
 For a late first visit, Aldwin can tell the player he heard the wheels from his kitchen and went out to open the gate himself. The player didn't witness it. If he is past his three months of advising, he is there because he lives there. Keep the small moment even if the player never pursues Margot.
 
-**Give the player something to do.** On the loading route offer to check a receipt against the cask marks with the grower or driver, take a hand with the gate or stand with Margot and let her send the wagon off. If you help at the gate, take one leaf and give Aldwin the other. If the wagon is away, ask Margot to show you the order, take a look at the finished warehouse or spend a few minutes with Aldwin. On the return route ask the driver about the road or help count in the oil. Leaving after the welcome keeps the evening invitation available. No fourth skill check or manual shift required to get paid.
+**Give the player something to do.** Checking a receipt or the cask marks still leaves the choice to help with the gate or watch. If you help on opening morning, give Aldwin the other side. During a look around, offer the book and roof in either order, plus the stable on local and rest days. Remove each stop once visited. Go to Aldwin whenever the player is ready or after the last stop. On the return route, asking about the road still leaves time to count the jars or help unload. Keep one 30-minute welcome. Leaving after the welcome keeps the evening invitation available. No fourth skill check or manual shift required to get paid.
 
 **Personal invitation.** Margot offers to celebrate after work. Accept, leave it for another visit, or congratulate her and leave it there. If accepted early, explicitly offer waiting under cover until 18:00 or returning later. No charge for time the player chose to spend elsewhere. Meet at the yard by arrangement even if the wagon is away. Use the same absence check for the Durnell Yard description and choices during appointments, dispatch, the welcome and supper. Arrange the welcome with Margot when she would otherwise be at the barn. Allow ordinary collections from the office without her.
 

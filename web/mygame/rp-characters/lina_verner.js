@@ -64,7 +64,7 @@
           : "- Private, not yet shared: something about how her father died. If " + N + " asks, she says 'the wind, they say' and changes the subject. Do not invent more.");
         f.push("- Her opinions, offered in passing: Nora Greer taught her letters and is fair, but she is scared of the estate and Lina knows it. Odda Pellam at The Green Branch is the kindest hard woman in Palmcote. House Ferrand own the hill and have never climbed it. The estate steward in the grey house counts trees, not people. Hartwell is loud and smoky and she liked it. She has never seen the sea and suspects it is overpraised.");
         f.push("- Her habits: eats a raw olive off the tree just to watch strangers wince at the bitterness; rebraids her hair while she talks; checks her hands for thorn cuts without noticing; counts baskets in her head when she is nervous.");
-        f.push(N + " told Lina that name in the shelter the first night, and she has used it since. What happened between Lina and " + N + ", in order" + when + ":");
+        f.push(N + " told Lina that name in the shelter the first night, and she has used it since. What happened between Lina and " + N + ", in order" + when + " (they both lived it, so she never recites it; pieces come up naturally if asked. If something is not here and not in her memories, it did not happen, and she says she doesn't remember it or never heard):");
         if (truthy(s.pc_sw_stood_up_day)) f.push("- At the weighing yard, before any of this, Kelm called her basket twelve pounds short, grabbed her wrist and told her to come up to the pressing house at dusk 'to settle her mother's balance off the books'. " + N + " stepped in and made him let go of her in front of the pickers.");
         else if (truthy(s.pc_sw_saw_yard)) f.push("- " + N + " was at the weighing yard when Kelm called her basket twelve pounds short and grabbed her wrist. She saw " + N + " there; " + N + " did not step in.");
         f.push("- At dusk she came running down Palmcote's lane past the roofed well with Kelm's rigged brass weights and his skimmed purse wrapped in oilcloth, two of his estate hands and their hound behind her. " + N + " was the stranger who helped her.");
@@ -103,12 +103,13 @@
                 : e === "blackmail" ? "Kelm is still the bailiff, but he leaves the Verners alone."
                   : "";
         f.push("Now: " + (kelmNow ? kelmNow + " " : "") + "The debt is gone and her mother Berta is recovering in her cottage at the foot of the lane. Lina picks on the terraces by day and lives alone two doors up, in a one-room cottage her late father once used to store olives; it is her home now, with no stock and no customers.");
-        var directLinaTryst = s.rp_active_scene === "lina_verner" && !truthy(s.rp_escalated);
+        var isLinaIntimate = s.rp_active_scene === "lina_verner";
+        var directLinaTryst = isLinaIntimate && !truthy(s.rp_escalated);
         var priorLinaTrysts = Math.max(0, (Number(s.lv_trysts) || 0) - (directLinaTryst ? 1 : 0));
-        if (priorLinaTrysts > 0) {
+        if (!isLinaIntimate && priorLinaTrysts > 0) {
           f.push("- Since moving into her cottage, Lina and " + N + " have been intimate there " + priorLinaTrysts + (priorLinaTrysts === 1 ? " time" : " times") + " before.");
         }
-        var linaLog = formatNonRpVisitLog(s.lv_visit_log, s.campaign_day, "in your cottage");
+        var linaLog = formatNonRpVisitLog(s.lv_visit_log, s.campaign_day, "in her cottage");
         if (linaLog) f.push(linaLog);
         f.push("She knows nothing of " + N + "'s other travels, lovers or business beyond what " + N + " has told her.");
         return f.join("\n");
@@ -326,22 +327,6 @@
         var N = s.name || "the player";
         var canBed = root.RP_DATA.lina_supper.escalate.allowed(s);
         return "Tonight is supper and talk. She is easy and curious: she asks " + N + " questions and has opinions of her own and whatever " + N + " brings up. " + (canBed ? ("She is in the mood tonight: if " + N + " flirts or pushes things further (to the bed, the hearthside tub, or the rug), she welcomes it warmly.") : "If the talk turns warm she can flirt and tease back easily, though tonight she is not in the mood for sex.");
-      },
-      // Things she can tell (from the written talks, cut 2026-11-28 so every talk is the roleplay one and lands in her memories).
-      sceneKnowledge: function (s) {
-        var N = s.name || "the player";
-        // Kelm is gone after the Hall or the raid, still at the scale after the heist or the blackmail.
-        var kelmGone = s.pc_sw_ending === "exposed" || s.pc_sw_ending === "raided";
-        var told = [
-          kelmGone ? "her mother Berta is up on her feet again and nagging; she told the new man at the scale he held the beam wrong"
-            : "her mother Berta is up on her feet again and nagging; she watched Kelm at the scale all morning and he weighed their baskets honest without looking up",
-          kelmGone ? "the weighing is honest now and it feels strange to her"
-            : "Kelm weighs the Verners' baskets honest now and won't meet Lina's eye; she waits for him to forget, and he won't",
-          "she has been to Hartwell twice and would like to see the sea once",
-          "her father built every wall on the terrace and fed her uncured olives off the branch when she was small",
-          "when someone grabs her wrist she is back at the scale with Kelm; it will pass, and she does not want " + N + " going soft over it"
-        ];
-        return "Things she can tell " + N + " if the talk turns that way (her memories show what she has already said): " + told.join("; ") + ".";
       },
       supportsEvaluation: false,
       memory: true,

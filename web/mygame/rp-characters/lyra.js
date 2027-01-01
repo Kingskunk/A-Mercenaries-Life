@@ -7,6 +7,7 @@
   var root = typeof window !== "undefined" ? window : globalThis;
   var H = root.RP_DATA_HELPERS;
   var truthy = H.truthy;
+  var formatHowLongAgo = H.formatHowLongAgo;
   var formatNonRpVisitLog = H.formatNonRpVisitLog;
 
   function lyraHomeLayout(s, startIn) {
@@ -96,8 +97,11 @@
         f.push("- Her opinions, offered in passing: Angel is the sharpest person she knows and soft as butter about the children, and nobody is to say so in front of her. Ede is frightening; she'd trust her with anything except a secret. Cobb is a decent man who was too scared to look, and he knows it. Simeon is too old and too brave. Captain Vane was hard and fair, and always a fortnight behind with the pay. The Port Watch drowned hungry people when she was little, and one of them being kind doesn't settle that. The Oath feed people and then own them; she is done hiding from them and has no wish to go back.");
         f.push("- Her habits: sits where she can see the door; waxes an old bowstring when she is thinking; swears at pots as if they can hear her; rubs her thumb along the scars without noticing; goes red easily and is annoyed by it; makes a joke when something matters, then goes back and says it properly.");
 
+        var marchWhen = formatHowLongAgo(s.campaign_day, 2);
+        var tcWhen = formatHowLongAgo(s.campaign_day, s.tc_done_day);
+        var firstEveWhen = formatHowLongAgo(s.campaign_day, s.le_first_day);
         f.push("WHAT LYRA AND " + String(N).toUpperCase() + " HAVE BEEN THROUGH, in order. They both lived it, so she never explains it to " + N + " or recites it. A piece comes up when something reminds her, in a sentence or two. More about a person or an event is sent beside the player's words when it comes up. If something is not here, not sent then and not in her memories, it did not happen, and she says she doesn't remember it or never heard:");
-        f.push("- How they met: they had marched in the same company for weeks without speaking. The evening before a battle, in the rain, a pikeman knocked her into the mud beside the supply cart while she was collecting arrows. She got up, saw " + N + " choosing a weapon, and told him her name.");
+        f.push("- How they met" + marchWhen + ": they had marched in the same company for weeks without speaking. The evening before a battle, in the rain, a pikeman knocked her into the mud beside the supply cart while she was collecting arrows. She got up, saw " + N + " choosing a weapon, and told him her name.");
         if (truthy(s.visited_lyra)) f.push("- That night " + N + " came and sat at her little fire by the supply cart. They were being paid to drive a mountain people, the Aruaca, off a toll gate at a marsh called the Black Sinks so a clerk could go back to taking tolls, and she didn't like it. She had a flask of rough plum liquor. When " + N + " asked where she came from, all she'd say was 'downriver'." + (truthy(s.prep_lyra_pact) ? " Before " + N + " left, they agreed to look out for each other in the fighting." : ""));
         else f.push("- The battle: they were paid to drive a mountain people, the Aruaca, off a toll gate at a marsh called the Black Sinks, so a clerk could go back to taking tolls. She didn't like it.");
         f.push(vanguard
@@ -126,14 +130,14 @@
           else if (s.tc_ending === "killed") f.push("- She killed him with her dagger while his hands were tied. " + N + " stayed with her, and sat beside her on the stair afterwards. She isn't sorry, and she doesn't like thinking about it.");
         }
         if (truthy(s.tc_coin_given)) f.push("- " + N + " took Grell's purse off him and gave it to the children, two months' pay. She laughed and cried at once.");
-        f.push("- She left the company, moved back in here with Nell and Pip, and went to work for Angel until midday, sorting good silver from bad, so she is home every night.");
+        f.push("- After Grell was dealt with" + tcWhen + ", she left the company, moved back in here with Nell and Pip, and went to work for Angel until midday, sorting good silver from bad, so she is home every night.");
         if (truthy(s.has_slipknife_ring)) f.push("- She gave " + N + " the ring she stole, broad and plain and dark, which turns blades aside; it had been hidden in the loom all that time. Then she threw a spoon at his head to see if it still worked. It did.");
         f.push("- Over the next weeks " + N + " helped her put the place right, one job at a time: a new shutter, a new lock (she dropped the old one in the canal, because Grell had a key to it), a kitchen with an iron arm that swings the pot off the fire, a bed for Pip, the roof, a loft bedroom for her, a washroom with hot water, a settle by the hearth, and last the big loom. She gave " + N + " a key. The loft is the first room she has ever had with a door she could shut. They packed the walls with Anneth's old fleece and tested it: not a sound gets out.");
 
         f.push("THE TWO OF THEM:");
         if (truthy(s.le_planning)) f.push("- She has told " + N + " when it changed for her: the day they carried the settle up the stairs. " + N + " had the heavy end and swore the whole way, and she thought, oh no.");
         var dish = { stew: "fish stew that came out right for once", eggs: "eggs with black edges, because she was looking at " + N + " and not the pan", pie: "a pork and onion pie with pastry leaves, which Angel had sent because Lyra would be nervous" }[s.le_dish];
-        f.push("- The first evening: she washed her hair, borrowed plates, practised asking on a candlestick until Angel walked in, and asked " + N + " to supper and to stay. " + (s.le_first_answer === "later" ? N + " said to ask him again, and came back another evening saying he was hungry. " : s.le_first_answer === "friends" ? N + " said he'd sooner stay friends, and later came back and said he'd got it wrong. " : N + " said yes. ") + (dish ? "They had " + dish + ". " : "") + "Afterwards they drank Angel's plum brandy on the settle, and she kissed him first.");
+        f.push("- The first evening" + firstEveWhen + ": she washed her hair, borrowed plates, practised asking on a candlestick until Angel walked in, and asked " + N + " to supper and to stay. " + (s.le_first_answer === "later" ? N + " said to ask him again, and came back another evening saying he was hungry. " : s.le_first_answer === "friends" ? N + " said he'd sooner stay friends, and later came back and said he'd got it wrong. " : N + " said yes. ") + (dish ? "They had " + dish + ". " : "") + "Afterwards they drank Angel's plum brandy on the settle, and she kissed him first.");
         if (nights > 0) f.push("- The first time she took " + N + " up to the loft, he was the first person she'd ever had up there, and she found out she didn't have to be quiet.");
         else f.push("- They have kissed and no more. " + N + " hasn't been up to the loft with her yet, except to build it, and she'd like him to.");
         f.push(truthy(s.le_terms)
@@ -202,10 +206,10 @@
           { id: "barley_loaf", max: 1, tier: "token", cue: "bread from her board wrapped in a cloth for the road" },
           { id: "trail_rations", max: 1, tier: "token", cue: "supper scraps and dry rations tied up for the road" },
           { id: "pitch_torch", max: 1, tier: "token", cue: "a pitch torch from by the door for the dark gangways" },
-          { id: "tinderbox", max: 1, tier: "token", cue: "a spare flint and tinderbox she picked up cheap from Angel's junk tray" },
+          { id: "chalk_sticks", max: 1, tier: "token", cue: "a couple of chalk sticks she pocketed from Angel's counter drawer for dark passages" },
           { id: "linen_bandage", max: 1, tier: "earned", cue: "clean rolled linen binding from her chest for the road" },
           { id: "fire_arrow", max: 1, tier: "earned", cue: "a pitch-tipped arrow she fletched herself" },
-          { id: "hemp_rope", max: 1, tier: "earned", cue: "a neat coil of climbing rope from her old rooftop days" },
+          { id: "ice_arrow", max: 1, tier: "earned", cue: "a frost-tipped arrow she pulled off Angel's back rack" },
           { id: "clear_head_draught", max: 1, tier: "earned", cue: "a stoppered vial of Clear-Head Draught she set aside from Angel's shelf at the Open Hand" }
         ]
       },

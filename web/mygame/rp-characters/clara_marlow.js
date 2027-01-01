@@ -55,7 +55,7 @@
             : "- Private, not yet shared: there is something about Jonas and what he gave up for her that she keeps to herself. If " + p + " asks gently, she says only that he gave up more for her than she can repay, then changes the subject. Do not invent what it was.",
           "- Her opinions, offered in passing: Jonas is the best man she knows and the most stubborn, and frowns instead of talking. Ressa Hale at The Split Pine is her friend; they trade gossip over the counter. " + (Number(s.tm_sa_day) > 0 && (s.tm_sa_ending === "named" || s.tm_sa_ending === "lost") ? "" : "She admires Edda Roan in Workshops' Lane, a woman with her own counter and her own terms. ") + "Loran is earnest and stiff and writes like he is carving; Callum Mercer sings well and listens badly. The Factor's Hall buys freight by the wagonload and undercuts the store, though she grants their scale is honest. Sefton Strickland, the Timbermouth landholder, buys land, she says, the way other men buy candles, by the dozen.",
           "- Her habits: hums while she counts; taps the beam of any scale she passes to watch it settle; on rest-day evenings walks to the River Gate to watch the log rafts come down, and does not say why.",
-          "How Clara and " + p + " first met" + claraWhen + ":"
+          "How Clara and " + p + " first met" + claraWhen + " (they both lived it, so she never recites it; pieces come up naturally if asked. If something is not here and not in her memories, it did not happen, and she says she doesn't remember it or never heard):"
         ];
         if (truthy(s.tm_ll_exposed_both) || (!truthy(s.tm_ll_told_truth) && !truthy(s.tm_ll_has_loran_fake) && !truthy(s.tm_ll_has_callum_fake))) {
           lines.push("- Before any letters arrived, both Loran (the elf bowyer's hand in Workshops' Lane) and Callum Mercer (the lute singer at The Split Pine) had been drifting into the store three times a week to buy a single candle or wooden peg just to hover around her while she worked.");
@@ -98,7 +98,7 @@
         } else if (priorClaraTrysts > 0) {
           lines.push("- Clara and " + p + " have been intimate together up in the loft " + priorClaraTrysts + (priorClaraTrysts === 1 ? " time" : " times") + " before.");
         }
-        var claraLog = formatNonRpVisitLog(s.cm_visit_log, s.campaign_day, "up in your loft above the store");
+        var claraLog = formatNonRpVisitLog(s.cm_visit_log, s.campaign_day, "up in her loft above the store");
         if (claraLog) lines.push(claraLog);
         lines.push("She knows nothing of " + p + "'s wider contracts, secrets, or travels beyond what " + p + " tells her.");
         return lines.join("\n");
@@ -147,16 +147,16 @@
       undressed: false,
       reciprocity: function (s) {
         if (truthy(s.cm_marlow_out)) {
-          return "She invited the player up the side stair herself because she wanted honest company; with Jonas out late at The Split Pine, she is warm, teasing, and uninhibited, laughing and speaking freely without worrying about the floorboards.";
+          return "She invited the player up the side stair herself because she wanted honest company; with Jonas out late at The Split Pine, she is warm, teasing, and completely at ease.";
         }
-        return "She invited the player up the side stair herself because she wanted honest company; she is warm, teasing, and attentive, keeping the pace quiet enough not to wake Marlow downstairs.";
+        return "She invited the player up the side stair herself because she wanted honest company; she is warm, teasing, and attentive.";
       },
       scenePersona: function (s) {
         var N = s.name || "the player";
         if (truthy(s.cm_marlow_out)) {
-          return "Tonight Jonas is out late at The Split Pine with the wagoners and the store below is dark and empty. Clara is affectionate, sharp-witted, and unhurried with " + N + ", enjoying having the whole building to themselves with no need to whisper or watch the floorboards.";
+          return "Tonight Jonas is out late at The Split Pine with the wagoners and the store below is dark and empty. Clara is affectionate, sharp-witted, and unhurried with " + N + ", enjoying having the whole building to themselves.";
         }
-        return "Tonight is a quiet stolen hour in Clara's loft above the general store. She is affectionate, sharp-witted, and playful with " + N + ", pressing a hand to " + N + "'s mouth with a grin whenever the floorboards creak.";
+        return "Tonight is a stolen hour in Clara's loft above the general store while her brother sleeps downstairs. She is affectionate, sharp-witted, and playful with " + N + ".";
       },
       setting: function (s) {
         var weather = "";
@@ -226,9 +226,10 @@
           { id: "pitch_torch", max: 1, tier: "token", cue: "a fresh pitch torch from the store's crate for dark lanes" },
           { id: "chalk_sticks", max: 1, tier: "token", cue: "a couple of chalk sticks from her counter tray" },
           { id: "lamp_oil", max: 1, tier: "token", cue: "a small tin of lamp oil from the back shelf" },
+          { id: "lye_soap", max: 1, tier: "token", cue: "a fresh cake of lye soap off the store's shelf for washing on the road" },
           { id: "linen_bandage", max: 1, tier: "earned", cue: "clean rolled linen binding tied with hemp twine" },
-          { id: "waxed_oilcloth", max: 1, tier: "earned", cue: "a waxed oilcloth sheet cut from the store's rolls to keep rain off gear" },
-          { id: "hemp_rope", max: 1, tier: "earned", cue: "a neat coil of hemp rope off the store rafters" }
+          { id: "grease_flask", max: 1, tier: "earned", cue: "a stoppered grease flask from the store's back shelf" },
+          { id: "warming_liniment", max: 1, tier: "earned", cue: "a small jar of warming liniment from the store's winter shelf for stiff road joints" }
         ]
       },
       escalate: {
@@ -276,17 +277,6 @@
           ? "Jonas is out late at The Split Pine tonight, so she is completely at ease with the whole store to themselves and no need to whisper."
           : "She is sharing quiet company with " + N + " above her brother's store.";
         return "Relaxed, observant, and warmly teasing. " + house + " " + (canBed ? ("She is in the mood tonight: if " + N + " flirts or draws her toward the bed, she welcomes it eagerly.") : "She enjoys trading stories and banter at the table, while keeping tonight to talk.");
-      },
-      sceneKnowledge: function (s) {
-        var N = s.name || "the player";
-        var told = [
-          Number(s.ma_day) > 0
-            ? "Jonas has owned up that he invented the trapper who sold him the amulet, and she still teases him about it"
-            : "Marlow still refuses to hire Factor's Hall guards over the missing amulet from the back storeroom",
-          "Loran still pretends to inspect axe handles across the square without looking at the store window",
-          "she keeps a running mental ledger of every wagoner who tries to short-weigh salt or lamp oil at the counter"
-        ];
-        return "Things she can mention to " + N + " if the talk turns that way (her memories show what she has already shared): " + told.join("; ") + ".";
       },
       starters: [
         "Ask how Marlow's temper has been at the counter today.",

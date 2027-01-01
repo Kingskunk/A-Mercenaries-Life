@@ -876,6 +876,24 @@ ${ow_here_text}
       # The Overseer's Hall [10m]
         *set ow_direct_entry "kd_hall"
         *goto ow_direct_entry
+  *comment Stainbeck (sb): Stenmark's iron village. climate_shift stays at -2 inside, as in Black Pike.
+  *if (ow_entry_pos = "sb")
+    # Go into Stainbeck.
+      *set ow_on false
+      *set climate_shift (0 - 2)
+      *goto_scene stenmark/stainbeck/stainbeck sn_arrive
+    *if (met_brokk)
+      # The Red Boot Inn [10m]
+        *set ow_direct_entry "sb_inn"
+        *goto ow_direct_entry
+    *if (sn_market_seen)
+      # Stainbeck Market [10m]
+        *set ow_direct_entry "sb_market"
+        *goto ow_direct_entry
+    *if (sn_hall_seen)
+      # The Overseer's Hall [10m]
+        *set ow_direct_entry "sb_hall"
+        *goto ow_direct_entry
   *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
   *if (ow_entry_pos = "rm")
     # Go into Reedmere.
@@ -1305,6 +1323,27 @@ ${ow_here_text}
   *set time_advance_call_id "ow_direct_kd_hall"
   *gosub_scene stenmark/keldrow/keldrow kd_walk_time
   *goto_scene stenmark/keldrow/overseers_hall kd_oh
+*if (ow_direct_entry = "sb_inn")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/stainbeck/stainbeck sn_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_sb_inn"
+  *gosub_scene stenmark/stainbeck/stainbeck sn_walk_time
+  *goto_scene stenmark/stainbeck/red_boot sn_in
+*if (ow_direct_entry = "sb_market")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/stainbeck/stainbeck sn_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_sb_market"
+  *gosub_scene stenmark/stainbeck/stainbeck sn_walk_time
+  *goto_scene stenmark/stainbeck/stainbeck_market sn_market
+*if (ow_direct_entry = "sb_hall")
+  *set ow_direct_entry ""
+  *gosub_scene stenmark/stainbeck/stainbeck sn_enter
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_sb_hall"
+  *gosub_scene stenmark/stainbeck/stainbeck sn_walk_time
+  *goto_scene stenmark/stainbeck/overseers_hall sn_oh
 *if (ow_direct_entry = "rm_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5

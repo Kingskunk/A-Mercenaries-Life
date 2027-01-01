@@ -184,12 +184,60 @@ You stay while the shadows move. She shows you where the stream bends, where the
       *set dryad_intimacy_tone "quiet"
       *set dryad_bond_week ld_menu_week
       *goto ld_night_quiet
+  *if (not(dryad_bath_day = campaign_day))
+    # Wash in the limestone basin below the roots. [~30 min]
+      *goto ld_bath
   # Leave her to the grove.
     You get to your feet with a nod. "I will let you have the quiet back for now."
 
     "It will be here," she says softly, watching you go.
 
     *goto_scene longshade/longshade_forest lsf_n_r15
+
+*label ld_bath
+*set dryad_bath_day campaign_day
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "ld_bath"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+*gosub_scene economy record_visit_log "dryad_visit_log" "bath"
+*temp ld_b (campaign_day modulo 3)
+*if (ld_b = 0)
+  You set your kit on the dry moss under the oak and wade down into the clear limestone basin below the ledge.
+  *if (weather_cold)
+    Flùràlainn lays a palm against a submerged root until the sharpest bite leaves the cold spring water, watching with quiet amusement while you crush a handful of bank-side soapwort into a light lather and scrub the trail dust from your shoulders.
+  *else
+    The spring water is brisk and clear to your waist as you crush a handful of wild soapwort from the bank, scrubbing road salt and grit clean while Flùràlainn sits along the smooth stone watching with easy amusement.
+  Afterward you step into the briar-screened hollow, where the dry pelts and steady warmth radiating off the deep roots dry your skin before you pull your clothes back on.
+*elseif (ld_b = 1)
+  Where the stream widens past the mossy roots, the limestone bed drops away to a clean waist-deep pool.
+  *if (weather_cold)
+    A faint thread of mist curls over the surface where the oak's buried roots temper the winter chill, letting you sink to your shoulders and wash clean with crushed soapwort leaves while Flùràlainn perches dry-footed on the overhang tossing crushed mint onto the water.
+  *elseif (weather_wet)
+    Rain dimples the surface of the rock basin while you scrub off trail mud with wild soapwort, Flùràlainn leaning beneath the overhanging stone to keep the sprites from pecking at your piled gear.
+  *else
+    You step down into the clear basin and scrub off the road with crushed wild soapwort and cold spring water while Flùràlainn sits cross-legged on the rock shelf, trailing her fingers through the ripples.
+  Warmth off the oak's deep subterranean roots inside the mossy hollow dries you cleanly before you dress.
+*else
+  You strip down beside the smooth limestone shelf and lower yourself into the clear rock basin fed by the spring.
+  *if (weather_cold)
+    Frost clings to the outer reeds, yet the submerged oak roots take the worst sting out of the water while you lather up with bank-side soapwort and rinse the dust from your hair and neck, Flùràlainn watching from the bank with a crooked smile.
+  *else
+    The cool spring water clears the road stiffness from your shoulders as you rub wild soapwort leaves between your palms and rinse clean under the shaded boughs while Flùràlainn leans her chin on her knees nearby.
+  Inside the sheltered bower, the dry pelts and warm living roots chase every last trace of damp from your skin.
+
+[b][🧼 Washed: Hygiene Restored to Clean][/b]
+
+*goto ld_hub_menu
 
 *label ld_event
 *if (dryad_talk_stage = 0)
@@ -1070,6 +1118,7 @@ When you stir, she tightens her arm around you for a moment before letting go wi
   *set dryad_first_intimacy_done true
   *goto ld_night_after
 *if (rp_washed)
+  *set dryad_bath_day campaign_day
   *set minutes_since_wash 0
   *set hygiene_stage "Clean"
   *gosub_scene calendar update_hub_condition

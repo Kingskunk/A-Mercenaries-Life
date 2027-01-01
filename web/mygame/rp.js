@@ -401,12 +401,50 @@
     return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
   }
 
+  // Natural season progression from the game's 12-month calendar (e.g. "late autumn (winter about a month away)").
+  function getSeasonProgressSummary(s) {
+    var season = s.current_season ? String(s.current_season).toLowerCase() : "";
+    var mNum = Number(s.calendar_month_num) || 0;
+    if (mNum < 1 || mNum > 12) {
+      var mName = String(s.calendar_month || "");
+      for (var i = 0; i < CAL_MONTHS.length; i++) {
+        if (CAL_MONTHS[i][0] === mName) { mNum = i + 1; break; }
+      }
+    }
+    if (mNum < 1 || mNum > 12) return season;
+    var mIdx = mNum - 1;
+    var sIdx = Math.floor(mIdx / 3);
+    var curSeason = CAL_MONTHS[mIdx][2];
+    var nextSeason = ["summer", "autumn", "winter", "spring"][sIdx];
+    var mLen = CAL_MONTHS[mIdx][1];
+    var day = Math.max(1, Math.min(mLen, Number(s.calendar_day) || 15));
+    var daysLeft = mLen - day;
+    for (var k = mIdx + 1; k < (sIdx + 1) * 3; k++) {
+      daysLeft += CAL_MONTHS[k][1];
+    }
+    if (daysLeft <= 7) return "the very end of " + curSeason + " (" + nextSeason + " only days away)";
+    if (daysLeft <= 16) return "late " + curSeason + " (" + nextSeason + " a couple of weeks away)";
+    if (daysLeft <= 35) return "late " + curSeason + " (" + nextSeason + " about a month away)";
+    if (daysLeft <= 55) return "mid-" + curSeason + " (" + nextSeason + " roughly a month and a half away)";
+    if (daysLeft <= 75) return "early-to-mid " + curSeason + " (" + nextSeason + " two months off)";
+    return "early " + curSeason + " (" + nextSeason + " a full season away)";
+  }
+
   // The date the way people in the game say it, plus an OOC [HH:MM] 24-hour reference so the AI knows exact hours passed.
-  function getCurrentDateSummary(s) {
+  // Characters with noMortalCalendar (e.g. Fluralainn) omit mortal weekdays, month names, and Imperial years in narrator prompts,
+  // while the advisor (speaking AS the mortal player) keeps the player's mortal date alongside the season's progression.
+  function getCurrentDateSummary(s, cfg, isAdvisor) {
     var parts = [];
-    var dow = s.day_of_week ? s.day_of_week + ", " : "";
-    if (s.calendar_date) parts.push(dow + "the " + s.calendar_date + (s.current_season ? " (" + String(s.current_season).toLowerCase() + ")" : ""));
-    else parts.push("Day " + (Number(s.campaign_day) || 1) + (s.day_of_week ? " (" + s.day_of_week + ")" : ""));
+    var noCal = !!(cfg && truthy(cfg.noMortalCalendar));
+    if (noCal && !isAdvisor) {
+      var sp = getSeasonProgressSummary(s);
+      if (sp) parts.push(sp);
+    } else {
+      var dow = s.day_of_week ? s.day_of_week + ", " : "";
+      var seasonLabel = noCal ? getSeasonProgressSummary(s) : (s.current_season ? String(s.current_season).toLowerCase() : "");
+      if (s.calendar_date) parts.push(dow + "the " + s.calendar_date + (seasonLabel ? " (" + seasonLabel + ")" : ""));
+      else parts.push("Day " + (Number(s.campaign_day) || 1) + (s.day_of_week ? " (" + s.day_of_week + ")" : "") + (seasonLabel ? " (" + seasonLabel + ")" : ""));
+    }
     var HOURS = { "Pre-Dawn": "before dawn, still dark", "Morning": "morning", "Midday": "midday", "Afternoon": "afternoon", "Dusk": "dusk, the light going", "Night": "night" };
     var clock24 = formatClock24(s);
     if (s.time_period) {
@@ -423,12 +461,20 @@
   // IR is the Imperial Reckoning, the Meridian Empire's year count (lorebook-data.js imperial_reckoning, confirmed by the designer 2026-11-25).
   // CALENDAR & COIN (2026-11-25): a two-line core goes in every system prompt; the month list and the week, and the coins,
   // join the turn's context only when what is being said touches them (calendarTriggered / coinTriggered).
-  function getCalendarCore(s) {
+  function getCalendarCore(s, cfg, isAdvisor) {
+    var noCal = !!(cfg && truthy(cfg.noMortalCalendar));
+    if (noCal && !isAdvisor) {
+      return "- She does not keep mortal calendars: she feels the turning of the seasons directly (how deep the season is and how near the next one lies through sap, leaf-fall, frost, sun, and moons), and never uses mortal weekdays, month names, or Imperial years (nor real-world ones like January or Monday). Any [HH:MM] or (HH:MM) clock timestamps in NOW or past memories are out-of-character reference only so you know how many hours passed — characters never say clock digits aloud.";
+    }
     var year = s.calendar_year || "428";
-    return [
+    var lines = [
       "- Months and weekdays have their own names here; never use real-world ones (no January, no Monday). Nobody owns a clock: time goes by the light, meals and bells. Any [HH:MM] or (HH:MM) clock timestamps in NOW or past memories are out-of-character reference only so you know how many hours passed — characters never say clock digits aloud.",
       "- The year is " + year + " IR, the Imperial Reckoning: the old Meridian Empire's count of years, still used though its legions left about thirty years ago. Ordinary folk say 'this year' or 'the year " + year + "'."
-    ].join("\n");
+    ];
+    if (noCal && isAdvisor) {
+      lines.push("- Note: the player knows mortal weekdays and dates, but " + companionRef(cfg, s) + " does NOT keep mortal calendars — she measures time by the turning of the seasons, frost, sap, sun, and moons, so never ask her about mortal weekdays (like Hearthday or Marketday) as if she tracks them.");
+    }
+    return lines.join("\n");
   }
   function getCalendarDetail(s) {
     var cur = String(s.calendar_month || "");
@@ -457,12 +503,18 @@
     return (focusParts || []).some(function (p) { return COIN_WORDS.test(String(p || "")); });
   }
 
-  function formatMemoryDateLabel(s) {
+  function formatMemoryDateLabel(s, cfg) {
     var dayNum = Number(s.campaign_day) || 1;
-    var dow = s.day_of_week ? ", " + s.day_of_week : "";
     var tp = s.time_period ? " " + s.time_period : "";
     var clock24 = formatClock24(s);
     var clk = clock24 ? " (" + clock24 + ")" : "";
+    if (cfg && truthy(cfg.noMortalCalendar)) {
+      var sp = getSeasonProgressSummary(s);
+      var seasOnly = sp ? " (" + sp.split(" (")[0] + ")" : (s.current_season ? " (" + String(s.current_season).toLowerCase() + ")" : "");
+      // "Day 25, Dusk (19:00) (late autumn)": keeps Day N and (HH:MM) for elapsed-time math without leaking mortal weekdays/months/years.
+      return "Day " + dayNum + (tp ? "," + tp : "") + clk + seasOnly;
+    }
+    var dow = s.day_of_week ? ", " + s.day_of_week : "";
     var seas = s.current_season ? " (" + s.current_season + ")" : "";
     var date = s.calendar_date ? ", the " + s.calendar_date : "";
     // "Day 10, Ironday Night (22:15), the 14th of Scorpio, 428 IR (Autumn)": exact 24h time sits with time of day.
@@ -1527,7 +1579,7 @@
     return lines.join("\n");
   }
 
-  function buildContextBlocks(cfg, s) {
+  function buildContextBlocks(cfg, s, isAdvisor) {
     var settingText = [evalField(cfg.setting, s), evalField(cfg._transitionNote, s)].filter(Boolean).join(" ");
     var companionText = evalField(cfg.companion, s);
     // A scene adds its own lines after the character's (rp-data.js RP_CHARACTERS: scenePersona, sceneKnowledge).
@@ -1563,10 +1615,11 @@
     if (npcKnowledge) {
       lines.push("", "HER OWN LIFE & HOW SHE FIRST MET " + PU + ":", npcKnowledge);
     }
+    var noCal = !!(cfg && truthy(cfg.noMortalCalendar));
     lines.push(
       "",
-      "CALENDAR (how people here count time):",
-      getCalendarCore(s),
+      (noCal && !isAdvisor) ? "TIME & SEASONS (how she measures time):" : "CALENDAR (how people here count time):",
+      getCalendarCore(s, cfg, isAdvisor),
       "",
       PU + " AS " + C.toUpperCase() + " SEES THEM:",
       getPlayerSummary(cfg, s, !!(cfg && cfg.memory)),
@@ -1584,7 +1637,7 @@
     }
     lines.push(
       "",
-      "NOW: " + getCurrentDateSummary(s)
+      "NOW: " + getCurrentDateSummary(s, cfg, isAdvisor)
     );
     return lines;
   }
@@ -1596,7 +1649,7 @@
    * Holds: the knowledge matched to what is being said, the month list and week or the coins when they come up, and the
    * memories fetched for this turn. Empty when none of them applies.
    */
-  function buildTurnContext(cfg, s, memBlock, focusParts, semanticIds) {
+  function buildTurnContext(cfg, s, memBlock, focusParts, semanticIds, isAdvisor) {
     var C = companionRef(cfg, s), P = playerRef(cfg, s);
     var PU = P === "the player" ? "THE PLAYER" : P.toUpperCase() + " (THE PLAYER)";
     var out = [];
@@ -1609,7 +1662,7 @@
     if (known.length) {
       out.push("WHAT " + C.toUpperCase() + " KNOWS ABOUT WHO AND WHAT IS BEING TALKED ABOUT (beyond these lines and her notes in the system prompt, she does not know more about them):\n" + known.map(function (m) { return formatKnowledgeMatch(m, C); }).join("\n"));
     }
-    var cal = calendarTriggered(focusParts), coin = coinTriggered(focusParts);
+    var cal = (!(cfg && truthy(cfg.noMortalCalendar)) || !!isAdvisor) && calendarTriggered(focusParts), coin = coinTriggered(focusParts);
     if (cal || coin) {
       out.push((cal && coin ? "CALENDAR & COIN" : cal ? "CALENDAR" : "COIN") + " (how people here count " + (cal && coin ? "time and money" : cal ? "time" : "money") + "):\n" +
         [cal ? getCalendarDetail(s) : "", coin ? COIN_LINE : ""].filter(Boolean).join("\n"));
@@ -1732,7 +1785,7 @@
       "- Reply: A vivid, strictly grounded first-person reply ready for the player to send or edit (all on one line, no line breaks inside an option, no preamble, no numbering, no extra commentary).",
       ""
     );
-    return lines.concat(buildContextBlocks(cfg, s)).join("\n");
+    return lines.concat(buildContextBlocks(cfg, s, true)).join("\n");
   }
 
   function buildEvaluationSystemPrompt(cfg, s, profile) {
@@ -2297,7 +2350,7 @@
     var npcName = evalField(activeCfg.npcName, s) || evalField(activeCfg.title, s).split("\u2014")[0].trim() || "the companion";
     var locName = evalField(activeCfg.subtitle, s) || evalField(activeCfg.title, s) || "the scene";
     var settingForMemory = [evalField(activeCfg.setting, s), evalField(activeCfg._transitionNote, s)].filter(Boolean).join(" ");
-    var dateLabel = formatMemoryDateLabel(s);
+    var dateLabel = formatMemoryDateLabel(s, activeCfg);
     var playerName = companionKnowsName(activeCfg, s) ? String(s.name || "") : "";
     var devName = (window.ampSaveLoad && typeof window.ampSaveLoad.getDeviceName === "function") ? window.ampSaveLoad.getDeviceName() : "";
     return {
@@ -2718,6 +2771,7 @@
       '<span class="rp-badge" title="Connection status to MemPalace & Perchance">' +
       '<span class="rp-dot"></span><span class="rp-badge-text">Checking...</span>' +
       '</span>' +
+      '<button type="button" class="rp-btn rp-btn-sm" data-act="scene-info" title="View the room, surroundings, and companion appearance for this scene">Scene</button>' +
       (hasMem ? '<button type="button" class="rp-btn rp-btn-sm" data-act="memories" title="View or edit what this companion remembers about you">Memories (0)</button>' : '') +
       '<select class="rp-select rp-mode-select" title="Choose AI Engine">' +
       '<option value="auto"' + (settings.mode === "auto" ? " selected" : "") + '>Auto (Perchance \u2192 OpenRouter)</option>' +
@@ -2756,6 +2810,13 @@
       '</div>' +
       '<div class="rp-model-count"></div>' +
       '<div class="rp-model-grid"></div>' +
+      '</div>' +
+      '<div class="rp-drawer rp-scene-drawer" hidden>' +
+      '<div class="rp-drawer-head">' +
+      '<span>Scene &amp; Surroundings</span>' +
+      '<button type="button" class="rp-btn rp-btn-sm" data-act="close-scene-info">\u00D7 Close</button>' +
+      '</div>' +
+      '<div class="rp-scene-info-body"></div>' +
       '</div>' +
       '<div class="rp-drawer rp-mem-drawer" hidden>' +
       '<div class="rp-drawer-head">' +
@@ -2842,6 +2903,8 @@
     var offersWrap = box.querySelector(".rp-offers");
     var typingEl = box.querySelector(".rp-typing");
     var typingTextEl = box.querySelector(".rp-typing-text");
+    var sceneDrawer = box.querySelector(".rp-scene-drawer");
+    var sceneInfoBody = box.querySelector(".rp-scene-info-body");
     var memDrawer = box.querySelector(".rp-mem-drawer");
     var modelChip = box.querySelector(".rp-model-chip");
     var modelDrawer = box.querySelector(".rp-model-drawer");
@@ -2862,6 +2925,38 @@
       box.parentNode.insertBefore(div, box);
     }
 
+    function renderSceneInfoDrawer() {
+      if (!sceneInfoBody) return;
+      var st = statsNow();
+      var settingText = [evalField(cfg.setting, st), evalField(cfg._transitionNote, st)].filter(Boolean).join(" ").trim();
+      var companionText = String(evalField(cfg.companion, st) || "").trim();
+      var sections = [];
+      if (settingText) {
+        // Split multi-room all-caps labels (e.g. "MAIN ROOM:", "BACK WASHROOM:", "GROUND-FLOOR PARLOR:") onto their own lines for quick scanning.
+        var formattedSetting = settingText.replace(/\s+((?:[A-Z][A-Z'\u2019& -]{2,}):)/g, "\n\n$1");
+        var settingParas = formattedSetting.split(/\n{2,}/).map(function (p) {
+          return '<p class="rp-scene-text">' + esc(p.trim()) + '</p>';
+        }).join("");
+        sections.push(
+          '<div class="rp-scene-section">' +
+          '<div class="rp-scene-label">Surroundings</div>' +
+          settingParas +
+          '</div>'
+        );
+      }
+      if (companionText) {
+        sections.push(
+          '<div class="rp-scene-section">' +
+          '<div class="rp-scene-label">Companion</div>' +
+          '<p class="rp-scene-text">' + esc(companionText) + '</p>' +
+          '</div>'
+        );
+      }
+      sceneInfoBody.innerHTML = sections.length
+        ? sections.join("")
+        : '<div class="rp-status">No scene details listed for this encounter.</div>';
+    }
+
     function updateHeaderForCfg() {
       voiceOption.style.display = sceneKind(cfg) === SCENE_KINDS.intimate ? "" : "none";
       var st = statsNow();
@@ -2872,6 +2967,7 @@
         subEl.textContent = sub;
         subEl.style.display = sub ? "" : "none";
       }
+      if (sceneDrawer && !sceneDrawer.hidden) renderSceneInfoDrawer();
       if (lockedBoonEl) {
         if (session.lockedEvalResult) {
           var lockedRating = !session.lockedEvalResult.fallback ? (Number(session.lockedEvalResult.rating) || 0) : 0;
@@ -3815,7 +3911,7 @@
             error: "",
             model: chosenModel,
             npcName: npcLabel,
-            dateLabel: formatMemoryDateLabel(statsNow()),
+            dateLabel: formatMemoryDateLabel(statsNow(), session.cfg),
             fromEval: keepFromEval,
             noMemory: true,
             outcomes: outcomes
@@ -4449,7 +4545,7 @@
         var memBlock = got[0];
         if (mySeq !== session.adviseSeq) return null;
         var sysPrompt = buildAdvisorSystemPrompt(cfg, statsNow());
-        var turnContext = buildTurnContext(cfg, statsNow(), memBlock, advFocus, got[1]);
+        var turnContext = buildTurnContext(cfg, statsNow(), memBlock, advFocus, got[1], true);
         return dispatchRpGenerate(
           chosenMode,
           sysPrompt,
@@ -4737,6 +4833,13 @@
         }
       } else if (actName === "close-models") {
         modelDrawer.hidden = true;
+      } else if (actName === "scene-info") {
+        if (sceneDrawer) {
+          sceneDrawer.hidden = !sceneDrawer.hidden;
+          if (!sceneDrawer.hidden) renderSceneInfoDrawer();
+        }
+      } else if (actName === "close-scene-info") {
+        if (sceneDrawer) sceneDrawer.hidden = true;
       } else if (actName === "memories") {
         memDrawer.hidden = !memDrawer.hidden;
         if (!memDrawer.hidden) renderMemoriesDrawer();

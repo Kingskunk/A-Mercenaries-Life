@@ -1,0 +1,40 @@
+{
+  "_why": "A blizzard makes the room one copper.",
+  "extends": "_fixtures/stainbeck.json",
+  "scene": "stenmark/stainbeck/red_boot",
+  "label": "sn_in_hall",
+  "time": "Midday",
+  "weather": "Blizzard",
+  "stats": {
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "time_period": "Midday",
+    "sn_seen": true,
+    "sn_met_guard": true,
+    "met_brokk": true
+  },
+  "steps": [
+    {
+      "pick": "Pay for the firewood"
+    },
+    {
+      "pick": "Go back downstairs"
+    },
+    {
+      "pick": "Go back outside"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "silver": 3,
+      "copper": 4
+    },
+    "text": [
+      "If you're still stuck tomorrow",
+      "benches are full of them"
+    ],
+    "noText": [
+      "Take a room for 24 hours"
+    ]
+  }
+}

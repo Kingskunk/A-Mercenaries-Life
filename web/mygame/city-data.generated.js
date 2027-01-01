@@ -1937,8 +1937,8 @@ window.CITY_SETTLEMENTS = {
      "kd_oh_menu:kd_oh_board"
     ],
     "stepMin": [
-     0,
-     0
+     5,
+     5
     ]
    },
    {
@@ -1953,7 +1953,7 @@ window.CITY_SETTLEMENTS = {
      "kd_menu:kd_in"
     ],
     "stepMin": [
-     0
+     5
     ]
    },
    {
@@ -1966,6 +1966,64 @@ window.CITY_SETTLEMENTS = {
     "done": "You take the road out of Keldrow.",
     "steps": [
      "kd_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
+ "stainbeck": {
+  "name": "Stainbeck",
+  "keys": [
+   "sn_menu:sn_oh",
+   "sn_oh_menu:sn_oh_board",
+   "sn_menu:sn_in",
+   "sn_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "sn_hall_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "sn_menu:sn_oh",
+     "sn_oh_menu:sn_oh_board"
+    ],
+    "stepMin": [
+     5,
+     5
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Red Boot Inn",
+    "seen": "met_brokk",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Red Boot Inn.",
+    "steps": [
+     "sn_menu:sn_in"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Stainbeck",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Stainbeck.",
+    "steps": [
+     "sn_menu:ow_here"
     ],
     "stepMin": [
      0

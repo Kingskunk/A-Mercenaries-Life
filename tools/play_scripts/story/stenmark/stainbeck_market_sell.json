@@ -1,0 +1,38 @@
+{
+  "_why": "Two sacks of salt sell at the agreed price.",
+  "extends": "_fixtures/stainbeck.json",
+  "scene": "stenmark/stainbeck/stainbeck_market",
+  "label": "sn_market_ground",
+  "time": "Midday",
+  "stats": {
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "time_period": "Midday",
+    "sn_seen": true,
+    "sn_met_guard": true,
+    "silver": 3,
+    "copper": 0,
+    "sn_market_seen": true,
+    "has_salt": true,
+    "spare_salt": 1,
+    "market_cost": 0,
+    "market_credit": 8,
+    "cart_sell_salt": 2,
+    "cart_sell_ids": "|salt|"
+  },
+  "steps": [
+    {
+      "pick": "Settle up"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "silver": 3,
+      "copper": 8
+    },
+    "text": [
+      "looked over, weighed and paid for",
+      "Sold:"
+    ]
+  }
+}

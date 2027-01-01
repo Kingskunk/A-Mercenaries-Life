@@ -1,7 +1,8 @@
 {
   "_why": "Nobody crosses the boards in a storm: the trap waits for another night.",
-  "scene": "dev_hub",
-  "label": "dev_crowns_setup",
+  "extends": "_fixtures/three_crowns_base.json",
+  "scene": "port_valen/port_valen_dredge_end",
+  "label": "cut_pawn",
   "preset": "Vanguard Line Fighter",
   "weather": "Storm",
   "rand": "high",
@@ -11,16 +12,15 @@
     "name": "Corin",
     "gold": 0,
     "silver": 5,
-    "copper": 0
+    "copper": 0,
+    "tc_stage": "leads",
+    "tc_knows_next": true,
+    "tc_tried_cobb": true,
+    "tc_tried_ede": true,
+    "tc_tried_lantern": true,
+    "tc_met_cobb": true,
+    "tc_met_ede": true
   },
-  "steps": [
-    {
-      "pick": "ready to set the trap"
-    },
-    {
-      "pick": "talk it over with Lyra"
-    }
-  ],
   "watch": [
     "tc_stage",
     "tc_ending",
@@ -31,6 +31,11 @@
     "silver",
     "hp_current",
     "quests_finished"
+  ],
+  "steps": [
+    {
+      "pick": "talk it over with Lyra"
+    }
   ],
   "expect": {
     "status": "menu",

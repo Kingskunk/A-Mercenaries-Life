@@ -691,6 +691,28 @@
       active: function (s) { return s.ba_aw_favour === "helping"; }
     },
     {
+      id: "barolo_a_yard_of_our_own",
+      title: "A Yard of Our Own",
+      place: "Barolo",
+      giver: "Margot Durnell, Durnell Yard",
+      goal: function (s) {
+        switch (Number(s.ba_yo_stage)) {
+          case 1: return "Meet Margot on the Vineyard Roads between 08:00 and 15:30 to inspect Merriden's Freight Yard.";
+          case 2: return "Meet Margot and the growers at Barolo Market between 08:00 and 15:00.";
+          case 3: return "Go to Durnell Yard and agree with Margot how you'll run the business.";
+          case 4: return "Bring 50 Gold Crowns to Hobart's study in the Village Head's Hall between 10:00 and noon on a working day.";
+        }
+      },
+      clues: function (s) {
+        var c = ["Three growers need a wagon to Hartwell. Margot reckons fifty gold would buy Aldwin's yard and get it running."];
+        if (Number(s.ba_yo_stage) >= 2) c.push("Aldwin wants to keep his home, garden and access to the road and well for life.");
+        if (Number(s.ba_yo_stage) >= 3) c.push("The return load of oil makes the weekly run profitable.");
+        if (Number(s.ba_yo_stage) >= 4) c.push("Margot will manage the business for thirty percent of the profit. Hobart needs time to send for both of them.");
+        return c;
+      },
+      active: function (s) { return Number(s.ba_yo_stage) >= 1 && Number(s.ba_yo_stage) <= 4; }
+    },
+    {
       id: "broadmead_mare",
       title: "The Mare on the Down",
       place: "Broadmead",

@@ -265,8 +265,8 @@ RPKnowledge.pool("grey_marches", {
     },
     {
       id: "stainbeck", title: "Stainbeck", aliases: [], commonIn: ["stenmark"],
-      common: "An iron-mining village seven miles from the Baron's fort at Drossgate, on a stream that runs rust-brown. It grew up around a long house where travelers snowed in at Iron Gap could shelter. Gault's patrols have raided it twice, and people there don't trust anyone who comes in from the west.",
-      learned: "A mining village of about 600, mostly human with some dwarves, digging iron ore near Iron Gap. It began about 300 years ago as a shelter for stranded travelers. Gault's patrols have raided it twice since the Grey Rising, and nine people died in the second raid. The Baron keeps ten guards there, who sleep in the old travelers' house, and the village resents it."
+      common: "An iron-mining village seven miles from the Baron's fort at Drossgate, on a stream that runs rust-brown. It grew up around a long house where travelers snowed in at Iron Gap could shelter, which is the village inn now. Gault's patrols have raided it twice, and people there don't trust anyone who comes in from the west.",
+      learned: "A mining village of about 600, mostly human with some dwarves, digging iron ore near Iron Gap. It began about 300 years ago as a shelter for stranded travelers. Gault's patrols have raided it twice since the Grey Rising, and nine people died in the second raid. Afterward the Baron posted thirty soldiers and a sergeant there, in a stone barracks, and built a ditch and a chest-high wall on the west side. The wall covers the mine and the ore wagons but leaves the last row of houses outside it, and the village resents that."
     },
     {
       id: "argill", title: "Argill", aliases: [], commonIn: ["stenmark"],

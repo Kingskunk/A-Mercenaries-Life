@@ -136,6 +136,9 @@ const expectedScenes = [
   { file: 'web/mygame/scenes/stenmark/thursby/latecomer_inn.txt', label: 'The Latecomer Inn big room, guest room and stable' },
   // Keldrow (the spring is too salty to drink)
   { file: 'web/mygame/scenes/stenmark/keldrow/white_bear.txt', label: 'The White Bear common room, room and stable' },
+  // Stainbeck (the stream is red with iron; the trough by the inn is filled from a hill pipe)
+  { file: 'web/mygame/scenes/stenmark/stainbeck/stainbeck.txt', label: 'Stainbeck street, the trough in front of the inn' },
+  { file: 'web/mygame/scenes/stenmark/stainbeck/red_boot.txt', label: 'The Red Boot Inn common room, room and stable' },
   // Oatcroft
   { file: 'web/mygame/scenes/dunmow/oatcroft/oatcroft.txt', label: 'Oatcroft green well' },
   { file: 'web/mygame/scenes/dunmow/oatcroft/lakefront.txt', label: 'Oatcroft lakefront shore' },

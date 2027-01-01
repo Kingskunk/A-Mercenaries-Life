@@ -1,0 +1,39 @@
+{
+  "_why": "First arrival at night: the lantern, the shut market and the locked hall.",
+  "extends": "_fixtures/stainbeck.json",
+  "scene": "stenmark/stainbeck/stainbeck",
+  "label": "sn_arrive",
+  "time": "Night",
+  "stats": {
+    "clock_hour": 22,
+    "clock_minute": 0,
+    "time_period": "Night"
+  },
+  "steps": [
+    {
+      "pick": "Stainbeck Market"
+    },
+    {
+      "pick": "Overseer's Hall"
+    },
+    {
+      "pick": "Leave Stainbeck"
+    }
+  ],
+  "expect": {
+    "vars": {
+      "sn_met_guard": true,
+      "sn_market_seen": false,
+      "sn_hall_seen": false
+    },
+    "text": [
+      "holds up his lantern until he can see your face",
+      "fire inside has been put out",
+      "except the soldier next to the Baron's ore",
+      "lights you as far as"
+    ],
+    "noText": [
+      "nods you both through"
+    ]
+  }
+}

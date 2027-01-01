@@ -343,12 +343,12 @@ For a menu that offers multiple spells, follow the shared spell gate in `GAMEPLA
 | Scenery | `SCENE_PLACES` in `web/mygame/scenery.js` gives the scene one picture. A quest that moves between places (a yard, a cellar, the inn, a lane) sets `scenery_subplace` on each beat, and that does nothing until `scenery.js` has a rule line naming the scene, such as `function (s) { return s.sceneName === "Langston/barolo/sour_casks" && s.scenery_subplace ? s.scenery_subplace : undefined; }`. See the picture rules under "Background scenery & ambience workflow" in §1.4. |
 | Lorebook | Every named person and faction the player learns of, unlocked at the moment they learn it. A place follows "Which lorebook entries to make" below. |
 | The scene file | A `verifyFileName("...")` line in `compile.js` |
-| Testing entry | An option in `dev_hub.txt` that sets up the state the quest needs |
+| Testing entry | An option in `dev_hub.txt` that sets up the state the quest needs (for **manual playtesting only** — do not point play scripts at it, since quest dev-hub entries are regularly retired) |
 | Named people | Section 4 |
 
 ### 3.4 Play scripts
 
-One script per ending, the losing one included. Use `"refresh": true` on every script, force the dice with `rand`, and put the reward variables in `watch`. A refresh must never pay twice.
+One script per ending, the losing one included. Use `"refresh": true` on every script, force the dice with `rand`, and put the reward variables in `watch`. A refresh must never pay twice. Start every play script directly in the real scene and label — never at a `dev_hub` quest jump (`dev_start_*`, `dev_*_setup`). When several scripts share a complex starting state, put the shared `stats` / `level` / `weather` / `time` in `tools/play_scripts/_fixtures/<name>.json` and reference it with `"extends": "_fixtures/<name>.json"`.
 
 ### 3.5 Check
 

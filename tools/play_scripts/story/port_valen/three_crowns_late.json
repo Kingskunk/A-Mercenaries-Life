@@ -1,9 +1,11 @@
 {
   "_why": "All three leads failed: he hurts Ede and comes alone, even warned. Low bond, and the roll for the Watch fails.",
-  "scene": "dev_hub",
-  "label": "dev_crowns_setup",
+  "extends": "_fixtures/three_crowns_base.json",
+  "scene": "port_valen/port_valen_dredge_end",
+  "label": "cut_gangways_page",
   "preset": "Vanguard Line Fighter",
   "weather": "Clear",
+  "time": "Dusk",
   "rand": "high",
   "followScenes": true,
   "refresh": true,
@@ -13,15 +15,32 @@
     "silver": 5,
     "copper": 0,
     "hp_current": 40,
-    "hp_max": 40
+    "hp_max": 40,
+    "tc_stage": "leads",
+    "tc_tried_cobb": true,
+    "tc_tried_ede": true,
+    "tc_tried_lantern": true,
+    "tc_met_cobb": true,
+    "tc_met_ede": true,
+    "tc_warned": true,
+    "clock_hour": 19,
+    "clock_minute": 0,
+    "clock_time": "19:00",
+    "time_period": "Dusk",
+    "lyra_bond": 16
   },
+  "watch": [
+    "tc_stage",
+    "tc_ending",
+    "lyra_bond",
+    "clock_time",
+    "campaign_day",
+    "gold",
+    "silver",
+    "hp_current",
+    "quests_finished"
+  ],
   "steps": [
-    {
-      "pick": "she takes your word"
-    },
-    {
-      "pick": "all three leads failed"
-    },
     {
       "pick": "top of the stair"
     },
@@ -68,17 +87,6 @@
       "pick": "turn him over to the Watch",
       "rand": "low"
     }
-  ],
-  "watch": [
-    "tc_stage",
-    "tc_ending",
-    "lyra_bond",
-    "clock_time",
-    "campaign_day",
-    "gold",
-    "silver",
-    "hp_current",
-    "quests_finished"
   ],
   "expect": {
     "status": "menu",

@@ -1,7 +1,8 @@
 {
   "_why": "The ring to Corisande after Severin got away and was found dead further in, with Osric's offer refused.",
-  "scene": "dev_hub",
-  "label": "dev_morvath_setup",
+  "extends": "_fixtures/morvath_after.json",
+  "scene": "port_valen/port_valen",
+  "label": "pv_poi_quays_menu",
   "preset": "Vanguard Line Fighter",
   "weather": "Clear",
   "rand": "high",
@@ -11,28 +12,12 @@
     "name": "Corin",
     "gold": 0,
     "silver": 0,
-    "copper": 5
+    "copper": 5,
+    "ab_sev": "fled",
+    "nc_cori_read": true,
+    "current_district": "harbor_quayside",
+    "scenery_subplace": "port_valen_cargo_quay"
   },
-  "steps": [
-    {
-      "pick": "Severin:"
-    },
-    {
-      "pick": "Got away, found dead"
-    },
-    {
-      "pick": "Reading Corisande"
-    },
-    {
-      "pick": "The cargo quay by day"
-    },
-    {
-      "pick": "Take the gold signet to bay eleven"
-    },
-    {
-      "pick": "Tell her he got away"
-    }
-  ],
   "watch": [
     "nine_court_stage",
     "nc_morvath_head",
@@ -42,6 +27,14 @@
     "has_morvath_signet",
     "gold",
     "clock_time"
+  ],
+  "steps": [
+    {
+      "pick": "Take the gold signet to bay eleven"
+    },
+    {
+      "pick": "Tell her he got away"
+    }
   ],
   "expect": {
     "vars": {

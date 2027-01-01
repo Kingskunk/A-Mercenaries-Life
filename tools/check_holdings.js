@@ -287,5 +287,56 @@ const cSt = H.state(coop, "pellam"); cSt.hens = 9; coop.hold_pellam = JSON.strin
 coop.campaign_day = 150; H.settle(coop, "pellam");
 ok(coop.pf_hens === 12 && coop.pf_rep_restocked, "Merel restocks a thinned yard coop back up to a dozen at spring sowing (hens " + coop.pf_hens + ")");
 
+// Freight runs start on opening day, regardless of the first visit or when the panel opens.
+{
+  const id = "merriden_yard", jars = { Spring: 24, Summer: 26, Autumn: 28, Winter: 18 };
+  const verify = require("assert").strict;
+  for (let start = 8; start < 368; start++) {
+    for (let outcomes = 0; outcomes < 8; outcomes++) {
+      const s = { ba_yo_owned: true, ba_yo_open_day: start, campaign_day: start - 7,
+        ba_yo_spare: !!(outcomes & 1), ba_yo_shared: !!(outcomes & 2), ba_yo_dividers: !!(outcomes & 4) };
+      const away = { ...s };
+      verify.equal(H.settle(s, id), 0);
+      verify.equal(s.ba_yo_next, start + 7);
+      s.campaign_day = start + 6;
+      verify.equal(H.collect(s, id), 0);
+      let net = 0, received = 0;
+      for (let i = 0; i < 51; i++) {
+        const d = start + 7 * i, qty = jars[H.seasonOf(d)];
+        const adjustment = i ? 0 : (s.ba_yo_spare ? 8 : 0) - (s.ba_yo_shared ? 0 : 6) - (s.ba_yo_dividers ? 0 : 8);
+        net += qty * 2 - 8 + adjustment;
+        if (i < 3) {
+          s.campaign_day = d + 7;
+          verify.equal(H.settle(s, id), 1);
+          const run = H.state(s, id).weeks[i];
+          verify.equal(run.net, run.margot + run.share);
+          verify.equal(run.jars, qty);
+          received += H.collect(s, id);
+          verify.equal(received, Math.floor(net * 7 / 10));
+          verify.equal(H.collect(s, id), 0);
+        }
+      }
+      away.campaign_day = s.campaign_day = start + 360;
+      verify.equal(H.settle(away, id), 51);
+      verify.equal(H.settle(away, id), 0);
+      verify.equal(away.ba_yo_rep_weeks, 51);
+      verify.equal(away.ba_yo_held, Math.floor(net * 7 / 10));
+      verify.equal(H.collect(s, id) + received, away.ba_yo_held);
+      verify.equal(H.state(s, id).reserve, 500);
+      verify.equal(H.state(s, id).carry, (net * 7) % 10);
+      H.markSeen(away, id);
+      verify.equal(away.ba_yo_rep_weeks, 0);
+      verify.equal(H.collect(away, id), Math.floor(net * 7 / 10));
+    }
+  }
+  const both = { campaign_day: 1, ba_yo_owned: true, ba_yo_open_day: 8, pf_owned: true, world_seed: 7 };
+  H.settle(both, "pellam");
+  both.campaign_day = 29;
+  H.settle(both, "pellam");
+  const farm = both.hold_pellam;
+  verify.ok(H.collect(both, id) > 0);
+  verify.equal(both.hold_pellam, farm);
+  ok(true, "Freight: 360 start days, eight outcomes, delayed settlement, collections and independent farm.");
+}
 console.log(fails ? "\ncheck_holdings: " + fails + " rule(s) broken" : "\ncheck_holdings: all rules hold");
 process.exit(fails ? 1 : 0);
