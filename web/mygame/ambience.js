@@ -138,6 +138,7 @@
     longshade_burning_grove_burning: "forest", longshade_burning_grove_charred: "forest", longshade_fluralainns_grove_regrowth: "forest", longshade_fluralainns_bower: "forest",
     overworld_forest_road: "open_road",   // fallback when woodland recordings are unavailable
     western_vale_road: "open_road",
+    downs_road_bend: "open_road",
     stenmark_road: "open_road",
     ashbrook: "open_road", coldhearth: "open_road",   // ruins on the open moor: wind and no people (2026-12-30)
     keldrow: "village",
@@ -166,6 +167,7 @@
     black_pike: "village", black_pike_tanners_steps: "village", wetherfell: "village", hawkrigg: "village", thursby: "village",   // Stenmark, until each has its hub (2026-12-27)
     harwick: "village",                  // hillside market town on the overworld
     hartwell: "city",                     // walled castle and market town: busy town street by day, quiet lamps at night
+    hartwell_wine_store: "city",
     longfold_fair_sun_pillar: "village",  // the open market ground: a village by day, a hushed one at night
     broadmead_villageheadhall: "village_hall",
     remount_yard: "village",              // the open stable yard and muster field: a village's edge by day, a hushed one at night
@@ -456,6 +458,7 @@
   };
   function farmView(s, name) {
     if (s.sceneName === "overworld/camp" || s.scenery_subplace === "pellam_cottage") return null;
+    if (name === "generic_village_pasture" && s.sceneName === "Langston/barolo/the_winter_run") return FARMS.broadmead;
     if (name === "village_green") {
       if (s.ow_on) return s.ow_pos === "fv" ? FARMS.barleycross : s.ow_pos === "rn2" ? FARMS.oxworth : null;
       if (/^timbermouth\/barleycross\/(barleycross|lane|pellam_boundary_stone)$/.test(s.sceneName)) return FARMS.barleycross;
@@ -528,6 +531,8 @@
   var market = street("medieval_town_day", "city_night", ["trade", "steps", "wagon"]);
   var trades = street("medieval_town_day", "city_night", ["steps", "smith", "trade"]);
   var quietStreet = street("generic_village", "generic_village_town_night", ["steps", "patrol"]);
+  var wineCourt = street("generic_village", "generic_village_town_night", ["steps", "wagon"], ["steps"]);
+  wineCourt.level = 0.48;
   var yard = street("small_town_or_large_village_day", "generic_village_town_night", ["steps", "wagon"]);
   // The four yard descriptions in forts/*.txt use (campaign_day * 24 + clock_hour) modulo 4.
   // Only the yard itself describes a drill. Never carry it onto a board or map tile.
@@ -565,6 +570,7 @@
     if (s.sceneName === "stenmark/wetherfell/wetherfell_market" || s.sceneName === "stenmark/hawkrigg/hawkrigg_market" || s.sceneName === "stenmark/thursby/thursby_market" || s.sceneName === "stenmark/keldrow/keldrow_market" || s.sceneName === "stenmark/stainbeck/stainbeck_market") return hour >= 7 && hour < 21 ? market : quietStreet;
     if (name === "harwick_market") return open ? market : quietStreet;
     if (name === "stonehouse_lane") return quietStreet;
+    if (name === "hartwell_wine_store") return wineCourt;
     if (name === "generic_town_street" && s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
     if (name === "alderford") return work ? workingTown : quietStreet;
     if (name === "hartwell") return rest ? quietStreet : busyTown;
@@ -608,7 +614,7 @@
     if (name === "forest") return deepWood;
     if (name === "plains") return plain;
     if (name === "road" || name === "western_vale_road" || name === "stenmark_road") return openTrack;
-    if (name === "overworld_hilly_road" || name === "hills" || name === "ashbrook" || name === "coldhearth") return upland;
+    if (name === "overworld_hilly_road" || name === "downs_road_bend" || name === "hills" || name === "ashbrook" || name === "coldhearth") return upland;
     return null;
   }
   // Only staffed counters. The same shop backdrop also covers offices, yards and quest rooms.

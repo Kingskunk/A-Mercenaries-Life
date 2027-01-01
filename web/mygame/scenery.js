@@ -127,6 +127,7 @@
     "Langston/barolo/last_wagon_home": "barolo_vineyard_roads",
     "Langston/barolo/a_wedding_in_barolo": "barolo_vineyard_roads",
     "Langston/barolo/a_yard_of_our_own": "barolo_vineyard_roads",
+    "Langston/barolo/the_winter_run": "barolo_durnell_yard",
     "Langston/barolo/durnell_yard": "barolo_durnell_yard",
     "Langston/broadmead/broadmead": "broadmead",
     "Langston/broadmead/crooked_halter": "the_crooked_halter",
@@ -531,6 +532,7 @@
     function (s) { return s.sceneName === "Langston/barolo/last_wagon_home" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Last Wagon Home: the turnoff, the quarry track, the chalk arch, Durnell Yard and the family kitchen
     function (s) { return s.sceneName === "Langston/barolo/a_wedding_in_barolo" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Belward House and the Vineyard Roads
     function (s) { return s.sceneName === "Langston/barolo/a_yard_of_our_own" && s.scenery_subplace ? s.scenery_subplace : undefined; },
+    function (s) { return s.sceneName === "Langston/barolo/the_winter_run" && s.scenery_subplace ? s.scenery_subplace : undefined; },
     function (s) { return s.sceneName === "Langston/fallowmere/bell_in_the_beans" && s.scenery_subplace ? (s.scenery_subplace === "village_inn_hall" ? "fallowmere_grey_gander" : s.scenery_subplace) : undefined; }, // The Bell in the Beans visits the hall, inn and western strip
     function (s) { return s.sceneName === "harwick/caldby/hold_the_fold" && s.scenery_subplace ? s.scenery_subplace : undefined; },
     function (s) { return s.sceneName === "timbermouth/sound_ash" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sound Ash: the Split Pine, the yard, the workshops lane, Roan's shop and the hill road

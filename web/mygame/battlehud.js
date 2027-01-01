@@ -1418,7 +1418,7 @@
     // A new page of options is a new form, whatever its signature: the press made on the last page is over, or every button stays dead (a no-cost
     // option that comes back to an identical hub, like Swap Weapons, left pressed set until a reload).
     var form = items.length && items[0].radio ? items[0].radio.form : null;
-    if (form !== lastForm) { lastForm = form; pressed = false; }
+    if (form !== lastForm) { lastForm = form; pressed = false; turnSince = Date.now(); }
     var el = document.getElementById(HUD_ID);
     if (el && sig === lastSig) {
       if (room(el) !== drawnRoom) { closeFly(); hideTip(); draw(el); dockHeight(); }
@@ -1439,6 +1439,7 @@
   }
 
   var lastForm = null;   // the hub form the last scan saw (scan): a new one ends the last press
+  var turnSince = 0;     // when that form arrived, or Space was last held back on it (the End Turn key)
   var queued = false;
   function queueScan() { if (!queued) { queued = true; window.requestAnimationFrame(function () { queued = false; scan(); }); } }
 
@@ -1482,6 +1483,28 @@
       if (slot.getAttribute("data-bhud") === "fly") toggleFly(slot.getAttribute("data-id")); else pick(slot.getAttribute("data-id"), slot);
     }
   });
+  // Space ends the turn while the bar is up (2027-01-01, the user). It runs in the capture phase so ui.js's own Space ("press the checked option, then Next") never sees the key:
+  // the first option is always checked, so that Space used to take it. On every other page of a fight Space still means Continue, so a player tapping through the enemies' turns
+  // must not run on into ending their own: a tap is held back until the bar has been up, and Space left alone, for SPACE_REST. Classic list keeps ui.js's Space.
+  // A button reached with Tab still gets its own Space. One left focused by a mouse click does not, and :focus-visible cannot tell them apart (Chrome turns it on at the first key).
+  var SPACE_REST = 600, tabbed = false;
+  document.addEventListener("pointerdown", function () { tabbed = false; }, true);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Tab") { tabbed = true; return; }
+    if (ev.key !== " " || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+    if (!document.body.classList.contains("battleHudOn") || document.querySelector("dialog[open]")) return;
+    if (window.HideUI && window.HideUI.hidden()) return;
+    var t = ev.target, tag = t && t.tagName ? t.tagName.toLowerCase() : "";
+    if ((tag === "input" && t.type !== "radio") || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) return;
+    if ((tag === "button" || tag === "a") && tabbed) return;
+    var end = document.querySelector("#" + HUD_ID + " .bhud-end:not(.off)");
+    if (!end) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    if (ev.repeat) return;
+    var now = Date.now(), rested = now - turnSince >= SPACE_REST;
+    turnSince = now;
+    if (rested) pick(end.getAttribute("data-id"), end);
+  }, true);
   window.addEventListener("resize", function () { lastSig = ""; dockHeight(); queueScan(); });   // the slots may need another size
 
   function start() {

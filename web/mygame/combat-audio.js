@@ -92,30 +92,31 @@
   const human = a => a.kind === "human";
   // These profiles are independent of the rules' creature types. A profile may
   // omit a layer or voice. Nothing loops the sound of moving once it is in reach, so one whose
-  // presence is its legs or its digging (stalks) goes quiet there. Body is what your weapon meets:
+  // presence is its legs or its digging (stalks) goes quiet there, or changes to the loop it names as engaged. Body is what your weapon meets:
   // flesh unless named, a hard shell, wood, or the weapon the creature itself carries (an arms key).
+  // Near is how loud its own noises are under the blows, for one that would sound lifeless at .20.
   const profiles = {
     canine: { presence:"canine", attack:"canine", contact:550, voice:"canine" },
     fox: { attack:"fox", contact:200, voice:"canine", light:true },
     boar: { presence:"boar", attack:"boar", contact:250, voice:"boar" },
     rat: { presence:"vermin", attack:"rat", contact:350, voice:"vermin", light:true },
     snake: { presence:"serpentine", attack:"snake", contact:200, voice:"serpentine", light:true },
-    spider: { body:"shell", presence:"spider", stalks:true, attack:"spider", contact:200, voice:"spider", collapse:true },
-    centipede: { body:"shell", presence:"centipede", stalks:true, attack:"centipede", contact:250, voice:"insectoid", light:true },
+    spider: { body:"shell", presence:"spider", stalks:true, engaged:"spider_close", near:.30, attack:"spider", contact:200, voice:"spider", collapse:true },
+    centipede: { body:"shell", presence:"centipede", stalks:true, engaged:"centipede_close", near:.30, attack:"centipede", contact:250, voice:"insectoid", light:true },
     insect: { body:"shell", presence:"insect", attack:"bite", voice:"insectoid", light:true },
     stirge: { presence:"flying", attack:"stirge", contact:350, voice:"flying", light:true },
-    zombie: { presence:"undead", attack:"zombie", contact:250, voice:"undead" },
+    zombie: { presence:"zombie", near:.25, attack:"zombie", contact:250, voice:"undead" },
     ghoul: { presence:"ghoul", attack:"ghoul", contact:300, voice:"ghoul" },
     skeleton: { body:"blade", presence:"skeletal", attack:"rusted_blade", contact:200, voice:"skeleton", collapse:true },
-    draugr: { body:"blade", presence:"draugr", attack:"draugr", contact:250, pain:"undead", death:"draugr", armored:true },
-    wight: { body:"blade", presence:"undead", attack:"rusted_blade", contact:200, voice:"undead" },
-    undead: { presence:"undead", attack:"whoosh", voice:"undead" },
-    plant: { body:"haft", presence:"plant", attack:"plant", contact:250, death:"plant", collapse:true },
+    draugr: { body:"blade", presence:"draugr", near:.28, attack:"draugr", contact:250, pain:"undead", death:"draugr", armored:true },
+    wight: { body:"blade", presence:"undead", near:.30, attack:"rusted_blade", contact:200, voice:"undead" },
+    undead: { presence:"undead", near:.30, attack:"whoosh", voice:"undead" },
+    plant: { body:"wood", presence:"plant", attack:"plant", contact:250, death:"plant", collapse:true },
     frog: { presence:"frog", attack:"frog", contact:350, voice:"frog", light:true },
     elk: { presence:"elk", attack:"elk", contact:250, voice:"elk" },
     werewolf: { presence:"werewolf", attack:"werewolf", contact:250, pain:"werewolf", death:"canine" },
-    mimic: { body:"haft", presence:"mimic", attack:"mimic", contact:200, pain:"monster", death:"mimic", collapse:true },
-    burrower: { body:"shell", presence:"burrower", stalks:true, attack:"burrower", contact:200, voice:"monster" },
+    mimic: { body:"wood", presence:"mimic", attack:"mimic", contact:200, voice:"mimic", near:.30, collapse:true },
+    burrower: { body:"shell", presence:"burrower", stalks:true, engaged:"burrower_close", near:.24, attack:"burrower", contact:200, voice:"monster" },
     lake_jaw: { body:"shell", presence:"lake_jaw", attack:"lake_jaw", contact:150, pain:"monster", death:"lake_jaw", collapse:true },
     frost_giant: { body:"heavy", presence:"frost_giant", attack:"frost_giant", contact:250, voice:"monster" },
     colossus: { presence:"monstrous", attack:"whoosh", voice:"monster" },
@@ -186,12 +187,13 @@
     return a.meets === "heavy" || b.meets === "heavy" ? "heavy" : "sword";
   }
   // Ringing steel sounds louder than a dull thud at the same level, so these loops play lower.
-  const bright = { combat_duel:.7, combat_melee_flesh:.7 };
+  const bright = { combat_duel:.7, combat_melee_flesh:.7, combat_spider_close:.6, combat_centipede_close:.6 };
   // A sword, a knife or an axe cuts. A spear or anything blunt lands with a thud, and so do claws.
   const cuts = a => a.damage !== "bludgeoning" && (!a.profile || a.profile.body === "blade") &&
     (a.arm.meets === "steel" || a.damage === "slashing");
-  // The blows traded with a creature in reach. One that carries a weapon, or is made of wood, rings
-  // like a duel. Shell and flesh have their own loops, and a blunt weapon thuds where a blade cuts.
+  // The blows traded with a creature in reach. One that carries a weapon rings like a duel. Shell,
+  // wood and flesh have their own loops. A blade bites into wood and a mace cracks it, but a staff
+  // or a club only knocks, as it does against another staff.
   function blows(fighter, creature) {
     const body = creature.profile.body || "flesh";
     if (arms[body]) {
@@ -199,6 +201,10 @@
       return kind && "combat_duel" + (kind === "sword" ? "" : "_" + kind);
     }
     if (body === "shell") return "combat_melee_shell";
+    if (body === "wood") {
+      if (fighter.damage !== "bludgeoning") return "combat_melee_wood";
+      return fighter.arm.meets === "wood" ? "combat_duel_wood" : "combat_melee_wood_blunt";
+    }
     return fighter.damage === "bludgeoning" ? "combat_melee_flesh_blunt" : "combat_melee_flesh";
   }
   function actor(s, side, i, source = origin(s)) {
@@ -279,7 +285,8 @@
         (a.side === "player" || (a.side === "ally" && a.close))));
       const trade = fighter && (unarmed ? "combat_unarmed" : blows(fighter, creature));
       if (trade) want[trade] = humanMelee ? .26 : .36;
-      if (p.presence && !(p.stalks && creature.close)) want["combat_" + p.presence] = !creature.close ? .16 : trade ? .20 : humanMelee ? .28 : .38;
+      const own = creature.close && p.stalks ? p.engaged : p.presence;
+      if (own) want["combat_" + own] = !creature.close ? .16 : trade ? p.near || .20 : humanMelee ? .28 : .38;
     }
     if (creature && creature.close) {
       if (humanMelee && live.some(a => human(a) && a.armored)) want.combat_metal = .34;

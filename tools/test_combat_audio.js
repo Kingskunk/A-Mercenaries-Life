@@ -249,8 +249,12 @@ for (const [name, family] of [["Giant Spider","spider"],["Giant Viper","serpenti
   const key = "combat_" + family;
   const far = audio.targets(s);
   assert.deepEqual(Object.keys(far), [key]);
-  // Legs on stone are heard as it stalks, never while it stands and bites.
-  if (family === "spider") assert.deepEqual(Object.keys(audio.targets({...s,combat_enemy1_range:0})), ["combat_melee_shell"]);
+  // Legs on stone are heard as it stalks, never while it stands and bites. Then it hisses instead.
+  if (family === "spider") {
+    const near = audio.targets({...s,combat_enemy1_range:0});
+    assert.deepEqual(Object.keys(near), ["combat_melee_shell","combat_spider_close"]);
+    assert.ok(near.combat_spider_close < near.combat_melee_shell);
+  }
   else assert.ok(far[key] < audio.targets({...s,combat_enemy1_range:0})[key]);
 }
 const mixed = audio.targets({...two,combat_enemy2_name:"Grey Wolf"});
@@ -291,7 +295,7 @@ for (const [name,type,attack,voice] of [
   ["Second Silt-Lurker","lacedon","ghoul","ghoul"],["Sentry","skeleton","rusted_blade","skeleton"],
   ["Old Guard","draugr","draugr","undead"],["Malkin","wight","rusted_blade","undead"],
   ["Scrapling","twig_blight","plant",null],["Giant Frog","beast","frog","frog"],
-  ["Elk","beast","elk","elk"],["Chest","young_mimic","mimic","monster"],
+  ["Elk","beast","elk","elk"],["Chest","young_mimic","mimic","mimic"],
   ["Giant Burrower","beast","burrower","monster"],["Lake Jaw","beast","lake_jaw","monster"],
   ["Huge Guard","young_frost_giant","frost_giant","monster"],
   ["The Thing in the Fog","leucrotta","leucrotta","leucrotta"]
@@ -436,7 +440,11 @@ for (const [name, held, bed] of [
   ["Giant Spider",blade,"combat_melee_shell"],["Giant Centipede",staff,"combat_melee_shell"],["Giant Burrower",blade,"combat_melee_shell"],
   ["Skeleton Warrior",blade,"combat_duel"],["Draugr",staff,"combat_duel_haft"],
   ["Wight",{weapon:"mace",weapon_damage_type:"bludgeoning"},"combat_duel_heavy"],
-  ["Young Frost Giant",blade,"combat_duel_heavy"],["Twig Blight",blade,"combat_duel_haft"],
+  ["Young Frost Giant",blade,"combat_duel_heavy"],["Twig Blight",blade,"combat_melee_wood"],
+  ["Young Mimic",blade,"combat_melee_wood"],["Young Mimic",staff,"combat_duel_wood"],
+  ["Young Mimic",{weapon:"mace",weapon_damage_type:"bludgeoning"},"combat_melee_wood_blunt"],
+  ["Young Mimic",{weapon:"spear",weapon_damage_type:"piercing"},"combat_melee_wood"],
+  ["Young Mimic",{weapon:"unarmed",weapon_damage_type:"bludgeoning"},"combat_unarmed"],
   ["Zombie",{weapon:"unarmed",weapon_damage_type:"bludgeoning"},"combat_unarmed"]
 ]) {
   const s = {...base,...held,combat_enemy1_name:name}, near = audio.targets(s);
@@ -447,7 +455,7 @@ for (const [name, held, bed] of [
 }
 // With a bow in hand, only a companion in reach trades blows.
 const archer = {...base,weapon:"shortbow",weapon_type:"ranged",weapon_damage_type:"piercing",combat_enemy1_name:"Zombie"};
-assert.deepEqual(Object.keys(audio.targets(archer)),["combat_undead"]);
+assert.deepEqual(Object.keys(audio.targets(archer)),["combat_zombie"]);
 const helped = {...archer,combat_ally_count:1,combat_ally1_name:"Rook",combat_ally1_hp:10,combat_ally1_max_hp:10,
   combat_ally1_range:0,combat_ally1_type_id:"swordsman",combat_ally1_dmg_type:"slashing"};
 assert.ok(audio.targets(helped).combat_melee_flesh);
@@ -482,7 +490,9 @@ audio.attack(bones,"player",0,"enemy1",true,"",true);
 tick({...bones,combat_enemy1_hp:5});
 assert.ok(heard.includes("pain_skeleton"));
 const giant = {...base,combat_enemy1_name:"Giant Burrower"};
-assert.deepEqual(Object.keys(audio.targets(giant)),["combat_melee_shell"]);
+assert.deepEqual(Object.keys(audio.targets(giant)),["combat_melee_shell","combat_burrower_close"]);
+assert.deepEqual(Object.keys(audio.targets({...giant,combat_enemy1_name:"Giant Centipede"})),["combat_melee_shell","combat_centipede_close"]);
+assert.ok(audio.targets({...giant,combat_enemy1_name:"Draugr"}).combat_draugr);
 assert.deepEqual(Object.keys(audio.targets({...giant,combat_enemy1_range:1})),["combat_burrower"]);
 for (const source of ["net","spider_web","combat_enemy1_web"]) {
   reset();
@@ -597,6 +607,6 @@ for (const [name, required] of Object.entries({
   }
   if (name === "combat_potion_antidote_not_poisoned") assert.ok(!heard.includes("potion_drink"));
   if (name === "water_throw_hit") assert.ok(!heard.includes("glass_shatter"));
-  if (name === "giant_spider_bite_venom") assert.deepEqual(audio.debug().loops,["combat_melee_shell"]);
+  if (name === "giant_spider_bite_venom") assert.deepEqual(audio.debug().loops.sort(),["combat_melee_shell","combat_spider_close"]);
   console.log(name, heard.join(", "));
 }

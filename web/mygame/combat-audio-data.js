@@ -105,9 +105,10 @@ window.COMBAT_CLIPS = {
     "attack_leucrotta_kick_3.ogg?v=014293eb7f"
   ],
   "attack_mimic": [
-    "attack_mimic_1.ogg?v=a47b438980",
-    "attack_mimic_2.ogg?v=66c1f17957",
-    "attack_mimic_3.ogg?v=c584fce4ef"
+    "attack_mimic_1.ogg?v=e02559bbf6",
+    "attack_mimic_2.ogg?v=61e8b751af",
+    "attack_mimic_3.ogg?v=34bf4d929b",
+    "attack_mimic_4.ogg?v=86c67df882"
   ],
   "attack_plant": [
     "attack_plant_1.ogg?v=0639e21bf5",
@@ -230,6 +231,10 @@ window.COMBAT_CLIPS = {
   "combat_burrower": [
     "combat_burrower_1.ogg?v=a84bc37ecc"
   ],
+  "combat_burrower_close": [
+    "combat_burrower_close_1.ogg?v=07ad9ce28b",
+    "combat_burrower_close_2.ogg?v=c96e3a5d83"
+  ],
   "combat_canine": [
     "combat_canine_1.ogg?v=51126567f9",
     "combat_canine_2.ogg?v=5a7ac4e31c"
@@ -238,13 +243,17 @@ window.COMBAT_CLIPS = {
     "combat_centipede_1.ogg?v=fb722d2f5b",
     "combat_centipede_2.ogg?v=29c99f282c"
   ],
+  "combat_centipede_close": [
+    "combat_centipede_close_1.ogg?v=26eb9a17c7",
+    "combat_centipede_close_2.ogg?v=c741e63991"
+  ],
   "combat_creature_melee": [
     "combat_creature_melee_1.ogg?v=97ee03fa92",
     "combat_creature_melee_2.ogg?v=d832fbe5a3"
   ],
   "combat_draugr": [
-    "combat_draugr_1.ogg?v=a09815a646",
-    "combat_draugr_2.ogg?v=14fc50faa2"
+    "combat_draugr_1.ogg?v=86dfc2fa97",
+    "combat_draugr_2.ogg?v=49a7fc6299"
   ],
   "combat_duel": [
     "combat_duel_1.ogg?v=c452a72982",
@@ -311,12 +320,21 @@ window.COMBAT_CLIPS = {
     "combat_melee_shell_1.ogg?v=a31c3e4654",
     "combat_melee_shell_2.ogg?v=85586ed342"
   ],
+  "combat_melee_wood": [
+    "combat_melee_wood_1.ogg?v=3cdb38d0b9",
+    "combat_melee_wood_2.ogg?v=55305a7224"
+  ],
+  "combat_melee_wood_blunt": [
+    "combat_melee_wood_blunt_1.ogg?v=9e47493e38",
+    "combat_melee_wood_blunt_2.ogg?v=c6ee372bc2"
+  ],
   "combat_metal": [
     "combat_metal_1.ogg?v=f97f68432b",
     "combat_metal_2.ogg?v=266ede616f"
   ],
   "combat_mimic": [
-    "combat_mimic_1.ogg?v=f9d9f35f96"
+    "combat_mimic_1.ogg?v=d876c0d1b4",
+    "combat_mimic_2.ogg?v=7dd6a97374"
   ],
   "combat_monstrous": [
     "combat_monstrous_1.ogg?v=89dff7a5bb"
@@ -334,6 +352,10 @@ window.COMBAT_CLIPS = {
   "combat_spider": [
     "combat_spider_1.ogg?v=53ccee4064",
     "combat_spider_2.ogg?v=d307a89ae2"
+  ],
+  "combat_spider_close": [
+    "combat_spider_close_1.ogg?v=ea03947bce",
+    "combat_spider_close_2.ogg?v=5e169b5092"
   ],
   "combat_unarmed": [
     "combat_unarmed_1.ogg?v=f9ae327d9b",
@@ -353,6 +375,10 @@ window.COMBAT_CLIPS = {
   ],
   "combat_werewolf": [
     "combat_werewolf_1.ogg?v=569eb2fc2e"
+  ],
+  "combat_zombie": [
+    "combat_zombie_1.ogg?v=8de38173b9",
+    "combat_zombie_2.ogg?v=070f4d1510"
   ],
   "dart_charge": [
     "dart_charge_1.ogg?v=b30992c491",
@@ -443,8 +469,9 @@ window.COMBAT_CLIPS = {
     "death_leucrotta_4.ogg?v=fa4817d14d"
   ],
   "death_mimic": [
-    "death_mimic_1.ogg?v=403f61e14a",
-    "death_mimic_2.ogg?v=806e7b0ac9"
+    "death_mimic_1.ogg?v=09c4cc8857",
+    "death_mimic_2.ogg?v=19e1bf2001",
+    "death_mimic_3.ogg?v=ddb5512b91"
   ],
   "death_monster": [
     "death_monster_1.ogg?v=5c88c31e30",
@@ -675,6 +702,11 @@ window.COMBAT_CLIPS = {
     "pain_leucrotta_2.ogg?v=ba80fe6815",
     "pain_leucrotta_3.ogg?v=c0cec370de",
     "pain_leucrotta_4.ogg?v=90af5e618f"
+  ],
+  "pain_mimic": [
+    "pain_mimic_1.ogg?v=2f99ae61df",
+    "pain_mimic_2.ogg?v=2feea0a0bf",
+    "pain_mimic_3.ogg?v=b1d3382b2f"
   ],
   "pain_monster": [
     "pain_monster_1.ogg?v=60e0215c9f",
