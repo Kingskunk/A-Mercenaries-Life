@@ -1,0 +1,794 @@
+{
+  "title": "The Myriad 3 · Skeat Wants Her Dead · Dunmow",
+  "cards": [
+    {
+      "id": "trigger",
+      "w": 420,
+      "title": "01   Trigger · Skeat is at supper",
+      "status": "planned",
+      "full": true,
+      "text": "On coming into the hall at Dusk or Night, three days or more after Part 2. Skeat never eats downstairs. Tonight he's at the long table with a napkin in his collar and nobody near him.\n- With less than half your health you get one line (he looks at your bandages and goes back to his fish) and it waits.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_hook"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done",
+          "value": "2"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done_day"
+        }
+      ],
+      "x": 560,
+      "y": 70
+    },
+    {
+      "id": "ask",
+      "w": 420,
+      "title": "02   What he wants",
+      "status": "planned",
+      "full": true,
+      "text": "There's a woman in a room on Weaver's Row. She's been asking two of his people about her brother. He'd like her to stop tonight, and he'd like to see her cloak with blood on it.\nHe doesn't say her name. He says “her brother” as if it was a thing he once bought.\n**How do you answer?**\n- Say yes.\n- Ask for more: CHA Persuasion DC 13. Pass, 20 silver. Fail, 15, and he cuts up another potato.\n- Ask what she did. “She asked.”\n- Say you can't tonight.\nNone of these is a promise to hurt her. In your own head you've already decided, and the page says so.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_ask"
+        },
+        {
+          "type": "flag",
+          "name": "dm_m3_haggled",
+          "value": "true"
+        }
+      ],
+      "x": 560,
+      "y": 330
+    },
+    {
+      "id": "notyet",
+      "w": 420,
+      "title": "Not tonight",
+      "status": "planned",
+      "full": true,
+      "text": "“Tomorrow, then.” He sends nobody else. He's at the same table the next time you come in after dark.\n- You can do this as often as you like. There's no way to refuse him for good and keep your bed, and the chain waits for you.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_not_tonight"
+        }
+      ],
+      "color": "#c8c0b0",
+      "x": 1080,
+      "y": 330
+    },
+    {
+      "id": "room",
+      "w": 420,
+      "title": "03   The room over the dye shop",
+      "status": "planned",
+      "full": true,
+      "text": "A closed loop from here. Outside stairs, one candle, a woman in her late twenties with a dusty brown cloak on the back of her chair. She's holding a bread knife and she knows how to hold it for bread.\n**Incoming routes, one line each:**\n- Never met: “Who are you?” She gives her name once you've shown her your hands. **Greta Brent.**\n- Met before: “You. From Hartwell.” That's all she says about it, whatever happened there.\nEveryone then hears who she's asking about: her brother Lukas, found dead in a ditch.\n**Get her to come with you.** One try.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_room"
+        },
+        {
+          "type": "flag",
+          "name": "met_greta_brent"
+        }
+      ],
+      "x": 560,
+      "y": 880
+    },
+    {
+      "id": "g_truth",
+      "w": 420,
+      "title": "03A   Tell her who sent you · CHA Persuasion DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "And what he wants to see on his table by midnight.\n- Pass: she puts the knife down and picks up her cloak.\n- Fail: she hears “Skeat” and screams the street down. Then she sees your face, and comes anyway (`dm_m3_scream`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_room_truth"
+        },
+        {
+          "type": "flag",
+          "name": "dm_m3_scream",
+          "value": "true"
+        }
+      ],
+      "x": 40,
+      "y": 1290
+    },
+    {
+      "id": "g_ask",
+      "w": 420,
+      "title": "03B   Ask about her brother first · WIS Insight DC 12",
+      "status": "planned",
+      "full": true,
+      "text": "Let her finish a sentence for once.\n- Pass: nobody's let her say it out loud before. She follows you down the stairs still talking.\n- Fail: you ask how he died, in the wrong words. She screams (`dm_m3_scream`), then she's ashamed of it, and comes.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_room_listen"
+        }
+      ],
+      "x": 560,
+      "y": 1290
+    },
+    {
+      "id": "g_scare",
+      "w": 420,
+      "title": "03C   Scare her into it · CHA Intimidation DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "There's somebody on the stairs, and you aren't lying.\n- Pass: she's out of the door before you are.\n- Fail: she screams first and comes second (`dm_m3_scream`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_room_scare"
+        }
+      ],
+      "x": 1080,
+      "y": 1290
+    },
+    {
+      "id": "nospell",
+      "w": 420,
+      "title": "No charm here",
+      "status": "planned",
+      "full": true,
+      "text": "`charm_person` and `sleep` have no button on this page. She has to walk across half of Dunmow beside you, and you need her to know why.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 1600
+    },
+    {
+      "id": "street",
+      "w": 420,
+      "title": "04   Three men at the bottom of the stairs",
+      "status": "planned",
+      "full": true,
+      "text": "Skeat sent them to see it done. They can see she isn't dead.\n**Incoming routes:** quiet, and they're lighting a pipe. Loud, and they're already spread across the road.\n- Put her behind you in the doorway.\n- There's no talking them round. They'd have to go back and explain it.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_street"
+        }
+      ],
+      "x": 560,
+      "y": 1600
+    },
+    {
+      "id": "fight5",
+      "w": 420,
+      "title": "Fight 5 · Weaver's Row",
+      "status": "planned",
+      "full": true,
+      "text": "You against three. Greta stays in the doorway behind you with the bread knife and isn't a target.\n- **Win:** all three are dead. You take their blood for the cloak.\n- **Lose:** you die here.\nFull setup on the fight slots card below.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_fight5"
+        }
+      ],
+      "color": "#e0533d",
+      "x": 1080,
+      "y": 1600
+    },
+    {
+      "id": "walk",
+      "w": 420,
+      "title": "05   Blood on both of you",
+      "status": "planned",
+      "full": true,
+      "text": "Her cloak is over your arm, soaked. The watch walks these streets in pairs all night, and there's one pair between you and the hill.\n**Choose how to get past them.**",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_walk"
+        }
+      ],
+      "x": 560,
+      "y": 2030
+    },
+    {
+      "id": "w_lanes",
+      "w": 420,
+      "title": "05A   The back lanes · DEX Stealth DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "Washing lines, rain butts, one dog.\n- Pass: nobody sees you.\n- Fail: the dog does. The watch stops you (05D).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_walk_lanes"
+        }
+      ],
+      "x": 40,
+      "y": 2270
+    },
+    {
+      "id": "w_arm",
+      "w": 420,
+      "title": "05B   Arm in arm · CHA Performance or Deception DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "Two people who've had a good supper, walking close because it's cold.\n- Pass: they wish you good night.\n- Fail: one of them holds up the lantern (05D).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_walk_arm"
+        }
+      ],
+      "x": 560,
+      "y": 2270
+    },
+    {
+      "id": "w_true",
+      "w": 420,
+      "title": "05C   Tell them she was attacked · CHA Persuasion DC 12",
+      "status": "planned",
+      "full": true,
+      "text": "It's true, which helps.\n- Pass: they go to look at Weaver's Row and leave you to walk her to the Minster.\n- Fail: they want it all again from the beginning (05D).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_walk_true"
+        }
+      ],
+      "x": 1080,
+      "y": 2270
+    },
+    {
+      "id": "w_stopped",
+      "w": 420,
+      "title": "05D   Stopped",
+      "status": "planned",
+      "full": true,
+      "text": "**Routes in:** the dog, the lantern, or the long story. Each has its own first line.\n- Give them the hour they want. You lose an hour.\n- Pay 3 silver to be left alone. Only if you have it.\nEither way they let you both go, and they don't write anything down.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_walk_stopped"
+        }
+      ],
+      "x": 40,
+      "y": 2540
+    },
+    {
+      "id": "esther",
+      "w": 420,
+      "title": "06   The side door of the Minster",
+      "status": "planned",
+      "full": true,
+      "text": "Canon Esther comes out in a shawl with a candle. She looks at the blood, sees whose it isn't, and puts Greta in a chair with something hot before she says anything.\n- **Incoming routes:** she knows you from the day, or she doesn't (`met_esther`).\n- She doesn't ask why. She says the girl can sleep here as long as she likes.\n- There's a new iron lock on the side room. Somebody took a silver cup, she says, and she hopes they got a good price. She says it kindly, and she isn't looking at you.\n- You keep your mouth shut. There's no button for it. It's put right in Part 4.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_esther"
+        },
+        {
+          "type": "flag",
+          "name": "met_esther"
+        }
+      ],
+      "x": 560,
+      "y": 2540
+    },
+    {
+      "id": "cloak",
+      "w": 420,
+      "title": "07   The cloak",
+      "status": "planned",
+      "full": true,
+      "text": "Greta gives it up without being asked. “He can have it. It was never warm.”",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_cloak"
+        }
+      ],
+      "x": 1080,
+      "y": 2540
+    },
+    {
+      "id": "skeat",
+      "w": 420,
+      "title": "08   Skeat and the stove",
+      "status": "planned",
+      "full": true,
+      "text": "He holds the cloak up to the lamp, looks at both sides and feeds it into the stove. Then he asks where his three men are.\nYou tell him the Long Hooks jumped them on the Row.\n**How you say it is yours. What you say isn't:**\n- Flat, like it bored you.\n- Angry, like you lost friends.\n- Short, and hold your hand out for the money.\nHe believes you. You can see him decide to ask the Long Hooks anyway.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_skeat"
+        }
+      ],
+      "x": 560,
+      "y": 3060
+    },
+    {
+      "id": "supper",
+      "w": 420,
+      "title": "09   Supper on Loom Square",
+      "status": "planned",
+      "full": true,
+      "text": "The big man in the dark coat lets you in. Keane has laid two places and there's nobody else in the house to sit at the rest. You tell her about the cargo book, the landings with two hooks beside them, and the girl.\nShe doesn't thank you. She asks if the girl is warm.\n- Ask what she'll do about Skeat. “Prove it, and then I shall.”\n- Ask why she eats alone.\n- Just eat.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_supper"
+        }
+      ],
+      "x": 560,
+      "y": 3430
+    },
+    {
+      "id": "esther_later",
+      "w": 420,
+      "title": "Greta at the Minster",
+      "status": "planned",
+      "full": true,
+      "text": "Until Part 4 is finished, she's in the nave by day, mending altar cloths with Esther. One line when you come in, described, and a short talk if you want it. She asks if you've found out anything. Not yet.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_greta_minster"
+        }
+      ],
+      "color": "#6fb3d2",
+      "x": 1080,
+      "y": 3430
+    },
+    {
+      "id": "end",
+      "w": 420,
+      "title": "10   Ending · the cloak is ash",
+      "status": "planned",
+      "full": true,
+      "text": "**One ending.**\n- **15 silver** from Skeat, or 20. Counts toward level 5.\n- **What became of them:** Greta is alive and at the Minster. Skeat thinks she's in the lake. His three men are dead, and the hall's boat took them out. The watch has nothing written down. Skeat is going to ask the Long Hooks, and it'll take him three days to find the right one.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/skeat_wants_her_dead.txt",
+          "label": "sd_end"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done",
+          "value": "3"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done_day"
+        }
+      ],
+      "color": "#7bbf5e",
+      "x": 560,
+      "y": 3780
+    },
+    {
+      "id": "wkw",
+      "w": 420,
+      "title": "Who knows what",
+      "status": "planned",
+      "full": true,
+      "text": "- **That there's a woman, and a brother:** Skeat, 02. He uses no names, and the page doesn't either.\n- **Greta's name, and Lukas's:** her own mouth at 03 on every route. If you've met, she still says “Lukas”.\n- **That Skeat had her brother killed:** nobody can prove it yet. You guess it at 02. Proof comes in Part 4.\n- **The stolen cup:** Esther, 06. She doesn't suspect you and never will.\n- **The Long Hooks' landings:** you tell Keane at 09. She has your word and no paper.\n- **That the three were killed by you:** you, Greta, Keane.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 4200
+    },
+    {
+      "id": "stage_row",
+      "w": 420,
+      "title": "Stage · the room, and Weaver's Row",
+      "status": "planned",
+      "full": true,
+      "text": "The room: one window, one chair, a bed, a candle, a cloak on the chair. **Exits:** the outside stairs. Greta, then you.\nThe Row, night: `dunmow_weavers_row_closed`. Wet cobbles, a flax cart left by the dye shop, shutters closed. **Who:** the man with the pipe and the tall one in the road, the woman standing on the cart with a bow. **Head count:** 3, you, and Greta in the doorway.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 560,
+      "y": 4200
+    },
+    {
+      "id": "stage_minster",
+      "w": 420,
+      "title": "Stage · the Minster's side door, and two suppers",
+      "status": "planned",
+      "full": true,
+      "text": "`civic_cathedral_nave`, night: Esther, Greta, you, the sleepers at the back.\nSkeat's supper: the long table downstairs. Skeat alone at one end, two or three thieves at the far end being very quiet. Clem is at the stove.\nKeane's supper: `generic_counting_house_office` with the big table cleared. Two places, two people. The man at the door stays in the hall.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 1080,
+      "y": 4200
+    },
+    {
+      "id": "offpage",
+      "w": 420,
+      "title": "Left behind, and what carries on",
+      "status": "planned",
+      "full": true,
+      "text": "**Read from earlier parts:** `dm_my_done` (how many parts are finished) and `dm_my_done_day`. Nothing else.\n**Left for later parts:** the same two, one higher. Every other flag on this board is used inside this part and never again.\nEvenings keep their own count (`dm_my_sabine_evenings`, `dm_my_keane_evenings`, 0 to 3) and no part reads it.\n`met_greta_brent` is the only old-quest fact used here.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_my_done"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done_day"
+        }
+      ],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 4570
+    },
+    {
+      "id": "timing",
+      "w": 420,
+      "title": "Time and weather",
+      "status": "planned",
+      "full": true,
+      "text": "- Needs Dusk or Night. About three hours, four if the watch kept you.\n- Supper with Keane is the next evening. You sleep at the hall, so time passes there.\n- The fight is open to the sky. Rain is fine.\n- A storm empties the streets. The watch still comes, in oiled capes.\n- The next part opens three days later.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 560,
+      "y": 4570
+    },
+    {
+      "id": "slots_fight5",
+      "w": 420,
+      "title": "Fight slots · Fight 5 · Weaver's Row",
+      "status": "planned",
+      "full": true,
+      "text": "**Flags:** `combat_player_can_die` true, `combat_no_flee` true, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n**Enemies**\n- Enemy 1 · the man with the clay pipe · swordsman · gender: m · not a boss\n- 16 HP, AC 14, `pos 4`, `feint`.\n- Enemy 2 · the tall one · spearman · gender: m · not a boss\n- 14 HP, AC 13, `pos 4`, `pinning_thrust`.\n- Enemy 3 · the woman on the cart · archer · gender: f · not a boss\n- 11 HP, AC 12, `pos 6`, `hobbling_shot`.\nNo boss.\n**Allies:** none.\n**Ground:** `pos 5` a flax cart (`cover`, capacity 1). `pos 2` the foot of the stone stairs (`cover`, capacity 1).\n**What your way in changes**\n- No scream: `combat_player_surprise` true.\n- `dm_m3_scream`: `combat_enemy_advantage` true.",
+      "links": [],
+      "color": "#e0533d",
+      "x": 40,
+      "y": 4880
+    },
+    {
+      "id": "cast",
+      "w": 420,
+      "title": "Dramatis Personae",
+      "status": "planned",
+      "full": true,
+      "text": "**Greta Brent.** Human, late twenties, as she is in Room Four's Baggage. Tired, careful, plain. She wants to know who had Lukas killed, and she's stopped expecting to be told.\n**Canon Esther Bramley.** As she is now. Never in a hurry, and never fooled for long.\n**Skeat, Keane:** as in Part 1.\n**Unnamed:** the man with the clay pipe, the tall one, the woman on the cart, two of the watch.",
+      "links": [],
+      "color": "#b48ce0",
+      "x": 40,
+      "y": 5520
+    },
+    {
+      "id": "scenery",
+      "w": 420,
+      "title": "Scenery",
+      "status": "planned",
+      "full": true,
+      "text": "All reused: `town_warehouse_loft`, `dunmow_weavers_row`, `dunmow_weavers_row_closed`, `civic_cathedral_nave`, `generic_counting_house_office`. Greta's room uses `generic_quiet_lodgings`.\n- **Portraits:** none new.",
+      "links": [],
+      "color": "#b48ce0",
+      "x": 560,
+      "y": 5520
+    },
+    {
+      "id": "lore",
+      "w": 420,
+      "title": "Lorebook and quest log",
+      "status": "planned",
+      "full": true,
+      "text": "Greta's entry gets one line: you took her to the Minster. For somebody who never met her, the entry opens here. Its old lines about Room Four stay as they are.\n**Skeat Wants Her Dead.** Weaver's Row, Dunmow.\n“Skeat wants a cloak with blood on it. He didn't say whose blood.”\n- Stage lines: see the woman on Weaver's Row; get her somewhere safe; bring Skeat the cloak; supper on Loom Square.",
+      "links": [],
+      "color": "#b48ce0",
+      "x": 1080,
+      "y": 5520
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_trigger_ask_0",
+      "from": "trigger",
+      "to": "ask",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_ask_notyet_1",
+      "from": "ask",
+      "to": "notyet",
+      "label": "Not tonight",
+      "dir": "to",
+      "dashed": true,
+      "color": "#c8c0b0"
+    },
+    {
+      "id": "t_notyet_trigger_2",
+      "from": "notyet",
+      "to": "trigger",
+      "label": "Any later night",
+      "dir": "to",
+      "dashed": true,
+      "color": "#c8c0b0"
+    },
+    {
+      "id": "t_ask_room_3",
+      "from": "ask",
+      "to": "room",
+      "label": "Say yes, any way you like",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_room_g_truth_4",
+      "from": "room",
+      "to": "g_truth",
+      "label": "Tell her who sent you",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_g_truth_street_5",
+      "from": "g_truth",
+      "to": "street",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_room_g_ask_6",
+      "from": "room",
+      "to": "g_ask",
+      "label": "Ask about her brother",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_g_ask_street_7",
+      "from": "g_ask",
+      "to": "street",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_room_g_scare_8",
+      "from": "room",
+      "to": "g_scare",
+      "label": "Scare her",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_g_scare_street_9",
+      "from": "g_scare",
+      "to": "street",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_street_fight5_10",
+      "from": "street",
+      "to": "fight5",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_fight5_walk_11",
+      "from": "fight5",
+      "to": "walk",
+      "label": "Win",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_walk_w_lanes_12",
+      "from": "walk",
+      "to": "w_lanes",
+      "label": "Back lanes",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_walk_w_arm_13",
+      "from": "walk",
+      "to": "w_arm",
+      "label": "Arm in arm",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_walk_w_true_14",
+      "from": "walk",
+      "to": "w_true",
+      "label": "Tell the truth",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_w_lanes_w_stopped_15",
+      "from": "w_lanes",
+      "to": "w_stopped",
+      "label": "Fail",
+      "dir": "to",
+      "dashed": true,
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_w_lanes_esther_16",
+      "from": "w_lanes",
+      "to": "esther",
+      "label": "Pass",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_w_arm_w_stopped_17",
+      "from": "w_arm",
+      "to": "w_stopped",
+      "label": "Fail",
+      "dir": "to",
+      "dashed": true,
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_w_arm_esther_18",
+      "from": "w_arm",
+      "to": "esther",
+      "label": "Pass",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_w_true_w_stopped_19",
+      "from": "w_true",
+      "to": "w_stopped",
+      "label": "Fail",
+      "dir": "to",
+      "dashed": true,
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_w_true_esther_20",
+      "from": "w_true",
+      "to": "esther",
+      "label": "Pass",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_w_stopped_esther_21",
+      "from": "w_stopped",
+      "to": "esther",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_esther_cloak_22",
+      "from": "esther",
+      "to": "cloak",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_cloak_skeat_23",
+      "from": "cloak",
+      "to": "skeat",
+      "label": "Back down to Kilnshore",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_skeat_supper_24",
+      "from": "skeat",
+      "to": "supper",
+      "label": "The next evening",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_supper_end_25",
+      "from": "supper",
+      "to": "end",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_end_esther_later_26",
+      "from": "end",
+      "to": "esther_later",
+      "label": "",
+      "dir": "to",
+      "dashed": true,
+      "color": "#6fb3d2"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_hook",
+      "x": 0,
+      "y": 0,
+      "w": 1540,
+      "h": 720,
+      "title": "I   •   The net house   /   Skeat's supper",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_greta",
+      "x": 0,
+      "y": 810,
+      "w": 1540,
+      "h": 1060,
+      "title": "II   •   Weaver's Row   /   The room over the dye shop",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_walk",
+      "x": 0,
+      "y": 1960,
+      "w": 1540,
+      "h": 940,
+      "title": "III   •   Up to Castle Hill   /   Canon Esther",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_end",
+      "x": 0,
+      "y": 2990,
+      "w": 1540,
+      "h": 1050,
+      "title": "IV   •   The net house   /   Loom Square",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_plan",
+      "x": 0,
+      "y": 4130,
+      "w": 1540,
+      "h": 1230,
+      "title": "Planning notes   •   Who knows what   /   Stages   /   Fight slots",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "frame_people",
+      "x": 0,
+      "y": 5450,
+      "w": 1540,
+      "h": 350,
+      "title": "Dramatis Personae   •   Scenery   •   Lorebook   •   Quest log",
+      "color": "#b48ce0"
+    }
+  ]
+}

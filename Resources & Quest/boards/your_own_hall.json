@@ -1,0 +1,777 @@
+{
+  "title": "The Myriad 5 · Your Own Hall · Dunmow",
+  "cards": [
+    {
+      "id": "trigger",
+      "w": 420,
+      "title": "01   Trigger · the next morning",
+      "status": "planned",
+      "full": true,
+      "text": "On coming down to the long table any morning from the day after Part 4. Six thieves, one pot of porridge, and nobody starting.\n- It starts only when you pick a way to start at 02. Until then you can leave it for another morning.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_hook"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done",
+          "value": "4"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done_day"
+        }
+      ],
+      "x": 560,
+      "y": 70
+    },
+    {
+      "id": "table",
+      "w": 420,
+      "title": "02   What happens now?",
+      "status": "planned",
+      "full": true,
+      "text": "A tall woman with a grey braid and a bow, a dwarf with a broken nose, a skinny lad with two knives, and three more who keep looking at the stairs in case Skeat comes down them.\nThey give their names if you ask or if you wait: **Hester Quarle**, **Osgood Tarr**, **Jem Ottway**. The other three stay unnamed.\n**How do you start?** Any of the three below is how you accept the quest.\n- Or leave it for another morning.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_table"
+        },
+        {
+          "type": "flag",
+          "name": "met_hester_quarle"
+        },
+        {
+          "type": "flag",
+          "name": "met_osgood_tarr"
+        },
+        {
+          "type": "flag",
+          "name": "met_jem_ottway"
+        }
+      ],
+      "x": 560,
+      "y": 330
+    },
+    {
+      "id": "notyet",
+      "w": 420,
+      "title": "Another morning",
+      "status": "planned",
+      "full": true,
+      "text": "You help yourself to the porridge and go about your day. They eat eventually.\n- The same table, any morning you come down. If you've had their names, the page uses them.\n- Nothing is lost by waiting. Hester hasn't said anything about the shed yet, and the hall doesn't start earning until 06.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_not_yet"
+        }
+      ],
+      "color": "#c8c0b0",
+      "x": 1080,
+      "y": 330
+    },
+    {
+      "id": "t_talk",
+      "w": 420,
+      "title": "02A   Ask them what was wrong before · CHA Persuasion DC 12",
+      "status": "planned",
+      "full": true,
+      "text": "It takes an hour and it's mostly about the stove.\n- Pass: they tell you how the shed up the shore is laid out. Advantage on your approach at 04.\n- Fail: they tell you about the stove.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_table_talk"
+        },
+        {
+          "type": "flag",
+          "name": "dm_m5_told",
+          "value": "true"
+        }
+      ],
+      "x": 40,
+      "y": 710
+    },
+    {
+      "id": "t_law",
+      "w": 420,
+      "title": "02B   Lay down the law · CHA Intimidation DC 12",
+      "status": "planned",
+      "full": true,
+      "text": "Nobody steals from Kilnshore, nobody hurts a shopkeeper, and everybody eats.\n- Pass: as 02A. They'd been waiting for somebody to say it.\n- Fail: silence. Then Osgood passes the porridge.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_table_law"
+        }
+      ],
+      "x": 560,
+      "y": 710
+    },
+    {
+      "id": "t_drinks",
+      "w": 420,
+      "title": "02C   Buy the drinks · 5 silver",
+      "status": "planned",
+      "full": true,
+      "text": "At that hour of the morning.\n- No roll. As 02A, a bit louder.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_table_drinks"
+        }
+      ],
+      "x": 1080,
+      "y": 710
+    },
+    {
+      "id": "word",
+      "w": 420,
+      "title": "03   The shed up the shore",
+      "status": "planned",
+      "full": true,
+      "text": "You've started, so there's no putting it off from here, only when today. Hester says it, because she walked past it on the way in. The boats that turned round at dawn didn't go home. They've moved into an old drying shed half a mile up the shore, close enough to see your stove smoke.\nHester, Osgood and Jem will come. The other three stay with the hall.\n- Go now, or go tonight.\n- Less than half health: Osgood says tomorrow, and means it.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_word"
+        }
+      ],
+      "x": 560,
+      "y": 1100
+    },
+    {
+      "id": "shed",
+      "w": 420,
+      "title": "04   The shed",
+      "status": "planned",
+      "full": true,
+      "text": "A closed loop from here until you're home. A tarred shed, two boats pulled up on the stones, five people who haven't been paid yet.\n**Choose how to take it.** If they told you the layout at breakfast, you have advantage on the roll.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_shed"
+        }
+      ],
+      "x": 560,
+      "y": 1460
+    },
+    {
+      "id": "s_scout",
+      "w": 420,
+      "title": "04A   Go round by the reeds · DEX Stealth DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "Wet to the knee.\n- Pass: you're in through the back before anybody puts a boot on.\n- Fail: a duck goes up. So do they.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_shed_scout"
+        }
+      ],
+      "x": 40,
+      "y": 1720
+    },
+    {
+      "id": "s_lure",
+      "w": 420,
+      "title": "04B   Give two of them something to look at · CHA Deception DC 13",
+      "status": "planned",
+      "full": true,
+      "text": "Jem is very good at being chased. `minor_illusion` does it with no roll.\n- Pass: two of them go after him, and get back late and out of breath.\n- Fail: they send nobody, and now they're awake.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_shed_lure"
+        }
+      ],
+      "x": 560,
+      "y": 1720
+    },
+    {
+      "id": "s_front",
+      "w": 420,
+      "title": "04C   Straight up the stones · no roll",
+      "status": "planned",
+      "full": true,
+      "text": "You, Osgood's shield, and a lot of noise.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_shed_front"
+        }
+      ],
+      "x": 1080,
+      "y": 1720
+    },
+    {
+      "id": "fight9",
+      "w": 420,
+      "title": "Fight 9 · the shed",
+      "status": "planned",
+      "full": true,
+      "text": "You and three against five. Two of theirs are late.\n- **Win:** the shed is empty and the two boats are yours.\n- **Lose:** you die here.\n- Anybody of yours who drops is hurt and not dead. They're sitting up by supper.\nFull setup on the fight slots card below.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_fight9"
+        }
+      ],
+      "color": "#e0533d",
+      "x": 560,
+      "y": 2010
+    },
+    {
+      "id": "loot",
+      "w": 420,
+      "title": "05   What was in it",
+      "status": "planned",
+      "full": true,
+      "text": "10 silver of somebody else's candles, and a letter that says more people are coming when there's money to bring them. It's signed with a C.\n- Jem asks if he can keep the red cap.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_loot"
+        }
+      ],
+      "x": 1080,
+      "y": 2010
+    },
+    {
+      "id": "sums",
+      "w": 420,
+      "title": "Checking the money",
+      "status": "planned",
+      "full": true,
+      "text": "About 9, 12 and 14 gold a year at the start, for careful, steady and bold. With everything in, bold comes to about 30.\n- The best Pellam farm earns 20 to 30 and costs a lot to build, so the two end up even.\n- 360 days a year, 10 copper to a silver, 10 silver to a gold.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 2420
+    },
+    {
+      "id": "orders",
+      "w": 420,
+      "title": "06   Careful, steady or bold",
+      "status": "planned",
+      "full": true,
+      "text": "Clem has the books open and wants to know what sort of hall it's going to be.\n- **Careful:** 2 silver a week. Somebody's caught 1 week in 20.\n- **Steady:** 3 silver. 1 in 10.\n- **Bold:** 5 silver. 1 in 4.\nYou can change it any day at the long table. **It only ever changes the weekly pay.** No quest reads it.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_orders"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_hall_order"
+        }
+      ],
+      "x": 560,
+      "y": 2420
+    },
+    {
+      "id": "panel",
+      "w": 420,
+      "title": "The Holdings page",
+      "status": "planned",
+      "full": true,
+      "text": "The hall gets its own page beside the farm's. It shows the order, this week's pay, who's been caught, which improvements are in, and money waiting to be picked up.\n- The weekly run already exists in `holdings.js`. It needs its own rules for a hall: no harvest, no land tax, no half share for a tenant.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_my_hall_purse"
+        }
+      ],
+      "color": "#6fb3d2",
+      "x": 1080,
+      "y": 2420
+    },
+    {
+      "id": "week",
+      "w": 420,
+      "title": "What a week does",
+      "status": "planned",
+      "full": true,
+      "text": "Runs by itself when a week goes by, wherever you are. Money waits for you and nothing is lost by staying away.\n- A caught week pays nothing. 4 silver gets them out, or they're back by themselves in four weeks. It's one of the unnamed three, never Hester, Osgood or Jem.\n- The line it prints names a town from the map, picked from the ones already there. New towns join in by themselves.\n- Keane gets a fifth until Part 6 is finished.\n- After Part 7 the other crews add 1 silver 5 copper.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_my_hall_caught_until"
+        }
+      ],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 2750
+    },
+    {
+      "id": "improve",
+      "w": 420,
+      "title": "Four improvements",
+      "status": "planned",
+      "full": true,
+      "text": "They come in by themselves as good weeks add up, in this order: bunks and a stove that draws, an armory, a better slip, a healer who comes by.\n- Each adds half a silver a week and one line to how the hall looks.\n- You never have to buy one or pick one.\n- No fight and no quest reads them.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_my_hall_level"
+        }
+      ],
+      "color": "#6fb3d2",
+      "x": 1080,
+      "y": 2750
+    },
+    {
+      "id": "supper",
+      "w": 420,
+      "title": "07   Keane stays for supper",
+      "status": "planned",
+      "full": true,
+      "text": "She comes to see what she gave away. She goes round the whole place with her hands behind her back, and asks Osgood what's wrong with the stove.\nThen she sits down at the long table between Jem and a barrel, in her black wool, and eats what everybody else is eating.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_supper"
+        }
+      ],
+      "x": 560,
+      "y": 3220
+    },
+    {
+      "id": "end",
+      "w": 420,
+      "title": "08   Ending · the stove gets mended",
+      "status": "planned",
+      "full": true,
+      "text": "**One ending.**\n- **10 silver** from the shed, two boats, and the hall with its weekly money. Counts toward level 5.\n- **What became of them:** the five in the shed are dead. Hester, Osgood and Jem are home, whatever shape they're in. Crome hasn't shown his face. Clem has started doing your sums.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_end"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done",
+          "value": "5"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done_day"
+        }
+      ],
+      "color": "#7bbf5e",
+      "x": 560,
+      "y": 3500
+    },
+    {
+      "id": "evening",
+      "w": 420,
+      "title": "Evening · Keane 1 · she doesn't go home",
+      "status": "planned",
+      "full": true,
+      "text": "**Optional. Opens that same night.** The others go up. She's still at the table, turning her cup round.\nShe isn't asking for anything, and she says that first, so there's no mistaking it. Then she asks if you'd walk her up to see the view from Skeat's old window. The first move is hers.\n- Go up with her. Walk her home instead. Or say good night.\n- Walking her home or saying good night costs nothing. She'll be here for supper again.\n- She never mentions the guild, or what you did for her. It isn't a payment.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "dunmow/your_own_hall.txt",
+          "label": "yh_keane_evening"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_keane_evenings"
+        }
+      ],
+      "color": "#e08fb8",
+      "x": 1080,
+      "y": 3500
+    },
+    {
+      "id": "wkw",
+      "w": 420,
+      "title": "Who knows what",
+      "status": "planned",
+      "full": true,
+      "text": "- **Hester, Osgood and Jem's names:** they say them at 02, on every route. Before that they're the tall woman with the grey braid, the dwarf with the broken nose and the skinny lad. You may have passed them on the stairs.\n- **Where the Long Hooks went:** Hester, 03. She saw them.\n- **Crome is paying for more people:** the letter, 05.\n- **What the hall earns:** you and Clem. Nobody else checks. That matters in Part 6.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 4000
+    },
+    {
+      "id": "stage_table",
+      "w": 420,
+      "title": "Stage · the long table",
+      "status": "planned",
+      "full": true,
+      "text": "The ground floor, `generic_warehouse_undercroft`. The long table set back on its legs, the net racks, the stove smoking. **Exits:** the street door, the slip, the stairs. **Who:** six thieves, Clem at his end with the books. Sabine is out on the water. **Head count:** 8 with you.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 560,
+      "y": 4000
+    },
+    {
+      "id": "stage_shed",
+      "w": 420,
+      "title": "Stage · the shed",
+      "status": "planned",
+      "full": true,
+      "text": "`dunmow_kilnshore` for the walk, then the shed in the page's own words. Shingle, two boats upside down, drying racks, a low roof one man sleeps on. **Exits:** the front, a loose board at the back. **Who:** five Long Hooks. Two of them are down at the water when it starts. **Head count:** 5 against 4.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 1080,
+      "y": 4000
+    },
+    {
+      "id": "offpage",
+      "w": 420,
+      "title": "Left behind, and what carries on",
+      "status": "planned",
+      "full": true,
+      "text": "**Read from earlier parts:** `dm_my_done` (how many parts are finished) and `dm_my_done_day`. Nothing else.\n**Left for later parts:** the same two, one higher. Every other flag on this board is used inside this part and never again.\nEvenings keep their own count (`dm_my_sabine_evenings`, `dm_my_keane_evenings`, 0 to 3) and no part reads it.\nThe hall's own numbers start with `dm_my_hall_`. Only the hall's weekly run and its Holdings page read them.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "dm_my_done"
+        },
+        {
+          "type": "flag",
+          "name": "dm_my_done_day"
+        }
+      ],
+      "color": "#6fb3d2",
+      "x": 40,
+      "y": 4300
+    },
+    {
+      "id": "timing",
+      "w": 420,
+      "title": "Time and weather",
+      "status": "planned",
+      "full": true,
+      "text": "- Breakfast in the morning, the shed by day or after dark, supper at Dusk. One day.\n- The fight is open to the sky. Nothing in it needs fire.\n- The next part opens three weeks later. It counts days, not good weeks, so the order you gave can't hold it up.",
+      "links": [],
+      "color": "#6fb3d2",
+      "x": 560,
+      "y": 4300
+    },
+    {
+      "id": "slots_fight9",
+      "w": 420,
+      "title": "Fight slots · Fight 9 · the shed",
+      "status": "planned",
+      "full": true,
+      "text": "**Flags:** `combat_player_can_die` true, `combat_no_flee` true, `combat_open_sky` true, `combat_terrain_layout` \"fixed\".\n**Enemies**\n- Enemy 1 · the man with the red cap · axeman · gender: m · not a boss\n- 16 HP, AC 12, `pos 4`, `bleeding_cut`.\n- Enemy 2 · the woman with a mallet · maceman · gender: f · not a boss\n- 14 HP, AC 12, `pos 4`, `dazing_blow`.\n- Enemy 3 · the man on the roof · archer · gender: m · not a boss\n- 12 HP, AC 12, `pos 6`, `hobbling_shot`.\n- Enemy 4 · the late swordsman · swordsman · gender: m · not a boss\n- 14 HP, AC 13, `pos 6`. Arrives round 2.\n- Enemy 5 · the late knifeman · knifeman · gender: m · not a boss\n- 12 HP, AC 12, `pos 6`, `poisoned_blade`. Arrives round 3.\nNo boss.\n**Allies**\n- Ally 1 · Hester Quarle · archer · gender: f · not a boss\n- 14 HP, AC 13, `pos 1`, `hobbling_shot`.\n- Ally 2 · Osgood Tarr · guard · gender: m · not a boss\n- 18 HP, AC 15, `pos 3`, `feint`.\n- Ally 3 · Jem Ottway · knifeman · gender: m · not a boss\n- 14 HP, AC 13, `pos 3`, `offhand_knife`.\n**Ground:** `pos 5` two upturned boats (`cover`, capacity 2). `pos 2` a stack of drying racks (`cover`, capacity 2).\n**What your way in changes**\n- By the reeds, pass: `combat_player_surprise` true. Fail: a normal start.\n- Lured, pass: the two late ones arrive in rounds 4 and 5. Fail: `combat_enemy_advantage` true.\n- Straight up: a normal start.",
+      "links": [],
+      "color": "#e0533d",
+      "x": 40,
+      "y": 4630
+    },
+    {
+      "id": "cast",
+      "w": 420,
+      "title": "Dramatis Personae",
+      "status": "planned",
+      "full": true,
+      "text": "**Hester Quarle.** Human, 40s, tall, brown skin, one grey braid, a bow she looks after. Says little, and only once.\n**Osgood Tarr.** Dwarf, 50s, broken nose, iron-grey beard. Slow, steady, practical. Worries about the stove.\n**Jem Ottway.** Human, 20, skinny, fair, two knives. Quick, eager, easily pleased.\n**Keane, Clem:** as before. Sabine is out with the boats.\n**Unnamed:** the other three thieves, five Long Hooks.",
+      "links": [],
+      "color": "#b48ce0",
+      "x": 40,
+      "y": 5610
+    },
+    {
+      "id": "scenery",
+      "w": 420,
+      "title": "Scenery",
+      "status": "planned",
+      "full": true,
+      "text": "All reused: `generic_warehouse_undercroft`, `town_warehouse_loft` (your room now), `dunmow_kilnshore`, `dunmow_net_house`.\n- **Portraits:** Hester, Osgood, Jem.",
+      "links": [],
+      "color": "#b48ce0",
+      "x": 560,
+      "y": 5610
+    },
+    {
+      "id": "lore",
+      "w": 420,
+      "title": "Lorebook and quest log",
+      "status": "planned",
+      "full": true,
+      "text": "Three short entries for Hester, Osgood and Jem. A new one for the hall itself, which shows which improvements are in.\n**Your Own Hall.** Kilnshore, Dunmow.\n“Six thieves, one stove, and everybody is looking at you.”\n- Stage lines: talk to the people who are left; clear the shed up the shore; decide how the hall works; supper.",
+      "links": [],
+      "color": "#b48ce0",
+      "x": 1080,
+      "y": 5610
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_trigger_table_0",
+      "from": "trigger",
+      "to": "table",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_table_notyet_1",
+      "from": "table",
+      "to": "notyet",
+      "label": "Another morning",
+      "dir": "to",
+      "dashed": true,
+      "color": "#c8c0b0"
+    },
+    {
+      "id": "t_notyet_trigger_2",
+      "from": "notyet",
+      "to": "trigger",
+      "label": "Any later morning",
+      "dir": "to",
+      "dashed": true,
+      "color": "#c8c0b0"
+    },
+    {
+      "id": "t_table_t_talk_3",
+      "from": "table",
+      "to": "t_talk",
+      "label": "Ask",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_table_t_law_4",
+      "from": "table",
+      "to": "t_law",
+      "label": "Lay down the law",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_table_t_drinks_5",
+      "from": "table",
+      "to": "t_drinks",
+      "label": "Buy the drinks",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_t_talk_word_6",
+      "from": "t_talk",
+      "to": "word",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_t_law_word_7",
+      "from": "t_law",
+      "to": "word",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_t_drinks_word_8",
+      "from": "t_drinks",
+      "to": "word",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_word_shed_9",
+      "from": "word",
+      "to": "shed",
+      "label": "Go",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_shed_s_scout_10",
+      "from": "shed",
+      "to": "s_scout",
+      "label": "By the reeds",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_shed_s_lure_11",
+      "from": "shed",
+      "to": "s_lure",
+      "label": "Lure two away",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_shed_s_front_12",
+      "from": "shed",
+      "to": "s_front",
+      "label": "Straight in",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_s_scout_fight9_13",
+      "from": "s_scout",
+      "to": "fight9",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_s_lure_fight9_14",
+      "from": "s_lure",
+      "to": "fight9",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_s_front_fight9_15",
+      "from": "s_front",
+      "to": "fight9",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_fight9_loot_16",
+      "from": "fight9",
+      "to": "loot",
+      "label": "Win",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_loot_orders_17",
+      "from": "loot",
+      "to": "orders",
+      "label": "Home",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_orders_week_18",
+      "from": "orders",
+      "to": "week",
+      "label": "",
+      "dir": "to",
+      "dashed": true,
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "t_orders_improve_19",
+      "from": "orders",
+      "to": "improve",
+      "label": "",
+      "dir": "to",
+      "dashed": true,
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "t_orders_panel_20",
+      "from": "orders",
+      "to": "panel",
+      "label": "",
+      "dir": "to",
+      "dashed": true,
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "t_orders_supper_21",
+      "from": "orders",
+      "to": "supper",
+      "label": "That evening",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_supper_end_22",
+      "from": "supper",
+      "to": "end",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_supper_evening_23",
+      "from": "supper",
+      "to": "evening",
+      "label": "Same night",
+      "dir": "to",
+      "dashed": true,
+      "color": "#e08fb8"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_hook",
+      "x": 0,
+      "y": 0,
+      "w": 1540,
+      "h": 940,
+      "title": "I   •   The net house, morning   /   Six thieves",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_shed",
+      "x": 0,
+      "y": 1030,
+      "w": 1540,
+      "h": 1230,
+      "title": "II   •   Up the shore   /   The Long Hooks' shed",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_run",
+      "x": 0,
+      "y": 2350,
+      "w": 1540,
+      "h": 710,
+      "title": "III   •   How the hall runs   /   One choice, then it looks after itself",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_end",
+      "x": 0,
+      "y": 3150,
+      "w": 1540,
+      "h": 690,
+      "title": "IV   •   Supper   /   Keane at the long table",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_plan",
+      "x": 0,
+      "y": 3930,
+      "w": 1540,
+      "h": 1520,
+      "title": "Planning notes   •   Who knows what   /   Stages   /   Fight slots",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "frame_people",
+      "x": 0,
+      "y": 5540,
+      "w": 1540,
+      "h": 340,
+      "title": "Dramatis Personae   •   Scenery   •   Lorebook   •   Quest log",
+      "color": "#b48ce0"
+    }
+  ]
+}
