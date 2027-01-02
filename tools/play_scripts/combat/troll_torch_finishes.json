@@ -1,0 +1,61 @@
+{
+ "_why": "At level 5 he has two attacks: the sword drops the troll, then the torch is his second attack and finishes it, because it's fire.",
+ "scene": "combat",
+ "gosub": true,
+ "label": "fight_library",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "level": 5,
+ "stats": {
+  "hp_current": 200,
+  "hp_max": 200,
+  "combat_no_flee": true,
+  "combat_enemy_ac_override": 5,
+  "combat_enemy_position_override": 0,
+  "combat_lib_1": "troll",
+  "combat_enemy_hp_override": 1,
+  "combat_fire_at_hand": true
+ },
+ "steps": [
+  {
+   "pick": "close the distance",
+   "optional": true,
+   "rand": 0.75
+  },
+  {
+   "pick": "[Attack with your longsword",
+   "rand": 0.75
+  },
+  {
+   "pick": "Items: Torch",
+   "rand": 0.75
+  }
+ ],
+ "watch": [
+  "combat_enemy1_hp",
+  "combat_enemy1_down",
+  "combat_enemy1_prone",
+  "equipped_weapon_id",
+  "weapon",
+  "combat_torch_on"
+ ],
+ "expect": {
+  "text": [
+   "goes down, but it's still moving",
+   "won't get back up",
+   "Defeated: 1 damage",
+   "this time nothing closes"
+  ],
+  "vars": {
+   "combat_enemy1_hp": 0,
+   "combat_enemy1_down": false,
+   "combat_torch_on": false,
+   "equipped_weapon_id": "starting",
+   "weapon": "longsword"
+  }
+ }
+}

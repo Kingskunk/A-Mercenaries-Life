@@ -1288,6 +1288,11 @@
 *comment Never below 0, so a warded or OA-guarded candidate is still a pick when it is the only one (the best score starts at -1).
 *if (cso_score < 0)
   *set cso_score 0
+*comment DOWN (2027-01-02, combat.txt enemy_troll_check): a troll on the ground is only worth a blow that can finish it, so anyone without fire or acid goes for somebody who's standing. It is still a pick when it's the only one.
+*if (cso_kind = "enemy")
+  *if ({(("combat_enemy" & cso_slot) & "_down")})
+    *if (not(({(cst_p & "dmg_type")} = "fire") or ({(cst_p & "dmg_type")} = "acid")))
+      *set cso_score 0
 *comment The factors that counted, in a fixed order: the winner's become combat_score_reason, and every candidate's go in the decision trace.
 *temp cso_sep ""
 *temp cso_reason ""

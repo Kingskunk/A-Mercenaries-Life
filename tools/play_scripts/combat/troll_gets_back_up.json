@@ -1,0 +1,55 @@
+{
+ "_why": "HARD TO KILL (2027-01-02): an ordinary sword blow drops the troll to the ground with 1 HP, and on its next turn it gets up with 10.",
+ "scene": "combat",
+ "gosub": true,
+ "label": "fight_library",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "stats": {
+  "hp_current": 200,
+  "hp_max": 200,
+  "combat_no_flee": true,
+  "combat_lib_1": "troll",
+  "combat_enemy_hp_override": 1,
+  "combat_enemy_ac_override": 5,
+  "combat_enemy_position_override": 0
+ },
+ "steps": [
+  {
+   "pick": "close the distance",
+   "optional": true,
+   "rand": 0.75
+  },
+  {
+   "pick": "[Attack with your",
+   "rand": 0.75
+  },
+  {
+   "pick": "End your turn",
+   "rand": "low"
+  }
+ ],
+ "watch": [
+  "combat_enemy1_hp",
+  "combat_enemy1_down",
+  "combat_enemy1_prone"
+ ],
+ "expect": {
+  "text": [
+   "goes down, but it's still moving",
+   "gets back up with 10 HP"
+  ],
+  "noText": [
+   "Defeated"
+  ],
+  "vars": {
+   "combat_enemy1_hp": 10,
+   "combat_enemy1_down": false,
+   "combat_enemy1_prone": false
+  }
+ }
+}

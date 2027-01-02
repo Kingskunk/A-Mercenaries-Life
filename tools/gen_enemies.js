@@ -348,7 +348,8 @@ function buildCatalogJs() {
     return a.kind === "extra_attack" || a.kind === "on_hit_rider" || (a.kind === "attack_variant" && a.condition_name !== "Grappled");
   }
   var allies = handWritten.map(function (h) {
-    var body = typesSource.slice(typesSource.indexOf("*label " + h.label + "\n"));
+    var source = typesSource.replace(/\r\n/g, "\n");   // a Windows checkout has CRLF line ends
+    var body = source.slice(source.indexOf("*label " + h.label + "\n"));
     body = body.slice(0, body.indexOf("\n*return"));
     function field(k) {
       var m = body.match(new RegExp("\\*set \\{\\([a-z]+_p & \"" + k + "\"\\)\\} \"?([^\"\\n]*)\"?"));

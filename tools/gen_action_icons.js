@@ -79,6 +79,7 @@ const MAP = {
   throw_spear: "item:w_spear",
   // Unique combat items share one Items button. Each "Items: <name>" choice uses items_<slug of its name> in the fly-out.
   items: "Item/Miscellaneous_item/Container/Backpack_A_Unfaded_Icon.webp",
+  items_torch: "item:torch",
   items_bramble_heart: "item:bramble_heart",
   items_silverstar: "item:silverstar",
   items_philter_of_remembrance: "item:philter_remembrance",

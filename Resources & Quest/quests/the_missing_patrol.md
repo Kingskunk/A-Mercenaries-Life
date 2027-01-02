@@ -51,7 +51,7 @@ One ending. Jorunn and Nils are both alive and back at Harrock. If the Troll Kin
 
 ## New things
 
-An ordinary troll, which the game doesn't have: one attack a turn, and it gets back up unless the killing blow is fire, acid or a critical hit (the Weald plan, "How trolls work"). This is the first troll many players will meet, so the **Survival DC 12** check to know that is often here. D&D gives it 84 health, and that needs trial fights at levels 4 and 5 before it's settled. Also a burning branch that anybody can pick up in the warren, so that nobody needs a spell to finish one.
+An ordinary troll, built on 2027-01-02 as the library's `troll`: one attack a turn, and it gets back up unless the killing blow is fire, acid or a critical hit (the Weald plan, "How trolls work"). This is the first troll many players will meet, so the **Survival DC 12** check to know that is often here. It has 70 health, the designer's number (D&D gives it 84). Also a burning branch that anybody can pick up in the warren, so that nobody needs a spell to finish one.
 
 ## Checked
 

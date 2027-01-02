@@ -463,6 +463,26 @@
       "vulnerable": "",
       "immune_prone": false,
       "abilities": []
+    },
+    {
+      "id": "troll",
+      "name": "Troll",
+      "hp": 70,
+      "ac": 15,
+      "creature_type": "giant",
+      "size": "large",
+      "morale": "fearless",
+      "profile": "bruiser",
+      "weapon_type": "melee",
+      "dmg_dice": 10,
+      "dmg_type": "slashing",
+      "immune": "",
+      "resist": "",
+      "vulnerable": "",
+      "immune_prone": false,
+      "abilities": [
+        "hard_to_kill"
+      ]
     }
   ],
   "allies": [
@@ -797,6 +817,18 @@
       "profile": "spellsword",
       "abilities": [],
       "own": false
+    },
+    {
+      "id": "troll",
+      "name": "Troll",
+      "hp": 70,
+      "ac": 15,
+      "weapon_type": "melee",
+      "dmg_dice": 10,
+      "dmg_type": "slashing",
+      "profile": "bruiser",
+      "abilities": [],
+      "own": false
     }
   ],
   "abilities": {
@@ -853,6 +885,12 @@
       "name": "Grave Frost",
       "kind": "on_hit_rider",
       "desc": "Every hit also deals 1d4 cold, its own damage packet (resisted on its own, doubled on a crit). (The Deep Ashstone Barrow's draugr, his notched sword rimed with grave frost.)"
+    },
+    "hard_to_kill": {
+      "id": "hard_to_kill",
+      "name": "Hard to Kill",
+      "kind": "trait",
+      "desc": "When any damage drops it to 0 HP, it falls down with 1 HP instead and gets back up on its next turn with 10 HP. Fire, acid or a critical hit finishes it, whether that's the blow that drops it or one that lands while it's down. (The troll's default.)"
     },
     "hobbling_shot": {
       "id": "hobbling_shot",

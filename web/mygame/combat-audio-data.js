@@ -154,6 +154,12 @@ window.COMBAT_CLIPS = {
     "attack_thrown_2.ogg?v=9f8b9ac1f8",
     "attack_thrown_3.ogg?v=e1560cd20c"
   ],
+  "attack_troll": [
+    "attack_troll_1.ogg?v=9c4b009d7c",
+    "attack_troll_2.ogg?v=ccb528ac12",
+    "attack_troll_3.ogg?v=58370185a3",
+    "attack_troll_4.ogg?v=746661fc65"
+  ],
   "attack_werewolf": [
     "attack_werewolf_1.ogg?v=06915d2ee7",
     "attack_werewolf_2.ogg?v=5ad866b478"
@@ -320,6 +326,10 @@ window.COMBAT_CLIPS = {
     "combat_melee_shell_1.ogg?v=a31c3e4654",
     "combat_melee_shell_2.ogg?v=85586ed342"
   ],
+  "combat_melee_troll_blunt": [
+    "combat_melee_troll_blunt_1.ogg?v=22cf22a9e9",
+    "combat_melee_troll_blunt_2.ogg?v=02cd6e1d67"
+  ],
   "combat_melee_wood": [
     "combat_melee_wood_1.ogg?v=3cdb38d0b9",
     "combat_melee_wood_2.ogg?v=55305a7224"
@@ -356,6 +366,16 @@ window.COMBAT_CLIPS = {
   "combat_spider_close": [
     "combat_spider_close_1.ogg?v=ea03947bce",
     "combat_spider_close_2.ogg?v=5e169b5092"
+  ],
+  "combat_troll": [
+    "combat_troll_1.ogg?v=563276cd50",
+    "combat_troll_2.ogg?v=827fb5f5c1",
+    "combat_troll_3.ogg?v=a3d3b15d33",
+    "combat_troll_4.ogg?v=dcd20488d3"
+  ],
+  "combat_troll_down": [
+    "combat_troll_down_1.ogg?v=12c459e103",
+    "combat_troll_down_2.ogg?v=aad2c268ca"
   ],
   "combat_unarmed": [
     "combat_unarmed_1.ogg?v=f9ae327d9b",
@@ -502,6 +522,14 @@ window.COMBAT_CLIPS = {
     "death_spider_2.ogg?v=712a842e74",
     "death_spider_3.ogg?v=508045187d"
   ],
+  "death_troll": [
+    "death_troll_1.ogg?v=12c0d7cac6",
+    "death_troll_2.ogg?v=7a153562dd"
+  ],
+  "death_troll_fire": [
+    "death_troll_fire_1.ogg?v=e58b89b0e9",
+    "death_troll_fire_2.ogg?v=350e7df2f6"
+  ],
   "death_undead": [
     "death_undead_1.ogg?v=de23f79dbb",
     "death_undead_2.ogg?v=4f4286c7bf",
@@ -513,6 +541,10 @@ window.COMBAT_CLIPS = {
     "death_vermin_2.ogg?v=b9be94a4a8",
     "death_vermin_3.ogg?v=dfd2bc8f70",
     "death_vermin_4.ogg?v=30fdd6add1"
+  ],
+  "down_troll": [
+    "down_troll_1.ogg?v=4b2aeb8271",
+    "down_troll_2.ogg?v=d6f979caa2"
   ],
   "fire_spell": [
     "fire_spell_1.ogg?v=de10492b0c",
@@ -731,6 +763,11 @@ window.COMBAT_CLIPS = {
     "pain_spider_2.ogg?v=e71c255c4d",
     "pain_spider_3.ogg?v=d6568e4fa9"
   ],
+  "pain_troll": [
+    "pain_troll_1.ogg?v=c4c1687754",
+    "pain_troll_2.ogg?v=5243fe581c",
+    "pain_troll_3.ogg?v=463cb05406"
+  ],
   "pain_undead": [
     "pain_undead_1.ogg?v=537f2b41aa",
     "pain_undead_2.ogg?v=d713471ae9",
@@ -841,6 +878,10 @@ window.COMBAT_CLIPS = {
     "ready_cloth_2.ogg?v=9553e20def",
     "ready_cloth_3.ogg?v=a64cc3af82",
     "ready_cloth_4.ogg?v=8abd87124d"
+  ],
+  "rise_troll": [
+    "rise_troll_1.ogg?v=79e4f98a69",
+    "rise_troll_2.ogg?v=bfe0e14013"
   ],
   "spell_impact": [
     "spell_impact_1.ogg?v=e01cb6572f",

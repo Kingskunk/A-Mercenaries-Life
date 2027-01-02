@@ -193,6 +193,8 @@
   *set aeb_profile "bruiser"
 *if (aeb_type = "spell_knight")
   *set aeb_profile "spellsword"
+*if (aeb_type = "troll")
+  *set aeb_profile "bruiser"
 *comment GEN:END enemy_profile_map
 *comment Slot 0 is the inert placeholder quicktest's branch walk needs: it also walks the else branch below with slot 1, where this prefix would otherwise still be empty. Real slots 2 and up set it before use.
 *temp aeb_p "combat_enemy0_"
@@ -263,6 +265,8 @@
   *set aab_profile "bruiser"
 *if (aab_type = "spell_knight")
   *set aab_profile "spellsword"
+*if (aab_type = "troll")
+  *set aab_profile "bruiser"
 *comment GEN:END ally_profile_map
 *temp aab_p (("combat_ally" & aab_slot) & "_")
 *temp aab_weapon {(aab_p & "weapon_type")}
@@ -319,6 +323,8 @@
   *set aem_morale "fearless"
 *if (aem_type = "spell_knight")
   *set aem_morale "steady"
+*if (aem_type = "troll")
+  *set aem_morale "fearless"
 *comment GEN:END enemy_morale_map
 *set {(("combat_enemy" & aem_slot) & "_morale")} aem_morale
 *return
@@ -334,6 +340,8 @@
 *if (aes_type = "young_frost_giant")
   *set aes_size "large"
 *if (aes_type = "leucrotta")
+  *set aes_size "large"
+*if (aes_type = "troll")
   *set aes_size "large"
 *comment GEN:END enemy_size_map
 *if (aes_slot = 1)
@@ -398,6 +406,8 @@
   *set aect_value "monstrosity"
 *if (aect_type = "spell_knight")
   *set aect_value "humanoid"
+*if (aect_type = "troll")
+  *set aect_value "giant"
 *comment GEN:END enemy_creature_type_map
 *if (aect_slot = 1)
   *set combat_enemy_creature_type aect_value
@@ -685,6 +695,8 @@
   *gosub apply_type_leucrotta
 *if (combat_apply_type = "spell_knight")
   *gosub apply_type_spell_knight
+*if (combat_apply_type = "troll")
+  *gosub apply_type_troll
 *comment GEN:END enemy_type_dispatch
 *gosub assign_enemy_behavior_profile combat_apply_slot combat_apply_type
 *gosub assign_enemy_size combat_apply_slot combat_apply_type
@@ -1574,6 +1586,39 @@
   *set {(apt_n & "cast_uses_2")} 1
   *set {(apt_n & "cast_chance_2")} 80
 *return
+
+*label apply_type_troll
+*comment The troll of the Vermilion Weald (VERMILION_WEALD_PLAN.md, How trolls work). 70 HP is the designer's number (2027-01-02); D&D's is 84 with three attacks.
+*comment One attack a turn: +6 for 1d10+4 slashing. HARD TO KILL (the hard_to_kill trait): it stays dead only if the blow that drops it is fire, acid or a critical hit. Otherwise it lies there on 1 HP and gets up on its next turn with 10.
+*comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.
+*comment apt_n is always the numbered slot. For an ally taking this type (apply_ally_type) both are that ally's slot.
+*temp apt_p "combat_enemy_"
+*temp apt_n (("combat_enemy" & combat_apply_slot) & "_")
+*if (combat_apply_slot > 1)
+  *set apt_p apt_n
+*if (combat_apply_side = "ally")
+  *set apt_n (("combat_ally" & combat_apply_ally_slot) & "_")
+  *set apt_p apt_n
+*set {(apt_p & "name")} "Troll"
+*set {(apt_p & "hp")} 70
+*set {(apt_p & "max_hp")} 70
+*set {(apt_p & "ac")} 15
+*set {(apt_p & "dmg_dice_sides")} 10
+*set {(apt_p & "epithet")} "the troll"
+*set {(apt_p & "dmg_type")} "slashing"
+*gosub_scene combat_abilities ability_type_default "hard_to_kill"
+*set {(apt_p & "prof")} 2
+*set {(apt_n & "prof")} 2
+*if (not(combat_apply_side = "ally"))
+  *set {(("combat_enemy" & combat_apply_slot) & "_resolve")} 3
+*gosub apply_ability_score_range apt_p "strength" 18 18
+*gosub apply_ability_score_range apt_p "dexterity" 13 13
+*gosub apply_ability_score_range apt_p "constitution" 20 20
+*gosub apply_ability_score_range apt_p "intelligence" 7 7
+*gosub apply_ability_score_range apt_p "wisdom" 9 9
+*gosub apply_ability_score_range apt_p "charisma" 7 7
+*gosub apply_derived_combat_bonuses apt_p
+*return
 *comment GEN:END enemy_type_labels
 
 *label apply_generic_weapon_flavor
@@ -1727,6 +1772,8 @@
   *gosub apply_type_leucrotta
 *if (combat_apply_ally_type = "spell_knight")
   *gosub apply_type_spell_knight
+*if (combat_apply_ally_type = "troll")
+  *gosub apply_type_troll
 *comment GEN:END ally_type_dispatch
 *set combat_apply_side "enemy"
 *if (combat_apply_ally_type = "archer")
@@ -1787,6 +1834,8 @@
   *set aat_ctype "monstrosity"
 *if (combat_apply_ally_type = "spell_knight")
   *set aat_ctype "humanoid"
+*if (combat_apply_ally_type = "troll")
+  *set aat_ctype "giant"
 *comment GEN:END ally_creature_type_map
 *set {((("combat_ally" & combat_apply_ally_slot) & "_creature_type"))} aat_ctype
 *comment MORALE (2026-11-03): a guard and Lyra are steady, a summoned blight twig fearless, everyone else normal (see combat.txt MORALE).
@@ -1836,6 +1885,8 @@
   *set aat_morale "fearless"
 *if (combat_apply_ally_type = "spell_knight")
   *set aat_morale "steady"
+*if (combat_apply_ally_type = "troll")
+  *set aat_morale "fearless"
 *comment GEN:END ally_morale_map
 *set {((("combat_ally" & combat_apply_ally_slot) & "_morale"))} aat_morale
 *temp aat_p (("combat_ally" & combat_apply_ally_slot) & "_")

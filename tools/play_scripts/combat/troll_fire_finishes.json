@@ -1,0 +1,41 @@
+{
+ "_why": "Fire that drops a troll finishes it: a thrown flask of Alchemist's Fire.",
+ "scene": "combat",
+ "gosub": true,
+ "label": "fight_library",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "stats": {
+  "hp_current": 200,
+  "hp_max": 200,
+  "combat_no_flee": true,
+  "combat_lib_1": "troll",
+  "combat_enemy_hp_override": 1,
+  "combat_enemy_ac_override": 5,
+  "combat_enemy_position_override": 0,
+  "has_alchemists_fire": true
+ },
+ "steps": [
+  {
+   "pick": "Throw: Alchemist's Fire",
+   "rand": 0.75
+  }
+ ],
+ "watch": [
+  "combat_enemy1_hp",
+  "combat_enemy1_down",
+  "combat_enemy1_prone"
+ ],
+ "expect": {
+  "text": [
+   "won't get back up"
+  ],
+  "vars": {
+   "combat_enemy1_hp": 0
+  }
+ }
+}

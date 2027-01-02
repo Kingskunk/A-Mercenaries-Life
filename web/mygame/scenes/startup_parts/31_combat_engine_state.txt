@@ -1341,6 +1341,10 @@
 *comment LIGHT (2026-11-25): the round the player last attacked with a Light weapon in the Attack action (0 = none this fight), and the off-hand attack in progress (combat.txt fight_offhand_attack).
 *create combat_light_attack_round 0
 *create combat_offhand_on false
+*comment The torch swing in progress (combat.txt fight_torch_attack).
+*create combat_torch_on false
+*comment True when the torch is swung at a troll already on the ground, for the words (combat_prose.txt): the blow that finishes it clears _down first.
+*create combat_torch_downed false
 *create combat_offhand_locked false
 *create locked_combat_offhand_page_id 0
 *create combat_throw_on false
@@ -4530,6 +4534,12 @@
 *comment Silverstar's touch is not offered. combat_philter_stuns: the scene says the Philter of Remembrance works on this fight's foe (it stuns nobody else), combat_philter_dc is the Wisdom save DC. combat_save_disadv makes the next resolve_save roll twice and keep the lower. combat_philter_turns is the stun the
 *comment last throw rolled. Per enemy slot: _stunned is how many of its turns it will still lose, _stun_left what was left after the last lost turn, _stun_page the page that turn was lost on (a replay reprints it and never counts twice), _stun_kind picks the lines ("memory"), _stun_v a stored line number, and _stun_last_round
 *comment the round of its last lost turn (a stunned foe is easy to hit until the round after it). All reset by fight_cleanup; the fight-level flags too.
+*comment TROLLS (2027-01-02, the user's rule; combat.txt enemy_troll_check). combat_enemyN_down: it has dropped and isn't finished, so it lies there on 1 HP until its next turn.
+*comment combat_blow_finisher: "fire" or "acid" when the player's blow on this page (combat_blow_finisher_page) did any of it (combat_dice.txt adjust_outgoing_damage_packet).
+*create combat_blow_finisher ""
+*create combat_blow_finisher_page 0
+*comment combat_fire_at_hand: the scene says there is a burning torch here the player can take up and swing (a fight sets it before the call; fight_cleanup clears it). One in his Pack needs no flag.
+*create combat_fire_at_hand false
 *create combat_cure_kind ""
 *create combat_philter_stuns false
 *create combat_philter_dc 14
@@ -5748,6 +5758,7 @@
 *create combat_enemy0_fort_page 0
 *create combat_enemy0_fort_text ""
 *create combat_enemy0_fort_saved false
+*create combat_enemy0_down false
 *create combat_enemy0_commanded ""
 *comment COMMAND (the Fiend's patron spell, 2026-11-20): the word a slot obeys on its next turn ("approach", "drop", "flee", "grovel", "halt"), or "". combat_command_word is the word being cast.
 *create combat_command_word ""
@@ -5782,6 +5793,7 @@
 *create combat_enemy1_fort_page 0
 *create combat_enemy1_fort_text ""
 *create combat_enemy1_fort_saved false
+*create combat_enemy1_down false
 *create combat_enemy1_commanded ""
 *create combat_enemy1_cantrip_override ""
 *create combat_enemy1_cast_spell_1_override ""
@@ -5813,6 +5825,7 @@
 *create combat_enemy2_fort_page 0
 *create combat_enemy2_fort_text ""
 *create combat_enemy2_fort_saved false
+*create combat_enemy2_down false
 *create combat_enemy2_commanded ""
 *create combat_enemy2_cantrip_override ""
 *create combat_enemy2_cast_spell_1_override ""
@@ -5844,6 +5857,7 @@
 *create combat_enemy3_fort_page 0
 *create combat_enemy3_fort_text ""
 *create combat_enemy3_fort_saved false
+*create combat_enemy3_down false
 *create combat_enemy3_commanded ""
 *create combat_enemy3_cantrip_override ""
 *create combat_enemy3_cast_spell_1_override ""
@@ -5875,6 +5889,7 @@
 *create combat_enemy4_fort_page 0
 *create combat_enemy4_fort_text ""
 *create combat_enemy4_fort_saved false
+*create combat_enemy4_down false
 *create combat_enemy4_commanded ""
 *create combat_enemy4_cantrip_override ""
 *create combat_enemy4_cast_spell_1_override ""
@@ -5906,6 +5921,7 @@
 *create combat_enemy5_fort_page 0
 *create combat_enemy5_fort_text ""
 *create combat_enemy5_fort_saved false
+*create combat_enemy5_down false
 *create combat_enemy5_commanded ""
 *create combat_enemy5_cantrip_override ""
 *create combat_enemy5_cast_spell_1_override ""
@@ -5937,6 +5953,7 @@
 *create combat_enemy6_fort_page 0
 *create combat_enemy6_fort_text ""
 *create combat_enemy6_fort_saved false
+*create combat_enemy6_down false
 *create combat_enemy6_commanded ""
 *create combat_enemy6_cantrip_override ""
 *create combat_enemy6_cast_spell_1_override ""

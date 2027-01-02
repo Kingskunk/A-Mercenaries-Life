@@ -1,0 +1,35 @@
+{
+ "_why": "THE TROLL, LOST (2027-01-02): a level 1 fighter who only ends his turns. A Dev Hub loss is a rescue.",
+ "scene": "dev_hub",
+ "label": "dev_combat_test_hub",
+ "preset": "Vanguard Line Fighter",
+ "refresh": true,
+ "seed": 5,
+ "stats": {
+  "name": "Corin"
+ },
+ "steps": [
+  {
+   "pick": "Monsters & Bosses"
+  },
+  {
+   "pick": "💢 Troll"
+  },
+  {
+   "pick": "End your turn",
+   "whileAvail": true
+  }
+ ],
+ "watch": [
+  "combat_outcome",
+  "dctest_hp_after"
+ ],
+ "expect": {
+  "text": [
+   "Troll"
+  ],
+  "vars": {
+   "combat_outcome": "rescued"
+  }
+ }
+}

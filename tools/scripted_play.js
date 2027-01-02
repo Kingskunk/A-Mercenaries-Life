@@ -322,6 +322,8 @@ Scene.prototype.choice = function (data, isFakeChoice) {
   this.finished = true;
   if (D.mode === "boot") return;
   if (D.refreshAll) refreshCheck(this, "choice");
+  // For a caller in Node (test_combat_audio.js): every menu and page break as the player would sit in front of it.
+  if (D.onMenu) D.onMenu(this.stats);
 
   // Pick a scripted step. A step with whileAvail stays current for as long as its text is on offer.
   var idx = -1, step = null;
@@ -415,6 +417,7 @@ Scene.prototype.page_break = function (buttonName) {
   this.finished = true;
   if (D.mode === "boot" || D.mode === "replay") return;
   if (D.refreshAll) refreshCheck(this, "page_break");
+  if (D.onMenu) D.onMenu(this.stats);
   flush();
   D.events.push({ type: "page_break", button: buttonName });
   var self = this;
@@ -709,7 +712,7 @@ function play(scn) {
   TOUCHED = {};   // only what the script itself runs: the boot, the preset and the setup scenes above are not its doing
   D.mode = "drive"; D.steps = scn.steps || []; D.rand = parseRand(scn.rand0 !== undefined ? scn.rand0 : (scn.rand !== undefined ? scn.rand : "mid"));
   D.followScenes = !!scn.followScenes; D.chapters = !!scn.chapters;
-  D.refreshAll = !!scn.refresh; D.refreshText = !!scn.refreshText; D.sabotage = scn.sabotage || []; D.replaySet = scn.replaySet || {};
+  D.onMenu = scn.onMenu; D.refreshAll = !!scn.refresh; D.refreshText = !!scn.refreshText; D.sabotage = scn.sabotage || []; D.replaySet = scn.replaySet || {};
   D.skipOpening = scn.scene === "combat" && scn.label === "fight_library";
   if (scn.seed !== undefined) { SEEDED.a = Number(scn.seed) >>> 0; Math.random = seededRandom; globalThis.__combatFixedRandom = false; }
   else { Math.random = forcedRandom; globalThis.__combatFixedRandom = true; }
