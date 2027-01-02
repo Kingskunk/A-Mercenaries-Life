@@ -1,0 +1,42 @@
+{
+  "_why": "Oil of Accuracy on the blade adds nothing to a swing of the torch.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_enemy_hp_override": 200,
+    "combat_opens_engaged": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_ability_1_override": "none",
+    "has_pitch_torch": true,
+    "weapon_coats": "{\"starting\":[\"diluted_oil_of_sharpness\",0]}"
+  },
+  "steps": [
+    {
+      "pick": "Items: Torch",
+      "set": {
+        "combat_player_chosen_target": 1
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Hit: 1 damage",
+      "Diluted Oil of Sharpness on your longsword (10 rounds)"
+    ],
+    "noText": [
+      "+1 (Diluted Oil of Sharpness)"
+    ]
+  }
+}

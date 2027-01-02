@@ -77,17 +77,23 @@ assert.deepEqual(tags({...shroud,choice_subscene_stack:[{name:"port_valen/port_v
 const deck = storyFight("port_valen/black_oath/black_oath_third_vote","tv_wave1_fight");
 assert.equal(Object.keys(tags(deck)).length,10);
 assert.ok(Object.values(tags(deck)).every(tag=>tag==="m"));
-const bountyGenders = new Set();
-for (let seed=1; seed<=40; seed++) {
-  const race = window.NameGen.pickRace(seed,"village");
-  const made = window.NameGen.make(race,"any","marches",seed);
-  const bounty = {...base,choice_subscene_stack:[{name:"forts/bounty_hunt"},{name:"combat"}],
-    bh_seed:seed,bh_who:made.full,bh_beast:false,combat_enemy1_name:made.full};
-  assert.equal(tags(bounty)[made.full.toLowerCase()],made.gender);
-  bountyGenders.add(made.gender);
-  assert.deepEqual(tags({...bounty,combat_enemy1_name:"Outlaw Archer"}),{"outlaw archer":"fallback"});
+// Real notices from every region's board: the voice must match the description the player read.
+for (const region of Object.keys(window.Overworld.bountyRegions)) {
+  const bountyGenders = new Set();
+  for (let day=0; day<400; day+=5) for (const post of window.Overworld.bountyBoard(region,day)) {
+    if (post.beast) continue;
+    const bounty = {...base,choice_subscene_stack:[{name:"forts/bounty_hunt"},{name:"combat"}],
+      bh_slot:"bty2_",bty2_region:region,bh_seed:post.seed,bh_who:post.who,bh_beast:false,combat_enemy1_name:post.who};
+    const [heardAs] = audio.humanVoices(bounty).filter(a=>a.slot==="enemy1");
+    assert.match(heardAs.tag,/^[mf]$/,region+" "+post.who);
+    assert.equal(heardAs.voice,heardAs.tag==="f"?"human_female":"human_male");
+    const word = /\b(woman|man)\b/.exec(post.look);
+    if (word) assert.equal(heardAs.tag,word[1]==="woman"?"f":"m",post.who+": "+post.look);
+    bountyGenders.add(heardAs.tag);
+    assert.deepEqual(tags({...bounty,combat_enemy1_name:"Outlaw Archer"}),{"outlaw archer":"fallback"});
+  }
+  assert.equal(bountyGenders.size,2,region);
 }
-assert.equal(bountyGenders.size,2);
 for (const out of ["fled", "surrendered", "reserve"]) {
   reset();
   audio.begin(base);
@@ -298,7 +304,7 @@ for (const [name,type,attack,voice] of [
   ["Elk","beast","elk","elk"],["Chest","young_mimic","mimic","mimic"],
   ["Giant Burrower","beast","burrower","monster"],["Lake Jaw","beast","lake_jaw","monster"],
   ["Huge Guard","young_frost_giant","frost_giant","monster"],
-  ["The Thing in the Fog","leucrotta","leucrotta","leucrotta"]
+  ["The Thing in the Fog","leucrotta","leucrotta","leucrotta"],["Troll","troll","troll","troll"]
 ]) {
   reset();
   const s = {...base,combat_enemy1_name:name,combat_enemy1_type_id:type,weapon:"longsword"};
@@ -334,6 +340,59 @@ for (const [extra,roll,expected] of [
   assert.deepEqual(heard,expected);
   used.add(expected[0]);
 }
+// The troll: dropping isn't dying. It falls with a breath left, stops trading blows, and gets up
+// before it hits back. Fire gives it its own end, with no second fall when it was burned on the ground.
+const troll = {...base,combat_enemy1_name:"Troll",combat_enemy1_type_id:"troll",combat_enemy1_max_hp:70,
+  combat_enemy1_hp:9,weapon:"longsword",combat_active_target:1};
+const felled = {...troll,page_id:3,combat_enemy1_hp:1,combat_enemy1_down:true};
+function dropTroll() {
+  reset();
+  audio.begin(troll);
+  tick(troll);
+  audio.attack(felled,"player",0,"enemy1",true,"",false);
+  tick(felled);
+}
+// Its roar leads the blows, which come in bursts far louder than their average.
+assert.ok(audio.targets(troll).combat_melee_flesh && audio.targets(troll).combat_troll > audio.targets(troll).combat_melee_flesh);
+assert.deepEqual(Object.keys(audio.targets(felled)),["combat_troll_down"]);
+used.add("combat_troll_down");
+dropTroll();
+assert.deepEqual(heard,["sword_attack","impact_blade","down_troll"]);
+tick({...felled,page_id:4});
+assert.equal(heard.length,3);
+const risen = {...felled,page_id:5,combat_enemy1_hp:10,combat_enemy1_down:false};
+audio.attack(risen,"enemy",1,"player0",true,"",false);
+heard = [];
+tick(risen,1,40);
+assert.deepEqual(heard.slice(0,2),["rise_troll","attack_troll"]);
+assert.equal(heard.filter(k=>k==="rise_troll").length,1);
+heard.forEach(key=>used.add(key));
+// Getting up with no blow to follow still sounds, and a refresh of that page stays quiet.
+dropTroll();
+used.add("down_troll");
+heard = [];
+tick(risen);
+assert.deepEqual(heard,["rise_troll"]);
+heard = [];
+audio.resume(risen);
+audio.attack(risen,"enemy",1,"player0",true,"",false);
+tick(risen,1,40);
+assert.deepEqual(heard,[]);
+for (const [fire,expected] of [[true,["death_troll_fire"]],[false,["death_troll"]]]) {
+  dropTroll();
+  heard = [];
+  const dead = {...felled,page_id:4,combat_enemy1_hp:0,combat_enemy1_down:false};
+  if (fire) audio.burn(dead,1);
+  tick(dead);
+  assert.deepEqual(heard,expected);
+  used.add(expected[0]);
+}
+reset();
+audio.begin(troll);
+tick(troll);
+audio.burn({...troll,page_id:3},1);
+tick({...troll,page_id:3,combat_enemy1_hp:0});
+assert.deepEqual(heard,["death_troll_fire","body_fall"]);
 // Its stolen call is rare, wait for quiet, and stop the moment it falls.
 const spoken = () => heard.filter(k=>k==="voice_leucrotta").length;
 reset();
@@ -436,7 +495,7 @@ assert.equal(audio.targets({...base,combat_enemy1_name:"Drunk Drover",combat_ene
 const blade = {weapon:"longsword",weapon_damage_type:"slashing"}, staff = {weapon:"ash quarterstaff",weapon_damage_type:"bludgeoning"};
 for (const [name, held, bed] of [
   ["Zombie",blade,"combat_melee_flesh"],["Zombie",staff,"combat_melee_flesh_blunt"],["Lacedon",blade,"combat_melee_flesh"],
-  ["Grey Wolf",blade,"combat_melee_flesh"],["Grey Wolf",staff,"combat_melee_flesh_blunt"],
+  ["Grey Wolf",blade,"combat_melee_flesh"],["Grey Wolf",staff,"combat_melee_flesh_blunt"],["Troll",blade,"combat_melee_flesh"],["Troll",staff,"combat_melee_troll_blunt"],
   ["Giant Spider",blade,"combat_melee_shell"],["Giant Centipede",staff,"combat_melee_shell"],["Giant Burrower",blade,"combat_melee_shell"],
   ["Skeleton Warrior",blade,"combat_duel"],["Draugr",staff,"combat_duel_haft"],
   ["Wight",{weapon:"mace",weapon_damage_type:"bludgeoning"},"combat_duel_heavy"],
@@ -450,7 +509,7 @@ for (const [name, held, bed] of [
   const s = {...base,...held,combat_enemy1_name:name}, near = audio.targets(s);
   const loud = Object.keys(near).filter(key=>/melee|duel|unarmed/.test(key));
   assert.deepEqual(loud,[bed],name+" "+held.weapon);
-  for (const key in near) if (key !== bed) assert.ok(near[key] < near[bed],name+" "+key);
+  for (const key in near) if (key !== bed && key !== "combat_troll") assert.ok(near[key] < near[bed],name+" "+key);
   assert.ok(!Object.keys(audio.targets({...s,combat_enemy1_range:1})).some(key=>/melee|duel|unarmed/.test(key)),name);
 }
 // With a bow in hand, only a companion in reach trades blows.
@@ -609,4 +668,22 @@ for (const [name, required] of Object.entries({
   if (name === "water_throw_hit") assert.ok(!heard.includes("glass_shatter"));
   if (name === "giant_spider_bite_venom") assert.deepEqual(audio.debug().loops.sort(),["combat_melee_shell","combat_spider_close"]);
   console.log(name, heard.join(", "));
+}
+// Troll fights with the sounds running on every page, as a player hears them.
+// A companion may cry out too, by chance, so human voices are left out.
+const trollSounds = list => list.filter(k=>/^(down|rise|death|pain)_(?!human)/.test(k));
+for (const [name,expected] of Object.entries({
+  troll_gets_back_up:["down_troll","rise_troll"],
+  troll_ally_blow_gets_up:["down_troll","rise_troll"],
+  troll_torch_finishes:["down_troll","death_troll_fire"],
+  troll_fire_finishes:["death_troll_fire"],
+  troll_crit_finishes:["death_troll"]
+})) {
+  reset();
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname,"play_scripts/combat",name+".json")));
+  const result = play({...fixture, refresh:false, refreshText:false, onMenu:s=>tick(s,1,40)});
+  assert.deepEqual(result.errors, []);
+  tick(result.s,1,40);
+  console.log(name, heard.join(", "));
+  assert.deepEqual(trollSounds(heard),expected,name+": "+heard);
 }

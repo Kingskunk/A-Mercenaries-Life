@@ -426,7 +426,7 @@ One of them gets up. He goes on getting up for quite a while. The other one does
 
 ? !knows_trolls and !mp_tk: There's a torch burning on the wall beside you, and not much else in here that's any use.
 
-*(Enemy 1 · the troll on watch · troll, a new enemy · gender: m · boss (combat_boss_slot 1). 84 HP to start trial fights with, AC 15, one attack a turn. It gets back up with 10 HP on its next turn, unless the blow that drops it is fire, acid or a critical hit. Taking the torch off the wall lets him finish it while it's down, and that uses his turn. The other troll stays out of it. Player at 2, the troll at 4. Normal initiative. A boulder for cover at 3, loose bones underfoot at 4. The player can die. The first time it gets up, if he doesn't know about trolls: "It's dead. You're sure it's dead. Then the wound closes up like a mouth, and it gets to its feet." After that, he knows.)*
+*(Enemy 1 · the troll on watch · troll, in the enemy library · gender: m · boss (combat_boss_slot 1). 70 HP, AC 15, one attack a turn. It gets back up with 10 HP on its next turn, unless the blow that drops it is fire, acid or a critical hit. The torch off the wall is a weapon he can swing for one attack, for 1 fire damage, and that finishes a troll that's down (the fight sets combat_fire_at_hand). The other troll stays out of it. Player at 2, the troll at 4. Normal initiative. A boulder for cover at 3, loose bones underfoot at 4. The player can die. The first time it gets up, if he doesn't know about trolls: "It's dead. You're sure it's dead. Then the wound closes up like a mouth, and it gets to its feet." After that, he knows.)*
 
 === Fight him… -> Win: front_won | Lose: dead
 
@@ -507,7 +507,7 @@ There's something important about trolls. Somebody told you once. You remember t
 bg vermilion_weald day
 "Is somebody there?" a voice shouts, from inside one of the sacks on the ceiling. "Hit it! Whoever you are, hit it!"
 
-*(Enemy 1 · the troll in the larder · troll, a new enemy · gender: m · boss (combat_boss_slot 1). The same numbers and the same rule for the killing blow as the troll at the front door. There's a torch on the wall here too. Player at 3, the troll at 5. It acts first. A stone slab for cover at 2, fallen barrels at 4 are difficult ground. The player can die. If he doesn't know about trolls, the first time it gets up: "It's dead. You're sure it's dead. Then the wound closes up like a mouth, and it gets to its feet." After that, he knows.)*
+*(Enemy 1 · the troll in the larder · troll, in the enemy library · gender: m · boss (combat_boss_slot 1). The same numbers and the same rule for the killing blow as the troll at the front door. There's a torch on the wall here too. Player at 3, the troll at 5. It acts first. A stone slab for cover at 2, fallen barrels at 4 are difficult ground. The player can die. If he doesn't know about trolls, the first time it gets up: "It's dead. You're sure it's dead. Then the wound closes up like a mouth, and it gets to its feet." After that, he knows.)*
 
 === Fight it… -> Win: back_won | Lose: dead
 

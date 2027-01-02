@@ -506,6 +506,9 @@
   *label fight_pick_target_loop
   *if (fpt_i <= combat_enemy_count)
     *temp fpt_hp {(("combat_enemy" & fpt_i) & "_hp")}
+    *comment A downed troll (combat.txt enemy_troll_check) is on 1 HP, but one that is standing comes first. Not for a torch, whose fire is what finishes it.
+    *if (((fpt_hp > 0) and (not(combat_torch_on))) and ({(("combat_enemy" & fpt_i) & "_down")}))
+      *set fpt_hp 999
     *if (fpt_hp > 0)
       *if ((combat_active_target = 0) or (fpt_hp < fpt_best_hp))
         *set combat_active_target fpt_i

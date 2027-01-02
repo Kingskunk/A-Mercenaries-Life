@@ -1,0 +1,70 @@
+{
+ "_why": "A torch burns a web as Fire Bolt does: the wizard webs the swordsman beside him, then swings a torch at him, and the patch goes up.",
+ "scene": "combat",
+ "label": "fight_library",
+ "preset": "Cadre Force-Weaver",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "requireNoDeadSpace": true,
+ "stats": {
+  "hp_current": 80,
+  "hp_max": 80,
+  "character_level": 3,
+  "spell_slots_max_1": 4,
+  "spell_slots_1": 4,
+  "spell_slots_max_2": 2,
+  "spell_slots_2": 2,
+  "wizard_spell_2": "web",
+  "wizard_spell_2_desc": "Web, sticky strands.",
+  "held_identify": false,
+  "prepared_identify": false,
+  "combat_lib_1": "swordsman",
+  "combat_no_flee": true,
+  "held_web": true,
+  "prepared_web": true,
+  "wizard_cantrip": "fire_bolt",
+  "has_pitch_torch": true,
+  "combat_enemy_position_override": 0,
+  "combat_enemy_ac_override": 5
+ },
+ "steps": [
+  {
+   "pick": "[Web]"
+  },
+  {
+   "pick": "End your turn"
+  },
+  {
+   "pick": "close the distance",
+   "optional": true
+  },
+  {
+   "pick": "Items: Torch",
+   "rand": 0.75
+  }
+ ],
+ "watch": [
+  "combat_player_concentrating",
+  "combat_terrain1_type",
+  "combat_enemy1_hp",
+  "combat_enemy1_restrained",
+  "combat_torch_on",
+  "equipped_weapon_id",
+  "weapon"
+ ],
+ "seed": 2,
+ "expect": {
+  "text": [
+   "The web burns away"
+  ],
+  "vars": {
+   "combat_player_concentrating": "none",
+   "combat_terrain1_type": "fire",
+   "combat_torch_on": false,
+   "weapon": "quarterstaff"
+  }
+ }
+}

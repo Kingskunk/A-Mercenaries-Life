@@ -1,0 +1,48 @@
+{
+ "_why": "A critical hit that drops a troll finishes it.",
+ "scene": "combat",
+ "gosub": true,
+ "label": "fight_library",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "stats": {
+  "hp_current": 200,
+  "hp_max": 200,
+  "combat_no_flee": true,
+  "combat_lib_1": "troll",
+  "combat_enemy_hp_override": 1,
+  "combat_enemy_ac_override": 5,
+  "combat_enemy_position_override": 0
+ },
+ "steps": [
+  {
+   "pick": "close the distance",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "[Attack with your",
+   "rand": "high"
+  }
+ ],
+ "watch": [
+  "combat_enemy1_hp",
+  "combat_enemy1_down",
+  "combat_enemy1_prone"
+ ],
+ "expect": {
+  "text": [
+   "won't get back up"
+  ],
+  "noText": [
+   "still moving"
+  ],
+  "vars": {
+   "combat_enemy1_hp": 0
+  }
+ }
+}

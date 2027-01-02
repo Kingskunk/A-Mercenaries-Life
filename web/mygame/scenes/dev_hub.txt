@@ -2209,7 +2209,7 @@ HP and every class resource are refilled to full before each one, so every fight
   # 💀 Draugr (Deep Ashstone Barrow) -- 40 HP, AC 15, frost sword, Undead Fortitude; 2 skeletons Rd 2
     *set dctest_label "fight_dev_draugr_test"
     *goto dev_combat_test_run
-  # 👾 Monsters & Bosses -- Giant Spider, Zombie (use Fight Builder for all other library creatures)
+  # 👾 Monsters & Bosses -- Giant Spider, Troll, Zombie (use Fight Builder for all other library creatures)
     *goto dev_combat_monsters
   # 🧪 Mechanics & Terrain -- Grease, Warded/Cursed Wolf, Squad & Caster tests
     *goto dev_combat_mechanics
@@ -2356,6 +2356,9 @@ Special monster fixtures not yet in the enemy library (or used by play scripts).
   # 🕷️ Giant Spider -- 2d6 poison bite, Web twice (DEX DC 13), Web Walker, two floor webs (26 HP, AC 14)
     *set dctest_label "fight_dev_giant_spider_test"
     *goto dev_combat_test_run
+  # 💢 Troll -- 70 HP; gets back up unless fire, acid or a critical hit finishes it (a torch is at hand)
+    *set dctest_label "fight_dev_troll_test"
+    *goto dev_combat_test_run
   # 🧟 Zombie -- Undead Fortitude: a Constitution save (DC 5 + damage)
     *set dctest_label "fight_dev_zombie_test"
     *goto dev_combat_test_run
@@ -2499,6 +2502,8 @@ Early story encounters archived here for retesting.
   *gosub_scene combat fight_dev_curse_test
 *if (dctest_label = "fight_dev_giant_spider_test")
   *gosub_scene combat fight_dev_giant_spider_test
+*if (dctest_label = "fight_dev_troll_test")
+  *gosub_scene combat fight_dev_troll_test
 *if (dctest_label = "fight_dev_zombie_test")
   *gosub_scene combat fight_dev_zombie_test
 *if (dctest_label = "fight_dev_hollow_shade_test")

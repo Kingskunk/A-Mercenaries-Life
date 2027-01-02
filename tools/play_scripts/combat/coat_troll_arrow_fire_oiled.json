@@ -1,0 +1,48 @@
+{
+  "_why": "A Fire Arrow from a bow coated in Oil of Combustion leaves no oil on a troll it has just finished.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "gosub": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_enemy_hp_override": 200,
+    "combat_lib_1": "troll",
+    "combat_enemy_atk_override": -9,
+    "combat_enemy_range": 2,
+    "has_fire_arrow": true,
+    "weapon_coats": "{\"starting\":[\"oil_of_combustion\",0]}"
+  },
+  "steps": [
+    {
+      "pick": "Shoot: Fire Arrow",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_hp": 6,
+        "combat_enemy_hp": 6
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "won't get back up"
+    ],
+    "noText": [
+      "goes off",
+      "soaked"
+    ],
+    "vars": {
+      "combat_outcome": "victory"
+    }
+  }
+}

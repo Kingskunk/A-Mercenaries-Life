@@ -1,0 +1,38 @@
+{
+ "_why": "No torch in the Pack and none in the scene: the option isn't there.",
+ "scene": "combat",
+ "gosub": true,
+ "label": "fight_library",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "stats": {
+  "hp_current": 200,
+  "hp_max": 200,
+  "combat_no_flee": true,
+  "combat_enemy_ac_override": 5,
+  "combat_enemy_position_override": 0,
+  "combat_lib_1": "bandit",
+  "combat_enemy_hp_override": 30,
+  "has_pitch_torch": false
+ },
+ "steps": [
+  {
+   "pick": "close the distance",
+   "optional": true,
+   "rand": 0.75
+  },
+  {
+   "absent": "Items: Torch"
+  }
+ ],
+ "watch": [
+  "combat_enemy1_hp"
+ ],
+ "expect": {
+  "status": "menu"
+ }
+}

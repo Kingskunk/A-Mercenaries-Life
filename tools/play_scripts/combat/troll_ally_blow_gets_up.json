@@ -1,0 +1,43 @@
+{
+ "_why": "An ally's arrow drops the troll and it isn't finished either: it gets up on its own turn.",
+ "scene": "combat",
+ "gosub": true,
+ "label": "fight_library",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "stats": {
+  "hp_current": 200,
+  "hp_max": 200,
+  "combat_no_flee": true,
+  "combat_lib_1": "troll",
+  "combat_enemy_hp_override": 1,
+  "combat_enemy_ac_override": 5,
+  "combat_enemy_position_override": 0,
+  "combat_ally_lib_1": "archer",
+  "combat_ally1_hp_override": 60,
+  "combat_ally1_max_hp_override": 60
+ },
+ "steps": [
+  {
+   "pick": "End your turn",
+   "rand": 0.75
+  }
+ ],
+ "watch": [
+  "combat_enemy1_hp",
+  "combat_enemy1_down",
+  "combat_enemy1_prone"
+ ],
+ "expect": {
+  "text": [
+   "goes down, but it's still moving"
+  ],
+  "noText": [
+   "Defeated"
+  ]
+ }
+}

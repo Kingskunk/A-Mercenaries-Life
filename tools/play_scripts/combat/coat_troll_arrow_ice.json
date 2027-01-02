@@ -1,0 +1,46 @@
+{
+  "_why": "An Ice Arrow doesn't: it lies there, then gets up.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_enemy_hp_override": 200,
+    "combat_lib_1": "troll",
+    "combat_enemy_atk_override": -9,
+    "combat_enemy_range": 2,
+    "has_ice_arrow": true
+  },
+  "steps": [
+    {
+      "pick": "Shoot: Ice Arrow",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_hp": 6,
+        "combat_enemy_hp": 6
+      }
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "expect": {
+    "text": [
+      "goes down, but it's still moving",
+      "gets back up with 10 HP"
+    ],
+    "noText": [
+      "won't get back up"
+    ]
+  }
+}

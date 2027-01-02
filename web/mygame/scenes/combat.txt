@@ -1473,6 +1473,7 @@
 *set combat_throw_home_side ""
 *set combat_throw_on false
 *set combat_offhand_on false
+*set combat_torch_on false
 *set combat_light_attack_round 0
 *comment An unspent self-cast Bardic Inspiration (combat_spells.txt) must not survive the fight it was cast in --
 *comment otherwise it silently attaches to the next failed DC check anywhere, combat or not (found 2026-11-07: a
@@ -1572,6 +1573,7 @@
 *set combat_no_surrender false
 *set combat_cure_kind ""
 *set combat_philter_stuns false
+*set combat_fire_at_hand false
 *set combat_philter_dc 14
 *set combat_save_disadv false
 *set combat_philter_turns 0
@@ -1779,6 +1781,7 @@
   *set {(fc_p & "greased")} 0
   *set {(fc_p & "grease_until")} 0
   *set {(fc_p & "prone")} false
+  *set {(fc_p & "down")} false
   *set {(fc_p & "stunned")} 0
   *set {(fc_p & "stun_left")} 0
   *set {(fc_p & "stun_page")} 0
@@ -4519,6 +4522,7 @@
 *set {(fres_p & "grease_roll")} 0
 *set {(fres_p & "grease_v")} 0
 *set {(fres_p & "prone")} false
+*set {(fres_p & "down")} false
 *set {(fres_p & "stunned")} 0
 *set {(fres_p & "stun_left")} 0
 *set {(fres_p & "stun_page")} 0
@@ -6402,6 +6406,17 @@
     *goto combat_melee_reach_loop
   *if ((cmr_best > 0) and (combat_target_range > 0))
     *set combat_reach_epithet {(("combat_enemy" & cmr_best) & "_epithet")}
+*comment TORCH (2027-01-02, PHB'24): a burning torch is a weapon for anyone, one attack of the Attack action at a foe beside him. His own (it isn't used up), or one the scene says is there to take up (combat_fire_at_hand).
+*temp combat_can_torch (((combat_can_attack) and (combat_melee_reach)) and ((has_pitch_torch) or (combat_fire_at_hand)))
+*comment Who it will hit: the same foe as any melee blow, but with nobody clicked a troll on the ground beside him comes first (fight_pick_target).
+*temp combat_torch_epithet combat_reach_epithet
+*temp cto_i 1
+*label combat_torch_down_loop
+*if (((combat_can_torch) and (combat_player_chosen_target = 0)) and (cto_i <= combat_enemy_count))
+  *if (({(("combat_enemy" & cto_i) & "_down")}) and (({(("combat_enemy" & cto_i) & "_hp")} > 0) and ({(("combat_enemy" & cto_i) & "_range")} <= 0)))
+    *set combat_torch_epithet {(("combat_enemy" & cto_i) & "_epithet")}
+  *set cto_i + 1
+  *goto combat_torch_down_loop
 *comment LIGHT (2026-11-25, PHB'24): after an attack this turn with a Light weapon in the Attack action (combat_light_attack_round, set in resolve_weapon_attack_choice), a Light sidearm can make one
 *comment off-hand attack as a bonus action: a free hand for it (no shield), and a foe in its reach. It keeps the turn alive like any other bonus-action feature.
 *comment NICK (weapon mastery, 2026-12-08, PHB'24): with Nick on either hand's weapon, the off-hand attack is part of the Attack action instead of a bonus action, once a turn (combat_nick_round).
@@ -10020,6 +10035,14 @@
     *if (combat_player_actions_left > 0)
       # [b][ACTION][/b] [b][Items: Philter of Remembrance][/b] Hurl the flask at ${combat_med_epithet}.@{show_stat_hints  [Thrown: a foe that fails a Wisdom save is stunned for 1d4 turns]|}
         *goto fight_throw_philter
+  *if (combat_can_torch)
+    # [b][ACTION][/b] [b][Items: Torch][/b] Swing it at ${combat_torch_epithet}.@{show_stat_hints  [Melee: 1 fire, and it lights grease and webs]|}
+      *gosub_scene combat_movement fight_reach_check_at 0
+      *if (not(combat_reach_ok))
+        ${combat_reach_msg}
+        *line_break
+        *goto fight_round_hub
+      *goto fight_torch_attack
   *if (combat_can_summon_blights)
     # [b][ACTION][/b] [b][Items: Bramble Heart][/b] Press the gnarled heart to your chest and call up one or two Blight Twigs to fight at your side.@{show_stat_hints  [Once a day]|}
       *goto fight_summon_blights
@@ -10552,6 +10575,27 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *set combat_offhand_on true
 *goto resolve_weapon_attack_choice
 
+*comment THE TORCH (2027-01-02, PHB'24): a Simple Melee weapon that deals a flat 1 fire on a hit, swung as part of the Attack action. It is put in the main hand for this one attack, as the off-hand weapon
+*comment is, and the hands go back the same way, so it shares that lock and those two variables. The engine's own fire rules do the rest: grease and webs catch, ice melts, and a troll it drops stays down.
+*label fight_torch_attack
+*if (not(combat_offhand_locked)) or (not(locked_combat_offhand_page_id = page_id))
+  *set combat_throw_main_after equipped_weapon_id
+  *set combat_throw_side_after equipped_sidearm_id
+  *set combat_offhand_locked true
+  *set locked_combat_offhand_page_id page_id
+*comment Its numbers are set here and not in equipment.txt, which is the list of things he can wear or wield from the Pack. The call first clears what the last weapon left behind (magic, Light, Heavy).
+*set equipped_weapon_id "pitch_torch"
+*gosub_scene equipment apply_weapon_loadout
+*set weapon "torch"
+*set weapon_desc "Torch"
+*set weapon_damage "1 fire"
+*set weapon_damage_type "fire"
+*set weapon_type "melee"
+*set weapon_hands "one_handed"
+*set weapon_prose "torch"
+*set combat_torch_on true
+*goto resolve_weapon_attack_choice
+
 *comment The thrown copies come back after a win (fight_victory, fight_victory_quiet), and the hands are put back as they were before the first throw that emptied one. The line is kept for the page, so a replay reprints it.
 *label fight_thrown_return
 *if (not(combat_thrown_note_page = page_id))
@@ -10632,9 +10676,10 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *set combat_thrown_note_page page_id
 *comment A throw that ended the fight left the thrown weapon in the main hand for its lines (resolve_weapon_attack_choice leaves the hands to this label then): the hands as the throw left them first.
 *temp ftr_hands false
-*if ((combat_throw_on) or (combat_offhand_on))
+*if ((combat_throw_on) or ((combat_offhand_on) or (combat_torch_on)))
   *set combat_throw_on false
   *set combat_offhand_on false
+  *set combat_torch_on false
   *set equipped_weapon_id combat_throw_main_after
   *set equipped_sidearm_id combat_throw_side_after
   *set ftr_hands true
@@ -12855,6 +12900,9 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *comment A fire arrow is a fire attack, so a greased target gives advantage (combat_attack_edge reads the tag).
   *if (combat_arrow_used = "fire")
     *set combat_attack_tag "fire"
+  *comment A burning torch is one too.
+  *if (combat_torch_on)
+    *set combat_attack_tag "fire"
   *comment VEX (weapon mastery): advantage on the next attack roll at the foe a Vex hit marked, through the player's next turn; spent by this roll, hit or miss.
   *temp rwa_vexed false
   *if (((combat_vex_target > 0) and (combat_vex_target = combat_active_target)) and (combat_vex_round >= combat_round))
@@ -12925,6 +12973,9 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
             *set combat_player_dmg_bonus + barbarian_rage_damage_bonus
         *else
           *set combat_player_dmg_bonus + barbarian_rage_damage_bonus
+    *comment THE TORCH deals its flat 1 fire: no Strength, Dueling or Rage on top (PHB'24).
+    *if (combat_torch_on)
+      *set combat_player_dmg_bonus 0
     *comment A magic weapon's +N is a bonus to the damage roll as well as the attack roll (RAW).
     *set combat_player_dmg_bonus + (weapon_magic + combat_coat_damage)
     *gosub_scene combat_dice resolve_player_weapon_hit
@@ -13168,9 +13219,10 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *comment A throw is over and the fight goes on: the hands go back to how fight_throw_weapon worked out they end up (the thrown copy gone). Here, after the dead check and Undead Fortitude, and not
 *comment in resolve_weapon_attack_choice: a call into another scene closes the open paragraph, and a win's fight_victory opens with the break that ends the last banner's line (fight_thrown_return does it then).
 *comment The off-hand attack puts the hands back the same way (fight_offhand_attack).
-*if ((combat_throw_on) or (combat_offhand_on))
+*if ((combat_throw_on) or ((combat_offhand_on) or (combat_torch_on)))
   *set combat_throw_on false
   *set combat_offhand_on false
+  *set combat_torch_on false
   *set equipped_weapon_id combat_throw_main_after
   *set equipped_sidearm_id combat_throw_side_after
   *gosub_scene equipment apply_weapon_loadout
@@ -13253,10 +13305,14 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *comment An Undead Slaying Arrow is one blow with its blessing (combat_arrows.txt).
     *if (combat_arrow_used = "undead_slaying")
       *set ufr_type "radiant"
+    *comment A troll is finished by fire or acid in any part of the blow (enemy_troll_check). Radiant still comes first against the undead, whose own check asks for it.
+    *if (((not(combat_blow_finisher = "")) and (combat_blow_finisher_page = page_id)) and (not((ufr_type = "radiant") and ({(ufr_p & "creature_type")} = "undead"))))
+      *set ufr_type combat_blow_finisher
     *gosub enemy_fortitude_check combat_active_target combat_player_dmg_dealt ufr_type combat_hit_nat20
     *set combat_enemy_hp {(ufr_p & "hp")}
     *set combat_fort_banner combat_fort_text
   *set combat_hit_nat20 false
+  *set combat_blow_finisher ""
   *set combat_fort_locked true
   *set locked_combat_fort_page_id page_id
 *return
@@ -13285,7 +13341,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *goto enemy_fortitude_words
 *gosub_scene combat_abilities ability_has_trait efc_slot "undead_fortitude"
 *if (not(ability_has_trait_result))
-  *return
+  *goto enemy_troll_check
 *temp efc_epi {(efc_p & "epithet")}
 *if ((efc_nat20) or (efc_type = "radiant"))
   *set combat_fort_note "Undead Fortitude cannot save ${efc_epi} from that blow"
@@ -13303,6 +13359,35 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *set combat_fort_note "Undead Fortitude: ${efc_epi} makes a Constitution save (DC ${efc_dc}, total ${efc_total}) and keeps standing with 1 HP"
   *else
     *set combat_fort_note "Undead Fortitude: ${efc_epi} fails a Constitution save (DC ${efc_dc}, total ${efc_total})"
+*set {(efc_p & "fort_page")} page_id
+*set {(efc_p & "fort_text")} combat_fort_note
+*set {(efc_p & "fort_saved")} combat_fort_saved
+*goto enemy_fortitude_words
+
+*comment HARD TO KILL (2027-01-02, the user's rule for trolls), for whoever holds the hard_to_kill trait, reached from enemy_fortitude_check so every way an enemy can drop already asks it. Only the blow that drops it
+*comment counts: fire, acid or a critical hit finishes it. Anything else leaves it on the ground with 1 HP (_down, and prone, so it has no reactions and attacks beside it have advantage). Hitting it again there with
+*comment an ordinary blow drops it to 0 and lands here once more, which changes nothing. On its next turn it gets up with 10 HP (combat_grease_gate). Set past any immunity to being knocked prone. Allies don't
+*comment have the rule, as they don't have Undead Fortitude.
+*label enemy_troll_check
+*gosub_scene combat_abilities ability_has_trait efc_slot "hard_to_kill"
+*if (not(ability_has_trait_result))
+  *return
+*temp etc_epi {(efc_p & "epithet")}
+*if ((efc_nat20) or ((efc_type = "fire") or (efc_type = "acid")))
+  *set {(efc_p & "down")} false
+  *if (efc_type = "fire")
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.burn(stats, temps.efc_slot);
+  *set combat_fort_note "That finishes it. $!{etc_epi} won't get back up"
+*else
+  *set combat_fort_note "$!{etc_epi} goes down, but it's still moving"
+  *if ({(efc_p & "down")})
+    *set combat_fort_note "$!{etc_epi} is still down, and still not dead"
+  *set {(efc_p & "hp")} 1
+  *set {(efc_p & "down")} true
+  *set {(efc_p & "prone")} true
+  *set combat_conc_ended_banner ""
+  *gosub_scene combat_dice concentration_end_incapacitated efc_p
+  *set combat_fort_saved true
 *set {(efc_p & "fort_page")} page_id
 *set {(efc_p & "fort_text")} combat_fort_note
 *set {(efc_p & "fort_saved")} combat_fort_saved
@@ -13730,7 +13815,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *set cfoh_line (cfoh_line & "[n/][b][🗡️ Slasher: ${cfoh_name} has disadvantage on its next attack][/b]")
   *gosub combat_feat_line cfoh_line
   *set cfoh_line ""
-*if ((((feat_great_weapon_master) and (cfoh_own_turn)) and ((not(weapon_type = "ranged")) and (not(combat_throw_on)))) and ((not(combat_hew_on)) and (not(combat_hew_round = combat_round))))
+*if ((((feat_great_weapon_master) and (cfoh_own_turn)) and ((not(weapon_type = "ranged")) and (not((combat_throw_on) or (combat_torch_on))))) and ((not(combat_hew_on)) and (not(combat_hew_round = combat_round))))
   *if ((combat_player_crit) or (combat_enemy_hp <= 0))
     *set combat_hew_ready_round combat_round
     *set cfoh_line "[b][🪓 Great Weapon Master: a bonus action can Hew once more][/b]"
@@ -15001,7 +15086,17 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *set gg_greased 0
     *set {(gg_p & "greased")} 0
   *rand gg_v 1 3
-  *if (gg_prone)
+  *if ({(gg_p & "down")})
+    *comment TROLL (enemy_troll_check): nobody finished it, so it gets up with 10 HP and takes its turn as anyone standing up does.
+    *comment An ally may have dropped it a moment ago on this same page, so the fall is settled for the sound before it stands.
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.snapshot(stats);
+    *set {(gg_p & "down")} false
+    *set {(gg_p & "prone")} false
+    *if (combat_enemy_hp < 10)
+      *set combat_enemy_hp 10
+    *set {(gg_p & "hp")} combat_enemy_hp
+    *set gg_res 6
+  *elseif (gg_prone)
     *comment Prone (3.9a): standing costs half its movement, not the turn. It acts as normal, with no Dash (combat_grease_stood), and a greased one tests its footing only on a later turn.
     *set {(gg_p & "prone")} false
     *set gg_res 5
@@ -15031,6 +15126,17 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *set combat_grease_stood false
 *if (gg_res = 5)
   [b][🧎 ${combat_enemy_name} gets back up][/b]
+  *line_break
+  *set combat_grease_stood true
+*if (gg_res = 6)
+  *if (gg_v = 1)
+    The wounds on ${combat_enemy_epithet} close up like mouths, and it rolls over and gets to its feet.
+  *if (gg_v = 2)
+    $!{combat_enemy_epithet} was dead. You were sure of it. Then the fingers start to move, and it pushes itself up off the ground.
+  *if (gg_v = 3)
+    Something cracks back into place inside ${combat_enemy_epithet}. It sits up, shakes its head, and looks around for you.
+  *line_break
+  [b][💢 ${combat_enemy_name} gets back up with 10 HP. Only fire, acid or a critical hit will finish it][/b]
   *line_break
   *set combat_grease_stood true
 *if (gg_res = 3)
@@ -16088,7 +16194,8 @@ ${fes_banner}
         *goto cnt_boom_tail
       *set cnt_restrain_stop combat_restrain_stop
     *temp cnt_greased {(("combat_enemy" & cnt_slot) & "_greased")}
-    *temp cnt_prone {(("combat_enemy" & cnt_slot) & "_prone")}
+    *comment A downed troll is always prone too, but a Command can stand it up without its turn, so both are read.
+    *temp cnt_prone ({(("combat_enemy" & cnt_slot) & "_prone")} or {(("combat_enemy" & cnt_slot) & "_down")})
     *if (((((cnt_prone) or (cnt_greased > 0)) and (not(cnt_restrain_stop))) and (not(cnt_stun_stop))) and (not((combat_player_surprise) and (cnt_first_pass))))
       *gosub combat_grease_gate cnt_slot cnt_wants_move
       *set cnt_grease_stop combat_grease_stop
@@ -17721,6 +17828,15 @@ ${fes_banner}
 *set combat_no_flee true
 *set combat_lib_1 "zombie"
 *set combat_enemy_immune_override "poison"
+*goto fight_library
+
+*comment Dev-hub only (2027-01-02): the troll of the Vermilion Weald, with a burning torch beside you (combat_fire_at_hand).
+*label fight_dev_troll_test
+*set combat_is_nonlethal false
+*set combat_no_flee true
+*set combat_fire_at_hand true
+*set combat_lib_1 "troll"
+*set combat_boss_slot 1
 *goto fight_library
 
 *label fight_dev_warded_wolf_test

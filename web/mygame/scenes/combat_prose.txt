@@ -592,6 +592,13 @@
   *else
     *gosub flavor_player_thrown
   *return
+*if (combat_torch_on)
+  *gosub flavor_torch
+  *set combat_torch_downed {(("combat_enemy" & combat_active_target) & "_down")}
+  *if (combat_torch_downed)
+    *set fwh "You push the torch down against ${combat_enemy_epithet}, and it hisses and smokes and doesn't catch."
+    *set fwm "You thrust the torch down at ${combat_enemy_epithet}, and a flailing arm knocks it aside."
+  *return
 *comment In every library fight (combat_player_keyed) the lines come from flavor_player_<damage type> against a person or
 *comment flavor_creature_<damage type> against a creature (combat_player_creature), built now, at the moment of the attack,
 *comment so they follow the weapon and name the fighter struck. The rest of this label is the stored pool, for a
@@ -702,6 +709,14 @@
     *gosub flavor_creature_kill_thrown
   *else
     *gosub flavor_kill_thrown
+  *return
+*if (combat_torch_on)
+  *if (combat_torch_downed)
+    *set fdh "You push the torch down against ${combat_enemy_epithet} and hold it there. The skin spits and turns black, and this time nothing closes."
+  *elseif (combat_is_nonlethal)
+    *gosub flavor_yield_torch
+  *else
+    *gosub flavor_kill_torch
   *return
 *if (combat_is_nonlethal)
   *if (weapon_type = "ranged")
@@ -2855,6 +2870,8 @@
   *gosub flavor_type_young_mimic
 *if (fft_type = "leucrotta")
   *gosub flavor_type_leucrotta
+*if (fft_type = "troll")
+  *gosub flavor_type_troll
 *if (fft_type = "spell_knight")
   *gosub flavor_type_spell_knight
 *if (fft_type = "booming_blade")
@@ -3482,6 +3499,34 @@
 *if (fft_m2 = 3)
   *set fft_m2hit "A blunt tendril of shifting hide clubs your shoulder and clings hard, pulling tight against your weight."
   *set fft_m2miss "A blunt tendril of shifting hide swings at your shoulder, and you duck clear before it can latch on."
+*return
+
+*label flavor_type_troll
+*comment The troll of the Vermilion Weald (2027-01-02): long arms, long claws, a bite, and no weapon. One attack, slashing, in fft_v 1..8.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} swings a long arm in a wide, lazy arc, and the claws open you up from shoulder to ribs."
+  *set fft_miss "$!{combat_enemy_epithet} swings a long arm in a wide, lazy arc, and you duck while the claws go by above your head."
+*if (fft_v = 2)
+  *set fft_hit "$!{combat_enemy_epithet} brings both fists down on you at once, claws and all, and your knees nearly go."
+  *set fft_miss "$!{combat_enemy_epithet} brings both fists down at once, and you jump back as they thump into the ground."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} grabs you by the arm, pulls you in close and bites down hard on your shoulder."
+  *set fft_miss "$!{combat_enemy_epithet} grabs for your arm to pull you in, and you get it out of the way just in time."
+*if (fft_v = 4)
+  *set fft_hit "A huge hand closes around your side, and the claws go in before ${combat_enemy_epithet} lets go."
+  *set fft_miss "A huge hand closes on the air beside you, and ${combat_enemy_epithet} looks into it, surprised to find it empty."
+*if (fft_v = 5)
+  *set fft_hit "$!{combat_enemy_epithet} rakes one foot at your legs, and the claws tear a long strip out of your thigh."
+  *set fft_miss "$!{combat_enemy_epithet} rakes one foot at your legs, and you hop back over it."
+*if (fft_v = 6)
+  *set fft_hit "You step back, but ${combat_enemy_epithet} has a longer reach than you thought, and the claws catch you across the chest."
+  *set fft_miss "You step back, and ${combat_enemy_epithet} leans after you and runs out of arm."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} backhands you as if you were a fly, and it feels like being hit with a door."
+  *set fft_miss "$!{combat_enemy_epithet} tries to swat you like a fly, and you go under its elbow."
+*if (fft_v = 8)
+  *set fft_hit "$!{combat_enemy_epithet} lunges with its whole body, and the long claws get past your guard and into your hip."
+  *set fft_miss "$!{combat_enemy_epithet} lunges with its whole body, and you step aside and let it stumble by."
 *return
 
 *label flavor_type_leucrotta
@@ -5696,6 +5741,53 @@
   *set fwm "You flick your ${weapon} low, but ${combat_enemy_epithet} clears the throw in a single step."
 *return
 
+*label flavor_torch
+*comment The torch (combat.txt fight_torch_attack), at a person or a creature. It burns a little and no more.
+*temp flt_v 1
+*rand flt_v 1 5
+*if (flt_v = 1)
+  *set fwh "You swing the torch into ${combat_enemy_epithet}'s side, and it leaves a black scorch behind and a smell of burning."
+  *set fwm "You swing the torch at ${combat_enemy_epithet}, and it goes past in a long streak of sparks."
+*if (flt_v = 2)
+  *set fwh "You jab the burning end at ${combat_enemy_epithet}, and they jerk back with smoke coming off them."
+  *set fwm "You jab the burning end at ${combat_enemy_epithet}, and they lean away from the heat."
+*if (flt_v = 3)
+  *set fwh "You bring the torch down on ${combat_enemy_epithet}'s shoulder, and hot pitch spatters and sticks."
+  *set fwm "You bring the torch down hard, and ${combat_enemy_epithet} steps out from under it. Hot pitch spatters on the ground."
+*if (flt_v = 4)
+  *set fwh "The torch rakes across ${combat_enemy_epithet}'s arm, and the flame catches for a moment before it goes out."
+  *set fwm "The torch roars through the air, and ${combat_enemy_epithet} ducks beneath it."
+*if (flt_v = 5)
+  *set fwh "You feint low and push the flame up at ${combat_enemy_epithet}'s face, and it singes what it touches."
+  *set fwm "You push the flame at ${combat_enemy_epithet}'s face, and they knock the torch aside with a forearm."
+*return
+
+*label flavor_kill_torch
+*comment A killing blow with the torch, on a person or a creature.
+*temp fkt2_v 1
+*rand fkt2_v 1 4
+*if (fkt2_v = 1)
+  *set fdh "You drive the burning end into ${combat_enemy_epithet}'s chest and lean on it, and they fold up around it and go down."
+*if (fkt2_v = 2)
+  *set fdh "You swing the torch two-handed into the side of ${combat_enemy_epithet}'s head, and they drop in a shower of sparks."
+*if (fkt2_v = 3)
+  *set fdh "You push the flame up under ${combat_enemy_epithet}'s chin, and they reel away from it, and fall, and don't get up."
+*if (fkt2_v = 4)
+  *set fdh "The torch comes down across the back of ${combat_enemy_epithet}'s neck, and they pitch forward and lie there smoking."
+*return
+
+*label flavor_yield_torch
+*comment The torch, non-lethal: nobody wants to burn.
+*temp fyt2_v 1
+*rand fyt2_v 1 3
+*if (fyt2_v = 1)
+  *set fdh "You hold the torch close enough to singe the hair, and ${combat_enemy_epithet} throws up both hands and backs away. They're done."
+*if (fyt2_v = 2)
+  *set fdh "You crack the torch across ${combat_enemy_epithet}'s knuckles, and the fight goes out of them along with the sparks."
+*if (fyt2_v = 3)
+  *set fdh "You knock ${combat_enemy_epithet} off their feet and stand over them with the torch, and they lie still and call out that they give up."
+*return
+
 *label flavor_kill_thrown
 *comment A killing throw at a person.
 *temp fkt_v 1
@@ -5762,6 +5854,16 @@
     *set combat_flavor_weapon_blocked "The throw sinks in, and the flesh pushes it out again; it falls whole and clean at ${combat_enemy_epithet}'s feet."
   *if (pwb_v = 4)
     *set combat_flavor_weapon_blocked "The throw hits and rebounds as if it had struck an anvil, and the hide is unmarked."
+  *return
+*if (combat_torch_on)
+  *if (pwb_v = 1)
+    *set combat_flavor_weapon_blocked "You hold the torch right against ${combat_enemy_epithet}, and the flame bends around them and leaves no mark at all."
+  *if (pwb_v = 2)
+    *set combat_flavor_weapon_blocked "The torch lands in a shower of sparks, and ${combat_enemy_epithet} doesn't even look down."
+  *if (pwb_v = 3)
+    *set combat_flavor_weapon_blocked "The flame licks up ${combat_enemy_epithet}'s side and dies there. You might as well have thrown a candle at a stove."
+  *if (pwb_v = 4)
+    *set combat_flavor_weapon_blocked "You jab the burning end straight into ${combat_enemy_epithet}, and the fire does nothing to them."
   *return
 *if (weapon_type = "ranged")
   *if (pwb_v = 1)

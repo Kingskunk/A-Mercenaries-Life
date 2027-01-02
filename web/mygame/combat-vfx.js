@@ -42,7 +42,7 @@
   const creatures = {
     canine:"fangs", fox:"fangs", rat:"fangs", snake:"fangs", spider:"fangs",
     centipede:"fangs", insect:"fangs", mimic:"fangs", burrower:"fangs", lake_jaw:"fangs", leucrotta:"fangs",
-    werewolf:"claws", ghoul:"claws", zombie:"claws", plant:"claws",
+    werewolf:"claws", troll:"claws", ghoul:"claws", zombie:"claws", plant:"claws",
     boar:"tusks", elk:"tusks", stirge:"stab", frog:"thrust", frost_giant:"smash", colossus:"smash"
   };
   function style(s, e) {
@@ -62,7 +62,7 @@
     if (/axe|halberd/.test(id)) return "cleave";
     if (/spear|pike|javelin|lance|rapier/.test(id)) return "thrust";
     if (/knife|dagger|stiletto/.test(id)) return "stab";
-    if (/hammer|mace|maul|club|staff|flail|sling/.test(id) || a.damage === "bludgeoning") return "smash";
+    if (/hammer|mace|maul|club|staff|flail|sling|torch/.test(id) || a.damage === "bludgeoning") return "smash";
     return a.damage === "piercing" ? "stab" : "slash";
   }
   const slot = key => key.replace(/(\d+)$/, ":$1");

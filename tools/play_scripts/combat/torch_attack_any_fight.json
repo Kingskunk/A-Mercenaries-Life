@@ -1,0 +1,58 @@
+{
+ "_why": "The torch is a weapon in any fight: one attack, a flat 1 fire with no Strength on it, the torch stays in the Pack and the sword comes back to hand.",
+ "scene": "combat",
+ "gosub": true,
+ "label": "fight_library",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "stats": {
+  "hp_current": 200,
+  "hp_max": 200,
+  "combat_no_flee": true,
+  "combat_enemy_ac_override": 5,
+  "combat_enemy_position_override": 0,
+  "combat_lib_1": "bandit",
+  "combat_enemy_hp_override": 30,
+  "has_pitch_torch": true,
+  "spare_pitch_torch": 0
+ },
+ "steps": [
+  {
+   "pick": "close the distance",
+   "optional": true,
+   "rand": 0.75
+  },
+  {
+   "pick": "Items: Torch",
+   "rand": 0.75
+  },
+  {
+   "absent": "Items: Torch"
+  }
+ ],
+ "watch": [
+  "has_pitch_torch",
+  "spare_pitch_torch",
+  "combat_enemy1_hp",
+  "equipped_weapon_id",
+  "weapon",
+  "combat_torch_on"
+ ],
+ "expect": {
+  "text": [
+   "Hit: 1 damage"
+  ],
+  "vars": {
+   "combat_enemy1_hp": 29,
+   "has_pitch_torch": true,
+   "combat_torch_on": false,
+   "equipped_weapon_id": "starting",
+   "weapon": "longsword"
+  },
+  "status": "menu"
+ }
+}

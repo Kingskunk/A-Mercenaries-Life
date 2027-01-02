@@ -401,6 +401,10 @@
 *comment PAYBACK (2026-11-03): the enemy the player just hit remembers it, for target scoring (combat_ai.txt combat_score_targets).
 *gosub record_last_hit "enemy" combat_active_target "player" 0
 *gosub adjust_damage_packet "combat_enemy_" aodp_amount aodp_type combat_active_target
+*comment Fire or acid in any part of the blow, even a rider on a sword, is what finishes a troll (combat.txt fight_undead_fortitude_roll reads this, for this page only).
+*if ((combat_packet_damage > 0) and ((aodp_type = "fire") or (aodp_type = "acid")))
+  *set combat_blow_finisher aodp_type
+  *set combat_blow_finisher_page page_id
 *return
 
 *comment The Poisoner's Robes' rider: while they are worn, poison damage from a SPELL gets 1d4 more poison, resisted or doubled like any other poison packet. Reads combat_player_dmg_type (the spell's damage type); adds to combat_player_dmg_dealt and extends combat_player_dmg_roll_banner. Call it from a spell's damage code only, inside that code's own once-per-page lock.

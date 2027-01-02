@@ -64,13 +64,12 @@
     return {};
   }
   function outlawVoice(s, name) {
-    // Use the same identity as bountyMake. Never infer gender from the spelling.
-    const seed = Number(s.bh_seed);
-    if (!Number.isFinite(seed) || !window.NameGen) return "";
-    if (!bountyVoice || bountyVoice.seed !== seed) {
-      const race = window.NameGen.pickRace(seed, "village");
-      const made = window.NameGen.make(race, "any", "marches", seed);
-      bountyVoice = { seed, name: lower(made.full), gender: made.gender };
+    // The notice's own person (bounty-data.js bountyPerson). Never infer gender from the spelling.
+    const seed = Number(s.bh_seed), region = s[s.bh_slot + "region"];
+    if (!bountyVoice || bountyVoice.seed !== seed || bountyVoice.region !== region) {
+      const made = window.Overworld && window.Overworld.bountyPerson(region, seed);
+      if (!made) return "";
+      bountyVoice = { seed, region, name: lower(made.full), gender: made.gender };
     }
     return bountyVoice.name === name ? bountyVoice.gender : "";
   }
@@ -94,7 +93,8 @@
   // omit a layer or voice. Nothing loops the sound of moving once it is in reach, so one whose
   // presence is its legs or its digging (stalks) goes quiet there, or changes to the loop it names as engaged. Body is what your weapon meets:
   // flesh unless named, a hard shell, wood, or the weapon the creature itself carries (an arms key).
-  // Near is how loud its own noises are under the blows, for one that would sound lifeless at .20.
+  // Near is how loud its own noises are under the blows, for one that would sound lifeless at .20,
+  // and far the same out of reach, where the rest play at .16.
   const profiles = {
     canine: { presence:"canine", attack:"canine", contact:550, voice:"canine" },
     fox: { attack:"fox", contact:200, voice:"canine", light:true },
@@ -119,6 +119,8 @@
     burrower: { body:"shell", presence:"burrower", stalks:true, engaged:"burrower_close", near:.24, attack:"burrower", contact:200, voice:"monster" },
     lake_jaw: { body:"shell", presence:"lake_jaw", attack:"lake_jaw", contact:150, pain:"monster", death:"lake_jaw", collapse:true },
     frost_giant: { body:"heavy", presence:"frost_giant", attack:"frost_giant", contact:250, voice:"monster" },
+    // Regrows names the sounds of one that drops without dying: down_, rise_, death_..._fire, and its breathing on the ground, combat_<presence>_down.
+    troll: { presence:"troll", near:.5, far:.36, attack:"troll", contact:250, voice:"troll", collapse:true, regrows:"troll", blunt:"troll" },
     colossus: { presence:"monstrous", attack:"whoosh", voice:"monster" },
     // Special is the sound of its second move. Lines is a call it makes now and then.
     leucrotta: { presence:"leucrotta", attack:"leucrotta", special:"leucrotta_kick",
@@ -132,7 +134,7 @@
   const byType = {
     skeleton_archer:"skeleton", mire_rat:"rat", twig_blight:"plant", young_mimic:"mimic",
     young_frost_giant:"frost_giant", lacedon:"ghoul", zombie:"zombie", draugr:"draugr",
-    wight:"wight", skeleton:"skeleton", leucrotta:"leucrotta"
+    wight:"wight", skeleton:"skeleton", leucrotta:"leucrotta", troll:"troll"
   };
   const byName = [
     [/\b(werewolf|solaine)\b/, "werewolf"],
@@ -145,7 +147,7 @@
     [/\bdraugr\b/, "draugr"], [/\bwight\b/, "wight"], [/\b(undead|shade)\b/, "undead"],
     [/\b(blight|plant|treant)\b/, "plant"], [/\b(frog|toad)\b/, "frog"], [/\b(elk|deer)\b/, "elk"],
     [/\bmimic\b/, "mimic"], [/\bburrower\b/, "burrower"], [/\blake jaw\b/, "lake_jaw"],
-    [/\bfrost giant\b/, "frost_giant"], [/\bcolossus\b/, "colossus"],
+    [/\bfrost giant\b/, "frost_giant"], [/\bcolossus\b/, "colossus"], [/\btrolls?\b/, "troll"],
     [/\b(horse|goat|hawk|raven)\b/, "quiet"], [/\b(bear|lion|beast)\b/, "beast"]
   ];
   function species(name, type, category) {
@@ -168,7 +170,7 @@
     [/bow|sling|\bdart/, "bow"], [/unarmed|fists/, "fist"], [/greatsword/, "great"],
     [/greatclub|halberd|glaive/, "polearm"], [/hand ?axe|light hammer|hatchet/, "light"],
     [/axe|maul|hammer|mace|morningstar|flail|war pick/, "heavy"],
-    [/staff|spear|\bpike|javelin|\bclub|cudgel|hookman/, "haft"],
+    [/staff|spear|\bpike|javelin|\bclub|cudgel|hookman|\btorch/, "haft"],
     [/sword|blade|rapier|scimitar|knife|dagger|stiletto|sickle|moonshard|claw/, "blade"]
   ];
   function arm(name, type, damage) {
@@ -205,6 +207,8 @@
       if (fighter.damage !== "bludgeoning") return "combat_melee_wood";
       return fighter.arm.meets === "wood" ? "combat_duel_wood" : "combat_melee_wood_blunt";
     }
+    // The shared blunt loop has raking claws in it. Blunt names a loop without them.
+    if (fighter.damage === "bludgeoning" && creature.profile.blunt) return "combat_melee_" + creature.profile.blunt + "_blunt";
     return fighter.damage === "bludgeoning" ? "combat_melee_flesh_blunt" : "combat_melee_flesh";
   }
   function actor(s, side, i, source = origin(s)) {
@@ -220,17 +224,21 @@
     const armored = pc ? /chain|plate|scale|breastplate|splint|ring_mail/.test(s.equipped_armor_id) : yes(get("metal_armor"));
     const type = lower(get("type_id") || get("flavor_type"));
     const ranged = (pc ? s.weapon_type : get("weapon_type")) === "ranged";
-    const damage = pc ? s.weapon_damage_type : get("dmg_type");
+    // A torch is a length of wood with a flame on the end, so it lands like a club.
+    const torch = pc && yes(s.combat_torch_on);
+    const damage = torch ? "bludgeoning" : pc ? s.weapon_damage_type : get("dmg_type");
     // The main hand decides for the player. An archer in reach has drawn a sidearm.
     const held = pc ? arm(lower(s.weapon || s.equipped_weapon_id), "", damage) :
       ranged ? arm("", "", get("sidearm_dmg_type")) : arm(name, type, damage);
-    return { key: side + i, side, i, name, id, kind, profile, armored, gender, arm: held,
+    // A troll on the ground trades no blows until it gets up, so it only breathes.
+    const down = !pc && yes(get("down"));
+    return { key: side + i, side, i, name, id, kind, profile, armored, gender, arm: held, down,
       hp: Number(pc ? s.hp_current : get("hp")), max: Number(pc ? s.hp_max : get("max_hp")),
-      out: !pc && get("out"), close: Number(get("range")) <= 0,
+      out: !pc && get("out"), close: Number(get("range")) <= 0 && !down,
       cantrip: !pc && get("spell_base_id"),
       dodging: yes(pc ? s.dodge_active : get("dodging")),
       shield: yes(pc ? s.shield_active : get("shield_on")),
-      ranged, damage };
+      ranged, damage, torch };
   }
   function roster(s) {
     const source = origin(s);
@@ -285,8 +293,8 @@
         (a.side === "player" || (a.side === "ally" && a.close))));
       const trade = fighter && (unarmed ? "combat_unarmed" : blows(fighter, creature));
       if (trade) want[trade] = humanMelee ? .26 : .36;
-      const own = creature.close && p.stalks ? p.engaged : p.presence;
-      if (own) want["combat_" + own] = !creature.close ? .16 : trade ? p.near || .20 : humanMelee ? .28 : .38;
+      const own = creature.down && p.regrows ? p.presence + "_down" : creature.close && p.stalks ? p.engaged : p.presence;
+      if (own) want["combat_" + own] = creature.down ? .30 : !creature.close ? p.far || .16 : trade ? p.near || .20 : humanMelee ? .28 : .38;
     }
     if (creature && creature.close) {
       if (humanMelee && live.some(a => human(a) && a.armored)) want.combat_metal = .34;
@@ -501,8 +509,8 @@
   }
   // One action per actor per page. A volley shares one action across its targets.
   // Resolve reactions from the committed roster after fortitude, surrender and rescue.
-  const actors = new Set(), reactions = new Set(), critical = new Set(), effects = new Set();
-  const contactTimes = new Map(), volleys = new Map();
+  const actors = new Set(), reactions = new Set(), critical = new Set(), effects = new Set(), burned = new Set();
+  const contactTimes = new Map(), volleys = new Map(), fell = new Map();
   let spellPending = false;
   function newPage(s, resumed) {
     page = s.page_id;
@@ -510,6 +518,8 @@
     actors.clear();
     reactions.clear();
     critical.clear();
+    burned.clear();
+    fell.clear();
     contactTimes.clear();
     volleys.clear();
     effects.clear();
@@ -527,6 +537,21 @@
     const at = Math.min(2, actors.size) * 300 + (key === "player0" && effects.has("read_scroll") ? 300 : 0);
     actors.add(key);
     return at;
+  }
+  // Fire finished this enemy (enemy_troll_check in combat.txt).
+  function burn(s, slot) {
+    if (page !== s.page_id) newPage(s, false);
+    burned.add("enemy" + slot);
+  }
+  // A fallen troll is back on its feet. Returns how long its blow on the same page waits for the bones
+  // to set. When a companion drops it right before its turn, the fall is heard first.
+  function rise(a) {
+    const old = previous && previous.find(b => b.key === a.key && b.name === a.name);
+    if (!old || !old.down || a.down || a.hp <= 0 || a.out || !a.profile || !a.profile.regrows) return 0;
+    const wait = fell.has(a.key) ? Math.max(0, fell.get(a.key) + 1700 - Date.now()) : 0;
+    old.down = false;
+    cue("rise_" + a.profile.regrows, wait, .8, 2);
+    return wait ? wait + 900 : 1500;
   }
   function shove(s, key, moved) {
     const at = action(s, key);
@@ -663,7 +688,8 @@
     }
     const lethal = yes(hit) && target && (target.hp <= 0 || (pc && s.combat_enemy_hp <= 0));
     const key = roll.reaction ? "reaction" + a.key : a.key;
-    const at = action(s, key, lethal || roll.reaction);
+    let at = action(s, key, lethal || roll.reaction);
+    if (at !== undefined && !roll.reaction) at += rise(a);
     // Player spells have target-specific hooks after their roll. Ally volleys
     // already emitted each projectile, so skip the end-of-cast summary.
     if (spell && !pc && victim && !projectiles[spell] && fx && !replay) {
@@ -709,6 +735,7 @@
       !ranged && cuts(a) ? "impact_blade" : "impact_flesh";
     if (impact === "magic_barrier") effect(s, impact, contact);
     else if (impact) cue(impact, contact, impact === "attack_whoosh" ? .32 : impact === "impact_blade" ? .6 : .74, 0, yes(hit) ? victim : "");
+    if (a.torch && yes(hit)) cue("ray_ignite", contact, .35, 0, victim);
     // A critical cut is the heavy blow with the slice on top.
     if (impact === "impact_heavy" && !ranged && cuts(a)) cue("impact_blade", contact, .5, 0, victim);
   }
@@ -721,7 +748,9 @@
         const pc = a.side === "player";
         const rescued = pc && ending && s.combat_outcome === "rescued";
         const down = rescued || a.hp <= 0;
-        if (!rescued && a.hp >= old.hp) continue;
+        if (rise(a)) continue;
+        const felled = a.down && !old.down && a.profile && a.profile.regrows;
+        if (!rescued && !felled && a.hp >= old.hp) continue;
         if (spellPending && a.side === "enemy") {
           const impact = effects.has("read_scroll") ? 500 : 200;
           cue(spellPending, impact, .48, 0, a.key);
@@ -733,18 +762,26 @@
         reactions.add(key);
         let time = (effects.has("read_scroll") ? 600 : 300) + Math.min(2, reactions.size - 1) * 200;
         if (contactTimes.has(a.key)) time = Math.max(time, contactTimes.get(a.key) - Date.now() + 100);
-        if (down) {
+        if (down || felled) {
           for (const c of queue) if (c.page === page && (c.victim === a.key ||
               (c.victim === "playerSpell" && a.side === "enemy"))) {
             c.priority = 2;
             time = Math.max(time, c.at - Date.now() + 100);
           }
+          // The recording has the fall in it, and a breath to say it isn't dead.
+          if (!down) {
+            cue("down_" + felled, time, .83, 3);
+            fell.set(a.key, Date.now() + time);
+            continue;
+          }
           const ko = pc ? rescued || !yes(s.combat_player_can_die) :
             a.side === "ally" || (Number(s.combat_nonlethal_slot) > 0 ?
             Number(s.combat_nonlethal_slot) === a.i : yes(s.combat_is_nonlethal));
-          const death = voice(a, "death");
+          const fire = burned.has(a.key) && a.profile && a.profile.regrows;
+          const death = fire ? fire + "_fire" : voice(a, "death");
           if (death && (!ko || human(a))) cue((ko ? "knockout_" : "death_") + death, time, .83, 3);
-          if (ko || !a.profile || !a.profile.collapse) {
+          // Burned where it lay, it has no further to fall.
+          if (fire ? !old.down : ko || !a.profile || !a.profile.collapse) {
             cue(a.armored || (a.profile && a.profile.armored) ? "body_fall_armored" : "body_fall", time + 300, a.profile && a.profile.light ? .24 : .56, 1);
           }
         } else {
@@ -776,7 +813,7 @@
     stolenLine(list, siege);
   }
   window.CombatAudio = {
-    tick, attack, shove, item, effect, webBreak, swap, walk, projectile, enemyVolley, scroll,
+    tick, attack, shove, burn, item, effect, webBreak, swap, walk, projectile, enemyVolley, scroll,
     begin(s) { previous = roster(s); if (page !== s.page_id) newPage(s, false); },
     resume(s) { newPage(s, true); },
     snapshot(s) { settle(s, roster(s), false); },

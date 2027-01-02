@@ -514,6 +514,13 @@
     return bountySightCache[key];
   }
   function bountyWords(text, R) { return String(text).replace(/\{(\w+)\}/g, function (m, w) { return R.words[w] || m; }); }
+  // The person behind an outlaw's seed, from the region's own names and peoples: { race, full, gender }, or null with no name generator. The notice and the fight's voice (combat-audio.js) both read it.
+  function bountyPerson(region, seed) {
+    var R = BOUNTY_REGIONS[region], N = root.NameGen;
+    if (!R || !N || typeof N.pickRace !== "function" || typeof N.make !== "function") return null;
+    var race = N.pickRace(seed, R.people || "village"), made = N.make(race, "any", R.names || "marches", seed);
+    return made && made.full ? { race: race, full: made.full, gender: made.gender } : null;
+  }
   // One posting, k-th in its lane, starting on day t and coming down on day end (live while t <= day < end). avoid lists quarry ids it must not be: the lane's previous posting and whatever the
   // lower lanes show on its first day, so one quarry is never posted twice at once.
   function bountyMake(region, lane, k, t, end, avoid) {
@@ -539,10 +546,8 @@
     var head = Q.beast ? Q.title.replace(/^(A|An)\s+/, "").replace(/\b[a-z]+/g, function (w) { return w === "of" ? w : w.charAt(0).toUpperCase() + w.slice(1); }) : "";
     if (!Q.beast) {
       who = BOUNTY_FALLBACK_NAMES[hash100(s, 53) % BOUNTY_FALLBACK_NAMES.length];
-      if (root.NameGen && typeof root.NameGen.pickRace === "function" && typeof root.NameGen.make === "function") {
-        // One seed, one person: make() and look() resolve the gender from the same seed. Clothes are left out, since an outlaw on the run changes them, and so are expressions (a smile, a frown), which a notice cannot describe.
-        try { var race = root.NameGen.pickRace(s, R.people || "village"), made = root.NameGen.make(race, "any", R.names || "marches", s); if (made && made.full) who = made.full; look = root.NameGen.look(race, "any", s, "clothes expression").full + "."; } catch (e) { }
-      }
+      // One seed, one person: make() and look() resolve the gender from the same seed. Clothes are left out, since an outlaw on the run changes them, and so are expressions (a smile, a frown), which a notice cannot describe.
+      try { var person = bountyPerson(region, s); if (person) { who = person.full; look = root.NameGen.look(person.race, "any", s, "clothes expression").full + "."; } } catch (e) { }
       short = who; head = who;
     }
     // The notice's text: an outlaw's description, then the crime as "Wanted for ..."; a beast's crime as it is.
@@ -873,6 +878,6 @@
     return out.join(" ");
   }
 
-  var exportsOf = { bountyClose: bountyClose, bountyHoldLoad: bountyHoldLoad, bountyHolds: BOUNTY_HOLDS, bountyHoldTiles: bountyHoldTiles, bountyHold: bountyHold, bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyGround: bountyGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm, bountyHeld: bountyHeld, bountyBoardTiles: bountyBoardTiles, bountyTowState: bountyTowState, bountyCampReturn: bountyCampReturn, bountyCampLine: bountyCampLine, bountyTiedEscapePct: BOUNTY_TIED_ESCAPE_PCT, bountyLetGo: bountyLetGo, bountyNightPlan: bountyNightPlan, bountyBribe: bountyBribe, bountyArmMates: bountyArmMates };
+  var exportsOf = { bountyClose: bountyClose, bountyHoldLoad: bountyHoldLoad, bountyHolds: BOUNTY_HOLDS, bountyHoldTiles: bountyHoldTiles, bountyHold: bountyHold, bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyPerson: bountyPerson, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyGround: bountyGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm, bountyHeld: bountyHeld, bountyBoardTiles: bountyBoardTiles, bountyTowState: bountyTowState, bountyCampReturn: bountyCampReturn, bountyCampLine: bountyCampLine, bountyTiedEscapePct: BOUNTY_TIED_ESCAPE_PCT, bountyLetGo: bountyLetGo, bountyNightPlan: bountyNightPlan, bountyBribe: bountyBribe, bountyArmMates: bountyArmMates };
   for (var k in exportsOf) O[k] = exportsOf[k];
 })(typeof window !== "undefined" ? window : global);

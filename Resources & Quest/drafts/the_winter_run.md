@@ -2,7 +2,7 @@
 
 Margot Durnell VI · Step 4 · [Outline](../quests/the_winter_run.md) · [Board](../boards/the_winter_run.json)
 
-Open in /draft. Quick start assumes a clean rescue, no earlier kiss, no mount and no spell. Choose a history to combine the wedding kiss, supper kiss, intimacy and overnight stay. Select an event again to undo it. A booked supper can still take place before departure. Pick each roll's outcome in the preview. Nothing changes a save.
+Open in /draft. Quick start assumes a clean rescue, no earlier kiss, no mount and no spell. Choose a history to combine the wedding kiss, supper kiss, intimacy and overnight stay. Select an event again to undo it. A booked supper can still take place before departure. Leave it booked to preview the later supper conversation after the trip. Pick each roll's outcome in the preview. Nothing changes a save.
 
 The opening assumes ownership, campaign_day at least ba_yo_open_day + 7 and an open Durnell Yard. The appointment menu stands in for free travel, campaign_day, clock_hour, clock_minute, ba_dy_hours and lw_margot_away. The example booking is two days away, with the next working morning free for a second booking. In game calculate each date anew, skip Hallowday and both freight mornings, and only depart on the booked day from 08:00 through 09:00. Recheck on selection. The preview's blocked morning represents a closure during that hour.
 
@@ -11,6 +11,7 @@ Preview switches in the sidebar
 * brought_mounts represents the ridden and led slots. driver_away represents the freight driver's current trip. decline_food declines the next company meal while set. Offer each meal separately in game. Keep the ordinary hunger rules, including auto eating, whenever the player declines.
 * animal_source represents dg_spell_source for Speak with Animals. Change animal_source in the sidebar before practice. Use active for remaining speak_with_animals_minutes_left, ritual for ten minutes, slot or scroll for an available casting, or none. Recheck spells_blocked and source on selection before dg_spell_cast. The preview shows the DC even when an in-game hint would be hidden.
 * Road time includes halts. Use actual weather, exposure, meals, three nights of sleep from 21:00 to 05:00 and the clock in game. Restore mounts at home. Award the purse in Hartwell and refresh the completion count only on the Vineyard Roads.
+* At implementation, retire the old question about work past Broadmead once ba_wr_heard is set. Count that topic as exhausted in both Durnell Yard menus without setting ba_dy_asked_yard. Use the VI offer or appointment instead. The later supper sample belongs to V and runs only in this preview.
 
 ```play
 let name = Rowan
@@ -285,17 +286,19 @@ set asked_work
 -> pitch
 
 # pitch
-You read the order over Margot's shoulder. Twenty-four casks, signed *Benedict Whitcomb*.
+You read the letter over Margot's shoulder. Below a list of three inns there's a note signed *Benedict Whitcomb*.
 
-"He supplies three inns in Hartwell," she says.
+*Twenty-two casks between them. If you've got room for two more, I'll take those for the shop.*
 
-"Is he the one buying those twelve casks every week?"
+"All three of those inns are in Hartwell," Margot says.
 
-"No, the growers sell to someone else. Dad sent Whitcomb a few bottles of ours. He liked them enough to buy every good cask we bring him."
+"Is Whitcomb the one buying those twelve casks every week?"
 
-"That's a long way to go for one sale."
+"No, the growers sell to someone else. Dad sent Whitcomb a few bottles of ours. He liked them."
 
-"If all twenty-four get there in good shape, he'll buy from us all winter. That'd give all three drivers steady work."
+"Enough to keep us going back, I hope. That's a long way to go for one sale."
+
+"If we pull into his yard before four with twenty-two good casks, he'll buy from us all winter. That'd keep all three drivers busy."
 
 ? not asked_work: "So what do you need me to do?"
 
@@ -307,7 +310,7 @@ You read the order over Margot's shoulder. Twenty-four casks, signed *Benedict W
 
 "And what's that worth to you?"
 
-"Eight silver marks. Ten if we make a profit. We can afford the extra two if we get the whole load there."
+"Eight silver marks for the trip. I'll give you two more if we sell all twenty-four."
 
 -> itinerary
 
@@ -323,7 +326,7 @@ set ba_wr_heard
 
 # terms
 - if not ba_wr_asked_cover: Ask who'll take care of both yards. -> cover
-- if not ba_wr_asked_trial: Ask if they could replace a damaged cask. -> replace
+- if not ba_wr_asked_trial: Ask what happens if a cask breaks. -> replace
 - Agree to go and arrange a departure date. -> agree
 - Ask for time to check your plans. -> think
 - Turn down the trip for now. -> decline
@@ -337,9 +340,9 @@ set ba_wr_asked_cover
 -> terms
 
 # replace
-"Say a barrel splits on the way. Couldn't we send another?"
+"Say we lose a barrel on the way. Do we owe him another one?"
 
-"We could, but we'd still lose the winter order. The man Whitcomb buys from now gets the whole lot there on the first trip. He wants to see us do it too."
+"He needs twenty-two for the inns. As long as he gets those, we're fine. We'd lose the sale on that barrel, though."
 
 set ba_wr_asked_trial
 -> terms
@@ -367,14 +370,14 @@ You leave her to finish checking the harness.
 # recap
 You find Margot at the barn. "Have you still got room for me on that trip?"
 
-"Yes. Four days to Hartwell and back. Eight silver, ten if we get the whole load there. We cover food, beds and stabling."
+"Yes. Four days to Hartwell and back. We need to get twenty-two casks to him before four. You get eight silver for the trip, ten if he buys all twenty-four. We cover food, beds and stabling."
 
 -> terms
 
 # agree
 "Count me in. When do you want me back?"
 
-Margot checks a list of names by the door. "In two days, between eight and nine in the morning. That'll give us time to go over the wagons together."
+Margot checks a list of names by the door. "In two days, between eight and nine in the morning. That'll give us time to go over the wagons together. I'll send word to Whitcomb."
 
 ? ba_yo_evening = booked: "And we can still have that supper when we get back," she adds.
 
@@ -577,7 +580,7 @@ You leave the barn. When you next find Margot here, you bring up Hartwell again.
 -> new_date
 
 # new_date
-Margot checks the drivers' names. "I can get everyone together tomorrow. Between eight and nine, here at the barn."
+Margot checks the drivers' names. "I can get everyone together tomorrow. Between eight and nine, here at the barn. I'll let Whitcomb know."
 
 set ba_wr_booked_day = new
 unset last_minute
@@ -678,7 +681,7 @@ As the men start loading the first two wagons, Cellan comes over with a folded l
 
 "Milo Falwick's my cousin," he tells you. "He's married to the Viscountess of Hartwell."
 
-He holds the letter out to Margot. "If you want me to send it, he could put in a good word for us with Whitcomb."
+He holds the letter out to Margot. "Milo could put in a good word for us with Whitcomb. Might help if you're held up on the road."
 
 "Dad, I'd like to do this myself."
 
@@ -697,7 +700,7 @@ Cellan runs his thumb along the fold. "I thought you'd be pleased."
 # influence
 "Does your cousin buy wine from Whitcomb?"
 
-"I don't know," Cellan says. "But if the Viscountess's husband asked him to give us a chance, I think he'd listen."
+"I don't know," Cellan says. "But if the Viscountess's husband asked him to give us a little more time, I think he'd listen."
 
 set asked_milo
 -> fold
@@ -1097,7 +1100,7 @@ One of the chestnuts comes over to the rail. Margot scratches the hollow above t
 - Change the subject and ask what she'd do with a week off. -> company
 
 # why
-"If Milo put in a good word and Whitcomb said yes, you'd spend all winter wondering if he'd have bought the wine anyway."
+"You'd spend all winter wondering whether Whitcomb wanted the wine or a favour from Milo."
 
 "Exactly. I want to know we earned that order."
 
@@ -1298,13 +1301,13 @@ set ba_wr_result = short
 -> pull
 
 # pull_hit
-set ba_wr_result = order
+set ba_wr_result = full
 -> pull
 
 # pull
 You brace both feet against the board and haul the handle back.
 
-? ba_wr_result = order: The wheels drag. You feel the weight of the wagon pulling against the horses.
+? ba_wr_result = full: The wheels drag. You feel the weight of the wagon pulling against the horses.
 
 ? ba_wr_result = short: The handle kicks back before you can hold it. Your feet slide across the boards.
 
@@ -1316,13 +1319,13 @@ set ba_wr_result = short
 
 # lock_hit
 set brake_locked
-set ba_wr_result = order
+set ba_wr_result = full
 -> lock
 
 # lock
 You pull the handle back and press the catch down by touch.
 
-? ba_wr_result = order: It clicks into the notch. The bench bucks beneath you but the brake holds.
+? ba_wr_result = full: It clicks into the notch. The bench bucks beneath you but the brake holds.
 
 ? ba_wr_result = short: The wagon lurches. The catch slips past the notch and the handle springs forward.
 
@@ -1333,13 +1336,13 @@ set ba_wr_result = short
 -> calm
 
 # calm_hit
-set ba_wr_result = order
+set ba_wr_result = full
 -> calm
 
 # calm
 You lean forward and give the long, low whistle Dinah taught you.
 
-? ba_wr_result = order: The nearer mare shortens her stride. The other follows and Dinah draws them back together.
+? ba_wr_result = full: The nearer mare shortens her stride. The other follows and Dinah draws them back together.
 
 ? ba_wr_result = short: One ear flicks back. Neither horse slows.
 
@@ -1350,7 +1353,7 @@ set ba_wr_result = short
 -> shout
 
 # shout_hit
-set ba_wr_result = order
+set ba_wr_result = full
 -> shout
 
 # shout
@@ -1358,7 +1361,7 @@ set ba_wr_result = order
 
 ? ba_wr_driver = saul: "Saul!" you shout. "Tell Kitto to keep going! We can't stop!"
 
-? ba_wr_result = order: "Keep moving, Kitto!" Both wagons roll through the bend and carry on down the straight. The gap opens just enough for Dinah to bring the pair under control.
+? ba_wr_result = full: "Keep moving, Kitto!" Both wagons roll through the bend and carry on down the straight. The gap opens just enough for Dinah to bring the pair under control.
 
 ? ba_wr_result = short and ba_wr_driver = ewart: Ewart turns at your call. By the time he shouts to Kitto you're almost on top of his wagon.
 
@@ -1367,7 +1370,7 @@ set ba_wr_result = order
 -> result
 
 # result
-? ba_wr_result = order: Dinah brings the chestnuts down to a trot, then a walk. Past the end of the rut she guides them onto firm grass and stops well clear of the road.
+? ba_wr_result = full: Dinah brings the chestnuts down to a trot, then a walk. Past the end of the rut she guides them onto firm grass and stops well clear of the road.
 
 ? ba_wr_result = short: Dinah hauls the reins to the right. You miss the corner of the wagon ahead by inches. A back wheel drops into the rut and slams against the far edge.
 
@@ -1418,9 +1421,9 @@ You hold both leads until she's ready to take them back.
 # wheel
 You crouch beside the wheel while Kitto runs his fingers along the rim.
 
-? ba_wr_result = order: You check each spoke in turn. "They all look sound to me."
+? ba_wr_result = full: You check each spoke in turn. "They all look sound to me."
 
-? ba_wr_result = order: "Same here." Kitto gets up and dusts off his knees.
+? ba_wr_result = full: "Same here." Kitto gets up and dusts off his knees.
 
 ? ba_wr_result = short: You point to a spoke split clean through beside the rim. "We're going to need that spare."
 
@@ -1431,7 +1434,7 @@ You crouch beside the wheel while Kitto runs his fingers along the rim.
 # count
 You pull back the cover and check the casks from the side of the wagon with Margot.
 
-? ba_wr_result = order: You reach under the last one and bring your hand back dry. "All eight are sound."
+? ba_wr_result = full: You reach under the last one and bring your hand back dry. "All eight are sound."
 
 ? ba_wr_result = short: "Here's where it hit." You show her the split across the end of the cask behind your seat. "The other seven are fine."
 
@@ -1442,26 +1445,26 @@ She writes the count beside the last line on her list.
 # inspect_done
 ? ba_wr_result = short: Kitto rolls the spare over from the middle wagon. Dinah brings the chestnuts back to him.
 
-? ba_wr_result = order: Dinah leads the chestnuts back to Kitto.
+? ba_wr_result = full: Dinah leads the chestnuts back to Kitto.
 
 "They're walking fine," she tells him. "How's the wagon?"
 
-? ba_wr_result = order: "Nothing broken."
+? ba_wr_result = full: "Nothing broken."
 
-? ba_wr_result = order: "All twenty-four are good," Margot adds. "How soon do you want to get going?"
+? ba_wr_result = full: "All twenty-four are good," Margot adds. "How soon do you want to get going?"
 
 ? ba_wr_result = short: "One broken spoke. We'll have to take the load off to change the wheel."
 
 ? ba_wr_result = short: Margot shows Dinah the figures. "We lost one barrel. We've still got twenty-three."
 
-? ba_wr_result = short: Dinah looks down the road at the other two wagons. "That's the winter work gone, then."
+? ba_wr_result = short: Dinah looks at the split cask. "How much is that going to cost us?"
 
-? ba_wr_result = short: "I'm afraid so," Margot says.
+? ba_wr_result = short: Margot studies the broken wheel. "I'll know when we've got the other twenty-three to Hartwell."
 
 -> recovery
 
 # recovery
-? ba_wr_result = order: "Give me a hand with the harness and we can go now," Dinah says. You help Dinah hitch up. The spare wheel stays on the middle wagon.
+? ba_wr_result = full: "Give me a hand with the harness and we can go now," Dinah says. You help Dinah hitch up. The spare wheel stays on the middle wagon.
 
 ? ba_wr_result = short: Dinah stays with the horses and Margot watches the road. You and Kitto lay the planks out and roll the barrels down onto the grass.
 
@@ -1483,7 +1486,7 @@ bg hartwell day
 
 ? decline_food: You turn down lunch and spend part of the half hour going over the wheels again.
 
-? ba_wr_result = order: It's half past two when you pass the fenced wagon lot and drive through the broad gate in the limestone wall.
+? ba_wr_result = full: It's half past two when you pass the fenced wagon lot and drive through the broad gate in the limestone wall.
 
 ? ba_wr_result = short: After an extra hour on the hill it's half past three when you pass the fenced wagon lot and drive through the broad gate in the limestone wall.
 
@@ -1562,7 +1565,7 @@ Margot takes the list from her pocket. "${name}, could you give me a hand here?"
 - Help Kitto unload while Margot handles the sale. -> unload
 
 # report
-? ba_wr_result = order: "Twenty-four. Eight on each wagon." You pull back the cover on the last load. "We had a scare on the hill, but they're all sound."
+? ba_wr_result = full: "Twenty-four. Eight on each wagon." You pull back the cover on the last load. "We had a scare on the hill, but they're all sound."
 
 ? ba_wr_result = short: "Twenty-three. We lost one coming down the hill." You take him to the middle wagon and show him the split barrel.
 
@@ -1573,7 +1576,7 @@ Margot takes the list from her pocket. "${name}, could you give me a hand here?"
 
 "A hare ran out in front of us. The pair bolted and the wagon ahead was slowing down."
 
-? ba_wr_result = order: "We got them stopped before the bend. All eight of mine are good. That's twenty-four altogether."
+? ba_wr_result = full: "We got them stopped before the bend. All eight of mine are good. That's twenty-four altogether."
 
 ? ba_wr_result = short: "I took them onto the grass. We broke a wheel and lost this one." She points out the split end of the barrel. "That leaves twenty-three."
 
@@ -1583,7 +1586,7 @@ set heard_dinah
 # unload
 You take one end of a plank and help Kitto lay it against the wagon. Margot walks Benedict along the line as you roll the first cask down together.
 
-? ba_wr_result = order: "All three loads are here," she tells him. "The last team gave us a fright on the hill."
+? ba_wr_result = full: "All three loads are here," she tells him. "The last team gave us a fright on the hill."
 
 ? ba_wr_result = short: At the middle wagon she stops beside the empty barrel. "We lost this one coming down the hill."
 
@@ -1592,7 +1595,7 @@ You take one end of a plank and help Kitto lay it against the wagon. Margot walk
 # witness
 ? not heard_dinah: "What happened up there?" Matthias asks.
 
-? not heard_dinah and ba_wr_result = order: "A hare spooked the chestnuts," Dinah tells him. "We got them stopped before the bend."
+? not heard_dinah and ba_wr_result = full: "A hare spooked the chestnuts," Dinah tells him. "We got them stopped before the bend."
 
 ? not heard_dinah and ba_wr_result = short: "A hare spooked the chestnuts," Dinah tells him. "I took them onto the grass and a wheel broke."
 
@@ -1607,32 +1610,30 @@ You help roll the casks inside. Matthias keeps count at the door. Benedict check
 -> settlement
 
 # settlement
-? ba_wr_result = order: Margot checks off the last eight. "Twenty-four. That agrees with my count."
+? ba_wr_result = full: Margot checks off the last eight. "Twenty-four. That agrees with my count."
 
-? ba_wr_result = order: Benedict signs the receipt and counts out the money. "I knew I liked the wine. I wanted to see if you could bring me three full wagons of it."
+? ba_wr_result = short: Margot runs a finger down the receipt. "Twenty-three. We lost one on the road. That's ours to cover."
 
-? ba_wr_result = order: He picks up the winter agreement. "When can you bring me the next three?"
+Benedict points to the row of casks nearest the door. "Matthias, those twenty-two are for the inns."
 
-? ba_wr_result = order: "When would you like them?" Margot leans over the barrel to look at the dates. They agree on a date for the first winter delivery and he signs her copy of the order.
+? ba_wr_result = full: He marks the last two on the receipt. "I'll keep those two for the shop."
 
-? ba_wr_result = short: With Matthias beside her, Margot runs a finger down the receipt. "Twenty-three. We lost one on the road. That's ours to cover."
+? ba_wr_result = short: He puts his hand on the last cask. "I'll take this one for the shop. I'm glad you made it in time."
 
-? ba_wr_result = short: Benedict signs and pays her for the twenty-three. He hands back the winter agreement unsigned.
+He signs the receipt and counts out the money. Margot puts it away, then glances at the other sheet on the barrel.
 
-? ba_wr_result = short: "I'm sorry, Miss Durnell. My supplier hasn't missed a delivery all year. With three inns counting on me, I'm going to stick with him."
+"And the winter deliveries?" she asks.
 
-? ba_wr_result = short: "I understand." Margot folds the papers together.
+"I'd like you to take them on. Can we settle the first date while you're here?"
 
-? ba_wr_result = short: Benedict goes inside. As you walk back to the wagons, Margot slows down beside you.
+"Gladly." Margot leans over the barrel. They pick a date together and Benedict signs her copy of the winter order.
 
-? ba_wr_result = short: "I had the whole winter worked out," she says quietly. "I was going to tell them on the way home."
+? ba_wr_result = full: The three drivers are waiting by the wagons. Margot turns to you with a grin.
 
-? ba_wr_result = short: "I was looking forward to seeing their faces."
+? ba_wr_result = short: Dinah's waiting by the chestnuts. She looks down at the broken wheel as Margot comes over.
 
-? ba_wr_result = short: She slips the papers into her bag. "So was I." Dinah's waiting by the chestnuts.
-
-- if ba_wr_result = order: Ask who wants to come back for the winter trips. -> jobs
-- if ba_wr_result = order: Give Margot the pleasure of telling the drivers. -> share
+- if ba_wr_result = full: Ask who wants to come back for the winter trips. -> jobs
+- if ba_wr_result = full: Give Margot the pleasure of telling the drivers. -> share
 - if ba_wr_result = short: Tell Dinah how close you came to hitting the wagon ahead. -> thanks
 - if ba_wr_result = short: Stay beside Dinah while she speaks to Margot. -> beside
 
@@ -1665,33 +1666,43 @@ You take your place beside Dinah. She looks down at the reins in her hands, then
 # wages
 "How much are you taking out of my pay for the barrel?" Dinah asks Margot.
 
-"Nothing. You kept us from losing two wagons on that hill. Give the horses a rest when we get home. I'd like you to take the next load out to the vineyards."
+"Nothing. You kept us from losing two wagons on that hill."
 
-"I'd like that too," Dinah says.
+Dinah lets out a breath. "Thank you."
 
--> reference
+Margot holds up the signed order so the others can see it. "Whitcomb wants us back this winter. I'd like all three of you to come with me. What do you say?"
+
+-> crew
 
 # crew
-Both men say yes. Dinah looks at Kitto. "Can I keep the chestnuts?"
+Kitto nods. "Count me in."
 
-"I'd leave them with her," Kitto tells Margot. "She got them stopped with all that weight behind them."
+? ba_wr_driver = ewart: "Me too," Ewart says.
 
-"You can drive them this winter," Margot says.
+? ba_wr_driver = saul: "Me too," Saul says.
 
-"Then count me in."
+Dinah looks at Kitto. "Can I keep the chestnuts?"
+
+? ba_wr_result = full: "I'd leave them with her," Kitto tells Margot. "She got them stopped with all that weight behind them."
+
+? ba_wr_result = short: "I'd leave them with her," Kitto tells Margot. "You saw how she got them clear of the greys."
+
+Margot nods. "You can drive them this winter."
+
+Dinah smiles. "Then I'm in."
 
 -> reference
 
 # reference
 Margot takes a purse from her bag. She pays all three drivers in front of Matthias. "That's for all four days, including the trip home."
 
-Matthias sets down his pen. "Margot, where should I send someone who needs a wagon?"
+Matthias sets his tally down on the barrel. "Margot, where should I send someone who needs a wagon?"
 
 "Barolo Freight Yard. Ask for me. I handle the bookings."
 
 ? ba_wr_result = short: "You told us about the barrel straight away," Matthias says. "And I heard what you said to Dinah."
 
-? ba_wr_result = order: "I know what it takes to get a load like that here in good shape," Matthias says.
+? ba_wr_result = full: "I know what it takes to get a load like that here in good shape," Matthias says.
 
 He writes an address on a slip of paper. "If anyone wants a reference, give them my name. They can write to me here."
 
@@ -1703,16 +1714,16 @@ set ba_wr_reference
 # pay
 Margot counts eight silver marks into your hand.
 
-? ba_wr_result = order: "So, did we make anything?"
+? ba_wr_result = full: "So, did we make anything?"
 
-? ba_wr_result = order: She drops two more into your palm. "Enough for those. And Dad's got his winter order."
+? ba_wr_result = full: She drops two more into your palm. "Enough for those. And Dad's got his winter order."
 
 ? ba_wr_result = short: "Will there be enough left for the trip home?"
 
 ? ba_wr_result = short: "I put the money for beds and feed aside before we left. You've earned yours."
 
 set ba_wr_paid
-? ba_wr_result = order: [b]Received 10 Silver Marks.[/b]
+? ba_wr_result = full: [b]Received 10 Silver Marks.[/b]
 
 ? ba_wr_result = short: [b]Received 8 Silver Marks.[/b]
 
@@ -1720,10 +1731,10 @@ set ba_wr_paid
 
 # court
 set ba_wr_stage = 5
-Benedict comes back out to show you where to put the horses. Margot pays him for supper, five beds and space for the horses and wagons. You've been here an hour and a half. There's still time to help before supper.
+Matthias leaves with his first load for the inns. Benedict shows you where to put the horses. Margot pays him for supper, five beds and space for the horses and wagons. You've been here an hour and a half. There's still time to help before supper.
 
 - Help Dinah rub down the chestnuts. -> rub
-- if ba_wr_result = order: Check the ropes on the spare wheel. -> ropes
+- if ba_wr_result = full: Check the ropes on the spare wheel. -> ropes
 - if ba_wr_result = short: Check the ropes on the damaged wheel and barrel. -> ropes
 - Sit down with Margot and go over the figures. -> figures
 
@@ -1741,7 +1752,7 @@ You take a cloth and rub down the nearer mare while Dinah works on the other.
 
 ? ba_wr_driver = saul: You find Saul checking the ropes on the middle wagon.
 
-? ba_wr_result = order: You try to shift the spare while he holds the other side. It barely moves. "Good. I'd hate to spend the morning chasing that downhill."
+? ba_wr_result = full: You try to shift the spare while he holds the other side. It barely moves. "Good. I'd hate to spend the morning chasing that downhill."
 
 ? ba_wr_result = short: You pull on the rope holding the damaged wheel. It rubs against the split wood on the empty cask. "Let's move this over a bit before it wears through."
 
@@ -1754,17 +1765,17 @@ You sit beside Margot under the scales and draw the receipt towards you. "So how
 
 She shows you what she allowed for the journey home, then adds up the wages.
 
-? ba_wr_result = order: "Thirty copper left after the eight silver we agreed on. Your extra two cost me twenty of that."
+? ba_wr_result = full: "Thirty copper left after the eight silver we agreed on. Your extra two cost me twenty of that."
 
-? ba_wr_result = order: "All that work for ten copper?"
+? ba_wr_result = full: "All that work for ten copper?"
 
-? ba_wr_result = order: "For this trip, yes. Now I've got a buyer for the winter."
+? ba_wr_result = full: "For this trip, yes. Now I've got a buyer for the winter."
 
 ? ba_wr_result = short: "We'd have made thirty copper. The wine we lost and the repair to the wheel will cost us forty."
 
 ? ba_wr_result = short: "So your dad's down ten."
 
-? ba_wr_result = short: "Yes. I'll show him where it went."
+? ba_wr_result = short: "Yes. I'll show him where it went. At least we've got the winter work."
 
 -> back
 
@@ -1772,9 +1783,9 @@ She shows you what she allowed for the journey home, then adds up the wages.
 bg hartwell_wine_store night
 [b]◈ WHITCOMB'S WINE STORE[/b]
 
-? not decline_food: You join the others for supper as Matthias shuts the big doors for the night.
+? not decline_food: You join the others for supper as Benedict shuts the big doors for the night.
 
-? decline_food: You pass on supper and help Matthias shut the big doors for the night.
+? decline_food: You pass on supper and help Benedict shut the big doors for the night.
 
 At nine you follow Kitto upstairs and take the bed by the window.
 
@@ -1796,7 +1807,7 @@ With the wagons empty, the horses have a much easier climb back up to the downs.
 
 At half past two you're back beside Dinah at the pasture gate. The keeper swings it open.
 
-? ba_wr_result = order: She lets the middle wagon get well ahead before she turns the chestnuts through at a walk.
+? ba_wr_result = full: She lets the middle wagon get well ahead before she turns the chestnuts through at a walk.
 
 ? ba_wr_result = short: Dinah points to a post inside the gate. "I'll stop them there."
 
@@ -1820,7 +1831,9 @@ bg barolo_durnell_yard day
 
 By half past three you're back among the vineyards of Barolo. Twenty minutes later Cellan opens the side gate for the wagons.
 
-? ba_wr_driver = ewart: Saul comes over to greet Ewart and takes the greys.
+? ba_wr_driver = ewart: Saul comes out to meet Ewart. "How'd they do?"
+
+? ba_wr_driver = ewart: "Beautifully. They know the road better than I do," Ewart says.
 
 ? ba_wr_driver = saul: Ewart comes out to meet Saul. "How did they do?"
 
@@ -1828,7 +1841,11 @@ By half past three you're back among the vineyards of Barolo. Twenty minutes lat
 
 ? ba_wr_result = short: You help Kitto carry the broken wheel and split barrel into the barn.
 
-Margot takes out the receipt, the winter agreement and her list of expenses.
+Saul takes the greys. Margot catches him by the stable door. "The greys are yours for the regular vineyard run from now on."
+
+"Every week?" Saul looks over at Ewart, who gives him a nod.
+
+"Every week." She takes out the receipt, the signed winter order and her list of expenses.
 
 - Take the papers to Cellan and tell him how it went. -> your_report
 - Let Margot give her father the news. -> her_report
@@ -1837,20 +1854,18 @@ Margot takes out the receipt, the winter agreement and her list of expenses.
 # your_report
 You take the papers from Margot and hand them to Cellan.
 
-? ba_wr_result = order: "He bought all twenty-four. Here's his signature on the winter order."
+? ba_wr_result = full: "He bought all twenty-four. Here's his signature on the winter order."
 
-? ba_wr_result = short: "The chestnuts bolted on the descent. Dinah steered clear of the others, but we broke a wheel and lost a cask. Whitcomb paid for the rest. He's keeping his supplier."
+? ba_wr_result = short: "We got the winter order. We lost a cask and broke a wheel when the chestnuts bolted, but Dinah got us clear of the others. Whitcomb paid for twenty-three."
 
 -> accounts
 
 # her_report
 You step aside so Margot can get to her father.
 
-? ba_wr_result = order: "We've got the winter order, Dad." She puts the signed copy in his hands. "He took everything we brought."
+? ba_wr_result = full: "We've got the winter order, Dad." She puts the signed copy in his hands. "He took everything we brought."
 
-? ba_wr_result = short: "We lost a cask when the chestnuts bolted. Dinah got us off the road but a wheel broke. Whitcomb bought the other twenty-three. We didn't get the winter order."
-
-? ba_wr_result = short: She hands him the unsigned agreement and the receipt.
+? ba_wr_result = short: "We've got the winter order, Dad." Margot hands him the signed copy. "We lost a barrel and broke a wheel on the way down. Dinah kept us clear of the wagon ahead. Whitcomb bought all twenty-three."
 
 -> accounts
 
@@ -1862,13 +1877,13 @@ When you come back out, Cellan's got the papers. Margot's pointing out the last 
 -> accounts
 
 # accounts
-? ba_wr_result = order: Cellan looks up from the signed order. "Have you told the drivers yet?"
+Cellan looks up from the signed order. "Have you told the drivers yet?"
 
-? ba_wr_result = order: "We told them in Hartwell. All three said yes," Margot says.
+"We told them in Hartwell. All three said yes," Margot says.
 
-? ba_wr_result = short: "Ten copper down," Cellan says. "And the drivers?"
+? ba_wr_result = short: Cellan runs his finger down the expenses. "Ten copper down on the trip. Did Dinah get her full pay?"
 
-? ba_wr_result = short: "I paid them in full. Dinah thought I'd charge her for the barrel."
+? ba_wr_result = short: "Of course. She thought I'd charge her for the barrel."
 
 ? ba_wr_result = short: "She got everyone home. That's worth a barrel."
 
@@ -1881,13 +1896,7 @@ When you come back out, Cellan's got the papers. Margot's pointing out the last 
 
 ? ba_wr_encouraged: "I know. You taught me how to sell wine. I wanted to see if I could do it without anyone putting in a good word for me."
 
-? ba_wr_encouraged and ba_wr_result = order: Cellan slides the signed order back to her. "You'd better keep this one, then."
-
-? ba_wr_encouraged and ba_wr_result = short: "Did he pay what we asked for the rest?"
-
-? ba_wr_encouraged and ba_wr_result = short: She nods.
-
-? ba_wr_encouraged and ba_wr_result = short: "Then you did well, Margot."
+? ba_wr_encouraged: Cellan slides the signed order back to her. "You'd better keep this one, then."
 
 ? not ba_wr_encouraged: Cellan puts the papers away. "Milo's been asking when he's going to see you again."
 
@@ -1938,19 +1947,67 @@ set ba_wr_stage = 6
 set ba_wr_finished
 [b]The Winter Run · Complete[/b]
 
-? ba_wr_result = order: Whitcomb bought all twenty-four casks and signed the winter order.
+? ba_wr_result = full: Whitcomb bought twenty-two casks for the inns and two for his shop.
 
-? ba_wr_result = short: Whitcomb bought twenty-three casks and kept his usual supplier for winter.
+? ba_wr_result = short: Whitcomb bought twenty-two casks for the inns and one for his shop. The Durnells covered the lost barrel and the wheel repair.
+
+Whitcomb signed the winter order. All three drivers agreed to come back.
 
 ? ba_wr_reference: Matthias Golding offered Margot a reference.
 
-? ba_wr_paid and ba_wr_result = order: You received ten silver marks in Hartwell.
+? ba_wr_paid and ba_wr_result = full: You received ten silver marks in Hartwell.
 
 ? ba_wr_paid and ba_wr_result = short: You received eight silver marks in Hartwell.
 
 ? supper_due: Margot's invitation to supper still stands.
 
 *(16:30. Back in free play. One quest towards level progression. The freight office will be closed by the time you get there.)*
+
+- if supper_due: Preview asking Margot out at the booked supper on a later evening. -> later_supper
+- Start again. -> start
+
+# later_supper
+bg barolo_merriden_dining_room night
+[b]◈ THE DRIVERS' DINING ROOM[/b]
+
+*(A Yard of Our Own · Later visit, preview only. Margot's saving for a few days away. You choose to ask her out.)*
+
+"I'd like to come with you. And just so we're clear, I'm asking you out."
+
+? ba_wr_kiss: Margot smiles. "Good. I've been thinking about that walk we took at Broadmead."
+
+? not ba_wr_kiss and ba_aw_kiss: Margot moves a little closer. "Good. I've wanted a bit more time with you ever since you kissed me at the wedding."
+
+? not ba_wr_kiss and not ba_aw_kiss: She looks at you for a moment, then smiles. "Yes. I'd like that."
+
+"I should warn you," she says. "I really do mean it about sleeping late."
+
+- if ba_wr_kiss or ba_aw_kiss: Ask if you can kiss her again. -> later_kiss
+- if not ba_wr_kiss and not ba_aw_kiss: Ask if you can kiss her. -> later_kiss
+- Tell her you're looking forward to it and say goodnight. -> later_part
+
+# later_kiss
+? ba_wr_kiss or ba_aw_kiss: "Can I kiss you again?"
+
+? not ba_wr_kiss and not ba_aw_kiss: "Can I kiss you?"
+
+"Yes." She turns towards you and rests a hand on your cheek.
+
+You lean in and kiss her. When you draw back, her fingers slip down to your hand.
+
+-> later_end
+
+# later_part
+"I'm looking forward to it. Sleep well, Margot."
+
+"You too, ${name}."
+
+You help her pack the basket.
+
+-> later_end
+
+# later_end
+? supper_due: *(End of the booked supper sample. The full scene belongs to A Yard of Our Own.)*
 
 - Start again. -> start
 ```

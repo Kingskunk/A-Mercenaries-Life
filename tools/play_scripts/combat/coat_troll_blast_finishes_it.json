@@ -1,0 +1,46 @@
+{
+  "_why": "HARD TO KILL: the blast is fire, so a soaked troll it drops stays dead.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "gosub": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_enemy_hp_override": 200,
+    "combat_lib_1": "troll",
+    "combat_enemy_atk_override": -9,
+    "combat_opens_engaged": true,
+    "has_pitch_torch": true
+  },
+  "steps": [
+    {
+      "pick": "Items: Torch",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_hp": 8,
+        "combat_enemy_hp": 8,
+        "combat_enemy1_doused": 2,
+        "combat_enemy1_dexterity": 6
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Troll is caught in the blast: 12 Fire damage",
+      "That finishes it. The troll won't get back up"
+    ],
+    "vars": {
+      "combat_outcome": "victory"
+    }
+  }
+}

@@ -143,11 +143,11 @@ The roads from Harrock and the Spear Road both come to the same tile, so the for
 
 ### How trolls work
 
-The designer's rule, 2027-01-02. The details under it are suggestions.
+The designer's rule, 2027-01-02, built the same day as the library's `troll`: 70 health, AC 15, one attack a turn. Its test fight is in the Dev Hub under Monsters & Bosses. The Survival check below isn't built; the quest's own scene will roll it.
 
 **Only the killing blow matters.** A troll stays dead if the hit that drops it is **fire**, **acid** or a **critical hit**. Anything else, and it gets back up on its next turn with 10 health. Ordinary hits do their normal damage, and burning a troll early in the fight does nothing special. It doesn't heal between turns.
 
-- **While it's down,** any fire or acid finishes it. So does a burning branch, which anybody can pull out of a fire in the warren. That takes his turn, so he has to choose between that and the next troll. Out in the forest, he needs something of his own: a torch, Alchemist's Fire, a fire or acid spell, or a critical hit. The game has the torch and the Alchemist's Fire already. It has no bottle of acid.
+- **While it's down,** any fire or acid finishes it. So does a torch or a burning branch, which anybody can pull out of a fire in the warren. The designer's rule, 2027-01-02: a torch is a weapon like any other, in any fight. It takes one attack, has to hit, and does 1 fire damage. So a man alone needs two attacks in a turn to drop a troll and burn it before it gets up. With one attack, he has to make the torch the blow that drops it, leave the dropping to a friend, or hope for a critical hit. Out in the forest, he needs something of his own: a torch, Alchemist's Fire, a fire or acid spell, or a critical hit. The game has the torch and the Alchemist's Fire already. It has no bottle of acid.
 - **Hitting it again while it's down** with an ordinary weapon does nothing. In D&D that would count as a critical hit, and then the rule wouldn't matter.
 - **The king** works the same way in a fight. The pot is a separate thing: it brings back any troll that's put into it, however it died.
 
@@ -442,7 +442,7 @@ One of the boulders opens an eye and asks the player, very politely, to take som
 
 ## New things it would need
 
-- **Enemies:** troll, troll king, goblin, hobgoblin and at least one fey soldier. None exist yet. The trolls need their own version of the zombies' get-back-up rule (see "How trolls work"). Giant spiders and twig blights are there already, and the straw men can be built from the blights.
+- **Enemies:** troll king, goblin, hobgoblin and at least one fey soldier. None exist yet. The troll does (see "How trolls work"). Giant spiders and twig blights are there already, and the straw men can be built from the blights.
 - **Flags for the hidden ways:** the gully crossing, the night trail and the chimney above the sleeping trolls. In the south, following the honest light, paying the Ferryman and finding the court. In the north, the goblins' way into the camp.
 - **The south's own needs:** the thing in the deep water, the thing in the ditch, and a picture each for the court at night and the drowned trees. Drowned dead can use the lacedon, which is in the game already.
 - **The north's own needs:** an ogre for the Stone Thrower, a hobgoblin general, and a picture each for the camp, the great stair and the legion tower. The player can already pick Goblin as a language, so goblins and hobgoblins should have lines for a player who speaks it.

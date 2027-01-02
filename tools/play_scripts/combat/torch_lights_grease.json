@@ -1,0 +1,53 @@
+{
+ "_why": "A torch hit on a foe standing in grease sets the whole patch alight, with no rule of its own.",
+ "scene": "combat",
+ "gosub": true,
+ "label": "fight_library",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "stats": {
+  "hp_current": 200,
+  "hp_max": 200,
+  "combat_no_flee": true,
+  "combat_enemy_ac_override": 5,
+  "combat_enemy_position_override": 0,
+  "combat_lib_1": "bandit",
+  "combat_enemy_hp_override": 30,
+  "has_pitch_torch": true,
+  "combat_terrain_layout": "fixed",
+  "combat_terrain1_type": "grease",
+  "combat_terrain1_position": 4,
+  "combat_terrain1_owner": "player"
+ },
+ "steps": [
+  {
+   "pick": "close the distance",
+   "optional": true,
+   "rand": 0.75
+  },
+  {
+   "pick": "Items: Torch",
+   "rand": 0.75
+  }
+ ],
+ "watch": [
+  "combat_enemy1_position",
+  "combat_terrain1_type",
+  "combat_terrain1_position",
+  "equipped_weapon_id",
+  "weapon",
+  "combat_torch_on"
+ ],
+ "expect": {
+  "text": [
+   "The grease catches fire"
+  ],
+  "vars": {
+   "combat_terrain1_type": "fire"
+  }
+ }
+}

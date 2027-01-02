@@ -1,0 +1,45 @@
+{
+  "_why": "The toxin is poison, so a troll it drops is only down, and gets back up on that same turn.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_enemy_hp_override": 200,
+    "combat_lib_1": "troll",
+    "combat_enemy_atk_override": -9,
+    "combat_opens_engaged": true
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_hp": 2,
+        "combat_enemy_hp": 2,
+        "combat_enemy1_toxin": 1
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "The toxin eats at Troll",
+      "The troll goes down, but it's still moving",
+      "Troll gets back up with 10 HP"
+    ],
+    "vars": {
+      "combat_enemy1_hp": 10,
+      "combat_enemy1_down": false
+    }
+  }
+}
