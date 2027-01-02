@@ -1,6 +1,6 @@
 # Quest Ideas
 
-This file collects Step 1 pitches from [the quest design prompt](prompts/quest_design_prompt.md). Locations, outcomes and rewards are proposals. [QUESTS.md](QUESTS.md) tracks implemented quests.
+This file collects Step 1 pitches from the [quest design prompt](prompts/quest_design_prompt.md). Use [Quest Design](QUEST_DESIGN_RULES.md) §§2 and 4 for choices and endings when adding or revising a pitch. Locations, outcomes and rewards are proposals. [QUESTS.md](QUESTS.md) tracks implemented quests.
 
 ## Dunmow
 
@@ -60,16 +60,19 @@ You can hear his offer, negotiate a higher price or refuse.
 
 ### Margot Durnell and the freight yard
 
-Parts I–IV are live. [The Sour Casks](quests/barolo_sour_casks.md) and [The False Mark](drafts/false_mark.md) establish the Durnells' wine trade and how far Margot trusts the player. Either successful outcome in II leads to III. The [earlier review](quests/barolo_margot_review.md) covers those branches. Use the sequence below for V onward.
+Parts I–V are live. [The Sour Casks](quests/barolo_sour_casks.md) and [The False Mark](drafts/false_mark.md) establish the Durnells' wine trade and how far Margot trusts the player. Either successful outcome in II leads to III. The [Barolo review](quests/barolo_margot_review.md#earlier-choices-that-change-later-quests) traces the live branches and recommends changes.
 
 | Part | Pitch | Starts at | Suggested level | Main challenge |
 | --- | --- | --- | --- | --- |
 | III | [The Last Wagon Home](#the-last-wagon-home) | The Vineyard Roads, Barolo | Built, 3–4 | Get a trapped driver out of an old quarry with Margot |
 | IV | [A Wedding in Barolo](#a-wedding-in-barolo) | Vineyard Roads, Belward House gate | Built, 4+ | Give Kitto the chance to speak to his father |
-| V | [A Yard of Our Own](#a-yard-of-our-own) | Durnell Yard | 4–5 | Find a paying return load and reopen Merriden's Freight Yard |
-| VI | [The Winter Run](#the-winter-run) | Durnell Yard | 4+ | Deliver a trial order of Durnell wine to Hartwell |
-| VII | [A Place at the Table](#a-place-at-the-table) | Barolo Market | 4+ | Secure land and protect the growers' place at the press |
-| VIII | [An Offer from Dunmow](#an-offer-from-dunmow) | Durnell House | 4+ | Negotiate the yard's first offer to handle freight for a distant merchant |
+| V | [A Yard of Our Own](#a-yard-of-our-own) | Durnell Yard | Built, 4–5 | Find a paying return load and reopen Merriden's Freight Yard |
+| VI | [The Winter Run](#the-winter-run) | Durnell Yard | Draft, 4+ | Deliver a trial order of Durnell wine to Hartwell |
+| VII | [A Place at the Table](#a-place-at-the-table) | Barolo Market | 4+ | Find room for Veyre grapes without breaking Margot's promises to the growers |
+| Garran | [The Lower Lane Press](#the-lower-lane-press) | Barolo Market | 4+ | Buy and open a press house and cellar with Garran as manager |
+| VIII | [An Offer from Dunmow](#an-offer-from-dunmow) | Durnell House | 4+ | Secure the freight yard's first contract to handle another carrier's loads |
+
+**Order of play** · Finish VI, bring the families together in VII, open the press with Garran in his own quest, then sign the freight agreement in VIII. You can come back when you have the money for the press. The offer stays open and VIII waits. Friends and lovers follow the same sequence.
 
 **The two yards and the family home**
 
@@ -183,91 +186,150 @@ One completion on signing. You receive 70% of operating profit and Margot earns 
 
 ### The Winter Run
 
-*Escort, survival, trade · Medium to large · Level 4+*
+*Margot VI · Escort, survival, trade · Medium to large · Level 4+ · [Playable draft](drafts/the_winter_run.md)*
 
 **Premise**
 
-A Hartwell wine merchant wants to try three wagonloads of Durnell wine before placing a winter order. The casks have to reach his store together. Cellan has three teams available on the agreed date. The buyer's usual carrier will meet them at the store to arrange delivery to the inns. The trial can run in any season.
+Benedict Whitcomb needs twenty-two casks of Durnell wine for the inns he supplies in Hartwell. He'll buy another two for his own shop if Margot can bring them on the same trip. Get the inns' order there together, on time and in good condition, and he'll take Durnell wine all winter. Margot has four days to get there and back with three wagons. The trial can run in any season.
 
 **Draw in the player**
 
-Margot asks you to ride with the Durnell wagons. The driver at Barolo Freight Yard keeps the growers' weekly run and the return load of oil on schedule. Arrange cover at both yards before departure. Ewart can drive for Cellan if he returned to driving, or help the younger driver prepare if he's teaching. Introduce him if you never met.
+Margot wants another rider beside the teams. Your weekly freight wagon keeps its usual run carrying the growers' wine and bringing oil home. Pick a morning when Margot can leave both yards in good hands.
 
 **Hook**
 
-At Durnell Yard two drivers are arguing over who'll take the younger team. Margot walks over with a third set of reins.
+At Durnell Yard, interrupt Kitto and Dinah arguing over who gets the young horses. Once that's settled, Margot has a job for you.
 
-> “Remember that winter job I wanted a rider for? I've got three wagons going to Hartwell, and I'd like you with me.”
-
-Use that opening only after Margot mentioned winter work at Durnell Yard (`ba_dy_asked_yard`). Otherwise start with “I've got three wagons going to Hartwell, and I'd like you with me.”
+> “How do you feel about riding to Hartwell with me?”
+>
+> “Just the two of us?”
+>
+> “Three drivers, six horses and twenty-four casks of wine.”
 
 **Objectives**
 
-1. Inspect the three Durnell teams, meet the drivers and decide where to ride.
+1. Agree a departure date with Margot, inspect the teams and decide where to ride. If you miss the morning, book another.
 2. Take the Northwest Road to Broadmead and spend the night with the company.
-3. On the Downs Road, stop a bolting team before it cuts across the path of the other two wagons.
-4. Decide what can still travel safely and arrange help for anything left behind.
-5. Deliver the wine to the Hartwell merchant, settle the drivers' pay and arrange the journey home.
+3. On the Downs Road, help Dinah get the bolting chestnuts under control as the wagon ahead slows down.
+4. Check the team, wheel and load before you move on. Give Whitcomb an honest count at his store.
+5. Settle up with Margot, see the drivers paid and return with her to Cellan and the Vineyard Roads.
 
-**Endings**
+**Ending**
 
-A sound delivery earns House Durnell a winter wine order. A costly trip can wipe out the profit, but Margot pays every driver. The Hartwell carrier sees the condition of the teams and hears what happened from the drivers. He can recommend Margot in either case. The player's weekly freight accounts are unchanged.
+Whitcomb signs the winter order, Margot pays all three drivers and Matthias Golding offers her a reference before you return to the Vineyard Roads. A clean run sells all twenty-four casks. Break a wheel and lose a cask, and the inns still get their twenty-two. Whitcomb buys just one for his shop. The Durnells bear the loss and the cost of the wheel.
 
 **Rewards**
 
-8 Silver Marks for the journey and 2 more if the run turns a profit. The camp at Broadmead gives friends and sweethearts an evening together.
+8 Silver Marks for the journey, plus 2 for a full delivery. An evening at Broadmead with Margot. Carry Golding's offer of a reference forward to VIII. The winter order belongs to House Durnell and never changes your freight income.
+
+**Proposed revision** · The [existing draft](drafts/the_winter_run.md#L1620) still requires all twenty-four for the winter order. Establish the inns' minimum in Whitcomb's letter before departure if this change is adopted. VII can already follow either draft result through `ba_wr_finished`.
 
 ### A Place at the Table
 
-*Family politics, negotiation · Medium · Level 4+*
+*Margot VII · Family politics, friendship, negotiation · Medium · Level 4+*
 
 **Premise**
 
-Lady Maelin Veyre will settle the boundary dispute holding up Cellan's purchase of the strip beside her wall. In return she wants him to guarantee a buyer for her surplus grapes for five harvests. She wants the right to deliver the whole surplus on a morning of her choosing. Cellan has already promised to buy fruit from smaller growers. His wine barn can only take so much at once.
+Lady Maelin Veyre will settle the disputed boundary holding up Cellan's purchase of the south strip beside her wall. In return she wants a buyer for up to four cartloads of grapes each harvest for five years. She can hire pickers for just one morning. Margot has room for two more carts that morning, and the other four places belong to growers who've been selling to her for years.
+
+Cellan has invited the Veyres and Avenels to dinner. Margot wants the people who stand to lose their places in the barn sitting at the table too. She also has a question for her father about a conversation he had with Garran Avenel.
 
 **Draw in the player**
 
-You met Clarice and Lambert at the wedding, even if you left before supper. They sell some grapes to Cellan and keep the rest for wine they sell themselves. Both can show you what happens to picked fruit if the barn is full. Cellan asks you to check the proposed dates before dinner. Mention the old loan only if he told you about it.
+You helped Clarice and Lambert get their wine to Hartwell. Now they want to know whether they can count on the sale that pays their pickers. Margot asks you to check the promises on both sides before dinner. Cellan offers five silver marks for your time.
+
+Garran has spent the morning asking growers when they're hiring hands. He wants his aunt Tressa to let him speak for the Avenels. She'd like to hear what he's learnt first.
 
 **Hook**
 
-At Barolo Market, Margot has written three names against the same morning. Ask why she wants to know how quickly the growers can get their grapes to the barn.
+After returning from Hartwell, stop at Barolo Market and offer to help Garran lift a long bench onto Clarice's cart. Margot introduces you if you haven't met.
 
-> “Dad's trying to decide which coat to wear to dinner. I'm trying to work out where he'll put Maelin's grapes when Clarice and Lambert have filled the barn.”
+> “How many people are you expecting?” you ask.
+>
+> “Dad invited Lady Maelin and the Avenels to dinner,” Margot says. “I asked Clarice and Lambert to come too.”
+>
+> “Does your father know?”
+>
+> “He will when we get this bench up to the house.”
+>
+> “In that case,” you tell Garran, “you can knock.”
 
 **Objectives**
 
-1. Ask Cellan why this particular piece of land matters.
-2. Walk the disputed boundary and hear what Maelin can actually offer.
-3. Compare Clarice's and Lambert's promised sales with the space in the barn. Ask Tressa when the common press can take more fruit.
-4. At dinner, learn why Maelin needs a guaranteed buyer and how much of the harvest she expects to sell.
-5. Help Margot negotiate a daily limit on the grapes the house must take, with time set aside for existing growers.
+1. Unload the bench at Durnell House. Ask Cellan what he'd plant on the strip. He remembers hauling other people's wine and never knowing what he'd earn next season. He wants Margot to have vines of her own. In private she asks whether he had her in mind when he spoke to Garran about marriage. He did. He hoped the two families would look after each other once he was gone. He apologises for speaking to Garran first. Margot tells him she'll choose for herself.
+2. Walk the boundary with Maelin. Her pickers leave for another estate the next day. Find out what a second morning of picking would cost her if you could find the hands.
+3. Go down the lower lane with Garran. Ask Clarice and Lambert how much fruit they sell and how much they keep for their own wine. Hobart confirms every turn at the common press is booked. Check Margot's barn separately. Four of six places are promised on each of the two mornings.
+4. Take Garran's idea to Tressa. Her crew should finish the lower rows on the first morning. Find out who wants another day's paid work and agree a rate to take to Maelin. When you bring the figures back, Garran apologises to Margot and Clarice for passing off his hopes of a marriage as Cellan's plans.
+5. At dinner, set out six cups, one for each cart the barn can take. Ask Clarice to set aside the four already promised and tell Maelin whose wages those sales pay. Offer Maelin the two left. When she asks about the rest of her fruit, explain the second picking yourself or give Garran the floor and help him answer her questions. Reset the cups for the next morning. The other two loads can stay on the vines overnight.
+6. Settle the wages and dates with the families. Help Cellan and Maelin check the boundary agreement before they sign. Cellan will take it to Hobart when the hall opens. Join Margot and Garran for a game of dice at the Red Stave.
 
-**Endings**
+**Ending**
 
-A daily limit protects the smaller growers' places at the barn. If Cellan agrees to take all Maelin's surplus at once, he honours his existing purchases and some families seek other buyers next harvest. Either agreement clears the boundary so he can buy the strip. Maelin can't confer a title. Nothing in this deal commits the player's wagon.
+Maelin settles the boundary and pays the extra hands, the Durnells agree to buy up to four loads over two mornings each harvest for five years, and the growers keep their sales and turns at the common press. Cellan can go ahead with the purchase. Tressa asks Garran to arrange next year's dates with Margot. Maelin offers to host the next dinner and asks Clarice how many places to set.
+
+If you gave him the floor, Garran admits over dice that he'd practised his speech all the way up the hill. If you led, he asks how you knew Maelin would listen to Clarice. By closing time Margot wants to know when the three of you are doing this again.
 
 **Rewards**
 
-5 Silver Marks from Cellan for checking the terms. Carry the harvest dates and Margot's busiest mornings into the Dunmow negotiations.
+5 Silver Marks from Cellan and a place at next year's dinner. Garran trusts you enough to bring you [a business proposal of his own](#the-lower-lane-press). Nothing is bought at dinner.
 
-### An Offer from Dunmow
+**Continuity** · Start after `ba_wr_finished`. Recognising Garran (`met_garran_avenel`) and hearing him answer Margot at the wedding (`ba_aw_heard_garran`) are separate. If you missed their conversation, Margot fills you in privately before you speak to Cellan. She already gave Garran her answer. Cellan never named a bride or promised a marriage. Only mention the old loan in private if `ba_fm_knows_loan` is set. Hobart records a boundary, conferring no title.
 
-*Business, family, relationship finale · Medium to large · Level 4+*
+### The Lower Lane Press
+
+*Garran Avenel · Kingdom building, friendship, trade · Medium · Level 4+*
 
 **Premise**
 
-A Dunmow merchant wants Barolo Freight Yard to receive goods from her long-distance wagons, store them under cover and arrange local deliveries. She'll supply the wagons and pay for reserved space. Margot would choose the local carriers and answer for the goods while they're in her care.
-
-After a public exposure of Pym, the merchant is the buyer who placed the Durnells' spring wine order. Establish that connection if the player missed Cellan's follow-up. The wine order belongs to House Durnell. After the fight the original buyer left, and a different merchant writes on the Hartwell carrier's recommendation. Either offer concerns a new service at the player's yard.
+The dinner settled where the growers can sell their grapes. They still have to wait their turn to press the fruit they keep. If it ripens early, a family can spend a day paying pickers to sit idle. Garran has found a disused press house with a cool cellar for sale on the lower lane.
 
 **Draw in the player**
 
-Margot invites you to Dunmow. You decide whether the yard takes a major contract. She wants to see how much time the work would take before she agrees to run it. She has already arranged cover for the trip.
+Garran wants a business he can run while his aunt still heads House Avenel. He's heard you work with Margot and knows you helped Clarice and Lambert get their wine to Hartwell. He wants your opinion before he asks anyone to put up the money. You can ask the growers what they'd actually pay for and decide with him whether the place can earn its keep between harvests.
 
 **Hook**
 
-At Durnell House, Margot unfolds a letter over breakfast and shows you the dates the merchant has asked for.
+After [A Place at the Table](#a-place-at-the-table), find Garran at Barolo Market and walk down the lane with him for a private word.
+
+> “There's room for forty casks down there.”
+>
+> “Did you count the spaces or the casks?”
+>
+> “The spaces. I've got two growers who'd like to see the cellar. I'd like you to see it first.”
+
+**Objectives**
+
+1. Inspect the press, test the cellar for damp and see if a loaded cart can clear the gate. Decide which repairs to have Garran price first.
+2. Ask Clarice and Lambert what a guaranteed pressing day would be worth. Check the common press schedule with Hobart and Tressa. Anyone hiring your press keeps the same rights as every other grower.
+3. Show the cellar to the growers. Get a firm booking for wine they already have in casks. Compare storage rent and seasonal fees with wages, repairs and the months the press stands idle.
+4. Settle one arrangement in private. You buy the property and fund repairs. Garran handles bookings, labour and storage for a share of operating profit. Review the full cost, his authority, your expected return and how often he'll report to you. Sign when you're ready to pay.
+5. Once the cellar is sound, open it with Garran. Check the first paid consignment with the grower and hand over a receipt. You can do this in any season.
+
+**Ending**
+
+You own the working press house, equipment and cellar, Garran runs the business while you travel, and the growers keep their wine and their rights at the common press. Garran deals with customers as manager and keeps your investment private. If you need time to raise the money, return to the same terms without repeating the inspection or losing his friendship.
+
+**Rewards**
+
+A separate player holding with pressing fees at harvest and storage rent throughout the year. Opening the business unlocks [An Offer from Dunmow](#an-offer-from-dunmow). The freight yard can quote for deliveries on ordinary terms. Its wagon, cash and staff stay with Margot.
+
+**Balance to check** · Before outlining, price the property, repairs and Garran's share against existing holdings and realistic bookings. Show the player the whole investment and expected net income before payment.
+
+### An Offer from Dunmow
+
+*Margot VIII · Business, family, relationship finale · Medium to large · Level 4+*
+
+**Premise**
+
+A Dunmow merchant wants Barolo Freight Yard to receive goods from her long-distance wagons, store them under cover and arrange local deliveries. She'll pay for a reserved bay. On the dates she's asked for, Margot would have to turn away the growers who gave the yard its first paying work.
+
+**Draw in the player**
+
+Now that Garran can take bookings at the press, the growers can tell Margot when their casks will leave the cellar. She takes those dates, the weekly oil run and her two busiest mornings at Durnell Yard to Dunmow. She wants you with her to see the goods change hands and work out what the yard can safely promise.
+
+**Hook**
+
+After opening the press, call at Durnell House to go over a letter with Margot. Matthias Golding recommended her to a new customer. The merchant's letter says she asked him who in Barolo could be trusted with a wagonload of goods.
 
 > “She's offered to pay us for every day we keep that bay clear. Even if she never sends a wagon.”
 >
@@ -277,17 +339,19 @@ At Durnell House, Margot unfolds a letter over breakfast and shows you the dates
 
 **Objectives**
 
-1. Compare the requested dates with the weekly wine and oil deliveries.
-2. Visit the Dunmow warehouses and watch a load change hands.
-3. Find out who pays for damage, late arrivals and any extra hands needed to clear the bay.
-4. Reserve days when the weekly wagon is away. Check Margot's availability against the harvest terms from dinner and price local deliveries with independent carriers. Keep the family's own wine deliveries separate.
-5. Return to Barolo and decide with Margot whether to accept the revised offer.
-6. Once the papers are put away, talk privately about what you both want.
+1. Compare the requested dates with the growers' collections and oil deliveries. Help Margot arrange cover at both yards while you're away.
+2. Visit the Dunmow warehouses and follow a load from the wagon to the store. Choose whether to start with the drivers or the people who sign for the goods. Hear both accounts before you bargain.
+3. Work out who pays for damage, late arrivals and extra hands. Price the local journeys with independent carriers so the weekly wagon can keep its route.
+4. Show the merchant when the bay stands empty. Settle a fee in advance for those days and a separate charge for each local delivery. Keep the two harvest mornings free for Margot.
+5. Return to Barolo. Review the figures in private and authorise Margot to sign for the yard when you're ready. You can leave the papers with her and pick up here later.
+6. Once the papers are put away, spend a quiet evening with Margot. Talk about what you'd like to do together the next time you're in Barolo.
 
-**Endings**
+**Ending**
 
-One workable offer reserves the bay only on agreed days when the weekly wagon is away. Accept together or let the offer go. Either way Margot keeps managing Barolo Freight Yard alongside her family work. Ownership, the original route and the profit split survive a refusal. Settle the business before the personal farewell.
+The merchant books the bay on agreed days when the weekly wagon is away, Margot signs for the yard with your approval, and she invites you to come back to Durnell House whenever you're in Barolo. You can accept her hospitality as a friend. Any closer relationship develops at your own pace.
 
 **Rewards**
 
-8 Silver Marks for the round trip, with expenses covered. A standing invitation from Margot opens personal visits and ongoing roleplay after this final authored conversation. A professional farewell leaves the business intact. A previous night together in V never substitutes for that invitation.
+8 Silver Marks for the round trip, with expenses covered. The freight yard gains reservation and delivery income under the existing 70% owner and 30% manager split. Margot continues to run both yards. Her standing invitation opens repeat visits and roleplay after this final authored quest.
+
+**Continuity** · Use the same new merchant and Golding's reference after either result in VI. The Dunmow buyer in II and Whitcomb's winter order are part of House Durnell's wine trade. Neither decides who hires the freight yard. Leave any outstanding one-time supper from V available once, separately from repeat visits. A kiss, an overnight stay or a previous refusal of supper never decides access or implies consent.

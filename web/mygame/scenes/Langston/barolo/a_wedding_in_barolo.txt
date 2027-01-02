@@ -147,30 +147,8 @@ The two men carry the bench up the drive towards a stone house with blue shutter
 
 *label aw_offer
 *set ba_aw_favour "offered"
-*choice
-  # Walk up to the house with Margot. [5 min]
-    *goto aw_steps
-  # Wish them well and carry on up the road.
-    *goto aw_gate_no
-
-*label aw_gate_no
-*set ba_aw_favour "declined"
-*set ba_aw_left true
-*if ba_lw_finished
-  "I can't stay today, Margot. Give the bride my best."
-
-*if ba_lw_declined
-  "Thanks for the offer, Kitto. I can't stay. Give Edlyn my best."
-
-*if ba_lw_finished
-  "I will. Enjoy the rest of your afternoon."
-
-*if ba_lw_declined
-  Kitto looks back over his shoulder. "I will. Thanks!"
-
-You head on up the Vineyard Roads.
-
-*goto_scene Langston/barolo/vineyard_roads ba_vr_menu
+*page_break Walk up to the house with Margot… [5 min]
+*goto aw_steps
 
 *label aw_steps
 *gosub aw_time 5 "aw_ascent" true
@@ -243,19 +221,8 @@ Kitto turns the card over in his hands. "We still talk. But this was going to be
 
 "Could you help me get Dad on his own?" Kitto asks you. "I don't want half the family listening in."
 
-*choice
-  # Help Kitto get a word with his father. [40 min]
-    *goto aw_mother
-  # Leave the family to it and walk back to the road. [5 min]
-    *goto aw_family_no
-
-*label aw_family_no
-"I think you'd do better with someone who knows him. I hope he stays for you, Kitto."
-
-You give the couple your best wishes and follow the drive back down to the lane.
-*set ba_aw_favour "declined"
-
-*goto aw_return
+*page_break Help Kitto get a word with his father… [40 min]
+*goto aw_mother
 
 *label aw_mother
 *set ba_aw_step 1

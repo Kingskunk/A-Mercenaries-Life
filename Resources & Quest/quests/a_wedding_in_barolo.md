@@ -20,8 +20,8 @@ Edlyn can put a chair back herself. What Kitto needs is a chance to ask his fath
 
 - On a fresh ten-minute walk from Barolo through [vineyard_roads.txt](../../web/mygame/scenes/Langston/barolo/vineyard_roads.txt) → `ba_vr`, check **after** the walk. Require `ba_lw_stage = 5`, either `ba_lw_finished` or both `ba_lw_declined` and `ba_lw_news`, and `campaign_day >= ba_lw_done_day + 7`. Part III already established the Roads. No first-visit or yard access check.
 - Allow arrivals from **10:00 through 14:59**, any season or day, including Hallowday, when `street_life != "empty"` and `weather_severity < 3`. An earlier arrival gives the player time to prepare at the house. A later arrival leaves at least sixteen minutes before the vows after the favour. Miss the window and try another day.
-- Offer only while unseen. Put the brief sight of Margot or the bench after `ba_vr_layers`, alongside the usual road choices. Before approaching, give away neither the date nor the bride. Passing suppresses the cue for the day. No new offer from waiting, a menu return, leaving the estate or a redraw. Approaching fixes the wedding to today before anyone says so.
-- **Contained visit with explicit exits.** The families, guests and musicians follow one afternoon’s schedule. Keep normal travel, wait, rest and shopping outside the visit. Tell the player the current time, next finish and five-minute return cost before each commitment. Reading and choices cost no extra time. Other jobs keep their own deadlines. The party can go on without you.
+- Offer only while unseen. Put the brief sight of Margot or the bench after `ba_vr_layers`, alongside the usual road choices. Name the wedding and the fifty minutes, including the return, on the road buttons. Leave the bride, the groom and the hour for the conversation. Passing suppresses the cue for the day. No new offer from waiting, a menu return, leaving the estate or a redraw. Approaching fixes the wedding to today and commits the player to the favour.
+- **Contained visit with explicit exits.** The first exit comes after W3, before the vows. The families, guests and musicians follow one afternoon’s schedule. Keep normal travel, wait, rest and shopping outside the visit. Tell the player the current time, next finish and five-minute return cost before each commitment. Reading and choices cost no extra time. Other jobs keep their own deadlines. The party can go on without you.
 
 ### W0 · Come with me?
 
@@ -39,7 +39,7 @@ Edlyn can put a chair back herself. What Kitto needs is a chance to ask his fath
 
 Margot has a guest place available here too. She hasn’t asked you to be her date. Kitto’s invitation is to meet the family. He and the grower take the bench up once it’s through. No line thanks you for saving Ewart.
 
-**Go up to the house** or **wish them well and continue along the road**. On acceptance, “I’ve got time. Lead the way.” On refusal, “I can’t stay today. Give the bride my best.” Return immediately to the road menu on refusal. Going up costs five minutes and accepts no other obligation.
+**Walk up to the house with Margot** on a single page-break button. “I’ve got time. Lead the way.” Going up costs five minutes. The player made the decision on the road.
 
 ## Dramatis personae
 
@@ -89,7 +89,7 @@ A servant passes with a basket of folded place cards. Kitto catches sight of his
 
 Kitto points out his father, Godfrey, across the terrace. He tells you about leaving the vines and repeats the last thing Godfrey said in their argument. Edlyn says her mother is overseeing the tables. Margot explains how Godfrey feels about the Durnells. Kitto asks you to help him get a few minutes with his father before the guests arrive in force.
 
-**Agree to help** (“All right. Let’s find out who moved him first.”) or **excuse yourself and return to the lane** (“I’d best leave this to you. I hope he stays.”). Show the forty minutes for helping and five back before accepting. Before the player speaks to Elfrida, Edlyn introduces her mother. Godfrey is still visible at the far end of the terrace gathering his coat. Edlyn wants the table restored and asks her mother why it changed.
+**Help Kitto get a word with his father** on a single page-break button showing the forty minutes. “All right. Let’s find out who moved him first.” Before the player speaks to Elfrida, Edlyn introduces her mother. Godfrey is still visible at the far end of the terrace gathering his coat. Edlyn wants the table restored and asks her mother why it changed.
 
 > “I spent my wedding supper going round the room thanking people,” Elfrida says. “By the time I got back, they’d taken my plate away. I thought if the two of you had the Avenels here beside you, you’d get to eat.”
 >
@@ -267,15 +267,15 @@ You lean in. Her hand settles against your cheek as she kisses you back. Stay th
 
 Allow fifteen minutes for staying or stepping away. Leave immediately at 19:00 if chosen. Otherwise say goodbye at 19:15. Walk back to the Vineyard Roads in five minutes. The party continues at the house.
 
-### Refusal and return visits
+### Passing and return visits
 
-- Pass the initial sight without approaching and nothing is fixed. After W0, a refusal lets the wedding go ahead without you. Record no meetings, meals or scenes the player missed. If you went up and left at W1, keep only introductions actually made. The family handles the seating privately. No reported outcome invented for either route.
+- Pass the initial sight without approaching and nothing is fixed. The invitation stays open for another day. Once the player approaches, W1 to W3 play through, including Aldwin’s introduction to the yard.
 - After W3 the family outcome stands even if you never attend. Later departures keep only events played. Show the road heading and current conditions once on return. No repeat invitation, free supper or re-entry through the gate.
 - The next morning the estate returns to ordinary private use. Aldwin takes the benches home with help from the growers. He makes one offer in [A Yard of Our Own](a_yard_of_our_own.md). Leave the inspection, price, residential rights and sale for that visit. Keep Aldwin’s independent freight business distinct from the Durnells’ wine trade.
 
 ## Reward and lasting effects
 
-- The favour is complete when Kitto gets his answer at W3. Both outcomes count **one completed quest**. The player agreed to give him a chance to speak, and the lasting difference is whether his father apologises and sits beside him. No credit for passing or leaving before helping. No wages, loot, free room or bonus Heroic Inspiration.
+- The favour is complete when Kitto gets his answer at W3. Both outcomes count **one completed quest**. The player agreed to give him a chance to speak, and the lasting difference is whether his father apologises and sits beside him. No credit for passing. No wages, loot, free room or bonus Heroic Inspiration.
 - Attendance grants the option of a meal and drinks. The hosts welcome you at future family gatherings in dialogue only. No permanent house access. W5–W8 are time with friends, with the player free to leave. Neither the family result nor a skill roll decides Margot’s interest.
 - Retain recognition of the two growers and Aldwin only on meeting them. Knowing the yard is for sale is distinct from having asked about its condition. Keep the relationship private. Friendship, a flirtation or a mutual kiss can coexist with working together. The wedding ends on the Vineyard Roads. Part V can include a separate, one-time invitation to Margot’s rooms. Repeat visits and roleplay require a standing invitation after the final scripted quest, currently VIII.
 
@@ -286,7 +286,7 @@ Proposed only. Follow [Part III’s scene](../../web/mygame/scenes/Langston/baro
 | Area | Implementation intent |
 | --- | --- |
 | Scene and journal | New `Langston/barolo/a_wedding_in_barolo.txt`, id `barolo_a_wedding_in_barolo`, prefix `ba_aw_`. Register through the scene and startup workflow, compile list and `quest-data.js`. Begin the favour in W1. After W3 mark complete. During the party offer only the next voluntary activity. Never advertise a property purchase. |
-| State | Track cue page/day, visit day, step, favour (unseen, offered, helping, declined, together, apart), W1 evidence, W2 approach and privacy, and whether the player has left. Separate attendance, seat swap, meal, introductions, yard question, chosen company, joke agreement, dance with Margot, honey knowledge and first kiss. Preserve actual meetings separately from gossip. Store new preferences only when established. No migration flags. |
+| State | Track cue page/day, visit day, step, favour (unseen, offered, helping, together, apart), W1 evidence, W2 approach and privacy, and whether the player has left. Separate attendance, seat swap, meal, introductions, yard question, chosen company, joke agreement, dance with Margot, honey knowledge and first kiss. Preserve actual meetings separately from gossip. Store new preferences only when established. No migration flags. |
 | Time | Unique `time_advance_call_id` per interval. Use `minutes_to_pass` with `Langston/barolo/barolo ba_walk_time` like `lw_time`. Charge the five-minute ascent, W1 15, W2 10, W3 15, actual wait to 16:00, then 60/60/30/30/15 and five minutes back. Skip unused blocks. Use normal calendar hunger, fatigue, neglect and death handling. Check conditions on each move. Apply `calendar calc_exposure` to exposed minutes before advancement. Keep the wait and sheltered blocks under cover. No free rest. |
 | Checks | `dice_engine roll_skill_check` using `athletics`, `investigation` or `persuasion` at W1, `insight`, `performance` or `acrobatics` at W2, `persuasion`, `insight` or `animal_handling` at W3. Standard Guidance and Heroic Inspiration rules. No automatic advantage for the same preparation. No lute bonus for leading a dance. Roll once per obstacle. |
 | Supper | Follow `lw_house`. On eating, use `economy buy_tavern_item` with zero cost, type `food`, zero healing, temporary HP, buff and duration, blank name and description, stat `none`. Apply once at the start of W5 before the hour advances. No fresh charge for cake. A toast is a sip only. Water and wine give no mechanical effect. Declining food never resets the meal clock. |
@@ -351,14 +351,14 @@ Read [Part III](../../web/mygame/scenes/Langston/barolo/last_wagon_home.txt) dir
 | `lw_dance` from `lw_meal_talk` | `ba_lw_dance` is `enjoys`, `lesson` or `listens` only after the respective answer. `unknown` covers no meal and a meal without that topic. No glove or payment check. |
 | [Village Head’s Hall](../../web/mygame/scenes/Langston/barolo/village_heads_hall.txt) | `ba_know_garran` unlocks the name and position only. Identify him visually on every path. Set knowledge when Margot actually explains who he is. |
 
-**Into [Part V](a_yard_of_our_own.md).** Seven campaign days after `ba_aw_visit_day`, require `ba_aw_left`, `ba_aw_knows_yard` and `ba_aw_favour` of `together` or `apart`. Both routes met Aldwin, Clarice and Lambert at the cart. Leaving before the vows qualifies. Passing the gate or refusing the favour doesn't. Keep Kitto’s invitation for a drink distinct from Margot’s wedding invitation. Carry forward only the roof question, supper stories and personal moments the player actually experienced. No romance requirement or promise of investment.
+**Into [Part V](a_yard_of_our_own.md).** Seven campaign days after `ba_aw_visit_day`, require `ba_aw_left`, `ba_aw_knows_yard` and `ba_aw_favour` of `together` or `apart`. Both routes met Aldwin, Clarice and Lambert at the cart. Leaving before the vows qualifies. Passing the gate doesn't. Keep Kitto’s invitation for a drink distinct from Margot’s wedding invitation. Carry forward only the roof question, supper stories and personal moments the player actually experienced. No romance requirement or promise of investment.
 
 ### Time, weather and closure
 
-- Arrivals 10:00–14:59 finish W3 at 10:45–15:44. Wait between 16 and 315 minutes to 16:00. Describe the long interval as time spent at the house, never a second paid trip. Exits from the house add five minutes. W4, W5, W6, W7 and W8 returns are 17:05, 18:05, 18:35, 19:05 and 19:20. The player who leaves at W1 has spent ten minutes total from the road. Never charge the approach from Barolo twice.
+- Arrivals 10:00–14:59 finish W3 at 10:45–15:44. Wait between 16 and 315 minutes to 16:00. Describe the long interval as time spent at the house, never a second paid trip. Exits from the house add five minutes. W4, W5, W6, W7 and W8 returns are 17:05, 18:05, 18:35, 19:05 and 19:20. The player who leaves straight after W3 has spent fifty minutes total from the road. Never charge the approach from Barolo twice.
 - Let `weather_cold`, winter or severity 2–3 move the celebration indoors. Otherwise `weather_wet` moves the garden meal under cover. Clear warm weather uses the trees. Recheck after each advance. If conditions worsen, staff move unserved settings or take the guests inside. Once sheltered, stay there. In cold weather put the preparations inside from W1. Use the entrance passage beside the stable for W2–W3, with the same sight lines to the cart and benches. Give away no summer view through a closed shutter. No fresh pears, blossoms or fixed daylight required. No combat conflict.
 - Sixty covers include the couple and the guest place. The family table has twenty, including the couple. Forty at the other tables. Hosts and named guests count once. Staff and hired musicians eat separately. The two possible swaps use different people. If the player leaves before supper, cancel any separate-company swap. Lambert fills the guest place and the household removes one outer setting, leaving **20 + 39**. If he stays but skips food he still has a chair. No vacancy becomes an invented guest.
-- Kitto returns to change before the vows. Edlyn gets her flowers back. Aldwin keeps the cushion. The stable hand finishes with the horse in all cases. Kitto returns the sketch to Edlyn if found. The household collects the place cards. Godfrey stays for supper on either played ending. Early exits after W3 leave the family to carry out the arrangement. No knowledge of off-page festivities. Every new commitment, personal invitation and drink can be declined.
+- Kitto returns to change before the vows. Edlyn gets her flowers back. Aldwin keeps the cushion. The stable hand finishes with the horse in all cases. Kitto returns the sketch to Edlyn if found. The household collects the place cards. Godfrey stays for supper on either played ending. Early exits after W3 leave the family to carry out the arrangement. No knowledge of off-page festivities. Every personal invitation and drink can be declined.
 - **Design decisions for review.** The wider arrival window and longer party replace the narrow afternoon window. The two outcomes concern the men only. Both count for progression. Personal time is independent of performance. No rule exceptions proposed. Character details remain proposals.
 
 ### Outcome check
@@ -374,7 +374,7 @@ Use ordinary engine roll rules. Check all three final approaches at each thresho
 
 ### Checks for the eventual build
 
-- Exercise both III successes, refusal before and after news, pass, first eligible day, both time boundaries, Hallowday, weather blocking entry and a redraw. Verify Durnell Yard immediately after passing, declining and leaving early, and again on the next day.
+- Exercise both III successes, refusal before and after news, pass, first eligible day, both time boundaries, Hallowday, weather blocking entry and a redraw. Verify Durnell Yard immediately after passing and after leaving before the vows, and again on the next day.
 - Verify the three preparations at each obstacle, a failed attempt after another success, both W3 outcomes, the off-page report and no second roll. Check credit once before any departure.
 - Run every seat swap and every exit. Test cold, rain after the vows, darkness, meal refusal, a wine toast without eating, active timed bookings and normal neglect. Inspect scenery and sound on each move.
 - Play all four W6 invitations, joke accepted then withdrawn, known and unknown Garran, Ewart met and newly introduced, a friendly evening, a requested kiss and a date without one. Read the conversations with the choice buttons hidden. Keep short same-place exchanges together. Stop at Step 2 for review.

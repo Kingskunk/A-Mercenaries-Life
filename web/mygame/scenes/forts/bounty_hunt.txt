@@ -10,12 +10,12 @@
 *comment ── the slot being worked, copied into the page's bh_ values (in a script, so a test run with no slot chosen reads slot 1 instead of a slot that does not exist) ──
 *label bh_load
 *script var p = "bty" + (Number(stats.bty_n) || 1) + "_"; stats.bh_slot = p; stats.bh_who = stats[p + "who"]; stats.bh_short = stats[p + "short"]; stats.bh_beast = !!stats[p + "beast"]; stats.bh_quarry = stats[p + "quarry"]; stats.bh_area = stats[p + "area"]; stats.bh_seen = stats[p + "seen"]; stats.bh_seen_name = stats[p + "seen_name"]; stats.bh_seed = Number(stats[p + "seed"]) || 0;
-*script var O = window.Overworld; stats.bh_area_prose = O.proseName(String(stats.bh_area)); stats.bh_here_name = O.nodes[stats.ow_pos] ? O.nodes[stats.ow_pos].name : ""; stats.bh_here_prose = O.proseName(String(stats.ow_pos)); stats.bh_dir = O.bountyDirection(String(stats.bh_seen), String(stats.bh_area)); stats.bh_dc = O.dangerOf(String(stats.ow_pos)) >= 3 ? 14 : 12;
+*script var O = window.Overworld; stats.bh_area_prose = O.proseName(String(stats.bh_area)); stats.bh_area_at = O.nodes[stats.bh_area] && /road$/.test(O.nodes[stats.bh_area].kind) ? "on" : "in"; stats.bh_here_name = O.nodes[stats.ow_pos] ? O.nodes[stats.ow_pos].name : ""; stats.bh_here_prose = O.proseName(String(stats.ow_pos)); stats.bh_dir = O.bountyDirection(String(stats.bh_seen), String(stats.bh_area)); stats.bh_dc = O.dangerOf(String(stats.ow_pos)) >= 3 ? 14 : 12;
 *return
 
 *comment ── the page's lines from the pools (bounty-data.js BOUNTY_TEXT). Called after the clock moves, so a refresh of the page picks the same lines. ──
 *label bh_lines
-*script var O = window.Overworld; var sd = stats.bh_seed, now = Number(stats.campaign_day) * 24 + Number(stats.clock_hour), here = O.nodes[stats.ow_pos], area = O.nodes[stats.bh_area], t = { short: stats.bh_short, seen: stats.bh_seen_name, area: stats.bh_area_prose, here: stats.bh_here_prose, dir: stats.bh_dir }; stats.bh_intro = O.bountyLine(stats.bh_beast ? "askIntroBeast" : "askIntroOutlaw", sd + now, 101, t); stats.bh_lead_line = O.bountyLine(stats.bh_beast ? "askBeast" : "askOutlaw", sd, 103, t); stats.bh_paid_line = O.bountyLine("askPaid", sd, 105, t); stats.bh_fail_line = O.bountyLine("askFail", sd + now, 107, t); stats.bh_search_line = O.bountyLine("search_" + (here ? here.kind : "hills"), sd + now, 109, t); stats.bh_nothing_line = O.bountyLine("searchNothing", sd + now, 111, t); stats.bh_wrong_line = O.bountyLine("searchWrong", sd + now, 113, t); stats.bh_trail_line = O.bountyLine(stats.bh_beast ? "trail_" + stats.bh_quarry : "trailOutlaw_" + (area ? area.kind : "hills"), sd, 115, t);
+*script var O = window.Overworld; var sd = stats.bh_seed, now = Number(stats.campaign_day) * 24 + Number(stats.clock_hour), here = O.nodes[stats.ow_pos], area = O.nodes[stats.bh_area], t = { short: stats.bh_short, seen: stats.bh_seen_name, area: stats.bh_area_prose, here: stats.bh_here_prose, dir: stats.bh_dir }; stats.bh_intro = O.bountyLine(stats.bh_beast ? "askIntroBeast" : "askIntroOutlaw", sd + now, 101, t); stats.bh_lead_line = O.bountyLine(stats.bh_beast ? "askBeast" : "askOutlaw", sd, 103, t); stats.bh_paid_line = O.bountyLine("askPaid", sd, 105, t); stats.bh_fail_line = O.bountyLine("askFail", sd + now, 107, t); stats.bh_search_line = O.bountyLine("search_" + O.bountyGround(stats.ow_pos), sd + now, 109, t); stats.bh_nothing_line = O.bountyLine(here && here.wild ? "searchNothing_wild" : "searchNothing", sd + now, 111, t); stats.bh_wrong_line = O.bountyLine("searchWrong", sd + now, 113, t); stats.bh_trail_line = O.bountyLine(stats.bh_beast ? "trail_" + stats.bh_quarry : "trailOutlaw_" + (area ? area.kind : "hills"), sd, 115, t);
 *return
 
 *label bh_clock
@@ -117,7 +117,7 @@ ${bh_fail_line}
 *set bh_swa_tag dg_ss_tag
 [b]◈ ${bh_here_name}[/b]
 *line_break
-If ${bh_short} has been anywhere in ${bh_here_prose}, the things that live here will know.
+If ${bh_short} has been anywhere near ${bh_here_prose}, the things that live here will know.
 *choice
   # Search the ground for sign. [~2 Hours]@{show_stat_hints  [Survival DC ${bh_dc}]|}
     *set bh_hunt_menu true
@@ -137,7 +137,7 @@ If ${bh_short} has been anywhere in ${bh_here_prose}, the things that live here 
 *set time_advance_call_id "bh_hunt_2"
 *gosub bh_clock
 *gosub bh_lines
-*script var O = window.Overworld, here = O.nodes[stats.ow_pos], sd = Number(stats.bh_seed) + Number(stats.campaign_day) * 24 + Number(stats.clock_hour), t = { short: stats.bh_short }; stats.bh_animal_ask = O.bountyLine("animals_" + (here ? here.kind : "hills"), sd, 141, t); stats.bh_animal_answer = O.bountyLine(stats.ow_pos !== stats.bh_area ? "animalsNone" : (stats.bh_beast ? "animalsSeenBeast" : "animalsSeen"), sd, 143, t);
+*script var O = window.Overworld, here = O.nodes[stats.ow_pos], sd = Number(stats.bh_seed) + Number(stats.campaign_day) * 24 + Number(stats.clock_hour), t = { short: stats.bh_short }; stats.bh_animal_ask = O.bountyLine("animals_" + O.bountyGround(stats.ow_pos), sd, 141, t); stats.bh_animal_answer = O.bountyLine(stats.ow_pos !== stats.bh_area ? "animalsNone" : (stats.bh_beast ? "animalsSeenBeast" : "animalsSeen"), sd, 143, t);
 ${bh_animal_ask}
 
 ${bh_animal_answer}
@@ -148,7 +148,7 @@ ${bh_animal_answer}
 
 ${bh_trail_line}
 
-[b][🐾 Trail found: ${bh_short}, in ${bh_area_prose}][/b]
+[b][🐾 Trail found: ${bh_short}, ${bh_area_at} ${bh_area_prose}][/b]
 *page_break Walk on…
 *goto_scene overworld/overworld ow_here
 
@@ -180,7 +180,7 @@ ${bh_search_line}
 *script stats[stats.bh_slot + "found"] = true;
 ${bh_trail_line}
 
-[b][🐾 Trail found: ${bh_short}, in ${bh_area_prose}][/b]
+[b][🐾 Trail found: ${bh_short}, ${bh_area_at} ${bh_area_prose}][/b]
 *page_break Walk on…
 *goto_scene overworld/overworld ow_here
 
@@ -206,7 +206,7 @@ ${bh_trail_line}
 *set time_advance_call_id "bh_close_1"
 *gosub bh_clock
 *gosub bh_lines
-*script var O = window.Overworld, n = O.nodes[stats.ow_pos], f = O.bountyFight(String(stats.bh_quarry), stats.bh_seed, O.dangerOf(String(stats.ow_pos))), t = { short: stats.bh_short }, sd = Number(stats.bh_seed) + Number(stats.campaign_day) * 7; stats.bh_mates = f && !f.beast ? f.mates.length : 0; stats.bh_close_line = O.bountyLine(stats.bh_beast ? "closeBeast" : "closeOutlaw_" + (n ? n.kind : "hills"), sd, 131, t); stats.bh_mates_line = stats.bh_mates ? O.bountyLine(stats.bh_mates > 1 ? "closeMates2" : "closeMates1", sd, 133, t) : ""; stats.bh_here_slug = String(n ? n.name : "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+*script var O = window.Overworld, n = O.nodes[stats.ow_pos], f = O.bountyFight(String(stats.bh_quarry), stats.bh_seed, O.dangerOf(String(stats.ow_pos))), t = { short: stats.bh_short }, sd = Number(stats.bh_seed) + Number(stats.campaign_day) * 7; stats.bh_mates = f && !f.beast ? f.mates.length : 0; stats.bh_close_line = O.bountyLine(stats.bh_beast ? "closeBeast" : "closeOutlaw_" + O.bountyGround(stats.ow_pos), sd, 131, t); stats.bh_mates_line = stats.bh_mates ? O.bountyLine(stats.bh_mates > 1 ? "closeMates2" : "closeMates1", sd, 133, t) : ""; stats.bh_here_slug = String(n ? n.name : "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 *set bh_bait false
 *set bh_lure false
 *comment Minor Illusion (second spell batch): a beast is baited by the sound of a hurt animal, with no Survival roll; an outlaw's camp loses one mate to a noise in the brush.
@@ -459,9 +459,9 @@ In the small hours a soft scrape wakes you, or nearly does: the sound of somethi
   *script stats.bh_seen_name = stats[String(stats.bh_slot) + "seen_name"];
   You roll over and let the sound go. By the time you come properly awake, the
   *if (bh_bind_rope)
-    rope lies slack in the grass,
+    rope lies slack on the ground,
   *else
-    belt lies open in the grass,
+    belt lies open on the ground,
   and ${bh_short} is gone into the dark.
 
   [b][🐾 ${bh_short} has escaped: last seen near ${bh_seen_name}][/b]

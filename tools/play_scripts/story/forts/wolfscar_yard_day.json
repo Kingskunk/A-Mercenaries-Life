@@ -1,0 +1,63 @@
+{
+  "note": "Wolfscar from the map by day with no House Karr registration: first arrival, the board, back to the yard, and out.",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "ow_on": true,
+    "ow_pos": "ws",
+    "campaign_day": 1,
+    "wx_zone": "stenmark",
+    "clock_hour": 10,
+    "clock_minute": 0
+  },
+  "steps": [
+    {
+      "pick": "Go into Wolfscar"
+    },
+    {
+      "pick": "The bounty board",
+      "expect": {
+        "vars": {
+          "bty_region": "karr",
+          "bty_can": false
+        }
+      }
+    },
+    {
+      "pick": "The gate",
+      "expect": {
+        "vars": {
+          "ow_pos": "ws"
+        }
+      }
+    }
+  ],
+  "watch": [
+    "wsc_seen",
+    "wsc_arrival_seen",
+    "current_district",
+    "ow_pos",
+    "clock_time"
+  ],
+  "expect": {
+    "text": [
+      "WOLFSCAR",
+      "Everybody stops there",
+      "it's a very long way down",
+      "a black iron gauntlet on it, closed in a fist",
+      "Somebody has put a row of teeth",
+      "paid at Drossgate, Wolfscar, Harrock or Fenward.",
+      "registered with House Karr",
+      "along the edge of the cliff"
+    ]
+  }
+}

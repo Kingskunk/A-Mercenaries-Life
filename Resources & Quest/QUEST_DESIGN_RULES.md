@@ -1,6 +1,6 @@
 # Quest Design & Creation Rules — A Mercenary's Path
 
-Design guidelines for authoring quests, side contracts, investigations, hubs, and settlements across *A Mercenary's Path*. For code rules, variables, and subroutines, see `GAMEPLAY_MECHANICS_RULES.md`. For step-by-step build checklists, see `CONTENT_WORKFLOW.md`.
+Design guidelines for quests, side contracts, investigations, hubs and settlements across *A Mercenary's Path*. Use the [quest design prompt](prompts/quest_design_prompt.md) for the stages of quest planning and review. For anything larger than a street task, get the planned prose and choices approved before implementation. See [Gameplay Mechanics](GAMEPLAY_MECHANICS_RULES.md) for code and state and [Content Workflow](CONTENT_WORKFLOW.md) for build checklists.
 
 ---
 
@@ -8,7 +8,7 @@ Design guidelines for authoring quests, side contracts, investigations, hubs, an
 
 * **No Faction-Scanning or Badge Recognition:** Never write NPCs who magically recognize a player's faction, gear, or background to dump a quest on them. Quests originate through:
   1. **Environmental Tells:** Visible tension, a nervous barkeep watching an alley, crates being unloaded off-schedule, dockworkers arguing over a seized chain.
-  2. **Player-Initiated Dialogue:** The player observes the environment, probes an NPC's behavior, or asks about work. Unless an immediate physical emergency is happening right around the protagonist (an ambush, a collapsing scaffold, a fire), quest-givers never single out the protagonist unprompted. Before accepting a quest, the player can accept, decline, put off, ignore, or walk away when the story leaves room for it. A quest that events force, slowly or suddenly, can't be refused: the player has to act.
+  2. **Player-Initiated Dialogue.** The player observes the environment, probes an NPC's behavior, or asks about work. Unless an immediate physical emergency surrounds the protagonist (an ambush, a collapsing scaffold, a fire), quest givers never single the protagonist out unprompted. Where timing is flexible, let the player pass by or come back later. An unavoidable event can demand immediate action. See §2 for commitments.
 * **Discovery applies to every route.** Check names, clues, hidden motives and allegiances against what the player can learn on each incoming route. Apply the same conditions to choice labels, hints, rumors and quest goals. See [Narrative Guidelines](NARRATIVE_GUIDELINES.md) §§1–4 for viewpoint, continuity, plain language and voice.
 * **Questions Need a Cue:** Do not add a free-floating prompt solely to deliver lore. Ground a question in something the player can see or has just heard—a stair, a notice, a locked door, an unfinished remark—and write the protagonist's actual question in the branch. If the conversation has no natural reason to continue, let the menu stay smaller rather than inventing a topic.
 * **Visible dress and credentials.** A reaction to dress requires a check or cost. Establish how a speaker knows the player’s service. A paid bounty could involve a beast. Require evidence of a live hand-in for claims about taking prisoners alive. If a credential controls access to the encounter, apply it before any rumor or hint. See [Contractor service](CONTRACTOR_SERVICE.md) for the checks.
@@ -19,12 +19,24 @@ Design guidelines for authoring quests, side contracts, investigations, hubs, an
 
 ## 2. Choice Architecture: Branch-and-Bottleneck
 
-* **Branch-and-Bottleneck Discipline (Avoid the "Mindmap Trap"):**
-  Never design quests as an exponentially branching tree where every option splits into a permanently separate path. Instead, use **Branch-and-Bottleneck** structure:
-  * **The Shared Spine:** The quest follows a linear spine of 3–5 milestone beats (Hook → Investigation → Confrontation → Climax).
-  * **Local Tactical Expression:** At each obstacle, offer 3 distinct approaches across archetypes (Combat/STR, Finesse/DEX, Social/CHA, Cunning/INT/WIS, or Arcane). Each option has its own check, flavor, and immediate cost or advantage (health lost, spell used, a piece of leverage found, or an alarm raised), then **converges back to the next shared beat**.
-  * **Climax & Resolution:** Earlier clues, alarms, or leverage shape how the climax plays out and on what terms it ends. Do not force multiple branching endings just to fill a quota (see §4).
-  * **Before paths rejoin**, verify that every route establishes the facts, preparations and immediate goal the shared scene needs. Keep optional discoveries conditional.
+### One canon ending
+
+**Give the player freedom in how the story unfolds. Plan one lasting outcome.** Assume any quest, even a standalone or a finale, might lead to another story. Write one sentence stating what will be true on completion. Who is present, what was settled, who owns what, which promises stand and what can the player do next?
+
+* **Work backwards from that sentence.** Build three to five shared beats. At major obstacles offer three distinct approaches suited to different builds. Let the method change who speaks, what it costs, the evidence found, the help earned or the advantage at the next beat. Give each choice a visible response. Rejoin as soon as everyone has a credible reason to take the same next step.
+* **Be honest about fixed events.** If the partners will sign, let the player decide how to win support or who presents the terms. Offer a real choice about timing when appropriate. Don't offer to tear up the agreement and then sign it anyway.
+* **Let the player commit when ready.** A required purchase can wait. Show the price and terms, get agreement before charging, and resume at that offer when the player returns. Until then the purchase and its dependent story remain unfinished. A permanent refusal, substitute owner or alternate sequel would create another history. Avoid inventing those routes. Keep consent and optional intimacy separate from required progress.
+* **Before paths rejoin**, establish the facts, preparations and immediate goal needed on every route. Keep optional discoveries conditional. Finish a local reaction in its own branch when possible. Only carry information forward when a specific later scene or system needs it.
+
+### Could every route lead into the same next scene?
+
+Assume a future writer knows only that this quest is complete. Can they open the next one with the same people, goals, access and obligations? Can the story continue without a special route for a decision made here? If the answer is uncertain, use one ending. A short personal callback can still acknowledge what happened. Keep knowledge and consent checks wherever they matter.
+
+* Allow a **second version of the same ending** only when both leave the same canon intact. For example, a clean delivery earns a bonus and a damaged crate costs the bonus. Both versions settle the claim, sign the same contract and leave the same people on the next run.
+* A lost contract, missing ally or different owner would require another history. Fix that before the ending. Pointing both routes at the same label is insufficient. Never infer permission for a permanent split from the absence of a planned sequel. Only introduce one at the designer's explicit request. Respect any differences already established in the game.
+
+### Approaches and consequences
+
 * **The Rule of Three Applies to Obstacles, Not Transitions:**
   Offering three options means giving three tactical ways through a major challenge beat. Simple navigation, room transitions, or binary gates (e.g., *"Climb the ladder"* vs. *"Step back to the lane"*) only need two options or a clean transition—never invent filler choices just to hit three.
 * **Archetype Parity:** Balance major challenge beats across character builds:
@@ -32,14 +44,14 @@ Design guidelines for authoring quests, side contracts, investigations, hubs, an
   * **Finesse / Stealth:** Dexterity checks (acrobatics, silent movement, lockpicking).
   * **Social / Streetwise:** Charisma checks (intimidation, deception, persuasion).
   * **Tactical / Cunning:** Intelligence or Wisdom checks (spotting structural flaws, reading physical tells, using local rules).
-  * **Arcane / Occult:** Relevant cantrips and spells across all casting classes and origins.
+  * **Arcane / Occult.** Give a spell its own option when it does something a skill cannot, such as making a false whistle with Minor Illusion or lifting a box with Mage Hand. Consider all casting classes and origins. Bonuses from Guidance or Thaumaturgy apply to the relevant check through the sidebar.
 * **Fail-Forward Design (Failure Must Cost Something):** A failed check keeps the story moving, but never hands over the prize the roll was gambling for. Ask: *would a table DM allow this after that roll?*
   * **Failed credentials.** Once a quest is underway, leave a credible way forward if the player cannot prove their credentials. Apply the normal cost of failure.
-  * **Failure closes a door and costs something real:** Lost time, a raised alarm that makes later checks harder or cuts the payout, lost evidence or leverage, lost standing, a lost ally's trust, health damage, or an approach closed for good.
+  * **Failure closes a door and costs something real.** Lose time, evidence, leverage, health, a bonus or a particular approach. An alarm can make the next check harder. Show the cost where it happens.
   * **Failure never converts into the same success or reward:** Never award consolation coin or gear after a failed roll, and never offer a failure menu containing the exact free route the player could have taken without rolling.
   * **No stronger repeat of the failed act:** A failed attempt to intimidate, persuade, or overpower an NPC cannot be followed by an even bigger version of the same act on the same person. The NPC now has the upper hand.
-  * **Climactic checks do not fail forward into a rescue menu:** Setup and investigation beats can fail forward with a worse position on the next beat. Failing the climactic check that decides the quest's ending lands directly on a lesser or losing outcome.
-  * **Losing Must Be Possible and Must Show:** The climactic check can be failed, and failing it lands on a worse result the player can feel: the prize damaged or lost, less pay or none, an NPC turned against them, standing lost. In a small quest this can be a short failed or lesser version of the main ending or no losing possible at all. Give losing a full ending of its own, with local aftermath, only when the loss changes the world (a person dies, a place is lost, a faction turns).
+  * **Give the roll honest stakes.** If the deal must go through, roll for a better fee, an earlier delivery or the chance to spare someone a difficult conversation. If there's nothing credible to lose, let the scene play out without a roll.
+  * **A climactic miss settles the stake.** Show the loss immediately. No rescue menu, stronger retry or automatic award of the prize. The shared resolution must still follow from what the player actually accomplished.
 * **Fights Are a Consequence of a Failed Roll, Not a Given:**
   * **Build an approach beat before combat:** Never jump straight from accepting a contract into a fight. Offer a careful approach that wins an edge on success, a clever approach that can solve or bypass the threat without fighting, and a direct "go straight in" option for players who want the fight.
   * **Non-combat solutions must still fulfill the contract:** If the patron paid to eliminate a threat, a clever bypass still has to neutralize it (such as an environmental trap or collapse) rather than leaving the danger behind.
@@ -64,6 +76,7 @@ Design guidelines for authoring quests, side contracts, investigations, hubs, an
 ### Conversation and consequences
 
 * **Give the player a choice when he decides** what to ask, whether to agree or how to act. An NPC question alone can flow straight into a written reply.
+* **Initial talk topics.** For store, inn, hall and village NPCs, a useful starting set is one question about the place and two about the person. Base each on something the player has seen or heard. Leave out any topic that would just fill a slot.
 * **One-Time Answers vs. Repeatable Conversation:** A question that exhausts a fixed subject—who lives here, what this place is for, how a rule works—must disappear once answered. Do not leave an unchanging lore answer on a repeating menu just to populate it. A repeatable conversation needs a genuine changing context: a relationship stage, a quest state, a time-sensitive concern, a rotating observation, or a meaningful player decision.
 * **Return directly to the menu.** Follow an answer with the remaining topics or, when the conversation ends, the location menu. Skip one-option returns such as “Step back from the platform.” See Gameplay Mechanics §1 for state and routing.
 * **Blasphemy has consequences.** Only offer a deliberate insult to the faith when the scene shows a consequence. See Narrative Guidelines §10 for register and examples.
@@ -117,11 +130,10 @@ A `*page_break` makes the player click once to read on. That click has to buy so
 * **Check every sum.** List wages, prices, bribes, debts and rewards across all routes. Compare the offer, dialogue and actual payment. Explain unusual amounts on the page, such as a bribe worth more than the goods or a reward smaller than the theft it prevents. See Gameplay Mechanics §1 for payment checks.
 * **Carried Tools Unlock Extra Options; They Never Gate the Path:**
   Catalog tools (rope, lanterns, repair kits, lockpicks, manacles, chalk) give a prepared player an extra or easier approach, and single-use supplies are spent when used. A player without the tool must always still have a viable route—a harder check, a cost, or a detour. Likewise, worn clothing affects comfort, exposure, or social difficulty, never whether a path is possible at all.
-* **Keep Endings Simple and Grounded in the Story:** Give a quest only the endings its situation naturally produces—never invent extra routes to fill a quota or fit a formula.
-  * **Standalone quests (1–2 endings — never force a bad ending that breaks closure):** Most quests should start, finish, and bring full closure in a single quest without spinning off sequel hooks. Use **2 endings (good and bad)** only when the bad ending still closes the conflict cleanly (a deal falls through, a farm or claim is lost, someone pays the price and the matter is settled) and differs in what happens to the people, not just the pay—keeping the spine linear by fixing the major facts in place and saving the split for the climax. **Never tack on a bad ending that leaves a villain or threat on the loose** or creates downline complications: for straight combat, bounty, or assault quests where failing the climax would leave the target free, make the climax a **lethal death fight** (`combat_player_can_die` true, `combat_no_flee` true) and converge on **1 clean ending**, with earlier choices reflected through small variation flags.
-  * **Change the terms, not the timeline:** Different ways of resolving a job—clean vs. messy, extra coin vs. goodwill, someone spared vs. crossed, a detail uncovered vs. missed—usually work best as variations inside an ending tracked with small flags, rather than separate branching timelines.
-  * **Early chapters in a quest chain:** When a quest *is* meant to continue into a later chapter, converge on one clean world state for the next part to pick up from. Let earlier choices carry forward through flags (who trusts or resents you, what you kept or learned, a favor owed) rather than splitting the story into separate branches that future chapters have to juggle.
-  * **Questline finales (up to 3 endings):** Reserve mixed, messy, or third world-splitting endings (such as a compromise, side deal, or mixed good-and-bad aftermath) for the final chapter of a multi-part questline—and even then, include an extra path only when someone in the scene would genuinely offer or allow it.
+* **One canon ending for every quest.** Apply §2 even to standalones and finales. Default to one closing sequence. At most two versions can describe the same resolution. Both must leave the same facts for future stories. A finale earns no extra endings.
+  * **Close the conflict.** Resolve a standalone fully without adding a sequel hook. A chapter may lead into the next one through the common result. A reader should understand the outcome without a recap of every optional action.
+  * **Keep the cost.** Pay the agreed wage for completed work and award only bonuses actually earned. Show losses in the relevant scene or settlement. A line about a missed bonus rarely needs a separate ending or a permanent flag.
+  * **Combat.** For a straight fight, bounty or assault where defeat would leave the threat free, use a lethal fight (`combat_player_can_die` true, `combat_no_flee` true). Death ends play. Every surviving completion resolves the threat.
 
 ---
 

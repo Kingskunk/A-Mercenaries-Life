@@ -1,0 +1,179 @@
+*comment ====================================================================================
+*comment WOLFSCAR: the northern of the three Red Warden forts facing the Vermilion Weald, built along the top of a cliff.
+*comment (overworld tile "ws"; Resources & Quest/STENMARK_PLAN.md, "The forts in the game"). Built in Carrowmark's shape (forts/carrowmark.txt), 2027-01-01: arrival from the map (wsc_arrive),
+*comment the yard in three layers (place, sky, yard), the Stenmark bounty board (forts/bounty_board.txt) and the way out. No captain, inn or market.
+*comment Backdrop: wolfscar (scenery.js SCENE_PLACES; the board too, by bty_origin "ws"); ambience "fort" and its wind.
+*comment ====================================================================================
+
+*label wolfscar
+*gosub wsc_enter
+*gosub wsc_header
+*gosub wsc_layers
+*goto wsc_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. wsc_first_hub is true only on the first visit, and stays true on a refresh of that page
+*comment (wsc_seen_page: a refresh replays the page with wsc_seen already set).
+*label wsc_enter
+*temp wsc_first_hub false
+*if ((not(wsc_seen)) or (wsc_seen_page = page_id))
+  *set wsc_first_hub true
+  *set wsc_seen_page page_id
+*set current_district "wolfscar"
+*set wsc_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The map's Wolfscar tile (ws) enters here. Getting in costs five minutes once per arrival.
+*label wsc_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "wsc_arrive_1"
+*gosub wsc_walk_time
+*temp wsc_first_arrival false
+*if ((not(wsc_arrival_seen)) or (wsc_arrival_page = page_id))
+  *set wsc_first_arrival true
+  *set wsc_arrival_page page_id
+*set wsc_arrival_seen true
+*gosub wsc_enter
+*gosub wsc_header
+*if (wsc_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You climb the last of the road by the light of the fires along the wall. There's an archer up there, and his arrow is pointed at you the whole way. He only lowers it once you're close enough for him to see that you're a person.
+  *else
+    The road up the cliff is so steep that you stop halfway and pretend to look at the view. A Red Warden is waiting at the top, a broad woman with a scar along her jaw, and she gives you a minute to catch your breath. "Everybody stops there," she says, and lets you in.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    An archer watches you all the way up the cliff, and then waves you in.
+  *else
+    You know better than to rush the road up the cliff by now. The Wardens at the top wave you in.
+*comment A prisoner on the rope (PRISONER_CAMP_PLAN.md): the fort takes them, as it has the Stenmark board.
+*if (bty_towing)
+  The Wardens look your prisoner over, and then the notice on your Insignia, before they let you both through.
+
+*gosub wsc_layers
+*goto wsc_menu
+
+*label wsc_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label wsc_header
+[b]◈ WOLFSCAR[/b]
+*line_break
+*return
+
+*label wsc_layers
+*gosub wsc_place
+*gosub wsc_sky
+*gosub wsc_street
+*return
+
+*comment The board returns here without repeating the full description.
+*label wsc_return
+*gosub wsc_enter
+*gosub wsc_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You walk back out into the yard, where the fires are burning along the wall.
+*else
+  You walk back out into the yard, along the edge of the cliff.
+*goto wsc_menu
+
+*label wsc_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # [b]The bounty board[/b]: wanted notices beside the first door.
+    *goto wsc_board
+  # [b]The gate[/b]: leave Wolfscar.
+    *set ow_pos "ws"
+    *goto_scene overworld/overworld ow_here
+
+*comment The bounty board: the board's look here, then the shared board page (forts/bounty_board.txt), which lists the Stenmark postings and comes back to wsc_return.
+*label wsc_board
+*set bty_origin "ws"
+*set bty_payer_line "One of the Wardens takes you inside and sits down at a table covered in arrows. She moves them out of the way, checks that the notice on your Insignia is marked done, and counts out your reward."
+*set bty_board_look "The notices are pinned to the wall beside the first door, out of the wind. Somebody has put a row of teeth along the top of the board, smallest to largest. The largest is about the size of your thumb."
+*goto_scene forts/bounty_board bb_open
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once.
+*label wsc_place
+*if (wsc_first_hub)
+  Wolfscar is long and thin, squeezed in between the rock and the edge of the cliff. A row of low stone buildings runs down the left side of the yard, and there's a square watchtower at the far end. On the right there's only a wall, about as high as your chest, with iron fire baskets along the top. Behind you, a red banner hangs over the gate, with a black iron gauntlet on it, closed in a fist.
+
+  *if (((time_period = "Night") or (time_period = "Pre-Dawn")) or (not(weather_visibility = "clear")))
+    You look over the wall, and it's a very long way down. You can hardly see anything at the bottom.
+  *else
+    You look over the wall, and it's a very long way down. At the bottom there's a wide strip of tree stumps, and then the Vermilion Weald begins. It goes all the way to the horizon. Even from up here, you can see the red in the bark.
+
+*else
+  Wolfscar's yard runs along the edge of the cliff, with the stone buildings on one side and a very long drop on the other.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
+*label wsc_sky
+*temp wsc_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set wsc_dark true
+*if (weather = "Rain")
+  Rain sweeps in over the edge of the cliff, and the rock underfoot is slippery.
+*elseif (weather = "Storm")
+  The wind hits the cliff so hard that you stay well away from the wall, and the rain comes at you sideways.
+*elseif (weather = "Fog")
+  Fog has filled everything below the cliff. You could almost believe there's no forest down there.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow blows along the yard and piles up against the buildings.
+*elseif (weather = "Blizzard")
+  You can't see the watchtower through the snow. You can't see the edge of the cliff either, so you keep one hand on the buildings.
+*elseif (weather = "Clear")
+  *if (wsc_dark)
+    The stars are out, and the forest below is one huge patch of black.
+  *elseif (time_period = "Dusk")
+    The last of the sun is on the watchtower. Down in the forest, it's already night.
+  *else
+    It's a clear day, and you can see for miles. Most of it is trees.
+*else
+  *if (wsc_dark)
+    Clouds cover the sky, and everything past the fires is black.
+  *else
+    Grey clouds hang over the forest, and a cold wind comes up the cliff.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water is still running down the rock and over the edge.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The rock is still damp, so you watch where you put your feet.
+
+*return
+
+*comment ── LAYER 3: YARD ── Who is about. The rotating line follows the clock.
+*label wsc_street
+*temp wsc_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *if (wsc_vignette = 1)
+    Wardens stand along the wall in pairs, watching the open ground below.
+  *elseif (wsc_vignette = 2)
+    Something howls down in the trees. None of the Wardens on the wall seem surprised.
+  *else
+    A Warden drops more wood into the nearest fire basket, and the sparks blow out over the cliff.
+  *return
+*if (street_life = "empty")
+  There's nobody in the yard except for the watch, huddled up in their cloaks along the wall.
+  *return
+*if (time_period = "Dusk")
+  The Wardens light the fire baskets along the wall, one after another, and the night watch comes out of the barracks.
+  *return
+*if (wsc_vignette = 1)
+  Two Wardens haul a handcart up from the gate, with something big and shaggy lying on it under a sheet. One of its feet is sticking out, and it's as long as your forearm.
+*elseif (wsc_vignette = 2)
+  A few Wardens are shooting at straw targets at the far end of the yard. You watch for a while, and hardly anybody misses.
+*elseif (wsc_vignette = 3)
+  Three Wardens lean on the wall, arguing about something they heard down by the trees. One of them says it was only a deer, and the other two don't believe it.
+*else
+  A Warden with his arm in a sling goes along the wall, filling the fire baskets with his good hand.
+*return

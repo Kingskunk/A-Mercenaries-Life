@@ -1,0 +1,63 @@
+{
+  "note": "Harrock from the map by day with no House Karr registration: first arrival, the board, back to the yard, and out.",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "ow_on": true,
+    "ow_pos": "hr",
+    "campaign_day": 1,
+    "wx_zone": "stenmark",
+    "clock_hour": 10,
+    "clock_minute": 0
+  },
+  "steps": [
+    {
+      "pick": "Go into Harrock"
+    },
+    {
+      "pick": "The bounty board",
+      "expect": {
+        "vars": {
+          "bty_region": "karr",
+          "bty_can": false
+        }
+      }
+    },
+    {
+      "pick": "The gate",
+      "expect": {
+        "vars": {
+          "ow_pos": "hr"
+        }
+      }
+    }
+  ],
+  "watch": [
+    "hrk_seen",
+    "hrk_arrival_seen",
+    "current_district",
+    "ow_pos",
+    "clock_time"
+  ],
+  "expect": {
+    "text": [
+      "HARROCK",
+      "lets you in anyway",
+      "Harrock is really two places",
+      "a black iron gauntlet on it, closed in a fist",
+      "beside the wagon shed, with a little roof",
+      "paid at Drossgate, Wolfscar, Harrock or Fenward.",
+      "registered with House Karr",
+      "at the foot of the rock"
+    ]
+  }
+}

@@ -8,7 +8,7 @@ Choose the outcome of *The Last Wagon Home* and, if applicable, the conversation
 
 - Leave the side panel alone for a dry visit. Set `venue` to `rain` for a rainy visit under cover, or `hall` for a cold day indoors. To test deteriorating weather, switch before the next move and stay under cover. In game use winter, `weather_cold` or `weather_severity >= 2` for the hall, otherwise `weather_wet` for the terrace. The preview switches to the lamplit picture at 19:00. The live blend runs from 17:30 to 20:30.
 - Tick `ba_know_garran` for a prior visit to the Village Head’s Hall. You know his name, not his face. Use Start again to change history. Pick Pass or Miss at each roll. The two preparations each lower the last DC by one, from 12 to a minimum of 10.
-- The five-minute walk up, fifteen minutes at the tables, ten by the cart and fifteen with the men take you to 14:45. The live wait to 16:00 is the remaining interval. No page time, food, Inspiration or credit is charged to a real save. Honour timed jobs, exposure on the walks and normal hunger and fatigue. Credit the family favour once on either outcome. The exit adds five minutes only if you went up to the house.
+- The five-minute walk up, fifteen minutes at the tables, ten by the cart and fifteen with the men take you to 14:45. The live wait to 16:00 is the remaining interval. No page time, food, Inspiration or credit is charged to a real save. Honour timed jobs, exposure on the walks and normal hunger and fatigue. Credit the family favour once on either outcome. The exit adds five minutes.
 - The ending exclusions cover prior history, introductions and local actions already resolved on the page. Meeting Aldwin and the growers at the cart carries forward without a second introduction at the gate. Keep actual introductions and private moments separate from public knowledge.
 
 ```play
@@ -88,9 +88,9 @@ bg barolo_vineyard_roads day
 
 ? ba_lw_declined: Margot Durnell has a gate pressed back against the hedge. A young man with thick dark hair has one end of a long bench through it. The other end sticks out across the lane.
 
-- if ba_lw_finished: Stop to talk to Margot. -> rescue
-- if ba_lw_declined: Take the free end of the bench. -> help_bench
-- if ba_lw_declined: Step aside and make room for the man coming down the drive. -> aside
+- if ba_lw_finished: Stop to talk to Margot and go up to the wedding with her. [50 min including return] -> rescue
+- if ba_lw_declined: Take the free end of the bench, then go up to the wedding. [50 min including return] -> help_bench
+- if ba_lw_declined: Step aside for the man coming down the drive, then go up to the wedding. [50 min including return] -> aside
 - Keep walking along the Vineyard Roads. -> pass
 
 # pass
@@ -135,21 +135,7 @@ The two men carry the bench up the drive towards a stone house with blue shutter
 
 # offer
 set ba_aw_favour = offered
-- Walk up to the house with Margot. [5 min] -> steps
-- Wish them well and carry on up the road. -> gate_no
-
-# gate_no
-set ba_aw_favour = declined
-set ba_aw_left
-? ba_lw_finished: "I can't stay today, Margot. Give the bride my best."
-
-? ba_lw_declined: "Thanks for the offer, Kitto. I can't stay. Give Edlyn my best."
-
-? ba_lw_finished: "I will. Enjoy the rest of your afternoon."
-
-? ba_lw_declined: Kitto looks back over his shoulder. "I will. Thanks!"
-
-You head on up the Vineyard Roads.
+=== Walk up to the house with Margot… [5 min] -> steps
 
 # steps
 ? venue != hall: bg barolo_belward_terrace day
@@ -212,15 +198,7 @@ Kitto turns the card over in his hands. "We still talk. But this was going to be
 
 "Could you help me get Dad on his own?" Kitto asks you. "I don't want half the family listening in."
 
-- Help Kitto get a word with his father. [40 min] -> mother
-- Leave the family to it and walk back to the road. [5 min] -> family_no
-
-# family_no
-"I think you'd do better with someone who knows him. I hope he stays for you, Kitto."
-
-You give the couple your best wishes and follow the drive back down to the lane.
-set ba_aw_favour = declined
--> return_day
+=== Help Kitto get a word with his father… [40 min] -> mother
 
 # mother
 set ba_aw_favour = helping

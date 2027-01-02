@@ -109,7 +109,7 @@
         var O = window.Overworld, area = O && O.proseName ? O.proseName(String(s[p + "area"])) : String(s[p + "area_name"]);
         var R = O && O.bountyRegions ? O.bountyRegions[String(s[p + "region"])] : null;
         if (truthy(s[p + "done"])) return "Done: hand it in at " + (R ? R.payAt : "a fort");
-        var where = truthy(s[p + "found"]) ? "Trail found in " + area : truthy(s[p + "lead"]) ? "Gone toward " + area : s[p + "dir"] ? "Headed " + s[p + "dir"] + " from " + s[p + "seen_name"] : "Last seen near " + s[p + "seen_name"];
+        var where = truthy(s[p + "found"]) ? "Trail found " + (O && O.nodes && O.nodes[s[p + "area"]] && /road$/.test(O.nodes[s[p + "area"]].kind) ? "on " : "in ") + area : truthy(s[p + "lead"]) ? "Gone toward " + area : s[p + "dir"] ? "Headed " + s[p + "dir"] + " from " + s[p + "seen_name"] : "Last seen near " + s[p + "seen_name"];
         return where + " · " + (left === 1 ? "last day" : left + " days left");
       },
       active: function (s) { return truthy(s[p + "on"]) && Number(s.campaign_day) <= Number(s[p + "until"]); }

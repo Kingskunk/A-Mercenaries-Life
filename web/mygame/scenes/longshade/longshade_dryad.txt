@@ -175,7 +175,7 @@ You stay while the shadows move. She shows you where the stream bends, where the
     # Ask Flùràlainn if you may stay the night. [~8 hours]
       *goto ld_night_offer
   *if ((rp_direct_bed) and ((dryad_intimacy_unlocked) and ((ld_menu_weekly_open) and (ld_menu_evening))))
-    # [Roleplay] Stay the night with Flùràlainn under the oak. [~8 hours]
+    # [Roleplay] Go into the bower with Flùràlainn. [~1 hour]
       *set rp_active_scene "fluralainn_grove"
       *goto ld_night_rp
   *if ((not(rp_direct_bed)) and ((dryad_intimacy_unlocked) and ((ld_menu_weekly_open) and (ld_menu_evening))))
@@ -791,7 +791,6 @@ Within the secluded limestone bower just off the pool,
 *comment NIGHT AFTERGLOW & STAT RESOLUTION
 *comment ==================================================================================
 *label ld_night_after
-*set ambience_intimacy false
 *temp ld_from_rp (not(rp_active_scene = "none"))
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
   *temp ld_week_after ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
@@ -810,6 +809,63 @@ Within the secluded limestone bower just off the pool,
   *set dryad_bond_award_locked true
   *set locked_dryad_bond_page_id page_id
 
+*if (ld_from_rp)
+  *if (rp_washed)
+    *set dryad_bath_day campaign_day
+    *set minutes_since_wash 0
+    *set hygiene_stage "Clean"
+    *gosub_scene calendar update_hub_condition
+    *gosub_scene economy record_visit_log "dryad_visit_log" "bath"
+    *set rp_washed false
+    [b][🧼 Washed: Hygiene Restored to Clean][/b]
+
+  *temp ld_rp_boon_min 4320
+  *set dryad_boon_label "3 days"
+  *temp ld_rating rp_encounter_rating
+  *if (ld_rating < 0)
+    *set ld_rating 0
+  *if (ld_rating > 20)
+    *set ld_rating 20
+  *if (ld_rating >= 18)
+    *set ld_rp_boon_min 7200
+    *set dryad_boon_label "5 days"
+  *elseif (ld_rating >= 14)
+    *set ld_rp_boon_min 6480
+    *set dryad_boon_label "4.5 days"
+  *elseif (ld_rating >= 10)
+    *set ld_rp_boon_min 5760
+    *set dryad_boon_label "4 days"
+  *elseif (ld_rating > 5)
+    *set ld_rp_boon_min 5040
+    *set dryad_boon_label "3.5 days"
+  *set unique_buff_input_name "Rooted Calm"
+  *set unique_buff_input_desc "+1 CON (Flùràlainn's Rooted Calm)"
+  *set unique_buff_input_stat "con"
+  *set unique_buff_input_bonus 1
+  *set unique_buff_input_minutes ld_rp_boon_min
+  *gosub_scene economy apply_unique_buff
+  *gosub_scene calendar update_hub_condition
+  [b][❤️ Rooted Calm: +1 CON for ${dryad_boon_label}][/b]
+  *if (rp_slept)
+    *goto ld_sleep_rp
+  *choice
+    # Stay the night beside her in the bower. [~8 hours]
+      *set ambience_intimacy false
+      *set rp_active_scene "none"
+      *set rp_escalated false
+      *set rp_washed false
+      *set rp_slept false
+      *goto ld_night_quiet
+    # Gather your gear and return to the grove.
+      *set ambience_intimacy false
+      *set rp_active_scene "none"
+      *set rp_escalated false
+      *set rp_washed false
+      *set rp_slept false
+      *set scenery_subplace ""
+      *goto_scene longshade/longshade_forest lsf_n_r15
+
+*set ambience_intimacy false
 Afterward, you lie tangled together within the quiet shelter of the bower, letting your breathing slow to a peaceful rhythm.
 *if (weather_wet)
   Outside, the rain continues its steady drumming against the forest canopy and trickles off the stone overhang into the stream, wrapping the dry, warm hollow in soothing sound.
@@ -853,31 +909,15 @@ Afterward, you lie tangled together within the quiet shelter of the bower, letti
 *set sleep_tier_stat2 "none"
 *set sleep_tier_bonus2 0
 *gosub_scene calendar resolve_sleep
+*set dryad_woke_day campaign_day
 *set minutes_since_wash 0
 *set hygiene_stage "Clean"
 *temp ld_boon_min 4320
 *set dryad_boon_label "3 days"
-*if (ld_from_rp)
-  *temp ld_rating rp_encounter_rating
-  *if (ld_rating < 0)
-    *set ld_rating 0
-  *if (ld_rating > 20)
-    *set ld_rating 20
-  *if (ld_rating >= 18)
-    *set ld_boon_min 7200
-    *set dryad_boon_label "5 days"
-  *elseif (ld_rating >= 14)
-    *set ld_boon_min 6480
-    *set dryad_boon_label "4.5 days"
-  *elseif (ld_rating >= 10)
-    *set ld_boon_min 5760
-    *set dryad_boon_label "4 days"
-  *elseif (ld_rating > 5)
-    *set ld_boon_min 5040
-    *set dryad_boon_label "3.5 days"
 *set rp_active_scene "none"
 *set rp_escalated false
 *set rp_washed false
+*set rp_slept false
 *set unique_buff_input_name "Rooted Calm"
 *set unique_buff_input_desc "+1 CON (Flùràlainn's Rooted Calm)"
 *set unique_buff_input_stat "con"
@@ -1017,6 +1057,7 @@ She talks for a while about the grove, her voice slowing as darkness settles, an
 *set sleep_tier_stat2 "none"
 *set sleep_tier_bonus2 0
 *gosub_scene calendar resolve_sleep
+*set dryad_woke_day campaign_day
 *gosub_scene calendar update_hub_condition
 *gosub_scene economy record_visit_log "dryad_visit_log" "sleep"
 
@@ -1040,6 +1081,7 @@ When you stir, she tightens her arm around you for a moment before letting go wi
 *set dryad_rp_talk_day campaign_day
 *set rp_ate_meal false
 *set rp_had_drink false
+*set rp_slept false
 *set rp_washed false
 *set rp_extra_minutes 0
 *gosub_scene equipment rp_reset_exchange
@@ -1114,9 +1156,6 @@ When you stir, she tightens her arm around you for a moment before letting go wi
   *gosub_scene character_buffs recalculate_buff_stats
 *set rp_ate_meal false
 *set rp_had_drink false
-*if (rp_escalated)
-  *set dryad_first_intimacy_done true
-  *goto ld_night_after
 *if (rp_washed)
   *set dryad_bath_day campaign_day
   *set minutes_since_wash 0
@@ -1126,15 +1165,80 @@ When you stir, she tightens her arm around you for a moment before letting go wi
   *set rp_washed false
   [b][🧼 Washed: Hygiene Restored to Clean][/b]
 
+*if (rp_escalated)
+  *set hours_to_pass 1
+  *set minutes_to_pass 0
+  *set time_advance_call_id "ld_talk_rp_tryst"
+  *gosub_scene calendar advance_time
+  *if (hp_current <= 0)
+    *set death_cause "starvation"
+    *if (neglect_damage_fatigue > neglect_damage_hunger)
+      *set death_cause "exhaustion"
+    *goto_scene death death_screen
+  *set dryad_first_intimacy_done true
+  *goto ld_night_after
+*if (rp_slept)
+  *goto ld_sleep_rp
 *set rp_active_scene "none"
 *set rp_escalated false
 *set rp_washed false
+*set rp_slept false
 Flùràlainn rests her palm back against the warm oak bark as the sprites settle quietly into the green boughs above.
 *goto ld_hub_menu
 
+*comment Quiet mechanical sleep settlement when the player already went to sleep inside a roleplay (no duplicate bedtime prose).
+*label ld_sleep_rp
+*set scenery_subplace "longshade_fluralainns_bower"
+*gosub_scene economy record_visit_log "dryad_visit_log" "sleep"
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "ld_sleep_rp"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "dryad_grove"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn false
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*gosub_scene calendar update_hub_condition
+*set dryad_woke_day campaign_day
+You wake in the mossy bower beneath the Greening Oak.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+*line_break
+[b][Long Rest Resolved][/b]
+*page_break Step out into the clearing…
+*set ambience_intimacy false
+*set rp_active_scene "none"
+*set rp_escalated false
+*set rp_washed false
+*set rp_slept false
+*set scenery_subplace ""
+*goto_scene longshade/longshade_forest lsf_n_r15
+
 *label ld_night_rp
 *set scenery_subplace "longshade_fluralainns_bower"
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "ld_night_rp"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
 *set rp_encounter_rating 0
+*set rp_slept false
 *set rp_washed false
 *set dryad_first_intimacy_done true
 *temp ld_open ((campaign_day modulo 3) + 1)
@@ -1146,5 +1250,5 @@ Flùràlainn rests her palm back against the warm oak bark as the sprites settle
   Flùràlainn pulls you down onto the soft moss and pelts beneath the oak's roots, her fingers already working at your gear with a slow, hungry smile.
 
 [RP_SESSION:${rp_active_scene}]
-*page_break Sleep beside her until dawn…
+*page_break Let the moment pass…
 *goto ld_night_after

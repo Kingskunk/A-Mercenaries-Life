@@ -127,8 +127,10 @@
       kind: "intimate",
       character: "fluralainn",
       supportsEvaluation: true,
-      fixedExitLabel: true,
       hospitality: {
+        sleep: function (s) {
+          return s.time_period === "Dusk" || s.time_period === "Night" || (s.time_period === "Pre-Dawn" && Number(s.dryad_woke_day) !== (Number(s.campaign_day) || 1));
+        },
         wash: true
       },
       pillowTalk: {
@@ -200,7 +202,7 @@
       id: "fluralainn_talk",
       kind: "talk",
       character: "fluralainn",
-      sceneScope: "The whole scene happens in the Greening Oak clearing beside the clear stream and mossy roots. When it ends, the player rises from the roots while Fl\u00f9r\u00e0lainn remains by her oak, so never have her leave the clearing, follow the player down the trail, or walk them out of the grove.",
+      sceneScope: "The whole scene happens in the Greening Oak clearing beside the clear stream, mossy roots, and sheltered bower. Never have her leave the clearing, follow the player down the trail, or walk them out of the grove.",
       hospitality: {
         meal: function (s) {
           var m = Number(s.dryad_rp_menu) || 0;
@@ -209,6 +211,11 @@
         drink: function (s) {
           var m = Number(s.dryad_rp_menu) || 0;
           return Number(s.dryad_meal_day) !== (Number(s.campaign_day) || 1) && m >= 1 && m <= 3;
+        },
+        sleep: function (s) {
+          var unlocked = truthy(s.dryad_intimacy_unlocked) || (Number(s.dryad_bond) || 0) >= 20;
+          var nightOk = s.time_period === "Dusk" || s.time_period === "Night" || (s.time_period === "Pre-Dawn" && Number(s.dryad_woke_day) !== (Number(s.campaign_day) || 1));
+          return unlocked && nightOk;
         },
         wash: true
       },
@@ -245,7 +252,7 @@
         allowed: function (s) {
           var day = Math.max(1, Number(s.campaign_day) || 1);
           var w = Math.floor((day - 1) / 7) + 1;
-          var evening = s.time_period === "Dusk" || s.time_period === "Night";
+          var evening = s.time_period === "Dusk" || s.time_period === "Night" || (s.time_period === "Pre-Dawn" && Number(s.clock_hour) < 2);
           var unlocked = truthy(s.dryad_intimacy_unlocked) || (Number(s.dryad_bond) || 0) >= 20;
           return unlocked && Number(s.dryad_bond_week) !== w && evening;
         },
@@ -253,7 +260,7 @@
         promptTitle: "Fl\u00f9r\u00e0lainn reaches for your hand, ready to draw you into the mossy bower",
         confirmLabel: "Go into the bower",
         dividerText: "Beneath the oak's roots",
-        nextBtnLabel: "Sleep beside her until dawn\u2026",
+        nextBtnLabel: "Let the moment pass\u2026",
         reasonNotNow: function (s) {
           var day = Math.max(1, Number(s.campaign_day) || 1);
           var w = Math.floor((day - 1) / 7) + 1;

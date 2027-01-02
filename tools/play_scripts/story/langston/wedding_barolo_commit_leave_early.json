@@ -1,10 +1,10 @@
 {
-  "_why": "A Wedding in Barolo. decline at tables.",
+  "_why": "Stepping aside for the bench commits you to the wedding. Neither early goodbye is offered, and leaving before the vows still keeps the favour and Aldwin's yard, which A Yard of Our Own needs.",
   "scene": "Langston/barolo/vineyard_roads",
   "label": "ba_vr",
   "preset": "Vanguard Line Fighter",
   "weather": "Clear",
-  "time": "Afternoon",
+  "time": "Morning",
   "day": "Ironday",
   "rand": "high",
   "followScenes": true,
@@ -17,9 +17,9 @@
     "wx_zone": "vale",
     "wx_profile": "open_country",
     "campaign_day": 19,
-    "clock_hour": 13,
+    "clock_hour": 9,
     "clock_minute": 50,
-    "clock_time": "13:50",
+    "clock_time": "09:50",
     "ba_seen": true,
     "ba_arrival_seen": true,
     "ba_vr_seen": true,
@@ -54,12 +54,15 @@
     "has_iron_crowbar": false,
     "ba_lw_stage": 5,
     "ba_lw_done_day": 12,
-    "ba_lw_finished": true,
-    "ba_lw_ending": "driving",
-    "ba_lw_meal": true,
-    "ba_lw_dance": "lesson",
-    "met_ewart_renshaw": true,
-    "character_level": 4
+    "ba_lw_finished": false,
+    "ba_lw_ending": "teaching",
+    "ba_lw_meal": false,
+    "ba_lw_dance": "unknown",
+    "met_ewart_renshaw": false,
+    "character_level": 4,
+    "ba_lw_declined": true,
+    "ba_lw_news": true,
+    "ba_know_garran": true
   },
   "watch": [
     "clock_time",
@@ -70,25 +73,46 @@
     "ba_aw_meal",
     "ba_aw_moment",
     "ba_aw_venue",
-    "scenery_subplace"
+    "scenery_subplace",
+    "ba_aw_knows_yard"
   ],
   "steps": [
     {
-      "pick": "Stop to talk"
+      "pick": "Step aside for the man coming down the drive, then go up to the wedding. [50 min including return]"
     },
     {
-      "pick": "Walk up to the house"
+      "pick": "Offer to greet"
     },
     {
-      "pick": "Leave the family"
+      "pick": "how much work"
+    },
+    {
+      "pick": "swing the bench"
+    },
+    {
+      "pick": "Tell Godfrey"
+    },
+    {
+      "pick": "Wish them well"
     }
   ],
   "expect": {
+    "noText": [
+      "I can't stay today",
+      "I can't stay. Give Edlyn my best",
+      "you'd do better with someone who knows him"
+    ],
+    "text": [
+      "I've got time for a drink",
+      "Merriden's Freight Yard on the Broadmead road"
+    ],
     "vars": {
-      "ba_aw_favour": "declined",
-      "clock_time": "14:10",
-      "met_elfrida_belward": false,
-      "met_rufin_belward": true
+      "ba_aw_visit_day": 19,
+      "ba_aw_left": true,
+      "ba_aw_attended": false,
+      "ba_aw_knows_yard": true,
+      "met_aldwin_merriden": true,
+      "clock_time": "10:50"
     }
   }
 }

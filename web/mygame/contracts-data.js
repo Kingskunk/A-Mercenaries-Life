@@ -144,11 +144,13 @@
     for (var c = 0; c < String(origin).length; c++) base += String(origin).charCodeAt(c) * 47;
     return base;
   }
-  var ROAD_DUNGEON_FORESTS = { lf: 1, ua: 1, dl: 1 };
-  var PROSE_THE_TILES = { ww: true, wv: true, lc: true, rn7: true, hv: true, kr: true, fr: true };
+  var ROAD_DUNGEON_FORESTS = { lf: 1, ua: 1, dl: 1, vw: 1, vwn: 1, vws: 1 };   // the Longshade and the Vermilion Weald: no survey, cart, wolf or stray job is sent into them
+  var PROSE_THE_TILES = { ww: true, wv: true, lc: true, rn7: true, hv: true, kr: true, fr: true, vw: true };
+  var PROSE_NAMES = { vwn: "the north of the Vermilion Weald", vws: "the south of the Vermilion Weald" };   // a tile whose map name does not read as one in a sentence
   function proseName(id) {
     var n = NODES[id];
     if (!n || !n.name) return "";
+    if (PROSE_NAMES[id]) return PROSE_NAMES[id];
     var name = String(n.name);
     if (/^The\s+/.test(name)) return "the " + name.slice(4);
     if (PROSE_THE_TILES[id]) return "the " + name;
@@ -462,7 +464,7 @@
     var orgTerr = orgNode.territory || "valen";
     var cands = [];
     Object.keys(NODES).forEach(function (id) {
-      if (id === origin || id === "lf" || id === "ua" || id === "dl") return;
+      if (id === origin || ROAD_DUNGEON_FORESTS[id]) return;
       var n = NODES[id];
       if (!n || (n.kind !== "road" && n.kind !== "woodroad" && n.kind !== "hills" && n.kind !== "forest" && n.kind !== "marsh" && n.kind !== "plains")) return;
       if ((n.territory || "valen") !== orgTerr) return;

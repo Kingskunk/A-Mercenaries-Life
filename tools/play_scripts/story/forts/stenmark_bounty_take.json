@@ -1,0 +1,41 @@
+{
+  "note": "A Stenmark bounty is signed at Harrock by someone registered with House Karr.",
+  "scene": "forts/harrock",
+  "label": "hrk_arrive",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 40,
+    "current_district": "harrock",
+    "wx_zone": "stenmark",
+    "has_hall_insignia": true,
+    "hall_karr_registered": true
+  },
+  "steps": [
+    {
+      "pick": "The bounty board"
+    },
+    {
+      "pick": "Take the bounty on",
+      "expect": {
+        "vars": {
+          "bty1_on": true,
+          "bty1_region": "karr",
+          "bty1_gov": "karr"
+        }
+      }
+    }
+  ],
+  "watch": [
+    "bty1_on",
+    "bty1_who",
+    "bty1_area_name",
+    "bty1_gov"
+  ]
+}

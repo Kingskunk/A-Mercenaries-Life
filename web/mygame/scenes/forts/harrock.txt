@@ -1,0 +1,176 @@
+*comment ====================================================================================
+*comment HARROCK: the middle of the three Red Warden forts, set back from the Vermilion Weald so that it can send help to either of the others. The player only sees the yard at the foot of the rock.
+*comment (overworld tile "hr"; Resources & Quest/STENMARK_PLAN.md, "The forts in the game"). Built in Carrowmark's shape (forts/carrowmark.txt), 2027-01-01: arrival from the map (hrk_arrive),
+*comment the yard in three layers (place, sky, yard), the Stenmark bounty board (forts/bounty_board.txt) and the way out. No captain, inn or market.
+*comment Backdrop: harrock (scenery.js SCENE_PLACES; the board too, by bty_origin "hr"); ambience "fort" and its wind.
+*comment ====================================================================================
+
+*label harrock
+*gosub hrk_enter
+*gosub hrk_header
+*gosub hrk_layers
+*goto hrk_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. hrk_first_hub is true only on the first visit, and stays true on a refresh of that page
+*comment (hrk_seen_page: a refresh replays the page with hrk_seen already set).
+*label hrk_enter
+*temp hrk_first_hub false
+*if ((not(hrk_seen)) or (hrk_seen_page = page_id))
+  *set hrk_first_hub true
+  *set hrk_seen_page page_id
+*set current_district "harrock"
+*set hrk_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The map's Harrock tile (hr) enters here. Getting in costs five minutes once per arrival.
+*label hrk_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "hrk_arrive_1"
+*gosub hrk_walk_time
+*temp hrk_first_arrival false
+*if ((not(hrk_arrival_seen)) or (hrk_arrival_page = page_id))
+  *set hrk_first_arrival true
+  *set hrk_arrival_page page_id
+*set hrk_arrival_seen true
+*gosub hrk_enter
+*gosub hrk_header
+*if (hrk_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The yard gate is shut, but there's a Red Warden awake beside it. He holds up his lantern and decides you're only a traveler. Then he opens one side of the gate, just far enough for you to get through.
+  *else
+    The yard gate stands wide open, with people and wagons going in and out. A Red Warden with a list stops you, runs his finger all the way down it, and doesn't find you. He looks at the line building up behind you, and lets you in anyway.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The Warden at the gate holds up his lantern, recognizes you, and lets you in.
+  *else
+    The Warden at the gate waves you in without looking at his list.
+*comment A prisoner on the rope (PRISONER_CAMP_PLAN.md): the fort takes them, as it has the Stenmark board.
+*if (bty_towing)
+  He looks at your prisoner, and then at the notice on your Insignia, and points you both toward the board.
+
+*gosub hrk_layers
+*goto hrk_menu
+
+*label hrk_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label hrk_header
+[b]◈ HARROCK[/b]
+*line_break
+*return
+
+*label hrk_layers
+*gosub hrk_place
+*gosub hrk_sky
+*gosub hrk_street
+*return
+
+*comment The board returns here without repeating the full description.
+*label hrk_return
+*gosub hrk_enter
+*gosub hrk_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You walk back out into the dark yard at the foot of the rock.
+*else
+  You walk back out into the yard at the foot of the rock.
+*goto hrk_menu
+
+*label hrk_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # [b]The bounty board[/b]: wanted notices beside the wagon shed.
+    *goto hrk_board
+  # [b]The gate[/b]: leave Harrock.
+    *set ow_pos "hr"
+    *goto_scene overworld/overworld ow_here
+
+*comment The bounty board: the board's look here, then the shared board page (forts/bounty_board.txt), which lists the Stenmark postings and comes back to hrk_return.
+*label hrk_board
+*set bty_origin "hr"
+*set bty_payer_line "The Warden in charge of the pay has a table in the back of the wagon shed. He checks that the notice on your Insignia is marked done, and counts your reward out of an iron box that's chained to the table."
+*set bty_board_look "The notices hang on a wide board beside the wagon shed, with a little roof over it. Somebody has drawn a horse in the corner of one of them, and it's a pretty good horse."
+*goto_scene forts/bounty_board bb_open
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once.
+*label hrk_place
+*if (hrk_first_hub)
+  Harrock is really two places. The fort itself is high above you on top of the rock, and a steep stone ramp leads up to it. Down here is the yard, where most of the work gets done. A long row of stables takes up the left side. There's a wagon shed on the right, with sacks and saddles piled up next to it.
+
+  At the back of the yard, another gate leads to the ramp, and only Red Wardens are allowed through. Behind you, a red banner hangs over the gate you came in by, with a black iron gauntlet on it, closed in a fist.
+
+*else
+  Harrock's yard lies at the bottom of the rock, with the stables on one side, the wagon shed on the other, and the fort high above.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
+*label hrk_sky
+*temp hrk_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set hrk_dark true
+*if (weather = "Rain")
+  Rain runs down the rock in long streaks and drips off the stable roof.
+*elseif (weather = "Storm")
+  The wind howls around the rock, and every loose door in the stables is banging.
+*elseif (weather = "Fog")
+  The top of the rock has disappeared into the fog, and the fort has gone with it.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow is falling on the yard. Up on the rock, the ramp is white from top to bottom.
+*elseif (weather = "Blizzard")
+  The snow is so thick that you can't see the rock at all. You can only see where the stables are because of the lantern over the door.
+*elseif (weather = "Clear")
+  *if (hrk_dark)
+    It's a clear night, and the rock blocks out a big piece of the stars.
+  *elseif (time_period = "Dusk")
+    The yard is in shadow, but the sun is still shining on the fort.
+  *else
+    The sun is out, and the fort on top of the rock looks close enough to hit with a stone. It isn't.
+*else
+  *if (hrk_dark)
+    Clouds cover the sky, and the rock is only a darker piece of the dark.
+  *else
+    Grey clouds drift over the moor, just above the top of the fort.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  The yard is churned up into mud, and the horses are making it worse.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The ground is still damp, and full of hoofprints.
+
+*return
+
+*comment ── LAYER 3: YARD ── Who is about. The rotating line follows the clock.
+*label hrk_street
+*temp hrk_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *if (hrk_vignette = 1)
+    A rider comes in through the gate on a tired horse, and a Warden hurries over to open the way to the ramp.
+  *elseif (hrk_vignette = 2)
+    A stable hand sits on a bucket under a lantern, mending a bridle. Most of the horses are asleep.
+  *else
+    Somebody shouts down from the fort, and somebody in the yard shouts back. You can't make out a word of it.
+  *return
+*if (street_life = "empty")
+  The yard is empty, apart from the horses looking out over their doors.
+  *return
+*if (time_period = "Dusk")
+  Stable hands carry water down the row of horses, and a Warden hangs a lantern over the stable door.
+  *return
+*if (hrk_vignette = 1)
+  A dozen Wardens are saddling horses, all at once and without much talking.
+*elseif (hrk_vignette = 2)
+  A wagon is being unloaded next to the shed, and a woman with a list counts every sack out loud.
+*elseif (hrk_vignette = 3)
+  A blacksmith is trying to put new shoes on a big grey horse. The horse doesn't want new shoes.
+*else
+  A line of new recruits walks up the ramp with sacks of sand on their backs. Somebody at the top is shouting at them to hurry.
+*return

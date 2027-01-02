@@ -651,9 +651,9 @@ A blow you never see puts you on the ${te_way}. The ground is cold against your 
 [b]◈ ${te_title}[/b]
 *line_break
 *if (te_beast = "wolves")
-  A low shape detaches itself from the dark at the edge of the trees, and then a second one, lean and grey, heads down, eyes catching what light there is. They come out onto the road a few paces apart and stop.
+  A low shape detaches itself from the dark under the trees, and then a second one, lean and grey, heads down, eyes catching what light there is. They come out onto the ${te_way} a few paces apart and stop.
 *elseif (te_beast = "boar")
-  Something heavy breaks out of the brush beside the road and stops short: a dark barrel of a body on short legs, with a pale curve of tusk on either side of its snout. It paws at the road once and lowers its head.
+  Something heavy breaks out of the brush beside the ${te_way} and stops short: a dark barrel of a body on short legs, with a pale curve of tusk on either side of its snout. It paws at the ground once and lowers its head.
 *elseif ((te_beast = "dogs") and (te_kind = "plains"))
   Two lean dogs slip out of the dark across the grass and stand on the track with their heads low, ribs showing through ragged coats. Neither of them is wagging anything.
 *elseif (te_beast = "dogs")
@@ -719,7 +719,7 @@ You raise your voice and your arms and walk straight at them.
   *if (te_beast = "wolves")
     The nearer wolf does not so much as flinch. It drops lower, and the other circles wide for your flank.
   *elseif (te_beast = "boar")
-    The boar does not give ground. It paws the road twice and drops its head for the charge.
+    The boar does not give ground. It paws the ground twice and drops its head for the charge.
   *elseif (te_beast = "dogs")
     They do not run. The nearer one's lip curls back, and the other circles wide for your flank.
   *else
@@ -819,9 +819,9 @@ You keep your eyes on them and take a slow step back, and another.
   *goto_scene death death_screen
 *if (combat_outcome = "victory")
   *if (te_beast = "wolves")
-    The last wolf goes down, and the road is quiet. Both winter coats are thick and whole.
+    The last wolf goes down, and the ${te_way} is quiet. Both winter coats are thick and whole.
   *elseif (te_beast = "boar")
-    The boar goes down heavily and does not rise, and the brush beside the road is still.
+    The boar goes down heavily and does not rise, and the brush beside the ${te_way} is still.
   *elseif (te_beast = "dogs")
     The last dog goes still, and the ${te_way} is quiet.
   *else
@@ -874,12 +874,19 @@ You keep your eyes on them and take a slow step back, and another.
 *comment In a marsh it is always the heron in the net (2026-12-04): a doe at the edge of the way or a fox at a bank's foot reads wrong among the reeds.
 *if (te_kind = "marsh")
   *set te_variant 2
+*comment On a wild tile nobody has set a trap (2027-01-01): the doe or the fox is caught by the forest itself, and there is no heron in a net.
+*if (te_wild)
+  *set te_variant (te_variant modulo 2)
 *gosub te_animal_set
 *gosub_scene dungeon dg_swa_check
 *gosub te_swa_hint_set
 [b]◈ ${te_title}[/b]
 *line_break
-*if (te_variant = 0)
+*if ((te_wild) and (te_variant = 0))
+  A deer stands beside the ${te_way} with one hind leg jammed between two thick roots. It has scraped the bark off both of them trying to pull free, and it has stopped trying. It watches you come with the whites of its eyes showing.
+*elseif (te_wild)
+  A fox lies on its side with one forepaw pinned under a fallen branch as thick as your leg, its flanks heaving. It bares its teeth at you, but there is no real force behind them.
+*elseif (te_variant = 0)
   A deer stands at the edge of the ${te_way} with one hind leg held out stiffly behind it, and a loop of snare wire pulled tight above the hock. It has dragged the stake it was tied to nearly out of the ground and has not the strength to finish the job. It watches you come with the whites of its eyes showing.
 *elseif (te_variant = 1)
   A fox lies on its side at the foot of a bank with the iron jaws of a trap shut on one forepaw, its flanks heaving. It bares its teeth at you, but there is no real force behind them.
@@ -900,7 +907,7 @@ You keep your eyes on them and take a slow step back, and another.
     *goto te_animal_walk
 
 *label te_animal_walk
-You look at ${te_creature} a long moment, and go on. Behind you ${te_hold} scrapes and strains.
+You look at ${te_creature} a long moment, and go on. Behind you, you can hear it pulling at ${te_hold} again.
 *set te_ok false
 *goto te_finish
 
@@ -920,12 +927,14 @@ You look at ${te_creature} a long moment, and go on. Behind you ${te_hold} scrap
     You let ${te_creature} take your scent first and keep your hands low, and the shaking eases a little at a time until you can touch ${te_hold}.
   *elseif (check_skill = "Medicine")
     You look at what ${te_hold} has done before you touch it, and you work it free the way it will hurt least.
+  *elseif (te_wild)
+    You shift ${te_hold} a hair at a time, until there is just enough room for the leg to slide out.
   *else
     Your fingers find the catch and work it loose a hair at a time, and ${te_hold} gives.
   *if (te_variant = 0)
     The doe stands a moment on three legs, testing the fourth, and then is gone into the trees.
   *elseif (te_variant = 1)
-    The fox lies still a moment, then snaps once at the air and goes limping up the bank.
+    The fox lies still a moment, then snaps once at the air and goes limping off.
   *else
     The heron unfolds, shakes out its wings once, and goes up over the trees on slow beats.
 *else
@@ -946,7 +955,27 @@ You look at ${te_creature} a long moment, and go on. Behind you ${te_hold} scrap
 *else
   You let the old knack loose, and ${te_notice}.
 
-*if (te_variant = 0)
+*if ((te_wild) and (te_variant = 0))
+  "Easy," you say. "I'm going to get your leg out."
+
+  "Hands," the doe says, small and fast. It is not a voice so much as a flinch with words in it. "Hands don't come here. Why is hands here?"
+
+  "I'm just passing through. Hold still."
+
+  "I will hold. I am holding." The doe goes rigid from nose to tail, and you ease the leg up and out from between the roots.
+
+  The doe stands a moment on three legs, testing the fourth. "Go home, hands," it says. "Go before dark." Then it is gone into the trees.
+*elseif (te_wild)
+  "Easy," you say. "I'm going to get that off you."
+
+  "Don't trouble," the fox says, dry as old bone. "It's only a foot. I've had worse from an owl."
+
+  "Then it won't mind a little help. Keep talking. It makes me quicker."
+
+  "Lift the thin end," the fox says, after a moment. "The thin end, you ape."
+
+  You lift the thin end, and the fox draws its paw out and looks at it with deep suspicion. "I will remember your face," it says. "Take that however you like." Then it goes limping off between the trees.
+*elseif (te_variant = 0)
   "Easy," you say. "I'm going to take the wire off."
 
   "Hands," the doe says, small and fast. It is not a voice so much as a flinch with words in it. "Hands put it. Hands at dawn. Not you? Not you."
@@ -1003,6 +1032,10 @@ You look at ${te_creature} a long moment, and go on. Behind you ${te_hold} scrap
   *set te_creature_cap "The heron"
   *set te_hold "the net"
   *set te_notice "the heron's head swings round and one yellow eye finds you"
+*if (te_wild)
+  *set te_hold "the root"
+  *if (te_variant = 1)
+    *set te_hold "the branch"
 *return
 
 *comment ── what Speak with Animals would cost this character, for the choice's own label (dungeon.txt dg_swa_check has just set dg_swa_cost) ──
@@ -1013,11 +1046,11 @@ You look at ${te_creature} a long moment, and go on. Behind you ${te_hold} scrap
 *return
 
 *comment ── only the trip's variety, for an event with no person in it: te_variant 0 to 2 and te_extra 0 to 4, from the seed ──
-*comment te_place_set (2026-12-04): the ◈ title and the word for the way underfoot (te_title, te_way) for the tile the player stands on. On a road, forest or hills tile they are "ON THE ROAD"
-*comment and "road"; on a marsh they are the place's name and "causeway", on the plains its name and "track". overworld.txt ow_event sets them too; every event a marsh or plains tile can host calls this
+*comment te_place_set (2026-12-04): the ◈ title and the word for the way underfoot (te_title, te_way) for the tile the player stands on. On a road or hills tile they are "ON THE ROAD"
+*comment and "road"; on a marsh they are the place's name and "causeway", on the plains its name and "track", in a forest its name and "trail". overworld.txt ow_event sets them too; every event a marsh or plains tile can host calls this
 *comment first as well, so a page started straight at its label reads right.
 *label te_place_set
-*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : "road"); stats.te_title = (n.kind === "marsh" || n.kind === "plains") ? String(n.name || "").toUpperCase() : "ON THE ROAD";
+*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : (n.kind === "forest" ? "trail" : "road")); stats.te_title = (n.kind === "marsh" || n.kind === "plains" || n.kind === "forest") ? String(n.name || "").toUpperCase() : "ON THE ROAD"; stats.te_wild = !!n.wild;
 *return
 
 *label te_variety
@@ -1384,6 +1417,9 @@ You sit on the bank and watch the Ashrun. A long time later it has fallen back e
 *set te_ok false
 *gosub te_variety
 *script stats.te_kind = window.Overworld.nodes[stats.ow_pos].kind; stats.te_danger = window.Overworld.dangerOf(stats.ow_pos);
+*comment No oak grows on a wild tile, so its balsam page becomes the silverleaf one.
+*if ((te_wild) and (te_variant = 1))
+  *set te_variant 0
 *if (te_variant = 0)
   *goto te_hp_v0
 *if (te_variant = 1)
@@ -1407,7 +1443,7 @@ You sit on the bank and watch the Ashrun. A long time later it has fallen back e
 [b]◈ ${te_title}[/b]
 *line_break
 *if (te_drop1 = "silverleaf")
-  A crisp smell of crushed leaves drifts down off a steep bank beside the road. Ten feet up, where a fallen limb has opened a break in the canopy, a thick cluster of soft silver leaves clings to a narrow shelf of loose grey stone.
+  A crisp smell of crushed leaves drifts down off a steep bank beside the ${te_way}. Ten feet up, where a fallen limb has opened a break in the canopy, a thick cluster of soft silver leaves clings to a narrow shelf of loose grey stone.
 *else
   A warm, dusty smell of herbs drifts down off a steep cutting beside the ${te_way}. Ten feet up, growing out of a narrow seam of pale stone, sits a full cluster of broad grey leaves you know at once: wild sage.
 *if (te_extra = 4)
@@ -1434,7 +1470,7 @@ You sit on the bank and watch the Ashrun. A long time later it has fallen back e
     *goto te_hp_v0_walk
 
 *label te_hp_v0_walk
-You eye the loose stone beneath the shelf and decide it is not worth a twisted ankle. You step back onto the track and walk on.
+You eye the loose stone beneath the shelf and decide it is not worth a twisted ankle. You step back onto the ${te_way} and walk on.
 *goto te_end
 
 *label te_hp_v0_climb
@@ -1453,7 +1489,7 @@ You eye the loose stone beneath the shelf and decide it is not worth a twisted a
     *set te_loot 3
   *gosub te_hp_grant_v0
   *if (check_skill = "Athletics")
-    You haul yourself over the lip before the loose stone can shift, pinch the stems off near the base, and drop lightly back to the verge.
+    You haul yourself over the lip before the loose stone can shift, pinch the stems off near the base, and drop lightly back to the ${te_way}.
   *else
     You balance your weight on the firmer seams, steady yourself along the narrow shelf just long enough to pluck the stems whole, and slide back down to the ${te_way}.
   *if (has_hemp_rope)
@@ -1463,7 +1499,7 @@ You eye the loose stone beneath the shelf and decide it is not worth a twisted a
   *set minutes_to_pass 20
 *else
   *gosub te_hp_bruise
-  Halfway up, a flat shelf of stone shears away under your ${feet_prose}. You slide back to the verge in a rattle of gravel, scraping your elbow hard on the bank while the falling rubble strips the stems off the ledge and buries them in grit.
+  Halfway up, a flat shelf of stone shears away under your ${feet_prose}. You slide back to the ${te_way} in a rattle of gravel, scraping your elbow hard on the bank while the falling rubble strips the stems off the ledge and buries them in grit.
   *if (te_hurt > 0)
 
     [b][🩸 Lost ${te_hurt} HP][/b]
@@ -1489,7 +1525,7 @@ You leave the loose face alone and push into the brush along the shoulder, looki
   [b][🌿 Gathered: ${te_loot} ${te_drop1_name}][/b]
   *set minutes_to_pass 30
 *else
-  The brush behind the bank turns into thick thorn and deadfall with no way through to the rim. After half an hour of snagging your clothes and circling back to the same ditch, you give it up and return to the ${te_way} with nothing to show for it.
+  The brush behind the bank turns into thick thorn and deadfall with no way through to the rim. After half an hour of snagging your clothes and circling back to the same spot, you give it up and return to the ${te_way} with nothing to show for it.
   *set minutes_to_pass 35
 *set time_advance_call_id "te_hp_v0_scout_time"
 *gosub te_clock
@@ -1703,9 +1739,9 @@ You hold your breath, steady your shoulders, and slide your fingers slowly towar
 *temp te_hp2_mh_tag dg_ss_tag
 [b]◈ ${te_title}[/b]
 *line_break
-Along the shoulder of the track, a thick arch of thorny briars hangs heavy with ripe, dark brambleberries, untouched by birds or passing hands.
+Beside the ${te_way}, a thick arch of thorny briars hangs heavy with ripe, dark brambleberries, untouched by birds or passing hands.
 *if (te_extra = 4)
-  The upper canes bend almost to the ditch under the weight of the fruit.
+  The upper canes bend almost to the ground under the weight of the fruit.
 
 As you step closer, a dry scrape stops you short.
 *if (weather_wet)
@@ -1731,7 +1767,7 @@ Its broad head lifts a hand's width off the rock, yellow eyes fixed on your ${fe
     *goto te_hp_v2_walk
 
 *label te_hp_v2_walk
-You back off a pace, leave the briars the whole verge, and walk on. The viper lowers its head back to the stone as you go.
+You back off a pace, leave the briars plenty of room, and walk on. The viper lowers its head back to the stone as you go.
 *goto te_end
 
 *label te_hp_v2_sneak
@@ -1759,7 +1795,7 @@ Staying well outside its strike reach, you circle slowly to the far edge of the 
   *goto te_hp_v2_fight
 
 *label te_hp_v2_coax
-You pick up a long dead branch from the ditch, leave the viper a clear lane toward the grass, and tap the dirt gently on the far side of the stone.
+You pick up a long dead branch, leave the viper a clear way out, and tap the dirt gently on the far side of the stone.
 *gosub_scene dice_engine roll_skill_check 12 "animal_handling" "" "nature" "" "" ""
 *if (check_success)
   *set te_ok true
@@ -1768,9 +1804,9 @@ You pick up a long dead branch from the ditch, leave the viper a clear lane towa
     *set te_loot 3
   *gosub te_hp_grant_v2
   *if (check_skill = "Animal Handling")
-    You move slowly and leave plenty of room so it sees a way out instead of a trap. After a long stare, the viper pours smoothly off the stone and slides away into the ditch, leaving the briars to you.
+    You move slowly and leave plenty of room so it sees a way out instead of a trap. After a long stare, the viper pours smoothly off the stone and slides away into the undergrowth, leaving the briars to you.
   *else
-    You tap the ground lightly to send a steady tremor through the stone without waving near its head. Deciding the spot is too noisy, the viper uncoils and glides away into the tall grass, leaving the ripe berries clear.
+    You tap the ground lightly to send a steady tremor through the stone without waving near its head. Deciding the spot is too noisy, the viper uncoils and glides away into the undergrowth, leaving the ripe berries clear.
 
   [b][🌿 Gathered: ${te_loot} brambleberry][/b]
   *set minutes_to_pass 20
@@ -1874,7 +1910,7 @@ You step straight toward the briar bank with your ${weapon} at the ready. The gi
   *set time_advance_call_id "te_hp_v2_rescued_time"
   *gosub te_clock
   *goto te_end
-You break clear of the thorns and put twenty paces between yourself and the ditch. The viper does not follow you onto the open ${te_way}.
+You break clear of the thorns and put twenty paces between yourself and the briars. The viper does not follow you onto the open ${te_way}.
 *set minutes_to_pass 20
 *set time_advance_call_id "te_hp_v2_fled_time"
 *gosub te_clock
@@ -1886,7 +1922,7 @@ You break clear of the thorns and put twenty paces between yourself and the ditc
 *if (te_extra = 4)
   *set te_loot 3
 *gosub te_hp_grant_v2
-The giant viper goes limp across the flat stone, its dark coils unrolling into the grass. With the briars quiet, you strip handfuls of ripe berries into your pack.
+The giant viper goes limp across the flat stone, its dark coils unrolling onto the ground. With the briars quiet, you strip handfuls of ripe berries into your pack.
 
 [b][🌿 Gathered: ${te_loot} brambleberry][/b]
 
@@ -1901,7 +1937,7 @@ Beside the stone, the dead snake's jaws still glisten with clear venom. Herbalis
     *goto te_hp_v2_leave
 
 *label te_hp_v2_leave
-You leave the carcass in the ditch for the crows and step back onto the track.
+You leave the carcass for the crows and step back onto the ${te_way}.
 *goto te_end
 
 *label te_hp_v2_milk
@@ -1912,7 +1948,7 @@ You pin the viper's head flat against the stone with a dry twig and work careful
     *set viper_venom (viper_venom + 1)
     *set stat_bump_locked true
     *set locked_stat_bump_page_id page_id
-  Clear, bitter venom beads steadily off the fangs into a small stoppered phial. You wipe your fingers on the grass and tuck it safely into your satchel.
+  Clear, bitter venom beads steadily off the fangs into a small stoppered phial. You wipe your fingers clean and tuck it safely into your satchel.
 
   [b][🧪 Harvested: 1 viper venom][/b]
 *else
@@ -1977,6 +2013,7 @@ You pin the viper's head flat against the stone with a dry twig and work careful
 *set te_cb_cast_cost ""
 *gosub te_fire_pick
 *gosub te_means_pick
+*gosub te_place_set
 *gosub te_cb_pick_beast
 *gosub te_cb_pick_bait
 *gosub te_cb_pick_warn
@@ -2029,7 +2066,7 @@ You pin the viper's head flat against the stone with a dry twig and work careful
 *if (te_fire)
   You are settling in for the night beside your small fire, watching the coals settle down into a steady red bed.
 *else
-  You are settling into your camp without a fire, letting your eyes adjust to the ${te_dark} around the verge.
+  You are settling into your camp without a fire, letting your eyes adjust to the ${te_dark} around the camp.
 
 *if (te_cb_warn = "horse")
   On the picket line, ${horse_name} snaps ${horse_pos} head up and blows out a sharp warning snort toward the far edge of camp, stamping once.
@@ -2072,7 +2109,7 @@ You pin the viper's head flat against the stone with a dry twig and work careful
 
 *comment ── PATH 1: CONTROL FLAMES (burning fire required, at-will cantrip, 10 min, no cost) ──
 *label te_cb_control_flames
-You lift an open palm toward the coals and snap your fingers upward. The small campfire surges three feet high with a loud crack, throwing a bright curtain of orange sparks out across the verge.
+You lift an open palm toward the coals and snap your fingers upward. The small campfire surges three feet high with a loud crack, throwing a bright curtain of orange sparks out across the ground.
 
 *if (te_beast = "wolf")
   *if (te_cb_wolves = 2)
@@ -2106,7 +2143,7 @@ You draw ${te_cb_bait_phrase} from your gear and pitch it well clear of camp int
   *else
     The wolf darts onto the scrap, clamps it in its jaws, and carries it off out of sight without looking back.
 *elseif (te_beast = "boar")
-  The boar grunts eagerly, turns aside from your camp to nose the scrap out of the grass, and shoves off into the brush chewing loudly.
+  The boar grunts eagerly, turns aside from your camp to nose the scrap off the ground, and shoves off into the brush chewing loudly.
 *elseif (te_beast = "dogs")
   Both dogs rush the scrap together, snapping at each other over the bite before trotting off down the road to finish it.
 *else
@@ -2143,7 +2180,7 @@ You draw ${te_cb_bait_phrase} from your gear and pitch it well clear of camp int
   *else
     "Hungry night," the wolf replies in a dry rasp, eyes narrowing at your stance. "Too wide awake. Better prey down the ridge." It turns slow and melts back into the ${te_dark}.
 *elseif (te_beast = "boar")
-  "Easy, tusker," you call out low. "This patch is taken for the night. Plenty of roots past the hedge."
+  "Easy, tusker," you call out low. "This patch is taken for the night. Plenty of roots further on."
 
   "Loud two-legs," the boar grunts back, pawing the earth once more out of plain stubbornness. "Too loud anyway. Have your dirt." It swings its heavy shoulders around and crashes off into the brush.
 *elseif (te_beast = "dogs")
@@ -2151,7 +2188,7 @@ You draw ${te_cb_bait_phrase} from your gear and pitch it well clear of camp int
 
   "Thin pickings," the nearer dog whines low, ears flattening as its partner backs a step. "Mean voice. Try the next ditch." Both turn and lope off down the road.
 *else
-  "Step back from the pack, little thief," you say dryly. "I've been watching you since the hedge."
+  "Step back from the pack, little thief," you say dryly. "I've been watching you the whole way in."
 
   The fox sits neatly on its haunches and tilts its head. "You weren't supposed to be awake," it answers, crisp and put out. "Not even a rind? Terrible host." It flicks its tail once and trots off into the ${te_dark}.
 *set minutes_to_pass 15
@@ -2190,7 +2227,7 @@ You rise straight up, widen your shoulders, and shout sharp and hard into the ${
 *set check_flat_bonus 0
 *set check_flat_bonus_label ""
 *if (roll_boon_used = "thaumaturgy")
-  Your voice booms unnaturally across the verge while the air snaps cold around you.
+  Your voice booms unnaturally around the camp while the air snaps cold around you.
 *if (check_success)
   *if (te_beast = "wolf")
     *if (te_cb_wolves = 2)
@@ -2220,7 +2257,7 @@ You rise straight up, widen your shoulders, and shout sharp and hard into the ${
     *else
       The wolf does not flinch. Its lip curls back, and it lunges straight into camp.
   *elseif (te_beast = "boar")
-    The boar refuses to yield. It drops its tusked head low and charges straight across the verge.
+    The boar refuses to yield. It drops its tusked head low and charges straight at you.
   *else
     The noise only sets them off. The nearer dog snarls and springs forward while its partner cuts wide.
   *if (te_cb_warn = "none")
@@ -2249,7 +2286,7 @@ You rise straight up, widen your shoulders, and shout sharp and hard into the ${
     *else
       The wolf tests the wind for a long minute, finds nothing easy to take, and pads quietly away into the ${te_dark}.
   *elseif (te_beast = "boar")
-    The boar roots noisily along a clump of grass ten paces off, ignores your still shape, and wanders back into the brush.
+    The boar roots noisily at the ground ten paces off, ignores your still shape, and wanders back into the brush.
   *else
     The two dogs sniff the cold road margin, find nothing left out, and trot on into the ${te_dark}.
   *set minutes_to_pass 20
@@ -2295,7 +2332,7 @@ You rise straight up, widen your shoulders, and shout sharp and hard into the ${
 You watch the fox's shoulders instead of its eyes, waiting for the exact beat before it darts in to whip your pack strap out of reach.
 *gosub_scene dice_engine roll_skill_check 11 "sleight_of_hand" "" "perception" "" "" ""
 *if (check_success)
-  You draw the pack smoothly across your knees right as it lunges. The fox skids to a halt over empty grass, gives you one sharp, resentful glance, and slips away into the ${te_dark}.
+  You draw the pack smoothly across your knees right as it lunges. The fox skids to a halt over empty ground, gives you one sharp, resentful glance, and slips away into the ${te_dark}.
   *set minutes_to_pass 10
   *set time_advance_call_id "te_cb_fox_pack_time"
   *gosub te_clock
@@ -2305,7 +2342,7 @@ You watch the fox's shoulders instead of its eyes, waiting for the exact beat be
   *goto te_cb_fox_fail
 
 *label te_cb_fox_stone
-You palm a heavy pebble beside your heel and whip it low across the grass to crack near its paws.
+You palm a heavy pebble beside your heel and whip it low across the ground to crack near its paws.
 *gosub_scene dice_engine roll_skill_check 10 "athletics" "" "acrobatics" "" "" ""
 *if (check_success)
   The stone smacks smartly into the dirt inches from its forepaws. The fox leaps sideways and streaks back into the ${te_dark} at a dead run.
@@ -2440,7 +2477,7 @@ You climb smoothly to your feet, @{(weapon = "bare hands") fists raised|with you
     # Skin @{(te_cb_wolves = 2) the wolves|the wolf} before turning in. [~15 min]@{show_stat_hints  [Survival DC 11]|}
       *goto te_cb_skin
   # Drag @{(te_cb_wolves = 2) them|it} clear of camp and turn in.
-    You haul the dead weight well downwind of camp so nothing else smells it before morning, wipe your hands on the grass, and return to your gear.
+    You haul the dead weight well downwind of camp so nothing else smells it before morning, wipe your hands clean, and return to your gear.
     *goto te_end
 
 *label te_cb_skin
@@ -2474,7 +2511,7 @@ You climb smoothly to your feet, @{(weapon = "bare hands") fists raised|with you
       [b][🐾 Gained: 1 Raw Hide][/b]
 *else
   *if (te_beast = "boar")
-    Your hands slip on the tough bristle in the poor light, nicking the gut and spoiling the meat. You wipe your hands on the grass and haul the ruined carcass downwind of camp.
+    Your hands slip on the tough bristle in the poor light, nicking the gut and spoiling the meat. You wipe your hands clean and haul the ruined carcass downwind of camp.
   *elseif (te_cb_wolves = 2)
     You rush the work in the poor light and tear both pelts down the flank past saving. You wipe your hands and haul the remains downwind of camp.
   *else
@@ -2505,11 +2542,11 @@ You come to on the cold dirt, aching from head to heel. Whatever came out of the
 *if (has_horse)
   You yank ${horse_name}'s slip-knot free, haul yourself into the saddle with your pack, and ride hard into the dark until nothing follows behind you. You do not go back to the cold camp tonight.
 *else
-  You snatch up your pack and break away from camp into the dark, your ${feet_prose} pounding the verge until your lungs burn and nothing follows behind you. You do not go back to the cold camp tonight.
+  You snatch up your pack and break away from camp into the dark, your ${feet_prose} pounding the ground until your lungs burn and nothing follows behind you. You do not go back to the cold camp tonight.
 *set minutes_to_pass 30
 *set time_advance_call_id "te_cb_fled_time"
 *gosub te_clock
-*page_break Back on the road…
+*page_break Back on the ${te_way}…
 *goto_scene overworld/overworld ow_event_done
 
 *comment ── HELPERS FOR te_camp_beasts ──

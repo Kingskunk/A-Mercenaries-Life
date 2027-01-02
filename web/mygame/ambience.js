@@ -134,6 +134,7 @@
     forrest_village_stable: "village_stable_yard", oatcroft_stable: "village_stable_yard",
     whitefold_cut_road_collapse: "highland", whitefold_outer_pasture: "highland", whitefold_fleecefold: "fleecefold",
     longshade_forest: "forest", woodroad: "open_road", forest: "forest",
+    vermilion_weald: "forest", vermilion_weald_north: "forest", vermilion_weald_south: "forest",   // the three Stenmark forest tiles (2027-01-01)
     longshade_watchtower: "forest", longshade_barks_glade: "forest", longshade_root_hollow: "forest", longshade_trampled_clearing: "forest",
     longshade_burning_grove_burning: "forest", longshade_burning_grove_charred: "forest", longshade_fluralainns_grove_regrowth: "forest", longshade_fluralainns_bower: "forest",
     overworld_forest_road: "open_road",   // fallback when woodland recordings are unavailable
@@ -243,6 +244,7 @@
     prologue_camp_night: "bivouac",
     black_sinks_captured_gatehouse_bivouac: "bivouac",
     black_sinks: "fort", black_sinks_gilded_scales_toll_fort: "fort", stonewatch: "fort", fellgate: "fort",
+    drossgate: "fort", wolfscar: "fort", harrock: "fort", fenward: "fort",   // the Stenmark forts (2027-01-01)
     carrowmark: "fort", carrowmark_bailey: "fort", dennholt_gate: "fort",
     city_harbour: "harbor", port_valen_harbor: "harbor", port_valen_cargo_quay: "harbor",
     brinewick_tide_house: "civic_indoor",
@@ -397,6 +399,10 @@
     carrowmark_bailey: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     dennholt_gate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     carrowmark: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
+    drossgate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
+    wolfscar: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
+    harrock: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
+    fenward: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     dennholt: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.065 }],
     hartwell_keep: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.09 }],
     redvein_stone_lookout: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.16 }],
@@ -546,6 +552,11 @@
     "forts/black_sinks": [convoy, foot, foot, convoy],
     "forts/fellgate": [drill, mounts, convoy, foot],
     "forts/carrowmark": [convoy, farrier, convoy, drill],
+    // In step with each yard's four rotating lines
+    "forts/drossgate": [convoy, foot, foot, farrier],
+    "forts/wolfscar": [foot, drill, foot, foot],
+    "forts/harrock": [mounts, convoy, farrier, drill],
+    "forts/fenward": [foot, foot, foot, foot],
     "forts/dennholt/dennholt_gate": [mounts, convoy, foot, foot]
   };
   function fortActivity(s, name, context, daylight) {
@@ -611,7 +622,7 @@
     if (name === "ashrun_mouth") return riverbank;
     if (name === "greybank_rise") return riverRise;
     if (name === "woodroad" || name === "overworld_forest_road") return woodTrack;
-    if (name === "forest") return deepWood;
+    if (name === "forest" || /^vermilion_weald/.test(name)) return deepWood;
     if (name === "plains") return plain;
     if (name === "road" || name === "western_vale_road" || name === "stenmark_road") return openTrack;
     if (name === "overworld_hilly_road" || name === "downs_road_bend" || name === "hills" || name === "ashbrook" || name === "coldhearth") return upland;
@@ -786,7 +797,7 @@
   // Camp art and named roads normally inherit the tile's more specific terrain profile.
   // Use these only if the scene supplies no other playable location.
   var terrainFallback = {
-    camp_forest: "forest", camp_hill_road: "hills", camp_moor: "hills", camp_marsh: "marsh",
+    camp_forest: "forest", camp_vermilion_weald: "forest", camp_hill_road: "hills", camp_moor: "hills", camp_marsh: "marsh",
     camp_plains: "plains", camp_reach_road: "road", camp_vale_road: "road",
     the_brackwater_marshes: "marsh", the_chalk_plains: "plains", esthorpe_shearing_barn: "plains",
     the_river_road: "hills", the_high_grey_road: "hills", the_northwest_road: "road",

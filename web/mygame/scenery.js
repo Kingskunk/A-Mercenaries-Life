@@ -75,6 +75,9 @@
     the_pike_road: "stenmark_road",
     furnace_road: "stenmark_road",
     the_muster_road: "stenmark_road",
+    // The north and south of the Weald wear the middle tile's picture (Wallpaper/Vermilion_Weald_Day.png, _Night.png; 2027-01-01).
+    vermilion_weald_north: "vermilion_weald",
+    vermilion_weald_south: "vermilion_weald",
     the_barred_road: "western_vale_road",   // the Vale side of Iron Gap
     the_whin_hills: "heather_moors",
     marlcross: "village_green",
@@ -272,6 +275,10 @@
     "forts/stonewatch": "stonewatch",      // Stonewatch's yard wears the tile picture until a yard picture exists
     "forts/carrowmark_watch": "carrowmark_bailey",   // Double Watch's three nights; the pages set scenery_subplace
     "forts/carrowmark": "carrowmark_bailey", // the outer bailey, looking to the far gate
+    "forts/drossgate": "drossgate",        // the four Stenmark yards wear the same picture as their map tiles
+    "forts/wolfscar": "wolfscar",
+    "forts/harrock": "harrock",
+    "forts/fenward": "fenward",
     "forts/black_sinks": "black_sinks_gilded_scales_toll_fort", // the toll yard wears the tile picture until a yard picture exists
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
     "port_valen/port_valen_silt_conduits": "silt_conduits",
@@ -428,6 +435,10 @@
     fg: "fellgate",
     sw: "stonewatch",
     fn: "carrowmark_bailey",
+    dt: "drossgate",
+    ws: "wolfscar",
+    hr: "harrock",
+    fe: "fenward",
     fw: "dennholt_gate",
     bs: "black_sinks_gilded_scales_toll_fort",
     pv: "civic_port_watch",
@@ -621,6 +632,7 @@
       if (s.sceneName !== "overworld/camp") return undefined;
       var n = tile(s); if (!n) return undefined;
       if (n.also === "hills" && (n.kind === "road" || n.kind === "woodroad")) return "camp_hill_road";
+      if (n.wild && n.kind === "forest") return "camp_vermilion_weald"; // the three Vermilion Weald tiles: red-brown evergreens, 2027-01-01
       if (n.kind === "forest" || n.kind === "woodroad") return "camp_forest";
       if (n.kind === "hills" || n.kind === "ruin" || n.empty) return "camp_moor";
       if (n.kind === "plains") return "camp_plains";

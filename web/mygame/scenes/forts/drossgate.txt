@@ -1,0 +1,176 @@
+*comment ====================================================================================
+*comment DROSSGATE: the Baron's western fort, on a bank of furnace waste at the Stenmark end of Iron Gap. It only defends against House Gault. The soldiers are the Baron's own, not Red Wardens.
+*comment (overworld tile "dt"; Resources & Quest/STENMARK_PLAN.md, "The forts in the game"). Built in Carrowmark's shape (forts/carrowmark.txt), 2027-01-01: arrival from the map (dsg_arrive),
+*comment the yard in three layers (place, sky, yard), the Stenmark bounty board (forts/bounty_board.txt) and the way out. No captain, inn or market.
+*comment Backdrop: drossgate (scenery.js SCENE_PLACES; the board too, by bty_origin "dt"); ambience "fort" and its wind.
+*comment ====================================================================================
+
+*label drossgate
+*gosub dsg_enter
+*gosub dsg_header
+*gosub dsg_layers
+*goto dsg_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. dsg_first_hub is true only on the first visit, and stays true on a refresh of that page
+*comment (dsg_seen_page: a refresh replays the page with dsg_seen already set).
+*label dsg_enter
+*temp dsg_first_hub false
+*if ((not(dsg_seen)) or (dsg_seen_page = page_id))
+  *set dsg_first_hub true
+  *set dsg_seen_page page_id
+*set current_district "drossgate"
+*set dsg_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The map's Drossgate tile (dt) enters here. Getting in costs five minutes once per arrival.
+*label dsg_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "dsg_arrive_1"
+*gosub dsg_walk_time
+*temp dsg_first_arrival false
+*if ((not(dsg_arrival_seen)) or (dsg_arrival_page = page_id))
+  *set dsg_first_arrival true
+  *set dsg_arrival_page page_id
+*set dsg_arrival_seen true
+*gosub dsg_enter
+*gosub dsg_header
+*if (dsg_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The gate is shut, and somebody up in the dark tells you to stand still. You stand still. A lantern comes down on a rope until it's right in front of your face, and after a good long look at you, they open a small door in the gate.
+  *else
+    The road climbs the black bank, and cinders crunch underfoot the whole way up. Two soldiers stop you at the gate, and they have plenty of questions. They want to know who you are, where you came from and what's in your pack. You answer all of it, and then one of them asks the first question again. Finally, they run out and let you in.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You hold still for the lantern, and the small door in the gate opens.
+  *else
+    The soldiers at the gate still ask where you've been, but they're already moving out of your way.
+*comment A prisoner on the rope (PRISONER_CAMP_PLAN.md): the fort takes them, as it has the Stenmark board.
+*if (bty_towing)
+  They take a long look at your prisoner as well, and check the notice on your Insignia before they let you both in.
+
+*gosub dsg_layers
+*goto dsg_menu
+
+*label dsg_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label dsg_header
+[b]◈ DROSSGATE[/b]
+*line_break
+*return
+
+*label dsg_layers
+*gosub dsg_place
+*gosub dsg_sky
+*gosub dsg_street
+*return
+
+*comment The board returns here without repeating the full description.
+*label dsg_return
+*gosub dsg_enter
+*gosub dsg_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You walk back out into the dark yard, toward the lights on the towers.
+*else
+  You walk back out across the black yard.
+*goto dsg_menu
+
+*label dsg_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # [b]The bounty board[/b]: wanted notices outside the barracks.
+    *goto dsg_board
+  # [b]The gate[/b]: leave Drossgate.
+    *set ow_pos "dt"
+    *goto_scene overworld/overworld ow_here
+
+*comment The bounty board: the board's look here, then the shared board page (forts/bounty_board.txt), which lists the Stenmark postings and comes back to dsg_return.
+*label dsg_board
+*set bty_origin "dt"
+*set bty_payer_line "A soldier takes your Insignia into the barracks and comes back with an officer, who checks the notice on it twice. She counts the reward into your hand one coin at a time, out loud."
+*set bty_board_look "The notices are nailed to a wide board outside the barracks, under a narrow strip of roof. The wind gets in there anyway, so most of them are missing a corner."
+*goto_scene forts/bounty_board bb_open
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once.
+*label dsg_place
+*if (dsg_first_hub)
+  Drossgate's yard is flat and black from one side of the valley to the other, and there isn't a weed growing anywhere on it. Ahead of you, a thick wall closes off the whole valley. Three square towers stand along it, with a heavy barred gate under the middle one. That gate leads out to Iron Gap. To the right of it, part of the wall is a lighter grey than the rest, where it's been rebuilt.
+
+  A long, low barracks stands on the left, and there's an open smithy on the right. Behind you, a red banner hangs over the gate you came in by, with a black iron gauntlet on it, closed in a fist.
+
+*else
+  Drossgate's black yard lies behind its wall and its three towers, with the barracks on one side and the smithy on the other.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
+*label dsg_sky
+*temp dsg_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set dsg_dark true
+*if (weather = "Rain")
+  Rain blows in over the wall and disappears straight down into the cinders.
+*elseif (weather = "Storm")
+  The wind comes screaming through the gap, and rain and black grit fly across the yard together.
+*elseif (weather = "Fog")
+  Fog fills the valley, and the three towers are only grey shapes along the wall.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow is falling on the black ground. It looks clean for about as long as it takes somebody to walk across it.
+*elseif (weather = "Blizzard")
+  Snow pours over the wall, and you can hardly see the towers.
+*elseif (weather = "Clear")
+  *if (dsg_dark)
+    The sky is full of stars, with black rock on both sides of it.
+  *elseif (time_period = "Dusk")
+    The sun has dropped behind the mountains, and the whole valley is in shadow.
+  *else
+    The sun is out, and the bare rock on both sides of the valley looks even barer.
+*else
+  *if (dsg_dark)
+    It's cloudy and very dark, and the wind never lets up.
+  *else
+    Grey cloud hangs low over the valley, and the wind never lets up.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  The ruts are full of black water.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The cinders are still dark and shiny from the last of the wet weather.
+
+*return
+
+*comment ── LAYER 3: YARD ── Who is about. The rotating line follows the clock.
+*label dsg_street
+*temp dsg_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *if (dsg_vignette = 1)
+    Somebody walks along the top of the wall with a lantern, leaning into the wind.
+  *elseif (dsg_vignette = 2)
+    There's a light under the barracks door, and you can hear a dice game turning into an argument.
+  *else
+    The yard is dark, apart from a light at the top of each tower.
+  *return
+*if (street_life = "empty")
+  The yard is empty. Nobody stands around out here if they don't have to.
+  *return
+*if (time_period = "Dusk")
+  Soldiers drop a second bar across the big gate, and the night watch climbs up to the towers.
+  *return
+*if (dsg_vignette = 1)
+  A line of Gilded Scales wagons waits in front of the big gate while soldiers count every sack and barrel. The drivers look like they've been here a while.
+*elseif (dsg_vignette = 2)
+  Five soldiers sit around a barrel outside the barracks, playing dice for copper bits. One of them is winning, and nobody else is enjoying it.
+*elseif (dsg_vignette = 3)
+  Two soldiers walk along the bottom of the wall with a long pole, poking at the ground to see if any of it has moved.
+*else
+  The smith is fixing a wagon wheel, and the wind blows his sparks halfway across the yard.
+*return

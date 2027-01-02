@@ -1,0 +1,176 @@
+*comment ====================================================================================
+*comment FENWARD: the southern of the three Red Warden forts, on low, boggy ground at the edge of the Vermilion Weald, with a ditch of brown water around it.
+*comment (overworld tile "fe"; Resources & Quest/STENMARK_PLAN.md, "The forts in the game"). Built in Carrowmark's shape (forts/carrowmark.txt), 2027-01-01: arrival from the map (fnw_arrive),
+*comment the yard in three layers (place, sky, yard), the Stenmark bounty board (forts/bounty_board.txt) and the way out. No captain, inn or market.
+*comment Backdrop: fenward (scenery.js SCENE_PLACES; the board too, by bty_origin "fe"); ambience "fort" and its wind.
+*comment ====================================================================================
+
+*label fenward
+*gosub fnw_enter
+*gosub fnw_header
+*gosub fnw_layers
+*goto fnw_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. fnw_first_hub is true only on the first visit, and stays true on a refresh of that page
+*comment (fnw_seen_page: a refresh replays the page with fnw_seen already set).
+*label fnw_enter
+*temp fnw_first_hub false
+*if ((not(fnw_seen)) or (fnw_seen_page = page_id))
+  *set fnw_first_hub true
+  *set fnw_seen_page page_id
+*set current_district "fenward"
+*set fnw_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The map's Fenward tile (fe) enters here. Getting in costs five minutes once per arrival.
+*label fnw_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "fnw_arrive_1"
+*gosub fnw_walk_time
+*temp fnw_first_arrival false
+*if ((not(fnw_arrival_seen)) or (fnw_arrival_page = page_id))
+  *set fnw_first_arrival true
+  *set fnw_arrival_page page_id
+*set fnw_arrival_seen true
+*gosub fnw_enter
+*gosub fnw_header
+*if (fnw_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You're halfway across the bridge when somebody tells you to stop, so you stop, with the black water on both sides of you. A Red Warden holds up a lantern and looks past you into the dark. Then she tells you to hurry up and get inside.
+  *else
+    The plank bridge bends a little under your feet, and the brown water in the ditch doesn't move at all. Two Red Wardens are waiting on the other side. They don't ask for your name. They ask if anything followed you.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The Warden at the bridge holds up her lantern and checks the dark behind you, then opens the gate.
+  *else
+    The Wardens at the bridge look past you to see if anything is following, and then they let you in.
+*comment A prisoner on the rope (PRISONER_CAMP_PLAN.md): the fort takes them, as it has the Stenmark board.
+*if (bty_towing)
+  They ask the same thing about your prisoner, look at the notice on your Insignia, and let you both in.
+
+*gosub fnw_layers
+*goto fnw_menu
+
+*label fnw_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label fnw_header
+[b]◈ FENWARD[/b]
+*line_break
+*return
+
+*label fnw_layers
+*gosub fnw_place
+*gosub fnw_sky
+*gosub fnw_street
+*return
+
+*comment The board returns here without repeating the full description.
+*label fnw_return
+*gosub fnw_enter
+*gosub fnw_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You step back out onto the planks, between the lanterns.
+*else
+  You step back out onto the planks.
+*goto fnw_menu
+
+*label fnw_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # [b]The bounty board[/b]: wanted notices beside the gate.
+    *goto fnw_board
+  # [b]The gate[/b]: leave Fenward.
+    *set ow_pos "fe"
+    *goto_scene overworld/overworld ow_here
+
+*comment The bounty board: the board's look here, then the shared board page (forts/bounty_board.txt), which lists the Stenmark postings and comes back to fnw_return.
+*label fnw_board
+*set bty_origin "fe"
+*set bty_payer_line "A Warden takes you into the nearest house, finds the notice on your Insignia, and checks that it's marked done. He counts your reward out of a wooden box. The coins are damp."
+*set bty_board_look "The notices are pinned up beside the gate, under a few boards to keep them dry. It hasn't worked, and the ink has started to run."
+*goto_scene forts/bounty_board bb_open
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once.
+*label fnw_place
+*if (fnw_first_hub)
+  The yard turns to deep mud whenever it rains, so everybody in Fenward gets around on planks laid over logs. Low timber houses with moss on their roofs stand on both sides of the yard, and there's a big pile of sharpened stakes against one of them. Behind you, a red banner hangs over the gate, with a black iron gauntlet on it, closed in a fist.
+
+  At the far end, a second gate leads to another bridge over the ditch. There are tree stumps on the other side of it, and then the Vermilion Weald. The trees have red-brown bark, and they're enormous. They make the wall look like something a child built.
+
+*else
+  Plank paths cross Fenward's yard between the timber houses, and the huge trees of the Vermilion Weald stand over the wall at the far end.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
+*label fnw_sky
+*temp fnw_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set fnw_dark true
+*if (weather = "Rain")
+  Rain drips off the mossy roofs, and the planks are slippery.
+*elseif (weather = "Storm")
+  The wind roars through the trees on the other side of the wall, and every so often there's a crack as a branch comes down.
+*elseif (weather = "Fog")
+  Fog has come in from the forest, and the far gate is only a grey shape. The Wardens don't like it, and they keep their voices down.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow is settling on the roofs and on the top of the wall. Under the big trees, the ground is still bare.
+*elseif (weather = "Blizzard")
+  Snow fills the yard, and you find your way by feeling for the edge of the planks with your foot.
+*elseif (weather = "Clear")
+  *if (fnw_dark)
+    There are a few stars overhead, but the trees cover most of the sky.
+  *elseif (time_period = "Dusk")
+    The sun is nearly gone. It's already dark under the trees.
+  *else
+    The sun is out, but the trees are so tall that half the yard is in the shade.
+*else
+  *if (fnw_dark)
+    It's cloudy, and past the wall there's nothing to see but black.
+  *else
+    It's a dull, grey day, and even darker under the trees.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  There are puddles all over the yard, and you're glad of the planks.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The planks are still damp, and dark along the edges.
+
+*return
+
+*comment ── LAYER 3: YARD ── Who is about. The rotating line follows the clock.
+*label fnw_street
+*temp fnw_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *if (fnw_vignette = 1)
+    Something heavy is moving around in the trees. The Wardens on the wall all turn their heads to follow it.
+  *elseif (fnw_vignette = 2)
+    Wardens walk along the wall in pairs, and they don't talk.
+  *else
+    A branch cracks somewhere out in the trees, and two lanterns hurry along the wall toward the noise.
+  *return
+*if (street_life = "empty")
+  The yard is empty. There are only a few Wardens up on the wall, all of them facing the trees.
+  *return
+*if (time_period = "Dusk")
+  The Wardens swing the far gate shut and bar it. Then they wedge two stakes against it as well.
+  *return
+*if (fnw_vignette = 1)
+  A few Wardens sit on the edge of the planks, sharpening stakes with hatchets and throwing them on the pile.
+*elseif (fnw_vignette = 2)
+  A line of people in patched grey coats is marched out through the far gate with axes and shovels. Two Wardens with spears walk behind them, and they're watching the people, not the trees.
+*elseif (fnw_vignette = 3)
+  A Warden sits on a bench with her boots off, drying her feet, and she doesn't care who sees it.
+*else
+  Up on the wall, a Warden raises her hand, and the whole yard goes quiet. She listens for a moment, and then shakes her head. Everybody starts talking again.
+*return

@@ -182,6 +182,7 @@ function writeBundle(args, groups) {
   const parts = [];
   parts.push('PLANNING BUNDLE: a ChoiceScript open-world fantasy life simulator with D&D 5e-style fights.');
   parts.push('Scenes live in web/mygame/scenes/. Data files (*.js) feed the interface panels. Design rules are the .md files.');
+  parts.push('For quest choices and endings, follow QUEST_DESIGN_RULES.md sections 2 and 4. Use CONTENT_WORKFLOW.md for implementation and verification.');
   parts.push('Built ' + new Date().toISOString().slice(0, 10) + ' by tools/build_planning_bundle.js. Each file below starts with a line "===== FILE: path =====".\n');
   parts.push('CONTENTS');
   for (const f of files) parts.push('  ' + f + '  (~' + k(tokens(fs.statSync(path.join(ROOT, f)).size)) + ' tokens)');
@@ -211,7 +212,7 @@ const REVIEW_TASK = `You are a sharp, honest developmental editor for interactiv
 Report under these headings, quoting section names and lines and giving rewrites:
 1. Continuity with the built scenes: contradictions, voice drift for existing NPCs, facts the player could not know.
 2. Dialogue: stiff, expository or cardboard lines; player lines without voice.
-3. Structure and flag logic: dead ends, choices that do not do what they say, flags set but never read or read but never set, paths that contradict each other.
+3. Structure and flag logic. Apply QUEST_DESIGN_RULES.md sections 2 and 4. Check whether the same future scene works after every completed route. Flag avoidable permanent splits, misleading choices, missing consequences, dead ends, contradictory paths and unused or unset flags. Respect established outcomes.
 4. Prose: breaches of NARRATIVE_GUIDELINES.md (quote the rule), repetition along one path.
 5. The three best improvements left, in order of impact.
 Skip praise. Do not repeat points the history says were applied or rejected. Keep it under 1,800 words.`;
@@ -275,6 +276,7 @@ async function buildReview(args) {
   const read = f => fs.readFileSync(path.join(ROOT, f.rel), 'utf8').replace(/\r\n/g, '\n');
   const files = [...REVIEW_RULES.map(rel => ({ rel, why: 'house rules' })), ...reviewFiles(notes.files)];
   const parts = ['REVIEW BUNDLE: a ChoiceScript open-world fantasy life simulator with D&D 5e-style fights. Built ' + new Date().toISOString().slice(0, 10) + ' by tools/build_planning_bundle.js --review.'];
+  parts.push('Review quest structure against QUEST_DESIGN_RULES.md sections 2 and 4. Use the approved outcome as the reference for every path.');
   if (notes.facts) parts.push('\nESTABLISHED FACTS (treat as canon)\n' + notes.facts);
   if (notes.history) parts.push('\nEARLIER REVIEWS AND WHAT HAPPENED TO THEM\n' + notes.history);
   for (const f of files) {

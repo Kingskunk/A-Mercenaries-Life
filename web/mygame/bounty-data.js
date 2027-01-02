@@ -30,11 +30,21 @@
       boards: ["fw", "fn"],
       holds: ["lg", "ht", "hk", "dm"],
       needText: "The notices are marked for bearers of a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered."
+    },
+    // Stenmark (2027-01-01, STENMARK_PLAN.md "The forts in the game"): one board for the four forts. names and people pick its outlaws from Stenmark's own people.
+    karr: {
+      territory: "karr", gov: "karr", lanes: 5, salt: 37, name: "Stenmark", names: "stenmark", people: "karr_village",
+      areas: ["wn", "cd", "se", "vwn", "vw", "vws"],   // the Whin Hills, Coldhearth, the Spear Road and the Vermilion Weald (wild: beasts only, bountyLives)
+      words: { roads: "the Stenmark roads", militia: "the Red Wardens", lockup: "a Stenmark lockup" },
+      payAt: "Drossgate, Wolfscar, Harrock or Fenward",
+      boards: ["dt", "ws", "hr", "fe"],
+      holds: [],
+      needText: "These notices are only for people with a Contractor's Insignia registered with House Karr. The Muster Hall in Black Pike can register the one you carry or sell you one."
     }
   };
   var BOUNTY_LIFE = [15, 30], BOUNTY_GAP = [1, 6], BOUNTY_CLAIM_PCT = 4, BOUNTY_SIGHT_MILES = 25, BOUNTY_PROTECT_DAYS = 10;
   // The quarry. An outlaw is named by the name generator and can be in any area; a beast has no name and only lives on the kinds of ground listed. pay is in silver marks, the low half for a
-  // danger 2 area and the high half for danger 3. Each posting picks one of its crimes from its seed. {roads}, {militia} and {lockup} are filled from the region's words.
+  // danger 2 area and the high half for danger 3. Each posting picks one of its crimes from its seed, or from the region's own list when the quarry has one (karr: Stenmark has no coaching yards, ferries, barley or chapels). {roads}, {militia} and {lockup} are filled from the region's words.
   // Fights (BOUNTY_PLAN.md step 4): an outlaw fights as one of its lead types (combat_types.txt apply_type_*), with companions from BOUNTY_COMPANIONS in a danger 3 area; a beast is the
   // library "beast" type with hp, ac and atk rolled from its ranges, count of them (a pack). The variety pass (2026-12-04, the user: more variety than any other contract job).
   var BOUNTY_QUARRY = [
@@ -45,7 +55,10 @@
     { id: "horse_thief", pay: [5, 7], lead: ["spearman", "knifeman", "slinger"], crimes: [
       "For stealing horses from a coaching yard.",
       "For taking a farmer's plough team in the night.",
-      "For stealing a post horse from a stable yard."] },
+      "For stealing a post horse from a stable yard."], karr: [
+        "For stealing two horses from an inn's stable.",
+        "For stealing the ponies off an ore cart and leaving the driver to walk.",
+        "For stealing a Red Warden's horse while the Warden was asleep beside it."] },
     { id: "drover_killer", pay: [8, 10], lead: ["axeman", "maceman", "knifeman"], crimes: [
       "For killing a drover in a quarrel over wages.",
       "For stabbing a man to death outside an alehouse.",
@@ -53,19 +66,31 @@
     { id: "deserter", pay: [7, 9], lead: ["swordsman", "spearman", "guard"], crimes: [
       "For deserting {militia} with a month's pay.",
       "For deserting {militia} and taking a sergeant's sword.",
-      "For deserting {militia} and wounding a sentry on the way out."] },
+      "For deserting {militia} and wounding a sentry on the way out."], karr: [
+        "For deserting {militia} and taking a Lieutenant's sword.",
+        "For deserting {militia} and wounding a sentry on the way out.",
+        "For deserting {militia} in the middle of a fight."] },
     { id: "barn_burner", pay: [5, 7], lead: ["knifeman", "axeman", "slinger"], crimes: [
       "For setting fire to a hay barn.",
       "For burning a neighbour's barley rick over a feud.",
-      "For setting fire to a mill with the miller's family asleep inside."] },
+      "For setting fire to a mill with the miller's family asleep inside."], karr: [
+        "For setting fire to a hay barn.",
+        "For setting fire to a charcoal burner's hut over an argument about money.",
+        "For burning down a storehouse full of the Baron's grain."] },
     { id: "escaped_prisoner", pay: [7, 9], lead: ["maceman", "knifeman", "axeman"], crimes: [
       "For breaking out of {lockup} on the way to trial.",
       "For escaping {lockup} and injuring a guard.",
-      "For slipping a prisoner's chain on the road to trial."] },
+      "For slipping a prisoner's chain on the road to trial."], karr: [
+        "For breaking out of {lockup}.",
+        "For escaping {lockup} and injuring a guard.",
+        "For escaping on the way to the Red Wardens, still painted red."] },
     { id: "toll_robber", pay: [6, 8], lead: ["maceman", "axeman", "swordsman"], crimes: [
       "For beating a toll keeper senseless and taking the toll box.",
       "For robbing a toll house and setting fire to the barrier.",
-      "For taking a ferry's fares at knifepoint."] },
+      "For taking a ferry's fares at knifepoint."], karr: [
+        "For robbing one of the Baron's tax collectors.",
+        "For beating up a tax collector and throwing the money box down a well.",
+        "For dressing up as a tax collector and emptying three farms."] },
     { id: "coiner", pay: [6, 8], lead: ["knifeman", "swordsman", "hedge_mage"], crimes: [
       "For passing false coin in the markets.",
       "For clipping silver coins and selling the shavings.",
@@ -73,11 +98,17 @@
     { id: "grave_robber", pay: [5, 7], lead: ["hookman", "knifeman", "maceman"], crimes: [
       "For digging up the newly buried and selling what they wore.",
       "For robbing graves in a chapel yard.",
-      "For breaking into a family tomb and taking the rings off the dead."] },
+      "For breaking into a family tomb and taking the rings off the dead."], karr: [
+        "For digging up the newly buried and selling what they wore.",
+        "For digging up soldiers' graves and selling the boots.",
+        "For breaking into a family tomb and taking the rings off the dead."] },
     { id: "bear", beast: true, title: "A rogue bear", short: "the rogue bear", grounds: ["forest", "hills"], pay: [6, 8], hp: [19, 26], ac: 11, atk: [4, 5], crimes: [
       "It has killed sheep and mauled a shepherd.",
       "It has broken into two cattle sheds and killed a calf in each.",
-      "It has torn open beehives and hurt a man who tried to drive it off."] },
+      "It has torn open beehives and hurt a man who tried to drive it off."], karr: [
+        "It has killed sheep and mauled a shepherd.",
+        "It has broken into two cattle sheds and killed a calf in each.",
+        "It has broken into a storehouse for the salt meat and hurt a man who tried to drive it off."] },
     { id: "boar", beast: true, title: "A great boar", short: "the great boar", grounds: ["forest", "plains"], pay: [5, 7], hp: [12, 17], ac: 11, atk: [3, 4], crimes: [
       "It has gored a farmhand.",
       "It has ripped up a season's turnips and charged a cart.",
@@ -93,8 +124,11 @@
     { id: "spider", beast: true, title: "A giant spider", short: "the giant spider", grounds: ["forest"], pay: [6, 8], hp: [14, 20], ac: 13, atk: [4, 5], crimes: [
       "It has taken goats and left them wrapped in the trees.",
       "A charcoal burner was found bound in its web, barely alive.",
-      "It has killed a pony on a forest track."] },
-    { id: "dogs", beast: true, title: "A pack of feral dogs", short: "the dog pack", grounds: ["hills", "forest", "plains"], pay: [5, 7], count: 3, hp: [5, 7], ac: 12, atk: [3, 3], crimes: [
+      "It has killed a pony on a forest track."], karr: [
+        "It has taken goats and left them wrapped in the trees.",
+        "It has come out of the forest three nights running and carried off a goat each time.",
+        "A Red Warden was found bound in its web, barely alive."] },
+    { id: "dogs", beast: true, title: "A pack of feral dogs", short: "the dog pack", grounds: ["hills", "forest", "plains"], tameGround: true, pay: [5, 7], count: 3, hp: [5, 7], ac: 12, atk: [3, 3], crimes: [
       "The pack has killed a flock of sheep in a single night.",
       "The pack has attacked a shepherd and chased a cart for a mile.",
       "The pack has been taking lambs and pulling down calves."] },
@@ -166,6 +200,18 @@
       "You spend two hours moving through {here}, looking for any sign of {short}.",
       "You work slowly between the trees of {here}, reading the ground and the undergrowth for sign of {short}.",
       "For two hours you follow game trails through {here}, hoping one of them crosses the path of {short}."],
+    search_wild: [
+      "You spend two hours moving between the huge trunks of {here}, looking for any sign of {short}.",
+      "You follow one animal trail after another through {here}, looking for any sign of {short}.",
+      "For two hours you check the ground in {here}, brushing the needles aside wherever they look disturbed, hoping for some sign of {short}."],
+    search_ruin: [
+      "You spend two hours going from house to house in {here}, looking for any sign of {short}.",
+      "You check every doorway and broken wall in {here}, looking for any sign of {short}.",
+      "You work your way through {here} one empty room at a time, looking for any sign of {short}."],
+    search_woodroad: [
+      "You spend two hours in the trees along {here}, looking for any sign of {short}.",
+      "You follow every small path that leads off {here}, looking for any sign of {short}.",
+      "You walk along {here} and back again, checking the ground on both sides for any sign of {short}."],
     search_plains: [
       "You spend two hours crossing and recrossing the open grass of {here}, looking for any sign of {short}.",
       "You walk long lines across {here}, the wind in your face, looking for any sign of {short}.",
@@ -176,6 +222,11 @@
       "Every track you find belongs to sheep, deer or birds.",
       "You find a print or two, but they lead nowhere and you lose them.",
       "Nothing. Either the ground is too hard or you are looking in the wrong place."],
+    searchNothing_wild: [
+      "The needles lie thick on the ground, and nothing you find in them is a track you can read.",
+      "Two hours, and nothing: no tracks, no droppings, no fur caught on the bark.",
+      "You find plenty of tracks. Most of them are deer, and one set you don't recognize at all, but none of them are what you came for.",
+      "You find a print or two, but they lead nowhere and you lose them."],
     searchWrong: [
       "Your search is thorough. Whatever you are hunting has not been this way.",
       "You cover the ground properly and find no sign of {short} at all. It has not been here.",
@@ -193,6 +244,14 @@
       "On a low island among the reeds, someone has flattened a sleeping place and left fish bones beside a cold fire.",
       "A pole has been cut and stripped for feeling the way across soft ground. Its marks lead off between the pools.",
       "Boot prints sink deep in the mud at the creek's edge, filled with water but not yet crumbled."],
+    trailOutlaw_ruin: [
+      "In one of the empty houses, someone has hung a blanket over the window. Behind it there's a bed of straw, and it's still dry.",
+      "You find boot prints in the dust on a doorstep. They go in and out, and some of them are from this morning.",
+      "There's a pile of fresh rabbit bones behind a wall, and a thin line of smoke coming from the last house in the row."],
+    trailOutlaw_woodroad: [
+      "A few steps off the road, someone has piled up branches to hide behind. You can see every cart that comes around the bend from there.",
+      "You find a footpath that isn't on any map, and there are fresh boot prints all along it.",
+      "There's an empty purse lying under a bush, and another one a little further in. You follow the purses."],
     trailOutlaw_plains: [
       "In the lee of an old earth bank you find a scrape in the turf, a cold fire and a crust of bread.",
       "A line of trampled grass crosses the open ground, too straight for any animal.",
@@ -247,6 +306,18 @@
       "A jay scolds you from a branch until you ask it about {short}, and then it listens.",
       "A red squirrel halfway down a trunk stops to hear what you want with {short}.",
       "You ask a blackbird turning leaves under a holly about {short}."],
+    animals_wild: [
+      "A raven is watching you from a dead branch. It hears you out while you ask it about {short}.",
+      "A red squirrel stops halfway down a trunk and stays there while you ask it about {short}.",
+      "You ask an owl about {short}. It turns its head most of the way around before it bothers to look at you."],
+    animals_ruin: [
+      "A crow is sitting on a broken chimney. It tilts its head while you ask it about {short}.",
+      "You ask a stoat in a hole in the wall about {short}, and it stands up on its back legs to listen.",
+      "An owl opens one eye when you ask it about {short}. It doesn't look happy to be woken up."],
+    animals_woodroad: [
+      "A red squirrel stops halfway down a tree to hear what you want with {short}.",
+      "You ask a jay about {short}, and it stops screeching for long enough to listen.",
+      "A fox is trotting along the edge of the road. It sits down while you ask it about {short}."],
     animals_plains: [
       "A lark drops out of the sky onto a tussock near you, and you ask it about {short}.",
       "You ask a hare sitting up in the long grass about {short}.",
@@ -276,6 +347,14 @@
       "On an island of firm ground among the reeds, {short} is gutting fish beside a smoky fire.",
       "A punt is pulled up on a mud bank, and on the bank above it {short} sits watching the water.",
       "Between the reed beds you spot a hut of bundled rushes. {short} steps out of it to look at the sky."],
+    closeOutlaw_ruin: [
+      "The trail leads to a house that still has some of its roof. You look in through the window, and {short} is there, feeding a small fire.",
+      "You come around the end of a wall, and {short} is sitting on a doorstep, cutting up an apple.",
+      "You can hear somebody humming in one of the empty houses. You look through a crack in the wall, and it's {short}."],
+    closeOutlaw_woodroad: [
+      "The path ends at a small camp behind a fallen tree, close enough to hear the road. {short} is there, stirring a pot.",
+      "You spot {short} up on the bank above the road, watching the bend for the next cart.",
+      "There's a tent of old wagon cloth between two trees. {short} is sitting in front of it, counting coins."],
     closeOutlaw_plains: [
       "In the lee of an old earth bank, {short} sits on a pack, chewing bread and watching the open ground.",
       "A lone figure walks the turf ahead, stopping now and then to look back: {short}.",
@@ -384,11 +463,15 @@
   // One line from a pool, filled in. salt keeps the pools independent; a pool named for a kind of ground falls back to _hills when the kind has no pool of its own.
   function bountyLine(pool, seed, salt, tokens) {
     var lines = BOUNTY_TEXT[pool];
-    if (!lines) lines = BOUNTY_TEXT[pool.replace(/_[a-z]+$/, "_hills")] || [""];
+    if (!lines) lines = BOUNTY_TEXT[pool.replace(/_wild$/, "_forest")] || BOUNTY_TEXT[pool.replace(/_[a-z]+$/, "_hills")] || [""];
     var line = lines[hash100(Math.floor(Number(seed) || 0), salt) % lines.length];
     var out = String(line).replace(/\{(\w+)\}/g, function (m, w) { return tokens && tokens[w] != null ? String(tokens[w]) : m; });
     return out.charAt(0).toUpperCase() + out.slice(1);   // a line that opens with "{short}" for a beast ("the rogue bear") starts a sentence
   }
+  // The ground a text pool is named for: the tile's kind, or "wild" on a tile nobody goes into (overworld-data.js wild), which falls back to _forest.
+  function bountyGround(id) { var n = NODES[String(id)]; return !n ? "hills" : n.wild ? "wild" : n.kind; }
+  // Whether a quarry can be on a tile: a beast on its own kinds of ground, an outlaw anywhere. A wild tile holds beasts only, and not one that lives off farms and roads (tameGround).
+  function bountyLives(Q, id) { var n = NODES[id]; return !!n && (!Q.grounds || Q.grounds.indexOf(n.kind) >= 0) && (!n.wild || (!!Q.beast && !Q.tameGround)); }
   // The fight for a bounty (step 4 reads this): outlaw lead type and companions, or a beast's numbers, all from the seed so a retreat and a return meet the same quarry.
   function bountyFight(quarry, seed, danger) {
     var Q = null;
@@ -437,7 +520,7 @@
     var R = BOUNTY_REGIONS[region], s = bountySeed(region, lane, k);
     var pool = BOUNTY_QUARRY.filter(function (q) {
       if (q.regions && q.regions.indexOf(region) < 0) return false;
-      if (q.grounds && !R.areas.some(function (a) { return NODES[a] && q.grounds.indexOf(NODES[a].kind) >= 0; })) return false;
+      if (q.grounds && !R.areas.some(function (a) { return bountyLives(q, a); })) return false;
       return true;
     });
     var qi = hash100(s, 31) % pool.length;
@@ -445,20 +528,20 @@
     for (var tries = 0; tries < pool.length; tries++) {
       Q = pool[(qi + tries) % pool.length];
       if (avoid.indexOf(Q.id) >= 0) continue;
-      areas = R.areas.filter(function (a) { return NODES[a] && (!Q.grounds || Q.grounds.indexOf(NODES[a].kind) >= 0); });
+      areas = R.areas.filter(function (a) { return bountyLives(Q, a); });
       if (areas.length) break;
     }
     var area = areas[hash100(s, 41) % areas.length], sights = bountySightings(region, area), seen = sights[hash100(s, 43) % sights.length];
     var lo = Q.pay[0], hi = Q.pay[1], mid = Math.floor((lo + hi) / 2), hard = dangerOf(NODES[area]) >= 3;
     var silver = hard ? mid + hash100(s, 47) % (hi - mid + 1) : lo + hash100(s, 47) % (mid - lo + 1);
-    var who = Q.title, short = Q.short, look = "", crime = bountyWords(Q.crimes[hash100(s, 61) % Q.crimes.length], R);
+    var who = Q.title, short = Q.short, look = "", crimes = Q[region] || Q.crimes, crime = bountyWords(crimes[hash100(s, 61) % crimes.length], R);
     // The notice's heading: a beast is a HUNT under its name in title case ("Rogue Bear", "Pack of Feral Dogs"); an outlaw is a BOUNTY under their name.
     var head = Q.beast ? Q.title.replace(/^(A|An)\s+/, "").replace(/\b[a-z]+/g, function (w) { return w === "of" ? w : w.charAt(0).toUpperCase() + w.slice(1); }) : "";
     if (!Q.beast) {
       who = BOUNTY_FALLBACK_NAMES[hash100(s, 53) % BOUNTY_FALLBACK_NAMES.length];
       if (root.NameGen && typeof root.NameGen.pickRace === "function" && typeof root.NameGen.make === "function") {
         // One seed, one person: make() and look() resolve the gender from the same seed. Clothes are left out, since an outlaw on the run changes them, and so are expressions (a smile, a frown), which a notice cannot describe.
-        try { var race = root.NameGen.pickRace(s, "village"), made = root.NameGen.make(race, "any", "marches", s); if (made && made.full) who = made.full; look = root.NameGen.look(race, "any", s, "clothes expression").full + "."; } catch (e) { }
+        try { var race = root.NameGen.pickRace(s, R.people || "village"), made = root.NameGen.make(race, "any", R.names || "marches", s); if (made && made.full) who = made.full; look = root.NameGen.look(race, "any", s, "clothes expression").full + "."; } catch (e) { }
       }
       short = who; head = who;
     }
@@ -534,7 +617,7 @@
     var R = BOUNTY_REGIONS[region], Q = null;
     for (var i = 0; i < BOUNTY_QUARRY.length; i++) if (BOUNTY_QUARRY[i].id === quarry) Q = BOUNTY_QUARRY[i];
     if (!R || !Q) return null;
-    var areas = R.areas.filter(function (a) { return a !== from && NODES[a] && (!Q.grounds || Q.grounds.indexOf(NODES[a].kind) >= 0); });
+    var areas = R.areas.filter(function (a) { return a !== from && bountyLives(Q, a); });
     if (!areas.length) areas = [from];
     var s = Math.floor(Number(seed) || 0) + Math.floor(Number(day) || 0) * 131;
     var area = areas[hash100(s, 91) % areas.length], sights = bountySightings(region, area), seen = sights[hash100(s, 93) % sights.length];
@@ -790,6 +873,6 @@
     return out.join(" ");
   }
 
-  var exportsOf = { bountyClose: bountyClose, bountyHoldLoad: bountyHoldLoad, bountyHolds: BOUNTY_HOLDS, bountyHoldTiles: bountyHoldTiles, bountyHold: bountyHold, bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm, bountyHeld: bountyHeld, bountyBoardTiles: bountyBoardTiles, bountyTowState: bountyTowState, bountyCampReturn: bountyCampReturn, bountyCampLine: bountyCampLine, bountyTiedEscapePct: BOUNTY_TIED_ESCAPE_PCT, bountyLetGo: bountyLetGo, bountyNightPlan: bountyNightPlan, bountyBribe: bountyBribe, bountyArmMates: bountyArmMates };
+  var exportsOf = { bountyClose: bountyClose, bountyHoldLoad: bountyHoldLoad, bountyHolds: BOUNTY_HOLDS, bountyHoldTiles: bountyHoldTiles, bountyHold: bountyHold, bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyGround: bountyGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm, bountyHeld: bountyHeld, bountyBoardTiles: bountyBoardTiles, bountyTowState: bountyTowState, bountyCampReturn: bountyCampReturn, bountyCampLine: bountyCampLine, bountyTiedEscapePct: BOUNTY_TIED_ESCAPE_PCT, bountyLetGo: bountyLetGo, bountyNightPlan: bountyNightPlan, bountyBribe: bountyBribe, bountyArmMates: bountyArmMates };
   for (var k in exportsOf) O[k] = exportsOf[k];
 })(typeof window !== "undefined" ? window : global);

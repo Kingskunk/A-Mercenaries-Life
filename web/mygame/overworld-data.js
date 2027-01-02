@@ -31,9 +31,10 @@
  * requires (optional) is the name of a saved flag (stats.<name>): until it is true the tile is HIDDEN, not just locked. The map does not draw it or its roads, and route() will neither start, end nor pass through it, so the travel button,
  * the forecast and the scene's own trip check all refuse it (Overworld.isOpen(id) says which). Used for the Deep Longshade, which stays off the map until Bark's quest is done.
  * hiddenUntil (optional, 2026-12-26) is the name of a saved flag, on a tile or on a whole territory in TERRITORIES: until it is true the map draws neither the tile nor its roads, and nothing can be routed to it or through it.
- * A tile's own hiddenUntil wins over its territory's, so hiddenUntil: false shows one tile of a hidden territory (Black Pike and its three villages, 2026-12-27; Keldrow, Ashbrook and the ground round them, 2026-12-30; Stainbeck, 2027-01-01).
+ * A tile's own hiddenUntil wins over its territory's, so hiddenUntil: false shows one tile of a hidden territory (Black Pike and its three villages, 2026-12-27; Keldrow, Ashbrook and the ground round them, 2026-12-30; Stainbeck, and the forts at Drossgate, Wolfscar, Harrock and Fenward with the Muster Road, and the three Vermilion Weald tiles, 2027-01-01).
  * A requires tile is drawn dim with its way shut; a hiddenUntil tile is not there at all. Used for Stenmark while it is being plotted, so a tile added to it is hidden from the start. Overworld.isShown(id) says which.
  * empty (optional, true): a village or town where nobody lives any more. It keeps its kind, but no job is sent there: no letter or parcel, no writ, and no bounty sighting (contracts-data.js, bounty-data.js). It has no stable and no gate either, and the player can make camp there. Used for Ashbrook.
+ * wild (optional, true): ground where nobody goes, so no event with a stranger in it happens there, on the way or at camp (travel-events-data.js, people). Used for the Vermilion Weald.
  * ford (optional, true): a crossing of running water the road makes here, where a road event (the ford) can happen; the event reads how high the water is from the weather's memory.
  * danger (optional, 0 to 3, default 0) is how rough the LAND is for a caravan before anyone patrols it: 0 safe, 1 uneasy, 2 rough, 3 dangerous. The EFFECTIVE danger is that number plus the patrol of the territory that holds the tile
  * (TERRITORIES below; the Scales' patrol is -1), kept between 0 and 3, and Overworld.dangerOf(id) gives it. The escort (radiant/hall_escort.txt) reads the effective danger for how likely a halt on the tile is to meet an event, which
@@ -105,7 +106,7 @@
   };
   var DEFAULT_WEATHER_ZONE = "reach";
   // A district (stats.current_district) the player is in while NOT on the overworld, where it is not the default zone. Langston is a town, not a tile; a Vale dungeon or farm would be listed here too.
-  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale", black_pike: "stenmark", wetherfell: "stenmark", hawkrigg: "stenmark", thursby: "stenmark", keldrow: "stenmark", stainbeck: "stenmark" };
+  var DISTRICT_ZONE = { langston: "vale", barolo: "vale", broadmead: "vale", fallowmere: "vale", oxworth: "vale", palmcote: "vale", millstow: "vale", hartwell: "vale", harwick: "vale", esthorpe: "vale", addercombe: "vale", caldby: "vale", barleycross: "vale", loomgate: "vale", castle_hill: "vale", larkridge: "vale", kilnshore: "vale", oatcroft: "vale", reedmere: "vale", dennholt: "vale", carrowmark: "vale", black_pike: "stenmark", wetherfell: "stenmark", hawkrigg: "stenmark", thursby: "stenmark", keldrow: "stenmark", stainbeck: "stenmark", drossgate: "stenmark", wolfscar: "stenmark", harrock: "stenmark", fenward: "stenmark" };
   // The fields a zone owns: its key in a parked slot -> the stat it is swapped with. day/dayWet is the zone's actual rolled condition for today (calendar.txt weather_day/weather_day_wet); weather itself
   // is the live value calendar.txt's weather_now derives from day/winStart/winLen/winFiller and the clock, re-derived right after a swap, so parking it here is only a belt-and-braces copy.
   var WEATHER_FIELDS = { weather: "weather", day: "weather_day", dayWet: "weather_day_wet", tomorrow: "weather_tomorrow", missed: "forecast_missed", rain: "rain_streak", dry: "dry_streak", winStart: "wx_window_start", winLen: "wx_window_len", winFiller: "wx_window_filler" };
@@ -1049,22 +1050,28 @@
       hereStorm: "The wind comes over the low walls and presses the grass flat. You can see the nearest field on each side of the road, and nothing past it."
     },
     hr: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Harrock", kind: "fort", x: 0.59, y: -7.59,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
       danger: 3,
-      info: "A fort.",
-      here: "A fort lies here."
+      walk: "A huge rock stands alone on the moor ahead, with a square fort on top of it.",
+      info: "The middle one of the three forts that guard Stenmark's eastern border. It's farther back from the Vermilion Weald than the other two, so that it can send help to either of them. The Red Wardens hold it.",
+      here: "A square stone fort sits on top of a huge rock, high enough to see for miles in every direction. At the bottom there's a wide walled yard with a long row of stables. Off to the east, the edge of the Vermilion Weald is a dark red line.",
+      hereNight: "The fort is a square black shape up on its rock, with a fire burning at each corner. There are lights down in the yard as well, and you can hear horses in the stables.",
+      hereStorm: "The wind batters the rock, and the fort on top of it keeps disappearing in the weather. The gate to the yard is shut."
     },
     fe: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Fenward", kind: "fort", x: 2, y: -5.92,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
       danger: 3,
-      info: "A fort.",
-      here: "A fort lies here."
+      walk: "The ground turns soft on both sides of the road, and a low fort comes into view ahead, with dark woods behind it.",
+      info: "The southern of the three forts that face the Vermilion Weald, on low, wet ground. The Red Wardens hold it.",
+      here: "A low stone fort stands in the middle of wet ground, with a wide ditch of brown water all the way around it. A plank bridge crosses the ditch to the gate. The reddish-brown trees of the Vermilion Weald start close behind the fort, and everything nearer than that has been cut down to stumps.",
+      hereNight: "Lanterns hang along the wall and over the bridge, and their light shivers on the water in the ditch. The woods behind the fort are completely black.",
+      hereStorm: "The gate is shut, and the planks of the bridge are slick. Behind the fort, the whole forest is roaring in the wind."
     },
     cc: {
       name: "The Charcoal Road", kind: "road", x: -3.11, y: -8.67,
@@ -1093,13 +1100,16 @@
       hereStorm: "You stand behind the marker stone to get your breath back. From here you can't see more than a few yards down any of the roads."
     },
     dt: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Drossgate", kind: "fort", x: -4.33, y: -10.14,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
       danger: 2,
-      info: "A fort.",
-      here: "A fort lies here."
+      walk: "The road follows the bottom of a narrow valley, toward a high black bank with a wall along the top.",
+      info: "The Baron's western fort, on a high bank of black furnace waste. It guards Stenmark against House Gault.",
+      here: "A stone wall and three towers stand on top of a high black bank that fills the valley from one side to the other. The bank is made of furnace waste, and nothing grows on it. One long stretch of the wall is a lighter color than the rest, where it's been rebuilt. The wind comes over the top and never really stops.",
+      hereNight: "Three towers show black against the sky, with a light at the top of each one. The bank below them is so dark that you can't see where the road starts to climb.",
+      hereStorm: "The wind pours down the valley and whistles around the three towers. Black grit blows off the bank and stings your face."
     },
     sb: {
       name: "Stainbeck", kind: "village", x: -3.27, y: -9.85,
@@ -1208,13 +1218,16 @@
       here: "A stretch of open road lies here."
     },
     ws: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "Wolfscar", kind: "fort", x: 1.65, y: -8.85,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
       danger: 3,
-      info: "A fort.",
-      here: "A fort lies here."
+      walk: "The road climbs toward a long cliff of bare grey rock, with a fort built along the top of it.",
+      info: "The northern of the three forts that face the Vermilion Weald. The Red Wardens hold it.",
+      here: "A stone fort runs along the top of a grey cliff, and a steep road cut into the rock is the only way up. Below the cliff, the ground has been cleared for a few hundred yards. After that the Vermilion Weald begins, in one long line of trees with reddish-brown bark.",
+      hereNight: "Fires burn in iron baskets along the top of the wall. They light up the cleared ground below the cliff, but not the trees on the far side of it.",
+      hereStorm: "The wind howls along the cliff, and the steep road up it is slick. You can only just make out the wall at the top."
     },
     kg: {
       // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
@@ -1254,14 +1267,59 @@
       here: "A fort lies here."
     },
     mr: {
-      // Added in the Overworld tab: walk, info and here are placeholders. Rewrite them (land and buildings only).
       name: "The Muster Road", kind: "road", x: 1.11, y: -8.18,
       territory: "karr",
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
       danger: 3,
-      walk: "The way runs on over open ground.",
-      info: "A stretch of open road.",
-      here: "A stretch of open road lies here."
+      walk: "The road runs over open moor, worn wide and smooth by marching feet. The edge of a forest follows it, about a mile to the east.",
+      camp: "There's a dip in the ground on the side of the road away from the trees, with a ring of blackened stones at the bottom. Nobody in the forest could see a fire down there.",
+      info: "The road between the forts of Harrock and Wolfscar. It crosses open moor, with the Vermilion Weald never far away.",
+      here: "The road is wide enough for ten people to march side by side, and the black slag has been worn smooth. Empty moor lies to the west. About a mile to the east is the edge of the Vermilion Weald, and there's nothing at all between you and the trees.",
+      hereNight: "The forest is a black strip along the east. Something cries out over there, and then something else answers it.",
+      hereStorm: "The wind crosses the moor with nothing to slow it down. You can't see the forest anymore, and you'd feel better if you could."
+    },
+    vwn: {
+      name: "Vermilion Weald North", kind: "forest", x: 2.74, y: -8,
+      territory: "karr",
+      wild: true,
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
+      climate: -2,
+      danger: 3,
+      walk: "There's no road here, only the gaps between the trees. Every trunk is wider than a wagon, and the bark is the color of rust.",
+      camp: "Two big roots make a dry corner against the side of a trunk. It's a good place to sleep, as long as you don't wonder what else has used it.",
+      info: "The northern end of the Vermilion Weald, past Wolfscar. There's no road through it, and the Red Wardens do what they can to stop whatever comes out.",
+      here: "The ground is rough and full of grey boulders, and some of the trees have grown right over them, with their roots wrapped around the stone. The bark is a deep red-brown. Fallen needles cover everything, so you hardly make a sound when you walk.",
+      hereNight: "It's so dark under the trees that you walk with one hand out in front of you. Something heavy is moving around not far away, and it stops whenever you do.",
+      hereStorm: "The storm is up in the treetops, far above you, and only a little of it gets down here. Now and then it brings a branch as thick as you are down with it."
+    },
+    vw: {
+      name: "Vermilion Weald", kind: "forest", x: 1.92, y: -7.32,
+      territory: "karr",
+      wild: true,
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
+      climate: -2,
+      danger: 3,
+      walk: "An animal trail winds in between the trees. You haven't seen a stump for miles. Nobody cuts wood in here.",
+      camp: "A giant tree has fallen, and there's a dry gap underneath it, big enough to lie down in. You check it twice before you do.",
+      info: "The great forest on Stenmark's eastern border, named for its red-brown bark. There's no road through it, and people don't go in unless they have to.",
+      here: "The trees are enormous, with red-brown bark as thick as your hand, and their branches don't start until far above your head. A narrow trail goes off between them. One of the trunks has claw marks in it, higher than you can reach. Off to the east the ground drops away into a bog, where dead trees stand in black water.",
+      hereNight: "You can see the nearest trunks and nothing behind them. The only pale thing in here is the water, a long way off between the trees. You'd rather not know what lives in it.",
+      hereStorm: "The treetops are thrashing around far above you, and the whole forest creaks. Needles come down in handfuls. You stay well away from the dead trees."
+    },
+    vws: {
+      name: "Vermilion Weald South", kind: "forest", x: 2.75, y: -6.53,
+      territory: "karr",
+      wild: true,
+      hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
+      climate: -2,
+      danger: 3,
+      walk: "The ground gets softer the farther in you go. You step from root to root, because the roots are the only part you can trust.",
+      camp: "There's one dry hump of ground, with a tree on top of it. You'll have to share it with the roots.",
+      info: "The southern end of the Vermilion Weald, behind Fenward. The ground is boggy, and there's no road through it.",
+      here: "Black pools lie between the red trunks. Some of the trees have drowned, and they're still standing there, bare and grey. The only way through is an animal trail along the higher ground, and in places it's barely as wide as your boots.",
+      hereNight: "You can't tell the ground from the water until you put your foot on it. Something cries out across the bog, and it doesn't sound like a bird.",
+      hereStorm: "The wind is knocking over the dead trees out in the bog. You hear a long crack, and then a crash, and then the next one starts to creak."
     },
   };
 
@@ -1431,6 +1489,13 @@
     ["cp", "es", 6, "track"],
     ["nv", "gg", 6, "rough"],
     ["wn", "pr", 7, "track"],
+    ["vwn", "ws", 7, "track"],
+    ["vwn", "mr", 8, "track"],
+    ["vwn", "vw", 7, "track"],
+    ["vw", "hr", 8, "track"],
+    ["vw", "se", 6, "track"],
+    ["fe", "vws", 5, "track"],
+    ["vws", "vw", 8, "track"],
   ];
 
   // Is a tile on the map yet? A tile with a requires (the name of a saved flag) is hidden, and cannot be routed to or through, until that flag is true. Read from the live stats, so it opens the moment the flag is set.

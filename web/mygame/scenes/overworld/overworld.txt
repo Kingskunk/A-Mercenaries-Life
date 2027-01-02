@@ -69,7 +69,7 @@ ${ow_here_text}
 *if ((horse_back_page = page_id) and (camp_tile = ow_pos))
   ${horse_name} is on the picket line at your camp where you left ${horse_obj}, and lifts ${horse_pos} head as you come near.
 *elseif (horse_back_page = page_id)
-  ${horse_name} is where you left ${horse_obj}, tethered and cropping the grass, and lifts ${horse_pos} head as you come near.
+  ${horse_name} is where you left ${horse_obj}, still tethered, and lifts ${horse_pos} head as you come near.
 *if (mount_swap_page = page_id)
   You leave ${mount_swap_name} ${mount_tied} here.
 *if (mount_relead_page = page_id)
@@ -104,13 +104,15 @@ ${ow_here_text}
 *if (ow_can_camp)
   *if ((has_horse) and (horse_back_page != page_id))
     *if (horse_loose_shoe)
-      ${horse_name} stands beside you on the verge, shifting weight off a clicking fore-shoe.
+      ${horse_name} stands beside you, shifting weight off a clicking fore-shoe.
     *elseif (weather_wet)
       ${horse_name} stands beside you with ${horse_pos} head turned from the wet, steam lifting faintly off ${horse_pos} coat.
+    *elseif (te_way = "trail")
+      ${horse_name} stands close beside you, ears turning at every sound in the trees.
     *else
       ${horse_name} stands easy beside you on the verge, cropping at the grass along the shoulder.
   *if ((sts_stage = "ready") and (sts_beast))
-    At the end of your lead rope, ${sts_phrase} waits on the road margin for the walk back to ${sts_origin_name}.
+    At the end of your lead rope, ${sts_phrase} waits for the walk back to ${sts_origin_name}.
 *if (bty_tow_text != "")
   ${bty_tow_text}
 *if (ow_tow_shut_text != "")
@@ -894,6 +896,27 @@ ${ow_here_text}
       # The Overseer's Hall [10m]
         *set ow_direct_entry "sb_hall"
         *goto ow_direct_entry
+  *comment The four Stenmark forts (2027-01-01): a yard with the Stenmark bounty board and the way out (forts/drossgate.txt and the rest). Two degrees colder, like the villages.
+  *if (ow_entry_pos = "dt")
+    # Go into Drossgate.
+      *set ow_on false
+      *set climate_shift (0 - 2)
+      *goto_scene forts/drossgate dsg_arrive
+  *if (ow_entry_pos = "ws")
+    # Go into Wolfscar.
+      *set ow_on false
+      *set climate_shift (0 - 2)
+      *goto_scene forts/wolfscar wsc_arrive
+  *if (ow_entry_pos = "hr")
+    # Go into Harrock.
+      *set ow_on false
+      *set climate_shift (0 - 2)
+      *goto_scene forts/harrock hrk_arrive
+  *if (ow_entry_pos = "fe")
+    # Go into Fenward.
+      *set ow_on false
+      *set climate_shift (0 - 2)
+      *goto_scene forts/fenward fnw_arrive
   *comment Reedmere (rm): flax and clay village of matching brick houses on Azure Lake, held directly by the Countess.
   *if (ow_entry_pos = "rm")
     # Go into Reedmere.
@@ -1754,11 +1777,13 @@ ${ow_here_text}
 
 *comment ── the sky over the road: weather and light only, no people ── A marsh or plains tile has no road, so it gets its own lines (2026-12-04): reeds and water, or open grass and the track.
 *label ow_sky
-*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : "road");
+*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : (n.kind === "forest" ? "trail" : "road"));
 *if (te_way = "causeway")
   *goto ow_sky_marsh
 *if (te_way = "track")
   *goto ow_sky_plains
+*if (te_way = "trail")
+  *goto ow_sky_forest
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *if (weather_wet)
     Rain falls on the road in the dark.
@@ -1849,6 +1874,38 @@ ${ow_here_text}
 
 *elseif ((ground_state = "wet") and (not(weather_wet)))
   The track is still pale and soft from the last rain.
+
+*return
+
+*comment A forest tile has no road, so it gets its own lines too (2027-01-01).
+*label ow_sky_forest
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *if (weather_wet)
+    Rain drips down through the branches in the dark.
+  *else
+    Hardly any light gets down through the branches.
+*elseif (weather = "Rain")
+  Rain patters on the branches overhead and drips down between the trees.
+*elseif (weather = "Storm")
+  The rain comes down through the branches in bursts.
+*elseif (weather = "Fog")
+  Fog hangs between the trunks and hides everything beyond a stone's throw.
+*elseif (weather = "Snow")
+  Some of the snow has come down through the branches, and it lies in patches between the trees.
+*elseif (weather = "Sleet")
+  Sleet rattles in the branches overhead.
+*elseif (weather = "Blizzard")
+  Snow blows in between the trees and piles up against the trunks.
+*elseif (weather = "Clear")
+  The sky is clear above the branches.
+*else
+  The sky is grey above the branches.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  After days of rain, the ground is soft and full of puddles.
+
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The ground is still damp from the last rain.
 
 *return
 
@@ -1977,8 +2034,8 @@ ${ow_here_text}
 
 *if (ow_event_id = "none")
   *goto ow_here
-*comment te_way (causeway, track or road) for the button and the event that follows; ow_pos is already the event's tile here.
-*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : "road");
+*comment te_way (causeway, track, trail or road) for the button and the event that follows; ow_pos is already the event's tile here.
+*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : (n.kind === "forest" ? "trail" : "road"));
 *page_break Something on the ${te_way}…
 *goto ow_event
 
@@ -2505,7 +2562,7 @@ You settle in to sleep.
 *comment    page only reads ow_event_id; it is cleared on the NEXT page, so a replay of this page sees the same event. ──
 *label ow_event
 *comment The ◈ title and the word for the way, for whichever event follows (travel_events.txt te_place_set says why).
-*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : "road"); stats.te_title = (n.kind === "marsh" || n.kind === "plains") ? String(n.name || "").toUpperCase() : "ON THE ROAD";
+*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : (n.kind === "forest" ? "trail" : "road")); stats.te_title = (n.kind === "marsh" || n.kind === "plains" || n.kind === "forest") ? String(n.name || "").toUpperCase() : "ON THE ROAD";
 *if (ow_event_id = "stub")
   *goto_scene overworld/travel_events te_stub
 *if (ow_event_id = "stranded_cart")

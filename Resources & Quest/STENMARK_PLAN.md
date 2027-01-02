@@ -79,12 +79,23 @@ The names are settled. What each place trades is settled too (see Trade).
 | `se` | The Spear Road | Between Hawkrigg, Harrock, Thursby and Fenward. A wooded road, beside Thursby's wood (2026-12-27) |
 | `cd` | Coldhearth | The ruin at the end of the rough track off Orecart Cross |
 | `wn` | The Whin Hills | On the track between the Old Harvest Road and the Pike Road |
+| `vwn` | Vermilion Weald North | Inside the forest, past Wolfscar. Boulders under the trees |
+| `vw` | Vermilion Weald | The middle of the forest, reached from Harrock or the Spear Road |
+| `vws` | Vermilion Weald South | Inside the forest, behind Fenward. Boggy, with drowned trees |
 
-The open tiles have their own map text, with night and storm lines (seven on 2026-12-27, eight more on 2026-12-30, awaiting the designer's read). Every other tile still has the tool's stand-in text.
+The open tiles have their own map text, with night and storm lines (seven on 2026-12-27, eight more on 2026-12-30, Stainbeck, the four forts, the Muster Road and the three Vermilion Weald tiles on 2027-01-01, awaiting the designer's read). Every other tile still has the tool's stand-in text.
 
 Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, and the player can camp there. Letters for Keldrow are left at its Overseer's Hall, like every other village's.
 
-**Pictures (2026-12-27).** The open roads share `Stenmark_Road`, Iron Gap has its own `Iron_Gap`, and the Spear Road uses the forest road. Camps on the open roads use the moor camp. The Whin Hills use the Heather Moors picture and the Barred Road uses the Vale road's. Black Pike has its own `Black_Pike`, for its map tile and for its hub when that is built: the street just inside the gate, with the storehouse steps on the left and the ravine on the right. It shows a small stone bridge over the ravine in the distance, which the designer chose to leave in, so the hub text has to allow for it. Wetherfell, Hawkrigg and Thursby borrow the Stenmark road picture for now. Keldrow borrows it too (2026-12-30). Ashbrook and Coldhearth have their own, `Ashbrook` and `Coldhearth`: Ashbrook looks down the burned lane to the one whole hall, with the roofless manor on the right, and Coldhearth looks across the flooded mine and its ring of empty houses. The other towns and villages, and the forts, have no map picture yet.
+**Pictures (2026-12-27).** The open roads share `Stenmark_Road`, Iron Gap has its own `Iron_Gap`, and the Spear Road uses the forest road. Camps on the open roads use the moor camp. The Whin Hills use the Heather Moors picture and the Barred Road uses the Vale road's. Black Pike has its own `Black_Pike`, for its map tile and for its hub when that is built: the street just inside the gate, with the storehouse steps on the left and the ravine on the right. It shows a small stone bridge over the ravine in the distance, which the designer chose to leave in, so the hub text has to allow for it. Wetherfell, Hawkrigg and Thursby borrow the Stenmark road picture for now. Keldrow borrows it too (2026-12-30). Ashbrook and Coldhearth have their own, `Ashbrook` and `Coldhearth`: Ashbrook looks down the burned lane to the one whole hall, with the roofless manor on the right, and Coldhearth looks across the flooded mine and its ring of empty houses. Drossgate, Wolfscar, Harrock and Fenward each have a day and a night picture of the yard, used for the map tile, the yard and the board (2027-01-01). The towns and villages that are still hidden, and Karr's Keep, have no map picture yet.
+
+**The forts on the map (designer, 2027-01-01).** Drossgate, Wolfscar, Harrock and Fenward are open on the map, with the Muster Road, which is the only open way to Wolfscar. Karr's Keep and Iron Gap stay hidden. Their look on the map was filled in and can still change: Wolfscar is on top of a cliff, Harrock is on a huge rock with a stable yard at the bottom, and Fenward is on wet ground with a ditch around it.
+
+**The Vermilion Weald on the map (designer, 2027-01-01).** All three tiles are open. They share one picture, `Vermilion_Weald` (day and night): huge evergreens with red-brown bark, old claw marks on a trunk, and dead trees standing in a bog in the distance. No village job is sent into them (`ROAD_DUNGEON_FORESTS` in `contracts-data.js`), the same as the Longshade, and no stranger is met there, on the way or at camp (`wild: true` on the tile). Camping there has its own picture, `Camp_Vermilion_Weald` (the night one is the day picture darkened by hand, with a lit fire). Shared travel, camp and horse lines that mention a road, a trap, an oak or a field have their own version there (`te_wild`, set by `travel_events.txt te_place_set`; `_wild` text pools in `bounty-data.js`). The forts' board posts beast hunts on all three tiles (bear, boar, wildcat, giant spider), never outlaws or the dog pack (`bountyLives`). A new event or job that can land on a forest tile needs the same check. **Next (designer):** the Weald becomes a dungeon like the Longshade. It isn't planned yet, so nothing on the three tiles can be entered.
+
+**The forts in the game (designer, 2027-01-01).** Each fort is a yard with two choices, the bounty board and the gate (`forts/drossgate.txt`, `wolfscar.txt`, `harrock.txt`, `fenward.txt`), built like Carrowmark. No captain is met, and there is no inn or market. All four share one board, the `karr` entry of `BOUNTY_REGIONS` in `bounty-data.js`. The quarry hides in the Whin Hills, in Coldhearth, along the Spear Road or (beasts only) in the Vermilion Weald, the outlaws have Stenmark names, and some crimes are Stenmark's own. Taking a bounty needs an Insignia registered with House Karr. **Next (designer):** how the boards at Wolfscar, Harrock and Fenward differ, since those three face the Vermilion Weald.
+
+**House Karr's emblem (designer, 2027-01-01).** A black iron gauntlet, closed in a fist, on a field of red. It is on the banner inside each fort's gate. The banner in the Muster Hall picture is plain red.
 
 **Settled by the designer on 2026-12-26:**
 
@@ -407,7 +418,7 @@ Every posting names its patron and the Steward's or the Overseer's stamp. People
 
 ## Drossgate, Coldhearth and Ashbrook
 
-**Drossgate and Coldhearth were approved by the designer on 2026-12-27. Not in the game yet.** Short profiles, because one is a fort and nobody lives in the other two.
+**Drossgate and Coldhearth were approved by the designer on 2026-12-27. Both are on the map, and Drossgate can be entered (2027-01-01).** Short profiles, because one is a fort and nobody lives in the other two.
 
 ### Drossgate
 
@@ -651,7 +662,7 @@ Reviewed on 2026-12-27. 0 is safe, 1 uneasy, 2 rough, 3 dangerous. The number ra
 | **2** | Iron Gap, Drossgate | Karr's riders and Gault's patrols fight here |
 | **2** | Keldrow, the Underspine, the Whin Hills, Coldhearth, Ashbrook | Emptied or empty ground, with nobody to call for help. Keldrow has soldiers, but they stay with the salt |
 | **2** | The Furnace Road | The road in from Wolfscar |
-| **3** | Thursby, the Spear Road, Harrock, Fenward, the Muster Road, Wolfscar | The eastern border and the Vermilion Weald |
+| **3** | Thursby, the Spear Road, Harrock, Fenward, the Muster Road, Wolfscar, the three Vermilion Weald tiles | The eastern border and the Vermilion Weald |
 
 ## What's wrong with it
 

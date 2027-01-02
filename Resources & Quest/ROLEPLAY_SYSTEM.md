@@ -69,7 +69,7 @@ Write the shared appearance for a return visit, using lasting traits, usual clot
 | `starters`, `beats` | One-tap opening actions, and the moments the scene can move through |
 | `reciprocity`, `formatBoon`, `supportsEvaluation` | Grading, for graded kinds only |
 
-Any field can be a value or a `function(s)` of the game's variables. Branch on the quest's flags so her knowledge matches the ending the player had (the `kelmGone` split in `lina_supper` is an example). A fact she remembers from a quest needs a flag recorded where the quest decides it (`pc_sw_hall_way`, `pc_sw_purse`, `pc_sw_done_day` in `59_palmcote_press.txt`).
+Use a value or a `function(s)` of the game's variables. Build the character's account from the shared facts they actually know. Read existing flags for genuine differences in knowledge or relationship history, including established alternate outcomes such as `kelmGone` in `lina_supper`. Keep private events with their witnesses. For a specific later recollection, record the fact where it happened (`pc_sw_hall_way`, `pc_sw_purse`, `pc_sw_done_day` in `59_palmcote_press.txt`). See [Quest Design](QUEST_DESIGN_RULES.md) §2 before expanding the state future scenes must support.
 
 ## 3. Scene kinds (rp.js SCENE_KINDS)
 

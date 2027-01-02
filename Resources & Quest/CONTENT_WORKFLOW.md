@@ -1,8 +1,8 @@
 # Content Workflow
 
-Checklists for adding content to the game. Each one lists what to decide, which files to touch, which tools to run, and which checks must pass before the work is done.
+Checklists for adding content to the game. Each section points to the relevant rules, files, tools and checks.
 
-A checklist names the steps. The rules for how to write each step are in the files it points to. Rules are cited by heading name, so they stay findable when a file is renumbered.
+For quest design, use [Quest Design](QUEST_DESIGN_RULES.md) and the [quest design prompt](prompts/quest_design_prompt.md). [Section 3](#3-a-quest) covers implementation and verification.
 
 Sections:
 
@@ -17,7 +17,7 @@ Sections:
 
 Three things apply to every section:
 
-- **Ask before inventing a decision.** Each section starts with what to decide. Those are the designer's choices. Invent detail freely (a smell, a price, a face) and say what was invented.
+- **Ask before inventing a design decision.** Follow the approved plan. Invent detail freely (a smell, a price, a face) and say what was invented.
 - **Edit the source, then run the tool.** A `.generated.` file or a `GEN:BEGIN` block is never edited by hand.
 - **Finish with `git status --short` and `git diff --numstat`**, and account for every deleted line.
 
@@ -94,7 +94,7 @@ Right (the place's menu sends the player to her talk menu, and each topic return
     *goto wf_hessa_talk_menu
 ```
 
-The worked examples are `alderford/whitefold/fleecefold.txt` (`wf_fold_menu`, Nerin's and Edda's talk menus) and `alderford/whitefold/stone_yard.txt` (`wf_yard_menu`, Hessa's). Keep a `*page_break` only when the page holds something to read on its own (a notice, a board), never for an answer that a menu can follow. The full rule for when to break is QUEST_DESIGN_RULES.md section 3, checked by `tools/lint_page_break.js`. When a Town card route in `tools/gen_city_settlements.js` takes a step on the place's page, the step names the menu label; `node tools/gen_city_data.js` then regenerates the hidden copies, and `node tools/check_city_settlements.js` confirms the route.
+The worked examples are `alderford/whitefold/fleecefold.txt` (`wf_fold_menu`, Nerin's and Edda's talk menus) and `alderford/whitefold/stone_yard.txt` (`wf_yard_menu`, Hessa's). See [Quest Design](QUEST_DESIGN_RULES.md) §3 for page breaks, checked by `tools/lint_page_break.js`. When a Town card route in `tools/gen_city_settlements.js` takes a step on the place's page, the step names the menu label; `node tools/gen_city_data.js` then regenerates the hidden copies, and `node tools/check_city_settlements.js` confirms the route.
 
 ### 1.3 Wire it into the hub
 
@@ -303,33 +303,23 @@ Play scripts to write: arriving from the map tile, each of the three sidebar rou
 
 The example is The Short Purse (`port_valen/black_oath/black_oath_short_purse.txt`, commit `24bce23a`).
 
-### 3.1 Decide before writing
+### 3.1 Quest references
 
-- How the player finds it. A quest giver never singles the player out unprompted.
-- Existing NPCs and chapter flags. When tying into an earlier settlement or cast member, search existing scene flags (`met_`, disposition, prior outcomes) so you reuse them intentionally and avoid name collisions.
-- The spine: three to five beats that every route passes through.
-- The endings, including one where the player loses.
-- What each failed roll costs. A failure never turns into the success it was chasing.
-- The reward, measured against wages. Search `QUEST_DESIGN_RULES.md` for "Real-World Living Costs".
-- How much time each beat costs.
-- Whether a success counts toward the level-up pool.
-
-For anything larger than a street task, write the prose and choices into a plan file and get it approved before building.
-
-Plan it on a story board (`Resources & Quest/boards/<name>.json`, at `/boards` from `run-planning-tools.bat`): a card per beat, a thread per choice. To try the pages before building, put the prose and choices in a ` ```play ` block in the plan .md, or press "Start a draft from this board", and play it with the board's ▶ Play draft button. Search `GAMEPLAY_MECHANICS_RULES.md` for "Planning tools" for the format and what each button does.
-
-Read first, in `QUEST_DESIGN_RULES.md`: "Organic Discovery & Table-Facing Delivery", "Choice Architecture: Branch-and-Bottleneck", and "Fights Are a Consequence of a Failed Roll, Not a Given"; and in `GAMEPLAY_MECHANICS_RULES.md`: "ChoiceScript Code Discipline & State Hygiene".
+- [Quest Design](QUEST_DESIGN_RULES.md) for the design rules.
+- [Quest design prompt](prompts/quest_design_prompt.md) for pitches, outlines, boards, playable drafts and review.
+- [Narrative Guidelines](NARRATIVE_GUIDELINES.md) for prose, dialogue and choice wording.
+- [Story Board Format](STORY_BOARD_FORMAT.md) for board and draft formats.
+- [Gameplay Mechanics](GAMEPLAY_MECHANICS_RULES.md) §§1 and 4 for state, planning tools and verification.
 
 ### 3.2 Build it
 
 1. **Its own scene file**, in the folder of the place it starts in. The district or hub file holds only the short hook that sends the player there. Keep file names unique and not generic; ensure no file name shares another.
 2. **Build standalone first, wire live last.** While writing beat-by-beat, keep the quest unwired from live hubs: store planned hub options as commented-out notes at the top of the quest file and test via `dev_hub.txt`. When ready to wire live, replace `Return to Dev Hub` exits with returns to the real district or shop hubs (keeping `dev_reset_<quest>` if `dev_hub.txt` calls it) and move the hooks into the live hubs.
-3. **Its own file in `startup_parts/`**: a stage variable, a resolution variable, one flag per clue, and one success flag. Rebuild `startup.txt` with `node tools/build_startup.js` after every edit.
+3. **Quest state.** Check the existing NPC and quest flags in the scenes and `startup_parts/`. Declare any new persistent state in the quest's own file in `startup_parts/`. Rebuild `startup.txt` with `node tools/build_startup.js` after every edit.
 4. **NPC placement stays mutually exclusive.** If a quest moves an NPC between hubs or shares an NPC with an earlier quest, gate the origin hub button so it hides once the quest advances or the NPC moves, yield to earlier active beats, and place auto-triggering shop beats before the shopkeeper's normal greeting to avoid double-greetings.
 5. **Rewards are guarded.** Outside a fight nothing protects a page from being replayed, so every grant of coin, items or standing sits behind a once-only flag. Coin goes through `economy currency_add`.
 6. **Clocks and weather.** One clock advance per page (put a page break between two). For multi-day waits, check `campaign_day >= start_day + N` so the player is not trapped. Call `calendar ensure_navigable_weather` before outdoor street or ambush beats.
-7. **Fights and pre-initiative spells.** Gate out-of-combat spell prep with `dungeon dg_spell_source` / `dg_spell_cast`. **Which spells get an option:** a spell option is offered only when the spell does something no skill option does (Minor Illusion's fake whistle, Mage Hand lifting the box). Never add one that only gives a check advantage or a bonus: Guidance and Thaumaturgy are cast ahead from the sidebar and reach every matching check by themselves (GAMEPLAY_MECHANICS_RULES §1, cast-ahead boons). To show Thaumaturgy at work, branch the Intimidation option's text on `roll_boon_used` (or `boon_preview` before the roll). A Detect Magic or Speak with Animals option needs an `"active"` cost line. When using `fight_library` with an ally, set `combat_ally1_range` and `combat_enemyN_range` explicitly so combatants do not stack on one tile, and set `combat_no_flee true` when fleeing does not fit.
-8. **The world remembers.** One changed line in the place's prose, or one rumour per ending, is enough for a small quest.
+7. **Fights and pre-initiative spells.** Gate out-of-combat spell prep with `dungeon dg_spell_source` / `dg_spell_cast`. For cast-ahead boons see [Gameplay Mechanics](GAMEPLAY_MECHANICS_RULES.md) §1. Read `roll_boon_used` or, before the roll, `boon_preview` for Thaumaturgy. Handle the `"active"` cost line for Detect Magic and Speak with Animals. With an ally in `fight_library`, set `combat_ally1_range` and `combat_enemyN_range` explicitly. Match the fight flags to the approved setup.
 
 For a menu that offers multiple spells, follow the shared spell gate in `GAMEPLAY_MECHANICS_RULES.md` §10 and recheck the selected spell immediately before casting. For options that spend a slot or scroll, use a scripted-play `expect.vars` assertion to verify the exact spend and enable `refresh: true` to catch a duplicate charge.
 
@@ -337,18 +327,18 @@ For a menu that offers multiple spells, follow the shared spell gate in `GAMEPLA
 
 | What | Where |
 | --- | --- |
-| Sidebar | One object in `web/mygame/quest-data.js`. Keep `title`, `place`, `goal` and `clues` spoiler-free: never name hidden factions or endgame targets before the player learns them, and list only clues already found. |
+| Sidebar | Register the id in `web/mygame/quest-data.js`. Check `title`, `place`, `goal` and `clues` against the stage and discovery flags from the approved plan. |
 | Index | One row in `Resources & Quest/QUESTS.md`, with the same id |
 | Level-up pool | A `count_finished_<name>` label in the quest's file and one line in `refresh_quests_finished` in `character_progression.txt`. It counts a success flag that is set once and never cleared (for multi-part quests, use a dedicated boolean rather than a `stage` value that Part 2 will overwrite). Search the mechanics rules for "The Level-Up Pool Is Derived From Success Flags". |
 | Scenery | `SCENE_PLACES` in `web/mygame/scenery.js` gives the scene one picture. A quest that moves between places (a yard, a cellar, the inn, a lane) sets `scenery_subplace` on each beat, and that does nothing until `scenery.js` has a rule line naming the scene, such as `function (s) { return s.sceneName === "Langston/barolo/sour_casks" && s.scenery_subplace ? s.scenery_subplace : undefined; }`. See the picture rules under "Background scenery & ambience workflow" in §1.4. |
-| Lorebook | Every named person and faction the player learns of, unlocked at the moment they learn it. A place follows "Which lorebook entries to make" below. |
+| Lorebook | Wire each planned entry to its discovery flag and verify the unlock. See “Which lorebook entries to make” in §1.4. |
 | The scene file | A `verifyFileName("...")` line in `compile.js` |
 | Testing entry | An option in `dev_hub.txt` that sets up the state the quest needs (for **manual playtesting only** — do not point play scripts at it, since quest dev-hub entries are regularly retired) |
 | Named people | Section 4 |
 
 ### 3.4 Play scripts
 
-One script per ending, the losing one included. Use `"refresh": true` on every script, force the dice with `rand`, and put the reward variables in `watch`. A refresh must never pay twice. Start every play script directly in the real scene and label — never at a `dev_hub` quest jump (`dev_start_*`, `dev_*_setup`). When several scripts share a complex starting state, put the shared `stats` / `level` / `weather` / `time` in `tools/play_scripts/_fixtures/<name>.json` and reference it with `"extends": "_fixtures/<name>.json"`.
+Cover every approved resolution and the roll results that change costs or rewards. Use `"refresh": true`, force dice with `rand`, put reward variables in `watch`, and assert completion, unlocks and payments with `expect.vars`. Check that refresh never pays or charges twice. Start each script in the real scene and label. Keep `dev_start_*` and `dev_*_setup` for manual testing. Share complex starting state through `tools/play_scripts/_fixtures/<name>.json` with `"extends": "_fixtures/<name>.json"`.
 
 ### 3.5 Check
 
@@ -358,7 +348,7 @@ node tools/quicktest_parallel.js <scene you edited> <another>
 node tools/play_all.js <quest name>
 ```
 
-Read each ending as a player. Then confirm three things by hand: the sidebar entry appears and disappears at the right moments, no name appears before it is given, and the losing ending has its own closing prose.
+Compare the rendered pages and final state to the approved draft. Check sidebar activation and removal, discovery flags, rewards and completion credit. For any routes that rejoin, test the shared entry from each approach.
 
 If the quest has a board, link each built card to its `*label`, mark it Built, and read the board panel's Tests section after the `play_all` run: every built card should have a passing script, and no card should disagree with its scene.
 
@@ -385,11 +375,11 @@ Read first, in the narrative guidelines: "Character Introductions & Recognition"
 3. **Hide the name everywhere until then**: in prose, on choice buttons, in the hub's street layer, and in the sidebar's `giver` text. Buttons name the person by role or look.
 4. **The player gives their name in return** when someone introduces themselves. After that the person says `${name}`.
 5. **A talk menu of its own** (`<prefix>_talk_menu`). Every topic returns to it, never to the top of the place: the answer, a blank line, then `*goto <prefix>_talk_menu`, with no one-option `*choice` after it. The place's menu reaches it through one "Talk to <name>" option (a short line of the player approaching, then the `*goto`). Its leave option prints one short line of the player stepping away, a blank line, then `*goto` the place's menu label (a bare `*goto` would land on a page that shows only the menu). When every topic is used up, it prints one closing line and goes to the place's menu on the same page, and the "Talk to" option is hidden (§1.2, "Returning to a menu").
-6. **Initial talk topics (store, inn, hall, and village NPCs).** Good practice is three initial topics: **1 topic about the place or settlement** (asking about the village, the shop, or the hall) and **2 personal questions about the NPC** (their background, their post, or a visible detail about them), each grounded in something the player can see or has just heard.
+6. For talk topics and choices, see [Quest Design](QUEST_DESIGN_RULES.md) §3.
 7. **A topic that is used up sets a flag and leaves the menu.**
 8. **Return visits are described, not quoted again.**
 9. **A blank line between paragraphs**, never `*line_break`.
-10. **The player speaks or acts** in every branch before the reply, and those lines have a voice: reactions and opinions between questions, never a run of bare prompts ("And him?", "And then?") that only cue the NPC's information. See the narrative guidelines, "The Player Talks Like a Person, Not a Prompt"; read the player's lines alone in order before calling a conversation done.
+10. Review the rendered conversation against [Narrative Guidelines](NARRATIVE_GUIDELINES.md) §§4 and 9.
 
 ### 4.3 Register it
 
@@ -531,9 +521,9 @@ Read `Resources & Quest/COMBAT_ENGINE_PLAN.md` first. It holds the fight system'
 
 - A new enemy type, or an existing type renamed for one fight. A fight can rename a type and change its HP, AC and attack, so most fights need no new type.
 - Its creature type, size, behaviour profile and morale.
-- Whether the fight is lethal, whether the player can flee, and what a loss costs.
+- Map the planned fight to `combat_player_can_die`, `combat_no_flee` and the appropriate return labels.
 - Whether it is outdoors. An outdoor fight sets `combat_open_sky true` (a template: `"open_sky": true`; a scene calling `fight_library`: the line before the call), so the weather reaches it. Left out, it is under cover.
-- What the fight is a consequence of. A quest reaches a fight through a failed roll or a choice, never straight from "accept".
+- For quest encounters, see [Quest Design](QUEST_DESIGN_RULES.md) §2 for the approach and [the quest design prompt](prompts/quest_design_prompt.md) for the fight specification.
 - Spells belong to the fight, never to the enemy type. The Spell Knight is the one exception (2026-12-29): its cantrip, its Shield and its Expeditious Retreat are the type, so it carries them in the catalog's `cantrip` and `spells` fields. A fight still swaps or clears them (`combat_enemyN_cast_spell_1_override "none"` for the Shield, `_2_` for Expeditious Retreat; slot 1's fields have no number, `combat_enemy_cast_spell_2_override`).
 
 ### 7.2 A new enemy type

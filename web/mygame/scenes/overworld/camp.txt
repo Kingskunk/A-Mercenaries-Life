@@ -24,6 +24,8 @@
 *gosub_scene forts/bounty_board bb_expire
 *set ow_on true
 *set camp_rest_applied false
+*comment te_way (the word for the way underfoot here) and te_wild, for the lines below (travel_events.txt te_place_set).
+*gosub_scene overworld/travel_events te_place_set
 *comment The camp is a place to cook (2026-10-26): the Inventory's Craft view reads this declaration while this page is the current one (crafting.txt cook_site_set / cook_site_eval hold the fire rule).
 *gosub_scene crafting cook_site_set "camp"
 *comment The camp stash opens in the Inventory while this page is the current one, at the player's own pitched camp (stow_page_camp: inventory-data.js containers, "camp").
@@ -125,6 +127,8 @@
 *if (has_horse)
   *if (weather_wet)
     ${horse_name} stands picketed at the clearing's margin with ${horse_pos} hindquarters turned to the weather.
+  *elseif (te_wild)
+    ${horse_name} stands picketed at the edge of the camp, nosing through the fallen needles for anything green.
   *elseif (cp_fire)
     ${horse_name} stands picketed at the clearing's margin, cropping at the grass just beyond the firelight.
   *else
@@ -230,9 +234,9 @@
   *if (cp_alarm_can)
     # Lay an Alarm ward round the camp. [${cp_alarm_tag}]
       *goto camp_alarm
-  # Leave the camp standing and go back to the road.
+  # Leave the camp standing and go back to the ${te_way}.
     *goto_scene overworld/overworld ow_here
-  # Strike camp@{(camp_stash_n > 0) , pack up the stash|} and go back to the road.
+  # Strike camp@{(camp_stash_n > 0) , pack up the stash|} and go back to the ${te_way}.
     *comment The stash goes back into the pack: reachable on this page, so takeUnits moves it.
     *set stow_page_camp page_id
     *script var P = typeof window !== "undefined" ? window.InventoryPanel : null; if (P && P.unloadContainer) P.unloadContainer("camp", stats);
@@ -411,7 +415,7 @@ You take your cake of lye soap down to ${ow_water_name}. Kneeling on the bank, y
   *gosub_scene calendar update_hub_condition
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
-You unstopper a full clay jug by the fire. Tipping water into your cupped hand, you work the lye soap into a stinging grey lather and scrub the road dust from your skin. You pour the rest over yourself to rinse clean, leaving the empty jug aside and the suds sinking into the grass.
+You unstopper a full clay jug by the fire. Tipping water into your cupped hand, you work the lye soap into a stinging grey lather and scrub the dirt from your skin. You pour the rest over yourself to rinse clean, leaving the empty jug aside and the suds sinking into the ground.
 *line_break
 [b][🧼 Washed Up: Hygiene Restored to Clean | Emptied 1 water jug | ${clock_time}][/b]
 *set exposure_base_mins 5
@@ -510,7 +514,7 @@ You unstopper a full clay jug by the fire. Tipping water into your cupped hand, 
   *elseif (horse_bond >= 3)
     ${horse_sub_cap} raises ${horse_pos} head with a soft nicker and steps to the end of the line.
   *else
-    ${horse_sub_cap} flicks an ear at your bootsteps and keeps grazing within the rope's circle.
+    ${horse_sub_cap} flicks an ear at your bootsteps and doesn't look round.
   *if (horse_groom_day = campaign_day)
     $!{horse_pos} coat lies smooth from today's brushing, with the saddle and bridle stacked dry beside the stake.
   *else
@@ -524,7 +528,7 @@ You unstopper a full clay jug by the fire. Tipping water into your cupped hand, 
 *if (cp_picket_stray)
   *if (has_horse)
     *line_break
-  Tied off to a stout sapling nearby, ${sts_phrase} stays calm on the lead rope until you resume the road to ${sts_origin_name}.
+  Tied off to a stout sapling nearby, ${sts_phrase} stays calm on the lead rope until you set off again for ${sts_origin_name}.
 *choice
   *if ((has_horse) and (horse_groom_day < campaign_day))
     # Brush down ${horse_name}'s coat and check ${horse_pos} tack. [~15 min]

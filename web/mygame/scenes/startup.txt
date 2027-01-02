@@ -2642,6 +2642,8 @@
 *comment is titled with the place's own name and the way is the causeway or the track.
 *create te_title "ON THE ROAD"
 *create te_way "road"
+*comment te_wild (2027-01-01): true on a tile nobody lives in or passes through (overworld-data.js wild: the Vermilion Weald), where no page may mention a person, a trap, a field or a road.
+*create te_wild false
 *create te_extra 0
 *create te_means "none"
 *create te_dc 11
@@ -13432,6 +13434,7 @@
 *create dryad_rp_page 0
 *create dryad_meal_day 0
 *create dryad_bath_day 0
+*create dryad_woke_day 0
 *create dryad_trysts 0
 *create dryad_visit_log ""
 *create dryad_boon_label "3 days"
@@ -15351,6 +15354,7 @@
 *create bh_seen ""
 *create bh_seen_name ""
 *create bh_area_prose ""
+*create bh_area_at "in"
 *create bh_here_name ""
 *create bh_here_prose ""
 *create bh_dir ""
@@ -17373,6 +17377,24 @@
 *create sn_oh_asked_early false
 *comment Stenmark (Resources & Quest/STENMARK_PLAN.md): the country is off the overworld map until stenmark_open is true (overworld-data.js hiddenUntil), except Black Pike, Wetherfell, Hawkrigg, Thursby and the three roads between them, which are open from the start (2026-12-27). Nothing sets it yet: it is being plotted.
 *create stenmark_open false
+*comment The four Stenmark forts (forts/drossgate.txt, wolfscar.txt, harrock.txt, fenward.txt; 2027-01-01): _seen is true after the first visit, _arrival_seen after the first walk in from the map.
+*comment The _page variables hold the page each was first set on, so a refresh of that page still reads as the first visit.
+*create dsg_seen false
+*create dsg_arrival_seen false
+*create dsg_seen_page 0
+*create dsg_arrival_page 0
+*create wsc_seen false
+*create wsc_arrival_seen false
+*create wsc_seen_page 0
+*create wsc_arrival_page 0
+*create hrk_seen false
+*create hrk_arrival_seen false
+*create hrk_seen_page 0
+*create hrk_arrival_page 0
+*create fnw_seen false
+*create fnw_arrival_seen false
+*create fnw_seen_page 0
+*create fnw_arrival_page 0
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment UNDER A STOLEN RAVEN (port_valen/stolen_raven.txt)
 *comment Captain Vane's first "larger work" after Vane's Debrief (3 quests later).
