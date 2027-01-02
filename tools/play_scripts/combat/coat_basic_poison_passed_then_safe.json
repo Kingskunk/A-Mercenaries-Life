@@ -1,0 +1,65 @@
+{
+  "_why": "BASIC POISON, the save made: it can't take hold again for two of the foe's turns, so the next hit asks for no save, and the one after that does.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "mid",
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_range": 0,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "has_basic_poison": true
+  },
+  "steps": [
+    {
+      "pick": "Coat: Basic Poison",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_constitution": 18
+      }
+    },
+    {
+      "pick": "Attack with your longsword"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Attack with your longsword",
+      "set": {
+        "combat_enemy1_constitution": 6
+      }
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Attack with your longsword"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Swordsman fights off the Basic Poison",
+      "Swordsman is Poisoned for 3 turns"
+    ],
+    "vars": {
+      "combat_enemy1_poison_safe": 2,
+      "combat_enemy1_poisoned": 3
+    }
+  }
+}

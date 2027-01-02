@@ -1,0 +1,54 @@
+{
+  "_why": "AN ALLY WITH OIL OF COMBUSTION soaks the foe, and your Alchemist's Fire sets it off. Its own side is left alone.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_atk_override": -9,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_hp_override": 200,
+    "combat_ally1_atk_override": 12,
+    "combat_ally1_ability_2_override": "none",
+    "combat_ally1_ability_3_override": "none",
+    "combat_ally1_ability_1_override": "oil_of_combustion",
+    "has_alchemists_fire": true
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_enemy1_dexterity": 6
+      }
+    },
+    {
+      "pick": "Throw: Alchemist's Fire"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Swordsman is soaked in oil for 2 turns",
+      "Swordsman is caught in the blast: 12 Fire damage"
+    ],
+    "noText": [
+      "Guard is caught",
+      "You are caught"
+    ]
+  }
+}

@@ -2918,7 +2918,7 @@ Master Ambrose looks up from the stills as you finish reading, and gives you the
 
 *label mw_ambrose_stock
 *gosub mw_ambrose_open_panel
-Stoneware pots and stoppered bottles stand in rows on the counter, each with a slip of chalked slate against it. Two things sell better than the rest: a grey tallow for stiff joints, and an amber tonic for a foggy head. A shallow basket at the end of the counter holds rolls of boiled linen for anyone who needs to bind a wound. On the shelf behind him, clear vials sit corked in a wooden rack beside a squat brass burner for brewing on the road. A few arrows stand upright in a sand bucket next to them, each with a glass head full of something green. Every slip is chalked with what the shelf will bear today, not a fixed price.
+Stoneware pots and stoppered bottles stand in rows on the counter, each with a slip of chalked slate against it. Two things sell better than the rest: a grey tallow for stiff joints, and an amber tonic for a foggy head. A shallow basket at the end of the counter holds rolls of boiled linen for anyone who needs to bind a wound. On the shelf behind him, clear vials sit corked in a wooden rack beside a squat brass burner for brewing on the road. A few arrows stand upright in a sand bucket next to them, each with a glass head full of something green. On the floor, as far from the burner as the wall allows, sits a crate of dark red flasks with "NO FLAME" chalked on the lid. Every slip is chalked with what the shelf will bear today, not a fixed price.
 
 *choice
   # Step back from the counter.
@@ -2942,6 +2942,7 @@ Stoneware pots and stoppered bottles stand in rows on the counter, each with a s
 *set shop_rows (shop_rows & "wolfsbane_antidote~|")
 *set shop_rows (shop_rows & "linen_bandage~|")
 *set shop_rows (shop_rows & "alchemists_fire~|")
+*set shop_rows (shop_rows & "oil_of_combustion~|")
 *set shop_rows (shop_rows & "acid_arrow~|")
 *set shop_rows (shop_rows & "mortar_pestle~|")
 *set shop_rows (shop_rows & "empty_potion_vial~|")
@@ -2995,6 +2996,8 @@ Stoneware pots and stoppered bottles stand in rows on the counter, each with a s
   *gosub_scene equipment shop_cart_sell "wolfsbane"
 *if (cart_sell_alchemists_fire > 0)
   *gosub_scene equipment shop_cart_sell "alchemists_fire"
+*if (cart_sell_oil_of_combustion > 0)
+  *gosub_scene equipment shop_cart_sell "oil_of_combustion"
 *if (cart_sell_acid_arrow > 0)
   *gosub_scene equipment shop_cart_sell "acid_arrow"
 *if (cart_sell_mortar_pestle > 0)
@@ -3022,6 +3025,8 @@ Stoneware pots and stoppered bottles stand in rows on the counter, each with a s
   *gosub_scene equipment shop_cart_buy "linen_bandage"
 *if (cart_buy_alchemists_fire > 0)
   *gosub_scene equipment shop_cart_buy "alchemists_fire"
+*if (cart_buy_oil_of_combustion > 0)
+  *gosub_scene equipment shop_cart_buy "oil_of_combustion"
 *if (cart_buy_acid_arrow > 0)
   *gosub_scene equipment shop_cart_buy "acid_arrow"
 *if (cart_buy_mortar_pestle > 0)

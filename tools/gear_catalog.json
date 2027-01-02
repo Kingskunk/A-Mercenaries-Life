@@ -48,6 +48,8 @@
     "            { type: 'dressing', bonus } (binds a wound: +bonus HP on the next night's sleep that heals, then used up;",
     "            refused while unhurt or while a dressing is already on). Add a new type in gen_gear.js effectSummary and",
     "            genGearInfo, and in equipment.txt use_consumable.",
+    "            { type: 'coating', hit, damage, magical, poison, summary } is a weapon coating (2027-01-02): \"Coat: <title>\" in a fight, or from the Pack before one.",
+    "            hit, damage and magical are numbers the coat adds; anything a hit leaves on the target is a branch in combat_coatings.txt coat_land, by item id.",
     "  useVerb   consumables: the verb on the use option ('Drink', 'Rub in')",
     "  useText   consumables: the sentence printed when the item is used",
     "  combat    consumables: true if it can be used mid-fight (costs the turn)",
@@ -5578,6 +5580,161 @@
       }
     },
     {
+      "id": "oil_of_accuracy",
+      "kind": "consumable",
+      "name": "oil of accuracy",
+      "title": "Oil of Accuracy",
+      "retail": 40,
+      "weight": 0.5,
+      "minutes": 5,
+      "hint": "Weapon coat: +2 to hit",
+      "blurb": "A small flask of pale gold oil that settles level in the glass however you tilt it.",
+      "effect": {
+        "type": "coating",
+        "hit": 2,
+        "summary": "Coats your weapon for 10 rounds: +2 to hit"
+      },
+      "useVerb": "Coat",
+      "combat": true,
+      "useText": "You work the pale gold oil along your weapon, and its balance seems to settle into your hand.",
+      "sell": {
+        "general": 50,
+        "smith": 50
+      },
+      "dossier": {
+        "line": "Small flask of pale gold oil that sits level in the glass however it is tilted"
+      }
+    },
+    {
+      "id": "diluted_oil_of_sharpness",
+      "kind": "consumable",
+      "name": "diluted oil of sharpness",
+      "title": "Diluted Oil of Sharpness",
+      "retail": 50,
+      "weight": 0.5,
+      "minutes": 5,
+      "hint": "Weapon coat: +1 to hit and damage, magical",
+      "blurb": "A flask of silver-grey oil, thinned with water until it only cuts the hand a little.",
+      "effect": {
+        "type": "coating",
+        "hit": 1,
+        "damage": 1,
+        "magical": true,
+        "summary": "Coats your weapon for 10 rounds: +1 to hit and damage, and it counts as magical"
+      },
+      "useVerb": "Coat",
+      "combat": true,
+      "useText": "You draw the silver-grey oil along your weapon, and a faint cold light runs after the cloth.",
+      "sell": {
+        "general": 50,
+        "smith": 50
+      },
+      "dossier": {
+        "line": "Flask of thin silver-grey oil with a faint cold shimmer"
+      }
+    },
+    {
+      "id": "oil_of_combustion",
+      "kind": "consumable",
+      "name": "oil of combustion",
+      "title": "Oil of Combustion",
+      "retail": 30,
+      "weight": 0.5,
+      "minutes": 5,
+      "hint": "Weapon coat: a hit soaks the target, fire sets off 3d6",
+      "blurb": "A squat flask of dark red oil that smells of pitch and hot metal, with the stopper wired down.",
+      "effect": {
+        "type": "coating",
+        "summary": "Coats your weapon for 10 rounds: a hit soaks the target for 2 turns, and fire then sets off a 3d6 blast around it"
+      },
+      "useVerb": "Coat",
+      "combat": true,
+      "useText": "You pour the dark red oil over your weapon and let it run, well clear of any flame.",
+      "sell": {
+        "general": 50,
+        "herbalistPiece": 15
+      },
+      "dossier": {
+        "line": "Squat flask of dark red oil with its stopper wired down"
+      }
+    },
+    {
+      "id": "oil_of_bane",
+      "kind": "consumable",
+      "name": "oil of bane",
+      "title": "Oil of Bane",
+      "retail": 30,
+      "weight": 0.5,
+      "minutes": 5,
+      "hint": "Weapon coat: Charisma save or Baned 2 turns",
+      "blurb": "A flask of violet oil with slow black threads turning in it, unpleasant to look at for long.",
+      "effect": {
+        "type": "coating",
+        "summary": "Coats your weapon for 10 rounds: a hit means a DC 11 Charisma save or Baned for 2 turns"
+      },
+      "useVerb": "Coat",
+      "combat": true,
+      "useText": "You wipe the violet oil over your weapon. The black threads in it cling where the cloth has passed.",
+      "sell": {
+        "general": 50,
+        "herbalistPiece": 15
+      },
+      "dossier": {
+        "line": "Flask of violet oil with slow black threads turning in it"
+      }
+    },
+    {
+      "id": "basic_poison",
+      "kind": "consumable",
+      "name": "basic poison",
+      "title": "Basic Poison",
+      "retail": 30,
+      "weight": 0.5,
+      "minutes": 5,
+      "hint": "Weapon coat: Constitution save or Poisoned 3 turns",
+      "blurb": "A vial of cloudy green poison, thick enough to stay on whatever it is smeared over.",
+      "effect": {
+        "type": "coating",
+        "poison": true,
+        "summary": "Coats your weapon for 10 rounds: a hit means a DC 11 Constitution save or Poisoned for 3 turns"
+      },
+      "useVerb": "Coat",
+      "combat": true,
+      "useText": "You smear the cloudy green poison over your weapon, careful to get none of it on your skin.",
+      "sell": {
+        "general": 50,
+        "pawn": 35
+      },
+      "dossier": {
+        "line": "Small vial of thick, cloudy green poison"
+      }
+    },
+    {
+      "id": "simple_toxin",
+      "kind": "consumable",
+      "name": "simple toxin",
+      "title": "Simple Toxin",
+      "retail": 15,
+      "weight": 0.5,
+      "minutes": 5,
+      "hint": "Weapon coat: Constitution save or 1d4 poison next turn",
+      "blurb": "A vial of thin yellow toxin boiled down from roadside weeds. It smells of bitter almonds.",
+      "effect": {
+        "type": "coating",
+        "poison": true,
+        "summary": "Coats your weapon for 10 rounds: a hit means a DC 11 Constitution save or 1d4 poison damage on the target's next turn"
+      },
+      "useVerb": "Coat",
+      "combat": true,
+      "useText": "You dab the thin yellow toxin over your weapon and let it dry to a tacky film.",
+      "sell": {
+        "general": 50
+      },
+      "dossier": {
+        "line": "Small vial of thin yellow toxin that smells of bitter almonds"
+      }
+    },
+    {
       "id": "mortar_pestle",
       "kind": "tool",
       "name": "mortar and pestle",
@@ -9385,6 +9542,9 @@
           "id": "alchemists_fire"
         },
         {
+          "id": "oil_of_combustion"
+        },
+        {
           "id": "acid_arrow"
         },
         {
@@ -9489,6 +9649,9 @@
         },
         {
           "id": "alchemists_fire"
+        },
+        {
+          "id": "oil_of_combustion"
         },
         {
           "id": "acid_arrow"
@@ -10897,6 +11060,9 @@
           "id": "alchemists_fire"
         },
         {
+          "id": "oil_of_bane"
+        },
+        {
           "id": "mortar_pestle"
         },
         {
@@ -11001,6 +11167,9 @@
         },
         {
           "id": "alchemists_fire"
+        },
+        {
+          "id": "oil_of_bane"
         },
         {
           "id": "mortar_pestle"
@@ -12569,6 +12738,9 @@
         },
         {
           "id": "hooded_lantern"
+        },
+        {
+          "id": "basic_poison"
         }
       ]
     },
@@ -12844,6 +13016,9 @@
         },
         {
           "id": "jewelry_diamond_gold_ring"
+        },
+        {
+          "id": "basic_poison"
         }
       ]
     },
@@ -13588,6 +13763,9 @@
         },
         {
           "id": "iron_crowbar"
+        },
+        {
+          "id": "diluted_oil_of_sharpness"
         }
       ]
     },
@@ -13629,6 +13807,9 @@
         },
         {
           "id": "iron_crowbar"
+        },
+        {
+          "id": "diluted_oil_of_sharpness"
         }
       ]
     },
@@ -13819,6 +14000,9 @@
         },
         {
           "id": "splint_mail"
+        },
+        {
+          "id": "oil_of_accuracy"
         }
       ]
     },
@@ -13947,6 +14131,9 @@
         },
         {
           "id": "splint_mail"
+        },
+        {
+          "id": "oil_of_accuracy"
         }
       ]
     },
@@ -14380,6 +14567,9 @@
         },
         {
           "id": "barbed_arrow"
+        },
+        {
+          "id": "simple_toxin"
         }
       ]
     },
@@ -14421,6 +14611,9 @@
         },
         {
           "id": "elk_antler"
+        },
+        {
+          "id": "simple_toxin"
         }
       ]
     },

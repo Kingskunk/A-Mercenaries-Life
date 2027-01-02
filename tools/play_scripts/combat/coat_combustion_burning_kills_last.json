@@ -1,0 +1,57 @@
+{
+  "_why": "Burning that starts the last foe's turn sets off the oil on it, and the blast wins the fight.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "gosub": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": false,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_atk_override": 12,
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "combat_enemy_range": 2,
+    "combat_enemy_ability_1_override": "none",
+    "has_oil_of_combustion": true,
+    "has_fire_arrow": true
+  },
+  "steps": [
+    {
+      "pick": "Coat: Oil of Combustion",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_dexterity": 6
+      }
+    },
+    {
+      "pick": "Shoot: Fire Arrow"
+    },
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_enemy1_hp": 8,
+        "combat_enemy_hp": 8
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Swordsman is caught in the blast: 12 Fire damage | 💀 Swordsman Defeated"
+    ],
+    "vars": {
+      "combat_outcome": "victory"
+    }
+  }
+}

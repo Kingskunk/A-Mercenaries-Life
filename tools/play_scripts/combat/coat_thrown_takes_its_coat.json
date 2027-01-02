@@ -1,0 +1,47 @@
+{
+  "_why": "A COATED WEAPON THROWN takes its coat with it: it lands on the foe, and none is left to you.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "seed": 5,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": false,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_atk_override": 12,
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "combat_enemy_range": 1,
+    "combat_enemy_ability_1_override": "none",
+    "weapon_coats": "{\"ash_spear\":[\"oil_of_combustion\",0]}"
+  },
+  "steps": [
+    {
+      "pick": "Throw: Spear"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Swordsman is soaked in oil"
+    ],
+    "noText": [
+      "Oil of Combustion on your longsword"
+    ]
+  },
+  "watch": [
+    "weapon_coats",
+    "equipped_sidearm_id",
+    "equipped_weapon_id"
+  ]
+}

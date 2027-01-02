@@ -61,7 +61,7 @@ function collectFiles(p) {
 
 const SKIP_BASENAMES = new Set([
   'startup.txt', 'calendar.txt', 'combat.txt', 'combat_prose.txt', 'combat_spells.txt',
-  'combat_ai.txt', 'combat_abilities.txt', 'combat_arrows.txt', 'combat_dice.txt', 'combat_movement.txt',
+  'combat_ai.txt', 'combat_abilities.txt', 'combat_arrows.txt', 'combat_coatings.txt', 'combat_dice.txt', 'combat_movement.txt',
   'combat_types.txt', 'character_stats.txt', 'character_progression.txt', 'character_buffs.txt',
   'choicescript_stats.txt', 'choicescript_upgrade.txt', 'economy.txt', 'equipment.txt',
   'dice_engine.txt', 'aging.txt', 'death.txt', 'dev_hub.txt', 'crafting.txt', 'feats.txt',

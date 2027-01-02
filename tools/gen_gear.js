@@ -199,7 +199,7 @@ function effectSummary(it) {
   if (ef.type === "dressing") return "+" + ef.bonus + " HP from your next sleep";
   if (ef.type === "ration") return ef.food && ef.food < 2160 ? "Holds off about " + Math.round(ef.food / 60) + " hours of hunger" : "Clears hunger, like a meal";
   if (ef.type === "meal") return "A full meal: +" + ef.bonus + " " + ef.stat.toUpperCase() + " for " + ef.minutes / 60 + " hours, +" + ef.tempHp + " temporary HP";
-  if (ef.type === "throw" || ef.type === "arrow" || ef.type === "scroll" || ef.type === "training" || ef.type === "brew" || ef.type === "draught" || ef.type === "brewed" || ef.type === "soul_rest" || ef.type === "book" || ef.type === "fishing") return ef.summary;
+  if (ef.type === "throw" || ef.type === "arrow" || ef.type === "coating" || ef.type === "scroll" || ef.type === "training" || ef.type === "brew" || ef.type === "draught" || ef.type === "brewed" || ef.type === "soul_rest" || ef.type === "book" || ef.type === "fishing") return ef.summary;
   var h = ef.minutes % 60 === 0 ? (ef.minutes / 60) + " hours" : ef.minutes + " minutes";
   return "+" + ef.bonus + " " + ef.stat.toUpperCase() + " for " + h;
 }
@@ -274,6 +274,8 @@ function genGearInfo() {
         // no fields: a filled Soul Gem (2026-12-15) gives a free short rest, and use_consumable (equipment.txt) hands back an empty gem
       } else if (ef.type === "brew") {
         // no fields: a brewed potion is made in the crafting view and carried; its effect is written one potion at a time
+      } else if (ef.type === "coating") {
+        // no fields: a weapon coating (2027-01-02) goes by its item id; its numbers are in combat_coatings.txt coat_facts (genCoatFacts)
       } else if (ef.type === "throw" || ef.type === "arrow") {
         // no fields: a thrown item is used only in a fight, and combat.txt fight_throw_item / combat_spells.txt resolve_throw_item work from the item id
       } else {
@@ -609,6 +611,8 @@ function genInventory() {
       } else {
         L.push('  badge: ' + q(effectSummary(it)) + (isNoUse(it) ? '' : ','));
       }
+      // A weapon coating's numbers, for the coat's chip, the weapon's card and the Pack (inventory.js weaponCoat).
+      if (it.effect.type === "coating") L.push('  coating: { title: ' + q(it.title) + ', text: ' + q(it.effect.summary.replace(/^[^:]*: */, "").replace(/^./, function (c) { return c.toUpperCase(); })) + ', hit: ' + (it.effect.hit || 0) + ', damage: ' + (it.effect.damage || 0) + ', magical: ' + !!it.effect.magical + ' },');
       // Nothing to "Use" from the bag for a thrown item: it is thrown from the combat menu.
       if (!isNoUse(it)) L.push('  use: true');
     }
@@ -682,7 +686,7 @@ function genBookTeach() {
 }
 function consumables(combatOnly) {
   // A thrown item (effect type throw) is used only in a fight, and from its own Throw button on the fight's main menu (genThrowOptions), so it appears in neither the satchel menu nor the fight's Use-an-item list.
-  return items.filter(function (it) { return it.kind === "consumable" && !isNoUse(it) && !(combatOnly && it.effect.type === "scroll") && (!combatOnly || (it.combat && it.combat !== "potions")); });
+  return items.filter(function (it) { return it.kind === "consumable" && !isNoUse(it) && !(combatOnly && it.effect.type === "scroll") && (!combatOnly || (it.combat && it.combat !== "potions" && it.effect.type !== "coating")); });
 }
 // POTIONS (2026-11-01, the user's design): a drinkable with "combat": "potions" in the catalog has its own button on the fight bar (beside Items and Read), not a line in the satchel menu. One "Potions: <Title>" option each,
 // which the battle bar folds into ONE Potions button with a fly-out (battlehud.js "Name: Variant"). Drinking costs the ACTION (5e: an action to drink a potion) and goes through the same use routine as the satchel menu (combat.txt fight_use_do).
@@ -777,6 +781,36 @@ function genArrowOptions() {
     L.push('    # [b][ACTION][/b] [b][Shoot: ' + it.title + '][/b] Loose it at your target.@{show_stat_hints  [' + effectSummary(it) + ']|}');
     L.push('      *set combat_arrow_kind ' + q(it.effect.element));
     L.push('      *goto resolve_weapon_attack_choice');
+  });
+  return L;
+}
+// WEAPON COATINGS (2027-01-02): a consumable with effect { type: "coating", hit, damage, magical, summary }. hit and damage are added to the attack and damage rolls and magical makes the weapon count as magical; anything more a hit does
+// is a branch in combat_coatings.txt coat_land, by item id. One "Coat: <Title>" option each in a fight (the bonus action, combat.txt fight_coat_do), which the battle bar folds into one Coat button; out of a fight it is used from the Pack.
+function coatingItems() {
+  return items.filter(function (it) { return it.kind === "consumable" && it.effect.type === "coating"; });
+}
+function genCoatFacts() {
+  var L = [];
+  coatingItems().forEach(function (it) {
+    var ef = it.effect;
+    ["hit", "damage"].forEach(function (k) { if (ef[k] !== undefined && (ef[k] !== Math.floor(ef[k]) || ef[k] < 1)) throw new Error("item '" + it.id + "': coating " + k + " must be a whole number of at least 1"); });
+    L.push('*if (cf_id = ' + q(it.id) + ')');
+    L.push('  *set coat_fact_title ' + q(it.title));
+    if (ef.hit) L.push('  *set coat_fact_hit ' + ef.hit);
+    if (ef.damage) L.push('  *set coat_fact_damage ' + ef.damage);
+    if (ef.magical) L.push('  *set coat_fact_magical true');
+    if (ef.poison) L.push('  *set coat_fact_poison true');
+  });
+  return L;
+}
+function genCoatOptions() {
+  var L = [];
+  coatingItems().forEach(function (it) {
+    L.push('*if (' + flag(it) + ')');
+    L.push('  *if ((combat_player_bonus_left > 0) and (not(equipped_weapon_id = "none")))');
+    L.push('    # [b][BONUS ACTION][/b] [b][Coat: ' + it.title + '][/b] Spread it on your ${weapon}.@{show_stat_hints  [' + effectSummary(it) + ']|}');
+    L.push('      *set use_item_id ' + q(it.id));
+    L.push('      *goto fight_coat_do');
   });
   return L;
 }
@@ -1024,6 +1058,7 @@ var F = {
   equipment: path.join(SCENES, "equipment.txt"),
   combat: path.join(SCENES, "combat.txt"),
   mastery: path.join(SCENES, "weapon_mastery.txt"),
+  coatings: path.join(SCENES, "combat_coatings.txt"),
   inventory: path.join(GAME, "inventory-data.js"),
   calendar: path.join(SCENES, "calendar.txt"),
   overworldmap: path.join(GAME, "overworldmap.js")
@@ -1050,6 +1085,8 @@ setRegion(F.calendar, "food_note_list", genFoodPickList(false));
 setRegion(F.overworldmap, "food_items", genFoodItemsJs());
 setRegion(F.combat, "combat_throw_options", genThrowOptions());
 setRegion(F.combat, "combat_arrow_options", genArrowOptions());
+setRegion(F.combat, "combat_coat_options", genCoatOptions());
+setRegion(F.coatings, "coat_facts", genCoatFacts());
 setRegion(F.combat, "combat_throw_weapon_counts", genThrowWeaponCounts());
 setRegion(F.combat, "combat_throw_weapon_options", genThrowWeaponOptions());
 setRegion(F.combat, "combat_throw_carried", genThrowCarried());

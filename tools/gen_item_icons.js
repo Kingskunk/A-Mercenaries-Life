@@ -235,6 +235,12 @@ const MAP = {
   arrow_many_targets: "Arrow_of_Many_Targets_Unfaded_Icon.png",
   arrow_acid: "Arrow_of_Acid_Unfaded_Icon.png",
   arrow_lightning: "Arrow_of_Lightning_Unfaded_Icon.png",
+  coat_oil_of_accuracy: "Consumable/Coating/COAT_Oil_of_Accuracy_Unfaded_Icon.png",
+  coat_diluted_oil_of_sharpness: "Consumable/Coating/COAT_Diluted_Oil_of_Sharpness_Unfaded_Icon.png",
+  coat_oil_of_combustion: "Consumable/Coating/COAT_Oil_of_Combustion_Unfaded_Icon.png",
+  coat_oil_of_bane: "Consumable/Coating/COAT_Oil_of_Bane_Unfaded_Icon.png",
+  coat_basic_poison: "Consumable/Coating/COAT_Basic_Poison_Unfaded_Icon.png",
+  coat_simple_toxin: "Consumable/Coating/COAT_Simple_Toxin_Unfaded_Icon.png",
   tool: "Blacksmith's_Tongs_Unfaded_Icon.png",                  // STAND-IN: prybar and any other hand tool
   tinder: "../Generic/Antique Tinderbox with Flint Stone.png",  // the user's own art (2026-10-02)
   chalk: "../Generic/Rustic Bundle of Chalk Sticks.png",         // the user's own art (2026-10-02)

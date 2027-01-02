@@ -2461,6 +2461,12 @@ ${combat_foe_web_burn_banner}
 *gosub foe_web_burn_check
 *if (wbc_mine)
   *set combat_web_burned true
+*comment OIL OF COMBUSTION (2027-01-02): whoever this fire found soaked goes up now (combat_coatings.txt). The callers look for the fallen, and at the player, as they do after a web.
+*gosub_scene combat_coatings coat_blast_check
+*if (combat_oil_blast)
+  *set combat_web_burned true
+*if (combat_oil_hit_you)
+  *set combat_foe_web_burn_hit_player true
 *temp wbc_any combat_web_burned
 *gosub grease_fire_check
 *set combat_web_burned wbc_any

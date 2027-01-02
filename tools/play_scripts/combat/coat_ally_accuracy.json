@@ -1,0 +1,49 @@
+{
+  "_why": "AN ALLY WITH OIL OF ACCURACY does the same as an enemy.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_atk_override": -9,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_hp_override": 200,
+    "combat_ally1_atk_override": 12,
+    "combat_ally1_ability_2_override": "none",
+    "combat_ally1_ability_3_override": "none",
+    "combat_ally1_ability_1_override": "oil_of_accuracy"
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Guard coats their weapon: Oil of Accuracy | 10 rounds",
+      "+12 +2 (Oil of Accuracy) = 25 vs AC"
+    ],
+    "vars": {
+      "combat_ally1_coat": "oil_of_accuracy"
+    }
+  }
+}

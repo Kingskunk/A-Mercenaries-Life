@@ -4924,6 +4924,101 @@
   *set gear_minutes 5
   *set gear_pct_general 50
   *set gear_piece_herbalist 6
+*if (gi_item = "oil_of_accuracy")
+  *set gear_name "oil of accuracy"
+  *set gear_retail 40
+  *set gear_kind "consumable"
+  *set gear_title "Oil of Accuracy"
+  *set gear_stack true
+  *set gear_effect "coating"
+  *set gear_use_text "You work the pale gold oil along your weapon, and its balance seems to settle into your hand."
+  *set gear_use_verb "Coat"
+  *set gear_combat true
+  *set gear_eff_summary "Coats your weapon for 10 rounds: +2 to hit"
+  *set gear_hint "Weapon coat: +2 to hit"
+  *set gear_blurb "A small flask of pale gold oil that settles level in the glass however you tilt it."
+  *set gear_minutes 5
+  *set gear_pct_smith 50
+  *set gear_pct_general 50
+*if (gi_item = "diluted_oil_of_sharpness")
+  *set gear_name "diluted oil of sharpness"
+  *set gear_retail 50
+  *set gear_kind "consumable"
+  *set gear_title "Diluted Oil of Sharpness"
+  *set gear_stack true
+  *set gear_effect "coating"
+  *set gear_use_text "You draw the silver-grey oil along your weapon, and a faint cold light runs after the cloth."
+  *set gear_use_verb "Coat"
+  *set gear_combat true
+  *set gear_eff_summary "Coats your weapon for 10 rounds: +1 to hit and damage, and it counts as magical"
+  *set gear_hint "Weapon coat: +1 to hit and damage, magical"
+  *set gear_blurb "A flask of silver-grey oil, thinned with water until it only cuts the hand a little."
+  *set gear_minutes 5
+  *set gear_pct_smith 50
+  *set gear_pct_general 50
+*if (gi_item = "oil_of_combustion")
+  *set gear_name "oil of combustion"
+  *set gear_retail 30
+  *set gear_kind "consumable"
+  *set gear_title "Oil of Combustion"
+  *set gear_stack true
+  *set gear_effect "coating"
+  *set gear_use_text "You pour the dark red oil over your weapon and let it run, well clear of any flame."
+  *set gear_use_verb "Coat"
+  *set gear_combat true
+  *set gear_eff_summary "Coats your weapon for 10 rounds: a hit soaks the target for 2 turns, and fire then sets off a 3d6 blast around it"
+  *set gear_hint "Weapon coat: a hit soaks the target, fire sets off 3d6"
+  *set gear_blurb "A squat flask of dark red oil that smells of pitch and hot metal, with the stopper wired down."
+  *set gear_minutes 5
+  *set gear_pct_general 50
+  *set gear_piece_herbalist 15
+*if (gi_item = "oil_of_bane")
+  *set gear_name "oil of bane"
+  *set gear_retail 30
+  *set gear_kind "consumable"
+  *set gear_title "Oil of Bane"
+  *set gear_stack true
+  *set gear_effect "coating"
+  *set gear_use_text "You wipe the violet oil over your weapon. The black threads in it cling where the cloth has passed."
+  *set gear_use_verb "Coat"
+  *set gear_combat true
+  *set gear_eff_summary "Coats your weapon for 10 rounds: a hit means a DC 11 Charisma save or Baned for 2 turns"
+  *set gear_hint "Weapon coat: Charisma save or Baned 2 turns"
+  *set gear_blurb "A flask of violet oil with slow black threads turning in it, unpleasant to look at for long."
+  *set gear_minutes 5
+  *set gear_pct_general 50
+  *set gear_piece_herbalist 15
+*if (gi_item = "basic_poison")
+  *set gear_name "basic poison"
+  *set gear_retail 30
+  *set gear_kind "consumable"
+  *set gear_title "Basic Poison"
+  *set gear_stack true
+  *set gear_effect "coating"
+  *set gear_use_text "You smear the cloudy green poison over your weapon, careful to get none of it on your skin."
+  *set gear_use_verb "Coat"
+  *set gear_combat true
+  *set gear_eff_summary "Coats your weapon for 10 rounds: a hit means a DC 11 Constitution save or Poisoned for 3 turns"
+  *set gear_hint "Weapon coat: Constitution save or Poisoned 3 turns"
+  *set gear_blurb "A vial of cloudy green poison, thick enough to stay on whatever it is smeared over."
+  *set gear_minutes 5
+  *set gear_pct_pawn 35
+  *set gear_pct_general 50
+*if (gi_item = "simple_toxin")
+  *set gear_name "simple toxin"
+  *set gear_retail 15
+  *set gear_kind "consumable"
+  *set gear_title "Simple Toxin"
+  *set gear_stack true
+  *set gear_effect "coating"
+  *set gear_use_text "You dab the thin yellow toxin over your weapon and let it dry to a tacky film."
+  *set gear_use_verb "Coat"
+  *set gear_combat true
+  *set gear_eff_summary "Coats your weapon for 10 rounds: a hit means a DC 11 Constitution save or 1d4 poison damage on the target's next turn"
+  *set gear_hint "Weapon coat: Constitution save or 1d4 poison next turn"
+  *set gear_blurb "A vial of thin yellow toxin boiled down from roadside weeds. It smells of bitter almonds."
+  *set gear_minutes 5
+  *set gear_pct_general 50
 *if (gi_item = "mortar_pestle")
   *set gear_name "mortar and pestle"
   *set gear_retail 30
@@ -6766,6 +6861,9 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
       *set unique_buff_input_minutes gear_eff_minutes
       *gosub_scene economy apply_unique_buff
       *set use_banner ((("✨ " & gear_eff_name) & ": ") & gear_eff_summary)
+    *comment A weapon coating (2027-01-02, combat_coatings.txt): onto the weapon in the main hand. Outside a fight it waits for the next one.
+    *if (gear_effect = "coating")
+      *gosub_scene combat_coatings coat_own_weapon uc_item
     *comment A wash resets the hygiene clock (no boon, no healing, like the room basins). It needs open water within
     *comment reach (water_at_hand) and is refused within six hours of the last wash, so a twist is never wasted.
     *comment minutes_since_wash only starts to grow once the player is independent, so before that it is always

@@ -1,0 +1,52 @@
+{
+  "_why": "A miss leaves the coat on the weapon and nothing on the foe.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "mid",
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_range": 0,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "has_oil_of_combustion": true
+  },
+  "steps": [
+    {
+      "pick": "Coat: Oil of Combustion",
+      "set": {
+        "combat_player_chosen_target": 1
+      }
+    },
+    {
+      "pick": "Attack with your longsword",
+      "rand": "low"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Miss",
+      "Oil of Combustion on your longsword (10 rounds)"
+    ],
+    "noText": [
+      "soaked"
+    ],
+    "vars": {
+      "combat_enemy1_doused": 0
+    }
+  }
+}

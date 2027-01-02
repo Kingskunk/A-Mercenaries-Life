@@ -1,0 +1,56 @@
+{
+  "_why": "The toxin drops the last foe standing, and the fight is won.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "mid",
+  "gosub": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_range": 0,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "has_simple_toxin": true
+  },
+  "steps": [
+    {
+      "pick": "Coat: Simple Toxin",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_constitution": 6
+      }
+    },
+    {
+      "pick": "Attack with your longsword"
+    },
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_enemy1_hp": 2,
+        "combat_enemy_hp": 2
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "The toxin eats at Swordsman: 3 Poison damage | 💀 Swordsman Defeated"
+    ],
+    "vars": {
+      "combat_outcome": "victory"
+    }
+  }
+}

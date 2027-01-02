@@ -1418,6 +1418,60 @@
       badge: "Shot: your bow attack plus 1d4 lightning; foes beside the target save or take it too"
     },
     {
+      id: "oil_of_accuracy", category: "consumables", owned: "has_oil_of_accuracy",
+      weight: 0.5, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_oil_of_accuracy) || 0); return "Oil of Accuracy" + (n > 1 ? " ×" + n : ""); },
+      description: "Small flask of pale gold oil that sits level in the glass however it is tilted.",
+      badge: "Coats your weapon for 10 rounds: +2 to hit",
+      coating: { title: "Oil of Accuracy", text: "+2 to hit", hit: 2, damage: 0, magical: false },
+      use: true
+    },
+    {
+      id: "diluted_oil_of_sharpness", category: "consumables", owned: "has_diluted_oil_of_sharpness",
+      weight: 0.5, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_diluted_oil_of_sharpness) || 0); return "Diluted Oil of Sharpness" + (n > 1 ? " ×" + n : ""); },
+      description: "Flask of thin silver-grey oil with a faint cold shimmer.",
+      badge: "Coats your weapon for 10 rounds: +1 to hit and damage, and it counts as magical",
+      coating: { title: "Diluted Oil of Sharpness", text: "+1 to hit and damage, and it counts as magical", hit: 1, damage: 1, magical: true },
+      use: true
+    },
+    {
+      id: "oil_of_combustion", category: "consumables", owned: "has_oil_of_combustion",
+      weight: 0.5, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_oil_of_combustion) || 0); return "Oil of Combustion" + (n > 1 ? " ×" + n : ""); },
+      description: "Squat flask of dark red oil with its stopper wired down.",
+      badge: "Coats your weapon for 10 rounds: a hit soaks the target for 2 turns, and fire then sets off a 3d6 blast around it",
+      coating: { title: "Oil of Combustion", text: "A hit soaks the target for 2 turns, and fire then sets off a 3d6 blast around it", hit: 0, damage: 0, magical: false },
+      use: true
+    },
+    {
+      id: "oil_of_bane", category: "consumables", owned: "has_oil_of_bane",
+      weight: 0.5, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_oil_of_bane) || 0); return "Oil of Bane" + (n > 1 ? " ×" + n : ""); },
+      description: "Flask of violet oil with slow black threads turning in it.",
+      badge: "Coats your weapon for 10 rounds: a hit means a DC 11 Charisma save or Baned for 2 turns",
+      coating: { title: "Oil of Bane", text: "A hit means a DC 11 Charisma save or Baned for 2 turns", hit: 0, damage: 0, magical: false },
+      use: true
+    },
+    {
+      id: "basic_poison", category: "consumables", owned: "has_basic_poison",
+      weight: 0.5, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_basic_poison) || 0); return "Basic Poison" + (n > 1 ? " ×" + n : ""); },
+      description: "Small vial of thick, cloudy green poison.",
+      badge: "Coats your weapon for 10 rounds: a hit means a DC 11 Constitution save or Poisoned for 3 turns",
+      coating: { title: "Basic Poison", text: "A hit means a DC 11 Constitution save or Poisoned for 3 turns", hit: 0, damage: 0, magical: false },
+      use: true
+    },
+    {
+      id: "simple_toxin", category: "consumables", owned: "has_simple_toxin",
+      weight: 0.5, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_simple_toxin) || 0); return "Simple Toxin" + (n > 1 ? " ×" + n : ""); },
+      description: "Small vial of thin yellow toxin that smells of bitter almonds.",
+      badge: "Coats your weapon for 10 rounds: a hit means a DC 11 Constitution save or 1d4 poison damage on the target's next turn",
+      coating: { title: "Simple Toxin", text: "A hit means a DC 11 Constitution save or 1d4 poison damage on the target's next turn", hit: 0, damage: 0, magical: false },
+      use: true
+    },
+    {
       id: "mortar_pestle", category: "provisions", owned: "has_mortar_pestle",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_mortar_pestle) || 0); return "Mortar and Pestle" + (n > 1 ? " ×" + n : ""); },

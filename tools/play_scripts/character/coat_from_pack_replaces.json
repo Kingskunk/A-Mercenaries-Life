@@ -1,0 +1,30 @@
+{
+  "_why": "A second coating on the same weapon takes the first one's place.",
+  "scene": "choicescript_stats",
+  "label": "codex_use_now",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "combat_engaged": false,
+    "use_item_id": "basic_poison",
+    "has_basic_poison": true,
+    "weapon_coats": "{\"starting\":[\"oil_of_accuracy\",0]}"
+  },
+  "steps": [],
+  "watch": [
+    "spell_cast_toast",
+    "use_result",
+    "weapon_coats",
+    "clock_minute"
+  ],
+  "expect": {
+    "vars": {
+      "weapon_coats": "{\"starting\":[\"basic_poison\",0]}",
+      "has_basic_poison": false
+    }
+  }
+}

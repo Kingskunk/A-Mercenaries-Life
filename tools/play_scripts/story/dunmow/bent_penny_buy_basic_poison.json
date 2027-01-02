@@ -1,0 +1,52 @@
+{
+  "_why": "Niles Fisk's Basic Poison (a pawnbroker's 35 percent when it comes back). Two flasks bought.",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Marketday",
+  "time": "Midday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "scene": "dunmow/bent_penny_pawn",
+  "label": "dm_pawn_front",
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "gold": 0,
+    "silver": 10,
+    "copper": 0,
+    "ow_pos": "dm",
+    "current_district": "kilnshore",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "dm_kilnshore_seen": true,
+    "market_on": true,
+    "market_cost": 60,
+    "market_credit": 0,
+    "cart_buy_basic_poison": 2,
+    "cart_buy_ids": "|basic_poison|"
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Niles"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Bought",
+      "RATS"
+    ],
+    "vars": {
+      "has_basic_poison": true,
+      "silver": 4,
+      "copper": 0,
+      "spare_basic_poison": 1
+    }
+  },
+  "watch": [
+    "spare_basic_poison",
+    "silver",
+    "copper"
+  ]
+}

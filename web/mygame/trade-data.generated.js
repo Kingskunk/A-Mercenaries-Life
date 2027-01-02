@@ -1613,6 +1613,32 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "oil_of_combustion": {
+   "name": "oil of combustion",
+   "title": "Oil of Combustion",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 30,
+   "weight": 0.5,
+   "minutes": 5,
+   "hint": "Weapon coat: a hit soaks the target, fire sets off 3d6",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 15,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "acid_arrow": {
    "name": "acid arrow",
    "title": "Acid Arrow",
@@ -5253,6 +5279,32 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "oil_of_bane": {
+   "name": "oil of bane",
+   "title": "Oil of Bane",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 30,
+   "weight": 0.5,
+   "minutes": 5,
+   "hint": "Weapon coat: Charisma save or Baned 2 turns",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 15,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "lightning_arrow": {
    "name": "lightning arrow",
    "title": "Lightning Arrow",
@@ -6891,6 +6943,84 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "basic_poison": {
+   "name": "basic poison",
+   "title": "Basic Poison",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 30,
+   "weight": 0.5,
+   "minutes": 5,
+   "hint": "Weapon coat: Constitution save or Poisoned 3 turns",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "diluted_oil_of_sharpness": {
+   "name": "diluted oil of sharpness",
+   "title": "Diluted Oil of Sharpness",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 50,
+   "weight": 0.5,
+   "minutes": 5,
+   "hint": "Weapon coat: +1 to hit and damage, magical",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 50,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "oil_of_accuracy": {
+   "name": "oil of accuracy",
+   "title": "Oil of Accuracy",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 40,
+   "weight": 0.5,
+   "minutes": 5,
+   "hint": "Weapon coat: +2 to hit",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 50,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "arcane_interference_arrow": {
    "name": "arcane interference arrow",
    "title": "Arcane Interference Arrow",
@@ -7005,6 +7135,32 @@ window.TRADE_DATA = {
    "weight": 0.05,
    "minutes": 5,
    "hint": "Shot: +1d4 cold, slows the target",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "simple_toxin": {
+   "name": "simple toxin",
+   "title": "Simple Toxin",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 15,
+   "weight": 0.5,
+   "minutes": 5,
+   "hint": "Weapon coat: Constitution save or 1d4 poison next turn",
    "slot": "",
    "stack": true,
    "magic": false,
@@ -8120,6 +8276,7 @@ window.TRADE_DATA = {
     "wolfsbane_antidote",
     "linen_bandage",
     "alchemists_fire",
+    "oil_of_combustion",
     "acid_arrow",
     "mortar_pestle",
     "empty_potion_vial",
@@ -8147,6 +8304,7 @@ window.TRADE_DATA = {
     "hornwort",
     "wolfsbane",
     "alchemists_fire",
+    "oil_of_combustion",
     "acid_arrow",
     "mortar_pestle",
     "empty_potion_vial",
@@ -8600,6 +8758,7 @@ window.TRADE_DATA = {
     "wolfsbane_antidote",
     "linen_bandage",
     "alchemists_fire",
+    "oil_of_bane",
     "mortar_pestle",
     "empty_potion_vial",
     "portable_burner",
@@ -8627,6 +8786,7 @@ window.TRADE_DATA = {
     "hornwort",
     "wolfsbane",
     "alchemists_fire",
+    "oil_of_bane",
     "mortar_pestle",
     "empty_potion_vial",
     "portable_burner",
@@ -11018,7 +11178,8 @@ window.TRADE_DATA = {
     "torvald_hide_cap",
     "padded_armor",
     "road_club",
-    "hooded_lantern"
+    "hooded_lantern",
+    "basic_poison"
    ],
    "sell": [
     "timber_axe",
@@ -11108,7 +11269,8 @@ window.TRADE_DATA = {
     "jewelry_ruby_pearl_necklace",
     "jewelry_sapphire_gold_ring",
     "jewelry_ruby_gold_ring",
-    "jewelry_diamond_gold_ring"
+    "jewelry_diamond_gold_ring",
+    "basic_poison"
    ]
   },
   "dm_market": {
@@ -11271,7 +11433,8 @@ window.TRADE_DATA = {
     "light_hammer",
     "war_pick",
     "handaxe",
-    "iron_crowbar"
+    "iron_crowbar",
+    "diluted_oil_of_sharpness"
    ],
    "sell": [
     "pike",
@@ -11283,7 +11446,8 @@ window.TRADE_DATA = {
     "light_hammer",
     "war_pick",
     "handaxe",
-    "iron_crowbar"
+    "iron_crowbar",
+    "diluted_oil_of_sharpness"
    ]
   },
   "htstore": {
@@ -11356,7 +11520,8 @@ window.TRADE_DATA = {
     "breastplate",
     "chain_mail",
     "half_plate",
-    "splint_mail"
+    "splint_mail",
+    "oil_of_accuracy"
    ],
    "sell": [
     "brigandine",
@@ -11397,7 +11562,8 @@ window.TRADE_DATA = {
     "scale_mail",
     "half_plate",
     "chain_mail",
-    "splint_mail"
+    "splint_mail",
+    "oil_of_accuracy"
    ]
   },
   "fm_market": {
@@ -12667,7 +12833,8 @@ window.TRADE_DATA = {
     "trail_rations",
     "fire_arrow",
     "ice_arrow",
-    "barbed_arrow"
+    "barbed_arrow",
+    "simple_toxin"
    ],
    "sell": [
     "trail_rations",
@@ -12679,7 +12846,8 @@ window.TRADE_DATA = {
     "boar_tusk",
     "venison",
     "animal_fat",
-    "elk_antler"
+    "elk_antler",
+    "simple_toxin"
    ]
   },
   "hideyard": {
@@ -13012,6 +13180,12 @@ window.TRADE_DATA = {
     "many_targets_arrow",
     "acid_arrow",
     "lightning_arrow",
+    "oil_of_accuracy",
+    "diluted_oil_of_sharpness",
+    "oil_of_combustion",
+    "oil_of_bane",
+    "basic_poison",
+    "simple_toxin",
     "mortar_pestle",
     "empty_potion_vial",
     "portable_burner",

@@ -68,6 +68,30 @@
     };
   }
 
+  // WEAPON COATINGS (2027-01-02, combat_coatings.txt): what is on one weapon now. s.weapon_coats is a JSON map, weapon id to [coating id, the round it is gone; 0 while it waits for a fight].
+  // Gives the coating's own numbers (the item's `coating`, made by gen_gear.js) and left, the rounds it still has, or null. The combat bar and the sidebar read it too.
+  function coatingFacts(id) {
+    var list = data().items;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id && list[i].coating) return list[i].coating;
+    return null;
+  }
+  function weaponCoat(s, weaponId) {
+    var m = {}; try { m = JSON.parse(s.weapon_coats || "{}") || {}; } catch (e) { m = {}; }
+    var c = m[String(weaponId)], f = c && coatingFacts(c[0]);
+    if (!f) return null;
+    var waits = Number(c[1]) === 0, left = waits ? 10 : (truthy(s.combat_engaged) ? Number(c[1]) - (Number(s.combat_round) || 0) : 0);
+    return left > 0 ? { id: c[0], title: f.title, text: f.text, hit: f.hit, damage: f.damage, magical: f.magical, left: left, waits: waits } : null;
+  }
+  ROOT.weaponCoat = weaponCoat;
+  ROOT.coatingFacts = coatingFacts;
+  function coatBadge(r, s) {
+    var c = r.equip && (r.equip.slot === "weapon" || r.equip.slot === "sidearm") ? weaponCoat(s, r.equip.id) : null;
+    return coatText(c);
+  }
+  function coatText(c) {
+    return c ? c.title + ", " + (c.waits ? "10 rounds from your next fight" : c.left + (c.left === 1 ? " round" : " rounds") + " left") : "";
+  }
+
   function owned(s) {
     var out = [];
     data().items.forEach(function (item) {
@@ -152,7 +176,7 @@
     timber_axe: "w_battleaxe", stiletto: "w_dagger", longsword: "w_sword", shortsword: "w_shortsword", rapier: "w_rapier", scimitar: "w_scimitar", warhammer: "w_hammer", greataxe: "w_greataxe", longbow: "w_longbow", mace: "w_mace", handaxe: "w_axe", greatsword: "w_greatsword", maul: "w_maul", morningstar: "w_morningstar", flail: "w_flail", war_pick: "w_warpick", sickle: "w_sickle", light_hammer: "w_lighthammer", javelin: "w_javelin", greatclub: "w_greatclub", dart: "w_dart", light_crossbow: "w_lightxbow", pike: "w_pike", glaive: "w_glaive", halberd: "w_halberd", heavy_crossbow: "w_heavyxbow", longsword_plus1: "w_longsword_p1", rapier_plus1: "w_rapier_p1", dagger_plus1: "w_dagger_p1", mace_plus1: "w_mace_p1", shortbow_plus1: "w_shortbow_p1", greataxe_plus1: "w_greataxe_p1", ice_spiked_greatclub: "w_ice_greatclub", iron_crowbar: "tool", torvald_iron_sallet: "h_helm", torvald_hide_cap: "torvald_hide_cap",
     brigandine: "a_brig", chain_jack: "a_chain", plate_harness: "a_plate", ring_mail: "a_ringmail", hide_armor: "a_hide", padded_armor: "a_padded", leather_armor: "a_leather", studded_leather: "a_studded", breastplate: "a_breastplate", scale_mail: "a_scale", half_plate: "a_halfplate", chain_mail: "a_chainmail", splint_mail: "a_splint", buff_coat: "a_scalecoat", court_coat: "a_coat", poisoners_robes: "poisoners_robes", bramble_heart: "bramble_heart", shield: "shield", steel_shield: "steel_shield", toll_seal_ring: "toll_seal_ring",
     warming_liniment: "warming_liniment", clear_head_draught: "clear_head_draught", althea_phial: "althea_phial", grease_flask: "grease", alchemists_fire: "alch_fire", mortar_pestle: "mortar_pestle", empty_potion_vial: "empty_potion_vial", portable_burner: "portable_burner", linen_bandage: "linen_bandage", lye_soap: "soap", trail_rations: "rations", barley_loaf: "barley_loaf", grain: "grain", furs: "furs", leather: "leather", wool: "wool", wool_cloth: "wool_cloth", cheese: "cheese", orchard_apple: "orchard_apple", root_vegetable_bundle: "root_vegetable_bundle", farm_eggs: "farm_eggs", onions: "onions", potatoes: "potatoes", tomatoes: "tomatoes", dressed_chicken: "dressed_chicken", fish: "fish_whole", cabbage: "cabbage", pumpkin: "pumpkin",
-    hemp_rope: "rope", pitch_torch: "torch", lamp_oil: "oil", oil: "olive_oil", olives: "olives", flax: "flax", linen: "linen", hooded_lantern: "lantern", tool_kit: "toolkit", shovel: "shovel", cooking_pot: "cooking_pot", fire_arrow: "arrow_fire", ice_arrow: "arrow_ice", barbed_arrow: "arrow_barbed", roaring_thunder_arrow: "arrow_roaring_thunder", undead_slaying_arrow: "arrow_undead_slaying", arcane_interference_arrow: "arrow_arcane_interference", many_targets_arrow: "arrow_many_targets", acid_arrow: "arrow_acid", lightning_arrow: "arrow_lightning", lute: "lute", tinderbox: "tinder", water_jug: "water_jug", chalk_sticks: "chalk",
+    hemp_rope: "rope", pitch_torch: "torch", lamp_oil: "oil", oil: "olive_oil", olives: "olives", flax: "flax", linen: "linen", hooded_lantern: "lantern", tool_kit: "toolkit", shovel: "shovel", cooking_pot: "cooking_pot", fire_arrow: "arrow_fire", ice_arrow: "arrow_ice", barbed_arrow: "arrow_barbed", roaring_thunder_arrow: "arrow_roaring_thunder", undead_slaying_arrow: "arrow_undead_slaying", arcane_interference_arrow: "arrow_arcane_interference", many_targets_arrow: "arrow_many_targets", acid_arrow: "arrow_acid", lightning_arrow: "arrow_lightning", oil_of_accuracy: "coat_oil_of_accuracy", diluted_oil_of_sharpness: "coat_diluted_oil_of_sharpness", oil_of_combustion: "coat_oil_of_combustion", oil_of_bane: "coat_oil_of_bane", basic_poison: "coat_basic_poison", simple_toxin: "coat_simple_toxin", lute: "lute", tinderbox: "tinder", water_jug: "water_jug", chalk_sticks: "chalk",
     camp_kit: "blanket", waxed_oilcloth: "waxed_oilcloth", lockpick_set: "lockpicks", padlock: "padlock", door_bolt: "door_bolt", iron_manacles: "iron_manacles",
     broadcloth_cloak: "cloak_traveler", storm_cape: "cloak_storm", winter_cloak: "cloak_winter", summer_duster: "cloak_duster", wool_cloak: "wool_cloak", felt_hat: "h_hat", fur_cap: "fur_cap", straw_hat: "straw_hat", wool_cap: "wool_cap", rain_hood: "rain_hood",
     lined_gloves: "gloves_lined", scholar_gloves: "gloves_scholar", masters_gloves: "gloves_master", leather_gloves: "leather_gloves", waxed_boots: "boots_rain", winter_boots: "boots_winter", hobnailed_boots: "hobnailed_boots", dancing_slippers: "shoes_dancing",
@@ -811,6 +835,12 @@
   }
 
   // The picked slot's card in the detail strip: what is worn, what the pack offers it, and the slot's own actions.
+  // The coat on the weapon in a hand, for its slot's card. Of two weapons that are the same one, the main hand's wears it (combat_coatings.txt).
+  function slotCoatText(bucket, s) {
+    if (bucket !== "weapon" && bucket !== "sidearm") return "";
+    var id = bucket === "weapon" ? s.equipped_weapon_id : s.equipped_sidearm_id;
+    return !id || id === "none" || (bucket === "sidearm" && id === s.equipped_weapon_id) ? "" : coatText(weaponCoat(s, id));
+  }
   function slotCardHtml(s, lit) {
     var sl = view.slot, d = slotDesc(sl.bucket, sl.ring);
     if (!d) return "";
@@ -825,7 +855,8 @@
     var line = !d.swappable && sl.bucket !== "sidearm" && sl.bucket !== "shield" ? "This slot is changed from the dossier’s Equipment menu."
       : (sl.bucket === "sidearm" ? "The sidearm is changed by swapping it with the weapon."
         : (lit ? "Pick one of the lit pieces in your pack to wear it here." : "Nothing in your pack fits this slot."));
-    return '<div class="inv-detail-main"><div class="inv-detail-name">' + esc(d.label) + '<span class="inv-item-slot">' + esc(v.empty ? "Nothing worn" : v.desc) + "</span></div>" +
+    return '<div class="inv-detail-main"><div class="inv-detail-name">' + esc(d.label) + '<span class="inv-item-slot">' + esc(v.empty ? "Nothing worn" : v.desc) + "</span>" +
+      (slotCoatText(sl.bucket, s) ? '<span class="inv-item-badge">' + esc(slotCoatText(sl.bucket, s)) + "</span>" : "") + "</div>" +
       '<div class="inv-item-desc">' + esc(line) + "</div></div>" +
       (acts ? '<div class="inv-detail-acts">' + acts + "</div>" : "");
   }
@@ -946,7 +977,8 @@
     else if (sel) {
       var sc = splitCount(sel.name);
       html += '<div class="inv-detail-main"><div class="inv-detail-name">' + esc(sc.name) + (sel.slot ? '<span class="inv-item-slot">' + esc(sel.slot) + "</span>" : "") +
-        (sel.badge ? '<span class="inv-item-badge">' + esc(sel.badge) + "</span>" : "") + "</div>" +
+        (sel.badge ? '<span class="inv-item-badge">' + esc(sel.badge) + "</span>" : "") +
+        (coatBadge(sel, s) ? '<span class="inv-item-badge">' + esc(coatBadge(sel, s)) + "</span>" : "") + "</div>" +
         (sel.traits ? '<div class="inv-item-traits">' + esc(sel.traits) + "</div>" : "") +
         (sel.weight ? '<div class="inv-item-weight">' + weightText(sel.weight, sc.count) + "</div>" : "") +
         (sel.description ? '<div class="inv-item-desc">' + esc(sel.description) + "</div>" : "") + "</div>" +
@@ -1469,6 +1501,7 @@
     return '<div class="bt-name">' + esc(c.name) + (c.count > 1 ? " ×" + c.count : "") + "</div>" +
       (r.weight ? '<div class="bt-meta">' + weightText(r.weight, c.count) + "</div>" : "") +
       (r.slot || r.badge ? '<div class="bt-kind">' + esc([r.slot, r.badge].filter(Boolean).join(" · ")) + "</div>" : "") +
+      (coatBadge(r, statsNow()) ? '<div class="bt-kind">' + esc(coatBadge(r, statsNow())) + "</div>" : "") +
       (r.traits ? '<div class="bt-meta">' + esc(r.traits) + "</div>" : "") +
       (r.description ? '<div class="bt-text">' + esc(r.description) + "</div>" : "") +
       (r.equip ? '<div class="bt-hint">Drag to a slot, or double-click to equip</div>' : (r.id === "water_jug" ? '<div class="bt-hint">Double-click to fill or empty</div>' : (r.use ? '<div class="bt-hint">Double-click to use</div>' : "")));
@@ -1480,6 +1513,7 @@
     return '<div class="bt-name">' + esc(v.empty ? "Nothing worn" : v.desc) + "</div>" +
       '<div class="bt-kind">' + esc(d.label) + "</div>" +
       (v.meta ? '<div class="bt-meta">' + esc(v.meta) + "</div>" : "") +
+      (slotCoatText(bucket, s) ? '<div class="bt-meta">' + esc(slotCoatText(bucket, s)) + "</div>" : "") +
       (v.traits ? '<div class="bt-meta' + (v.noBonus ? " bt-dim" : "") + '">' + esc(v.traits) + "</div>" : "") +
       '<div class="bt-hint">' + (d.swappable || d.bucket === "sidearm" || d.bucket === "shield" ? (slotDraggable(bucket, ringSlot) ? "Click to highlight matches, or drag to remove" : "Click to light up what fits here") : "Changed from the dossier’s Equipment menu") + "</div>";
   }

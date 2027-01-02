@@ -15,6 +15,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "slashing",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -35,6 +36,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "slashing",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -55,6 +57,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -75,6 +78,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "bludgeoning",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -95,6 +99,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -115,6 +120,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -135,6 +141,7 @@
       "weapon_type": "ranged",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -155,6 +162,7 @@
       "weapon_type": "ranged",
       "dmg_dice": 4,
       "dmg_type": "bludgeoning",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -175,6 +183,7 @@
       "weapon_type": "melee",
       "dmg_dice": 4,
       "dmg_type": "bludgeoning",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -193,6 +202,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "slashing",
+      "natural": true,
       "immune": "poison",
       "resist": "",
       "vulnerable": "",
@@ -211,6 +221,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "bludgeoning",
+      "natural": true,
       "immune": "poison",
       "resist": "",
       "vulnerable": "",
@@ -231,6 +242,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": true,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -249,6 +261,7 @@
       "weapon_type": "melee",
       "dmg_dice": 4,
       "dmg_type": "piercing",
+      "natural": true,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -267,6 +280,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "bludgeoning",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -285,6 +299,7 @@
       "weapon_type": "melee",
       "dmg_dice": 4,
       "dmg_type": "piercing",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -303,6 +318,7 @@
       "weapon_type": "melee",
       "dmg_dice": 4,
       "dmg_type": "slashing",
+      "natural": true,
       "immune": "",
       "resist": "",
       "vulnerable": "fire",
@@ -321,6 +337,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "piercing",
+      "natural": false,
       "immune": "poison",
       "resist": "",
       "vulnerable": "",
@@ -339,6 +356,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "slashing",
+      "natural": false,
       "immune": "poison",
       "resist": "cold",
       "vulnerable": "",
@@ -360,6 +378,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "bludgeoning",
+      "natural": false,
       "immune": "cold",
       "resist": "",
       "vulnerable": "",
@@ -380,6 +399,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "immune": "poison",
       "resist": "",
       "vulnerable": "bludgeoning",
@@ -398,6 +418,7 @@
       "weapon_type": "ranged",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "immune": "poison",
       "resist": "",
       "vulnerable": "bludgeoning",
@@ -416,6 +437,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "piercing",
+      "natural": true,
       "immune": "acid",
       "resist": "",
       "vulnerable": "",
@@ -438,6 +460,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "piercing",
+      "natural": true,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -458,6 +481,7 @@
       "weapon_type": "melee",
       "dmg_dice": 10,
       "dmg_type": "slashing",
+      "natural": false,
       "immune": "",
       "resist": "",
       "vulnerable": "",
@@ -474,6 +498,7 @@
       "weapon_type": "ranged",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "profile": "",
       "abilities": [],
       "own": true
@@ -486,6 +511,7 @@
       "weapon_type": "ranged",
       "dmg_dice": 6,
       "dmg_type": "bludgeoning",
+      "natural": false,
       "profile": "",
       "abilities": [],
       "own": true
@@ -498,6 +524,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "slashing",
+      "natural": false,
       "profile": "",
       "abilities": [],
       "own": true
@@ -510,6 +537,7 @@
       "weapon_type": "ranged",
       "dmg_dice": 4,
       "dmg_type": "bludgeoning",
+      "natural": false,
       "profile": "",
       "abilities": [],
       "own": true
@@ -522,6 +550,7 @@
       "weapon_type": "melee",
       "dmg_dice": 4,
       "dmg_type": "slashing",
+      "natural": true,
       "profile": "",
       "abilities": [],
       "own": true
@@ -534,6 +563,7 @@
       "weapon_type": "ranged",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "profile": "",
       "abilities": [],
       "own": true
@@ -546,6 +576,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "slashing",
+      "natural": false,
       "profile": "bruiser",
       "abilities": [
         "feint"
@@ -560,6 +591,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "slashing",
+      "natural": false,
       "profile": "bruiser",
       "abilities": [
         "bleeding_cut"
@@ -574,6 +606,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "profile": "skirmisher",
       "abilities": [
         "poisoned_blade"
@@ -588,6 +621,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "bludgeoning",
+      "natural": false,
       "profile": "bruiser",
       "abilities": [
         "dazing_blow"
@@ -602,6 +636,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "profile": "skirmisher",
       "abilities": [
         "pinning_thrust"
@@ -616,6 +651,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "profile": "skirmisher",
       "abilities": [
         "hook_and_pull"
@@ -630,6 +666,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "slashing",
+      "natural": true,
       "profile": "feral",
       "abilities": [],
       "own": false
@@ -642,6 +679,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "bludgeoning",
+      "natural": true,
       "profile": "feral",
       "abilities": [],
       "own": false
@@ -654,6 +692,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": true,
       "profile": "feral",
       "abilities": [],
       "own": false
@@ -666,6 +705,7 @@
       "weapon_type": "melee",
       "dmg_dice": 4,
       "dmg_type": "piercing",
+      "natural": true,
       "profile": "feral",
       "abilities": [],
       "own": false
@@ -678,6 +718,7 @@
       "weapon_type": "melee",
       "dmg_dice": 4,
       "dmg_type": "piercing",
+      "natural": false,
       "profile": "caster",
       "abilities": [],
       "own": false
@@ -690,6 +731,7 @@
       "weapon_type": "melee",
       "dmg_dice": 4,
       "dmg_type": "slashing",
+      "natural": true,
       "profile": "feral",
       "abilities": [],
       "own": false
@@ -702,6 +744,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "piercing",
+      "natural": false,
       "profile": "bruiser",
       "abilities": [],
       "own": false
@@ -714,6 +757,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "slashing",
+      "natural": false,
       "profile": "bruiser",
       "abilities": [
         "grave_frost"
@@ -728,6 +772,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "bludgeoning",
+      "natural": false,
       "profile": "bruiser",
       "abilities": [
         "frost_club"
@@ -742,6 +787,7 @@
       "weapon_type": "melee",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "profile": "feral",
       "abilities": [],
       "own": false
@@ -754,6 +800,7 @@
       "weapon_type": "ranged",
       "dmg_dice": 6,
       "dmg_type": "piercing",
+      "natural": false,
       "profile": "feral",
       "abilities": [],
       "own": false
@@ -766,6 +813,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "piercing",
+      "natural": true,
       "profile": "feral",
       "abilities": [
         "mimic_acid_bite"
@@ -780,6 +828,7 @@
       "weapon_type": "melee",
       "dmg_dice": 8,
       "dmg_type": "piercing",
+      "natural": true,
       "profile": "bruiser",
       "abilities": [
         "leucrotta_kick"
@@ -794,6 +843,7 @@
       "weapon_type": "melee",
       "dmg_dice": 10,
       "dmg_type": "slashing",
+      "natural": false,
       "profile": "spellsword",
       "abilities": [],
       "own": false
@@ -818,6 +868,12 @@
       "kind": "special_arrow",
       "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: the target bleeds, 2 damage at the start of each of its next 3 turns. Not shot at one already bleeding."
     },
+    "basic_poison": {
+      "id": "basic_poison",
+      "name": "Basic Poison",
+      "kind": "weapon_coating",
+      "desc": "Coats its weapon on its first turn, as a bonus action, for 10 rounds. A hit means a DC 11 Constitution save or Poisoned for 3 turns. Not used when nobody it faces can be poisoned."
+    },
     "bleeding_cut": {
       "id": "bleeding_cut",
       "name": "Bleeding Cut",
@@ -835,6 +891,12 @@
       "name": "Dazing Blow",
       "kind": "attack_variant",
       "desc": "Some of its attacks (30%) are this lighter move instead: a d4 bludgeoning blow at its attack bonus without its ability modifier, and a hit leaves the target Dazed. (The maceman's default.)"
+    },
+    "diluted_oil_of_sharpness": {
+      "id": "diluted_oil_of_sharpness",
+      "name": "Diluted Oil of Sharpness",
+      "kind": "weapon_coating",
+      "desc": "Coats its weapon on its first turn, as a bonus action, for 10 rounds. +1 to hit and damage, and the weapon counts as magical."
     },
     "feint": {
       "id": "feint",
@@ -944,6 +1006,24 @@
       "kind": "extra_attack",
       "desc": "After its first attack, a quick stab with a knife in the other hand: a d4 piercing strike at the same attack bonus. (Captain Trent's long blade and knife.)"
     },
+    "oil_of_accuracy": {
+      "id": "oil_of_accuracy",
+      "name": "Oil of Accuracy",
+      "kind": "weapon_coating",
+      "desc": "Coats its weapon on its first turn, as a bonus action, for 10 rounds. +2 to hit."
+    },
+    "oil_of_bane": {
+      "id": "oil_of_bane",
+      "name": "Oil of Bane",
+      "kind": "weapon_coating",
+      "desc": "Coats its weapon on its first turn, as a bonus action, for 10 rounds. A hit means a DC 11 Charisma save or Baned for 2 turns."
+    },
+    "oil_of_combustion": {
+      "id": "oil_of_combustion",
+      "name": "Oil of Combustion",
+      "kind": "weapon_coating",
+      "desc": "Coats its weapon on its first turn, as a bonus action, for 10 rounds. A hit soaks the target for 2 turns, and any fire then sets off a 3d6 blast around it (DC 11 Dexterity save for half)."
+    },
     "pinning_thrust": {
       "id": "pinning_thrust",
       "name": "Pinning Thrust",
@@ -961,6 +1041,12 @@
       "name": "Roaring Thunder Arrows",
       "kind": "special_arrow",
       "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: the target is knocked back one step. Not shot at a target too big to move, or with nowhere to go."
+    },
+    "simple_toxin": {
+      "id": "simple_toxin",
+      "name": "Simple Toxin",
+      "kind": "weapon_coating",
+      "desc": "Coats its weapon on its first turn, as a bonus action, for 10 rounds. A hit means a DC 11 Constitution save or 1d4 poison at the start of the target's next turn. Not used when nobody it faces can be poisoned."
     },
     "stunning_blow": {
       "id": "stunning_blow",
@@ -1003,9 +1089,11 @@
     "acid_arrows",
     "arcane_interference_arrows",
     "barbed_arrows",
+    "basic_poison",
     "bleeding_cut",
     "blinding_stone",
     "dazing_blow",
+    "diluted_oil_of_sharpness",
     "feint",
     "fire_arrows",
     "frost_club",
@@ -1020,9 +1108,13 @@
     "mimic_acid_bite",
     "multiattack",
     "offhand_knife",
+    "oil_of_accuracy",
+    "oil_of_bane",
+    "oil_of_combustion",
     "pinning_thrust",
     "poisoned_blade",
     "roaring_thunder_arrows",
+    "simple_toxin",
     "stunning_blow",
     "undead_slaying_arrows",
     "venom",

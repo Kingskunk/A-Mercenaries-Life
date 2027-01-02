@@ -1,0 +1,52 @@
+{
+  "_why": "AN ALLY WITH DILUTED OIL OF SHARPNESS hurts a foe that only magic can.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_atk_override": -9,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_hp_override": 200,
+    "combat_ally1_atk_override": 12,
+    "combat_ally1_ability_2_override": "none",
+    "combat_ally1_ability_3_override": "none",
+    "combat_ally1_ability_1_override": "diluted_oil_of_sharpness",
+    "combat_enemy_nonmagic_override": "immune"
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "expect": {
+    "text": [
+      "+12 +1 (Diluted Oil of Sharpness) = 24 vs AC"
+    ],
+    "noText": [
+      "Guard Damage: 0"
+    ]
+  },
+  "watch": [
+    "combat_enemy1_hp"
+  ]
+}

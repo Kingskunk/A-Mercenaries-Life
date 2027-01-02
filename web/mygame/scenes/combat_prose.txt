@@ -342,6 +342,9 @@
 *comment banner with no visual break at all -- e.g. an Off-Guard tag butting straight into the next
 *comment combatant's own opening sentence.
 *line_break
+*comment WEAPON COATINGS (2027-01-02): what was on the weapon does its work after the blow is told. A shot with a special arrow waits for the arrow first (combat.txt fight_enemy_arrow_land).
+*if (combat_arrow_used = "")
+  *gosub_scene combat_coatings coat_land_line "enemy" combat_active_target "player" 0 combat_enemy_hit_success false
 *comment fight_sync_target_out is combat.txt's own mechanics (writes the active target's HP back to its
 *comment permanent per-slot storage), not prose -- reached with *gosub_scene since it's a different file now.
 *gosub_scene combat fight_sync_target_out
@@ -576,6 +579,9 @@
   *comment A caller that checks for the end of the fight right after this (combat_ally_break_deferred) prints the closing break itself when the fight goes on.
   *if (not(combat_ally_break_deferred))
     *line_break
+*comment WEAPON COATINGS (2027-01-02): what was on the weapon does its work after the blow is told, and after a special arrow has done its own (combat_dice.txt ally_weapon_action, combat.txt fight_enemy_arrow_land).
+*if (combat_arrow_used = "")
+  *gosub_scene combat_coatings coat_land_line fnaa_attacker_kind fnaa_attacker_slot fnaa_defender_kind fnaa_defender_slot fnaa_hit combat_ally_break_deferred
 *return
 
 *label pick_weapon_flavor

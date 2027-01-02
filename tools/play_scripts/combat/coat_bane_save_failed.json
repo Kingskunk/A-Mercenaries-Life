@@ -1,0 +1,60 @@
+{
+  "_why": "OIL OF BANE: a failed Charisma save is Baned for two of the foe's turns, 1d4 off its rolls, and no second save while it lasts.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "mid",
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_range": 0,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "has_oil_of_bane": true
+  },
+  "steps": [
+    {
+      "pick": "Coat: Oil of Bane",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_charisma": 6
+      }
+    },
+    {
+      "pick": "Attack with your longsword"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Saving Throw: Charisma (DC 11)",
+      "Swordsman is Baned for 2 turns",
+      "(Bane)"
+    ],
+    "vars": {
+      "combat_enemy1_bane_expires_round": 2,
+      "combat_round": 4
+    }
+  }
+}

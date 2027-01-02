@@ -59,6 +59,7 @@ types.forEach(function (t) {
   if (!isInt(t.proficiency) || t.proficiency < 1 || t.proficiency > 9) bad(t, "proficiency must be a whole number from 1 to 9 (+2 is levels 1-4)");
   if (!isInt(t.resolve) || t.resolve < 0 || t.resolve > 10) bad(t, "resolve must be a whole number from 0 to 10");
   if (!MORALE[t.morale]) bad(t, "morale must be " + Object.keys(MORALE).join(" | "));
+  if (t.natural !== undefined && t.natural !== true) bad(t, "natural is true, or left out");
   if (!PROFILES[t.profile]) bad(t, "profile '" + t.profile + "' is not one resolve_behavior_profile knows (" + Object.keys(PROFILES).join(" | ") + ")");
   var a = t.attack || {};
   if (!WEAPONS[a.weapon_type]) bad(t, "attack.weapon_type must be melee | ranged");
@@ -317,6 +318,7 @@ function buildCatalogJs() {
       weapon_type: t.attack.weapon_type,
       dmg_dice: t.attack.dice,
       dmg_type: t.attack.dmg_type,
+      natural: !!t.natural,
       immune: t.immune || "",
       resist: t.resist || "",
       vulnerable: t.vulnerable || "",
@@ -342,10 +344,10 @@ function buildCatalogJs() {
   });
   spells.sort(function (a, b) { return a.level - b.level || a.name.localeCompare(b.name); });
   // Who can fight on the player's side: the hand-written ally types, their numbers read from their own labels, and every catalog type that has none.
-  // abilities are the ones an ally can use: extra attacks, riders, special arrows and special moves, never a grapple (combat_abilities.txt ally_load_abilities).
+  // abilities are the ones an ally can use: extra attacks, riders, special arrows, weapon coatings and special moves, never a grapple (combat_abilities.txt ally_load_abilities).
   function allyCan(id) {
     var a = ABILITY_BOOK[id];
-    return a.kind === "extra_attack" || a.kind === "on_hit_rider" || a.kind === "special_arrow" || (a.kind === "attack_variant" && a.condition_name !== "Grappled");
+    return a.kind === "extra_attack" || a.kind === "on_hit_rider" || a.kind === "special_arrow" || a.kind === "weapon_coating" || (a.kind === "attack_variant" && a.condition_name !== "Grappled");
   }
   var allies = handWritten.map(function (h) {
     var body = typesSource.slice(typesSource.indexOf("*label " + h.label + "\n"));
@@ -354,10 +356,10 @@ function buildCatalogJs() {
       var m = body.match(new RegExp("\\*set \\{\\([a-z]+_p & \"" + k + "\"\\)\\} \"?([^\"\\n]*)\"?"));
       return m ? m[1] : "";
     }
-    return { id: h.id, name: field("name"), hp: Number(field("hp")) || 0, ac: Number(field("ac")) || 0, weapon_type: field("weapon_type") || "melee", dmg_dice: Number(field("dmg_dice_sides")) || 0, dmg_type: field("dmg_type"), profile: "", abilities: [], own: true };
+    return { id: h.id, name: field("name"), hp: Number(field("hp")) || 0, ac: Number(field("ac")) || 0, weapon_type: field("weapon_type") || "melee", dmg_dice: Number(field("dmg_dice_sides")) || 0, dmg_type: field("dmg_type"), natural: /\*comment NATURAL WEAPON/.test(body), profile: "", abilities: [], own: true };
   }).concat(allyTypes.map(function (t) {
     return {
-      id: t.id, name: t.name, hp: t.hp, ac: t.ac, weapon_type: t.attack.weapon_type, dmg_dice: t.attack.dice, dmg_type: t.attack.dmg_type, profile: t.profile,
+      id: t.id, name: t.name, hp: t.hp, ac: t.ac, weapon_type: t.attack.weapon_type, dmg_dice: t.attack.dice, dmg_type: t.attack.dmg_type, natural: !!t.natural, profile: t.profile,
       abilities: [t.default_ability, t.second_ability, t.third_ability].filter(function (id) { return id && allyCan(id); }), own: false
     };
   }));

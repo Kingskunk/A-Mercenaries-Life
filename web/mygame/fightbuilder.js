@@ -810,8 +810,13 @@
   function note(text) { return '<span style="font-size:0.8em;opacity:0.75;">' + esc(text) + '</span>'; }
 
   // Special arrows need a bow: a type whose weapon is not ranged and piercing is not offered them (combat_arrows.txt npc_arrow_pick asks the same).
+  // A weapon coating needs a weapon: a type that fights with claws or teeth is not offered one.
   function usable(k, def, cat, cur) {
-    return k === cur || cat.abilities[k].kind !== "special_arrow" || (!!def && def.weapon_type === "ranged" && def.dmg_type === "piercing");
+    var kind = cat.abilities[k].kind;
+    if (k === cur) return true;
+    if (kind === "special_arrow") return !!def && def.weapon_type === "ranged" && def.dmg_type === "piercing";
+    if (kind === "weapon_coating") return !!def && !def.natural;
+    return true;
   }
 
   function renderAlly(a, idx, cat) {

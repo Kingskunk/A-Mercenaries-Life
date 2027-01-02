@@ -1,0 +1,47 @@
+{
+  "_why": "AN ENEMY WITH SIMPLE TOXIN: it bites at the start of your next turn, and can be the last of you.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": 0.3,
+  "gosub": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 5,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_atk_override": 30,
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "combat_enemy_ability_1_override": "simple_toxin",
+    "constitution": 6,
+    "con_mod": -2
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "rand": 0.3
+    }
+  ],
+  "expect": {
+    "text": [
+      "The toxin eats at you: 2 Poison damage"
+    ],
+    "vars": {
+      "combat_outcome": "rescued"
+    }
+  },
+  "watch": [
+    "hp_current"
+  ]
+}

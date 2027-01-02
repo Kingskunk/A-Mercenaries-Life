@@ -1,0 +1,54 @@
+{
+  "_why": "A FIRE ARROW FROM AN OILED BOW: the arrow's own fire comes before the oil the same shot leaves, so nothing goes off at once; the burning sets it off when the foe's turn starts.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "mid",
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": false,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_range": 2,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "has_oil_of_combustion": true,
+    "has_fire_arrow": true
+  },
+  "steps": [
+    {
+      "pick": "Coat: Oil of Combustion",
+      "set": {
+        "combat_player_chosen_target": 1
+      }
+    },
+    {
+      "pick": "Shoot: Fire Arrow"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Swordsman is burning",
+      "Swordsman is soaked in oil for 2 turns",
+      "Swordsman burns: 3 Fire damage",
+      "Swordsman is caught in the blast"
+    ],
+    "vars": {
+      "combat_enemy1_doused": 0
+    }
+  }
+}

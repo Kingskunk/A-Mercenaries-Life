@@ -1,0 +1,59 @@
+{
+  "_why": "BASIC POISON: a failed Constitution save is Poisoned for three of the foe's turns.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "mid",
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_range": 0,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "has_basic_poison": true
+  },
+  "steps": [
+    {
+      "pick": "Coat: Basic Poison",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_constitution": 6
+      }
+    },
+    {
+      "pick": "Attack with your longsword"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Saving Throw: Constitution (DC 11)",
+      "Swordsman is Poisoned for 3 turns",
+      "(Disadvantage: Poisoned)"
+    ],
+    "vars": {
+      "combat_enemy1_poisoned": 0
+    }
+  }
+}

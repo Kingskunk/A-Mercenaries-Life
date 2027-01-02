@@ -1,0 +1,49 @@
+{
+  "_why": "Ivo Thwaite's Diluted Oil of Sharpness. Two flasks bought.",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Marketday",
+  "time": "Midday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "scene": "harwick/harwick/forge",
+  "label": "hk_smith_front",
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "gold": 0,
+    "silver": 10,
+    "copper": 0,
+    "current_district": "harwick",
+    "wx_zone": "vale",
+    "market_on": true,
+    "market_cost": 100,
+    "market_credit": 0,
+    "cart_buy_diluted_oil_of_sharpness": 2,
+    "cart_buy_ids": "|diluted_oil_of_sharpness|"
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Ivo"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Bought",
+      "thin silver-grey oil"
+    ],
+    "vars": {
+      "has_diluted_oil_of_sharpness": true,
+      "silver": 0,
+      "copper": 0,
+      "spare_diluted_oil_of_sharpness": 1
+    }
+  },
+  "watch": [
+    "spare_diluted_oil_of_sharpness",
+    "silver",
+    "copper"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "_why": "A weapon coating used from the Pack between fights: one flask goes, and the coat waits on the weapon in hand (0 = its 10 rounds have not begun).",
+  "scene": "choicescript_stats",
+  "label": "codex_use_now",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "combat_engaged": false,
+    "use_item_id": "oil_of_accuracy",
+    "has_oil_of_accuracy": true,
+    "spare_oil_of_accuracy": 1
+  },
+  "steps": [],
+  "watch": [
+    "spell_cast_toast",
+    "use_result",
+    "weapon_coats",
+    "clock_minute"
+  ],
+  "expect": {
+    "vars": {
+      "weapon_coats": "{\"starting\":[\"oil_of_accuracy\",0]}",
+      "has_oil_of_accuracy": true,
+      "spare_oil_of_accuracy": 0,
+      "use_result": "ok"
+    }
+  }
+}

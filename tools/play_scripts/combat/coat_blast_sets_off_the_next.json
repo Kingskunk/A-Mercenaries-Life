@@ -1,0 +1,64 @@
+{
+  "_why": "The blast's own fire sets off a second soaked foe standing beside the first, once each.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "mid",
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_atk_override": -9,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "combat_ally_lib_1": "",
+    "combat_ally1_hp_override": 200,
+    "combat_ally1_atk_override": 12,
+    "combat_ally1_ability_2_override": "none",
+    "combat_ally1_ability_3_override": "none",
+    "combat_lib_2": "axeman",
+    "combat_enemy2_hp_override": 200,
+    "combat_enemy2_atk_override": -9,
+    "combat_enemy2_ability_1_override": "none",
+    "combat_enemy2_ability_2_override": "none",
+    "combat_enemy2_ability_3_override": "none",
+    "has_alchemists_fire": true
+  },
+  "steps": [
+    {
+      "pick": "Throw: Alchemist's Fire",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_doused": 2,
+        "combat_enemy2_doused": 2
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "The Oil of Combustion on Swordsman goes off",
+      "The Oil of Combustion on Axeman goes off"
+    ],
+    "vars": {
+      "combat_enemy1_doused": 0,
+      "combat_enemy2_doused": 0,
+      "combat_oil_lit": ""
+    }
+  },
+  "watch": [
+    "combat_enemy1_hp",
+    "combat_enemy2_hp"
+  ]
+}

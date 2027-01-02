@@ -381,7 +381,7 @@ The painted wooden shutters are barred cleanly over The Measure & Pack's front w
 [b]◈ THE ANVIL & BIT[/b]
 *line_break
 *if (sm_first)
-  Heat rolls cleanly out of The Anvil & Bit's wide stone hearth, illuminating racks of oiled longswords, shortswords, handaxes, iron shields, and riveted brigandine and chain jacks hung along the blackened timber walls beside rows of cavalry stirrups and horse-bits. A broad anvil, heavy bellows, and steaming quench trough anchor the stone floor. The air smells strongly of coal smoke, hot iron scale, and linseed oil.
+  Heat rolls cleanly out of The Anvil & Bit's wide stone hearth, illuminating racks of oiled longswords, shortswords, handaxes, iron shields, and riveted brigandine and chain jacks hung along the blackened timber walls beside rows of cavalry stirrups and horse-bits. A broad anvil, heavy bellows, and steaming quench trough anchor the stone floor. A few small flasks of pale gold oil stand on the sill behind it, out of reach of the hammer. The air smells strongly of coal smoke, hot iron scale, and linseed oil.
 *else
   Coal embers glow steady in The Anvil & Bit's stone hearth beside the broad anvil, quench trough, and weapon-and-armor racks lined along the timber walls.
 
@@ -432,6 +432,7 @@ The painted wooden shutters are barred cleanly over The Measure & Pack's front w
 *gosub_scene equipment shop_row_add "chain_mail"
 *gosub_scene equipment shop_row_add "half_plate"
 *gosub_scene equipment shop_row_add "splint_mail"
+*set shop_rows (shop_rows & "oil_of_accuracy~|")
 *comment GEN:END htsmith_panel_rows
 *return
 
@@ -517,6 +518,8 @@ The painted wooden shutters are barred cleanly over The Measure & Pack's front w
   *gosub_scene equipment shop_cart_sell "chain_mail"
 *if (cart_sell_splint_mail > 0)
   *gosub_scene equipment shop_cart_sell "splint_mail"
+*if (cart_sell_oil_of_accuracy > 0)
+  *gosub_scene equipment shop_cart_sell "oil_of_accuracy"
 *set gear_shop "htsmith"
 *if (cart_buy_brigandine > 0)
   *gosub_scene equipment shop_cart_buy "brigandine"
@@ -556,6 +559,8 @@ The painted wooden shutters are barred cleanly over The Measure & Pack's front w
   *gosub_scene equipment shop_cart_buy "half_plate"
 *if (cart_buy_splint_mail > 0)
   *gosub_scene equipment shop_cart_buy "splint_mail"
+*if (cart_buy_oil_of_accuracy > 0)
+  *gosub_scene equipment shop_cart_buy "oil_of_accuracy"
 *comment GEN:END htsmith_cart_pass
 *return
 
@@ -583,11 +588,11 @@ The painted wooden shutters are barred cleanly over The Measure & Pack's front w
   *page_break Back to the forge…
   *goto ht_smith_front
 *if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
-  Gavin rings your trade-in steel once against the anvil to test for cracks, oil-wipes your new gear, and settles the balance squarely in coin.
+  Gavin turns your trade-in over under the light from the hearth, sets your new gear beside it, and settles the balance squarely in coin.
 *elseif (shop_tot_bought > 0)
-  Gavin checks every strap and rivet before handing the gear over, pocketing your coin into a heavy leather purse.
+  Gavin looks each piece over once more before handing it across, pocketing your coin into a heavy leather purse.
 *else
-  Gavin weighs the iron you brought in, checks the temper with a sharp eye, and counts out honest coin for sound metal.
+  Gavin weighs what you brought in, checks it with a sharp eye, and counts out honest coin.
 *if (not(shop_quote_line = ""))
   *line_break
   ${shop_quote_line}

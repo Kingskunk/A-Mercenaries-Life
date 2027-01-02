@@ -776,6 +776,13 @@ window.MARKET_DEFS = {
     "buyPct": 0.48,
     "mult": 1
    },
+   "oil_of_combustion": {
+    "base": 30,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.5,
+    "mult": 1
+   },
    "acid_arrow": {
     "base": 12,
     "target": 14,
@@ -3976,6 +3983,13 @@ window.MARKET_DEFS = {
     "buyPct": 0.48,
     "mult": 1
    },
+   "oil_of_bane": {
+    "base": 30,
+    "target": 13,
+    "stock0": 13,
+    "buyPct": 0.5,
+    "mult": 1
+   },
    "mortar_pestle": {
     "base": 30,
     "target": 10,
@@ -4742,6 +4756,13 @@ window.MARKET_DEFS = {
       }
      ]
     }
+   },
+   "oil_of_accuracy": {
+    "base": 40,
+    "target": 14,
+    "stock0": 14,
+    "buyPct": 0.5,
+    "mult": 1
    },
    "plate_harness": {
     "base": 1500,
@@ -21597,6 +21618,13 @@ window.MARKET_DEFS = {
     "buyPct": 0.333,
     "mult": 1
    },
+   "basic_poison": {
+    "base": 30,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.333,
+    "mult": 1
+   },
    "timber_axe": {
     "base": 55,
     "target": 6,
@@ -23870,6 +23898,13 @@ window.MARKET_DEFS = {
     "stock0": 11,
     "buyPct": 0.5,
     "mult": 1
+   },
+   "diluted_oil_of_sharpness": {
+    "base": 50,
+    "target": 10,
+    "stock0": 10,
+    "buyPct": 0.5,
+    "mult": 1
    }
   }
  },
@@ -24928,6 +24963,13 @@ window.MARKET_DEFS = {
     "target": 16,
     "stock0": 16,
     "buyPct": 0.5,
+    "mult": 1
+   },
+   "simple_toxin": {
+    "base": 15,
+    "target": 10,
+    "stock0": 10,
+    "buyPct": 0.467,
     "mult": 1
    },
    "boar_meat": {

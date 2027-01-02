@@ -75,6 +75,13 @@ const MAP = {
   shoot_many_targets_arrow: "Item/Consumable/Arrow/Arrow_of_Many_Targets_Unfaded_Icon.png",
   shoot_acid_arrow: "Item/Consumable/Arrow/Arrow_of_Acid_Unfaded_Icon.png",
   shoot_lightning_arrow: "Item/Consumable/Arrow/Arrow_of_Lightning_Unfaded_Icon.png",
+  coat: "Action/Dip_Icon.webp",   // the one Coat button on the bar (the weapon coatings, 2027-01-02); its fly-out shows each flask in its own art
+  coat_oil_of_accuracy: "Item/Consumable/Coating/COAT_Oil_of_Accuracy_Unfaded_Icon.png",
+  coat_diluted_oil_of_sharpness: "Item/Consumable/Coating/COAT_Diluted_Oil_of_Sharpness_Unfaded_Icon.png",
+  coat_oil_of_combustion: "Item/Consumable/Coating/COAT_Oil_of_Combustion_Unfaded_Icon.png",
+  coat_oil_of_bane: "Item/Consumable/Coating/COAT_Oil_of_Bane_Unfaded_Icon.png",
+  coat_basic_poison: "Item/Consumable/Coating/COAT_Basic_Poison_Unfaded_Icon.png",
+  coat_simple_toxin: "Item/Consumable/Coating/COAT_Simple_Toxin_Unfaded_Icon.png",
   throw_grease_flask: "Item/Consumable/Grenade/GRN_Grease_Bottle_Unfaded_Icon.png",
   throw_alchemists_fire: "Item/Consumable/Grenade/GRN_Alchemist's_Fire_Unfaded_Icon.png",
   throw_water_jug: "item:water_jug",

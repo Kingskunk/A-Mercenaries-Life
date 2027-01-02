@@ -26,7 +26,7 @@
 [b]◈ THWAITE'S FORGE[/b]
 *line_break
 *if (sm_first)
-  Thwaite's Forge stands in a yard just off the market square, under a slate roof that is open along the front. A coal hearth glows at the back beside a leather bellows, with the anvil in front of it and a stone quench trough to one side. Racks along the wall hold pikes and halberds, iron skullcaps hang on pegs above a stack of round shields, and a row of horseshoes hangs from nails by the door. The air is hot and smells of coal smoke.
+  Thwaite's Forge stands in a yard just off the market square, under a slate roof that is open along the front. A coal hearth glows at the back beside a leather bellows, with the anvil in front of it and a stone quench trough to one side. Racks along the wall hold pikes and halberds, iron skullcaps hang on pegs above a stack of round shields, and a row of horseshoes hangs from nails by the door. On a shelf over the whetstones sits a short line of flasks, full of a thin silver-grey oil. The air is hot and smells of coal smoke.
 *else
   Thwaite's Forge glows at the back of its yard, with the polearms in their racks and the iron caps on their pegs.
 
@@ -68,6 +68,7 @@
 *gosub_scene equipment shop_row_add "war_pick"
 *set shop_rows (shop_rows & "handaxe~|")
 *set shop_rows (shop_rows & "iron_crowbar~|")
+*set shop_rows (shop_rows & "diluted_oil_of_sharpness~|")
 *comment GEN:END hksmith_panel_rows
 *return
 
@@ -95,6 +96,8 @@
   *gosub_scene equipment shop_cart_sell "handaxe"
 *if (cart_sell_iron_crowbar > 0)
   *gosub_scene equipment shop_cart_sell "iron_crowbar"
+*if (cart_sell_diluted_oil_of_sharpness > 0)
+  *gosub_scene equipment shop_cart_sell "diluted_oil_of_sharpness"
 *set gear_shop "hksmith"
 *if (cart_buy_pike > 0)
   *gosub_scene equipment shop_cart_buy "pike"
@@ -116,6 +119,8 @@
   *gosub_scene equipment shop_cart_buy "handaxe"
 *if (cart_buy_iron_crowbar > 0)
   *gosub_scene equipment shop_cart_buy "iron_crowbar"
+*if (cart_buy_diluted_oil_of_sharpness > 0)
+  *gosub_scene equipment shop_cart_buy "diluted_oil_of_sharpness"
 *comment GEN:END hksmith_cart_pass
 *return
 
@@ -147,7 +152,7 @@
 *elseif (shop_tot_bought > 0)
   Ivo takes your coin, counts it twice, and hands the gear across.
 *else
-  Ivo turns each piece over and checks its edges and rivets, then counts coin into your hand.
+  Ivo turns each piece over and checks it for cracks, then counts coin into your hand.
 *if (not(shop_quote_line = ""))
   *line_break
   ${shop_quote_line}

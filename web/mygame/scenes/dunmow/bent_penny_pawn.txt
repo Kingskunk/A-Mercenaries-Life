@@ -22,7 +22,7 @@
 *if (not(met_niles))
   The room is cramped and low beneath heavy timber beams, with dingy plaster walls, worn floorboards, and rough woven mats by the threshold. Iron bars cross the left window, where a tarnished brass kettle with a copper patch sits on the sill alongside a chipped compass and a pewter candlestick. Along the plaster rails hang tagged mason's tools, shears, a dented helmet, coiled rope, laced boots, and drab secondhand coats, while corner shelves hold cloth bundles, tin lanterns, belts, and toolboxes.
 
-  An angled plank desk sits off center with a faded felt strip across its top, holding a balance scale, a black touchstone, a bright handbell, a closed ledger, a dish of loose keys, and an oil lamp. Beyond it stand a heavy bolted plank exit to the rear alley and a hung wool curtain hiding a storage alcove where a second lamp rests on a crate.
+  An angled plank desk sits off center with a faded felt strip across its top, holding a balance scale, a black touchstone, a bright handbell, a closed ledger, a dish of loose keys, and an oil lamp. Under the desk, half behind a folded sack, a few flasks of cloudy green liquid stand in a box marked "RATS". Beyond it stand a heavy bolted plank exit to the rear alley and a hung wool curtain hiding a storage alcove where a second lamp rests on a crate.
 
 *if (weather = "Rain")
   Rain spatters off the outer grille and streaks down the grime on the glass.
@@ -186,6 +186,7 @@
 *gosub_scene equipment shop_row_add "padded_armor"
 *set shop_rows (shop_rows & "road_club~|")
 *set shop_rows (shop_rows & "hooded_lantern~|")
+*set shop_rows (shop_rows & "basic_poison~|")
 *comment GEN:END dmpawn_panel_rows
 *return
 
@@ -369,6 +370,8 @@
   *gosub_scene equipment shop_cart_sell "jewelry_ruby_gold_ring"
 *if (cart_sell_jewelry_diamond_gold_ring > 0)
   *gosub_scene equipment shop_cart_sell "jewelry_diamond_gold_ring"
+*if (cart_sell_basic_poison > 0)
+  *gosub_scene equipment shop_cart_sell "basic_poison"
 *set gear_shop "dmpawn"
 *if (cart_buy_lockpick_set > 0)
   *gosub_scene equipment shop_cart_buy "lockpick_set"
@@ -392,6 +395,8 @@
   *gosub_scene equipment shop_cart_buy "road_club"
 *if (cart_buy_hooded_lantern > 0)
   *gosub_scene equipment shop_cart_buy "hooded_lantern"
+*if (cart_buy_basic_poison > 0)
+  *gosub_scene equipment shop_cart_buy "basic_poison"
 *comment GEN:END dmpawn_cart_pass
 *return
 
@@ -429,11 +434,11 @@
 *if (dm_ok_shop)
   *gosub dm_pawn_header
 *if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
-  Niles tests what you brought against the black touchstone, weighs the difference on his scale, and slides your purchases across the board without asking a single question.
+  Niles looks over what you brought under the counter lamp, works out the difference, and slides your purchases across the board without asking a single question.
 *elseif (shop_tot_bought > 0)
-  Niles lifts each piece down, snips off its paper tag, and sweeps your coin neatly under the counter.
+  Niles sets each piece on the felt, snips off its paper tag, and sweeps your coin neatly under the counter.
 *else
-  Niles tests each piece briefly against the touchstone, checks the weight on his balance, and counts out your coin without asking where it came from.
+  Niles turns each piece over under the counter lamp, and counts out your coin without asking where it came from.
 *if (not(shop_quote_line = ""))
   *line_break
   ${shop_quote_line}

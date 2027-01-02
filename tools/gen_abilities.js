@@ -29,12 +29,15 @@ var KIND_KEYS = {
   action: { chance: true, range_min: true, range_max: true, condition: true, escape_dc: true, src: true, save: true, save_dc: true },
   on_hit_rider: { damage_dice_sides: true, damage_dice_count: true, damage_bonus: true, damage_type: true, effect: true, effect_name: true, effect_icon: true },
   trait: {},
-  special_arrow: { chance: true, arrow: true }
+  special_arrow: { chance: true, arrow: true },
+  weapon_coating: { coating: true }
 };
 // The special arrows an archer can carry are the game's own (gear_catalog.json, effect type "arrow"), so an entry cannot name one that does not exist.
-var ARROWS = {};
+// So are the coatings (effect type "coating"), named by their item ids.
+var ARROWS = {}, COATINGS = {};
 JSON.parse(fs.readFileSync(path.join(__dirname, "gear_catalog.json"), "utf8")).items.forEach(function (it) {
   if (it.effect && it.effect.type === "arrow") ARROWS[it.effect.element] = it.title;
+  if (it.effect && it.effect.type === "coating") COATINGS[it.id] = it.title;
 });
 
 function fail(id, msg) { throw new Error("ability_book.json: " + id + ": " + msg); }
@@ -72,6 +75,7 @@ L.push("*set ability_fact_effect \"\"");
 L.push("*set ability_fact_full_atk false");
 L.push("*set ability_fact_arrow \"\"");
 L.push("*set ability_fact_arrow_title \"\"");
+L.push("*set ability_fact_coating \"\"");
 var EFFECTS = { stun: 1 };
 var CONDITIONS = { restrained: 1 };
 var SAVES = { strength: 1, dexterity: 1, constitution: 1, intelligence: 1, wisdom: 1, charisma: 1 };
@@ -129,6 +133,10 @@ Object.keys(abilities).sort().forEach(function (id) {
     L.push("  *set ability_fact_chance " + ach);
     L.push("  *set ability_fact_arrow \"" + a.arrow + "\"");
     L.push("  *set ability_fact_arrow_title \"" + csString(id, "title", ARROWS[a.arrow]) + "\"");
+  }
+  if (a.kind === "weapon_coating") {
+    if (!Object.prototype.hasOwnProperty.call(COATINGS, a.coating)) fail(id, "coating must be one of gear_catalog.json's coatings: " + Object.keys(COATINGS).join(", "));
+    L.push("  *set ability_fact_coating \"" + a.coating + "\"");
   }
   if (a.kind === "on_hit_rider") {
     // Damage, an effect, or both; the fields of each come as a set.

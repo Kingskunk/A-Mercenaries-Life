@@ -1,0 +1,61 @@
+{
+  "_why": "Left alone the oil is gone after two of its turns, and fire then does nothing more.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "mid",
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_range": 0,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "has_oil_of_combustion": true,
+    "has_alchemists_fire": true
+  },
+  "steps": [
+    {
+      "pick": "Coat: Oil of Combustion",
+      "set": {
+        "combat_player_chosen_target": 1
+      }
+    },
+    {
+      "pick": "Attack with your longsword"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Throw: Alchemist's Fire"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Swordsman is soaked in oil for 2 turns",
+      "Alchemist's Fire: Hit"
+    ],
+    "noText": [
+      "goes off"
+    ],
+    "vars": {
+      "combat_enemy1_doused": 0
+    }
+  }
+}

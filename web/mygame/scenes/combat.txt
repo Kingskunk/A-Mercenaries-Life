@@ -93,6 +93,9 @@
 *set hail_armed false
 *set hail_expires_round 0
 *set combat_hail_fire false
+*comment WEAPON COATINGS: a coat put on before the fight starts its 10 rounds now (combat_coatings.txt).
+*gosub_scene combat_coatings coat_fight_begin
+*gosub_scene combat_coatings coat_clear "combat_player_"
 *comment STALE SLOTS (2026-10-21, from the dev hub: summoned Blight Twigs showed in the next fight, and enemies of a fight the player fled did too). A slot beyond this fight's count keeps whatever hit points the last fight left in it, and the sidebar lane and anything that scans every slot see a living combatant there. Zero every ally and enemy slot above the counts before the fight is built; the slots in use are filled by the library or the hand-authored setup as always.
 *temp fss_e combat_enemy_count
 *temp fss_a combat_ally_count
@@ -100,6 +103,7 @@
 *label fight_setup_stale_loop
 *if (fss_i <= combat_enemy_slot_cap)
   *if (fss_i > fss_e)
+    *gosub_scene combat_coatings coat_clear (("combat_enemy" & fss_i) & "_")
     *set {(("combat_enemy" & fss_i) & "_hp")} 0
     *set {(("combat_enemy" & fss_i) & "_max_hp")} 0
     *set {(("combat_enemy" & fss_i) & "_blinded")} 0
@@ -180,6 +184,7 @@
   *if (fss_i > fss_a)
     *gosub_scene combat_abilities ability_clear_slot (("combat_ally" & fss_i) & "_")
     *set {(("combat_ally" & fss_i) & "_ability_role")} ""
+    *gosub_scene combat_coatings coat_clear (("combat_ally" & fss_i) & "_")
     *set {(("combat_ally" & fss_i) & "_hp")} 0
     *set {(("combat_ally" & fss_i) & "_max_hp")} 0
     *set {(("combat_ally" & fss_i) & "_name")} "none"
@@ -1236,10 +1241,12 @@
   *if (feea_weapon = "offhand")
     *set combat_enemy_dmg_dice_sides feea_sides
     *set combat_enemy_dmg_type feea_type
+    *set combat_enemy_offhand true
   *set combat_enemy_move2_chance 0
   *gosub_scene combat_dice resolve_enemy_attack
   *gosub_scene combat_prose fight_narrate_enemy_turn
   *set combat_enemy_used_sidearm false
+  *set combat_enemy_offhand false
   *set feea_i + 1
   *goto fight_enemy_extra_attack_loop
 *return
@@ -1422,10 +1429,12 @@
   *if (feaea_weapon = "offhand")
     *set combat_enemy_dmg_dice_sides feaea_sides
     *set combat_enemy_dmg_type feaea_type
+    *set combat_enemy_offhand true
   *set combat_enemy_move2_chance 0
   *gosub_scene combat_dice resolve_enemy_attack_on_ally feaea_ally
   *gosub_scene combat_prose fight_narrate_ally_attack "enemy" feaea_slot "ally" feaea_ally combat_enemy_atk_on_ally_hit
   *set combat_enemy_used_sidearm false
+  *set combat_enemy_offhand false
   *set feaea_i + 1
   *goto fight_enemy_ally_extra_attack_loop
 *return
@@ -1877,6 +1886,7 @@
   *set {(fc_p & "disadvantage")} false
   *set {(fc_p & "advantage")} false
   *comment Range: 0 means Engaged, every type's default -- reset per-slot for the same reason as Bane above.
+  *gosub_scene combat_coatings coat_clear fc_p
   *set {(fc_p & "range")} 0
   *comment Opportunity attack (2026-09-28): same leftover-state reason. Without this an enemy that got one in a
   *comment previous fight would start the next one unable to use its reaction at all.
@@ -2059,6 +2069,7 @@
   *set {(("combat_ally" & fc_a_i) & "_off_balance")} 0
   *set {(("combat_ally" & fc_a_i) & "_off_balance_dc")} 0
   *set {(("combat_ally" & fc_a_i) & "_off_balance_src")} ""
+  *gosub_scene combat_coatings coat_clear (("combat_ally" & fc_a_i) & "_")
   *set {(("combat_ally" & fc_a_i) & "_bleeding")} 0
   *set {(("combat_ally" & fc_a_i) & "_bleeding_dc")} 0
   *set {(("combat_ally" & fc_a_i) & "_bleeding_src")} ""
@@ -2202,6 +2213,7 @@
 *set combat_player_off_balance_dc 0
 *set combat_player_off_balance_src ""
 *set combat_player_bleeding 0
+*gosub_scene combat_coatings coat_fight_end
 *set combat_player_wet 0
 *set combat_player_burning 0
 *set combat_player_burn_page 0
@@ -3330,6 +3342,11 @@
 *if (weapon_magic > 0)
   *set check_flat_bonus + weapon_magic
   *set check_flat_bonus_label "${check_flat_bonus_label} +${weapon_magic} (magic weapon)"
+*comment What the weapon is coated with (combat_coatings.txt): an oil may add to the roll here, and to the damage and its kind below; combat_coat_now is landed once the attack is resolved.
+*gosub_scene combat_coatings coat_ready_player
+*if (combat_coat_hit > 0)
+  *set check_flat_bonus + combat_coat_hit
+  *set check_flat_bonus_label "${check_flat_bonus_label}${combat_coat_label}"
 *if (weapon_flimsy)
   *set check_flat_bonus - 1
   *set check_flat_bonus_label "${check_flat_bonus_label} -1 (flimsy weapon)"
@@ -3442,7 +3459,7 @@
         *set combat_player_dmg_bonus + barbarian_rage_damage_bonus
     *else
       *set combat_player_dmg_bonus + barbarian_rage_damage_bonus
-  *set combat_player_dmg_bonus + weapon_magic
+  *set combat_player_dmg_bonus + (weapon_magic + combat_coat_damage)
   *gosub_scene combat_dice resolve_player_weapon_hit
   *set combat_roa_last_dmg_roll_banner combat_player_dmg_roll_banner
   *if (combat_enemy_hp <= 0)
@@ -3476,6 +3493,9 @@
   *set combat_roa_last_line "$!{combat_enemy_epithet} breaks away before you can make the opening count."
   *set combat_roa_last_banner "[b][💨 Opportunity Attack Misses][/b]"
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "player", 0, "enemy" + stats.combat_active_target, stats.check_success, "", stats.combat_player_crit, {reaction:true, total:stats.check_total, dc:stats.check_dc, nat1:stats.is_nat_1});
+*gosub combat_coat_apply
+*if (not(combat_coat_text = ""))
+  *set combat_roa_last_banner "${combat_roa_last_banner}[n/]${combat_coat_text}"
 *gosub combat_mastery_apply false
 *if (not(combat_mastery_text = ""))
   *set combat_roa_last_banner "${combat_roa_last_banner}[n/]${combat_mastery_text}"
@@ -4435,6 +4455,7 @@
 *params fres_slot
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.snapshot(stats);
 *temp fres_p (("combat_enemy" & fres_slot) & "_")
+*gosub_scene combat_coatings coat_clear fres_p
 *set {(fres_p & "name")} "none"
 *set {(fres_p & "epithet")} "the creature"
 *set {(fres_p & "hp")} 0
@@ -4945,6 +4966,7 @@
 
 *label fight_victory
 *line_break
+*label fight_victory_open
 *comment A line still waiting from the last blow (Dark One's Blessing, a concentration "ends" line) prints before the fight closes.
 *gosub_scene combat_dice concentration_pending_print
 *gosub fight_thrown_return
@@ -5618,6 +5640,7 @@
 *if (agathys_active)
   *line_break
   [b][❄️ Armor of Agathys Active — ${temp_hp} Temp HP | ${agathys_dmg} Cold Damage Retaliation][/b]
+*gosub_scene combat_coatings coat_hub_lines
 *if (combat_player_blinded > 0)
   *line_break
   *if (combat_player_blinded = 1)
@@ -5659,6 +5682,9 @@
 *if (combat_player_bleeding > 0)
   *line_break
   [b][🩸 Bleeding][/b]
+*if (combat_player_doused > 0)
+  *line_break
+  [b][🛢️ Soaked in oil (@{(combat_player_doused = 1) 1 turn|${combat_player_doused} turns}) | Fire sets off a 3d6 blast][/b]
 *if (combat_player_bonus_left < combat_player_bonus_max)
   *line_break
   [b][⚡ Bonus action used | ${combat_player_bonus_left} left this round][/b]
@@ -7720,6 +7746,39 @@
         *set combat_arrow_kind "lightning"
         *goto resolve_weapon_attack_choice
   *comment GEN:END combat_arrow_options
+  *comment WEAPON COATINGS (2027-01-02): one "Coat: <title>" option per flask, folded by the battle bar into one Coat button with a fly-out. The bonus action, and a weapon in hand to put it on.
+  *comment GEN:BEGIN combat_coat_options -- generated by tools/gen_gear.js from tools/gear_catalog.json; edit the catalog, not this block
+  *if (has_oil_of_accuracy)
+    *if ((combat_player_bonus_left > 0) and (not(equipped_weapon_id = "none")))
+      # [b][BONUS ACTION][/b] [b][Coat: Oil of Accuracy][/b] Spread it on your ${weapon}.@{show_stat_hints  [Coats your weapon for 10 rounds: +2 to hit]|}
+        *set use_item_id "oil_of_accuracy"
+        *goto fight_coat_do
+  *if (has_diluted_oil_of_sharpness)
+    *if ((combat_player_bonus_left > 0) and (not(equipped_weapon_id = "none")))
+      # [b][BONUS ACTION][/b] [b][Coat: Diluted Oil of Sharpness][/b] Spread it on your ${weapon}.@{show_stat_hints  [Coats your weapon for 10 rounds: +1 to hit and damage, and it counts as magical]|}
+        *set use_item_id "diluted_oil_of_sharpness"
+        *goto fight_coat_do
+  *if (has_oil_of_combustion)
+    *if ((combat_player_bonus_left > 0) and (not(equipped_weapon_id = "none")))
+      # [b][BONUS ACTION][/b] [b][Coat: Oil of Combustion][/b] Spread it on your ${weapon}.@{show_stat_hints  [Coats your weapon for 10 rounds: a hit soaks the target for 2 turns, and fire then sets off a 3d6 blast around it]|}
+        *set use_item_id "oil_of_combustion"
+        *goto fight_coat_do
+  *if (has_oil_of_bane)
+    *if ((combat_player_bonus_left > 0) and (not(equipped_weapon_id = "none")))
+      # [b][BONUS ACTION][/b] [b][Coat: Oil of Bane][/b] Spread it on your ${weapon}.@{show_stat_hints  [Coats your weapon for 10 rounds: a hit means a DC 11 Charisma save or Baned for 2 turns]|}
+        *set use_item_id "oil_of_bane"
+        *goto fight_coat_do
+  *if (has_basic_poison)
+    *if ((combat_player_bonus_left > 0) and (not(equipped_weapon_id = "none")))
+      # [b][BONUS ACTION][/b] [b][Coat: Basic Poison][/b] Spread it on your ${weapon}.@{show_stat_hints  [Coats your weapon for 10 rounds: a hit means a DC 11 Constitution save or Poisoned for 3 turns]|}
+        *set use_item_id "basic_poison"
+        *goto fight_coat_do
+  *if (has_simple_toxin)
+    *if ((combat_player_bonus_left > 0) and (not(equipped_weapon_id = "none")))
+      # [b][BONUS ACTION][/b] [b][Coat: Simple Toxin][/b] Spread it on your ${weapon}.@{show_stat_hints  [Coats your weapon for 10 rounds: a hit means a DC 11 Constitution save or 1d4 poison damage on the target's next turn]|}
+        *set use_item_id "simple_toxin"
+        *goto fight_coat_do
+  *comment GEN:END combat_coat_options
 
   *if (combat_why_booming_blade = "")
     *comment One variant per melee weapon: the battle bar folds "Booming Blade: X" into one slot and opens the weapons on a click (battlehud.js). The Classic list shows each as a line.
@@ -10108,6 +10167,7 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *params fras_slot
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.snapshot(stats);
 *temp fras_p (("combat_ally" & fras_slot) & "_")
+*gosub_scene combat_coatings coat_clear fras_p
 *gosub_scene combat_dice clear_ally_moves fras_slot true
 *gosub_scene combat_abilities ability_clear_slot fras_p
 *set {(fras_p & "ability_role")} ""
@@ -10419,7 +10479,10 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
   *comment Dueling (PHB'24: a melee weapon in one hand and no other weapons) counts for the throw only when the hand held this weapon or nothing: throwing a spare while another weapon is in hand is
   *comment holding two. The sidearm slot is slung, not held.
   *set combat_throw_dueling_ok ((ftw_pre_main = combat_throw_id) or (ftw_pre_main = "none"))
+  *set combat_coat_thrown false
   *if (ftw_carried <= ftw_slots)
+    *comment The one in hand goes, and its coat with it (combat_coatings.txt coat_ready_player); of two alike the sidearm goes, and the coat is on the other.
+    *set combat_coat_thrown (ftw_slots = 1)
     *comment No copy left in the pack, so the one in hand goes. The hands as they were before the first such throw are what a win puts back.
     *if (combat_throw_home_main = "")
       *set combat_throw_home_main ftw_pre_main
@@ -10883,6 +10946,21 @@ You pull the stopper and hurl the philter at ${combat_enemy_epithet}.
   [b][💨 Miss][/b]
 *line_break
 *goto fight_action_spent
+
+*comment COATING A WEAPON (2027-01-02): the generated "Coat: <title>" options set use_item_id and come here. Your bonus action, one flask, and the weapon in your main hand wears it for 10 rounds
+*comment (equipment.txt use_consumable, combat_coatings.txt coat_own_weapon).
+*label fight_coat_do
+*set use_in_combat true
+*gosub_scene equipment use_consumable use_item_id
+${use_text}
+*line_break
+*if (use_result = "ok")
+  *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "potion_drink");
+  [b][${use_banner}][/b]
+  *line_break
+  *set combat_coat_page page_id
+  *goto fight_bonus_spent
+*goto fight_round_hub
 
 *label fight_use_do
 *set use_in_combat true
@@ -12848,7 +12926,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
         *else
           *set combat_player_dmg_bonus + barbarian_rage_damage_bonus
     *comment A magic weapon's +N is a bonus to the damage roll as well as the attack roll (RAW).
-    *set combat_player_dmg_bonus + weapon_magic
+    *set combat_player_dmg_bonus + (weapon_magic + combat_coat_damage)
     *gosub_scene combat_dice resolve_player_weapon_hit
     *if (combat_weapon_blocked)
       *gosub_scene combat_prose pick_weapon_blocked_flavor
@@ -12864,6 +12942,8 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
       *gosub_scene combat_prose pick_weapon_death_flavor
   *elseif (not(combat_arrow_used = ""))
     *gosub combat_arrow_apply
+  *comment The coating, after the arrow: a Fire Arrow's own fire does not touch the oil the same shot brings.
+  *gosub combat_coat_apply
   *gosub combat_mastery_apply true
   *set combat_weapon_attack_locked true
   *set locked_combat_weapon_attack_page_id page_id
@@ -12961,6 +13041,9 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *if (not(combat_arrow_text = ""))
   *line_break
   ${combat_arrow_text}
+*if (not(combat_coat_text = ""))
+  *line_break
+  ${combat_coat_text}
 *if ((check_success) and (combat_ensnare_result > 0))
   *line_break
   Thorned vines burst from the blow and lash at ${combat_enemy_epithet}.
@@ -13111,7 +13194,8 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *if (combat_web_burned)
   *gosub fight_check_all_dead
   *if (combat_all_enemies_dead)
-    *goto fight_victory
+    *comment The burning's last line is already closed, so the win opens without a break of its own.
+    *goto fight_victory_open
 *gosub_scene combat_dice concentration_reconcile
 *gosub_scene combat_movement fight_pick_target
 *comment CLEAVE (weapon mastery, 2026-12-08): the hit marked a second foe beside the first (combat_mastery_apply). Swing at it on its own page, as Dual Shot's second
@@ -13665,6 +13749,12 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 
 *comment SPECIAL ARROWS, the player's shot (2026-10-15). Called inside the weapon attack's lock right after the weapon's own hit (or miss) is resolved: writes the target's hit points
 *comment out, lets the arrow do its work (combat_arrows.txt arrow_strike, shared with every archer on the field) and reads them back. The lines wait in combat_arrow_text.
+*label combat_coat_apply
+*comment What the coating on the player's weapon does to the active foe, hit or miss (combat_coatings.txt coat_land); its lines wait in combat_coat_text. A foe this blow has just dropped is left alone.
+*temp cca_hit ((check_success) and (combat_enemy_hp > 0))
+*gosub_scene combat_coatings coat_land "player" 0 "enemy" combat_active_target cca_hit
+*return
+
 *label combat_arrow_apply
 *if (combat_arrow_used = "")
   *return
@@ -15178,6 +15268,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *if (not(combat_arrow_text = ""))
   ${combat_arrow_text}
   *line_break
+*gosub_scene combat_coatings coat_land_line "enemy" combat_active_target feal_kind feal_slot feal_hit false
 *return
 
 *comment WAKING A SLEEPING FRIEND (2026-12-10): the foe spends its action to shake combat_wake_slot out of Sleep or Hypnotic Pattern (combat_ai.txt
@@ -15636,6 +15727,20 @@ ${fes_banner}
       *goto fight_player_died
     *if (not(combat_player_can_die)) and (hp_current <= combat_player_floor)
       *goto fight_rescued
+    *comment The same flames on a player soaked in Oil of Combustion set it off.
+    *gosub_scene combat_coatings coat_blast_check
+    *if (combat_oil_hit_you)
+      *if (combat_player_can_die) and (hp_current <= 0)
+        *goto fight_player_died
+      *if (not(combat_player_can_die)) and (hp_current <= combat_player_floor)
+        *goto fight_rescued
+  *comment SIMPLE TOXIN (2027-01-02): what took hold since the last turn does its damage now.
+  *if (combat_player_toxin > 0)
+    *gosub_scene combat_coatings coat_toxin_tick "player" 0
+    *if (combat_player_can_die) and (hp_current <= 0)
+      *goto fight_player_died
+    *if (not(combat_player_can_die)) and (hp_current <= combat_player_floor)
+      *goto fight_rescued
   *gosub_scene combat_movement fight_pick_target
   *comment The chain hands back to the player here (see REPLAY-SAFE TURN CHAINS).
   *gosub combat_chain_end
@@ -15862,7 +15967,13 @@ ${fes_banner}
         *if (not(combat_player_can_die)) and (hp_current <= combat_player_floor)
           *goto fight_rescued
       *comment Dead of the fire, or the turn spent putting it out: nothing more this turn.
-      *if ((combat_burn_killed) or (combat_burn_doused))
+      *if (((combat_burn_killed) or (combat_burn_doused)) or (combat_enemy_hp <= 0))
+        *goto cnt_boom_tail
+    *comment SIMPLE TOXIN (2027-01-02, combat_coatings.txt): what took hold since its last turn does its damage now, and can kill it.
+    *if (({(("combat_enemy" & cnt_slot) & "_toxin")} > 0) and (not((combat_player_surprise) and (cnt_first_pass))))
+      *gosub fight_sync_target_out
+      *gosub_scene combat_coatings coat_toxin_tick "enemy" cnt_slot
+      *if (combat_enemy_hp <= 0)
         *goto cnt_boom_tail
     *comment HUNGER OF HADAR (2026-12-13): a foe starting its turn inside the void takes 2d6 Cold (no save); it can die of it.
     *if ((combat_enemy_hp > 0) and (not((combat_player_surprise) and (cnt_first_pass))))
@@ -16001,6 +16112,9 @@ ${fes_banner}
         *if (not(cnt_heal_stop))
           *gosub_scene combat_spells enemy_try_blade_ward cnt_slot
           *set cnt_heal_stop combat_enemy_heal_took_action
+        *comment WEAPON COATINGS (2027-01-02): with its bonus action a foe that carries a flask coats its weapon, then fights on (combat_coatings.txt coat_npc_try).
+        *if (not(cnt_heal_stop))
+          *gosub_scene combat_coatings coat_npc_try "enemy" cnt_slot
     *if (combat_player_surprise) and (cnt_first_pass)
       *gosub_scene combat_ai ai_trace combat_enemy_name "turn: surprised, the turn is lost"
       *comment Three variants, via *rand -- none lead with combat_enemy_epithet (usually a lowercase "the X"),
@@ -16716,9 +16830,21 @@ ${fes_banner}
     *comment BURNING (2026-11-23): the ally burns at the start of its turn; one that drops, or spends the turn putting the fire out, has no more of it.
     *if ({(("combat_ally" & cnt_slot) & "_burning")} > 0)
       *gosub combat_ally_burn_tick cnt_slot
+      *comment The same flames on an ally soaked in Oil of Combustion set it off, and you with it when you stand beside them.
+      *gosub_scene combat_coatings coat_blast_check
+      *if (combat_oil_hit_you)
+        *if (combat_player_can_die) and (hp_current <= 0)
+          *goto fight_player_died
+        *if (not(combat_player_can_die)) and (hp_current <= combat_player_floor)
+          *goto fight_rescued
       *if ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
         *goto cnt_ally_tail
       *if (combat_burn_doused)
+        *goto cnt_ally_tail
+    *comment SIMPLE TOXIN (2027-01-02): what took hold since its last turn does its damage now.
+    *if ({(("combat_ally" & cnt_slot) & "_toxin")} > 0)
+      *gosub_scene combat_coatings coat_toxin_tick "ally" cnt_slot
+      *if ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
         *goto cnt_ally_tail
     *comment STUN, ally side (2026-11-03): a stunned ally loses the turn before anything else, through the same gate as an enemy.
     *gosub combat_stun_gate "ally" cnt_slot
@@ -16835,6 +16961,8 @@ ${fes_banner}
     *if (combat_npc_warded)
       *set combat_turn_advanced_this_page true
       *goto cnt_ally_tail
+    *comment WEAPON COATINGS (2027-01-02): an ally that carries a flask coats its weapon with its bonus action, as an enemy does (combat_coatings.txt coat_npc_try).
+    *gosub_scene combat_coatings coat_npc_try "ally" cnt_slot
     *comment WITCH BOLT (Phase 2, 2026-12-19): an ally holding the arc sends its 1d12 down it as a bonus action (none after a Healing Word), then fights on.
     *gosub_scene combat_spells npc_witch_bolt_zap (("combat_ally" & cnt_slot) & "_") cnt_slot
     *if (combat_npc_bolt_dropped)

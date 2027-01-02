@@ -271,6 +271,18 @@
   *if (combat_ice_here)
     *set combat_ice_melt_pending true
     *set combat_ice_melt_pos adp_fw_pos
+*comment OIL OF COMBUSTION (2027-01-02, combat_coatings.txt): fire that reaches somebody soaked in it notes them in combat_oil_lit; coat_blast_check sets them off once the blow's banners have printed.
+*if ((adp_type = "fire") and (adp_amount > 0))
+  *temp adp_oil combat_player_doused
+  *temp adp_oil_who "player0"
+  *if (adp_slot > 0)
+    *set adp_oil {(("combat_enemy" & adp_slot) & "_doused")}
+    *set adp_oil_who ("enemy" & adp_slot)
+  *elseif (adp_ae_kind = "ally")
+    *set adp_oil {(("combat_ally" & adp_ae_slot) & "_doused")}
+    *set adp_oil_who ("ally" & adp_ae_slot)
+  *if (adp_oil > 0)
+    *set combat_oil_lit "${combat_oil_lit} ${adp_oil_who}"
 *if (adp_wet > 0)
   *if (adp_type = "fire")
     *set adp_resisted true
@@ -818,7 +830,7 @@ ${combat_player_dmg_roll_banner}
   *comment HEX AND HUNTER'S MARK are not part of the weapon's damage (the user approved the split, 2026-10-31, RAW): each is its own packet, rolled below after the weapon's, with its own type (Hex necrotic, Hunter's Mark force in the 2024 rules this game follows), so a target that is immune to
   *comment the weapon's damage still takes them. Sneak Attack IS the weapon's damage type and stays in its packet.
   *set combat_player_dmg_roll_banner "[b][🎲 Weapon Damage${combat_crit_tag}: ${cwh_roll_str} ${cwh_bonus_str}${cwh_extra_str} = ${cwh_running}][/b]"
-  *set combat_atk_magical weapon_magical
+  *set combat_atk_magical ((weapon_magical) or (combat_coat_magical))
   *set combat_atk_silvered weapon_silvered
   *set combat_atk_adamantine weapon_adamantine
   *set combat_packet_is_weapon true
@@ -1267,7 +1279,9 @@ ${combat_player_dmg_roll_banner}
     *set combat_high_ground_attack_label ""
     *if (combat_enemy_weapon_type = "ranged")
       *gosub_scene combat_movement combat_get_high_ground_attack_modifier "enemy" combat_active_target "player" 0
-    *set combat_enemy_atk_total ((cea_roll + combat_enemy_atk_bonus) + combat_high_ground_attack_bonus)
+    *comment What its own weapon is coated with (combat_coatings.txt); not a spell, except the Booming Blade it swings that weapon for, nor a drawn sidearm or the off-hand blade.
+    *gosub enemy_coat_ready
+    *set combat_enemy_atk_total (((cea_roll + combat_enemy_atk_bonus) + combat_high_ground_attack_bonus) + combat_coat_hit)
     *temp cea_atk_bonus_str ""
     *if (combat_enemy_atk_bonus >= 0)
       *set cea_atk_bonus_str "+${combat_enemy_atk_bonus}"
@@ -1276,12 +1290,12 @@ ${combat_player_dmg_roll_banner}
     *comment Bane (2026-09-27, dormant -- see resolve_cast_bane, combat_spells.txt): if this enemy's own bane_expires_round
     *comment (synced in by fight_sync_target_in) hasn't passed, a fresh 1d4 comes off the attack total -- RAW,
     *comment re-rolled every attack, never touching damage.
-    *temp cea_bane_str ""
+    *temp cea_bane_str combat_coat_label
     *if ((combat_enemy_bane_expires_round > 0) and (combat_enemy_bane_expires_round >= combat_round))
       *temp cea_bane_die 0
       *rand cea_bane_die 1 4
       *set combat_enemy_atk_total - cea_bane_die
-      *set cea_bane_str " -${cea_bane_die} (Bane)"
+      *set cea_bane_str "${cea_bane_str} -${cea_bane_die} (Bane)"
     *comment Blade Ward (2024 rules): Concentration cantrip. While blade_ward_rounds > 0, each attack roll
     *comment against the player subtracts a fresh 1d4, stacking with Bane. Save-based enemy attacks skip
     *comment this attack-roll branch completely.
@@ -1793,6 +1807,15 @@ ${combat_player_dmg_roll_banner}
 *comment Inputs: reao_a_slot (1-4, which combat_allyN_* is being attacked)
 *comment Outputs: combat_enemy_atk_on_ally_hit, combat_enemy_dmg_on_ally_dealt; combat_allyN_hp is reduced directly
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label enemy_coat_ready
+*gosub_scene combat_coatings coat_ready_clear
+*if ((combat_enemy_used_sidearm) or (combat_enemy_offhand))
+  *return
+*if ((combat_enemy_cast_spell = "") or (combat_enemy_cast_spell = "booming_blade"))
+  *if ({(("combat_enemy" & combat_active_target) & "_spell_base_id")} = "")
+    *gosub_scene combat_coatings coat_ready_npc "enemy" combat_active_target
+*return
+
 *label resolve_enemy_attack_on_ally
 *params reao_a_slot
 *temp reao_ap (("combat_ally" & reao_a_slot) & "_")
@@ -1997,7 +2020,9 @@ ${combat_player_dmg_roll_banner}
       *if (reao_dazed_dex < 0)
         *set reao_dazed_dex 0
       *set reao_target_ac (reao_target_ac - reao_dazed_dex)
-    *temp reao_total ((reao_roll + combat_enemy_atk_bonus) + combat_high_ground_attack_bonus)
+    *comment The coating on its weapon, as at the player.
+    *gosub enemy_coat_ready
+    *temp reao_total (((reao_roll + combat_enemy_atk_bonus) + combat_high_ground_attack_bonus) + combat_coat_hit)
     *temp reao_bonus_str ""
     *if (combat_enemy_atk_bonus >= 0)
       *set reao_bonus_str "+${combat_enemy_atk_bonus}"
@@ -2006,12 +2031,12 @@ ${combat_player_dmg_roll_banner}
     *comment Bane (see resolve_cast_bane, combat_spells.txt): the same 1d4-off-the-roll penalty resolve_enemy_attack
     *comment applies, reading the same already-synced combat_enemy_bane_expires_round (fight_sync_target_in ran for
     *comment this exact enemy slot before combat_next_turn ever decided to redirect it here).
-    *temp reao_bane_str ""
+    *temp reao_bane_str combat_coat_label
     *if ((combat_enemy_bane_expires_round > 0) and (combat_enemy_bane_expires_round >= combat_round))
       *temp reao_bane_die 0
       *rand reao_bane_die 1 4
       *set reao_total - reao_bane_die
-      *set reao_bane_str " -${reao_bane_die} (Bane)"
+      *set reao_bane_str "${reao_bane_str} -${reao_bane_die} (Bane)"
     *comment The ally's Blade Ward (a fresh 1d4 off) and Shield (+5 AC, raised now if the roll would hit by less than 5), as an enemy's count against an ally's attack (2026-12-29).
     *if ({(reao_ap & "blade_ward")})
       *temp reao_bw 0
@@ -2481,6 +2506,7 @@ ${combat_player_dmg_roll_banner}
   *if (not(combat_arrow_text = ""))
     *line_break
     ${combat_arrow_text}
+  *gosub_scene combat_coatings coat_land_line "ally" awa_a "enemy" awa_e combat_ally_atk_hit true
 *if (not({(awa_p & "extra_page")} = page_id))
   *if (({(awa_p & "hp")} <= 0) or ({(awa_ep & "hp")} <= 0))
     *return
@@ -2661,15 +2687,19 @@ ${combat_player_dmg_roll_banner}
   *set combat_high_ground_attack_label ""
   *if ((raa_weapon = "ranged") and (not(raa_knifed)))
     *gosub_scene combat_movement combat_get_high_ground_attack_modifier "ally" raa_a_slot "enemy" raa_e_slot
-  *temp raa_total ((raa_roll + raa_atk_bonus) + combat_high_ground_attack_bonus)
+  *comment What its own weapon is coated with (combat_coatings.txt); a drawn knife or an off-hand blade wears nothing.
+  *gosub_scene combat_coatings coat_ready_clear
+  *if ((not(raa_knifed)) and (not(raa_offhand)))
+    *gosub_scene combat_coatings coat_ready_npc "ally" raa_a_slot
+  *temp raa_total (((raa_roll + raa_atk_bonus) + combat_high_ground_attack_bonus) + combat_coat_hit)
   *comment Bane on the ally (an enemy's, 3.6 step 4): a fresh 1d4 off the attack roll, as for the player and the enemies.
-  *temp raa_bane_str ""
+  *temp raa_bane_str combat_coat_label
   *temp raa_bane_exp {(raa_ap & "bane_expires_round")}
   *if ((raa_bane_exp > 0) and (raa_bane_exp >= combat_round))
     *temp raa_bane_die 0
     *rand raa_bane_die 1 4
     *set raa_total - raa_bane_die
-    *set raa_bane_str " -${raa_bane_die} (Bane)"
+    *set raa_bane_str "${raa_bane_str} -${raa_bane_die} (Bane)"
   *temp raa_base_target_ac {(raa_ep & "ac")}
   *if ({(raa_ep & "dazed")} > 0)
     *gosub dazed_ac_penalty raa_ep
@@ -2748,6 +2778,7 @@ ${combat_player_dmg_roll_banner}
     *else
       *rand raa_dmg 1 raa_sides
       *set raa_dmg_str "${raa_dmg}"
+    *set raa_dmg_bonus + combat_coat_damage
     *temp raa_dmg_bonus_str ""
     *if (raa_dmg_bonus >= 0)
       *set raa_dmg_bonus_str "+${raa_dmg_bonus}"
@@ -2793,7 +2824,7 @@ ${combat_player_dmg_roll_banner}
     *temp raa_agathys 0
     *if (({(raa_ep & "temp_hp")} > 0) and ((raa_knifed) or (not({(raa_ap & "weapon_type")} = "ranged"))))
       *set raa_agathys {(raa_ep & "agathys")}
-    *set combat_atk_magical {(raa_ap & "magical")}
+    *set combat_atk_magical (({(raa_ap & "magical")}) or (combat_coat_magical))
     *set combat_atk_silvered {(raa_ap & "silvered")}
     *set combat_atk_adamantine {(raa_ap & "adamantine")}
     *set combat_packet_is_weapon true
@@ -3751,17 +3782,19 @@ ${combat_player_dmg_roll_banner}
 *params rebd_bannername
 *temp rebd_dmg 0
 *temp rebd_bonus_str ""
-*if (combat_enemy_dmg_bonus >= 0)
-  *set rebd_bonus_str "+${combat_enemy_dmg_bonus}"
+*comment A coating that adds to the damage (Diluted Oil of Sharpness) counts with the weapon's own bonus.
+*temp rebd_bonus (combat_enemy_dmg_bonus + combat_coat_damage)
+*if (rebd_bonus >= 0)
+  *set rebd_bonus_str "+${rebd_bonus}"
 *else
-  *set rebd_bonus_str "${combat_enemy_dmg_bonus}"
+  *set rebd_bonus_str "${rebd_bonus}"
 *comment A critical hit (combat_enemy_crit, set by the attack) rolls the dice twice; the bonus is added once.
 *temp rebd_n combat_enemy_atk_dmg_dice
 *if (combat_enemy_crit)
   *set rebd_n (rebd_n * 2)
 *if ((rebd_n = 1) and (not(combat_enemy_save_halved)))
   *rand rebd_dmg 1 combat_enemy_dmg_dice_sides
-  *temp rebd_dmg_total (rebd_dmg + combat_enemy_dmg_bonus)
+  *temp rebd_dmg_total (rebd_dmg + rebd_bonus)
   *set {(rebd_bannername)} "[b][🎲 ${combat_enemy_name} Damage: ${rebd_dmg} ${rebd_bonus_str} = ${rebd_dmg_total}][/b]"
   *set combat_enemy_dmg_dealt rebd_dmg_total
 *else
@@ -3773,12 +3806,12 @@ ${combat_player_dmg_roll_banner}
     *set rebd_dmg + rebd_die
     *set rebd_di + 1
     *goto rebd_dmg_dice_loop
-  *temp rebd_dmg_total (rebd_dmg + combat_enemy_dmg_bonus)
+  *temp rebd_dmg_total (rebd_dmg + rebd_bonus)
   *temp rebd_dice_note ""
   *if (rebd_n > 1)
     *set rebd_dice_note " (${rebd_n}d${combat_enemy_dmg_dice_sides})"
   *temp rebd_bonus_part " ${rebd_bonus_str}"
-  *if ((rebd_n > 1) and (combat_enemy_dmg_bonus = 0))
+  *if ((rebd_n > 1) and (rebd_bonus = 0))
     *set rebd_bonus_part ""
   *if (combat_enemy_save_halved)
     *temp rebd_dmg_half ((rebd_dmg_total - (rebd_dmg_total modulo 2)) / 2)
@@ -4293,6 +4326,8 @@ ${combat_player_dmg_roll_banner}
 *gosub condition_tick_down ct_prefix "poisoned"
 *comment BLEEDING (3 rounds; its damage is at the start of the bearer's turn, combat.txt). Dazed and Off-Balance end with their attacker's turn instead.
 *gosub condition_tick_down ct_prefix "bleeding"
+*comment SOAKED IN OIL (Oil of Combustion, combat_coatings.txt): no save; one turn off at the end of each of the bearer's turns.
+*gosub condition_tick_down ct_prefix "doused"
 *comment WET (the water jug; 2 = a fresh soaking): no save; one turn off at the end of each of the bearer's turns. Not condition_tick_down: Wet has no _dc or _src fields.
 *temp ct_wet {(ct_prefix & "wet")}
 *if (ct_wet > 0)

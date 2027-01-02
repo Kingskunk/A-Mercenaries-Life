@@ -64,7 +64,7 @@
   var GIVES = /^Give /;   // a Potions choice that hands the potion to an ally
   var FLY_COLS = 9;       // a fly-out with more buttons than this wraps into even rows
   // The fly-outs that hold items. Each button is its art alone, and its hover card is built from the Pack's own entry for the item (INVENTORY in inventory-data.js).
-  var ITEM_MENUS = { potions: "Potion", read: "Scroll", items: "Item", throw: "Thrown", shoot: "Arrow" };
+  var ITEM_MENUS = { potions: "Potion", read: "Scroll", items: "Item", throw: "Thrown", shoot: "Arrow", coat: "Coating" };
   var KIND = { action: "Action", bonus: "Bonus action", free: "Free", move: "Movement", tactic: "Tactical movement", other: "" };
 
   // Reason texts keyed by combat_why_* codes emitted by fight_round_hub (combat.txt). Short factual phrases only, zero control hints.
@@ -120,7 +120,7 @@
     "dissonant_whispers", "cause_fear", "command", "blindness", "web", "hold_person", "capture_soul", "faerie_fire", "hideous_laughter", "shatter", "scorching_ray", "grease", "burning_hands",
     "thunderwave", "arms_of_hadar", "bane", "healing_word", "cure_wounds",
     "read", "help", "break_free", "dodge", "intimidate", "hide",
-    "lucky", "hew", "chefs_treat", "shield", "hellish_rebuke", "absorb_elements", "riposte", "combat_inspiration", "steady_aim", "off_hand_attack", "second_wind", "hunters_mark",
+    "lucky", "hew", "chefs_treat", "coat", "shield", "hellish_rebuke", "absorb_elements", "riposte", "combat_inspiration", "steady_aim", "off_hand_attack", "second_wind", "hunters_mark",
     "ensnaring_strike", "hail_of_thorns", "action_surge", "heroic_surge", "rage", "eagles_flight", "expeditious_dash", "arcane_ward", "magical_cunning",
     "throw", "potions", "items", "flee", "end_turn"
   ];
@@ -934,6 +934,8 @@
     if (e.id === "shoot") return (window.ACTION_ICONS || {})["shoot_" + slug(v.label)] || "";
     // Items: Bramble Heart / future unique combat items -- one backpack button, each fly-out choice wearing its own art.
     if (e.id === "items") return (window.ACTION_ICONS || {})["items_" + slug(v.label)] || "";
+    // Coat: Oil of Bane / Basic Poison ... -- each weapon coating wears its own art (ACTION_ICONS coat_<item>).
+    if (e.id === "coat") return (window.ACTION_ICONS || {})["coat_" + slug(v.label)] || "";
     // Potions: Potion of Barkskin / Clear-Head Draught ... -- one Potions button, each drinkable wearing its own art (ACTION_ICONS potions_<slug of its title>).
     // "Give Healing Potion" (to an ally beside you) wears the same potion's art; its button carries a mark (GIVES, .bfly-give).
     if (e.id === "potions") return (window.ACTION_ICONS || {})["potions_" + slug(String(v.label).replace(GIVES, ""))] || "";
@@ -1047,7 +1049,10 @@
     var magic = num(s[pre + "_magic"]);
     var archery = (type === "ranged" && s.fighting_style === "archery") ? 2 : 0;
     var flimsy = truthy(s[pre + "_flimsy"]) ? -1 : 0;
-    var atk = num(s.prof_bonus) + abMod + archery + magic + flimsy;
+    // A weapon coating (2027-01-02, combat_coatings.txt): its bonus is in the numbers while it lasts. Of two alike only the main hand's wears it.
+    var coat = window.weaponCoat && !(pre === "sidearm" && s.equipped_sidearm_id === s.equipped_weapon_id) ? window.weaponCoat(s, s["equipped_" + pre + "_id"]) : null;
+    if (coat && coat.waits) coat = null;
+    var atk = num(s.prof_bonus) + abMod + archery + magic + flimsy + (coat ? coat.hit : 0);
     // The weapon's own die, from its damage string ("1d6 piercing"); one with no die ("1 bludgeoning", bare hands) is a flat 1. Matches combat_dice.txt weapon_die_sides.
     // Versatile (2026-11-25): held in both hands when no shield is on the arm and the style is not Dueling, as combat_dice.txt weapon_die_sides decides; then the two-handed die is the one shown.
     var vers = String(s[pre + "_versatile"] || ""), twoGrip = !!vers && !truthy(s.shield_equipped) && s.fighting_style !== "dueling";
@@ -1057,7 +1062,7 @@
     var rage = (!opts.ignoreRage && s.character_class === "barbarian" && truthy(s.is_raging) && type !== "ranged" && (type !== "finesse" || strMod > dexMod)) ? num(s.barbarian_rage_damage_bonus) : 0;
     // The off-hand attack (Light, 2026-11-25) adds no ability modifier to its damage unless it is negative, or the style is Two-Weapon Fighting (combat.txt).
     var dmgAb = (opts.offhand && abMod > 0 && s.fighting_style !== "two_weapon") ? 0 : abMod;
-    var dmgMod = dmgAb + dueling + rage + magic;
+    var dmgMod = dmgAb + dueling + rage + magic + (coat ? coat.damage : 0);
     var rawDmg = String(s[pre + "_damage"] || "");
     var dmgType = opts.overrideDmgType || ((s[pre + "_damage_type"] && s[pre + "_damage_type"] !== "none") ? s[pre + "_damage_type"] : (rawDmg.split(/\s+/)[1] || ""));
     var range = type === "ranged" ? (REACH_NAME[s[pre + "_reach"] || "long"] || "Long range") : (type === "reach" ? "Engaged or Close" : "Engaged");
@@ -1068,11 +1073,12 @@
     // Heavy (2026-11-25): disadvantage below STR 13, or DEX 13 for a ranged one (combat.txt combat_apply_weapon_magic_attack).
     if (truthy(s[pre + "_heavy"])) props.push(num(type === "ranged" ? s.dexterity : s.strength) < 13 ? "Heavy (disadvantage)" : "Heavy");
     if (magic > 0) props.push(signed(magic) + " magic");
-    else if (truthy(s[pre + "_magical"])) props.push("Magical");
+    else if (truthy(s[pre + "_magical"]) || (coat && coat.magical)) props.push("Magical");
     if (truthy(s[pre + "_silvered"])) props.push("Silvered");
     if (truthy(s[pre + "_adamantine"])) props.push("Adamantine");
     if (truthy(s[pre + "_flimsy"])) props.push("Flimsy (-1 hit)");
     var notes = [];
+    if (coat) notes.push(coat.title + " (" + coat.left + (coat.left === 1 ? " round" : " rounds") + ")" + (coat.hit || coat.damage ? "" : ": " + coat.text));
     if (s.fighting_style === "close_combat" && type === "ranged") notes.push("+2 dmg at Engaged");
     if (s.character_class === "rogue" && (type === "finesse" || type === "ranged") && num(s.rogue_sneak_dice) > 0) notes.push("+" + num(s.rogue_sneak_dice) + "d6 Sneak Attack");
     if (truthy(s.hex_active)) notes.push("+1d6 necrotic (Hex)");

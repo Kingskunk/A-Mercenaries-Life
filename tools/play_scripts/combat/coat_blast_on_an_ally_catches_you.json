@@ -1,0 +1,52 @@
+{
+  "_why": "A soaked ally that burns goes up, and you with it when you stand beside them; the foe they fight is not harmed.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "mid",
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_no_morale": true,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_atk_override": -9,
+    "combat_enemy_ability_1_override": "none",
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_hp_override": 200,
+    "combat_ally1_atk_override": 12,
+    "combat_ally1_ability_2_override": "none",
+    "combat_ally1_ability_3_override": "none",
+    "combat_ally1_ability_1_override": "none"
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_ally1_doused": 2,
+        "combat_ally1_burning": 2
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "The Oil of Combustion on Guard goes off",
+      "Guard is caught in the blast",
+      "You are caught in the blast"
+    ],
+    "vars": {
+      "combat_enemy1_hp": 200
+    }
+  }
+}
