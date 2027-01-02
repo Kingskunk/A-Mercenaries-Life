@@ -1700,41 +1700,6 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
-   "roaring_thunder_arrow": {
-    "base": 8,
-    "target": 20,
-    "stock0": 20,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "undead_slaying_arrow": {
-    "base": 10,
-    "target": 20,
-    "stock0": 20,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "arcane_interference_arrow": {
-    "base": 10,
-    "target": 20,
-    "stock0": 20,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "many_targets_arrow": {
-    "base": 20,
-    "target": 12,
-    "stock0": 12,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "lightning_arrow": {
-    "base": 12,
-    "target": 12,
-    "stock0": 12,
-    "buyPct": 0.5,
-    "mult": 1
-   },
    "scroll_bane": {
     "base": 50,
     "target": 8,
@@ -2762,6 +2727,13 @@ window.MARKET_DEFS = {
       }
      ]
     }
+   },
+   "roaring_thunder_arrow": {
+    "base": 8,
+    "target": 20,
+    "stock0": 20,
+    "buyPct": 0.5,
+    "mult": 1
    },
    "road_club": {
     "base": 5,
@@ -4023,6 +3995,13 @@ window.MARKET_DEFS = {
     "target": 7,
     "stock0": 7,
     "buyPct": 0.489,
+    "mult": 1
+   },
+   "lightning_arrow": {
+    "base": 12,
+    "target": 13,
+    "stock0": 13,
+    "buyPct": 0.5,
     "mult": 1
    },
    "frog_slime": {
@@ -20082,13 +20061,6 @@ window.MARKET_DEFS = {
     "buyPct": 0.48,
     "mult": 1
    },
-   "acid_arrow": {
-    "base": 12,
-    "target": 14,
-    "stock0": 14,
-    "buyPct": 0.5,
-    "mult": 1
-   },
    "mortar_pestle": {
     "base": 30,
     "target": 11,
@@ -20806,6 +20778,13 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "undead_slaying_arrow": {
+    "base": 10,
+    "target": 28,
+    "stock0": 28,
+    "buyPct": 0.5,
+    "mult": 1
+   },
    "scrap_steel": {
     "base": 10,
     "target": 42,
@@ -21380,41 +21359,6 @@ window.MARKET_DEFS = {
     "base": 2,
     "target": 24,
     "stock0": 24,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "roaring_thunder_arrow": {
-    "base": 8,
-    "target": 20,
-    "stock0": 20,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "undead_slaying_arrow": {
-    "base": 10,
-    "target": 20,
-    "stock0": 20,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "arcane_interference_arrow": {
-    "base": 10,
-    "target": 20,
-    "stock0": 20,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "many_targets_arrow": {
-    "base": 20,
-    "target": 12,
-    "stock0": 12,
-    "buyPct": 0.5,
-    "mult": 1
-   },
-   "lightning_arrow": {
-    "base": 12,
-    "target": 12,
-    "stock0": 12,
     "buyPct": 0.5,
     "mult": 1
    },
@@ -25141,6 +25085,20 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "many_targets_arrow": {
+    "base": 20,
+    "target": 10,
+    "stock0": 10,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "barbed_arrow": {
+    "base": 4,
+    "target": 16,
+    "stock0": 16,
+    "buyPct": 0.5,
+    "mult": 1
+   },
    "longshade_shortbow": {
     "base": 35,
     "target": 5,
@@ -25404,6 +25362,13 @@ window.MARKET_DEFS = {
       }
      ]
     }
+   },
+   "arcane_interference_arrow": {
+    "base": 10,
+    "target": 16,
+    "stock0": 16,
+    "buyPct": 0.3,
+    "mult": 1
    },
    "ring_mail": {
     "base": 140,

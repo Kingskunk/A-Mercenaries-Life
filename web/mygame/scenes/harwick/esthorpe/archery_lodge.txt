@@ -2,7 +2,7 @@
 *comment THE ARCHERY LODGE (Esthorpe): a long timber-and-stone bowyer's lodge overlooking grass-mounded straw target banks on the northern edge of Esthorpe's green.
 *comment Open Morning through Dusk; shut at night, on the rest day, and while dangerous weather has emptied the green (hours helper: esthorpe.txt eth_lodge_hours).
 *comment NPC: Orla Finch (halfling woman, late 30s, wiry, wind-tanned skin, sharp grey-green eyes, cropped dark hair clear of a bowstring, leather shooting tab looped over her belt, fingers stained with pine resin and feather dye). Blunt, exact, practical. Introduces herself on first contact (met_orla).
-*comment Shop: Orla's bow counter, trade "eth_lodge" (tools/gear_catalog.json eth_lodge_buy / eth_lodge_sell, market_defs.json, trade.js PILOT): hunting bow, shortbow, longbow and light crossbow.
+*comment Shop: Orla's bow counter, trade "eth_lodge" (tools/gear_catalog.json eth_lodge_buy / eth_lodge_sell, market_defs.json, trade.js PILOT): hunting bow, longbow and light crossbow, and Many Targets and Barbed Arrows.
 *comment Event: The Seasonal Archery Tourney (once per season in Spring, Summer, and Autumn; closed in Winter; Morning through Afternoon; 10c entry -> 30c 1st + cedar board + free meal at The Bent Bow, 15c 2nd).
 *comment Backdrop: esthorpe_archery_lodge (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
 *comment ====================================================================================
@@ -157,7 +157,7 @@
   *goto eth_lg_closed
 [b]◈ THE ARCHERY LODGE: BOWYER'S COUNTER[/b]
 *line_break
-Orla steps behind the wide oak counter under the bow pegs and rests her resin-stained forearms on the wood. Plain hunting bows, shortbows, and heavier longbows hang spaced along the rack behind her, each one strung and waxed against the damp. A light crossbow rests across two pegs at the end of the rack.
+Orla steps behind the wide oak counter under the bow pegs and rests her resin-stained forearms on the wood. Plain hunting bows, shortbows, and heavier longbows hang spaced along the rack behind her, each one strung and waxed against the damp. A light crossbow rests across two pegs at the end of the rack. Below it, apart from the plain shafts, sits a shallow box of barbed arrows and a few with open steel heads that are hard to count at a glance. A slate propped against the lid reads "Not on my target banks."
 *gosub eth_lodge_open_panel
 *set wait_ok_page page_id
 *choice
@@ -174,6 +174,8 @@ Orla steps behind the wide oak counter under the bow pegs and rests her resin-st
 *set shop_rows (shop_rows & "hunting_bow~|")
 *gosub_scene equipment shop_row_add "longbow"
 *set shop_rows (shop_rows & "light_crossbow~|")
+*set shop_rows (shop_rows & "many_targets_arrow~|")
+*set shop_rows (shop_rows & "barbed_arrow~|")
 *comment GEN:END eth_lodge_panel_rows
 *return
 
@@ -191,6 +193,10 @@ Orla steps behind the wide oak counter under the bow pegs and rests her resin-st
   *gosub_scene equipment shop_cart_sell "light_crossbow"
 *if (cart_sell_heavy_crossbow > 0)
   *gosub_scene equipment shop_cart_sell "heavy_crossbow"
+*if (cart_sell_many_targets_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "many_targets_arrow"
+*if (cart_sell_barbed_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "barbed_arrow"
 *set gear_shop "eth_lodge"
 *if (cart_buy_hunting_bow > 0)
   *gosub_scene equipment shop_cart_buy "hunting_bow"
@@ -198,6 +204,10 @@ Orla steps behind the wide oak counter under the bow pegs and rests her resin-st
   *gosub_scene equipment shop_cart_buy "longbow"
 *if (cart_buy_light_crossbow > 0)
   *gosub_scene equipment shop_cart_buy "light_crossbow"
+*if (cart_buy_many_targets_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "many_targets_arrow"
+*if (cart_buy_barbed_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "barbed_arrow"
 *comment GEN:END eth_lodge_cart_pass
 *return
 
@@ -225,11 +235,11 @@ Orla steps behind the wide oak counter under the bow pegs and rests her resin-st
   *page_break Back to the counter…
   *goto eth_lodge_counter
 *if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
-  Orla checks the grain and nocks of what you lay on the counter, slides your chosen bow across the plank, and squares the coin between you.
+  Orla checks the grain and nocks of what you lay on the counter, slides your purchase across the plank, and squares the coin between you.
 *elseif (shop_tot_bought > 0)
-  Orla lifts your purchase down from the pegs, runs a thumb along the string and the curve of each limb, and counts your coin into a tin box.
+  Orla lays your purchase on the counter, sights down it once for a split or a warp, and counts your coin into a tin box.
 *else
-  Orla sights along what you brought in, flexes each limb once against her knee, and counts out coin from the tin box beside her bench.
+  Orla sights along what you brought in, runs a thumb over the wood for cracks, and counts out coin from the tin box beside her bench.
 *if (not(shop_quote_line = ""))
   *line_break
   ${shop_quote_line}

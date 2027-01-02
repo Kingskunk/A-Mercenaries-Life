@@ -141,7 +141,7 @@ The Old Levy Store is shut for the rest day. The wide doors are barred from insi
   *goto adc_lv_closed
 [b]◈ THE OLD LEVY STORE: SURPLUS COUNTER[/b]
 *line_break
-Rafe shifts his weight onto the plank counter, resting his scarred forearms beside his leather-stitching awl. Along the racks behind him hang mended studded gambesons, oiled hide and studded leather, a patched mail shirt, iron skullcaps, and plain levy arms wiped clean of rust.
+Rafe shifts his weight onto the plank counter, resting his scarred forearms beside his leather-stitching awl. Along the racks behind him hang mended studded gambesons, oiled hide and studded leather, a patched mail shirt, iron skullcaps, and plain levy arms wiped clean of rust. An old war quiver hangs at the end, and the crystal heads of the arrows in it give off a faint gold light.
 *gosub adc_levy_open_panel
 *set wait_ok_page page_id
 *choice
@@ -169,6 +169,7 @@ Rafe shifts his weight onto the plank counter, resting his scarred forearms besi
 *set shop_rows (shop_rows & "cord_sling~|")
 *gosub_scene equipment shop_row_add "scale_mail"
 *gosub_scene equipment shop_row_add "padded_armor"
+*set shop_rows (shop_rows & "arcane_interference_arrow~|")
 *comment GEN:END adc_levy_panel_rows
 *return
 
@@ -214,6 +215,8 @@ Rafe shifts his weight onto the plank counter, resting his scarred forearms besi
   *gosub_scene equipment shop_cart_sell "padded_armor"
 *if (cart_sell_leather_armor > 0)
   *gosub_scene equipment shop_cart_sell "leather_armor"
+*if (cart_sell_arcane_interference_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "arcane_interference_arrow"
 *set gear_shop "adc_levy"
 *if (cart_buy_brigandine > 0)
   *gosub_scene equipment shop_cart_buy "brigandine"
@@ -243,6 +246,8 @@ Rafe shifts his weight onto the plank counter, resting his scarred forearms besi
   *gosub_scene equipment shop_cart_buy "scale_mail"
 *if (cart_buy_padded_armor > 0)
   *gosub_scene equipment shop_cart_buy "padded_armor"
+*if (cart_buy_arcane_interference_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "arcane_interference_arrow"
 *comment GEN:END adc_levy_cart_pass
 *return
 

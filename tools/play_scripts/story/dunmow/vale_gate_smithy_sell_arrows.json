@@ -1,0 +1,54 @@
+{
+  "_why": "Gorm's Undead Slaying Arrows. Two of each sold back.",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Marketday",
+  "time": "Midday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "scene": "dunmow/vale_gate_smithy",
+  "label": "dm_smith_front",
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "ow_pos": "dm",
+    "current_district": "loomgate",
+    "dm_loomgate_seen": true,
+    "shop_open": "dmsmith",
+    "market_on": true,
+    "market_cost": 0,
+    "market_credit": 10,
+    "has_undead_slaying_arrow": true,
+    "spare_undead_slaying_arrow": 1,
+    "cart_sell_undead_slaying_arrow": 2,
+    "cart_sell_ids": "|undead_slaying_arrow|"
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Gorm"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Sold",
+      "hooked silver"
+    ],
+    "vars": {
+      "has_undead_slaying_arrow": false,
+      "silver": 1,
+      "copper": 0
+    }
+  },
+  "watch": [
+    "spare_undead_slaying_arrow",
+    "silver",
+    "copper"
+  ]
+}

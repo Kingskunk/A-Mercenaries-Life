@@ -209,7 +209,7 @@ The wainwright's shed is wide enough to take a wagon, and one stands inside it o
 
 *label tm_works_stock
 *gosub tm_works_open_panel
-You walk the racks. Ash staves lean in three lengths along the back wall, each one planed and oiled, and beside them stand spears with the smith's rivets still bright on their sockets. Shortbows hang in a row with the bowyer's mark on every grip, and the clogs on their pegs by the door are carved from the block and tarred inside the toe. Every piece has a price scratched into the wood near its end and the brand of the bench that made it, rubbed out and rescratched as the stock comes and goes.
+You walk the racks. Ash staves lean in three lengths along the back wall, each one planed and oiled, and beside them stand spears with the smith's rivets still bright on their sockets. Shortbows hang in a row with the bowyer's mark on every grip, and the clogs on their pegs by the door are carved from the block and tarred inside the toe. A few heavy arrows stand under the bows with hollow wooden heads bound in pale cord, and they hum when you lean close. Every piece has a price scratched into the wood near its end and the brand of the bench that made it, rubbed out and rescratched as the stock comes and goes.
 
 *choice
   # Step back to the bench.
@@ -234,6 +234,7 @@ You walk the racks. Ash staves lean in three lengths along the back wall, each o
 *gosub_scene equipment shop_row_add "studded_leather"
 *gosub_scene equipment shop_row_add "padded_armor"
 *gosub_scene equipment shop_row_add "leather_armor"
+*set shop_rows (shop_rows & "roaring_thunder_arrow~|")
 *comment GEN:END works_panel_rows
 *return
 
@@ -271,6 +272,8 @@ You walk the racks. Ash staves lean in three lengths along the back wall, each o
   *gosub_scene equipment shop_cart_sell "padded_armor"
 *if (cart_sell_leather_armor > 0)
   *gosub_scene equipment shop_cart_sell "leather_armor"
+*if (cart_sell_roaring_thunder_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "roaring_thunder_arrow"
 *set gear_shop "works"
 *if (cart_buy_longshade_quarterstaff > 0)
   *gosub_scene equipment shop_cart_buy "longshade_quarterstaff"
@@ -292,6 +295,8 @@ You walk the racks. Ash staves lean in three lengths along the back wall, each o
   *gosub_scene equipment shop_cart_buy "padded_armor"
 *if (cart_buy_leather_armor > 0)
   *gosub_scene equipment shop_cart_buy "leather_armor"
+*if (cart_buy_roaring_thunder_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "roaring_thunder_arrow"
 *comment GEN:END works_cart_pass
 *return
 

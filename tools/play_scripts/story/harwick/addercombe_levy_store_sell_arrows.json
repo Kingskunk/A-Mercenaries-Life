@@ -1,0 +1,56 @@
+{
+  "_why": "Rafe's Arcane Interference Arrows, old war stock (35 percent when they come back). Two of each sold back.",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Marketday",
+  "time": "Midday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "scene": "harwick/addercombe/levy_store",
+  "label": "adc_levy_counter",
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "current_district": "addercombe",
+    "adc_seen": true,
+    "adc_arrival_seen": true,
+    "adc_market_seen": true,
+    "adc_levy_seen": true,
+    "met_rafe": true,
+    "market_on": true,
+    "market_cost": 0,
+    "market_credit": 6,
+    "has_arcane_interference_arrow": true,
+    "spare_arcane_interference_arrow": 1,
+    "cart_sell_arcane_interference_arrow": 2,
+    "cart_sell_ids": "|arcane_interference_arrow|"
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Rafe"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Sold",
+      "old war quiver"
+    ],
+    "vars": {
+      "has_arcane_interference_arrow": false,
+      "silver": 0,
+      "copper": 6
+    }
+  },
+  "watch": [
+    "spare_arcane_interference_arrow",
+    "silver",
+    "copper"
+  ]
+}

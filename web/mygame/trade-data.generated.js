@@ -4187,136 +4187,6 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
-  "roaring_thunder_arrow": {
-   "name": "roaring thunder arrow",
-   "title": "Roaring Thunder Arrow",
-   "kind": "consumable",
-   "group": "",
-   "tier": "",
-   "retail": 8,
-   "weight": 0.05,
-   "minutes": 5,
-   "hint": "Shot: knocks the target back",
-   "slot": "",
-   "stack": true,
-   "magic": false,
-   "sell": {
-    "smith": 0,
-    "pawn": 0,
-    "general": 50,
-    "tailor": 0,
-    "jeweler": 0,
-    "pawnFixed": 0,
-    "smithPiece": 0,
-    "herbalistPiece": 0,
-    "gamePiece": 0,
-    "countVar": ""
-   }
-  },
-  "undead_slaying_arrow": {
-   "name": "undead slaying arrow",
-   "title": "Undead Slaying Arrow",
-   "kind": "consumable",
-   "group": "",
-   "tier": "",
-   "retail": 10,
-   "weight": 0.05,
-   "minutes": 5,
-   "hint": "Shot: +1d6 radiant to undead",
-   "slot": "",
-   "stack": true,
-   "magic": false,
-   "sell": {
-    "smith": 0,
-    "pawn": 0,
-    "general": 50,
-    "tailor": 0,
-    "jeweler": 0,
-    "pawnFixed": 0,
-    "smithPiece": 0,
-    "herbalistPiece": 0,
-    "gamePiece": 0,
-    "countVar": ""
-   }
-  },
-  "arcane_interference_arrow": {
-   "name": "arcane interference arrow",
-   "title": "Arcane Interference Arrow",
-   "kind": "consumable",
-   "group": "",
-   "tier": "",
-   "retail": 10,
-   "weight": 0.05,
-   "minutes": 5,
-   "hint": "Shot: breaks concentration",
-   "slot": "",
-   "stack": true,
-   "magic": false,
-   "sell": {
-    "smith": 0,
-    "pawn": 0,
-    "general": 50,
-    "tailor": 0,
-    "jeweler": 0,
-    "pawnFixed": 0,
-    "smithPiece": 0,
-    "herbalistPiece": 0,
-    "gamePiece": 0,
-    "countVar": ""
-   }
-  },
-  "many_targets_arrow": {
-   "name": "many targets arrow",
-   "title": "Many Targets Arrow",
-   "kind": "consumable",
-   "group": "",
-   "tier": "",
-   "retail": 20,
-   "weight": 0.05,
-   "minutes": 5,
-   "hint": "Shot: half damage to 3 more",
-   "slot": "",
-   "stack": true,
-   "magic": false,
-   "sell": {
-    "smith": 0,
-    "pawn": 0,
-    "general": 50,
-    "tailor": 0,
-    "jeweler": 0,
-    "pawnFixed": 0,
-    "smithPiece": 0,
-    "herbalistPiece": 0,
-    "gamePiece": 0,
-    "countVar": ""
-   }
-  },
-  "lightning_arrow": {
-   "name": "lightning arrow",
-   "title": "Lightning Arrow",
-   "kind": "consumable",
-   "group": "",
-   "tier": "",
-   "retail": 12,
-   "weight": 0.05,
-   "minutes": 5,
-   "hint": "Shot: +1d4 lightning, arcs",
-   "slot": "",
-   "stack": true,
-   "magic": false,
-   "sell": {
-    "smith": 0,
-    "pawn": 0,
-    "general": 50,
-    "tailor": 0,
-    "jeweler": 0,
-    "pawnFixed": 0,
-    "smithPiece": 0,
-    "herbalistPiece": 0,
-    "gamePiece": 0,
-    "countVar": ""
-   }
-  },
   "gem_agate": {
    "name": "agate",
    "title": "Agate",
@@ -5353,6 +5223,58 @@ window.TRADE_DATA = {
     "pawnFixed": 0,
     "smithPiece": 0,
     "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "roaring_thunder_arrow": {
+   "name": "roaring thunder arrow",
+   "title": "Roaring Thunder Arrow",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 8,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Shot: knocks the target back",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "lightning_arrow": {
+   "name": "lightning arrow",
+   "title": "Lightning Arrow",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 12,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Shot: +1d4 lightning, arcs",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 6,
     "gamePiece": 0,
     "countVar": ""
    }
@@ -6813,6 +6735,32 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "undead_slaying_arrow": {
+   "name": "undead slaying arrow",
+   "title": "Undead Slaying Arrow",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 10,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Shot: +1d6 radiant to undead",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 50,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "flimsy_jeweled_dagger": {
    "name": "flimsy jeweled dagger",
    "title": "Flimsy Jeweled Dagger",
@@ -6943,6 +6891,84 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "arcane_interference_arrow": {
+   "name": "arcane interference arrow",
+   "title": "Arcane Interference Arrow",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 10,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Shot: breaks concentration",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "many_targets_arrow": {
+   "name": "many targets arrow",
+   "title": "Many Targets Arrow",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 20,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Shot: half damage to 3 more",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "barbed_arrow": {
+   "name": "barbed arrow",
+   "title": "Barbed Arrow",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 4,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Shot: the target bleeds",
+   "slot": "",
+   "stack": true,
+   "magic": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "fire_arrow": {
    "name": "fire arrow",
    "title": "Fire Arrow",
@@ -6979,32 +7005,6 @@ window.TRADE_DATA = {
    "weight": 0.05,
    "minutes": 5,
    "hint": "Shot: +1d4 cold, slows the target",
-   "slot": "",
-   "stack": true,
-   "magic": false,
-   "sell": {
-    "smith": 0,
-    "pawn": 0,
-    "general": 50,
-    "tailor": 0,
-    "jeweler": 0,
-    "pawnFixed": 0,
-    "smithPiece": 0,
-    "herbalistPiece": 0,
-    "gamePiece": 0,
-    "countVar": ""
-   }
-  },
-  "barbed_arrow": {
-   "name": "barbed arrow",
-   "title": "Barbed Arrow",
-   "kind": "consumable",
-   "group": "",
-   "tier": "",
-   "retail": 4,
-   "weight": 0.05,
-   "minutes": 5,
-   "hint": "Shot: the target bleeds",
    "slot": "",
    "stack": true,
    "magic": false,
@@ -8307,12 +8307,7 @@ window.TRADE_DATA = {
     "scroll_cloud_of_daggers",
     "book_hearth_book",
     "book_primer_of_wards",
-    "spectacles",
-    "roaring_thunder_arrow",
-    "undead_slaying_arrow",
-    "arcane_interference_arrow",
-    "many_targets_arrow",
-    "lightning_arrow"
+    "spectacles"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -8356,12 +8351,7 @@ window.TRADE_DATA = {
     "scroll_expeditious_retreat",
     "book_hearth_book",
     "book_primer_of_wards",
-    "spectacles",
-    "roaring_thunder_arrow",
-    "undead_slaying_arrow",
-    "arcane_interference_arrow",
-    "many_targets_arrow",
-    "lightning_arrow"
+    "spectacles"
    ]
   },
   "jeweler": {
@@ -8517,7 +8507,8 @@ window.TRADE_DATA = {
     "greatclub",
     "studded_leather",
     "padded_armor",
-    "leather_armor"
+    "leather_armor",
+    "roaring_thunder_arrow"
    ],
    "sell": [
     "longshade_quarterstaff",
@@ -8534,7 +8525,8 @@ window.TRADE_DATA = {
     "heavy_crossbow",
     "studded_leather",
     "padded_armor",
-    "leather_armor"
+    "leather_armor",
+    "roaring_thunder_arrow"
    ]
   },
   "tmstore": {
@@ -8610,7 +8602,8 @@ window.TRADE_DATA = {
     "alchemists_fire",
     "mortar_pestle",
     "empty_potion_vial",
-    "portable_burner"
+    "portable_burner",
+    "lightning_arrow"
    ],
    "sell": [
     "frog_slime",
@@ -8636,7 +8629,8 @@ window.TRADE_DATA = {
     "alchemists_fire",
     "mortar_pestle",
     "empty_potion_vial",
-    "portable_burner"
+    "portable_burner",
+    "lightning_arrow"
    ]
   },
   "lgstore": {
@@ -10764,7 +10758,6 @@ window.TRADE_DATA = {
     "linen_bandage",
     "grease_flask",
     "alchemists_fire",
-    "acid_arrow",
     "mortar_pestle",
     "empty_potion_vial",
     "portable_burner"
@@ -10793,7 +10786,6 @@ window.TRADE_DATA = {
     "potion_barkskin",
     "grease_flask",
     "alchemists_fire",
-    "acid_arrow",
     "mortar_pestle",
     "empty_potion_vial",
     "portable_burner"
@@ -10876,7 +10868,8 @@ window.TRADE_DATA = {
     "shortsword",
     "greataxe",
     "longsword",
-    "greatsword"
+    "greatsword",
+    "undead_slaying_arrow"
    ],
    "sell": [
     "brigandine",
@@ -10919,7 +10912,8 @@ window.TRADE_DATA = {
     "scale_mail",
     "half_plate",
     "chain_mail",
-    "splint_mail"
+    "splint_mail",
+    "undead_slaying_arrow"
    ]
   },
   "dmbooks": {
@@ -10959,12 +10953,7 @@ window.TRADE_DATA = {
     "book_hearth_book",
     "book_primer_of_wards",
     "spectacles",
-    "chalk_sticks",
-    "roaring_thunder_arrow",
-    "undead_slaying_arrow",
-    "arcane_interference_arrow",
-    "many_targets_arrow",
-    "lightning_arrow"
+    "chalk_sticks"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -11009,12 +10998,7 @@ window.TRADE_DATA = {
     "book_hearth_book",
     "book_primer_of_wards",
     "spectacles",
-    "chalk_sticks",
-    "roaring_thunder_arrow",
-    "undead_slaying_arrow",
-    "arcane_interference_arrow",
-    "many_targets_arrow",
-    "lightning_arrow"
+    "chalk_sticks"
    ]
   },
   "dmpawn": {
@@ -12426,7 +12410,8 @@ window.TRADE_DATA = {
     "javelin",
     "cord_sling",
     "scale_mail",
-    "padded_armor"
+    "padded_armor",
+    "arcane_interference_arrow"
    ],
    "sell": [
     "brigandine",
@@ -12447,7 +12432,8 @@ window.TRADE_DATA = {
     "chain_mail",
     "splint_mail",
     "padded_armor",
-    "leather_armor"
+    "leather_armor",
+    "arcane_interference_arrow"
    ]
   },
   "eth_lodge": {
@@ -12459,14 +12445,18 @@ window.TRADE_DATA = {
    "buy": [
     "hunting_bow",
     "longbow",
-    "light_crossbow"
+    "light_crossbow",
+    "many_targets_arrow",
+    "barbed_arrow"
    ],
    "sell": [
     "hunting_bow",
     "longshade_shortbow",
     "longbow",
     "light_crossbow",
-    "heavy_crossbow"
+    "heavy_crossbow",
+    "many_targets_arrow",
+    "barbed_arrow"
    ]
   },
   "bm_fair": {

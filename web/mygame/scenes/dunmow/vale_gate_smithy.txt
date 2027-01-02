@@ -22,7 +22,7 @@
 *if (not(met_gorm))
   Heat rolls from a hooded stone hearth on the left, flanked by heavy wooden bellows and a wide water tub. In front of the coals sits a scarred anvil pinned to an oak stump, surrounded by soot and cinder across worn flagstones.
 
-  Long tongs and hammers hang in neat rows beside a sack of fuel. Along the right wall stands a thick timber bench cluttered with punches, chisels and rough fittings, lit from wide wooden shutters that open onto the lane. The air smells sharp of hot coal and scorched hoof.
+  Long tongs and hammers hang in neat rows beside a sack of fuel. Along the right wall stands a thick timber bench cluttered with punches, chisels and rough fittings, lit from wide wooden shutters that open onto the lane. A few arrows stand in a jug at the end of it, black iron heads feathered in hooked silver. The air smells sharp of hot coal and scorched hoof.
 
 *if (weather = "Rain")
   Rain patters outside and streaks the open shutter.
@@ -177,6 +177,7 @@
 *gosub_scene equipment shop_row_add "greataxe"
 *gosub_scene equipment shop_row_add "longsword"
 *gosub_scene equipment shop_row_add "greatsword"
+*set shop_rows (shop_rows & "undead_slaying_arrow~|")
 *comment GEN:END dmsmith_panel_rows
 *return
 
@@ -266,6 +267,8 @@
   *gosub_scene equipment shop_cart_sell "chain_mail"
 *if (cart_sell_splint_mail > 0)
   *gosub_scene equipment shop_cart_sell "splint_mail"
+*if (cart_sell_undead_slaying_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "undead_slaying_arrow"
 *set gear_shop "dmsmith"
 *if (cart_buy_brigandine > 0)
   *gosub_scene equipment shop_cart_buy "brigandine"
@@ -307,6 +310,8 @@
   *gosub_scene equipment shop_cart_buy "longsword"
 *if (cart_buy_greatsword > 0)
   *gosub_scene equipment shop_cart_buy "greatsword"
+*if (cart_buy_undead_slaying_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "undead_slaying_arrow"
 *comment GEN:END dmsmith_cart_pass
 *return
 
@@ -346,7 +351,7 @@
 *if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
   Gorm tests the weight of what you brought in, sets your new pieces on the bench and settles the difference.
 *elseif (shop_tot_bought > 0)
-  Gorm wipes oil along your purchase, checks each strap or rivet and drops your coin into a locked tin.
+  Gorm wipes oil along the metal, checks each fitting and drops your coin into a locked tin.
 *else
   Gorm taps each piece you brought in to check the temper, weighs it in his palm and counts out your payment.
 *if (not(shop_quote_line = ""))

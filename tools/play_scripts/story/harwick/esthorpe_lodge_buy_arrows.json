@@ -1,0 +1,55 @@
+{
+  "_why": "Orla's Many Targets and Barbed Arrows. Two of each bought.",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Marketday",
+  "time": "Midday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "scene": "harwick/esthorpe/archery_lodge",
+  "label": "eth_lodge_counter",
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "gold": 0,
+    "silver": 5,
+    "copper": 0,
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "current_district": "esthorpe",
+    "eth_seen": true,
+    "eth_lodge_seen": true,
+    "met_orla": true,
+    "market_on": true,
+    "market_cost": 48,
+    "market_credit": 0,
+    "cart_buy_many_targets_arrow": 2,
+    "cart_buy_barbed_arrow": 2,
+    "cart_buy_ids": "|many_targets_arrow|barbed_arrow|"
+  },
+  "steps": [
+    {
+      "pick": "Settle up with Orla"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Bought",
+      "Not on my target banks"
+    ],
+    "vars": {
+      "has_many_targets_arrow": true,
+      "has_barbed_arrow": true,
+      "silver": 0,
+      "copper": 2
+    }
+  },
+  "watch": [
+    "spare_many_targets_arrow",
+    "spare_barbed_arrow",
+    "silver",
+    "copper"
+  ]
+}
