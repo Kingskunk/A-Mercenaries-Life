@@ -32304,7 +32304,7 @@ isCogPublished = true;
             "The warlord who holds the [[great_sedge|Great Sedge]] from Gryke, an old legion fort in the fen that is slowly sinking into it. A huge, heavy-boned orc in his late fifties, he has weathered grey-green skin, long yellowed lower tusks, pale grey-green eyes, and iron-grey hair bound back with reed cord. Faded blue fen-ash tattoos cross his throat, and he wears a patched boiled-leather cuirass over rusted chainmail. The legion garrison there dissolved where it stood thirty years ago. Skell, said to have been a sergeant in it, took command of the ruins.",
             "Skell takes tribute in peat, eels and spearmen, since the fen has no coin to give. Outsiders cross the Sedge by brushwood tracks that only Skell's people can find, and the Black Sinks causeway runs along the edge of it."
           ];
-          out.push("He has been at war with [[baron_karr|Baron Karr]] since the legions left. In a hard winter the bog freezes, and his army can walk across it to attack the three forts on [[stenmark|Stenmark]]'s eastern border. In thirty years they haven't broken through.");
+          out.push("He has been at war with [[baron_karr|Baron Karr]] since the legions left. Most of his army comes from the orc tribes of the Sedge, and the rest are the spearmen that the fen towns send him. In a hard winter the bog freezes, and they can walk across it to attack the three forts on [[stenmark|Stenmark]]'s eastern border. In thirty years they haven't broken through.");
           if (s.silt_gate_resolution === "leverage" || truthy(s.has_silt_gate_payout_slip)) {
             out.push("The fen towns pay part of their tribute to Skell in casks of rum. The Black Oath carries the same rum into Port Valen through the Silt-Gates.");
           }
@@ -112814,7 +112814,9 @@ window.FEAT_SPELL_NAMES = {"command":"Command","charm_person":"Charm Person","di
     gault: { name: "The Western Vale", ruler: "House Gault", patrol: 0, weather: "vale", government: "gault" },
     // Stenmark (2026-12-26, the user's request: a territory to plot in with the Overworld tool): Baron Karr's country, north of Stonewatch and east of Carrowmark (Resources & Quest/STENMARK_PLAN.md). Its
     // jobs count toward House Karr's own Insignia ranks (inventory-data.js Insignia, 2026-12-27).
-    karr: { name: "Stenmark", ruler: "Baron Karr", patrol: 0, weather: "stenmark", government: "karr", hiddenUntil: "stenmark_open" }
+    karr: { name: "Stenmark", ruler: "Baron Karr", patrol: 0, weather: "stenmark", government: "karr", hiddenUntil: "stenmark_open" },
+    // Land that nobody holds (2027-01-01, the designer): the three Vermilion Weald tiles. The name is what the map card prints. Every territory has to name a government, but no job is taken on a wilds tile, so it is never read.
+    wilds: { name: "Ruled by nobody", ruler: "Nobody", patrol: 0, weather: "stenmark", government: "karr" }
   };
 
   // WEATHER ZONES (2026-10-30, the user's call: separate weather for the Western Vale, built to take more regions and other planes later). A zone is a place that has its own weather: today's, tomorrow's
@@ -114011,7 +114013,7 @@ window.FEAT_SPELL_NAMES = {"command":"Command","charm_person":"Charm Person","di
     },
     vwn: {
       name: "Vermilion Weald North", kind: "forest", x: 2.74, y: -8,
-      territory: "karr",
+      territory: "wilds",
       wild: true,
       hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
@@ -114025,7 +114027,7 @@ window.FEAT_SPELL_NAMES = {"command":"Command","charm_person":"Charm Person","di
     },
     vw: {
       name: "Vermilion Weald", kind: "forest", x: 1.92, y: -7.32,
-      territory: "karr",
+      territory: "wilds",
       wild: true,
       hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
@@ -114039,7 +114041,7 @@ window.FEAT_SPELL_NAMES = {"command":"Command","charm_person":"Charm Person","di
     },
     vws: {
       name: "Vermilion Weald South", kind: "forest", x: 2.75, y: -6.53,
-      territory: "karr",
+      territory: "wilds",
       wild: true,
       hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
@@ -126311,8 +126313,8 @@ RPKnowledge.pool("great_sedge", {
   entries: [
     {
       id: "skell", title: "Warlord Skell", aliases: ["Skell", "the warlord"], see: "skell",
-      common: "The warlord who holds the Sedge from Gryke, the old legion fort sinking into the fen. Skell takes tribute in peat, eels and spearmen, since the fen has no coin.",
-      learned: "The warlord who holds the Sedge from Gryke, the old legion fort sinking into the fen. Skell takes tribute in peat, eels and spearmen, since the fen has no coin. Said to have been a sergeant in the legion garrison at Gryke, which dissolved where it stood thirty years ago; Skell took command of the ruins. Skell's people alone know the brushwood tracks across the Sedge. Skell has been at war with Baron Karr of Stenmark since the legions left. In a hard winter the bog freezes, and Skell's army crosses it to attack the Baron's three eastern forts. It has never broken through."
+      common: "The warlord who holds the Sedge from Gryke, the old legion fort sinking into the fen. Skell takes tribute in peat, eels and spearmen, since the fen has no coin. The orc tribes of the Sedge fight for Skell.",
+      learned: "The warlord who holds the Sedge from Gryke, the old legion fort sinking into the fen. Skell takes tribute in peat, eels and spearmen, since the fen has no coin. Said to have been a sergeant in the legion garrison at Gryke, which dissolved where it stood thirty years ago; Skell took command of the ruins. Skell's people alone know the brushwood tracks across the Sedge. Skell has been at war with Baron Karr of Stenmark since the legions left. Most of Skell's army comes from the orc tribes of the Sedge, and the rest are spearmen sent by the fen towns. In a hard winter the bog freezes, and Skell's army crosses it to attack the Baron's three eastern forts. It has never broken through."
     },
     {
       id: "sedge_rum", title: "Rum", aliases: ["fen rum", "Sedge rum"], see: "great_sedge",

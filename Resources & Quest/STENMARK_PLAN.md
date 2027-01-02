@@ -91,9 +91,9 @@ Ashbrook is a village tile with `empty: true`: no jobs, no stable and no gate, a
 
 **The forts on the map (designer, 2027-01-01).** Drossgate, Wolfscar, Harrock and Fenward are open on the map, with the Muster Road, which is the only open way to Wolfscar. Karr's Keep and Iron Gap stay hidden. Their look on the map was filled in and can still change: Wolfscar is on top of a cliff, Harrock is on a huge rock with a stable yard at the bottom, and Fenward is on wet ground with a ditch around it.
 
-**The Vermilion Weald on the map (designer, 2027-01-01).** All three tiles are open. They share one picture, `Vermilion_Weald` (day and night): huge evergreens with red-brown bark, old claw marks on a trunk, and dead trees standing in a bog in the distance. No village job is sent into them (`ROAD_DUNGEON_FORESTS` in `contracts-data.js`), the same as the Longshade, and no stranger is met there, on the way or at camp (`wild: true` on the tile). Camping there has its own picture, `Camp_Vermilion_Weald` (the night one is the day picture darkened by hand, with a lit fire). Shared travel, camp and horse lines that mention a road, a trap, an oak or a field have their own version there (`te_wild`, set by `travel_events.txt te_place_set`; `_wild` text pools in `bounty-data.js`). The forts' board posts beast hunts on all three tiles (bear, boar, wildcat, giant spider), never outlaws or the dog pack (`bountyLives`). A new event or job that can land on a forest tile needs the same check. **Next (designer):** the Weald becomes a dungeon like the Longshade. It isn't planned yet, so nothing on the three tiles can be entered.
+**The Vermilion Weald on the map (designer, 2027-01-01).** Nobody rules it, so the three tiles are in the territory `wilds`, not in Stenmark's. Their weather is still Stenmark's. The dungeon is planned in [VERMILION_WEALD_PLAN.md](VERMILION_WEALD_PLAN.md). All three tiles are open. They share one picture, `Vermilion_Weald` (day and night): huge evergreens with red-brown bark, old claw marks on a trunk, and dead trees standing in a bog in the distance. No village job is sent into them (`ROAD_DUNGEON_FORESTS` in `contracts-data.js`), the same as the Longshade, and no stranger is met there, on the way or at camp (`wild: true` on the tile). Camping there has its own picture, `Camp_Vermilion_Weald` (the night one is the day picture darkened by hand, with a lit fire). Shared travel, camp and horse lines that mention a road, a trap, an oak or a field have their own version there (`te_wild`, set by `travel_events.txt te_place_set`; `_wild` text pools in `bounty-data.js`). The forts' board posts beast hunts on all three tiles (bear, boar, wildcat, giant spider), never outlaws or the dog pack (`bountyLives`). A new event or job that can land on a forest tile needs the same check. **Next (designer):** the Weald becomes a dungeon like the Longshade. It isn't planned yet, so nothing on the three tiles can be entered.
 
-**The forts in the game (designer, 2027-01-01).** Each fort is a yard with two choices, the bounty board and the gate (`forts/drossgate.txt`, `wolfscar.txt`, `harrock.txt`, `fenward.txt`), built like Carrowmark. No captain is met, and there is no inn or market. All four share one board, the `karr` entry of `BOUNTY_REGIONS` in `bounty-data.js`. The quarry hides in the Whin Hills, in Coldhearth, along the Spear Road or (beasts only) in the Vermilion Weald, the outlaws have Stenmark names, and some crimes are Stenmark's own. Taking a bounty needs an Insignia registered with House Karr. **Next (designer):** how the boards at Wolfscar, Harrock and Fenward differ, since those three face the Vermilion Weald.
+**The forts in the game (designer, 2027-01-01).** Each fort is a yard with two choices, the bounty board and the gate (`forts/drossgate.txt`, `wolfscar.txt`, `harrock.txt`, `fenward.txt`), built like Carrowmark. No captain is met, and there is no inn or market. All four share one board, the `karr` entry of `BOUNTY_REGIONS` in `bounty-data.js`. The quarry hides in the Whin Hills, in Coldhearth, along the Spear Road or (beasts only) in the Vermilion Weald, the outlaws have Stenmark names, and some crimes are Stenmark's own. Taking a bounty needs an Insignia registered with House Karr. **Next (designer, 2027-01-01):** Harrock, Wolfscar and Fenward also get jobs of their own, each for the part of the Vermilion Weald in front of it ([VERMILION_WEALD_PLAN.md](VERMILION_WEALD_PLAN.md)).
 
 **House Karr's emblem (designer, 2027-01-01).** A black iron gauntlet, closed in a fist, on a field of red. It is on the banner inside each fort's gate. The banner in the Muster Hall picture is plain red.
 
@@ -539,6 +539,7 @@ Bold is a major maker. The five forts have no market but use food, ale, steel, l
 | **Lord or Lady** (old patent families, only a few left) | Their own estate | The Baron | Birth |
 | **Lieutenant** | Second-in-command of a fort | Their captain | Chosen by the captain |
 | **Sergeant** | A captain's soldiers | Their captain | Chosen by the captain |
+| **Corporal** | A patrol or a work crew | Their lieutenant | Chosen by the lieutenant |
 | **Tax collector** | Nothing | The Baron, not the Overseer | Appointed by the Baron |
 | **Soldier** (the riders and guards) | Nothing | Their sergeant | Enlists, paid in silver |
 | **Free household** | A lent house, and a field, a place in a mine, or a workshop | Their Overseer or Steward | Birth, or by clearing a debt |
@@ -608,6 +609,25 @@ The word for a household in debt service is **conscripted**: the Baron takes its
 - **"Painted red":** sentenced to it. This is the one people fear.
 
 **A sentence is also a political weapon.** When Karr wants a rival gone without an execution, he has them painted red.
+
+**The officers (approved by the designer, 2027-01-01).** Each fort has a captain, a lieutenant who is second-in-command, a sergeant who runs the penal company, and a corporal who runs the patrols or the work crews. None of them is in the game yet. Which of them gives which job is in [VERMILION_WEALD_PLAN.md](VERMILION_WEALD_PLAN.md).
+
+| Fort | Rank | Name | Who they are |
+|---|---|---|---|
+| Harrock | Captain | **Solveig Lunde** | Human woman, early fifties. Tall and thin, with a long iron-grey braid, brown eyes and two fingers missing on her left hand. Dry, and careful with other people's lives |
+| Harrock | Lieutenant | **Eskil Varg** | Human man, mid-thirties. Black hair, a neat beard and grey eyes. Does everything properly, and hates being laughed at |
+| Harrock | Sergeant | **Hakon** | Half-orc man, late forties. Bald, with grey-green skin, brown eyes and a broken left tusk. He was painted red himself, did his ten years, and stayed |
+| Harrock | Corporal | **Asta Berg** | Human woman, late twenties. Short red-blond hair, green eyes, freckles and muddy boots. Runs the patrols along the stumps. Talks fast |
+| Fenward | Captain | **Ketil Moen** | Human man, late fifties. Heavy, with white hair, pale blue eyes and dark rings under them. He ties his ankle to the bed at night |
+| Fenward | Lieutenant | **Vigdis Falk** | Human woman, early forties. Lean, with brown skin, dark eyes and black hair pinned up. Writes everything down |
+| Fenward | Sergeant | **Birger Tveit** | Human man, mid-forties. Broad, with a big brown beard and hazel eyes. Shouts at people and talks softly to his dogs |
+| Fenward | Corporal | **Hjordis Ekre** | Tiefling woman, early thirties. Dark red skin, short curled horns, yellow eyes and black hair in a scarf. Runs the kitchen and the eel traps |
+| Wolfscar | Captain | **Ragnvald Skov** | Human man, early sixties. Thin and bald, with a grey moustache, one blue eye and a patch over the other. Has fought the hobgoblins for so long that he respects them |
+| Wolfscar | Lieutenant | **Alfhild Aker** | Human woman, mid-thirties. Small, with blonde braids and grey eyes. Speaks Goblin, and is the only one who reads the hobgoblins' letters to the end |
+| Wolfscar | Sergeant | **Torunn Sund** | Human woman, around forty. Broad, with a scar along her jaw, brown hair and brown eyes. She's the woman who already meets the player at the top of the cliff road |
+| Wolfscar | Corporal | **Leif Lind** | Human man, early twenties. Skinny, with brown hair, blue eyes and ears that stick out. Three scouts went into the forest, and he's the one who came back |
+
+Drossgate isn't a Red Warden fort, and its captain still has no name.
 
 **Clearing a debt.** Ten years in a penal company clears a household's whole debt. It's the only way out that doesn't need money.
 

@@ -84,7 +84,9 @@
     gault: { name: "The Western Vale", ruler: "House Gault", patrol: 0, weather: "vale", government: "gault" },
     // Stenmark (2026-12-26, the user's request: a territory to plot in with the Overworld tool): Baron Karr's country, north of Stonewatch and east of Carrowmark (Resources & Quest/STENMARK_PLAN.md). Its
     // jobs count toward House Karr's own Insignia ranks (inventory-data.js Insignia, 2026-12-27).
-    karr: { name: "Stenmark", ruler: "Baron Karr", patrol: 0, weather: "stenmark", government: "karr", hiddenUntil: "stenmark_open" }
+    karr: { name: "Stenmark", ruler: "Baron Karr", patrol: 0, weather: "stenmark", government: "karr", hiddenUntil: "stenmark_open" },
+    // Land that nobody holds (2027-01-01, the designer): the three Vermilion Weald tiles. The name is what the map card prints. Every territory has to name a government, but no job is taken on a wilds tile, so it is never read.
+    wilds: { name: "Ruled by nobody", ruler: "Nobody", patrol: 0, weather: "stenmark", government: "karr" }
   };
 
   // WEATHER ZONES (2026-10-30, the user's call: separate weather for the Western Vale, built to take more regions and other planes later). A zone is a place that has its own weather: today's, tomorrow's
@@ -1281,7 +1283,7 @@
     },
     vwn: {
       name: "Vermilion Weald North", kind: "forest", x: 2.74, y: -8,
-      territory: "karr",
+      territory: "wilds",
       wild: true,
       hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
@@ -1295,7 +1297,7 @@
     },
     vw: {
       name: "Vermilion Weald", kind: "forest", x: 1.92, y: -7.32,
-      territory: "karr",
+      territory: "wilds",
       wild: true,
       hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
@@ -1309,7 +1311,7 @@
     },
     vws: {
       name: "Vermilion Weald South", kind: "forest", x: 2.75, y: -6.53,
-      territory: "karr",
+      territory: "wilds",
       wild: true,
       hiddenUntil: false,   // open from the start, unlike the rest of Stenmark (2027-01-01)
       climate: -2,
