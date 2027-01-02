@@ -342,7 +342,7 @@
   // from ChoiceScript's own return stack instead.
   var CONTEXT_CHILD_SCENES = {
     calendar: 1, economy: 1, character_buffs: 1, character_progression: 1, character_stats: 1,
-    combat: 1, combat_ai: 1, combat_abilities: 1, combat_dice: 1, combat_movement: 1, combat_prose: 1, combat_spells: 1,
+    combat: 1, combat_ai: 1, combat_abilities: 1, combat_arrows: 1, combat_dice: 1, combat_movement: 1, combat_prose: 1, combat_spells: 1,
     combat_types: 1, dice_engine: 1, equipment: 1, crafting: 1, names: 1, weapon_mastery: 1,
     "work/smithing": 1,
     // dungeon.txt is a shared step/time/dark-check library every dungeon file *gosub_scenes into (dg_run_begin

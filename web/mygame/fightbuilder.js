@@ -809,6 +809,11 @@
   }
   function note(text) { return '<span style="font-size:0.8em;opacity:0.75;">' + esc(text) + '</span>'; }
 
+  // Special arrows need a bow: a type whose weapon is not ranged and piercing is not offered them (combat_arrows.txt npc_arrow_pick asks the same).
+  function usable(k, def, cat, cur) {
+    return k === cur || cat.abilities[k].kind !== "special_arrow" || (!!def && def.weapon_type === "ranged" && def.dmg_type === "piercing");
+  }
+
   function renderAlly(a, idx, cat) {
     var def = allyById(a.id), at = ' data-idx="' + idx + '"', isOpen = !!expandedAllies[idx];
     function opts(list, cur) {
@@ -821,7 +826,7 @@
     if (spNames.length) info.push("spells: " + spNames.join(", "));
     var adv = "";
     if (isOpen) {
-      var abOpts = '<option value="">Default abilities</option>' + opts((cat.ally_abilities || []).slice().sort().map(function (k) {
+      var abOpts = '<option value="">Default abilities</option>' + opts((cat.ally_abilities || []).filter(function (k) { return usable(k, def, cat, a.ability1); }).sort().map(function (k) {
         return { v: k, label: cat.abilities[k].name + " (" + cat.abilities[k].kind + ")" };
       }), a.ability1);
       adv = '<div class="fb-adv">' +
@@ -852,7 +857,7 @@
   }
 
   function renderAdvanced(e, idx, cat, abKeys) {
-    var abOpts = '<option value="">Default abilities</option>' + abKeys.map(function (k) {
+    var abOpts = '<option value="">Default abilities</option>' + abKeys.filter(function (k) { return usable(k, enemyById(e.id), cat, e.ability1); }).map(function (k) {
       var a = cat.abilities[k];
       return '<option value="' + esc(k) + '"' + (e.ability1 === k ? " selected" : "") + '>' + esc(a.name + " (" + a.kind + ")") + '</option>';
     }).join("");

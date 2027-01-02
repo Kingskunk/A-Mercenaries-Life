@@ -1,0 +1,47 @@
+{
+  "_why": "An arrow that finishes what the shot left standing: the shot reads as a hit, and the arrow's own banner tells the fall, once.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 8,
+    "combat_enemy2_hp_override": 60,
+    "combat_enemy3_hp_override": 60,
+    "combat_enemy4_hp_override": 60,
+    "combat_enemy5_hp_override": 60,
+    "combat_lib_1": "swordsman",
+    "combat_lib_2": "axeman",
+    "has_acid_arrow": true,
+    "spare_acid_arrow": 0
+  },
+  "steps": [
+    {
+      "pick": "Shoot: Acid Arrow",
+      "set": {
+        "combat_player_chosen_target": 1
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Hit: 7 damage",
+      "Acid Arrow: +3 Acid damage | 💀 Swordsman Defeated"
+    ],
+    "noText": [
+      "Swordsman Defeated: 7 damage"
+    ],
+    "vars": {
+      "combat_enemy1_hp": 0
+    }
+  },
+  "rand": "mid"
+}

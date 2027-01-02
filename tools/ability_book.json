@@ -1,5 +1,5 @@
 {
-  "_about": "Assigned abilities (COMBAT_ENGINE_PLAN.md 3.4a): the non-magical twin of assigned spells. One entry per ability; tools/gen_abilities.js writes the ability_facts_load lookup in web/mygame/scenes/combat_abilities.txt from it. kind is one of attack_variant, action, extra_attack, on_hit_rider, trait. uses is a number per fight, or \"unlimited\". An extra_attack's weapon is \"own\" (the body's own weapon: its die, damage type and bonus, a cornered archer's sidearm) or \"offhand\" (a second weapon, given by damage_dice_sides and damage_type). An action names its range bands (range_min, range_max: 0 Engaged to 3 Long), its chance (1-100) and, for a hit, a condition with its escape_dc and src. An action with save (an ability name, lowercase) and save_dc makes the target save instead of facing an attack roll, and a failed save is the hit. An attack_variant replaces some plain attacks (chance): its own die, damage bonus and type, at the body's attack bonus without its ability modifier (atk_bonus minus dmg_bonus), and on a hit the named condition (today a label: disadvantage on the target's next d20, and Pinned, Hobbled and Off-Balance also restrict movement). A type's default ability sits in slot 3. An on_hit_rider adds to every hit: a damage packet of its own (damage_dice_sides, damage_dice_count (default 1), damage_bonus, damage_type), an effect (effect \"stun\": the target loses its next turn, named by effect_name and effect_icon), or both. A slot takes the first rider damage and the first stun among its abilities. A trait is a passive rule the engine asks about by id (combat_abilities.txt ability_has_trait); it has no fields of its own.",
+  "_about": "Assigned abilities (COMBAT_ENGINE_PLAN.md 3.4a): the non-magical twin of assigned spells. One entry per ability; tools/gen_abilities.js writes the ability_facts_load lookup in web/mygame/scenes/combat_abilities.txt from it. kind is one of attack_variant, action, extra_attack, on_hit_rider, trait, special_arrow. uses is a number per fight, or \"unlimited\". An extra_attack's weapon is \"own\" (the body's own weapon: its die, damage type and bonus, a cornered archer's sidearm) or \"offhand\" (a second weapon, given by damage_dice_sides and damage_type). An action names its range bands (range_min, range_max: 0 Engaged to 3 Long), its chance (1-100) and, for a hit, a condition with its escape_dc and src. An action with save (an ability name, lowercase) and save_dc makes the target save instead of facing an attack roll, and a failed save is the hit. An attack_variant replaces some plain attacks (chance): its own die, damage bonus and type, at the body's attack bonus without its ability modifier (atk_bonus minus dmg_bonus), and on a hit the named condition (today a label: disadvantage on the target's next d20, and Pinned, Hobbled and Off-Balance also restrict movement). A type's default ability sits in slot 3. An on_hit_rider adds to every hit: a damage packet of its own (damage_dice_sides, damage_dice_count (default 1), damage_bonus, damage_type), an effect (effect \"stun\": the target loses its next turn, named by effect_name and effect_icon), or both. A slot takes the first rider damage and the first stun among its abilities. A trait is a passive rule the engine asks about by id (combat_abilities.txt ability_has_trait); it has no fields of its own. A special_arrow is a quiver of one kind of arrow (arrow: the kind, an effect.element of gear_catalog.json) shot from a bow in place of some plain shots (chance), one use each, by an enemy or an ally (combat_arrows.txt npc_arrow_pick, arrow_strike).",
   "abilities": {
     "multiattack": {
       "name": "Multiattack",
@@ -249,6 +249,78 @@
       "condition_icon": "🌀",
       "full_atk_bonus": true,
       "desc": "Some of its attacks (30%) are a kick with both back hooves instead: 1d6+4 bludgeoning at its full attack bonus, and a hit leaves the target Off-Balance. (The leucrotta's default.)"
+    },
+    "fire_arrows": {
+      "name": "Fire Arrows",
+      "kind": "special_arrow",
+      "uses": 3,
+      "chance": 60,
+      "arrow": "fire",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d4 fire, and the target burns for two of its turns. Not shot at a soaked target or one immune to fire."
+    },
+    "ice_arrows": {
+      "name": "Ice Arrows",
+      "kind": "special_arrow",
+      "uses": 3,
+      "chance": 60,
+      "arrow": "ice",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d4 cold, and the target is slowed. Not shot at one already slowed or immune to cold."
+    },
+    "barbed_arrows": {
+      "name": "Barbed Arrows",
+      "kind": "special_arrow",
+      "uses": 3,
+      "chance": 60,
+      "arrow": "barbed",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: the target bleeds, 2 damage at the start of each of its next 3 turns. Not shot at one already bleeding."
+    },
+    "roaring_thunder_arrows": {
+      "name": "Roaring Thunder Arrows",
+      "kind": "special_arrow",
+      "uses": 3,
+      "chance": 60,
+      "arrow": "roaring_thunder",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: the target is knocked back one step. Not shot at a target too big to move, or with nowhere to go."
+    },
+    "undead_slaying_arrows": {
+      "name": "Undead Slaying Arrows",
+      "kind": "special_arrow",
+      "uses": 3,
+      "chance": 100,
+      "arrow": "undead_slaying",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d6 radiant. Shot only at the undead."
+    },
+    "arcane_interference_arrows": {
+      "name": "Arcane Interference Arrows",
+      "kind": "special_arrow",
+      "uses": 3,
+      "chance": 100,
+      "arrow": "arcane_interference",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: the target's concentration ends. Shot only at someone holding a spell."
+    },
+    "many_targets_arrows": {
+      "name": "Many Targets Arrows",
+      "kind": "special_arrow",
+      "uses": 3,
+      "chance": 60,
+      "arrow": "many_targets",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: half the weapon's damage to up to three others in range. Shot only when there is another target in range."
+    },
+    "acid_arrows": {
+      "name": "Acid Arrows",
+      "kind": "special_arrow",
+      "uses": 3,
+      "chance": 60,
+      "arrow": "acid",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d4 acid, and anyone beside the target makes a Dexterity save or takes it too. Not shot at one immune to acid."
+    },
+    "lightning_arrows": {
+      "name": "Lightning Arrows",
+      "kind": "special_arrow",
+      "uses": 3,
+      "chance": 60,
+      "arrow": "lightning",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d4 lightning, and anyone beside the target makes a Dexterity save or takes it too. Not shot at one immune to lightning."
     }
   }
 }

@@ -1,0 +1,52 @@
+{
+  "_why": "ROARING THUNDER ARROW: the target goes back one step, onto a grease patch if that is what lies behind it, and answers for it on its own turn.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 60,
+    "combat_enemy2_hp_override": 60,
+    "combat_enemy3_hp_override": 60,
+    "combat_enemy4_hp_override": 60,
+    "combat_enemy5_hp_override": 60,
+    "combat_lib_1": "swordsman",
+    "has_roaring_thunder_arrow": true,
+    "spare_roaring_thunder_arrow": 0
+  },
+  "steps": [
+    {
+      "pick": "Shoot: Roaring Thunder Arrow",
+      "set": {
+        "combat_terrain1_type": "grease",
+        "combat_terrain1_position": 5,
+        "combat_terrain1_owner": "combat_player_",
+        "combat_terrain1_expires_round": 9
+      }
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Roaring Thunder Arrow: Swordsman is knocked back to Mid-Range"
+    ],
+    "vars": {
+      "has_roaring_thunder_arrow": false
+    }
+  },
+  "rand": "mid",
+  "watch": [
+    "combat_enemy1_position",
+    "combat_enemy1_prone"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "_why": "MANY TARGETS ARROW: Sneak Attack lands on the main target only; the copies take half the weapon's own 4 + 3.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 60,
+    "combat_enemy2_hp_override": 60,
+    "combat_enemy3_hp_override": 60,
+    "combat_enemy4_hp_override": 60,
+    "combat_enemy5_hp_override": 60,
+    "combat_lib_1": "swordsman",
+    "combat_lib_2": "axeman",
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 0,
+    "has_many_targets_arrow": true,
+    "spare_many_targets_arrow": 0
+  },
+  "steps": [
+    {
+      "pick": "Shoot: Many Targets Arrow",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy1_prone": false,
+        "combat_enemy1_outlined": 5
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Sneak Attack",
+      "Axeman takes 3 damage"
+    ],
+    "vars": {
+      "combat_enemy2_hp": 57
+    }
+  },
+  "rand": "mid"
+}

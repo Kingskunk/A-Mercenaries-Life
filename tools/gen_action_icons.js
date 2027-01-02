@@ -68,6 +68,13 @@ const MAP = {
   shoot: "Action/Arcane_Shot_Piercing_Arrow_Icon.webp",   // the one Shoot button on the bar (the special arrows); its fly-out shows each arrow in its own art (below)
   shoot_fire_arrow: "Item/Consumable/Arrow/Arrow_of_Fire_Unfaded_Icon.png",
   shoot_ice_arrow: "Item/Consumable/Arrow/Arrow_of_Ice_Unfaded_Icon.png",
+  shoot_barbed_arrow: "Item/Consumable/Arrow/MISC_Arrow_Unfaded_Icon.png",   // STAND-IN: no art of its own; the plain swept-back broadhead
+  shoot_roaring_thunder_arrow: "Item/Consumable/Arrow/Arrow_of_Roaring_Thunder_Unfaded_Icon.png",
+  shoot_undead_slaying_arrow: "Item/Consumable/Arrow/Arrow_of_Slaying_Unfaded_Icon.png",
+  shoot_arcane_interference_arrow: "Item/Consumable/Arrow/Arrow_of_Arcane_Interference_Unfaded_Icon.png",
+  shoot_many_targets_arrow: "Item/Consumable/Arrow/Arrow_of_Many_Targets_Unfaded_Icon.png",
+  shoot_acid_arrow: "Item/Consumable/Arrow/Arrow_of_Acid_Unfaded_Icon.png",
+  shoot_lightning_arrow: "Item/Consumable/Arrow/Arrow_of_Lightning_Unfaded_Icon.png",
   throw_grease_flask: "Item/Consumable/Grenade/GRN_Grease_Bottle_Unfaded_Icon.png",
   throw_alchemists_fire: "Item/Consumable/Grenade/GRN_Alchemist's_Fire_Unfaded_Icon.png",
   throw_water_jug: "item:water_jug",

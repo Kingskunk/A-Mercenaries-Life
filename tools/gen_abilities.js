@@ -28,8 +28,14 @@ var KIND_KEYS = {
   attack_variant: { chance: true, damage_dice_sides: true, damage_bonus: true, damage_type: true, condition_name: true, condition_icon: true, escape_dc: true, full_atk_bonus: true },
   action: { chance: true, range_min: true, range_max: true, condition: true, escape_dc: true, src: true, save: true, save_dc: true },
   on_hit_rider: { damage_dice_sides: true, damage_dice_count: true, damage_bonus: true, damage_type: true, effect: true, effect_name: true, effect_icon: true },
-  trait: {}
+  trait: {},
+  special_arrow: { chance: true, arrow: true }
 };
+// The special arrows an archer can carry are the game's own (gear_catalog.json, effect type "arrow"), so an entry cannot name one that does not exist.
+var ARROWS = {};
+JSON.parse(fs.readFileSync(path.join(__dirname, "gear_catalog.json"), "utf8")).items.forEach(function (it) {
+  if (it.effect && it.effect.type === "arrow") ARROWS[it.effect.element] = it.title;
+});
 
 function fail(id, msg) { throw new Error("ability_book.json: " + id + ": " + msg); }
 function posInt(id, key, v) {
@@ -64,6 +70,8 @@ L.push("*set ability_fact_cond_name \"\"");
 L.push("*set ability_fact_cond_icon \"\"");
 L.push("*set ability_fact_effect \"\"");
 L.push("*set ability_fact_full_atk false");
+L.push("*set ability_fact_arrow \"\"");
+L.push("*set ability_fact_arrow_title \"\"");
 var EFFECTS = { stun: 1 };
 var CONDITIONS = { restrained: 1 };
 var SAVES = { strength: 1, dexterity: 1, constitution: 1, intelligence: 1, wisdom: 1, charisma: 1 };
@@ -113,6 +121,14 @@ Object.keys(abilities).sort().forEach(function (id) {
     L.push("  *set ability_fact_cond_icon \"" + csString(id, "condition_icon", a.condition_icon) + "\"");
     if (a.escape_dc !== undefined) L.push("  *set ability_fact_escape_dc " + posInt(id, "escape_dc", a.escape_dc));
     if (a.full_atk_bonus === true) L.push("  *set ability_fact_full_atk true");
+  }
+  if (a.kind === "special_arrow") {
+    var ach = posInt(id, "chance", a.chance);
+    if (ach > 100) fail(id, "chance is 1 to 100");
+    if (!Object.prototype.hasOwnProperty.call(ARROWS, a.arrow)) fail(id, "arrow must be one of gear_catalog.json's arrows: " + Object.keys(ARROWS).join(", "));
+    L.push("  *set ability_fact_chance " + ach);
+    L.push("  *set ability_fact_arrow \"" + a.arrow + "\"");
+    L.push("  *set ability_fact_arrow_title \"" + csString(id, "title", ARROWS[a.arrow]) + "\"");
   }
   if (a.kind === "on_hit_rider") {
     // Damage, an effect, or both; the fields of each come as a set.

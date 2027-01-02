@@ -228,6 +228,13 @@ const MAP = {
   cooking_pot: "Miscellaneous_item/Clutter/Cooking_Pot_A_Unfaded_Icon.png",
   arrow_fire: "Arrow_of_Fire_Unfaded_Icon.png",
   arrow_ice: "Arrow_of_Ice_Unfaded_Icon.png",
+  arrow_barbed: "Consumable/Arrow/MISC_Arrow_Unfaded_Icon.png",   // STAND-IN: no art of its own; the plain swept-back broadhead
+  arrow_roaring_thunder: "Arrow_of_Roaring_Thunder_Unfaded_Icon.png",
+  arrow_undead_slaying: "Arrow_of_Slaying_Unfaded_Icon.png",
+  arrow_arcane_interference: "Arrow_of_Arcane_Interference_Unfaded_Icon.png",
+  arrow_many_targets: "Arrow_of_Many_Targets_Unfaded_Icon.png",
+  arrow_acid: "Arrow_of_Acid_Unfaded_Icon.png",
+  arrow_lightning: "Arrow_of_Lightning_Unfaded_Icon.png",
   tool: "Blacksmith's_Tongs_Unfaded_Icon.png",                  // STAND-IN: prybar and any other hand tool
   tinder: "../Generic/Antique Tinderbox with Flint Stone.png",  // the user's own art (2026-10-02)
   chalk: "../Generic/Rustic Bundle of Chalk Sticks.png",         // the user's own art (2026-10-02)

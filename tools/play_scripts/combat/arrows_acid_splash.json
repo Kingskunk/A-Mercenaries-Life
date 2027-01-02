@@ -1,0 +1,56 @@
+{
+  "_why": "ACID ARROW: +1d4 acid, and the foe beside the target saves (Dexterity) or takes the same; the one further off is left alone.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 60,
+    "combat_enemy2_hp_override": 60,
+    "combat_enemy3_hp_override": 60,
+    "combat_enemy4_hp_override": 60,
+    "combat_enemy5_hp_override": 60,
+    "combat_lib_1": "swordsman",
+    "combat_lib_2": "axeman",
+    "combat_lib_3": "archer",
+    "combat_enemy3_range": 3,
+    "has_acid_arrow": true,
+    "spare_acid_arrow": 1
+  },
+  "steps": [
+    {
+      "pick": "Shoot: Acid Arrow",
+      "set": {
+        "combat_player_chosen_target": 1,
+        "combat_enemy2_dexterity": 1,
+        "combat_enemy3_position": 6,
+        "combat_enemy3_range": 3
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Acid Arrow: +3 Acid damage",
+      "Axeman Saving Throw: Dexterity",
+      "Axeman is caught beside it: 3 Acid damage"
+    ],
+    "noText": [
+      "Archer Saving Throw"
+    ],
+    "vars": {
+      "spare_acid_arrow": 0
+    }
+  },
+  "rand": "mid",
+  "watch": [
+    "combat_enemy3_position"
+  ]
+}

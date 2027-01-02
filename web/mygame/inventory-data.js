@@ -1369,6 +1369,55 @@
       badge: "Shot: your bow attack plus 1d4 cold, and the target is slowed"
     },
     {
+      id: "barbed_arrow", category: "consumables", owned: "has_barbed_arrow",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_barbed_arrow) || 0); return "Barbed Arrow" + (n > 1 ? " ×" + n : ""); },
+      description: "Ash-shafted arrow with a broad iron head filed back into rows of hooks.",
+      badge: "Shot: your bow attack, and the target bleeds: 2 damage a turn for 3 turns"
+    },
+    {
+      id: "roaring_thunder_arrow", category: "consumables", owned: "has_roaring_thunder_arrow",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_roaring_thunder_arrow) || 0); return "Roaring Thunder Arrow" + (n > 1 ? " ×" + n : ""); },
+      description: "Thick-shafted arrow with a hollow wooden head of split slats bound in pale cord.",
+      badge: "Shot: your bow attack, and the target is knocked back one step (Large or smaller)"
+    },
+    {
+      id: "undead_slaying_arrow", category: "consumables", owned: "has_undead_slaying_arrow",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_undead_slaying_arrow) || 0); return "Undead Slaying Arrow" + (n > 1 ? " ×" + n : ""); },
+      description: "Arrow with a black iron head feathered along both edges with small silver hooks.",
+      badge: "Shot: your bow attack plus 1d6 radiant against the undead"
+    },
+    {
+      id: "arcane_interference_arrow", category: "consumables", owned: "has_arcane_interference_arrow",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_arcane_interference_arrow) || 0); return "Arcane Interference Arrow" + (n > 1 ? " ×" + n : ""); },
+      description: "Arrow with a clear crystal head glowing pale gold from within.",
+      badge: "Shot: your bow attack, and a spell the target is concentrating on ends"
+    },
+    {
+      id: "many_targets_arrow", category: "consumables", owned: "has_many_targets_arrow",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_many_targets_arrow) || 0); return "Many Targets Arrow" + (n > 1 ? " ×" + n : ""); },
+      description: "Arrow with an open steel head, a ring of metal drawn out to a point.",
+      badge: "Shot: your bow attack, and up to 3 other foes in range take half the weapon's damage"
+    },
+    {
+      id: "acid_arrow", category: "consumables", owned: "has_acid_arrow",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_acid_arrow) || 0); return "Acid Arrow" + (n > 1 ? " ×" + n : ""); },
+      description: "Arrow with a long glass vial of bright green acid for a head, stoppered with wax.",
+      badge: "Shot: your bow attack plus 1d4 acid; foes beside the target save or take it too"
+    },
+    {
+      id: "lightning_arrow", category: "consumables", owned: "has_lightning_arrow",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_lightning_arrow) || 0); return "Lightning Arrow" + (n > 1 ? " ×" + n : ""); },
+      description: "Arrow with a round glass head, a thread of blue light flickering inside it.",
+      badge: "Shot: your bow attack plus 1d4 lightning; foes beside the target save or take it too"
+    },
+    {
       id: "mortar_pestle", category: "provisions", owned: "has_mortar_pestle",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_mortar_pestle) || 0); return "Mortar and Pestle" + (n > 1 ? " ×" + n : ""); },

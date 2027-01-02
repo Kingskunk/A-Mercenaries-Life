@@ -800,6 +800,24 @@
     }
   ],
   "abilities": {
+    "acid_arrows": {
+      "id": "acid_arrows",
+      "name": "Acid Arrows",
+      "kind": "special_arrow",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d4 acid, and anyone beside the target makes a Dexterity save or takes it too. Not shot at one immune to acid."
+    },
+    "arcane_interference_arrows": {
+      "id": "arcane_interference_arrows",
+      "name": "Arcane Interference Arrows",
+      "kind": "special_arrow",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: the target's concentration ends. Shot only at someone holding a spell."
+    },
+    "barbed_arrows": {
+      "id": "barbed_arrows",
+      "name": "Barbed Arrows",
+      "kind": "special_arrow",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: the target bleeds, 2 damage at the start of each of its next 3 turns. Not shot at one already bleeding."
+    },
     "bleeding_cut": {
       "id": "bleeding_cut",
       "name": "Bleeding Cut",
@@ -823,6 +841,12 @@
       "name": "Feint",
       "kind": "attack_variant",
       "desc": "Some of its attacks (30%) are this lighter move instead: a d4 slashing blow at its attack bonus without its ability modifier, and a hit leaves the target Off-Guard. (The swordsman's default.)"
+    },
+    "fire_arrows": {
+      "id": "fire_arrows",
+      "name": "Fire Arrows",
+      "kind": "special_arrow",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d4 fire, and the target burns for two of its turns. Not shot at a soaked target or one immune to fire."
     },
     "frost_club": {
       "id": "frost_club",
@@ -866,11 +890,29 @@
       "kind": "attack_variant",
       "desc": "Some of its attacks (30%) are this lighter move instead: a d4 bludgeoning blow at its attack bonus without its ability modifier, and a hit leaves the target Off-Balance. (The hookman's default.)"
     },
+    "ice_arrows": {
+      "id": "ice_arrows",
+      "name": "Ice Arrows",
+      "kind": "special_arrow",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d4 cold, and the target is slowed. Not shot at one already slowed or immune to cold."
+    },
     "leucrotta_kick": {
       "id": "leucrotta_kick",
       "name": "Back Kick",
       "kind": "attack_variant",
       "desc": "Some of its attacks (30%) are a kick with both back hooves instead: 1d6+4 bludgeoning at its full attack bonus, and a hit leaves the target Off-Balance. (The leucrotta's default.)"
+    },
+    "lightning_arrows": {
+      "id": "lightning_arrows",
+      "name": "Lightning Arrows",
+      "kind": "special_arrow",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d4 lightning, and anyone beside the target makes a Dexterity save or takes it too. Not shot at one immune to lightning."
+    },
+    "many_targets_arrows": {
+      "id": "many_targets_arrows",
+      "name": "Many Targets Arrows",
+      "kind": "special_arrow",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: half the weapon's damage to up to three others in range. Shot only when there is another target in range."
     },
     "mimic_acid_bite": {
       "id": "mimic_acid_bite",
@@ -914,6 +956,12 @@
       "kind": "attack_variant",
       "desc": "Some of its attacks (30%) are this lighter move instead: a d4 piercing blow at its attack bonus without its ability modifier, and a hit leaves the target Poisoned. (The knifeman's default.)"
     },
+    "roaring_thunder_arrows": {
+      "id": "roaring_thunder_arrows",
+      "name": "Roaring Thunder Arrows",
+      "kind": "special_arrow",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: the target is knocked back one step. Not shot at a target too big to move, or with nowhere to go."
+    },
     "stunning_blow": {
       "id": "stunning_blow",
       "name": "Stunning Blow",
@@ -925,6 +973,12 @@
       "name": "Undead Fortitude",
       "kind": "trait",
       "desc": "When any damage drops it to 0 HP (the player's, an ally's, a tick or its own side's), it makes a Constitution save (DC 5 + the damage) and stays up at 1 HP on a success, unless the damage is radiant or the blow was a critical hit. Every time it reaches 0 HP. (The zombie's default.)"
+    },
+    "undead_slaying_arrows": {
+      "id": "undead_slaying_arrows",
+      "name": "Undead Slaying Arrows",
+      "kind": "special_arrow",
+      "desc": "Carries three and shoots them from a bow in place of a plain shot, hit or miss. On a hit: +1d6 radiant. Shot only at the undead."
     },
     "venom": {
       "id": "venom",
@@ -946,22 +1000,31 @@
     }
   },
   "ally_abilities": [
+    "acid_arrows",
+    "arcane_interference_arrows",
+    "barbed_arrows",
     "bleeding_cut",
     "blinding_stone",
     "dazing_blow",
     "feint",
+    "fire_arrows",
     "frost_club",
     "giant_spider_venom",
     "grave_frost",
     "hobbling_shot",
     "hook_and_pull",
+    "ice_arrows",
     "leucrotta_kick",
+    "lightning_arrows",
+    "many_targets_arrows",
     "mimic_acid_bite",
     "multiattack",
     "offhand_knife",
     "pinning_thrust",
     "poisoned_blade",
+    "roaring_thunder_arrows",
     "stunning_blow",
+    "undead_slaying_arrows",
     "venom",
     "venom_laced_claws"
   ],

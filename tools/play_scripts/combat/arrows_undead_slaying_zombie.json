@@ -1,0 +1,48 @@
+{
+  "_why": "UNDEAD SLAYING ARROW: +1d6 radiant on the undead, by creature type; the radiant part also beats Undead Fortitude, told once.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 6,
+    "combat_enemy2_hp_override": 60,
+    "combat_enemy3_hp_override": 60,
+    "combat_enemy4_hp_override": 60,
+    "combat_enemy5_hp_override": 60,
+    "combat_lib_1": "zombie",
+    "combat_lib_2": "swordsman",
+    "has_undead_slaying_arrow": true,
+    "spare_undead_slaying_arrow": 0
+  },
+  "steps": [
+    {
+      "pick": "Shoot: Undead Slaying Arrow",
+      "set": {
+        "combat_player_chosen_target": 1
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Undead Fortitude cannot save",
+      "Zombie Defeated: 7 damage"
+    ],
+    "noText": [
+      "makes a Constitution save",
+      "fails a Constitution save"
+    ],
+    "vars": {
+      "combat_enemy1_hp": 0
+    }
+  },
+  "rand": "mid"
+}

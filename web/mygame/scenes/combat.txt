@@ -7684,6 +7684,41 @@
       # [b][ACTION][/b] [b][Shoot: Ice Arrow][/b] Loose it at your target.@{show_stat_hints  [Shot: your bow attack plus 1d4 cold, and the target is slowed]|}
         *set combat_arrow_kind "ice"
         *goto resolve_weapon_attack_choice
+  *if (has_barbed_arrow)
+    *if (((combat_can_attack) and (weapon_ammo = "arrow")) and ((combat_wpn_far_ok) or (combat_primary_reach)))
+      # [b][ACTION][/b] [b][Shoot: Barbed Arrow][/b] Loose it at your target.@{show_stat_hints  [Shot: your bow attack, and the target bleeds: 2 damage a turn for 3 turns]|}
+        *set combat_arrow_kind "barbed"
+        *goto resolve_weapon_attack_choice
+  *if (has_roaring_thunder_arrow)
+    *if (((combat_can_attack) and (weapon_ammo = "arrow")) and ((combat_wpn_far_ok) or (combat_primary_reach)))
+      # [b][ACTION][/b] [b][Shoot: Roaring Thunder Arrow][/b] Loose it at your target.@{show_stat_hints  [Shot: your bow attack, and the target is knocked back one step (Large or smaller)]|}
+        *set combat_arrow_kind "roaring_thunder"
+        *goto resolve_weapon_attack_choice
+  *if (has_undead_slaying_arrow)
+    *if (((combat_can_attack) and (weapon_ammo = "arrow")) and ((combat_wpn_far_ok) or (combat_primary_reach)))
+      # [b][ACTION][/b] [b][Shoot: Undead Slaying Arrow][/b] Loose it at your target.@{show_stat_hints  [Shot: your bow attack plus 1d6 radiant against the undead]|}
+        *set combat_arrow_kind "undead_slaying"
+        *goto resolve_weapon_attack_choice
+  *if (has_arcane_interference_arrow)
+    *if (((combat_can_attack) and (weapon_ammo = "arrow")) and ((combat_wpn_far_ok) or (combat_primary_reach)))
+      # [b][ACTION][/b] [b][Shoot: Arcane Interference Arrow][/b] Loose it at your target.@{show_stat_hints  [Shot: your bow attack, and a spell the target is concentrating on ends]|}
+        *set combat_arrow_kind "arcane_interference"
+        *goto resolve_weapon_attack_choice
+  *if (has_many_targets_arrow)
+    *if (((combat_can_attack) and (weapon_ammo = "arrow")) and ((combat_wpn_far_ok) or (combat_primary_reach)))
+      # [b][ACTION][/b] [b][Shoot: Many Targets Arrow][/b] Loose it at your target.@{show_stat_hints  [Shot: your bow attack, and up to 3 other foes in range take half the weapon's damage]|}
+        *set combat_arrow_kind "many_targets"
+        *goto resolve_weapon_attack_choice
+  *if (has_acid_arrow)
+    *if (((combat_can_attack) and (weapon_ammo = "arrow")) and ((combat_wpn_far_ok) or (combat_primary_reach)))
+      # [b][ACTION][/b] [b][Shoot: Acid Arrow][/b] Loose it at your target.@{show_stat_hints  [Shot: your bow attack plus 1d4 acid; foes beside the target save or take it too]|}
+        *set combat_arrow_kind "acid"
+        *goto resolve_weapon_attack_choice
+  *if (has_lightning_arrow)
+    *if (((combat_can_attack) and (weapon_ammo = "arrow")) and ((combat_wpn_far_ok) or (combat_primary_reach)))
+      # [b][ACTION][/b] [b][Shoot: Lightning Arrow][/b] Loose it at your target.@{show_stat_hints  [Shot: your bow attack plus 1d4 lightning; foes beside the target save or take it too]|}
+        *set combat_arrow_kind "lightning"
+        *goto resolve_weapon_attack_choice
   *comment GEN:END combat_arrow_options
 
   *if (combat_why_booming_blade = "")
@@ -12643,19 +12678,16 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *comment LIGHT: an Attack-action attack with a Light weapon (a throw of one too) opens the off-hand attack for this round. Not the off-hand attack itself, and not a cantrip's weapon attack (True Strike, Booming Blade), which is the Magic action.
   *if (((weapon_light) and (not(combat_offhand_on))) and ((not(true_strike_on)) and (not(booming_armed))))
     *set combat_light_attack_round combat_round
-  *comment SPECIAL ARROWS (2026-10-15): the Shoot options set combat_arrow_kind and come here. The arrow is spent now, hit or miss, inside the lock so a replay cannot spend a second one; combat_arrow_used is what was loosed.
+  *comment SPECIAL ARROWS (2026-10-15): the Shoot options set combat_arrow_kind and come here. The arrow is spent now, hit or miss, inside the lock so a replay cannot spend a second one; combat_arrow_used is what was loosed,
+  *comment and what it does, hit or miss, is combat_arrows.txt arrow_strike, the same for every archer (its lines wait in combat_arrow_text for the report below).
   *set combat_arrow_used ""
-  *set combat_arrow_dealt 0
-  *set combat_arrow_suffix ""
-  *set combat_arrow_grease false
-  *set combat_arrow_burn false
-  *set combat_arrow_slow false
+  *set combat_arrow_text ""
+  *set combat_arrow_killed false
   *if (not(combat_arrow_kind = ""))
     *set combat_arrow_used combat_arrow_kind
     *set combat_arrow_kind ""
     *set use_item_id (combat_arrow_used & "_arrow")
     *gosub_scene equipment spend_consumable use_item_id
-    *rand combat_arrow_v 1 3
   *comment A throw (fight_throw_weapon) reaches out to its long range; the rest of its numbers are the weapon's own, so it falls through to the melee stat below (STR, or the better of the two for Finesse).
   *if (combat_throw_on)
     *gosub_scene combat_movement fight_retarget_to_range combat_throw_long
@@ -12825,13 +12857,20 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *gosub combat_maneuver_apply
     *gosub combat_cunning_apply
     *gosub combat_weapon_crit_stun_apply
+    *temp rwa_weapon_kill (combat_enemy_hp <= 0)
     *gosub combat_arrow_apply
-    *if ((not(combat_sneak_attack_triggered)) and (combat_enemy_hp <= 0))
+    *set combat_arrow_killed ((not(rwa_weapon_kill)) and (combat_enemy_hp <= 0))
+    *if ((not(combat_sneak_attack_triggered)) and (rwa_weapon_kill))
       *gosub_scene combat_prose pick_weapon_death_flavor
+  *elseif (not(combat_arrow_used = ""))
+    *gosub combat_arrow_apply
   *gosub combat_mastery_apply true
   *set combat_weapon_attack_locked true
   *set locked_combat_weapon_attack_page_id page_id
   *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "player", 0, "enemy" + stats.combat_active_target, stats.check_success, "", stats.combat_player_crit, {total:stats.check_total, dc:stats.check_dc, nat1:stats.is_nat_1});
+*comment An arrow that finishes what the shot left standing tells the fall itself: the shot's own line reads as the hit it was, and the hit points go back below.
+*if (combat_arrow_killed)
+  *set combat_enemy_hp 1
 *if (check_success)
   *if ((combat_sneak_attack_triggered) and (not(combat_weapon_blocked)))
     *comment Sneak Attack RAW requires finesse or ranged (see the gate in
@@ -12917,53 +12956,11 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   ${fwm}
   *line_break
   [b][💨 Miss][/b]
-*if (not(combat_arrow_used = ""))
-  *if (check_success)
-    *if (combat_arrow_dealt > 0)
-      *line_break
-      *if (combat_arrow_used = "fire")
-        *if (combat_arrow_v = 1)
-          The arrowhead flares as it strikes, and flame runs over ${combat_enemy_epithet}.
-        *if (combat_arrow_v = 2)
-          The pitch on the shaft takes light in the strike, and the fire spreads across ${combat_enemy_epithet}.
-        *if (combat_arrow_v = 3)
-          The burning cord catches on ${combat_enemy_epithet} and flares higher.
-        *line_break
-        *if (combat_enemy_hp <= 0)
-          [b][🔥 Fire Arrow: +${combat_arrow_dealt} Fire damage${combat_arrow_suffix} | @{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}][/b]
-        *else
-          [b][🔥 Fire Arrow: +${combat_arrow_dealt} Fire damage${combat_arrow_suffix}@{combat_arrow_grease  (the grease caught, +2)|}][/b]
-          *if (combat_arrow_burn)
-            *line_break
-            [b][🔥 ${combat_enemy_name} is burning: 1d4 fire damage at the start of each of its next two turns][/b]
-      *else
-        *if (combat_arrow_v = 1)
-          The frost-flint cracks on impact, and a pale rime spreads out from the shaft.
-        *if (combat_arrow_v = 2)
-          Cold bites out of the arrowhead, and frost whitens ${combat_enemy_epithet} around the shaft.
-        *if (combat_arrow_v = 3)
-          The arrowhead shatters into white splinters, and ice crackles across ${combat_enemy_epithet}.
-        *line_break
-        *if (combat_enemy_hp <= 0)
-          [b][❄️ Ice Arrow: +${combat_arrow_dealt} Cold damage${combat_arrow_suffix} | @{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}][/b]
-        *else
-          [b][❄️ Ice Arrow: +${combat_arrow_dealt} Cold damage${combat_arrow_suffix} | ⚠️ Slowed — ${combat_enemy_epithet} can't Dash on its next turn][/b]
-  *else
-    *line_break
-    *if (combat_arrow_used = "fire")
-      *if (combat_arrow_v = 1)
-        The burning arrow flies wide and burns itself out where it lands.
-      *if (combat_arrow_v = 2)
-        The flame streams past ${combat_enemy_epithet} as they sidestep the arrow.
-      *if (combat_arrow_v = 3)
-        The arrow hisses past, and its flame gutters out.
-    *else
-      *if (combat_arrow_v = 1)
-        The arrow flies wide, and its frosted head shatters where it lands.
-      *if (combat_arrow_v = 2)
-        The arrow skims past ${combat_enemy_epithet}, and a thin trail of frost hangs in the air.
-      *if (combat_arrow_v = 3)
-        The arrow misses, and the cold bleeds out of its head.
+*if (combat_arrow_killed)
+  *set combat_enemy_hp 0
+*if (not(combat_arrow_text = ""))
+  *line_break
+  ${combat_arrow_text}
 *if ((check_success) and (combat_ensnare_result > 0))
   *line_break
   Thorned vines burst from the blow and lash at ${combat_enemy_epithet}.
@@ -13048,6 +13045,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *comment shared fight_check_enemy_hp tail every damage option uses, is how that tail knows to spend an ATTACK
 *comment instead of an action for this specific one.
 *set combat_arrow_kind ""
+*set combat_arrow_used ""
 *set combat_pending_spend_is_attack true
 *goto fight_check_enemy_hp
 
@@ -13167,6 +13165,9 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *set {(ufr_p & "hp")} combat_enemy_hp
     *temp ufr_type combat_player_dmg_type
     *if (combat_player_extra_dmg_type = "radiant")
+      *set ufr_type "radiant"
+    *comment An Undead Slaying Arrow is one blow with its blessing (combat_arrows.txt).
+    *if (combat_arrow_used = "undead_slaying")
       *set ufr_type "radiant"
     *gosub enemy_fortitude_check combat_active_target combat_player_dmg_dealt ufr_type combat_hit_nat20
     *set combat_enemy_hp {(ufr_p & "hp")}
@@ -13662,58 +13663,22 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *set combat_feat_text ((combat_feat_text & "[n/]") & cfl_line)
 *return
 
-*comment SPECIAL ARROWS (2026-10-15, Fire Arrow and Ice Arrow). Called inside the weapon-hit lock right after the weapon's own hit is resolved. combat_arrow_used is the arrow loosed ("fire", "ice" or ""). On a hit that leaves the target standing it adds 1d4 of its
-*comment element as a second damage packet (resistances and vulnerabilities apply to that packet alone; fire is +2 on a greased target, which burns well) and a rider: fire sets the target burning for two of its turns (or keeps a longer burn it already
-*comment has), ice slows it (the same Slowed as Ray of Frost, combat_enemyN_slowed). The weapon hit's own damage, type and suffix are kept and put back, since the report below reads them. Everything is stored in combat_arrow_* for the replay.
+*comment SPECIAL ARROWS, the player's shot (2026-10-15). Called inside the weapon attack's lock right after the weapon's own hit (or miss) is resolved: writes the target's hit points
+*comment out, lets the arrow do its work (combat_arrows.txt arrow_strike, shared with every archer on the field) and reads them back. The lines wait in combat_arrow_text.
 *label combat_arrow_apply
 *if (combat_arrow_used = "")
   *return
-*if (not(check_success))
-  *return
-*if (combat_enemy_hp <= 0)
-  *return
+*temp caa_cs check_success
 *temp caa_p (("combat_enemy" & combat_active_target) & "_")
-*temp caa_main combat_player_dmg_dealt
-*temp caa_type combat_player_dmg_type
-*temp caa_suffix combat_outgoing_dmg_suffix
-*temp caa_die 1
-*rand caa_die 1 4
-*if (combat_arrow_used = "fire")
-  *temp caa_greased {(caa_p & "greased")}
-  *comment Standing on a Grease patch counts too (3.9a, flammable as in BG3).
-  *temp gat_pos_4 {(caa_p & "position")}
-  *gosub_scene combat_spells grease_at gat_pos_4
-  *if (combat_grease_here)
-    *set caa_greased 1
-  *if (caa_greased > 0)
-    *set caa_die + 2
-    *set combat_arrow_grease true
-  *set combat_player_dmg_type "fire"
-*else
-  *set combat_player_dmg_type "cold"
-*set combat_player_dmg_dealt caa_die
-*gosub_scene combat_dice apply_outgoing_damage_resist_vuln
-*set combat_arrow_dealt combat_player_dmg_dealt
-*set combat_arrow_suffix combat_outgoing_dmg_suffix
-*set combat_player_dmg_dealt caa_main
-*set combat_player_dmg_type caa_type
-*set combat_outgoing_dmg_suffix caa_suffix
-*set combat_enemy_hp - combat_arrow_dealt
-*if (combat_enemy_hp < 0)
-  *set combat_enemy_hp 0
-*gosub fight_fortitude_pending combat_arrow_dealt combat_player_dmg_type
+*temp caa_was {(caa_p & "hp")}
+*set {(caa_p & "hp")} combat_enemy_hp
+*gosub_scene combat_arrows arrow_strike "player" 0 "enemy" combat_active_target check_success combat_player_crit
+*comment The shot and its arrow are one blow: written back together, they make one concentration save (fight_sync_target_out).
+*set combat_enemy_hp {(caa_p & "hp")}
+*set {(caa_p & "hp")} caa_was
 *gosub fight_sync_target_out
-*if (combat_enemy_hp > 0)
-  *if (combat_arrow_used = "fire")
-    *temp caa_burn {(caa_p & "burning")}
-    *temp caa_wet {(caa_p & "wet")}
-    *if (caa_wet <= 0)
-      *if (caa_burn < 2)
-        *set {(caa_p & "burning")} 2
-      *set combat_arrow_burn true
-  *else
-    *gosub_scene combat_dice condition_apply caa_p "slowed" 1 0 ""
-    *set combat_arrow_slow true
+*gosub fight_sync_target_in
+*set check_success caa_cs
 *return
 
 *label combat_ally_restrain_turn
@@ -15176,9 +15141,43 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *gosub fight_enemy_booming_blade
     *set combat_turn_advanced_this_page true
     *return
-*gosub_scene combat_ai fight_pick_enemy_move
+*gosub fight_enemy_arrow_pick "player" 0
+*if (combat_arrow_used = "")
+  *gosub_scene combat_ai fight_pick_enemy_move
 *gosub_scene combat_dice resolve_enemy_attack
 *gosub_scene combat_prose fight_narrate_enemy_turn
+*gosub fight_enemy_arrow_land "player" 0 combat_enemy_hit_success
+*return
+
+*comment SPECIAL ARROWS, AN ENEMY'S SHOT (2027-01-02): fight_enemy_arrow_pick asks whether the active enemy's plain shot goes out on a special arrow (combat_arrows.txt
+*comment npc_arrow_pick; a drawn knife or a spell never does), and fight_enemy_arrow_land, once the attack has been told, does what the arrow does and prints its lines. Both of the
+*comment enemy's plain attacks come through here, at you (combat_enemy_player_action) and at an ally (fight_enemy_ally_attack).
+*label fight_enemy_arrow_pick
+*params feap_kind feap_slot
+*set combat_arrow_used ""
+*set combat_arrow_tag ""
+*if (((combat_enemy_used_sidearm) or (not(combat_enemy_cast_spell = ""))) or (not(combat_enemy_weapon_type = "ranged")))
+  *return
+*if (not({(("combat_enemy" & combat_active_target) & "_spell_base_id")} = ""))
+  *return
+*gosub_scene combat_arrows npc_arrow_pick "enemy" combat_active_target feap_kind feap_slot
+*if (combat_arrow_used = "")
+  *return
+*gosub_scene combat_arrows enemy_arrow_load
+*gosub_scene combat_ai ai_trace combat_enemy_name "arrow: shoots${combat_arrow_tag}"
+*return
+
+*label fight_enemy_arrow_land
+*params feal_kind feal_slot feal_hit
+*if (combat_arrow_used = "")
+  *return
+*gosub fight_sync_target_out
+*gosub_scene combat_arrows arrow_strike "enemy" combat_active_target feal_kind feal_slot feal_hit combat_enemy_crit
+*set combat_arrow_used ""
+*set combat_arrow_tag ""
+*if (not(combat_arrow_text = ""))
+  ${combat_arrow_text}
+  *line_break
 *return
 
 *comment WAKING A SLEEPING FRIEND (2026-12-10): the foe spends its action to shake combat_wake_slot out of Sleep or Hypnotic Pattern (combat_ai.txt
@@ -15535,12 +15534,14 @@ ${fes_banner}
   *if (combat_enemy_melee_done)
     *goto feaa_tail
 *comment A plain attack picks its special move here too (3.3), as at the player (combat_enemy_player_action), so a feint or a pinning thrust lands its condition on an ally.
-*if (combat_enemy_cast_spell = "")
+*gosub fight_enemy_arrow_pick "ally" feaa_ally
+*if ((combat_enemy_cast_spell = "") and (combat_arrow_used = ""))
   *gosub_scene combat_ai fight_pick_enemy_move
 *comment An ally the Ice Knife shard dropped takes no burst; the spot pass below still runs.
 *if ({(("combat_ally" & feaa_ally) & "_hp")} > 0)
   *gosub_scene combat_dice resolve_enemy_attack_on_ally feaa_ally
   *gosub_scene combat_prose fight_narrate_ally_attack "enemy" feaa_slot "ally" feaa_ally combat_enemy_atk_on_ally_hit
+  *gosub fight_enemy_arrow_land "ally" feaa_ally combat_enemy_atk_on_ally_hit
 *if (not(combat_enemy_cast_spell = ""))
   *gosub fight_enemy_ally_more_rays feaa_slot feaa_ally
   *comment An area spell (3.6 step 5) catches everyone else in its area too, the player among them.
@@ -16641,8 +16642,8 @@ ${fes_banner}
         *goto fight_player_died
       *if (not(combat_player_can_die)) and (hp_current <= combat_player_floor)
         *goto fight_rescued
-    *comment An enemy's Web burning can catch the player in its fire (3.9a 5).
-    *if ((combat_web_burned) and (combat_foe_web_burn_hit_player))
+    *comment An enemy's Web burning can catch the player in its fire (3.9a 5). So can an arrow shot at an ally that splits, or splashes whoever is beside them (2027-01-02).
+    *if (((combat_web_burned) and (combat_foe_web_burn_hit_player)) or (combat_arrow_hit_you_page = page_id))
       *if (combat_player_can_die) and (hp_current <= 0)
         *goto fight_player_died
       *if (not(combat_player_can_die)) and (hp_current <= combat_player_floor)

@@ -1,0 +1,55 @@
+{
+  "_why": "ABSORB ELEMENTS answers the acid of an arrow: half the acid, and the rider for the next swing.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Force-Weaver",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 60,
+    "combat_enemy2_hp_override": 60,
+    "combat_enemy3_hp_override": 60,
+    "combat_enemy4_hp_override": 60,
+    "combat_enemy5_hp_override": 60,
+    "combat_lib_1": "archer",
+    "combat_enemy_range": 3,
+    "combat_enemy_ability_1_override": "acid_arrows",
+    "combat_enemy_ability_uses_1_override": 20,
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none",
+    "wizard_spell_4": "absorb_elements",
+    "held_absorb_elements": true,
+    "prepared_absorb_elements": true,
+    "held_jump": false,
+    "prepared_jump": false
+  },
+  "steps": [
+    {
+      "pick": "Absorb Elements"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "expect": {
+    "text": [
+      "3 acid = 1",
+      "Absorb Elements: resisted the acid"
+    ],
+    "vars": {
+      "hp_current": 294
+    }
+  },
+  "seed": 5,
+  "watch": [
+    "absorb_elements_armed",
+    "combat_player_extra_dmg_dice_sides"
+  ]
+}

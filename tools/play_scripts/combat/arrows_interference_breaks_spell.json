@@ -1,0 +1,44 @@
+{
+  "_why": "ARCANE INTERFERENCE ARROW: the spell the target concentrates on ends with no save (a Bane on you goes with it).",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 60,
+    "combat_enemy2_hp_override": 60,
+    "combat_enemy3_hp_override": 60,
+    "combat_enemy4_hp_override": 60,
+    "combat_enemy5_hp_override": 60,
+    "combat_lib_1": "swordsman",
+    "has_arcane_interference_arrow": true,
+    "spare_arcane_interference_arrow": 0
+  },
+  "steps": [
+    {
+      "pick": "Shoot: Arcane Interference Arrow",
+      "set": {
+        "combat_enemy1_concentrating": "bane",
+        "combat_player_bane_expires_round": 9
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Swordsman: concentration on Bane ends"
+    ],
+    "vars": {
+      "combat_enemy1_concentrating": "none",
+      "combat_player_bane_expires_round": 0
+    }
+  },
+  "rand": "mid"
+}

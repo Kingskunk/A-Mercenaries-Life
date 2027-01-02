@@ -728,6 +728,8 @@ ${combat_player_dmg_roll_banner}
     *set cwh_roll + cwh_md
     *set cwh_roll_str "${cwh_roll_str}+${cwh_md} (Piercer)"
   *set combat_player_dmg_dealt (cwh_roll + combat_player_dmg_bonus)
+  *comment The weapon's own roll, before Sneak Attack and every other extra, for an arrow that splits (combat_arrows.txt arrow_many).
+  *set combat_arrow_base combat_player_dmg_dealt
   *comment Damage-roll banner (2026-09-27): built here, before Sneak/Hex are known, then extended below as each
   *comment one fires -- see the create comment (startup.txt) for why this prints unconditionally after the gate
   *comment instead of from here directly.
@@ -1428,7 +1430,7 @@ ${combat_player_dmg_roll_banner}
         *set cea_ac_str " (Shield cannot stop this hit)"
       *else
         *set cea_ac_str " (Shield not needed)"
-    *set {(cea_atk_bannername)} "[b][🎲 ${combat_enemy_name} Attack Roll: ${cea_roll} ${cea_atk_bonus_str}${combat_high_ground_attack_label}${cea_adv_label}${cea_bane_str}${cea_bw_str} = ${combat_enemy_atk_total} vs AC ${cea_dc}${cea_ac_str} — ${cea_atk_verdict}${cea_mi_str}][/b]"
+    *set {(cea_atk_bannername)} "[b][🎲 ${combat_enemy_name}${combat_arrow_tag} Attack Roll: ${cea_roll} ${cea_atk_bonus_str}${combat_high_ground_attack_label}${cea_adv_label}${cea_bane_str}${cea_bw_str} = ${combat_enemy_atk_total} vs AC ${cea_dc}${cea_ac_str} — ${cea_atk_verdict}${cea_mi_str}][/b]"
   *set combat_enemy_dmg_dealt 0
   *set combat_agathys_triggered false
   *set combat_agathys_shattered false
@@ -1531,44 +1533,18 @@ ${combat_player_dmg_roll_banner}
     *gosub roll_enemy_base_dmg cea_bannername
     *set combat_enemy_dmg_dice_sides cea_sides_was
     *temp cea_pre_resist combat_enemy_dmg_dealt
+    *comment The weapon's own roll, for an arrow that splits (combat_arrows.txt arrow_many); the player's and an ally's shots set it too.
+    *set combat_arrow_base combat_enemy_dmg_dealt
     *comment ABSORB ELEMENTS (Wizard/Ranger, 2026-11-08): armed earlier like Shield and Hellish Rebuke, free to
     *comment hold. Checks the primary type first, falling back to the elemental rider (combat_enemy_extra_dmg_type)
     *comment only when the primary isn't one of the five -- an attack almost never matches on both, but if it did,
     *comment the primary packet is the one actually resolved first, below, so it is the more useful one to protect.
     *comment Whichever type matches is what adjust_incoming_damage_packet (below, this file) checks against when it
     *comment grants resistance, so only the matching packet (primary or rider) is actually reduced.
-    *temp cae_absorb_type ""
-    *if ((((((combat_enemy_dmg_type = "acid") or (combat_enemy_dmg_type = "cold")) or (combat_enemy_dmg_type = "fire")) or (combat_enemy_dmg_type = "lightning")) or (combat_enemy_dmg_type = "thunder")))
-      *set cae_absorb_type combat_enemy_dmg_type
-    *elseif ((((((combat_enemy_extra_dmg_type = "acid") or (combat_enemy_extra_dmg_type = "cold")) or (combat_enemy_extra_dmg_type = "fire")) or (combat_enemy_extra_dmg_type = "lightning")) or (combat_enemy_extra_dmg_type = "thunder")))
+    *temp cae_absorb_type combat_enemy_dmg_type
+    *if (not((((cae_absorb_type = "acid") or (cae_absorb_type = "cold")) or (cae_absorb_type = "fire")) or ((cae_absorb_type = "lightning") or (cae_absorb_type = "thunder"))))
       *set cae_absorb_type combat_enemy_extra_dmg_type
-    *gosub combat_can_react "player" 0
-    *comment UPCASTING (2026-11-17): it spends a slot of the level it was armed at (absorb_elements_level, Wizard and Ranger pools), and the rider gains
-    *comment +1d6 per level above 1st, from the data.
-    *temp cae_slot_ok false
-    *if ((absorb_elements_level >= 3) and (spell_slots_3 > 0))
-      *set cae_slot_ok true
-    *if ((absorb_elements_level = 2) and (spell_slots_2 > 0))
-      *set cae_slot_ok true
-    *if ((absorb_elements_level < 2) and (spell_slots_1 > 0))
-      *set cae_slot_ok true
-    *if ((((absorb_elements_armed) and (not(cae_absorb_type = ""))) and (combat_can_react_ok)) and (cae_slot_ok))
-      *set combat_absorb_triggered true
-      *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "absorb_elements", "player0", "player0", {delay:300});
-      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "magic_barrier", 300);
-      *set absorb_elements_armed false
-      *set absorb_elements_dmg_type cae_absorb_type
-      *gosub_scene combat_spells spend_spell_slot absorb_elements_level
-      *if (character_class = "wizard")
-        *gosub_scene combat_spells arcane_ward_on_abjuration_cast absorb_elements_level
-      *set player_oa_used true
-      *comment Arms the melee rider for the player's own next hit (resolve_player_weapon_hit, this file) -- a
-      *comment weapon attack only, RAW, and one-shot: that label clears the sides back to 0 once it fires.
-      *gosub_scene combat_spells spell_facts_load "absorb_elements"
-      *set combat_player_extra_dmg_dice_count (spell_fact_dice_count + (spell_fact_upcast_dice * (absorb_elements_level - spell_fact_slot_level)))
-      *set combat_player_extra_dmg_dice_sides spell_fact_dice_sides
-      *set combat_player_extra_dmg_bonus 0
-      *set combat_player_extra_dmg_type cae_absorb_type
+    *gosub absorb_elements_react cae_absorb_type
     *comment Barbarian Rage's physical-damage resistance is folded into this
     *comment same check now -- see apply_incoming_damage_resist_vuln's header.
     *gosub apply_incoming_damage_resist_vuln
@@ -1758,6 +1734,47 @@ ${combat_player_dmg_roll_banner}
 *if (not(cea_banner_text = ""))
   ${cea_banner_text}
   *line_break
+*return
+
+*comment ABSORB ELEMENTS GOES OFF (2026-11-08; its own label since 2027-01-02, so a splash of acid from an arrow asks it too): an armed Absorb Elements answers one packet of acid,
+*comment cold, fire, lightning or thunder (aer_type; anything else does nothing) when the player can still react and has a slot of the level it was armed at. It spends both, arms the
+*comment next melee hit's rider, and sets combat_absorb_triggered (which adjust_incoming_damage_packet reads to resist that type) and combat_absorb_now (whether it went off here).
+*label absorb_elements_react
+*params aer_type
+*set combat_absorb_now false
+*if (not(absorb_elements_armed))
+  *return
+*if (not((((aer_type = "acid") or (aer_type = "cold")) or (aer_type = "fire")) or ((aer_type = "lightning") or (aer_type = "thunder"))))
+  *return
+*gosub combat_can_react "player" 0
+*comment UPCASTING (2026-11-17): it spends a slot of the level it was armed at (absorb_elements_level, Wizard and Ranger pools), and the rider gains
+*comment +1d6 per level above 1st, from the data.
+*temp aer_slot_ok false
+*if ((absorb_elements_level >= 3) and (spell_slots_3 > 0))
+  *set aer_slot_ok true
+*if ((absorb_elements_level = 2) and (spell_slots_2 > 0))
+  *set aer_slot_ok true
+*if ((absorb_elements_level < 2) and (spell_slots_1 > 0))
+  *set aer_slot_ok true
+*if (not((combat_can_react_ok) and (aer_slot_ok)))
+  *return
+*set combat_absorb_now true
+*set combat_absorb_triggered true
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "absorb_elements", "player0", "player0", {delay:300});
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "magic_barrier", 300);
+*set absorb_elements_armed false
+*set absorb_elements_dmg_type aer_type
+*gosub_scene combat_spells spend_spell_slot absorb_elements_level
+*if (character_class = "wizard")
+  *gosub_scene combat_spells arcane_ward_on_abjuration_cast absorb_elements_level
+*set player_oa_used true
+*comment Arms the melee rider for the player's own next hit (resolve_player_weapon_hit, this file) -- a
+*comment weapon attack only, RAW, and one-shot: that label clears the sides back to 0 once it fires.
+*gosub_scene combat_spells spell_facts_load "absorb_elements"
+*set combat_player_extra_dmg_dice_count (spell_fact_dice_count + (spell_fact_upcast_dice * (absorb_elements_level - spell_fact_slot_level)))
+*set combat_player_extra_dmg_dice_sides spell_fact_dice_sides
+*set combat_player_extra_dmg_bonus 0
+*set combat_player_extra_dmg_type aer_type
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2045,7 +2062,7 @@ ${combat_player_dmg_roll_banner}
       *if (reao_shield > 0)
         *set reao_ac_str "${reao_ac_str} +5 🛡️ Shield"
       *set reao_ac_str "${reao_ac_str})"
-    *set {(reao_atk_bannername)} "[b][🎲 ${combat_enemy_name} Attack Roll: ${reao_roll} ${reao_bonus_str}${combat_high_ground_attack_label}${reao_adv_label}${reao_bane_str} = ${reao_total} vs AC ${reao_target_ac}${reao_ac_str} — ${reao_verdict}][/b]"
+    *set {(reao_atk_bannername)} "[b][🎲 ${combat_enemy_name}${combat_arrow_tag} Attack Roll: ${reao_roll} ${reao_bonus_str}${combat_high_ground_attack_label}${reao_adv_label}${reao_bane_str} = ${reao_total} vs AC ${reao_target_ac}${reao_ac_str} — ${reao_verdict}][/b]"
   *set {(reao_bannername)} ""
   *set combat_enemy_dmg_on_ally_dealt 0
   *set combat_ally_blow_blocked false
@@ -2056,6 +2073,7 @@ ${combat_player_dmg_roll_banner}
     *gosub roll_enemy_base_dmg reao_bannername
     *set combat_enemy_dmg_dice_sides reao_sides_was
     *temp reao_dmg_pre combat_enemy_dmg_dealt
+    *set combat_arrow_base combat_enemy_dmg_dealt
     *temp reao_dmg_total combat_enemy_dmg_dealt
     *comment THE ALLY'S ARMOR OF AGATHYS (2026-12-29): a melee hit, a weapon's or a touch spell's, while its temp HP lasts (read before the blow soaks them) brings the cold back on the attacker.
     *temp reao_agathys 0
@@ -2450,11 +2468,19 @@ ${combat_player_dmg_roll_banner}
 *params awa_a awa_e
 *temp awa_p (("combat_ally" & awa_a) & "_")
 *temp awa_ep (("combat_enemy" & awa_e) & "_")
+*set combat_arrow_used ""
 *gosub ally_strike awa_a awa_e "primary"
 *set combat_ally_break_deferred true
 *gosub_scene combat_prose fight_narrate_ally_attack "ally" awa_a "enemy" awa_e combat_ally_atk_hit
 *set combat_ally_break_deferred false
 *set combat_ally_atk_used_sidearm false
+*if (not(combat_arrow_used = ""))
+  *gosub_scene combat_arrows arrow_strike "ally" awa_a "enemy" awa_e combat_ally_atk_hit combat_ally_atk_crit
+  *set combat_arrow_used ""
+  *set combat_arrow_tag ""
+  *if (not(combat_arrow_text = ""))
+    *line_break
+    ${combat_arrow_text}
 *if (not({(awa_p & "extra_page")} = page_id))
   *if (({(awa_p & "hp")} <= 0) or ({(awa_ep & "hp")} <= 0))
     *return
@@ -2551,7 +2577,12 @@ ${combat_player_dmg_roll_banner}
     *temp raa_atk_bonus {(raa_ap & "sidearm_atk_bonus")}
   *else
     *temp raa_atk_bonus {(raa_ap & "atk_bonus")}
+  *comment SPECIAL ARROWS (2027-01-02): an ally with a quiver of them may shoot one in place of its plain shot or its special move (combat_arrows.txt npc_arrow_pick).
+  *comment ally_weapon_action adds what the arrow does once the shot has been told.
   *if ((raa_mode = "primary") and (not(raa_knifed)))
+    *gosub_scene combat_arrows npc_arrow_pick "ally" raa_a_slot "enemy" raa_e_slot
+    *set raa_name "${raa_name}${combat_arrow_tag}"
+  *if (((raa_mode = "primary") and (not(raa_knifed))) and (combat_arrow_used = ""))
     *gosub_scene combat_abilities ally_find_ability raa_ap "attack_variant"
     *if (ally_ability_place > 0)
       *temp raa_chance 0
@@ -2607,7 +2638,10 @@ ${combat_player_dmg_roll_banner}
     *else
       *set raa_adv_label " (Disadvantage — ${raa_next_name})"
   *comment Advantage from the target (prone/stunned/restrained/greased/blinded, combat_attack_edge): it takes the better of two d20s, and cancels disadvantage above if both apply.
-  *gosub combat_attack_edge raa_range raa_e_slot ""
+  *temp raa_tag ""
+  *if ((raa_mode = "primary") and (combat_arrow_used = "fire"))
+    *set raa_tag "fire"
+  *gosub combat_attack_edge raa_range raa_e_slot raa_tag
   *if ({(raa_ep & "off_guard")} > 0)
     *gosub condition_end raa_ep "off_guard"
   *comment WOLF HEART (the Wild Heart's Rage of the Wilds, 2026-11-21): while the player rages with it, an ally's attack has advantage on a foe within 5 ft of the player (Engaged with them, its range 0).
@@ -2672,6 +2706,7 @@ ${combat_player_dmg_roll_banner}
     *temp raa_para {(raa_ep & "paralyzed")}
     *if ((raa_roll = 20) or ((raa_para > 0) and (raa_range <= 0)))
       *set raa_crit true
+  *set combat_ally_atk_crit raa_crit
   *temp raa_bonus_str ""
   *if (raa_atk_bonus >= 0)
     *set raa_bonus_str "+${raa_atk_bonus}"
@@ -2719,6 +2754,7 @@ ${combat_player_dmg_roll_banner}
     *else
       *set raa_dmg_bonus_str "${raa_dmg_bonus}"
     *temp raa_dmg_total (raa_dmg + raa_dmg_bonus)
+    *set combat_arrow_base raa_dmg_total
     *comment AN ALLY'S SNEAK ATTACK (2026-11-21, PHB'24 rogue): an ally with sneak_dice (Lyra; every one of its weapons is ranged or finesse) adds that many d6 to a hit
     *comment that had advantage, or that had no disadvantage while someone else on its side stands within 5 ft of the target: the player Engaged with it (the
     *comment target's range 0), or another living ally at range 0 (find_flanking_ally's approximation, as the player's own Sneak Attack uses). Advantage and
@@ -2806,7 +2842,10 @@ ${combat_player_dmg_roll_banner}
     *if ({(raa_ep & "hp")} <= 0)
       *set {(raa_ep & "hp")} 0
     *comment Undead Fortitude holds for an ally's blow too (2026-12-15): the save, then its line after the damage banner.
-    *gosub_scene combat enemy_fortitude_check raa_e_slot raa_dmg_after raa_type raa_crit
+    *temp raa_fort_type raa_type
+    *if ((raa_mode = "primary") and (combat_arrow_used = "undead_slaying"))
+      *set raa_fort_type "radiant"
+    *gosub_scene combat enemy_fortitude_check raa_e_slot raa_dmg_after raa_fort_type raa_crit
     *temp raa_fort_tail combat_fort_tail
     *if ({(raa_ep & "hp")} <= 0)
       *gosub concentration_end raa_ep
@@ -4782,6 +4821,9 @@ ${combat_player_dmg_roll_banner}
   *return
 *comment SLEEP (Phase 2, 2026-12-19): any damage wakes a Drowsy or Asleep creature, from anyone's Sleep (sleep_wake_check). Every damage path calls this label.
 *gosub sleep_wake_check cdc_prefix cdc_lock
+*comment An Arcane Interference Arrow in flight at this one is about to end the spell with no save (combat_arrows.txt npc_arrow_pick).
+*if ((combat_arrow_used = "arcane_interference") and (combat_arrow_break = cdc_prefix))
+  *return
 *temp cdc_spell {(cdc_prefix & "concentrating")}
 *if (cdc_spell = "none")
   *return

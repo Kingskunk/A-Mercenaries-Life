@@ -1,0 +1,807 @@
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment COMBAT: SPECIAL ARROWS (2026-10-15 Fire and Ice; 2027-01-02 the other seven, and every archer on the field). What a special arrow does once it is loosed, whoever
+*comment shot it and whoever it was shot at: the player (combat.txt resolve_weapon_attack_choice, the Shoot options), an enemy archer and an allied one. The shot itself is an
+*comment ordinary weapon attack, resolved where every attack is; arrow_strike then adds the arrow's own effect and its lines. One rule for all of them, so an arrow an
+*comment enemy shoots does to you what yours does to it.
+*comment An arrow is named by its element in tools/gear_catalog.json ("fire", "acid", ...); the item is that name with "_arrow" on the end. The player spends one from the
+*comment pack. An archer carries a quiver as an assigned ability (tools/ability_book.json, kind special_arrow: "fire_arrows" and so on), set in a fight through
+*comment combat_enemy2_ability_1_override or combat_ally1_ability_1_override, or picked in the fight builder.
+*comment A NEW ARROW: the item in gear_catalog.json, its quiver in ability_book.json, and one branch in arrow_strike below (and in npc_arrow_worth when there are times an
+*comment archer should keep it).
+*comment Replay: every caller is inside combat_engaged, where web/scene.js pageReplayGuard puts the page's variables and dice back before it runs again.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment Quicktest runs every library scene once from the top. The first label below takes *params, which only exist inside a gosub, so that walk stops here.
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment AN ARCHER PICKS AN ARROW. Called before an enemy's or an ally's plain shot (not a spell, a special move, a follow-up shot, or a knife drawn at close quarters).
+*comment nap_kind and nap_slot are the shooter ("enemy" or "ally"), nap_tkind and nap_tslot its mark ("player" 0, "enemy" N, "ally" N). A quiver it holds that has an
+*comment arrow left, is worth shooting at this mark (npc_arrow_worth) and comes up on its chance is used: one arrow is spent, hit or miss. Out: combat_arrow_used ("" for a
+*comment plain shot) and combat_arrow_tag, its name for the attack roll's banner. Only a bow shoots them: a ranged weapon that deals piercing damage (not a sling, not a spell).
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label npc_arrow_pick
+*params nap_kind nap_slot nap_tkind nap_tslot
+*set combat_arrow_used ""
+*set combat_arrow_tag ""
+*set combat_arrow_break ""
+*temp nap_p (("combat_enemy" & nap_slot) & "_")
+*if (nap_kind = "ally")
+  *set nap_p (("combat_ally" & nap_slot) & "_")
+*if (not(({(nap_p & "weapon_type")} = "ranged") and ({(nap_p & "dmg_type")} = "piercing")))
+  *return
+*comment Two looks through the quiver. First the arrows with one purpose (a chance of 100: a caster holding a spell, the undead), shot whenever that purpose stands there; then the
+*comment rest, from a random place on, so an archer with several kinds uses them all.
+*temp nap_have false
+*temp nap_h 1
+*label npc_arrow_have_loop
+*if (nap_h <= 3)
+  *temp nap_hid {(nap_p & ("ability_" & nap_h))}
+  *if (not(nap_hid = ""))
+    *gosub_scene combat_abilities ability_facts_load nap_hid
+    *if (ability_fact_kind = "special_arrow")
+      *set nap_have true
+  *set nap_h + 1
+  *goto npc_arrow_have_loop
+*comment No quiver at all: no die is rolled here, and the archer shoots as it always did.
+*if (not(nap_have))
+  *return
+*temp nap_from 0
+*rand nap_from 0 2
+*temp nap_n 0
+*label npc_arrow_pick_loop
+*if ((nap_n < 6) and (combat_arrow_used = ""))
+  *temp nap_k (((nap_from + nap_n) modulo 3) + 1)
+  *temp nap_id {(nap_p & ("ability_" & nap_k))}
+  *temp nap_uses {(nap_p & ("ability_uses_" & nap_k))}
+  *if ((not(nap_id = "")) and (not(nap_uses = 0)))
+    *gosub_scene combat_abilities ability_facts_load nap_id
+    *if ((ability_fact_kind = "special_arrow") and ((ability_fact_chance >= 100) = (nap_n < 3)))
+      *gosub npc_arrow_worth ability_fact_arrow nap_kind nap_slot nap_tkind nap_tslot
+      *if (combat_arrow_worth)
+        *temp nap_roll 1
+        *rand nap_roll 1 100
+        *if (nap_roll <= ability_fact_chance)
+          *set combat_arrow_used ability_fact_arrow
+          *set combat_arrow_tag " (${ability_fact_arrow_title})"
+          *comment The arrow will end that spell outright, so the wound it makes asks for no save first (combat_dice.txt concentration_damage_check).
+          *if (combat_arrow_used = "arcane_interference")
+            *gosub arrow_target nap_tkind nap_tslot
+            *set combat_arrow_break combat_arrow_tp
+          *if (nap_uses > 0)
+            *set {(nap_p & ("ability_uses_" & nap_k))} (nap_uses - 1)
+  *set nap_n + 1
+  *goto npc_arrow_pick_loop
+*return
+
+*comment Is this arrow (naw_arrow) worth shooting at this mark? An archer with sense keeps an arrow that would do nothing. Into combat_arrow_worth.
+*label npc_arrow_worth
+*params naw_arrow naw_kind naw_slot naw_tkind naw_tslot
+*set combat_arrow_worth true
+*gosub arrow_target naw_tkind naw_tslot
+*temp naw_t combat_arrow_tp
+*comment What the mark shrugs off altogether (the same lists every blow is checked against).
+*temp naw_type ""
+*if (naw_arrow = "fire")
+  *set naw_type "fire"
+*elseif (naw_arrow = "ice")
+  *set naw_type "cold"
+*elseif ((naw_arrow = "acid") or (naw_arrow = "lightning"))
+  *set naw_type naw_arrow
+*if (not(naw_type = ""))
+  *temp naw_def naw_t
+  *if (naw_tkind = "player")
+    *set naw_def "player_"
+  *gosub_scene combat_dice defense_flags naw_def naw_type
+  *if (combat_def_immune)
+    *set combat_arrow_worth false
+    *return
+*if (naw_arrow = "fire")
+  *set combat_arrow_worth ({(naw_t & "wet")} <= 0)
+*elseif (naw_arrow = "ice")
+  *set combat_arrow_worth ({(naw_t & "slowed")} <= 0)
+*elseif (naw_arrow = "barbed")
+  *set combat_arrow_worth ({(naw_t & "bleeding")} <= 0)
+*elseif (naw_arrow = "undead_slaying")
+  *gosub arrow_is_undead naw_tkind naw_tslot
+  *set combat_arrow_worth combat_arrow_undead
+*elseif (naw_arrow = "arcane_interference")
+  *set combat_arrow_worth (not({(naw_t & "concentrating")} = "none"))
+*elseif (naw_arrow = "roaring_thunder")
+  *gosub arrow_can_push naw_kind naw_slot naw_tkind naw_tslot
+  *set combat_arrow_worth (combat_arrow_push = "")
+*elseif (naw_arrow = "many_targets")
+  *gosub arrow_others_begin naw_kind naw_slot naw_tkind naw_tslot
+  *gosub arrow_others_next
+  *set combat_arrow_worth (combat_arrow_next >= 0)
+*return
+
+*comment AN ENEMY'S SHOT AT YOU: an arrow that burns, freezes, corrodes or shocks puts its 1d4 on the attack's own second packet (combat_enemy_extra_dmg_*, scratch for this one
+*comment attack), so your resistances, Absorb Elements and the critical hit all meet it as they meet any rider. It takes the place of a rider the archer already had.
+*label enemy_arrow_load
+*set combat_enemy_move2_used false
+*comment A special move's condition belongs to the special move, and this shot is not one (combat_ai.txt fight_pick_enemy_move clears it the same way).
+*if (combat_enemy_move2_chance > 0)
+  *set combat_enemy_inflicts_condition false
+  *set combat_enemy_condition_name ""
+  *set combat_enemy_condition_icon ""
+*temp eal_type ""
+*if (combat_arrow_used = "fire")
+  *set eal_type "fire"
+*elseif (combat_arrow_used = "ice")
+  *set eal_type "cold"
+*elseif ((combat_arrow_used = "acid") or (combat_arrow_used = "lightning"))
+  *set eal_type combat_arrow_used
+*if (eal_type = "")
+  *return
+*set combat_enemy_extra_dmg_dice_sides 4
+*set combat_enemy_extra_dmg_dice_count 1
+*set combat_enemy_extra_dmg_bonus 0
+*set combat_enemy_extra_dmg_type eal_type
+*if (eal_type = "fire")
+  *gosub_scene combat_spells grease_at combat_lane_player_position
+  *if (combat_grease_here)
+    *set combat_enemy_extra_dmg_bonus 2
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE ARROW LANDS (or does not). Called once the attack that carried it is resolved. as_kind/as_slot shot combat_arrow_used at as_tkind/as_tslot ("player" 0, "enemy" N,
+*comment "ally" N); as_hit and as_crit are the attack roll's. The mark's hit points are its own slot's: a caller working on the active target's copy writes it out first and
+*comment reads it back after. Everything it has to say goes into combat_arrow_text, for the caller to print where its own lines end. A critical hit doubles the arrow's dice,
+*comment as it doubles every die of the hit.
+*comment   fire                 +1d4 fire (+2 on a target slick with grease), then it burns for two of its turns, unless it is wet
+*comment   ice                  +1d4 cold, and it is slowed
+*comment   barbed               it bleeds (the shared Bleeding)
+*comment   roaring_thunder      it is knocked back one step (Large or smaller, as every push)
+*comment   undead_slaying       +1d6 radiant against an undead creature; radiant damage also beats Undead Fortitude
+*comment   arcane_interference  the spell it is concentrating on ends, with no save
+*comment   many_targets         up to three others on its side in the shooter's range take half the weapon's damage (combat_arrow_base: the weapon's die and modifier, no Sneak
+*comment                        Attack or other extra), nearest to the target first
+*comment   acid, lightning      +1d4, and anyone else on its side standing beside it makes a Dexterity save or takes the same
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label arrow_strike
+*params as_kind as_slot as_tkind as_tslot as_hit as_crit
+*set combat_arrow_text ""
+*if (combat_arrow_used = "")
+  *return
+*set combat_arrow_mine (as_kind = "player")
+*temp as_v 1
+*rand as_v 1 3
+*gosub arrow_target as_tkind as_tslot
+*temp as_t combat_arrow_tp
+*temp as_you (as_tkind = "player")
+*comment The names the lines use: "you" for the player, or the target's own.
+*temp as_who "you"
+*temp as_name "You"
+*temp as_up (hp_current > 0)
+*if (not(as_you))
+  *set as_who {(as_t & "epithet")}
+  *set as_name {(as_t & "name")}
+  *set as_up ({(as_t & "hp")} > 0)
+*if (not(as_hit))
+  *gosub arrow_miss_line as_v as_who
+  *return
+*temp as_dice 1
+*if (as_crit)
+  *set as_dice 2
+*if (combat_arrow_used = "many_targets")
+  *gosub arrow_many as_kind as_slot as_tkind as_tslot as_v
+  *return
+*if ((combat_arrow_used = "acid") or (combat_arrow_used = "lightning"))
+  *gosub_scene combat_spells roll_spell_dice as_dice 4
+  *temp as_burst spell_roll_total
+  *temp as_icon "🧪"
+  *temp as_word "Acid"
+  *temp as_item "Acid Arrow"
+  *if (combat_arrow_used = "lightning")
+    *set as_icon "⚡"
+    *set as_word "Lightning"
+    *set as_item "Lightning Arrow"
+  *if (as_up)
+    *if (combat_arrow_used = "acid")
+      *if (as_v = 1)
+        *gosub arrow_say "The glass head shatters, and the acid hisses as it eats into ${as_who}."
+      *if (as_v = 2)
+        *gosub arrow_say "Green acid bursts from the broken arrowhead and runs smoking over ${as_who}."
+      *if (as_v = 3)
+        *gosub arrow_say "The arrowhead breaks on ${as_who} and throws its acid out in a wide, stinking spray."
+    *else
+      *if (as_v = 1)
+        *gosub arrow_say "Lightning leaps from the broken arrowhead and crawls over ${as_who}."
+      *if (as_v = 2)
+        *gosub arrow_say "The glass head bursts with a white crack, and the lightning goes through ${as_who}."
+      *if (as_v = 3)
+        *gosub arrow_say "Blue-white arcs spill out of the arrowhead and snap across ${as_who}."
+    *comment Your own share came with the attack itself (enemy_arrow_load).
+    *if (not(as_you))
+      *gosub arrow_hurt as_tkind as_tslot as_burst combat_arrow_used as_crit
+      *gosub arrow_say "[b][${as_icon} ${as_item}: +${combat_arrow_dealt} ${as_word} damage${combat_arrow_suffix}][/b]${combat_arrow_tail}"
+  *else
+    *gosub arrow_say "The arrowhead bursts as ${as_who} @{as_you go|goes} down, and the spray flies wide."
+  *gosub arrow_splash as_kind as_slot as_tkind as_tslot as_burst as_icon as_word
+  *return
+*comment What is left is done to a target still standing; the shot that dropped it has said all there is to say.
+*if (not(as_up))
+  *return
+*if (combat_arrow_used = "undead_slaying")
+  *gosub arrow_is_undead as_tkind as_tslot
+  *if (combat_arrow_undead)
+    *comment The shot itself counts as radiant for Undead Fortitude too, since it is all one blow (combat.txt fight_undead_fortitude_roll, combat_dice.txt ally_strike).
+    *gosub_scene combat_spells roll_spell_dice as_dice 6
+    *if (as_v = 1)
+      *gosub arrow_say "Pale light flares along the silver barbs, and ${as_who} smokes where they struck."
+    *if (as_v = 2)
+      *gosub arrow_say "The blessed head blazes white as it sinks into ${as_who}."
+    *if (as_v = 3)
+      *gosub arrow_say "Clean light spills out around the arrowhead and eats into ${as_who} like fire."
+    *gosub arrow_hurt as_tkind as_tslot spell_roll_total "radiant" as_crit
+    *gosub arrow_say "[b][✨ Undead Slaying Arrow: +${combat_arrow_dealt} Radiant damage${combat_arrow_suffix}][/b]${combat_arrow_tail}"
+  *else
+    *gosub arrow_say "The blessing on the arrowhead finds nothing dead to burn."
+    *gosub arrow_say "[b][✨ Undead Slaying Arrow: ${as_name} @{as_you are|is} not undead, no extra damage][/b]"
+  *return
+*if (combat_arrow_used = "fire")
+  *if (as_v = 1)
+    *gosub arrow_say "The arrowhead flares as it strikes, and flame runs over ${as_who}."
+  *if (as_v = 2)
+    *gosub arrow_say "The pitch on the shaft takes light in the strike, and the fire spreads across ${as_who}."
+  *if (as_v = 3)
+    *gosub arrow_say "The burning cord catches on ${as_who} and flares higher."
+  *temp as_grease false
+  *if (not(as_you))
+    *comment A target slick with grease, or standing on a patch of it, burns well.
+    *if (as_tkind = "enemy")
+      *set as_grease ({(("combat_enemy" & as_tslot) & "_greased")} > 0)
+    *temp as_pos {(as_t & "position")}
+    *gosub_scene combat_spells grease_at as_pos
+    *if (combat_grease_here)
+      *set as_grease true
+    *gosub_scene combat_spells roll_spell_dice as_dice 4
+    *temp as_fire spell_roll_total
+    *if (as_grease)
+      *set as_fire + 2
+    *gosub arrow_hurt as_tkind as_tslot as_fire "fire" as_crit
+    *gosub arrow_say "[b][🔥 Fire Arrow: +${combat_arrow_dealt} Fire damage${combat_arrow_suffix}@{as_grease  (the grease caught, +2)|}][/b]${combat_arrow_tail}"
+    *if (combat_arrow_down)
+      *return
+  *if ({(as_t & "wet")} <= 0)
+    *if ({(as_t & "burning")} < 2)
+      *set {(as_t & "burning")} 2
+    *gosub arrow_say "[b][🔥 ${as_name} @{as_you are|is} burning: 1d4 fire damage at the start of each of @{as_you your|its} next two turns][/b]"
+  *return
+*if (combat_arrow_used = "ice")
+  *if (as_v = 1)
+    *gosub arrow_say "The frost-flint cracks on impact, and a pale rime spreads out from the shaft."
+  *if (as_v = 2)
+    *gosub arrow_say "Cold bites out of the arrowhead, and frost whitens ${as_who} around the shaft."
+  *if (as_v = 3)
+    *gosub arrow_say "The arrowhead shatters into white splinters, and ice crackles across ${as_who}."
+  *temp as_cold ""
+  *if (not(as_you))
+    *gosub_scene combat_spells roll_spell_dice as_dice 4
+    *gosub arrow_hurt as_tkind as_tslot spell_roll_total "cold" as_crit
+    *set as_cold "+${combat_arrow_dealt} Cold damage${combat_arrow_suffix}"
+    *if (combat_arrow_down)
+      *gosub arrow_say "[b][❄️ Ice Arrow: ${as_cold}][/b]${combat_arrow_tail}"
+      *return
+    *set as_cold "${as_cold} | "
+  *gosub_scene combat_dice condition_apply as_t "slowed" 1 0 ""
+  *gosub arrow_say "[b][❄️ Ice Arrow: ${as_cold}⚠️ Slowed — ${as_who} can't Dash on @{as_you your|its} next turn][/b]${combat_arrow_tail}"
+  *return
+*if (combat_arrow_used = "barbed")
+  *if (as_v = 1)
+    *gosub arrow_say "The barbs catch and hold, and the wound opens wider around the shaft."
+  *if (as_v = 2)
+    *gosub arrow_say "The hooked head bites into ${as_who} and will not come out clean."
+  *if (as_v = 3)
+    *gosub arrow_say "The barbs snag deep in ${as_who}, and every movement tears them further."
+  *gosub_scene combat_dice move_cond_apply_source as_t "Bleeding" ""
+  *gosub arrow_say "[b][🩸 Barbed Arrow: ${as_name} @{as_you are|is} bleeding, 2 damage at the start of each of @{as_you your|its} next three turns][/b]"
+  *return
+*if (combat_arrow_used = "roaring_thunder")
+  *gosub arrow_can_push as_kind as_slot as_tkind as_tslot
+  *if (not(combat_arrow_push = ""))
+    *gosub arrow_say "Thunder cracks from the arrowhead and breaks against ${as_who} like a wave on rock."
+    *gosub arrow_say "[b][💪 Roaring Thunder Arrow: ${as_name} @{as_you have|has} ${combat_arrow_push}][/b]"
+    *return
+  *if (as_v = 1)
+    *gosub arrow_say "A clap of thunder bursts from the arrowhead, and the force of it throws ${as_who} back."
+  *if (as_v = 2)
+    *gosub arrow_say "The arrow lands with a boom that shakes dust from the ground and hurls ${as_who} backward."
+  *if (as_v = 3)
+    *gosub arrow_say "The arrow roars as it strikes, and the blast drives ${as_who} back a full step."
+  *gosub arrow_push as_kind as_slot as_tkind as_tslot
+  *if (combat_arrow_push = "")
+    *gosub arrow_say "[b][💥 Roaring Thunder Arrow: ${as_name} @{as_you are|is} knocked back][/b]"
+  *else
+    *gosub arrow_say "[b][💥 Roaring Thunder Arrow: ${as_name} @{as_you are|is} knocked back to ${combat_arrow_push}][/b]"
+  *return
+*if (combat_arrow_used = "arcane_interference")
+  *temp as_spell {(as_t & "concentrating")}
+  *if (as_spell = "none")
+    *gosub arrow_say "The crystal head flashes once, and finds no spell to break."
+    *gosub arrow_say "[b][🔮 Arcane Interference Arrow: ${as_name} @{as_you are|is} not holding a spell][/b]"
+    *return
+  *if (as_v = 1)
+    *gosub arrow_say "Gold light bursts from the crystal head, and the spell around ${as_who} comes apart."
+  *if (as_v = 2)
+    *gosub arrow_say "The crystal rings like a struck glass, and the magic held by ${as_who} unravels."
+  *if (as_v = 3)
+    *gosub arrow_say "Something hums in the air around ${as_who}, then snaps like a cut string."
+  *gosub_scene combat_dice concentration_end as_t
+  *gosub_scene combat_dice concentration_format_ended_banner as_t as_spell
+  *gosub arrow_say combat_conc_ended_banner
+  *set combat_conc_ended_banner ""
+*return
+
+*comment One more line for combat_arrow_text, on a line of its own.
+*label arrow_say
+*params asy_line
+*if (asy_line = "")
+  *return
+*if (combat_arrow_text = "")
+  *set combat_arrow_text asy_line
+*else
+  *set combat_arrow_text ((combat_arrow_text & "[n/]") & asy_line)
+*return
+
+*comment A miss: the arrow is spent, and nothing it carries touches anyone.
+*label arrow_miss_line
+*params aml_v aml_who
+*if (combat_arrow_used = "fire")
+  *if (aml_v = 1)
+    *gosub arrow_say "The burning arrow flies wide and burns itself out where it lands."
+  *if (aml_v = 2)
+    *gosub arrow_say "The flame streams past ${aml_who}, close enough to feel the heat."
+  *if (aml_v = 3)
+    *gosub arrow_say "The arrow hisses past, and its flame gutters out."
+*elseif (combat_arrow_used = "ice")
+  *if (aml_v = 1)
+    *gosub arrow_say "The arrow flies wide, and its frosted head shatters where it lands."
+  *if (aml_v = 2)
+    *gosub arrow_say "The arrow skims past ${aml_who}, and a thin trail of frost hangs in the air."
+  *if (aml_v = 3)
+    *gosub arrow_say "The arrow misses, and the cold bleeds out of its head."
+*elseif (combat_arrow_used = "barbed")
+  *if (aml_v = 1)
+    *gosub arrow_say "The barbed arrow flies wide and bites into the ground instead."
+  *if (aml_v = 2)
+    *gosub arrow_say "The hooked head whistles past ${aml_who} and catches nothing."
+  *if (aml_v = 3)
+    *gosub arrow_say "The arrow misses, and its barbs snap on whatever they hit."
+*elseif (combat_arrow_used = "roaring_thunder")
+  *if (aml_v = 1)
+    *gosub arrow_say "The arrow flies wide, and its thunder goes off in empty air."
+  *if (aml_v = 2)
+    *gosub arrow_say "Thunder booms somewhere past ${aml_who}, loud and harmless."
+  *if (aml_v = 3)
+    *gosub arrow_say "The arrow misses, and a low rumble rolls away with it."
+*elseif (combat_arrow_used = "undead_slaying")
+  *if (aml_v = 1)
+    *gosub arrow_say "The blessed arrow streaks by, and its light fades where it falls."
+  *if (aml_v = 2)
+    *gosub arrow_say "A thin line of pale light passes ${aml_who} and goes out."
+  *if (aml_v = 3)
+    *gosub arrow_say "The arrow misses, and the silver barbs go dull."
+*elseif (combat_arrow_used = "arcane_interference")
+  *if (aml_v = 1)
+    *gosub arrow_say "The arrow flies wide, and the light in its crystal head dies."
+  *if (aml_v = 2)
+    *gosub arrow_say "Gold sparks trail the arrow past ${aml_who} and wink out."
+  *if (aml_v = 3)
+    *gosub arrow_say "The arrow misses, and the crystal cracks where it lands."
+*elseif (combat_arrow_used = "many_targets")
+  *if (aml_v = 1)
+    *gosub arrow_say "The arrow flies wide, and its copies scatter and fade with it."
+  *if (aml_v = 2)
+    *gosub arrow_say "Ghostly arrows flicker to life past ${aml_who}, too late to find anyone."
+  *if (aml_v = 3)
+    *gosub arrow_say "The arrow misses, and the shapes peeling away from it thin to nothing."
+*elseif (combat_arrow_used = "acid")
+  *if (aml_v = 1)
+    *gosub arrow_say "The arrow flies wide and breaks, and the acid hisses into the ground."
+  *if (aml_v = 2)
+    *gosub arrow_say "The glass head shatters well past ${aml_who}, and the spray falls short."
+  *if (aml_v = 3)
+    *gosub arrow_say "The arrow misses, and smoke curls up from where it lands."
+*elseif (combat_arrow_used = "lightning")
+  *if (aml_v = 1)
+    *gosub arrow_say "The arrow flies wide, and its lightning cracks into the ground."
+  *if (aml_v = 2)
+    *gosub arrow_say "Lightning flickers past ${aml_who} and goes to earth."
+  *if (aml_v = 3)
+    *gosub arrow_say "The arrow misses, and its glass head pops in a shower of sparks."
+*return
+
+*comment The prefix a target's fields start with, into combat_arrow_tp. The player's conditions live under combat_player_; its hit points and names do not, so every read of those asks
+*comment for the kind first.
+*label arrow_target
+*params atg_kind atg_slot
+*set combat_arrow_tp "combat_player_"
+*if (atg_kind = "enemy")
+  *set combat_arrow_tp (("combat_enemy" & atg_slot) & "_")
+*elseif (atg_kind = "ally")
+  *set combat_arrow_tp (("combat_ally" & atg_slot) & "_")
+*return
+
+*comment Undead by its creature type, so a new undead creature counts without a list. The player never is.
+*label arrow_is_undead
+*params aiu_kind aiu_slot
+*set combat_arrow_undead false
+*if (aiu_kind = "player")
+  *return
+*gosub arrow_target aiu_kind aiu_slot
+*set combat_arrow_undead ({(combat_arrow_tp & "creature_type")} = "undead")
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment KNOCKED BACK. arrow_can_push: why the target would not move, into combat_arrow_push ("" when it would). Huge and bigger creatures never do, as for Push and Shove; the
+*comment end of the lane stops anyone. arrow_push: the step itself, forced movement with no opportunity attack, and where it ended up for the banner. Fire, grease and webs on
+*comment the new spot do what they do to anyone shoved there.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label arrow_can_push
+*params acp_kind acp_slot acp_tkind acp_tslot
+*set combat_arrow_push ""
+*if (acp_tkind = "enemy")
+  *gosub_scene combat combat_size_rank {(("combat_enemy" & acp_tslot) & "_size")}
+  *if (combat_size_rank_value >= 4)
+    *set combat_arrow_push "too much weight to move"
+    *return
+*gosub arrow_position acp_tkind acp_tslot
+*temp acp_to combat_arrow_pos
+*gosub arrow_push_way acp_kind acp_slot acp_tkind acp_tslot
+*set acp_to + combat_arrow_way
+*if ((acp_to < combat_lane_min_position) or (acp_to > combat_lane_max_position))
+  *set combat_arrow_push "nowhere to go"
+*return
+
+*comment Where someone stands on the lane, into combat_arrow_pos.
+*label arrow_position
+*params apo_kind apo_slot
+*set combat_arrow_pos combat_lane_player_position
+*if (apo_kind = "enemy")
+  *set combat_arrow_pos {(("combat_enemy" & apo_slot) & "_position")}
+*elseif (apo_kind = "ally")
+  *set combat_arrow_pos {(("combat_ally" & apo_slot) & "_position")}
+*return
+
+*comment Which way is away from the shooter: 1 toward the enemy's end of the lane, -1 toward yours. On the same spot, the target goes back toward its own side, and a foe behind
+*comment your line goes further behind it (the same rule combat_dice.txt enemy_push_ally and ally_push_enemy use).
+*label arrow_push_way
+*params apw_kind apw_slot apw_tkind apw_tslot
+*gosub arrow_position apw_kind apw_slot
+*temp apw_from combat_arrow_pos
+*gosub arrow_position apw_tkind apw_tslot
+*set combat_arrow_way 1
+*if (combat_arrow_pos < apw_from)
+  *set combat_arrow_way (0 - 1)
+*elseif (combat_arrow_pos = apw_from)
+  *temp apw_foe apw_tslot
+  *if (not(apw_tkind = "enemy"))
+    *set apw_foe apw_slot
+    *set combat_arrow_way (0 - 1)
+  *if ({(("combat_enemy" & apw_foe) & "_side")} < 0)
+    *set combat_arrow_way (0 - combat_arrow_way)
+*return
+
+*label arrow_push
+*params aps_kind aps_slot aps_tkind aps_tslot
+*set combat_arrow_push ""
+*gosub arrow_push_way aps_kind aps_slot aps_tkind aps_tslot
+*temp aps_to (combat_arrow_pos + combat_arrow_way)
+*if (aps_tkind = "player")
+  *comment You really do move, as from a Shove: everyone's distance follows, and the new spot is checked at your next menu.
+  *temp aps_dir "push"
+  *if (combat_arrow_way < 0)
+    *set aps_dir "fallback"
+  *gosub_scene combat_movement combat_shift_all_ranges aps_dir
+  *set combat_enemy_range {(("combat_enemy" & combat_active_target) & "_range")}
+*elseif (aps_tkind = "ally")
+  *gosub_scene combat_movement combat_lane_move_ally_to_position aps_tslot 0 aps_to
+*else
+  *gosub_scene combat_movement combat_lane_move_enemy_to_position aps_tslot aps_to
+  *comment A foe's place is told as its distance from you, as Push does.
+  *gosub_scene combat_movement combat_range_name {(("combat_enemy" & aps_tslot) & "_range")}
+  *set combat_arrow_push combat_range_display_name
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment THE OTHERS ON THE TARGET'S SIDE. arrow_others_begin sets the search up for one shot; each arrow_others_next answers the next one, nearest to the target first, as a
+*comment number in combat_arrow_next: an enemy or ally slot, 0 for the player, -1 when there is nobody left. Only those within the shooter's own range count.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label arrow_others_begin
+*params aob_kind aob_slot aob_tkind aob_tslot
+*set combat_arrow_side "ours"
+*if (aob_tkind = "enemy")
+  *set combat_arrow_side "foes"
+*set combat_arrow_done " "
+*set combat_arrow_main aob_tslot
+*gosub arrow_position aob_tkind aob_tslot
+*set combat_arrow_center combat_arrow_pos
+*gosub arrow_position aob_kind aob_slot
+*set combat_arrow_origin combat_arrow_pos
+*comment The shooter's reach in steps of the lane: your weapon's, an enemy's own, and an ally's bow anywhere it can see.
+*set combat_reach_tier_result 99
+*if (aob_kind = "player")
+  *gosub_scene combat_movement combat_reach_tier weapon_reach
+*elseif (aob_kind = "enemy")
+  *gosub_scene combat_movement combat_reach_tier {(("combat_enemy" & aob_slot) & "_reach")}
+*set combat_arrow_reach combat_reach_tier_result
+*return
+
+*label arrow_others_next
+*set combat_arrow_next (0 - 1)
+*temp aon_best 999
+*temp aon_i 1
+*temp aon_last combat_enemy_count
+*if (combat_arrow_side = "ours")
+  *set aon_i 0
+  *set aon_last combat_ally_slot_cap
+*label arrow_others_next_loop
+*if (aon_i <= aon_last)
+  *gosub arrow_other_here aon_i
+  *if (combat_arrow_here)
+    *temp aon_d (combat_arrow_pos - combat_arrow_center)
+    *if (aon_d < 0)
+      *set aon_d (0 - aon_d)
+    *temp aon_r (combat_arrow_pos - combat_arrow_origin)
+    *if (aon_r < 0)
+      *set aon_r (0 - aon_r)
+    *if ((aon_r <= combat_arrow_reach) and (aon_d < aon_best))
+      *set aon_best aon_d
+      *set combat_arrow_next aon_i
+  *set aon_i + 1
+  *goto arrow_others_next_loop
+*if (combat_arrow_next >= 0)
+  *set combat_arrow_done "${combat_arrow_done}${combat_arrow_next} "
+*return
+
+*comment Is number aoh_i of the target's side standing, not the target, and not already taken? Into combat_arrow_here, with its place in combat_arrow_pos.
+*label arrow_other_here
+*params aoh_i
+*set combat_arrow_here false
+*script stats.combat_arrow_seen = String(stats.combat_arrow_done).indexOf(" " + temps.aoh_i + " ") >= 0;
+*if ((aoh_i = combat_arrow_main) or (combat_arrow_seen))
+  *return
+*if (combat_arrow_side = "foes")
+  *set combat_arrow_here ({(("combat_enemy" & aoh_i) & "_hp")} > 0)
+  *set combat_arrow_pos {(("combat_enemy" & aoh_i) & "_position")}
+*elseif (aoh_i = 0)
+  *comment You, unless you are down, or hidden where no archer knows to aim.
+  *set combat_arrow_here ((hp_current > combat_player_floor) and (not(combat_player_hidden)))
+  *set combat_arrow_pos combat_lane_player_position
+*else
+  *set combat_arrow_here ({(("combat_ally" & aoh_i) & "_hp")} > 0)
+  *set combat_arrow_pos {(("combat_ally" & aoh_i) & "_position")}
+*return
+
+*comment The words for one of the others: combat_arrow_okind, _oslot, _oname, and _oyou (it is the player).
+*label arrow_other_name
+*params aot_i
+*set combat_arrow_okind "enemy"
+*set combat_arrow_oslot aot_i
+*set combat_arrow_oyou false
+*if (combat_arrow_side = "foes")
+  *set combat_arrow_oname {(("combat_enemy" & aot_i) & "_name")}
+*elseif (aot_i = 0)
+  *set combat_arrow_okind "player"
+  *set combat_arrow_oyou true
+  *set combat_arrow_oname "You"
+*else
+  *set combat_arrow_okind "ally"
+  *set combat_arrow_oname {(("combat_ally" & aot_i) & "_name")}
+*return
+
+*comment MANY TARGETS: half the weapon's own damage, rounded down and never less than 1, to up to three others. No new attack roll; each one's defenses still count.
+*label arrow_many
+*params amn_kind amn_slot amn_tkind amn_tslot amn_v
+*temp amn_half ((combat_arrow_base - (combat_arrow_base modulo 2)) / 2)
+*if (amn_half < 1)
+  *set amn_half 1
+*gosub arrow_others_begin amn_kind amn_slot amn_tkind amn_tslot
+*gosub arrow_others_next
+*if (combat_arrow_next < 0)
+  *gosub arrow_say "Ghostly copies peel away from the arrow and find no one else to strike."
+  *gosub arrow_say "[b][🏹 Many Targets Arrow: nobody else in range][/b]"
+  *return
+*if (amn_v = 1)
+  *gosub arrow_say "The arrow splits in the air, and its copies seek out more targets."
+*if (amn_v = 2)
+  *gosub arrow_say "Ghostly arrows peel away from the first and bend toward the others."
+*if (amn_v = 3)
+  *gosub arrow_say "The one arrow becomes several before it lands, and each finds a mark of its own."
+*comment The weapon's damage type, and what the weapon is made of, from whoever shot it.
+*temp amn_type weapon_damage_type
+*if (amn_kind = "enemy")
+  *set amn_type {(("combat_enemy" & amn_slot) & "_dmg_type")}
+*elseif (amn_kind = "ally")
+  *set amn_type {(("combat_ally" & amn_slot) & "_dmg_type")}
+*temp amn_n 0
+*label arrow_many_loop
+*if ((combat_arrow_next >= 0) and (amn_n < 3))
+  *gosub arrow_other_name combat_arrow_next
+  *if (amn_kind = "player")
+    *set combat_atk_magical weapon_magical
+    *set combat_atk_silvered weapon_silvered
+    *set combat_atk_adamantine weapon_adamantine
+    *set combat_packet_is_weapon true
+  *elseif (amn_kind = "ally")
+    *set combat_atk_magical {(("combat_ally" & amn_slot) & "_magical")}
+    *set combat_atk_silvered {(("combat_ally" & amn_slot) & "_silvered")}
+    *set combat_atk_adamantine {(("combat_ally" & amn_slot) & "_adamantine")}
+    *set combat_packet_is_weapon true
+  *gosub arrow_hurt combat_arrow_okind combat_arrow_oslot amn_half amn_type false
+  *gosub arrow_credit amn_kind amn_slot
+  *gosub arrow_say "[b][🏹 Many Targets Arrow: ${combat_arrow_oname} @{combat_arrow_oyou take|takes} ${combat_arrow_dealt} damage${combat_arrow_suffix}][/b]${combat_arrow_tail}"
+  *set amn_n + 1
+  *gosub arrow_others_next
+  *goto arrow_many_loop
+*return
+
+*comment ACID AND LIGHTNING reach whoever stands beside the target (the same spot on the lane): a Dexterity save against the shooter's DC, 8 + proficiency + Dexterity for you, 8 +
+*comment its attack bonus for anyone else, or the same damage. A success takes nothing.
+*label arrow_splash
+*params asp_kind asp_slot asp_tkind asp_tslot asp_amount asp_icon asp_word
+*temp asp_dc ((8 + prof_bonus) + dex_mod)
+*if (asp_kind = "enemy")
+  *set asp_dc (8 + {(("combat_enemy" & asp_slot) & "_atk_bonus")})
+*elseif (asp_kind = "ally")
+  *set asp_dc (8 + {(("combat_ally" & asp_slot) & "_atk_bonus")})
+*gosub arrow_others_begin asp_kind asp_slot asp_tkind asp_tslot
+*temp asp_i 1
+*temp asp_last combat_enemy_count
+*if (combat_arrow_side = "ours")
+  *set asp_i 0
+  *set asp_last combat_ally_slot_cap
+*label arrow_splash_loop
+*if (asp_i <= asp_last)
+  *gosub arrow_other_here asp_i
+  *comment Being hidden does not keep acid off: the spot is what is hit.
+  *if (((combat_arrow_side = "ours") and (asp_i = 0)) and (not(asp_tkind = "player")))
+    *set combat_arrow_here (hp_current > combat_player_floor)
+  *if ((combat_arrow_here) and (combat_arrow_pos = combat_arrow_center))
+    *gosub arrow_other_name asp_i
+    *gosub arrow_target combat_arrow_okind combat_arrow_oslot
+    *temp asp_lock asp_i
+    *if (asp_i = 0)
+      *set asp_lock 7
+    *set {("combat_save_locked_" & asp_lock)} false
+    *temp asp_quiet combat_save_quiet
+    *temp asp_cs check_success
+    *set combat_save_quiet true
+    *gosub_scene combat_dice resolve_save combat_arrow_tp "dexterity" "Dexterity" asp_dc asp_lock
+    *comment resolve_save: check_success true means the target FAILED. The attack's own result is put back, since the report reads it.
+    *temp asp_failed check_success
+    *set check_success asp_cs
+    *set combat_save_quiet asp_quiet
+    *temp asp_save {("combat_save_banner_" & asp_lock)}
+    *gosub arrow_say asp_save
+    *if (asp_failed)
+      *gosub arrow_hurt combat_arrow_okind combat_arrow_oslot asp_amount combat_arrow_used false
+      *gosub arrow_credit asp_kind asp_slot
+      *gosub arrow_say "[b][${asp_icon} ${combat_arrow_oname} @{combat_arrow_oyou are|is} caught beside it: ${combat_arrow_dealt} ${asp_word} damage${combat_arrow_suffix}][/b]${combat_arrow_tail}"
+    *else
+      *gosub arrow_say "[b][💨 ${combat_arrow_oname} @{combat_arrow_oyou get|gets} clear of it][/b]"
+  *set asp_i + 1
+  *goto arrow_splash_loop
+*return
+
+*comment Who hit whom, for the AI's payback (combat_dice.txt record_last_hit): the others an arrow reached know who shot it.
+*label arrow_credit
+*params acr_kind acr_slot
+*gosub_scene combat_dice record_last_hit combat_arrow_okind combat_arrow_oslot acr_kind acr_slot
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ONE PACKET OF ARROW DAMAGE to anyone: through the target's own defenses (immunity, resistance, wet, temp HP), then Undead Fortitude, its fall, or the save for the spell it
+*comment holds. The caller sets combat_packet_is_weapon and the combat_atk_* flags for a weapon's own damage; they are cleared here. Out: combat_arrow_dealt, combat_arrow_suffix
+*comment (what the defenses did, and the fall or your hit points, for inside the banner), combat_arrow_tail (whole banners for after it) and combat_arrow_down.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label arrow_hurt
+*params ahu_kind ahu_slot ahu_amount ahu_type ahu_crit
+*set combat_arrow_tail ""
+*set combat_arrow_down false
+*if (ahu_kind = "player")
+  *gosub arrow_hurt_player ahu_amount ahu_type ahu_crit
+  *goto arrow_hurt_clear
+*gosub arrow_target ahu_kind ahu_slot
+*temp ahu_p combat_arrow_tp
+*temp ahu_foe 0
+*if (ahu_kind = "enemy")
+  *set ahu_foe ahu_slot
+*gosub_scene combat_dice adjust_damage_packet ahu_p ahu_amount ahu_type ahu_foe
+*set combat_arrow_dealt combat_packet_damage
+*set combat_arrow_suffix combat_packet_suffix
+*temp ahu_was {(ahu_p & "hp")}
+*temp ahu_hp (ahu_was - combat_arrow_dealt)
+*if (ahu_hp < 0)
+  *set ahu_hp 0
+*set {(ahu_p & "hp")} ahu_hp
+*temp ahu_name {(ahu_p & "name")}
+*if (ahu_foe > 0)
+  *comment Undead Fortitude, for a foe this packet found at 0 or brought there.
+  *gosub_scene combat enemy_fortitude_check ahu_foe combat_arrow_dealt ahu_type ahu_crit
+  *set combat_arrow_tail combat_fort_tail
+  *set ahu_hp {(ahu_p & "hp")}
+  *comment The player's own shot at this foe: its line is told here, so the attack's shared tail (combat.txt fight_undead_fortitude) must not roll or tell it again.
+  *if ((not(combat_fort_text = "")) and ((combat_arrow_mine) and (ahu_foe = combat_active_target)))
+    *set combat_fort_banner ""
+    *set combat_fort_shown true
+    *set combat_fort_locked true
+    *set locked_combat_fort_page_id page_id
+  *if (ahu_foe = combat_active_target)
+    *set combat_enemy_hp ahu_hp
+*if (ahu_hp <= 0)
+  *set combat_arrow_down true
+  *gosub_scene combat_dice concentration_end ahu_p
+  *if (ahu_foe > 0)
+    *set combat_arrow_suffix "${combat_arrow_suffix} | @{combat_is_nonlethal 🏳️|💀} ${ahu_name} @{combat_is_nonlethal Beaten|Defeated}"
+  *elseif (ahu_was > 0)
+    *set combat_arrow_suffix "${combat_arrow_suffix} | 💀 ${ahu_name} is down"
+*elseif ((combat_arrow_dealt > 0) and (not((combat_arrow_mine) and (ahu_foe = combat_active_target))))
+  *comment Its concentration save and any "ends" line wait for the next print point, as they do for every blow (concentration_pending_print). The
+  *comment mark of the player's own shot saves once for the shot and the arrow together (combat.txt combat_arrow_apply).
+  *set combat_conc_by_player ((combat_arrow_mine) and (ahu_foe > 0))
+  *gosub_scene combat_dice concentration_damage_check ahu_p combat_arrow_dealt 8
+  *set combat_conc_by_player false
+*label arrow_hurt_clear
+*set combat_packet_is_weapon false
+*set combat_atk_magical false
+*set combat_atk_silvered false
+*set combat_atk_adamantine false
+*return
+
+*comment The same at the player: Absorb Elements, the defenses, Arcane Ward, temp HP, the floor of a fight you cannot die in, the Grave-Mantle and your own concentration. The turn
+*comment that called it asks whether you are still standing (combat_arrow_hit_you_page).
+*label arrow_hurt_player
+*params ahp_amount ahp_type ahp_crit
+*set combat_absorb_triggered false
+*gosub_scene combat_dice absorb_elements_react ahp_type
+*gosub_scene combat_dice adjust_incoming_damage_packet ahp_amount ahp_type
+*set combat_absorb_triggered false
+*set combat_arrow_dealt combat_packet_damage
+*set combat_arrow_suffix combat_packet_suffix
+*if (combat_absorb_now)
+  *set combat_arrow_tail "[n/][b][🌀 Absorb Elements: resisted the ${ahp_type} | your next melee hit adds ${combat_player_extra_dmg_dice_count}d${combat_player_extra_dmg_dice_sides} ${ahp_type}][/b]"
+*temp ahp_left combat_arrow_dealt
+*if ((arcane_ward_hp > 0) and (ahp_left > 0))
+  *temp ahp_ward ahp_left
+  *if (ahp_ward > arcane_ward_hp)
+    *set ahp_ward arcane_ward_hp
+  *set arcane_ward_hp - ahp_ward
+  *set ahp_left - ahp_ward
+  *set combat_arrow_suffix "${combat_arrow_suffix} | Arcane Ward absorbed ${ahp_ward}"
+*if ((temp_hp > 0) and (ahp_left > 0))
+  *temp ahp_temp ahp_left
+  *if (ahp_temp > temp_hp)
+    *set ahp_temp temp_hp
+  *set temp_hp - ahp_temp
+  *set ahp_left - ahp_temp
+  *set combat_arrow_suffix "${combat_arrow_suffix} | Temp HP absorbed ${ahp_temp} (${temp_hp} left)"
+  *if ((temp_hp <= 0) and (agathys_active))
+    *set agathys_active false
+*set hp_current - ahp_left
+*if (hp_current < 0)
+  *set hp_current 0
+*if ((not(combat_player_can_die)) and (hp_current < combat_player_floor))
+  *set hp_current combat_player_floor
+*comment Taking damage gives away a hidden player, unless the spell still holds them invisible, and finds a Gloom Stalker in the dark.
+*if (not(combat_player_invisible))
+  *set combat_player_hidden false
+*set combat_umbral_lost true
+*set combat_arrow_hit_you_page page_id
+*gosub_scene combat player_fortitude_check ahp_left ahp_type ahp_crit
+*set combat_arrow_tail (combat_arrow_tail & player_fort_tail)
+*set combat_arrow_suffix "${combat_arrow_suffix} | HP: ${hp_current} / ${hp_max}"
+*if (ahp_left > 0)
+  *set combat_conc_save_triggered false
+  *set combat_conc_save_banner ""
+  *set combat_conc_ended_banner ""
+  *temp ahp_quiet combat_save_quiet
+  *set combat_save_quiet true
+  *gosub_scene combat_dice concentration_damage_check "combat_player_" ahp_left 7
+  *set combat_save_quiet ahp_quiet
+  *if (combat_conc_save_triggered)
+    *set combat_arrow_tail ((combat_arrow_tail & "[n/]") & combat_conc_save_banner)
+  *if (not(combat_conc_ended_banner = ""))
+    *set combat_arrow_tail ((combat_arrow_tail & "[n/]") & combat_conc_ended_banner)
+*return

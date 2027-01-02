@@ -1,0 +1,45 @@
+{
+  "_why": "An ally's arrow finishes the last enemy standing, and the fight is won.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 8,
+    "combat_enemy_range": 3,
+    "combat_ally_lib_1": "archer",
+    "combat_ally1_hp_override": 300,
+    "combat_ally1_range": 3,
+    "combat_ally1_ability_1_override": "acid_arrows",
+    "combat_ally1_ability_uses_1_override": 20,
+    "combat_ally1_ability_2_override": "none",
+    "combat_ally1_ability_3_override": "none"
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Acid Arrow: +3 Acid damage | 💀 Swordsman Defeated"
+    ],
+    "vars": {
+      "combat_outcome": "victory"
+    }
+  },
+  "rand": "mid",
+  "gosub": true,
+  "watch": [
+    "combat_outcome"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "_why": "MANY TARGETS ARROW: the target takes the whole hit, three others in range take half the weapon's damage (7, so 3), and a fourth takes none.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 60,
+    "combat_enemy2_hp_override": 60,
+    "combat_enemy3_hp_override": 60,
+    "combat_enemy4_hp_override": 60,
+    "combat_enemy5_hp_override": 60,
+    "combat_lib_1": "swordsman",
+    "combat_lib_2": "axeman",
+    "combat_lib_3": "archer",
+    "combat_lib_4": "knifeman",
+    "combat_lib_5": "maceman",
+    "has_many_targets_arrow": true,
+    "spare_many_targets_arrow": 0
+  },
+  "steps": [
+    {
+      "pick": "Shoot: Many Targets Arrow",
+      "set": {
+        "combat_player_chosen_target": 1
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Hit: 7 damage",
+      "Axeman takes 3 damage",
+      "Archer takes 3 damage",
+      "Knifeman takes 3 damage"
+    ],
+    "noText": [
+      "Maceman takes"
+    ],
+    "vars": {
+      "combat_enemy1_hp": 53,
+      "combat_enemy2_hp": 57,
+      "combat_enemy5_hp": 60
+    }
+  },
+  "rand": "mid"
+}

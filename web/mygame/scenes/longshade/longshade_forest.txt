@@ -1646,9 +1646,9 @@ You find the first handholds in the rock and test each before you trust it.
 *label lsf_tw_trade
 *gosub lsf_tw_open_panel
 *if (lsf_trapper_traded)
-  Thole sets the hemp sack on the bench by the door, unties it, and nods you toward the rations and the two kinds of arrows inside.
+  Thole sets the hemp sack on the bench by the door, unties it, and nods you toward the rations and the three kinds of arrows inside.
 *else
-  "What can you spare?" you ask. Thole sets a hemp sack on the bench by the door and unties it. Inside are cloth-wrapped bundles of trail rations, and under them two kinds of arrows, one wound in black cord and one packed in damp moss. "Biscuit, dried sausage, a fist of raisins," he says. "Plain stuff, and it keeps." He turns a black-corded arrow in his fingers. "These catch the moment they leave the string. The mossy ones are tipped with flint I cut up the Coldspine, and they bite cold."
+  "What can you spare?" you ask. Thole sets a hemp sack on the bench by the door and unties it. Inside are cloth-wrapped bundles of trail rations, and under them three kinds of arrows, one wound in black cord, one packed in damp moss and one with its heads stuck in a block of tallow. "Biscuit, dried sausage, a fist of raisins," he says. "Plain stuff, and it keeps." He turns a black-corded arrow in his fingers. "These catch the moment they leave the string. The mossy ones are tipped with flint I cut up the Coldspine, and they bite cold. Mind the barbs on the last lot. They go in easy, and whatever you hit keeps bleeding."
 *if (((raw_hide > 0) or (boar_tusk > 0)) or (has_boar_meat))
   *line_break
   His eyes go to the hides, tusks and meat you carry, and he clears a corner of the bench for them.
@@ -1719,6 +1719,7 @@ You find the first handholds in the rock and test each before you trust it.
 *set shop_rows (shop_rows & "trail_rations~|")
 *set shop_rows (shop_rows & "fire_arrow~|")
 *set shop_rows (shop_rows & "ice_arrow~|")
+*set shop_rows (shop_rows & "barbed_arrow~|")
 *comment GEN:END trapper_panel_rows
 *return
 
@@ -1732,6 +1733,8 @@ You find the first handholds in the rock and test each before you trust it.
   *gosub_scene equipment shop_cart_sell "fire_arrow"
 *if (cart_sell_ice_arrow > 0)
   *gosub_scene equipment shop_cart_sell "ice_arrow"
+*if (cart_sell_barbed_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "barbed_arrow"
 *if (cart_sell_boar_meat > 0)
   *gosub_scene equipment shop_cart_sell "boar_meat"
 *if (cart_sell_raw_hide > 0)
@@ -1751,6 +1754,8 @@ You find the first handholds in the rock and test each before you trust it.
   *gosub_scene equipment shop_cart_buy "fire_arrow"
 *if (cart_buy_ice_arrow > 0)
   *gosub_scene equipment shop_cart_buy "ice_arrow"
+*if (cart_buy_barbed_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "barbed_arrow"
 *comment GEN:END trapper_cart_pass
 *return
 

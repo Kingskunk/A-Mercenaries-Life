@@ -252,6 +252,8 @@ function compile(){
   // generated ability_facts_load block from tools/ability_book.json. Same shape as the other combat_* files: NOT in *scene_list, needs its own
   // line here or a compiled build fails with "scene doesn't exist" the first time any enemy fight sets up.
   verifyFileName("combat_abilities.txt");
+  // "combat_arrows" holds what every special arrow does, whoever shoots it (2027-01-02). Same shape as the other combat_* files: NOT in *scene_list, so it needs its own line here.
+  verifyFileName("combat_arrows.txt");
   // "character_progression" holds class resource pools (Second Wind, Rage), rest recovery, and leveling (Second
   // Wind, do_level_up, training, etc.), split out of startup.txt 2026-09-28 (see character_progression.txt's own
   // header comment) -- the widest caller spread of any split so far (8 files). Same shape as the other split

@@ -342,10 +342,10 @@ function buildCatalogJs() {
   });
   spells.sort(function (a, b) { return a.level - b.level || a.name.localeCompare(b.name); });
   // Who can fight on the player's side: the hand-written ally types, their numbers read from their own labels, and every catalog type that has none.
-  // abilities are the ones an ally can use: extra attacks, riders and special moves, never a grapple (combat_abilities.txt ally_load_abilities).
+  // abilities are the ones an ally can use: extra attacks, riders, special arrows and special moves, never a grapple (combat_abilities.txt ally_load_abilities).
   function allyCan(id) {
     var a = ABILITY_BOOK[id];
-    return a.kind === "extra_attack" || a.kind === "on_hit_rider" || (a.kind === "attack_variant" && a.condition_name !== "Grappled");
+    return a.kind === "extra_attack" || a.kind === "on_hit_rider" || a.kind === "special_arrow" || (a.kind === "attack_variant" && a.condition_name !== "Grappled");
   }
   var allies = handWritten.map(function (h) {
     var body = typesSource.slice(typesSource.indexOf("*label " + h.label + "\n"));

@@ -1,0 +1,50 @@
+{
+  "_why": "The arrow's own extra damage drops the player when the shot alone would not.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 60,
+    "combat_enemy2_hp_override": 60,
+    "combat_enemy3_hp_override": 60,
+    "combat_enemy4_hp_override": 60,
+    "combat_enemy5_hp_override": 60,
+    "combat_lib_1": "archer",
+    "combat_enemy_range": 3,
+    "combat_enemy_ability_1_override": "acid_arrows",
+    "combat_enemy_ability_uses_1_override": 20,
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none"
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "set": {
+        "hp_current": 8
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "Archer Hits: 10 damage"
+    ],
+    "vars": {
+      "combat_outcome": "rescued"
+    }
+  },
+  "rand": "mid",
+  "gosub": true,
+  "watch": [
+    "hp_current",
+    "combat_outcome"
+  ]
+}

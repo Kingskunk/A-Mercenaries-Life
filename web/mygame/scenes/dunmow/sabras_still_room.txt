@@ -22,7 +22,7 @@
 *if (not(met_sabra))
   Bundles of herbs, twigs and pale blossoms hang thick from the smoked ceiling beams, filling the room with the sharp smell of pine resin, thyme and crushed mint. A long scarred oak workbench runs down the middle of the floor, carrying a copper-and-glass still dripping amber liquid into a small bottle, a heavy stone mortar and wooden bowls of crisp petals. Woven herb baskets sit tucked underneath.
 
-  Deep wooden shelves crowd the far wall with stoneware crocks, clear jars of cured leaves and tied cloth sacks. Against the left wall, a stone hearth holds a simmering copper kettle and a black iron pot over low coals.
+  Deep wooden shelves crowd the far wall with stoneware crocks, clear jars of cured leaves and tied cloth sacks. On the top one, out of easy reach, stands a jar of arrows with green glass heads. Against the left wall, a stone hearth holds a simmering copper kettle and a black iron pot over low coals.
 
 *if (weather = "Rain")
   Rain patters on the leaded panes behind the hanging bundles.
@@ -163,6 +163,7 @@
 *set shop_rows (shop_rows & "linen_bandage~|")
 *set shop_rows (shop_rows & "grease_flask~|")
 *set shop_rows (shop_rows & "alchemists_fire~|")
+*set shop_rows (shop_rows & "acid_arrow~|")
 *set shop_rows (shop_rows & "mortar_pestle~|")
 *set shop_rows (shop_rows & "empty_potion_vial~|")
 *set shop_rows (shop_rows & "portable_burner~|")
@@ -219,6 +220,8 @@
   *gosub_scene equipment shop_cart_sell "grease_flask"
 *if (cart_sell_alchemists_fire > 0)
   *gosub_scene equipment shop_cart_sell "alchemists_fire"
+*if (cart_sell_acid_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "acid_arrow"
 *if (cart_sell_mortar_pestle > 0)
   *gosub_scene equipment shop_cart_sell "mortar_pestle"
 *if (cart_sell_empty_potion_vial > 0)
@@ -248,6 +251,8 @@
   *gosub_scene equipment shop_cart_buy "grease_flask"
 *if (cart_buy_alchemists_fire > 0)
   *gosub_scene equipment shop_cart_buy "alchemists_fire"
+*if (cart_buy_acid_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "acid_arrow"
 *if (cart_buy_mortar_pestle > 0)
   *gosub_scene equipment shop_cart_buy "mortar_pestle"
 *if (cart_buy_empty_potion_vial > 0)

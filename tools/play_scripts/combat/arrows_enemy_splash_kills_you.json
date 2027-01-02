@@ -1,0 +1,78 @@
+{
+  "_why": "The splash alone can drop the player: the fight ends there and then.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "name": "Corin",
+    "hp_current": 300,
+    "hp_max": 300,
+    "combat_no_flee": true,
+    "combat_enemy_hp_override": 400,
+    "combat_enemy2_hp_override": 400,
+    "combat_enemy3_hp_override": 400,
+    "combat_lib_1": "archer",
+    "combat_enemy_range": 4,
+    "combat_ally_lib_1": "archer",
+    "combat_ally1_hp_override": 300,
+    "combat_ally1_range": 4,
+    "combat_enemy_ability_1_override": "acid_arrows",
+    "combat_enemy_ability_uses_1_override": 20,
+    "combat_enemy_ability_2_override": "none",
+    "combat_enemy_ability_3_override": "none"
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_player_hidden": true,
+        "combat_ally1_position": 3,
+        "hp_current": 2,
+        "dexterity": 1
+      }
+    },
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_player_hidden": true,
+        "combat_ally1_position": 3,
+        "hp_current": 2,
+        "dexterity": 1
+      }
+    },
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_player_hidden": true,
+        "combat_ally1_position": 3,
+        "hp_current": 2,
+        "dexterity": 1
+      }
+    },
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_player_hidden": true,
+        "combat_ally1_position": 3,
+        "hp_current": 2,
+        "dexterity": 1
+      }
+    }
+  ],
+  "expect": {
+    "text": [
+      "You are caught beside it"
+    ]
+  },
+  "seed": 7,
+  "gosub": true,
+  "watch": [
+    "hp_current",
+    "combat_outcome"
+  ]
+}

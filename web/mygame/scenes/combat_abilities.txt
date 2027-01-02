@@ -5,6 +5,7 @@
 *comment combat_enemy_ability_K_override (slot 1) or combat_enemyN_ability_K_override, as it fills cast_spell_*; "none" clears a slot.
 *comment Kinds built: extra_attack (Multiattack, Off-hand Knife), action (Net), attack_variant (the eight type special moves, each type's default in slot 3).
 *comment on_hit_rider (Venom, Venom-Laced Claws, Stunning Blow). trait (Undead Fortitude).
+*comment special_arrow (Fire Arrows and the rest): a quiver of three, shot from a bow in place of some plain shots, by an enemy or an ally (combat_arrows.txt).
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *comment Quicktest runs every library scene once from the top. The first label below takes *params, which only exist inside a gosub, so that walk stops here. A real call jumps straight to its label and never runs this line.
@@ -35,6 +36,29 @@
 *set ability_fact_cond_icon ""
 *set ability_fact_effect ""
 *set ability_fact_full_atk false
+*set ability_fact_arrow ""
+*set ability_fact_arrow_title ""
+*if (afl_id = "acid_arrows")
+  *set ability_fact_name "Acid Arrows"
+  *set ability_fact_kind "special_arrow"
+  *set ability_fact_uses 3
+  *set ability_fact_chance 60
+  *set ability_fact_arrow "acid"
+  *set ability_fact_arrow_title "Acid Arrow"
+*if (afl_id = "arcane_interference_arrows")
+  *set ability_fact_name "Arcane Interference Arrows"
+  *set ability_fact_kind "special_arrow"
+  *set ability_fact_uses 3
+  *set ability_fact_chance 100
+  *set ability_fact_arrow "arcane_interference"
+  *set ability_fact_arrow_title "Arcane Interference Arrow"
+*if (afl_id = "barbed_arrows")
+  *set ability_fact_name "Barbed Arrows"
+  *set ability_fact_kind "special_arrow"
+  *set ability_fact_uses 3
+  *set ability_fact_chance 60
+  *set ability_fact_arrow "barbed"
+  *set ability_fact_arrow_title "Barbed Arrow"
 *if (afl_id = "bleeding_cut")
   *set ability_fact_name "Bleeding Cut"
   *set ability_fact_kind "attack_variant"
@@ -75,6 +99,13 @@
   *set ability_fact_dmg_type "slashing"
   *set ability_fact_cond_name "Off-Guard"
   *set ability_fact_cond_icon "🗡️"
+*if (afl_id = "fire_arrows")
+  *set ability_fact_name "Fire Arrows"
+  *set ability_fact_kind "special_arrow"
+  *set ability_fact_uses 3
+  *set ability_fact_chance 60
+  *set ability_fact_arrow "fire"
+  *set ability_fact_arrow_title "Fire Arrow"
 *if (afl_id = "frost_club")
   *set ability_fact_name "Frost Club"
   *set ability_fact_kind "on_hit_rider"
@@ -133,6 +164,13 @@
   *set ability_fact_dmg_type "bludgeoning"
   *set ability_fact_cond_name "Off-Balance"
   *set ability_fact_cond_icon "🌀"
+*if (afl_id = "ice_arrows")
+  *set ability_fact_name "Ice Arrows"
+  *set ability_fact_kind "special_arrow"
+  *set ability_fact_uses 3
+  *set ability_fact_chance 60
+  *set ability_fact_arrow "ice"
+  *set ability_fact_arrow_title "Ice Arrow"
 *if (afl_id = "leucrotta_kick")
   *set ability_fact_name "Back Kick"
   *set ability_fact_kind "attack_variant"
@@ -144,6 +182,20 @@
   *set ability_fact_cond_name "Off-Balance"
   *set ability_fact_cond_icon "🌀"
   *set ability_fact_full_atk true
+*if (afl_id = "lightning_arrows")
+  *set ability_fact_name "Lightning Arrows"
+  *set ability_fact_kind "special_arrow"
+  *set ability_fact_uses 3
+  *set ability_fact_chance 60
+  *set ability_fact_arrow "lightning"
+  *set ability_fact_arrow_title "Lightning Arrow"
+*if (afl_id = "many_targets_arrows")
+  *set ability_fact_name "Many Targets Arrows"
+  *set ability_fact_kind "special_arrow"
+  *set ability_fact_uses 3
+  *set ability_fact_chance 60
+  *set ability_fact_arrow "many_targets"
+  *set ability_fact_arrow_title "Many Targets Arrow"
 *if (afl_id = "mimic_acid_bite")
   *set ability_fact_name "Acidic Bite"
   *set ability_fact_kind "on_hit_rider"
@@ -207,6 +259,13 @@
   *set ability_fact_dmg_type "piercing"
   *set ability_fact_cond_name "Poisoned"
   *set ability_fact_cond_icon "🤢"
+*if (afl_id = "roaring_thunder_arrows")
+  *set ability_fact_name "Roaring Thunder Arrows"
+  *set ability_fact_kind "special_arrow"
+  *set ability_fact_uses 3
+  *set ability_fact_chance 60
+  *set ability_fact_arrow "roaring_thunder"
+  *set ability_fact_arrow_title "Roaring Thunder Arrow"
 *if (afl_id = "stunning_blow")
   *set ability_fact_name "Stunning Blow"
   *set ability_fact_kind "on_hit_rider"
@@ -218,6 +277,13 @@
   *set ability_fact_name "Undead Fortitude"
   *set ability_fact_kind "trait"
   *set ability_fact_uses (0 - 1)
+*if (afl_id = "undead_slaying_arrows")
+  *set ability_fact_name "Undead Slaying Arrows"
+  *set ability_fact_kind "special_arrow"
+  *set ability_fact_uses 3
+  *set ability_fact_chance 100
+  *set ability_fact_arrow "undead_slaying"
+  *set ability_fact_arrow_title "Undead Slaying Arrow"
 *if (afl_id = "venom")
   *set ability_fact_name "Venom"
   *set ability_fact_kind "on_hit_rider"
@@ -625,7 +691,7 @@
 *comment *set combat_ally2_ability_1_override "multiattack" and *set combat_ally2_ability_3_override "feint".
 *comment Assign up to three places. First usable entry per kind wins. A damage rider and a stun can both apply.
 *comment A positive combat_ally2_ability_uses_1_override limits extra strikes. "none" disables a default.
-*comment Ally library loadout. Only weapon variants, additional strikes and hit riders
+*comment Ally library loadout. Only weapon variants, additional strikes, hit riders and special arrows
 *comment have ally resolvers. Never advertise enemy-only traits, grapples or actions.
 *label ally_load_abilities
 *params ala_p ala_slot ala_type
@@ -668,7 +734,7 @@
   *temp ala_id {(ala_p & ("ability_" & ala_k))}
   *if (not(ala_id = ""))
     *gosub ability_facts_load ala_id
-    *temp ala_ok ((ability_fact_kind = "extra_attack") or (ability_fact_kind = "on_hit_rider"))
+    *temp ala_ok (((ability_fact_kind = "extra_attack") or (ability_fact_kind = "on_hit_rider")) or (ability_fact_kind = "special_arrow"))
     *if ((ability_fact_kind = "attack_variant") and (not(ability_fact_cond_name = "Grappled")))
       *temp ala_shot ((ala_id = "hobbling_shot") or (ala_id = "blinding_stone"))
       *set ala_ok (ala_shot = ({(ala_p & "weapon_type")} = "ranged"))

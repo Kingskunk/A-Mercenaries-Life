@@ -866,7 +866,7 @@ A bell over the door gives one dry note as you enter. The shop is narrow and dee
 *comment equipment.txt use_consumable and combat.txt's Read options. Finite stock and purse since 2026-11-10 (a market pilot, web/mygame/market.js): the cabinet's rows and tags come from the trade panel (open_panel, cart_pass, settle), not a plain menu.
 *label pq_ink_lamp_stock
 *gosub pq_ink_lamp_open_panel
-Aldren turns three keys in three locks, one after another, and swings the cabinet door open on its hinges. Rolled scrolls lie inside in slots lined with green baize, each one tied with a ribbon and tagged in his square hand. "Don't handle them," he says. "Point, and I'll lift it out."
+Aldren turns three keys in three locks, one after another, and swings the cabinet door open on its hinges. Rolled scrolls lie inside in slots lined with green baize, each one tied with a ribbon and tagged in his square hand. Below them, a long drawer holds arrows with odd heads of crystal, bronze and etched silver, every shaft wrapped in felt. "Don't handle them," he says. "Point, and I'll lift it out."
 
 *choice
   # Step back from the cabinet.
@@ -911,6 +911,11 @@ Aldren turns three keys in three locks, one after another, and swings the cabine
 *set shop_rows (shop_rows & "book_hearth_book~|")
 *set shop_rows (shop_rows & "book_primer_of_wards~|")
 *set shop_rows (shop_rows & "spectacles~|")
+*set shop_rows (shop_rows & "roaring_thunder_arrow~|")
+*set shop_rows (shop_rows & "undead_slaying_arrow~|")
+*set shop_rows (shop_rows & "arcane_interference_arrow~|")
+*set shop_rows (shop_rows & "many_targets_arrow~|")
+*set shop_rows (shop_rows & "lightning_arrow~|")
 *comment GEN:END inklamp_panel_rows
 *return
 
@@ -1002,6 +1007,16 @@ Aldren turns three keys in three locks, one after another, and swings the cabine
   *gosub_scene equipment shop_cart_sell "book_primer_of_wards"
 *if (cart_sell_spectacles > 0)
   *gosub_scene equipment shop_cart_sell "spectacles"
+*if (cart_sell_roaring_thunder_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "roaring_thunder_arrow"
+*if (cart_sell_undead_slaying_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "undead_slaying_arrow"
+*if (cart_sell_arcane_interference_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "arcane_interference_arrow"
+*if (cart_sell_many_targets_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "many_targets_arrow"
+*if (cart_sell_lightning_arrow > 0)
+  *gosub_scene equipment shop_cart_sell "lightning_arrow"
 *set gear_shop "inklamp"
 *if (cart_buy_scroll_magic_missile > 0)
   *gosub_scene equipment shop_cart_buy "scroll_magic_missile"
@@ -1063,6 +1078,16 @@ Aldren turns three keys in three locks, one after another, and swings the cabine
   *gosub_scene equipment shop_cart_buy "book_primer_of_wards"
 *if (cart_buy_spectacles > 0)
   *gosub_scene equipment shop_cart_buy "spectacles"
+*if (cart_buy_roaring_thunder_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "roaring_thunder_arrow"
+*if (cart_buy_undead_slaying_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "undead_slaying_arrow"
+*if (cart_buy_arcane_interference_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "arcane_interference_arrow"
+*if (cart_buy_many_targets_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "many_targets_arrow"
+*if (cart_buy_lightning_arrow > 0)
+  *gosub_scene equipment shop_cart_buy "lightning_arrow"
 *comment GEN:END inklamp_cart_pass
 *return
 
